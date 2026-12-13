@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "stage_id": "CROW-HERO",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-D1.md",
+  "draft_spec_version": "D1",
+  "trigger": "Штатная проработка после выпуска зависимостей",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CROW-HERO-Q01",
+      "topic": "Нужен ли файловый перенос профиля Crows?",
+      "question": "Нужен ли файловый перенос профиля Crows?",
+      "requirement_refs": [
+        "agent-work/specs/HX-BL-088-CROW-HERO-D1.md"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Только ручной ввод полей Crows, файл переносит общую карточку без профиля."
+        },
+        {
+          "id": "B",
+          "effect": "Бумажный лист вручную плюс перенос профиля в существующем файле карточек. Отдельного формата нет."
+        }
+      ],
+      "recommendation": "B",
+      "rationale": "При смене кампании не придётся переписывать лист. Нужна проверка совместимости файла.",
+      "why_it_matters": "При смене кампании не придётся переписывать лист. Нужна проверка совместимости файла.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "CROW-HERO-Q02",
+      "topic": "Когда герой готов?",
+      "question": "Когда герой готов?",
+      "requirement_refs": [
+        "agent-work/specs/HX-BL-088-CROW-HERO-D1.md"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Сохранять неполный лист как черновик. Готовность после обязательных полей."
+        },
+        {
+          "id": "B",
+          "effect": "Мастер может допустить неполный лист, расчёты с пробелами недоступны."
+        }
+      ],
+      "recommendation": "A",
+      "rationale": "Автоматический старт заполняет обязательное. При ручном переносе пропуск не становится нулём.",
+      "why_it_matters": "Автоматический старт заполняет обязательное. При ручном переносе пропуск не становится нулём.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "CROW-HERO-Q03",
+      "topic": "Что получает перенесённый герой?",
+      "question": "Что получает перенесённый герой?",
+      "requirement_refs": [
+        "agent-work/specs/HX-BL-088-CROW-HERO-D1.md"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Только фактические вещи."
+        },
+        {
+          "id": "B",
+          "effect": "Подставить стартовый комплект для ручной правки до принятия."
+        }
+      ],
+      "recommendation": "A",
+      "rationale": "Исключает повторное начисление уже потраченного.",
+      "why_it_matters": "Исключает повторное начисление уже потраченного.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    },
+    {
+      "question_id": "CROW-HERO-Q04",
+      "topic": "Как создавать нового героя?",
+      "question": "Как создавать нового героя?",
+      "requirement_refs": [
+        "agent-work/specs/HX-BL-088-CROW-HERO-D1.md"
+      ],
+      "options": [
+        {
+          "id": "A",
+          "effect": "Сразу сгенерировать допустимый лист, разрешить правки до принятия."
+        },
+        {
+          "id": "B",
+          "effect": "Оставить выбор характеристик и прочие развилки игроку до готовности."
+        }
+      ],
+      "recommendation": "A",
+      "rationale": "Быстрый старт без обязательного обхода полей. Пользователь сохраняет возможность выбора.",
+      "why_it_matters": "Быстрый старт без обязательного обхода полей. Пользователь сохраняет возможность выбора.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "open_question_ids": [
+    "CROW-HERO-Q01",
+    "CROW-HERO-Q02",
+    "CROW-HERO-Q03",
+    "CROW-HERO-Q04"
+  ],
+  "new_question_ids": [
+    "CROW-HERO-Q01",
+    "CROW-HERO-Q02",
+    "CROW-HERO-Q03",
+    "CROW-HERO-Q04"
+  ],
+  "owner_answers": [],
+  "interpretation": null,
+  "status": "prepared_for_work_chat",
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "presentation_ref_availability": "Постоянный ID сообщения недоступен. Контекст запуска Команды HexCrawl 2026-12-13T11:15:59Z",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-088/20261213T111701Z-business_analyst-HX-BL-088/1363.png",
+    "agent-work/evidence/HX-BL-088/20261213T111701Z-business_analyst-HX-BL-088/390.png"
+  ],
+  "next_role": "business_analyst",
+  "next_step": "Собрать ответы на CROW-HERO-Q01, CROW-HERO-Q02, CROW-HERO-Q03, CROW-HERO-Q04, отразить решения в спецификации и приёмке, проверить открытые источники перед передачей.",
+  "recorded_at": "2026-12-13T11:19:35Z",
+  "automation_health": {
+    "is_enabled": true,
+    "status": "active"
+  }
+}
