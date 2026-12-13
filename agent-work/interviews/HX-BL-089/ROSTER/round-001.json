@@ -7,7 +7,8 @@
   "draft_spec_version": "D1",
   "trigger": "Штатная проработка после выпуска зависимостей",
   "source_owner_decision_refs": [
-    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
   ],
   "questions": [
     {
@@ -31,7 +32,9 @@
       "rationale": "Один шаг у мастера, без очереди заявок.",
       "why_it_matters": "Один шаг у мастера, без очереди заявок.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "custom",
+      "interpretation": "Игрок сам меняет участие и размещение управляемых героев. Подтверждение мастером не нужно.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
     },
     {
       "question_id": "ROSTER-Q02",
@@ -54,7 +57,9 @@
       "rationale": "Позволяет учесть реальную группу. Условия движения проверяются при ходе.",
       "why_it_matters": "Позволяет учесть реальную группу. Условия движения проверяются при ходе.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "rules_based",
+      "interpretation": "Совместное движение проверять по PT3. Отдельный выбор варианта A или B в ответе не указан.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
     },
     {
       "question_id": "ROSTER-Q03",
@@ -77,7 +82,9 @@
       "rationale": "Избавляет от повторного ввода и учитывает нестандартный транспорт.",
       "why_it_matters": "Избавляет от повторного ввода и учитывает нестандартный транспорт.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "custom",
+      "interpretation": "Все параметры транспорта поступают из правил. Ручной ввод значений из книги не требуется.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
     },
     {
       "question_id": "ROSTER-Q04",
@@ -100,24 +107,41 @@
       "rationale": "Согласуется с восстановлением запасов и не создаёт дубликаты.",
       "why_it_matters": "Согласуется с восстановлением запасов и не создаёт дубликаты.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "B",
+      "interpretation": "Полностью восстановить вылазку, размещение, транспорт и груз.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
     }
   ],
-  "open_question_ids": [
-    "ROSTER-Q01",
-    "ROSTER-Q02",
-    "ROSTER-Q03",
-    "ROSTER-Q04"
+  "open_question_ids": [],
+  "new_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "ROSTER-Q01",
+      "answer": "custom",
+      "interpretation": "Игрок сам меняет участие и размещение управляемых героев. Подтверждение мастером не нужно.",
+      "source": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
+    },
+    {
+      "question_id": "ROSTER-Q02",
+      "answer": "rules_based",
+      "interpretation": "Совместное движение проверять по PT3. Отдельный выбор варианта A или B в ответе не указан.",
+      "source": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
+    },
+    {
+      "question_id": "ROSTER-Q03",
+      "answer": "custom",
+      "interpretation": "Все параметры транспорта поступают из правил. Ручной ввод значений из книги не требуется.",
+      "source": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
+    },
+    {
+      "question_id": "ROSTER-Q04",
+      "answer": "B",
+      "interpretation": "Полностью восстановить вылазку, размещение, транспорт и груз.",
+      "source": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
+    }
   ],
-  "new_question_ids": [
-    "ROSTER-Q01",
-    "ROSTER-Q02",
-    "ROSTER-Q03",
-    "ROSTER-Q04"
-  ],
-  "owner_answers": [],
   "interpretation": null,
-  "status": "waiting_owner_answers",
+  "status": "answered",
   "presented_in_chat_at": "2026-12-13T11:20:53Z",
   "presented_in_chat_ref": "Команда HexCrawl · 11:15:59 UTC · вопросы по листу и вылазке",
   "presentation_ref_availability": "Постоянный ID сообщения недоступен. Контекст запуска Команды HexCrawl 2026-12-13T11:15:59Z",
@@ -126,10 +150,11 @@
     "agent-work/evidence/HX-BL-089/20261213T112004Z-business_analyst-HX-BL-089/390.png"
   ],
   "next_role": "business_analyst",
-  "next_step": "Собрать ответы на ROSTER-Q01, ROSTER-Q02, ROSTER-Q03, ROSTER-Q04, отразить решения в спецификации и приёмке, проверить открытые источники перед передачей.",
+  "next_step": "Подготовить чистовую спецификацию по ответу. Сверить таблицу транспорта PT3, обновить сценарии игрока и полного восстановления.",
   "recorded_at": "2026-12-13T11:20:23Z",
   "automation_health": {
     "is_enabled": true,
     "status": "active"
-  }
+  },
+  "owner_reply_at": "2026-12-13T11:45:50Z"
 }

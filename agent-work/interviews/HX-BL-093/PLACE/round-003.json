@@ -7,7 +7,8 @@
   "draft_spec_version": "F1.1 draft",
   "trigger": "Обнаружено единое поле текста без разделов",
   "source_owner_decision_refs": [
-    "agent-work/decisions/owner-2026-12-13-PLACE-Q04.json"
+    "agent-work/decisions/owner-2026-12-13-PLACE-Q04.json",
+    "agent-work/decisions/owner-2026-12-13-PLACE-round-3.json"
   ],
   "questions": [
     {
@@ -32,25 +33,31 @@
       "recommendation": "A",
       "rationale": "Сохранение защиты авторских материалов и автоматическое открытие базы.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "A",
+      "interpretation": "Созданная мастером карточка закрыта до явного открытия.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-PLACE-round-3.json"
     }
   ],
-  "open_question_ids": [
-    "PLACE-Q05"
+  "open_question_ids": [],
+  "new_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "PLACE-Q05",
+      "answer": "A",
+      "interpretation": "Созданная мастером карточка закрыта до явного открытия.",
+      "source": "agent-work/decisions/owner-2026-12-13-PLACE-round-3.json"
+    }
   ],
-  "new_question_ids": [
-    "PLACE-Q05"
-  ],
-  "owner_answers": [],
   "interpretation": null,
-  "status": "waiting_owner_answer",
+  "status": "answered",
   "presented_in_chat_at": "2026-12-13T11:23:34Z",
   "presented_in_chat_ref": "Команда HexCrawl · 11:15:59 UTC · PLACE-Q05",
   "recorded_at": "2026-12-13T11:23:18Z",
-  "next_role": "programmer",
-  "next_step": "В существующем #553 объединить main 7b5569a, сохранить обе проверки и права при смене профиля, добавить проверку отсутствия привязки в гостевых данных. Доступ авторского текста ждёт PLACE-Q05. Не передавать на стенд до полного AC17.",
+  "next_role": "business_analyst",
+  "next_step": "Свести PLACE-Q04 и Q05 с AC17 на PR #553 после интеграции 35690f0. Передать программисту чтение базового компендиума и явное открытие закрытых записей. Повторить все проверки на итоговом SHA.",
   "automation_health": {
     "is_enabled": true,
     "status": "active"
-  }
+  },
+  "owner_reply_at": "2026-12-13T11:45:50Z"
 }

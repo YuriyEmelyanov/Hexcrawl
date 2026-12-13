@@ -7,7 +7,8 @@
   "draft_spec_version": "D1",
   "trigger": "Штатная проработка после выпуска зависимостей",
   "source_owner_decision_refs": [
-    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
   ],
   "questions": [
     {
@@ -31,7 +32,9 @@
       "rationale": "При смене кампании не придётся переписывать лист. Нужна проверка совместимости файла.",
       "why_it_matters": "При смене кампании не придётся переписывать лист. Нужна проверка совместимости файла.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "clarification",
+      "interpretation": "Цель — минимум ручного ввода. Владелец спросил о значении переноса. Собственный формат файла или отдельное действие не согласованы.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
     },
     {
       "question_id": "CROW-HERO-Q02",
@@ -54,7 +57,9 @@
       "rationale": "Автоматический старт заполняет обязательное. При ручном переносе пропуск не становится нулём.",
       "why_it_matters": "Автоматический старт заполняет обязательное. При ручном переносе пропуск не становится нулём.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "custom",
+      "interpretation": "Неполный лист сразу доступен для игры и дополнения, без черновика и допуска мастера.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
     },
     {
       "question_id": "CROW-HERO-Q03",
@@ -77,7 +82,9 @@
       "rationale": "Исключает повторное начисление уже потраченного.",
       "why_it_matters": "Исключает повторное начисление уже потраченного.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "custom",
+      "interpretation": "Минимизировать ручной ввод. Не начислять повторно стартовый набор при открытии существующего листа. Не считать согласованным автоматическое восполнение.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
     },
     {
       "question_id": "CROW-HERO-Q04",
@@ -100,24 +107,41 @@
       "rationale": "Быстрый старт без обязательного обхода полей. Пользователь сохраняет возможность выбора.",
       "why_it_matters": "Быстрый старт без обязательного обхода полей. Пользователь сохраняет возможность выбора.",
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "custom",
+      "interpretation": "Одна команда создаёт героя сразу. Шаг принятия результата исключён.",
+      "owner_answer_source": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
     }
   ],
-  "open_question_ids": [
-    "CROW-HERO-Q01",
-    "CROW-HERO-Q02",
-    "CROW-HERO-Q03",
-    "CROW-HERO-Q04"
+  "open_question_ids": [],
+  "new_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "CROW-HERO-Q01",
+      "answer": "clarification",
+      "interpretation": "Цель — минимум ручного ввода. Владелец спросил о значении переноса. Собственный формат файла или отдельное действие не согласованы.",
+      "source": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
+    },
+    {
+      "question_id": "CROW-HERO-Q02",
+      "answer": "custom",
+      "interpretation": "Неполный лист сразу доступен для игры и дополнения, без черновика и допуска мастера.",
+      "source": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
+    },
+    {
+      "question_id": "CROW-HERO-Q03",
+      "answer": "custom",
+      "interpretation": "Минимизировать ручной ввод. Не начислять повторно стартовый набор при открытии существующего листа. Не считать согласованным автоматическое восполнение.",
+      "source": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
+    },
+    {
+      "question_id": "CROW-HERO-Q04",
+      "answer": "custom",
+      "interpretation": "Одна команда создаёт героя сразу. Шаг принятия результата исключён.",
+      "source": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
+    }
   ],
-  "new_question_ids": [
-    "CROW-HERO-Q01",
-    "CROW-HERO-Q02",
-    "CROW-HERO-Q03",
-    "CROW-HERO-Q04"
-  ],
-  "owner_answers": [],
   "interpretation": null,
-  "status": "waiting_owner_answers",
+  "status": "answered",
   "presented_in_chat_at": "2026-12-13T11:20:53Z",
   "presented_in_chat_ref": "Команда HexCrawl · 11:15:59 UTC · вопросы по листу и вылазке",
   "presentation_ref_availability": "Постоянный ID сообщения недоступен. Контекст запуска Команды HexCrawl 2026-12-13T11:15:59Z",
@@ -126,11 +150,12 @@
     "agent-work/evidence/HX-BL-088/20261213T111701Z-business_analyst-HX-BL-088/390.png"
   ],
   "next_role": "business_analyst",
-  "next_step": "Собрать ответы на CROW-HERO-Q01, CROW-HERO-Q02, CROW-HERO-Q03, CROW-HERO-Q04, отразить решения в спецификации и приёмке, проверить открытые источники перед передачей.",
+  "next_step": "Обновить макет D1 и чистовые критерии по ответу, сверить покрытие PT3 и фактическую переносимость полей и вещей в текущем формате карточки.",
   "recorded_at": "2026-12-13T11:19:35Z",
   "automation_health": {
     "is_enabled": true,
     "status": "active"
   },
-  "round_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-001.json"
+  "round_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-001.json",
+  "owner_reply_at": "2026-12-13T11:45:50Z"
 }

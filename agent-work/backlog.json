@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T11:43:50Z",
+  "updated_at": "2026-12-13T11:45:50Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8287,7 +8287,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T11:19:35Z",
+      "updated_at": "2026-12-13T11:45:50Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
@@ -8295,7 +8295,7 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
       "next_role": "business_analyst",
-      "next_step": "Собрать ответы на CROW-HERO-Q01, CROW-HERO-Q02, CROW-HERO-Q03, CROW-HERO-Q04, отразить решения в спецификации и приёмке, проверить открытые источники перед передачей.",
+      "next_step": "Обновить макет D1 и чистовые критерии по ответу, сверить покрытие PT3 и фактическую переносимость полей и вещей в текущем формате карточки.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -8315,35 +8315,25 @@
       "reserve_updated_at": "2026-12-12T00:40:54Z",
       "latest_result_ref": "agent-work/results/20261213T111701Z-business_analyst-HX-BL-088.json",
       "last_result_ref": "agent-work/results/20261213T111701Z-business_analyst-HX-BL-088.json",
-      "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-D1.md",
-      "draft_spec_version": "D1",
+      "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
+      "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-001.json",
       "interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/decisions.json",
-      "open_question_ids": [
-        "CROW-HERO-Q01",
-        "CROW-HERO-Q02",
-        "CROW-HERO-Q03",
-        "CROW-HERO-Q04"
-      ],
+      "open_question_ids": [],
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-088/20261213T111701Z-business_analyst-HX-BL-088/1363.png",
         "agent-work/evidence/HX-BL-088/20261213T111701Z-business_analyst-HX-BL-088/390.png"
       ],
-      "ui_preview_pending": false,
-      "ui_preview_status": "proposal_linked_in_chat",
-      "execution_state": "waiting_owner_answers",
+      "ui_preview_pending": true,
+      "ui_preview_status": "previous_proposal_superseded",
+      "execution_state": "owner_answers_received",
       "execution_gate": {
-        "status": "waiting",
-        "kind": "owner_answer",
-        "ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-001.json",
-        "question_ids": [
-          "CROW-HERO-Q01",
-          "CROW-HERO-Q02",
-          "CROW-HERO-Q03",
-          "CROW-HERO-Q04"
-        ]
+        "status": "ready",
+        "kind": "specification",
+        "ref": "agent-work/handoffs/HX-BL-088-20261213T114417Z-answers.json"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261213T111701Z-business_analyst-HX-BL-088-business_analyst.json"
+      "next_handoff_ref": "agent-work/handoffs/HX-BL-088-20261213T114417Z-answers.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
     },
     {
       "task_id": "HX-BL-089",
@@ -8366,7 +8356,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T11:20:23Z",
+      "updated_at": "2026-12-13T11:45:50Z",
       "requirements": [
         "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
       ],
@@ -8374,7 +8364,7 @@
         "Сменить состав и транспорт, восстановить комнату и проверить назначения."
       ],
       "next_role": "business_analyst",
-      "next_step": "Собрать ответы на ROSTER-Q01, ROSTER-Q02, ROSTER-Q03, ROSTER-Q04, отразить решения в спецификации и приёмке, проверить открытые источники перед передачей.",
+      "next_step": "Подготовить чистовую спецификацию по ответу. Сверить таблицу транспорта PT3, обновить сценарии игрока и полного восстановления.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -8394,35 +8384,25 @@
       "latest_result_ref": "agent-work/results/20261213T112004Z-business_analyst-HX-BL-089.json",
       "last_result_ref": "agent-work/results/20261213T112004Z-business_analyst-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
-      "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-D1.md",
-      "draft_spec_version": "D1",
+      "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-owner-clarification.md",
+      "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/round-001.json",
       "interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/decisions.json",
-      "open_question_ids": [
-        "ROSTER-Q01",
-        "ROSTER-Q02",
-        "ROSTER-Q03",
-        "ROSTER-Q04"
-      ],
+      "open_question_ids": [],
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-089/20261213T112004Z-business_analyst-HX-BL-089/1363.png",
         "agent-work/evidence/HX-BL-089/20261213T112004Z-business_analyst-HX-BL-089/390.png"
       ],
-      "ui_preview_pending": false,
-      "ui_preview_status": "proposal_linked_in_chat",
-      "execution_state": "waiting_owner_answers",
+      "ui_preview_pending": true,
+      "ui_preview_status": "previous_proposal_superseded",
+      "execution_state": "owner_answers_received",
       "execution_gate": {
-        "status": "waiting",
-        "kind": "owner_answer",
-        "ref": "agent-work/interviews/HX-BL-089/ROSTER/round-001.json",
-        "question_ids": [
-          "ROSTER-Q01",
-          "ROSTER-Q02",
-          "ROSTER-Q03",
-          "ROSTER-Q04"
-        ]
+        "status": "ready",
+        "kind": "specification",
+        "ref": "agent-work/handoffs/HX-BL-089-20261213T114417Z-answers.json"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261213T112004Z-business_analyst-HX-BL-089-business_analyst.json"
+      "next_handoff_ref": "agent-work/handoffs/HX-BL-089-20261213T114417Z-answers.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
     },
     {
       "task_id": "HX-BL-090",
@@ -8722,7 +8702,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T11:43:50Z",
+      "updated_at": "2026-12-13T11:45:50Z",
       "requirements": [
         "Открытое и скрытое содержание, выборочное раскрытие игрокам и сохранение состояния места.",
         "В составе карточек мест исправить HX-FB-034. Сохранить права закрытых описаний при переносе POI и частичном восстановлении JSON."
@@ -8732,7 +8712,7 @@
         "В Classic и Crows проверить перенос POI, оба способа восстановления JSON, повторный вход игрока и свежую гостевую выгрузку по PLACE-AC13, PLACE-AC15 и PLACE-AC16."
       ],
       "next_role": "business_analyst",
-      "next_step": "После ответа PLACE-Q05 описать разделы и безопасные исходные права. Затем передать программисту чтение базового компендиума и открытие мастерских разделов. До полного PLACE-AC17 на стенд не передавать.",
+      "next_step": "Свести PLACE-Q04 и Q05 с AC17 на PR #553 после интеграции 35690f0. Передать программисту чтение базового компендиума и явное открытие закрытых записей. Повторить все проверки на итоговом SHA.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8751,23 +8731,20 @@
       "reserve_updated_at": "2026-12-10T02:59:55Z",
       "latest_result_ref": "agent-work/results/20261213T112347Z-programmer-HX-BL-093.json",
       "last_result_ref": "agent-work/results/20261213T112347Z-programmer-HX-BL-093.json",
-      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-PLACE-Q04.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-PLACE-round-3.json",
       "feedback_id": "HX-FB-034",
-      "next_handoff_ref": "agent-work/handoffs/20261213T112347Z-programmer-HX-BL-093-business_analyst.json",
-      "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1-draft.md",
-      "draft_spec_version": "F1.1-draft",
-      "open_question_ids": [
-        "PLACE-Q05"
-      ],
+      "next_handoff_ref": "agent-work/handoffs/HX-BL-093-20261213T114417Z-answers.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-093-PLACE-owner-clarification.md",
+      "draft_spec_version": "F1.1 draft",
+      "open_question_ids": [],
       "current_interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-003.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/layout-980.jpg",
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "integration_passed_waiting_place_q05",
+      "execution_state": "owner_answers_received",
       "execution_gate": {
-        "status": "waiting",
-        "kind": "owner_answer",
-        "ref": "agent-work/interviews/HX-BL-093/PLACE/round-003.json",
-        "question_id": "PLACE-Q05"
+        "status": "ready",
+        "kind": "specification",
+        "ref": "agent-work/handoffs/HX-BL-093-20261213T114417Z-answers.json"
       },
       "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
