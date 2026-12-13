@@ -259,8 +259,14 @@ try {
   }
   assert.equal(await root(other).getAttribute('data-panel-side'),'left');
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
-  await dragPanel(other,'right');
-  await dragPanel(other,'left');
+  for (const side of ['right','left']) {
+    await dragPanel(other,side);
+    const widgets = await other.locator('.vtt-map-widgets').boundingBox();
+    const panel = await other.locator('.side-panel').boundingBox();
+    assert.ok(side === 'right' ? widgets.x + widgets.width <= panel.x : widgets.x >= panel.x + panel.width,
+      'Player widgets must stay on the map with the panel on the ' + side);
+    await screenshot(other,'player-panel-' + side);
+  }
   await screenshot(master,'master-docked');
   const before = await height(guest);
   const originalScale = await guest.locator('#map').evaluate(svg => svg.getScreenCTM().a);
