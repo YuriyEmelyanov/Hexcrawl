@@ -87,6 +87,14 @@ test('PLACE-AC02/07: a personal place grant follows verified access and a new li
   assert.equal(await text(request,{invite}),undefined);
   assert.equal(JSON.stringify(await read(request,second)).includes(firstPlayer.id),false);
 
+  const shared = {kind:'set-poi-fields',noteId,fields:['description'],open:true};
+  await masterAction(request,key,shared);
+  assert.equal(await text(request,second),privateText);
+  await masterAction(request,key,{...shared,open:false});
+  await masterAction(request,key,{kind:'edit-poi-description',noteId,description:'GM revision'});
+  assert.equal(await text(request,first),undefined);
+  assert.equal(await text(request,second),undefined);
+  await masterAction(request,key,grant);
   const newer = 'Updated detail for the same recipient';
   const edited = await masterAction(request,key,{kind:'edit-poi-description',noteId,description:newer});
   assert.equal(edited.pois[0].fields.description,newer);

@@ -1,3 +1,4 @@
+import {cardDrag,CardSearch} from './VttPlaceFields';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {exportReferenceTables, getReferenceTableCandidates, readReferenceTablesFile, ReferenceLibraryError, validateReferenceTable,
   type ReferenceAction, type ReferenceCard, type ReferenceLibrary, type ReferenceResult, type ReferenceRow, type ReferenceTable,
@@ -607,12 +608,8 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
       <details className="vtt-reference-panel vtt-reference-files">
         <summary>{t.cards}</summary>
         <div className="vtt-reference-actions">
-          {library.cards.length > 0 && <label>{t.selectCard}
-            <select aria-label={t.selectCard} value="" onChange={event => openCard(event.currentTarget.value, event.currentTarget)}>
-              <option value="">{t.selectCard}</option>
-              {library.cards.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </select>
-          </label>}
+          {library.cards.length > 0 && <CardSearch cards={library.cards} ru={language==='ru'}
+            disabled={locked} drag choose={openCard}/>}
           <button type="button" className="secondary" disabled={locked} data-vtt-reference-new-card
             onClick={event => {
               resultOrigin.current = event.currentTarget;
@@ -645,7 +642,7 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
           }
           return ok;
         }}/> : card && <section className="vtt-reference-panel" data-vtt-reference-card>
-          <h3 ref={detailTitle} tabIndex={-1}>{card.title}</h3>
+          <h3 {...cardDrag(card.id,locked)} ref={detailTitle} tabIndex={-1}>{card.title}</h3>
           <p className="vtt-reference-status">{t[card.type]}</p>
           <p className="vtt-reference-text">{card.text}</p>
           <button type="button" className="secondary" disabled={locked} data-vtt-reference-reading

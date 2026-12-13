@@ -1073,6 +1073,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const currentFields = pointAuthorFields(point,room.placeDescriptionEdits);
     if (!point || !action.fields.length || action.fields.some(field => !currentFields[field])) return null;
     if (action.playerId !== undefined) {
+      if (action.fields.some(field => room.fieldPermissions?.[action.noteId]?.includes(field))) return null;
       const player = room.heroAccess?.players.find(candidate => candidate.id === action.playerId);
       if (!sharedHeroControl || !player || (action.open && player.digest === null)) return null;
       const grants = {...room.personalPointFields};
@@ -1088,6 +1089,12 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       else delete grants[action.noteId];
       return {...room, personalPointFields:grants, state:nextPlaybackRevision(room.state)};
     }
+    // A global change replaces the audience for these fields, including legacy overlapping grants.
+    const personalPointFields = {...room.personalPointFields};
+    const personal = {...personalPointFields[action.noteId]};
+    for (const field of action.fields) delete personal[field];
+    if (Object.keys(personal).length) personalPointFields[action.noteId] = personal;
+    else delete personalPointFields[action.noteId];
     const fieldPermissions = {...room.fieldPermissions};
     const fields = new Set(fieldPermissions[action.noteId] ?? []);
     for (const field of action.fields) {
@@ -1096,7 +1103,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     if (fields.size) fieldPermissions[action.noteId] = [...fields];
     else delete fieldPermissions[action.noteId];
-    return {...room, fieldPermissions, state:nextPlaybackRevision(room.state)};
+    return {...room, fieldPermissions, personalPointFields, state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'set-object-visibility') {
     if (!master || action.revision !== room.state.revision ||

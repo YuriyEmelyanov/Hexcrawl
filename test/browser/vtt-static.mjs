@@ -254,7 +254,7 @@ async function importReferenceAsGuestJoins(master) {
 async function openReferenceCardEdit(panel, title) {
   const cards = panel.getByText(/^(Карточки|Cards)$/);
   if (!await cards.evaluate(element => element.parentElement.open)) await cards.click();
-  await panel.getByRole('combobox', {name:/^(Выбрать карточку|Select a card)$/}).selectOption({label:title});
+  await panel.locator('[data-card-result]').and(panel.getByRole('button',{name:title,exact:true})).click();
   await panel.locator('[data-vtt-reference-card]').getByRole('button', {
     name:/^(Изменить карточку|Edit card)$/
   }).click();
@@ -319,7 +319,7 @@ async function rejectStaleReferenceCardEdit(master, secondMaster, title) {
   await firstForm.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
   await source.getByRole('heading', {name:currentTitle, exact:true}).waitFor();
   // The follower reads the committed revision while its original form is still open.
-  await follower.getByLabel(/^(Выбрать карточку|Select a card)$/).locator('option', {hasText:currentTitle})
+  await follower.locator('[data-card-result]').filter({hasText:currentTitle})
     .waitFor({state:'attached'});
   await secondForm.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
   const conflict = follower.getByRole('alert').filter({
