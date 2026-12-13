@@ -40,12 +40,11 @@ async function openTab(page, name) {
 async function checkTabs(page) {
   const nav = page.getByRole('tablist');
   await nav.waitFor();
-  const master = new URL(page.url()).pathname !== '/vtt-play.html';
-  assert.equal(await nav.getByRole('tab').count(), master ? 5 : 4);
+  assert.equal(await nav.getByRole('tab').count(), 5);
   assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
   await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Персонажи|Characters)$/}).waitFor();
-  if (master) await nav.getByRole('tab', {name:/^(Справочник|Reference library)$/}).waitFor();
+  await nav.getByRole('tab', {name:/^(Справочник|Reference library)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Настройки|Settings)$/}).waitFor();
   const collapse = page.locator('.vtt-panel-header .side-panel-toggle');
   const [tabsBounds, collapseBounds] = await Promise.all([nav.boundingBox(), collapse.boundingBox()]);
@@ -378,7 +377,11 @@ async function exerciseReferenceLibrary(master, guests) {
   for (const guest of guests) {
     await setChatOpen(guest, true);
     assert.equal(await chatRow(guest, publicLabel).count(), 0);
-    assert.equal(await tab(guest, 'reference').count(), 0);
+    const reading = await openTab(guest, 'reference');
+    await reading.getByText('Перемещение отряда',{exact:true}).waitFor();
+    assert.equal(await reading.getByText(privateTitle,{exact:true}).count(),0);
+    assert.equal(await reading.getByText(privateText,{exact:true}).count(),0);
+    await openTab(guest, 'chat');
   }
 
   const open = result.locator('[data-vtt-reference-open-card]');
