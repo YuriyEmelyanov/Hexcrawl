@@ -21,8 +21,8 @@ export function readWorkspacePanel(scope: string): Preferences {
 }
 
 export const workspacePanelLabels = {
-  ru:{size:'Размер панели',drag:'Перетащите панель',restore:'Двойной щелчок — вернуть стандартный размер'},
-  en:{size:'Panel size',drag:'Drag panel',restore:'Double-click to restore default size'}
+  ru:{size:'Размер панели',drag:'Перетащите панель'},
+  en:{size:'Panel size',drag:'Drag panel'}
 };
 
 function mapAnchor(root: HTMLElement) {

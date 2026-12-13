@@ -16512,7 +16512,7 @@ export function App() {
       <section className="content">
         <div ref={workspaceRoot} className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''}${showVttPanelTabs ? ' vtt-has-panel-header' : ''}`} data-vtt-panel-root={showVttPanelTabs || undefined} style={mapCardStyle}>
           <div ref={workspaceGrip} className="workspace-panel-grip" data-workspace-controls role="separator" aria-controls="side-panel-controls"
-            aria-label={panelLabels.size} title={panelLabels.restore} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
+            aria-label={panelLabels.size} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
           {showVttPanelTabs ? <div className="vtt-panel-header">
             {sidePanelToggle}
             <div role="tablist" className="vtt-tab-bar" aria-label={language === 'ru' ? 'Панель игры' : 'Game panel'}

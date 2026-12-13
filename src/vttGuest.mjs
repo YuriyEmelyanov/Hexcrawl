@@ -60,7 +60,6 @@ function createPlayerTabs() {
   grip.setAttribute('role','separator');
   grip.setAttribute('aria-controls',sidebar.id);
   grip.setAttribute('aria-label',labels.size);
-  grip.title = labels.restore;
   room.prepend(grip);
   const layout = bindWorkspacePanel(room,grip,'guest', side => {
     panelSide = side;
