@@ -24,6 +24,15 @@ const root = page => page.locator('[data-workspace-panel]');
 const width = async page => (await page.locator('.side-panel').boundingBox()).width;
 const height = async page => (await map(page).boundingBox()).height;
 
+async function assertSelectedInMap(page, coordinate) {
+  await page.waitForFunction(key => {
+    const viewport = document.querySelector('.map-viewport')?.getBoundingClientRect();
+    const selected = document.querySelector(`[data-selected-hex="${key}"]`)?.getBoundingClientRect();
+    return viewport && selected && selected.left >= viewport.left && selected.right <= viewport.right
+      && selected.top >= viewport.top && selected.bottom <= viewport.bottom;
+  },coordinate);
+}
+
 async function openPage(viewport, hasTouch = false) {
   const context = await browser.newContext({viewport,hasTouch});
   await loopback.attach(context);
@@ -42,6 +51,66 @@ async function screenshot(page, name) {
   if (!dir) return;
   await mkdir(dir,{recursive:true});
   await page.screenshot({path:join(dir,name+'.png')});
+}
+
+async function verifySelectedAtResponsiveSizes(page) {
+  const file = process.env.WORKSPACE_PANEL_ACCEPTANCE_MAP;
+  const source = file ? JSON.parse(await readFile(file,'utf8')) : structuredClone(fixture);
+  const coordinate = file ? '3,-1' : '0,1';
+  source.ui.selectedHex = file ? {q:3,r:-1} : {q:0,r:1};
+  await page.goto(origin);
+  await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await page.locator('input[type=file]').first().setInputFiles({name:'panel-selection.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(source))});
+  await assertSelectedInMap(page,coordinate);
+  const selected = await page.locator(`[data-selected-hex="${coordinate}"]`).boundingBox();
+  const artwork = map(page).locator('.map-stage > svg').first();
+  const initialScale = await artwork.evaluate(svg => svg.style.transform);
+  await page.mouse.move(selected.x + selected.width / 2,selected.y + selected.height / 2);
+  for (let step=0; step<5; step++) {
+    await page.mouse.wheel(0,-120);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  }
+  const zoomed = await artwork.evaluate(svg => svg.style.transform);
+  assert.notEqual(zoomed,initialScale,'the test uses a zoomed-in map');
+  await grip(page).press('End');
+  await (await showSettings(page)).locator('select').selectOption('right');
+  await grip(page).press('Home');
+  await grip(page).press('End');
+  for (const [width,height] of [[1363,936],[1024,768],[390,844],[844,390]]) {
+    await page.setViewportSize({width,height});
+    await assertSelectedInMap(page,coordinate);
+    assert.equal(await artwork.evaluate(svg => svg.style.transform),zoomed);
+    await screenshot(page,`selected-right-${width}`);
+  }
+  await toggle(page).click();
+  await toggle(page).click();
+  await assertSelectedInMap(page,coordinate);
+}
+
+async function verifyDateWithRightPanel(page) {
+  const trigger = page.getByRole('button',{name:/^(Дата|Date):/});
+  await trigger.click();
+  const form = page.locator('.vtt-calendar-editor');
+  await form.waitFor();
+  const uncovered = await form.evaluate(element => {
+    const {left,right} = element.getBoundingClientRect();
+    return left >= 0 && right <= innerWidth && [...element.querySelectorAll('input,button')].every(control => {
+      const {x,y,width,height} = control.getBoundingClientRect();
+      return control.contains(document.elementFromPoint(x + width / 2,y + height / 2));
+    });
+  });
+  assert.ok(uncovered,'all date inputs and buttons are on-screen with the desktop panel on the right');
+  const day = form.getByRole('group',{name:/^(День|Day)$/});
+  const input = day.locator('input');
+  const old = await input.inputValue();
+  await day.getByRole('button').last().click();
+  assert.notEqual(await input.inputValue(),old);
+  await day.getByRole('button').first().click();
+  assert.equal(await input.inputValue(),old);
+  await screenshot(page,'master-right-date');
+  await page.keyboard.press('Escape');
+  await form.waitFor({state:'hidden'});
 }
 
 async function verifyNoOverlap(page) {
@@ -65,10 +134,13 @@ async function verifyNoOverlap(page) {
 }
 
 try {
-  const [master, guest, other] = await Promise.all([
-    openPage({width:1363,height:936}),openPage({width:390,height:844},true),openPage({width:1100,height:800})
+  const [master, guest, other, editor] = await Promise.all([
+    openPage({width:1363,height:936}),openPage({width:390,height:844},true),openPage({width:1100,height:800}),
+    openPage({width:1363,height:936},true)
   ]);
-  for (const page of [master,guest,other]) page.setDefaultTimeout(15000);
+  for (const page of [master,guest,other,editor]) page.setDefaultTimeout(15000);
+  await verifySelectedAtResponsiveSizes(editor);
+  await editor.context().close();
   await master.goto(origin);
   await master.locator('.controls--transfer > button:not([disabled])').waitFor();
   await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
@@ -115,6 +187,7 @@ try {
   await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
   await tab(master,'settings');
+  await verifyDateWithRightPanel(master);
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
   assert.ok(invite);
   await Promise.all([guest.goto(invite),other.goto(invite)]);

@@ -33,18 +33,19 @@ function mapAnchor(root: HTMLElement) {
   const before = viewport.getBoundingClientRect();
   const selected = stage.querySelector('[data-selected-hex]')?.getBoundingClientRect();
   const map = stage.getBoundingClientRect();
-  const selectedInView = selected && selected.left >= before.left && selected.right <= before.right
-    && selected.top >= before.top && selected.bottom <= before.bottom;
-  const x = selectedInView ? selected.left + selected.width / 2 : before.left + before.width / 2;
-  const y = selectedInView ? selected.top + selected.height / 2 : before.top + before.height / 2;
+  const x = selected ? selected.left + selected.width / 2 : before.left + before.width / 2;
+  const y = selected ? selected.top + selected.height / 2 : before.top + before.height / 2;
   return () => {
     const next = viewport.getBoundingClientRect();
     const mapNow = stage.getBoundingClientRect();
-    const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min,max));
-    const targetX = selectedInView ? clamp(x, next.left + selected.width / 2, next.right - selected.width / 2)
-      : next.left + next.width / 2;
-    const targetY = selectedInView ? clamp(y, next.top + selected.height / 2, next.bottom - selected.height / 2)
-      : next.top + next.height / 2;
+    const fit = (position: number, start: number, span: number, size?: number) => {
+      if (size === undefined) return start + span / 2;
+      // Scroll offsets may round to a CSS pixel.
+      const inset = Math.min(span / 2, size / 2 + 1);
+      return Math.min(Math.max(position,start + inset),start + span - inset);
+    };
+    const targetX = fit(x,next.left,next.width,selected?.width);
+    const targetY = fit(y,next.top,next.height,selected?.height);
     viewport.scrollLeft += mapNow.left + x - map.left - targetX;
     viewport.scrollTop += mapNow.top + y - map.top - targetY;
   };
@@ -136,7 +137,13 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     resize(event.key === 'Home' ? bounds.min : event.key === 'End' ? bounds.max : current + (event.key === grow ? 16 : -16));
     save();
   },{signal});
-  window.addEventListener('resize',apply,{signal});
+  window.addEventListener('resize',() => {
+    // The media query and viewport geometry have already changed. Recover
+    // the selected target even when it is now outside the visible map.
+    const restore = mapAnchor(root);
+    apply();
+    restore();
+  },{signal});
   apply();
   return {
     setScope(next: string) {
