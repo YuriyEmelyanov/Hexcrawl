@@ -241,7 +241,14 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       icon.getAttribute('aria-label')
     ]));
     assert.ok(editorIcons.length > 1, 'the imported map has several real points of interest');
-    assert.deepEqual((await readIcons(master)).sort(), editorIcons.sort());
+    const masterPoints = new Map((await snapshotMaster()).pois.map(point =>
+      [`${point.q},${point.r}:${point.icon}`, point]));
+    const expectedMasterIcons = editorIcons.map(([key, icon, fill, label]) => {
+      const point = masterPoints.get(`${key}:${icon}`);
+      assert.equal(point?.label, label, 'the master projection keeps the editor icon label');
+      return [key, icon, fill, point.fields?.name ?? label];
+    });
+    assert.deepEqual((await readIcons(master)).sort(), expectedMasterIcons.sort());
     const verifyPoi = async (view, expected) => {
       const icons = expected ? editorIcons.filter(([key]) => key === expected) : [];
       assert.equal(icons.length, expected ? 1 : 0);
