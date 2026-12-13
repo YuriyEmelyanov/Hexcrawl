@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T12:08:08Z",
+  "updated_at": "2026-12-13T12:10:57Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8363,7 +8363,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T11:45:50Z",
+      "updated_at": "2026-12-13T12:10:57Z",
       "requirements": [
         "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
       ],
@@ -8371,7 +8371,7 @@
         "Сменить состав и транспорт, восстановить комнату и проверить назначения."
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить чистовую спецификацию по ответу. Сверить таблицу транспорта PT3, обновить сценарии игрока и полного восстановления.",
+      "next_step": "По ROSTER-Q05 уточнить пассажирскую вместимость без вымышленных чисел, закончить F1.0, показать макет на действующем интерфейсе и передать единый блок программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -8388,13 +8388,13 @@
       "reserve_draft_version": "R10",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
-      "latest_result_ref": "agent-work/results/20261213T112004Z-business_analyst-HX-BL-089.json",
-      "last_result_ref": "agent-work/results/20261213T112004Z-business_analyst-HX-BL-089.json",
+      "latest_result_ref": "agent-work/results/20261213T120901Z-business_analyst-HX-BL-089.json",
+      "last_result_ref": "agent-work/results/20261213T120901Z-business_analyst-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/round-001.json",
-      "interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/decisions.json",
+      "interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/round-002.json",
       "open_question_ids": [],
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-089/20261213T112004Z-business_analyst-HX-BL-089/1363.png",
@@ -8402,14 +8402,18 @@
       ],
       "ui_preview_pending": true,
       "ui_preview_status": "previous_proposal_superseded",
-      "execution_state": "owner_answers_received",
+      "execution_state": "roster_rules_verified_passenger_policy_pending",
       "execution_gate": {
-        "status": "ready",
-        "kind": "specification",
-        "ref": "agent-work/handoffs/HX-BL-089-20261213T114417Z-answers.json"
+        "status": "waiting",
+        "kind": "owner_answer",
+        "ref": "agent-work/interviews/HX-BL-089/ROSTER/round-002.json",
+        "question_id": "ROSTER-Q05"
       },
-      "next_handoff_ref": "agent-work/handoffs/HX-BL-089-20261213T114417Z-answers.json",
-      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json"
+      "next_handoff_ref": "agent-work/handoffs/20261213T120901Z-business_analyst-HX-BL-089-business_analyst.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json",
+      "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F0.9.md",
+      "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F0.9.acceptance.json",
+      "spec_version": "F0.9"
     },
     {
       "task_id": "HX-BL-090",
