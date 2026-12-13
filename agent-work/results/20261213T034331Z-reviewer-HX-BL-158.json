@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-158",
+  "role": "reviewer",
+  "stage": "independent_pr554_panel_correction_recheck",
+  "run_id": "20261213T034331Z-reviewer-HX-BL-158",
+  "claim_ref": "agent-work/claims/20261213T034331Z-reviewer-HX-BL-158.json",
+  "branch": "feature/hx-bl-158-adjustable-panels",
+  "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
+  "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+  "launch_started_at": "2026-12-13T03:04:42Z",
+  "acquired_at": "2026-12-13T03:43:31Z",
+  "heartbeat_at": "2026-12-13T03:43:31Z",
+  "generation": 4052,
+  "status": "independent_changes_requested_effect_width",
+  "execution_running": false,
+  "programmer_slot": false,
+  "start_remaining_ms": 1271000,
+  "input_ref": "agent-work/handoffs/20261213T032431Z-programmer-HX-BL-158-reviewer.json",
+  "backlog_status": "спецификация",
+  "tree_sha": "c9860e921c70a5c85173c1bf9e0726d2bdd03118",
+  "pr_number": 554,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/554",
+  "merge_sha": "6f3f0ecd9be3d0344f325357c5f3f6519e70f0b4",
+  "check_run_id": 49061450828,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49061450828",
+  "check_browser_job_id": 150913759969,
+  "completed_at": "2026-12-13T03:48:13Z",
+  "result_ref": "agent-work/results/20261213T034331Z-reviewer-HX-BL-158.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-158/20261213T034331Z-reviewer-HX-BL-158/independent-recheck.md",
+  "handoff_ref": "agent-work/handoffs/20261213T034331Z-reviewer-HX-BL-158-programmer.json",
+  "summary": "Обе прежние регрессии исправлены и подтверждены, независимая повторная приёмка нашла блокер ширины виджета эффектов при правой панели.",
+  "blockers": [
+    {
+      "criterion": "PANEL-R03",
+      "observed": "При правой основной панели мастер не может расширить окно «Эффекты» клавиатурой или мышью. При 1363×936 ArrowLeft сохраняет 374 px, после сужения ArrowRight до 362 px перетаскивание не увеличивает ширину. Высота при жесте растёт 168→208 px.",
+      "expected": "Изменение ширины доступно на обеих сторонах, клавиатура и перетаскивание расширяют и сужают окно, ручка и содержимое остаются в пределах окна.",
+      "evidence": [
+        "effects-candidate.log",
+        "effects-base.log",
+        "candidate-effect-resize-right.png"
+      ],
+      "cause": "При привязке поповера слева x=16 формула bounds.right-16 в src/vttEffectResize.ts использует текущую ширину в качестве максимума."
+    }
+  ],
+  "next_step": "В том же PR #554 согласовать расчёт максимальной ширины, направление перетаскивания и положение ручки виджета «Эффекты» со стороной его закрепления. Проверить увеличение после сужения, обе стороны, клавиатуру и мышь, сохранность высоты и границ окна. Сохранить регрессии обелиска и календаря, дождаться Check нового SHA и повторить независимую приёмку.",
+  "release_authorized": false
+}
