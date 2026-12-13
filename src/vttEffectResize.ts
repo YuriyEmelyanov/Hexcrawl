@@ -3,11 +3,14 @@ export function bindVttEffectResize(handle: HTMLButtonElement) {
   const widget = panel.parentElement!;
   const listeners = new AbortController();
   const options = {signal:listeners.signal};
-  let drag: {id:number; x:number; y:number; width:number; height:number} | undefined;
+  let drag: {id:number; x:number; y:number; width:number; height:number; expandsRight:boolean} | undefined;
 
-  const resize = (width: number, height: number) => {
+  const expandsToRight = () => getComputedStyle(panel).getPropertyValue('--vtt-effect-expands-right').trim() === '1';
+
+  const resize = (width: number, height: number, expandsRight: boolean) => {
     const bounds = panel.getBoundingClientRect();
-    const maxWidth = Math.max(0, bounds.right - 16);
+    const availableWidth = expandsRight ? window.innerWidth - bounds.left : bounds.right;
+    const maxWidth = Math.max(0, availableWidth - 16);
     const maxHeight = Math.max(0, window.innerHeight - Math.max(0, bounds.top) - 16);
     const limit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
     widget.style.setProperty('--vtt-effect-width', limit(width, 208, maxWidth) + 'px');
@@ -17,21 +20,24 @@ export function bindVttEffectResize(handle: HTMLButtonElement) {
   handle.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     const {width, height} = panel.getBoundingClientRect();
-    drag = {id:event.pointerId, x:event.clientX, y:event.clientY, width, height};
+    drag = {id:event.pointerId, x:event.clientX, y:event.clientY, width, height, expandsRight:expandsToRight()};
     handle.setPointerCapture(event.pointerId);
   }, options);
   handle.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return;
-    resize(drag.width + drag.x - event.clientX, drag.height + event.clientY - drag.y);
+    const deltaX = event.clientX - drag.x;
+    resize(drag.width + (drag.expandsRight ? deltaX : -deltaX), drag.height + event.clientY - drag.y, drag.expandsRight);
   }, options);
   handle.addEventListener('lostpointercapture', () => { drag = undefined; }, options);
   handle.addEventListener('keydown', event => {
     const {width, height} = panel.getBoundingClientRect();
     const step = event.shiftKey ? 32 : 12;
-    if (event.key === 'ArrowLeft') resize(width + step, height);
-    else if (event.key === 'ArrowRight') resize(width - step, height);
-    else if (event.key === 'ArrowDown') resize(width, height + step);
-    else if (event.key === 'ArrowUp') resize(width, height - step);
+    const expandsRight = expandsToRight();
+    const horizontalStep = expandsRight ? step : -step;
+    if (event.key === 'ArrowLeft') resize(width - horizontalStep, height, expandsRight);
+    else if (event.key === 'ArrowRight') resize(width + horizontalStep, height, expandsRight);
+    else if (event.key === 'ArrowDown') resize(width, height + step, expandsRight);
+    else if (event.key === 'ArrowUp') resize(width, height - step, expandsRight);
     else return;
     event.preventDefault();
   }, options);
