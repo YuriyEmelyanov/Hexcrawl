@@ -113,6 +113,45 @@ async function verifyDateWithRightPanel(page) {
   await form.waitFor({state:'hidden'});
 }
 
+async function verifyEffectsResize(page) {
+  await page.getByRole('checkbox',{name:/эффекты|effects/i}).check();
+  const panelSettings = await showSettings(page);
+  const popover = page.locator('.vtt-effect-popover');
+  const handle = popover.locator('.vtt-effect-resize');
+  for (const side of ['left','right']) {
+    await panelSettings.locator('select').selectOption(side);
+    await page.locator('.vtt-effect-trigger').click();
+    const expandsRight = side === 'right';
+    const expandKey = expandsRight ? 'ArrowRight' : 'ArrowLeft';
+    const shrinkKey = expandsRight ? 'ArrowLeft' : 'ArrowRight';
+    await handle.press('ArrowDown');
+    const initial = await popover.boundingBox();
+    await handle.press(shrinkKey);
+    assert.ok((await popover.boundingBox()).width < initial.width, `Effects shrinks with the panel on the ${side}`);
+    await handle.press(expandKey);
+    assert.deepEqual(await popover.boundingBox(),initial);
+    const gripBox = await handle.boundingBox();
+    assert.ok(expandsRight ? gripBox.x > initial.x + initial.width / 2 : gripBox.x < initial.x + initial.width / 2);
+    const x = gripBox.x + gripBox.width / 2;
+    const y = gripBox.y + gripBox.height / 2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x + (expandsRight ? 70 : -70),y + 40,{steps:5});
+    await page.mouse.up();
+    const grown = await popover.boundingBox();
+    assert.ok(grown.width > initial.width && grown.height > initial.height);
+    assert.equal(expandsRight ? grown.x : grown.x + grown.width,expandsRight ? initial.x : initial.x + initial.width);
+    for (let step=0; step<40; step++) await handle.press('Shift+' + expandKey);
+    const limit = await popover.boundingBox();
+    assert.ok(limit.x >= 15 && limit.x + limit.width <= page.viewportSize().width - 15);
+    await handle.press('Shift+' + shrinkKey);
+    assert.ok((await popover.boundingBox()).width < limit.width);
+    await screenshot(page,`master-${side}-effects`);
+    await handle.press('Escape');
+    await popover.waitFor({state:'hidden'});
+  }
+}
+
 async function verifyNoOverlap(page) {
   return page.evaluate(() => {
     const controls = [...document.querySelectorAll('.workspace-map-overlay :is(.social-link,.language-toggle,.header-links-toggle,.vtt-preview-entry button,.vtt-calendar-widget)')]
@@ -188,6 +227,7 @@ try {
   await chooseVttStart(master);
   await tab(master,'settings');
   await verifyDateWithRightPanel(master);
+  await verifyEffectsResize(master);
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
   assert.ok(invite);
   await Promise.all([guest.goto(invite),other.goto(invite)]);

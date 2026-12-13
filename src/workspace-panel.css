@@ -54,6 +54,11 @@
   [data-workspace-panel][data-panel-side="right"] .vtt-map-widgets :is(.vtt-calendar-editor,.vtt-widget-popover,.vtt-effect-popover) {
     inset-inline-start:0; inset-inline-end:auto;
   }
+  [data-workspace-panel][data-panel-side="right"] .vtt-effect-popover { --vtt-effect-expands-right:1; }
+  [data-workspace-panel][data-panel-side="right"] .vtt-effect-popover .vtt-effect-resize {
+    margin-inline-start:auto; cursor:nwse-resize;
+  }
+  [data-workspace-panel][data-panel-side="right"] .vtt-effect-resize::before { transform:scaleX(-1); }
   [data-workspace-panel][data-panel-side="right"] .header-links.is-collapsed { transform:none; }
   [data-workspace-panel][data-panel-side="right"] .header-links.is-collapsed .header-links__actions { display:none; }
   [data-workspace-panel] > .workspace-panel-grip {
