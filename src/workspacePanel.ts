@@ -22,8 +22,8 @@ export function readWorkspacePanel(scope: string): Preferences {
 }
 
 export const workspacePanelLabels = {
-  ru:{size:'Размер панели',side:'Сторона панели',left:'Слева',right:'Справа',reset:'Сбросить расположение'},
-  en:{size:'Panel size',side:'Panel side',left:'Left',right:'Right',reset:'Reset panel layout'}
+  ru:{size:'Размер панели',drag:'Перетащите панель или нажмите Alt + ← / →',reset:'Сбросить расположение'},
+  en:{size:'Panel size',drag:'Drag panel or press Alt + ← / →',reset:'Reset panel layout'}
 };
 
 function mapAnchor(root: HTMLElement) {
@@ -51,7 +51,7 @@ function mapAnchor(root: HTMLElement) {
   };
 }
 
-export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initialScope: string) {
+export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initialScope: string, onDock: (side: Side) => void) {
   let scope = initialScope;
   let preferences = readWorkspacePanel(scope);
   const mobile = window.matchMedia(narrowScreen);
@@ -104,6 +104,84 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     if (pending !== undefined) resize(pending);
     pending = undefined;
   };
+  // The pane follows the pointer without changing map geometry until drop.
+  let drag: {id:number; x:number; origin:number; width:number; target:HTMLElement; active:boolean} | undefined;
+  let ignoreClick = false;
+  const dock = (side: Side) => {
+    if (preferences.side === side) return;
+    change({side});
+    onDock(side);
+    save();
+  };
+  const cancelDrag = () => {
+    if (!drag) return;
+    const {id,target} = drag;
+    drag = undefined;
+    delete root.dataset.dockTarget;
+    root.style.removeProperty('--panel-dx');
+    if (target.hasPointerCapture(id)) target.releasePointerCapture(id);
+  };
+  root.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || drag || resizing) return;
+    ignoreClick = false;
+    if (mobile.matches || preferences.collapsed || !(event.target instanceof Element)) return;
+    const target = event.target.closest<HTMLElement>('.side-panel-toggle') ??
+      (event.target.matches('.vtt-panel-header,.side-panel,.map-toolbar') ? event.target as HTMLElement : null);
+    const panel = root.querySelector<HTMLElement>('.side-panel');
+    if (!target || !panel) return;
+    const rect = panel.getBoundingClientRect();
+    // Leave the native scrollbar alone.
+    if (target === panel && event.clientX >= rect.left + panel.clientWidth) return;
+    drag = {target,id:event.pointerId,x:event.clientX,origin:rect.left,width:rect.width,active:false};
+    target.setPointerCapture(event.pointerId);
+  },{signal});
+  root.addEventListener('pointermove', event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const delta = event.clientX - drag.x;
+    if (!drag.active && Math.abs(delta) < 6) return;
+    drag.active = ignoreClick = true;
+    const box = root.getBoundingClientRect();
+    const left = Math.max(box.left,Math.min(box.right - drag.width,drag.origin + delta));
+    root.style.setProperty('--panel-dx', (left - drag.origin) + 'px');
+    const fraction = (event.clientX - box.left) / box.width;
+    if (fraction < .44) root.dataset.dockTarget = 'left';
+    else if (fraction > .56) root.dataset.dockTarget = 'right';
+    else root.dataset.dockTarget ??= preferences.side;
+  },{signal});
+  root.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
+    const side = root.dataset.dockTarget;
+    cancelDrag();
+    if (side === 'left' || side === 'right') dock(side);
+  },{signal});
+  for (const type of ['pointercancel','lostpointercapture'] as const) {
+    root.addEventListener(type, event => {
+      if (drag?.id === event.pointerId) cancelDrag();
+    },{signal});
+  }
+  root.addEventListener('click', event => {
+    if (!ignoreClick || event.detail === 0) return;
+    ignoreClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  },{signal,capture:true});
+  window.addEventListener('blur',cancelDrag,{signal});
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && drag) {
+      cancelDrag();
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (mobile.matches || preferences.collapsed || drag || !event.altKey ||
+        !(event.target instanceof Element) || !root.contains(event.target) ||
+        !event.target.matches('.side-panel-toggle,.workspace-panel-grip')) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      event.stopPropagation();
+      dock(event.key === 'ArrowLeft' ? 'left' : 'right');
+    }
+  },{signal,capture:true});
   handle.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     const bounds = measure();
@@ -138,6 +216,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     save();
   },{signal});
   window.addEventListener('resize',() => {
+    cancelDrag();
     // The media query and viewport geometry have already changed. Recover
     // the selected target even when it is now outside the visible map.
     const restore = mapAnchor(root);
@@ -148,6 +227,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
   return {
     setScope(next: string) {
       if (next !== scope) {
+        cancelDrag();
         scope = next;
         const restore = mapAnchor(root);
         preferences = readWorkspacePanel(scope);
@@ -156,10 +236,9 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
       }
       return {...preferences};
     },
-    setSide(side: Side) { change({side}); save(); },
     setCollapsed(collapsed: boolean) { preferences = {...preferences,collapsed}; save(); },
     reset() { change({...defaults,width:undefined,height:undefined}); save(); },
     anchor: () => mapAnchor(root),
-    disconnect() { listeners.abort(); if (frame) cancelAnimationFrame(frame); }
+    disconnect() { cancelDrag(); listeners.abort(); if (frame) cancelAnimationFrame(frame); }
   };
 }

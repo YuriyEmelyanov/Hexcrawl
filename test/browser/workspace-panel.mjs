@@ -53,6 +53,24 @@ async function screenshot(page, name) {
   await page.screenshot({path:join(dir,name+'.png')});
 }
 
+async function dragPanel(page, side, cancel = false, header = false) {
+  const box = await (header ? page.locator('.vtt-panel-header') : toggle(page)).boundingBox();
+  const x = box.x + box.width / 2;
+  const y = header ? box.y + 4 : box.y + box.height / 2;
+  const before = await root(page).getAttribute('data-panel-side');
+  const panelWidth = await width(page);
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(page.viewportSize().width * (side === 'right' ? .64 : .36),y,{steps:10});
+  assert.equal(await root(page).getAttribute('data-dock-target'),side);
+  if (cancel) { await screenshot(page,'drag-preview'); await page.keyboard.press('Escape'); }
+  await page.mouse.up();
+  assert.equal(await root(page).getAttribute('data-dock-target'),null);
+  assert.equal(await root(page).getAttribute('data-panel-side'),cancel ? before : side);
+  assert.equal(await toggle(page).getAttribute('aria-expanded'),'true');
+  assert.equal(await width(page),panelWidth);
+}
+
 async function verifySelectedAtResponsiveSizes(page) {
   const file = process.env.WORKSPACE_PANEL_ACCEPTANCE_MAP;
   const source = file ? JSON.parse(await readFile(file,'utf8')) : structuredClone(fixture);
@@ -74,7 +92,7 @@ async function verifySelectedAtResponsiveSizes(page) {
   const zoomed = await artwork.evaluate(svg => svg.style.transform);
   assert.notEqual(zoomed,initialScale,'the test uses a zoomed-in map');
   await grip(page).press('End');
-  await (await showSettings(page)).locator('select').selectOption('right');
+  await dragPanel(page,'right');
   await grip(page).press('Home');
   await grip(page).press('End');
   for (const [width,height] of [[1363,936],[1024,768],[390,844],[844,390]]) {
@@ -115,11 +133,11 @@ async function verifyDateWithRightPanel(page) {
 
 async function verifyEffectsResize(page) {
   await page.getByRole('checkbox',{name:/эффекты|effects/i}).check();
-  const panelSettings = await showSettings(page);
+
   const popover = page.locator('.vtt-effect-popover');
   const handle = popover.locator('.vtt-effect-resize');
   for (const side of ['left','right']) {
-    await panelSettings.locator('select').selectOption(side);
+    await dragPanel(page,side,false,true);
     await page.locator('.vtt-effect-trigger').click();
     const expandsRight = side === 'right';
     const expandKey = expandsRight ? 'ArrowRight' : 'ArrowLeft';
@@ -187,8 +205,12 @@ try {
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   const editorWidth = await width(master);
   const editorScale = await map(master).locator('.map-stage > svg').first().evaluate(svg => svg.style.transform);
-  const controls = await showSettings(master);
-  await controls.locator('select').selectOption('right');
+  await screenshot(master,'drag-start');
+  await dragPanel(master,'right',true);
+  await dragPanel(master,'right');
+  await screenshot(master,'drag-end');
+  await dragPanel(master,'left');
+  await toggle(master).press('Alt+ArrowRight');
   await grip(master).focus();
   await grip(master).press('ArrowRight');
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
@@ -221,7 +243,7 @@ try {
   await renewed.getByRole('button',{name:/^(Сбросить расположение|Reset panel layout)$/}).click();
   assert.equal(await root(master).getAttribute('data-panel-side'),'left');
   assert.ok(Math.abs(await width(master) - editorWidth) < 2);
-  await renewed.locator('select').selectOption('right');
+  await dragPanel(master,'right');
 
   await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
@@ -237,6 +259,9 @@ try {
   }
   assert.equal(await root(other).getAttribute('data-panel-side'),'left');
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
+  await dragPanel(other,'right');
+  await dragPanel(other,'left');
+  await screenshot(master,'master-docked');
   const before = await height(guest);
   const originalScale = await guest.locator('#map').evaluate(svg => svg.getScreenCTM().a);
   const touch = await guest.context().newCDPSession(guest);

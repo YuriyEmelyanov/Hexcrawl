@@ -61,7 +61,10 @@ function createPlayerTabs() {
   grip.setAttribute('aria-controls',sidebar.id);
   grip.setAttribute('aria-label',labels.size);
   room.prepend(grip);
-  const layout = bindWorkspacePanel(room,grip,'guest');
+  const layout = bindWorkspacePanel(room,grip,'guest', side => {
+    panelSide = side;
+    desktopArrow.textContent = side === 'left' ? '‹' : '›';
+  });
   let panelSide = 'left';
   function setCollapsed(value, persist = true) {
     const restore = layout.anchor();
@@ -72,7 +75,8 @@ function createPlayerTabs() {
     collapse.setAttribute('aria-expanded', String(!value));
     const label = value ? 'Развернуть панель' : 'Свернуть панель';
     collapse.setAttribute('aria-label', label);
-    collapse.title = label;
+    collapse.title = label + ' · ' + labels.drag;
+    collapse.setAttribute('aria-keyshortcuts','Alt+ArrowLeft Alt+ArrowRight');
     desktopArrow.textContent = value === (panelSide === 'left') ? '›' : '‹';
     mobileArrow.textContent = value ? '⌃' : '⌄';
     restore();
@@ -83,31 +87,18 @@ function createPlayerTabs() {
   preferences.className = 'workspace-panel-settings control-block';
   const preferencesTitle = document.createElement('summary');
   preferencesTitle.textContent = labels.size;
-  const sideLabel = document.createElement('label');
-  sideLabel.className = 'workspace-panel-side';
-  sideLabel.textContent = labels.side;
-  const side = document.createElement('select');
-  side.append(new Option(labels.left,'left'),new Option(labels.right,'right'));
-  sideLabel.append(side);
   const reset = document.createElement('button');
   reset.type = 'button';
   reset.className = 'secondary';
   reset.textContent = labels.reset;
-  preferences.append(preferencesTitle,sideLabel,reset);
-  side.addEventListener('change', () => {
-    panelSide = side.value === 'right' ? 'right' : 'left';
-    layout.setSide(panelSide);
-    setCollapsed(false,false);
-  });
+  preferences.append(preferencesTitle,reset);
   reset.addEventListener('click', () => {
     layout.reset();
     panelSide = 'left';
-    side.value = panelSide;
     setCollapsed(false,false);
   });
   function applyPreferences(value) {
     panelSide = value.side;
-    side.value = panelSide;
     setCollapsed(value.collapsed,false);
   }
   applyPreferences(readWorkspacePanel('guest'));

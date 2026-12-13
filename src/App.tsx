@@ -12414,7 +12414,7 @@ export function App() {
   const panelLabels = workspacePanelLabels[language];
   useLayoutEffect(() => {
     if (!workspaceRoot.current || !workspaceGrip.current) return;
-    const binding = bindWorkspacePanel(workspaceRoot.current,workspaceGrip.current,'author');
+    const binding = bindWorkspacePanel(workspaceRoot.current,workspaceGrip.current,'author',setWorkspaceSide);
     workspacePanel.current = binding;
     return () => {binding.disconnect(); workspacePanel.current = undefined;};
   }, []);
@@ -16193,7 +16193,8 @@ export function App() {
       aria-expanded={!isSidePanelCollapsed}
       aria-controls="side-panel-controls side-panel-info"
       aria-label={sidePanelToggleLabel}
-      title={sidePanelToggleLabel}
+      title={sidePanelToggleLabel + ' · ' + panelLabels.drag}
+      aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
     >
       <span className="side-panel-toggle__desktop" aria-hidden="true">{isSidePanelCollapsed === (workspaceSide === 'left') ? '›' : '‹'}</span>
       <span className="side-panel-toggle__mobile" aria-hidden="true">{isSidePanelCollapsed ? '⌃' : '⌄'}</span>
@@ -16203,17 +16204,6 @@ export function App() {
   const workspaceSettings = (
     <details className="workspace-panel-settings control-block" data-workspace-controls>
       <summary>{panelLabels.size}</summary>
-      <label className="workspace-panel-side">
-        {panelLabels.side}
-        <select value={workspaceSide} onChange={event => {
-          const side = event.currentTarget.value === 'right' ? 'right' : 'left';
-          workspacePanel.current?.setSide(side);
-          setWorkspaceSide(side);
-        }}>
-          <option value="left">{panelLabels.left}</option>
-          <option value="right">{panelLabels.right}</option>
-        </select>
-      </label>
       <button type="button" className="secondary" onClick={() => {
         restorePanelAnchor.current = isSidePanelCollapsed ? workspacePanel.current?.anchor() : undefined;
         workspacePanel.current?.reset();
@@ -16688,7 +16678,6 @@ export function App() {
             {showVttPanelTabs && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
             {vttControls}
             <div style={{display: vttPlay ? 'none' : 'contents'}}>
-            {workspaceSettings}
             {regions.length === 0 ? (
               <div className="info-block info-block--prompt map-toolbar__prompt" role="status">{t.startPrompt}</div>
             ) : regions.length <= 2 && candidateHexes.length > 0 ? (
@@ -17183,6 +17172,7 @@ export function App() {
               </div>}
 
             </section>
+            {!vttPlay && workspaceSettings}
             </div>
           </aside>
           </div>
