@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T12:56:45Z",
+  "updated_at": "2026-12-13T12:58:58Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8713,7 +8713,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T12:56:45Z",
+      "updated_at": "2026-12-13T12:58:58Z",
       "requirements": [
         "Открытое и скрытое содержание, выборочное раскрытие игрокам и сохранение состояния места.",
         "В составе карточек мест исправить HX-FB-034. Сохранить права закрытых описаний при переносе POI и частичном восстановлении JSON."
@@ -8722,8 +8722,8 @@
         "Открыть часть сведений, проверить вид игрока до и после переподключения.",
         "В Classic и Crows проверить перенос POI, оба способа восстановления JSON, повторный вход игрока и свежую гостевую выгрузку по PLACE-AC13, PLACE-AC15 и PLACE-AC16."
       ],
-      "next_role": "programmer",
-      "next_step": "Сверить актуальный main и свободный общий приватный стенд. Выложить точную независимо принятую сборку PR #553 и передать её владельцу.",
+      "next_role": "owner",
+      "next_step": "Принять на приватном стенде версию 70 PR #553. Слияние в main и публичный выпуск требуют отдельного разрешения на этот SHA.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8740,22 +8740,22 @@
       "reserve_draft_version": "R12",
       "reserve_material_input_ref": "agent-work/evidence/HX-BL-085/20261207T152503Z-reviewer-HX-BL-085/verification.json",
       "reserve_updated_at": "2026-12-10T02:59:55Z",
-      "latest_result_ref": "agent-work/results/20261213T125004Z-reviewer-HX-BL-093.json",
-      "last_result_ref": "agent-work/results/20261213T125004Z-reviewer-HX-BL-093.json",
+      "latest_result_ref": "agent-work/results/20261213T125722Z-programmer-HX-BL-093.json",
+      "last_result_ref": "agent-work/results/20261213T125722Z-programmer-HX-BL-093.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-PLACE-round-3.json",
       "feedback_id": "HX-FB-034",
-      "next_handoff_ref": "agent-work/handoffs/20261213T125004Z-reviewer-HX-BL-093-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261213T125722Z-programmer-HX-BL-093-owner.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-093-PLACE-owner-clarification.md",
       "draft_spec_version": "F1.1 draft",
       "open_question_ids": [],
       "current_interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-003.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/layout-980.jpg",
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "independently_accepted_exact_pr553",
+      "execution_state": "awaiting_owner_private_acceptance",
       "execution_gate": {
-        "status": "ready",
-        "kind": "private_stand",
-        "ref": "agent-work/handoffs/20261213T125004Z-reviewer-HX-BL-093-programmer.json"
+        "status": "waiting",
+        "kind": "owner_private_acceptance",
+        "ref": "agent-work/handoffs/20261213T125722Z-programmer-HX-BL-093-owner.json"
       },
       "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1.md",
       "final_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1.md",
@@ -8779,8 +8779,11 @@
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49109821868",
       "check_attempt": 1,
       "check_browser_job_id": 151066753161,
-      "private_stand_status": "ready",
-      "interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-002.json"
+      "private_stand_status": "awaiting_owner_private_acceptance",
+      "interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-002.json",
+      "stand_version": 70,
+      "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "stand_evidence_ref": "agent-work/evidence/HX-BL-093/20261213T125722Z-programmer-HX-BL-093/private-stand.json"
     },
     {
       "task_id": "HX-BL-094",
