@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-093",
+  "stage_id": "PLACE",
+  "round_id": "round-003",
+  "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1-draft.md",
+  "draft_spec_version": "F1.1 draft",
+  "trigger": "Обнаружено единое поле текста без разделов",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-13-PLACE-Q04.json"
+  ],
+  "questions": [
+    {
+      "question_id": "PLACE-Q05",
+      "topic": "Новая авторская карточка",
+      "requirement_refs": [
+        "PLACE-R04",
+        "PLACE-AC17"
+      ],
+      "exact_choice": "Кто видит новую запись, написанную мастером в кампании?",
+      "significance": "В текущей записи только один текст. Автоматическая публикация может открыть секрет.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "База открыта. Новые авторские записи закрыты до открытия мастером."
+        },
+        {
+          "id": "B",
+          "effect": "База открыта. У новых авторских записей виден основной текст, секреты вводятся отдельно."
+        }
+      ],
+      "recommendation": "A",
+      "rationale": "Сохранение защиты авторских материалов и автоматическое открытие базы.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "open_question_ids": [
+    "PLACE-Q05"
+  ],
+  "new_question_ids": [
+    "PLACE-Q05"
+  ],
+  "owner_answers": [],
+  "interpretation": null,
+  "status": "prepared_for_work_chat",
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "recorded_at": "2026-12-13T11:23:18Z",
+  "next_role": "programmer",
+  "next_step": "В существующем #553 объединить main 7b5569a, сохранить обе проверки и права при смене профиля, добавить проверку отсутствия привязки в гостевых данных. Доступ авторского текста ждёт PLACE-Q05. Не передавать на стенд до полного AC17.",
+  "automation_health": {
+    "is_enabled": true,
+    "status": "active"
+  }
+}
