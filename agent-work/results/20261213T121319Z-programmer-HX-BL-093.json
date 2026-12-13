@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-093",
+  "role": "programmer",
+  "stage": "implement_compendium_guest_access",
+  "run_id": "20261213T121319Z-programmer-HX-BL-093",
+  "claim_ref": "agent-work/claims/20261213T121319Z-programmer-HX-BL-093.json",
+  "branch": "feature/hx-bl-093-place-cards",
+  "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
+  "head_sha": "6a7e45cbdfe5b222a16966fe810bc199f2b7720c",
+  "launch_started_at": "2026-12-13T12:03:33Z",
+  "acquired_at": "2026-12-13T12:13:19Z",
+  "heartbeat_at": "2026-12-13T12:13:19Z",
+  "generation": 4085,
+  "status": "compendium_implemented_check_passed",
+  "execution_running": false,
+  "programmer_slot": true,
+  "start_remaining_ms": 3014000,
+  "input_ref": "agent-work/handoffs/20261213T121136Z-business_analyst-HX-BL-093-programmer.json",
+  "approvals_blob": "b50ab556415559505e8406f9288103b078613d71",
+  "claim_commit": "0976a49de910ac9c87db9674b0207d396034d81f",
+  "pr_number": 553,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/553",
+  "tree_sha": "d336ca95e861d104c3691ced5cdec7de3a23f11f",
+  "merge_sha": "d3e354d5ae27800cc6ec7e7a73f314abb2413ecf",
+  "check_run_id": 49109821868,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49109821868",
+  "check_browser_job_id": 151066753161,
+  "previous_check": {
+    "run": {
+      "id": 49108522102,
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 151062658052,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "current": [],
+        "failures": []
+      },
+      {
+        "id": 151062658271,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "failure",
+        "current": [],
+        "failures": [
+          "Verify static VTT with two players"
+        ]
+      },
+      {
+        "id": 151062658375,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "current": [],
+        "failures": []
+      },
+      {
+        "id": 151062659788,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "ci": {
+    "run": {
+      "id": 49109821868,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "jobs": [
+      {
+        "id": 151066752934,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "current": [],
+        "failures": []
+      },
+      {
+        "id": 151066753161,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "current": [],
+        "failures": []
+      },
+      {
+        "id": 151066753175,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "current": [],
+        "failures": []
+      },
+      {
+        "id": 151066754275,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "local_node_tests": 617,
+  "completed_at": "2026-12-13T12:49:06Z",
+  "result_ref": "agent-work/results/20261213T121319Z-programmer-HX-BL-093.json",
+  "handoff_ref": "agent-work/handoffs/20261213T121319Z-programmer-HX-BL-093-reviewer.json",
+  "evidence_prefix": "agent-work/evidence/HX-BL-093/20261213T121319Z-programmer-HX-BL-093/",
+  "summary": "Реализованы права чтения компендиума и отзыв доступа, Check точной сборки PR #553 прошёл.",
+  "next_step": "Независимо проверить на точном merge PR #553 все применимые сценарии F1.1. Особое внимание PLACE-AC17, отдельному показу разделов, отзыву при открытом чтении, обычному импорту, свежей выдаче и отсутствию привязок в гостевых данных. При успехе передать на приватный стенд.",
+  "release_authorized": false
+}
