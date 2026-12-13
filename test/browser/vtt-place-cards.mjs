@@ -159,6 +159,41 @@ try {
       await section.getByLabel(/^(Текст|Text)$/).fill(sectionText);
       await cardForm.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
       await master.locator('[data-vtt-reference-card]').getByRole('heading',{name:cardTitle}).waitFor();
+      // Start in the GM library before any association with a map marker.
+      const detail = master.locator('[data-vtt-reference-card]');
+      const second = (await other.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
+      assert.notEqual(recipient,second);
+      for (const page of [guest,other]) await tab(page,'reference');
+      const body = detail.locator('[data-vtt-reference-reading]');
+      const part = detail.locator('[data-vtt-reference-section-reading]');
+      async function grant(field,name,eye) {
+        const menu = detail.locator('[data-reference-audience^="'+field+'"]');
+        await menu.click();
+        await detail.getByRole('checkbox',{name,exact:true}).click();
+        await eye.and(detail.locator('[aria-pressed=true]:enabled')).waitFor();
+        await menu.click();
+      }
+      await grant('body',recipient,body);
+      const firstPanel = guest.locator('#vtt-panel-reference');
+      const secondPanel = other.locator('#vtt-panel-reference');
+      await firstPanel.getByText(cardTitle,{exact:true}).click();
+      await firstPanel.getByText(cardText,{exact:true}).waitFor();
+      await grant('section-',second,part);
+      await secondPanel.getByText(sectionTitle,{exact:true}).click();
+      await secondPanel.getByText(sectionText,{exact:true}).waitFor();
+      assert.equal(await firstPanel.getByText(sectionText,{exact:true}).count(),0);
+      assert.equal(await secondPanel.getByText(cardTitle,{exact:true}).count(),0);
+      assert.equal(await secondPanel.getByText(cardText,{exact:true}).count(),0);
+      if (process.env.VTT_PLACE_EVIDENCE) {
+        await mkdir(process.env.VTT_PLACE_EVIDENCE,{recursive:true});
+        await detail.scrollIntoViewIfNeeded();
+        for (const [label,page] of Object.entries({master,guest,other}))
+          await page.screenshot({path:join(process.env.VTT_PLACE_EVIDENCE,mode+'-'+label+'.png')});
+      }
+      await body.click();
+      await firstPanel.getByText(cardTitle,{exact:true}).waitFor({state:'detached'});
+      await part.click();
+      await secondPanel.getByText(sectionText,{exact:true}).waitFor({state:'detached'});
       const source = master.locator('[data-vtt-reference-card] h3');
       await source.scrollIntoViewIfNeeded();
       const bounds = await master.locator('[data-engraved-poi="2,0"] circle').first().boundingBox();

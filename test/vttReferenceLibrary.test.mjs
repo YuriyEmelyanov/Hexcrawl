@@ -199,3 +199,14 @@ test('REF-AC05/11/13: typed table links resolve by remap or unique normalized na
   const exported = exportReferenceTables(renamed);
   assert.equal(exported.tables.at(-1).rows[1].tableLink.title, 'Новое название');
 });
+
+test('Compendium readers are independent for body and section, private by default and revocable', () => {
+  const section = {id:'s',title:'Secret',text:'Clue'};
+  const data = card({readerIds:['a'], sections:[{...section, readerIds:['b']}]});
+  const lib = readReferenceLibrary(structuredClone(saveCard(emptyReferenceLibrary(),data)));
+  assert.deepEqual(projectReferenceReading(lib,'a'), [{id:data.id,title:data.title,text:data.text}]);
+  assert.deepEqual(projectReferenceReading(lib,'b'), [section]);
+  for (const id of [undefined,'c']) assert.deepEqual(projectReferenceReading(lib,id), []);
+  assert.deepEqual(projectReferenceReading(saveCard(lib,card({sections:[section]})),'a'), []);
+  assert.throws(() => saveCard(lib,card({readerIds:'a'})),errorCode('invalid-card'));
+});

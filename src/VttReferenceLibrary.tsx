@@ -1,4 +1,5 @@
-import {cardDrag,CardSearch} from './VttPlaceFields';
+import type {HeroPlayer} from './vttHeroAccess';
+import {FieldAccess,cardDrag,CardSearch} from './VttPlaceFields';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {exportReferenceTables, getReferenceTableCandidates, readReferenceTablesFile, ReferenceLibraryError, validateReferenceTable,
   type ReferenceAction, type ReferenceCard, type ReferenceLibrary, type ReferenceResult, type ReferenceRow, type ReferenceTable,
@@ -27,9 +28,8 @@ const referenceLabels = {
     unavailableFile: 'Файл таблиц повреждён или имеет неподдерживаемый формат.',
     operationError: 'Не удалось сохранить изменение. Проверьте данные и повторите.',
     cardConflict: 'Карточка изменилась в другой вкладке. Ваш черновик сохранён в форме.',
-    baseCompendium: 'Базовый компендиум', shareReading: 'Открыть текст игрокам', closeReading: 'Скрыть текст от игроков',
+    baseCompendium: 'Базовый компендиум',
     section: 'Раздел', newSection: 'Добавить раздел', removeSection: 'Удалить раздел',
-    shareSection: 'Открыть раздел игрокам', closeSection: 'Скрыть раздел от игроков',
     conflict: 'Конфликт строк', invalidTable: 'Проверьте грани кубиков, строки и веса.',
   },
   en: {
@@ -52,9 +52,8 @@ const referenceLabels = {
     unavailableFile: 'The table file is invalid or its format is unsupported.',
     operationError: 'Unable to save the change. Check the data and try again.',
     cardConflict: 'The card changed in another tab. Your draft is still in the form.',
-    baseCompendium: 'Base compendium', shareReading: 'Open text to players', closeReading: 'Hide text from players',
+    baseCompendium: 'Base compendium',
     section: 'Section', newSection: 'Add section', removeSection: 'Delete section',
-    shareSection: 'Open section to players', closeSection: 'Hide section from players',
     conflict: 'Conflicting entries', invalidTable: 'Check the dice, entries and weights.',
   },
 };
@@ -64,6 +63,7 @@ type Roll = Extract<ReferenceAction, {kind: 'reference-roll'}>;
 type BindingSource = Extract<ReferenceAction, {kind: 'reference-bind-table'}>['source'];
 type TableLink = NonNullable<ReferenceCard['tableLink']>;
 type ReferenceProps = {
+  players?: HeroPlayer[];
   language: keyof typeof referenceLabels;
   library: ReferenceLibrary;
   disabled?: boolean;
@@ -461,7 +461,15 @@ function ReferenceLastResult({result, card, t, disabled, openCard, publish, tabl
   </section>;
 }
 
-export function VttReferenceLibrary({language, library, onAction, disabled = false, download, requestedCard}: ReferenceProps) {
+function audience(ids: string[] = [], open: boolean, id?: string) {
+  if (!id) return {readable:open, readerIds:[]};
+  const next = new Set(ids);
+  if (open) next.add(id);
+  else next.delete(id);
+  return {readable:false, readerIds:[...next]};
+}
+
+export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard}: ReferenceProps) {
   const t = referenceLabels[language];
   const [selectedId, selectTable] = useState('');
   const [tableForm, setTableForm] = useState<ReferenceTable | 'new'>();
@@ -643,18 +651,19 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
           return ok;
         }}/> : card && <section className="vtt-reference-panel" data-vtt-reference-card>
           <h3 {...cardDrag(card.id,locked)} ref={detailTitle} tabIndex={-1}>{card.title}</h3>
-          <p className="vtt-reference-status">{t[card.type]}</p>
+          <FieldAccess reference field="body" label={t.text} ru={language==='ru'} players={players}
+            disabled={locked} all={!!card.readable} ids={card.readerIds ?? []}
+            change={(open,id) => action({kind:'reference-save-card', expectedCard:card,
+              card:{...card,...audience(card.readerIds,open,id)}})}/>
           <p className="vtt-reference-text">{card.text}</p>
-          <button type="button" className="secondary" disabled={locked} data-vtt-reference-reading
-            onClick={() => action({kind:'reference-save-card', card:{...card, readable:!card.readable}, expectedCard:card})}
-          >{card.readable ? t.closeReading : t.shareReading}</button>
           {card.sections?.map(section => <section key={section.id} className="vtt-reference-panel">
-            <h4>{section.title}</h4>
+            <FieldAccess reference field={'section-'+section.id} label={section.title} ru={language==='ru'}
+              players={players} disabled={locked} all={!!section.readable} ids={section.readerIds ?? []}
+              change={(open,id) => action({kind:'reference-save-card', expectedCard:card, card:{...card,
+                sections:card.sections?.map(item => item.id === section.id
+                  ? {...item,...audience(item.readerIds,open,id)} : item)
+              }})}/>
             <p className="vtt-reference-text">{section.text}</p>
-            <button type="button" className="secondary" disabled={locked} data-vtt-reference-section-reading
-              onClick={() => action({kind:'reference-save-card', expectedCard:card, card:{...card,
-                sections:card.sections?.map(item => item.id === section.id ? {...item, readable:!item.readable} : item)
-              }})}>{section.readable ? t.closeSection : t.shareSection}</button>
           </section>)}
           <div className="vtt-reference-actions">
             <button type="button" className="secondary" onClick={closeCard}>{t.back}</button>

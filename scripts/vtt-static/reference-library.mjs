@@ -56,6 +56,17 @@ function readTableLink(value) {
   return {...(value.id && {id: value.id}), ...(value.title && {title: normalTitle(value.title)})};
 }
 
+function readAudience({readable, readerIds}) {
+  assert(readerIds === undefined || (Array.isArray(readerIds) && readerIds.every(idOf)),
+    'invalid-card', 'Invalid reader list');
+  if (readable) return {readable:true};
+  return readerIds?.length ? {readerIds:[...new Set(readerIds)]} : {};
+}
+
+function withoutReaders({readerIds, sections, ...card}) {
+  return {...card, ...(sections && {sections:sections.map(({readerIds, ...section}) => section)})};
+}
+
 function readCard(value) {
   assert(record(value) && idOf(value.id) && cardTypes.has(value.type) && titleOf(value.title) &&
     typeof value.text === 'string' && (value.public === undefined || typeof value.public === 'boolean') &&
@@ -67,20 +78,21 @@ function readCard(value) {
       (section.readable === undefined || typeof section.readable === 'boolean'),
     'invalid-card', 'Set a section title and text');
     return {id:section.id, title:normalTitle(section.title), text:section.text,
-      ...(section.readable === true && {readable:true})};
+      ...readAudience(section)};
   });
   assertDistinct(sections, 'duplicate-section');
   const tableLink = readTableLink(value.tableLink);
   return {id: value.id, type: value.type, title: normalTitle(value.title), text: value.text, public: value.public === true,
-    ...(value.readable === true && {readable:true}), ...(sections.length && {sections}),
+    ...readAudience(value), ...(sections.length && {sections}),
     ...(tableLink && {tableLink})};
 }
 
-export function projectReferenceReading(library) {
+export function projectReferenceReading(library, playerId) {
+  const allows = part => part.readable === true || Boolean(playerId && part.readerIds?.includes(playerId));
   return (library?.cards ?? []).flatMap(card => {
-    const sections = (card.sections ?? []).filter(section => section.readable === true)
+    const sections = (card.sections ?? []).filter(allows)
       .map(({id, title, text}) => ({id, title, text}));
-    if (card.readable !== true) return sections;
+    if (!allows(card)) return sections;
     return [{id:card.id, title:card.title, text:card.text, ...(sections.length && {sections})}];
   });
 }
@@ -246,7 +258,7 @@ export function exportReferenceTables(library, cardIds = []) {
   const requested = new Set(cardIds);
   const linked = new Set(library.tables.flatMap(table => table.rows.map(row => row.cardId).filter(Boolean)));
   const cards = library.cards.filter(card => requested.has(card.id) && linked.has(card.id))
-    .map(card => linkTitleOf(library.tables, card));
+    .map(card => linkTitleOf(library.tables, withoutReaders(card)));
   const tables = library.tables.map(table => ({...table, rows: table.rows.map(row => linkTitleOf(library.tables, row))}));
   // A file is a value independent of the currently open campaign.
   return structuredClone({schema: REFERENCE_TABLE_FILE_SCHEMA, version: 1, cards, tables});
@@ -291,7 +303,7 @@ export function importReferenceTables(library, file, {makeId = uuid} = {}) {
   const cardIds = newIds(incomingCards, library.cards, makeId);
   const tableHeaders = incomingTables.map(table => ({...table, id:tableIds.get(table.id), version:1}));
   const candidates = {tables:[...library.tables, ...tableHeaders]};
-  const cards = incomingCards.map(({readable, sections, ...card}) => bindImportedLink({
+  const cards = incomingCards.map(withoutReaders).map(({readable, sections, ...card}) => bindImportedLink({
     ...card, id:cardIds.get(card.id),
     ...(sections && {sections:sections.map(({readable: _reading, ...section}) => section)})
   }, tableIds, candidates));

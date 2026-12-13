@@ -457,7 +457,7 @@ export function roomView(room, master, linkOrigin, playerId) {
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
   }
   const weather = room.weather?.enabled ? room.weather.current : null;
-  const referenceReading = projectReferenceReading(room.referenceLibrary);
+  const referenceReading = projectReferenceReading(room.referenceLibrary, playerId);
   return {...view, ...(referenceReading.length && {referenceReading}),
     ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format})})};
 }

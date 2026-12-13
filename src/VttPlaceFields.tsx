@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import type {HeroPlayer} from './vttHeroAccess';
 
-export function FieldAccess({field,label,all,ids,players,disabled,ru,change}:{
-  field:string; label:string; all:boolean; ids:string[]; players:HeroPlayer[]; disabled:boolean; ru:boolean;
+export function FieldAccess({field,label,all,ids,players,disabled,ru,change,reference=false}:{
+  reference?:boolean; field:string; label:string; all:boolean; ids:string[]; players:HeroPlayer[]; disabled:boolean; ru:boolean;
   change:(open:boolean,playerId?:string)=>void;
 }) {
   const [expanded,setExpanded] = useState(false);
@@ -13,11 +13,14 @@ export function FieldAccess({field,label,all,ids,players,disabled,ru,change}:{
   return <div className="place-access" onKeyDown={e=>{if(e.key==='Escape')setExpanded(false);}}>
     <div className="place-row">
       <strong>{label}</strong>
-      {players.length && !all ? <button type="button" className="place-audience" data-vtt-point-audience={field}
+      {players.length && !all ? <button type="button" className="place-audience" data-vtt-point-audience={reference ? undefined : field}
+        data-reference-audience={reference ? field : undefined} aria-label={label+' · '+audience}
         aria-expanded={expanded} disabled={disabled} onClick={()=>setExpanded(!expanded)}>
         {audience} <span aria-hidden>⌄</span>
       </button> : <small>{audience}</small>}
-      <button type="button" className="place-eye" data-vtt-point-field={field} aria-pressed={visible}
+      <button type="button" className="place-eye" data-vtt-point-field={reference ? undefined : field}
+        data-vtt-reference-reading={reference && field==='body' ? true : undefined}
+        data-vtt-reference-section-reading={reference && field!=='body' ? true : undefined} aria-pressed={visible}
         title={action} aria-label={label+' · '+action} disabled={disabled}
         onClick={()=>{setExpanded(false);change(!visible);}}>
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
