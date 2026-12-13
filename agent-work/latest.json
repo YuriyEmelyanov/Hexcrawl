@@ -24834,46 +24834,15 @@
     "next_handoff_ref": "agent-work/handoffs/20261206T103314Z-reviewer-HX-BL-079-programmer.json"
   },
   "team_last_stage": {
-    "schema_version": 1,
     "task_id": "HX-BL-088",
-    "role": "business_analyst",
-    "stage": "specification",
-    "branch": "agent-operations",
-    "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
-    "launch_started_at": "2026-12-13T11:15:59Z",
-    "acquired_at": "2026-12-13T11:47:18Z",
-    "heartbeat_at": "2026-12-13T11:47:18Z",
-    "run_id": "20261213T114718Z-business_analyst-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261213T114718Z-business_analyst-HX-BL-088.json",
-    "generation": 4077,
-    "status": "specification_ready",
-    "execution_running": false,
-    "programmer_slot": false,
-    "queue": {
-      "ready_routes": [
-        "HX-BL-088 business_analyst",
-        "HX-BL-089 business_analyst",
-        "HX-BL-093 business_analyst",
-        "HX-BL-159 programmer"
-      ],
-      "selected": "HX-BL-088",
-      "skipped": []
-    },
-    "completed_at": "2026-12-13T11:50:28Z",
-    "next_role": "programmer",
-    "next_handoff_ref": "agent-work/handoffs/20261213T114718Z-business_analyst-HX-BL-088-programmer.json",
-    "next_step": "Сверить источник PT3, автоматизировать извлечение и проверку 36 предысторий по парам d6, реализовать F1.0 одним PR.",
-    "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
-    "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
-    "result_ref": "agent-work/results/20261213T114718Z-business_analyst-HX-BL-088.json",
-    "release_authorized": false,
-    "ui_preview_refs": [
-      "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/begin-88-1363.png",
-      "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/result-88-1363.png",
-      "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/begin-88-390.png",
-      "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/result-88-390.png"
-    ],
-    "owner_decision_ref": "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json"
+    "role": "programmer",
+    "stage": "verify_source_and_implement",
+    "run_id": "20261213T120524Z-programmer-HX-BL-088",
+    "status": "pt3_source_verified_distribution_route_pending",
+    "completed_at": "2026-12-13T12:08:08Z",
+    "result_ref": "agent-work/results/20261213T120524Z-programmer-HX-BL-088.json",
+    "next_role": "business_analyst",
+    "next_step": "Продолжить HX-BL-088 после подтверждения условий использования данных PT3 для встроенного набора либо после решения владельца о подключении совместимого каталога кампании. Сохранить одно нажатие для создания героя. Проверить выдачу и восстановление на точной ветке, затем открыть один draft PR для Check."
   },
   "private_acceptance_site": {
     "task_id": "HX-BL-068",
@@ -25241,25 +25210,7 @@
       "browser"
     ]
   },
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-088",
-    "role": "programmer",
-    "stage": "verify_source_and_implement",
-    "run_id": "20261213T120524Z-programmer-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261213T120524Z-programmer-HX-BL-088.json",
-    "branch": "feature/hx-bl-088-crows-hero",
-    "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
-    "launch_started_at": "2026-12-13T12:03:33Z",
-    "acquired_at": "2026-12-13T12:05:24Z",
-    "heartbeat_at": "2026-12-13T12:05:24Z",
-    "generation": 4079,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "start_remaining_ms": 3489000,
-    "input_ref": "agent-work/handoffs/20261213T114718Z-business_analyst-HX-BL-088-programmer.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
