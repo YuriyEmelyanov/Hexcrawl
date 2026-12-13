@@ -60,6 +60,7 @@ function createPlayerTabs() {
   grip.setAttribute('role','separator');
   grip.setAttribute('aria-controls',sidebar.id);
   grip.setAttribute('aria-label',labels.size);
+  grip.title = labels.restore;
   room.prepend(grip);
   const layout = bindWorkspacePanel(room,grip,'guest', side => {
     panelSide = side;
@@ -75,28 +76,13 @@ function createPlayerTabs() {
     collapse.setAttribute('aria-expanded', String(!value));
     const label = value ? 'Развернуть панель' : 'Свернуть панель';
     collapse.setAttribute('aria-label', label);
-    collapse.title = label + ' · ' + labels.drag;
-    collapse.setAttribute('aria-keyshortcuts','Alt+ArrowLeft Alt+ArrowRight');
+    collapse.title = value ? label : label + ' · ' + labels.drag;
     desktopArrow.textContent = value === (panelSide === 'left') ? '›' : '‹';
     mobileArrow.textContent = value ? '⌃' : '⌄';
     restore();
   }
   collapse.addEventListener('click', () => setCollapsed(!room.classList.contains('is-panel-collapsed')));
 
-  const preferences = document.createElement('details');
-  preferences.className = 'workspace-panel-settings control-block';
-  const preferencesTitle = document.createElement('summary');
-  preferencesTitle.textContent = labels.size;
-  const reset = document.createElement('button');
-  reset.type = 'button';
-  reset.className = 'secondary';
-  reset.textContent = labels.reset;
-  preferences.append(preferencesTitle,reset);
-  reset.addEventListener('click', () => {
-    layout.reset();
-    panelSide = 'left';
-    setCollapsed(false,false);
-  });
   function applyPreferences(value) {
     panelSide = value.side;
     setCollapsed(value.collapsed,false);
@@ -128,7 +114,7 @@ function createPlayerTabs() {
     hexcrawl: [movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
     chat: [],
     characters: [heroes],
-    settings: [preferences,controls.querySelector('#player-archive-actions')],
+    settings: [controls.querySelector('#player-archive-actions')],
   };
   header.append(collapse, list, diceToggle);
   room.prepend(header);

@@ -16193,24 +16193,12 @@ export function App() {
       aria-expanded={!isSidePanelCollapsed}
       aria-controls="side-panel-controls side-panel-info"
       aria-label={sidePanelToggleLabel}
-      title={sidePanelToggleLabel + ' · ' + panelLabels.drag}
-      aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+      title={isSidePanelCollapsed ? sidePanelToggleLabel : sidePanelToggleLabel + ' · ' + panelLabels.drag}
     >
       <span className="side-panel-toggle__desktop" aria-hidden="true">{isSidePanelCollapsed === (workspaceSide === 'left') ? '›' : '‹'}</span>
       <span className="side-panel-toggle__mobile" aria-hidden="true">{isSidePanelCollapsed ? '⌃' : '⌄'}</span>
       <span className="visually-hidden">{sidePanelToggleLabel}</span>
     </button>
-  );
-  const workspaceSettings = (
-    <details className="workspace-panel-settings control-block" data-workspace-controls>
-      <summary>{panelLabels.size}</summary>
-      <button type="button" className="secondary" onClick={() => {
-        restorePanelAnchor.current = isSidePanelCollapsed ? workspacePanel.current?.anchor() : undefined;
-        workspacePanel.current?.reset();
-        setWorkspaceSide('left');
-        setIsSidePanelCollapsed(false);
-      }}>{panelLabels.reset}</button>
-    </details>
   );
   const vttTabPanel = (tab: VttTab) => ({
     className: 'vtt-tab-panel',
@@ -16423,7 +16411,6 @@ export function App() {
           onAction={({kind, ...action}) => sendVttAction(kind, action)} download={downloadBlob}/>}
       </div>}
       <div {...vttTabPanel('settings')}>
-      {workspaceSettings}
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
         {vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
@@ -16525,7 +16512,7 @@ export function App() {
       <section className="content">
         <div ref={workspaceRoot} className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''}${showVttPanelTabs ? ' vtt-has-panel-header' : ''}`} data-vtt-panel-root={showVttPanelTabs || undefined} style={mapCardStyle}>
           <div ref={workspaceGrip} className="workspace-panel-grip" data-workspace-controls role="separator" aria-controls="side-panel-controls"
-            aria-label={panelLabels.size} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
+            aria-label={panelLabels.size} title={panelLabels.restore} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
           {showVttPanelTabs ? <div className="vtt-panel-header">
             {sidePanelToggle}
             <div role="tablist" className="vtt-tab-bar" aria-label={language === 'ru' ? 'Панель игры' : 'Game panel'}
@@ -16860,7 +16847,6 @@ export function App() {
                 <button type="button" onClick={() => setCoastNotice(null)} aria-label={t.closeNotice}>×</button>
               </div>
             )}
-            {workspaceSettings}
           </div>
           </div>
 

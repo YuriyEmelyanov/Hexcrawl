@@ -18,7 +18,6 @@ fixture.ui.selectedHex = {q:0,r:1};
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
 const grip = page => page.locator('.workspace-panel-grip');
 const map = page => page.locator('.map-viewport');
-const settings = page => page.locator('.workspace-panel-settings:visible').first();
 const toggle = page => page.locator('.side-panel-toggle');
 const root = page => page.locator('[data-workspace-panel]');
 const width = async page => (await page.locator('.side-panel').boundingBox()).width;
@@ -37,13 +36,6 @@ async function openPage(viewport, hasTouch = false) {
   const context = await browser.newContext({viewport,hasTouch});
   await loopback.attach(context);
   return context.newPage();
-}
-
-async function showSettings(page) {
-  const panel = settings(page);
-  await panel.waitFor();
-  if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
-  return panel;
 }
 
 async function screenshot(page, name) {
@@ -197,6 +189,13 @@ try {
   ]);
   for (const page of [master,guest,other,editor]) page.setDefaultTimeout(15000);
   await verifySelectedAtResponsiveSizes(editor);
+  for (const bad of ['{','{"side":"right","collapsed":true,"width":-1}']) {
+    await editor.evaluate(value => localStorage.setItem('hexcrawl:workspace-panel:v1:author',value),bad);
+    await editor.reload();
+    await toggle(editor).waitFor();
+    assert.equal(await root(editor).getAttribute('data-panel-side'),'left');
+    assert.equal(await toggle(editor).getAttribute('aria-expanded'),'true');
+  }
   await editor.context().close();
   await master.goto(origin);
   await master.locator('.controls--transfer > button:not([disabled])').waitFor();
@@ -210,7 +209,7 @@ try {
   await dragPanel(master,'right');
   await screenshot(master,'drag-end');
   await dragPanel(master,'left');
-  await toggle(master).press('Alt+ArrowRight');
+  await dragPanel(master,'right');
   await grip(master).focus();
   await grip(master).press('ArrowRight');
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
@@ -239,12 +238,12 @@ try {
   await master.locator('input[type=file]').first().setInputFiles({name:'same-workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
-  const renewed = await showSettings(master);
-  await renewed.getByRole('button',{name:/^(Сбросить расположение|Reset panel layout)$/}).click();
-  assert.equal(await root(master).getAttribute('data-panel-side'),'left');
+  assert.equal(await master.locator('.workspace-panel-settings').count(),0);
+  await grip(master).dblclick();
+  assert.equal(await root(master).getAttribute('data-panel-side'),'right');
   assert.ok(Math.abs(await width(master) - editorWidth) < 2);
-  await dragPanel(master,'right');
-
+  await assertSelectedInMap(master,'0,1');
+  await screenshot(master,'editor-restored');
   await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
   await tab(master,'settings');
@@ -291,6 +290,11 @@ try {
   await guest.waitForFunction(h => Math.abs(document.querySelector('.map-viewport').getBoundingClientRect().height - h) < 2, preferred);
   assert.equal(await toggle(other).getAttribute('aria-expanded'),'true');
 
+  await grip(guest).tap();
+  await grip(guest).tap();
+  await guest.waitForFunction(h => Math.abs(document.querySelector('.map-viewport').getBoundingClientRect().height - h) < 2, before);
+  await screenshot(guest,'guest-restored');
+  for (const page of [guest,master,other]) assert.equal(await page.locator('.workspace-panel-settings').count(),0);
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {
     if (await master.locator('html').getAttribute('lang') !== lang) await master.locator('.language-toggle').click();

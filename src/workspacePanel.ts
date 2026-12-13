@@ -8,22 +8,21 @@ const narrowScreen = '(max-width: 900px)';
 export function readWorkspacePanel(scope: string): Preferences {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey(scope)) ?? 'null');
-    const dimension = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 1
-      ? value : undefined;
-    return {
-      side:stored?.side === 'right' ? 'right' : 'left',
-      width:dimension(stored?.width),
-      height:dimension(stored?.height),
-      collapsed:stored?.collapsed === true
-    };
-  } catch {
-    return {...defaults};
-  }
+    const validSize = (value: unknown) => value === undefined ||
+      (typeof value === 'number' && Number.isSafeInteger(value) && value > 0);
+    if (stored && (stored.side === 'left' || stored.side === 'right') &&
+        typeof stored.collapsed === 'boolean' && validSize(stored.width) && validSize(stored.height)) {
+      return {side:stored.side, collapsed:stored.collapsed, width:stored.width, height:stored.height};
+    }
+    if (stored === null) return {...defaults};
+  } catch { /* Invalid JSON or storage unavailable. */ }
+  try { localStorage.removeItem(storageKey(scope)); } catch { /* Storage is optional. */ }
+  return {...defaults};
 }
 
 export const workspacePanelLabels = {
-  ru:{size:'Размер панели',drag:'Перетащите панель или нажмите Alt + ← / →',reset:'Сбросить расположение'},
-  en:{size:'Panel size',drag:'Drag panel or press Alt + ← / →',reset:'Reset panel layout'}
+  ru:{size:'Размер панели',drag:'Перетащите панель',restore:'Двойной щелчок — вернуть стандартный размер'},
+  en:{size:'Panel size',drag:'Drag panel',restore:'Double-click to restore default size'}
 };
 
 function mapAnchor(root: HTMLElement) {
@@ -173,18 +172,22 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
       event.stopPropagation();
       return;
     }
-    if (mobile.matches || preferences.collapsed || drag || !event.altKey ||
-        !(event.target instanceof Element) || !root.contains(event.target) ||
-        !event.target.matches('.side-panel-toggle,.workspace-panel-grip')) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      event.stopPropagation();
-      dock(event.key === 'ArrowLeft' ? 'left' : 'right');
-    }
   },{signal,capture:true});
+  const restoreSize = () => {
+    if (resizing || drag || preferences.collapsed) return;
+    change(mobile.matches ? {height:undefined} : {width:undefined});
+    save();
+  };
+  handle.addEventListener('dblclick', restoreSize, {signal});
+  // Touch browsers do not reliably synthesize dblclick on a separator.
+  let previousTap: {time:number; x:number; y:number} | undefined;
+  let touchStart: {time:number; x:number; y:number} | undefined;
   handle.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     const bounds = measure();
+    touchStart = event.pointerType === 'touch'
+      ? {time:event.timeStamp,x:event.clientX,y:event.clientY} : undefined;
+    if (!touchStart) previousTap = undefined;
     resizing = {id:event.pointerId,start:bounds.vertical ? event.clientY : event.clientX,
       size:sizeIn(bounds,bounds.vertical ? preferences.height : preferences.width),
       sign:bounds.vertical || preferences.side === 'right' ? -1 : 1};
@@ -192,6 +195,10 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
   },{signal});
   handle.addEventListener('pointermove', event => {
     if (resizing?.id !== event.pointerId) return;
+    if (touchStart) {
+      if (Math.hypot(event.clientX - touchStart.x,event.clientY - touchStart.y) < 5) return;
+      touchStart = previousTap = undefined;
+    }
     const position = mobile.matches ? event.clientY : event.clientX;
     pending = resizing.size + (position - resizing.start) * resizing.sign;
     if (!frame) frame = requestAnimationFrame(commitPending);
@@ -200,12 +207,23 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     if (resizing?.id !== event.pointerId) return;
     commitPending();
     resizing = undefined;
+    const tap = touchStart && event.type === 'pointerup' && event.timeStamp - touchStart.time < 300
+      ? touchStart : undefined;
+    touchStart = undefined;
+    if (tap && previousTap && tap.time - previousTap.time < 400 &&
+        Math.hypot(tap.x - previousTap.x,tap.y - previousTap.y) < 24) {
+      previousTap = undefined;
+      restoreSize();
+      return;
+    }
+    previousTap = tap;
     save();
   };
   for (const type of ['pointerup','pointercancel','lostpointercapture'] as const) {
     handle.addEventListener(type,done,{signal});
   }
   handle.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const bounds = measure();
     const grow = bounds.vertical ? 'ArrowUp' : preferences.side === 'left' ? 'ArrowRight' : 'ArrowLeft';
     const shrink = bounds.vertical ? 'ArrowDown' : preferences.side === 'left' ? 'ArrowLeft' : 'ArrowRight';
@@ -237,7 +255,6 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
       return {...preferences};
     },
     setCollapsed(collapsed: boolean) { preferences = {...preferences,collapsed}; save(); },
-    reset() { change({...defaults,width:undefined,height:undefined}); save(); },
     anchor: () => mapAnchor(root),
     disconnect() { cancelDrag(); listeners.abort(); if (frame) cancelAnimationFrame(frame); }
   };
