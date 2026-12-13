@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "decision_id": "owner-2026-12-13-crows-queue-priority",
+  "recorded_at": "2026-12-13T07:43:41Z",
+  "owner_request": "ОК поправь рабоиу команды. Что за карточка справочника?",
+  "scope": "Приоритет готовых этапов Crows 1.0 перед остальной штатной очередью. Блокировка одной задачи не блокирует независимые задачи. Обосновывать пропуски в журнале.",
+  "previous_priority": {
+    "active_task_id": null,
+    "mode": "standard_queue",
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+    "completed_task_id": "HX-BL-078",
+    "completed_at": "2026-12-02T21:05:55.386Z",
+    "completion_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
+  },
+  "incident_ref": "agent-work/results/20261213T010023Z-dispatch.json",
+  "rules_ref": "agent-work/team/dispatch.md",
+  "verification": "На момент решения после выпуска HX-BL-087 для анализа доступны 088 и 089, пока 093 ждёт PLACE-Q04. При равном приоритете первой идёт 088. Если 088 занята или ждёт ответ, доступна 089. Когда готовых этапов эпика нет, доступна обычная очередь.",
+  "unchanged": "Без ответа на PLACE-Q04, без изменения статусов задач, сроков запуска, паузы на стенде и разрешений на выпуск."
+}
