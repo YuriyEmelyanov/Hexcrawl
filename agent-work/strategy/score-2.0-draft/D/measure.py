@@ -116,7 +116,7 @@ for blocks in ['ABC','D','ABCD','ABCDE']:
     out.append('| '+blocks+' | '+' | '.join(fmt(v) for v in vals)+f' | {sum(vals):.0f} |')
 out+=['','Разметка операций карты по уровням поддержки','','| Доля | Операций |','|---|---:|']+[f'| {str(p)+"%" if p else "Без зачёта"} | {levels.get(p,0)} |' for p in (100,75,50,25,5,0)]
 out+=['','Общая карточка героя даёт 0,01 на игру и 0,20 на все двадцать. В Crows ещё 0,19 относятся к проверенному разрыву при создании героя. По остальным играм отсутствие автоматизации не объявляется доказанным провалом без профильного прогона.',
-'','[Предыдущий пилот](https://github.com/YuriyEmelyanov/Hexcrawl/blob/823f2bb58239a76ad04718152496fdc4096f1139/agent-work/strategy/score-2.0-draft/D/result.md) учитывал только Crows и другой состав проверок карты. Изменение вызвано охватом и методикой. Релиз тот же. Блок E пока не оценён.']
+'','[Предыдущий пилот](https://github.com/YuriyEmelyanov/Hexcrawl/blob/823f2bb58239a76ad04718152496fdc4096f1139/agent-work/strategy/score-2.0-draft/D/result.md) учитывал только Crows и другой состав проверок карты. Изменение вызвано охватом и методикой. Релиз тот же. [Сводка с блоком E](../E/result.md).']
 output('operations.md','\n'.join(ledger))
 output('result.md','\n'.join(out))
 output('snapshot.json',json.dumps(dict(model='2.0-draft-D2',release=release,research=hashes,observations=rows),ensure_ascii=False,indent=2))
