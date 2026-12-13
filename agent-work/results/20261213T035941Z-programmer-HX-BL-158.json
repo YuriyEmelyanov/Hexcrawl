@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-158",
+  "role": "programmer",
+  "stage": "implementation_correction",
+  "run_id": "20261213T035941Z-programmer-HX-BL-158",
+  "claim_ref": "agent-work/claims/20261213T035941Z-programmer-HX-BL-158.json",
+  "branch": "feature/hx-bl-158-adjustable-panels",
+  "head_sha": "b6d868db2e3dbe0ae04d1aa426a9eb845ce0872e",
+  "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+  "launch_started_at": "2026-12-13T03:57:12Z",
+  "acquired_at": "2026-12-13T03:59:41Z",
+  "heartbeat_at": "2026-12-13T03:59:41Z",
+  "generation": 4054,
+  "status": "effects_resize_corrected_check_passed",
+  "execution_running": false,
+  "programmer_slot": true,
+  "start_remaining_ms": 3451000,
+  "input_ref": "agent-work/handoffs/20261213T034331Z-reviewer-HX-BL-158-programmer.json",
+  "backlog_status": "спецификация",
+  "tree_sha": "def269344989703a0b02c6d42ce9c808262e0c95",
+  "pr_number": 554,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/554",
+  "merge_sha": "da2b2ade84a9c86429392b01939b229796575391",
+  "check_run_id": 49064484086,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49064484086",
+  "check_browser_job_id": 150923469494,
+  "local_check_passed": 608,
+  "ci_jobs": [
+    {
+      "id": 150923469225,
+      "name": "check",
+      "status": "completed",
+      "conclusion": "success",
+      "current": [],
+      "failures": []
+    },
+    {
+      "id": 150923469494,
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "success",
+      "current": [],
+      "failures": []
+    },
+    {
+      "id": 150923469504,
+      "name": "world-random",
+      "status": "completed",
+      "conclusion": "success",
+      "current": [],
+      "failures": []
+    },
+    {
+      "id": 150923471008,
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "pushed_at": "2026-12-13T04:01:22Z",
+  "completed_at": "2026-12-13T04:18:18Z",
+  "result_ref": "agent-work/results/20261213T035941Z-programmer-HX-BL-158.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-158/20261213T035941Z-programmer-HX-BL-158/effects-resize.md",
+  "handoff_ref": "agent-work/handoffs/20261213T035941Z-programmer-HX-BL-158-reviewer.json",
+  "summary": "Исправлено изменение размера окна «Эффекты» для обеих сторон. Регрессия воспроизводится на прежней сборке и проходит на новой вместе с целевыми и полными проверками.",
+  "blockers": [],
+  "next_step": "Независимо проверить точный PR #554. Подтвердить изменение ширины «Эффектов» с обеих сторон мышью и клавиатурой, повторить сценарии выбранного обелиска и календаря. При успехе передать точный пакет на приватный стенд.",
+  "release_authorized": false
+}
