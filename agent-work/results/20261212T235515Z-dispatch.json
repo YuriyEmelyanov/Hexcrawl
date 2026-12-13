@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "run_id": "20261212T235515Z-dispatch",
+  "status": "completed",
+  "started_at": "2026-12-12T23:55:15Z",
+  "completed_at": "2026-12-13T00:48:20Z",
+  "deadline_at": "2026-12-13T00:55:15Z",
+  "dispatcher_ref": "agent-work/team/dispatch.md",
+  "dispatcher_blob_sha": "a406f765b5bb7f50cadf0fe10bc2c5d3c3e78e9d",
+  "authoritative_branch": "agent-operations",
+  "stages": [
+    {
+      "task_id": "HX-BL-093",
+      "role": "programmer",
+      "stage": "fix_reopen_unchanged_room_revision",
+      "run_id": "20261212T235536Z-programmer-HX-BL-093",
+      "status": "fixed_original_regression_ci_followup_required",
+      "head_sha": "6ca5f08f61ccfb7519a405d4479af1d646a0b46a",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "pr_number": 553,
+      "check_status": "failure",
+      "check_attempt": 1,
+      "acquired_at": "2026-12-12T23:55:36Z",
+      "remaining_at_start_ms": 3579000,
+      "finished_at": "2026-12-13T00:09:05Z",
+      "result_ref": "agent-work/results/20261212T235536Z-programmer-HX-BL-093.json",
+      "result_commit": "3076f0fa12e87d236ee2eab87f0468b41eb9b244",
+      "handoff_ref": "agent-work/handoffs/20261212T235536Z-programmer-HX-BL-093-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-093",
+      "role": "programmer",
+      "stage": "complete_required_browser_check",
+      "run_id": "20261213T000941Z-programmer-HX-BL-093",
+      "status": "check_passed_on_same_draft",
+      "head_sha": "6ca5f08f61ccfb7519a405d4479af1d646a0b46a",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "pr_number": 553,
+      "check_status": "success",
+      "check_attempt": 2,
+      "acquired_at": "2026-12-13T00:09:41Z",
+      "remaining_at_start_ms": 2734000,
+      "finished_at": "2026-12-13T00:31:25Z",
+      "result_ref": "agent-work/results/20261213T000941Z-programmer-HX-BL-093.json",
+      "result_commit": "608fe449af8f4447c2aadd32f752874f6a9dc7eb",
+      "handoff_ref": "agent-work/handoffs/20261213T000941Z-programmer-HX-BL-093-reviewer.json"
+    },
+    {
+      "task_id": "HX-BL-093",
+      "role": "reviewer",
+      "stage": "independent_exact_pr553_acceptance",
+      "run_id": "20261213T003153Z-reviewer-HX-BL-093",
+      "status": "changes_requested_spec_resolution",
+      "head_sha": "6ca5f08f61ccfb7519a405d4479af1d646a0b46a",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "pr_number": 553,
+      "check_status": "success",
+      "check_attempt": 2,
+      "acquired_at": "2026-12-13T00:31:53Z",
+      "remaining_at_start_ms": 1402000,
+      "finished_at": "2026-12-13T00:47:25Z",
+      "result_ref": "agent-work/results/20261213T003153Z-reviewer-HX-BL-093.json",
+      "result_commit": "014b2bab5880d225354333b6193e4dd64c8be0ad",
+      "handoff_ref": "agent-work/handoffs/20261213T003153Z-reviewer-HX-BL-093-business_analyst.json"
+    }
+  ],
+  "next": "Согласовать в спецификации HX-BL-093, какой действующий допуск HX-BL-086 даёт игроку право открыть связанную карточку целиком и как этот допуск отзывается. Публикация названия в чате отдельна. Если требуется новый допуск или изменение AC17, зафиксировать решение владельца. Затем передать программисту проверяемый сценарий для Classic и Crows с разрешённым переходом и его отзывом. В этой же передаче сохранить обязательное исправление имени поселения Crows (AC16).",
+  "queue": {
+    "selected_task_id": "HX-BL-093",
+    "next_role": "business_analyst",
+    "next_handoff_ref": "agent-work/handoffs/20261213T003153Z-reviewer-HX-BL-093-business_analyst.json",
+    "execution_gate": {
+      "status": "ready",
+      "kind": "spec_resolution"
+    },
+    "owner_priority": {
+      "active_task_id": null,
+      "mode": "standard_queue",
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+      "completed_task_id": "HX-BL-078",
+      "completed_at": "2026-12-02T21:05:55.386Z",
+      "completion_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR527.json"
+    },
+    "owners_for_this_task": 0,
+    "programmer_slot": null,
+    "team_active_stage": null,
+    "ready_routes": [
+      [
+        "HX-BL-093",
+        "business_analyst"
+      ]
+    ],
+    "approvals_blob": "652cd07a338d964164467e30c0065dcdbf948f4e",
+    "gate_checked_at": "2026-12-13T00:48:05Z",
+    "remaining_ms": 430000,
+    "threshold_ms": 1200000
+  },
+  "blockers": [
+    {
+      "criterion": "PLACE-AC16",
+      "observed": "В Crows новое имя поселения сохранено редактором в map.toponyms, но отсутствует в авторском поле карточки VTT с тем же noteId. Карточка показывает Tiny village, имя нельзя раскрыть.",
+      "expected": "Имя поселения выводится как отдельно раскрываемое поле, правка имени доходит до прежних получателей, идентификатор места и личная заметка сохраняются.",
+      "evidence": [
+        "crows-rename.log",
+        "crows-rename-01-editor-confirmed.png",
+        "crows-rename-02-master-place-no-name.png"
+      ],
+      "action": "Получать авторское имя поселения из того же источника, из которого читает редактор, и повторить проверку раскрытого имени в Crows и Classic."
+    },
+    {
+      "criterion": "PLACE-AC17",
+      "observed": "В Classic и Crows связанная карточка открывается у мастера. Для гостя переход отсутствует при обоих состояниях настройки имени в чате. HX-BL-086 не предоставляет право чтения карточки этой настройкой.",
+      "expected": "Воспроизвести переход игрока, у которого есть согласованное право на карточку, затем убедиться, что после отзыва новая гостевая выдача лишена перехода, закрытых значений и адреса.",
+      "evidence": [
+        "supplement.log",
+        "review-classic-guest-390-reference-chat-label-enabled.png",
+        "review-crows-guest-390-reference-chat-label-disabled.png"
+      ],
+      "action": "Уточнить исходное правило доступа HX-BL-086 или согласовать изменение AC17, затем передать проверяемую формулировку программисту."
+    }
+  ],
+  "stop_reason": "Аналитик оставлен в очереди: при повторной сверке оставалось 7 минут 10 секунд, порог начала этапа строго больше 20 минут.",
+  "private_stand": {
+    "current_owner_acceptance_pending": false,
+    "latest_queue": null,
+    "owner_pause_active": false,
+    "pause_performed": false,
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "readback_version": 66,
+    "readback_source_sha": "efa9593e917a62086cca42fd25016ee945fd69da",
+    "readback_deployment_id": "appgdep_6b1dbd3be4148191923885ca7a872fb5",
+    "archived_pr_number": 552,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "snapshot_observed_at": "2026-12-13T00:48:05Z",
+    "status": "active",
+    "owner_only": "custom"
+  },
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "is_enabled": true,
+      "status": "active",
+      "observed_after": "2026-12-12T23:55:15Z",
+      "observed_before": "2026-12-12T23:55:36Z"
+    },
+    "end": {
+      "observed_at": "2026-12-13T00:48:05Z",
+      "is_enabled": true,
+      "schedule_status": "active"
+    },
+    "pause_performed": false
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-13-HX087-PR552-public.json",
+  "merged_or_released_in_this_run": false
+}
