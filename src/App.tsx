@@ -16449,7 +16449,12 @@ export function App() {
           <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
             setVttPointReference({key:vttKey,id:selectedVttPoint.referenceCard!.id});
             setVttTab('reference');
-          }}>↗ {selectedVttPoint.referenceCard.title}</button>
+          }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 13L13 3M4 3H13V12"/>
+            </svg>
+            {selectedVttPoint.referenceCard.title}
+          </button>
           <button type="button" className="secondary" disabled={pointLocked} data-place-unlink
             aria-label={pointRu?'Отвязать карточку':'Unlink card'}
             onClick={()=>void sendVttAction('link-poi-reference',{noteId:selectedVttPoint.noteId,cardId:null})}>×</button>

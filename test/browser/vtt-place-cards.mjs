@@ -189,8 +189,11 @@ try {
       async function disclose(field) {
         const menu=master.locator('[data-vtt-point-audience="'+field+'"]');
         await menu.click();
-        await master.locator('.place-readers').getByRole('checkbox',{name:recipient,exact:true}).check();
+        const reader=master.locator('.place-readers').getByRole('checkbox',{name:recipient,exact:true});
+        await reader.click();
+        // This is a controlled checkbox. The room must acknowledge the change first.
         await master.locator('[data-vtt-point-field="'+field+'"][aria-pressed=true]:enabled').waitFor();
+        assert.equal(await reader.isChecked(),true);
         await menu.click();
       }
       await disclose('description');
