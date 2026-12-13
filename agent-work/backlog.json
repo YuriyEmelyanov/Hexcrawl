@@ -8664,7 +8664,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T00:47:25Z",
+      "updated_at": "2026-12-13T01:03:01Z",
       "requirements": [
         "Открытое и скрытое содержание, выборочное раскрытие игрокам и сохранение состояния места.",
         "В составе карточек мест исправить HX-FB-034. Сохранить права закрытых описаний при переносе POI и частичном восстановлении JSON."
@@ -8673,8 +8673,8 @@
         "Открыть часть сведений, проверить вид игрока до и после переподключения.",
         "В Classic и Crows проверить перенос POI, оба способа восстановления JSON, повторный вход игрока и свежую гостевую выгрузку по PLACE-AC13, PLACE-AC15 и PLACE-AC16."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Согласовать в спецификации HX-BL-093, какой действующий допуск HX-BL-086 даёт игроку право открыть связанную карточку целиком и как этот допуск отзывается. Публикация названия в чате отдельна. Если требуется новый допуск или изменение AC17, зафиксировать решение владельца. Затем передать программисту проверяемый сценарий для Classic и Crows с разрешённым переходом и его отзывом. В этой же передаче сохранить обязательное исправление имени поселения Crows (AC16).",
+      "next_role": "programmer",
+      "next_step": "Исправить AC16 в существующем черновике PR #553 согласно F1.0 и приложению F1.0-AC16-correction. Проверить переименование Crows и Classic, сохранение прежних прав/идентификатора и гостевую выгрузку. Отправить исправление в тот же draft и отслеживать Check точного SHA. После проверки вернуть задачу аналитику для PLACE-Q04, если ответ ещё не зафиксирован. Реализация AC17 ждёт решения владельца.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8691,21 +8691,23 @@
       "reserve_draft_version": "R12",
       "reserve_material_input_ref": "agent-work/evidence/HX-BL-085/20261207T152503Z-reviewer-HX-BL-085/verification.json",
       "reserve_updated_at": "2026-12-10T02:59:55Z",
-      "latest_result_ref": "agent-work/results/20261213T003153Z-reviewer-HX-BL-093.json",
-      "last_result_ref": "agent-work/results/20261213T003153Z-reviewer-HX-BL-093.json",
+      "latest_result_ref": "agent-work/results/20261213T010125Z-business_analyst-HX-BL-093.json",
+      "last_result_ref": "agent-work/results/20261213T010125Z-business_analyst-HX-BL-093.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-10-HX-FB-034-with-HX-BL-093.json",
       "feedback_id": "HX-FB-034",
-      "next_handoff_ref": "agent-work/handoffs/20261213T003153Z-reviewer-HX-BL-093-business_analyst.json",
-      "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
-      "draft_spec_version": "F0.9",
-      "open_question_ids": [],
+      "next_handoff_ref": "agent-work/handoffs/20261213T010125Z-business_analyst-HX-BL-093-programmer.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1-draft.md",
+      "draft_spec_version": "F1.1-draft",
+      "open_question_ids": [
+        "PLACE-Q04"
+      ],
       "current_interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-001.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/layout-980.jpg",
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "analyst_spec_resolution_ready",
+      "execution_state": "ac16_correction_ready_reference_access_pending",
       "execution_gate": {
         "status": "ready",
-        "kind": "spec_resolution"
+        "kind": "implementation_correction"
       },
       "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
@@ -8729,7 +8731,8 @@
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49042906942",
       "check_attempt": 2,
       "check_browser_job_id": 150858067674,
-      "private_stand_status": "blocked_by_independent_acceptance"
+      "private_stand_status": "blocked_by_independent_acceptance",
+      "interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-002.json"
     },
     {
       "task_id": "HX-BL-094",

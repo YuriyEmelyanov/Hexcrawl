@@ -10,7 +10,9 @@
     "agent-work/decisions/owner-2026-12-10-HX-FB-034-with-HX-BL-093.json",
     "agent-work/decisions/owner-2026-12-10-HX-FB-034-visibility.json"
   ],
-  "open_question_ids": [],
+  "open_question_ids": [
+    "PLACE-Q04"
+  ],
   "owner_answers": [
     {
       "question_id": "PLACE-Q01",
@@ -32,11 +34,16 @@
     "agent-work/evidence/HX-BL-093/20261211T223721Z-business_analyst-HX-BL-093/place-980.png",
     "agent-work/evidence/HX-BL-093/20261211T223721Z-business_analyst-HX-BL-093/place-390.png"
   ],
-  "next_role": "business_analyst",
-  "next_step": "Завершить F1.0 карточек мест с HX-FB-034 по PLACE A/A/A и передать программисту.",
+  "next_role": "programmer",
+  "next_step": "Исправить AC16 в существующем черновике PR #553 согласно F1.0 и приложению F1.0-AC16-correction. Проверить переименование Crows и Classic, сохранение прежних прав/идентификатора и гостевую выгрузку. Отправить исправление в тот же draft и отслеживать Check точного SHA. После проверки вернуть задачу аналитику для PLACE-Q04, если ответ ещё не зафиксирован. Реализация AC17 ждёт решения владельца.",
   "recorded_at": "2026-12-11T22:39:28Z",
   "owner_reply_at": "2026-12-12T07:38:26.425Z",
   "source": "Рабочий чат HexCrawl",
   "round_ref": "agent-work/interviews/HX-BL-093/PLACE/round-001.json",
-  "previous_handoff_ref": "agent-work/handoffs/20261211T223721Z-business_analyst-HX-BL-093-owner.json"
+  "previous_handoff_ref": "agent-work/handoffs/20261211T223721Z-business_analyst-HX-BL-093-owner.json",
+  "additional_round_refs": [
+    "agent-work/interviews/HX-BL-093/PLACE/round-002.json"
+  ],
+  "pending_question_status": "prepared_for_work_chat",
+  "pending_draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1-draft.md"
 }
