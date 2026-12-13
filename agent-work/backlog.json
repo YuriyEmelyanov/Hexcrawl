@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T07:43:41Z",
+  "updated_at": "2026-12-13T08:37:44Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -1786,7 +1786,7 @@
                 "pixelIdentical": false,
                 "raster": {
                   "maxDelta": 210,
-                  "changedFraction": 0.00007626561472715319
+                  "changedFraction": 7.626561472715319e-05
                 },
                 "scope": "diagnostic including unrelated controls"
               }
@@ -8664,7 +8664,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T01:44:00Z",
+      "updated_at": "2026-12-13T08:37:44Z",
       "requirements": [
         "Открытое и скрытое содержание, выборочное раскрытие игрокам и сохранение состояния места.",
         "В составе карточек мест исправить HX-FB-034. Сохранить права закрытых описаний при переносе POI и частичном восстановлении JSON."
@@ -8674,7 +8674,7 @@
         "В Classic и Crows проверить перенос POI, оба способа восстановления JSON, повторный вход игрока и свежую гостевую выгрузку по PLACE-AC13, PLACE-AC15 и PLACE-AC16."
       ],
       "next_role": "business_analyst",
-      "next_step": "Дождаться ответа владельца на PLACE-Q04. По ответу обновить F1.0 и AC17, записать адресатов и отзыв доступа либо согласованное исключение перехода игрока из этого пакета. Затем направить точный PR #553 на реализацию или независимую приёмку по утверждённому объёму.",
+      "next_step": "Сверить PR #553 с обновлённым PLACE-AC17. Проверить отсутствие связи во всех гостевых данных и отдельно доступ к компендиуму. Уточнить границы реализации для базовых и мастерских записей и передать недостающее программисту. Старый неразмеченный текст мастера автоматически не раскрывать.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8693,23 +8693,20 @@
       "reserve_updated_at": "2026-12-10T02:59:55Z",
       "latest_result_ref": "agent-work/results/20261213T012605Z-programmer-HX-BL-093.json",
       "last_result_ref": "agent-work/results/20261213T012605Z-programmer-HX-BL-093.json",
-      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-10-HX-FB-034-with-HX-BL-093.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-PLACE-Q04.json",
       "feedback_id": "HX-FB-034",
-      "next_handoff_ref": "agent-work/handoffs/20261213T012605Z-programmer-HX-BL-093-business_analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/20261213T083024Z-programmer-HX-BL-158-PLACE-Q04-business_analyst.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.1-draft.md",
       "draft_spec_version": "F1.1-draft",
-      "open_question_ids": [
-        "PLACE-Q04"
-      ],
+      "open_question_ids": [],
       "current_interview_ref": "agent-work/interviews/HX-BL-093/PLACE/round-001.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/layout-980.jpg",
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "ac16_ci_green_waiting_owner_place_q04",
+      "execution_state": "owner_answered_spec_review",
       "execution_gate": {
-        "status": "waiting",
-        "kind": "owner_answer",
-        "ref": "agent-work/interviews/HX-BL-093/PLACE/round-002.json",
-        "question_id": "PLACE-Q04"
+        "status": "ready",
+        "kind": "specification",
+        "ref": "agent-work/handoffs/20261213T083024Z-programmer-HX-BL-158-PLACE-Q04-business_analyst.json"
       },
       "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
@@ -9702,7 +9699,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-13T04:25:42Z",
+      "updated_at": "2026-12-13T08:37:44Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-158",
@@ -9712,8 +9709,8 @@
       "release_order": 1,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "owner",
-      "next_step": "Принять на приватном стенде версию 67 PR #554. Публичный выпуск и слияние в main требуют отдельного разрешения на этот SHA.",
+      "next_role": "programmer",
+      "next_step": "Дождаться Check и передать тот же SHA на независимую проверку перед стендом.",
       "requirements": [
         "HX-BL-123 · Изменение ширины панели на ПК",
         "HX-BL-124 · Изменение высоты панели на телефоне",
@@ -9756,10 +9753,11 @@
           "source_task_id": "HX-BL-125",
           "title": "Перенос панели и кнопок на ПК",
           "requirements": [
-            "Разместить панель слева или справа. Кнопки быстрого доступа следуют к противоположному краю."
+            "На ПК перетащить открытую панель за ручку у стрелки или свободное место шапки к другой стороне карты. Отпустить для закрепления. Выбор стороны в настройках не требуется. Кнопки быстрого доступа следуют к противоположному краю."
           ],
           "acceptance_outline": [
-            "Дважды сменить сторону с открытым объектом. Объект и порядок кнопок сохраняются."
+            "В редакторе, у мастера и игрока перетащить панель в обе стороны, отменить перенос через Escape, проверить простой клик и повторный вход.",
+            "До отпускания видна сторона закрепления. Отмена сохраняет исходную сторону. Клик сворачивает, перенос не сворачивает. Ширина и выбор карты сохраняются, кнопки переходят на другой край. На телефоне панель остаётся снизу."
           ],
           "related_tasks": [
             "HX-BL-106"
@@ -9831,37 +9829,38 @@
       ],
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
-      "execution_state": "awaiting_owner_private_acceptance",
+      "execution_state": "ci_running",
       "execution_gate": {
         "status": "waiting",
-        "kind": "owner_private_acceptance",
-        "ref": "agent-work/handoffs/20261213T042408Z-programmer-HX-BL-158-owner.json"
+        "kind": "ci",
+        "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49087874212"
       },
       "spec_version": "F1.0",
       "spec_ref": "agent-work/specs/HX-BL-158-adjustable-panels-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-158-adjustable-panels-F1.0.md",
       "acceptance_ref": "agent-work/specs/HX-BL-158-adjustable-panels-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-158/20261213T020421Z-business_analyst-HX-BL-158/specification-evidence.md",
-      "next_handoff_ref": "agent-work/handoffs/20261213T042408Z-programmer-HX-BL-158-owner.json",
+      "next_handoff_ref": null,
       "latest_result_ref": "agent-work/results/20261213T042408Z-programmer-HX-BL-158.json",
       "last_result_ref": "agent-work/results/20261213T042408Z-programmer-HX-BL-158.json",
-      "review_status": "accepted",
+      "review_status": "pending",
       "candidate_branch": "feature/hx-bl-158-adjustable-panels",
-      "head_sha": "b6d868db2e3dbe0ae04d1aa426a9eb845ce0872e",
+      "head_sha": "86d465dee3dff1b715872c880cac68c7390eb9bf",
       "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
-      "tree_sha": "def269344989703a0b02c6d42ce9c808262e0c95",
+      "tree_sha": "826115306d3a975736f22d48274d71d93cd0d7aa",
       "pr_number": 554,
       "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/554",
       "pr_draft": true,
-      "merge_sha": "da2b2ade84a9c86429392b01939b229796575391",
-      "check_run_id": 49064484086,
-      "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49064484086",
-      "check_browser_job_id": 150923469494,
-      "private_stand_status": "awaiting_owner_private_acceptance",
+      "merge_sha": "658abd6dc40deb9a4a27ff63ee13b5a7d5de935d",
+      "check_run_id": 49087874212,
+      "check_status": "in_progress",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49087874212",
+      "check_browser_job_id": 150997467226,
+      "private_stand_status": "v67_rejected",
       "stand_version": 67,
       "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "stand_evidence_ref": "agent-work/evidence/HX-BL-158/20261213T042408Z-programmer-HX-BL-158/private-stand.json"
+      "stand_evidence_ref": "agent-work/evidence/HX-BL-158/20261213T042408Z-programmer-HX-BL-158/private-stand.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-HX-BL-158-drag.json"
     },
     {
       "source": {

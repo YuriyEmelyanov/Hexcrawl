@@ -9,7 +9,8 @@
   "source_owner_decision_refs": [
     "agent-work/decisions/owner-2026-12-10-HX-FB-034-visibility.json",
     "agent-work/decisions/owner-2026-12-10-HX-FB-034-with-HX-BL-093.json",
-    "agent-work/specs/HX-BL-086-reference-tables-F1.0.md"
+    "agent-work/specs/HX-BL-086-reference-tables-F1.0.md",
+    "agent-work/decisions/owner-2026-12-13-PLACE-Q04.json"
   ],
   "questions": [
     {
@@ -40,24 +41,27 @@
         "reason": "Сохраняет согласованный пользовательский сценарий F1.0 и разделяет раскрытие места, право читать справочник и имя в чате. Вариант расширяет существующую модель справочника, поэтому требует отдельного решения."
       },
       "always_allow_free_text": true,
-      "owner_answer": null
+      "owner_answer": "Базовый компендиум открыт игрокам по умолчанию. Разделы мастера скрыты, мастер может их открыть. Связь карточки с точкой интереса видит только мастер, независимо от открытости обеих сущностей."
     }
   ],
-  "open_question_ids": [
-    "PLACE-Q04"
+  "open_question_ids": [],
+  "new_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "PLACE-Q04",
+      "answer": "custom",
+      "interpretation": "Базовый компендиум открыт игрокам по умолчанию. Разделы мастера скрыты, мастер может их открыть. Связь карточки с точкой интереса видит только мастер, независимо от открытости обеих сущностей."
+    }
   ],
-  "new_question_ids": [
-    "PLACE-Q04"
-  ],
-  "owner_answers": {},
-  "status": "prepared_for_work_chat",
+  "status": "answered",
   "presented_in_chat_at": null,
   "presented_in_chat_ref": null,
   "presentation_ref_availability": "Сообщение результата в этом рабочем чате. Постоянный ID сообщения недоступен до отправки.",
   "recorded_at": "2026-12-13T01:03:01Z",
-  "next_role": "programmer",
-  "next_step": "Согласованное исправление AC16 выполняется отдельно, доступ AC17 ждёт ответа владельца.",
+  "next_role": "business_analyst",
+  "next_step": "Сверить PR #553 с обновлённым PLACE-AC17. Проверить отсутствие связи во всех гостевых данных и отдельно доступ к компендиуму. Уточнить границы реализации для базовых и мастерских записей и передать недостающее программисту. Старый неразмеченный текст мастера автоматически не раскрывать.",
   "automation_health": {
     "status": "active"
-  }
+  },
+  "owner_reply_at": "2026-12-13T08:37:44Z"
 }
