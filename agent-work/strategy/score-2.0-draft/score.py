@@ -8,6 +8,8 @@ CAP = {f"{b}{i:02}.{j}": D(2 if b == "D" else 5)
        for i in range(1, count+1) for j in range(1, 6)}
 A_WEIGHTS = (20, 20, 35, 30, 25, 20)
 CAP.update({f"A{i:02}.{j}": D(w)/5 for i,w in enumerate(A_WEIGHTS,1) for j in range(1,6)})
+B_WEIGHTS = (35, 20, 35, 30, 30, 25, 20, 25, 15, 25, 25, 15)
+CAP.update({f"B{i:02}.{j}": D(w)/5 for i,w in enumerate(B_WEIGHTS,1) for j in range(1,6)})
 CAP.update({f"E{i:02}": D(25) for i in range(1, 9)})
 
 
@@ -49,6 +51,8 @@ def score(rows):
 
 def test():
     assert sum(CAP.values()) == 1000
+    assert [sum(CAP[f"B{i:02}.{j}"] for j in range(1,6)) for i in range(1,13)] == list(B_WEIGHTS)
+    assert sum(B_WEIGHTS) == 300
     assert [v["unknown"] for v in score([]).values()] == [150,300,150,200,200,1000]
     full = [dict(id=k, fact=k, weight=1, value=1, evidence="synthetic") for k in CAP]
     assert score(full)["total"]["confirmed"] == 1000
@@ -58,10 +62,10 @@ def test():
     before = [row, dict(row,id="D01.3",fact="rules",weight=0.25,value=0),
               dict(row,id="A04.4",fact="retry",value=1)]
     after = [dict(r,value=v) for r,v in zip(before,[0.8,0.5,0.5])]
-    assert score(after)["total"]["confirmed"]-score(before)["total"]["confirmed"] == D("-1.75")
+    assert score(after)["total"]["confirmed"]-score(before)["total"]["confirmed"] == D("-2.15")
     assert score([dict(row,value=None)]) == score([])
     part = score([dict(row,weight=0.8,value=0.75)])["B"]
-    assert part == dict(confirmed=3, unmet=1, unknown=296)
+    assert part == dict(confirmed=D("1.8"), unmet=D("0.6"), unknown=D("297.6"))
     for bad in ([row,dict(row,id="C02.4")], [row,dict(row,fact="extra")],
                 [dict(row,evidence="")], [dict(row,value=2)], [dict(row,id="D21.1")]):
         try:

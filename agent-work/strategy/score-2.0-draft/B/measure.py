@@ -1,11 +1,11 @@
-"""Reproduce the audited B1 snapshot. Uses only local, pinned evidence."""
+"""Reproduce the reweighted B2 snapshot. Uses only local, pinned evidence."""
 from pathlib import Path
 import json,re,sys
 from fractions import Fraction as F
 from decimal import Decimal as D
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent))
-from score import score
+from score import score, CAP, B_WEIGHTS
 def read(p): return (root/p).read_text(encoding="utf-8")
 def check(cond,label):
     if not cond: raise ValueError(label)
@@ -129,7 +129,7 @@ for key,(title,tests) in parts.items():
             obj.update(evidence=', '.join(dict.fromkeys(x[0] for x in sources)),tests=[x[1] for x in sources])
         items.append(obj)
         links=' '.join(f'[{q}]({refs[q][0]})' for q in proof.split()) or '?'
-        index.append(f'| {code} | {label} | {float(5*w/total):.4f} | {links} |')
+        index.append(f'| {code} | {label} | {float(F(CAP[key])*w/total):.4f} | {links} |')
     check(end==10**12,key)
 check(set(geoEvidence)=={r['fact'].split('/')[1] for r in items if r['id'].startswith('B01') and r['value']},'geography')
 def summary(group):
@@ -137,20 +137,29 @@ def summary(group):
     return score(rows)['B']['confirmed'],len(rows),sum(r['value'] is not None for r in rows)
 points,count,verified=summary('B')
 allscore=score(a['observations']+items)
+check(count==375 and verified==134 and a['release']=='7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75','pilot scope')
+old=sum(D(str(r['weight']))*5*(r['value'] or 0) for r in items)
+check(old==D('106.652235758410') and points==D('96.713130061774'),'B1 and B2')
 check(allscore['A']['confirmed']==D('46.2') and sum(allscore['total'].values())==1000,'AB')
 out=['# Пилот B · 13 декабря 2026','',f'**Подтверждено {points:.2f} из 300, без зачётных данных {300-points:.2f}.** Пройдено {verified} из {count} проверок с разными весами. В зачётном наборе B нет установленных провалов. Пустые позиции включают ещё не реализованные сценарии и функции без достаточного теста. Это нижняя граница.','',
 '[Открыть все условия](checks.md) · [Методика](README.md) · [Пересчитать](reproduce.md)','',
-'| Раздел | Баллы из 25 | Неизвестно | Проверок принято |','|---|---:|---:|---:|']
+f'На тех же данных [прежняя версия](https://github.com/YuriyEmelyanov/Hexcrawl/blob/8d4bbe4a149c1981600f428eba10a6707920d39a/agent-work/strategy/score-2.0-draft/B/result.md) давала {old:.2f}. Изменение {points-old:+.2f} вызвано только перераспределением весов. В разработку и регрессии эта разница не входит.','',
+'| Раздел | Было из 25 | Новый максимум | Подтверждено | Изменение | Неизвестно | Проверок принято |','|---|---:|---:|---:|---:|---:|---:|']
 for i,name in enumerate(block,1):
     k=f'B{i:02}'
     val,n,v=summary(k)
-    out.append(f'| {k} {name} | {val:.2f} | {25-val:.2f} | {v}/{n} |')
-out+=['','## По позициям','', 'Цена позиции 5. Номера перечислены в [каталоге](checks.md).','',
-      '| ID | Позиция | Баллы | Осталось проверить |','|---|---|---:|---|']
+    cap=B_WEIGHTS[i-1]
+    prev=val*25/cap
+    out.append(f'| {k} {name} | {prev:.2f} | {cap} | {val:.2f} | {val-prev:+.2f} | {cap-val:.2f} | {v}/{n} |')
+out.append(f'| **B** | **{old:.2f}** | **300** | **{points:.2f}** | **{points-old:+.2f}** | **{300-points:.2f}** | **{verified}/{count}** |')
+combined=allscore['total']['confirmed']
+out+=['', '## Сводка модели 2.0', '',f'В блоке A подтверждено 46,20 из 150. Сумма A и B изменилась с {old+D("46.2"):.2f} до **{combined:.2f} из 450**. Внутри этих блоков непроверенный вес равен {450-combined:.2f}. Блоки C, D и E общим весом 550 ещё не оценены. По всей шкале без подтверждения остаётся {1000-combined:.2f} из 1000. Итоги рассчитаны до округления.']
+out+=['','## По позициям','', 'У каждой позиции одна пятая веса раздела. Номера перечислены в [каталоге](checks.md).','',
+      '| ID | Позиция | Баллы / максимум | Осталось проверить |','|---|---|---:|---|']
 for k,(name,tests) in parts.items():
     left=', '.join(code for code,_,_,proof in tests if not proof) or '—'
-    out.append(f'| {k} | {name} | {summary(k)[0]:.2f} | {left} |')
+    out.append(f'| {k} | {name} | {summary(k)[0]:.2f} / {CAP[k]} | {left} |')
 emit('result.md','\n'.join(out)+'\n')
 emit('checks.md','\n'.join(index)+'\n')
-emit('snapshot.json',json.dumps(dict(model='2.0-draft-B1',release=a['release'],observations=items),ensure_ascii=False,indent=2)+'\n')
+emit('snapshot.json',json.dumps(dict(model='2.0-draft-B2',release=a['release'],observations=items),ensure_ascii=False,indent=2)+'\n')
 print(points,count,verified)
