@@ -2363,52 +2363,46 @@
     "decision_id": "owner-2026-12-10-pause-team-on-first-stand-pr",
     "decision_ref": "agent-work/decisions/owner-2026-12-10-pause-team-on-first-stand-pr.json",
     "type": "stand_queue_pause",
-    "status": "resumed",
-    "active": false,
-    "effective_at": "2026-12-12T21:32:44Z",
-    "recorded_at": "2026-12-12T21:32:51Z",
+    "status": "paused",
+    "active": true,
+    "effective_at": "2026-12-13T04:26:21Z",
+    "recorded_at": "2026-12-13T04:26:21Z",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": true,
-    "resume_requires_owner_instruction": false,
-    "do_not_auto_restore": false,
-    "previous_run": "agent-work/results/20261212T210456Z-dispatch.json",
+    "is_enabled": false,
+    "resume_requires_owner_instruction": true,
+    "do_not_auto_restore": true,
+    "reason": "На общем приватном стенде один независимо принятый PR #554 версии 67 ожидает личной приёмки владельца.",
     "stand": {
-      "pr": 552,
+      "pr": 554,
       "task_ids": [
-        "HX-BL-087"
+        "HX-BL-158"
       ],
       "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
       "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "version": 66,
-      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_6053d594dd8481918f3018e9ff005cdc",
-      "deployment_id": "appgdep_6b1dbd3be4148191923885ca7a872fb5",
-      "site_source_sha": "efa9593e917a62086cca42fd25016ee945fd69da",
-      "artifact_hash": "sha256:ba47eb149067f7dd30a93fb2b43a1bf9507ec182a6355ab75ce9849029b10863",
+      "version": 67,
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_5d3d32c748a4819180e349d81c5e5b60",
+      "deployment_id": "appgdep_6b1e1e2198088191ba9eada580c216b2",
+      "site_source_sha": "b92f250d0dfc650ef66e777e4d418891608a1890",
+      "artifact_hash": "sha256:1d29bf16bc7d0c05011ef52d7f94f0cfb2ad9cf3564a250d62bddaafef6f5eca",
       "deployment_status": "succeeded",
-      "source_verified_at": "2026-12-12T21:32:07Z",
-      "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-      "head_sha": "6533d936ed3e02bde4294d4120059c502ccbc9cd",
-      "merge_sha": "391e3a3b165075c3666c64bba1717236b256b63e",
-      "tree_sha": "ac33945e89aff9e9a0654cf6a92a107b7b7170e8",
+      "source_verified_at": "2026-12-13T04:25:41Z",
+      "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+      "head_sha": "b6d868db2e3dbe0ae04d1aa426a9eb845ce0872e",
+      "merge_sha": "da2b2ade84a9c86429392b01939b229796575391",
+      "tree_sha": "def269344989703a0b02c6d42ce9c808262e0c95",
       "deployment_verified": true,
       "independently_accepted": true,
       "owner_acceptance_pending": true,
       "release_authorized": false,
       "status": "awaiting_owner_private_acceptance",
-      "private_stand_ref": "agent-work/evidence/HX-BL-087/20261212T213016Z-programmer-HX-BL-087/private-stand.json",
-      "independent_review_ref": "agent-work/evidence/HX-BL-087/20261212T212556Z-reviewer-HX-BL-087/verification.md",
-      "owner_handoff_ref": "agent-work/handoffs/20261212T213016Z-programmer-HX-BL-087-owner.json",
+      "private_stand_ref": "agent-work/evidence/HX-BL-158/20261213T042408Z-programmer-HX-BL-158/private-stand.json",
+      "independent_review_ref": "agent-work/evidence/HX-BL-158/20261213T041843Z-reviewer-HX-BL-158/independent-recheck.md",
+      "owner_handoff_ref": "agent-work/handoffs/20261213T042408Z-programmer-HX-BL-158-owner.json",
       "access": "owner_private",
-      "published_baseline_pr": 551,
-      "published_baseline_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
-      "checked_at": "2026-12-12T21:32:42Z",
-      "pause_condition_met": true,
-      "pause_performed": true
-    },
-    "resumed_observed_at": "2026-12-12T23:06:09Z",
-    "resumed_by": "agent-work/decisions/owner-2026-12-13-HX087-PR552-public.json",
-    "resume_basis": "agent-work/results/20261212T214403Z-programmer-HX-BL-087-public.json"
+      "published_baseline_pr": 552,
+      "published_baseline_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14"
+    }
   },
   "schedule_actual": "active",
   "owner_resume": {
@@ -25161,13 +25155,13 @@
   ],
   "team_last_launch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261213T030442Z-dispatch.json",
-    "started_at": "2026-12-13T03:04:42Z",
-    "closed_at": "2026-12-13T03:49:01Z",
+    "result_ref": "agent-work/results/20261213T035712Z-dispatch.json",
+    "started_at": "2026-12-13T03:57:12Z",
+    "closed_at": "2026-12-13T04:26:23Z",
     "completed_results": [
-      "agent-work/results/20261213T030532Z-programmer-HX-BL-158.json",
-      "agent-work/results/20261213T032431Z-programmer-HX-BL-158.json",
-      "agent-work/results/20261213T034331Z-reviewer-HX-BL-158.json"
+      "agent-work/results/20261213T035941Z-programmer-HX-BL-158.json",
+      "agent-work/results/20261213T041843Z-reviewer-HX-BL-158.json",
+      "agent-work/results/20261213T042408Z-programmer-HX-BL-158.json"
     ]
   },
   "latest_PR541_score": "agent-work/results/2026-12-06-reviewer-HX072-PR541-score.json",
@@ -25176,24 +25170,25 @@
   "dispatch_result_ref": "agent-work/results/20261206T200446Z-dispatch.json",
   "last_dispatch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261213T030442Z-dispatch.json",
-    "started_at": "2026-12-13T03:04:42Z",
-    "completed_at": "2026-12-13T03:49:01Z",
-    "next": "В том же PR #554 согласовать расчёт максимальной ширины, направление перетаскивания и положение ручки виджета «Эффекты» со стороной его закрепления. Проверить увеличение после сужения, обе стороны, клавиатуру и мышь, сохранность высоты и границ окна. Сохранить регрессии обелиска и календаря, дождаться Check нового SHA и повторить независимую приёмку.",
+    "result_ref": "agent-work/results/20261213T035712Z-dispatch.json",
+    "started_at": "2026-12-13T03:57:12Z",
+    "completed_at": "2026-12-13T04:26:23Z",
+    "next": "Принять на приватном стенде версию 67 PR #554. Публичный выпуск и слияние в main требуют отдельного разрешения на этот SHA.",
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "is_enabled": true,
         "status": "active",
-        "observed_after": "2026-12-13T03:04:42Z",
-        "observed_before": "2026-12-13T03:05:32Z"
+        "observed_after": "2026-12-13T03:57:12Z",
+        "observed_before": "2026-12-13T03:59:41Z"
       },
       "end": {
-        "is_enabled": true,
-        "schedule_status": "active",
-        "observed_at": "2026-12-13T03:48:52Z"
+        "is_enabled": false,
+        "schedule_status": "paused",
+        "observed_at": "2026-12-13T04:26:21Z"
       },
-      "pause_performed": false
+      "pause_performed": true,
+      "pause_reason": "На общем приватном стенде один независимо принятый PR #554 версии 67 ожидает личной приёмки владельца."
     }
   },
   "last_dispatch_result_ref": "agent-work/results/20261209T065526Z-dispatch.json",
@@ -25827,79 +25822,26 @@
   },
   "latest_completed_dispatch": {
     "status": "completed",
-    "result_ref": "agent-work/results/20261213T030442Z-dispatch.json",
-    "started_at": "2026-12-13T03:04:42Z",
-    "completed_at": "2026-12-13T03:49:01Z",
-    "next": "В том же PR #554 согласовать расчёт максимальной ширины, направление перетаскивания и положение ручки виджета «Эффекты» со стороной его закрепления. Проверить увеличение после сужения, обе стороны, клавиатуру и мышь, сохранность высоты и границ окна. Сохранить регрессии обелиска и календаря, дождаться Check нового SHA и повторить независимую приёмку.",
+    "result_ref": "agent-work/results/20261213T035712Z-dispatch.json",
+    "started_at": "2026-12-13T03:57:12Z",
+    "completed_at": "2026-12-13T04:26:23Z",
+    "next": "Принять на приватном стенде версию 67 PR #554. Публичный выпуск и слияние в main требуют отдельного разрешения на этот SHA.",
     "automation_health": {
       "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
         "is_enabled": true,
         "status": "active",
-        "observed_after": "2026-12-13T03:04:42Z",
-        "observed_before": "2026-12-13T03:05:32Z"
+        "observed_after": "2026-12-13T03:57:12Z",
+        "observed_before": "2026-12-13T03:59:41Z"
       },
       "end": {
-        "is_enabled": true,
-        "schedule_status": "active",
-        "observed_at": "2026-12-13T03:48:52Z"
+        "is_enabled": false,
+        "schedule_status": "paused",
+        "observed_at": "2026-12-13T04:26:21Z"
       },
-      "pause_performed": false
-    },
-    "stages": [
-      {
-        "task_id": "HX-BL-158",
-        "role": "programmer",
-        "stage": "correct_panel_camera_and_calendar",
-        "run_id": "20261213T030532Z-programmer-HX-BL-158",
-        "status": "panel_corrections_passed_local_ci_followup",
-        "head_sha": "4f87df4559e686a79b238021d4e134e75f852e04",
-        "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
-        "pr_number": 554,
-        "check_status": "failure",
-        "acquired_at": "2026-12-13T03:05:32Z",
-        "remaining_at_start_ms": 3550000,
-        "finished_at": "2026-12-13T03:24:04Z",
-        "result_ref": "agent-work/results/20261213T030532Z-programmer-HX-BL-158.json",
-        "result_commit": "40a1828ba2e9f45e50b1a66a5f49259bfd2eaac1",
-        "handoff_ref": "agent-work/handoffs/20261213T030532Z-programmer-HX-BL-158-programmer.json"
-      },
-      {
-        "task_id": "HX-BL-158",
-        "role": "programmer",
-        "stage": "synchronize_existing_browser_smoke_import",
-        "run_id": "20261213T032431Z-programmer-HX-BL-158",
-        "status": "corrected_draft_check_passed",
-        "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
-        "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
-        "pr_number": 554,
-        "check_status": "success",
-        "acquired_at": "2026-12-13T03:24:31Z",
-        "remaining_at_start_ms": 2411000,
-        "finished_at": "2026-12-13T03:43:12Z",
-        "result_ref": "agent-work/results/20261213T032431Z-programmer-HX-BL-158.json",
-        "result_commit": "79443ffd174af6948c8a0c9178ac73b7ba5b489a",
-        "handoff_ref": "agent-work/handoffs/20261213T032431Z-programmer-HX-BL-158-reviewer.json"
-      },
-      {
-        "task_id": "HX-BL-158",
-        "role": "reviewer",
-        "stage": "independent_pr554_panel_correction_recheck",
-        "run_id": "20261213T034331Z-reviewer-HX-BL-158",
-        "status": "independent_changes_requested_effect_width",
-        "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
-        "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
-        "pr_number": 554,
-        "check_status": "success",
-        "acquired_at": "2026-12-13T03:43:31Z",
-        "remaining_at_start_ms": 1271000,
-        "finished_at": "2026-12-13T03:48:13Z",
-        "result_ref": "agent-work/results/20261213T034331Z-reviewer-HX-BL-158.json",
-        "result_commit": "c94037ad2d0aeb8060a9ff45a978d6f0c42e0f93",
-        "handoff_ref": "agent-work/handoffs/20261213T034331Z-reviewer-HX-BL-158-programmer.json"
-      }
-    ],
-    "stop_reason": "При повторной сверке очереди оставалось 15 минут 50 секунд. Для старта исправления в роли программиста требуется строго больше 30 минут."
+      "pause_performed": true,
+      "pause_reason": "На общем приватном стенде один независимо принятый PR #554 версии 67 ожидает личной приёмки владельца."
+    }
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
