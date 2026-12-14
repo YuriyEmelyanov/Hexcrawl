@@ -1,3 +1,6 @@
+import {Party,PartySettings,openParty,Trip,hexes} from './Party';
+import {reachablePrefix,travelDay} from './crowsDay';
+import {pace as partyPace,type Journey} from './expedition';
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {VttEffectWidget} from './VttTimeControls';
@@ -106,6 +109,7 @@ import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import {createRosterPanel, type RosterView} from './vttRosterPanel.mjs';
 import type {InventoryRow} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
 import {FieldAccess,CardSearch,cardMime} from './VttPlaceFields';
@@ -9947,8 +9951,10 @@ function drawLakeVerticesDebug(lakeVertices: LakeVertex[], offsetX: number, offs
 }
 declare const __HEXCRAWL_VTT_PREVIEW_URL__: string | null;
 // Some editor harnesses compile this module without the Vite preview definitions.
+const trip = staticVtt && typeof window!=='undefined' && new URLSearchParams(window.location.search).get('trip');
+const bridgeJourney = trip==='bridge'||trip==='crossing'||trip==='caravan';
 const vttPreview = typeof __HEXCRAWL_VTT_PREVIEW_URL__ === 'string'
-  ? {url: __HEXCRAWL_VTT_PREVIEW_URL__}
+  ? {url: __HEXCRAWL_VTT_PREVIEW_URL__ + (bridgeJourney?'/'+trip+'-journey':'')}
   : null;
 
 // The existing biome and river rules are wired here while their standalone
@@ -10010,7 +10016,7 @@ export function App() {
   const mapDragRef = useRef<{ pointerId: number; startX: number; startY: number; scrollLeft: number; scrollTop: number } | null>(null);
   const mapToolbarRef = useRef<HTMLDivElement | null>(null);
   const jsonImportInputRef = useRef<HTMLInputElement | null>(null);
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguage] = useState<Language>(()=>new URLSearchParams(window.location.search).get('lang')==='ru'?'ru':'en');
   const t = UI_TEXT[language];
   const [generationMode, setGenerationMode] = useState<GenerationMode>('classic');
   const [kingdoms, setKingdoms] = useState<Kingdom[]>([]);
@@ -12829,7 +12835,7 @@ export function App() {
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
     routeKnownThrough?: number; routeLineageId?: string;
-    heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[];
+    heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[]; roster?: RosterView; expedition?:Journey;
     visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -13260,6 +13266,7 @@ export function App() {
           }
         }
       }
+      if (reply.status === 409 && kind.startsWith('roster-')) return false;
       if (!reply.ok) {
         throw Object.assign(new Error('Action not applied'), problem);
       }
@@ -14070,6 +14077,19 @@ export function App() {
         ]);
         if (cancelled) return;
         let record = parseVttMapBinding(cached);
+        if(bridgeJourney && !record && !draft && !candidates.length){
+          const [{default:map},{beginBridgeJourney}]=await Promise.all([import('../test/fixtures/classic-six-regions-seed42.json'),import('./bridgeJourney')]);
+          if(cancelled)return;
+          const example:unknown={...map,ui:{...map.ui,mapScale:window.innerWidth<700?1.35:2.1,crowsEnabled:true,selectedHex:{q:0,r:1}}};
+          assertHexcrawlSaveData(example);
+          const save=vttNativeSave(example);
+          const result=await beginBridgeJourney(vttPreview.url,save,trip==='caravan');
+          if(cancelled)return;
+          applySavedDocument(prepareSavedDocument(save),false);
+          await cacheVttMap(save,result.key,()=>!cancelled,'explicit',result.revision,result.version);
+          if(!cancelled)attachVttRoom(result.key);
+          return;
+        }
         const staged = isRecord(draft) && isVttMasterSave(draft.vttMaster)
           ? {save: draft.save, layer: draft.vttMaster}
           : undefined;
@@ -14127,6 +14147,7 @@ export function App() {
             if (cancelled) return;
             vttCachedRoom.current = {identity:vttMapIdentity(roomSave), masterKey:record.masterKey, mapVersion};
             rememberVttMap(vttPreview.url, record.masterKey);
+            if(bridgeJourney)attachVttRoom(record.masterKey);
           } catch {
             // A stale confirmed map must not prevent recovery of the current draft.
           }
@@ -16025,9 +16046,54 @@ export function App() {
 
   const confirmedVtt = vttMapOutdated ? undefined : vttView ?? vttOffline;
   const vttParty = confirmedVtt?.position;
+  const rosterToggleHost = useRef<HTMLSpanElement>(null);
+  const rosterHost = useRef<HTMLDivElement>(null);
+  const rosterPanel = useRef<ReturnType<typeof createRosterPanel>>();
+  const rosterSend = useRef(sendVttAction);
+  rosterSend.current = sendVttAction;
+  const showRoster = Boolean(staticVtt && !vttAsPlayer && vttReady && vttParty && vttView?.roster);
+  useEffect(() => {
+    if (!showRoster || !rosterToggleHost.current || !rosterHost.current) return;
+    const panel = createRosterPanel(rosterToggleHost.current, rosterHost.current,
+      ({kind,...action}) => rosterSend.current(kind, action), language);
+    rosterPanel.current = panel;
+    return () => {panel.dispose(); rosterPanel.current = undefined;};
+  }, [showRoster, language, vttKey]);
+  useEffect(() => {
+    if (showRoster && vttView?.roster) rosterPanel.current?.update({
+      roster:vttView.roster, cards:vttView.heroCards ?? [], disabled:vttCommandBusy
+    });
+  }, [showRoster, vttView?.roster, vttView?.heroCards, vttCommandBusy, language, vttKey]);
   const vttPartyHex = !fineActive && vttParty && positionedHexes.hexes.find(h =>
     h.kind !== 'candidate' && h.key === hexKey(vttParty));
   const vttDirections = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
+  useEffect(()=>{
+    if(!bridgeJourney||!vttPlay||!vttPartyHex)return;
+    // Keep the example's two route endpoints visible on rotation. Leave normal campaigns and vertical keyboard resizes alone.
+    let width=window.innerWidth;
+    const center=()=>{
+      const vp=mapViewportRef.current;
+      const marker=vp?.querySelector('[data-vtt-party]')?.getBoundingClientRect();
+      if(!vp||!marker)return;
+      const rect=vp.getBoundingClientRect();
+      const mobile=width<=900;
+      const tabTop=vp.parentElement?.querySelector('.vtt-panel-header')?.getBoundingClientRect().top;
+      const bottom=mobile&&tabTop&&tabTop>rect.top?Math.min(tabTop,rect.bottom):rect.bottom;
+      const targetX=rect.left+rect.width*(width < 480 ? .40 : .46);
+      const targetY=rect.top+(bottom-rect.top)*(mobile ? .73 : .61);
+      vp.scrollLeft+=marker.left+marker.width/2-targetX;
+      vp.scrollTop+=marker.top+marker.height/2-targetY;
+    };
+    let frame=requestAnimationFrame(center);
+    const rotate=()=>{
+      if(width===window.innerWidth)return;
+      width=window.innerWidth;
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(center);
+    };
+    window.addEventListener('resize',rotate);
+    return ()=>{window.removeEventListener('resize',rotate);cancelAnimationFrame(frame)};
+  },[vttKey,vttPlay,!!vttPartyHex]);
   const observedParty = useRef<{key: string; position: AxialHex; revision: number}>();
   const confirmedPosition = vttView?.position && hexKey(vttView.position);
   const latestTravel = useRef({travel, confirmedRevision:vttView?.revision});
@@ -16075,6 +16141,10 @@ export function App() {
     : undefined;
   const displayedPartyHex = playbackHex || vttPartyHex;
   const vttRoute = vttView?.proposedRoute ?? (vttView?.proposal != null ? [vttView.proposal] : []);
+  const plan = vttPlay && !vttAsPlayer && vttView?.expedition?.day && vttRoute.length ? vttView.expedition : undefined;
+  const forecast = plan && partyPace(plan);
+  const cutoff = plan && forecast?.day?.excess ? reachablePrefix(plan,forecast.auto) : vttRoute.length;
+  const canHurry = plan && forecast?.day?.excess && plan.day?.manualRange===null && !travelDay(plan,forecast.auto,3).excess;
   const vttRouteEnd = vttView?.position ? vttRoute.reduce(({q, r}, direction) => {
     const [dq, dr] = vttDirections[direction];
     return {q: q + dq, r: r + dr};
@@ -16180,9 +16250,15 @@ export function App() {
     if (!vttSelection.length) return;
     if (await sendVttAction('set-object-visibility', {visibility, targets: vttSelection})) clearVttSelection();
   };
-  const vttPlayerLink = vttPreview && vttView?.playerPath
+  const baseVttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;
+  const vttPlayerLink = (() => {
+    if (!baseVttPlayerLink || !staticVtt || vttView?.mapMode !== 'crows' || language !== 'en') return baseVttPlayerLink;
+    const url = new URL(baseVttPlayerLink);
+    url.searchParams.set('lang','en');
+    return url.href;
+  })();
   const vttMapChanged = vttCommandError === 'map-changed' || (vttMapOutdated && !vttCommandBusy);
   const vttReloadButton = (vttMapChanged || vttCommandError === 'invalid-edit') && vttKey && (
     <button type="button" className="secondary" disabled={vttCommandBusy} onClick={() => void loadLatestVttMap()}>
@@ -16346,7 +16422,16 @@ export function App() {
           setVttRouteMode(false);
           setVttSelectionMode(false);
           clearVttSelection();
-        }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button></div>
+        }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button>
+        {!vttAsPlayer && vttView?.expedition && <button type="button" className="secondary" data-party-open onClick={()=>openParty()}>{language==='ru'?'Отряд':'Party'} · {vttView.expedition.heroes.filter(h=>!h.away).length}</button>}</div>
+      {!vttAsPlayer && vttView?.expedition && vttView.proposal!=null && <Trip j={vttView.expedition} ru={language==='ru'}/>}
+      {cutoff<vttRoute.length && plan && <div className="controls" data-today-options>
+        {cutoff>0&&<button className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('propose-route',{route:vttRoute.slice(0,cutoff)})}>
+          {language==='ru'?'Оставить ':'Keep first '}{hexes(cutoff,language==='ru')}</button>}
+        {canHurry&&<button className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('expedition',{op:'day',mode:3})}>
+          {language==='ru'?'Быстро · EN 6':'Fast · EN 6'}</button>}
+      </div>}
+      {showRoster && <><span ref={rosterToggleHost}/><div ref={rosterHost}/></>}
       {vttRelocation !== undefined && <div className="control-block" data-vtt-relocation>
         <p role="status">{vttRelocation
           ? vttRelocation.revision === vttView?.revision
@@ -16365,7 +16450,7 @@ export function App() {
       </div>}
       </>}
       {vttView?.proposal != null && <div className="control-block controls">
-        <button type="button" data-vtt-confirm disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null}
+        <button type="button" data-vtt-confirm disabled={!!(vttView.expedition?.clock && (vttView.expedition.day ? partyPace(vttView.expedition).day?.excess : vttView.expedition.time && !partyPace(vttView.expedition).speed)) || !vttReady || vttCommandBusy || vttAsPlayer || vttWaitingToConfirm || vttView?.proposal == null}
           onClick={() => void sendVttAction('confirm')}>{language === 'ru' ? 'Подтвердить ход' : 'Confirm move'}</button>
         <button type="button" className="secondary" disabled={!vttReady || vttCommandBusy || vttAsPlayer || vttView?.proposal == null}
           onClick={() => void sendVttAction('cancel')}>{language === 'ru' ? 'Отменить ход' : 'Cancel move'}</button>
@@ -16473,7 +16558,7 @@ export function App() {
       <div {...vttTabPanel('characters')}>
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
-        accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt}
+        accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt} journey={vttView.expedition}
         inventory={staticVtt ? {rows:vttView.inventory ?? [], revision:vttView.revision,
           links:(vttView.referenceLibrary?.cards ?? []).filter(card => card.type === 'item')} : undefined}
         inventoryAction={({kind, ...action}) => sendVttAction(kind, action)}
@@ -16505,6 +16590,7 @@ export function App() {
       </details>}
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="widgets">
         <summary>{language === 'ru' ? 'Виджеты' : 'Widgets'}</summary>
+        {vttView?.expedition && <PartySettings j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)}/>}
         <fieldset className="vtt-calendar-settings vtt-widget-settings-row">
           <legend>{calendarLabels.calendar}</legend>
           {VTT_CALENDAR_PARTS.map(part => <label key={part}>
@@ -16719,6 +16805,7 @@ export function App() {
             {!vttPlay && vttReloadButton}
           </div>}
           {vttPlay && <div className="vtt-map-widgets">
+            {!vttAsPlayer && vttReady && vttView?.expedition && vttParty && <Party key={'party-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)} create={name=>sendVttAction('create-hero',{id:crypto.randomUUID(),card:{name,description:''}})}/>}
             {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
               <VttEffectWidget key={'effects:' + vttKey} calendar={shownVttCalendar}
                 effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
@@ -17433,8 +17520,15 @@ export function App() {
                 {vttReady && vttView?.proposal != null && <g data-vtt-proposal={vttView.proposal}>
                   <defs><marker id="vtt-route-tip" viewBox="0 0 10 10" refX={10} refY={5}
                     markerWidth={4} markerHeight={4} orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffdc85"/></marker></defs>
-                  <polyline points={vttRoutePoints.map(({x, y}) => `${x},${y}`).join(' ')}
-                    fill="none" stroke="#ffdc85" strokeWidth={3} markerEnd="url(#vtt-route-tip)"/>
+                  <polyline points={vttRoutePoints.slice(0,cutoff+1).map(({x,y})=>x+','+y).join(' ')}
+                    fill="none" stroke="#ffdc85" strokeWidth={3} markerEnd={cutoff===vttRoute.length?'url(#vtt-route-tip)':undefined}/>
+                  {cutoff<vttRoute.length&&vttRoutePoints[cutoff]&&<g data-today-limit={cutoff}>
+                    <polyline points={vttRoutePoints.slice(cutoff).map(({x,y})=>x+','+y).join(' ')}
+                      fill="none" stroke="#702e20" strokeWidth={4} strokeDasharray="6 4"/>
+                    <polyline points={vttRoutePoints.slice(cutoff).map(({x,y})=>x+','+y).join(' ')}
+                      fill="none" stroke="#ffb5a2" strokeWidth={2} strokeDasharray="6 4"/>
+                    <circle cx={vttRoutePoints[cutoff].x} cy={vttRoutePoints[cutoff].y} r={13} stroke="#ffdc85" strokeWidth={2} fill="none"/>
+                  </g>}
                 </g>}
                 {displayedPartyHex && <circle data-vtt-party={displayedPartyHex.key}
                   data-vtt-party-moving={playbackHex ? '' : undefined} cx={displayedPartyHex.x} cy={displayedPartyHex.y}
