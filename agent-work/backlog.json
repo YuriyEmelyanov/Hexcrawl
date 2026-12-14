@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T09:43:51Z",
+  "updated_at": "2026-12-14T10:14:16Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8287,7 +8287,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T09:43:51Z",
+      "updated_at": "2026-12-14T10:14:16Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
@@ -8295,7 +8295,7 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
       "next_role": "programmer",
-      "next_step": "В #555 на e0ebbb2f локализовать два отказа Check 49252260583 до этапа листа. Добавить раздельные признаки готовности комнаты, нативного ICE и получения позиции. Устранить подтверждённую причину и повторить Check только на изменившемся SHA или при подтверждённо изменившейся среде. Полный выпуск CROW-HERO-F1-07 ждёт согласования CROW-HERO-Q05.",
+      "next_step": "Получить итог текущего Check на c1475e4a609d360726bed69de9ef6b4587dc3531. При успехе следующий этап по CROW-HERO-Q05. При отказе локализовать первую новую ошибку. Независимая приёмка полного листа после согласования CROW-HERO-Q05.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8313,8 +8313,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261214T094213Z-business_analyst-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261214T094213Z-business_analyst-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261214T095910Z-programmer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261214T095910Z-programmer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-001.json",
@@ -8330,16 +8330,17 @@
       ],
       "ui_preview_pending": false,
       "ui_preview_status": "proposal_linked_in_chat",
-      "execution_state": "exact_ci_failure_ready_for_diagnosis",
+      "execution_state": "native_preview_asset_fixed",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261214T094213Z-business_analyst-HX-BL-088-programmer.json",
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261214T095910Z-programmer-HX-BL-088-programmer.json",
         "pr": 555,
-        "head_sha": "e0ebbb2f7db2eaf9eaa1944304c006f4934377d0",
-        "check_run_id": 49252260583,
-        "check_status": "failure"
+        "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
+        "check_run_id": 49260515122,
+        "check_status": "in_progress",
+        "on_success": "waiting_owner_CROW-HERO-Q05"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T094213Z-business_analyst-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T095910Z-programmer-HX-BL-088-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
