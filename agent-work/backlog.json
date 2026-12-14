@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T23:07:05Z",
+  "updated_at": "2026-12-14T23:09:28Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -15086,7 +15086,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-14T23:09:28Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -15112,7 +15112,7 @@
         "A04.5/5 · Два настоящих браузера одновременно расходуют последний предмет"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию и воспроизводимый сценарий для A04.5 по методике 2.0-A3. Повторить на двух браузерах с общей точкой старта. Проверить отдельно оба порядка выигрыша и сохранение суммы при передаче. При отзыве первым ожидается 1, при списании первым 0.",
+      "next_step": "На нативном RTC добавить управляемый барьер по первым сохранениям. Проверить расход против передачи и два порядка расхода перед отзывом доступа и после него.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -15124,6 +15124,26 @@
             "gain": 1.2
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261214T230722Z-business_analyst-HX-BL-185-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261214T230722Z-business_analyst-HX-BL-185.json",
+      "spec_ref": "agent-work/specs/HX-BL-185-last-supply-two-browser-race-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_environment",
+        "ref": "agent-work/handoffs/20261214T230722Z-business_analyst-HX-BL-185-business_analyst.json",
+        "condition": "Два независимых браузера с реальным RTC и контролем порядка фиксации двух команд; базовая гонка двух расходов в имитаторе пройдена."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-185-last-supply-two-browser-race-F1.0.md",
+          "agent-work/evidence/HX-BL-185/20261214T230722Z-business_analyst-HX-BL-185/baseline.json",
+          "agent-work/results/20261214T230722Z-business_analyst-HX-BL-185.json"
+        ]
       }
     },
     {
