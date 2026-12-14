@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T07:20:11Z",
+  "updated_at": "2026-12-14T07:29:01Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8394,7 +8394,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T07:20:11Z",
+      "updated_at": "2026-12-14T07:29:01Z",
       "requirements": [
         "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
       ],
@@ -8402,7 +8402,7 @@
         "Сменить состав и транспорт, восстановить комнату и проверить назначения."
       ],
       "next_role": "programmer",
-      "next_step": "Реализовать F1.0 в одном черновом PR: каталог PT3 и расчёт вместимости, затем подключить состав и изменение посадки через права гостей, инвентарь и восстановление. Первый сквозной проход — два гостя, последнее место в лодке и чистое восстановление.",
+      "next_step": "Проверить итог единственного Check 49235482020. При ошибке разобрать первый упавший шаг по этому запуску. При успехе продолжить в #556: связать груз транспорта с фактическим инвентарём, подключить упряжь и питомцев, проверить смену доступа и полный набор вариантов F1.0, затем передать точную сборку.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8419,8 +8419,8 @@
       "reserve_draft_version": "R10",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
-      "latest_result_ref": "agent-work/results/20261214T071520Z-business_analyst-HX-BL-089.json",
-      "last_result_ref": "agent-work/results/20261214T071520Z-business_analyst-HX-BL-089.json",
+      "latest_result_ref": "agent-work/results/20261214T072101Z-programmer-HX-BL-089.json",
+      "last_result_ref": "agent-work/results/20261214T072101Z-programmer-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-owner-clarification.md",
       "draft_spec_version": "D2",
@@ -8433,12 +8433,15 @@
       ],
       "ui_preview_pending": false,
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "final_spec_ready",
+      "execution_state": "implementation_checkpoint_ci_running",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261214T071520Z-business_analyst-HX-BL-089-programmer.json"
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261214T072101Z-programmer-HX-BL-089-programmer.json",
+        "condition": "Check 49235482020 reaches completed",
+        "run_id": 49235482020,
+        "head_sha": "2984a02618cacbec7ff2d025325fe729c10a26d9"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T071520Z-business_analyst-HX-BL-089-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T072101Z-programmer-HX-BL-089-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
       "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.md",
       "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.acceptance.json",
@@ -8458,7 +8461,11 @@
           "scope": "Повторная оценка общего сценария после текущей задачи. Без изменения согласованного объёма Crows. Остаток вернуть в HX-BL-191."
         }
       ],
-      "final_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.md"
+      "final_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.md",
+      "head_sha": "2984a02618cacbec7ff2d025325fe729c10a26d9",
+      "tree_sha": "0925b2b4439689f375552e23bd3bd4b1f4f5690a",
+      "pr": 556,
+      "branch": "feature/hx-bl-089-roster"
     },
     {
       "task_id": "HX-BL-090",
