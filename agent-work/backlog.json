@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T06:59:02Z",
+  "updated_at": "2026-12-14T07:14:41Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8287,7 +8287,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T06:30:24Z",
+      "updated_at": "2026-12-14T07:14:41Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
@@ -8295,7 +8295,7 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
       "next_role": "programmer",
-      "next_step": "Сначала диагностировать test/browser/vtt-static.mjs:692 на #555. После отмены хода второй вкладкой ведущего гость предлагает соседний гекс 2. Первая вкладка 30 с не видит автора «Следопыт». Записать ревизию предложения, ID автора и обе проекции, проверить доставку отмены гостю перед кликом. Повторять после инструментирования или исправления, не менять тайм-аут. Продолжить в том же draft PR #555 с d90ed5a. Подключить generateCrow к панели героев мастера и гостя RU/EN, источник PT3, открытие и редактирование частичного профиля, состояния, раны, экипировку и связь с деревней по F1.0. Сверить доступ, потерянный ответ, полный экспорт и восстановление в браузере. На новом head дождаться нового Check и передать полный пакет независимому проверяющему.",
+      "next_step": "Проверить итог единственного Check 49233452734 на cfa2db29d8bf. При ошибке разобрать первый упавший шаг по этому запуску. При успехе продолжить в #555 F1.0: связать экипировку с фактическим инвентарём, закрыть полную матрицу RU/EN и личного доступа. Затем новый Check и независимая приёмка точной сборки.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8313,8 +8313,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261214T060524Z-programmer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261214T060524Z-programmer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261214T070130Z-programmer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261214T070130Z-programmer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-001.json",
@@ -8328,12 +8328,15 @@
       ],
       "ui_preview_pending": false,
       "ui_preview_status": "proposal_linked_in_chat",
-      "execution_state": "implementation_in_progress",
+      "execution_state": "implementation_checkpoint_ci_running",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261214T060524Z-programmer-HX-BL-088-programmer.json"
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261214T070130Z-programmer-HX-BL-088-programmer.json",
+        "condition": "Check 49233452734 reaches completed",
+        "run_id": 49233452734,
+        "head_sha": "cfa2db29d8bfac689b00de86d55e7f3a07a15076"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T060524Z-programmer-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T070130Z-programmer-HX-BL-088-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -8341,8 +8344,9 @@
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
       "branch": "feature/hx-bl-088-crows-hero",
-      "head_sha": "d90ed5a322957b091a97554b25aa29011ab10b52",
-      "pr": 555
+      "head_sha": "cfa2db29d8bfac689b00de86d55e7f3a07a15076",
+      "pr": 555,
+      "tree_sha": "735dec57c6097f9e23ba339edd224cd4d9563f77"
     },
     {
       "task_id": "HX-BL-089",
