@@ -1,18 +1,24 @@
-import type {CrowsVehicleType} from './crowsTransport';
+import type {CrowsPetType,CrowsVehicleType} from './crowsTransport';
 export type RosterView = {
   passengerSlots?: number;
-  members: {heroId:string; mode:'foot'|'driver'|'passenger'|'unassigned'; vehicleId?:string}[];
-  vehicles: {id:string; type:CrowsVehicleType; label:string; freeSeats?:number; driverOccupied:boolean; cargoSlots?:number}[];
+  members: {heroId:string; mode:'foot'|'driver'|'passenger'|'mount'|'unassigned'; vehicleId?:string; petId?:string; speed?:number}[];
+  vehicles: {id:string; type:CrowsVehicleType; label:string; freeSeats?:number; driverOccupied:boolean; cargoSlots?:number; speed?:number; stamina?:number; unavailable?:boolean}[];
+  pets?: {id:string; heroId:string; type:CrowsPetType; label:string; stamina:number; vehicleId?:string; freeSlots:number; mountable:boolean}[];
   cargoStock: {id:string; name:string; quantity:number}[];
-  cargo: {entryId:string; vehicleId:string; quantity:number; stackSize:number; slotsPerStack:number}[];
+  cargo: {entryId:string; vehicleId?:string; petId?:string; quantity:number; stackSize:number; slotsPerStack:number}[];
 };
 export type RosterAction = {requestId:string} & (
   {kind:'roster-add-vehicle'; vehicleType:CrowsVehicleType} |
   {kind:'roster-rename-vehicle'; vehicleId:string; label:string} |
   {kind:'roster-remove-vehicle'; vehicleId:string} |
-  {kind:'roster-set-member'; heroId:string; mode:'foot'|'driver'|'passenger'|'unassigned'|null; vehicleId?:string} |
+  {kind:'roster-set-member'; heroId:string; mode:'foot'|'driver'|'passenger'|'mount'|'unassigned'|null; vehicleId?:string; petId?:string} |
   {kind:'roster-set-cargo';entryId:string;vehicleId:null} |
-  {kind:'roster-set-cargo';entryId:string;vehicleId:string;quantity:number;stackSize:number;slotsPerStack:number} |
+  ({kind:'roster-set-cargo';entryId:string;quantity:number;stackSize:number;slotsPerStack:number} &
+    ({vehicleId:string;petId?:never} | {petId:string;vehicleId?:never})) |
+  {kind:'roster-add-pet';heroId:string;petType:CrowsPetType;label:string} |
+  {kind:'roster-set-harness';petId:string;vehicleId:string|null} |
+  {kind:'roster-set-vehicle-stamina';vehicleId:string;stamina:number} |
+  {kind:'roster-set-pet-stamina';petId:string;stamina:number} |
   {kind:'roster-set-passenger-slots'; passengerSlots:number}
 );
 export function createRosterPanel(toggleHost:HTMLElement,host:HTMLElement,send:(action:RosterAction)=>Promise<boolean|undefined>,

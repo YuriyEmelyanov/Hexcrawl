@@ -78,3 +78,67 @@ test('cargo counts live stock once and rejects overloading without moving a pass
   assert.equal(removed.vehicles[0].id,second);
   assert.equal(rosterView(removed,cards,true,inventory).vehicles[0].cargoSlots,9);
 });
+
+test('PT3 pets carry independent cargo, occupy one role and set land vehicle speed',()=>{
+  const cards=[{id:'mira',crow:{speed:0}},{id:'ren'},{id:'other'}];
+  const entryId=crypto.randomUUID();
+  const inventory={entries:[{id:entryId,holder:'mira',name:'Rations',quantity:6}]};
+  const wagon=crypto.randomUUID(), second=crypto.randomUUID();
+  const horse=crypto.randomUUID(), ox=crypto.randomUUID(), elephant=crypto.randomUUID(), donkey=crypto.randomUUID();
+  const actor=crypto.randomUUID();
+  const apply=(roster,cmd,{author='master',allows=()=>true}={})=>
+    applyRosterAction(roster,{requestId:crypto.randomUUID(),revision:0,...cmd},author,cards,allows,0,inventory);
+  const own={author:actor,allows:id=>id==='mira'};
+  let roster=apply(undefined,{kind:'roster-add-vehicle',requestId:wagon,vehicleType:'wagon'});
+  roster=apply(roster,{kind:'roster-add-vehicle',requestId:second,vehicleType:'wagon'});
+  const add=(id,petType,heroId='mira',actor=own)=>apply(roster,
+    {kind:'roster-add-pet',requestId:id,petType,heroId,label:petType},actor);
+  assert.equal(add(horse,'draft-horse','ren'),null);
+  roster=add(horse,'draft-horse');
+  roster=add(ox,'ox','ren',{});
+  roster=add(elephant,'elephant');
+  roster=add(donkey,'donkey');
+  const view=(state,readers=cards,master=true)=>rosterView(state,readers,master,inventory);
+  const mount=petId=>({kind:'roster-set-member',heroId:'mira',mode:'mount',petId});
+  const harness=(petId,vehicleId)=>({kind:'roster-set-harness',petId,vehicleId});
+  const loaded=(petId,quantity)=>({kind:'roster-set-cargo',entryId,petId,quantity,stackSize:1,slotsPerStack:1});
+  assert.equal(apply(roster,mount(donkey),own),null);
+  assert.equal(apply(roster,loaded(ox,1),own),null);
+  roster=apply(roster,mount(horse),own);
+  assert.equal(view(roster).pets.find(pet=>pet.id===horse).freeSlots,9);
+  assert.equal(view(roster).members[0].speed,8);
+  assert.equal(apply(roster,harness(horse,wagon)),null);
+  roster=apply(roster,{kind:'roster-set-member',heroId:'mira',mode:'foot'},own);
+  assert.equal(view(roster).members[0].speed,0);
+  roster=apply(roster,loaded(horse,6),own);
+  assert.equal(apply(roster,harness(horse,wagon)),null,'six cargo slots do not fit with a harness');
+  roster=apply(roster,loaded(horse,4),own);
+  roster=apply(roster,harness(horse,wagon));
+  assert.equal(view(roster).vehicles[0].speed,undefined,'one Large animal does not pull a wagon');
+  assert.equal(apply(roster,harness(horse,second)),null,'a second harness cannot steal the pet');
+  roster=apply(roster,harness(ox,wagon));
+  assert.equal(view(roster).vehicles[0].speed,5);
+  assert.equal(view(roster).vehicles[0].cargoSlots,0,'pet cargo is separate from wagon cargo');
+  assert.equal(view(roster).pets.find(pet=>pet.id===horse).freeSlots,1);
+  assert.equal(view(roster).pets.find(pet=>pet.id===ox).freeSlots,10);
+  assert.equal(apply(roster,loaded(horse,6),own),null);
+  assert.equal(apply(roster,mount(horse),own),null);
+  roster=apply(roster,harness(elephant,second));
+  assert.equal(view(roster).vehicles[1].speed,5);
+  assert.equal(view(roster).pets.find(pet=>pet.id===elephant).freeSlots,15);
+  assert.equal(view(roster,[cards[2]],false).pets.length,0);
+  assert.equal(view(roster,[cards[2]],false).cargo.length,0);
+  const restored=readStoredRoster(JSON.parse(JSON.stringify(roster)),cards);
+  assert.deepEqual(restored,roster);
+  assert.equal(view(restored).vehicles[1].speed,5);
+  const stopped=apply(restored,{kind:'roster-set-vehicle-stamina',vehicleId:second,stamina:0});
+  assert.equal(view(stopped).vehicles[1].unavailable,true);
+  assert.equal(view(stopped).vehicles[1].speed,undefined);
+  assert.equal(apply(stopped,{kind:'roster-set-member',heroId:'mira',mode:'driver',vehicleId:second},own),null);
+  const staleAddition=applyRosterAction(restored,{kind:'roster-add-pet',requestId:crypto.randomUUID(),
+    revision:1,heroId:'mira',petType:'mule'},actor,cards,id=>id==='mira',2,inventory);
+  assert.equal(staleAddition.pets.length,restored.pets.length+1);
+  const unhitched=apply(restored,harness(horse,null));
+  assert.equal(view(unhitched).pets.find(pet=>pet.id===horse).freeSlots,11);
+  assert.equal(view(unhitched).vehicles[0].speed,undefined);
+});

@@ -116,6 +116,37 @@ try {
   await panel(master).getByText(/Каноэ · Свободных мест 0 · Груз 9/).waitFor();
   assert.equal(await panel(second).getByText(/Грузовой паёк/).count(),0);
 
+  const petDetails=page=>panel(page).locator('details').filter({has:page.getByText('Питомцы',{exact:true})});
+  const addPet=async(page,hero,type,name) => {
+    const pets=petDetails(page);
+    if (!await pets.evaluate(node=>node.open)) await pets.locator('summary').click();
+    await pets.getByRole('combobox',{name:'Герой',exact:true}).selectOption({label:hero});
+    await pets.getByRole('combobox',{name:'Вид питомца',exact:true}).selectOption({label:type});
+    await pets.getByRole('textbox',{name:'Имя питомца',exact:true}).fill(name);
+    await pets.getByRole('button',{name:'Добавить питомца',exact:true}).click();
+    await pets.getByText(new RegExp(name+' · Свободных слотов')).waitFor();
+  };
+  await addPet(first,'Мира','Тягловая лошадь','Ветер');
+  await selectMove(first,'Мира','Верхом · Ветер');
+  await petDetails(first).getByText('Ветер · Свободных слотов 9',{exact:true}).waitFor();
+  await panel(second).getByText(/Каноэ · Свободных мест 1/).waitFor();
+  assert.equal(await petDetails(second).getByText(/Ветер/).count(),0);
+  await selectMove(first,'Мира','Каноэ · Пассажир');
+  await petDetails(first).getByText('Ветер · Свободных слотов 15',{exact:true}).waitFor();
+  await panel(second).getByText(/Каноэ · Свободных мест 0/).waitFor();
+  await addPet(second,'Рен','Вол','Уголёк');
+  await petDetails(master).getByText(/Уголёк · Свободных слотов/).waitFor({state:'attached'});
+  await panel(master).getByRole('combobox',{name:'Транспорт',exact:true}).selectOption({label:'Фургон'});
+  await panel(master).getByRole('button',{name:'Добавить транспорт',exact:true}).click();
+  await panel(master).getByText(/Фургон.*Нужна упряжь/).waitFor();
+  if (!await petDetails(master).evaluate(node=>node.open)) await petDetails(master).locator('summary').click();
+  for (const [name,slots] of [['Ветер',5],['Уголёк',10]]) {
+    await petDetails(master).getByRole('combobox',{name:'Упряжь · '+name,exact:true}).selectOption({label:'Фургон'});
+    await petDetails(master).getByText(name+' · Свободных слотов '+slots,{exact:true}).waitFor();
+  }
+  await panel(master).getByText(/^Фургон · Свободных мест .* · Скорость 5$/).waitFor();
+  await panel(second).getByText(/^Фургон · Свободных мест .* · Скорость 5$/).waitFor();
+
   const dir=process.env.VTT_ROSTER_EVIDENCE;
   if (dir) {
     await mkdir(dir,{recursive:true});
@@ -137,12 +168,15 @@ try {
   assert.equal(backup.passengerSlots,10);
   assert.equal(backup.members.filter(member=>member.mode==='passenger').length,1);
   assert.equal(backup.cargo[0].quantity,6);
+  assert.equal(backup.pets.length,2);
+  assert.equal(new Set(backup.pets.map(pet=>pet.vehicleId)).size,1);
   await restored.goto(origin);
   await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
   await restored.locator('input[type=file]').first().setInputFiles({name:'roster-game.json',mimeType:'application/json',buffer:game});
   await tab(restored,'hexcrawl');
   await toggle(restored).click();
   await panel(restored).getByText(/(Каноэ · Свободных мест|Canoe · Seats available) 0/).waitFor();
+  await panel(restored).getByText(/^(Фургон · Свободных мест .* · Скорость|Wagon · Seats available .* · Speed) 5$/).waitFor();
   await tab(first,'characters');
   await ration.getByRole('button',{name:'Списать',exact:true}).click();
   const spending=personal.locator('[data-inventory-action="inventory-spend"]');

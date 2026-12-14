@@ -7,6 +7,21 @@ export const crowsVehicleCatalog = {
   keelboat: {name:{ru:'Килевая лодка',en:'Keelboat'}, price:15000, stamina:50, size:'Huge', slots:500, speed:5}
 } as const;
 
+export const crowsPetCatalog = {
+  donkey:{name:{ru:'Осёл',en:'Donkey'},size:'Medium',stamina:5,speed:6,slots:10},
+  elephant:{name:{ru:'Слон',en:'Elephant'},size:'Huge',stamina:25,speed:5,slots:25,draftSlots:15},
+  'draft-horse':{name:{ru:'Тягловая лошадь',en:'Draft horse'},size:'Large',stamina:10,speed:8,slots:15,draftSlots:5},
+  'riding-horse':{name:{ru:'Верховая лошадь',en:'Riding horse'},size:'Large',stamina:15,speed:10,slots:10,draftSlots:0},
+  'war-horse':{name:{ru:'Боевая лошадь',en:'War horse'},size:'Large',stamina:20,speed:8,slots:10,draftSlots:0},
+  mule:{name:{ru:'Мул',en:'Mule'},size:'Large',stamina:10,speed:7,slots:10,draftSlots:0},
+  ox:{name:{ru:'Вол',en:'Ox'},size:'Large',stamina:20,speed:5,slots:20,draftSlots:10}
+} as const;
+
+export type CrowsPetType = keyof typeof crowsPetCatalog;
+export const mountedHeroSlots = 6;
+export const isCrowsPetType = (value:unknown): value is CrowsPetType =>
+  typeof value === 'string' && Object.prototype.hasOwnProperty.call(crowsPetCatalog,value);
+
 export type CrowsVehicleType = keyof typeof crowsVehicleCatalog;
 export const defaultPassengerSlots = 10;
 
