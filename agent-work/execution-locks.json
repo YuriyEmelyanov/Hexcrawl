@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4202,
+  "revision": 4203,
   "state": "active",
   "owners": [
     {
@@ -38,24 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T215719Z-interviewer-HX-BL-094-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-169",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261214T221801Z-business_analyst-HX-BL-169",
-      "claim_ref": "agent-work/claims/20261214T221801Z-business_analyst-HX-BL-169.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-14T21:58:53Z",
-      "start_remaining_ms": 2452000,
-      "acquired_at": "2026-12-14T22:18:01Z",
-      "heartbeat_at": "2026-12-14T22:18:01Z",
-      "generation": 4202,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false
     }
   ],
   "history": [
@@ -9549,6 +9531,39 @@
       "completed_at": "2026-12-14T22:17:02Z",
       "stage_outcome": "alignment_complete",
       "released_at": "2026-12-14T22:17:12Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-169",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261214T221801Z-business_analyst-HX-BL-169",
+      "claim_ref": "agent-work/claims/20261214T221801Z-business_analyst-HX-BL-169.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-14T21:58:53Z",
+      "start_remaining_ms": 2452000,
+      "acquired_at": "2026-12-14T22:18:01Z",
+      "heartbeat_at": "2026-12-14T22:18:01Z",
+      "generation": 4202,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "next_stage": "analysis",
+      "next_role": "business_analyst",
+      "next_step": "Пройти контрольную матрицу для A01.1: холодное открытие, две сети и пять профилей. При воспроизводимом превышении p95 3 с локализовать виновный этап и оформить объём исправления.",
+      "summary": "Зафиксирована методика A01.1. Локальная диагностика на main: 30 открытий на каждом размере, p95 199,5 мс на 1363 и 250,2 мс на 390. Внешние сети и остальные устройства ещё не измерены.",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-169-editor-cold-start-F1.0.md",
+        "agent-work/evidence/HX-BL-169/20261214T221801Z-business_analyst-HX-BL-169/baseline.json"
+      ],
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "result_ref": "agent-work/results/20261214T221801Z-business_analyst-HX-BL-169.json",
+      "handoff_ref": "agent-work/handoffs/20261214T221801Z-business_analyst-HX-BL-169-business_analyst.json",
+      "completed_at": "2026-12-14T22:19:13Z",
+      "stage_outcome": "analysis_complete_baseline_partial",
+      "released_at": "2026-12-14T22:19:22Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -9570,14 +9585,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-14T22:18:01Z",
+  "updated_at": "2026-12-14T22:19:22Z",
   "programmer_slot": "20261214T215835Z-programmer-HX-BL-094",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T215835Z-programmer-HX-BL-094",
-    "20261214T221801Z-business_analyst-HX-BL-169"
+    "20261214T215835Z-programmer-HX-BL-094"
   ],
-  "generation": 4202,
+  "generation": 4203,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
