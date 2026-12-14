@@ -25275,7 +25275,7 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261214T213642Z-team-product-cycle.json",
+  "latest_dispatch_result_ref": "agent-work/results/20261214T223042Z-dispatch.json",
   "latest_dispatch_started_at": "2026-12-14T12:59:24Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-086",
@@ -25882,12 +25882,15 @@
   },
   "latest_completed_dispatch": {
     "schema_version": 1,
-    "run_id": "20261214T070008Z-dispatch",
-    "launch_started_at": "2026-12-14T07:00:08Z",
-    "completed_at": "2026-12-14T07:39:39Z",
-    "deadline": "2026-12-14T08:00:08.000Z",
+    "run_id": "20261214T223042Z-dispatch",
+    "status": "completed",
+    "launch_started_at": "2026-12-14T22:30:42.351776Z",
+    "completed_at": "2026-12-14T23:11:26Z",
+    "deadline": "2026-12-14T23:30:42.351Z",
     "dispatch_ref": "agent-work/team/dispatch.md",
-    "dispatch_blob_sha": "0e6abc8e1b1afff1d37462e9d804743cf2c56ca7",
+    "dispatch_blob_sha": "175ef9da5e568d1f22eb87f68e201cdfe87415b2",
+    "product_cycle_ref": "agent-work/team/product-cycle.md",
+    "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
     "product_priority": {
       "mode": "epic_first",
       "active_epic_id": "HX-BL-080",
@@ -25895,634 +25898,503 @@
       "decision_ref": "agent-work/decisions/owner-2026-12-13-crows-queue-priority.json",
       "updated_at": "2026-12-13T07:43:41Z"
     },
-    "status": "completed",
-    "stop_reason": "next_programmer_time_gate",
+    "stop_reason": "next_analyst_time_gate",
     "stages": [
       {
-        "schema_version": 1,
-        "task_id": "HX-BL-088",
-        "role": "programmer",
-        "stage": "diagnose_static_vtt_and_continue_hero",
-        "run_id": "20261214T070130Z-programmer-HX-BL-088",
-        "claim_ref": "agent-work/claims/20261214T070130Z-programmer-HX-BL-088.json",
-        "branch": "feature/hx-bl-088-crows-hero",
-        "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-        "head_sha": "cfa2db29d8bfac689b00de86d55e7f3a07a15076",
-        "launch_started_at": "2026-12-14T07:00:08Z",
-        "acquired_at": "2026-12-14T07:01:30Z",
-        "heartbeat_at": "2026-12-14T07:01:30Z",
-        "generation": 4097,
-        "status": "released",
-        "execution_running": false,
-        "programmer_slot": true,
-        "start_remaining_ms": 3518000,
-        "input_ref": "agent-work/handoffs/20261214T060524Z-programmer-HX-BL-088-programmer.json",
-        "approvals_blob": "e654424bab88a927e4016e597cac0e40687943ae",
-        "completed_at": "2026-12-14T07:14:41Z",
-        "released_at": "2026-12-14T07:14:41Z",
-        "result_ref": "agent-work/results/20261214T070130Z-programmer-HX-BL-088.json",
-        "handoff_ref": "agent-work/handoffs/20261214T070130Z-programmer-HX-BL-088-programmer.json",
-        "ops_commit": "7438b085927cf23684afe7e93e9ee3e5661043ef",
-        "summary": "Подключено создание героя Crows у мастера и гостя с однократной выдачей, ввод неполного листа, причины ран и состояния. Пройден сквозной сценарий восстановления. Уточнён порядок действий браузерного теста движения после отмены хода."
-      },
-      {
-        "schema_version": 1,
-        "task_id": "HX-BL-089",
+        "task_id": "HX-BL-173",
         "role": "business_analyst",
-        "stage": "finalize_roster_f1_transport_recalculation",
-        "run_id": "20261214T071520Z-business_analyst-HX-BL-089",
-        "claim_ref": "agent-work/claims/20261214T071520Z-business_analyst-HX-BL-089.json",
-        "branch": "agent-operations",
-        "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-        "launch_started_at": "2026-12-14T07:00:08Z",
-        "acquired_at": "2026-12-14T07:15:20Z",
-        "heartbeat_at": "2026-12-14T07:15:20Z",
-        "generation": 4099,
-        "status": "released",
-        "execution_running": false,
-        "programmer_slot": false,
-        "start_remaining_ms": 2688000,
-        "input_ref": "agent-work/handoffs/HX-BL-089-20261213T1820-answers.json",
-        "approvals_blob": "e654424bab88a927e4016e597cac0e40687943ae",
-        "completed_at": "2026-12-14T07:20:11Z",
-        "released_at": "2026-12-14T07:20:11Z",
-        "result_ref": "agent-work/results/20261214T071520Z-business_analyst-HX-BL-089.json",
-        "handoff_ref": "agent-work/handoffs/20261214T071520Z-business_analyst-HX-BL-089-programmer.json",
-        "ops_commit": "dad56d0db8749aa7ea9a8690dc686f5e3bc4b665",
-        "summary": "Подготовлен F1.0 состава вылазки. Правило кампании сверено на шести видах PT3 и крайних случаях последнего места. Макет на карте Crows показан на ПК и телефоне."
+        "run_id": "20261214T223214Z-business_analyst-HX-BL-173",
+        "result_ref": "agent-work/results/20261214T223214Z-business_analyst-HX-BL-173.json",
+        "handoff_ref": "agent-work/handoffs/20261214T223214Z-business_analyst-HX-BL-173-business_analyst.json",
+        "summary": "Исходная игра с четырьмя гостями и 10 ходами восстановилась. 30/30 чистых локальных восстановлений, p95 589,8 мс, проверен новый ход.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:34:17Z",
+        "start_remaining_ms": 3508351
       },
       {
-        "schema_version": 1,
-        "task_id": "HX-BL-089",
-        "role": "programmer",
-        "stage": "implement_roster_catalog_and_placement",
-        "run_id": "20261214T072101Z-programmer-HX-BL-089",
-        "claim_ref": "agent-work/claims/20261214T072101Z-programmer-HX-BL-089.json",
-        "branch": "feature/hx-bl-089-roster",
-        "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-        "head_sha": "2984a02618cacbec7ff2d025325fe729c10a26d9",
-        "launch_started_at": "2026-12-14T07:00:08Z",
-        "acquired_at": "2026-12-14T07:21:01Z",
-        "heartbeat_at": "2026-12-14T07:21:01Z",
-        "generation": 4101,
-        "status": "released",
-        "execution_running": false,
-        "programmer_slot": true,
-        "start_remaining_ms": 2347000,
-        "input_ref": "agent-work/handoffs/20261214T071520Z-business_analyst-HX-BL-089-programmer.json",
-        "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
-        "completed_at": "2026-12-14T07:29:01Z",
-        "released_at": "2026-12-14T07:29:01Z",
-        "result_ref": "agent-work/results/20261214T072101Z-programmer-HX-BL-089.json",
-        "handoff_ref": "agent-work/handoffs/20261214T072101Z-programmer-HX-BL-089-programmer.json",
-        "ops_commit": "a38f3479e67e0ee095905a4da306480b9982baa7",
-        "summary": "Первый сквозной проход HX-BL-089: транспорт PT3, состав и посадка у двух гостей, атомарное последнее место и восстановление. Открыт один draft PR #556 для Check."
-      },
-      {
-        "schema_version": 1,
-        "task_id": "HX-BL-088",
-        "role": "programmer",
-        "stage": "fix_https_hero_summary_selector",
-        "run_id": "20261214T072929Z-programmer-HX-BL-088",
-        "claim_ref": "agent-work/claims/20261214T072929Z-programmer-HX-BL-088.json",
-        "branch": "feature/hx-bl-088-crows-hero",
-        "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-        "head_sha": "316bb5ff3006fc167c343667d4e6f858fa3913f2",
-        "launch_started_at": "2026-12-14T07:00:08Z",
-        "acquired_at": "2026-12-14T07:29:29Z",
-        "heartbeat_at": "2026-12-14T07:29:29Z",
-        "generation": 4103,
-        "status": "released",
-        "execution_running": false,
-        "programmer_slot": true,
-        "start_remaining_ms": 1839000,
-        "input_ref": "agent-work/handoffs/20261214T070130Z-programmer-HX-BL-088-programmer.json",
-        "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
-        "completed_at": "2026-12-14T07:31:49Z",
-        "released_at": "2026-12-14T07:31:49Z",
-        "result_ref": "agent-work/results/20261214T072929Z-programmer-HX-BL-088.json",
-        "handoff_ref": "agent-work/handoffs/20261214T072929Z-programmer-HX-BL-088-programmer.json",
-        "ops_commit": "0d8a4c4407425e2cfae3b3adbc90f978877bc292",
-        "summary": "Устранено установленное препятствие HTTPS-проверки панели героев и запущен новый Check в том же #555. Предыдущее падение сценария движения больше не воспроизвелось в нативном CI."
-      },
-      {
-        "schema_version": 1,
-        "task_id": "HX-BL-094",
+        "task_id": "HX-BL-174",
         "role": "business_analyst",
-        "stage": "prepare_scene_check_specification",
-        "run_id": "20261214T073223Z-business_analyst-HX-BL-094",
-        "claim_ref": "agent-work/claims/20261214T073223Z-business_analyst-HX-BL-094.json",
-        "branch": "agent-operations",
-        "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-        "launch_started_at": "2026-12-14T07:00:08Z",
-        "acquired_at": "2026-12-14T07:32:23Z",
-        "heartbeat_at": "2026-12-14T07:32:23Z",
-        "generation": 4105,
-        "status": "released",
-        "execution_running": false,
-        "programmer_slot": false,
-        "start_remaining_ms": 1665000,
-        "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
-        "completed_at": "2026-12-14T07:34:59Z",
-        "released_at": "2026-12-14T07:34:59Z",
-        "result_ref": "agent-work/results/20261214T073223Z-business_analyst-HX-BL-094.json",
-        "handoff_ref": "agent-work/handoffs/20261214T073223Z-business_analyst-HX-BL-094-business_analyst.json",
-        "ops_commit": "e215f35ebd797867efc0a3cd03f73b962dd535fc",
-        "summary": "Подготовлен черновик D1 журнала сцен, сверенный с выпущенными правами карточек мест. Макет на карте и приёмка сохранены. Пять решений о сохранении, видимости, подписи, восстановлении и сроке вынесены в один раунд."
+        "run_id": "20261214T223431Z-business_analyst-HX-BL-174",
+        "result_ref": "agent-work/results/20261214T223431Z-business_analyst-HX-BL-174.json",
+        "handoff_ref": "agent-work/handoffs/20261214T223431Z-business_analyst-HX-BL-174-business_analyst.json",
+        "summary": "Создан воспроизводимый файл 10 000 гексов, 500 мест, по 100 дорог и рек. Контроль 2 496 гексов импортирован и выгружен за 6,50 с с движением камеры; на 10 000 локальный Chromium завершился с Target crashed.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:39:31Z",
+        "start_remaining_ms": 3371351
       },
       {
-        "schema_version": 1,
-        "task_id": "HX-BL-093",
-        "role": "reviewer",
-        "stage": "review_exact_published_package_and_score",
-        "run_id": "20261214T073536Z-reviewer-HX-BL-093",
-        "claim_ref": "agent-work/claims/20261214T073536Z-reviewer-HX-BL-093.json",
-        "branch": "agent-operations",
-        "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-        "launch_started_at": "2026-12-14T07:00:08Z",
-        "acquired_at": "2026-12-14T07:35:36Z",
-        "heartbeat_at": "2026-12-14T07:35:36Z",
-        "generation": 4107,
-        "status": "released",
-        "execution_running": false,
-        "programmer_slot": false,
-        "start_remaining_ms": 1472000,
-        "input_ref": "agent-work/handoffs/20261214-HX-BL-093-PR553-reviewer.json",
-        "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
-        "head_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-        "completed_at": "2026-12-14T07:38:08Z",
-        "released_at": "2026-12-14T07:38:08Z",
-        "result_ref": "agent-work/results/20261214T073536Z-reviewer-HX-BL-093.json",
-        "handoff_ref": "agent-work/handoffs/20261214T073536Z-reviewer-HX-BL-093-reviewer.json",
-        "ops_commit": "1e67d0bb6891a76852e2c74e700cea0a9f802829",
-        "summary": "Учёт выпуска PR #553 закрыт. Подтверждены точная опубликованная сборка и доступ к карточкам мест. Подтверждённая дельта L1 — 0, оценка L2 остаётся без числового значения."
-      }
-    ],
-    "checks": [
-      {
-        "pr": 555,
-        "head": "316bb5ff3006fc167c343667d4e6f858fa3913f2",
-        "run_id": 49235876144,
-        "status": "in_progress",
-        "conclusion": null,
-        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49235876144"
+        "task_id": "HX-BL-175",
+        "role": "business_analyst",
+        "run_id": "20261214T223944Z-business_analyst-HX-BL-175",
+        "result_ref": "agent-work/results/20261214T223944Z-business_analyst-HX-BL-175.json",
+        "handoff_ref": "agent-work/handoffs/20261214T223944Z-business_analyst-HX-BL-175-business_analyst.json",
+        "summary": "На 2 496 гексах проверена эталонная диагональ. Финиш совпал с точностью округления, 515 кадров, p95 16,8 мс, SVG-рисунок сохранён.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:41:55Z",
+        "start_remaining_ms": 3058351
       },
       {
-        "pr": 556,
-        "head": "2984a02618cacbec7ff2d025325fe729c10a26d9",
-        "run_id": 49235482020,
-        "status": "in_progress",
-        "conclusion": null,
-        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49235482020"
+        "task_id": "HX-BL-176",
+        "role": "business_analyst",
+        "run_id": "20261214T224209Z-business_analyst-HX-BL-176",
+        "result_ref": "agent-work/results/20261214T224209Z-business_analyst-HX-BL-176.json",
+        "handoff_ref": "agent-work/handoffs/20261214T224209Z-business_analyst-HX-BL-176-business_analyst.json",
+        "summary": "Штатный импорт справочника принял 10 000 карточек и 1 000 ссылок. 30 запросов по 1 000 результатов, p95 102,5 мс. Последняя запись открылась.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:43:37Z",
+        "start_remaining_ms": 2913351
+      },
+      {
+        "task_id": "HX-BL-177",
+        "role": "business_analyst",
+        "run_id": "20261214T224353Z-business_analyst-HX-BL-177",
+        "result_ref": "agent-work/results/20261214T224353Z-business_analyst-HX-BL-177.json",
+        "handoff_ref": "agent-work/handoffs/20261214T224353Z-business_analyst-HX-BL-177-business_analyst.json",
+        "summary": "В трёх сериях повторного импорта медиана роста JS-кучи 26,53% при цели ≤20%. Число DOM-узлов и слушателей не выросло. Код и снимки указывают на сохранение копий карт в истории отмены.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:46:05Z",
+        "start_remaining_ms": 2809351
+      },
+      {
+        "task_id": "HX-BL-178",
+        "role": "business_analyst",
+        "run_id": "20261214T224623Z-business_analyst-HX-BL-178",
+        "result_ref": "agent-work/results/20261214T224623Z-business_analyst-HX-BL-178.json",
+        "handoff_ref": "agent-work/handoffs/20261214T224623Z-business_analyst-HX-BL-178-business_analyst.json",
+        "summary": "В браузере открыты оба края журнала из 100 вылазок и 2 000 ходов. Доступ к последнему ходу 201–251 мс. Вся последовательность 999–1 186 мс, девять из десяти проходов превысили 1 с.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:47:58Z",
+        "start_remaining_ms": 2659351
+      },
+      {
+        "task_id": "HX-BL-179",
+        "role": "business_analyst",
+        "run_id": "20261214T224811Z-business_analyst-HX-BL-179",
+        "result_ref": "agent-work/results/20261214T224811Z-business_analyst-HX-BL-179.json",
+        "handoff_ref": "agent-work/handoffs/20261214T224811Z-business_analyst-HX-BL-179-business_analyst.json",
+        "summary": "В Chromium закрытие вкладки во время незавершённой нативной транзакции сохранило прежние заголовок, снимок и квитанции. После штатного подтверждения и повторного открытия виден расход 2→1 с ровно одной новой квитанцией.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:53:06Z",
+        "start_remaining_ms": 2551351
+      },
+      {
+        "task_id": "HX-BL-180",
+        "role": "business_analyst",
+        "run_id": "20261214T225342Z-business_analyst-HX-BL-180",
+        "result_ref": "agent-work/results/20261214T225342Z-business_analyst-HX-BL-180.json",
+        "handoff_ref": "agent-work/handoffs/20261214T225342Z-business_analyst-HX-BL-180-business_analyst.json",
+        "summary": "В двух циклах v1→v1 сохранились ID карточки места и владельца вещи, включая нулевой остаток. После удаления цели одноимённая карточка не подставилась. Реальный переход схемы остаётся открытым.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:55:25Z",
+        "start_remaining_ms": 2220351
+      },
+      {
+        "task_id": "HX-BL-181",
+        "role": "business_analyst",
+        "run_id": "20261214T225534Z-business_analyst-HX-BL-181",
+        "result_ref": "agent-work/results/20261214T225534Z-business_analyst-HX-BL-181.json",
+        "handoff_ref": "agent-work/handoffs/20261214T225534Z-business_analyst-HX-BL-181-business_analyst.json",
+        "summary": "Четыре гостя получили каждое из 100 действий в Chromium с тестовым каналом. Все увидели 50 изменений позиции и одинаковую последовательность 50 строк чата. Ревизия мастера выросла 5→105.",
+        "status": "completed",
+        "released_at": "2026-12-14T22:58:31Z",
+        "start_remaining_ms": 2108351
+      },
+      {
+        "task_id": "HX-BL-182",
+        "role": "business_analyst",
+        "run_id": "20261214T225839Z-business_analyst-HX-BL-182",
+        "result_ref": "agent-work/results/20261214T225839Z-business_analyst-HX-BL-182.json",
+        "handoff_ref": "agent-work/handoffs/20261214T225839Z-business_analyst-HX-BL-182-business_analyst.json",
+        "summary": "Для 100 действий у каждого из четырёх гостей снят отсчёт от клика отправителя до двух кадров после появления результата. p95 696,1–762,9 мс, 400/400 наблюдений. Канал локальный имитированный.",
+        "status": "completed",
+        "released_at": "2026-12-14T23:00:58Z",
+        "start_remaining_ms": 1923351
+      },
+      {
+        "task_id": "HX-BL-183",
+        "role": "business_analyst",
+        "run_id": "20261214T230106Z-business_analyst-HX-BL-183",
+        "result_ref": "agent-work/results/20261214T230106Z-business_analyst-HX-BL-183.json",
+        "handoff_ref": "agent-work/handoffs/20261214T230106Z-business_analyst-HX-BL-183-business_analyst.json",
+        "summary": "После 30,10 с обрыва тестового канала гость восстановил позицию, время 07:38, запас 2 и четыре пропущенные строки за 2,29 с. Четыре гостя дошли до сотого действия.",
+        "status": "completed",
+        "released_at": "2026-12-14T23:05:56Z",
+        "start_remaining_ms": 1776351
+      },
+      {
+        "task_id": "HX-BL-184",
+        "role": "business_analyst",
+        "run_id": "20261214T230605Z-business_analyst-HX-BL-184",
+        "result_ref": "agent-work/results/20261214T230605Z-business_analyst-HX-BL-184.json",
+        "handoff_ref": "agent-work/handoffs/20261214T230605Z-business_analyst-HX-BL-184-business_analyst.json",
+        "summary": "При потере ответа 200 закрыта первая вкладка мастера и продолжена игра во второй. Остаток 0 у гостей и после восстановления. В экспорте ровно одна квитанция с исходным ID расхода.",
+        "status": "completed",
+        "released_at": "2026-12-14T23:07:14Z",
+        "start_remaining_ms": 1477351
+      },
+      {
+        "task_id": "HX-BL-185",
+        "role": "business_analyst",
+        "run_id": "20261214T230722Z-business_analyst-HX-BL-185",
+        "result_ref": "agent-work/results/20261214T230722Z-business_analyst-HX-BL-185.json",
+        "handoff_ref": "agent-work/handoffs/20261214T230722Z-business_analyst-HX-BL-185-business_analyst.json",
+        "summary": "В четырёх гонках за последнюю единицу из двух процессов Chromium результат 200/409, остаток 0, по одной квитанции. Очерёдность запуска кликов чередовалась.",
+        "status": "completed",
+        "released_at": "2026-12-14T23:09:38Z",
+        "start_remaining_ms": 1400351
+      },
+      {
+        "task_id": "HX-BL-186",
+        "role": "business_analyst",
+        "run_id": "20261214T230946Z-business_analyst-HX-BL-186",
+        "result_ref": "agent-work/results/20261214T230946Z-business_analyst-HX-BL-186.json",
+        "handoff_ref": "agent-work/handoffs/20261214T230946Z-business_analyst-HX-BL-186-business_analyst.json",
+        "summary": "Подготовлен протокол контроля доступности на 720 часов для Москвы и Тюмени. На синтетических данных проверены границы 717/720 и 30 с, пропуск часа, дубль и отказ измерителя.",
+        "status": "completed",
+        "released_at": "2026-12-14T23:10:45Z",
+        "start_remaining_ms": 1256351
       }
     ],
     "queue": {
-      "ready_routes": [
-        {
-          "task_id": "HX-BL-159",
-          "role": "programmer",
-          "step": "Сверить все повторяющиеся знаки и элементы с каталогом на актуальном main, реализовать блок одним PR без увеличения числа команд."
-        },
-        {
-          "task_id": "HX-BL-160",
-          "role": "business_analyst",
-          "step": "Подготовить единую спецификацию блока по всем пунктам scope_items. Проверить блок целиком в одном PR."
-        },
-        {
-          "task_id": "HX-BL-162",
-          "role": "business_analyst",
-          "step": "Довести F1.0 по WIDGET-Q01 A. Проверить виджет остатка припаса, ноль, отзыв доступа и удаление предмета. Затем передать блок программисту."
-        },
-        {
-          "task_id": "HX-BL-169",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A01.1 по методике 2.0-A3. Добавить метку от начала навигации до активного гекса и двух кадров. На каждом канале выдержать 3 с. При превышении разобрать загрузку ресурсов и отложить неиспользуемые модули."
-        },
-        {
-          "task_id": "HX-BL-170",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A01.2 по методике 2.0-A3. На 30 разных seed измерить от клика до активной команды продолжения. При превышении 5 с разделить в профиле время генерации, гидрологии и отрисовки."
-        },
-        {
-          "task_id": "HX-BL-171",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A01.3 по методике 2.0-A3. Измерить 30 запусков до появления королевства в документе и разблокировки экспорта. При превышении 15 с найти самый долгий этап и убрать повторную работу."
-        },
-        {
-          "task_id": "HX-BL-172",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A01.4 по методике 2.0-A3. Включить четыре клиентских экземпляра плюс мастера. Для каждой сети отдельно измерить установление связи и получение первого состояния. Исправлять этап, из-за которого сумма превышает 10 с."
-        },
-        {
-          "task_id": "HX-BL-173",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A01.5 по методике 2.0-A3. Повторить с одним файлом карты и игры, четырьмя игроками и 10 ходами. Измерить от передачи файла до активного управления. При превышении 10 с разнести загрузку текущего состояния и архива."
-        },
-        {
-          "task_id": "HX-BL-174",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A02.1 по методике 2.0-A3. Сохранить валидный мир из редактора с настоящими дорогами и реками. Загрузить через штатный диалог, сверить количества и сдвинуть камеру. При задержке проверить разбор файла и начальное построение карты."
-        },
-        {
-          "task_id": "HX-BL-175",
-          "role": "business_analyst",
-          "step": "Использовать общий тестовый мир с HX-BL-174. Подготовить спецификацию и воспроизводимый сценарий для A02.2 по методике 2.0-A3. На мире A02.1 при 100% пройти диагональ со скоростью 300 CSS-пикселей/с. Проверить конечную точку. При длинных кадрах ограничить перерисовку видимыми объектами."
-        },
-        {
-          "task_id": "HX-BL-176",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A02.3 по методике 2.0-A3. Загрузить связанные записи в справочник, измерить от последнего символа до показа ответа. Проверить выдачу из 1 000 строк. Если время выше 300 мс, отображать только видимые строки."
-        },
-        {
-          "task_id": "HX-BL-177",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A02.4 по методике 2.0-A3. Снимать кучу после 3-й и 23-й загрузок в одном процессе редактора. При росте выше 20% установить, кто удерживает старые карты, DOM, обработчики и растровые буферы."
-        },
-        {
-          "task_id": "HX-BL-178",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A02.5 по методике 2.0-A3. Восстановить датированную кампанию в браузере, открыть закрытый журнал, дождаться последнего хода, перейти к первой сессии. Если задержка выше 1 с, проверить чтение лишних страниц."
-        },
-        {
-          "task_id": "HX-BL-179",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A03.3 по методике 2.0-A3. Закрывать браузерную вкладку во время реальной транзакции IndexedDB. После открытия сравнить весь снимок и квитанцию со старой и новой версиями. Подтверждение допустимо только после фиксации."
-        },
-        {
-          "task_id": "HX-BL-180",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A03.5 по методике 2.0-A3. Закрепить две версии игры и таблицу соответствия ID для места → карточки и героя → вещи. Проверить удалённую цель, отсутствие подмены, нулевой остаток и повторное сохранение. Не вводить новую схему только ради баллов."
-        },
-        {
-          "task_id": "HX-BL-181",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A04.1 по методике 2.0-A3. Один раз записать события с ID, ревизией и ожидаемыми полями каждой роли. Сравнить все четыре клиентские последовательности после 100-го события. При расхождении запросить недостающие ревизии."
-        },
-        {
-          "task_id": "HX-BL-182",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A04.2 по методике 2.0-A3. Связать ID подтверждения с первым кадром получателя. Записывать задержки отдельно для каждого гостя и учитывать недоставленные события. Проверить p95 по каждому, без усреднения клиентов."
-        },
-        {
-          "task_id": "HX-BL-183",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A04.3 по методике 2.0-A3. Разорвать именно канал WebRTC. Между 50-м и 60-м действием удержать разрыв 30 с. Проверить догрузку за 10 с и завершить последовательность, включая чат, время и вещи."
-        },
-        {
-          "task_id": "HX-BL-184",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A04.4 по методике 2.0-A3. Записать ID расхода, сменить вкладку ведущего между фиксацией и ответом. Затем отдельно потерять ответ на реальном канале. При повторе должны сохраниться одна квитанция и один расход."
-        },
-        {
-          "task_id": "HX-BL-185",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A04.5 по методике 2.0-A3. Повторить на двух браузерах с общей точкой старта. Проверить отдельно оба порядка выигрыша и сохранение суммы при передаче. При отзыве первым ожидается 1, при списании первым 0."
-        },
-        {
-          "task_id": "HX-BL-186",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A06.1 по методике 2.0-A3. Подготовить по одной независимой точке измерения без VPN в каждом городе. 30 полных дней записывать DNS, HTTPS и готовность гекса. Отказы измерителя отличать от отказов сайта. Новое расписание не запускалось."
-        },
-        {
-          "task_id": "HX-BL-187",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A06.2 по методике 2.0-A3. На тех же seed 1–200 проверить полный документ Mythic, Crows и продолжение на 1 миле. На каждом входе проверять уникальность клеток, связи и допустимый откат. Предел 120 с на вход."
-        },
-        {
-          "task_id": "HX-BL-188",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A06.3 по методике 2.0-A3. Провести непрерывную игру с действием каждую минуту. Сохранить последовательность принятых ID, задержки, паузы и финальную копию. Сверить ID после восстановления."
-        },
-        {
-          "task_id": "HX-BL-189",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A06.4 по методике 2.0-A3. Записать единый эталон входа и ожидаемые JSON, позиции, броски и разрешённые команды. Повторить все пять действий на пяти профилях и сравнить значения после удаления только технических меток."
-        },
-        {
-          "task_id": "HX-BL-190",
-          "role": "business_analyst",
-          "step": "Подготовить спецификацию и воспроизводимый сценарий для A06.5 по методике 2.0-A3. Подготовить пять пакетов с SHA, настройками, минимальным обезличенным входом и шагами. Убрать личный текст и учётные данные. Второй проверяющий должен получить тот же класс отказа без подсказки автора."
-        },
-        {
-          "task_id": "HX-BL-192",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. На пустой карте выбрать море, сделать два морских хода без суши. От старого берега достичь острова и сравнить исходные POI и клетки после загрузки."
-        },
-        {
-          "task_id": "HX-BL-193",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. На пути через горы показать отметки дна и непрерывный сток. Помечать необъяснимый подъём до применения. Проверить и соединение двух заданных участков в Classic."
-        },
-        {
-          "task_id": "HX-BL-194",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Зафиксировать 20 карт по 12 регионов. Принять минимум 18 с разбором соседств и высот по адресам спорных регионов. Редкая пара сама по себе допустима."
-        },
-        {
-          "task_id": "HX-BL-195",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Закрыть зазор между тремя регионами, совместить два уровня высоты и ручной фрагмент. При невозможности показать конфликтные гексы и оставить оба оригинала."
-        },
-        {
-          "task_id": "HX-BL-196",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Сохранить центр и адрес при возврате. Пройти 60 → 12 → 6 → 1 и обратно, сверить один ориентир на каждом уровне. Проверить выборочное построение одной области."
-        },
-        {
-          "task_id": "HX-BL-197",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Дать первое событие с двумя действиями и исходами даже при отсутствии POI. Попросить мастера разрешить ход без дополнительного ввода."
-        },
-        {
-          "task_id": "HX-BL-198",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Добавить уровни мира, континента, региона и клетки. Показать источник значения. Снятие каждого исключения должно открывать ближайшее родительское значение."
-        },
-        {
-          "task_id": "HX-BL-199",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Ввести закрепление по ID объекта и слоя. Перебросить окружение, проверить координаты, имя и геометрию после загрузки. Снять защиту и получить изменяемый объект."
-        },
-        {
-          "task_id": "HX-BL-200",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Показывать затронутые связи до операции. Сохранить точки в обоих направлениях смены поверхности. Для каждого открытого RER менять только указанную часть, сравнивать соседей, историю и JSON. При конфликте оставить весь документ прежним."
-        },
-        {
-          "task_id": "HX-BL-201",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Добавить общие ограничения архипелага, климата, озёр и рек. При одинаковых seed сравнить компоненты суши, состав биомов и воду после трёх расширений."
-        },
-        {
-          "task_id": "HX-BL-202",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Вычислять разрешённые переходы до хода. Открыть путь по льду, закрыть штормом, выключить портал. Устаревший выбор отклонять без списания."
-        },
-        {
-          "task_id": "HX-BL-203",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Для каждой пары описать приоритет, проверить четыре комбинации. При снятии одного условия вернуть результат второго без повторного списания."
-        },
-        {
-          "task_id": "HX-BL-204",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Создать обитателя с целью, занятием, помехой, связью и реакцией на предложение. Проверить разговор с ним без импровизации мотива."
-        },
-        {
-          "task_id": "HX-BL-205",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Генерировать признак до риска, уточнение при расследовании и безопасный обход. Проиграть обход и игнорирование, сверить ущерб."
-        },
-        {
-          "task_id": "HX-BL-206",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Генерировать слух со ссылкой на реальную цель и обратную зацепку. После изменения цели обновить обе записи без висячей ссылки."
-        },
-        {
-          "task_id": "HX-BL-207",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Фильтровать до броска по месту, соседям, времени и погоде. При пустом наборе показать исключившие условия и предложить ручной выбор."
-        },
-        {
-          "task_id": "HX-BL-208",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Собирать комплект с зависимыми карточками по профилю и региону. Дважды открыть комнату без файла, сверить ссылки и отсутствие дублей."
-        },
-        {
-          "task_id": "HX-BL-209",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Дать игроку выбрать и изменить имя профиля без потери героев. Различать одноимённых участников при выдаче прав и повторном входе."
-        },
-        {
-          "task_id": "HX-BL-210",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Проверять без обновления страницы у двух гостей после ухода с видимого гекса. В режиме текущего обзора старая клетка должна исчезнуть у обоих."
-        },
-        {
-          "task_id": "HX-BL-211",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Завести две стороны у переправы. Одну включить по контакту, вторую вручную. Не активировать посторонние регионы."
-        },
-        {
-          "task_id": "HX-BL-212",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Показать два предложения до записи. Перебросить одно, сохранить второе. Сравнить полный отказ с исходным снимком и принятие с прогнозом."
-        },
-        {
-          "task_id": "HX-BL-213",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Принять захват переправы и сверить владельца, цену проезда, встречу, слух и ответ соперника. Отказ оставляет все пять прежними."
-        },
-        {
-          "task_id": "HX-BL-214",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Записывать день, героя и место вместе с решением. Найти все события одной переправы после повторного входа."
-        },
-        {
-          "task_id": "HX-BL-215",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Устранить угрозу, открыть дверь и забрать предмет. Уйти, сохранить, вернуться. Проверить три изменения, узнавание героя и реакцию соседей."
-        },
-        {
-          "task_id": "HX-BL-216",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Собрать итоги и открытые дела с переходом к месту. Передать игрокам выбранный фрагмент, проверить отсутствие мастерского секрета."
-        },
-        {
-          "task_id": "HX-BL-217",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Показать зависимости, отдельно выбрать регион и объект. При конфликте ID создать соответствия, сохранить адреса и не переносить доступ."
-        },
-        {
-          "task_id": "HX-BL-218",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Выбрать рамку и легенду. Удалить секреты и неизвестные клетки до отрисовки. Совместить 10 гексов с сеткой внешней VTT и сверить крайние центры."
-        },
-        {
-          "task_id": "HX-BL-219",
-          "role": "business_analyst",
-          "step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Показать недостающие зависимости перед записью. Изменить одну строку локально и в новой версии, разрешить конфликт и повторить импорт без дублей."
-        }
-      ],
+      "ready_routes": [],
       "selected": {
-        "task_id": "HX-BL-159",
-        "role": "programmer",
-        "step": "Сверить все повторяющиеся знаки и элементы с каталогом на актуальном main, реализовать блок одним PR без увеличения числа команд."
+        "task_id": "HX-BL-187",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
       },
       "skipped": [
         {
           "task_id": "HX-BL-088",
-          "reason": "check_running",
-          "continue_when": "Check #49235876144 завершается на 316bb5ff3006fc167c343667d4e6f858fa3913f2",
-          "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49235876144"
-        },
-        {
-          "task_id": "HX-BL-089",
-          "reason": "check_running",
-          "continue_when": "Check #49235482020 завершается на 2984a02618cacbec7ff2d025325fe729c10a26d9",
-          "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49235482020"
+          "role": "programmer",
+          "stage": "implementation",
+          "priority": null,
+          "reason": "owned",
+          "condition": "20261214T222719Z-programmer-HX-BL-088"
         },
         {
           "task_id": "HX-BL-092",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
-            "HX-BL-088",
-            "HX-BL-089"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          "condition": [
+            "HX-BL-088"
+          ]
         },
         {
           "task_id": "HX-BL-094",
-          "reason": "owner_decisions",
-          "continue_when": "Ответы SCENE-Q01–Q05"
+          "role": "programmer",
+          "stage": "implementation",
+          "priority": null,
+          "reason": "programmer_slot_occupied",
+          "condition": "20261214T222719Z-programmer-HX-BL-088"
         },
         {
           "task_id": "HX-BL-095",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
+          "condition": [
             "HX-BL-088",
             "HX-BL-092",
             "HX-BL-094"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          ]
         },
         {
           "task_id": "HX-BL-096",
-          "reason": "unpublished_dependencies",
-          "depends_on": [
-            "HX-BL-089"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          "role": "interviewer",
+          "stage": "alignment",
+          "priority": null,
+          "reason": "waiting_owner",
+          "condition": "CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
         },
         {
           "task_id": "HX-BL-097",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
+          "condition": [
             "HX-BL-088",
             "HX-BL-092",
             "HX-BL-096"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          ]
         },
         {
           "task_id": "HX-BL-098",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
+          "condition": [
             "HX-BL-094"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          ]
         },
         {
           "task_id": "HX-BL-099",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
+          "condition": [
             "HX-BL-088",
             "HX-BL-092",
             "HX-BL-094",
             "HX-BL-098"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          ]
         },
         {
           "task_id": "HX-BL-100",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
+          "condition": [
             "HX-BL-088",
             "HX-BL-094"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          ]
         },
         {
           "task_id": "HX-BL-101",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
+          "condition": [
             "HX-BL-088",
             "HX-BL-092",
             "HX-BL-094",
             "HX-BL-098",
             "HX-BL-100"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          ]
         },
         {
           "task_id": "HX-BL-102",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
-            "HX-BL-088",
-            "HX-BL-089"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          "condition": [
+            "HX-BL-088"
+          ]
         },
         {
           "task_id": "HX-BL-103",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
+          "condition": [
             "HX-BL-102"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          ]
         },
         {
           "task_id": "HX-BL-104",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "unpublished_dependencies",
-          "depends_on": [
+          "condition": [
             "HX-BL-095",
             "HX-BL-097",
             "HX-BL-099",
             "HX-BL-101",
             "HX-BL-103"
-          ],
-          "continue_when": "Опубликованы указанные зависимости"
+          ]
         },
         {
           "task_id": "HX-BL-159",
+          "role": "programmer",
+          "stage": "implementation",
+          "priority": null,
+          "reason": "programmer_slot_occupied",
+          "condition": "20261214T222719Z-programmer-HX-BL-088"
+        },
+        {
+          "task_id": "HX-BL-160",
+          "role": "programmer",
+          "stage": "implementation",
+          "priority": null,
+          "reason": "programmer_slot_occupied",
+          "condition": "20261214T222719Z-programmer-HX-BL-088"
+        },
+        {
+          "task_id": "HX-BL-162",
+          "role": "programmer",
+          "stage": "implementation",
+          "priority": null,
+          "reason": "programmer_slot_occupied",
+          "condition": "20261214T222719Z-programmer-HX-BL-088"
+        },
+        {
+          "task_id": "HX-BL-187",
+          "role": "business_analyst",
+          "stage": "analysis",
+          "priority": null,
           "reason": "insufficient_time",
-          "remaining_ms": 1284000,
-          "strictly_more_than_ms": 1800000,
-          "observed_at": "2026-12-14T07:38:44Z",
-          "continue_when": "Следующий запуск с достаточным остатком и свободным слотом"
+          "remaining_ms": 1191351,
+          "strictly_more_than_ms": 1200000,
+          "observed_at": "2026-12-14T23:10:51Z",
+          "condition": "Следующий запуск с остатком более 20 минут после предыдущего этапа"
         }
       ],
-      "rechecked_after_stages": 6,
-      "lock_revision": 4108,
-      "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822"
+      "lock_revision": 4239
     },
     "ci_routing": {
-      "prior_blocker": {
-        "pr": 555,
-        "head": "cfa2db29d8bfac689b00de86d55e7f3a07a15076",
-        "run": 49233452734,
-        "failed_step": "Verify VTT production build over HTTPS",
-        "status": "patched_in_existing_draft",
-        "local_https": "passed"
-      },
-      "historical_wait_scan": "В действующих маршрутах утверждённой реализации до новой работы не осталось передачи, требующей разрешения на выпуск перед Check. #555 переиспользован, #556 открыт один раз для новой ветки. У HX-BL-159 реализация ещё не начата.",
-      "reserve": "not_selected_while_ready_programmer_stage_waits_for_time"
+      "drafts": [
+        {
+          "pr": 555,
+          "head": "c1475e4a609d360726bed69de9ef6b4587dc3531",
+          "base": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+          "draft": true,
+          "state": "open",
+          "bodyKeys": [
+            "url",
+            "number",
+            "state",
+            "merged",
+            "mergeable",
+            "draft",
+            "body",
+            "title",
+            "base",
+            "base_sha"
+          ],
+          "checks": [
+            {
+              "id": 49260515122,
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49260515122"
+            }
+          ]
+        },
+        {
+          "pr": 557,
+          "head": "ad03885a83d8169ffe0699b405895db49ffe89d2",
+          "base": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+          "draft": true,
+          "state": "open",
+          "bodyKeys": [
+            "url",
+            "number",
+            "state",
+            "merged",
+            "mergeable",
+            "draft",
+            "body",
+            "title",
+            "base",
+            "base_sha"
+          ],
+          "checks": [
+            {
+              "id": 49243958383,
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49243958383"
+            }
+          ]
+        },
+        {
+          "pr": 558,
+          "head": "81c91022f466d0891949e120f595c3de7ba9f770",
+          "base": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+          "draft": true,
+          "state": "open",
+          "bodyKeys": [
+            "url",
+            "number",
+            "state",
+            "merged",
+            "mergeable",
+            "draft",
+            "body",
+            "title",
+            "base",
+            "base_sha"
+          ],
+          "checks": [
+            {
+              "id": 49285340349,
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49285340349"
+            }
+          ]
+        },
+        {
+          "pr": 559,
+          "head": "267e67b3cf73b3dc07d1081fba3c3b83cb69008c",
+          "base": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+          "draft": true,
+          "state": "open",
+          "bodyKeys": [
+            "url",
+            "number",
+            "state",
+            "merged",
+            "mergeable",
+            "draft",
+            "body",
+            "title",
+            "base",
+            "base_sha"
+          ],
+          "checks": [
+            {
+              "id": 49404472620,
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49404472620"
+            }
+          ]
+        }
+      ],
+      "action": "#555, #557, #558 и #559 имеют существующие черновики и успешный Check на сохранённых head. Для новой реализации нужны новый точный SHA и повторный Check в том же черновике. #559 располагает действующей передачей, ожидает слот. #162 имеет передачу на реализацию до создания PR. Повтор прежних проверок не нужен.",
+      "reserve": "Штатные аналитические этапы продолжались до порога времени."
     },
     "automation_health": {
       "start": {
-        "is_enabled": true
+        "is_enabled": true,
+        "schedule_status": "active",
+        "observed_at": "during launch entry"
       },
       "end": {
         "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-        "is_enabled": true,
-        "schedule_status": "active"
+        "status": "active",
+        "enabled": true,
+        "lastRun": {
+          "id": "19147149-c614-8320-a2db-8e543b879dcf",
+          "recorded_status": "failed",
+          "scheduled_for": "2026-12-14T22:00:00Z",
+          "started_at": "2026-12-14T22:30:42.351776Z",
+          "completed_at": "2026-12-14T23:00:46.918094Z",
+          "chat_ref": null
+        }
       },
-      "pause_reason": null
+      "checked_at": "2026-12-14 23:10:58 UTC",
+      "pause_reason": null,
+      "platform_recorded_run_status": "failed",
+      "platform_status_note": "Платформа пометила запуск failed в 23:00:46.918Z. Рабочая сессия продолжила выполнение и сохранила все стадии. Причина статуса не подтверждена."
     },
     "stand": {
-      "status": "active",
-      "current_live_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "latest_version": 72,
-      "access_mode": "custom",
-      "waiting": [],
-      "last_pr": 553,
-      "last_version_already_published": true,
-      "new_deployment": false,
+      "pr": 556,
+      "version": 79,
+      "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+      "status": "accepted_and_released",
+      "owner_acceptance_pending": false,
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
       "pause_triggered": false
     },
-    "current_launch_public_release": false,
-    "programmer_slot_released": true,
-    "next": "Сверить итог текущих Check #555 и #556. Если Crows снова готов, продолжить его первым. При том же ожидании взять HX-BL-159 в запуске с достаточным временем. По HX-BL-094 требуются решения SCENE-Q01–Q05."
+    "all_own_claims_released": true,
+    "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
+    "programmer_slot_note": "Чужой владелец #555 в едином реестре; опубликованного результата, подтверждающего остановку и завершение владения, нет.",
+    "public_release": false,
+    "next": "Сверить фактическое завершение владения HX-BL-088 и его передачу. При свободном слоте приоритет Crows, включая #559; при занятом слоте следующий готовый этап HX-BL-187 при достаточном времени.",
+    "result_ref": "agent-work/results/20261214T223042Z-dispatch.json"
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
