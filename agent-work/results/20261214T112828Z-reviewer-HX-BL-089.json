@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-089",
+  "role": "reviewer",
+  "stage": "independent_acceptance_roster_F11_exact_build",
+  "run_id": "20261214T112828Z-reviewer-HX-BL-089",
+  "claim_ref": "agent-work/claims/20261214T112828Z-reviewer-HX-BL-089.json",
+  "branch": "feature/hx-bl-089-roster",
+  "head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "launch_started_at": "2026-12-14T10:55:53Z",
+  "acquired_at": "2026-12-14T11:28:28Z",
+  "heartbeat_at": "2026-12-14T11:28:28Z",
+  "generation": 4137,
+  "status": "completed",
+  "execution_running": false,
+  "programmer_slot": false,
+  "start_remaining_ms": 1645000,
+  "input_ref": "agent-work/handoffs/20261214T105741Z-programmer-HX-BL-089-reviewer.json",
+  "approvals_blob": "0c94a18af1f776ddb1cc6949113f21400d48df0a",
+  "pr": 556,
+  "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/556",
+  "merge_sha": "71c077d10e4f87d4093861fbaf8a86d796d52193",
+  "check": {
+    "id": 49270742918,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49270742918"
+  },
+  "tree_sha": "9e0137b9394fc8ef1e8de2f4e8e9cb1703a74d6f",
+  "review_verdict": "blocked",
+  "independent_agent": "review_roster_556",
+  "independent_acceptance": false,
+  "reviewed_head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
+  "implementation_complete": false,
+  "findings": [
+    {
+      "id": "ROSTER-REV-01",
+      "criteria": [
+        "ROSTER-F1-R05",
+        "ROSTER-F1-04",
+        "ROSTER-F1-06"
+      ],
+      "observed": "После восстановления K=10 при C=20, G=12, P=1 повышение до 11 принято и входит в повторную выгрузку; перегруз 2→3.",
+      "expected": "Отклонить повышение целиком и сохранить исходные K, груз и состав.",
+      "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T112828Z-reviewer-HX-BL-089/overload-k.json"
+    },
+    {
+      "id": "ROSTER-REV-02",
+      "criteria": [
+        "ROSTER-F1-R05",
+        "ROSTER-F1-06"
+      ],
+      "observed": "После восстановления перегруженного каноэ принят новый управляющий, что подтверждено повторной выгрузкой.",
+      "expected": "Запретить занятие нового места до устранения перегруза, не удаляя существующие назначения.",
+      "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T112828Z-reviewer-HX-BL-089/overload-driver.json"
+    },
+    {
+      "id": "ROSTER-REV-03",
+      "criteria": [
+        "ROSTER-F1-R06"
+      ],
+      "observed": "В восстановленной копии видны ноль мест и груз 12 слотов. Фактический перегруз 2 слота отсутствует в отображении.",
+      "expected": "Отобразить фактический перегруз восстановленного экземпляра.",
+      "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T112828Z-reviewer-HX-BL-089/review.md"
+    }
+  ],
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "candidate_head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
+    "pr_number": 556,
+    "l1_before": 236.8245900781324,
+    "l1_after": 236.8245900781324,
+    "l1_delta": 0,
+    "l2_grade": null,
+    "assessed_increment": 0,
+    "assessment_status": "acceptance_blocked_no_rating_change",
+    "criteria": [
+      {
+        "id": "S06-C04",
+        "level": "L2",
+        "status": "partial",
+        "method": "Независимо проверены основной браузерный путь и шесть типов PT3. Восстановление перегруженного транспорта нарушило правила вылазки.",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null
+      },
+      {
+        "id": "S04-C04",
+        "level": "L2",
+        "status": "blocked",
+        "method": "Повторная выгрузка подтверждает рост перегруза и новое занятие места после восстановления. Полная количественная оценка критерия не проведена.",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null
+      }
+    ],
+    "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T112828Z-reviewer-HX-BL-089/review.md"
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T112828Z-reviewer-HX-BL-089/review.md",
+  "screenshots": [
+    "agent-work/evidence/HX-BL-089/20261214T112828Z-reviewer-HX-BL-089/accepted-driver-overload.jpg",
+    "agent-work/evidence/HX-BL-089/20261214T112828Z-reviewer-HX-BL-089/accepted-k11-overload.jpg"
+  ],
+  "completed_at": "2026-12-14T11:33:53Z",
+  "result_ref": "agent-work/results/20261214T112828Z-reviewer-HX-BL-089.json",
+  "handoff_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
+  "summary": "Независимая приёмка #556 заблокирована. Оба нарушения подтверждены штатным импортом совместимого сохранения в чистом профиле, действиями мастера и повторной выгрузкой. Не отображается перегруз восстановленного каноэ. Штатные состав и справочник и все шесть строк PT3 прошли.",
+  "next_role": "programmer",
+  "next_step": "Исправить ROSTER-REV-01–03 в существующем draft #556: сравнивать фактический перегруз до и после изменения K, блокировать новое место при перегрузе и показывать его после восстановления. Проверить атомарный отказ, разгрузку и успешное занятие места после устранения перегруза. Запустить Check нового SHA и передать тому же независимому этапу.",
+  "release_authorized": false
+}
