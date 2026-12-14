@@ -2,11 +2,8 @@
   "schema_version": 1,
   "task_id": "HX-BL-094",
   "round": 1,
-  "status": "partially_answered",
-  "open_question_ids": [
-    "SCENE-Q01",
-    "SCENE-Q02"
-  ],
+  "status": "resolved",
+  "open_question_ids": [],
   "questions": [
     {
       "question_id": "SCENE-Q01",
@@ -23,7 +20,9 @@
         }
       ],
       "recommendation": "A",
-      "consequence": "Связь с исходным броском уважает его исходную аудиторию при обоих вариантах."
+      "consequence": "Связь с исходным броском уважает его исходную аудиторию при обоих вариантах.",
+      "status": "withdrawn",
+      "reason": "События фиксируются автоматически с исходными правами."
     },
     {
       "question_id": "SCENE-Q02",
@@ -40,7 +39,9 @@
         }
       ],
       "recommendation": "A",
-      "consequence": "A использует уже знакомую модель прав мастера. B добавляет очередь предложений."
+      "consequence": "A использует уже знакомую модель прав мастера. B добавляет очередь предложений.",
+      "status": "withdrawn",
+      "reason": "События фиксируются автоматически с исходными правами."
     },
     {
       "question_id": "SCENE-Q03",
@@ -100,19 +101,21 @@
       "owner_answer": "A"
     }
   ],
-  "continuation": "Уточнить только SCENE-Q01 и SCENE-Q02. Затем завершить F1.0 с уже принятыми решениями Q03–Q05.",
+  "continuation": "Подготовить F1.0 и макет истории в чате по D2. Сверить автоматическую запись, права, повторный вход и восстановление. Ручную форму и отдельный журнал исключить.",
   "created_at": "2026-12-14T07:34:59Z",
-  "spec_ref": "agent-work/specs/HX-BL-094-SCENE-D1.md",
-  "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-D1.acceptance.json",
-  "ui_preview_refs": [
-    "agent-work/evidence/HX-BL-094/20261214T073223Z-business_analyst-HX-BL-094/scene-1363.webp",
-    "agent-work/evidence/HX-BL-094/20261214T073223Z-business_analyst-HX-BL-094/scene-390.webp"
-  ],
+  "spec_ref": "agent-work/specs/HX-BL-094-SCENE-D2.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-D2.acceptance.json",
+  "ui_preview_refs": [],
   "owner_decision_ref": "agent-work/decisions/owner-2026-12-14-hero-scene.json",
   "owner_answers": {
     "SCENE-Q03": "A",
     "SCENE-Q04": "A",
     "SCENE-Q05": "A"
   },
-  "updated_at": "2026-12-14T12:55:35Z"
+  "updated_at": "2026-12-14T12:55:35Z",
+  "withdrawn_question_ids": [
+    "SCENE-Q01",
+    "SCENE-Q02"
+  ],
+  "latest_decision_ref": "agent-work/decisions/owner-2026-12-14-auto-history.json"
 }
