@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T11:28:06Z",
+  "updated_at": "2026-12-14T11:33:53Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8399,15 +8399,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T11:11:37Z",
+      "updated_at": "2026-12-14T11:33:53Z",
       "requirements": [
         "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
       ],
       "acceptance_outline": [
         "Сменить состав и транспорт, восстановить комнату и проверить назначения."
       ],
-      "next_role": "reviewer",
-      "next_step": "При зелёном Check 49270742918 провести независимую приёмку F1.1 точного head/base, включая слоты PT3, восстановление прав и RU/EN на ПК и телефоне. При новом отказе передать первый упавший шаг программисту.",
+      "next_role": "programmer",
+      "next_step": "Исправить ROSTER-REV-01–03 в существующем draft #556: сравнивать фактический перегруз до и после изменения K, блокировать новое место при перегрузе и показывать его после восстановления. Проверить атомарный отказ, разгрузку и успешное занятие места после устранения перегруза. Запустить Check нового SHA и передать тому же независимому этапу.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8424,8 +8424,8 @@
       "reserve_draft_version": "R10",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
-      "latest_result_ref": "agent-work/results/20261214T105741Z-programmer-HX-BL-089.json",
-      "last_result_ref": "agent-work/results/20261214T105741Z-programmer-HX-BL-089.json",
+      "latest_result_ref": "agent-work/results/20261214T112828Z-reviewer-HX-BL-089.json",
+      "last_result_ref": "agent-work/results/20261214T112828Z-reviewer-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-owner-clarification.md",
       "draft_spec_version": "D2",
@@ -8440,16 +8440,19 @@
       "ui_preview_status": "proposal_shown_in_chat",
       "execution_state": "implementation_partial_waiting_ci",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261214T105741Z-programmer-HX-BL-089-reviewer.json",
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
         "pr": 556,
         "head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
-        "check_run_id": 49270742918,
-        "check_status": "in_progress",
-        "on_success": "ready_for_independent_review",
-        "on_failure": "programmer: diagnose first new failed job"
+        "review_verdict": "blocked",
+        "findings": [
+          "ROSTER-REV-01",
+          "ROSTER-REV-02",
+          "ROSTER-REV-03"
+        ],
+        "on_success": "new exact Check then repeat independent acceptance"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T105741Z-programmer-HX-BL-089-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
       "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
       "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.acceptance.json",
