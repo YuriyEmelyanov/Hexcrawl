@@ -1,10 +1,10 @@
 {
-  "model": "2.0-A3-B3",
+  "model": "2.0-A3-B3-C3",
   "cutoff": "2026-12-14",
   "release_by_block": {
     "A": "855be0249ccd3ee8dac2ec02a751e285287736a5",
     "B": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-    "C": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
+    "C": "855be0249ccd3ee8dac2ec02a751e285287736a5",
     "D": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
     "E": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75"
   },
@@ -5209,472 +5209,518 @@
     },
     {
       "id": "C01.1",
-      "fact": "C01.1/cohort",
-      "weight": 1,
+      "fact": "C01.1/proxy",
+      "weight": 0.4,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X generated/reopened"
+    },
+    {
+      "id": "C01.1",
+      "fact": "C01.1/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C01.1"
+      "kind": "field",
+      "evidence": "C3 · C01.1 · Дать новичку только адрес и цель. За 120 с получить файл и независимо открыть нужный регион. При провале выделить первую точку роста и прямую команду выгрузки.",
+      "task_id": "HX-BL-221"
     },
     {
       "id": "C01.2",
-      "fact": "C01.2/cohort",
-      "weight": 1,
+      "fact": "C01.2/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X detail, surface"
+    },
+    {
+      "id": "C01.2",
+      "fact": "C01.2/failed",
+      "weight": 0.2,
+      "value": 0,
+      "kind": "failed",
+      "evidence": "X detail, surface",
+      "task_id": "HX-BL-221"
+    },
+    {
+      "id": "C01.2",
+      "fact": "C01.2/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C01.2"
+      "kind": "field",
+      "evidence": "C3 · C01.2 · Показывать адрес, поверхность и место в начале карточки. За 60 с назвать оба свойства отмеченного гекса без ошибки.",
+      "task_id": "HX-BL-221"
     },
     {
       "id": "C01.3",
-      "fact": "C01.3/cohort",
-      "weight": 1,
+      "fact": "C01.3/proxy",
+      "weight": 0.4,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X guest, settings"
+    },
+    {
+      "id": "C01.3",
+      "fact": "C01.3/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C01.3"
+      "kind": "field",
+      "evidence": "C3 · C01.3 · За 60 с получить рабочую ссылку в уже открытой игре. Проверить вход вторым клиентом. Если путают ссылки, явно указать роль рядом с копированием.",
+      "task_id": "HX-BL-221"
     },
     {
       "id": "C01.4",
-      "fact": "C01.4/cohort",
-      "weight": 1,
+      "fact": "C01.4/proxy",
+      "weight": 0.4,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "N firstOwn, secondOwn, ownButtons"
+    },
+    {
+      "id": "C01.4",
+      "fact": "C01.4/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C01.4"
+      "kind": "field",
+      "evidence": "C3 · C01.4 · Повторить с заранее назначенными героями и новым игроком. Открыть свой лист и назвать предмет за 60 с. При путанице показать владельца и отличительный признак.",
+      "task_id": "HX-BL-221"
     },
     {
       "id": "C01.5",
-      "fact": "C01.5/cohort",
-      "weight": 1,
+      "fact": "C01.5/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "P, src/VttPlaceFields.tsx 10–23"
+    },
+    {
+      "id": "C01.5",
+      "fact": "C01.5/retest",
+      "weight": 0.2,
       "value": null,
-      "evidence": "field.csv#C01.5"
+      "kind": "retest",
+      "evidence": "C3 · C01.5 · Сопоставить новую, базовую и ранее открытую запись с клиентом игрока. При расхождении обозначить аудиторию у каждой. Мастер за 60 с называет все три без изменения доступа.",
+      "task_id": "HX-BL-221"
+    },
+    {
+      "id": "C01.5",
+      "fact": "C01.5/field",
+      "weight": 0.6,
+      "value": null,
+      "kind": "field",
+      "evidence": "C3 · C01.5 · Сопоставить новую, базовую и ранее открытую запись с клиентом игрока. При расхождении обозначить аудиторию у каждой. Мастер за 60 с называет все три без изменения доступа.",
+      "task_id": "HX-BL-221"
+    },
+    {
+      "id": "C02.1",
+      "fact": "C02.1/direct",
+      "weight": 1.0,
+      "value": 1,
+      "kind": "direct",
+      "evidence": "R generated"
+    },
+    {
+      "id": "C02.2",
+      "fact": "C02.2/failed",
+      "weight": 1.0,
+      "value": 0,
+      "kind": "failed",
+      "evidence": "R coords, info, surface",
+      "task_id": "HX-BL-166"
+    },
+    {
+      "id": "C02.3",
+      "fact": "C02.3/failed",
+      "weight": 1.0,
+      "value": 0,
+      "kind": "failed",
+      "evidence": "R enable, move",
+      "task_id": "HX-BL-166"
+    },
+    {
+      "id": "C02.4",
+      "fact": "C02.4/direct",
+      "weight": 0.5,
+      "value": 1,
+      "kind": "direct",
+      "evidence": "R panel, transfer, dragged, sent"
+    },
+    {
+      "id": "C02.4",
+      "fact": "C02.4/failed",
+      "weight": 0.5,
+      "value": 0,
+      "kind": "failed",
+      "evidence": "R panel, transfer, dragged, sent",
+      "task_id": "HX-BL-222"
+    },
+    {
+      "id": "C02.5",
+      "fact": "C02.5/direct",
+      "weight": 1.0,
+      "value": 1,
+      "kind": "direct",
+      "evidence": "R start"
     },
     {
       "id": "C03.1",
-      "fact": "C03.1/cohort",
-      "weight": 1,
+      "fact": "C03.1/proxy",
+      "weight": 0.4,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X marker, src/App.tsx 17439–17442"
+    },
+    {
+      "id": "C03.1",
+      "fact": "C03.1/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C03.1"
+      "kind": "field",
+      "evidence": "C3 · C03.1 · Показать на 5 с кадры с POI и без него. Получить правильное первое указание. При промахах усилить контур на светлом фоне и отделить от выделения клетки.",
+      "task_id": "HX-BL-223"
     },
     {
       "id": "C03.2",
-      "fact": "C03.2/cohort",
-      "weight": 1,
+      "fact": "C03.2/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X map.riverWidths"
+    },
+    {
+      "id": "C03.2",
+      "fact": "C03.2/retest",
+      "weight": 0.2,
       "value": null,
-      "evidence": "field.csv#C03.2"
+      "kind": "retest",
+      "evidence": "C3 · C03.2 · Сверить два маршрута со связями рёбер у озера и слияния. На каждом кадре за 5 с выбрать более полноводную реку и её продолжение. При ошибках увеличить различие толщин и очистить стык.",
+      "task_id": "HX-BL-223"
+    },
+    {
+      "id": "C03.2",
+      "fact": "C03.2/field",
+      "weight": 0.6,
+      "value": null,
+      "kind": "field",
+      "evidence": "C3 · C03.2 · Сверить два маршрута со связями рёбер у озера и слияния. На каждом кадре за 5 с выбрать более полноводную реку и её продолжение. При ошибках увеличить различие толщин и очистить стык.",
+      "task_id": "HX-BL-223"
     },
     {
       "id": "C03.3",
-      "fact": "C03.3/cohort",
-      "weight": 1,
+      "fact": "C03.3/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X map.poi, roads, detail"
+    },
+    {
+      "id": "C03.3",
+      "fact": "C03.3/retest",
+      "weight": 0.2,
       "value": null,
-      "evidence": "field.csv#C03.3"
+      "kind": "retest",
+      "evidence": "C3 · C03.3 · Подготовить кадры с поселением и входом. Сверить линию в лесу и по обе стороны переправы. За 5 с назвать тип и указать верное продолжение. При ошибках изменить порядок слоёв.",
+      "task_id": "HX-BL-223"
+    },
+    {
+      "id": "C03.3",
+      "fact": "C03.3/field",
+      "weight": 0.6,
+      "value": null,
+      "kind": "field",
+      "evidence": "C3 · C03.3 · Подготовить кадры с поселением и входом. Сверить линию в лесу и по обе стороны переправы. За 5 с назвать тип и указать верное продолжение. При ошибках изменить порядок слоёв.",
+      "task_id": "HX-BL-223"
     },
     {
       "id": "C03.4",
-      "fact": "C03.4/cohort",
-      "weight": 1,
+      "fact": "C03.4/proxy",
+      "weight": 0.4,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "P, src/VttPlaceFields.tsx 10–23"
+    },
+    {
+      "id": "C03.4",
+      "fact": "C03.4/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C03.4"
+      "kind": "field",
+      "evidence": "C3 · C03.4 · На 5 с показать рядом две записи со сменой сторон. Попросить указать открытую. При ошибках вынести одинаково расположенную метку к названию.",
+      "task_id": "HX-BL-223"
     },
     {
       "id": "C03.5",
-      "fact": "C03.5/cohort",
-      "weight": 1,
+      "fact": "C03.5/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "src/VttTimeControls.tsx 68–71,107–109,135, src/vttTimedEffects.ts 3–8"
+    },
+    {
+      "id": "C03.5",
+      "fact": "C03.5/failed",
+      "weight": 0.2,
+      "value": 0,
+      "kind": "failed",
+      "evidence": "src/VttTimeControls.tsx 68–71,107–109,135, src/vttTimedEffects.ts 3–8",
+      "task_id": "HX-BL-224"
+    },
+    {
+      "id": "C03.5",
+      "fact": "C03.5/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C03.5"
+      "kind": "field",
+      "evidence": "C3 · C03.5 · Различить опасность и длительность текстом и знаком. Поставить короткий нейтральный эффект перед долгой угрозой. За 5 с указать угрозу среди четырёх состояний.",
+      "task_id": "HX-BL-224"
     },
     {
       "id": "C04.1",
-      "fact": "C04.1/cohort",
-      "weight": 1,
+      "fact": "C04.1/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "G, test/browser/engraved-map.smoke.mjs 95–108"
+    },
+    {
+      "id": "C04.1",
+      "fact": "C04.1/field",
+      "weight": 0.8,
       "value": null,
-      "evidence": "field.csv#C04.1"
+      "kind": "field",
+      "evidence": "C3 · C04.1 · Показать равные по наполнению кадры без брендов. Спросить, какой приятнее. При проигрыше проверить палитру и типографику на том же материале.",
+      "task_id": "HX-BL-225"
     },
     {
       "id": "C04.2",
-      "fact": "C04.2/cohort",
-      "weight": 1,
+      "fact": "C04.2/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X guest"
+    },
+    {
+      "id": "C04.2",
+      "fact": "C04.2/field",
+      "weight": 0.8,
       "value": null,
-      "evidence": "field.csv#C04.2"
+      "kind": "field",
+      "evidence": "C3 · C04.2 · Сопоставить одну границу исследования с двумя эталонами. Спросить, где хочется двинуться дальше. При проигрыше проверить роль видимых ориентиров на границе.",
+      "task_id": "HX-BL-225"
     },
     {
       "id": "C04.3",
-      "fact": "C04.3/cohort",
-      "weight": 1,
+      "fact": "C04.3/retest",
+      "weight": 0.2,
       "value": null,
-      "evidence": "field.csv#C04.3"
+      "kind": "retest",
+      "evidence": "C3 · C04.3 · Собрать одинаковую сцену с тремя признаками на всех версиях и сверить кадры. Если нельзя показать признаки, добавить их. Спросить, где сильнее ощущается риск.",
+      "task_id": "HX-BL-225"
+    },
+    {
+      "id": "C04.3",
+      "fact": "C04.3/field",
+      "weight": 0.8,
+      "value": null,
+      "kind": "field",
+      "evidence": "C3 · C04.3 · Собрать одинаковую сцену с тремя признаками на всех версиях и сверить кадры. Если нельзя показать признаки, добавить их. Спросить, где сильнее ощущается риск.",
+      "task_id": "HX-BL-225"
     },
     {
       "id": "C04.4",
-      "fact": "C04.4/cohort",
-      "weight": 1,
+      "fact": "C04.4/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "G, X map, guest"
+    },
+    {
+      "id": "C04.4",
+      "fact": "C04.4/field",
+      "weight": 0.8,
       "value": null,
-      "evidence": "field.csv#C04.4"
+      "kind": "field",
+      "evidence": "C3 · C04.4 · Одинаково объяснить исследование неизвестного, заметный риск и выбор пути. Сравнить сцены. При проигрыше отдельно проверить ориентиры и развилки.",
+      "task_id": "HX-BL-225"
     },
     {
       "id": "C04.5",
-      "fact": "C04.5/cohort",
-      "weight": 1,
+      "fact": "C04.5/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X map.area, W 225–235"
+    },
+    {
+      "id": "C04.5",
+      "fact": "C04.5/field",
+      "weight": 0.8,
       "value": null,
-      "evidence": "field.csv#C04.5"
+      "kind": "field",
+      "evidence": "C3 · C04.5 · На экранах с одинаковой площадью карты спросить, где меньше отвлекающего. При проигрыше убрать второстепенные команды из первого плана и повторить сравнение.",
+      "task_id": "HX-BL-225"
+    },
+    {
+      "id": "C05.1",
+      "fact": "C05.1/direct",
+      "weight": 1.0,
+      "value": 1,
+      "kind": "direct",
+      "evidence": "R rotate"
+    },
+    {
+      "id": "C05.2",
+      "fact": "C05.2/direct",
+      "weight": 0.5,
+      "value": 1,
+      "kind": "direct",
+      "evidence": "R input, typed, keyboard"
+    },
+    {
+      "id": "C05.2",
+      "fact": "C05.2/retest",
+      "weight": 0.5,
+      "value": null,
+      "kind": "retest",
+      "evidence": "C3 · C05.2 · На телефоне RU и EN открыть экранную клавиатуру. Убедиться, что поле и отправка одновременно доступны и сообщение появилось. При перекрытии учитывать видимую высоту окна.",
+      "task_id": "HX-BL-226"
+    },
+    {
+      "id": "C05.3",
+      "fact": "C05.3/direct",
+      "weight": 1.0,
+      "value": 1,
+      "kind": "direct",
+      "evidence": "R keyboard, typed"
+    },
+    {
+      "id": "C05.4",
+      "fact": "C05.4/retest",
+      "weight": 1.0,
+      "value": null,
+      "kind": "retest",
+      "evidence": "C3 · C05.4 · На ПК установить браузерный масштаб 200%, на телефоне проверить доступное увеличение браузера. Прочесть координаты, поверхность и последнюю реплику, открыть и закрыть справочник. Сохранить коэффициент и кадры, править только реальные потери.",
+      "task_id": "HX-BL-227"
+    },
+    {
+      "id": "C05.5",
+      "fact": "C05.5/direct",
+      "weight": 1.0,
+      "value": 1,
+      "kind": "direct",
+      "evidence": "R tabs"
     },
     {
       "id": "C06.1",
-      "fact": "C06.1/cohort",
-      "weight": 1,
+      "fact": "C06.1/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X before, book, after"
+    },
+    {
+      "id": "C06.1",
+      "fact": "C06.1/retest",
+      "weight": 0.2,
       "value": null,
-      "evidence": "field.csv#C06.1"
+      "kind": "retest",
+      "evidence": "C3 · C06.1 · Начать из середины описания деревни, открыть правило и вернуться за 30 с. Проверить ту же строку, выбранный объект и масштаб. При потере контекста запоминать прокрутку по объекту.",
+      "task_id": "HX-BL-161"
+    },
+    {
+      "id": "C06.1",
+      "fact": "C06.1/field",
+      "weight": 0.6,
+      "value": null,
+      "kind": "field",
+      "evidence": "C3 · C06.1 · Начать из середины описания деревни, открыть правило и вернуться за 30 с. Проверить ту же строку, выбранный объект и масштаб. При потере контекста запоминать прокрутку по объекту.",
+      "task_id": "HX-BL-161"
     },
     {
       "id": "C06.2",
-      "fact": "C06.2/panel",
-      "weight": 0.5,
-      "value": null,
-      "evidence": "field.csv#C06.2/panel"
+      "fact": "C06.2/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "W 208–235,270–295"
     },
     {
       "id": "C06.2",
-      "fact": "C06.2/widgets",
-      "weight": 0.5,
+      "fact": "C06.2/failed",
+      "weight": 0.2,
+      "value": 0,
+      "kind": "failed",
+      "evidence": "W 208–235,270–295",
+      "task_id": "HX-BL-162"
+    },
+    {
+      "id": "C06.2",
+      "fact": "C06.2/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C06.2/widgets"
+      "kind": "field",
+      "evidence": "C3 · C06.2 · Проверить у мастера панель и отдельно два переставленных виджета. Перезагрузить, сверить положение и доступность. Дать по 60 с на вариант.",
+      "task_id": "HX-BL-162"
     },
     {
       "id": "C06.3",
-      "fact": "C06.3/cohort",
-      "weight": 1,
+      "fact": "C06.3/proxy",
+      "weight": 0.4,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "X received, consumed, resumed"
+    },
+    {
+      "id": "C06.3",
+      "fact": "C06.3/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C06.3"
+      "kind": "field",
+      "evidence": "C3 · C06.3 · Дать мастеру 120 с на весь цикл. Проверить числа и следующий переход. При задержке добавить действие из строки запаса с сохранением героя и маршрута.",
+      "task_id": "HX-BL-228"
     },
     {
       "id": "C06.4",
-      "fact": "C06.4/cohort",
-      "weight": 1,
+      "fact": "C06.4/proxy",
+      "weight": 0.2,
+      "value": 1,
+      "kind": "proxy",
+      "evidence": "P, src/VttReferenceLibrary.tsx 653–669"
+    },
+    {
+      "id": "C06.4",
+      "fact": "C06.4/failed",
+      "weight": 0.2,
+      "value": 0,
+      "kind": "failed",
+      "evidence": "P, src/VttReferenceLibrary.tsx 653–669",
+      "task_id": "HX-BL-229"
+    },
+    {
+      "id": "C06.4",
+      "fact": "C06.4/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C06.4"
+      "kind": "field",
+      "evidence": "C3 · C06.4 · Сделать чтение только внешнего вида у мастера. За 30 с назвать ориентир руин. На протяжении опыта контролировать отсутствие секрета в видимой области.",
+      "task_id": "HX-BL-229"
     },
     {
       "id": "C06.5",
-      "fact": "C06.5/cohort",
-      "weight": 1,
+      "fact": "C06.5/failed",
+      "weight": 0.4,
+      "value": 0,
+      "kind": "failed",
+      "evidence": "test/vttStaticRoomService.test.mjs 185–207, scripts/vtt-preview/confirmed-route.mjs 49–58",
+      "task_id": "HX-BL-216"
+    },
+    {
+      "id": "C06.5",
+      "fact": "C06.5/field",
+      "weight": 0.6,
       "value": null,
-      "evidence": "field.csv#C06.5"
-    },
-    {
-      "id": "C02.1",
-      "fact": "C02.1/pc-ru",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru"
-    },
-    {
-      "id": "C02.2",
-      "fact": "C02.2/pc-ru",
-      "weight": 0.25,
-      "value": 0,
-      "evidence": "browser.json#results/pc-ru"
-    },
-    {
-      "id": "C02.3",
-      "fact": "C02.3/pc-ru",
-      "weight": 0.25,
-      "value": 0,
-      "evidence": "browser.json#results/pc-ru"
-    },
-    {
-      "id": "C02.4",
-      "fact": "C02.4/pc-ru/panel",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru/panel"
-    },
-    {
-      "id": "C02.4",
-      "fact": "C02.4/pc-ru/transfer",
-      "weight": 0.125,
-      "value": 0,
-      "evidence": "browser.json#results/pc-ru/transfer"
-    },
-    {
-      "id": "C02.5",
-      "fact": "C02.5/pc-ru",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru"
-    },
-    {
-      "id": "C05.2",
-      "fact": "C05.2/pc-ru",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru"
-    },
-    {
-      "id": "C05.3",
-      "fact": "C05.3/pc-ru",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru"
-    },
-    {
-      "id": "C05.4",
-      "fact": "C05.4/pc-ru",
-      "weight": 0.25,
-      "value": null,
-      "evidence": "browser.json#results/pc-ru"
-    },
-    {
-      "id": "C02.1",
-      "fact": "C02.1/pc-en",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-en"
-    },
-    {
-      "id": "C02.2",
-      "fact": "C02.2/pc-en",
-      "weight": 0.25,
-      "value": 0,
-      "evidence": "browser.json#results/pc-en"
-    },
-    {
-      "id": "C02.3",
-      "fact": "C02.3/pc-en",
-      "weight": 0.25,
-      "value": 0,
-      "evidence": "browser.json#results/pc-en"
-    },
-    {
-      "id": "C02.4",
-      "fact": "C02.4/pc-en/panel",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-en/panel"
-    },
-    {
-      "id": "C02.4",
-      "fact": "C02.4/pc-en/transfer",
-      "weight": 0.125,
-      "value": 0,
-      "evidence": "browser.json#results/pc-en/transfer"
-    },
-    {
-      "id": "C02.5",
-      "fact": "C02.5/pc-en",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-en"
-    },
-    {
-      "id": "C05.2",
-      "fact": "C05.2/pc-en",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-en"
-    },
-    {
-      "id": "C05.3",
-      "fact": "C05.3/pc-en",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/pc-en"
-    },
-    {
-      "id": "C05.4",
-      "fact": "C05.4/pc-en",
-      "weight": 0.25,
-      "value": null,
-      "evidence": "browser.json#results/pc-en"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/pc-ru/tabs/hexcrawl",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru/tabs/hexcrawl"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/pc-ru/tabs/chat",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru/tabs/chat"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/pc-ru/tabs/characters",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru/tabs/characters"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/pc-ru/tabs/reference",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru/tabs/reference"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/pc-ru/tabs/settings",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/pc-ru/tabs/settings"
-    },
-    {
-      "id": "C02.1",
-      "fact": "C02.1/phone-ru",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru"
-    },
-    {
-      "id": "C02.2",
-      "fact": "C02.2/phone-ru",
-      "weight": 0.25,
-      "value": 0,
-      "evidence": "browser.json#results/phone-ru"
-    },
-    {
-      "id": "C02.3",
-      "fact": "C02.3/phone-ru",
-      "weight": 0.25,
-      "value": 0,
-      "evidence": "browser.json#results/phone-ru"
-    },
-    {
-      "id": "C02.4",
-      "fact": "C02.4/phone-ru/transfer",
-      "weight": 0.125,
-      "value": 0,
-      "evidence": "browser.json#results/phone-ru/transfer"
-    },
-    {
-      "id": "C02.5",
-      "fact": "C02.5/phone-ru",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru"
-    },
-    {
-      "id": "C05.1",
-      "fact": "C05.1/phone-ru",
-      "weight": 0.5,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru"
-    },
-    {
-      "id": "C05.2",
-      "fact": "C05.2/phone-ru",
-      "weight": 0.25,
-      "value": null,
-      "evidence": "browser.json#results/phone-ru"
-    },
-    {
-      "id": "C05.3",
-      "fact": "C05.3/phone-ru",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru"
-    },
-    {
-      "id": "C05.4",
-      "fact": "C05.4/phone-ru",
-      "weight": 0.25,
-      "value": null,
-      "evidence": "browser.json#results/phone-ru"
-    },
-    {
-      "id": "C02.1",
-      "fact": "C02.1/phone-en",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/phone-en"
-    },
-    {
-      "id": "C02.2",
-      "fact": "C02.2/phone-en",
-      "weight": 0.25,
-      "value": 0,
-      "evidence": "browser.json#results/phone-en"
-    },
-    {
-      "id": "C02.3",
-      "fact": "C02.3/phone-en",
-      "weight": 0.25,
-      "value": 0,
-      "evidence": "browser.json#results/phone-en"
-    },
-    {
-      "id": "C02.4",
-      "fact": "C02.4/phone-en/transfer",
-      "weight": 0.125,
-      "value": 0,
-      "evidence": "browser.json#results/phone-en/transfer"
-    },
-    {
-      "id": "C02.5",
-      "fact": "C02.5/phone-en",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/phone-en"
-    },
-    {
-      "id": "C05.1",
-      "fact": "C05.1/phone-en",
-      "weight": 0.5,
-      "value": 1,
-      "evidence": "browser.json#results/phone-en"
-    },
-    {
-      "id": "C05.2",
-      "fact": "C05.2/phone-en",
-      "weight": 0.25,
-      "value": null,
-      "evidence": "browser.json#results/phone-en"
-    },
-    {
-      "id": "C05.3",
-      "fact": "C05.3/phone-en",
-      "weight": 0.25,
-      "value": 1,
-      "evidence": "browser.json#results/phone-en"
-    },
-    {
-      "id": "C05.4",
-      "fact": "C05.4/phone-en",
-      "weight": 0.25,
-      "value": null,
-      "evidence": "browser.json#results/phone-en"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/phone-ru/tabs/hexcrawl",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru/tabs/hexcrawl"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/phone-ru/tabs/chat",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru/tabs/chat"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/phone-ru/tabs/characters",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru/tabs/characters"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/phone-ru/tabs/reference",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru/tabs/reference"
-    },
-    {
-      "id": "C05.5",
-      "fact": "C05.5/phone-ru/tabs/settings",
-      "weight": 0.1,
-      "value": 1,
-      "evidence": "browser.json#results/phone-ru/tabs/settings"
+      "kind": "field",
+      "evidence": "C3 · C06.5 · Связать незакрытое дело с местом и участником и дать переход из сводки. Среди 4 и 99 завершённых найти единственное активное дело за 120 с в каждом варианте. Время на сотой сессии не более 1,2 времени на пятой.",
+      "task_id": "HX-BL-216"
     },
     {
       "id": "D02.1",
