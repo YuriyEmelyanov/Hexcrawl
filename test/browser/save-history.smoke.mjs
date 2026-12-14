@@ -361,7 +361,14 @@ try {
  await page.setViewportSize({width:390,height:844});await notes.scrollIntoViewIfNeeded();
  await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/narrow-en.png',root))});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=390),true);
- await page.setViewportSize({width:1500,height:1100});await button('Переключить на русский').click();await openNotes();
+ await page.setViewportSize({width:1500,height:1100});
+ // The header can auto-collapse while the notes are exercised at both sizes.
+ const collapsedHeader=page.locator('.header-links-toggle[aria-expanded="false"]');
+ const switchToRussian=button('Переключить на русский');
+ await switchToRussian.or(collapsedHeader).first().waitFor();
+ if (await collapsedHeader.isVisible()) await collapsedHeader.click();
+ await switchToRussian.click();
+ await openNotes();
  await page.evaluate(()=>window.__delayRead=true);
  await page.locator('input[type=file]').setInputFiles({name:'notes.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(savedNotes))});
  await page.waitForFunction(()=>window.__releaseRead!==undefined);
