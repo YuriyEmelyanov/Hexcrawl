@@ -128,6 +128,7 @@ async function checkCrowHero(master,guest,other,mode) {
   await itemDetail.getByRole('checkbox',{name:memberName,exact:true}).click();
   await ration(guest).getByText(itemName,{exact:true}).waitFor({state:'detached'});
   await audience.click();
+  await itemDetail.getByRole('button',{name:/^(Назад|Back)$/}).click();
   await cardList.click();
   await ration(guest).getByRole('button',{name:/^(Списать|Spend)$/}).click();
   const spending = personal(guest).locator('[data-inventory-action="inventory-spend"]');
