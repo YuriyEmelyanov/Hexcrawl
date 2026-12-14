@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T21:51:22Z",
+  "updated_at": "2026-12-14T21:52:08Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10220,7 +10220,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:51:22Z",
+      "updated_at": "2026-12-14T21:52:08Z",
       "requirements": [
         "Место и укрытие, перевод времени, расход припасов и сохранение результата."
       ],
@@ -10228,7 +10228,7 @@
         "Разбить лагерь, списать припасы и возобновить сессию с сохранённым итогом."
       ],
       "next_role": "interviewer",
-      "next_step": "Связать правила PT3, старые CAMP-Q01–03 и модель B08.5. Развести подтверждение лагеря, дозор и списание.",
+      "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10246,8 +10246,8 @@
       "reserve_source_version": "R2",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:47:40Z",
-      "latest_result_ref": "agent-work/results/20261214T215012Z-product_designer-HX-BL-096.json",
-      "last_result_ref": "agent-work/results/20261214T215012Z-product_designer-HX-BL-096.json",
+      "latest_result_ref": "agent-work/results/20261214T215132Z-interviewer-HX-BL-096.json",
+      "last_result_ref": "agent-work/results/20261214T215132Z-interviewer-HX-BL-096.json",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -10298,11 +10298,11 @@
       },
       "execution_state": "alignment",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261214T215012Z-product_designer-HX-BL-096-interviewer.json",
-        "condition": "Связать правила PT3, старые CAMP-Q01–03 и модель B08.5. Развести подтверждение лагеря, дозор и списание."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261214T215132Z-interviewer-HX-BL-096-interviewer.json",
+        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T215012Z-product_designer-HX-BL-096-interviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T215132Z-interviewer-HX-BL-096-interviewer.json",
       "product_cycle": {
         "version": 1,
         "category": "product",
@@ -10316,20 +10316,30 @@
           "agent-work/evidence/HX-BL-096/concept-R2/propose96390.jpg",
           "agent-work/evidence/HX-BL-096/concept-R2/stop961363.jpg",
           "agent-work/evidence/HX-BL-096/concept-R2/stop96390.jpg",
-          "agent-work/specs/HX-BL-096-concept-R2.md"
+          "agent-work/specs/HX-BL-096-concept-R2.md",
+          "agent-work/interviews/HX-BL-096/CAMP/round-001.json",
+          "agent-work/interviews/HX-BL-096/CAMP/decisions.json"
         ],
         "prior_material_only": true,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
-      "open_question_ids": [],
+      "open_question_ids": [
+        "CAMP-Q01",
+        "CAMP-Q02",
+        "CAMP-Q03",
+        "CAMP-Q05",
+        "CAMP-Q06"
+      ],
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-096/concept-R2/propose961363.jpg",
         "agent-work/evidence/HX-BL-096/concept-R2/propose96390.jpg",
         "agent-work/evidence/HX-BL-096/concept-R2/stop961363.jpg",
         "agent-work/evidence/HX-BL-096/concept-R2/stop96390.jpg"
       ],
-      "ui_preview_status": "proposal",
-      "ui_preview_pending": true
+      "ui_preview_status": "proposal_presented",
+      "ui_preview_pending": false,
+      "current_interview_ref": "agent-work/interviews/HX-BL-096/CAMP/round-001.json",
+      "interview_ref": "agent-work/interviews/HX-BL-096/CAMP/round-001.json"
     },
     {
       "task_id": "HX-BL-097",
