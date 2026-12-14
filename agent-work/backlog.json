@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T10:25:46Z",
+  "updated_at": "2026-12-14T10:29:40Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10184,7 +10184,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T08:32:09Z",
+      "updated_at": "2026-12-14T10:29:40Z",
       "status": "Согласована",
       "release_authorized": false,
       "task_id": "HX-BL-160",
@@ -10197,7 +10197,7 @@
       ],
       "implementation_authorized": true,
       "next_role": "programmer",
-      "next_step": "Сверить итог Check 49244963442 на b2cf4af8 и продолжить #558. Пройти сквозной редакторский маршрут поиска, правки и выгрузки, затем проверить ход, восстановление, права и нативную клавиатуру. Если #557 вошёл в main, повторить общую матрицу на объединённой базе.",
+      "next_step": "Получить Check 49265366705 на 3dd50df2d900558116639ff5624f24dd91843aed. При успехе продолжить полную матрицу LAYOUT-AC01–06, начиная с поиска, переименования и выгрузки карты и игры. При новом отказе использовать первый упавший job точной сборки.",
       "requirements": [
         "HX-BL-107 · Архитектура интерфейса генератора",
         "HX-BL-108 · Архитектура интерфейса VTT",
@@ -10321,16 +10321,18 @@
       "open_question_ids": [],
       "ready_for_development": true,
       "execution_state": "implementation_partial_waiting_ci",
-      "latest_result_ref": "agent-work/results/20261214T082918Z-programmer-HX-BL-160.json",
-      "last_result_ref": "agent-work/results/20261214T082918Z-programmer-HX-BL-160.json",
-      "next_handoff_ref": "agent-work/handoffs/20261214T082918Z-programmer-HX-BL-160-programmer.json",
+      "latest_result_ref": "agent-work/results/20261214T102637Z-programmer-HX-BL-160.json",
+      "last_result_ref": "agent-work/results/20261214T102637Z-programmer-HX-BL-160.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T102637Z-programmer-HX-BL-160-programmer.json",
       "execution_gate": {
         "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261214T082918Z-programmer-HX-BL-160-programmer.json",
+        "ref": "agent-work/handoffs/20261214T102637Z-programmer-HX-BL-160-programmer.json",
         "pr": 558,
-        "head_sha": "b2cf4af8a6d3af7619368e4d1c59fb47ed7cd535",
-        "check_run_id": 49244963442,
-        "check_status": "in_progress"
+        "head_sha": "3dd50df2d900558116639ff5624f24dd91843aed",
+        "check_run_id": 49265366705,
+        "check_status": "queued",
+        "on_success": "ready_programmer_remaining_layout_matrix",
+        "on_failure": "programmer: diagnose first newly failing job"
       },
       "pr": 558,
       "pull_request": 558,
