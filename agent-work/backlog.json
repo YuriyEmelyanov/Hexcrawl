@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T08:20:39Z",
+  "updated_at": "2026-12-14T08:25:36Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10090,7 +10090,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-13T11:46:57Z",
+      "updated_at": "2026-12-14T08:25:36Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -10101,7 +10101,7 @@
       "depends_on": [],
       "implementation_authorized": true,
       "next_role": "programmer",
-      "next_step": "Сверить все повторяющиеся знаки и элементы с каталогом на актуальном main, реализовать блок одним PR без увеличения числа команд.",
+      "next_step": "Сверить Check 49243958383 на ad03885a. Продолжить #557: составить полный каталог повторов, унифицировать фактические расхождения в окнах и виджетах, пройти оставшиеся CTRL-AC01–05. При изменении main пересобрать точный пакет перед независимой проверкой.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -10151,17 +10151,23 @@
       "final_spec_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "spec_version": "F1.0",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "specification_ready",
+      "execution_state": "implementation_partial_waiting_ci",
       "execution_gate": {
-        "status": "ready",
-        "kind": "implementation",
-        "ref": "agent-work/handoffs/20261213T114417Z-business_analyst-HX-BL-159-programmer.json"
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261214T082134Z-programmer-HX-BL-159-programmer.json",
+        "pr": 557,
+        "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2",
+        "check_run_id": 49243958383,
+        "check_status": "in_progress"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261213T114417Z-business_analyst-HX-BL-159-programmer.json",
-      "last_result_ref": "agent-work/results/20261213T114417Z-business_analyst-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261213T114417Z-business_analyst-HX-BL-159.json",
-      "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md"
+      "next_handoff_ref": "agent-work/handoffs/20261214T082134Z-programmer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261214T082134Z-programmer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261214T082134Z-programmer-HX-BL-159.json",
+      "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
+      "pr": 557,
+      "pull_request": 557,
+      "branch": "feature/hx-bl-159-consistent-controls"
     },
     {
       "source": {
