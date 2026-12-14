@@ -731,12 +731,30 @@ try {
   assert.equal(await desert.getAttribute('fill'), '#D5B980');
   assert.equal(await desert.locator('..').locator('image[data-engraving]').count(), 0);
 
-  // F22-R02: the painted river and road overlap in hex 0,0 at this point.
-  // The river is closer to the pointer even though the road is painted above it.
+  // The river centerline is under the painted road near hex 0,0.
+  // Project the fixture geometry after the responsive panel has taken its space.
   const chooseObjects = master.locator('[data-vtt-visibility-select]');
-  const overlap = {x: 808, y: 464};
   const overlapRiver = master.locator('[data-vtt-selected="river:1:0,28_24d249,14"]');
   await chooseObjects.click();
+  const overlap = await master.locator('.rivers-layer > polyline[data-river-id="1"][data-source-edge="0,28|24.249,14"]')
+    .evaluate(river => {
+      const roads = [...document.querySelectorAll('.roads-layer polyline[data-road-id]')];
+      const matrix = river.getScreenCTM();
+      const length = river.getTotalLength();
+      for (let distance = 1; distance < length - 1; distance += .25) {
+        const {x,y} = river.getPointAtLength(distance).matrixTransform(matrix);
+        const point = new DOMPoint(Math.round(x),Math.round(y));
+        const cell = document.elementsFromPoint(point.x,point.y).find(element =>
+          element.matches('polygon.hex:not(.candidate)[data-hex-key]'));
+        if (cell?.dataset.hexKey !== '0,0') continue;
+        if (!river.isPointInStroke(point.matrixTransform(matrix.inverse()))) continue;
+        if (roads.some(road => road.isPointInStroke(point.matrixTransform(road.getScreenCTM().inverse())))) {
+          return {x:point.x,y:point.y};
+        }
+      }
+      return null;
+    });
+  assert.ok(overlap, 'the fixture has overlapping river and road strokes in hex 0,0');
   await master.mouse.click(overlap.x, overlap.y);
   assert.ok(await overlapRiver.count(), 'overlapping strokes select the nearest river');
   assert.equal(await master.locator('[data-vtt-selected^="road:"]').count(), 0);
