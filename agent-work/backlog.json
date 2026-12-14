@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T08:18:46Z",
+  "updated_at": "2026-12-14T08:20:39Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8394,15 +8394,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T08:18:46Z",
+      "updated_at": "2026-12-14T08:20:39Z",
       "requirements": [
         "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
       ],
       "acceptance_outline": [
         "Сменить состав и транспорт, восстановить комнату и проверить назначения."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Уточнить ROSTER-F1-R02 перед реализацией упряжи: общее правило Character Booklet PDF 47 и исключения The Ref PDF 23–25 (слон 15, тягловая лошадь 5, вол 10 открытых слотов) по решению владельца брать параметры из PT3. Сверить критерии. Check груза 49242842150 отслеживается на cda02742.",
+      "next_role": "programmer",
+      "next_step": "Сверить итог Check 49242842150 на cda02742. Продолжить #556 по F1.1: добавить питомцев, упряжь и отдельные слоты животных; проверить сохранение, права и сквозные критерии.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8419,8 +8419,8 @@
       "reserve_draft_version": "R10",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
-      "latest_result_ref": "agent-work/results/20261214T081308Z-programmer-HX-BL-089.json",
-      "last_result_ref": "agent-work/results/20261214T081308Z-programmer-HX-BL-089.json",
+      "latest_result_ref": "agent-work/results/20261214T081920Z-business_analyst-HX-BL-089.json",
+      "last_result_ref": "agent-work/results/20261214T081920Z-business_analyst-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-owner-clarification.md",
       "draft_spec_version": "D2",
@@ -8433,17 +8433,19 @@
       ],
       "ui_preview_pending": false,
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "implementation_checkpoint_draft_animal_spec",
+      "execution_state": "draft_animal_contract_ready",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261214T081308Z-programmer-HX-BL-089-business_analyst.json",
-        "condition": "Сверить специальные правила PT3 для тяговых животных до зависимой реализации"
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261214T081920Z-business_analyst-HX-BL-089-programmer.json",
+        "condition": "Check 49242842150 reaches completed",
+        "run_id": 49242842150,
+        "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T081308Z-programmer-HX-BL-089-business_analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T081920Z-business_analyst-HX-BL-089-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
-      "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.md",
-      "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.acceptance.json",
-      "spec_version": "F1.0",
+      "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
+      "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.acceptance.json",
+      "spec_version": "F1.1",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -8459,7 +8461,7 @@
           "scope": "Повторная оценка общего сценария после текущей задачи. Без изменения согласованного объёма Crows. Остаток вернуть в HX-BL-191."
         }
       ],
-      "final_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
       "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f",
       "tree_sha": "2b7ac701ca891a48b73df7ead4a703901ec40d76",
       "pr": 556,
