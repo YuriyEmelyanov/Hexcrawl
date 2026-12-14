@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T21:53:32Z",
+  "updated_at": "2026-12-14T21:56:13Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9945,7 +9945,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:48:35Z",
+      "updated_at": "2026-12-14T21:56:13Z",
       "requirements": [
         "Игровые действия автоматически попадают в историю чата. Отдельного журнала сцен, формы записи и ручного подтверждения записи нет. Фильтры меняют только отображение.",
         "Учитывать события приложения, включая подтверждённые перемещения, броски и проверки. Сохранять формулу, грани и итог. Не придумывать сюжетные последствия. Не дублировать уже выведенные события.",
@@ -9960,7 +9960,7 @@
         "Проверить доступ к истории в чате на ПК и телефоне, RU/EN, не нарушив ввод сообщений и показ маршрута."
       ],
       "next_role": "interviewer",
-      "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+      "next_step": "Учесть SCENE-Q06 A в спецификации и проверках восстановления, завершить сверку и передать согласованный объём программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9985,9 +9985,7 @@
       "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-D2.acceptance.json",
       "interview_ref": "agent-work/interviews/HX-BL-094/SCENE/round-002.json",
       "current_interview_ref": "agent-work/interviews/HX-BL-094/SCENE/round-002.json",
-      "open_question_ids": [
-        "SCENE-Q06"
-      ],
+      "open_question_ids": [],
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-094/concept-R2/find941363.jpg",
         "agent-work/evidence/HX-BL-094/concept-R2/find94390.jpg",
@@ -9995,11 +9993,11 @@
         "agent-work/evidence/HX-BL-094/concept-R2/default94390.jpg"
       ],
       "execution_state": "alignment",
-      "next_handoff_ref": "agent-work/handoffs/20261214T214803Z-interviewer-HX-BL-094-interviewer.json",
+      "next_handoff_ref": "agent-work/decisions/owner-2026-12-15-scene-q06.json",
       "execution_gate": {
-        "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261214T214803Z-interviewer-HX-BL-094-interviewer.json",
-        "condition": "Ответ владельца по SCENE-Q06"
+        "status": "ready",
+        "ref": "agent-work/decisions/owner-2026-12-15-scene-q06.json",
+        "condition": "Ответ SCENE-Q06 A получен. Продолжить сверку."
       },
       "model_2": {
         "gain": 0,
@@ -10031,7 +10029,7 @@
         }
       },
       "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
-      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-auto-history.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-scene-q06.json",
       "party_scope_review": {
         "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
         "common": "Проверка, результат, журнал и видимость",
@@ -10053,7 +10051,8 @@
           "agent-work/evidence/HX-BL-094/concept-R2/default94390.jpg",
           "agent-work/specs/HX-BL-094-concept-R2.md",
           "agent-work/interviews/HX-BL-094/SCENE/round-002.json",
-          "agent-work/interviews/HX-BL-094/SCENE/decisions.json"
+          "agent-work/interviews/HX-BL-094/SCENE/decisions.json",
+          "agent-work/decisions/owner-2026-12-15-scene-q06.json"
         ],
         "prior_material_only": true,
         "last_stage": "alignment"

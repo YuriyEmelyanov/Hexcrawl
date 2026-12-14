@@ -33,27 +33,28 @@
       ],
       "recommendation": "A. Сохраняет приватность и не требует нового формата обмена.",
       "always_allow_free_text": true,
-      "answer": null,
-      "source": null,
+      "answer": "A",
+      "source": "agent-work/decisions/owner-2026-12-15-scene-q06.json",
       "dependent_questions": []
     }
   ],
   "presented_in_chat_at": "2026-12-14T21:48:34Z",
   "presented_in_chat_ref": "Текущий чат команды, ссылка сообщения недоступна",
-  "owner_answers": {},
-  "interpretation": null,
-  "open_question_ids": [
-    "SCENE-Q06"
-  ],
+  "owner_answers": {
+    "SCENE-Q06": "A"
+  },
+  "interpretation": "Хранить на устройстве игрока отдельно от копии мастера. Не восстанавливается на другом устройстве.",
+  "open_question_ids": [],
   "new_question_ids": [
     "SCENE-Q06"
   ],
-  "status": "presented",
+  "status": "answered",
   "next_role": "interviewer",
-  "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+  "next_step": "Учесть SCENE-Q06 A в спецификации и проверках восстановления, завершить сверку и передать согласованный объём программисту.",
   "automation_health": {
     "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "checked_at": "2026-12-14T21:36:44Z",
     "is_enabled": true
-  }
+  },
+  "answered_at": "2026-12-14T21:56:13Z"
 }
