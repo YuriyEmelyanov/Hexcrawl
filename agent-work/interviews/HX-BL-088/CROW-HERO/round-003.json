@@ -34,27 +34,28 @@
       ],
       "recommendation": "A сохраняет темп и не прерывает игру.",
       "always_allow_free_text": true,
-      "answer": null,
-      "source": null,
+      "answer": "Миграция не нужна",
+      "source": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "dependent_questions": []
     }
   ],
   "presented_in_chat_at": "2026-12-14T21:44:00Z",
   "presented_in_chat_ref": "Текущий чат команды, ссылка сообщения недоступна",
-  "owner_answers": {},
-  "interpretation": null,
-  "open_question_ids": [
-    "CROW-HERO-Q06"
-  ],
+  "owner_answers": {
+    "CROW-HERO-Q06": "Миграция не нужна"
+  },
+  "interpretation": "Единый лист героя для дороги, проверок и боя, черт, состояний и вещей. Не переносить старый суммарный штраф или скорость из старого профиля отряда. Не запрашивать раскладку старых ран. В автоматическом расчёте отряда использовать скорость героя и пересечения ран с вещами в его слотах ровно один раз. Штатный ручной режим отряда остаётся. Сохранение и повторное открытие новых героев, ручной ввод и загрузка совместимых карточек остаются в объёме.",
+  "open_question_ids": [],
   "new_question_ids": [
     "CROW-HERO-Q06"
   ],
-  "status": "presented",
+  "status": "answered",
   "next_role": "interviewer",
-  "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+  "next_step": "Закончить сверку R2 и передать программисту полноценный лист героя Crows. Миграция старых профилей отряда исключена. Вопрос о старом штрафе не повторять.",
   "automation_health": {
     "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "checked_at": "2026-12-14T21:36:44Z",
     "is_enabled": true
-  }
+  },
+  "answered_at": "2026-12-14T21:58:55Z"
 }
