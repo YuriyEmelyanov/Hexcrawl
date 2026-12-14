@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-14T23:09:46Z",
   "start_remaining_ms": 1256351,
   "generation": 4238,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-14T23:10:35Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Подтвердить две независимые точки без VPN и выполнить один диагностический час. После готовности точек провести 30-дневный сбор и сверить матрицу качества отдельно по городам.",
+  "summary": "Подготовлен протокол контроля доступности на 720 часов для Москвы и Тюмени. На синтетических данных проверены границы 717/720 и 30 с, пропуск часа, дубль и отказ измерителя.",
+  "condition_to_continue": "Доступны две подтверждённые точки измерения в Москве и Тюмени, браузерный запуск без VPN, контрольный адрес и место для сохранения журнала. Сбор еще не запущен.",
+  "result_ref": "agent-work/results/20261214T230946Z-business_analyst-HX-BL-186.json",
+  "handoff_ref": "agent-work/handoffs/20261214T230946Z-business_analyst-HX-BL-186-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-186-availability-without-vpn-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-186/20261214T230946Z-business_analyst-HX-BL-186/baseline.json",
+    "agent-work/specs/HX-BL-186-availability-without-vpn-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
