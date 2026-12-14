@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "run_id": "20261214T223042Z-dispatch",
-  "status": "in_progress",
+  "status": "completed",
   "launch_started_at": "2026-12-14T22:30:42.351776Z",
+  "completed_at": "2026-12-14T23:11:26Z",
   "deadline": "2026-12-14T23:30:42.351Z",
-  "recorded_at": "2026-12-14T22:59:50Z",
   "dispatch_ref": "agent-work/team/dispatch.md",
   "dispatch_blob_sha": "175ef9da5e568d1f22eb87f68e201cdfe87415b2",
   "product_cycle_ref": "agent-work/team/product-cycle.md",
@@ -16,6 +16,7 @@
     "decision_ref": "agent-work/decisions/owner-2026-12-13-crows-queue-priority.json",
     "updated_at": "2026-12-13T07:43:41Z"
   },
+  "stop_reason": "next_analyst_time_gate",
   "stages": [
     {
       "task_id": "HX-BL-173",
@@ -115,11 +116,447 @@
       "status": "completed",
       "released_at": "2026-12-14T22:58:31Z",
       "start_remaining_ms": 2108351
+    },
+    {
+      "task_id": "HX-BL-182",
+      "role": "business_analyst",
+      "run_id": "20261214T225839Z-business_analyst-HX-BL-182",
+      "result_ref": "agent-work/results/20261214T225839Z-business_analyst-HX-BL-182.json",
+      "handoff_ref": "agent-work/handoffs/20261214T225839Z-business_analyst-HX-BL-182-business_analyst.json",
+      "summary": "Для 100 действий у каждого из четырёх гостей снят отсчёт от клика отправителя до двух кадров после появления результата. p95 696,1–762,9 мс, 400/400 наблюдений. Канал локальный имитированный.",
+      "status": "completed",
+      "released_at": "2026-12-14T23:00:58Z",
+      "start_remaining_ms": 1923351
+    },
+    {
+      "task_id": "HX-BL-183",
+      "role": "business_analyst",
+      "run_id": "20261214T230106Z-business_analyst-HX-BL-183",
+      "result_ref": "agent-work/results/20261214T230106Z-business_analyst-HX-BL-183.json",
+      "handoff_ref": "agent-work/handoffs/20261214T230106Z-business_analyst-HX-BL-183-business_analyst.json",
+      "summary": "После 30,10 с обрыва тестового канала гость восстановил позицию, время 07:38, запас 2 и четыре пропущенные строки за 2,29 с. Четыре гостя дошли до сотого действия.",
+      "status": "completed",
+      "released_at": "2026-12-14T23:05:56Z",
+      "start_remaining_ms": 1776351
+    },
+    {
+      "task_id": "HX-BL-184",
+      "role": "business_analyst",
+      "run_id": "20261214T230605Z-business_analyst-HX-BL-184",
+      "result_ref": "agent-work/results/20261214T230605Z-business_analyst-HX-BL-184.json",
+      "handoff_ref": "agent-work/handoffs/20261214T230605Z-business_analyst-HX-BL-184-business_analyst.json",
+      "summary": "При потере ответа 200 закрыта первая вкладка мастера и продолжена игра во второй. Остаток 0 у гостей и после восстановления. В экспорте ровно одна квитанция с исходным ID расхода.",
+      "status": "completed",
+      "released_at": "2026-12-14T23:07:14Z",
+      "start_remaining_ms": 1477351
+    },
+    {
+      "task_id": "HX-BL-185",
+      "role": "business_analyst",
+      "run_id": "20261214T230722Z-business_analyst-HX-BL-185",
+      "result_ref": "agent-work/results/20261214T230722Z-business_analyst-HX-BL-185.json",
+      "handoff_ref": "agent-work/handoffs/20261214T230722Z-business_analyst-HX-BL-185-business_analyst.json",
+      "summary": "В четырёх гонках за последнюю единицу из двух процессов Chromium результат 200/409, остаток 0, по одной квитанции. Очерёдность запуска кликов чередовалась.",
+      "status": "completed",
+      "released_at": "2026-12-14T23:09:38Z",
+      "start_remaining_ms": 1400351
+    },
+    {
+      "task_id": "HX-BL-186",
+      "role": "business_analyst",
+      "run_id": "20261214T230946Z-business_analyst-HX-BL-186",
+      "result_ref": "agent-work/results/20261214T230946Z-business_analyst-HX-BL-186.json",
+      "handoff_ref": "agent-work/handoffs/20261214T230946Z-business_analyst-HX-BL-186-business_analyst.json",
+      "summary": "Подготовлен протокол контроля доступности на 720 часов для Москвы и Тюмени. На синтетических данных проверены границы 717/720 и 30 с, пропуск часа, дубль и отказ измерителя.",
+      "status": "completed",
+      "released_at": "2026-12-14T23:10:45Z",
+      "start_remaining_ms": 1256351
     }
   ],
-  "active_stage": "agent-work/claims/20261214T225839Z-business_analyst-HX-BL-182.json",
   "queue": {
     "ready_routes": [],
+    "remaining_ready_outside_priority_epic": [
+      {
+        "task_id": "HX-BL-187",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-188",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-189",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-190",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-192",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-193",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-194",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-195",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-196",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-197",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-198",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-199",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-200",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-201",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-202",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-203",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-204",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-205",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-206",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-207",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-208",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-209",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-210",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-211",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-212",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-213",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-214",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-215",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-216",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-217",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-218",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-219",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-221",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-222",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-223",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-224",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-225",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-226",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-227",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-228",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-229",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-231",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-232",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-233",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-234",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-235",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-236",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-237",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-238",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-239",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-240",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null
+      }
+    ],
+    "lock_revision": 4239,
+    "approvals_blob": "1e89afbc8675b66e7232aba01d7b70ce73d2827d",
+    "selected": [
+      {
+        "task_id": "HX-BL-173",
+        "role": "business_analyst",
+        "run_id": "20261214T223214Z-business_analyst-HX-BL-173"
+      },
+      {
+        "task_id": "HX-BL-174",
+        "role": "business_analyst",
+        "run_id": "20261214T223431Z-business_analyst-HX-BL-174"
+      },
+      {
+        "task_id": "HX-BL-175",
+        "role": "business_analyst",
+        "run_id": "20261214T223944Z-business_analyst-HX-BL-175"
+      },
+      {
+        "task_id": "HX-BL-176",
+        "role": "business_analyst",
+        "run_id": "20261214T224209Z-business_analyst-HX-BL-176"
+      },
+      {
+        "task_id": "HX-BL-177",
+        "role": "business_analyst",
+        "run_id": "20261214T224353Z-business_analyst-HX-BL-177"
+      },
+      {
+        "task_id": "HX-BL-178",
+        "role": "business_analyst",
+        "run_id": "20261214T224623Z-business_analyst-HX-BL-178"
+      },
+      {
+        "task_id": "HX-BL-179",
+        "role": "business_analyst",
+        "run_id": "20261214T224811Z-business_analyst-HX-BL-179"
+      },
+      {
+        "task_id": "HX-BL-180",
+        "role": "business_analyst",
+        "run_id": "20261214T225342Z-business_analyst-HX-BL-180"
+      },
+      {
+        "task_id": "HX-BL-181",
+        "role": "business_analyst",
+        "run_id": "20261214T225534Z-business_analyst-HX-BL-181"
+      },
+      {
+        "task_id": "HX-BL-182",
+        "role": "business_analyst",
+        "run_id": "20261214T225839Z-business_analyst-HX-BL-182"
+      },
+      {
+        "task_id": "HX-BL-183",
+        "role": "business_analyst",
+        "run_id": "20261214T230106Z-business_analyst-HX-BL-183"
+      },
+      {
+        "task_id": "HX-BL-184",
+        "role": "business_analyst",
+        "run_id": "20261214T230605Z-business_analyst-HX-BL-184"
+      },
+      {
+        "task_id": "HX-BL-185",
+        "role": "business_analyst",
+        "run_id": "20261214T230722Z-business_analyst-HX-BL-185"
+      },
+      {
+        "task_id": "HX-BL-186",
+        "role": "business_analyst",
+        "run_id": "20261214T230946Z-business_analyst-HX-BL-186"
+      }
+    ],
     "skipped": [
       {
         "task_id": "HX-BL-088",
@@ -165,7 +602,7 @@
         "stage": "alignment",
         "priority": null,
         "reason": "waiting_owner",
-        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+        "condition": "CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
       },
       {
         "task_id": "HX-BL-097",
@@ -284,12 +721,21 @@
         "priority": null,
         "reason": "programmer_slot_occupied",
         "condition": "20261214T222719Z-programmer-HX-BL-088"
+      },
+      {
+        "task_id": "HX-BL-187",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "insufficient_time",
+        "remaining_ms": 1191351,
+        "strictly_more_than_ms": 1200000,
+        "observed_at": "2026-12-14T23:10:51Z",
+        "condition": "Следующий запуск с остатком более 20 минут после предыдущего этапа"
       }
     ],
-    "lock_revision": 4230,
-    "approvals_blob": "1e89afbc8675b66e7232aba01d7b70ce73d2827d",
     "next": {
-      "task_id": "HX-BL-183",
+      "task_id": "HX-BL-187",
       "role": "business_analyst",
       "stage": "analysis",
       "priority": null
@@ -406,8 +852,45 @@
         ]
       }
     ],
-    "action": "Текущие черновики уже запускали Check. #555 дорабатывается текущим владельцем, #559 продолжит программист после освобождения слота; по #557 и #558 есть обновлённые передачи. После новой реализации Check на новом точном SHA в том же PR.",
-    "reserve": "Штатные этапы анализа доступны."
+    "action": "#555, #557, #558 и #559 имеют существующие черновики и успешный Check на сохранённых head. Для новой реализации нужны новый точный SHA и повторный Check в том же черновике. #559 располагает действующей передачей, ожидает слот. #162 имеет передачу на реализацию до создания PR. Повтор прежних проверок не нужен.",
+    "reserve": "Штатные аналитические этапы продолжались до порога времени."
   },
-  "public_release": false
+  "automation_health": {
+    "start": {
+      "is_enabled": true,
+      "schedule_status": "active",
+      "observed_at": "during launch entry"
+    },
+    "end": {
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "status": "active",
+      "enabled": true,
+      "lastRun": {
+        "id": "19147149-c614-8320-a2db-8e543b879dcf",
+        "recorded_status": "failed",
+        "scheduled_for": "2026-12-14T22:00:00Z",
+        "started_at": "2026-12-14T22:30:42.351776Z",
+        "completed_at": "2026-12-14T23:00:46.918094Z",
+        "chat_ref": null
+      }
+    },
+    "checked_at": "2026-12-14 23:10:58 UTC",
+    "pause_reason": null,
+    "platform_recorded_run_status": "failed",
+    "platform_status_note": "Платформа пометила запуск failed в 23:00:46.918Z. Рабочая сессия продолжила выполнение и сохранила все стадии. Причина статуса не подтверждена."
+  },
+  "stand": {
+    "pr": 556,
+    "version": 79,
+    "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+    "status": "accepted_and_released",
+    "owner_acceptance_pending": false,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "pause_triggered": false
+  },
+  "all_own_claims_released": true,
+  "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
+  "programmer_slot_note": "Чужой владелец #555 в едином реестре; опубликованного результата, подтверждающего остановку и завершение владения, нет.",
+  "public_release": false,
+  "next": "Сверить фактическое завершение владения HX-BL-088 и его передачу. При свободном слоте приоритет Crows, включая #559; при занятом слоте следующий готовый этап HX-BL-187 при достаточном времени."
 }
