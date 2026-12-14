@@ -1,5 +1,5 @@
 [data-workspace-panel] {
-  --workspace-width:clamp(248px, var(--workspace-panel-width, max(320px, 100vw / 3)), 52vw);
+  --workspace-width:clamp(248px, var(--workspace-panel-width, 320px), 52vw);
   --workspace-height:clamp(min(140px, 45dvh), var(--workspace-panel-height, 100dvh / 3), 65dvh);
   --workspace-map-height:calc(100dvh - var(--workspace-height));
 }
@@ -70,6 +70,15 @@
 
 @media (max-width:900px) {
   [data-workspace-panel].map-card { height:100dvh; }
+  [data-workspace-chat-keyboard].map-card:not(.is-panel-collapsed) {
+    --workspace-map-height:clamp(2.75rem, calc(var(--workspace-chat-viewport) * .28), 7rem);
+    height:var(--workspace-chat-viewport);
+    min-height:0;
+  }
+  [data-workspace-chat-keyboard] .vtt-chat > ol {
+    max-height:clamp(0px, calc(var(--workspace-chat-viewport) - var(--workspace-map-height) - 7rem), 6rem);
+    margin-block:.25rem;
+  }
   [data-workspace-panel] > .map-viewport {
     flex-basis:var(--workspace-map-height); height:var(--workspace-map-height); min-height:0;
     transition:none;

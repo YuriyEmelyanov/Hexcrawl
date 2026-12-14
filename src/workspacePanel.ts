@@ -4,6 +4,7 @@ type Preferences = {side: Side; width?: number; height?: number; collapsed: bool
 const storageKey = (scope: string) => 'hexcrawl:workspace-panel:v1:' + scope;
 const defaults: Preferences = {side:'left',collapsed:false};
 const narrowScreen = '(max-width: 900px)';
+const defaultDesktopWidth = 320;
 
 export function readWorkspacePanel(scope: string): Preferences {
   try {
@@ -70,7 +71,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
       vertical, defaultSize:space / 3,
       min:Math.min(140, space * .45),max:space * .65
     } : {
-      vertical, defaultSize:Math.max(320, space / 3),min:248,max:space * .52
+      vertical, defaultSize:defaultDesktopWidth,min:248,max:space * .52
     };
   };
   const sizeIn = (bounds: ReturnType<typeof measure>, requested: number | undefined) =>
@@ -241,6 +242,25 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     apply();
     restore();
   },{signal});
+  const visualViewport = window.visualViewport;
+  let previousChatHeight: number | undefined;
+  const fitChatToViewport = () => {
+    if (signal.aborted) return;
+    const editor = document.activeElement;
+    const focusInChat = editor instanceof HTMLInputElement && root.contains(editor) && editor.matches('.vtt-chat input');
+    const height = focusInChat && mobile.matches && visualViewport?.scale === 1 &&
+      window.innerHeight - visualViewport.height > 80 ? Math.round(visualViewport.height) : undefined;
+    if (height === previousChatHeight) return;
+    const restore = mapAnchor(root);
+    previousChatHeight = height;
+    if (height === undefined) root.style.removeProperty('--workspace-chat-viewport');
+    else root.style.setProperty('--workspace-chat-viewport',height + 'px');
+    root.toggleAttribute('data-workspace-chat-keyboard',height !== undefined);
+    restore();
+  };
+  visualViewport?.addEventListener('resize', fitChatToViewport, {signal});
+  root.addEventListener('focusin', fitChatToViewport, {signal});
+  root.addEventListener('focusout', () => queueMicrotask(fitChatToViewport), {signal});
   apply();
   return {
     setScope(next: string) {
@@ -256,6 +276,12 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     },
     setCollapsed(collapsed: boolean) { preferences = {...preferences,collapsed}; save(); },
     anchor: () => mapAnchor(root),
-    disconnect() { cancelDrag(); listeners.abort(); if (frame) cancelAnimationFrame(frame); }
+    disconnect() {
+      cancelDrag();
+      listeners.abort();
+      root.removeAttribute('data-workspace-chat-keyboard');
+      root.style.removeProperty('--workspace-chat-viewport');
+      if (frame) cancelAnimationFrame(frame);
+    }
   };
 }

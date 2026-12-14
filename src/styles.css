@@ -208,10 +208,20 @@ svg { display:block; border:0; background:var(--ink-canvas); border-radius:0; tr
 .coast-notice { display:flex; align-items:center; gap:.75rem; justify-content:space-between; padding:.5rem .75rem; margin:.25rem 0; border:1px solid #b5862f; background:rgba(80,60,20,.92); color:#ffe9b8; border-radius:10px; font-size:.85rem; }
 .coast-notice button { background:none; border:none; color:#ffe9b8; font-size:1.1rem; cursor:pointer; line-height:1; }
 
-@media (max-width:420px){
+#side-panel-controls { container:map-controls / inline-size; }
+@container map-controls (max-width: 22rem) {
+  #side-panel-controls :is(.controls--history,.controls--transfer,.controls--display) {
+    padding:.3rem 0;
+    border:0;
+    background:none;
+  }
   .gen-params { grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:.45rem; }
   .gen-params .gen-coast-field { grid-column:1 / -1; grid-row:3; }
-  .gen-params select { padding:.4rem .35rem; font-size:.82rem; }
+  .gen-params select { padding:.4rem .35rem; }
+  .controls--region-management { flex-wrap:wrap; gap:.3rem; }
+  .controls--region-management button { flex:1 1 auto; overflow-wrap:normal; }
+  .controls--display .hex-coordinate-toggle { white-space:normal; }
+  .controls--transfer .export-menu__items { width:min(17rem, 100cqi); }
 }
 .header-links { position:absolute; top:1rem; right:1rem; z-index:30; display:flex; align-items:center; gap:.5rem; transition:transform .28s ease; }
 .header-links.is-collapsed { transform:translateX(calc(100% - 2.5rem)); }

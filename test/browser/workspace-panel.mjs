@@ -23,6 +23,67 @@ const root = page => page.locator('[data-workspace-panel]');
 const width = async page => (await page.locator('.side-panel').boundingBox()).width;
 const height = async page => (await map(page).boundingBox()).height;
 
+async function verifyCompactEditor(page) {
+  const toolbar = page.locator('#side-panel-controls');
+  const coast = toolbar.locator('.gen-coast-field select');
+  const fields = await toolbar.locator('.gen-params').boundingBox();
+  assert.ok((await coast.boundingBox()).width > fields.width - 32,'Coast selector needs a full row');
+  const commands = toolbar.locator('.controls--region-management button');
+  for (const command of await commands.all()) {
+    const fits = await command.evaluate(button => {
+      const probe = document.createElement('span');
+      probe.textContent = button.textContent.trim();
+      probe.style.cssText = 'position:fixed;inline-size:max-content;visibility:hidden';
+      button.append(probe);
+      const longestWord = Math.max(...probe.textContent.split(/\s+/).map(word => {
+        probe.textContent = word;
+        return probe.getBoundingClientRect().width;
+      }));
+      probe.remove();
+      const style = getComputedStyle(button);
+      return longestWord <= button.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    });
+    assert.ok(fits,'Editor command must fit an unbroken word');
+  }
+  await toolbar.locator('.export-menu summary').click();
+  const menu = await toolbar.locator('.export-menu__items').boundingBox();
+  const panel = await page.locator('.side-panel').boundingBox();
+  assert.ok(menu.x >= panel.x && menu.x + menu.width <= panel.x + panel.width,
+    'The open export menu must fit the panel');
+  await toolbar.locator('.export-menu summary').click();
+  await screenshot(page,'editor-compact-controls');
+}
+
+async function verifyChatKeyboard(page) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({width:844,height:390});
+  await tab(page,'chat');
+  const compose = page.locator('.vtt-chat input[name=message]');
+  const send = page.locator('.vtt-chat [data-message] button');
+  const before = await height(page);
+  await compose.fill('Проверка 1d6');
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport,'height',{configurable:true,value:234});
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),'');
+  assert.ok(await height(page) < before);
+  for (const element of [compose,send]) {
+    const box = await element.boundingBox();
+    assert.ok(box.y >= 0 && box.y + box.height <= 234,'Composer must fit above the keyboard');
+  }
+  assert.equal(await compose.inputValue(),'Проверка 1d6');
+  await screenshot(page,'guest-chat-keyboard');
+  await compose.fill('');
+  await page.evaluate(() => {
+    Reflect.deleteProperty(visualViewport,'height');
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),null);
+  assert.equal(await height(page),before);
+  await page.setViewportSize(viewport);
+}
+
 async function assertSelectedInMap(page, coordinate) {
   await page.waitForFunction(key => {
     const viewport = document.querySelector('.map-viewport')?.getBoundingClientRect();
@@ -203,6 +264,8 @@ try {
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   const editorWidth = await width(master);
+  assert.equal(editorWidth,320);
+  await verifyCompactEditor(master);
   const editorScale = await map(master).locator('.map-stage > svg').first().evaluate(svg => svg.style.transform);
   await screenshot(master,'drag-start');
   await dragPanel(master,'right',true);
@@ -294,6 +357,7 @@ try {
   await grip(guest).tap();
   await guest.waitForFunction(h => Math.abs(document.querySelector('.map-viewport').getBoundingClientRect().height - h) < 2, before);
   await screenshot(guest,'guest-restored');
+  await verifyChatKeyboard(guest);
   for (const page of [guest,master,other]) assert.equal(await page.locator('.workspace-panel-settings').count(),0);
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {
