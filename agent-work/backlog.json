@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:12:13Z",
+  "updated_at": "2026-12-14T22:14:23Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12554,7 +12554,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-14T22:14:23Z",
       "status": "Согласована",
       "release_authorized": false,
       "task_id": "HX-BL-162",
@@ -12566,8 +12566,8 @@
         "HX-BL-158"
       ],
       "implementation_authorized": false,
-      "next_role": "business_analyst",
-      "next_step": "Сохрани WIDGET-Q01 A. Проверь наблюдение за остатком припаса, ноль, отзыв доступа и удаление предмета в окружении виджетов #556.",
+      "next_role": "product_designer",
+      "next_step": "Сравнить три способа вынести прочитанный остаток на карту рядом с отрядом #556. Показать выбор, ноль, отзыв и очень узкую раскладку на ПК и телефоне. Сохранить WIDGET-Q01 A и WIDGET-AC01–06.",
       "requirements": [
         "HX-BL-140 · Перемещение виджетов",
         "HX-BL-141 · Запоминание положения виджетов",
@@ -12677,18 +12677,13 @@
         "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/proposal-390.png"
       ],
       "open_question_ids": [],
-      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json",
-      "latest_result_ref": "agent-work/results/20261213T123632Z-business_analyst-HX-BL-162.json",
-      "last_result_ref": "agent-work/results/20261213T123632Z-business_analyst-HX-BL-162.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T221240Z-business_analyst-HX-BL-162-product_designer.json",
+      "latest_result_ref": "agent-work/results/20261214T221240Z-business_analyst-HX-BL-162.json",
+      "last_result_ref": "agent-work/results/20261214T221240Z-business_analyst-HX-BL-162.json",
       "execution_state": "reanalysis_requested",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json",
-        "depends_on": [
-          "HX-BL-158"
-        ],
-        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
-        "next_role_after_gate": "business_analyst"
+        "ref": "agent-work/handoffs/20261214T221240Z-business_analyst-HX-BL-162-product_designer.json"
       },
       "current_interview_ref": "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
@@ -12730,12 +12725,16 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "concept",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
-          "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json"
+          "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json",
+          "agent-work/specs/HX-BL-162-analysis-R2.md",
+          "agent-work/evidence/HX-BL-162/20261214T221240Z-business_analyst-HX-BL-162/source.json",
+          "agent-work/results/20261214T221240Z-business_analyst-HX-BL-162.json"
         ],
-        "prior_material_only": true
+        "prior_material_only": true,
+        "last_stage": "analysis"
       }
     },
     {
