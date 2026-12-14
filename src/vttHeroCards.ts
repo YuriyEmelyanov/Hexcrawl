@@ -1,7 +1,8 @@
+import {readCrow, type Crow} from './crowsHero.ts';
 export type HeroCardFields = {name: string; description: string};
-export type HeroCard = HeroCardFields & {id: string; revision: number};
+export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow};
 export type HeroCardAction = {kind: 'create-hero' | 'edit-hero' | 'import-heroes';
-  id: string; card?: HeroCardFields; cardRevision?: number; bundle?: HeroCardBundle};
+  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; cardRevision?: number; bundle?: HeroCardBundle};
 type HeroCardBundle = {schema: 'hexcrawl-hero-cards'; version: 1; cards: HeroCardFields[]};
 
 export const heroCardNameLength = 80;
@@ -43,7 +44,9 @@ export function readStoredHeroCards(value: unknown): HeroCard[] | null {
     if (!fields || typeof item.id !== 'string' || !heroId.test(item.id) || ids.has(item.id) ||
         !Number.isSafeInteger(item.revision) || item.revision < 0) return null;
     ids.add(item.id);
-    cards.push({...fields, id:item.id, revision:item.revision});
+    const crow = item.crow === undefined ? undefined : readCrow(item.crow);
+    if (crow === null) return null;
+    cards.push({...fields, ...(crow && {crow}), id:item.id, revision:item.revision});
   }
   return cards;
 }
@@ -55,9 +58,11 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
     const fields = readHeroCardFields(action.card);
     const previous = cards.find(card => card.id === action.id);
     if (!fields || !previous || !Number.isSafeInteger(action.cardRevision)) return null;
-    if (action.cardRevision === previous.revision - 1 && exactFields(previous, fields)) return cards;
+    const crow = action.card?.crow === undefined ? previous.crow : readCrow(action.card.crow);
+    if (crow === null || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
+    if (action.cardRevision === previous.revision - 1 && exactFields(previous, fields) && JSON.stringify(crow) === JSON.stringify(previous.crow)) return cards;
     if (action.cardRevision !== previous.revision) return null;
-    const updated = cards.map(card => card === previous ? {...card, ...fields, revision:card.revision + 1} : card);
+    const updated = cards.map(card => card === previous ? {...card, ...fields, ...(crow && {crow}), revision:card.revision + 1} : card);
     return withinBudget(updated) ? updated : null;
   }
 

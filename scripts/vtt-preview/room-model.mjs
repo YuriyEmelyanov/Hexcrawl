@@ -8,6 +8,7 @@ import {travelStepMs} from './room-playback.mjs';
 import {applyInventoryAction, inventoryRows, isInventoryAction, readStoredInventory} from './inventory.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
   readConfirmedRouteJournal, readConfirmedRoutePrefix} from './confirmed-route.mjs';
+import {rollCrow} from '../../src/crowsHero.ts';
 import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
@@ -955,6 +956,32 @@ function saveHeroAccess(room, access, heroCards = room.heroCards) {
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false}) {
+  if (action.card?.crow !== undefined && (!sharedHeroControl || room.state.mapMode !== 'crows')) return null;
+  if (action.generateCrow === true) {
+    if (!sharedHeroControl || room.state.mapMode !== 'crows' ||
+        action.kind !== (master ? 'create-hero' : 'create-player-hero')) return null;
+    const player = master ? undefined : await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
+    if (!master && !player) return null;
+    const previous = room.heroCards ?? [];
+    const existing = previous.find(c => c.id === action.id);
+    if (existing) return existing.crow?.rolls && (master || controlsHero(room.heroAccess, action.id, player.id)) ? room : null;
+    const {card,kit} = rollCrow(action.ru !== false);
+    if (previous.some(c => c.name === card.name)) card.name += ' · ' + (previous.length + 1);
+    const added = applyHeroCardAction(previous, {kind:'create-hero',id:action.id,card});
+    if (!added || added === previous) return null;
+    const cards = readStoredHeroCards([...previous,{...card,id:action.id,revision:0}]);
+    if (!cards) return null;
+    let inventory = room.inventory;
+    for (const item of kit) {
+      inventory = applyInventoryAction(inventory,{kind:'inventory-add',requestId:crypto.randomUUID(),
+        revision:room.state.revision,holder:action.id,...item},master ? 'master' : player.id,cards,
+        holder => holder === action.id,room.state.revision,room.referenceLibrary);
+      if (!inventory) return null;
+    }
+    // Commit the sheet, assignment and all rows together in one room revision.
+    if (master) return {...room,inventory,heroCards:cards,state:nextPlaybackRevision(room.state)};
+    return saveHeroAccess({...room,inventory},grantHeroControl(room.heroAccess,action.id,player.id),cards);
+  }
   if (isInventoryAction(action)) {
     if (!sharedHeroControl) return null;
     const player = master ? undefined : await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
