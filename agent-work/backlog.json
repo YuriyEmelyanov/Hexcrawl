@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:21:21Z",
+  "updated_at": "2026-12-14T22:24:07Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -13813,7 +13813,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-14T22:24:07Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -13869,7 +13869,7 @@
         "A01.3/10 · Оба канала и норматив на физическом iPhone"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию и воспроизводимый сценарий для A01.3 по методике 2.0-A3. Измерить 30 запусков до появления королевства в документе и разблокировки экспорта. При превышении 15 с найти самый долгий этап и убрать повторную работу.",
+      "next_step": "Пройти контрольную матрицу p95 ≤15 с до готовности экспорта в двух сетях и пяти профилях. При превышении разобрать стадии генерации и отрисовки.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -13886,7 +13886,29 @@
             "gain": 0
           }
         }
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261214T222146Z-business_analyst-HX-BL-171-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261214T222146Z-business_analyst-HX-BL-171.json",
+      "last_result_ref": "agent-work/results/20261214T222146Z-business_analyst-HX-BL-171.json",
+      "execution_gate": {
+        "status": "waiting_environment",
+        "ref": "agent-work/handoffs/20261214T222146Z-business_analyst-HX-BL-171-business_analyst.json",
+        "condition": "Доступ к физическим устройствам и обоим каналам по 2.0-A3 либо их результаты."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-171-mythic-kingdom-export-F1.0.md",
+          "agent-work/evidence/HX-BL-171/20261214T222146Z-business_analyst-HX-BL-171/baseline.json",
+          "agent-work/results/20261214T222146Z-business_analyst-HX-BL-171.json"
+        ]
+      },
+      "draft_spec_ref": "agent-work/specs/HX-BL-171-mythic-kingdom-export-F1.0.md",
+      "draft_spec_version": "F1.0"
     },
     {
       "task_id": "HX-BL-172",
