@@ -1,3 +1,4 @@
+import {privateHistory, type PrivateRollEntry} from './vttPrivateHistory.ts';
 import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
 import {createVttDiceTray} from './vttDiceTray.ts';
@@ -310,7 +311,78 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     }
     row.append(text.slice(start));
   }
+  let archive:ReturnType<typeof privateHistory> | undefined;
+  let oldest:PrivateRollEntry | undefined;
+  let reading = false;
+  const historyButton = document.createElement('button');
+  historyButton.type = 'button';
+  historyButton.dataset.gameHistory = '';
+  historyButton.hidden = true;
+  const earlier = document.createElement('button');
+  earlier.type = 'button';
+  earlier.dataset.earlier = '';
+  earlier.textContent = label('Раньше','Earlier');
+  earlier.hidden = true;
+  if (!master) log.before(historyButton,earlier);
+  // Fit the list to the user's resized panel. Keep the composer in view
+  // even when a reconnect notice or archive navigation occupies a row.
+  const sidebar = host.closest<HTMLElement>('.side-panel');
+  const fit = new ResizeObserver(()=>{
+    if (!sidebar || !panel.clientHeight || historyButton.hidden) return;
+    const available = sidebar.getBoundingClientRect().bottom
+      - (log.getBoundingClientRect().top + sidebar.scrollTop)
+      - (message.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom);
+    const height = Math.max(42,Math.floor(available - 12));
+    log.style.maxHeight = 'min(28vh, 12rem, ' + height + 'px)';
+    if (!reading) log.scrollTop = log.scrollHeight;
+  });
+  if (!master && sidebar) {
+    for (const element of [sidebar, panel, message, status, historyButton]) fit.observe(element);
+  }
+  const historyLabel = label('Личные броски','Private rolls');
+  historyButton.textContent = historyLabel;
+  function failedArchive() {
+    storageFailed = true;
+    statusUpdate();
+  }
+  async function showPage() {
+    if (!archive || earlier.disabled) return;
+    earlier.disabled = historyButton.disabled = true;
+    try {
+      const {rows,more} = await archive.page(oldest);
+      if (!active) return;
+      const previousHeight = oldest ? log.scrollHeight - log.scrollTop : 0;
+      if (!oldest) log.replaceChildren();
+      oldest = rows[0];
+      log.prepend(...rows.map(entry=>{
+        const row = document.createElement('li');
+        row.textContent = entry.rolls.map(rollText).join(' · ');
+        return row;
+      }));
+      log.scrollTop = log.scrollHeight - previousHeight;
+      if (!more && document.activeElement === earlier) historyButton.focus();
+      earlier.hidden = !more;
+    } catch {
+      closeHistory();
+      failedArchive();
+    } finally { earlier.disabled = historyButton.disabled = false; }
+  }
+  function closeHistory() {
+    reading = false;
+    oldest = undefined;
+    earlier.hidden = true;
+    historyButton.textContent = historyLabel;
+    render();
+  }
+  historyButton.onclick = ()=>{
+    if (reading) return closeHistory();
+    reading = true;
+    historyButton.textContent = label('В чат','Back to chat');
+    void showPage();
+  };
+  earlier.onclick = ()=>void showPage();
   function render() {
+    if (reading) return;
     const confirmedIds = new Set(cache.events.flatMap(event => !event.localId && event.eventId ? [event.eventId] : []));
     const visibleIds = new Set<string>();
     const rows = cache.events.flatMap(event => {
@@ -511,8 +583,14 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }
 
   function saveLocalRoll(payload: Pick<ChatEvent,'kind'|'text'|'rolls'|'formula'|'groups'|'total'>) {
+    const at = Date.now(), localId = crypto.randomUUID();
+    const rolls = payload.rolls ?? (payload.formula && payload.groups && payload.total !== undefined
+      ? [{formula:payload.formula, groups:payload.groups, total:payload.total}] : []);
+    if (archive && rolls.length) {
+      void archive.append(localId,at,rolls).then(()=>{ historyButton.hidden = false; },failedArchive);
+    }
     cache.events.push({...payload, visibility:'self', role:master ? 'master' : 'player',
-      author:signedProfile, at:Date.now(), sequence:0, localId:crypto.randomUUID()});
+      author:signedProfile, at, sequence:0, localId});
     save();
     render();
     notice = '';
@@ -594,6 +672,13 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   void identity.then(({key: identityKey, client: identityClient})=>{
     if (!active) return;
     key = identityKey; client = identityClient;
+    if (!master) {
+      archive = privateHistory(key + ':' + client);
+      const local = archive;
+      void local.recover().then(()=>local.page()).then(({rows})=>{
+        if (rows.length) historyButton.hidden = false;
+      },failedArchive);
+    }
     try {
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) : null;
@@ -619,6 +704,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }).catch(()=>{notice = label('Чат недоступен','Chat unavailable');statusUpdate();});
   return () => {
     active = false;
+    fit.disconnect();
+    archive?.close();
     abort.abort();
     clearTimeout(timer);
     clearTimeout(expiryTimer);

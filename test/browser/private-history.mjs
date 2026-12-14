@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
+import {chooseVttStart} from './vtt-start.mjs';
+
+const server = await preview({
+  ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
+  preview:{host:'127.0.0.1',port:0}
+});
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const loopback = createVttLoopbackFixture();
+const origin = server.resolvedUrls.local[0];
+const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url),'utf8'));
+fixture.ui.selectedHex = {q:0,r:1};
+const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
+async function openPage(viewport, hasTouch = false) {
+  const context = await browser.newContext({viewport,hasTouch});
+  await loopback.attach(context);
+  return context.newPage();
+}
+try {
+  const [master, guest, other] = await Promise.all([
+    openPage({width:1363,height:936}),openPage({width:390,height:844},true),openPage({width:1100,height:800})
+  ]);
+  for (const page of [master,guest,other]) page.setDefaultTimeout(15000);
+  await master.goto(origin);
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(fixture))});
+  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await chooseVttStart(master);
+  await tab(master,'settings');
+  const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+  assert.ok(invite);
+  await Promise.all([guest.goto(invite),other.goto(invite)]);
+  for(const page of [guest,other,master]) await tab(page,'chat');
+  const chat=guest.locator('.vtt-chat');
+  await chat.locator('[data-profile]').waitFor();
+  await other.locator('.vtt-chat [data-profile]').waitFor();
+  await chat.locator('[name=message]').fill('public-before');
+  await chat.locator('[data-message] button').click();
+  for (const page of [master,other]) await page.getByText('public-before',{exact:false}).first().waitFor();
+  await chat.locator('[name=visibility]').selectOption('self');
+  await chat.locator('[name=message]').fill('secret-note 2d6+37');
+  await chat.locator('[data-message] button').click();
+  await chat.locator('li').filter({hasText:'secret-note'}).waitFor();
+  await chat.locator('[name=visibility]').selectOption('public');
+  await chat.locator('[name=message]').fill('public-after');
+  await chat.locator('[data-message] button').click();
+  for (const page of [master,other]) {
+    await page.getByText('public-after',{exact:false}).first().waitFor();
+    assert.doesNotMatch(await page.locator('.vtt-chat').innerText(),/secret-note|2d6\+37/);
+  }
+  await chat.locator('[name=visibility]').selectOption('self');
+  await chat.locator('[data-message]').evaluate(form=>{
+    for(let i=0;i<150;i++){
+      form.elements.message.value='1d6';
+      form.elements.message.dispatchEvent(new Event('input',{bubbles:true}));
+      form.requestSubmit();
+    }
+  });
+  assert.equal(await chat.locator('li').count(),150);
+  await chat.locator('[name=message]').fill('unsent');
+  await guest.reload();
+  await tab(guest,'chat');
+  await chat.locator('li').first().waitFor();
+  assert.doesNotMatch(await chat.locator('ol').innerText(),/secret-note|2d6\+37/);
+  console.log('151 local rolls, first evicted from live feed after reload');
+  const capture = async name=>{
+    if(process.env.HISTORY_EVIDENCE) await guest.screenshot({path:process.env.HISTORY_EVIDENCE+'/'+name+'.jpg',quality:84});
+  };
+  await capture('current');
+  const history=chat.locator('[data-game-history]');
+  await history.waitFor();
+  await history.click();
+  for(let i=0;i<3;i++) await chat.locator('[data-earlier]').click();
+  await chat.locator('li').nth(150).waitFor({state:'attached'});
+  assert.equal(await chat.locator('li').count(),151);
+  await chat.locator('li').first().scrollIntoViewIfNeeded();
+  await capture('previous');
+  assert.match(await chat.locator('li').first().innerText(),/2d6\+37/);
+  assert.doesNotMatch(await chat.locator('ol').innerText(),/secret-note/);
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  for(const page of [master,other]){
+    assert.doesNotMatch(await page.locator('.vtt-chat').innerText(),/secret-note|2d6\+37/);
+    assert.equal(await page.locator('[data-game-history]:visible').count(),0);
+  }
+  await history.click();
+  assert.equal(await chat.locator('li').count(),150);
+  await guest.setViewportSize({width:320,height:640});
+  await history.click();
+  await chat.locator('li').nth(50).waitFor({state:'detached'});
+  await guest.waitForFunction(()=>document.querySelector('.vtt-chat [data-message]').getBoundingClientRect().bottom<=innerHeight);
+  await capture('narrow');
+  assert.equal(await chat.evaluate(el=>el.scrollWidth <= el.clientWidth),true);
+  console.log('Private history restored, draft retained, text excluded, other guest and GM isolated.');
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.httpServer.close(resolve));
+}
