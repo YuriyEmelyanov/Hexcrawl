@@ -106,6 +106,7 @@ import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import {createRosterPanel, type RosterView} from './vttRosterPanel.mjs';
 import type {InventoryRow} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
 import {FieldAccess,CardSearch,cardMime} from './VttPlaceFields';
@@ -12829,7 +12830,7 @@ export function App() {
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
     routeKnownThrough?: number; routeLineageId?: string;
-    heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[];
+    heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[]; roster?: RosterView;
     visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -16025,6 +16026,24 @@ export function App() {
 
   const confirmedVtt = vttMapOutdated ? undefined : vttView ?? vttOffline;
   const vttParty = confirmedVtt?.position;
+  const rosterToggleHost = useRef<HTMLSpanElement>(null);
+  const rosterHost = useRef<HTMLDivElement>(null);
+  const rosterPanel = useRef<ReturnType<typeof createRosterPanel>>();
+  const rosterSend = useRef(sendVttAction);
+  rosterSend.current = sendVttAction;
+  const showRoster = Boolean(staticVtt && !vttAsPlayer && vttReady && vttParty && vttView?.roster);
+  useEffect(() => {
+    if (!showRoster || !rosterToggleHost.current || !rosterHost.current) return;
+    const panel = createRosterPanel(rosterToggleHost.current, rosterHost.current,
+      ({kind,...action}) => rosterSend.current(kind, action), language);
+    rosterPanel.current = panel;
+    return () => {panel.dispose(); rosterPanel.current = undefined;};
+  }, [showRoster, language, vttKey]);
+  useEffect(() => {
+    if (showRoster && vttView?.roster) rosterPanel.current?.update({
+      roster:vttView.roster, cards:vttView.heroCards ?? [], disabled:vttCommandBusy
+    });
+  }, [showRoster, vttView?.roster, vttView?.heroCards, vttCommandBusy, language, vttKey]);
   const vttPartyHex = !fineActive && vttParty && positionedHexes.hexes.find(h =>
     h.kind !== 'candidate' && h.key === hexKey(vttParty));
   const vttDirections = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
@@ -16346,7 +16365,9 @@ export function App() {
           setVttRouteMode(false);
           setVttSelectionMode(false);
           clearVttSelection();
-        }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button></div>
+        }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button>
+        {showRoster && <span ref={rosterToggleHost} style={{display:'contents'}}/>}</div>
+      {showRoster && <div ref={rosterHost}/>}
       {vttRelocation !== undefined && <div className="control-block" data-vtt-relocation>
         <p role="status">{vttRelocation
           ? vttRelocation.revision === vttView?.revision

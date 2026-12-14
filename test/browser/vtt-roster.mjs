@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import {mkdir,readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
+import {chooseVttStart} from './vtt-start.mjs';
+
+const server=await preview({preview:{host:'127.0.0.1',port:0}});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const loopback=createVttLoopbackFixture();
+const origin=server.resolvedUrls.local[0];
+const desktop={width:1363,height:936};
+const mobile={width:390,height:844};
+const pages=[];
+const tab=(page,key)=>page.locator('[role=tab][data-vtt-tab="'+key+'"]').click();
+const panel=page=>page.locator('[data-vtt-roster]');
+const toggle=page=>page.locator('[data-vtt-roster-toggle]');
+const heroes=page=>page.locator('#assigned-heroes');
+const actual=page=>page.locator('[data-vtt-section=movement]');
+
+async function newPage(viewport) {
+  const context=await browser.newContext({viewport,acceptDownloads:true});
+  await loopback.attach(context);
+  const page=await context.newPage();
+  pages.push(page);
+  page.setDefaultTimeout(12000);
+  return page;
+}
+
+async function startMaster(master,crows) {
+  await master.goto(origin);
+  const language=master.locator('.language-toggle');
+  if (await language.textContent()==='EN') await language.click();
+  const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
+  fixture.ui.selectedHex={q:0,r:1};
+  fixture.ui.crowsEnabled=crows;
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('input[type=file]').first().setInputFiles({name:'roster-map.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(fixture))});
+  await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
+  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await chooseVttStart(master);
+}
+
+async function createHero(page,name) {
+  await page.locator('#hero-player-name').waitFor();
+  await page.locator('#create-assigned-hero').click();
+  await page.locator('#assigned-hero-name').fill(name);
+  await page.locator('#save-assigned-hero').click();
+  await heroes(page).getByRole('button',{name,exact:true}).waitFor();
+}
+
+function selectMove(page,hero,move) {
+  return panel(page).getByRole('combobox',{name:hero,exact:true}).selectOption({label:move});
+}
+
+try {
+  const [master,first,second,restored,classic]=await Promise.all(
+    [desktop,desktop,mobile,desktop,desktop].map(newPage));
+  await startMaster(classic,false);
+  assert.equal(await toggle(classic).isVisible(),false);
+  await classic.context().close();
+
+  await startMaster(master,true);
+  await tab(master,'settings');
+  const invite=await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+  assert.ok(invite);
+  await Promise.all([first.goto(invite),second.goto(invite)]);
+  await Promise.all([tab(first,'characters'),tab(second,'characters')]);
+  await createHero(first,'Мира');
+  await createHero(first,'Ива');
+  await createHero(second,'Рен');
+  await Promise.all([tab(master,'hexcrawl'),tab(first,'hexcrawl'),tab(second,'hexcrawl')]);
+  await toggle(master).click();
+  await panel(master).getByRole('combobox',{name:'Рен',exact:true}).waitFor();
+  await panel(master).getByText('Транспорт',{exact:true}).click();
+  await panel(master).getByRole('combobox',{name:'Транспорт',exact:true}).selectOption({label:'Каноэ'});
+  await panel(master).getByRole('button',{name:'Добавить транспорт',exact:true}).click();
+  await panel(master).getByText(/Каноэ · Свободных мест 2/).waitFor();
+  await Promise.all([toggle(first).click(),toggle(second).click()]);
+  await selectMove(first,'Мира','Каноэ · Пассажир');
+  await panel(first).getByText(/Каноэ · Свободных мест 1/).waitFor();
+  await panel(second).getByText(/Каноэ · Свободных мест 1/).waitFor();
+  assert.equal(await panel(second).getByRole('combobox',{name:'Мира',exact:true}).count(),0);
+  await Promise.all([selectMove(first,'Ива','Каноэ · Пассажир'),selectMove(second,'Рен','Каноэ · Пассажир')]);
+  await panel(master).getByText(/Каноэ · Свободных мест 0/).waitFor();
+  const iva=panel(master).getByRole('combobox',{name:'Ива',exact:true});
+  const ren=panel(master).getByRole('combobox',{name:'Рен',exact:true});
+  assert.equal([await iva.inputValue(),await ren.inputValue()].filter(move=>move.startsWith('passenger:')).length,1);
+  await panel(master).getByRole('spinbutton',{name:'Слотов на пассажира'}).fill('11');
+  await panel(master).getByRole('button',{name:'Сохранить',exact:true}).click();
+  await panel(master).getByRole('alert').filter({hasText:'Изменение не принято'}).waitFor();
+  await panel(master).getByText(/Каноэ · Свободных мест 0/).waitFor();
+  assert.ok(await second.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+
+  const dir=process.env.VTT_ROSTER_EVIDENCE;
+  if (dir) {
+    await mkdir(dir,{recursive:true});
+    await master.screenshot({path:join(dir,'roster-master.png')});
+    await second.screenshot({path:join(dir,'roster-player.png')});
+  }
+  const position=await master.locator('[data-vtt-party]').first().getAttribute('data-vtt-party');
+  await toggle(master).click();
+  assert.equal(await master.locator('[data-vtt-party]').first().getAttribute('data-vtt-party'),position);
+  await actual(master).locator('[data-vtt-movement]').waitFor();
+
+  await tab(master,'settings');
+  const files=master.locator('[data-vtt-section="files"]');
+  if (!await files.evaluate(node=>node.open)) await files.locator(':scope > summary').click();
+  const [download]=await Promise.all([master.waitForEvent('download'),
+    files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
+  const game=await readFile(await download.path());
+  const backup=JSON.parse(game).vttMaster.snapshot.recovery.roster;
+  assert.equal(backup.passengerSlots,10);
+  assert.equal(backup.members.filter(member=>member.mode==='passenger').length,2);
+  await restored.goto(origin);
+  await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await restored.locator('input[type=file]').first().setInputFiles({name:'roster-game.json',mimeType:'application/json',buffer:game});
+  await tab(restored,'hexcrawl');
+  await toggle(restored).click();
+  await panel(restored).getByText(/(Каноэ · Свободных мест|Canoe · Seats available) 0/).waitFor();
+  console.log('Crows roster: two independent players, one last seat, rejected cost change, mobile and clean recovery.');
+} catch (error) {
+  for (const page of pages.filter(page=>!page.isClosed())) {
+    console.error(await panel(page).allTextContents());
+  }
+  throw error;
+} finally {
+  await browser.close();
+  await new Promise(resolve=>server.httpServer.close(resolve));
+}

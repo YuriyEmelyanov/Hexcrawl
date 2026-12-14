@@ -608,6 +608,21 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-panel-section[hidden], .vtt-panel-section [hidden], .vtt-map-widgets [hidden] { display:none; }
 .vtt-panel-section h3 { margin:0; font-size:.9rem; }
 .vtt-panel-section > .control-block { margin:0; }
+.vtt-roster-fields {
+  display:grid;
+  gap:.35rem;
+}
+.vtt-roster-member {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items:center;
+  gap:.45rem;
+  overflow-wrap:anywhere;
+}
+.vtt-roster-member select {
+  width:100%;
+  min-width:0;
+}
 .vtt-calendar-settings, .vtt-panel-section .vtt-weather-controls { min-width:0; margin:0; padding:0; border:0; }
 .vtt-calendar-settings legend { padding:0; margin-block-end:.25rem; }
 .vtt-calendar-settings label { display:inline-flex; gap:.2rem; align-items:center; margin-inline-end:.5rem; }
