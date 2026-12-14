@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:11:22Z",
+  "updated_at": "2026-12-14T22:12:13Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12233,8 +12233,8 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T22:11:22Z",
-      "status": "Согласована",
+      "updated_at": "2026-12-14T22:12:13Z",
+      "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-160",
       "title": "Разделы редактора и игры, компактность панели",
@@ -12244,9 +12244,9 @@
       "depends_on": [
         "HX-BL-158"
       ],
-      "implementation_authorized": false,
-      "next_role": "interviewer",
-      "next_step": "Сверить вариант B и резервную прокрутку с LAYOUT-AC01–06 и действующим разрешением. При отсутствии новых решений передать чистовую спецификацию программисту в существующий #558.",
+      "implementation_authorized": true,
+      "next_role": "programmer",
+      "next_step": "В #558 на актуальном main довести полный LAYOUT-AC01–06 и адаптацию поля отправки по F2.0. Сохранить измерения и самокритику, включая нативную клавиатуру, затем запустить Check для нового SHA.",
       "requirements": [
         "HX-BL-107 · Архитектура интерфейса генератора",
         "HX-BL-108 · Архитектура интерфейса VTT",
@@ -12365,14 +12365,14 @@
         "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/guest-compact-mock.jpg"
       ],
       "open_question_ids": [],
-      "ready_for_development": false,
+      "ready_for_development": true,
       "execution_state": "reanalysis_requested",
-      "latest_result_ref": "agent-work/results/20261214T220957Z-product_designer-HX-BL-160.json",
-      "last_result_ref": "agent-work/results/20261214T220957Z-product_designer-HX-BL-160.json",
-      "next_handoff_ref": "agent-work/handoffs/20261214T220957Z-product_designer-HX-BL-160-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261214T221207Z-interviewer-HX-BL-160.json",
+      "last_result_ref": "agent-work/results/20261214T221207Z-interviewer-HX-BL-160.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T221207Z-interviewer-HX-BL-160-programmer.json",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261214T220957Z-product_designer-HX-BL-160-interviewer.json"
+        "ref": "agent-work/handoffs/20261214T221207Z-interviewer-HX-BL-160-programmer.json"
       },
       "pr": 558,
       "pull_request": 558,
@@ -12399,7 +12399,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "alignment",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-160-reanalysis.json",
@@ -12409,12 +12409,19 @@
           "agent-work/specs/HX-BL-160-concept-R2.md",
           "agent-work/evidence/HX-BL-160/20261214T220957Z-product_designer-HX-BL-160/portrait.jpg",
           "agent-work/evidence/HX-BL-160/20261214T220957Z-product_designer-HX-BL-160/landscape.jpg",
-          "agent-work/results/20261214T220957Z-product_designer-HX-BL-160.json"
+          "agent-work/results/20261214T220957Z-product_designer-HX-BL-160.json",
+          "agent-work/specs/HX-BL-160-layout-F2.0.md",
+          "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
+          "agent-work/results/20261214T221207Z-interviewer-HX-BL-160.json"
         ],
         "prior_material_only": true,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
-      "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770"
+      "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+      "spec_ref": "agent-work/specs/HX-BL-160-layout-F2.0.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-160-layout-F2.0.md",
+      "spec_version": "F2.0",
+      "final_spec_version": "F2.0"
     },
     {
       "source": {
