@@ -164,33 +164,17 @@
     "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "start": {
       "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "status": "checked",
-      "enabled": false,
-      "schedule_status": "paused",
-      "updated_at": "2026-12-09T12:14:31.103681+00:00"
+      "at": "2026-12-14 06:04:19 UTC",
+      "is_enabled": true
     },
     "end": {
       "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "status": "checked",
-      "at": "2026-12-09T20:15:47.264Z",
-      "enabled": true,
-      "schedule_status": "active",
-      "updated_at": "2026-12-09T20:15:36.101233+00:00",
-      "next_run_at": "2026-12-10T00:00:00+03:00"
+      "at": "2026-12-14 06:30:45 UTC",
+      "is_enabled": true
     },
-    "restoration_performed": false,
-    "pause_performed": false,
-    "resume_performed": true,
+    "recovered": false,
     "pause_reason": null,
-    "decision_ref": "agent-work/decisions/owner-2026-12-09-team-resume-after-pause.json",
-    "errors": [],
-    "owner_pause_ref": "agent-work/decisions/owner-2026-12-12-team-manual-pause-063454.json",
-    "owner_pause_verification": {
-      "checked_at": "2026-12-12T06:36:21.899Z",
-      "is_enabled": false,
-      "schedule_status": "paused",
-      "running_scheduled_executions": 0
-    }
+    "errors": []
   },
   "open_findings": [],
   "current_review_score_assessment_status": "preliminary_accepted_exact_sha",
@@ -787,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-14T06:05:24Z",
+  "updated_at": "2026-12-14T06:30:45Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -13529,21 +13513,19 @@
   "result_commit": "5e5e8ce101374a9cfb40b31a584a11a24340f6a9",
   "score_update_pending": false,
   "latest_automation_health": {
-    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "start": {
-      "checked_at": "2026-12-02T08:23:03.835Z",
-      "status": "checked",
-      "is_enabled": true,
-      "method": "automations.peek"
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "at": "2026-12-14 06:04:19 UTC",
+      "is_enabled": true
     },
     "end": {
-      "checked_at": "2026-12-02T08:29:41.136Z",
-      "status": "checked",
-      "is_enabled": true,
-      "method": "automations.peek"
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "at": "2026-12-14 06:30:45 UTC",
+      "is_enabled": true
     },
-    "restoration_attempted": false,
-    "restoration_performed": false,
+    "recovered": false,
+    "pause_reason": null,
     "errors": []
   },
   "latest_legacy_pr_retirement": {
@@ -19441,25 +19423,7 @@
       "errors": []
     }
   },
-  "active_claim": {
-    "task_id": "HX-BL-088",
-    "role": "programmer",
-    "stage": "implement_pt3",
-    "run_id": "20261214T060524Z-programmer-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261214T060524Z-programmer-HX-BL-088.json",
-    "branch": "feature/hx-bl-088-crows-hero",
-    "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-    "launch_started_at": "2026-12-14T06:03:58Z",
-    "acquired_at": "2026-12-14T06:05:24Z",
-    "heartbeat_at": "2026-12-14T06:05:24Z",
-    "generation": 4095,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "start_remaining_ms": 3514000,
-    "input_ref": "agent-work/handoffs/HX-BL-088-20261213T1820-answers.json",
-    "approvals_blob": "b50ab556415559505e8406f9288103b078613d71"
-  },
+  "active_claim": null,
   "new_release_live_evidence_ref": "agent-work/evidence/HX-BL-074/release-3858b05/live.json",
   "artifact_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/45998232065/artifacts/15196798727",
   "external_public_stand_created": false,
@@ -25215,8 +25179,8 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261209T115807Z-dispatch.json",
-  "latest_dispatch_started_at": "2026-12-09T11:58:07.804904Z",
+  "latest_dispatch_result_ref": "agent-work/results/20261214T060358Z-dispatch.json",
+  "latest_dispatch_started_at": "2026-12-14T06:03:58Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-086",
     "pr": 548,
@@ -25299,22 +25263,9 @@
   "latest_PR543_score": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
   "private_stand_current": null,
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
-  "latest_dispatch_completed_at": "2026-12-09T12:04:24Z",
-  "latest_dispatch_stop_reason": "regular_work_owned_and_ready_reserve_slices_completed",
-  "latest_dispatch_next": {
-    "task_id": "HX-BL-079",
-    "pr": 540,
-    "status": "programmer_ownership_pending_result",
-    "role": "programmer",
-    "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
-    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
-    "active_claim_ref": "agent-work/claims/20261209T090607Z-programmer-HX-BL-079.json",
-    "handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
-    "generation": 3685,
-    "last_heartbeat_at": "2026-12-09T09:06:07Z",
-    "next_step": "Получить подтверждение завершения прежнего исполнения F1.4/AC05 и восстановить передачу при необходимости. При подтверждённой остановке освободить владение по регламенту и продолжить с действующей передачи. Новый точный SHA передать независимому проверяющему.",
-    "release_authorized": false
-  },
+  "latest_dispatch_completed_at": "2026-12-14T06:30:45Z",
+  "latest_dispatch_stop_reason": "Владелец переключил запуск на раздел A модели 2.0. Сохранена промежуточная версия #555. Не начинать другие этапы в этом запуске. Резерв не нужен.",
+  "latest_dispatch_next": "Сначала диагностировать test/browser/vtt-static.mjs:692 на #555. После отмены хода второй вкладкой ведущего гость предлагает соседний гекс 2. Первая вкладка 30 с не видит автора «Следопыт». Записать ревизию предложения, ID автора и обе проекции, проверить доставку отмены гостю перед кликом. Повторять после инструментирования или исправления, не менять тайм-аут. Продолжить в том же draft PR #555 с d90ed5a. Подключить generateCrow к панели героев мастера и гостя RU/EN, источник PT3, открытие и редактирование частичного профиля, состояния, раны, экипировку и связь с деревней по F1.0. Сверить доступ, потерянный ответ, полный экспорт и восстановление в браузере. На новом head дождаться нового Check и передать полный пакет независимому проверяющему.",
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261208T061535Z-programmer-HX-BL-085.json",
   "last_exact_ci_recovery_result_ref": "agent-work/results/20261207T150845Z-programmer-HX-BL-085.json",
   "pr545_latest_required_ci": {
@@ -25790,27 +25741,125 @@
     "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
   },
   "latest_completed_dispatch": {
-    "status": "completed",
-    "result_ref": "agent-work/results/20261213T123529Z-dispatch.json",
-    "started_at": "2026-12-13T12:35:29Z",
-    "completed_at": "2026-12-13T12:59:46Z",
-    "next": "Принять на приватном стенде версию 70 PR #553. Слияние в main и публичный выпуск требуют отдельного разрешения на этот SHA.",
+    "run_id": "20261214T060358Z-dispatch",
+    "launch_started_at": "2026-12-14T06:03:58Z",
+    "completed_at": "2026-12-14T06:30:45Z",
+    "status": "owner_redirected",
+    "queue": {
+      "ready_routes": [
+        {
+          "task_id": "HX-BL-088",
+          "role": "programmer",
+          "step": "Реализовать встроенный каталог PT3 и создание героя одной командой по F1.0. Проверить 36 пар d6 и восстановление. Открыть черновой PR для Check."
+        },
+        {
+          "task_id": "HX-BL-089",
+          "role": "business_analyst",
+          "step": "Довести F1.0 с правилом кампании по ROSTER-Q05 B. Сверить пересчёт на шести видах транспорта и показать обновлённый макет на действующей карте."
+        },
+        {
+          "task_id": "HX-BL-094",
+          "role": "business_analyst",
+          "step": "Сверить готовность зависимостей HX-BL-079, HX-BL-085, HX-BL-090, HX-BL-093 и подготовить спецификацию фичи."
+        },
+        {
+          "task_id": "HX-BL-093",
+          "role": "reviewer",
+          "step": "Сверить опубликованный пакет PR #553 и закрыть учёт оценки по затронутым критериям."
+        }
+      ],
+      "selected": "HX-BL-088",
+      "skipped": []
+    },
+    "stages": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implement_pt3",
+        "run_id": "20261214T060524Z-programmer-HX-BL-088",
+        "claim_ref": "agent-work/claims/20261214T060524Z-programmer-HX-BL-088.json",
+        "branch": "feature/hx-bl-088-crows-hero",
+        "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+        "launch_started_at": "2026-12-14T06:03:58Z",
+        "acquired_at": "2026-12-14T06:05:24Z",
+        "heartbeat_at": "2026-12-14T06:05:24Z",
+        "generation": 4095,
+        "status": "completed",
+        "execution_running": false,
+        "programmer_slot": true,
+        "start_remaining_ms": 3514000,
+        "input_ref": "agent-work/handoffs/HX-BL-088-20261213T1820-answers.json",
+        "approvals_blob": "b50ab556415559505e8406f9288103b078613d71",
+        "result_ref": "agent-work/results/20261214T060524Z-programmer-HX-BL-088.json",
+        "handoff_ref": "agent-work/handoffs/20261214T060524Z-programmer-HX-BL-088-programmer.json",
+        "head_sha": "d90ed5a322957b091a97554b25aa29011ab10b52",
+        "completed_at": "2026-12-14T06:30:24Z"
+      }
+    ],
     "automation_health": {
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
       "start": {
-        "is_enabled": true,
-        "status": "active",
-        "observed_after": "2026-12-13T12:35:29Z",
-        "observed_before": "2026-12-13T12:36:32Z"
+        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+        "at": "2026-12-14 06:04:19 UTC",
+        "is_enabled": true
       },
       "end": {
-        "is_enabled": false,
-        "schedule_status": "paused",
-        "observed_at": "2026-12-13T12:59:41Z"
+        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+        "at": "2026-12-14 06:30:45 UTC",
+        "is_enabled": true
       },
-      "pause_performed": true,
-      "pause_reason": "На общем приватном стенде один независимо принятый PR #553 версии 70 ожидает личной приёмки владельца."
-    }
+      "recovered": false,
+      "pause_reason": null,
+      "errors": []
+    },
+    "stand": {
+      "waiting": [],
+      "previous": 553,
+      "status": "accepted_and_released",
+      "no_new_deploy": true
+    },
+    "rechecked": {
+      "revision": 4096,
+      "backlog_blob": "2bb3d60b7aa6cacc38732b235d156c9efe7cf1e9",
+      "approvals_blob": "b50ab556415559505e8406f9288103b078613d71",
+      "remaining_ms": 1993000,
+      "ready_routes": [
+        {
+          "task_id": "HX-BL-088",
+          "role": "programmer",
+          "step": "Сначала диагностировать test/browser/vtt-static.mjs:692 на #555. После отмены хода второй вкладкой ведущего гость предлагает соседний гекс 2. Первая вкладка 30 с не видит автора «Следопыт». Записать ревизию предложения, ID автора и обе проекции, проверить доставку отмены гостю перед кликом. Повторять после инструментирования или исправления, не менять тайм-аут. Продолжить в том же draft PR #555 с d90ed5a. Подключить generateCrow к панели героев мастера и гостя RU/EN, источник PT3, открытие и редактирование частичного профиля, состояния, раны, экипировку и связь с деревней по F1.0. Сверить доступ, потерянный ответ, полный экспорт и восстановление в браузере. На новом head дождаться нового Check и передать полный пакет независимому проверяющему."
+        },
+        {
+          "task_id": "HX-BL-089",
+          "role": "business_analyst",
+          "step": "Довести F1.0 с правилом кампании по ROSTER-Q05 B. Сверить пересчёт на шести видах транспорта и показать обновлённый макет на действующей карте."
+        },
+        {
+          "task_id": "HX-BL-094",
+          "role": "business_analyst",
+          "step": "Сверить готовность зависимостей HX-BL-079, HX-BL-085, HX-BL-090, HX-BL-093 и подготовить спецификацию фичи."
+        },
+        {
+          "task_id": "HX-BL-093",
+          "role": "reviewer",
+          "step": "Сверить опубликованный пакет PR #553 и закрыть учёт оценки по затронутым критериям."
+        }
+      ]
+    },
+    "reason": "Владелец переключил запуск на раздел A модели 2.0. Сохранена промежуточная версия #555. Не начинать другие этапы в этом запуске. Резерв не нужен.",
+    "next": "Сначала диагностировать test/browser/vtt-static.mjs:692 на #555. После отмены хода второй вкладкой ведущего гость предлагает соседний гекс 2. Первая вкладка 30 с не видит автора «Следопыт». Записать ревизию предложения, ID автора и обе проекции, проверить доставку отмены гостю перед кликом. Повторять после инструментирования или исправления, не менять тайм-аут. Продолжить в том же draft PR #555 с d90ed5a. Подключить generateCrow к панели героев мастера и гостя RU/EN, источник PT3, открытие и редактирование частичного профиля, состояния, раны, экипировку и связь с деревней по F1.0. Сверить доступ, потерянный ответ, полный экспорт и восстановление в браузере. На новом head дождаться нового Check и передать полный пакет независимому проверяющему.",
+    "model_acceptance": {
+      "ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/README.md",
+      "commit": "7051622f173684f784ddb83f2e6ed819ba04e181",
+      "product_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "score": 92.2,
+      "max": 150,
+      "full": 8,
+      "partial": 20,
+      "missing": 2,
+      "updates_official_score": false
+    },
+    "release_authorized": false
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
@@ -26227,5 +26276,39 @@
     "score_update_status": "pending",
     "review": "Независимая приёмка dist72b прошла в Classic и Crows. Два игрока получили разные части карточки до привязки к карте. Проверены движение и отзыв. Кадры многошагового маршрута проверены на уровне модели.",
     "verification": "GitHub Pages success. Сравнение head PR и опубликованного коммита не выявило различий в файлах."
+  },
+  "latest_HX_BL_088_checkpoint": {
+    "task_id": "HX-BL-088",
+    "role": "programmer",
+    "stage": "implement_pt3",
+    "run_id": "20261214T060524Z-programmer-HX-BL-088",
+    "claim_ref": "agent-work/claims/20261214T060524Z-programmer-HX-BL-088.json",
+    "branch": "feature/hx-bl-088-crows-hero",
+    "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+    "launch_started_at": "2026-12-14T06:03:58Z",
+    "acquired_at": "2026-12-14T06:05:24Z",
+    "heartbeat_at": "2026-12-14T06:05:24Z",
+    "generation": 4095,
+    "status": "completed",
+    "execution_running": false,
+    "programmer_slot": true,
+    "start_remaining_ms": 3514000,
+    "input_ref": "agent-work/handoffs/HX-BL-088-20261213T1820-answers.json",
+    "approvals_blob": "b50ab556415559505e8406f9288103b078613d71",
+    "result_ref": "agent-work/results/20261214T060524Z-programmer-HX-BL-088.json",
+    "handoff_ref": "agent-work/handoffs/20261214T060524Z-programmer-HX-BL-088-programmer.json",
+    "head_sha": "d90ed5a322957b091a97554b25aa29011ab10b52",
+    "completed_at": "2026-12-14T06:30:24Z"
+  },
+  "latest_model_2_A_acceptance": {
+    "ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/README.md",
+    "commit": "7051622f173684f784ddb83f2e6ed819ba04e181",
+    "product_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+    "score": 92.2,
+    "max": 150,
+    "full": 8,
+    "partial": 20,
+    "missing": 2,
+    "updates_official_score": false
   }
 }
