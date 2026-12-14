@@ -2063,7 +2063,7 @@
     "result_ref": "agent-work/results/2026-10-29-analyst-HX-BL-023-direct-edit.json"
   },
   "active_slice": "VTT-RELEASE-1",
-  "last_completed_stage_task_id": "HX-BL-106",
+  "last_completed_stage_task_id": "HX-BL-159",
   "ui_preview": {
     "version": "D1",
     "status": "proposal",
@@ -6826,7 +6826,7 @@
   },
   "fix_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-detached-records-a5fa7cf.json",
   "role": "reviewer",
-  "latest_result_ref": "agent-work/results/20261214T215248Z-business_analyst-HX-BL-106.json",
+  "latest_result_ref": "agent-work/results/20261214T215341Z-business_analyst-HX-BL-159.json",
   "checks": {
     "exact_ci": {
       "run_id": 46821901906,
@@ -26564,7 +26564,7 @@
     "recorded_at": "2026-12-09T08:32:16Z"
   },
   "current_task": "HX-BL-079",
-  "current_handoff_ref": null,
+  "current_handoff_ref": "agent-work/handoffs/20261214T215341Z-business_analyst-HX-BL-159-product_designer.json",
   "latest_reserve_analysis": {
     "task_id": "HX-BL-091",
     "run_id": "20261209T120258Z-business_analyst-HX-BL-091",
@@ -27142,7 +27142,8 @@
     }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
-  "team_cycle_claim": {
+  "team_cycle_claim": null,
+  "latest_team_stage": {
     "task_id": "HX-BL-159",
     "role": "business_analyst",
     "stage": "analysis",
@@ -27156,45 +27157,22 @@
     "acquired_at": "2026-12-14T21:53:41Z",
     "heartbeat_at": "2026-12-14T21:53:41Z",
     "generation": 4179,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "input_ref": "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json"
-  },
-  "latest_team_stage": {
-    "task_id": "HX-BL-106",
-    "role": "business_analyst",
-    "stage": "analysis",
-    "run_id": "20261214T215248Z-business_analyst-HX-BL-106",
-    "claim_ref": "agent-work/claims/20261214T215248Z-business_analyst-HX-BL-106.json",
-    "branch": "agent-operations",
-    "base_sha": "4d85dd69855251f4ef4a7f6ca032007a16e2a283",
-    "main_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-    "launch_started_at": "2026-12-14T21:36:42Z",
-    "start_remaining_ms": 2634000,
-    "acquired_at": "2026-12-14T21:52:48Z",
-    "heartbeat_at": "2026-12-14T21:52:48Z",
-    "generation": 4177,
     "status": "completed",
     "execution_running": false,
     "programmer_slot": false,
-    "input_ref": "agent-work/handoffs/20261215-HX-BL-106-reanalysis.json",
-    "completed_at": "2026-12-14T21:53:32Z",
-    "released_at": "2026-12-14T21:53:32Z",
-    "result_ref": "agent-work/results/20261214T215248Z-business_analyst-HX-BL-106.json",
-    "handoff_ref": "agent-work/handoffs/20261214T215248Z-business_analyst-HX-BL-106-null.json",
-    "summary": "Завершено ранее согласованное сравнение. «Чёрная тушь» уже выбрана, реализация в HX-BL-157. Подтверждена клавиатурная регулировка на #556. Новый PR не нужен.",
+    "input_ref": "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
+    "completed_at": "2026-12-14T21:57:08Z",
+    "released_at": "2026-12-14T21:57:08Z",
+    "result_ref": "agent-work/results/20261214T215341Z-business_analyst-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261214T215341Z-business_analyst-HX-BL-159-product_designer.json",
+    "summary": "На пяти ширинах сохранены 40×40 и клавиатура. Отделить выбор вкладки от открытого инструмента. Каталог #557 неполон.",
     "evidence_refs": [
-      "agent-work/specs/HX-BL-106-reanalysis-R2.md"
+      "agent-work/specs/HX-BL-159-analysis-R2.md",
+      "agent-work/evidence/HX-BL-159/before.json",
+      "agent-work/evidence/HX-BL-159/draft.json"
     ],
     "queue": {
       "ready_routes": [
-        {
-          "task_id": "HX-BL-106",
-          "role": "business_analyst",
-          "stage": "analysis",
-          "priority": null
-        },
         {
           "task_id": "HX-BL-159",
           "role": "business_analyst",
@@ -27695,17 +27673,17 @@
           "resume": "Публикация зависимостей"
         }
       ],
-      "epic_exhausted": true,
       "outside": true,
+      "epic_exhausted": true,
       "selected": {
-        "task_id": "HX-BL-106",
+        "task_id": "HX-BL-159",
         "role": "business_analyst",
         "stage": "analysis",
         "priority": null
       }
     },
-    "next_role": null,
-    "next_step": null,
+    "next_role": "product_designer",
+    "next_step": "Сравнить три способа развести фокус, выбранную вкладку и открытые кубики на карте.",
     "release_authorized": false
   }
 }
