@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:39:23Z",
+  "updated_at": "2026-12-14T22:41:46Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -14227,7 +14227,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-14T22:41:46Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -14263,7 +14263,7 @@
         "A02.2/5 · Порог пройден во всех пяти профилях"
       ],
       "next_role": "business_analyst",
-      "next_step": "Использовать общий тестовый мир с HX-BL-174. Подготовить спецификацию и воспроизводимый сценарий для A02.2 по методике 2.0-A3. На мире A02.1 при 100% пройти диагональ со скоростью 300 CSS-пикселей/с. Проверить конечную точку. При длинных кадрах ограничить перерисовку видимыми объектами.",
+      "next_step": "Пройти 30 диагоналей по 10 с на карте HX-BL-174 после подтверждения её импорта. Сверить фактическую конечную точку и p95 ≤33 мс в пяти профилях.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -14275,6 +14275,28 @@
             "gain": 2.4
           }
         }
+      },
+      "draft_spec_ref": "agent-work/specs/HX-BL-175-camera-pacing-large-map-F1.0.md",
+      "draft_spec_version": "F1.0",
+      "next_handoff_ref": "agent-work/handoffs/20261214T223944Z-business_analyst-HX-BL-175-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261214T223944Z-business_analyst-HX-BL-175.json",
+      "last_result_ref": "agent-work/results/20261214T223944Z-business_analyst-HX-BL-175.json",
+      "execution_gate": {
+        "status": "waiting_environment",
+        "ref": "agent-work/handoffs/20261214T223944Z-business_analyst-HX-BL-175-business_analyst.json",
+        "condition": "Успешный импорт полного мира 10 000 гексов A02.1 и доступ к измерению в пяти профилях."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-175-camera-pacing-large-map-F1.0.md",
+          "agent-work/evidence/HX-BL-175/20261214T223944Z-business_analyst-HX-BL-175/baseline.json",
+          "agent-work/results/20261214T223944Z-business_analyst-HX-BL-175.json"
+        ]
       }
     },
     {
