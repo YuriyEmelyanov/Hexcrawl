@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T13:06:28Z",
+  "updated_at": "2026-12-14T15:50:32Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8095,6 +8095,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Сообщения, броски, аудитория",
+        "profile": "Формулы и смысл исхода PT3",
+        "verify": "Свободный бросок без включения правил."
       }
     },
     {
@@ -8118,7 +8124,7 @@
         "Одна фича — один PR — одна публикация на прод. Исходные 20 разделов служат картой покрытия."
       ],
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "start_authorized": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -8219,7 +8225,8 @@
         },
         "summary": true,
         "section_gap": 8.864285714286
-      }
+      },
+      "party_scope_ref": "agent-work/specs/HX-BL-089-party-R2/audit.md"
     },
     {
       "task_id": "HX-BL-081",
@@ -8738,6 +8745,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Листы, права, делегирование, участие",
+        "profile": "Поля профиля через 088",
+        "verify": "Два героя одного игрока входят и выходят независимо."
       }
     },
     {
@@ -8839,6 +8852,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Таблицы, ссылки, выбор и выдача",
+        "profile": "Содержимое PT3",
+        "verify": "Открыть пользовательскую таблицу без каталога игры."
       }
     },
     {
@@ -8963,6 +8982,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Держатель, перенос, стеки и права. Расширить в 089",
+        "profile": "Пределы слотов, особые вещи",
+        "verify": "Две одноимённые лошади в разных листах, закрытый и общий схроны."
       }
     },
     {
@@ -8990,7 +9015,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T13:03:36Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
@@ -9115,11 +9140,21 @@
           }
         }
       },
-      "integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
+      "integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Общая карточка и имущество через 085/087/089",
+        "profile": "36 пар, черты, Effort, стартовый комплект",
+        "verify": "Перенесённый герой сохраняет транспорт. Генератор не нужен для ручного листа."
+      },
+      "party_integration": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+        "requirement": "Вывести имущество героя из единого листа. Питомцы и транспорт интегрируются в 089. Не создавать форму назначения и не менять текущий пакет #555."
+      }
     },
     {
       "task_id": "HX-BL-089",
-      "title": "Состав вылазки и транспорт",
+      "title": "Отряд в пути · листы, схроны, скорость и виджет",
       "type": "feature",
       "feature_scope": "universal",
       "epic_id": "HX-BL-080",
@@ -9131,24 +9166,31 @@
         "HX-BL-085",
         "HX-BL-087"
       ],
-      "status": "разработана",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T13:06:28Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
-        "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
+        "Общее управление во всех режимах. Участие героя переносит всё имущество листа в расчёт отряда. Транспорт, питомцы и вещи находятся на листе или в одном из нескольких личных и общих схронов.",
+        "Рассчитывать скорость по группе, пригодным средствам и нагрузке без выбора конкретных всадников. Видимость виджета в настройках, автоматический расчёт скорости и ход времени переключаются независимо.",
+        "Использовать существующие листы, инвентарь, часы и путь. Сохранить ручную игру. Все проверки R2 обязательны до новой передачи."
       ],
       "acceptance_outline": [
-        "Сменить состав и транспорт, восстановить комнату и проверить назначения."
+        "B08.1/1 · Начать пустую карту через интерфейс. Подключить двух игроков. Перетащить героя с животным и транспортом в отряд и обратно. Права и держатель прежние.",
+        "B08.1/2 · Игрок переносит имущество между доступными листами и схронами без выбора седока. Два личных и два общих схрона, отзыв, конкуренция за последнюю вещь, клавиатура и касание.",
+        "B08.1/3 · 4 героя и 3 лошади дают пеший темп. При перегрузе видно его влияние. Переместить четвёртую лошадь из схрона на лист активного героя, вернуть назад. Изменить число участников. Ни одного обязательного назначения.",
+        "B08.1/4 · Проверить равную, недостаточную и неизвестную вместимость. Тяга, перевозка груза, нездоровое животное, неподходящая среда, одна лошадь не учитывается дважды.",
+        "B08.1/5 · Изменить нагрузку через перенос в схрон, сверить результат после отмены и восстановления. Включить и выключить каждую комбинацию автоматики. Сверить путь, время, остаток дня и историю, включая повтор подтверждения.",
+        "Проверить возврат из редактора, все режимы и четыре сочетания автоматики по R2."
       ],
-      "next_role": "owner",
-      "next_step": "Принять на общем приватном стенде версию 73 PR #556 da1a503/5e625716. Отдельно указать решение о слиянии в main и публичном выпуске этой сборки.",
-      "ready_for_development": true,
-      "implementation_authorized": true,
+      "next_role": "business_analyst",
+      "next_step": "Вернуть HX-BL-089 аналитику. Сверить R2 на обычном пути мастера и игрока, согласовать оставшиеся правила нагрузки и времени и подготовить чистовую спецификацию. Сохранить #556 и его проверки как историю. До нового согласования не разрабатывать по F1.1 и не выпускать v73.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-089-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004147Z-business_analyst-HX-BL-089.json",
@@ -9166,32 +9208,26 @@
       "latest_result_ref": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json",
       "last_result_ref": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
-      "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-owner-clarification.md",
-      "draft_spec_version": "D2",
+      "draft_spec_ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+      "draft_spec_version": "R2",
       "current_interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/round-002.json",
       "interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/round-002.json",
       "open_question_ids": [],
       "ui_preview_refs": [
-        "agent-work/evidence/HX-BL-089/20261214T071520Z-business_analyst-HX-BL-089/roster-1363.webp",
-        "agent-work/evidence/HX-BL-089/20261214T071520Z-business_analyst-HX-BL-089/roster-390.webp"
+        "agent-work/specs/HX-BL-089-party-R2/Party.jpg",
+        "agent-work/specs/HX-BL-089-party-R2/Phone.jpg",
+        "agent-work/specs/HX-BL-089-party-R2/Settings.jpg",
+        "agent-work/specs/HX-BL-089-party-R2/HexCrawl-Party.html"
       ],
-      "ui_preview_pending": false,
-      "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "implementation_partial_waiting_ci",
+      "ui_preview_pending": true,
+      "ui_preview_status": "proposal_pending_owner_review",
+      "execution_state": "owner_changes_requested",
       "execution_gate": {
-        "status": "waiting_owner",
-        "pr": 556,
-        "head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
-        "ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
-        "implementation_complete": true,
-        "independent_acceptance": true,
-        "private_stand_version": 73
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.json"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
-      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
-      "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
-      "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.acceptance.json",
-      "spec_version": "F1.1",
+      "next_handoff_ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.json",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -9203,11 +9239,10 @@
             "B08.1/4",
             "B08.1/5"
           ],
-          "verify": "Два героя претендуют на одно место. Сохранить только одного пассажира, второму дать пеший путь. Перегруз должен объяснять ограничение.",
-          "scope": "Повторная оценка общего сценария после текущей задачи. Без изменения согласованного объёма Crows. Остаток вернуть в HX-BL-191."
+          "verify": "B08.1/1 · Начать пустую карту через интерфейс. Подключить двух игроков. Перетащить героя с животным и транспортом в отряд и обратно. Права и держатель прежние. B08.1/2 · Игрок переносит имущество между доступными листами и схронами без выбора седока. Два личных и два общих схрона, отзыв, конкуренция за последнюю вещь, клавиатура и касание. B08.1/3 · 4 героя и 3 лошади дают пеший темп. При перегрузе видно его влияние. Переместить четвёртую лошадь из схрона на лист активного героя, вернуть назад. Изменить число участников. Ни одного обязательного назначения. B08.1/4 · Проверить равную, недостаточную и неизвестную вместимость. Тяга, перевозка груза, нездоровое животное, неподходящая среда, одна лошадь не учитывается дважды. B08.1/5 · Изменить нагрузку через перенос в схрон, сверить результат после отмены и восстановления. Включить и выключить каждую комбинацию автоматики. Сверить путь, время, остаток дня и историю, включая повтор подтверждения.",
+          "scope": "Общее поведение во всех режимах. Следующий замер по R2. Баллы за прошлый срез не менять."
         }
       ],
-      "final_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
       "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f",
       "tree_sha": "2b7ac701ca891a48b73df7ead4a703901ec40d76",
       "pr": 556,
@@ -9245,6 +9280,19 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Состав, схроны, сводка, скорость и переключатели",
+        "profile": "Каталог, грузовые слоты, K, особенности тяги",
+        "verify": "Исправить ограничение v73. Четыре героя идут с тремя лошадьми без выбора седоков."
+      },
+      "superseded_F1_1": {
+        "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
+        "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.acceptance.json",
+        "final_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
+        "owner_handoff_ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
+        "previous_result": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json"
       }
     },
     {
@@ -9398,6 +9446,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Единые часы и ручная поправка",
+        "profile": "Длительность процедур",
+        "verify": "Отключить автопродвижение и сохранить ручной ход часов."
       }
     },
     {
@@ -9515,6 +9569,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Один принятый путь, история, отмена предложения",
+        "profile": "Стоимость перехода",
+        "verify": "Ни предпросмотр, ни перенос маркера не меняют часы."
       }
     },
     {
@@ -9544,7 +9604,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T12:55:35Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Темп, запас пути, EN, нагрузка, транспорт, дороги и переправы. Спецификация определяет пересчёт при смене темпа, ранении или пересадке посреди дня."
       ],
@@ -9609,7 +9669,17 @@
           }
         }
       },
-      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Расстояние, длительность и причина изменения скорости через 089–091",
+        "profile": "Темп, EN, лимит дня, ориентирование PT3",
+        "verify": "Изменить состав после первого отрезка. Прошлое сохранить."
+      },
+      "party_integration": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+        "requirement": "Брать агрегат отряда из 089. Подключать только правила дорожного дня. При отключённом автоучёте сохранить ручной путь."
+      }
     },
     {
       "task_id": "HX-BL-093",
@@ -9745,6 +9815,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Выдача, скрытые сведения, связь с объектом",
+        "profile": "Улики и открытия PT3",
+        "verify": "На карте игрока нет закрытого схрона или его содержимого."
       }
     },
     {
@@ -9772,7 +9848,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T13:01:13Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Игровые действия автоматически попадают в историю чата. Отдельного журнала сцен, формы записи и ручного подтверждения записи нет. Фильтры меняют только отображение.",
         "Учитывать события приложения, включая подтверждённые перемещения, броски и проверки. Сохранять формулу, грани и итог. Не придумывать сюжетные последствия. Не дублировать уже выведенные события.",
@@ -9854,7 +9930,13 @@
         }
       },
       "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
-      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-auto-history.json"
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-auto-history.json",
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Проверка, результат, журнал и видимость",
+        "profile": "Правила исхода PT3",
+        "verify": "Одна запись о переходе без скрытого имущества и двойного расхода."
+      }
     },
     {
       "task_id": "HX-BL-095",
@@ -9881,7 +9963,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T21:22:58Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Проверки по EN, рабочие таблицы и карточки встречных, раскрытие места через общую видимость."
       ],
@@ -9959,6 +10041,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Запрос, таблица по среде, показ результата",
+        "profile": "EN, роль разведчика, обнаружение",
+        "verify": "Вне Crows выбрать свою таблицу без EN."
       }
     },
     {
@@ -9986,7 +10074,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T12:55:35Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Место и укрытие, перевод времени, расход припасов и сохранение результата."
       ],
@@ -10055,7 +10143,13 @@
           }
         }
       },
-      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Участники, стоянка, добровольный расход и длительность",
+        "profile": "Условия восстановления через 097",
+        "verify": "Провизию вне отряда не списывать без переноса."
+      }
     },
     {
       "task_id": "HX-BL-097",
@@ -10081,7 +10175,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T12:55:35Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Условия укрытия, восстановление и последствия миазмы на действующих листах и состоянии вылазки."
       ],
@@ -10137,7 +10231,13 @@
           }
         }
       },
-      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Состояние места и эффекты",
+        "profile": "Маяки, укрытия, запрет восстановления",
+        "verify": "В Classic отдых без проверки миазмы."
+      }
     },
     {
       "task_id": "HX-BL-098",
@@ -10164,7 +10264,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T12:55:35Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
       ],
@@ -10222,7 +10322,13 @@
           }
         }
       },
-      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Токены, позиции, доступ и возврат",
+        "profile": "Порядок боя через 101",
+        "verify": "Переход к сцене и назад не меняет состав."
+      }
     },
     {
       "task_id": "HX-BL-099",
@@ -10251,7 +10357,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T12:55:35Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Ходы, время, проверки событий, расход ресурсов и возврат итогов в вылазку."
       ],
@@ -10291,7 +10397,13 @@
           }
         }
       },
-      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Таймер, пауза, свет и события",
+        "profile": "Правила хода и встречи PT3",
+        "verify": "Запустить ручной таймер без принудительного продвижения часов."
+      }
     },
     {
       "task_id": "HX-BL-100",
@@ -10318,7 +10430,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T21:28:23Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Проверки магии, эффекты и последствия для героев и мест с необходимыми справочными данными."
       ],
@@ -10366,6 +10478,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Эффект, цель, срок и снятие",
+        "profile": "Конкретные заклинания и цена",
+        "verify": "Произвольный эффект работает без книги."
       }
     },
     {
@@ -10396,7 +10514,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Полноценные листы, карточки противников, действия, реакции, эффекты в раундах, перенос итогов в вылазку. Общий механизм эффектов с магией вне боя."
       ],
@@ -10448,6 +10566,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Сцена, порядок, состояние, итог",
+        "profile": "Реакции, раны, Effort, боевая магия",
+        "verify": "Рана влияет на следующий расчёт, бой не определяет доступность отряда."
       }
     },
     {
@@ -10474,7 +10598,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Продвижение и черты в действующем листе, выбытие, замена через модуль создания."
       ],
@@ -10538,6 +10662,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Архив и смена героя, передача имущества",
+        "profile": "Уровни и улучшения PT3",
+        "verify": "При замене героя нет копирования его вещей и питомцев."
       }
     },
     {
@@ -10567,7 +10697,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Закупки, ремесло, NPC, события, учреждения и процветание. Итоги переходят в инвентарь, листы и подготовку следующей вылазки."
       ],
@@ -10615,6 +10745,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "База, связи, схроны, история сделок",
+        "profile": "Службы, процветание и цикл PT3",
+        "verify": "Доступен личный схрон без деревни Crows."
       }
     },
     {
@@ -10647,7 +10783,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-06T12:38:50.944Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "requirements": [
         "Связанный комплект региона, деревень, зацепок, мест, встреч, подземелий и памяток."
       ],
@@ -10717,6 +10853,12 @@
             "gain": 0
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Запуск копии и разрешение ссылок",
+        "profile": "Готовый регион и игровые данные",
+        "verify": "Копии кампании не разделяют схроны."
       }
     },
     {
@@ -11964,7 +12106,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-13T18:21:42Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "status": "Согласована",
       "release_authorized": false,
       "task_id": "HX-BL-162",
@@ -12129,6 +12271,10 @@
             "provisional": 1
           }
         }
+      },
+      "party_integration": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+        "requirement": "Включить виджет отряда в общий каталог с независимой видимостью и восстановлением. Сохранить ранее согласованный виджет припаса."
       }
     },
     {
@@ -17929,7 +18075,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T09:09:58Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -17941,6 +18087,10 @@
             "gain": 2.5
           }
         }
+      },
+      "party_integration": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+        "requirement": "Расширить перенос одним жестом на лист и доступные личные и общие схроны. Сохранить альтернативу для касания и клавиатуры."
       }
     },
     {
@@ -18388,7 +18538,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T09:09:58Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -18401,6 +18551,10 @@
             "provisional": 2
           }
         }
+      },
+      "party_integration": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+        "requirement": "Проверить расход и продолжение пути без обязательного ввода скорости и ручной рассадки."
       }
     },
     {
@@ -18472,7 +18626,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -18533,7 +18687,8 @@
         },
         "summary": true,
         "section_gap": 8.864285714286
-      }
+      },
+      "party_scope_ref": "agent-work/specs/HX-BL-089-party-R2/audit.md"
     },
     {
       "task_id": "HX-BL-231",
@@ -18547,7 +18702,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -18603,6 +18758,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Климат, мосты, сведения, сохранение",
+        "profile": "Адаптации географии",
+        "verify": "Смена режима не удаляет объекты."
       }
     },
     {
@@ -18617,7 +18778,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -18667,6 +18828,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Улики, тайники, достоверность и устойчивые ссылки",
+        "profile": "Локальные ограничения источника",
+        "verify": "Не переносить радиус тайника на все схроны."
       }
     },
     {
@@ -18681,7 +18848,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -18759,6 +18926,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Несколько баз, хранение и услуги",
+        "profile": "Радиусы маяка, гильдии, улучшения",
+        "verify": "Смена базы не перемещает имущество."
       }
     },
     {
@@ -18773,7 +18946,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -18816,6 +18989,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Выбор объектов, входы и связь сцен",
+        "profile": "Деревни и входы Cornath",
+        "verify": "Копировать только выбранные места и разрешённые данные."
       }
     },
     {
@@ -18830,7 +19009,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -18889,6 +19068,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Постоянное состояние места и сроки",
+        "profile": "Именованные события PT3",
+        "verify": "Повторный визит без повторного эффекта."
       }
     },
     {
@@ -18903,7 +19088,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -18962,6 +19147,12 @@
             "gain": 2
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Проверка источника и ссылок, загрузка данных",
+        "profile": "Данные PT3 и параметры транспорта",
+        "verify": "Пустая кампания допускает собственное животное без каталога."
       }
     },
     {
@@ -18976,7 +19167,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -19009,8 +19200,8 @@
       ],
       "acceptance_outline": [
         "На копиях одного утра пройти все 10 случаев, границу вместимости и конкурентную посадку. При потере пути истинная позиция скрыта и в данных клиента. Повтор команды не списывает ход дважды.",
-        "D01.2/1a · Игроки включают пешего и всадника. У всадника скорость транспорта, у группы минимум",
-        "D01.2/1b · ROSTER-Q05 · правило кампании по HX-BL-089, управляющий отдельно, G + P × K ≤ C, K по умолчанию 10 и изменяемое. Сверить последний слот и отказ сверх лимита. Данные транспорта из книги проверять отдельно.",
+        "D01.2/1a · Четыре героя и три верховые лошади. Группа идёт пешком. Проверить перегруз и объяснение ограничения без назначения седоков.",
+        "D01.2/1b · Из схрона передать четвёртую лошадь на активный лист и обратно. Сверить доступную вместимость с грузом и без него, исключить двойной учёт.",
         "D01.2/2a · При скорости без поправок медленный, обычный и быстрый темпы дают 1, 2, 3 гекса и EN 2, 4, 6",
         "D01.2/2b · Два обычных перехода дают остаток 2 → 1 → 0. Повтор подтверждения не списывает ещё ход",
         "D01.2/3a · Полный день на дороге даёт +1. Переправа без моста и транспорта даёт −1, мост снимает штраф",
@@ -19031,6 +19222,16 @@
             "gain": 1.96
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Повторно использовать 089–091",
+        "profile": "Проверить все отличия дорожного дня PT3",
+        "verify": "Проверять доступную вместимость без ручной посадки."
+      },
+      "party_integration": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+        "requirement": "Проверять общую вместимость при автоматическом расчёте. Не требовать конкретных пассажиров."
       }
     },
     {
@@ -19045,7 +19246,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -19112,6 +19313,12 @@
             "gain": 1.96
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Переиспользовать состояния, инвентарь, сцены и часы",
+        "profile": "Специфические процедуры героя",
+        "verify": "Перенос раненого без повторной выдачи."
       }
     },
     {
@@ -19126,7 +19333,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -19167,9 +19374,9 @@
       "acceptance_outline": [
         "Все 10 переходов D01.5 проходят без повторного ввода. Проверить обрыв соединения и повтор подтверждения. На другом устройстве восстановить приватную копию и сделать следующий ход. Сверить раны, шесть рационов, груз, знания, заказы, сроки и права. После разрыва повторить всю цепочку.",
         "D01.5/1a · Сгенерированный комплект вместе с шестью рационами вошёл в вылазку ровно один раз",
-        "D01.5/1b · Передать груз на транспорт. Изменились загрузка и доступная вместимость группы",
+        "D01.5/1b · Изменить груз на листе участника через схрон. В следующей процедуре учтены новая нагрузка и доступная вместимость группы.",
         "D01.5/2a · Рана самого медленного меняет следующий переход без перерасчёта истории",
-        "D01.5/2b · Пересадка после ранения меняет дальнейшую скорость без дублирования пассажира",
+        "D01.5/2b · После ранения изменить доступный транспорт через лист. Пересчитать только следующий участок, сохранив прежнюю историю и единственность имущества.",
         "D01.5/3a · Состояние после ночи в миазме использовано в утренней проверке",
         "D01.5/3b · Перейти под маяк и отдохнуть. Новый запас и расход применены ровно один раз",
         "D01.5/4a · Найденное в месте имущество доступно для сдачи и исчезает после продажи",
@@ -19188,6 +19395,16 @@
             "gain": 1.98
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Общее сохранение, точные права, непрерывность и откат",
+        "profile": "Цикл деревни, заказы и последствия PT3",
+        "verify": "На другом устройстве восстановить отряд, оба типа схронов, часы и режимы."
+      },
+      "party_integration": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+        "requirement": "Сверить состав и схроны после переноса кампании, проверить четыре сочетания настроек скорости и времени."
       }
     },
     {
@@ -19202,7 +19419,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -19274,6 +19491,12 @@
             ]
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Процедура сопоставления источника с задачей",
+        "profile": "229 записей корпуса PT3",
+        "verify": "Отделять правило от выбранного способа управления."
       }
     },
     {
@@ -19288,7 +19511,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T11:40:09Z",
+      "updated_at": "2026-12-14T15:50:32Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -19468,6 +19691,16 @@
             "gain": 0
           }
         }
+      },
+      "party_scope_review": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+        "common": "Проверка обычного входа, повторного открытия и доступности",
+        "profile": "54 проверки D01 и дополнительные случаи",
+        "verify": "Проверить те же действия без Crows. Баллы за повтор не начислять."
+      },
+      "party_integration": {
+        "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
+        "requirement": "Учитывать замену условий D01 по матрице coverage.json. Повторить вход после редактора без смены языка."
       }
     }
   ],

@@ -2357,7 +2357,7 @@
     "schedule_status": "paused",
     "resume_requires_owner_instruction": true,
     "do_not_auto_restore": true,
-    "reason": "На общем приватном стенде версия 73 с независимо принятым PR #556 ожидает личной приёмки.",
+    "reason": "Владелец вернул v73 на переработку. Команда остаётся на паузе до явного возобновления. После возобновления выбирать этап по действующей очереди. Для 089 следующий этап — аналитик, R2.",
     "stand": {
       "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
       "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
@@ -2379,14 +2379,17 @@
       "tree_sha": "5e6257162e9fe11f068dbc48c928a077891dc65d",
       "independently_accepted": true,
       "deployment_verified": true,
-      "owner_acceptance_pending": true,
-      "status": "awaiting_owner_private_acceptance",
+      "owner_acceptance_pending": false,
+      "status": "owner_changes_requested",
       "release_authorized": false,
       "independent_review_ref": "agent-work/evidence/HX-BL-089/20261214T123224Z-reviewer-HX-BL-089/review.md",
       "owner_handoff_ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
-      "private_stand_ref": "agent-work/evidence/HX-BL-089/20261214T130402Z-programmer-HX-BL-089/proof.json"
+      "private_stand_ref": "agent-work/evidence/HX-BL-089/20261214T130402Z-programmer-HX-BL-089/proof.json",
+      "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.json"
     },
-    "dispatch_result_ref": "agent-work/results/20261214T125924Z-dispatch.json"
+    "dispatch_result_ref": "agent-work/results/20261214T125924Z-dispatch.json",
+    "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.json"
   },
   "schedule_actual": "active",
   "owner_resume": {
@@ -25352,17 +25355,19 @@
     "tree_sha": "5e6257162e9fe11f068dbc48c928a077891dc65d",
     "independently_accepted": true,
     "deployment_verified": true,
-    "owner_acceptance_pending": true,
-    "status": "awaiting_owner_private_acceptance",
+    "owner_acceptance_pending": false,
+    "status": "owner_changes_requested",
     "release_authorized": false,
     "independent_review_ref": "agent-work/evidence/HX-BL-089/20261214T123224Z-reviewer-HX-BL-089/review.md",
     "owner_handoff_ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
-    "private_stand_ref": "agent-work/evidence/HX-BL-089/20261214T130402Z-programmer-HX-BL-089/proof.json"
+    "private_stand_ref": "agent-work/evidence/HX-BL-089/20261214T130402Z-programmer-HX-BL-089/proof.json",
+    "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.json",
+    "next_handoff_ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.json"
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
   "latest_dispatch_completed_at": "2026-12-14T13:07:26Z",
   "latest_dispatch_stop_reason": "first_independently_accepted_pr_on_private_stand",
-  "latest_dispatch_next": "Личная приёмка версии 73 PR #556 на общем приватном стенде. Публичный выпуск и слияние в main требуют отдельного разрешения владельца. После поручения о возобновлении очередь Crows начнётся с исправления связи с деревней в #555.",
+  "latest_dispatch_next": "Владелец вернул v73 на переработку. Команда остаётся на паузе до явного возобновления. После возобновления выбирать этап по действующей очереди. Для 089 следующий этап — аналитик, R2.",
   "last_private_owner_acceptance_result_ref": "agent-work/results/20261208T061535Z-programmer-HX-BL-085.json",
   "last_exact_ci_recovery_result_ref": "agent-work/results/20261207T150845Z-programmer-HX-BL-085.json",
   "pr545_latest_required_ci": {
@@ -26939,5 +26944,12 @@
     "partial": 20,
     "missing": 2,
     "updates_official_score": false
+  },
+  "latest_party_revision": {
+    "recorded_at": "2026-12-14T15:50:32Z",
+    "ref": "agent-work/decisions/owner-2026-12-14-party-R2.json",
+    "task_id": "HX-BL-089",
+    "next_handoff_ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.json",
+    "automation_resumed": false
   }
 }
