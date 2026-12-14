@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4138,
+  "revision": 4139,
   "state": "active",
   "owners": [
     {
@@ -19,6 +19,27 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-089",
+      "role": "programmer",
+      "stage": "prevent_new_load_on_restored_overloaded_transport",
+      "run_id": "20261214T120013Z-programmer-HX-BL-089",
+      "claim_ref": "agent-work/claims/20261214T120013Z-programmer-HX-BL-089.json",
+      "branch": "feature/hx-bl-089-roster",
+      "head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "launch_started_at": "2026-12-14T11:59:17Z",
+      "acquired_at": "2026-12-14T12:00:13Z",
+      "heartbeat_at": "2026-12-14T12:00:13Z",
+      "generation": 4139,
+      "status": "active",
+      "execution_running": true,
+      "programmer_slot": true,
+      "start_remaining_ms": 3544000,
+      "input_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
+      "approvals_blob": "b8caac3354a49a12503d9d32f7f1983fcfa86326"
     }
   ],
   "history": [
@@ -8674,8 +8695,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-14T11:33:53Z",
-  "programmer_slot": null,
+  "updated_at": "2026-12-14T12:00:13Z",
+  "programmer_slot": {
+    "task_id": "HX-BL-089",
+    "run_id": "20261214T120013Z-programmer-HX-BL-089",
+    "claim_ref": "agent-work/claims/20261214T120013Z-programmer-HX-BL-089.json",
+    "generation": 4139
+  },
   "active_owners": [
     "2026-12-04-203102-islands"
   ],
