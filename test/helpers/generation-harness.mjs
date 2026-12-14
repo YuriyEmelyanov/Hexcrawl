@@ -83,7 +83,8 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   let regionWater;
   const context = vm.createContext({ module, exports: module.exports, Math: seededMath, Map, Set, JSON, crypto: {getRandomValues(a){ a[0]=seed >>> 0; return a; }},
     console: Object.fromEntries(['log', 'warn', 'error'].map(level => [level, (...args) => logs.push({ level, args })])),
-    require: name => name === './VttPlaceFields' ? {FieldAccess:() => null,CardSearch:() => null}
+    require: name => name === './Party' ? {Party:()=>null,PartySettings:()=>null,Trip:()=>null,openParty:()=>{}}
+      : name === './VttPlaceFields' ? {FieldAccess:() => null,CardSearch:() => null}
       : name === './VttPlaceDescription' ? {__esModule:true,default:() => null}
       : name === './VttRouteJournal' ? {VttRouteJournal: () => null}
       : name === './vttRosterPanel.mjs' ? localRequire(name)

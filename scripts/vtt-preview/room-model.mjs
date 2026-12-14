@@ -1,3 +1,5 @@
+import {expeditionView,readExpedition,changeExpedition} from './expedition.mjs';
+import {pace} from '../../src/expedition.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
@@ -432,7 +434,7 @@ export function roomView(room, master, linkOrigin, playerId) {
       ...(room.routeHistoryPartial && {
       routeHistoryPartial:true, routeKnownThrough:lastKnownRouteOrder(room.routeJournal)
     }),
-      heroCards:room.heroCards ?? [], ...(state.mapMode === 'crows' && {roster:rosterView(room.roster, room.heroCards ?? [], true, room.inventory)}),
+      expedition:expeditionView(room),heroCards:room.heroCards ?? [], ...(state.mapMode === 'crows' && {roster:rosterView(room.roster, room.heroCards ?? [], true, room.inventory)}),
       ...(room.inventory && {inventory:inventoryRows(room.inventory, undefined, room.referenceLibrary)}), ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}), ...masterHeroAccess(room.heroAccess), ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room, {master:true})), marks: room.marks, routes: room.routes,
@@ -536,7 +538,7 @@ export async function confirmedMasterBackup(room, digestMap) {
       },
       ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}),
       ...(room.inventory && {inventory:room.inventory}),
-      ...(room.roster && {roster:room.roster}),
+      ...(room.expedition && {expedition:room.expedition}), ...(room.roster && {roster:room.roster}),
       heroes: {
         version:1,
         cards:room.heroCards ?? [],
@@ -615,7 +617,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
   // The opening path allocates new room and invitation keys before storing this room.
   return hydratePointDescriptions(restoreRoom({
     cells, pois, routes, marks, masterLines, crossingArtworkVersion, ...heroState, referenceLibrary:recoveredReferenceLibrary(recovery),
-    inventory:recovery.inventory, roster:recovery.roster,
+    inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster,
     ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
     mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
@@ -760,7 +762,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory,
     weather:confirmed.weather ?? room.weather, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
-    roster:policy === 'keep-newer' ? room.roster : recovery.roster,
+    expedition:policy === 'keep-newer' ? room.expedition : recovery.expedition, roster:policy === 'keep-newer' ? room.roster : recovery.roster,
     ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
     referenceLibrary:policy === 'keep-newer' ? room.referenceLibrary ?? recoveredReferenceLibrary(recovery)
       : recoveredReferenceLibrary(recovery) ?? room.referenceLibrary,
@@ -959,6 +961,30 @@ function saveHeroAccess(room, access, heroCards = room.heroCards) {
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false}) {
+  if(action.kind==='expedition'){
+    if(!sharedHeroControl)return null;
+    const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+    if(!master&&!player)return null;
+    const controlled=master?undefined:(room.heroCards??[]).filter(h=>controlsHero(room.heroAccess,h.id,player.id));
+    if(action.op==='move'&&room.inventory?.entries.some(row=>row.id===action.asset)){
+      const view=expeditionView(room,controlled);
+      const allowed=id=>view.heroes.some(h=>h.editable&&h.id===id)||view.stores.some(s=>s.id===id);
+      const item=view.assets.find(a=>a.id===action.asset&&a.quantity&&!a.legacy);
+      if(!item||action.revision!==room.state.revision||!allowed(item.holder)||!allowed(action.holder)||action.holder===item.holder)return null;
+      const entries=room.inventory.entries.map(row=>row.id===item.id?{...row,holder:action.holder}:row);
+      return {...room,inventory:{...room.inventory,entries},state:nextPlaybackRevision(room.state)};
+    }
+    const expedition=changeExpedition(room,action,controlled);
+    if(!expedition)return null;
+    const updated={...room,expedition,state:nextPlaybackRevision(room.state)};
+    if(action.op==='rest'&&expedition.clock&&room.calendar&&room.calendar.mode!=='off'){
+      const after=advanceVttCalendar(room.calendar,1,'days');
+      if(!after)return null;
+      updated.calendar=after;
+      if(room.timedEffects)updated.timedEffects=syncVttEffects(room.timedEffects,after);
+    }
+    return updated;
+  }
   if (isRosterAction(action)) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
     const player = master ? undefined : await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
@@ -1151,6 +1177,18 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
   const history = [...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
   const updated = positions.reduce((observed, position) => remember(observed, position), {...room, state, history, ...(calendar && {calendar})});
   if (action.kind !== 'confirm') return updated;
+  if(room.state.mapMode==='crows'&&(room.expedition||room.heroCards?.length)){
+    const {day}=pace(expeditionView(room));
+    if(day.excess&&room.expedition?.clock)return null;
+    updated.expedition={...(room.expedition??{manual:0,km:8.04672,visible:true,clock:false,stores:[],assets:[],profiles:[]}),day:day.after};
+  }else if(room.expedition?.clock && room.calendar?.mode==='date-time'){
+    const {mins}=pace(expeditionView(room));
+    if(!mins)return null;
+    const after=advanceVttCalendar(room.calendar,mins,'minutes');
+    if(!after)return null;
+    updated.calendar=after;
+    if(room.timedEffects)updated.timedEffects=syncVttEffects(room.timedEffects,after);
+  }
   const {master:steps} = describeMovement(room, updated, false);
   const routeLineageId = room.routeLineageId ?? crypto.randomUUID();
   const accepted = {...updated, routeLineageId, routeJournal:appendConfirmedRoute(room.routeJournal, routeLineageId, state.revision, steps)};
@@ -1215,7 +1253,8 @@ export function restoreRoom(snapshot, poiPaths) {
     ? {...replay, previous:Array.isArray(replay.previous) ? replay.previous : undefined} : undefined;
   const heroCards = snapshot.heroCards === undefined ? [] : readStoredHeroCards(snapshot.heroCards);
   if (!heroCards) throw new Error('Invalid saved VTT hero cards');
-  const inventory = readStoredInventory(snapshot.inventory, heroCards);
+  const expedition=readExpedition(snapshot.expedition,heroCards);
+  const inventory = readStoredInventory(snapshot.inventory, [...heroCards,...(expedition?.stores??[])]);
   const roster = state.mapMode === 'crows' ? readStoredRoster(snapshot.roster, heroCards) : undefined;
   const heroAccess = readStoredHeroAccess(snapshot.heroAccess, heroCards);
   if (heroAccess === null) throw new Error('Invalid saved VTT hero assignments');
@@ -1235,7 +1274,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const placeReferences = retainPlaceReferences(pois, snapshot.placeReferences);
   const room = {state, cells, history, notesRoomId, fieldPermissions, ...(Object.keys(personalPointFields).length && {personalPointFields}),
     ...(Object.keys(placeDescriptionEdits).length && {placeDescriptionEdits}), ...(Object.keys(placeReferences).length && {placeReferences}),
-    ...(referenceLibrary && {referenceLibrary}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+    ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(routeJournal && {routeJournal}), ...(routeLineageId && {routeLineageId}),
     ...(snapshot.routeHistoryPartial === true && {routeHistoryPartial:true}),
     ...(timedEffects && {timedEffects}),

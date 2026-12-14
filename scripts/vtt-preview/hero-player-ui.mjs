@@ -38,7 +38,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let assignments = {};
   let inventoryRows = [];
   let inventoryRecipients = [];
-  let rosterView;
+  let rosterView, expedition;
   let currentCard;
   let newCardId;
   let busy = false;
@@ -56,7 +56,7 @@ export function setupHeroAccess(path, headers, fragment, {
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
       recipients:inventoryRecipients, rows:inventoryRows});
-    roster?.update(authorized && rosterView ? {roster:rosterView,cards,disabled:busy} : undefined);
+    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,disabled:busy,current:currentCard?.id} : undefined);
   }
 
   function readCache(key = cacheKey) {
@@ -204,7 +204,7 @@ export function setupHeroAccess(path, headers, fragment, {
       assignments = {};
       inventoryRows = [];
       inventoryRecipients = [];
-      rosterView = undefined;
+      rosterView = expedition = undefined;
       currentCard = undefined;
       newCardId = undefined;
       renderCards();
@@ -234,7 +234,7 @@ export function setupHeroAccess(path, headers, fragment, {
     assignments = nextAssignments;
     inventoryRows = data.inventory ?? [];
     inventoryRecipients = data.inventoryRecipients ?? [];
-    rosterView = data.roster;
+    rosterView = data.roster; expedition=data.expedition;
     if (changed) renderCards();
     else renderInventory();
   }

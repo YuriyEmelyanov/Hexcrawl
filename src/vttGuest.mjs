@@ -2,6 +2,7 @@ import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
 import {setupHeroAccess} from '../scripts/vtt-preview/hero-player-ui.mjs';
 import {createRosterPanel} from './vttRosterPanel.mjs';
+import {mountPartyGuest} from './Party.tsx';
 import './styles.css';
 import '../scripts/vtt-preview/style.css';
 import {bindVttEffectResize} from './vttEffectResize.ts';
@@ -216,7 +217,18 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   movement.before(movementControls);
   movementControls.append(movement,rosterToggleHost);
   movementControls.after(rosterHost);
-  const mountRoster = send => createRosterPanel(rosterToggleHost,rosterHost,send,language);
+  const mountRoster = send => {
+    const party=mountPartyGuest(rosterToggleHost,send,language);
+    const cargo=createRosterPanel(movementControls,rosterHost,send,language);
+    return {
+      update(data){
+        party.update(data);
+        const roster=data?.roster;
+        cargo.update(roster && (roster.vehicles.length || roster.pets?.length || roster.members.length) ? data : undefined);
+      },
+      dispose(){party.dispose();cargo.dispose();}
+    };
+  };
   const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, language, false, request,
     () => guest.connected);
 

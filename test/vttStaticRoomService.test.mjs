@@ -835,3 +835,99 @@ test('campaign inventories transfer immediately, protect hero balances and resto
   assert.equal((await heroAction(first, {kind:'inventory-spend', entryId:firstEntry, quantity:1,
     revision:revoked.revision, requestId:crypto.randomUUID()})).status, 409);
 });
+
+test('Party across maps: forecast, equipment, player scope, midnight, undo and recovery',async()=>{
+ const {pace}=await import('../src/expedition.ts');
+ for(const mode of ['classic','crows','knave','mythic']){
+ const map={...save,ui:{...save.ui,generationMode:mode==='mythic'?mode:'classic',crowsEnabled:mode==='crows',knaveEnabled:mode==='knave'}};
+ const api=service(memoryRoomStore()),{key}=await openRoom(api,{...openInput,save:map});
+ const read=()=>api('/state',{key}).then(r=>r.json());
+ const invite=(await read()).playerPath;
+ assert.equal((await read()).mapMode,mode);
+ const player={invite,heroToken:'c'.repeat(64)};
+ const view=()=>api('/state?view=heroes',player).then(r=>r.json());
+ async function send(a,guest=false,status=200){
+  const res=await api(guest?'/state?view=heroes':'/state',{...guest?player:{key},method:'POST',body:{kind:'expedition',revision:(await read()).revision,...a}});
+  assert.equal(res.status,status,mode+JSON.stringify(a));return (await read()).expedition;
+ }
+ await send({kind:'register-hero-player'},true);
+ const ids=Array.from({length:4},()=>crypto.randomUUID());
+ for(const [i,id] of ids.entries())await send({kind:i?'create-hero':'create-player-hero',id,card:{name:'A'+i,description:'secret'}},!i);
+ await send({op:'hero',hero:ids[1],fields:{away:true}},true,409);
+ await send({op:'settings',manual:100},true,409);
+ await send({op:'store',name:'private',hero:ids[1]});
+ assert.ok(!JSON.stringify(await view()).includes('private'));
+ const stash=(await read()).expedition.stores[1].id;
+ for(const holder of ids.slice(0,3))await send({op:'add',type:'horse',name:'Horse',holder,seats:1,speed:10},holder===ids[0]);
+ const entry=crypto.randomUUID();
+ let j=await send({kind:'inventory-add',requestId:entry,quantity:12,holder:ids[3],name:'packs'});
+ if(mode==='crows'){
+  assert.equal(pace(j).speed,5);
+  j=await send({op:'hero',hero:ids[3],fields:{wounds:2}});
+ }
+ assert.equal(pace(j).speed,3);
+ assert.equal(pace((await view()).expedition).speed,3);
+ await send({op:'move',asset:entry,holder:'shared'},true,409);
+ j=await send({op:'move',asset:entry,holder:stash});
+ if(mode==='crows')j=await send({op:'hero',hero:ids[3],fields:{wounds:0}});
+ assert.equal(pace(j).speed,5);
+ assert.equal((await view()).expedition.assets.some(a=>a.id===entry),false);
+ await send({op:'move',asset:entry,holder:ids[3]});
+ if(mode==='crows'){
+ await send({op:'day',base:6,clock:true},true,409);
+ await send({op:'day',clock:'true'},false,409);
+ assert.equal((await send({op:'day',clock:true})).clock,true);
+ await send({kind:'set-weather',operation:'choose',weather:'clear'});
+ await send({kind:'set-calendar',calendar:{mode:'date-time',date:{year:109,month:12,day:31},time:'23:00'}});
+ j=await send({op:'day',base:3,spent:55});
+ assert.equal(j.day.spent,0);
+ j=await send({kind:'propose-route',route:[2]});
+ assert.equal(pace(j).day.road,true);
+ assert.equal(pace(j).day.bridge,true);
+ assert.equal(pace(j).day.total,2);
+ const guest=(await view()).expedition;
+ assert.equal(pace(guest).day.total,2);
+ assert.equal(guest.segments[0].road,undefined);
+ await send({kind:'cancel'});
+ await send({kind:'propose-route',route:[2,5,2]});
+ await send({kind:'confirm'},false,409);
+ await send({kind:'cancel'});
+ await send({kind:'propose-route',route:[2]});
+ j=await send({kind:'confirm'});
+ assert.equal(j.day.spent,1);
+ assert.equal(pace(j).day.left,1);
+ assert.equal((await read()).calendar.time,'23:00');
+ j=await send({op:'rest'});
+ assert.equal(j.day.spent,0);
+ assert.equal((await read()).calendar.date.year,110);
+ }else{
+ await send({op:'settings',manual:6});
+ j=await send({op:'hero',hero:ids[3],fields:{away:true}});
+ assert.equal(pace(j).auto,10); assert.equal(pace(j).speed,6);
+ await send({op:'hero',hero:ids[3],fields:{away:false}});
+ await send({op:'settings',manual:0,km:8.04672,clock:true});
+ await send({kind:'set-calendar',calendar:{mode:'date-time',date:{year:109,month:12,day:31},time:'23:00'}});
+ j=await send({kind:'propose-route',route:[2]});
+ assert.equal(pace(j).arrival,'00:40');
+ assert.equal(pace(j).days,1);
+ j=await send({op:'settings',costs:[{terrain:j.segments[0].terrain,factor:2}]});
+ assert.equal(pace(j).mins,200);
+ await send({kind:'cancel'});
+ assert.equal((await read()).calendar.time,'23:00');
+ await send({kind:'propose-route',route:[2]});
+ const rev=(await read()).revision;
+ await send({kind:'confirm'});
+ await send({kind:'confirm',revision:rev},false,409);
+ assert.equal((await read()).calendar.time,'02:20');
+ assert.equal((await read()).calendar.date.year,110);
+ }
+ const snapshot=await api('/open?backup=1',{key}).then(r=>r.json());
+ const other=service(memoryRoomStore());
+ const restored=await other('/open?recover=1',{method:'POST',key,body:{save:map,snapshot,deferActivation:true}});
+ assert.equal(restored.status,200);
+ const newKey=(await restored.json()).masterPath.slice('/master#'.length);
+ await other('/activate',{method:'POST',key:newKey});
+ const loaded=await other('/state',{key:newKey}).then(r=>r.json());
+ assert.deepEqual(loaded.expedition,(await read()).expedition);
+ }
+});

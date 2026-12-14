@@ -1,7 +1,7 @@
 import {crowsPetCatalog, crowsVehicleCatalog, passengerOverload} from './crowsTransport.ts';
 
 const labels = {
-  ru:{roster:'Состав', foot:'Пешком', unassigned:'Без назначения', outside:'Вне вылазки', driver:'Управлять', passenger:'Пассажир',
+  ru:{roster:'Упряжь и груз', foot:'Пешком', unassigned:'Без назначения', outside:'Вне вылазки', driver:'Управлять', passenger:'Пассажир',
     seats:'Свободных мест', unknown:'Места неизвестны', cost:'Слотов на пассажира', save:'Сохранить', add:'Добавить транспорт',
     settings:'Транспорт', costBlocked:'Для нового числа слотов не хватает места в этом транспорте.', failed:'Изменение не принято. Проверьте текущий состав и наличие места.',
     cargo:'Груз', stock:'Запас', cargoVehicle:'Транспорт для груза', unload:'Вне транспорта',
@@ -11,7 +11,7 @@ const labels = {
     riding:'Верхом', harness:'Упряжь', noHarness:'Без упряжи', speed:'Скорость', freeSlots:'Свободных слотов',
     overloaded:'Перегруз', unloadFirst:'Сначала устраните перегруз.', needsTeam:'Нужна упряжь', stamina:'Выносливость', unavailable:'Недоступен',
     noSeat:'Свободных мест нет.', driverTaken:'Место управляющего занято.', notAvailable:'Транспорт недоступен.'},
-  en:{roster:'Party', foot:'On foot', unassigned:'Unassigned', outside:'Outside party', driver:'Drive', passenger:'Passenger',
+  en:{roster:'Party cargo and harness', foot:'On foot', unassigned:'Unassigned', outside:'Outside party', driver:'Drive', passenger:'Passenger',
     seats:'Seats available', unknown:'Seats unavailable for calculation', cost:'Slots per passenger', save:'Save', add:'Add vehicle',
     settings:'Vehicles', costBlocked:'This vehicle cannot fit its passengers at the new slot cost.', failed:'Change rejected. Check the current party and available seats.',
     cargo:'Cargo', stock:'Stock', cargoVehicle:'Cargo vehicle', unload:'Outside vehicle',
