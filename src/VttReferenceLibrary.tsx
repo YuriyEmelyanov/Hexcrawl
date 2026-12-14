@@ -1,8 +1,11 @@
+import type {HeroPlayer} from './vttHeroAccess';
+import {FieldAccess,cardDrag,CardSearch} from './VttPlaceFields';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {exportReferenceTables, getReferenceTableCandidates, readReferenceTablesFile, ReferenceLibraryError, validateReferenceTable,
   type ReferenceAction, type ReferenceCard, type ReferenceLibrary, type ReferenceResult, type ReferenceRow, type ReferenceTable,
 } from '../scripts/vtt-static/reference-library.mjs';
 import './vtt-reference-library.css';
+import {baseCompendium} from './vttCompendium';
 
 const referenceLabels = {
   ru: {
@@ -25,6 +28,8 @@ const referenceLabels = {
     unavailableFile: 'Файл таблиц повреждён или имеет неподдерживаемый формат.',
     operationError: 'Не удалось сохранить изменение. Проверьте данные и повторите.',
     cardConflict: 'Карточка изменилась в другой вкладке. Ваш черновик сохранён в форме.',
+    baseCompendium: 'Базовый компендиум',
+    section: 'Раздел', newSection: 'Добавить раздел', removeSection: 'Удалить раздел',
     conflict: 'Конфликт строк', invalidTable: 'Проверьте грани кубиков, строки и веса.',
   },
   en: {
@@ -47,6 +52,8 @@ const referenceLabels = {
     unavailableFile: 'The table file is invalid or its format is unsupported.',
     operationError: 'Unable to save the change. Check the data and try again.',
     cardConflict: 'The card changed in another tab. Your draft is still in the form.',
+    baseCompendium: 'Base compendium',
+    section: 'Section', newSection: 'Add section', removeSection: 'Delete section',
     conflict: 'Conflicting entries', invalidTable: 'Check the dice, entries and weights.',
   },
 };
@@ -56,9 +63,11 @@ type Roll = Extract<ReferenceAction, {kind: 'reference-roll'}>;
 type BindingSource = Extract<ReferenceAction, {kind: 'reference-bind-table'}>['source'];
 type TableLink = NonNullable<ReferenceCard['tableLink']>;
 type ReferenceProps = {
+  players?: HeroPlayer[];
   language: keyof typeof referenceLabels;
   library: ReferenceLibrary;
   disabled?: boolean;
+  requestedCard?: {id: string};
   onAction: (action: ReferenceAction) => Promise<boolean | undefined>;
   download: (blob: Blob, fileName: string) => void;
 };
@@ -267,6 +276,7 @@ function ReferenceCardForm({initial, t, disabled, save, cancel}: {
   cancel: () => void;
 }) {
   const [card, setCard] = useState(() => initial ?? draftOfCard());
+  const sections = card.sections ?? [];
   return <form className="vtt-reference-panel" data-vtt-reference-card-form onSubmit={async event => {
     event.preventDefault();
     if (card.title.trim()) await save(card);
@@ -287,6 +297,22 @@ function ReferenceCardForm({initial, t, disabled, save, cancel}: {
         <input type="checkbox" checked={card.public} onChange={event => setCard({...card, public: event.currentTarget.checked})}/>
         {t.publicCard}
       </label>
+      {sections.map((section, index) => <fieldset key={section.id} className="vtt-reference-form">
+        <legend>{t.section} {index + 1}</legend>
+        <label>{t.title}<input required value={section.title} onChange={event => {
+          const title = event.currentTarget.value;
+          setCard({...card, sections:sections.map(item => item.id === section.id ? {...item, title} : item)});
+        }}/></label>
+        <label>{t.text}<textarea rows={3} value={section.text} onChange={event => {
+          const text = event.currentTarget.value;
+          setCard({...card, sections:sections.map(item => item.id === section.id ? {...item, text} : item)});
+        }}/></label>
+        <button type="button" className="secondary"
+          onClick={() => setCard({...card, sections:sections.filter(item => item.id !== section.id)})}>{t.removeSection}</button>
+      </fieldset>)}
+      <button type="button" className="secondary" onClick={() => setCard({...card, sections:[
+        ...sections, {id:crypto.randomUUID(), title:'', text:''}
+      ]})}>{t.newSection}</button>
       <div className="vtt-reference-actions">
         <button type="submit">{t.save}</button>
         <button type="button" className="secondary" onClick={cancel}>{t.cancel}</button>
@@ -435,7 +461,15 @@ function ReferenceLastResult({result, card, t, disabled, openCard, publish, tabl
   </section>;
 }
 
-export function VttReferenceLibrary({language, library, onAction, disabled = false, download}: ReferenceProps) {
+function audience(ids: string[] = [], open: boolean, id?: string) {
+  if (!id) return {readable:open, readerIds:[]};
+  const next = new Set(ids);
+  if (open) next.add(id);
+  else next.delete(id);
+  return {readable:false, readerIds:[...next]};
+}
+
+export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard}: ReferenceProps) {
   const t = referenceLabels[language];
   const [selectedId, selectTable] = useState('');
   const [tableForm, setTableForm] = useState<ReferenceTable | 'new'>();
@@ -450,6 +484,7 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
   const linkOrigin = useRef<HTMLElement>();
   const detailTitle = useRef<HTMLHeadingElement>(null);
   const previewTitle = useRef<HTMLHeadingElement>(null);
+  const openedRequest = useRef<ReferenceProps['requestedCard']>();
   const locked = disabled || requestPending;
   const table = library.tables.find(item => item.id === selectedId) ?? library.tables[0];
   const preview = library.tables.find(item => item.id === previewTableId);
@@ -458,6 +493,15 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
     item.tableId === table?.id ? item : latest, undefined);
   const resultCard = result?.cardId ? library.cards.find(item => item.id === result.cardId) : undefined;
   const visibility = table && override?.tableId === table.id ? override.visibility : table?.public ? 'public' : 'master';
+
+  useEffect(() => {
+    if (!requestedCard || openedRequest.current === requestedCard || cardForm || tableForm) return;
+    openedRequest.current = requestedCard;
+    if (library.cards.some(card => card.id === requestedCard.id)) {
+      setPreviewTable(undefined);
+      setOpenCardId(requestedCard.id);
+    }
+  }, [requestedCard, cardForm, tableForm, library.cards]);
 
   useEffect(() => {
     if (previewTableId) previewTitle.current?.focus();
@@ -508,6 +552,13 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
   };
 
   return <div className="vtt-reference-library" data-vtt-reference-library aria-busy={requestPending}>
+    <details className="vtt-reference-panel">
+      <summary>{t.baseCompendium}</summary>
+      {baseCompendium[language].map(entry => <details key={entry.id}>
+        <summary>{entry.title}</summary>
+        <p className="vtt-reference-text">{entry.text}</p>
+      </details>)}
+    </details>
     <div className="vtt-reference-content" hidden={Boolean(card || cardForm || preview)}>
       <div className="vtt-reference-actions">
         <label>{t.tables}
@@ -565,12 +616,8 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
       <details className="vtt-reference-panel vtt-reference-files">
         <summary>{t.cards}</summary>
         <div className="vtt-reference-actions">
-          {library.cards.length > 0 && <label>{t.selectCard}
-            <select aria-label={t.selectCard} value="" onChange={event => openCard(event.currentTarget.value, event.currentTarget)}>
-              <option value="">{t.selectCard}</option>
-              {library.cards.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </select>
-          </label>}
+          {library.cards.length > 0 && <CardSearch cards={library.cards} ru={language==='ru'}
+            disabled={locked} drag choose={openCard}/>}
           <button type="button" className="secondary" disabled={locked} data-vtt-reference-new-card
             onClick={event => {
               resultOrigin.current = event.currentTarget;
@@ -603,9 +650,21 @@ export function VttReferenceLibrary({language, library, onAction, disabled = fal
           }
           return ok;
         }}/> : card && <section className="vtt-reference-panel" data-vtt-reference-card>
-          <h3 ref={detailTitle} tabIndex={-1}>{card.title}</h3>
-          <p className="vtt-reference-status">{t[card.type]}</p>
+          <h3 {...cardDrag(card.id,locked)} ref={detailTitle} tabIndex={-1}>{card.title}</h3>
+          <FieldAccess reference field="body" label={t[card.type]} ru={language==='ru'} players={players}
+            disabled={locked} all={!!card.readable} ids={card.readerIds ?? []}
+            change={(open,id) => action({kind:'reference-save-card', expectedCard:card,
+              card:{...card,...audience(card.readerIds,open,id)}})}/>
           <p className="vtt-reference-text">{card.text}</p>
+          {card.sections?.map(section => <section key={section.id} className="vtt-reference-panel">
+            <FieldAccess reference field={'section-'+section.id} label={section.title} ru={language==='ru'}
+              players={players} disabled={locked} all={!!section.readable} ids={section.readerIds ?? []}
+              change={(open,id) => action({kind:'reference-save-card', expectedCard:card, card:{...card,
+                sections:card.sections?.map(item => item.id === section.id
+                  ? {...item,...audience(item.readerIds,open,id)} : item)
+              }})}/>
+            <p className="vtt-reference-text">{section.text}</p>
+          </section>)}
           <div className="vtt-reference-actions">
             <button type="button" className="secondary" onClick={closeCard}>{t.back}</button>
             {card.tableLink && tableLink(card.tableLink)}

@@ -503,4 +503,5 @@ export function setupHeroAccess(path, headers, fragment, {
     setTimeout(followAssignments, 700);
   }
   setTimeout(followAssignments, 700);
+  return () => authorized ? token : undefined;
 }

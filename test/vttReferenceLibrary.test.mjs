@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {applyReferenceAction, emptyReferenceLibrary, exportReferenceTables, getReferenceTableCandidates,
-  importReferenceTables, markReferencePublicationDelivered, readReferenceLibrary, readReferenceTablesFile,
+  importReferenceTables, markReferencePublicationDelivered, projectReferenceReading, readReferenceLibrary, readReferenceTablesFile,
   referencePublicationText, REFERENCE_TABLE_FILE_SCHEMA, validateReferenceTable}
   from '../scripts/vtt-static/reference-library.mjs';
 
@@ -15,6 +15,26 @@ const roll = (library, requestId, options = {}, action = {}) =>
   applyReferenceAction(library, {kind:'reference-roll', tableId:'table-1', requestId, ...action}, options);
 const faces = (...values) => () => values.shift() - 1;
 const errorCode = code => error => error.code === code;
+
+test('PLACE-AC17: compendium reading is explicit, granular and limited to the fresh projection', () => {
+  const section = {id:'section-1', title:'Раздел для чтения', text:'Текст раздела'};
+  const closed = card({public:true, sections:[section]});
+  const legacy = saveCard(emptyReferenceLibrary(), closed);
+  assert.deepEqual(projectReferenceReading(legacy), []);
+  const sectionOnly = saveCard(legacy, {...closed, sections:[{...section, readable:true}]});
+  assert.deepEqual(projectReferenceReading(sectionOnly), [section]);
+  const bodyOnly = saveCard(sectionOnly, {...closed, readable:true});
+  assert.deepEqual(projectReferenceReading(bodyOnly), [{id:closed.id, title:closed.title, text:closed.text}]);
+  const both = saveCard(sectionOnly, {...closed, readable:true, sections:[{...section, readable:true}]});
+  assert.deepEqual(projectReferenceReading(readReferenceLibrary(structuredClone(both))),
+    [{id:closed.id, title:closed.title, text:closed.text, sections:[section]}]);
+  assert.deepEqual(projectReferenceReading(saveCard(both, closed)), []);
+
+  const imported = importReferenceTables(emptyReferenceLibrary(), file([], both.cards), {makeId:()=> 'imported-card'});
+  assert.equal(imported.cards[0].public,true);
+  assert.equal(imported.cards[0].sections[0].text,section.text);
+  assert.deepEqual(projectReferenceReading(imported), []);
+});
 
 test('REF-AC01/12: range rolls include both boundaries, keep numeric dice and record gaps', () => {
   const d17 = table('range', [{id:'first', text:'Лягушка', min:1, max:2}, {id:'last', text:'Выход', min:16, max:17}], {sides:[17]});
@@ -178,4 +198,15 @@ test('REF-AC05/11/13: typed table links resolve by remap or unique normalized na
   assert.equal(renamed.tables.at(-1).rows[1].tableLink.id, 'existing');
   const exported = exportReferenceTables(renamed);
   assert.equal(exported.tables.at(-1).rows[1].tableLink.title, 'Новое название');
+});
+
+test('Compendium readers are independent for body and section, private by default and revocable', () => {
+  const section = {id:'s',title:'Secret',text:'Clue'};
+  const data = card({readerIds:['a'], sections:[{...section, readerIds:['b']}]});
+  const lib = readReferenceLibrary(structuredClone(saveCard(emptyReferenceLibrary(),data)));
+  assert.deepEqual(projectReferenceReading(lib,'a'), [{id:data.id,title:data.title,text:data.text}]);
+  assert.deepEqual(projectReferenceReading(lib,'b'), [section]);
+  for (const id of [undefined,'c']) assert.deepEqual(projectReferenceReading(lib,id), []);
+  assert.deepEqual(projectReferenceReading(saveCard(lib,card({sections:[section]})),'a'), []);
+  assert.throws(() => saveCard(lib,card({readerIds:'a'})),errorCode('invalid-card'));
 });

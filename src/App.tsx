@@ -108,6 +108,8 @@ import * as vttGeometry from './rendering/baseHexArtwork';
 import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
 import type {InventoryRow} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
+import {FieldAccess,CardSearch,cardMime} from './VttPlaceFields';
+import VttPlaceDescription from './VttPlaceDescription';
 import {VttRouteJournal, type RouteTurn} from './VttRouteJournal';
 import {emptyReferenceLibrary, exportReferenceTables, readReferenceTablesFile,
   type ReferenceLibrary, type ReferenceTablesFile} from '../scripts/vtt-static/reference-library.mjs';
@@ -443,6 +445,7 @@ type HexcrawlSaveData = {
     editorNames?: EditorNames;
     poiDiscovery?: DiscoveryMap;
     vttPoiSourceIds?: Record<string, string>;
+    vttPoiDescriptionsById?: Record<string, string>;
     gmNotesByHexKey?: Record<string, string>;
     terrainByHexKey: Record<string, HexTerrainData>;
     waterPoiByHexKey?: Record<string, WaterPoiKind>;
@@ -772,6 +775,14 @@ function assertHexcrawlSaveData(value: unknown): asserts value is ValidatedHexcr
       !live.has(key) || typeof id !== 'string' || !vttPoiSourceIdPattern.test(id)) ||
       new Set(Object.values(ids)).size !== Object.keys(ids).length) {
       throw new SaveValidationError('map.vttPoiSourceIds', 'invalid or missing point identity');
+    }
+  }
+  if (data.map.vttPoiDescriptionsById !== undefined) {
+    const descriptions = data.map.vttPoiDescriptionsById;
+    const sourceIds = new Set(Object.values(data.map.vttPoiSourceIds ?? {}));
+    if (!isRecord(descriptions) || Array.isArray(descriptions) || Object.entries(descriptions).some(([id, text]) =>
+      !sourceIds.has(id) || typeof text !== 'string')) {
+      throw new SaveValidationError('map.vttPoiDescriptionsById', 'invalid place description or missing point identity');
     }
   }
   if (data.map.crowsEnvironmentByHex !== undefined && !validCrowsEnvironmentByHex(data.map.crowsEnvironmentByHex,
@@ -10113,6 +10124,7 @@ export function App() {
   const [isImporting, setIsImporting] = useState(Boolean(vttPreview));
   const discoveries = useRef<DiscoveryMap>({});
   const vttPoiSourceIds = useRef<Record<string, string>>({});
+  const vttPoiDescriptionsById = useRef<Record<string, string>>({});
   const [gmNotesByHexKey, setGmNotesByHexKey] = useState<Record<string, string>>({});
   const notesMapRef = useRef(gmNotesByHexKey);
   notesMapRef.current = gmNotesByHexKey;
@@ -10523,7 +10535,7 @@ export function App() {
     if (proposal) applyRegionProposal(proposal, anchor, options);
   };
 
-  const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
+  const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,vttPoiDescriptionsById:vttPoiDescriptionsById.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
   const importedReferenceTables = useRef<ReferenceTablesFile>();
   const captureDocument = (): DocumentSnapshot => ({ referenceTables:importedReferenceTables.current,
@@ -10575,7 +10587,7 @@ export function App() {
     preparedAutomaticSceneRef.current=null;updateAutomaticFineScene(nextScene);
     updatePhysicalGrid(map.physicalGrid);
     map=withLegacySeas(map);updateSeaIdentity(map);
-    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);
+    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};vttPoiDescriptionsById.current=map.vttPoiDescriptionsById??{};updateKnave(map.knave);
     updateWorld(map.world);
     updateCrowsSettlements(map.crowsSettlements);
     updateCrowsEnvironment(retainedCrowsEnvironment(map));
@@ -11178,7 +11190,7 @@ export function App() {
     const generationHistory = [...checkpoints, savedCheckpoint];
     recordTransaction(before, { ...captureDocument(), map, selectedHex: selection, generationHistory }, {preparedScene});
     setHistory(generationHistory);
-    fineGenerationTargetRef.current=null;updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);updateCrowsSettlements(map.crowsSettlements);updateCrowsEnvironment(map.crowsEnvironmentByHex);updateTags(map.tags);updateNotesMap(map.gmNotesByHexKey);return map;
+    fineGenerationTargetRef.current=null;updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};vttPoiDescriptionsById.current=map.vttPoiDescriptionsById??{};updateKnave(map.knave);updateCrowsSettlements(map.crowsSettlements);updateCrowsEnvironment(map.crowsEnvironmentByHex);updateTags(map.tags);updateNotesMap(map.gmNotesByHexKey);return map;
   };
 
   const mutateKnaveContent=(owner:string,part:'primary'|'trait'|'both')=>{
@@ -11252,7 +11264,7 @@ export function App() {
     const map = withLegacySeas(backup.map);
     updatePhysicalGrid(map.physicalGrid);
     updateSeaIdentity(map);
-    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};updateKnave(map.knave);
+    discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};vttPoiDescriptionsById.current=map.vttPoiDescriptionsById??{};updateKnave(map.knave);
     updateWorld(map.world);
     updateCrowsSettlements(map.crowsSettlements);
     updateCrowsEnvironment(retainedCrowsEnvironment(map));
@@ -11731,7 +11743,7 @@ export function App() {
     snapshot={...snapshot,poiDiscovery:retainedDiscoveryCheckpoint(snapshot),knave:retainedKnaveCheckpoint(snapshot)};
     checkedRiverMap(snapshot);
     if(exactWater){applyExactMap(snapshot);return;}
-    updateSeaIdentity(snapshot);discoveries.current=snapshot.poiDiscovery??{};vttPoiSourceIds.current=snapshot.vttPoiSourceIds??{};updateKnave(snapshot.knave);updateCrowsSettlements(snapshot.crowsSettlements);updateCrowsEnvironment(snapshot.crowsEnvironmentByHex);updatePhysicalGrid(snapshot.physicalGrid);
+    updateSeaIdentity(snapshot);discoveries.current=snapshot.poiDiscovery??{};vttPoiSourceIds.current=snapshot.vttPoiSourceIds??{};vttPoiDescriptionsById.current=snapshot.vttPoiDescriptionsById??{};updateKnave(snapshot.knave);updateCrowsSettlements(snapshot.crowsSettlements);updateCrowsEnvironment(snapshot.crowsEnvironmentByHex);updatePhysicalGrid(snapshot.physicalGrid);
     const retainedPoiNames=retainPoiNames(snapshot,currentNames);
     updateTags(reconcileTags(tagsRef.current,snapshot,captureMap(),generationRef.current.masterSeed,false));
     restoreGeneration(snapshot.generation);
@@ -12736,7 +12748,13 @@ export function App() {
     if (!Object.keys(map.vttPoiSourceIds ?? {}).length) return {};
     const live = poiNameLocators(map);
     const ids = Object.fromEntries(Object.entries(map.vttPoiSourceIds ?? {}).filter(([key]) => live.has(key)));
-    return Object.keys(ids).length ? {vttPoiSourceIds:ids} : {};
+    if (!Object.keys(ids).length) return {};
+    const active = new Set(Object.values(ids));
+    const descriptions = Object.fromEntries(Object.entries(map.vttPoiDescriptionsById ?? {}).filter(([id]) => active.has(id)));
+    return {
+      vttPoiSourceIds:ids,
+      ...(Object.keys(descriptions).length && {vttPoiDescriptionsById:descriptions})
+    };
   };
   const createSaveData = (doc=captureDocument()): HexcrawlSaveData => ({
     schema: HEXCRAWL_SAVE_SCHEMA,
@@ -12804,7 +12822,9 @@ export function App() {
     confirmedTravel?: {from: AxialHex; steps: number[]; revision: number;
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string})[];
-    pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[]})[]; rotated: boolean; mapMode: string; mapVersion: string;
+    pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[];
+      personalFields?: Partial<Record<'name' | 'description', string[]>>;
+      referenceCard?: {id: string; title: string}})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
@@ -13079,6 +13099,10 @@ export function App() {
 
   const captureVttPois = () => {
     const markers = mapSvgRef.current?.querySelectorAll<SVGGElement>('.emoji-layer > [data-vtt-poi-owner]');
+    const settlementNames = new Map<string, NameTarget>();
+    for (const target of nameTargets) {
+      if (target.type === 'settlement' && target.poiLocator) settlementNames.set(target.poiLocator, target);
+    }
     return Array.from(markers ?? []).flatMap(marker => {
       const cell = marker.getAttribute('data-engraved-poi')!;
       const [q, r] = cell.split(',').map(Number);
@@ -13086,7 +13110,7 @@ export function App() {
       const fill = marker.querySelector('circle')!.getAttribute('fill');
       const point = (key: string, icon: string | null, label: string | null) => ({q, r, icon, fill, label,
         visibilityKey: vttPoiVisibilityKey(key, icon),
-        authorFields: {name: editorNamesRef.current[key]?.[language]},
+        authorFields: {name: (editorNamesRef.current[key] ?? settlementNames.get(key))?.[language]},
         discovery: discoveries.current[key] ?? (generationMode === 'classic' ? 'passage' : null)});
       const image = marker.querySelector('image')!;
       const points = [point(owner, image.getAttribute('href'), image.getAttribute('aria-label'))];
@@ -14006,6 +14030,7 @@ export function App() {
       referenceTables:imported.referenceTables,
       map:{physicalGrid:imported.map.physicalGrid,world:imported.map.world,crowsSettlements:imported.map.crowsSettlements,crowsEnvironmentByHex:imported.map.crowsEnvironmentByHex,
         vttPoiSourceIds:imported.map.vttPoiSourceIds,
+        vttPoiDescriptionsById:imported.map.vttPoiDescriptionsById,
         poiDiscovery:{...Object.fromEntries(Object.entries(imported.map.knave?.discoveryByPoi??{}).map(([key,value])=>[key,value.mode])),...imported.map.poiDiscovery},
         knave:imported.map.knave?{...imported.map.knave,discoveryByPoi:{}}:undefined,...riverData,...seaData,editorNames:imported.version>=8?structuredClone(imported.map.editorNames??{}):{},tags: imported.map.tags??emptyTags(),gmNotesByHexKey: Object.fromEntries(Object.entries(imported.map.gmNotesByHexKey ?? {}).filter(([,text]) => text !== '')), generation: imported.generation ?? createGenerationState(seed >>> 0), kingdoms:imported.map.kingdoms ?? [],...obstacleData,regions:imported.map.regions,
         candidateHexes:candidates,rivers:imported.map.rivers,roads:imported.map.roads,crossings:imported.map.crossings,
@@ -14247,7 +14272,17 @@ export function App() {
   const preparePoiDraft=(draft:PoiDraft)=>{
     if(!currentPoiDraft(draft))throw new PoiMoveError('stale_poi_move');
     if(draft.q===''||draft.r===''||draft.ambiguous.length)throw new PoiMoveError('unknown_poi_target');
-    const original={...captureMap(),tags:tagsRef.current},map=preparePoiMove(original,{source:draft.source,targetKey:`${draft.q},${draft.r}`},poiPolicy());
+    const original={...captureMap(),tags:tagsRef.current};
+    const owner=poiLocatorKey(draft.source);
+    // A legacy room may have assigned a note ID before its map had source IDs.
+    // Reuse that confirmed identity for an explicit move of the original place.
+    const livePoint = vttView?.pois?.find(point =>
+      typeof point.visibilityKey === 'string' &&
+      point.visibilityKey.slice(4, point.visibilityKey.lastIndexOf(':')) === owner);
+    if (!original.vttPoiSourceIds?.[owner] && livePoint?.noteId && vttPoiSourceIdPattern.test(livePoint.noteId)) {
+      original.vttPoiSourceIds = {...original.vttPoiSourceIds, [owner]:livePoint.noteId};
+    }
+    const map=preparePoiMove(original,{source:draft.source,targetKey:`${draft.q},${draft.r}`},poiPolicy());
     if(original.knave&&map!==original){const from=poiLocatorKey(draft.source),to=draft.source.kind==='water'?`waterPoi:${draft.q},${draft.r}`:`poi:${map.regions.find(r=>r.hexes.some(h=>hexKey(h)===`${draft.q},${draft.r}`))!.id}:${draft.q},${draft.r}`;map.knave=remapKnavePois(original.knave,knaveMapContext(original),knaveMapContext(map),new Map([[from,to]]));}
     return {original,map};
   };
@@ -16166,8 +16201,31 @@ export function App() {
   const selectedVttPoint = !vttAsPlayer && vttSelection.length === 1
     ? vttView?.pois?.find(point => point.visibilityKey === vttSelection[0])
     : undefined;
-  const selectedVttFields = selectedVttPoint?.fields;
-  const openVttFields = selectedVttPoint?.openFields ?? [];
+  const selectedVttFields = selectedVttPoint?.fields ?? {};
+  const [vttPointReference, setVttPointReference] = useState<{key: string; id: string}>();
+  const pointPlayers = staticVtt ? vttView?.heroPlayers ?? [] : [];
+  const pointLocked = !vttReady || vttCommandBusy;
+  const pointRu = language === 'ru';
+  const dropPoint = (event: React.DragEvent) => {
+    if (!staticVtt || !vttPlay || vttAsPlayer || pointLocked || vttTab!=='reference' ||
+      !event.dataTransfer.types.includes(cardMime)) return;
+    const hex = document.elementsFromPoint(event.clientX,event.clientY)
+      .find(node=>node.matches('polygon.hex:not(.candidate)[data-hex-key]'));
+    const coord = hex?.getAttribute('data-hex-key');
+    if (!coord) return;
+    const marker = mapSvgRef.current?.querySelector<SVGGElement>(`[data-engraved-poi="${coord}"]`);
+    const key = marker?.dataset.vttPoiTarget;
+    const point = key && vttView?.pois?.find(p=>p.visibilityKey===key);
+    if (!point || !point.noteId || !marker) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect='link';
+    return {key,marker,noteId:point.noteId};
+  };
+  const dropMarker = useRef<SVGGElement>();
+  const clearDrop = () => {
+    dropMarker.current?.classList.remove('place-drop');
+    dropMarker.current=undefined;
+  };
   const [showVttEffects, setShowVttEffects] = useState(false);
   const shownVttCalendar = !vttAsPlayer && pendingCalendar && pendingCalendar.key === vttKey
     ? pendingCalendar.calendar : readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
@@ -16368,29 +16426,46 @@ export function App() {
           <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
         </div>}
       </div>}
-      {selectedVttPoint?.noteId && selectedVttFields && <section className="control-block" data-vtt-point-fields
-        aria-label={language === 'ru' ? 'Карточка точки' : 'Point details'}>
-        <strong>{selectedVttPoint.label}</strong>
-        {(['name', 'description'] as const).map(field => {
-          const text = selectedVttFields[field];
-          if (!text) return null;
-          const label = language === 'ru' ? (field === 'name' ? 'Название' : 'Описание')
-            : (field === 'name' ? 'Name' : 'Description');
-          const open = openVttFields.includes(field);
-          return <div key={field} className="vtt-point-field">
-            <p><strong>{label}</strong> {text}</p>
-            <button type="button" className="secondary" data-vtt-point-field={field} aria-pressed={open}
-              disabled={!vttReady || vttCommandBusy}
-              onClick={() => void sendVttAction('set-poi-fields', {noteId: selectedVttPoint.noteId, fields: [field], open: !open})}>
-              {open ? (language === 'ru' ? 'Закрыть поле' : 'Hide field') : (language === 'ru' ? 'Открыть поле' : 'Reveal field')}
-            </button>
+      {selectedVttPoint?.noteId && <section key={selectedVttPoint.noteId} className="place-card" data-vtt-point-fields
+        aria-label={pointRu ? 'Карточка точки' : 'Point details'}>
+        <h3>{selectedVttPoint.label}</h3>
+        {(['name','description'] as const).map(field=>{
+          const text=selectedVttFields[field];
+          if (!text && field==='name') return null;
+          return <div key={field}>
+            {text && <FieldAccess field={field} ru={pointRu} disabled={pointLocked}
+              label={field==='name' ? (pointRu?'Название':'Name') : (pointRu?'Описание':'Description')}
+              players={pointPlayers} ids={selectedVttPoint.personalFields?.[field] ?? []}
+              all={!!selectedVttPoint.openFields?.includes(field)}
+              change={(open,playerId)=>void sendVttAction('set-poi-fields',{
+                noteId:selectedVttPoint.noteId,fields:[field],open,...(playerId && {playerId})
+              })}/>}
+            {field==='name' ? <p>{text}</p> : <VttPlaceDescription description={text}
+              language={language} disabled={pointLocked}
+              save={description=>sendVttAction('edit-poi-description',{noteId:selectedVttPoint.noteId,description})}/>}
           </div>;
         })}
-        {Object.keys(selectedVttFields).length > 1 && <button type="button" className="secondary"
-          disabled={!vttReady || vttCommandBusy}
-          onClick={() => void sendVttAction('set-poi-fields', {noteId: selectedVttPoint.noteId, fields: Object.keys(selectedVttFields), open: true})}>
-          {language === 'ru' ? 'Открыть все поля' : 'Reveal all fields'}
-        </button>}
+        {selectedVttPoint.referenceCard && vttKey && <div className="place-link">
+          <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
+            setVttPointReference({key:vttKey,id:selectedVttPoint.referenceCard!.id});
+            setVttTab('reference');
+          }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 13L13 3M4 3H13V12"/>
+            </svg>
+            {selectedVttPoint.referenceCard.title}
+          </button>
+          <button type="button" className="secondary" disabled={pointLocked} data-place-unlink
+            aria-label={pointRu?'Отвязать карточку':'Unlink card'}
+            onClick={()=>void sendVttAction('link-poi-reference',{noteId:selectedVttPoint.noteId,cardId:null})}>×</button>
+        </div>}
+        {staticVtt && !!vttView?.referenceLibrary?.cards.length &&
+          <details data-vtt-place-reference key={selectedVttPoint.referenceCard?.id ?? ''}>
+            <summary>{selectedVttPoint.referenceCard ? (pointRu?'Сменить карточку':'Change card')
+              : (pointRu?'Связать со справочником':'Link reference card')}</summary>
+            <CardSearch cards={vttView.referenceLibrary.cards} ru={pointRu} disabled={pointLocked}
+              choose={cardId=>void sendVttAction('link-poi-reference',{noteId:selectedVttPoint.noteId,cardId})}/>
+          </details>}
       </section>}
       </details>}
       </div>
@@ -16405,8 +16480,9 @@ export function App() {
         disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>
-        {vttView && <VttReferenceLibrary key={vttKey} language={language}
+        {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language}
           library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
+          requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
           disabled={!vttReady || vttCommandBusy}
           onAction={({kind, ...action}) => sendVttAction(kind, action)} download={downloadBlob}/>}
       </div>}
@@ -17204,6 +17280,34 @@ export function App() {
             <div ref={mapStageRef} className="map-stage" style={{ width: `${displayMapWidth * mapScaleRef.current}px`, height: `${displayMapHeight * mapScaleRef.current}px` }}>
             <svg
               ref={mapSvgRef}
+              onDragOver={event=>{
+                const target=dropPoint(event);
+                if (dropMarker.current!==target?.marker) {
+                  clearDrop();
+                  dropMarker.current=target?.marker;
+                  target?.marker.classList.add('place-drop');
+                }
+              }}
+              onDragLeave={clearDrop}
+              onDrop={event=>{
+                clearDrop();
+                const target=dropPoint(event);
+                const cardId=event.dataTransfer.getData(cardMime);
+                if (!target || !vttView?.referenceLibrary?.cards.some(c=>c.id===cardId)) return;
+                void sendVttAction('link-poi-reference',{noteId:target.noteId,cardId}).then(ok=>{
+                  if (!ok || activeVttKey.current!==vttKey) return;
+                  setVttRouteMode(false);
+                  setVttRelocation(undefined);
+                  setVttSelectionMode(true);
+                  setVttSelection([target.key!]);
+                  setVttTab('hexcrawl');
+                  requestAnimationFrame(()=>{
+                    const section=document.querySelector<HTMLDetailsElement>('[data-vtt-section="visibility"]');
+                    if(section) section.open=true;
+                    section?.querySelector('[data-vtt-place-open-reference]')?.scrollIntoView({block:'nearest'});
+                  });
+                });
+              }}
               data-biome-display="engraved"
               data-render-phase={kingdomJob ? 'generation' : renderDetails ? 'ready' : 'render-pending'}
               viewBox={`0 0 ${displayMapWidth} ${displayMapHeight}`}

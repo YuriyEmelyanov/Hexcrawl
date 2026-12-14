@@ -31,8 +31,8 @@ function memoryRoomStore() {
   };
 }
 
-function service(store, chat) {
-  const authority = createLocalVttRoomService({store, poiPaths, chat,
+function service(store, chat, paths = poiPaths) {
+  const authority = createLocalVttRoomService({store, poiPaths:paths, chat,
     makePlayerUrl: async path => 'https://test.example/vtt-play.html#room=' + path.slice(6)});
   const request = (path, {method = 'GET', key, invite, body, after, heroToken, chatClient} = {}) => authority.request(new Request('https://test.example' + path, {
     method,
@@ -43,6 +43,88 @@ function service(store, chat) {
   }));
   return Object.assign(request, {clearChat:authority.clearChat});
 }
+
+test('PLACE-AC02/07: a personal place grant follows verified access and a new link after recovery', async () => {
+  const icon = '/mill.svg';
+  const placeId = '80a10b2c-73bd-48ff-9c6a-7cc75058c2cb';
+  const locator = 'poi:1:0,1';
+  const visibilityKey = 'poi:' + locator + ':mill';
+  const privateText = 'Details granted to one player';
+  const map = {...save.map, vttPoiSourceIds:{[locator]:placeId}, vttPoiDescriptionsById:{[placeId]:privateText}};
+  const input = {...openInput, save:{...save,map}, pois:[{...position, icon, fill:'#112233', visibilityKey}]};
+  const request = service(memoryRoomStore(),undefined,new Set([icon]));
+  const {key} = await openRoom(request,input);
+  const read = async (target, options) => {
+    const response = await target('/state',options);
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  const {playerPath:invite} = await read(request,{key});
+  const first = {invite,heroToken:'a'.repeat(64)};
+  const second = {invite,heroToken:'b'.repeat(64)};
+  const register = async (target, player) => {
+    const response = await target('/state?view=heroes',{...player, method:'POST',body:{kind:'register-hero-player'}});
+    assert.equal(response.status,200);
+    return (await response.json()).view.player;
+  };
+  const firstPlayer = await register(request,first);
+  await register(request,second);
+  const masterAction = async (target, masterKey, action) => {
+    const current = await read(target,{key:masterKey});
+    const response = await target('/state',{key:masterKey,method:'POST',
+      body:{revision:current.revision,accessRevision:current.heroAccessRevision,...action}});
+    assert.equal(response.status,200);
+    return (await response.json()).view;
+  };
+  const shown = await masterAction(request,key,{kind:'set-object-visibility',targets:[visibilityKey],visibility:'show'});
+  const noteId = shown.pois.find(point => point.visibilityKey === visibilityKey).noteId;
+  const grant = {kind:'set-poi-fields',noteId,fields:['description'],playerId:firstPlayer.id,open:true};
+  const opened = await masterAction(request,key,grant);
+  assert.deepEqual(opened.pois[0].personalFields,{description:[firstPlayer.id]});
+  const text = async (target, guest) => (await read(target,guest)).pois.find(point => point.noteId === noteId)?.fields?.description;
+  assert.equal(await text(request,first),privateText);
+  assert.equal(await text(request,second),undefined);
+  assert.equal(await text(request,{invite}),undefined);
+  assert.equal(JSON.stringify(await read(request,second)).includes(firstPlayer.id),false);
+
+  const shared = {kind:'set-poi-fields',noteId,fields:['description'],open:true};
+  await masterAction(request,key,shared);
+  assert.equal(await text(request,second),privateText);
+  await masterAction(request,key,{...shared,open:false});
+  await masterAction(request,key,{kind:'edit-poi-description',noteId,description:'GM revision'});
+  assert.equal(await text(request,first),undefined);
+  assert.equal(await text(request,second),undefined);
+  await masterAction(request,key,grant);
+  const newer = 'Updated detail for the same recipient';
+  const edited = await masterAction(request,key,{kind:'edit-poi-description',noteId,description:newer});
+  assert.equal(edited.pois[0].fields.description,newer);
+  assert.equal(await text(request,first),newer);
+  assert.equal(await text(request,second),undefined);
+  const backupResponse = await request('/open?route-backup=1',{key});
+  assert.equal(backupResponse.status,200);
+  const backup = await backupResponse.json();
+  assert.deepEqual(backup.snapshot.recovery.personalPointFields[noteId],{description:[firstPlayer.id]});
+  assert.equal(backup.snapshot.recovery.placeDescriptionEdits[noteId],newer);
+  assert.equal(JSON.stringify(backup).includes(first.heroToken),false);
+  await masterAction(request,key,{...grant,open:false});
+  assert.equal(await text(request,first),undefined);
+
+  const recovered = service(memoryRoomStore(),undefined,new Set([icon]));
+  const response = await recovered('/open?recover=1',{key,method:'POST',body:{...backup,deferActivation:true}});
+  assert.equal(response.status,200);
+  const recoveredKey = (await response.json()).masterPath.slice('/master#'.length);
+  assert.equal((await recovered('/activate',{key:recoveredKey,method:'POST'})).status,204);
+  const newPath = (await read(recovered,{key:recoveredKey})).playerPath;
+  assert.notEqual(newPath,invite);
+  assert.equal((await recovered('/state',first)).status,404);
+  assert.equal(await text(recovered,{...first,invite:newPath}),undefined);
+  await register(recovered,{...first,invite:newPath});
+  assert.equal(await text(recovered,{...first,invite:newPath}),undefined);
+  const newToken = 'c'.repeat(64);
+  await masterAction(recovered,recoveredKey,{kind:'set-hero-access',id:firstPlayer.id,digest:digest(newToken)});
+  assert.equal(await text(recovered,{invite:newPath,heroToken:newToken}),newer);
+  assert.equal(await text(recovered,{...first,invite:newPath}),undefined);
+});
 
 async function openRoom(request, body = openInput) {
   const reply = await request('/open', {method:'POST', body});

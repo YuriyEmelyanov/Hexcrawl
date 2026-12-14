@@ -1,6 +1,6 @@
 export const VTT_TABS = ['hexcrawl', 'chat', 'characters', 'reference', 'settings'] as const;
 export type VttTab = typeof VTT_TABS[number];
-export const VTT_PLAYER_TABS = VTT_TABS.filter(tab => tab !== 'reference');
+export const VTT_PLAYER_TABS = VTT_TABS;
 
 export const VTT_TAB_LABELS = {
   ru: {hexcrawl: 'Гекскроул', chat: 'Чат', characters: 'Персонажи', reference: 'Справочник', settings: 'Настройки'},

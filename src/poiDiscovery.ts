@@ -70,13 +70,23 @@ export function reconcilePoiMetadata(before: MapSnapshot, after: MapSnapshot, mo
   const values: DiscoveryMap = {};
   const sourceIds: Record<string,string> = {};
   const moved = new Map([...moves].map(([from,to]) => [to, from]));
+  const placeDescriptions: Record<string, string> = {};
   const regions = new Map(after.regions.map(region => [region.id, region]));
   for (const owner of live) {
     const source = moved.get(owner) ?? owner;
-    const identity = previous.has(source) ? before.vttPoiSourceIds?.[source] : undefined;
-    if (identity) sourceIds[owner] = identity;
-    else if (!previous.has(source) && creationMode !== undefined && typeof crypto.randomUUID === 'function') {
-      sourceIds[owner] = crypto.randomUUID();
+    const existed = previous.has(source);
+    const identity = existed ? before.vttPoiSourceIds?.[source] : undefined;
+    const id = identity ?? ((!existed && creationMode !== undefined) &&
+      typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : undefined);
+    if (id) {
+      sourceIds[owner] = id;
+      const description = after.vttPoiDescriptionsById?.[id] ?? before.vttPoiDescriptionsById?.[id];
+      if (description !== undefined) placeDescriptions[id] = description;
+      else if (existed && source !== owner) {
+        // Legacy descriptions were read from the source hex. Freeze that
+        // text for this place, including the absence of a description.
+        placeDescriptions[id] = before.gmNotesByHexKey[source.slice(source.lastIndexOf(':') + 1)] ?? '';
+      }
     }
     const existing = source === owner ? after.poiDiscovery?.[owner] : before.poiDiscovery?.[source];
     if (existing) values[owner] = existing;
@@ -98,5 +108,7 @@ export function reconcilePoiMetadata(before: MapSnapshot, after: MapSnapshot, mo
   }
   const discovery = after.poiDiscovery || Object.keys(values).length ? {poiDiscovery:values} : {};
   const identities = after.vttPoiSourceIds || Object.keys(sourceIds).length ? {vttPoiSourceIds:sourceIds} : {};
-  return {...after, ...discovery, ...identities};
+  const descriptions = after.vttPoiDescriptionsById || Object.keys(placeDescriptions).length
+    ? {vttPoiDescriptionsById:placeDescriptions} : {};
+  return {...after, ...discovery, ...identities, ...descriptions};
 }

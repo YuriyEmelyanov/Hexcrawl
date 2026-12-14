@@ -246,7 +246,8 @@ function guestRequest(invite: string, value: Partial<RequestPacket> | null, sign
   const headers = new Headers({'x-preview-room': '/play/' + invite});
   if (value.method === 'POST') headers.set('content-type', 'application/json');
   if (typeof value.travelAfter === 'string' && /^\d{1,16}$/.test(value.travelAfter)) headers.set('x-vtt-travel-after', value.travelAfter);
-  if (value.view === 'heroes' && typeof value.heroAccess === 'string' && publicKeyPattern.test(value.heroAccess)) {
+  if (value.view !== 'chat' &&
+    typeof value.heroAccess === 'string' && publicKeyPattern.test(value.heroAccess)) {
     headers.set('x-vtt-hero-access', value.heroAccess);
   }
   if (value.view === 'chat') {

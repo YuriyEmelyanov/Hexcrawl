@@ -267,6 +267,7 @@ async function roomState(request, db, origin) {
           const row = await db.prepare("SELECT revision, json_extract(snapshot, '$.visibilityMode') AS mode, " +
             "json_extract(snapshot, '$.visibilityOverrides') AS visibilityOverrides, " +
             "json_extract(snapshot, '$.fieldPermissions') AS fieldPermissions, " +
+            "json_extract(snapshot, '$.placeDescriptionEdits') AS placeDescriptionEdits, " +
             "json_extract(snapshot, '$.calendar') AS calendar, " +
             "json_extract(snapshot, '$.timedEffects') AS timedEffects, " +
             "json_extract(snapshot, '$.state.confirmedTravel.revision') AS routeId, " +
@@ -289,6 +290,7 @@ async function roomState(request, db, origin) {
             visibilityMode:current.mode,
             visibilityOverrides:JSON.parse(current.visibilityOverrides ?? 'null'),
             fieldPermissions:JSON.parse(current.fieldPermissions ?? 'null'),
+            placeDescriptionEdits:JSON.parse(current.placeDescriptionEdits ?? 'null') ?? undefined,
             calendar:JSON.parse(current.calendar ?? 'null'),
             timedEffects:JSON.parse(current.timedEffects ?? 'null')
           };

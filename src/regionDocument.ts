@@ -216,6 +216,7 @@ export type MapSnapshot = {
   editorNames: EditorNames;
   gmNotesByHexKey: Record<string, string>;
   vttPoiSourceIds?: Record<string, string>;
+  vttPoiDescriptionsById?: Record<string, string>;
   generation: GenerationState;
   kingdoms?: Kingdom[];
   obstacles?: EditableObstacle[];

@@ -3,6 +3,8 @@ export type ReferenceMethod = 'range' | 'pair' | 'weighted' | 'uniform';
 export type ReferenceVisibility = 'master' | 'public';
 export type ReferenceFallback = 'missing-row' | 'card-unavailable';
 export type ReferenceTableLink = {id?: string; title?: string};
+export type ReferenceReadingSection = {id: string; title: string; text: string};
+export type ReferenceReadingCard = {id: string; title: string; text?: string; sections?: ReferenceReadingSection[]};
 
 export interface ReferenceCard {
   id: string;
@@ -10,6 +12,8 @@ export interface ReferenceCard {
   title: string;
   text: string;
   public: boolean;
+  readable?: boolean; readerIds?: string[];
+  sections?: (ReferenceReadingSection & {readable?: boolean; readerIds?: string[]})[];
   tableLink?: ReferenceTableLink;
 }
 
@@ -101,6 +105,7 @@ export function emptyReferenceLibrary(): ReferenceLibrary;
 export function isReferenceAction(action: unknown): action is ReferenceAction;
 export function validateReferenceTable(value: unknown): ReferenceTable;
 export function readReferenceLibrary(value: unknown): ReferenceLibrary;
+export function projectReferenceReading(library?: ReferenceLibrary, playerId?: string): ReferenceReadingCard[];
 export function getReferenceTableCandidates(library: ReferenceLibrary, title: string): ReferenceTable[];
 export function exportReferenceTables(library: ReferenceLibrary, cardIds?: Iterable<string>): ReferenceTablesFile;
 export function readReferenceTablesFile(file: unknown): ReferenceTablesFile;

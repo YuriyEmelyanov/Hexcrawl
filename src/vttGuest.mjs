@@ -20,6 +20,8 @@ import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
 import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS} from './vttTabs.ts';
 import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel.ts';
+import {mountCompendium} from './vttCompendium.ts';
+import './vtt-reference-library.css';
 
 function makePanelIcon(pathData) {
   const namespace = 'http://www.w3.org/2000/svg';
@@ -113,6 +115,7 @@ function createPlayerTabs() {
     hexcrawl: [movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
     chat: [],
     characters: [heroes],
+    reference: [],
     settings: [controls.querySelector('#player-archive-actions')],
   };
   header.append(collapse, list, diceToggle);
@@ -154,6 +157,7 @@ function createPlayerTabs() {
   heroes.open = true;
   return {
     chat:controls.querySelector('#vtt-panel-chat'),
+    compendium:controls.querySelector('#vtt-panel-reference'),
     onPlayer(id) {
       applyPreferences(layout.setScope(id ? 'player:' + id : 'guest'));
     }
@@ -196,6 +200,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const chatHost = document.createElement('div');
   chatHost.className = 'vtt-chat-host';
   const workspace = createPlayerTabs();
+  const updateCompendium = mountCompendium(workspace.compendium, document.documentElement.lang === 'en' ? 'en' : 'ru');
+  updateCompendium();
   workspace.chat.append(chatHost);
   const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, 'ru', false, request,
     () => guest.connected);
@@ -215,7 +221,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
     heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer}, catalog,
-    roomPath, master: false, request,
+    roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',
       unavailable: 'Не удалось подключиться по этой ссылке. Проверьте, что мастер открыл игру, или попросите новую ссылку.'

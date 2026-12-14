@@ -3,12 +3,13 @@ import {createHash, randomBytes} from 'node:crypto';
 import test from 'node:test';
 import {
   applyMasterBackup, candidateRoom, confirmedMasterBackup, currentMasterDocument,
-  editedRoom, hydratePointDescriptions, needsPointDescriptions, nextRoom, recoverMasterBackup, restoreRoom, roomView,
+  editedRoom, hydratePointDescriptions, needsPointDescriptions, nextRoom, recoverMasterBackup, reopenedRoom, restoreRoom, roomView,
   serialiseRoom, withNotesRoomId
 } from '../scripts/vtt-preview/room-model.mjs';
 
 import {hydrateMasterStorage, packMasterStorage} from '../scripts/vtt-sites/master-storage.mjs';
 import {decodeRoomSnapshot, maxSnapshotBytes} from '../scripts/vtt-sites/room-snapshot.mjs';
+import {reconcilePoiMetadata} from '../src/poiDiscovery.ts';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const icon = '/icons/monastery.svg';
@@ -23,6 +24,110 @@ const makeSave = (hexes, notes, name) => ({
 });
 const initial = [{q:0, r:0}, {q:0, r:1}];
 const newHex = {q:0, r:2};
+
+test('reopening a stored room ignores empty place fields but applies an explicit clear', () => {
+  const save = makeSave(initial, {}, '');
+  const empty = keyedRoom(save, '');
+  const stored = {...empty, masterKey:'M'.repeat(32), playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[]};
+  const reopened = restoreRoom(serialiseRoom(stored), poiPaths);
+  assert.equal(reopenedRoom(reopened, empty, false), reopened);
+  assert.equal(reopened.state.revision, stored.state.revision);
+
+  const withName = keyedRoom(save, 'A named place');
+  const cleared = reopenedRoom({...stored, pois:withName.pois}, empty, false);
+  assert.equal(cleared.state.revision, stored.state.revision + 1);
+  assert.equal(roomView(cleared, true).pois[0].fields, undefined);
+  assert.equal(reopenedRoom(cleared, empty, false), cleared);
+});
+
+for (const mode of ['classic', 'crows']) {
+  test('PLACE-AC17 ' + mode + ': guest reading is independent of place visibility and its master-only binding', () => {
+    const save = makeSave(initial, {}, 'Visible mill');
+    save.ui.crowsEnabled = mode === 'crows';
+    const room = keyedRoom(save, 'Visible mill');
+    const noteId = room.pois.get('0,0')[0].noteId;
+    assert.ok(noteId);
+    const card = {id:'hidden-binding-id', type:'rule', title:'Mill rule', text:'Private', public:true};
+    const open = {...room, fieldPermissions:{[noteId]:['name']}, visibilityOverrides:{[point.visibilityKey]:'show'},
+      referenceLibrary:{version:1,cards:[card],tables:[],results:[]}};
+    const linked = {...open,placeReferences:{[noteId]:card.id}};
+    assert.equal(roomView(linked,true).pois[0].referenceCard.id,card.id);
+    for (const participant of [undefined,'first','second']) {
+      const guest = roomView(linked,false,undefined,participant);
+      assert.equal(guest.pois[0].fields.name,'Visible mill');
+      assert.deepEqual(guest,roomView(open,false,undefined,participant));
+      assert.equal(JSON.stringify(guest).includes(card.id),false);
+    }
+    for (const mapVisibility of ['show','hide']) {
+      const readable = {...open, visibilityOverrides:{[point.visibilityKey]:mapVisibility},
+        referenceLibrary:{...open.referenceLibrary, cards:[{...card, readable:true,
+          sections:[{id:'secret-section', title:'Secret room', text:'Private section'}]}]}};
+      const bound = {...readable, placeReferences:{[noteId]:card.id}};
+      const guest = roomView(bound,false,undefined,'first');
+      assert.deepEqual(guest,roomView(readable,false,undefined,'first'));
+      assert.deepEqual(guest.referenceReading,[{id:card.id,title:card.title,text:card.text}]);
+      assert.doesNotMatch(JSON.stringify(guest), /referenceCard|placeReferences|secret-section|Private section/);
+    }
+  });
+
+  test('PLACE-AC13 ' + mode + ': a moved place keeps its description and never reveals its destination hex note', async () => {
+    const oldHex = '0,0';
+    const newHex = '0,1';
+    const oldLocator = 'poi:1:' + oldHex;
+    const newLocator = 'poi:1:' + newHex;
+    const placeId = '80a10b2c-73bd-48ff-9c6a-7cc75058c2cb';
+    const originalText = 'Wheel shared from the mill';
+    const hexNote = 'Secret note about the destination hex';
+    const make = (position, descriptions = {}, sourceIds = {[oldLocator]:placeId}) => ({
+      regions:[{id:1, biomeId:'forest', heightLevel:1, centerHex:initial[0], hexes:initial,
+        pointsOfInterest:[position], pointOfInterestKinds:{[position.q + ',' + position.r]:'mill'}}],
+      waterPoiByKey:new Map(),
+      terrainByHexKey:{}, biomeOverrideByHexKey:{},
+      gmNotesByHexKey:{[oldHex]:originalText,[newHex]:hexNote},
+      vttPoiSourceIds:sourceIds, vttPoiDescriptionsById:descriptions,
+      generation:{masterSeed:42}
+    });
+    const save = map => ({schema:'hexcrawl-map',version:10,counters:{},
+      ui:{generationMode:'classic',crowsEnabled:mode === 'crows',isMapRotated:false},map});
+    const roomFor = (document, position, locator) => ({
+      ...candidateRoom({save:document,position:initial[0],routes:[],marks:[],
+        pois:[{...point,...position,visibilityKey:'poi:'+locator+':monastery'}],crossingArtworkVersion:6},poiPaths),
+      mapDigest:digest([mode,document.map])
+    });
+    const originalMap = make(initial[0]);
+    const baseSave = save(originalMap);
+    const first = {...roomFor(baseSave,initial[0],oldLocator), masterKey:'M'.repeat(32),
+      playerPath:'/play/'+'A'.repeat(22),retiredPlayerKeys:[],
+      visibilityOverrides:{['poi:'+oldLocator+':monastery']:'show'}};
+    const noteId = first.pois.get(oldHex)[0].noteId;
+    const original = await nextRoom(first, {kind:'set-poi-fields',revision:0,noteId,fields:['description'],open:true},true,{});
+    const snapshot = await confirmedMasterBackup(original,digest);
+    const nextMap = reconcilePoiMetadata(originalMap,make(initial[1]),new Map([[oldLocator,newLocator]]));
+    const candidate = roomFor(save(nextMap),initial[1],newLocator);
+    const moved = editedRoom(original,candidate,1,'c'.repeat(36));
+    const shown = {...moved,visibilityOverrides:{['poi:'+newLocator+':monastery']:'show'}};
+    const guest = roomView(shown,false);
+    assert.equal(guest.pois[0].noteId,noteId);
+    assert.deepEqual(guest.pois[0].fields,{description:originalText});
+    assert.equal(JSON.stringify(guest).includes(hexNote),false);
+    assert.equal(currentMasterDocument(shown).save.map.gmNotesByHexKey[newHex],hexNote);
+    assert.deepEqual(currentMasterDocument(shown).save.map.vttPoiDescriptionsById,{[placeId]:originalText});
+
+    const closed = await nextRoom(shown, {kind:'set-poi-fields',revision:2,noteId,fields:['description'],open:false},true,{});
+    const kept = await applyMasterBackup(closed,{snapshot,save:baseSave,expectedRevision:3,policy:'keep-newer'},digest,poiPaths);
+    assert.ok(kept.room);
+    assert.equal(roomView(kept.room,false).pois[0].fields?.description,undefined);
+    assert.equal(roomView(kept.room,true).pois[0].fields.description,originalText);
+    const replaced = await applyMasterBackup(closed,{snapshot,save:baseSave,expectedRevision:3,policy:'replace-all'},digest,poiPaths);
+    assert.equal(roomView(replaced.room,false).pois[0].fields.description,originalText);
+
+    const replacementId = 'eee12ca1-1212-1231-bc61-32e987b7352c';
+    const replacement = roomFor(save(make(initial[1],{}, {[newLocator]:replacementId})),initial[1],newLocator);
+    const newRoom = editedRoom(shown,replacement,2,'d'.repeat(36));
+    assert.notEqual(newRoom.pois.get(newHex)[0].noteId,noteId);
+    assert.equal(JSON.stringify(roomView({...newRoom,visibilityOverrides:shown.visibilityOverrides},false)).includes(hexNote),false);
+  });
+}
 
 function keyedRoom(save, name) {
   return {...candidateRoom({save, position:initial[0], routes:[], marks:[], pois:[{...point, authorFields:{name}}], crossingArtworkVersion:6}, poiPaths),
@@ -270,3 +375,33 @@ test('lost-room backup restores hero assignments without credentials and rejects
   assert.equal(old.heroAccess,undefined);
   assert.deepEqual(old.state.position,snapshot.position);
 });
+
+for (const mode of ['classic', 'crows']) {
+  test('PLACE-AC15/16 ' + mode + ': keep-newer preserves revoked access, replace-all restores old grant', async () => {
+    const make = text => {
+      const save = makeSave(initial, {'0,0':text}, 'Mill');
+      save.ui.crowsEnabled = mode === 'crows';
+      const room = keyedRoom(save, 'Mill');
+      assert.equal(room.state.mapMode, mode);
+      return {...room, mapDigest:digest([mode, save.map])};
+    };
+    const base = {...make('Wheel'), masterKey:'M'.repeat(32), playerPath:'/play/'+'A'.repeat(22),
+      retiredPlayerKeys:[], visibilityOverrides:{[point.visibilityKey]:'show'}};
+    const noteId = base.pois.get('0,0')[0].noteId;
+    const grant = (room, open) => nextRoom(room, {kind:'set-poi-fields', revision:room.state.revision,
+      fields:['description'], noteId, open}, true, {});
+    const shared = await grant(base, true);
+    const snapshot = await confirmedMasterBackup(shared, digest);
+    assert.equal(roomView(shared, false).pois[0].fields.description, 'Wheel');
+    const closed = await grant(shared, false);
+    const live = editedRoom(closed, make('Hidden cellar'), closed.state.revision, 'd'.repeat(36));
+    for (const policy of ['replace-all','keep-newer']) {
+      const {room} = await applyMasterBackup(live, {snapshot, save:base.authorSave,
+        expectedRevision:live.state.revision, policy}, digest, poiPaths);
+      const full = policy === 'replace-all';
+      assert.equal(roomView(room, true).pois[0].fields.description, full ? 'Wheel' : 'Hidden cellar');
+      assert.equal(roomView(room, false).pois[0].fields?.description, full ? 'Wheel' : undefined);
+      assert.equal(JSON.stringify(roomView(room, false)).includes('Hidden cellar'), false);
+    }
+  });
+}

@@ -234,3 +234,12 @@ test('the guest stream stops before sending the next frame when room access chan
   active = false;
   assert.equal((await reader.read()).done, true);
 });
+
+test('Travel playback always uses the current compendium, including revocation', () => {
+  const frame = {state:{position:{q:0,r:0}}, referenceLibrary:{cards:[{id:'old', readable:true}]}};
+  const referenceLibrary = {cards:[{id:'new', readerIds:['a']}]};
+  for (const current of [true,false]) {
+    assert.equal(travelFrameView(frame,current,{},2).referenceLibrary,undefined);
+    assert.deepEqual(travelFrameView(frame,current,{referenceLibrary},3).referenceLibrary,referenceLibrary);
+  }
+});

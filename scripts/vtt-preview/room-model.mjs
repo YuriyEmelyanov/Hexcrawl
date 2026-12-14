@@ -12,10 +12,30 @@ import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.t
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
 import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
-import {emptyReferenceLibrary, importReferenceTables, readReferenceLibrary, readReferenceTablesFile} from '../vtt-static/reference-library.mjs';
+import {emptyReferenceLibrary, importReferenceTables, projectReferenceReading, readReferenceLibrary,
+  readReferenceTablesFile} from '../vtt-static/reference-library.mjs';
 
 const key = ({q, r}) => `${q},${r}`;
 const pointFields = ['name', 'description'];
+const maxPlaceDescriptionLength = 4000;
+
+function retainPersonalFields(points, grants, heroAccess) {
+  const players = new Set((heroAccess?.players ?? []).map(player => player.id));
+  const result = {};
+  for (const point of [...points.values()].flat()) {
+    const id = noteIdOf(point);
+    if (!id) continue;
+    const fields = {};
+    for (const field of pointFields) {
+      const recipients = grants?.[id]?.[field];
+      if (!Array.isArray(recipients)) continue;
+      const valid = [...new Set(recipients.filter(player => players.has(player)))];
+      if (valid.length) fields[field] = valid;
+    }
+    if (Object.keys(fields).length) result[id] = fields;
+  }
+  return result;
+}
 
 function readPointFields(source) {
   const fields = {};
@@ -27,7 +47,7 @@ function readPointFields(source) {
 }
 
 function identifyPoints(points, previous = new Map()) {
-  const previousBySource = new Map([...previous.values()].flat().filter(p => p.sourceId).map(p => [p.sourceId, p]));
+  const previousBySource = new Map([...previous.values()].flat().map(point => [point.sourceId ?? noteIdOf(point), point]));
   return new Map([...points].map(([hex, list]) => [hex, list.map(point => {
     if (!point.visibilityKey) return point;
     const prior = point.sourceId ? previousBySource.get(point.sourceId)
@@ -41,6 +61,37 @@ const noteIdOf = point => point.noteId ?? (point.visibilityKey ? 'legacy:' + poi
 const pointSourceLocator = key => key?.startsWith('poi:') ? key.slice(4, key.lastIndexOf(':')) : undefined;
 const pointSourceIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
+function placeDescription(map, sourceId) {
+  const description = sourceId && map?.vttPoiDescriptionsById?.[sourceId];
+  return typeof description === 'string' ? description : undefined;
+}
+
+function pointDescription(map, point) {
+  return placeDescription(map, point.sourceId) ?? map?.gmNotesByHexKey?.[key(point)];
+}
+
+function retainPlaceDescriptionEdits(points, edits) {
+  return Object.fromEntries([...points.values()].flat().flatMap(point => {
+    const id = noteIdOf(point);
+    const text = id && edits?.[id];
+    return typeof text === 'string' && text.length <= maxPlaceDescriptionLength ? [[id,text]] : [];
+  }));
+}
+
+function retainPlaceReferences(points, links) {
+  return Object.fromEntries([...points.values()].flat().flatMap(point => {
+    const id = noteIdOf(point);
+    const cardId = id && links?.[id];
+    return typeof cardId === 'string' && pointSourceIdPattern.test(cardId) ? [[id,cardId]] : [];
+  }));
+}
+
+function pointAuthorFields(point, edits = {}) {
+  if (!point) return {};
+  const description = edits[noteIdOf(point)];
+  return description === undefined ? point.authorFields ?? {} :
+    readPointFields({...point.authorFields, description});
+}
 
 export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
   const mapMode = readMapMode(save);
@@ -60,7 +111,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
   if (referenceTables?.cards.length) throw new TypeError('Map files carry table definitions only');
   const referenceLibrary = referenceTables && importReferenceTables(emptyReferenceLibrary(), referenceTables);
   return remember({
-    cells, state, authorSave: canonicalMasterMap(save), ...(referenceLibrary && {referenceLibrary}), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map?.gmNotesByHexKey ?? {}, save.map?.vttPoiSourceIds ?? {})),
+    cells, state, authorSave: canonicalMasterMap(save), ...(referenceLibrary && {referenceLibrary}), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map)),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
     weather:{enabled:true, current:null},
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
@@ -117,6 +168,9 @@ export function editedRoom(room, candidate, revision, editId) {
   const livePointIds = new Set([...candidatePois.values()].flat().map(noteIdOf));
   const fieldPermissions = Object.fromEntries(Object.entries(room.fieldPermissions ?? {})
     .filter(([id]) => livePointIds.has(id)));
+  const personalPointFields = retainPersonalFields(candidatePois, room.personalPointFields, room.heroAccess);
+  const placeDescriptionEdits = retainPlaceDescriptionEdits(candidatePois, room.placeDescriptionEdits);
+  const placeReferences = retainPlaceReferences(candidatePois, room.placeReferences);
   const allowed = visibilityTargets(candidate);
   const previousPoints = new Map([...room.pois.values()].flat().map(p => [p.visibilityKey, noteIdOf(p)]));
   const replacedPoints = new Set([...candidatePois.values()].flat().filter(p =>
@@ -133,7 +187,9 @@ export function editedRoom(room, candidate, revision, editId) {
     : room.mapMemory;
   const mapMemory = forgetHiddenTargets(memory, removedHidden);
   const edited = {...room, ...(candidate.authorSave && {authorSave:candidate.authorSave}), mapMemory, ...(visibilityOverrides && {visibilityOverrides}), cells: candidate.cells,
-    routes: candidate.routes, marks: candidate.marks, pois: candidatePois, fieldPermissions, masterLines: candidate.masterLines,
+    routes: candidate.routes, marks: candidate.marks, pois: candidatePois, fieldPermissions, personalPointFields,
+    placeDescriptionEdits, placeReferences,
+    masterLines: candidate.masterLines,
     mapDigest: candidate.mapDigest, crossingArtworkVersion: candidate.crossingArtworkVersion, history, lastEditId: editId, state};
   return remember(edited, room.state.position, new Set([...shownTargets(room), ...shownTargets(edited)]));
 }
@@ -197,7 +253,8 @@ function refreshPoiDetails(previous, candidate) {
       if (!next) return point;
       const label = next.label ?? point.label;
       const authorFields = next.authorFields ?? point.authorFields;
-      return label !== point.label || JSON.stringify(authorFields) !== JSON.stringify(point.authorFields)
+      const fieldsChanged = pointFields.some(field => authorFields?.[field] !== point.authorFields?.[field]);
+      return label !== point.label || fieldsChanged
         ? {...point, label, authorFields} : point;
     });
     if (relabelled.some((point, index) => point !== points[index])) {
@@ -214,13 +271,18 @@ function pointArtwork(point) {
   return {q, r, icon, fill, ...(label && {label}), ...(visibilityKey && {visibilityKey}), ...(noteId && {noteId})};
 }
 
-function projectPoint(point, source, permissions, master = false) {
+function projectPoint(point, source, room, {master = false, playerId} = {}) {
   const noteId = source ? noteIdOf(source) : point.noteId;
-  const open = (noteId && permissions?.[noteId]) || [];
-  const fields = Object.fromEntries(Object.entries(source?.authorFields ?? {})
-    .filter(([field]) => master || open.includes(field)));
+  const open = (noteId && room.fieldPermissions?.[noteId]) || [];
+  const personal = noteId && room.personalPointFields?.[noteId];
+  const fields = Object.fromEntries(Object.entries(pointAuthorFields(source,room.placeDescriptionEdits))
+    .filter(([field]) => master || open.includes(field) || (playerId && personal?.[field]?.includes(playerId))));
+  // The reference library currently grants guests a chat label, not a right
+  // to read the card. Place disclosure cannot widen that separate policy.
+  const card = master && noteId && room.referenceLibrary?.cards.find(entry => entry.id === room.placeReferences?.[noteId]);
   return {...point, ...(noteId && {noteId}), ...(Object.keys(fields).length && {fields}),
-    ...(master && open.length && {openFields: open})};
+    ...(master && open.length && {openFields: open}), ...(master && personal && {personalFields:personal}),
+    ...(card && {referenceCard:{id:card.id,title:card.title}})};
 }
 
 function localArtwork(room, position) {
@@ -346,7 +408,7 @@ function masterVisibility(room) {
   ]));
 }
 
-export function roomView(room, master, linkOrigin) {
+export function roomView(room, master, linkOrigin, playerId) {
   const {state, cells, pois, history, playerPath} = room;
   const visibilityMode = room.visibilityMode ?? 'current';
   const calendarDisplay = master ? undefined : projectVttCalendar(room.calendar);
@@ -371,7 +433,7 @@ export function roomView(room, master, linkOrigin) {
     }),
       heroCards:room.heroCards ?? [], ...(room.inventory && {inventory:inventoryRows(room.inventory, undefined, room.referenceLibrary)}), ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}), ...masterHeroAccess(room.heroAccess), ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
-      projectPoint(pointArtwork(point), point, room.fieldPermissions, true)), marks: room.marks, routes: room.routes,
+      projectPoint(pointArtwork(point), point, room, {master:true})), marks: room.marks, routes: room.routes,
       playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
   }
   const shown = shownTargets(room);
@@ -390,12 +452,14 @@ export function roomView(room, master, linkOrigin) {
     const pointsById = group === 'pois' ? new Map([...pois.values()].flat().map(point => [noteIdOf(point), point])) : null;
     const items = view[group].map(item => {
       if (!pointsById) return stripVisibilityKey(item);
-      return stripVisibilityKey(projectPoint(item, item.noteId && pointsById.get(item.noteId), room.fieldPermissions));
+      return stripVisibilityKey(projectPoint(item, item.noteId && pointsById.get(item.noteId),room,{playerId}));
     });
     view[group] = visibilityMode === 'remembered' ? [...new Map(items.map(item => [JSON.stringify(item), item])).values()] : items;
   }
   const weather = room.weather?.enabled ? room.weather.current : null;
-  return {...view, ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format})})};
+  const referenceReading = projectReferenceReading(room.referenceLibrary, playerId);
+  return {...view, ...(referenceReading.length && {referenceReading}),
+    ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format})})};
 }
 
 // The private editor export contains confirmed gameplay only. The map is
@@ -416,21 +480,20 @@ function canonicalMasterMap({schema, version, generation, map, counters, ui}) {
 // The master document is already stored and exported. Refer to its exact text
 // for matching point descriptions, which can be much larger than the artwork.
 export function compactPointDescriptions(points, save) {
-  const notes = save?.map?.gmNotesByHexKey;
-  if (!notes) return points;
   return points.map(point => {
     const {description, ...authorFields} = point.authorFields ?? {};
-    if (description === undefined || notes[key(point)] !== description) return point;
+    if (description === undefined || pointDescription(save?.map, point) !== description) return point;
     return {...point, descriptionFromSave:true, authorFields:Object.keys(authorFields).length ? authorFields : undefined};
   });
 }
 
-export function needsPointDescriptions(room, guestView) {
+export function needsPointDescriptions(room, guestView, playerId) {
   const visible = guestView && new Set(guestView.pois.map(point => point.noteId));
   return [...room.pois.values()].some(points => points.some(point => {
     if (!point.descriptionFromSave || point.authorFields?.description) return false;
     const id = noteIdOf(point);
-    return !visible || (visible.has(id) && room.fieldPermissions?.[id]?.includes('description'));
+    return !visible || (visible.has(id) && (room.fieldPermissions?.[id]?.includes('description') ||
+      (playerId && room.personalPointFields?.[id]?.description?.includes(playerId))));
   }));
 }
 
@@ -438,7 +501,7 @@ export function hydratePointDescriptions(room, save = room.authorSave) {
   if (!needsPointDescriptions(room)) return room;
   return {...room, pois:new Map([...room.pois].map(([hex, points]) => [hex, points.map(point => {
     if (!point.descriptionFromSave || point.authorFields?.description) return point;
-    const description = save?.map?.gmNotesByHexKey?.[hex];
+    const description = pointDescription(save?.map, point);
     if (typeof description !== 'string' || !description.trim()) throw new Error('Saved point description unavailable');
     return {...point, authorFields:{...point.authorFields, description}};
   })]))};
@@ -454,6 +517,9 @@ export async function confirmedMasterBackup(room, digestMap) {
       mapMemory: room.mapMemory ?? {cells: {}, areas: {}},
       visibilityOverrides: room.visibilityOverrides ?? {},
       fieldPermissions: room.fieldPermissions ?? {},
+      ...(Object.keys(room.personalPointFields ?? {}).length && {personalPointFields:room.personalPointFields}),
+      ...(Object.keys(room.placeDescriptionEdits ?? {}).length && {placeDescriptionEdits:room.placeDescriptionEdits}),
+      ...(Object.keys(room.placeReferences ?? {}).length && {placeReferences:room.placeReferences}),
       pointIdentities: Object.fromEntries([...room.pois.values()].flat()
         .filter(point => point.visibilityKey).map(point => [point.visibilityKey, noteIdOf(point)])),
       artwork: {cells: [...room.cells.values()], pois: compactPointDescriptions([...room.pois.values()].flat(), room.authorSave),
@@ -552,6 +618,8 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
     mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
     visibilityMode:confirmed.visibilityMode,
     mapMemory:recovery.mapMemory, visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
+    personalPointFields:recovery.personalPointFields, placeDescriptionEdits:recovery.placeDescriptionEdits,
+    placeReferences:recovery.placeReferences,
     authorSave:save, detachedMasterRecords:recovery.detachedRecords ?? []
   }, poiPaths), save);
 }
@@ -618,6 +686,26 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
   const oldObjects = mapObjectNameKeys(savedMap, restoredRoom);
   const liveObjects = mapObjectNameKeys(latest, liveRoom);
   const namesTransferred = new Set();
+  const placeDescriptions = {...savedMap.vttPoiDescriptionsById};
+  const placeSources = {...savedMap.vttPoiSourceIds};
+  const placesTransferred = new Map();
+  for (const [locator, point] of livePoints) {
+    const description = placeDescription(latest, point.sourceId);
+    if (description === undefined) continue;
+    const target = restoredPointLocators.get(noteIdOf(point));
+    if (target !== undefined) {
+      placeSources[target] = point.sourceId;
+      placeDescriptions[point.sourceId] = description;
+      placesTransferred.set(target, point.sourceId);
+    } else {
+      const record = {kind:'vttPoiDescriptionsById', key:locator, value:description, pointIds:[point.sourceId]};
+      detached.set(detachedRecordKey(record), record);
+    }
+  }
+  if (placesTransferred.size) {
+    next.vttPoiSourceIds = placeSources;
+    next.vttPoiDescriptionsById = placeDescriptions;
+  }
   for (const kind of ['gmNotesByHexKey', 'editorNames']) {
     const values = {...savedMap[kind]};
     for (const [locator, value] of Object.entries(latest[kind] ?? {})) {
@@ -644,7 +732,7 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
     }
     if (Object.keys(values).length) next[kind] = values;
   }
-  return {map:next, detachedMasterRecords:[...detached.values()], namesTransferred};
+  return {map:next, detachedMasterRecords:[...detached.values()], namesTransferred, placesTransferred};
 }
 
 export async function applyMasterBackup(room, request, digestMap, poiPaths) {
@@ -672,20 +760,69 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
     referenceLibrary:policy === 'keep-newer' ? room.referenceLibrary ?? recoveredReferenceLibrary(recovery)
       : recoveredReferenceLibrary(recovery) ?? room.referenceLibrary,
-    visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions}, poiPaths), save);
+    visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
+    personalPointFields:recovery.personalPointFields, placeDescriptionEdits:recovery.placeDescriptionEdits,
+    placeReferences:recovery.placeReferences}, poiPaths), save);
   let map = save.map;
   let detachedMasterRecords = recovery.detachedRecords ?? [];
   if (policy === 'keep-newer') {
     const merged = mergeNewerMasterRecords(map, room, restored, [...detachedMasterRecords, ...(room.detachedMasterRecords ?? [])]);
     ({map, detachedMasterRecords} = merged);
     const currentPoints = new Map([...room.pois.values()].flat().map(point => [noteIdOf(point), point]));
+    // A live record carries its live disclosure, even when only the grant
+    // changed. A detached record never grants access to the snapshot's text.
+    const permissions = {...restored.fieldPermissions};
+    const personalFields = {...restored.personalPointFields};
+    const descriptionEdits = {...restored.placeDescriptionEdits};
     restored.pois = new Map([...restored.pois].map(([hex, points]) => [hex, points.map(({descriptionFromSave: _previousDescription, ...point}) => {
       const locator = pointSourceLocator(point.visibilityKey);
       const current = currentPoints.get(noteIdOf(point));
-      const name = current && merged.namesTransferred.has(locator) ? current.authorFields?.name : point.authorFields?.name;
-      const authorFields = readPointFields({name, description:map.gmNotesByHexKey?.[hex]});
-      return {...point, authorFields};
+      const useCurrentName = current && merged.namesTransferred.has(locator);
+      const name = useCurrentName ? current.authorFields?.name : point.authorFields?.name;
+      const id = noteIdOf(point);
+      const migratedSource = merged.placesTransferred.get(locator);
+      const boundPoint = migratedSource ? {...point, sourceId:migratedSource} : point;
+      if (current && id) {
+        const currentEdit = room.placeDescriptionEdits?.[id];
+        if (currentEdit !== undefined) descriptionEdits[id] = currentEdit;
+        const useCurrentDescription = currentEdit !== undefined || migratedSource !== undefined ||
+          (placeDescription(map, boundPoint.sourceId) === undefined &&
+            samePointBindings(room.pois.get(hex), restored.pois.get(hex)) &&
+            typeof room.authorSave.map.gmNotesByHexKey?.[hex] === 'string');
+        const sourceFor = field => {
+          const currentField = field === 'description' ? useCurrentDescription : useCurrentName || (
+            current.authorFields?.name !== undefined && current.authorFields.name === name);
+          return currentField ? room : restored;
+        };
+        const fields = pointFields.filter(field => sourceFor(field).fieldPermissions?.[id]?.includes(field));
+        if (fields.length) permissions[id] = fields;
+        else delete permissions[id];
+        personalFields[id] = Object.fromEntries(pointFields.flatMap(field => {
+          const recipients = sourceFor(field).personalPointFields?.[id]?.[field];
+          return recipients ? [[field, recipients]] : [];
+        }));
+      }
+      const authorFields = readPointFields({name, description:pointDescription(map, boundPoint)});
+      return {...boundPoint, authorFields};
     })]));
+    restored.fieldPermissions = permissions;
+    restored.personalPointFields = retainPersonalFields(restored.pois, personalFields, restored.heroAccess);
+    restored.placeDescriptionEdits = retainPlaceDescriptionEdits(restored.pois, descriptionEdits);
+    const links = {...restored.placeReferences};
+    for (const id of currentPoints.keys()) {
+      if (room.placeReferences?.[id]) links[id] = room.placeReferences[id];
+      else delete links[id];
+    }
+    restored.placeReferences = retainPlaceReferences(restored.pois, links);
+    for (const [locator, point] of pointsByLocator(room)) {
+      const id = noteIdOf(point);
+      const text = room.placeDescriptionEdits?.[id];
+      if (!text || Object.hasOwn(restored.placeDescriptionEdits,id)) continue;
+      const record = {kind:'placeDescriptionEdits',key:locator,value:text,pointIds:[id]};
+      const prior = detachedMasterRecords.findIndex(entry => entry.kind === record.kind && entry.pointIds?.includes(id));
+      if (prior === -1) detachedMasterRecords.push(record);
+      else detachedMasterRecords[prior] = record;
+    }
     restored.mapDigest = await digestMap([state.mapMode, map]);
   }
   const restoredSave = canonicalMasterMap({...save, map, ui:{...save.ui, isMapRotated:state.rotated}});
@@ -771,9 +908,10 @@ function rewindTravel(room, travel, retained) {
     history:room.history.filter(coord => !added.has(coord)), mapMemory};
 }
 
-export function travelFrameView(frame, current, {visibilityMode, visibilityOverrides, fieldPermissions, calendar, timedEffects}, revision) {
+export function travelFrameView(frame, current, {visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields,
+  referenceLibrary, placeDescriptionEdits, calendar, timedEffects}, revision) {
   if (hiddenTravelHex({visibilityOverrides}, frame.state.position)) return null;
-  return {...frame, visibilityMode, visibilityOverrides, fieldPermissions, calendar, timedEffects, state:{...frame.state, revision,
+  return {...frame, referenceLibrary, visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields, placeDescriptionEdits, calendar, timedEffects, state:{...frame.state, revision,
     ...(!current && {proposal:null, proposedRoute:undefined})}};
 }
 
@@ -910,11 +1048,53 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
         !['current', 'remembered'].includes(action.mode)) return null;
     return {...room, visibilityMode: action.mode, state:nextPlaybackRevision(room.state)};
   }
+  if (action.kind === 'link-poi-reference') {
+    if (!master || !sharedHeroControl || action.revision !== room.state.revision || typeof action.noteId !== 'string' ||
+        (action.cardId !== null && !room.referenceLibrary?.cards.some(card => card.id === action.cardId)) ||
+        ![...room.pois.values()].some(points => points.some(point => noteIdOf(point) === action.noteId))) return null;
+    const placeReferences = {...room.placeReferences};
+    if (action.cardId === null) delete placeReferences[action.noteId];
+    else placeReferences[action.noteId] = action.cardId;
+    return {...room, placeReferences, state:nextPlaybackRevision(room.state)};
+  }
+  if (action.kind === 'edit-poi-description') {
+    if (!master || action.revision !== room.state.revision || typeof action.noteId !== 'string' || typeof action.description !== 'string' ||
+        action.description.length > maxPlaceDescriptionLength) return null;
+    const point = [...room.pois.values()].flat().find(point => noteIdOf(point) === action.noteId);
+    if (!point) return null;
+    if ((pointAuthorFields(point,room.placeDescriptionEdits).description ?? '') === action.description) return room;
+    const placeDescriptionEdits = {...room.placeDescriptionEdits,[action.noteId]:action.description};
+    return {...room, placeDescriptionEdits, state:nextPlaybackRevision(room.state)};
+  }
   if (action.kind === 'set-poi-fields') {
-    if (!master || action.revision !== room.state.revision || !Array.isArray(action.fields) ||
+    if (!master || action.revision !== room.state.revision || typeof action.noteId !== 'string' || !Array.isArray(action.fields) ||
         action.fields.some(field => !pointFields.includes(field)) || typeof action.open !== 'boolean') return null;
     const point = [...room.pois.values()].flat().find(point => noteIdOf(point) === action.noteId);
-    if (!point || !action.fields.length || action.fields.some(field => !point.authorFields?.[field])) return null;
+    const currentFields = pointAuthorFields(point,room.placeDescriptionEdits);
+    if (!point || !action.fields.length || action.fields.some(field => !currentFields[field])) return null;
+    if (action.playerId !== undefined) {
+      if (action.fields.some(field => room.fieldPermissions?.[action.noteId]?.includes(field))) return null;
+      const player = room.heroAccess?.players.find(candidate => candidate.id === action.playerId);
+      if (!sharedHeroControl || !player || (action.open && player.digest === null)) return null;
+      const grants = {...room.personalPointFields};
+      const fields = {...grants[action.noteId]};
+      for (const field of action.fields) {
+        const recipients = new Set(fields[field] ?? []);
+        if (action.open) recipients.add(player.id);
+        else recipients.delete(player.id);
+        if (recipients.size) fields[field] = [...recipients];
+        else delete fields[field];
+      }
+      if (Object.keys(fields).length) grants[action.noteId] = fields;
+      else delete grants[action.noteId];
+      return {...room, personalPointFields:grants, state:nextPlaybackRevision(room.state)};
+    }
+    // A global change replaces the audience for these fields, including legacy overlapping grants.
+    const personalPointFields = {...room.personalPointFields};
+    const personal = {...personalPointFields[action.noteId]};
+    for (const field of action.fields) delete personal[field];
+    if (Object.keys(personal).length) personalPointFields[action.noteId] = personal;
+    else delete personalPointFields[action.noteId];
     const fieldPermissions = {...room.fieldPermissions};
     const fields = new Set(fieldPermissions[action.noteId] ?? []);
     for (const field of action.fields) {
@@ -923,7 +1103,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     if (fields.size) fieldPermissions[action.noteId] = [...fields];
     else delete fieldPermissions[action.noteId];
-    return {...room, fieldPermissions, state:nextPlaybackRevision(room.state)};
+    return {...room, fieldPermissions, personalPointFields, state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'set-object-visibility') {
     if (!master || action.revision !== room.state.revision ||
@@ -1034,7 +1214,13 @@ export function restoreRoom(snapshot, poiPaths) {
   const storedEffects = readVttTimedEffects(snapshot.timedEffects);
   const timedEffects = storedEffects && syncVttEffects(storedEffects, calendar);
   if (snapshot.timedEffects !== undefined && !timedEffects) throw new Error('Invalid saved VTT effects');
-  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(referenceLibrary && {referenceLibrary}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+  const pois = readPois(snapshot.pois, cells, poiPaths);
+  const personalPointFields = retainPersonalFields(pois, snapshot.personalPointFields, heroAccess);
+  const placeDescriptionEdits = retainPlaceDescriptionEdits(pois, snapshot.placeDescriptionEdits);
+  const placeReferences = retainPlaceReferences(pois, snapshot.placeReferences);
+  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(Object.keys(personalPointFields).length && {personalPointFields}),
+    ...(Object.keys(placeDescriptionEdits).length && {placeDescriptionEdits}), ...(Object.keys(placeReferences).length && {placeReferences}),
+    ...(referenceLibrary && {referenceLibrary}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(routeJournal && {routeJournal}), ...(routeLineageId && {routeLineageId}),
     ...(snapshot.routeHistoryPartial === true && {routeHistoryPartial:true}),
     ...(timedEffects && {timedEffects}),
@@ -1043,7 +1229,7 @@ export function restoreRoom(snapshot, poiPaths) {
     masterLines: readMasterLines(snapshot.masterLines),
     crossingArtworkVersion,
     routes: readRoutes(snapshot.routes, {legacyFordMarks}), marks,
-    pois: readPois(snapshot.pois, cells, poiPaths)};
+    pois};
   return snapshot.mapMemory ? {...room, mapMemory: snapshot.mapMemory} : remember(room, state.position, shownTargets(room));
 }
 
@@ -1051,7 +1237,7 @@ function readCrossingArtworkVersion(value) {
   return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 0;
 }
 
-function readPois(supplied, cells, paths, descriptions, sourceIds) {
+function readPois(supplied, cells, paths, map) {
   const points = new Map();
   if (!Array.isArray(supplied)) return points;
   for (const point of supplied) {
@@ -1062,14 +1248,14 @@ function readPois(supplied, cells, paths, descriptions, sourceIds) {
         typeof fill !== 'string' || !/^#[0-9a-f]{6}$/i.test(fill)) continue;
     const atHex = points.get(key) ?? [];
     const label = typeof point.label === 'string' && point.label.length <= 160 ? point.label.trim() : '';
-    const descriptionFromSave = descriptions === undefined && point.descriptionFromSave === true;
-    const authorFields = readPointFields(descriptions === undefined ? point.authorFields
-      : {name:point.authorFields?.name, description:descriptions[key]});
-    const source = sourceIds === undefined ? point.sourceId : sourceIds[pointSourceLocator(visibilityKey)];
+    const descriptionFromSave = map === undefined && point.descriptionFromSave === true;
+    const source = map === undefined ? point.sourceId : map.vttPoiSourceIds?.[pointSourceLocator(visibilityKey)];
     const sourceId = typeof source === 'string' && pointSourceIdPattern.test(source) ? source : undefined;
+    const authorFields = readPointFields(map === undefined ? point.authorFields
+      : {name:point.authorFields?.name, description:pointDescription(map, {q, r, sourceId})});
     const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
       ? point.noteId : undefined;
-    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...(Object.keys(authorFields).length && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...((map !== undefined || Object.keys(authorFields).length) && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;
