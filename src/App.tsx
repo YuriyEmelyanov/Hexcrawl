@@ -13261,6 +13261,7 @@ export function App() {
           }
         }
       }
+      if (reply.status === 409 && kind.startsWith('roster-')) return false;
       if (!reply.ok) {
         throw Object.assign(new Error('Action not applied'), problem);
       }

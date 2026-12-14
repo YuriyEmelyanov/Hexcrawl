@@ -285,6 +285,7 @@ try {
   await selectMove(legacy,'Рен','Каноэ · Управлять');
   await legacyPanel.getByRole('alert').filter({hasText:'Сначала устраните перегруз.'}).waitFor();
   assert.equal(await driver.inputValue(),driverBefore);
+  assert.equal(await legacy.getByText('Не удалось подтвердить изменение в комнате.',{exact:false}).count(),0);
   if (dir) await legacy.screenshot({path:join(dir,'roster-restored-overload-rejected.png')});
 
   await costInput.fill('9');
