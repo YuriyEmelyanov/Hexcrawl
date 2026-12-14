@@ -2344,20 +2344,20 @@
   },
   "owner_pause": {
     "schema_version": 1,
-    "decision_id": "owner-2026-12-10-pause-team-on-first-stand-pr",
-    "decision_ref": "agent-work/decisions/owner-2026-12-10-pause-team-on-first-stand-pr.json",
+    "decision_id": "owner-2026-12-15-product-cycle",
+    "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
     "type": "stand_queue_pause",
-    "status": "paused",
-    "active": true,
+    "status": "resumed_by_owner",
+    "active": false,
     "effective_at": "2026-12-14T13:06:53.005173+00:00",
     "recorded_at": "2026-12-14T13:07:26Z",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "is_enabled": false,
-    "schedule_status": "paused",
+    "schedule_status": "resume_requested",
     "resume_requires_owner_instruction": true,
     "do_not_auto_restore": true,
-    "reason": "PR #556 опубликован по отдельному разрешению. Команда остаётся на паузе до указания владельца.",
+    "reason": "Прямое поручение владельца 15 декабря. #556 опубликован, новых ожидающих пакетов нет.",
     "stand": {
       "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
       "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
@@ -2395,7 +2395,8 @@
       "release_authorized": false
     },
     "dispatch_result_ref": "agent-work/results/20261214T125924Z-dispatch.json",
-    "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.1.json"
+    "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.1.json",
+    "resumed_at": "2026-12-14T21:35:56Z"
   },
   "schedule_actual": "active",
   "owner_resume": {
@@ -2526,23 +2527,58 @@
   "score_update_stage_id": "PR529-530-score-review",
   "previous_owner_pause": {
     "schema_version": 1,
-    "decision_id": "owner-2026-12-10-team-manual-pause-045536",
-    "decision_ref": "agent-work/decisions/owner-2026-12-10-team-manual-pause-045536.json",
-    "type": "owner_pause",
-    "status": "resumed",
-    "active": false,
-    "owner_quote": "Команду останавливай.",
-    "effective_at": "2026-12-10T04:55:36.135285+00:00",
+    "decision_id": "owner-2026-12-10-pause-team-on-first-stand-pr",
+    "decision_ref": "agent-work/decisions/owner-2026-12-10-pause-team-on-first-stand-pr.json",
+    "type": "stand_queue_pause",
+    "status": "paused",
+    "active": true,
+    "effective_at": "2026-12-14T13:06:53.005173+00:00",
+    "recorded_at": "2026-12-14T13:07:26Z",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": true,
-    "resume_requires_owner_instruction": false,
-    "do_not_auto_restore": false,
-    "running_scheduled_executions": 0,
-    "previous_run": "agent-work/results/20261210T040012Z-dispatch.json",
-    "supersedes": "agent-work/decisions/owner-2026-12-09-team-pause-after-current-run.json",
-    "resumed_by": "agent-work/decisions/owner-2026-12-12-team-resume.json",
-    "resumed_at": "2026-12-11T21:05:02.795744+00:00"
+    "is_enabled": false,
+    "schedule_status": "paused",
+    "resume_requires_owner_instruction": true,
+    "do_not_auto_restore": true,
+    "reason": "PR #556 опубликован по отдельному разрешению. Команда остаётся на паузе до указания владельца.",
+    "stand": {
+      "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "version": 79,
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_ad54bde558c88191a742bb66a8240d33",
+      "deployment_id": "appgdep_6b2050fb621081919b9d120b39398b19",
+      "site_source_sha": "92dffb28a225e4e040539a7ad75b96686111b27d",
+      "artifact_hash": "sha256:310777c46e0b448aab024736cf3cfe3603d6bbd1756f675acd73287b73497d8c",
+      "access": "owner_private",
+      "deployment_status": "succeeded",
+      "source_verified_at": "2026-12-14T20:26:56Z",
+      "pr": 556,
+      "task_ids": [
+        "HX-BL-089"
+      ],
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+      "tree_sha": "5dfb2a4aea8dcdb1cab92d3cfcbf64c8a8191580",
+      "merge_sha": "d0679c1887b30fefa21ca1dcad705208added0fd",
+      "independently_accepted": true,
+      "deployment_verified": true,
+      "owner_acceptance_pending": false,
+      "status": "accepted_and_released",
+      "independent_review_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/review.md",
+      "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-PR556-party-v79.json",
+      "party": {
+        "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site/?lang=ru&trip=caravan",
+        "review_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/review.md",
+        "independently_accepted": true,
+        "integrated": true,
+        "status": "published",
+        "small_party_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site/?lang=ru&trip=crossing"
+      },
+      "release_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "release_authorized": false
+    },
+    "dispatch_result_ref": "agent-work/results/20261214T125924Z-dispatch.json",
+    "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.1.json"
   },
   "latest_owner_update": {
     "date": "2026-11-07",
@@ -25291,55 +25327,59 @@
   },
   "latest_owner_pause": {
     "schema_version": 1,
-    "decision_id": "owner-2026-12-09-team-pause-after-current-run",
-    "decision_ref": "agent-work/decisions/owner-2026-12-09-team-pause-after-current-run.json",
-    "type": "owner_pause",
-    "status": "resumed",
+    "decision_id": "owner-2026-12-15-product-cycle",
+    "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+    "type": "stand_queue_pause",
+    "status": "resumed_by_owner",
     "active": false,
-    "owner_quote": "Завершай текущий запуск, нсли есть и ставь команду на паузу.",
-    "source": "Прямое поручение владельца в рабочем чате 9 декабря 2026 года",
-    "recorded_at": "2026-12-09T12:13:41Z",
-    "effective_at": "2026-12-09T12:13:22.693339+00:00",
-    "previous_run": {
-      "ref": "agent-work/results/20261209T115807Z-dispatch.json",
-      "status": "completed",
-      "started_at": "2026-12-09T11:58:07.804904Z",
-      "completed_at": "2026-12-09T12:04:52.473335Z"
-    },
-    "running_scheduled_executions": 0,
+    "effective_at": "2026-12-14T13:06:53.005173+00:00",
+    "recorded_at": "2026-12-14T13:07:26Z",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": true,
-    "resume_requires_owner_instruction": false,
-    "do_not_auto_restore": false,
-    "automation_verification": [
-      {
-        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-        "is_enabled": false,
-        "schedule_status": "paused",
-        "updated_at": "2026-12-09T12:13:22.693339+00:00",
-        "checked_at": "2026-12-09T12:13:41Z",
-        "last_run": {
-          "id": "2ff2e00d-6cdc-8332-a0b1-c6082af28d59",
-          "recorded_status": "completed",
-          "scheduled_for": "2026-12-09T12:00:00Z",
-          "started_at": "2026-12-09T11:58:07.804904Z",
-          "completed_at": "2026-12-09T12:04:52.473335Z",
-          "chat_ref": {
-            "type": "chatgpt",
-            "id": "6b1902de-69bc-83ed-9237-553c525d49fc"
-          }
-        }
-      }
-    ],
-    "programmer_ownership": {
-      "task_id": "HX-BL-079",
-      "claim_ref": "agent-work/claims/20261209T090607Z-programmer-HX-BL-079.json",
-      "status": "completion_unconfirmed_slot_preserved"
+    "is_enabled": false,
+    "schedule_status": "resume_requested",
+    "resume_requires_owner_instruction": true,
+    "do_not_auto_restore": true,
+    "reason": "Прямое поручение владельца 15 декабря. #556 опубликован, новых ожидающих пакетов нет.",
+    "stand": {
+      "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "version": 79,
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_ad54bde558c88191a742bb66a8240d33",
+      "deployment_id": "appgdep_6b2050fb621081919b9d120b39398b19",
+      "site_source_sha": "92dffb28a225e4e040539a7ad75b96686111b27d",
+      "artifact_hash": "sha256:310777c46e0b448aab024736cf3cfe3603d6bbd1756f675acd73287b73497d8c",
+      "access": "owner_private",
+      "deployment_status": "succeeded",
+      "source_verified_at": "2026-12-14T20:26:56Z",
+      "pr": 556,
+      "task_ids": [
+        "HX-BL-089"
+      ],
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+      "tree_sha": "5dfb2a4aea8dcdb1cab92d3cfcbf64c8a8191580",
+      "merge_sha": "d0679c1887b30fefa21ca1dcad705208added0fd",
+      "independently_accepted": true,
+      "deployment_verified": true,
+      "owner_acceptance_pending": false,
+      "status": "accepted_and_released",
+      "independent_review_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/review.md",
+      "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-PR556-party-v79.json",
+      "party": {
+        "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site/?lang=ru&trip=caravan",
+        "review_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/review.md",
+        "independently_accepted": true,
+        "integrated": true,
+        "status": "published",
+        "small_party_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site/?lang=ru&trip=crossing"
+      },
+      "release_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "release_authorized": false
     },
-    "supersedes": "agent-work/decisions/owner-2026-12-08-team-pause.json",
-    "resumed_by": "agent-work/decisions/owner-2026-12-09-team-resume-after-pause.json",
-    "resumed_at": "2026-12-09T20:15:36.101233+00:00"
+    "dispatch_result_ref": "agent-work/results/20261214T125924Z-dispatch.json",
+    "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.1.json",
+    "resumed_at": "2026-12-14T21:35:56Z"
   },
   "latest_PR543_score": "agent-work/results/20261207-reviewer-HX064-PR543-release.json",
   "private_stand_current": {
@@ -27087,8 +27127,12 @@
     "acquired_at": "2026-12-14T21:31:47Z",
     "heartbeat_at": "2026-12-14T21:31:47Z",
     "generation": 4157,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false
-  }
+    "status": "completed",
+    "execution_running": false,
+    "programmer_slot": false,
+    "completed_at": "2026-12-14T21:35:56Z",
+    "released_at": "2026-12-14T21:35:56Z",
+    "result_ref": "agent-work/results/20261214T212953Z-owner-product-process.json"
+  },
+  "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json"
 }

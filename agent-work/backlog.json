@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T16:12:22Z",
+  "updated_at": "2026-12-14T21:35:38Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9008,24 +9008,24 @@
         "HX-BL-086",
         "HX-BL-087"
       ],
-      "status": "спецификация",
+      "status": "Согласована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "programmer",
-      "next_step": "Реализовать связь листа с домашней деревней по стабильному ID для F1-07/AC10. Сохранить свободный текст старых листов. На двух героях проверить сохранение связи после переименования, восстановление и изоляцию кампаний. Проверки действий AC13–16 следуют варианту A и остаются у задач-потребителей. Затем запустить Check для нового SHA и передать лист независимому проверяющему.",
-      "ready_for_development": true,
-      "implementation_authorized": true,
+      "next_role": "business_analyst",
+      "next_step": "На двух героях Crows пройди создание, стартовые вещи, связь с домашней деревней и перенос между картами. Сверь #556 и #555. Как сохранить старый текст деревни, права и отряд без повторного ввода? Начни с игры, не со старого F1-07.",
+      "ready_for_development": false,
+      "implementation_authorized": false,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-088-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004014Z-business_analyst-HX-BL-088.json",
@@ -9054,27 +9054,24 @@
         "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/begin-88-390.png",
         "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/result-88-390.png"
       ],
-      "ui_preview_pending": false,
-      "ui_preview_status": "proposal_linked_in_chat",
-      "execution_state": "hero_scope_agreed_check_passed",
+      "execution_state": "reanalysis_requested",
       "execution_gate": {
         "status": "ready",
-        "pr": 555,
-        "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
-        "ref": "agent-work/handoffs/20261214T130205Z-programmer-HX-BL-088-programmer.json",
-        "implementation_complete": false
+        "ref": "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
+        "depends_on": [
+          "HX-BL-085",
+          "HX-BL-086",
+          "HX-BL-087"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T130205Z-programmer-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-hero-scene.json",
-      "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
-      "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
-      "spec_version": "F1.0",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
       "branch": "feature/hx-bl-088-crows-hero",
-      "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36",
       "pr": 555,
-      "tree_sha": "f6e5aa9c490e606ba6304984528f1e1c2d2b253d",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -9150,7 +9147,18 @@
       "party_integration": {
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Вывести имущество героя из единого листа. Питомцы и транспорт интегрируются в 089. Не создавать форму назначения и не менять текущий пакет #555."
-      }
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json"
+        ],
+        "prior_material_only": true
+      },
+      "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531"
     },
     {
       "task_id": "HX-BL-089",
@@ -9662,7 +9670,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Темп, запас пути, EN, нагрузка, транспорт, дороги и переправы. Спецификация определяет пересчёт при смене темпа, ранении или пересадке посреди дня."
       ],
@@ -9670,7 +9678,7 @@
         "Пройти сухой маршрут и переправу, изменить условия посреди дня, исправить ход и восстановить состояние."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-089, HX-BL-090, HX-BL-091 и подготовить спецификацию фичи.",
+      "next_step": "Сыграй дорожный день после #556. Сверь дневной ход, выбор маршрута и навигацию. Выдели незакрытые правила и убери дублирующий расчёт.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9737,6 +9745,30 @@
       "party_integration": {
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Брать агрегат отряда из 089. Подключать только правила дорожного дня. При отключённом автоучёте сохранить ручной путь."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-092-reanalysis.json",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-089",
+          "HX-BL-090",
+          "HX-BL-091"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-092-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-092-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -9906,7 +9938,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Игровые действия автоматически попадают в историю чата. Отдельного журнала сцен, формы записи и ручного подтверждения записи нет. Фильтры меняют только отображение.",
         "Учитывать события приложения, включая подтверждённые перемещения, броски и проверки. Сохранять формулу, грани и итог. Не придумывать сюжетные последствия. Не дублировать уже выведенные события.",
@@ -9921,7 +9953,7 @@
         "Проверить доступ к истории в чате на ПК и телефоне, RU/EN, не нарушив ввод сообщений и показ маршрута."
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить F1.0 и макет истории в чате по D2. Сверить автоматическую запись, права, повторный вход и восстановление. Ручную форму и отдельный журнал исключить.",
+      "next_step": "Проследи путь от события до ответа мастера «что произошло?». Проверь автоматическую историю без ручного журнала, видимость и повторный вход.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9941,22 +9973,26 @@
       "reserve_updated_at": "2026-12-12T00:44:41Z",
       "latest_result_ref": "agent-work/results/20261214T073223Z-business_analyst-HX-BL-094.json",
       "last_result_ref": "agent-work/results/20261214T073223Z-business_analyst-HX-BL-094.json",
-      "spec_ref": "agent-work/specs/HX-BL-094-SCENE-D2.md",
       "draft_spec_ref": "agent-work/specs/HX-BL-094-SCENE-D2.md",
       "draft_spec_version": "D2",
-      "spec_version": "D2",
       "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-D2.acceptance.json",
       "interview_ref": "agent-work/interviews/HX-BL-094/SCENE/round-001.json",
       "current_interview_ref": "agent-work/interviews/HX-BL-094/SCENE/round-001.json",
       "open_question_ids": [],
       "ui_preview_refs": [],
-      "ui_preview_pending": true,
-      "ui_preview_status": "previous_proposal_superseded",
-      "execution_state": "automatic_history_spec_ready_for_analysis",
-      "next_handoff_ref": "agent-work/handoffs/HX-BL-094-auto-history.json",
+      "execution_state": "reanalysis_requested",
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/HX-BL-094-auto-history.json"
+        "ref": "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
+        "depends_on": [
+          "HX-BL-079",
+          "HX-BL-085",
+          "HX-BL-090",
+          "HX-BL-093"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
       },
       "model_2": {
         "gain": 0,
@@ -9994,6 +10030,16 @@
         "common": "Проверка, результат, журнал и видимость",
         "profile": "Правила исхода PT3",
         "verify": "Одна запись о переходе без скрытого имущества и двойного расхода."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10021,7 +10067,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Проверки по EN, рабочие таблицы и карточки встречных, раскрытие места через общую видимость."
       ],
@@ -10029,7 +10075,7 @@
         "Разыграть встречу по актуальному EN и раскрыть игрокам выбранные сведения разведки."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-094 и подготовить спецификацию фичи.",
+      "next_step": "Проведи разведку и встречу на маршруте. Отдели скрытую информацию мастера и действия игроков.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10105,6 +10151,29 @@
         "common": "Запрос, таблица по среде, показ результата",
         "profile": "EN, роль разведчика, обнаружение",
         "verify": "Вне Crows выбрать свою таблицу без EN."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-095-reanalysis.json",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-095-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-095-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10132,7 +10201,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Место и укрытие, перевод времени, расход припасов и сохранение результата."
       ],
@@ -10140,7 +10209,7 @@
         "Разбить лагерь, списать припасы и возобновить сессию с сохранённым итогом."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-087, HX-BL-089, HX-BL-090, HX-BL-093 и подготовить спецификацию фичи.",
+      "next_step": "Воспроизведи решение остановиться на ночлег, смену дня и состояние отряда после #556. Раздели автоматизацию и ручной выбор мастера.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10207,6 +10276,30 @@
         "common": "Участники, стоянка, добровольный расход и длительность",
         "profile": "Условия восстановления через 097",
         "verify": "Провизию вне отряда не списывать без переноса."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215-HX-BL-096-reanalysis.json",
+        "depends_on": [
+          "HX-BL-087",
+          "HX-BL-089",
+          "HX-BL-090",
+          "HX-BL-093"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-096-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-096-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10233,7 +10326,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Условия укрытия, восстановление и последствия миазмы на действующих листах и состоянии вылазки."
       ],
@@ -10241,7 +10334,7 @@
         "Сравнить отдых в разных условиях и проверить эффект на следующий день."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-096 и подготовить спецификацию фичи.",
+      "next_step": "Проверь, как отдых и миазма меняют состояние героя. Исключи повторный ввод последствий.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10295,6 +10388,29 @@
         "common": "Состояние места и эффекты",
         "profile": "Маяки, укрытия, запрет восстановления",
         "verify": "В Classic отдых без проверки миазмы."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-097-reanalysis.json",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-097-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-097-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10322,7 +10438,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
       ],
@@ -10330,7 +10446,7 @@
         "Открыть сцену, расставить токены, сохранить, восстановить и вернуться на карту."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-085, HX-BL-090, HX-BL-093, HX-BL-094 и подготовить спецификацию фичи.",
+      "next_step": "Проведи переход от карты к сцене и обратно. Проверь сохранение контекста и секретов.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10386,6 +10502,30 @@
         "common": "Токены, позиции, доступ и возврат",
         "profile": "Порядок боя через 101",
         "verify": "Переход к сцене и назад не меняет состав."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-098-reanalysis.json",
+        "depends_on": [
+          "HX-BL-085",
+          "HX-BL-090",
+          "HX-BL-093",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-098-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-098-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10415,7 +10555,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Ходы, время, проверки событий, расход ресурсов и возврат итогов в вылазку."
       ],
@@ -10423,7 +10563,7 @@
         "Пройти несколько ходов, проверить расход и корректный возврат на региональную карту."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-094, HX-BL-098 и подготовить спецификацию фичи.",
+      "next_step": "Пройди вход, исследование и выход из подземелья. Укажи данные, которые переходят между масштабами.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10461,6 +10601,30 @@
         "common": "Таймер, пауза, свет и события",
         "profile": "Правила хода и встречи PT3",
         "verify": "Запустить ручной таймер без принудительного продвижения часов."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-099-reanalysis.json",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-099-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-099-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10488,7 +10652,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Проверки магии, эффекты и последствия для героев и мест с необходимыми справочными данными."
       ],
@@ -10496,7 +10660,7 @@
         "Провести проверку и применить эффект и последствия к сохранённому герою или месту."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-094 и подготовить спецификацию фичи.",
+      "next_step": "Пройди применение магии вне боя с листа героя, расход и исправление ошибки.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10542,6 +10706,28 @@
         "common": "Эффект, цель, срок и снятие",
         "profile": "Конкретные заклинания и цена",
         "verify": "Произвольный эффект работает без книги."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-100-reanalysis.json",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-100-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-100-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10572,7 +10758,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Полноценные листы, карточки противников, действия, реакции, эффекты в раундах, перенос итогов в вылазку. Общий механизм эффектов с магией вне боя."
       ],
@@ -10580,7 +10766,7 @@
         "Провести бой до конца и проверить итоговые раны, эффекты и состояние отряда."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-094, HX-BL-098, HX-BL-100 и подготовить спецификацию фичи.",
+      "next_step": "Разбери один раунд с магией и последствия после боя. Сверь права и объём ручного учёта.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10630,6 +10816,31 @@
         "common": "Сцена, порядок, состояние, итог",
         "profile": "Реакции, раны, Effort, боевая магия",
         "verify": "Рана влияет на следующий расчёт, бой не определяет доступность отряда."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-101-reanalysis.json",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-101-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-101-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10656,7 +10867,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Продвижение и черты в действующем листе, выбытие, замена через модуль создания."
       ],
@@ -10664,7 +10875,7 @@
         "Продвинуть героя и заменить выбывшего, проверить состав следующей вылазки."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-089 и подготовить спецификацию фичи.",
+      "next_step": "Сыграй развитие и смену героя. Проверь имущество, историю и состав после замены.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10726,6 +10937,28 @@
         "common": "Архив и смена героя, передача имущества",
         "profile": "Уровни и улучшения PT3",
         "verify": "При замене героя нет копирования его вещей и питомцев."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-102-reanalysis.json",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-089"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-102-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-102-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10755,7 +10988,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Закупки, ремесло, NPC, события, учреждения и процветание. Итоги переходят в инвентарь, листы и подготовку следующей вылазки."
       ],
@@ -10763,7 +10996,7 @@
         "Завершить деревенский цикл и начать вылазку с обновлённым состоянием."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-087, HX-BL-090, HX-BL-093, HX-BL-102 и подготовить спецификацию фичи.",
+      "next_step": "Проведи завершение и подготовку следующей вылазки через деревню. Сверь хранилища и героев.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10809,6 +11042,30 @@
         "common": "База, связи, схроны, история сделок",
         "profile": "Службы, процветание и цикл PT3",
         "verify": "Доступен личный схрон без деревни Crows."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-103-reanalysis.json",
+        "depends_on": [
+          "HX-BL-087",
+          "HX-BL-090",
+          "HX-BL-093",
+          "HX-BL-102"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-103-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-103-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -10841,7 +11098,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "requirements": [
         "Связанный комплект региона, деревень, зацепок, мест, встреч, подземелий и памяток."
       ],
@@ -10849,7 +11106,7 @@
         "Провести две связанные сессии с сохранением между ними."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить готовность зависимостей HX-BL-095, HX-BL-097, HX-BL-099, HX-BL-101, HX-BL-103 и подготовить спецификацию фичи.",
+      "next_step": "Пройди подготовку Cornath и первый ход ведущего без подсказок. Сохрани границы доступных материалов.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10917,6 +11174,31 @@
         "common": "Запуск копии и разрешение ссылок",
         "profile": "Готовый регион и игровые данные",
         "verify": "Копии кампании не разделяют схроны."
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "waiting_dependencies",
+        "ref": "agent-work/handoffs/20261215-HX-BL-104-reanalysis.json",
+        "depends_on": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-104-reanalysis.json",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-104-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -11009,9 +11291,9 @@
         "HX-BL-122"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": null,
-      "next_step": "Владелец выбрал оформление «Чёрная тушь». Получить отзыв по макету единой панели, закладок и перемещаемых виджетов.",
-      "updated_at": "2026-12-11T17:17:01.468Z",
+      "next_role": "business_analyst",
+      "next_step": "Только анализ и сравнение вариантов. Сохрани выбор «Чёрная тушь». Сверь отряд с макетами, раздели решения с HX-BL-157. Не открывай разработку без отдельного согласования.",
+      "updated_at": "2026-12-14T21:35:38Z",
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "audit_acceptance_proposal": [
         "В затронутых компонентах не допускаются разрывы слов, смешение RU/EN и повторяющиеся подписи. Проверить «Перегенерировать регион» и кнопки перемещения."
@@ -11062,6 +11344,28 @@
             ]
           }
         }
+      },
+      "execution_state": "reanalysis_requested",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215-HX-BL-106-reanalysis.json",
+        "depends_on": [
+          "HX-BL-105"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-106-reanalysis.json",
+      "ready_for_development": false,
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-106-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {
@@ -11752,8 +12056,8 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T08:25:36Z",
-      "status": "спецификация",
+      "updated_at": "2026-12-14T21:35:38Z",
+      "status": "Согласована",
       "release_authorized": false,
       "task_id": "HX-BL-159",
       "title": "Единые иконки и элементы управления",
@@ -11761,9 +12065,9 @@
       "epic_id": "HX-BL-157",
       "release_order": 2,
       "depends_on": [],
-      "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "Сверить Check 49243958383 на ad03885a. Продолжить #557: составить полный каталог повторов, унифицировать фактические расхождения в окнах и виджетах, пройти оставшиеся CTRL-AC01–05. При изменении main пересобрать точный пакет перед независимой проверкой.",
+      "implementation_authorized": false,
+      "next_role": "business_analyst",
+      "next_step": "Проверь, как мастер узнаёт одинаковые команды в редакторе и игре, включая #556. Сопоставь #557 с исходным объёмом, проверь клавиатуру и сенсорный ввод.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -11809,21 +12113,17 @@
       ],
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
-      "spec_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
-      "final_spec_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
-      "spec_version": "F1.0",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "implementation_partial_waiting_ci",
+      "execution_state": "reanalysis_requested",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261214T082134Z-programmer-HX-BL-159-programmer.json",
-        "pr": 557,
-        "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2",
-        "check_run_id": 49243958383,
-        "check_status": "in_progress"
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
+        "depends_on": [],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
       },
-      "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261214T082134Z-programmer-HX-BL-159-programmer.json",
+      "ready_for_development": false,
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
       "last_result_ref": "agent-work/results/20261214T082134Z-programmer-HX-BL-159.json",
       "latest_result_ref": "agent-work/results/20261214T082134Z-programmer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
@@ -11851,7 +12151,18 @@
             ]
           }
         }
-      }
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "interface",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json"
+        ],
+        "prior_material_only": true
+      },
+      "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2"
     },
     {
       "source": {
@@ -11860,7 +12171,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T12:32:05Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "status": "Согласована",
       "release_authorized": false,
       "task_id": "HX-BL-160",
@@ -11871,9 +12182,9 @@
       "depends_on": [
         "HX-BL-158"
       ],
-      "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "Получить итог текущего Check 49285340349 на 81c91022f466d0891949e120f595c3de7ba9f770. При успехе продолжить полную матрицу LAYOUT-AC01–06 начиная с поиска, переименования, выгрузки карты и игры. При первом новом отказе использовать логи упавшего шага.",
+      "implementation_authorized": false,
+      "next_role": "business_analyst",
+      "next_step": "Воспроизведи работу с картой, панелью и чатом при открытой клавиатуре. Сравни #558 и актуальный main на телефоне. Сверь пересечения с #557 и #556.",
       "requirements": [
         "HX-BL-107 · Архитектура интерфейса генератора",
         "HX-BL-108 · Архитектура интерфейса VTT",
@@ -11984,10 +12295,7 @@
       ],
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
-      "spec_version": "F1.0",
-      "spec_ref": "agent-work/specs/HX-BL-160-editor-vtt-layout-F1.0.md",
       "acceptance_ref": "agent-work/specs/HX-BL-160-editor-vtt-layout-F1.0.acceptance.json",
-      "ui_preview_pending": false,
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/editor-before.jpg",
         "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/editor-compact-mock.jpg",
@@ -11995,20 +12303,19 @@
         "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/guest-compact-mock.jpg"
       ],
       "open_question_ids": [],
-      "ready_for_development": true,
-      "execution_state": "implementation_partial_waiting_ci",
+      "ready_for_development": false,
+      "execution_state": "reanalysis_requested",
       "latest_result_ref": "agent-work/results/20261214T121630Z-programmer-HX-BL-160.json",
       "last_result_ref": "agent-work/results/20261214T121630Z-programmer-HX-BL-160.json",
-      "next_handoff_ref": "agent-work/handoffs/20261214T121630Z-programmer-HX-BL-160-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-160-reanalysis.json",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261214T121630Z-programmer-HX-BL-160-programmer.json",
-        "pr": 558,
-        "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
-        "check_run_id": 49285340349,
-        "check_status": "in_progress",
-        "on_success": "ready_programmer_remaining_layout_matrix",
-        "on_failure": "programmer: diagnose first unmet check"
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215-HX-BL-160-reanalysis.json",
+        "depends_on": [
+          "HX-BL-158"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
       },
       "pr": 558,
       "pull_request": 558,
@@ -12031,7 +12338,18 @@
             "gain": 0
           }
         }
-      }
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "interface",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-160-reanalysis.json"
+        ],
+        "prior_material_only": true
+      },
+      "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770"
     },
     {
       "source": {
@@ -12164,7 +12482,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T21:35:38Z",
       "status": "Согласована",
       "release_authorized": false,
       "task_id": "HX-BL-162",
@@ -12175,9 +12493,9 @@
       "depends_on": [
         "HX-BL-158"
       ],
-      "implementation_authorized": true,
+      "implementation_authorized": false,
       "next_role": "business_analyst",
-      "next_step": "Довести F1.0 по WIDGET-Q01 A. Проверить виджет остатка припаса, ноль, отзыв доступа и удаление предмета. Затем передать блок программисту.",
+      "next_step": "Сохрани WIDGET-Q01 A. Проверь наблюдение за остатком припаса, ноль, отзыв доступа и удаление предмета в окружении виджетов #556.",
       "requirements": [
         "HX-BL-140 · Перемещение виджетов",
         "HX-BL-141 · Запоминание положения виджетов",
@@ -12278,11 +12596,8 @@
       ],
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
-      "spec_ref": "agent-work/specs/HX-BL-162-widgets-F0.9.md",
       "acceptance_ref": "agent-work/specs/HX-BL-162-widgets-F0.9.acceptance.json",
       "interview_ref": "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
-      "spec_version": "F0.9",
-      "ui_preview_pending": false,
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/current-1363.png",
         "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/current-390.png",
@@ -12290,13 +12605,18 @@
         "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/proposal-390.png"
       ],
       "open_question_ids": [],
-      "next_handoff_ref": "agent-work/handoffs/HX-BL-162-20261213T1820-answers.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json",
       "latest_result_ref": "agent-work/results/20261213T123632Z-business_analyst-HX-BL-162.json",
       "last_result_ref": "agent-work/results/20261213T123632Z-business_analyst-HX-BL-162.json",
-      "execution_state": "owner_answer_received",
+      "execution_state": "reanalysis_requested",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/HX-BL-162-20261213T1820-answers.json"
+        "ref": "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json",
+        "depends_on": [
+          "HX-BL-158"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "next_role_after_gate": "business_analyst"
       },
       "current_interview_ref": "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
@@ -12333,6 +12653,17 @@
       "party_integration": {
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Включить виджет отряда в общий каталог с независимой видимостью и восстановлением. Сохранить ранее согласованный виджет припаса."
+      },
+      "ready_for_development": false,
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json"
+        ],
+        "prior_material_only": true
       }
     },
     {

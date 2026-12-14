@@ -1,0 +1,66 @@
+{
+  "task_id": "HX-BL-162",
+  "title": "Перемещаемые виджеты и вывод данных объектов",
+  "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Сохрани WIDGET-Q01 A. Проверь наблюдение за остатком припаса, ноль, отзыв доступа и удаление предмета в окружении виджетов #556.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json",
+    "depends_on": [
+      "HX-BL-158"
+    ],
+    "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "prior_operations_sha": "ae7dc7e44ccc9a8fd3e4d65e883a511f6e2647b7",
+  "previous": {
+    "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
+    "status": "Согласована",
+    "implementation_authorized": true,
+    "next_role": "business_analyst",
+    "next_step": "Довести F1.0 по WIDGET-Q01 A. Проверить виджет остатка припаса, ноль, отзыв доступа и удаление предмета. Затем передать блок программисту.",
+    "spec_ref": "agent-work/specs/HX-BL-162-widgets-F0.9.md",
+    "interview_ref": "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
+    "spec_version": "F0.9",
+    "ui_preview_pending": false,
+    "ui_preview_refs": [
+      "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/current-1363.png",
+      "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/current-390.png",
+      "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/proposal-1363.png",
+      "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/proposal-390.png"
+    ],
+    "next_handoff_ref": "agent-work/handoffs/HX-BL-162-20261213T1820-answers.json",
+    "latest_result_ref": "agent-work/results/20261213T123632Z-business_analyst-HX-BL-162.json",
+    "execution_state": "owner_answer_received",
+    "execution_gate": {
+      "status": "ready",
+      "ref": "agent-work/handoffs/HX-BL-162-20261213T1820-answers.json"
+    }
+  },
+  "existing_draft_pr": null,
+  "model_2": {
+    "gain": 4,
+    "criteria": {
+      "C02.4": {
+        "current": 2.5,
+        "max": 5,
+        "gain": 0,
+        "owner": [
+          "HX-BL-222"
+        ]
+      },
+      "C06.2": {
+        "current": 1,
+        "max": 5,
+        "gain": 4,
+        "provisional": 1
+      }
+    }
+  },
+  "deliverable": "Потребность, исходный проход, два осложнения, правила и аналоги, оценка пригодности старых материалов по пунктам, критерии модели, задание без подсказок. Затем product_designer. Сохрани решения и подтверждённые границы.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

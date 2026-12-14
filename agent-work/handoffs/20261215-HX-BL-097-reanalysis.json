@@ -1,0 +1,64 @@
+{
+  "task_id": "HX-BL-097",
+  "title": "Отдых и миазма Crows",
+  "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Проверь, как отдых и миазма меняют состояние героя. Исключи повторный ввод последствий.",
+  "execution_gate": {
+    "status": "waiting_dependencies",
+    "ref": "agent-work/handoffs/20261215-HX-BL-097-reanalysis.json",
+    "depends_on": [
+      "HX-BL-088",
+      "HX-BL-092",
+      "HX-BL-096"
+    ],
+    "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "prior_operations_sha": "ae7dc7e44ccc9a8fd3e4d65e883a511f6e2647b7",
+  "previous": {
+    "status": "Согласована",
+    "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "next_role": "business_analyst",
+    "next_step": "Сверить готовность зависимостей HX-BL-088, HX-BL-092, HX-BL-096 и подготовить спецификацию фичи.",
+    "ready_for_development": false,
+    "implementation_authorized": false,
+    "reserve_draft_ref": "agent-work/specs/HX-BL-097-reserve-draft.md",
+    "latest_result_ref": "agent-work/results/20261209T212502Z-business_analyst-HX-BL-097.json"
+  },
+  "existing_draft_pr": null,
+  "model_2": {
+    "gain": 0,
+    "criteria": {
+      "D01.3": {
+        "current": 0.04,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-238"
+        ]
+      },
+      "D01.4": {
+        "current": 0,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-236"
+        ]
+      },
+      "D01.5": {
+        "current": 0.02,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-239"
+        ]
+      }
+    }
+  },
+  "deliverable": "Потребность, исходный проход, два осложнения, правила и аналоги, оценка пригодности старых материалов по пунктам, критерии модели, задание без подсказок. Затем product_designer. Сохрани решения и подтверждённые границы.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

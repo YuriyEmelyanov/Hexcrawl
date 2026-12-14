@@ -1,3 +1,5 @@
+С 15 декабря 2026 применяй [принципы и библиотеку HexCrawl](product-principles.md) и [продуктовую приёмку](../team/product-cycle.md).
+
 # Стратегия дизайна HexCrawl.ru
 
 11 декабря 2026 · рабочее предложение · [Конкурентный анализ](competitive-analysis-2026-12-10.md) · [Реестр задач](../backlog.json)
