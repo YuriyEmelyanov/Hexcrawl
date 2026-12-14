@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:25:35Z",
+  "updated_at": "2026-12-14T22:26:55Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -13935,7 +13935,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-14T22:26:55Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -13991,7 +13991,7 @@
         "A01.4/10 · Оба канала и норматив на физическом iPhone"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию и воспроизводимый сценарий для A01.4 по методике 2.0-A3. Включить четыре клиентских экземпляра плюс мастера. Для каждой сети отдельно измерить установление связи и получение первого состояния. Исправлять этап, из-за которого сумма превышает 10 с.",
+      "next_step": "Пройти контрольные входы с четырьмя гостями и реальным WebRTC до актуальной карты и подтверждённой готовности чата. При превышении 10 с разделить установление связи, снимок и чат.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -14003,7 +14003,29 @@
             "gain": 2.8
           }
         }
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261214T222432Z-business_analyst-HX-BL-172-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261214T222432Z-business_analyst-HX-BL-172.json",
+      "last_result_ref": "agent-work/results/20261214T222432Z-business_analyst-HX-BL-172.json",
+      "execution_gate": {
+        "status": "waiting_environment",
+        "ref": "agent-work/handoffs/20261214T222432Z-business_analyst-HX-BL-172-business_analyst.json",
+        "condition": "Доступ к реальным устройствам и двум каналам по 2.0-A3. Для локальной диагностики сначала подтвердить проверяемое состояние карты гостя и получение контрольного сообщения штатным наблюдателем; текущую пробу не повторять неизменной."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-172-guest-join-and-chat-F1.0.md",
+          "agent-work/evidence/HX-BL-172/20261214T222432Z-business_analyst-HX-BL-172/baseline.json",
+          "agent-work/results/20261214T222432Z-business_analyst-HX-BL-172.json"
+        ]
+      },
+      "draft_spec_ref": "agent-work/specs/HX-BL-172-guest-join-and-chat-F1.0.md",
+      "draft_spec_version": "F1.0"
     },
     {
       "task_id": "HX-BL-173",
