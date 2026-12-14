@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-160",
+  "role": "programmer",
+  "stage": "fit_discovery_with_ci_font_metrics",
+  "run_id": "20261214T121630Z-programmer-HX-BL-160",
+  "claim_ref": "agent-work/claims/20261214T121630Z-programmer-HX-BL-160.json",
+  "branch": "feature/hx-bl-160-compact-layout",
+  "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "launch_started_at": "2026-12-14T11:59:17Z",
+  "acquired_at": "2026-12-14T12:16:30Z",
+  "heartbeat_at": "2026-12-14T12:16:30Z",
+  "generation": 4141,
+  "status": "waiting_ci",
+  "execution_running": false,
+  "programmer_slot": true,
+  "start_remaining_ms": 2567000,
+  "input_ref": "agent-work/handoffs/20261214T111220Z-programmer-HX-BL-160-programmer.json",
+  "approvals_blob": "b8caac3354a49a12503d9d32f7f1983fcfa86326",
+  "pr": 558,
+  "merge_sha": "f3f1ab00676ac2dd744409d74142df17bcc3fcfc",
+  "tree_sha": "18d594b412bc7e84b45369fa3bb4d58ca6e9d713",
+  "check": {
+    "id": 49285340349,
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49285340349"
+  },
+  "implementation_complete": false,
+  "independent_acceptance": false,
+  "previous_check": {
+    "run": 49275099071,
+    "jobs": [
+      {
+        "job": 151603282812,
+        "name": "browser",
+        "steps": [
+          "Run npm run test:browser"
+        ],
+        "lines": [
+          "2026-12-14T11:32:23.2565249Z AssertionError [ERR_ASSERTION]: discovery option labels fit at 1500",
+          "2026-12-14T11:32:23.2567797Z     at file:///home/runner/work/Hexcrawl/Hexcrawl/test/browser/save-history.smoke.mjs:192:10 {",
+          "2026-12-14T11:32:23.2851818Z ##[error]Process completed with exit code 1."
+        ]
+      }
+    ]
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-160/20261214T121630Z-programmer-HX-BL-160/verification.json",
+  "tests": {
+    "local_check": "619/619 and build",
+    "browser": "full save-history",
+    "font_widths": [
+      1500,
+      390,
+      320
+    ]
+  },
+  "completed_at": "2026-12-14T12:32:05Z",
+  "result_ref": "agent-work/results/20261214T121630Z-programmer-HX-BL-160.json",
+  "handoff_ref": "agent-work/handoffs/20261214T121630Z-programmer-HX-BL-160-programmer.json",
+  "summary": "Воспроизведено переполнение селектора при запасном шрифте. У подписей 146 CSS px вместо 132 при прежней высоте строки 44 px. Браузерный тест теперь корректно открывает автоматически свёрнутую шапку. Полный save/history и npm run check (619/619) прошли, новый Check в существующем черновике запущен.",
+  "next_role": "programmer",
+  "next_step": "Получить итог текущего Check 49285340349 на 81c91022f466d0891949e120f595c3de7ba9f770. При успехе продолжить полную матрицу LAYOUT-AC01–06 начиная с поиска, переименования, выгрузки карты и игры. При первом новом отказе использовать логи упавшего шага.",
+  "release_authorized": false,
+  "from_role": "programmer",
+  "to_role": "programmer"
+}
