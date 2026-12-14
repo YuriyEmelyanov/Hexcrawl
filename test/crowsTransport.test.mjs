@@ -45,3 +45,36 @@ test('one last seat, replay, permissions and saved state keep the accepted roste
   assert.equal(readStoredRoster({...withDriver,passengerSlots:undefined},heroes).passengerSlots,10);
   assert.equal(readStoredRoster({...withDriver,vehicles:[]},heroes).members[0].mode,'unassigned');
 });
+
+test('cargo counts live stock once and rejects overloading without moving a passenger',()=>{
+  const cards=[{id:'mira'},{id:'ren'}];
+  const entryId=crypto.randomUUID();
+  const inventory={entries:[{id:entryId,holder:'mira',name:'Rations',quantity:6}]};
+  const canoe=crypto.randomUUID(), second=crypto.randomUUID();
+  const apply=(roster,cmd,{actor='master',canManage=()=>true,stock=inventory}={})=>
+    applyRosterAction(roster,{requestId:crypto.randomUUID(),revision:0,...cmd},actor,cards,canManage,0,stock);
+  const empty=apply(undefined,{kind:'roster-add-vehicle',requestId:canoe,vehicleType:'canoe'});
+  const vehicles=apply(empty,{kind:'roster-add-vehicle',requestId:second,vehicleType:'canoe'});
+  const occupied=apply(vehicles,{kind:'roster-set-member',heroId:'mira',mode:'passenger',vehicleId:canoe});
+  const cargo={kind:'roster-set-cargo',entryId,vehicleId:canoe,quantity:6,stackSize:2,slotsPerStack:3};
+  assert.equal(apply(occupied,{...cargo,slotsPerStack:4}),null);
+  assert.equal(apply(occupied,cargo,{actor:crypto.randomUUID(),canManage:id=>id==='ren'}),null);
+  const loaded=apply(occupied,cargo);
+  assert.equal(rosterView(loaded,cards,true,inventory).vehicles[0].cargoSlots,9);
+  assert.equal(rosterView(loaded,[cards[1]],false,inventory).cargo.length,0);
+  assert.equal(rosterView(loaded,[cards[1]],false,inventory).vehicles[0].freeSeats,0);
+  assert.equal(apply(loaded,{kind:'roster-set-member',heroId:'ren',mode:'passenger',vehicleId:canoe}),null);
+  const reduced={entries:[{...inventory.entries[0],quantity:2}]};
+  assert.equal(rosterView(loaded,cards,true,reduced).vehicles[0].cargoSlots,3);
+  const moved=apply(loaded,{...cargo,vehicleId:second});
+  const totals=rosterView(moved,cards,true,inventory).vehicles.map(row=>row.cargoSlots);
+  assert.deepEqual(totals,[0,9]);
+  assert.deepEqual(readStoredRoster(JSON.parse(JSON.stringify(moved)),cards),moved);
+  const renamed=apply(moved,{kind:'roster-rename-vehicle',vehicleId:canoe,label:'North'});
+  assert.equal(renamed.members[0].vehicleId,canoe);
+  assert.equal(renamed.vehicles[0].label,'North');
+  const removed=apply(renamed,{kind:'roster-remove-vehicle',vehicleId:canoe});
+  assert.deepEqual(removed.members,[{heroId:'mira',mode:'unassigned'}]);
+  assert.equal(removed.vehicles[0].id,second);
+  assert.equal(rosterView(removed,cards,true,inventory).vehicles[0].cargoSlots,9);
+});

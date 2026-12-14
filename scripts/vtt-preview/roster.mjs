@@ -3,8 +3,9 @@ import {crowsVehicleCatalog, defaultPassengerSlots, isCrowsVehicleType, passenge
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = value => typeof value === 'string' && idPattern.test(value);
 const costIsValid = value => Number.isSafeInteger(value) && value >= 1;
-const emptyRoster = {version:1, passengerSlots:defaultPassengerSlots, vehicles:[], members:[], receipts:[]};
-export const isRosterAction = action => ['roster-add-vehicle','roster-set-member','roster-set-passenger-slots'].includes(action.kind);
+const emptyRoster = {version:1, passengerSlots:defaultPassengerSlots, vehicles:[], members:[], cargo:[], receipts:[]};
+export const isRosterAction = action => ['roster-add-vehicle','roster-rename-vehicle','roster-remove-vehicle',
+  'roster-set-member','roster-set-passenger-slots','roster-set-cargo'].includes(action.kind);
 
 function memberOf(heroId, mode, vehicleId) {
   if (mode === 'foot' || mode === 'unassigned') return {heroId,mode};
@@ -20,6 +21,13 @@ function readChange(action) {
       return isCrowsVehicleType(action.vehicleType) && label.length <= 80
         ? [action.kind, action.vehicleType, label] : null;
     }
+    case 'roster-rename-vehicle': {
+      const label = typeof action.label === 'string' ? action.label.trim() : null;
+      return isId(action.vehicleId) && label !== null && label.length <= 80
+        ? [action.kind, action.vehicleId, label] : null;
+    }
+    case 'roster-remove-vehicle':
+      return isId(action.vehicleId) ? [action.kind, action.vehicleId] : null;
     case 'roster-set-member': {
       if (typeof action.heroId !== 'string') return null;
       if (action.mode === null) return [action.kind, action.heroId, null];
@@ -28,13 +36,38 @@ function readChange(action) {
     }
     case 'roster-set-passenger-slots':
       return costIsValid(action.passengerSlots) ? [action.kind, action.passengerSlots] : null;
+    case 'roster-set-cargo':
+      if (!isId(action.entryId)) return null;
+      if (action.vehicleId === null) return [action.kind, action.entryId, null];
+      return validCargo(action) ? [action.kind, action.entryId, action.vehicleId,
+        action.quantity, action.stackSize, action.slotsPerStack] : null;
     default:
       return null;
   }
 }
 
-function vehicleCapacity(vehicle, members, passengerSlots) {
-  const capacity = passengerCapacity(crowsVehicleCatalog[vehicle.type].slots, vehicle.cargoSlots, passengerSlots);
+function validCargo(row) {
+  return isId(row?.entryId) && isId(row.vehicleId) && costIsValid(row.quantity) &&
+    costIsValid(row.stackSize) && costIsValid(row.slotsPerStack);
+}
+
+function cargoWeight(vehicle, cargo, inventory) {
+  if (vehicle.cargoSlots === undefined) return undefined;
+  let total = BigInt(vehicle.cargoSlots);
+  for (const load of cargo ?? []) {
+    if (load.vehicleId !== vehicle.id) continue;
+    const stock = inventory?.entries.find(row => row.id === load.entryId)?.quantity ?? 0;
+    const count = BigInt(Math.min(load.quantity, stock));
+    const stack = BigInt(load.stackSize);
+    total += ((count + stack - 1n) / stack) * BigInt(load.slotsPerStack);
+  }
+  return Number(total > BigInt(Number.MAX_SAFE_INTEGER) ? BigInt(Number.MAX_SAFE_INTEGER) : total);
+}
+
+function vehicleCapacity(vehicle, roster, inventory) {
+  const capacity = passengerCapacity(crowsVehicleCatalog[vehicle.type].slots,
+    cargoWeight(vehicle, roster.cargo, inventory), roster.passengerSlots);
+  const members = roster.members;
   const aboard = members.filter(member => member.vehicleId === vehicle.id);
   const passengers = aboard.filter(member => member.mode === 'passenger').length;
   return {places:capacity?.places, passengers, cargoFits:capacity?.cargoFits,
@@ -79,16 +112,26 @@ export function readStoredRoster(value, cards) {
     seen.add(receipt.id);
     return {id:receipt.id, actor:receipt.actor, change:receipt.change};
   });
-  return {version:1, passengerSlots:value.passengerSlots ?? defaultPassengerSlots, vehicles, members, receipts};
+  if (value.cargo !== undefined && !Array.isArray(value.cargo)) throw new Error('Invalid saved roster cargo');
+  const cargoIds = new Set();
+  const cargo = (value.cargo ?? []).map(row => {
+    if (!validCargo(row) || !ids.has(row.vehicleId) || cargoIds.has(row.entryId)) throw new Error('Invalid saved cargo allocation');
+    cargoIds.add(row.entryId);
+    return {entryId:row.entryId,vehicleId:row.vehicleId,quantity:row.quantity,stackSize:row.stackSize,slotsPerStack:row.slotsPerStack};
+  });
+  return {version:1, passengerSlots:value.passengerSlots ?? defaultPassengerSlots, vehicles, members, cargo, receipts};
 }
 
-export function applyRosterAction(roster = emptyRoster, action, actor, cards, canManage, revision) {
+export function applyRosterAction(roster = emptyRoster, action, actor, cards, canManage, revision, inventory) {
   const change = readChange(action);
   if (!change) return null;
   const [kind, target, mode, vehicleId] = change;
   const master = actor === 'master';
+  const cargoEntry = kind === 'roster-set-cargo' ? inventory?.entries.find(row => row.id === target) : undefined;
   if (kind === 'roster-set-member') {
     if (!cards.some(card => card.id === target) || !canManage(target)) return null;
+  } else if (kind === 'roster-set-cargo') {
+    if (!cargoEntry || !canManage(cargoEntry.holder)) return null;
   } else if (!master) return null;
   const encoded = JSON.stringify(change);
   const previous = roster.receipts.find(receipt => receipt.id === action.requestId);
@@ -100,13 +143,35 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
     if (roster.vehicles.some(vehicle => vehicle.id === action.requestId)) return null;
     return {...next, vehicles:[...roster.vehicles,{id:action.requestId,type:target,label:mode,cargoSlots:0}]};
   }
+  if (kind === 'roster-rename-vehicle' || kind === 'roster-remove-vehicle') {
+    if (!roster.vehicles.some(vehicle => vehicle.id === target)) return null;
+    if (kind === 'roster-rename-vehicle') {
+      return {...next,vehicles:roster.vehicles.map(vehicle => vehicle.id === target ? {...vehicle,label:mode} : vehicle)};
+    }
+    return {...next,vehicles:roster.vehicles.filter(vehicle => vehicle.id !== target),
+      members:roster.members.map(member => member.vehicleId === target ? {heroId:member.heroId,mode:'unassigned'} : member),
+      cargo:(roster.cargo ?? []).filter(load => load.vehicleId !== target)};
+  }
   if (kind === 'roster-set-passenger-slots') {
     for (const vehicle of roster.vehicles) {
-      const before = vehicleCapacity(vehicle, roster.members, roster.passengerSlots);
-      const after = vehicleCapacity(vehicle, roster.members, target);
+      const before = vehicleCapacity(vehicle, roster, inventory);
+      const after = vehicleCapacity(vehicle, {...roster,passengerSlots:target}, inventory);
       if (after.places !== undefined && after.passengers > after.places && after.places < before.places) return null;
     }
     return {...next, passengerSlots:target};
+  }
+  if (kind === 'roster-set-cargo') {
+    const cargo = (roster.cargo ?? []).filter(row => row.entryId !== target);
+    if (mode === null) return {...next,cargo};
+    const vehicle = roster.vehicles.find(row => row.id === mode);
+    const {quantity,stackSize,slotsPerStack} = action;
+    if (!vehicle || quantity > cargoEntry.quantity) return null;
+    cargo.push({entryId:target,vehicleId:mode,quantity,stackSize,slotsPerStack});
+    const before = cargoWeight(vehicle, roster.cargo, inventory);
+    const after = cargoWeight(vehicle, cargo, inventory);
+    const state = vehicleCapacity(vehicle, {...roster,cargo}, inventory);
+    if (after === undefined || (after > before && (!state.cargoFits || state.passengers > state.places))) return null;
+    return {...next,cargo};
   }
   const current = roster.members.find(member => member.heroId === target);
   const members = roster.members.filter(member => member !== current);
@@ -115,23 +180,28 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   if (member.vehicleId && (current?.vehicleId !== vehicleId || current.mode !== mode)) {
     const vehicle = roster.vehicles.find(entry => entry.id === vehicleId);
     if (!vehicle) return null;
-    const capacity = vehicleCapacity(vehicle, members, roster.passengerSlots);
+    const capacity = vehicleCapacity(vehicle, {...roster,members}, inventory);
     if (mode === 'driver' && capacity.driverOccupied) return null;
     if (mode === 'passenger' && (!capacity.cargoFits || capacity.places === undefined || capacity.passengers >= capacity.places)) return null;
   }
   return {...next,members:[...members,member]};
 }
 
-export function rosterView(roster = emptyRoster, cards, master = false) {
+export function rosterView(roster = emptyRoster, cards, master = false, inventory) {
   const allowed = new Set(cards.map(card => card.id));
+  const stock = (inventory?.entries ?? []).filter(row => (master || row.holder === 'shared' || allowed.has(row.holder)) &&
+    (row.quantity > 0 || (roster.cargo ?? []).some(load => load.entryId === row.id)));
+  const readableStock = new Set(stock.map(row => row.id));
   return {
     ...(master && {passengerSlots:roster.passengerSlots}),
     members:roster.members.filter(member => allowed.has(member.heroId)),
+    cargoStock:stock.map(({id,name,quantity})=>({id,name,quantity})),
+    cargo:(roster.cargo ?? []).filter(load => readableStock.has(load.entryId)),
     vehicles:roster.vehicles.map(vehicle => {
-      const capacity = vehicleCapacity(vehicle, roster.members, roster.passengerSlots);
+      const capacity = vehicleCapacity(vehicle, roster, inventory);
       return {id:vehicle.id,type:vehicle.type,label:vehicle.label,driverOccupied:capacity.driverOccupied,
         ...(capacity.places !== undefined && {freeSeats:Math.max(0,capacity.places-capacity.passengers)}),
-        ...(master && {cargoSlots:vehicle.cargoSlots,passengers:capacity.passengers})};
+        ...(master && {cargoSlots:cargoWeight(vehicle, roster.cargo, inventory),passengers:capacity.passengers})};
     })
   };
 }

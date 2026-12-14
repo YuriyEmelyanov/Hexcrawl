@@ -93,6 +93,28 @@ try {
   await panel(master).getByRole('alert').filter({hasText:'Изменение не принято'}).waitFor();
   await panel(master).getByText(/Каноэ · Свободных мест 0/).waitFor();
   assert.ok(await second.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  const moved = (await iva.inputValue()).startsWith('passenger:') ? 'Ива' : 'Рен';
+  await selectMove(master,moved,'Пешком');
+  await panel(master).getByText(/Каноэ · Свободных мест 1/).waitFor();
+  await tab(first,'characters');
+  await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
+  const personal = first.locator('[data-inventory-holder]:not([data-inventory-holder="shared"])');
+  await personal.getByRole('button',{name:'Добавить',exact:true}).click();
+  const add=personal.locator('[data-inventory-action="inventory-add"]');
+  await add.getByRole('textbox').fill('Грузовой паёк');
+  await add.getByRole('spinbutton').fill('6');
+  await add.getByRole('button',{name:'Сохранить',exact:true}).click();
+  const ration=personal.locator('[data-inventory-entry]').filter({hasText:'Грузовой паёк'});
+  await ration.getByText('6',{exact:true}).waitFor();
+  await tab(first,'hexcrawl');
+  await panel(first).getByText('Груз',{exact:true}).click();
+  const cargo=panel(first).locator('[data-vtt-roster-cargo]');
+  await cargo.getByRole('combobox',{name:'Транспорт для груза'}).selectOption({label:'Каноэ'});
+  await cargo.getByRole('spinbutton',{name:'В стопке'}).fill('2');
+  await cargo.getByRole('spinbutton',{name:'Слотов на стопку'}).fill('3');
+  await cargo.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await panel(master).getByText(/Каноэ · Свободных мест 0 · Груз 9/).waitFor();
+  assert.equal(await panel(second).getByText(/Грузовой паёк/).count(),0);
 
   const dir=process.env.VTT_ROSTER_EVIDENCE;
   if (dir) {
@@ -113,14 +135,23 @@ try {
   const game=await readFile(await download.path());
   const backup=JSON.parse(game).vttMaster.snapshot.recovery.roster;
   assert.equal(backup.passengerSlots,10);
-  assert.equal(backup.members.filter(member=>member.mode==='passenger').length,2);
+  assert.equal(backup.members.filter(member=>member.mode==='passenger').length,1);
+  assert.equal(backup.cargo[0].quantity,6);
   await restored.goto(origin);
   await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
   await restored.locator('input[type=file]').first().setInputFiles({name:'roster-game.json',mimeType:'application/json',buffer:game});
   await tab(restored,'hexcrawl');
   await toggle(restored).click();
   await panel(restored).getByText(/(Каноэ · Свободных мест|Canoe · Seats available) 0/).waitFor();
-  console.log('Crows roster: two independent players, one last seat, rejected cost change, mobile and clean recovery.');
+  await tab(first,'characters');
+  await ration.getByRole('button',{name:'Списать',exact:true}).click();
+  const spending=personal.locator('[data-inventory-action="inventory-spend"]');
+  await spending.getByRole('spinbutton').fill('6');
+  await spending.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await tab(master,'hexcrawl');
+  if (await panel(master).isHidden()) await toggle(master).click();
+  await panel(master).getByText(/Каноэ · Свободных мест 1 · Груз 0/).waitFor();
+  console.log('Crows roster: one last seat, cargo rights, load derived from inventory, and clean recovery.');
 } catch (error) {
   for (const page of pages.filter(page=>!page.isClosed())) {
     console.error(await panel(page).allTextContents());

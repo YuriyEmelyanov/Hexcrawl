@@ -62,7 +62,7 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;
   return {...view, player:{id:player.id, name:player.name},
-    ...(room.state.mapMode === 'crows' && {roster:rosterView(room.roster, cards)}),
+    ...(room.state.mapMode === 'crows' && {roster:rosterView(room.roster, cards, false, room.inventory)}),
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
     inventory:inventoryRows(room.inventory, cards, room.referenceLibrary),
     inventoryRecipients:inventoryRecipients(room, player.id),

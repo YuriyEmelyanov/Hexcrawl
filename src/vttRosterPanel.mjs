@@ -3,11 +3,95 @@ import {crowsVehicleCatalog} from './crowsTransport.ts';
 const labels = {
   ru:{roster:'Состав', foot:'Пешком', unassigned:'Без назначения', outside:'Вне вылазки', driver:'Управлять', passenger:'Пассажир',
     seats:'Свободных мест', unknown:'Места неизвестны', cost:'Слотов на пассажира', save:'Сохранить', add:'Добавить транспорт',
-    settings:'Транспорт', failed:'Изменение не принято. Проверьте текущий состав и наличие места.'},
+    settings:'Транспорт', failed:'Изменение не принято. Проверьте текущий состав и наличие места.',
+    cargo:'Груз', stock:'Запас', cargoVehicle:'Транспорт для груза', unload:'Вне транспорта',
+    quantity:'Количество', stack:'В стопке', stackSlots:'Слотов на стопку', slots:'сл.',
+    name:'Название транспорта', rename:'Переименовать', remove:'Убрать из вылазки'},
   en:{roster:'Party', foot:'On foot', unassigned:'Unassigned', outside:'Outside party', driver:'Drive', passenger:'Passenger',
     seats:'Seats available', unknown:'Seats unavailable for calculation', cost:'Slots per passenger', save:'Save', add:'Add vehicle',
-    settings:'Vehicles', failed:'Change rejected. Check the current party and available seats.'}
+    settings:'Vehicles', failed:'Change rejected. Check the current party and available seats.',
+    cargo:'Cargo', stock:'Stock', cargoVehicle:'Cargo vehicle', unload:'Outside vehicle',
+    quantity:'Quantity', stack:'Units per stack', stackSlots:'Slots per stack', slots:'slots',
+    name:'Vehicle name', rename:'Rename', remove:'Remove from party'}
 };
+
+function vehicleEditor(vehicle,t,disabled,submit) {
+  const form = document.createElement('form');
+  form.className = 'controls';
+  const name = document.createElement('input');
+  name.setAttribute('aria-label',t.name);
+  name.maxLength = 80;
+  name.value = vehicle.label;
+  name.disabled = disabled;
+  const rename = document.createElement('button');
+  rename.type = 'submit';
+  rename.disabled = disabled;
+  rename.textContent = t.rename;
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'secondary';
+  remove.disabled = disabled;
+  remove.textContent = t.remove;
+  remove.onclick = () => void submit({kind:'roster-remove-vehicle',vehicleId:vehicle.id});
+  form.onsubmit = event => {
+    event.preventDefault();
+    void submit({kind:'roster-rename-vehicle',vehicleId:vehicle.id,label:name.value});
+  };
+  form.append(name,rename,remove);
+  return form;
+}
+
+function cargoForm(t,roster,vehicleName,disabled,submit) {
+  const form = document.createElement('form');
+  form.className = 'controls';
+  form.dataset.vttRosterCargo = '';
+  const stock = document.createElement('select');
+  const vehicle = document.createElement('select');
+  const quantity = document.createElement('input');
+  const stack = document.createElement('input');
+  const slots = document.createElement('input');
+  const save = document.createElement('button');
+  function labeled(text,control) {
+    const label = document.createElement('label');
+    label.append(text,control);
+    control.setAttribute('aria-label',text);
+    control.disabled = disabled;
+    return label;
+  }
+  for (const input of [quantity,stack,slots]) {
+    input.type = 'number';
+    input.min = '1';
+    input.step = '1';
+    input.required = true;
+  }
+  stock.append(...roster.cargoStock.map(entry => new Option(entry.name + ' · ' + entry.quantity,entry.id)));
+  vehicle.append(new Option(t.unload,''),...roster.vehicles.map(entry => new Option(vehicleName(entry),entry.id)));
+  save.type = 'submit';
+  save.disabled = disabled;
+  save.textContent = t.save;
+  function fill() {
+    const entry = roster.cargoStock.find(row => row.id === stock.value);
+    const load = roster.cargo.find(row => row.entryId === stock.value);
+    vehicle.value = load?.vehicleId ?? '';
+    quantity.value = String(Math.max(1,Math.min(load?.quantity ?? entry.quantity,entry.quantity)));
+    stack.value = String(load?.stackSize ?? 1);
+    slots.value = load ? String(load.slotsPerStack) : '';
+  }
+  form.append(labeled(t.stock,stock),labeled(t.cargoVehicle,vehicle),labeled(t.quantity,quantity),
+    labeled(t.stack,stack),labeled(t.stackSlots,slots),save);
+  const syncFields = () => {for (const input of [quantity,stack,slots]) input.disabled = disabled || !vehicle.value;};
+  vehicle.onchange = syncFields;
+  stock.onchange = () => {fill();syncFields();};
+  form.onsubmit = event => {
+    event.preventDefault();
+    const base = {kind:'roster-set-cargo',entryId:stock.value,vehicleId:vehicle.value||null};
+    void submit(vehicle.value ? {...base,quantity:quantity.valueAsNumber,stackSize:stack.valueAsNumber,
+      slotsPerStack:slots.valueAsNumber} : base);
+  };
+  fill();
+  syncFields();
+  return form;
+}
 
 export function createRosterPanel(toggleHost, host, send, language) {
   const t = labels[language] ?? labels.ru;
@@ -31,6 +115,7 @@ export function createRosterPanel(toggleHost, host, send, language) {
   let signature;
   let pending;
   let settingsOpen = false;
+  let cargoOpen = false;
 
   function setOpen(value) {
     open = value;
@@ -112,7 +197,17 @@ export function createRosterPanel(toggleHost, host, send, language) {
     for (const vehicle of roster.vehicles) {
       const info = document.createElement('div');
       info.textContent = vehicleName(vehicle)+' · '+(vehicle.freeSeats === undefined ? t.unknown : t.seats+' '+vehicle.freeSeats);
+      if (vehicle.cargoSlots !== undefined) info.textContent += ' · '+t.cargo+' '+vehicle.cargoSlots+' '+t.slots;
       fields.append(info);
+    }
+    if (roster.vehicles.length && roster.cargoStock.length) {
+      const settings = document.createElement('details');
+      settings.open = cargoOpen;
+      settings.ontoggle = () => {cargoOpen = settings.open;};
+      const heading = document.createElement('summary');
+      heading.textContent = t.cargo;
+      settings.append(heading,cargoForm(t,roster,vehicleName,isBusy,submit));
+      fields.append(settings);
     }
     if (roster.passengerSlots === undefined) return;
     const settings = document.createElement('details');
@@ -155,6 +250,13 @@ export function createRosterPanel(toggleHost, host, send, language) {
       void submit({kind:'roster-add-vehicle',vehicleType:types.value});
     };
     settings.append(heading,costForm,vehicleForm);
+    for (const vehicle of roster.vehicles) {
+      const group = document.createElement('fieldset');
+      const name = document.createElement('legend');
+      name.textContent = vehicleName(vehicle);
+      group.append(name,vehicleEditor(vehicle,t,isBusy,submit));
+      settings.append(group);
+    }
     fields.append(settings);
   }
 

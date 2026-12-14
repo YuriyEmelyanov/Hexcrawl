@@ -432,7 +432,7 @@ export function roomView(room, master, linkOrigin, playerId) {
       ...(room.routeHistoryPartial && {
       routeHistoryPartial:true, routeKnownThrough:lastKnownRouteOrder(room.routeJournal)
     }),
-      heroCards:room.heroCards ?? [], ...(state.mapMode === 'crows' && {roster:rosterView(room.roster, room.heroCards ?? [], true)}),
+      heroCards:room.heroCards ?? [], ...(state.mapMode === 'crows' && {roster:rosterView(room.roster, room.heroCards ?? [], true, room.inventory)}),
       ...(room.inventory && {inventory:inventoryRows(room.inventory, undefined, room.referenceLibrary)}), ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}), ...masterHeroAccess(room.heroAccess), ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room, {master:true})), marks: room.marks, routes: room.routes,
@@ -964,7 +964,8 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const player = master ? undefined : await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
     if (!master && !player) return null;
     const roster = applyRosterAction(room.roster, action, master ? 'master' : player.id, room.heroCards ?? [],
-      heroId => master || controlsHero(room.heroAccess, heroId, player.id), room.state.revision);
+      holder => master || (action.kind === 'roster-set-cargo' && holder === 'shared') ||
+        controlsHero(room.heroAccess, holder, player.id), room.state.revision, room.inventory);
     if (!roster) return null;
     return roster === room.roster ? room : {...room,roster,state:nextPlaybackRevision(room.state)};
   }
