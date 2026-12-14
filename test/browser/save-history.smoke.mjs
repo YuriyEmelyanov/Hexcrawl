@@ -177,13 +177,23 @@ try {
  assert.equal(await namesSection.evaluate(el=>el.parentElement.lastElementChild===el),true,'find object follows info and notes');
  // Owner correction01.11: mode toggle must preserve existing information-row geometry.
  const rowGeometry=()=>info.evaluate(el=>{const top=el.getBoundingClientRect().top;return [...el.children].filter(x=>x.matches('p,.direct-line')).map(x=>{const r=x.getBoundingClientRect();return {top:r.top-top,height:r.height};});});
- for(const width of [1500,390]) {
+ for(const width of [1500,390,320]) {
   await page.setViewportSize({width,height:1100});
   const before=await rowGeometry();await ensureEdit();const after=await rowGeometry();
   assert.deepEqual(after,before,'edit/view row spacing must match at '+width);
+  const discovery = info.locator('[data-poi-discovery] select').first();
+  const fits = await discovery.evaluate(select => {
+   const style = getComputedStyle(select);
+   const canvas = document.createElement('canvas').getContext('2d');
+   canvas.font = style.font;
+   const available = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
+   return [...select.options].every(option => canvas.measureText(option.textContent).width <= available);
+  });
+  assert.equal(fits,true,'discovery option labels fit at '+width);
   assert.equal(await info.locator('[data-name-reroll]').count(),0,'legacy kingdom owners cannot reroll names through Classic controls');
   await button('Готово').click();
  }
+ await page.setViewportSize({width:390,height:1100});
  await ensureEdit();assert.equal(await info.locator('.direct-mode').count(),1);
  assert.equal(await info.locator('.direct-value').count()>0,true);
  // Inline text follows the owner's compact row layout; standalone mode control stays44px.
