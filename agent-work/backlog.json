@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T23:00:48Z",
+  "updated_at": "2026-12-14T23:05:46Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -14912,7 +14912,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-14T23:05:46Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -14963,7 +14963,7 @@
         "A04.3/10 · Оба канала и норматив на физическом iPhone"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию и воспроизводимый сценарий для A04.3 по методике 2.0-A3. Разорвать именно канал WebRTC. Между 50-м и 60-м действием удержать разрыв 30 с. Проверить догрузку за 10 с и завершить последовательность, включая чат, время и вещи.",
+      "next_step": "Повторить после 50-й команды с обрывом нативного канала на 30 с. Сопоставить разрешённые поля и ID пропущенных событий после восстановления в пяти профилях.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -14975,6 +14975,26 @@
             "gain": 3.6
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261214T230106Z-business_analyst-HX-BL-183-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261214T230106Z-business_analyst-HX-BL-183.json",
+      "spec_ref": "agent-work/specs/HX-BL-183-reconnect-with-state-catchup-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_environment",
+        "ref": "agent-work/handoffs/20261214T230106Z-business_analyst-HX-BL-183-business_analyst.json",
+        "condition": "Настоящий RTC с ICE и доступ к двум целевым сетям. В локальном сценарии с имитированным каналом контроль прошёл."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-183-reconnect-with-state-catchup-F1.0.md",
+          "agent-work/evidence/HX-BL-183/20261214T230106Z-business_analyst-HX-BL-183/baseline.json",
+          "agent-work/results/20261214T230106Z-business_analyst-HX-BL-183.json"
+        ]
       }
     },
     {
