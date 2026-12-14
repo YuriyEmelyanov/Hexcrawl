@@ -1,9 +1,9 @@
 {
-  "model": "2.0-A3",
+  "model": "2.0-A3-B3",
   "cutoff": "2026-12-14",
   "release_by_block": {
     "A": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-    "B": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
+    "B": "855be0249ccd3ee8dac2ec02a751e285287736a5",
     "C": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
     "D": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
     "E": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75"
@@ -1618,28 +1618,34 @@
       "fact": "B01.1/REG-05",
       "condition": "Старт и рост в открытом море",
       "weight": 0.078260869565,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-192",
+      "evidence": "доработка · B01.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B01.1",
       "fact": "B01.1/REG-06",
       "condition": "От берега до следующего острова",
       "weight": 0.060869565217,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-192",
+      "evidence": "контроль · B01.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B01.1",
       "fact": "B01.1/REG-07a",
       "condition": "Сохранность границы и различение воды — выбор озера",
       "weight": 0.017391304348,
-      "value": null
+      "value": 1,
+      "evidence": "S01-C01 · seed 42, озеро −3/3 и 34→60, CI415 (точная граница)"
     },
     {
       "id": "B01.1",
       "fact": "B01.1/REG-07b",
       "condition": "Сохранность границы и различение воды — граница после чтения",
       "weight": 0.017391304348,
-      "value": null
+      "value": 1,
+      "evidence": "S01-C01 · seed 42, озеро −3/3 и 34→60, CI415 (точная граница)"
     },
     {
       "id": "B01.2",
@@ -1668,14 +1674,17 @@
       "fact": "B01.2/RIV-003a",
       "condition": "Рельеф и течение — спуск",
       "weight": 0.056818181818,
-      "value": null
+      "value": 1,
+      "evidence": "world.mjs · seed 57, река 1, уровни 3→2→1"
     },
     {
       "id": "B01.2",
       "fact": "B01.2/RIV-003b",
       "condition": "Рельеф и течение — долина",
       "weight": 0.056818181818,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-193",
+      "evidence": "доработка · B01.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B01.2",
@@ -1707,7 +1716,8 @@
       "fact": "B01.2/RIV-006",
       "condition": "Геометрия слияния",
       "weight": 0.045454545455,
-      "value": null
+      "value": 1,
+      "evidence": "CI244 · общие узлы слияния + b.tap T103 T105 T106"
     },
     {
       "id": "B01.2",
@@ -1760,7 +1770,9 @@
       "fact": "B01.2/RIV-011",
       "condition": "Соединение заданных участков",
       "weight": 0.022727272727,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-193",
+      "evidence": "контроль · B01.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B01.2",
@@ -1877,42 +1889,49 @@
       "fact": "B01.3/WAT-01",
       "condition": "Открытое море и внутреннее озеро различаются",
       "weight": 0.285714285714,
-      "value": null
+      "value": 1,
+      "evidence": "CI309–310 · выбор замкнутого озера и открытого моря"
     },
     {
       "id": "B01.3",
       "fact": "B01.3/WAT-02a",
       "condition": "Построение островов — ручной остров",
       "weight": 0.053571428572,
-      "value": null
+      "value": 1,
+      "evidence": "S01-C03 · 61 клетка и 5 открытий + CI306–311, UI531,536"
     },
     {
       "id": "B01.3",
       "fact": "B01.3/WAT-02b",
       "condition": "Построение островов — остров в озере",
       "weight": 0.053571428571,
-      "value": null
+      "value": 1,
+      "evidence": "CI468 · Великое озеро"
     },
     {
       "id": "B01.3",
       "fact": "B01.3/WAT-02c",
       "condition": "Построение островов — остров у берега",
       "weight": 0.053571428572,
-      "value": null
+      "value": 1,
+      "evidence": "CI191 · прибрежные острова"
     },
     {
       "id": "B01.3",
       "fact": "B01.3/WAT-02d",
       "condition": "Построение островов — архипелаг",
       "weight": 0.053571428571,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-192",
+      "evidence": "контроль · B01.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B01.3",
       "fact": "B01.3/WAT-04",
       "condition": "У озера цельный берег, соседние части соединены, внутренний остров остаётся сушей",
       "weight": 0.214285714286,
-      "value": null
+      "value": 1,
+      "evidence": "CI261,307,468 · контур, общая сторона и остров"
     },
     {
       "id": "B01.3",
@@ -1932,7 +1951,8 @@
       "fact": "B01.3/WAT-06",
       "condition": "При сохранении и открытии сохраняются озёра, море, острова и проливы",
       "weight": 0.142857142857,
-      "value": null
+      "value": 1,
+      "evidence": "S01-C03 · 61 клетка и 5 открытий + CI306–311, UI531,536"
     },
     {
       "id": "B01.4",
@@ -1965,7 +1985,8 @@
       "fact": "B01.4/PATH-03",
       "condition": "Путь продолжается в соседний регион",
       "weight": 0.149425287357,
-      "value": null
+      "value": 1,
+      "evidence": "world.mjs · 204 участка через границу"
     },
     {
       "id": "B01.4",
@@ -1998,7 +2019,8 @@
       "fact": "B01.4/PATH-06",
       "condition": "Пересечение реки получает переход",
       "weight": 0.149425287356,
-      "value": null
+      "value": 1,
+      "evidence": "world.mjs · совпали 298 геометрических пересечений и переходов"
     },
     {
       "id": "B01.4",
@@ -2031,35 +2053,41 @@
       "fact": "B01.4/PATH-09",
       "condition": "Продолжение идёт от прежнего конца без лишнего зигзага",
       "weight": 0.080459770115,
-      "value": null
+      "value": 1,
+      "evidence": "CI552–555 · прежний конец и запрет внешнего среза"
     },
     {
       "id": "B01.5",
       "fact": "B01.5/BIO-01",
       "condition": "Генератор учитывает соседние биомы при выборе следующего",
       "weight": 0.375,
-      "value": null
+      "value": 1,
+      "evidence": "src/regionBiome.ts 168–195,242–251 + CI334"
     },
     {
       "id": "B01.5",
       "fact": "B01.5/BIO-02",
       "condition": "Биом соответствует рельефу региона.",
       "weight": 0.25,
-      "value": null
+      "value": 1,
+      "evidence": "world.mjs 240/240 + src/regionBiome.ts 165,245"
     },
     {
       "id": "B01.5",
       "fact": "B01.5/BIO-03",
       "condition": "Автоматический выбор биома учитывает освоенность региона.",
       "weight": 0.1875,
-      "value": null
+      "value": 1,
+      "evidence": "world.mjs 240/240 + src/regionBiome.ts 165,245"
     },
     {
       "id": "B01.5",
       "fact": "B01.5/BIO-05",
-      "condition": "Сочетание биомов и рельефа на карте в целом правдоподобно.",
+      "condition": "На 20 заранее выбранных картах по 12 регионов принять не менее 18 с разбором высот и соседств. Ниже порога доля принятых / 18.",
       "weight": 0.1875,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-194",
+      "evidence": "контроль · B01.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.1",
@@ -2099,49 +2127,59 @@
       "fact": "B02.1/4",
       "condition": "Расширить мир цепью из десяти регионов",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "growth.mjs · seed 1–3 по 10 регионов, последний ход с запада"
     },
     {
       "id": "B02.1",
       "fact": "B02.1/5",
       "condition": "Вернуться к старой точке после роста в противоположную сторону",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "growth.mjs · seed 1–3 по 10 регионов, последний ход с запада"
     },
     {
       "id": "B02.2",
       "fact": "B02.2/1",
       "condition": "Два региона получают общую границу без спорной принадлежности",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "growth.mjs · соседство по стороне и уникальность клеток"
     },
     {
       "id": "B02.2",
       "fact": "B02.2/2",
       "condition": "Замкнуть промежуток между тремя регионами",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-195",
+      "evidence": "контроль · B02.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.2",
       "fact": "B02.2/3",
       "condition": "Согласовать два участка общей границы с разной высотой",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-195",
+      "evidence": "контроль · B02.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.2",
       "fact": "B02.2/4",
       "condition": "Сшить авторский и сгенерированный фрагменты",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-195",
+      "evidence": "контроль · B02.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.2",
       "fact": "B02.2/5",
       "condition": "При несовместимых ограничениях назвать конфликт и сохранить исходные области",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "CI278,280,282,292 · конфликт границы, отказ до записи"
     },
     {
       "id": "B02.3",
@@ -2159,28 +2197,35 @@
       "fact": "B02.3/2",
       "condition": "Вернуться на родительскую сетку с тем же центром",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-196",
+      "evidence": "контроль · B02.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.3",
       "fact": "B02.3/3",
       "condition": "Сопоставить одну клетку на двух уровнях",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "src/oneMile.ts 36–94 + CI603,608 · связь локальной ячейки с источником"
     },
     {
       "id": "B02.3",
       "fact": "B02.3/4",
       "condition": "Детализировать часть области независимо от соседей",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-196",
+      "evidence": "контроль · B02.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.3",
       "fact": "B02.3/5",
       "condition": "Проследить путь от 60 до 1 мили через промежуточный уровень",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-196",
+      "evidence": "доработка · B02.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.4",
@@ -2198,14 +2243,18 @@
       "fact": "B02.4/2",
       "condition": "Дорога соединяет те же места",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-196",
+      "evidence": "контроль · B02.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.4",
       "fact": "B02.4/3",
       "condition": "Переправа остаётся на той же реке",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-196",
+      "evidence": "контроль · B02.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.4",
@@ -2223,7 +2272,9 @@
       "fact": "B02.4/5",
       "condition": "Правка описания на одном уровне видна на другом",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-196",
+      "evidence": "контроль · B02.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B02.5",
@@ -2241,7 +2292,8 @@
       "fact": "B02.5/2",
       "condition": "При смене seed меняется содержимое карты без учёта служебных данных",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "growth.mjs · 30 разных списков клеток"
     },
     {
       "id": "B02.5",
@@ -2303,42 +2355,52 @@
       "fact": "B03.1/3",
       "condition": "Имя территории возникает без ввода",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "growth.mjs · region:1.ru и продолжение из пустого мира"
     },
     {
       "id": "B03.1",
       "fact": "B03.1/4",
       "condition": "Нулевая подготовка стартовой ситуации с выбором",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-197",
+      "evidence": "доработка · B03.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.1",
       "fact": "B03.1/5",
       "condition": "Можно продолжить без ручного задания справочников",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "growth.mjs · region:1.ru и продолжение из пустого мира"
     },
     {
       "id": "B03.2",
       "fact": "B03.2/1",
       "condition": "Установить свойство всего мира",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-198",
+      "evidence": "доработка · B03.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.2",
       "fact": "B03.2/2",
       "condition": "Переопределить для континента",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-198",
+      "evidence": "доработка · B03.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.2",
       "fact": "B03.2/3",
       "condition": "Переопределить для региона",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-198",
+      "evidence": "доработка · B03.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.2",
@@ -2356,77 +2418,99 @@
       "fact": "B03.2/5",
       "condition": "Снять исключение и вернуться к наследуемому значению",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-198",
+      "evidence": "доработка · B03.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-25",
       "condition": "Закрепить выбранный POI внутри области переброса — тот же тип, адрес и имя",
       "weight": 0.3,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-26a",
       "condition": "Закрепить выбранный путь (0,75) или русло (0,75) — сохранить геометрию при перестроении окружения / путь",
       "weight": 0.15,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-26b",
       "condition": "Закрепить выбранный путь (0,75) или русло (0,75) — сохранить геометрию при перестроении окружения / русло",
       "weight": 0.15,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-27a",
       "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / POI",
       "weight": 0.04,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-27b",
       "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / пути",
       "weight": 0.04,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-27c",
       "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / реки",
       "weight": 0.04,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-27d",
       "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / местность",
       "weight": 0.04,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-27e",
       "condition": "Закрепить целый слой внутри региона — POI, пути, реки, местность, названия — по 0,2 / названия",
       "weight": 0.04,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-28",
       "condition": "Снять защиту — объект снова участвует в перебросе",
       "weight": 0.1,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.3",
       "fact": "B03.3/RER-29",
       "condition": "Сохранить карту и открыть снова — заданное закрепление действует при следующем перебросе",
       "weight": 0.1,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-199",
+      "evidence": "доработка · B03.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
@@ -2445,7 +2529,8 @@
       "fact": "B03.4/EDIT-02",
       "condition": "Повторно открыть карту после смены и сброса биома",
       "weight": 0.026315789473,
-      "value": null
+      "value": 1,
+      "evidence": "EDIT-02/04/30 · score/assessments/2026-12-06-S03-C01-L1.json + CI196,421,481, UI537"
     },
     {
       "id": "B03.4",
@@ -2463,14 +2548,16 @@
       "fact": "B03.4/EDIT-04",
       "condition": "Загрузить карту после каждого изменения обычной точки интереса",
       "weight": 0.026315789473,
-      "value": null
+      "value": 1,
+      "evidence": "EDIT-02/04/30 · score/assessments/2026-12-06-S03-C01-L1.json + CI196,421,481, UI537"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/EDIT-05",
       "condition": "Превратить сушу в озеро и обратно, проверить сохранение",
       "weight": 0.026315789474,
-      "value": null
+      "value": 1,
+      "evidence": "CI342 + UI531 · суша → озеро → суша"
     },
     {
       "id": "B03.4",
@@ -2489,7 +2576,8 @@
       "fact": "B03.4/EDIT-30",
       "condition": "Сохранить связность речной сети при правке воды, включая объединение озёр с сохранением существующего стока",
       "weight": 0.013157894737,
-      "value": null
+      "value": 1,
+      "evidence": "EDIT-02/04/30 · score/assessments/2026-12-06-S03-C01-L1.json + CI196,421,481, UI537"
     },
     {
       "id": "B03.4",
@@ -2540,21 +2628,27 @@
       "fact": "B03.4/DEP-03",
       "condition": "Редактор заранее показывает затронутую реку. Переправа удаляется вместе с рекой и возвращается при Undo.",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "контроль · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/DEP-04",
-      "condition": "Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
+      "condition": "Суша → вода. Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "контроль · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/DEP-05",
-      "condition": "Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
+      "condition": "Вода → суша. Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "контроль · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
@@ -2572,14 +2666,17 @@
       "fact": "B03.4/DEP-07",
       "condition": "Точка сохраняет свои данные. Принадлежность точки и секции реки меняется согласованно.",
       "weight": 0.021052631578,
-      "value": null
+      "value": 1,
+      "evidence": "CI277,281,291,409–410 + UI533 · смена владельца"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/DEP-08",
       "condition": "Учитываются затронутые данные, заметки оставшейся территории сохраняются, Undo возвращает удалённое.",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "контроль · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
@@ -2608,7 +2705,9 @@
       "fact": "B03.4/DEP-11",
       "condition": "Изменение базового русла обновляет детализацию, сохраняя данные точки и незатронутые маршруты.",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "контроль · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
@@ -2627,133 +2726,167 @@
       "fact": "B03.4/DEP-13",
       "condition": "До переброса мастер видит затронутую реку. При отказе сохраняются карта и история.",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "контроль · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/DEP-14",
       "condition": "Ручной биом в соседнем регионе сохраняется при перебросе последнего региона.",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "контроль · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/DEP-15",
       "condition": "Сохраняются или согласованно перестраиваются межрегиональные стыки дорог и рек. При неразрешимом конфликте карта сохраняется.",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "контроль · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-01",
       "condition": "Название поселения",
       "weight": 0.012631578947,
-      "value": null
+      "value": 1,
+      "evidence": "S03-C02 · #534 + CI645 + src/App.tsx 14548–14607, Classic"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-02",
       "condition": "Название другого POI",
       "weight": 0.008421052632,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-03",
       "condition": "Название региона",
       "weight": 0.008421052632,
-      "value": null
+      "value": 1,
+      "evidence": "S03-C02 · #534 + CI645 + src/App.tsx 14548–14607, Classic"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-04",
       "condition": "Название реки",
       "weight": 0.008421052631,
-      "value": null
+      "value": 1,
+      "evidence": "S03-C02 · #534 + CI645 + src/App.tsx 14548–14607, Classic"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-05",
       "condition": "Название озера",
       "weight": 0.004210526316,
-      "value": null
+      "value": 1,
+      "evidence": "S03-C02 · #534 + CI645 + src/App.tsx 14548–14607, Classic"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-06",
       "condition": "Наземный POI в том же гексе",
       "weight": 0.025263157895,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-07",
       "condition": "Водный POI в том же гексе",
       "weight": 0.012631578947,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-08",
       "condition": "Содержимое поселения с сохранением типа и дорог",
       "weight": 0.016842105263,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-09",
       "condition": "Другой путь дороги или тропы между прежними пунктами",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-10",
       "condition": "Другое русло с прежними концами и соединениями притоков",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-11",
       "condition": "Вид переправы в выбранном месте",
       "weight": 0.008421052632,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-12a",
       "condition": "Пороги и водопады одной реки, по 0,4 за вид / пороги",
       "weight": 0.004210526315,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-12b",
       "condition": "Пороги и водопады одной реки, по 0,4 за вид / водопады",
       "weight": 0.004210526316,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-13",
       "condition": "Только местность выбранного гекса",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-14",
       "condition": "Только наполнение гекса, включая пустой результат",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-15",
       "condition": "Гекс целиком с сохранением стыков",
       "weight": 0.025263157895,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
@@ -2783,56 +2916,72 @@
       "fact": "B03.4/RER-17",
       "condition": "Любой ранее созданный регион с сохранением соседей",
       "weight": 0.033684210526,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-18",
       "condition": "Наполнение региона внутри прежней границы",
       "weight": 0.025263157895,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-19",
       "condition": "Слой POI",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-20",
       "condition": "Слой дорог и троп",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-21",
       "condition": "Слой рек",
       "weight": 0.021052631579,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-22",
       "condition": "Слой местности",
       "weight": 0.016842105263,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-23",
       "condition": "Слой названий",
       "weight": 0.008421052631,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.4",
       "fact": "B03.4/RER-24",
       "condition": "Вся карта с выбранными настройками",
       "weight": 0.025263157895,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-200",
+      "evidence": "доработка · B03.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B03.5",
@@ -2909,343 +3058,441 @@
       "fact": "B04.1/2",
       "condition": "Архипелаг меняет связность суши",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-201",
+      "evidence": "доработка · B04.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.1",
       "fact": "B04.1/3",
       "condition": "Арктика меняет набор биомов",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-201",
+      "evidence": "доработка · B04.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.1",
       "fact": "B04.1/4",
       "condition": "Большие озёра меняют водную сеть",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-201",
+      "evidence": "доработка · B04.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.1",
       "fact": "B04.1/5",
       "condition": "Запрет рек действует на всём выбранном участке",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-201",
+      "evidence": "доработка · B04.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.2",
       "fact": "B04.2/1",
       "condition": "Антимагическая зона блокирует магию внутри",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.2",
       "fact": "B04.2/2",
       "condition": "Шторм закрывает переправу",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.2",
       "fact": "B04.2/3",
       "condition": "Лёд открывает пеший путь",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.2",
       "fact": "B04.2/4",
       "condition": "Портал создаёт новый переход",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.2",
       "fact": "B04.2/5",
       "condition": "Закрытие портала убирает его из вариантов",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.3",
       "fact": "B04.3/1",
       "condition": "Туман меняет риск потеряться",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.3",
       "fact": "B04.3/2",
       "condition": "Зима меняет расход припасов",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.3",
       "fact": "B04.3/3",
       "condition": "Заражение меняет исход отдыха",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.3",
       "fact": "B04.3/4",
       "condition": "Встречный ветер меняет срок перехода",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.3",
       "fact": "B04.3/5",
       "condition": "Контроль фракции меняет цену переправы",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-202",
+      "evidence": "доработка · B04.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.4",
       "fact": "B04.4/1",
       "condition": "Зима и река дают переход по льду только при совместном условии",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.4",
       "fact": "B04.4/2",
       "condition": "Заражение и убежище меняют доступность отдыха",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.4",
       "fact": "B04.4/3",
       "condition": "Архипелаг и шторм изолируют остров",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.4",
       "fact": "B04.4/4",
       "condition": "Зона без магии и портал подавляют переход",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.4",
       "fact": "B04.4/5",
       "condition": "Голод и блокада меняют снабжение поселения",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.5",
       "fact": "B04.5/1",
       "condition": "Для маршрута меняется лучший путь",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.5",
       "fact": "B04.5/2",
       "condition": "Для лагеря меняется лучшее место",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.5",
       "fact": "B04.5/3",
       "condition": "Меняется выгодный транспорт",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.5",
       "fact": "B04.5/4",
       "condition": "Меняется предпочтительный ресурс при ограниченной вместимости",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B04.5",
       "fact": "B04.5/5",
       "condition": "Меняется лучшее время выхода",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-203",
+      "evidence": "доработка · B04.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.1",
       "fact": "B05.1/1",
       "condition": "Есть первое описание с подхода",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-197",
+      "evidence": "доработка · B05.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.1",
       "fact": "B05.1/2",
       "condition": "Есть видимая деталь для осмотра",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-197",
+      "evidence": "доработка · B05.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.1",
       "fact": "B05.1/3",
       "condition": "Есть признак текущего состояния",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-197",
+      "evidence": "доработка · B05.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.1",
       "fact": "B05.1/4",
       "condition": "Деталь согласована с окружающим биомом",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-197",
+      "evidence": "доработка · B05.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.1",
       "fact": "B05.1/5",
       "condition": "После действия открывается второе описание",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-197",
+      "evidence": "доработка · B05.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.2",
       "fact": "B05.2/1",
       "condition": "У обитателя есть цель",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-204",
+      "evidence": "доработка · B05.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.2",
       "fact": "B05.2/2",
       "condition": "Есть действие прямо сейчас",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-204",
+      "evidence": "доработка · B05.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.2",
       "fact": "B05.2/3",
       "condition": "Есть препятствие",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-204",
+      "evidence": "доработка · B05.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.2",
       "fact": "B05.2/4",
       "condition": "Задана реакция на предложение помощи",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-204",
+      "evidence": "доработка · B05.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.2",
       "fact": "B05.2/5",
       "condition": "Есть связь с другим действующим лицом",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-204",
+      "evidence": "доработка · B05.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.3",
       "fact": "B05.3/1",
       "condition": "Есть конкретная угроза",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.3",
       "fact": "B05.3/2",
       "condition": "Есть предварительный наблюдаемый признак",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.3",
       "fact": "B05.3/3",
       "condition": "Расследование уточняет риск",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.3",
       "fact": "B05.3/4",
       "condition": "Есть способ избежать опасности",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.3",
       "fact": "B05.3/5",
       "condition": "Последствие соответствует признаку",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.4",
       "fact": "B05.4/1",
       "condition": "Есть два выполнимых действия",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.4",
       "fact": "B05.4/2",
       "condition": "Есть понятная ставка",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.4",
       "fact": "B05.4/3",
       "condition": "Результаты ветвей различны",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.4",
       "fact": "B05.4/4",
       "condition": "Мастер может разрешить обе ветви по материалу места",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.4",
       "fact": "B05.4/5",
       "condition": "Отказ вмешиваться тоже определён",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-205",
+      "evidence": "доработка · B05.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.5",
       "fact": "B05.5/1",
       "condition": "Слух указывает на существующий объект",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-206",
+      "evidence": "доработка · B05.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.5",
       "fact": "B05.5/2",
       "condition": "В соседнем регионе есть другой источник",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-206",
+      "evidence": "доработка · B05.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.5",
       "fact": "B05.5/3",
       "condition": "Задан факт, с которым сверяется слух",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-206",
+      "evidence": "доработка · B05.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.5",
       "fact": "B05.5/4",
       "condition": "Есть игровая причина перейти к другому месту",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-206",
+      "evidence": "доработка · B05.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B05.5",
       "fact": "B05.5/5",
       "condition": "Изменение объекта отражено в связанной зацепке",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-206",
+      "evidence": "доработка · B05.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.1",
@@ -3296,14 +3543,16 @@
       "fact": "B06.1/5",
       "condition": "Циклическая ссылка не мешает использовать другие строки",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "cycle.mjs · две взаимные ссылки и независимая строка"
     },
     {
       "id": "B06.2",
       "fact": "B06.2/1",
       "condition": "Обычный равновероятный бросок",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "test/vttReferenceLibrary.test.mjs 103–104 + reference-library.mjs 329–347"
     },
     {
       "id": "B06.2",
@@ -3354,70 +3603,90 @@
       "fact": "B06.3/1",
       "condition": "Смена биома меняет подходящие строки",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.3",
       "fact": "B06.3/2",
       "condition": "Переход день–ночь меняет строки",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.3",
       "fact": "B06.3/3",
       "condition": "Влияет соседняя территория",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.3",
       "fact": "B06.3/4",
       "condition": "Влияет погода",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.3",
       "fact": "B06.3/5",
       "condition": "Несовместимые условия дают объяснимый пустой результат",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.4",
       "fact": "B06.4/1",
       "condition": "Учитывается действующая фракция",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.4",
       "fact": "B06.4/2",
       "condition": "Учитывается отношение к отряду",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.4",
       "fact": "B06.4/3",
       "condition": "Учитывается прошлое решение",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.4",
       "fact": "B06.4/4",
       "condition": "Однократная находка не повторяется",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.4",
       "fact": "B06.4/5",
       "condition": "На месте устранённой угрозы доступен новый исход",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-207",
+      "evidence": "доработка · B06.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.5",
@@ -3435,28 +3704,36 @@
       "fact": "B06.5/2",
       "condition": "Подхватываются необходимые карточки из комплекта",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-208",
+      "evidence": "доработка · B06.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.5",
       "fact": "B06.5/3",
       "condition": "Подключаются таблицы по выбранной игре без файла",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-208",
+      "evidence": "доработка · B06.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.5",
       "fact": "B06.5/4",
       "condition": "Настройки региона выбирают нужный набор",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-208",
+      "evidence": "доработка · B06.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.5",
       "fact": "B06.5/5",
       "condition": "Повторный запуск не требует ручной подготовки комплекта",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-208",
+      "evidence": "доработка · B06.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B07.1",
@@ -3485,7 +3762,9 @@
       "fact": "B07.1/3",
       "condition": "Игрок регистрирует собственное имя",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-209",
+      "evidence": "доработка · B07.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B07.1",
@@ -3556,9 +3835,11 @@
     {
       "id": "B07.2",
       "fact": "B07.2/5",
-      "condition": "Переключение между режимами обновляет всех подключённых игроков",
+      "condition": "Оба открытых окна сами показывают смену режима и состава известных клеток туда и обратно без перезагрузки.",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-210",
+      "evidence": "контроль · B07.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B07.3",
@@ -3598,7 +3879,8 @@
       "fact": "B07.3/4",
       "condition": "Мастер отклоняет предложение без движения",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "stock.mjs · отмена без изменения позиции и истории + UI555"
     },
     {
       "id": "B07.3",
@@ -3713,44 +3995,55 @@
     {
       "id": "B07.5",
       "fact": "B07.5/5",
-      "condition": "Открыть раздел справочника целиком",
+      "condition": "Выдать весь раздел карточки справочника без соседнего закрытого текста и отозвать доступ.",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "UI547–548 · test/browser/vtt-place-cards.mjs 52–74, раздел карточки целиком"
     },
     {
       "id": "B08.1",
       "fact": "B08.1/1",
       "condition": "Выбрать состав вылазки",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-089",
+      "evidence": "доработка · B08.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.1",
       "fact": "B08.1/2",
       "condition": "Игрок самостоятельно занимает место",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-089",
+      "evidence": "доработка · B08.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.1",
       "fact": "B08.1/3",
       "condition": "Часть группы идёт пешком",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-089",
+      "evidence": "доработка · B08.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.1",
       "fact": "B08.1/4",
       "condition": "Учесть вместимость транспорта",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-089",
+      "evidence": "доработка · B08.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.1",
       "fact": "B08.1/5",
       "condition": "Груз влияет на допустимый состав",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-089",
+      "evidence": "доработка · B08.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.2",
@@ -3790,14 +4083,18 @@
       "fact": "B08.2/4",
       "condition": "Темп влияет на остаток пути",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-092",
+      "evidence": "доработка · B08.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.2",
       "fact": "B08.2/5",
       "condition": "Переход автоматически меняет время с учётом местности",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-092",
+      "evidence": "доработка · B08.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.3",
@@ -3859,70 +4156,90 @@
       "fact": "B08.4/1",
       "condition": "Назначить разведчика",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-095",
+      "evidence": "доработка · B08.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.4",
       "fact": "B08.4/2",
       "condition": "Определить дистанцию до встречи",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-095",
+      "evidence": "доработка · B08.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.4",
       "fact": "B08.4/3",
       "condition": "Получить признаки встречи до контакта",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-095",
+      "evidence": "доработка · B08.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.4",
       "fact": "B08.4/4",
       "condition": "Выбрать обход",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-095",
+      "evidence": "доработка · B08.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.4",
       "fact": "B08.4/5",
       "condition": "Передать результат в сцену",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-095",
+      "evidence": "доработка · B08.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.5",
       "fact": "B08.5/1",
       "condition": "Объявить место отдыха",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-096",
+      "evidence": "доработка · B08.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.5",
       "fact": "B08.5/2",
       "condition": "Выбрать охрану",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-096",
+      "evidence": "доработка · B08.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.5",
       "fact": "B08.5/3",
       "condition": "Списать припасы всей группы за привал",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-096",
+      "evidence": "доработка · B08.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.5",
       "fact": "B08.5/4",
       "condition": "Прервать отдых",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-096",
+      "evidence": "доработка · B08.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B08.5",
       "fact": "B08.5/5",
       "condition": "Перенести результат отдыха в следующий день",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-096",
+      "evidence": "доработка · B08.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B09.1",
@@ -3962,14 +4279,18 @@
       "fact": "B09.1/4",
       "condition": "Внести одно пропущенное числовое поле без остальных",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-088",
+      "evidence": "доработка · B09.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B09.1",
       "fact": "B09.1/5",
       "condition": "Неопределённая скорость не мешает независимым действиям",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-088",
+      "evidence": "доработка · B09.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B09.2",
@@ -4020,42 +4341,53 @@
       "fact": "B09.2/5",
       "condition": "Вести несколько своих героев одним игроком",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "stock.mjs · две карточки одного игрока и операция второго героя"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/1",
       "condition": "Выбрать профиль генерации",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-088",
+      "evidence": "доработка · B09.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/2",
       "condition": "Одной командой получить характеристики",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-088",
+      "evidence": "доработка · B09.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/3",
       "condition": "Получить разрешённые особенности",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-088",
+      "evidence": "доработка · B09.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/4",
       "condition": "Стартовые вещи сразу в инвентаре",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-088",
+      "evidence": "доработка · B09.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/5",
       "condition": "Исправить поле без переброса остальных",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-088",
+      "evidence": "доработка · B09.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B09.4",
@@ -4139,7 +4471,8 @@
       "fact": "B09.5/3",
       "condition": "Взять из общего запаса",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "stock.mjs · общий 3→1, личный 0→2→1, повтор и чтение"
     },
     {
       "id": "B09.5",
@@ -4157,182 +4490,233 @@
       "fact": "B09.5/5",
       "condition": "Израсходовать личную вещь",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "stock.mjs · общий 3→1, личный 0→2→1, повтор и чтение"
     },
     {
       "id": "B10.1",
       "fact": "B10.1/1",
       "condition": "Привязать фракцию к региону",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.1",
       "fact": "B10.1/2",
       "condition": "Указать цель",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.1",
       "fact": "B10.1/3",
       "condition": "Задать отношения",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.1",
       "fact": "B10.1/4",
       "condition": "Включить по контакту с героями",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.1",
       "fact": "B10.1/5",
       "condition": "Добавить вручную в действующие",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.2",
       "fact": "B10.2/1",
       "condition": "Срабатывает по игровому времени",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.2",
       "fact": "B10.2/2",
       "condition": "Учитывает цель",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.2",
       "fact": "B10.2/3",
       "condition": "Учитывает доступный ресурс",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.2",
       "fact": "B10.2/4",
       "condition": "Учитывает последнее действие игроков",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.2",
       "fact": "B10.2/5",
       "condition": "Даёт мотивированный результат при неудаче",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-211",
+      "evidence": "доработка · B10.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.3",
       "fact": "B10.3/1",
       "condition": "Показать общую сводку",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.3",
       "fact": "B10.3/2",
       "condition": "Принять всё",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.3",
       "fact": "B10.3/3",
       "condition": "Отменить отдельный исход",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.3",
       "fact": "B10.3/4",
       "condition": "Перебросить только его",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.3",
       "fact": "B10.3/5",
       "condition": "Отказ от предложения не меняет мир",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.4",
       "fact": "B10.4/1",
       "condition": "Прекратить отслеживание",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.4",
       "fact": "B10.4/2",
       "condition": "Пропустить три срока без изменения",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.4",
       "fact": "B10.4/3",
       "condition": "Другие фракции продолжают ходы",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.4",
       "fact": "B10.4/4",
       "condition": "Вернуть по решению мастера",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.4",
       "fact": "B10.4/5",
       "condition": "После возврата нет скрытого доигрывания",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-212",
+      "evidence": "доработка · B10.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.5",
       "fact": "B10.5/1",
       "condition": "Захват меняет владельца переправы",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-213",
+      "evidence": "доработка · B10.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.5",
       "fact": "B10.5/2",
       "condition": "Меняет условия проезда",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-213",
+      "evidence": "доработка · B10.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.5",
       "fact": "B10.5/3",
       "condition": "Меняет доступные встречи",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-213",
+      "evidence": "доработка · B10.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.5",
       "fact": "B10.5/4",
       "condition": "Порождает местный слух",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-213",
+      "evidence": "доработка · B10.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B10.5",
       "fact": "B10.5/5",
       "condition": "Даёт реакцию заинтересованной фракции",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-213",
+      "evidence": "доработка · B10.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.1",
@@ -4350,63 +4734,81 @@
       "fact": "B11.1/2",
       "condition": "Показать игровой день события",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-214",
+      "evidence": "доработка · B11.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.1",
       "fact": "B11.1/3",
       "condition": "Показать участника события",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-214",
+      "evidence": "доработка · B11.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.1",
       "fact": "B11.1/4",
       "condition": "Внести решение мастера вручную",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-214",
+      "evidence": "доработка · B11.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.1",
       "fact": "B11.1/5",
       "condition": "Найти запись по месту",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-214",
+      "evidence": "доработка · B11.1 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.2",
       "fact": "B11.2/1",
       "condition": "Исчезнувшая угроза не возвращается",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-215",
+      "evidence": "доработка · B11.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.2",
       "fact": "B11.2/2",
       "condition": "Открытая дверь остаётся открытой",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-215",
+      "evidence": "доработка · B11.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.2",
       "fact": "B11.2/3",
       "condition": "Забранная вещь отсутствует на месте",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-215",
+      "evidence": "доработка · B11.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.2",
       "fact": "B11.2/4",
       "condition": "Изменённый NPC узнаёт отряд",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-215",
+      "evidence": "доработка · B11.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.2",
       "fact": "B11.2/5",
       "condition": "Соседнее место реагирует на произошедшее",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-215",
+      "evidence": "доработка · B11.2 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.3",
@@ -4446,84 +4848,108 @@
       "fact": "B11.3/4",
       "condition": "Вернуться в середину незаконченной местной сцены",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-098",
+      "evidence": "доработка · B11.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.3",
       "fact": "B11.3/5",
       "condition": "Продолжить с того же участника и фазы",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-098",
+      "evidence": "доработка · B11.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.4",
       "fact": "B11.4/1",
       "condition": "Отметить выбытие",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-102",
+      "evidence": "доработка · B11.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.4",
       "fact": "B11.4/2",
       "condition": "Назначить преемника",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-102",
+      "evidence": "доработка · B11.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.4",
       "fact": "B11.4/3",
       "condition": "Сохранить прежние достижения со старым ID",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-102",
+      "evidence": "доработка · B11.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.4",
       "fact": "B11.4/4",
       "condition": "Просмотреть старый лист",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-102",
+      "evidence": "доработка · B11.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.4",
       "fact": "B11.4/5",
       "condition": "Различить одноимённых героев в журнале",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-102",
+      "evidence": "доработка · B11.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.5",
       "fact": "B11.5/1",
       "condition": "Получить сводку предыдущей игры",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-216",
+      "evidence": "доработка · B11.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.5",
       "fact": "B11.5/2",
       "condition": "Увидеть незакрытые дела",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-216",
+      "evidence": "доработка · B11.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.5",
       "fact": "B11.5/3",
       "condition": "Найти последнее решение по фракции",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-216",
+      "evidence": "доработка · B11.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.5",
       "fact": "B11.5/4",
       "condition": "Перейти из сводки к месту",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-216",
+      "evidence": "доработка · B11.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B11.5",
       "fact": "B11.5/5",
       "condition": "Выдать игрокам выбранный фрагмент сводки",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-216",
+      "evidence": "доработка · B11.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B12.1",
@@ -4662,21 +5088,26 @@
       "fact": "B12.3/3",
       "condition": "Перенести имя и описание героя без прав",
       "weight": 0.2,
-      "value": null
+      "value": 1,
+      "evidence": "CI674 + src/vttHeroCards.ts 24–36 · только выбранные поля"
     },
     {
       "id": "B12.3",
       "fact": "B12.3/4",
       "condition": "Перенести регион в другой мир",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-217",
+      "evidence": "доработка · B12.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B12.3",
       "fact": "B12.3/5",
       "condition": "Перенести объект с выбранными зависимостями",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-217",
+      "evidence": "доработка · B12.3 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B12.4",
@@ -4694,28 +5125,36 @@
       "fact": "B12.4/2",
       "condition": "Выбрать границы изображения",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-218",
+      "evidence": "доработка · B12.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B12.4",
       "fact": "B12.4/3",
       "condition": "Настроить легенду",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-218",
+      "evidence": "доработка · B12.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B12.4",
       "fact": "B12.4/4",
       "condition": "Выгрузить только известную игрокам область",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-218",
+      "evidence": "доработка · B12.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B12.4",
       "fact": "B12.4/5",
       "condition": "Получить пригодный для внешней VTT масштаб сетки",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-218",
+      "evidence": "контроль · B12.4 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B12.5",
@@ -4755,14 +5194,18 @@
       "fact": "B12.5/4",
       "condition": "Вывести список отсутствующих зависимостей",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-219",
+      "evidence": "доработка · B12.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B12.5",
       "fact": "B12.5/5",
       "condition": "Обновить набор без потери местных правок",
       "weight": 0.2,
-      "value": null
+      "value": 0,
+      "task_id": "HX-BL-219",
+      "evidence": "доработка · B12.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "C01.1",
