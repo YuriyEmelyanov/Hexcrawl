@@ -2353,8 +2353,8 @@
     "recorded_at": "2026-12-14T13:07:26Z",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": false,
-    "schedule_status": "resume_requested",
+    "is_enabled": true,
+    "schedule_status": "active",
     "resume_requires_owner_instruction": true,
     "do_not_auto_restore": true,
     "reason": "Прямое поручение владельца 15 декабря. #556 опубликован, новых ожидающих пакетов нет.",
@@ -25336,8 +25336,8 @@
     "recorded_at": "2026-12-14T13:07:26Z",
     "scope": "Команда HexCrawl",
     "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "is_enabled": false,
-    "schedule_status": "resume_requested",
+    "is_enabled": true,
+    "schedule_status": "active",
     "resume_requires_owner_instruction": true,
     "do_not_auto_restore": true,
     "reason": "Прямое поручение владельца 15 декабря. #556 опубликован, новых ожидающих пакетов нет.",
@@ -27132,7 +27132,14 @@
     "programmer_slot": false,
     "completed_at": "2026-12-14T21:35:56Z",
     "released_at": "2026-12-14T21:35:56Z",
-    "result_ref": "agent-work/results/20261214T212953Z-owner-product-process.json"
+    "result_ref": "agent-work/results/20261214T212953Z-owner-product-process.json",
+    "automation_health": {
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "is_enabled": true,
+      "checked_at": "2026-12-14T21:36:32Z",
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261208T070000\nRRULE:FREQ=HOURLY\nEND:VEVENT",
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json"
+    }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json"
 }
