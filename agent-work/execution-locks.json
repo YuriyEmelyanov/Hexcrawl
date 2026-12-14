@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4194,
+  "revision": 4195,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T215719Z-interviewer-HX-BL-094-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-160",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261214T221207Z-interviewer-HX-BL-160",
-      "claim_ref": "agent-work/claims/20261214T221207Z-interviewer-HX-BL-160.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-14T21:58:53Z",
-      "start_remaining_ms": 2806000,
-      "acquired_at": "2026-12-14T22:12:07Z",
-      "heartbeat_at": "2026-12-14T22:12:07Z",
-      "generation": 4194,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261214T220957Z-product_designer-HX-BL-160-interviewer.json"
     }
   ],
   "history": [
@@ -9407,6 +9388,43 @@
       "completed_at": "2026-12-14T22:11:22Z",
       "stage_outcome": "concept_ready",
       "released_at": "2026-12-14T22:11:30Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-160",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261214T221207Z-interviewer-HX-BL-160",
+      "claim_ref": "agent-work/claims/20261214T221207Z-interviewer-HX-BL-160.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-14T21:58:53Z",
+      "start_remaining_ms": 2806000,
+      "acquired_at": "2026-12-14T22:12:07Z",
+      "heartbeat_at": "2026-12-14T22:12:07Z",
+      "generation": 4194,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261214T220957Z-product_designer-HX-BL-160-interviewer.json",
+      "next_stage": "implementation",
+      "next_role": "programmer",
+      "next_step": "В #558 на актуальном main довести полный LAYOUT-AC01–06 и адаптацию поля отправки по F2.0. Сохранить измерения и самокритику, включая нативную клавиатуру, затем запустить Check для нового SHA.",
+      "summary": "Сверены вариант B, исходная матрица и разрешение. В F2.0 записано измеримое поведение с клавиатурой, при длинном чате и на узкой высоте.",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-160-layout-F2.0.md",
+        "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
+        "agent-work/specs/HX-BL-160-concept-R2.md"
+      ],
+      "pr": 558,
+      "previous_head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "result_ref": "agent-work/results/20261214T221207Z-interviewer-HX-BL-160.json",
+      "handoff_ref": "agent-work/handoffs/20261214T221207Z-interviewer-HX-BL-160-programmer.json",
+      "completed_at": "2026-12-14T22:12:13Z",
+      "stage_outcome": "alignment_complete",
+      "released_at": "2026-12-14T22:12:22Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -9428,14 +9446,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-14T22:12:07Z",
+  "updated_at": "2026-12-14T22:12:22Z",
   "programmer_slot": "20261214T215835Z-programmer-HX-BL-094",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T215835Z-programmer-HX-BL-094",
-    "20261214T221207Z-interviewer-HX-BL-160"
+    "20261214T215835Z-programmer-HX-BL-094"
   ],
-  "generation": 4194,
+  "generation": 4195,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
