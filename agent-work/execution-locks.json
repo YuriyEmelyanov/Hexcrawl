@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4155,
+  "revision": 4156,
   "state": "active",
   "owners": [
     {
@@ -19,28 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-089",
-      "role": "programmer",
-      "stage": "merged_pages_verification",
-      "run_id": "20261214T193103Z-HX-BL-089-owner-release",
-      "claim_ref": "agent-work/claims/20261214T193103Z-HX-BL-089-owner-release.json",
-      "branch": "feature/hx-bl-089-roster",
-      "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
-      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
-      "launch_started_at": "2026-12-14T19:31:03Z",
-      "acquired_at": "2026-12-14T19:31:31Z",
-      "heartbeat_at": "2026-12-14T20:36:46Z",
-      "generation": 4149,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "pr": 556,
-      "scope": "Согласованная v78 с заменой «База» на способ движения и дневной ход, Speed в подробностях. Выпуск после проверок по прямому разрешению владельца. Автоматизацию не возобновлять.",
-      "tree_sha": "5dfb2a4aea8dcdb1cab92d3cfcbf64c8a8191580",
-      "check_run_id": 49377919952
     }
   ],
   "history": [
@@ -8868,6 +8846,32 @@
       "completed_at": "2026-12-14T13:06:28Z",
       "stage_outcome": "awaiting_owner_private_acceptance",
       "released_at": "2026-12-14T13:06:36Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-089",
+      "role": "programmer",
+      "stage": "owner_authorized_release",
+      "run_id": "20261214T193103Z-HX-BL-089-owner-release",
+      "claim_ref": "agent-work/claims/20261214T193103Z-HX-BL-089-owner-release.json",
+      "branch": "feature/hx-bl-089-roster",
+      "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "launch_started_at": "2026-12-14T19:31:03Z",
+      "acquired_at": "2026-12-14T19:31:31Z",
+      "heartbeat_at": "2026-12-14T20:50:18Z",
+      "generation": 4149,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": true,
+      "pr": 556,
+      "scope": "Согласованная v78 с заменой «База» на способ движения и дневной ход, Speed в подробностях. Выпуск после проверок по прямому разрешению владельца. Автоматизацию не возобновлять.",
+      "tree_sha": "5dfb2a4aea8dcdb1cab92d3cfcbf64c8a8191580",
+      "check_run_id": 49377919952,
+      "completed_at": "2026-12-14T20:50:18Z",
+      "released_at": "2026-12-14T20:50:18Z",
+      "result_ref": "agent-work/results/20261214T193103Z-HX-BL-089-owner-release.json",
+      "release_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -8889,11 +8893,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-14T20:36:46Z",
-  "programmer_slot": "20261214T193103Z-HX-BL-089-owner-release",
+  "updated_at": "2026-12-14T20:50:18Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261214T193103Z-HX-BL-089-owner-release"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4095,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",

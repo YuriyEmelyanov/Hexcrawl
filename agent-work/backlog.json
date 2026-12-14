@@ -9166,14 +9166,14 @@
         "HX-BL-085",
         "HX-BL-087"
       ],
-      "status": "Согласована",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T16:12:22Z",
+      "updated_at": "2026-12-14T20:50:18Z",
       "requirements": [
         "Общее управление во всех режимах. Участие героя переносит всё имущество листа в расчёт отряда. Транспорт, питомцы и вещи находятся на листе или в одном из нескольких личных и общих схронов.",
         "Рассчитывать скорость по группе, пригодным средствам и нагрузке без выбора конкретных всадников. Видимость виджета в настройках, автоматический расчёт скорости и ход времени переключаются независимо.",
@@ -9193,8 +9193,8 @@
         "Виджет показывает всех четырёх сразу. Мастер ставит 6, игрок оставляет своего героя на базе. При расчётных 10 ручные 6 сохраняются до возврата в «Авто». Проверить отмену прогноза пути без изменения часов.",
         "Сравнить 4 героев с 3 и 4 лошадьми. Перенести лошадь в другой лист, затем в схрон. Проверить количество, цвет, права и открытие листа через фигуру."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Подготовить чистовую спецификацию по R2.2. Проверить виджет, вход через маркер и пример 4 героя / 3 лошади в обеих ролях. До реализации уточнить неразрешённые правила из R2.2. Ранний проект F1.1 не возобновлять.",
+      "next_role": null,
+      "next_step": null,
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9211,8 +9211,8 @@
       "reserve_draft_version": "R10",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
-      "latest_result_ref": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json",
-      "last_result_ref": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json",
+      "latest_result_ref": "agent-work/results/20261214T193103Z-HX-BL-089-owner-release.json",
+      "last_result_ref": "agent-work/results/20261214T193103Z-HX-BL-089-owner-release.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
       "draft_spec_version": "R2.2",
@@ -9229,14 +9229,14 @@
         "agent-work/specs/HX-BL-089-party-R2/PartyWidget.png",
         "agent-work/specs/HX-BL-089-party-R2/PartyFull.png"
       ],
-      "ui_preview_pending": true,
-      "ui_preview_status": "proposal_pending_owner_review",
-      "execution_state": "owner_changes_requested",
+      "ui_preview_pending": false,
+      "ui_preview_status": "accepted_and_published",
+      "execution_state": "published_score_accounted",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.1.json"
+        "status": "completed",
+        "ref": "agent-work/results/20261214T193103Z-HX-BL-089-owner-release.json"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.1.json",
+      "next_handoff_ref": null,
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.1.json",
       "model_B_followup": [
         {
@@ -9253,8 +9253,8 @@
           "scope": "Общее поведение во всех режимах. Следующий замер по R2. Баллы за прошлый срез не менять."
         }
       ],
-      "head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
-      "tree_sha": "5e6257162e9fe11f068dbc48c928a077891dc65d",
+      "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+      "tree_sha": "5dfb2a4aea8dcdb1cab92d3cfcbf64c8a8191580",
       "pr": 556,
       "branch": "feature/hx-bl-089-roster",
       "model_2": {
@@ -9304,7 +9304,54 @@
         "owner_handoff_ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
         "previous_result": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json"
       },
-      "comparison_ref": "agent-work/specs/HX-BL-089-party-R2/comparison.md"
+      "comparison_ref": "agent-work/specs/HX-BL-089-party-R2/comparison.md",
+      "release_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "release_approval_ref": "agent-work/decisions/owner-2026-12-14-PR556-party-v79.json",
+      "score_update_status": "completed",
+      "score_update_result_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/score.json",
+      "release_assessment_B08_1": {
+        "model": "2.0-draft",
+        "criterion_id": "B08.1",
+        "before": 0,
+        "after": 5,
+        "delta": 5,
+        "scope": "PR #556 · продукт в целом",
+        "facts": [
+          {
+            "fact": "B08.1/1",
+            "weight": 0.2,
+            "value": 1,
+            "evidence": "Выбор состава и возврат Ивы"
+          },
+          {
+            "fact": "B08.1/2",
+            "weight": 0.2,
+            "value": 1,
+            "evidence": "Игрок сам занимает место в «Упряжи и грузе»"
+          },
+          {
+            "fact": "B08.1/3",
+            "weight": 0.2,
+            "value": 1,
+            "evidence": "Смешанная группа идёт по пешему"
+          },
+          {
+            "fact": "B08.1/4",
+            "weight": 0.2,
+            "value": 1,
+            "evidence": "Число мест и последняя посадка"
+          },
+          {
+            "fact": "B08.1/5",
+            "weight": 0.2,
+            "value": 1,
+            "evidence": "Перегруз, разгрузка и восстановление в «Упряжи и грузе»"
+          }
+        ],
+        "limits": "Суммарные места в Crows, при дефиците минимум скорости по группе. Груз транспорта напрямую не меняет дневной ход.",
+        "review_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/review.md",
+        "release_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990"
+      }
     },
     {
       "task_id": "HX-BL-090",
