@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T21:52:08Z",
+  "updated_at": "2026-12-14T21:53:32Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -11306,7 +11306,7 @@
       "design_id": "UX-002",
       "title": "Дизайн-система HexCrawl",
       "priority": "P0",
-      "status": "Согласована",
+      "status": "Выполнена",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-11-design-intake.json"
@@ -11330,15 +11330,15 @@
         "HX-BL-122"
       ],
       "strategy_ref": "agent-work/design/DESIGN_STRATEGY.md",
-      "next_role": "business_analyst",
-      "next_step": "Только анализ и сравнение вариантов. Сохрани выбор «Чёрная тушь». Сверь отряд с макетами, раздели решения с HX-BL-157. Не открывай разработку без отдельного согласования.",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "next_role": null,
+      "next_step": null,
+      "updated_at": "2026-12-14T21:53:32Z",
       "audit_ref": "agent-work/design/HX-BL-105/2026-12-11/README.md",
       "audit_acceptance_proposal": [
         "В затронутых компонентах не допускаются разрывы слов, смешение RU/EN и повторяющиеся подписи. Проверить «Перегенерировать регион» и кнопки перемещения."
       ],
       "design_variants_ref": "agent-work/design/HX-BL-106/README.md",
-      "approval_scope": "Только сравнение вариантов. Выбор владельца ожидается.",
+      "approval_scope": "Сравнение вариантов завершено. Концепция принята 12 декабря. Реализация разделена на задачи HX-BL-157.",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "reserve_draft_ref": "agent-work/specs/HX-BL-106-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T003804Z-business_analyst-HX-BL-106.json",
@@ -11384,28 +11384,30 @@
           }
         }
       },
-      "execution_state": "reanalysis_requested",
+      "execution_state": "completed",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215-HX-BL-106-reanalysis.json",
-        "depends_on": [
-          "HX-BL-105"
-        ],
-        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
-        "next_role_after_gate": "business_analyst"
+        "status": "completed",
+        "ref": "agent-work/handoffs/20261214T215248Z-business_analyst-HX-BL-106-null.json",
+        "condition": "Завершено в утверждённых границах"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-106-reanalysis.json",
+      "next_handoff_ref": null,
       "ready_for_development": false,
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "completed",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
-          "agent-work/handoffs/20261215-HX-BL-106-reanalysis.json"
+          "agent-work/handoffs/20261215-HX-BL-106-reanalysis.json",
+          "agent-work/specs/HX-BL-106-reanalysis-R2.md"
         ],
-        "prior_material_only": true
-      }
+        "prior_material_only": true,
+        "last_stage": "analysis"
+      },
+      "latest_result_ref": "agent-work/results/20261214T215248Z-business_analyst-HX-BL-106.json",
+      "last_result_ref": "agent-work/results/20261214T215248Z-business_analyst-HX-BL-106.json",
+      "open_question_ids": [],
+      "resolution_ref": "agent-work/specs/HX-BL-106-reanalysis-R2.md"
     },
     {
       "task_id": "HX-BL-115",
