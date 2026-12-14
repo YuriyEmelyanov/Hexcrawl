@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "pr": 555,
+  "head_sha": "e0ebbb2f7db2eaf9eaa1944304c006f4934377d0",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "merge_sha": "41ed50baaa264939c83722706356506c0173246e",
+  "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "check": {
+    "id": 49252260583,
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49252260583"
+  },
+  "logs": [
+    "2026-12-14T09:30:15.7187830Z     at waitPosition (/home/runner/work/Hexcrawl/Hexcrawl/test/browser/vtt-production-preview.mjs:726:49)",
+    "2026-12-14T09:30:15.7188549Z     at /home/runner/work/Hexcrawl/Hexcrawl/test/browser/vtt-production-preview.mjs:729:51 {",
+    "2026-12-14T09:30:15.7189157Z   name: 'TimeoutError'",
+    "2026-12-14T09:30:15.7366513Z ##[error]Process completed with exit code 1.",
+    "2026-12-14T09:30:15.8716505Z ##[error]No files were found with the provided path: reports/HX-BL-078/production-https/. No artifacts will be uploaded.",
+    "2026-12-14T09:30:50.6404250Z     at openArtworkComparison (/home/runner/work/Hexcrawl/Hexcrawl/test/browser/vtt-room-preview.mjs:98:33)",
+    "2026-12-14T09:30:50.6405212Z     at async verifyRoom (/home/runner/work/Hexcrawl/Hexcrawl/test/browser/vtt-room-preview.mjs:140:20)",
+    "2026-12-14T09:30:50.6405861Z     at async file:///home/runner/work/Hexcrawl/Hexcrawl/test/browser/vtt-room-preview.mjs:1143:37 {",
+    "2026-12-14T09:30:50.6407968Z   name: 'TimeoutError'",
+    "2026-12-14T09:30:50.6761686Z ##[error]Process completed with exit code 1."
+  ],
+  "failure": [
+    {
+      "step": "Verify VTT production build over HTTPS",
+      "file": "test/browser/vtt-production-preview.mjs",
+      "line": 729,
+      "observed": "30 s до позиции 0,1; сторона не указана в логе"
+    },
+    {
+      "step": "Verify VTT room recovery and supported map modes",
+      "file": "test/browser/vtt-room-preview.mjs",
+      "line": 98,
+      "observed": "30 s до показа ссылки #join, элемент всё время hidden"
+    }
+  ],
+  "fix_owner": "programmer",
+  "continue_when": "Есть результат раздельной диагностики редактора, комнаты и канала либо подтверждён рабочий нативный канал. Запускать Check на исправленной ревизии или в подтверждённо изменившейся среде."
+}

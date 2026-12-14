@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "stage_id": "CROW-HERO",
+  "round_id": "round-002",
+  "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
+  "draft_spec_version": "F1.0 integration addendum",
+  "trigger": "Согласованная полная проверка листа зависит от подтверждённых действий, чей штатный старт включает публикацию HX-BL-088.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json",
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CROW-HERO-Q05",
+      "topic": "Состав первой приёмки героя и временной порядок интеграции",
+      "requirement_refs": [
+        "CROW-HERO-F1-07",
+        "CROW-HERO-AC13",
+        "CROW-HERO-AC14",
+        "CROW-HERO-AC15",
+        "CROW-HERO-AC16"
+      ],
+      "decision": "Определить путь закрытия сквозных проверок без ослабления правил PT3 и без преждевременной выкладки.",
+      "variants": [
+        {
+          "id": "A",
+          "effect": "После отдельного согласования проверить точный #555 по границе листа. Выпуск листа разблокирует интеграции. Сохранить автоматические последствия обязательными критериями приёмки HX-BL-096/097/099 с фиксацией связанных SHA."
+        },
+        {
+          "id": "B",
+          "effect": "Сохранить единый выпуск полного #555 и отдельно разрешить подготовку узких интеграционных частей лагеря и конца DT до его публикации. Проверить объединённый пакет с обоими действиями по всем исходным критериям."
+        }
+      ],
+      "recommended": "A",
+      "rationale": "Игровые команды и их однократные последствия проверяются в действительных потребителях листа. Проверки листа остаются доступны раньше.",
+      "always_allow_free_text": true,
+      "answer": null
+    }
+  ],
+  "presented_in_chat_at": null,
+  "owner_answers": [],
+  "open_question_ids": [
+    "CROW-HERO-Q05"
+  ],
+  "new_question_ids": [
+    "CROW-HERO-Q05"
+  ],
+  "status": "draft_not_presented",
+  "next_role": "programmer",
+  "next_step": "Независимо от выбора вариантов устранить сбой Check и сохранить точные границы проверок текущего пакета."
+}
