@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-14T23:01:06Z",
   "start_remaining_ms": 1776351,
   "generation": 4232,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-14T23:05:46Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Повторить после 50-й команды с обрывом нативного канала на 30 с. Сопоставить разрешённые поля и ID пропущенных событий после восстановления в пяти профилях.",
+  "summary": "После 30,10 с обрыва тестового канала гость восстановил позицию, время 07:38, запас 2 и четыре пропущенные строки за 2,29 с. Четыре гостя дошли до сотого действия.",
+  "condition_to_continue": "Настоящий RTC с ICE и доступ к двум целевым сетям. В локальном сценарии с имитированным каналом контроль прошёл.",
+  "result_ref": "agent-work/results/20261214T230106Z-business_analyst-HX-BL-183.json",
+  "handoff_ref": "agent-work/handoffs/20261214T230106Z-business_analyst-HX-BL-183-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-183-reconnect-with-state-catchup-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-183/20261214T230106Z-business_analyst-HX-BL-183/baseline.json",
+    "agent-work/specs/HX-BL-183-reconnect-with-state-catchup-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
