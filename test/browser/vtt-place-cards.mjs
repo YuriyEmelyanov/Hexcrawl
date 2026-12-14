@@ -30,6 +30,7 @@ async function checkCrowHero(master,guest,other,mode) {
   if (mode === 'classic') {
     assert.equal(await generateHero(master).isVisible(), false);
     assert.equal(await generateHero(guest).isVisible(), false);
+    assert.equal(await guest.locator('#player-heroes summary').count(),1);
     return;
   }
   await generateHero(master).click();

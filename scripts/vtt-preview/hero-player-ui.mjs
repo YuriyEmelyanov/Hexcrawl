@@ -56,7 +56,7 @@ export function setupHeroAccess(path, headers, fragment, {
   const crowProfile = document.createElement('div');
   crowProfile.hidden = true;
   form.append(crowProfile);
-  const crowSheet = createCrowSheet(crowProfile, ru);
+  let crowSheet;
   let loadedCard;
   let loadedNewCardId;
   form.after(inventoryHost);
@@ -186,12 +186,18 @@ export function setupHeroAccess(path, headers, fragment, {
     cancelButton.hidden = !newCardId;
     cancelButton.disabled = busy;
     crowProfile.hidden = !crows || form.hidden;
-    if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
-      loadedCard = currentCard;
-      loadedNewCardId = newCardId;
-      crowSheet.load(currentCard?.crow);
+    if (crowProfile.hidden) {
+      if (crowSheet) crowProfile.replaceChildren();
+      crowSheet = loadedCard = loadedNewCardId = undefined;
+    } else {
+      if (!crowSheet) crowSheet = createCrowSheet(crowProfile, ru);
+      if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
+        loadedCard = currentCard;
+        loadedNewCardId = newCardId;
+        crowSheet.load(currentCard?.crow);
+      }
+      crowSheet.setDisabled(busy);
     }
-    crowSheet.setDisabled(busy || crowProfile.hidden);
     renderSharing();
     renderInventory();
   }
@@ -501,7 +507,7 @@ export function setupHeroAccess(path, headers, fragment, {
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!currentCard && !newCardId) return;
-    const profile = crows ? crowSheet.read() : undefined;
+    const profile = crowSheet?.read();
     const card = {name:name.value, description:description.value, ...(profile && {crow:profile})};
     const creating = Boolean(newCardId);
     const action = creating ? {kind:'create-player-hero', id:newCardId, card}

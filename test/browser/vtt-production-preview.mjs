@@ -2327,7 +2327,7 @@ try {
       assert.equal(await heroesOf(alena).getByRole('button',{name:'Тор',exact:true}).count(),0);
       assert.equal(await mira(boris).count(),0);
       assert.equal(new URL(alena.url()).hash,'');
-      await heroesOf(other).locator('summary').click();
+      await heroesOf(other).locator(':scope > summary').click();
       assert.equal(await mira(other).count(),0);
 
       await mira(alena).click();
