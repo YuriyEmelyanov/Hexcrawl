@@ -14,7 +14,7 @@ tasks = {t["task_id"]:t for t in read("../../backlog.json")["tasks"]}
 rows = data["observations"]
 assert data["release_by_block"]["A"] == report["sha"]
 assert all(data["release_by_block"][b] == previous["release"] for b in "DE")
-other = lambda seq: [r for r in seq if not r["id"].startswith(("A","B","C"))]
+other = lambda seq: [r for r in seq if not r["id"].startswith(("A","B","C","D01.","D04.","D06."))]
 assert other(rows) == other(previous["observations"])
 assert len(rows) == 1040 and len(report["items"]) == 30
 assert set(tasks[links["epic_id"]]["feature_ids"]) >= {x["task_id"] for x in links["criteria"].values()}
@@ -39,7 +39,7 @@ for item in report["items"]:
 result = score(rows)
 assert len(unmet)==88 and len(links["criteria"])==22
 assert result["A"] == dict(confirmed=D("92.2"),unmet=D("57.8"),unknown=0)
-assert round(result["total"]["confirmed"],2)==D("284.60")
+assert round(result["total"]["confirmed"],2)==D("284.97")
 b = read("B/acceptance-2026-12-14/acceptance.json")
 index = read("B/backlog.json")
 assert data["release_by_block"]["B"] == b["sha"] == report["sha"]
@@ -124,3 +124,18 @@ for device in ['pc','phone']:
 for row in read('C/acceptance-2026-12-14/names.json')['results'].values():
     assert [row[f] for f in ['firstOwn','secondOwn','ownButtons','firstForeign','secondForeign']]==[1,1,1,0,0]
 print('OK C3',result['C'])
+
+d3=read('D/recount-2026-12-14/result.json')
+assert set(d3['games'])==set(data['release_by_game'])=={'D01','D04','D06'}
+assert sum(len(t['rules']) for t in d3['games'].values())==36
+for key,g in d3['games'].items():
+    assert data['release_by_game'][key]==d3['sha']==report['sha']
+    grades=g['rules']
+    fraction=round(sum(D(t['grade']) for t in grades)/100/len(grades),12)
+    parts=[sum(D(2)*v['weight'] for v in rows if v['id']==key+'.'+str(i) and v['value']==1) for i in range(1,6)]
+    assert parts[0]==2*fraction and parts==g['directions'] and sum(parts)==g['score']
+    for t in grades:
+        if t['previous']!=t['grade']:
+            assert read('D/recount-2026-12-14/'+t['evidence'])
+assert sum(g['score'] for g in d3['games'].values())==d3['points']
+print('OK D3',d3['points'],result['D'])
