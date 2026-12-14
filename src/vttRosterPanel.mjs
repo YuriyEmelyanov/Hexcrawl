@@ -1,9 +1,9 @@
-import {crowsPetCatalog, crowsVehicleCatalog} from './crowsTransport.ts';
+import {crowsPetCatalog, crowsVehicleCatalog, passengerCapacity} from './crowsTransport.ts';
 
 const labels = {
   ru:{roster:'Состав', foot:'Пешком', unassigned:'Без назначения', outside:'Вне вылазки', driver:'Управлять', passenger:'Пассажир',
     seats:'Свободных мест', unknown:'Места неизвестны', cost:'Слотов на пассажира', save:'Сохранить', add:'Добавить транспорт',
-    settings:'Транспорт', failed:'Изменение не принято. Проверьте текущий состав и наличие места.',
+    settings:'Транспорт', costBlocked:'Для нового числа слотов не хватает места в этом транспорте.', failed:'Изменение не принято. Проверьте текущий состав и наличие места.',
     cargo:'Груз', stock:'Запас', cargoVehicle:'Транспорт для груза', unload:'Вне транспорта',
     quantity:'Количество', stack:'В стопке', stackSlots:'Слотов на стопку', slots:'сл.',
     name:'Название транспорта', rename:'Переименовать', remove:'Убрать из вылазки',
@@ -13,7 +13,7 @@ const labels = {
     noSeat:'Свободных мест нет.', driverTaken:'Место управляющего занято.', notAvailable:'Транспорт недоступен.'},
   en:{roster:'Party', foot:'On foot', unassigned:'Unassigned', outside:'Outside party', driver:'Drive', passenger:'Passenger',
     seats:'Seats available', unknown:'Seats unavailable for calculation', cost:'Slots per passenger', save:'Save', add:'Add vehicle',
-    settings:'Vehicles', failed:'Change rejected. Check the current party and available seats.',
+    settings:'Vehicles', costBlocked:'This vehicle cannot fit its passengers at the new slot cost.', failed:'Change rejected. Check the current party and available seats.',
     cargo:'Cargo', stock:'Stock', cargoVehicle:'Cargo vehicle', unload:'Outside vehicle',
     quantity:'Quantity', stack:'Units per stack', stackSlots:'Slots per stack', slots:'slots',
     name:'Vehicle name', rename:'Rename', remove:'Remove from party',
@@ -251,7 +251,16 @@ export function createRosterPanel(toggleHost, host, send, language) {
   function render() {
     toggle.hidden = !current;
     setOpen(open);
-    error.textContent = current && rejected && rejected.kind !== 'roster-set-member' ? t.failed : '';
+    const projectedRoster = current?.roster;
+    const costBlocked = rejected?.kind === 'roster-set-passenger-slots' ? projectedRoster?.vehicles.filter(vehicle => {
+      const slots = crowsVehicleCatalog[vehicle.type].slots;
+      const before = passengerCapacity(slots,vehicle.cargoSlots,projectedRoster.passengerSlots);
+      const after = passengerCapacity(slots,vehicle.cargoSlots,rejected.passengerSlots);
+      return before && after && after.places < before.places && vehicle.passengers > after.places;
+    }) : undefined;
+    const vehicleName = vehicle => vehicle.label || crowsVehicleCatalog[vehicle.type].name[language];
+    error.textContent = costBlocked?.length ? t.costBlocked + ' ' + costBlocked.map(vehicleName).join(', ')
+      : current && rejected && rejected.kind !== 'roster-set-member' ? t.failed : '';
     error.hidden = !error.textContent;
     if (!current) {
       fields.replaceChildren();
@@ -264,7 +273,6 @@ export function createRosterPanel(toggleHost, host, send, language) {
     const next = JSON.stringify([roster,cards,isBusy,rejected]);
     if (signature === next) return;
     signature = next;
-    const vehicleName = vehicle => vehicle.label || crowsVehicleCatalog[vehicle.type].name[language];
     const petName = pet => pet.label || crowsPetCatalog[pet.type].name[language];
     fields.replaceChildren();
     for (const card of cards) {
@@ -388,6 +396,11 @@ export function createRosterPanel(toggleHost, host, send, language) {
       group.append(name,vehicleEditor(vehicle,t,isBusy,submit),staminaForm(vehicleName(vehicle),
         vehicle.stamina ?? crowsVehicleCatalog[vehicle.type].stamina,crowsVehicleCatalog[vehicle.type].stamina,t,isBusy,
         stamina => submit({kind:'roster-set-vehicle-stamina',vehicleId:vehicle.id,stamina})));
+      if (costBlocked?.includes(vehicle)) {
+        const warning = document.createElement('small');
+        warning.textContent = t.costBlocked;
+        group.append(warning);
+      }
       settings.append(group);
     }
     fields.append(settings);
@@ -398,7 +411,7 @@ export function createRosterPanel(toggleHost, host, send, language) {
     update(model) {
       current = model;
       if (!current) {
-        failed = false;
+        rejected = undefined;
         pending = undefined;
         open = false;
       }

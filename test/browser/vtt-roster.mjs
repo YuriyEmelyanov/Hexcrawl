@@ -90,7 +90,7 @@ try {
   assert.equal([await iva.inputValue(),await ren.inputValue()].filter(move=>move.startsWith('passenger:')).length,1);
   await panel(master).getByRole('spinbutton',{name:'Слотов на пассажира'}).fill('11');
   await panel(master).getByRole('button',{name:'Сохранить',exact:true}).click();
-  await panel(master).getByRole('alert').filter({hasText:'Изменение не принято'}).waitFor();
+  await panel(master).getByRole('alert').filter({hasText:/Для нового числа слотов не хватает места.*Каноэ/}).waitFor();
   await panel(master).getByText(/Каноэ · Свободных мест 0/).waitFor();
   assert.ok(await second.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   const moved = (await iva.inputValue()).startsWith('passenger:') ? 'Ива' : 'Рен';
