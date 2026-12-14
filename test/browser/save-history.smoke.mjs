@@ -182,14 +182,28 @@ try {
   const before=await rowGeometry();await ensureEdit();const after=await rowGeometry();
   assert.deepEqual(after,before,'edit/view row spacing must match at '+width);
   const discovery = info.locator('[data-poi-discovery] select').first();
-  const fits = await discovery.evaluate(select => {
-   const style = getComputedStyle(select);
+  const metrics = await discovery.evaluate(select => {
+   const label = select.closest('label');
+   const originalFamily = label.style.fontFamily;
    const canvas = document.createElement('canvas').getContext('2d');
-   canvas.font = style.font;
-   const available = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
-   return [...select.options].every(option => canvas.measureText(option.textContent).width <= available);
+   const measure = () => {
+    const style = getComputedStyle(select);
+    canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const available = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
+    const required = Math.max(...[...select.options].map(option => canvas.measureText(option.textContent).width));
+    return {font:style.fontFamily,available,required};
+   };
+   const defaultFont = measure();
+   label.style.fontFamily = '"DejaVu Sans", system-ui, sans-serif';
+   try {
+    return [defaultFont,measure()];
+   } finally {
+    label.style.fontFamily = originalFamily;
+   }
   });
-  assert.equal(fits,true,'discovery option labels fit at '+width);
+  for (const {font,available,required} of metrics) {
+   assert.ok(required <= available,`discovery labels at ${width}px, ${font}: ${required}px needed, ${available}px available`);
+  }
   assert.equal(await info.locator('[data-name-reroll]').count(),0,'legacy kingdom owners cannot reroll names through Classic controls');
   await button('Готово').click();
  }
