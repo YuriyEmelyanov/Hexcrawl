@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:52:56Z",
+  "updated_at": "2026-12-14T22:55:16Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -14631,7 +14631,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-14T22:55:16Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -14662,7 +14662,7 @@
         "A03.5/5 · Есть переход схемы игры с сохранением связей героев и вещей"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию и воспроизводимый сценарий для A03.5 по методике 2.0-A3. Закрепить две версии игры и таблицу соответствия ID для места → карточки и героя → вещи. Проверить удалённую цель, отсутствие подмены, нулевой остаток и повторное сохранение. Не вводить новую схему только ради баллов.",
+      "next_step": "При появлении настоящей смены схемы закрепить старый экспорт и новую сборку, пройти сохранённый сценарий двух связей и второго экспорта.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -14674,6 +14674,26 @@
             "gain": 2.8
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261214T225342Z-business_analyst-HX-BL-180-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261214T225342Z-business_analyst-HX-BL-180.json",
+      "spec_ref": "agent-work/specs/HX-BL-180-game-file-link-migration-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_environment",
+        "ref": "agent-work/handoffs/20261214T225342Z-business_analyst-HX-BL-180-business_analyst.json",
+        "condition": "Два подтверждённых пакета с различными версиями формата игры и поддерживаемым переходом между ними."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-180-game-file-link-migration-F1.0.md",
+          "agent-work/evidence/HX-BL-180/20261214T225342Z-business_analyst-HX-BL-180/baseline.json",
+          "agent-work/results/20261214T225342Z-business_analyst-HX-BL-180.json"
+        ]
       }
     },
     {
