@@ -1,0 +1,22 @@
+{
+  "finding": {
+    "criterion": "CROW-HERO-F1-07 / CROW-HERO-AC10",
+    "expected": "Два героя сохраняют самостоятельные связи с одной деревней по ID после переименования; одинаковое название в другой кампании не связывает записи.",
+    "actual": "src/crowsHero.ts:7,28 сохраняет village как строку. scripts/vtt-preview/crow-sheet.mjs:11,33–48 использует текстовый ввод. Привязка стабильного ID отсутствует."
+  },
+  "tests": {
+    "local": "node --test test/crowsHero.test.mjs",
+    "passed": 6,
+    "check": {
+      "id": 49260515122,
+      "conclusion": "success",
+      "browser_job_id": 151553018771,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49260515122"
+    }
+  },
+  "deferred_by_owner_variant_a": [
+    "Последствия подтверждённого урона",
+    "Порции еды и отдых",
+    "Конец DT и применение состояния к исходу"
+  ]
+}
