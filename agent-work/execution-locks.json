@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4232,
+  "revision": 4233,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-183",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261214T230106Z-business_analyst-HX-BL-183",
-      "claim_ref": "agent-work/claims/20261214T230106Z-business_analyst-HX-BL-183.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-14T22:30:42.351776Z",
-      "acquired_at": "2026-12-14T23:01:06Z",
-      "heartbeat_at": "2026-12-14T23:01:06Z",
-      "start_remaining_ms": 1776351,
-      "generation": 4232,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": null
     }
   ],
   "history": [
@@ -10065,6 +10046,42 @@
       "release_authorized": false,
       "stage_outcome": "analysis_complete_baseline_partial",
       "released_at": "2026-12-14T23:00:58Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-183",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261214T230106Z-business_analyst-HX-BL-183",
+      "claim_ref": "agent-work/claims/20261214T230106Z-business_analyst-HX-BL-183.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-14T22:30:42.351776Z",
+      "acquired_at": "2026-12-14T23:01:06Z",
+      "heartbeat_at": "2026-12-14T23:01:06Z",
+      "start_remaining_ms": 1776351,
+      "generation": 4232,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": null,
+      "completed_at": "2026-12-14T23:05:46Z",
+      "next_stage": "analysis",
+      "next_role": "business_analyst",
+      "next_step": "Повторить после 50-й команды с обрывом нативного канала на 30 с. Сопоставить разрешённые поля и ID пропущенных событий после восстановления в пяти профилях.",
+      "summary": "После 30,10 с обрыва тестового канала гость восстановил позицию, время 07:38, запас 2 и четыре пропущенные строки за 2,29 с. Четыре гостя дошли до сотого действия.",
+      "condition_to_continue": "Настоящий RTC с ICE и доступ к двум целевым сетям. В локальном сценарии с имитированным каналом контроль прошёл.",
+      "result_ref": "agent-work/results/20261214T230106Z-business_analyst-HX-BL-183.json",
+      "handoff_ref": "agent-work/handoffs/20261214T230106Z-business_analyst-HX-BL-183-business_analyst.json",
+      "spec_ref": "agent-work/specs/HX-BL-183-reconnect-with-state-catchup-F1.0.md",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-183/20261214T230106Z-business_analyst-HX-BL-183/baseline.json",
+        "agent-work/specs/HX-BL-183-reconnect-with-state-catchup-F1.0.md"
+      ],
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "stage_outcome": "analysis_complete_baseline_partial",
+      "released_at": "2026-12-14T23:05:56Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -10086,14 +10103,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-14T23:01:06Z",
+  "updated_at": "2026-12-14T23:05:56Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261214T230106Z-business_analyst-HX-BL-183"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4232,
+  "generation": 4233,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
