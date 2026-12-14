@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T12:32:05Z",
+  "updated_at": "2026-12-14T12:41:28Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9141,15 +9141,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T12:16:06Z",
+      "updated_at": "2026-12-14T12:41:28Z",
       "requirements": [
         "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
       ],
       "acceptance_outline": [
         "Сменить состав и транспорт, восстановить комнату и проверить назначения."
       ],
-      "next_role": "reviewer",
-      "next_step": "После успеха Check 49282512923 повторить независимую приёмку F1.1 точного head/base. Воспроизвести старое сохранение, отказ в увеличении перегруза и новом месте, разгрузку и повторную выгрузку. Закрыть оставшиеся сценарии матрицы приёмки. При новом отказе использовать первый упавший шаг.",
+      "next_role": "programmer",
+      "next_step": "Сверить актуальный main 855be024 и свободный общий приватный стенд. Собрать и выложить независимо принятую точную сборку PR #556 da1a503/5e625716 для личной приёмки. При изменении main пересобрать и перепроверить новый пакет. Затем передать владельцу версию стенда, SHA и сценарий. Слияние и публичный выпуск требуют отдельного разрешения.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9166,8 +9166,8 @@
       "reserve_draft_version": "R10",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
-      "latest_result_ref": "agent-work/results/20261214T120013Z-programmer-HX-BL-089.json",
-      "last_result_ref": "agent-work/results/20261214T120013Z-programmer-HX-BL-089.json",
+      "latest_result_ref": "agent-work/results/20261214T123224Z-reviewer-HX-BL-089.json",
+      "last_result_ref": "agent-work/results/20261214T123224Z-reviewer-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-owner-clarification.md",
       "draft_spec_version": "D2",
@@ -9182,16 +9182,17 @@
       "ui_preview_status": "proposal_shown_in_chat",
       "execution_state": "implementation_partial_waiting_ci",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261214T120013Z-programmer-HX-BL-089-reviewer.json",
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261214T123224Z-reviewer-HX-BL-089-programmer.json",
         "pr": 556,
         "head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+        "review_verdict": "accepted",
+        "independent_acceptance": true,
         "check_run_id": 49282512923,
-        "check_status": "in_progress",
-        "on_success": "ready_for_repeat_independent_review",
-        "on_failure": "programmer: diagnose first new failed job"
+        "check_status": "success",
+        "on_success": "private_stand_owner_acceptance"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T120013Z-programmer-HX-BL-089-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T123224Z-reviewer-HX-BL-089-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
       "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
       "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.acceptance.json",
