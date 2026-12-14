@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T09:09:58Z",
+  "updated_at": "2026-12-14T09:22:52Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -1786,7 +1786,7 @@
                 "pixelIdentical": false,
                 "raster": {
                   "maxDelta": 210,
-                  "changedFraction": 7.626561472715319e-05
+                  "changedFraction": 0.00007626561472715319
                 },
                 "scope": "diagnostic including unrelated controls"
               }
@@ -8287,15 +8287,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T08:12:30Z",
+      "updated_at": "2026-12-14T09:22:52Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "programmer",
-      "next_step": "Сверить итог Check 49241860520 на 15df2203. После зелёного Check завершить типизированные носимые магические предметы и связь видимого ограничения отдыха с потребителями листа. Повторить широкую и узкую матрицу F1.0, затем передать точную сборку.",
+      "next_role": "business_analyst",
+      "next_step": "Сверить границы CROW-HERO-F1-07 и AC13–16 с будущими фактическими действиями HX-BL-096/097/099. Определить покрытие листа, доступное к независимой проверке в #555, и место сквозной приёмки отдыха и конца DT, сохранив требования. Учесть Check 49252260583 на e0ebbb2f.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -8313,8 +8313,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261214T080106Z-programmer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261214T080106Z-programmer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261214T090407Z-programmer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261214T090407Z-programmer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-001.json",
@@ -8328,15 +8328,16 @@
       ],
       "ui_preview_pending": false,
       "ui_preview_status": "proposal_linked_in_chat",
-      "execution_state": "implementation_checkpoint_ci_running",
+      "execution_state": "implementation_partial_acceptance_scope_reconciliation",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261214T080106Z-programmer-HX-BL-088-programmer.json",
-        "condition": "Check 49241860520 reaches completed",
-        "run_id": 49241860520,
-        "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36"
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261214T090407Z-programmer-HX-BL-088-business_analyst.json",
+        "pr": 555,
+        "head_sha": "e0ebbb2f7db2eaf9eaa1944304c006f4934377d0",
+        "check_run_id": 49252260583,
+        "check_status": "in_progress"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T080106Z-programmer-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T090407Z-programmer-HX-BL-088-business_analyst.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
