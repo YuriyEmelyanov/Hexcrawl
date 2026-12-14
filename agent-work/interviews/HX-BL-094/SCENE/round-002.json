@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-094",
+  "stage_id": "SCENE",
+  "round_id": "round-002",
+  "draft_spec_ref": "agent-work/specs/HX-BL-094-concept-R2.md",
+  "draft_spec_version": "R2",
+  "trigger": "Пересмотр после публикации #556 и перехода к продуктовому циклу",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-14-auto-history.json",
+    "agent-work/decisions/owner-2026-12-14-hero-scene.json"
+  ],
+  "questions": [
+    {
+      "question_id": "SCENE-Q06",
+      "topic": "Личный бросок игрока после смены устройства",
+      "requirement_refs": [
+        "D2",
+        "SCENE-Q04",
+        "SCENE-Q05"
+      ],
+      "question": "Как сохранять личный бросок игрока, если у мастера нет права на него?",
+      "reason": "Сейчас результат «Только мне» игрока остаётся локальным. Полная копия кампании принадлежит мастеру.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Хранить на устройстве игрока отдельно от копии мастера. Не восстанавливается на другом устройстве."
+        },
+        {
+          "id": "B",
+          "text": "Добавить отдельный личный перенос истории игрока. Сложнее, требуется отдельная операция."
+        }
+      ],
+      "recommendation": "A. Сохраняет приватность и не требует нового формата обмена.",
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": {},
+  "interpretation": null,
+  "open_question_ids": [
+    "SCENE-Q06"
+  ],
+  "new_question_ids": [
+    "SCENE-Q06"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "checked_at": "2026-12-14T21:36:44Z",
+    "is_enabled": true
+  }
+}
