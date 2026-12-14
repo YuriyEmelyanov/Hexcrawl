@@ -1,0 +1,36 @@
+{
+  "head_sha": "72ddb5705b11c155b7d0ac5da447384a649a88fb",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "tree_sha": "68ecee3dd0b1311bf5c583f0434819592499f045",
+  "failed_previous_check": 49265366705,
+  "first_failed_step": {
+    "test": "test/browser/save-history.smoke.mjs",
+    "at_start": "19 px shift at 1500",
+    "cause": "discovery label wraps the 44px select only in edit mode"
+  },
+  "other_failure": {
+    "assertion": "E4 read/edit row height",
+    "before": 93.59375,
+    "after": 44,
+    "cause": "obstacle title and editable name became two flex lines"
+  },
+  "verification": {
+    "unit": "619/619, tsc, build",
+    "save_history": "full suite pass, including disclosure option labels and equal read/edit geometry at 1500/390/320",
+    "obstacle": "44px same in both modes, move, Escape, delete, undo pass",
+    "workspace": "pass on first scoped correction, full exact rerun via CI"
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-160/20261214T111220Z-programmer-HX-BL-160/final-desktop-view.jpg",
+    "agent-work/evidence/HX-BL-160/20261214T111220Z-programmer-HX-BL-160/final-desktop-edit.jpg",
+    "agent-work/evidence/HX-BL-160/20261214T111220Z-programmer-HX-BL-160/final-narrow-edit.jpg",
+    "agent-work/evidence/HX-BL-160/20261214T111220Z-programmer-HX-BL-160/final-obstacle-edit.jpg"
+  ],
+  "check": {
+    "id": 49275099071,
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49275099071"
+  },
+  "implementation_complete": false
+}
