@@ -1,3 +1,4 @@
+import {retainCrowEquipment} from '../vtt-preview/inventory.mjs';
 import {
   activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, chatMovement, confirmedMasterBackup, confirmedMasterView,
   confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
@@ -455,7 +456,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         ? Object.fromEntries(Object.entries(room.placeReferences).filter(([,id]) => id !== action.cardId))
         : room.placeReferences;
       const next = applied.library === library ? room :
-        {...room, referenceLibrary:applied.library, placeReferences, state:nextPlaybackRevision(room.state)};
+        {...room, referenceLibrary:applied.library, placeReferences,
+          ...(room.state.mapMode === 'crows' && room.heroCards &&
+            {heroCards:retainCrowEquipment(room.heroCards,room.inventory,applied.library)}),
+          state:nextPlaybackRevision(room.state)};
       if (next !== room && !await store.update(row, serialiseRoom(next))) continue;
       await recordReferencePublication(room.masterKey, applied.result);
       const current = applied.result?.publication ? await stored(await store.master(key)) : undefined;

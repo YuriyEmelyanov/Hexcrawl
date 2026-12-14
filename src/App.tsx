@@ -16480,7 +16480,7 @@ export function App() {
         disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>
-        {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language}
+        {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language} crows={vttView.mapMode === 'crows'}
           library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
           requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
           disabled={!vttReady || vttCommandBusy}

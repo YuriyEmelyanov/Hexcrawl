@@ -1,3 +1,5 @@
+import {crowRestBlocked, crowWearableLimit} from '../../src/crowsHero.ts';
+
 const fields = [
   ['background','Предыстория','Background'], ['trait','Черта','Trait'],
   ['skills','Специализации','Specialties'], ['feature','Примета','Distinctive feature'],
@@ -23,6 +25,9 @@ export function createCrowSheet(host, ru) {
   const backpack = new Map();
   let stock = [];
   let selections = new Map();
+  let worn = {};
+  let armorEntry = '';
+  let disabled = false;
   source.href = 'https://www.patreon.com/mcdm/posts/crows-public-3-172281213';
   source.target = '_blank';
   source.rel = 'noreferrer';
@@ -73,6 +78,7 @@ export function createCrowSheet(host, ru) {
     item.setAttribute('aria-label',name);
     item.addEventListener('change', () => {
       selections.set(slot,item.value);
+      renderEquipment();
       refreshSummary();
     });
     equipment.append(name,item);
@@ -83,9 +89,62 @@ export function createCrowSheet(host, ru) {
     wounds.append(slotRow);
     backpack.set(slot,item);
   }
-  box.append(states,wounds);
-  host.replaceChildren(box, source);
+  const equipment = document.createElement('fieldset');
+  equipment.hidden = true;
+  const equipmentTitle = document.createElement('legend');
+  equipmentTitle.textContent = ru ? 'Надетое снаряжение' : 'Worn equipment';
+  const armorLabel = document.createElement('label');
+  armorLabel.textContent = ru ? 'Надетая броня' : 'Worn armor';
+  const armor = document.createElement('select');
+  armorLabel.append(armor);
+  armor.addEventListener('change', () => {armorEntry = armor.value;});
+  const wearableList = document.createElement('div');
+  const restStatus = document.createElement('p');
+  restStatus.dataset.crowRestStatus = '';
+  restStatus.setAttribute('role','status');
+  equipment.append(equipmentTitle,armorLabel,wearableList);
+  box.append(states,wounds,equipment);
+  host.replaceChildren(box, restStatus, source);
   let profile;
+
+  function renderEquipment() {
+    const packed = new Set([...backpack.values()].map(item => item.value).filter(Boolean));
+    const armors = stock.filter(row => packed.has(row.id) &&
+      (row.category === 'armor' || (!row.category && profile?.armorEntry === row.id)));
+    if (!armors.some(row => row.id === armorEntry)) armorEntry = '';
+    armor.replaceChildren(new Option(ru ? 'Без брони' : 'No armor',''),
+      ...armors.map(row => new Option(row.name,row.id)));
+    armor.value = armorEntry;
+    armorLabel.hidden = !armors.length;
+    const wearables = stock.filter(row => row.category === 'wearable' || (!row.category && profile?.wornItems?.[row.id]));
+    worn = Object.fromEntries(wearables.flatMap(row => {
+      const amount = Math.min(row.quantity - Number(packed.has(row.id)),worn[row.id] ?? 0);
+      return amount > 0 ? [[row.id,amount]] : [];
+    }));
+    wearableList.replaceChildren(...wearables.map(row => {
+      const available = row.quantity - Number(packed.has(row.id));
+      const limit = row.category ? available : Math.min(available,profile?.wornItems?.[row.id] ?? 0);
+      const label = document.createElement('label');
+      const count = document.createElement('input');
+      count.type = 'number';
+      count.min = '0';
+      count.max = String(limit);
+      count.step = '1';
+      count.value = String(worn[row.id] ?? 0);
+      count.disabled = disabled || limit === 0;
+      count.addEventListener('input', () => {
+        if (!count.validity.valid) return;
+        const amount = count.valueAsNumber;
+        if (amount > 0) worn[row.id] = amount;
+        else delete worn[row.id];
+        refreshSummary();
+      });
+      label.append((ru ? 'Надето: ' : 'Worn: ') + row.name,count);
+      return label;
+    }));
+    equipment.hidden = !armors.length && !wearables.length;
+    refreshSummary();
+  }
   function renderStock() {
     for (const [slot,select] of backpack) {
       select.replaceChildren(new Option(ru ? 'Пусто' : 'Empty',''),
@@ -93,7 +152,7 @@ export function createCrowSheet(host, ru) {
       const selected = selections.get(slot);
       select.value = stock.some(entry => entry.id === selected) ? selected : '';
     }
-    refreshSummary();
+    renderEquipment();
   }
   function refreshSummary() {
     const background = inputs.get('background').value;
@@ -102,11 +161,23 @@ export function createCrowSheet(host, ru) {
     const effectiveSpeed = speed === '' ? '' : Math.max(0,Number(speed)-penalty);
     summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background,
       speed && (ru ? 'Скорость ' : 'Speed ') + effectiveSpeed].filter(Boolean).join(' · ');
+    const count = Object.values(worn).reduce((total,quantity) => total + quantity,0);
+    const blocked = crowRestBlocked({wornItems:worn});
+    restStatus.textContent = count
+      ? (ru ? 'Магические предметы: ' : 'Magic items: ') + count + '/' + crowWearableLimit +
+        (blocked ? (ru ? ' · Отдых недоступен' : ' · Cannot rest') : '')
+      : '';
+    restStatus.hidden = count === 0;
   }
+  const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card}) =>
+    ({id,name,quantity,category:card?.crowsEquipment}));
   box.addEventListener('input',refreshSummary);
   return {
-    load(crow) {
+    load(crow, rows) {
+      stock = readStock(rows);
       profile = crow;
+      worn = {...crow?.wornItems};
+      armorEntry = crow?.armorEntry ?? '';
       box.open = false;
       selections = new Map([...backpack.keys()].map(slot => [slot,crow?.['slotEntry' + slot] ?? '']));
       for (const [key,input] of inputs) {
@@ -117,14 +188,17 @@ export function createCrowSheet(host, ru) {
       renderStock();
     },
     setStock(rows) {
-      const next = rows.filter(row => row.quantity > 0).map(({id,name}) => ({id,name}));
+      const next = readStock(rows);
       if (JSON.stringify(stock) === JSON.stringify(next)) return;
       stock = next;
       renderStock();
     },
-    setDisabled(disabled) {
+    setDisabled(next) {
+      disabled = next;
+      armor.disabled = disabled;
       for (const input of inputs.values()) input.disabled = disabled;
       for (const select of backpack.values()) select.disabled = disabled;
+      for (const input of wearableList.querySelectorAll('input')) input.disabled = disabled || Number(input.max) === 0;
     },
     read() {
       const updated = {...profile, version:1, edition:'PT3'};
@@ -140,6 +214,10 @@ export function createCrowSheet(host, ru) {
         if (select.value) updated[key] = select.value;
         else delete updated[key];
       }
+      if (Object.keys(worn).length) updated.wornItems = {...worn};
+      else delete updated.wornItems;
+      if (armorEntry) updated.armorEntry = armorEntry;
+      else delete updated.armorEntry;
       return Object.keys(updated).length > 2 || profile ? updated : undefined;
     }
   };

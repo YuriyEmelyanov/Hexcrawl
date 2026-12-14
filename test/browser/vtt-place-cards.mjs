@@ -129,7 +129,58 @@ async function checkCrowHero(master,guest,other,mode) {
   await ration(guest).getByText(itemName,{exact:true}).waitFor({state:'detached'});
   await audience.click();
   await itemDetail.getByRole('button',{name:/^(Назад|Back)$/}).click();
-  await cardList.click();
+  const ringName = 'Медное кольцо';
+  const itemTitle = 'Кольцо дневного света';
+  const newCard = master.locator('[data-vtt-reference-new-card]');
+  if (!await newCard.isVisible()) await cardList.click();
+  await newCard.click();
+  await itemForm.getByLabel(/^(Название|Title)$/).fill(itemTitle);
+  await itemForm.getByLabel(/^(Снаряжение Crows|Crows equipment)$/).selectOption('wearable');
+  await itemForm.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
+  await itemDetail.getByRole('heading',{name:itemTitle}).waitFor();
+  await audience.click();
+  await itemDetail.getByRole('checkbox',{name:memberName,exact:true}).click();
+  await tab(master,'characters');
+  await personal(master).getByRole('button',{name:/^(Добавить|Add)$/}).click();
+  const add = personal(master).locator('[data-inventory-action="inventory-add"]');
+  await add.getByRole('textbox').fill(ringName);
+  await add.getByRole('spinbutton').fill('4');
+  await add.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
+  const ring = personal(master).locator('[data-inventory-entry]').filter({hasText:ringName});
+  await ring.getByRole('button',{name:/^(Связать с карточкой|Link item card)$/}).click();
+  await linkForm.getByRole('combobox').selectOption({label:itemTitle});
+  await linkForm.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
+  const worn = guest.getByRole('spinbutton',{name:'Надето: '+ringName,exact:true});
+  await worn.fill('3');
+  const rest = guest.locator('[data-crow-rest-status]');
+  await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
+  await worn.fill('4');
+  await rest.getByText('Магические предметы: 4/3 · Отдых недоступен',{exact:true}).waitFor();
+  if (process.env.CROWS_HERO_EVIDENCE) {
+    await guest.setViewportSize({width:390,height:844});
+    await rest.scrollIntoViewIfNeeded();
+    await guest.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-mobile.jpg',quality:68});
+  }
+  await guest.locator('#save-assigned-hero').click();
+  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
+  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await worn.inputValue(),'4');
+  await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
+  const masterRest = master.locator('[data-crow-rest-status]');
+  await masterRest.getByText(/4\/3/).waitFor();
+  if (process.env.CROWS_HERO_EVIDENCE) {
+    await master.setViewportSize({width:1363,height:936});
+    await masterRest.scrollIntoViewIfNeeded();
+    await master.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-desktop.jpg',quality:68});
+  }
+  await worn.fill('3');
+  await guest.locator('#save-assigned-hero').click();
+  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
+  await guest.getByText(/^Лист Crows/).click();
+  await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
+  await tab(master,'reference');
+  if (await itemDetail.isVisible()) await itemDetail.getByRole('button',{name:/^(Назад|Back)$/}).click();
+  if (await newCard.isVisible()) await cardList.click();
   await ration(guest).getByRole('button',{name:/^(Списать|Spend)$/}).click();
   const spending = personal(guest).locator('[data-inventory-action="inventory-spend"]');
   await spending.getByRole('spinbutton').fill('6');
@@ -145,6 +196,7 @@ async function checkCrowHero(master,guest,other,mode) {
   const backup = JSON.parse(game).vttMaster.snapshot.recovery;
   const savedHero = backup.heroes.cards.find(card => card.name === backupName);
   assert.equal(savedHero.crow.wound1,2);
+  assert.deepEqual(Object.values(savedHero.crow.wornItems),[3]);
   assert.equal(savedHero.crow.rolls.length,5);
   assert.equal(backup.inventory.entries.filter(item => item.holder === savedHero.id && item.name === 'Рацион').length,1);
   const restoredContext = await browser.newContext({viewport:{width:980,height:850}});
@@ -162,6 +214,7 @@ async function checkCrowHero(master,guest,other,mode) {
     await restored.getByText(/^(Лист Crows|Crows sheet)/).click();
     assert.equal(await restored.getByRole('checkbox',{name:/^(Ослаблен|Weakened)$/}).isChecked(),true);
     assert.equal(await restored.getByLabel(/^(Слот|Slot) 1$/).inputValue(),'2');
+    await restored.locator('[data-crow-rest-status]').getByText(/3\/3/).waitFor();
   } finally {
     await restoredContext.close();
   }

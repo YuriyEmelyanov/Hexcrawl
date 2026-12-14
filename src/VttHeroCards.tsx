@@ -43,10 +43,12 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
   const draftId = draft?.id;
   const crow = draft?.crow;
+  const inventoryRows = useRef(inventory?.rows);
+  inventoryRows.current = inventory?.rows;
   useEffect(() => {
     if (!crows || !draftId || !crowHost.current) return;
     const sheet = createCrowSheet(crowHost.current, ru);
-    sheet.load(crow);
+    sheet.load(crow,inventoryRows.current?.filter(row => row.holder === draftId) ?? []);
     crowSheet.current = sheet;
     return () => {crowSheet.current = undefined;};
   }, [crows, draftId, crow, ru]);

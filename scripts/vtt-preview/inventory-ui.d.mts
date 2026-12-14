@@ -5,7 +5,7 @@ export type InventoryRow = {
   name: string;
   quantity: number;
   cardId?: string;
-  card?: {title: string; text: string};
+  card?: {title: string; text: string; crowsEquipment?: 'wearable' | 'armor'};
 };
 
 type Request = {requestId: string; revision: number};

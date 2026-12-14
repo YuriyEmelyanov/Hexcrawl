@@ -1,4 +1,5 @@
 import {canReadReferencePart} from '../vtt-static/reference-library.mjs';
+import {crowSlotEntry} from '../../src/crowsHero.ts';
 
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = value => typeof value === 'string' && idPattern.test(value);
@@ -77,7 +78,7 @@ export function inventoryRows(inventory, heroCards, library, readerId) {
   return (inventory?.entries ?? []).filter(entry => !allowed || allowed.has(entry.holder)).map(({cardId, ...entry}) => {
     const card = itemCard(library, cardId);
     if (card && (!allowed || (readerId && canReadReferencePart(card, readerId)))) {
-      return {...entry, ...(!allowed && {cardId}), card:{title:card.title, text:card.text}};
+      return {...entry, ...(!allowed && {cardId}), card:{title:card.title, text:card.text, ...(card.crowsEquipment && {crowsEquipment:card.crowsEquipment})}};
     }
     return entry;
   });
@@ -85,6 +86,52 @@ export function inventoryRows(inventory, heroCards, library, readerId) {
 
 function itemCard(library, id) {
   return id && library?.cards.find(card => card.id === id && card.type === 'item');
+}
+
+export function normalizeCrowEquipment(crow, heroId, inventory, library) {
+  const stock = new Map((inventory?.entries ?? []).filter(entry => entry.holder === heroId && entry.quantity > 0)
+    .map(entry => [entry.id, entry]));
+  const next = {...crow};
+  const packed = new Set();
+  for (const [field,id] of Object.entries(crow)) {
+    if (!crowSlotEntry.test(field)) continue;
+    if (stock.has(id)) packed.add(id);
+    else delete next[field];
+  }
+  const worn = Object.entries(crow.wornItems ?? {}).flatMap(([id,quantity]) => {
+    const row = stock.get(id);
+    if (!row || itemCard(library,row.cardId)?.crowsEquipment !== 'wearable') return [];
+    const amount = Math.min(row.quantity - Number(packed.has(id)),quantity);
+    return amount > 0 ? [[id,amount]] : [];
+  });
+  if (worn.length) next.wornItems = Object.fromEntries(worn);
+  else delete next.wornItems;
+  if (crow.armorEntry && (!packed.has(crow.armorEntry) ||
+      itemCard(library,stock.get(crow.armorEntry)?.cardId)?.crowsEquipment !== 'armor')) delete next.armorEntry;
+  return next;
+}
+
+export function canChangeCrowEquipment(crow, previous, heroId, inventory, library, reader) {
+  if (JSON.stringify(normalizeCrowEquipment(crow,heroId,inventory,library)) !== JSON.stringify(crow)) return false;
+  const canEquip = id => {
+    const row = inventory?.entries.find(entry => entry.id === id);
+    const card = itemCard(library,row?.cardId);
+    return card && (!reader || canReadReferencePart(card,reader));
+  };
+  return (!crow.armorEntry || crow.armorEntry === previous?.armorEntry || canEquip(crow.armorEntry)) &&
+    Object.entries(crow.wornItems ?? {}).every(([id,count]) => count <= (previous?.wornItems?.[id] ?? 0) || canEquip(id));
+}
+
+export function retainCrowEquipment(cards, inventory, library) {
+  let changed = false;
+  const updated = cards.map(card => {
+    if (!card.crow) return card;
+    const crow = normalizeCrowEquipment(card.crow,card.id,inventory,library);
+    if (JSON.stringify(crow) === JSON.stringify(card.crow)) return card;
+    changed = true;
+    return {...card,crow,revision:card.revision+1};
+  });
+  return changed ? updated : cards;
 }
 
 export function applyInventoryAction(inventory = emptyInventory, action, actor, heroCards, canManage, revision, library) {

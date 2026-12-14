@@ -1,6 +1,14 @@
 import {backgrounds} from './crowsPT3.ts';
 
-export type Crow = {version:1; edition:'PT3'; rolls?:number[]; [key:string]:string | number | number[] | undefined};
+type WornItems = Record<string, number>;
+export type Crow = {version:1; edition:'PT3'; rolls?:number[]; wornItems?:WornItems; armorEntry?:string;
+  [key:string]:string | number | number[] | WornItems | undefined};
+export const crowWearableLimit = 3;
+
+export function crowRestBlocked(crow: Pick<Crow, 'wornItems'> | undefined): boolean {
+  const count = Object.values(crow?.wornItems ?? {}).reduce((total, quantity) => total + quantity,0);
+  return count > crowWearableLimit;
+}
 const stats = ['mind','strength','agility'];
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes'];
 const fields = ['stamina','maxStamina','effort','maxEffort','speed','xp','wearables','ad','maxAd'];
@@ -19,7 +27,14 @@ export function readCrow(value:unknown): Crow | null {
   }
   for (const [k,v] of Object.entries(x)) {
     if (['edition','version','rolls'].includes(k)) continue;
-    if (crowSlotEntry.test(k)) {
+    if (k === 'wornItems') {
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+      const entries = Object.entries(v);
+      if (entries.some(([id,count]) => !stockId.test(id) || !Number.isSafeInteger(count) || count < 1)) return null;
+      if (entries.length) out.wornItems = Object.fromEntries(entries);
+      continue;
+    }
+    if (k === 'armorEntry' || crowSlotEntry.test(k)) {
       if (typeof v !== 'string' || !stockId.test(v)) return null;
       out[k] = v;
       continue;

@@ -221,7 +221,7 @@ export function setupHeroAccess(path, headers, fragment, {
       if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
         loadedCard = currentCard;
         loadedNewCardId = newCardId;
-        crowSheet.load(currentCard?.crow);
+        crowSheet.load(currentCard?.crow,inventoryRows.filter(row => row.holder === currentCard?.id));
       }
       crowSheet.setDisabled(busy);
     }

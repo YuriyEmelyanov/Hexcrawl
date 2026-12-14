@@ -5,10 +5,10 @@ import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from '
 import {changeHeroAccess, controlsHero, findHeroPlayer, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
   registerHeroPlayer} from './hero-access.mjs';
 import {travelStepMs} from './room-playback.mjs';
-import {applyInventoryAction, inventoryRows, isInventoryAction, readStoredInventory} from './inventory.mjs';
+import {applyInventoryAction, canChangeCrowEquipment, inventoryRows, isInventoryAction, readStoredInventory, retainCrowEquipment} from './inventory.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
   readConfirmedRouteJournal, readConfirmedRoutePrefix} from './confirmed-route.mjs';
-import {crowSlotEntry, rollCrow} from '../../src/crowsHero.ts';
+import {readCrow, rollCrow} from '../../src/crowsHero.ts';
 import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
@@ -955,25 +955,15 @@ function saveHeroAccess(room, access, heroCards = room.heroCards) {
   return {...room, heroCards, heroAccess:{...access, revision:revision + 1}, state:nextPlaybackRevision(room.state)};
 }
 
-function retainCrowStockSlots(cards, inventory) {
-  const holders = new Map((inventory?.entries ?? []).filter(entry => entry.quantity > 0)
-    .map(entry => [entry.id, entry.holder]));
-  return cards.map(card => {
-    if (!card.crow) return card;
-    const invalid = Object.entries(card.crow).filter(([field,id]) =>
-      crowSlotEntry.test(field) && holders.get(id) !== card.id);
-    if (!invalid.length) return card;
-    const crow = {...card.crow};
-    for (const [field] of invalid) delete crow[field];
-    return {...card,crow,revision:card.revision + 1};
-  });
-}
-
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false}) {
-  if (action.card?.crow && typeof action.card.crow === 'object' &&
-      Object.entries(action.card.crow).some(([field, entryId]) => crowSlotEntry.test(field) &&
-        !room.inventory?.entries.some(entry => entry.id === entryId && entry.holder === action.id && entry.quantity > 0))) return null;
-  if (action.card?.crow !== undefined && (!sharedHeroControl || room.state.mapMode !== 'crows')) return null;
+  if (action.card?.crow !== undefined) {
+    if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
+    const crow = readCrow(action.card.crow);
+    const owner = master ? undefined : await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+    if (!crow || (!master && !owner)) return null;
+    const previous = room.heroCards?.find(card => card.id === action.id)?.crow;
+    if (!canChangeCrowEquipment(crow,previous,action.id,room.inventory,room.referenceLibrary,owner?.id)) return null;
+  }
   if (action.generateCrow === true) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows' ||
         action.kind !== (master ? 'create-hero' : 'create-player-hero')) return null;
@@ -1008,7 +998,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       room.heroCards ?? [], canManage, room.state.revision, room.referenceLibrary);
     if (!inventory) return null;
     if (inventory === room.inventory) return room;
-    const heroCards = room.state.mapMode === 'crows' ? retainCrowStockSlots(room.heroCards ?? [], inventory) : room.heroCards;
+    const heroCards = room.state.mapMode === 'crows' ? retainCrowEquipment(room.heroCards ?? [], inventory, room.referenceLibrary) : room.heroCards;
     return {...room, inventory, ...(heroCards && {heroCards}), state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'finish-route-expedition') {
@@ -1245,12 +1235,13 @@ export function restoreRoom(snapshot, poiPaths) {
   const replay = snapshot.travelMemory;
   const travelMemory = replay && Number.isSafeInteger(replay.startedAt) && replay.undo?.cells && replay.undo?.areas
     ? {...replay, previous:Array.isArray(replay.previous) ? replay.previous : undefined} : undefined;
-  const heroCards = snapshot.heroCards === undefined ? [] : readStoredHeroCards(snapshot.heroCards);
+  let heroCards = snapshot.heroCards === undefined ? [] : readStoredHeroCards(snapshot.heroCards);
   if (!heroCards) throw new Error('Invalid saved VTT hero cards');
   const inventory = readStoredInventory(snapshot.inventory, heroCards);
   const heroAccess = readStoredHeroAccess(snapshot.heroAccess, heroCards);
   if (heroAccess === null) throw new Error('Invalid saved VTT hero assignments');
   const referenceLibrary = snapshot.referenceLibrary === undefined ? undefined : readReferenceLibrary(snapshot.referenceLibrary);
+  if (state.mapMode === 'crows') heroCards = retainCrowEquipment(heroCards,inventory,referenceLibrary);
   const routeLineageId = isRouteLineage(snapshot.routeLineageId) ? snapshot.routeLineageId : undefined;
   const routeJournal = snapshot.routeJournal === undefined ? undefined :
     readConfirmedRouteJournal(snapshot.routeJournal, {lineageId:routeLineageId, revision:state.revision});

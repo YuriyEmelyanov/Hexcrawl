@@ -1,10 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {rollCrow,readCrow} from '../src/crowsHero.ts';
+import {crowRestBlocked,rollCrow,readCrow} from '../src/crowsHero.ts';
 import {backgrounds} from '../src/crowsPT3.ts';
 import {nextRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {readStoredHeroCards,heroCardBundle} from '../src/vttHeroCards.ts';
-import {readStoredInventory,applyInventoryAction} from '../scripts/vtt-preview/inventory.mjs';
+import {readStoredInventory,applyInventoryAction,retainCrowEquipment} from '../scripts/vtt-preview/inventory.mjs';
+import {readReferenceLibrary} from '../scripts/vtt-static/reference-library.mjs';
 import {assignedHeroView} from '../scripts/vtt-preview/hero-access.mjs';
 
 test('PT3 ordered pairs, kit and fixed statistics',()=>{
@@ -92,4 +93,50 @@ test('backpack placement uses owned live stock and is cleared atomically on depl
   assert.equal(spent.heroCards[0].crow.slotEntry1,undefined);
   assert.equal(spent.heroCards[0].revision,equipped.heroCards[0].revision+1);
   assert.equal(spent.inventory.entries.find(row=>row.id===ration.id).quantity,0);
+});
+
+test('PT3 wearable count uses worn stock and blocks rest above three, separate from armor', async () => {
+  const hero = crypto.randomUUID();
+  const guest = {id:crypto.randomUUID(), name:'Mira',digest:'a'.repeat(64)};
+  const apply = (room,action,master=true) => nextRoom(room,action,master,{
+    sharedHeroControl:true,heroAccessToken:'b'.repeat(64),digestMap:async () => guest.digest});
+  const initial = await apply({state:{revision:0,mapMode:'crows'}},
+    {kind:'create-hero',id:hero,revision:0,card:{name:'Mira',description:''}});
+  const ref = (id,crowsEquipment) => ({id,type:'item',title:id,text:'Hidden text',crowsEquipment,readerIds:[guest.id]});
+  const wearables = ref('rings','wearable');
+  const armor = ref('armor','armor');
+  const library = readReferenceLibrary({version:1,cards:[wearables,armor],tables:[],results:[]});
+  const stock = (cardId,quantity) => ({id:crypto.randomUUID(),holder:hero,name:cardId,cardId,quantity});
+  const rings = stock('rings',4);
+  const suit = stock('armor',1);
+  const room = {...initial,referenceLibrary:library,inventory:{version:1,entries:[rings,suit],receipts:[]},
+    heroAccess:{revision:0,players:[guest],assignments:{[hero]:[guest.id]}}};
+  const sheet = {version:1,edition:'PT3',slotEntry1:rings.id,slotEntry2:suit.id,armorEntry:suit.id,wornItems:{[rings.id]:3}};
+  const save = (current,crow,master=true) => apply(current,{kind:master?'edit-hero':'edit-assigned-hero',
+    id:hero,cardRevision:current.heroCards[0].revision,revision:current.state.revision,
+    card:{name:'Mira',description:'',crow}},master);
+  const packed = await save(room,sheet,false);
+  assert.ok(packed);
+  assert.equal(crowRestBlocked(packed.heroCards[0].crow),false);
+  assert.equal(await save(packed,{...sheet,wornItems:{[rings.id]:4}},false),null,'packing reserves one item');
+  assert.equal(await save(packed,{...sheet,wornItems:{[suit.id]:1}},false),null,'a suit is never wearable stock');
+  const {slotEntry1: _packedRing, ...ready} = sheet;
+  const overload = {...ready,wornItems:{[rings.id]:4}};
+  const restricted = {...packed,referenceLibrary:{...library,cards:[{...wearables,readerIds:[]},armor]}};
+  assert.equal(await save(restricted,overload,false),null,'guest cannot equip another unreadable linked item');
+  const overloaded = await save(packed,overload,false);
+  const confirmed = overloaded.heroCards[0].crow;
+  assert.equal(crowRestBlocked(confirmed),true);
+  assert.equal(confirmed.armorEntry,suit.id);
+  const restored = readStoredHeroCards(structuredClone(overloaded.heroCards));
+  assert.equal(crowRestBlocked(restored[0].crow),true);
+  assert.deepEqual(restored[0].crow,confirmed);
+  const spent = await apply(overloaded,{kind:'inventory-spend',requestId:crypto.randomUUID(),
+    revision:overloaded.state.revision,entryId:rings.id,quantity:1});
+  assert.equal(crowRestBlocked(spent.heroCards[0].crow),false);
+  assert.equal(spent.heroCards[0].crow.wornItems[rings.id],3);
+  const unlinked = retainCrowEquipment(overloaded.heroCards,overloaded.inventory,{...library,cards:[armor]});
+  assert.equal(crowRestBlocked(unlinked[0].crow),false);
+  assert.equal(unlinked[0].crow.armorEntry,suit.id);
+  assert.equal(crowRestBlocked(readCrow({version:1,edition:'PT3',wearables:4})),false);
 });

@@ -9,6 +9,7 @@ export type ReferenceReadingCard = {id: string; title: string; text?: string; se
 export interface ReferenceCard {
   id: string;
   type: ReferenceCardType;
+  crowsEquipment?: 'wearable' | 'armor';
   title: string;
   text: string;
   public: boolean;
