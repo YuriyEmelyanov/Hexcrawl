@@ -7,6 +7,11 @@ export const VTT_TAB_LABELS = {
   en: {hexcrawl: 'Hexcrawl', chat: 'Chat', characters: 'Characters', reference: 'Reference library', settings: 'Settings'},
 };
 
+export const VTT_TOOLBAR_LABELS = {
+  ru: {panel: 'Панель игры', dice: 'Кубики'},
+  en: {panel: 'Game panel', dice: 'Dice'},
+};
+
 export const VTT_TAB_ICON_PATHS: Record<VttTab, string> = {
   hexcrawl: 'M12 2.5 20.25 7.25v9.5L12 21.5l-8.25-4.75v-9.5L12 2.5ZM12 8.5v7m-3.5-3.5h7',
   chat: 'M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H10l-5 2 1.25-4.25A7.47 7.47 0 0 1 4 11.5 7.5 7.5 0 0 1 11.5 4H13a7.5 7.5 0 0 1 7.5 7.5ZM8.5 10h7m-7 3.5h5',
@@ -18,7 +23,7 @@ export const VTT_TAB_ICON_PATHS: Record<VttTab, string> = {
 export const VTT_DICE_ICON_PATH = 'M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9L12 2.5Zm0 0-4.5 14h9L12 2.5Zm-8.5 5 4 9 4.5 5 4.5-5 4-9';
 
 export function navigateVttTabs(list: HTMLElement, event: Pick<KeyboardEvent, 'key' | 'target' | 'preventDefault'>) {
-  const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+  const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role=tab]:not([disabled],[aria-disabled=true],[hidden])'));
   const index = tabs.findIndex(tab => tab === event.target);
   if (index < 0) return;
   const targets: Record<string, HTMLButtonElement | undefined> = {

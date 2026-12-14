@@ -45,6 +45,44 @@ async function screenshot(page, name) {
   await page.screenshot({path:join(dir,name+'.png')});
 }
 
+async function verifyToolbar(page, language) {
+  const russian = language === 'ru';
+  const list = page.getByRole('tablist', {name:russian ? 'Панель игры' : 'Game panel'});
+  const tabs = list.getByRole('tab');
+  const names = russian
+    ? ['Гекскроул','Чат','Персонажи','Справочник','Настройки']
+    : ['Hexcrawl','Chat','Characters','Reference library','Settings'];
+  assert.equal(await tabs.count(),names.length);
+  for (const [index,name] of names.entries()) {
+    const button = list.getByRole('tab',{name,exact:true});
+    assert.equal(await button.getAttribute('title'),name);
+    assert.equal(await button.getAttribute('id'),await tabs.nth(index).getAttribute('id'));
+    assert.equal(await button.locator('svg').getAttribute('aria-hidden'),'true');
+  }
+  await list.getByRole('tab',{name:names[0],exact:true}).click();
+  for (const [key,index] of [['ArrowLeft',4],['ArrowRight',0],['ArrowRight',1],['End',4],['Home',0]]) {
+    await page.keyboard.press(key);
+    const selected = list.getByRole('tab',{selected:true});
+    const button = list.getByRole('tab',{name:names[index],exact:true});
+    assert.equal(await selected.count(),1);
+    assert.equal(await selected.getAttribute('id'),await button.getAttribute('id'));
+    assert.equal(await button.evaluate(element => element === document.activeElement),true);
+    assert.equal(await button.getAttribute('tabindex'),'0');
+    assert.equal(await page.getByRole('tabpanel',{name:names[index],exact:true}).count(),1);
+  }
+  const collapse = page.getByRole('button',{name:russian ? 'Свернуть панель' : 'Collapse panel',exact:true});
+  await collapse.press('Space');
+  const expand = page.getByRole('button',{name:russian ? 'Развернуть панель' : 'Expand panel',exact:true});
+  assert.equal(await expand.getAttribute('aria-expanded'),'false');
+  await expand.press('Enter');
+  assert.equal(await collapse.getAttribute('aria-expanded'),'true');
+  const dice = page.getByRole('button',{name:russian ? 'Кубики' : 'Dice',exact:true});
+  await dice.press('Enter');
+  assert.equal(await dice.getAttribute('aria-expanded'),'true');
+  await dice.press('Space');
+  assert.equal(await dice.getAttribute('aria-expanded'),'false');
+}
+
 async function dragPanel(page, side, cancel = false, header = false) {
   const box = await (header ? page.locator('.vtt-panel-header') : toggle(page)).boundingBox();
   const x = box.x + box.width / 2;
@@ -246,12 +284,18 @@ try {
   await screenshot(master,'editor-restored');
   await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
+  const masterLanguage = await master.locator('html').getAttribute('lang');
+  await verifyToolbar(master,masterLanguage);
+  await master.locator('.language-toggle').click();
+  await verifyToolbar(master,masterLanguage === 'ru' ? 'en' : 'ru');
+  await master.locator('.language-toggle').click();
   await tab(master,'settings');
   await verifyDateWithRightPanel(master);
   await verifyEffectsResize(master);
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
   assert.ok(invite);
   await Promise.all([guest.goto(invite),other.goto(invite)]);
+  await verifyToolbar(other,'ru');
   for (const page of [guest,other]) {
     await tab(page,'characters');
     await page.locator('#hero-player-name').waitFor();

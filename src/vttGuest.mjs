@@ -18,8 +18,8 @@ import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts
 import * as heroAccess from './vttHeroAccess.ts';
 import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
-import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS} from './vttTabs.ts';
-import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel.ts';
+import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS, VTT_TOOLBAR_LABELS} from './vttTabs.ts';
+import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels, workspacePanelToggle} from './workspacePanel.ts';
 import {mountCompendium} from './vttCompendium.ts';
 import './vtt-reference-library.css';
 
@@ -56,7 +56,9 @@ function createPlayerTabs() {
   mobileArrow.className = 'side-panel-toggle__mobile';
   mobileArrow.setAttribute('aria-hidden', 'true');
   collapse.append(desktopArrow, mobileArrow);
-  const labels = workspacePanelLabels[document.documentElement.lang === 'en' ? 'en' : 'ru'];
+  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
+  const labels = workspacePanelLabels[language];
+  const toolbarLabels = VTT_TOOLBAR_LABELS[language];
   const grip = document.createElement('div');
   grip.className = 'workspace-panel-grip';
   grip.setAttribute('role','separator');
@@ -65,7 +67,7 @@ function createPlayerTabs() {
   room.prepend(grip);
   const layout = bindWorkspacePanel(room,grip,'guest', side => {
     panelSide = side;
-    desktopArrow.textContent = side === 'left' ? '‹' : '›';
+    updateToggle(room.classList.contains('is-panel-collapsed'));
   });
   let panelSide = 'left';
   function setCollapsed(value, persist = true) {
@@ -74,13 +76,16 @@ function createPlayerTabs() {
     sidebar.inert = value;
     grip.tabIndex = value ? -1 : 0;
     if (persist) layout.setCollapsed(value);
-    collapse.setAttribute('aria-expanded', String(!value));
-    const label = value ? 'Развернуть панель' : 'Свернуть панель';
-    collapse.setAttribute('aria-label', label);
-    collapse.title = value ? label : label + ' · ' + labels.drag;
-    desktopArrow.textContent = value === (panelSide === 'left') ? '›' : '‹';
-    mobileArrow.textContent = value ? '⌃' : '⌄';
+    updateToggle(value);
     restore();
+  }
+  function updateToggle(collapsed) {
+    const control = workspacePanelToggle(panelSide, collapsed, language);
+    collapse.setAttribute('aria-expanded', String(!collapsed));
+    collapse.setAttribute('aria-label', control.label);
+    collapse.title = control.title;
+    desktopArrow.textContent = control.desktopArrow;
+    mobileArrow.textContent = control.mobileArrow;
   }
   collapse.addEventListener('click', () => setCollapsed(!room.classList.contains('is-panel-collapsed')));
 
@@ -93,9 +98,9 @@ function createPlayerTabs() {
   const diceToggle = document.createElement('button');
   diceToggle.type = 'button';
   diceToggle.dataset.vttDiceToggle = '';
-  diceToggle.setAttribute('aria-label', 'Кубики');
+  diceToggle.setAttribute('aria-label', toolbarLabels.dice);
   diceToggle.setAttribute('aria-expanded', 'false');
-  diceToggle.title = 'Кубики';
+  diceToggle.title = toolbarLabels.dice;
   diceToggle.append(makePanelIcon(VTT_DICE_ICON_PATH));
   diceToggle.addEventListener('click', () => setCollapsed(false));
   const diceHost = document.createElement('div');
@@ -107,7 +112,7 @@ function createPlayerTabs() {
 
   const list = document.createElement('div');
   list.setAttribute('role', 'tablist');
-  list.setAttribute('aria-label', 'Панель игры');
+  list.setAttribute('aria-label', toolbarLabels.panel);
   list.className = 'vtt-tab-bar';
   const movement = controls.querySelector('#movement').closest('section');
   const heroes = controls.querySelector('#player-heroes');
@@ -126,8 +131,8 @@ function createPlayerTabs() {
     tab.type = 'button';
     tab.id = 'vtt-tab-' + key;
     tab.dataset.vttTab = key;
-    tab.setAttribute('aria-label', VTT_TAB_LABELS.ru[key]);
-    tab.title = VTT_TAB_LABELS.ru[key];
+    tab.setAttribute('aria-label', VTT_TAB_LABELS[language][key]);
+    tab.title = VTT_TAB_LABELS[language][key];
     tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
     tab.setAttribute('role', 'tab');
     panel.id = 'vtt-panel-' + key;

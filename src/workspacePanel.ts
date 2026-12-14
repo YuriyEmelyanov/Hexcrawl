@@ -21,9 +21,20 @@ export function readWorkspacePanel(scope: string): Preferences {
 }
 
 export const workspacePanelLabels = {
-  ru:{size:'Размер панели',drag:'Перетащите панель'},
-  en:{size:'Panel size',drag:'Drag panel'}
+  ru:{size:'Размер панели',drag:'Перетащите панель',collapse:'Свернуть панель',expand:'Развернуть панель'},
+  en:{size:'Panel size',drag:'Drag panel',collapse:'Collapse panel',expand:'Expand panel'}
 };
+
+export function workspacePanelToggle(side: Side, collapsed: boolean, language: keyof typeof workspacePanelLabels) {
+  const labels = workspacePanelLabels[language];
+  const label = collapsed ? labels.expand : labels.collapse;
+  return {
+    label,
+    title: collapsed ? label : label + ' · ' + labels.drag,
+    desktopArrow: collapsed === (side === 'left') ? '›' : '‹',
+    mobileArrow: collapsed ? '⌃' : '⌄',
+  };
+}
 
 function mapAnchor(root: HTMLElement) {
   const viewport = root.querySelector<HTMLElement>('.map-viewport');
