@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T21:58:55Z",
+  "updated_at": "2026-12-14T22:01:12Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9008,24 +9008,24 @@
         "HX-BL-086",
         "HX-BL-087"
       ],
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:58:55Z",
+      "updated_at": "2026-12-14T22:01:12Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "interviewer",
-      "next_step": "Закончить сверку R2 и передать программисту полноценный лист героя Crows. Миграция старых профилей отряда исключена. Вопрос о старом штрафе не повторять.",
-      "ready_for_development": false,
-      "implementation_authorized": false,
+      "next_role": "programmer",
+      "next_step": "Сверить #555 с F2.0 и актуальным main. Провести один игровой проход от создания до пересчёта пешего хода Crows, довести HERO-01–08, сохранить самокритику c ПК и телефоном и запустить Check для нового SHA в том же PR.",
+      "ready_for_development": true,
+      "implementation_authorized": true,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-088-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004014Z-business_analyst-HX-BL-088.json",
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261214T214305Z-interviewer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261214T214305Z-interviewer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261214T220011Z-interviewer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261214T220011Z-interviewer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9055,10 +9055,9 @@
       "execution_state": "alignment",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
-        "condition": "Владелец снял требование совместимости и поручил реализацию. Завершить сверку."
+        "ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
       },
-      "next_handoff_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9142,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "alignment",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9157,14 +9156,20 @@
           "agent-work/specs/HX-BL-088-concept-R2.md",
           "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
           "agent-work/interviews/HX-BL-088/CROW-HERO/decisions.json",
-          "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json"
+          "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
+          "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+          "agent-work/results/20261214T220011Z-interviewer-HX-BL-088.json"
         ],
-        "prior_material_only": true,
+        "prior_material_only": false,
         "last_stage": "alignment"
       },
       "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
       "ui_preview_status": "proposal_presented",
-      "ui_preview_pending": false
+      "ui_preview_pending": false,
+      "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+      "spec_version": "F2.0",
+      "final_spec_version": "F2.0"
     },
     {
       "task_id": "HX-BL-089",
