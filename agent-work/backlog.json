@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:43:28Z",
+  "updated_at": "2026-12-14T22:45:56Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -14395,7 +14395,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-14T22:45:56Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -14431,7 +14431,7 @@
         "A02.4/5 · Зачёт на пяти профилях или эквивалентный снимок удерживаемой памяти на каждом"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию и воспроизводимый сценарий для A02.4 по методике 2.0-A3. Снимать кучу после 3-й и 23-й загрузок в одном процессе редактора. При росте выше 20% установить, кто удерживает старые карты, DOM, обработчики и растровые буферы.",
+      "next_step": "Согласовать техническое исправление хранения снимков с полной сохранностью Undo/Redo. Затем подтвердить удерживающие ссылки и проверить ту же матрицу и обратимость действий.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -14443,6 +14443,28 @@
             "gain": 2.4
           }
         }
+      },
+      "draft_spec_ref": "agent-work/specs/HX-BL-177-editor-reimport-memory-F1.0.md",
+      "draft_spec_version": "F1.0",
+      "next_handoff_ref": "agent-work/handoffs/20261214T224353Z-business_analyst-HX-BL-177-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261214T224353Z-business_analyst-HX-BL-177.json",
+      "last_result_ref": "agent-work/results/20261214T224353Z-business_analyst-HX-BL-177.json",
+      "execution_gate": {
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261214T224353Z-business_analyst-HX-BL-177-business_analyst.json",
+        "condition": "Разрешение на реализацию технического исправления без скрытого сокращения Undo/Redo. До изменения — проверить удерживающий путь истории и неизменную серию для остальных профилей."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-177-editor-reimport-memory-F1.0.md",
+          "agent-work/evidence/HX-BL-177/20261214T224353Z-business_analyst-HX-BL-177/baseline.json",
+          "agent-work/results/20261214T224353Z-business_analyst-HX-BL-177.json"
+        ]
       }
     },
     {
