@@ -1,0 +1,77 @@
+{
+  "task_id": "HX-BL-088",
+  "stage": "alignment",
+  "from_role": "interviewer",
+  "to_role": "interviewer",
+  "next_role": "interviewer",
+  "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+  "execution_gate": {
+    "status": "waiting_owner",
+    "ref": "agent-work/handoffs/20261214T214305Z-interviewer-HX-BL-088-interviewer.json",
+    "condition": "Ответ владельца по CROW-HERO-Q06"
+  },
+  "summary": "Сохранены ответы Q01–05. Предложены единая скорость и подробные слоты с переходом со старого числового штрафа. Ожидается только Q06.",
+  "completed_at": "2026-12-14T21:44:01Z",
+  "input_ref": "agent-work/handoffs/20261214T214059Z-product_designer-HX-BL-088-interviewer.json",
+  "main_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "pr": 555,
+  "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
+  "criteria": {
+    "gain": 4.2,
+    "criteria": {
+      "B09.1": {
+        "current": 1.8,
+        "max": 3,
+        "gain": 1.2
+      },
+      "B09.3": {
+        "current": 0,
+        "max": 3,
+        "gain": 3
+      },
+      "D01.3": {
+        "current": 0.04,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-238"
+        ]
+      },
+      "D01.4": {
+        "current": 0,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-236"
+        ]
+      },
+      "D01.5": {
+        "current": 0.02,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-239"
+        ]
+      }
+    }
+  },
+  "result_ref": "agent-work/results/20261214T214305Z-interviewer-HX-BL-088.json",
+  "evidence_refs": [
+    "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
+    "agent-work/evidence/HX-BL-088/reanalysis/desktopAfter.jpg",
+    "agent-work/evidence/HX-BL-088/reanalysis/mobileAfter.jpg",
+    "agent-work/evidence/HX-BL-088/reanalysis/mobileOpen.jpg",
+    "agent-work/evidence/HX-BL-088/reanalysis/desktopOpen.jpg",
+    "agent-work/specs/HX-BL-088-analysis-R2.md",
+    "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
+    "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg",
+    "agent-work/specs/HX-BL-088-concept-R2.md",
+    "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
+    "agent-work/interviews/HX-BL-088/CROW-HERO/decisions.json"
+  ],
+  "open_question_ids": [
+    "CROW-HERO-Q06"
+  ],
+  "release_authorized": false,
+  "implementation_authorized": false
+}
