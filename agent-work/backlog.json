@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T07:18:09Z",
+  "updated_at": "2026-12-14T07:20:11Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8394,17 +8394,17 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-13T18:21:42Z",
+      "updated_at": "2026-12-14T07:20:11Z",
       "requirements": [
         "Выбор героев, способы передвижения, животные, транспорт, пассажиры. Отряд использует актуальные данные листов и инвентаря."
       ],
       "acceptance_outline": [
         "Сменить состав и транспорт, восстановить комнату и проверить назначения."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Довести F1.0 с правилом кампании по ROSTER-Q05 B. Сверить пересчёт на шести видах транспорта и показать обновлённый макет на действующей карте.",
-      "ready_for_development": false,
-      "implementation_authorized": false,
+      "next_role": "programmer",
+      "next_step": "Реализовать F1.0 в одном черновом PR: каталог PT3 и расчёт вместимости, затем подключить состав и изменение посадки через права гостей, инвентарь и восстановление. Первый сквозной проход — два гостя, последнее место в лодке и чистое восстановление.",
+      "ready_for_development": true,
+      "implementation_authorized": true,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-089-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004147Z-business_analyst-HX-BL-089.json",
@@ -8419,8 +8419,8 @@
       "reserve_draft_version": "R10",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/results/20261212T002006Z-reviewer-HX-BL-091.json",
-      "latest_result_ref": "agent-work/results/20261213T120901Z-business_analyst-HX-BL-089.json",
-      "last_result_ref": "agent-work/results/20261213T120901Z-business_analyst-HX-BL-089.json",
+      "latest_result_ref": "agent-work/results/20261214T071520Z-business_analyst-HX-BL-089.json",
+      "last_result_ref": "agent-work/results/20261214T071520Z-business_analyst-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-owner-clarification.md",
       "draft_spec_version": "D2",
@@ -8428,21 +8428,21 @@
       "interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/round-002.json",
       "open_question_ids": [],
       "ui_preview_refs": [
-        "agent-work/evidence/HX-BL-089/20261213T112004Z-business_analyst-HX-BL-089/1363.png",
-        "agent-work/evidence/HX-BL-089/20261213T112004Z-business_analyst-HX-BL-089/390.png"
+        "agent-work/evidence/HX-BL-089/20261214T071520Z-business_analyst-HX-BL-089/roster-1363.webp",
+        "agent-work/evidence/HX-BL-089/20261214T071520Z-business_analyst-HX-BL-089/roster-390.webp"
       ],
-      "ui_preview_pending": true,
-      "ui_preview_status": "previous_proposal_superseded",
-      "execution_state": "owner_answer_received",
+      "ui_preview_pending": false,
+      "ui_preview_status": "proposal_shown_in_chat",
+      "execution_state": "final_spec_ready",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/HX-BL-089-20261213T1820-answers.json"
+        "ref": "agent-work/handoffs/20261214T071520Z-business_analyst-HX-BL-089-programmer.json"
       },
-      "next_handoff_ref": "agent-work/handoffs/HX-BL-089-20261213T1820-answers.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T071520Z-business_analyst-HX-BL-089-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
-      "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F0.9.md",
-      "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F0.9.acceptance.json",
-      "spec_version": "F0.9",
+      "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.md",
+      "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.acceptance.json",
+      "spec_version": "F1.0",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -8457,7 +8457,8 @@
           "verify": "Два героя претендуют на одно место. Сохранить только одного пассажира, второму дать пеший путь. Перегруз должен объяснять ограничение.",
           "scope": "Повторная оценка общего сценария после текущей задачи. Без изменения согласованного объёма Crows. Остаток вернуть в HX-BL-191."
         }
-      ]
+      ],
+      "final_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.md"
     },
     {
       "task_id": "HX-BL-090",
