@@ -40,7 +40,7 @@ export function PartySettings({j,ru,disabled,send}:Props){
  return <fieldset className="vtt-calendar-settings vtt-widget-settings-row journey-settings"><legend>{ru?'Отряд':'Party'}</legend>
  <label><input disabled={disabled} type="checkbox" checked={j.visible} onChange={()=>send({op:'settings',visible:!j.visible})}/>{ru?'На карте':'On map'}</label>
  <label><input disabled={disabled} type="checkbox" checked={j.clock} onChange={()=>send({op:'settings',clock:!j.clock})}/>{j.day?(ru?'Дневной лимит и календарь':'Daily limit and calendar'):ru?'Автоход времени':'Advance time'}</label>
- <button className="secondary" onClick={()=>openParty('settings')}>{j.day?movementLabel(j,ru)+' · '+hexes(pace(j).day!.total,ru):(j.manual?(ru?'Вручную':'Manual'):(ru?'Авто':'Auto'))+' · '+pace(j).speed+unit(ru,j.metric)}</button></fieldset>
+ </fieldset>
 }
 function Figure({h}:{h:Hero}){return <span className="jr-figure" style={{color:h.color}}><Icon kind="hero"/><span>{h.name}</span></span>}
 export function Party({j,ru,disabled,send,create}:Props){
