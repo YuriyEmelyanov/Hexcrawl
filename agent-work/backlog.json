@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T08:28:38Z",
+  "updated_at": "2026-12-14T08:32:09Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10176,7 +10176,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T08:28:38Z",
+      "updated_at": "2026-12-14T08:32:09Z",
       "status": "Согласована",
       "release_authorized": false,
       "task_id": "HX-BL-160",
@@ -10189,7 +10189,7 @@
       ],
       "implementation_authorized": true,
       "next_role": "programmer",
-      "next_step": "Реализовать единым PR F1.0 по LAYOUT-AC01–06 на актуальном main. Начать с предотвращения переноса внутри слов и обрезки значений в узком редакторе и пройти два целевых маршрута на Classic. Сохранить личные настройки HX-BL-158 и актуальные права. Использовать текущие компоненты при согласовании с #557.",
+      "next_step": "Сверить итог Check 49244963442 на b2cf4af8 и продолжить #558. Пройти сквозной редакторский маршрут поиска, правки и выгрузки, затем проверить ход, восстановление, права и нативную клавиатуру. Если #557 вошёл в main, повторить общую матрицу на объединённой базе.",
       "requirements": [
         "HX-BL-107 · Архитектура интерфейса генератора",
         "HX-BL-108 · Архитектура интерфейса VTT",
@@ -10312,15 +10312,21 @@
       ],
       "open_question_ids": [],
       "ready_for_development": true,
-      "execution_state": "ready_for_development",
-      "latest_result_ref": "agent-work/results/20261214T082606Z-business_analyst-HX-BL-160.json",
-      "last_result_ref": "agent-work/results/20261214T082606Z-business_analyst-HX-BL-160.json",
-      "next_handoff_ref": "agent-work/handoffs/20261214T082606Z-business_analyst-HX-BL-160-programmer.json",
+      "execution_state": "implementation_partial_waiting_ci",
+      "latest_result_ref": "agent-work/results/20261214T082918Z-programmer-HX-BL-160.json",
+      "last_result_ref": "agent-work/results/20261214T082918Z-programmer-HX-BL-160.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T082918Z-programmer-HX-BL-160-programmer.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261214T082606Z-business_analyst-HX-BL-160-programmer.json",
-        "spec_version": "F1.0"
-      }
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261214T082918Z-programmer-HX-BL-160-programmer.json",
+        "pr": 558,
+        "head_sha": "b2cf4af8a6d3af7619368e4d1c59fb47ed7cd535",
+        "check_run_id": 49244963442,
+        "check_status": "in_progress"
+      },
+      "pr": 558,
+      "pull_request": 558,
+      "branch": "feature/hx-bl-160-compact-layout"
     },
     {
       "source": {
