@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:16:11Z",
+  "updated_at": "2026-12-14T22:17:02Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12554,8 +12554,8 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T22:16:11Z",
-      "status": "Согласована",
+      "updated_at": "2026-12-14T22:17:02Z",
+      "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-162",
       "title": "Перемещаемые виджеты и вывод данных объектов",
@@ -12565,9 +12565,9 @@
       "depends_on": [
         "HX-BL-158"
       ],
-      "implementation_authorized": false,
-      "next_role": "interviewer",
-      "next_step": "Сверить выбор B с WIDGET-Q01 A и исходной матрицей. При отсутствии новых существенных решений оформить чистовую передачу программисту.",
+      "implementation_authorized": true,
+      "next_role": "programmer",
+      "next_step": "Реализовать WIDGET-AC01–06 одним PR на актуальном main. Начать с работающего пути закрепления рационов, обновления 1→0 и отзыва. Довести раскладку и перенос штатных виджетов, сохранить самокритику и открыть один черновой PR для Check готовой реализации.",
       "requirements": [
         "HX-BL-140 · Перемещение виджетов",
         "HX-BL-141 · Запоминание положения виджетов",
@@ -12677,13 +12677,13 @@
         "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/proposal-390.png"
       ],
       "open_question_ids": [],
-      "next_handoff_ref": "agent-work/handoffs/20261214T221449Z-product_designer-HX-BL-162-interviewer.json",
-      "latest_result_ref": "agent-work/results/20261214T221449Z-product_designer-HX-BL-162.json",
-      "last_result_ref": "agent-work/results/20261214T221449Z-product_designer-HX-BL-162.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T221656Z-interviewer-HX-BL-162-programmer.json",
+      "latest_result_ref": "agent-work/results/20261214T221656Z-interviewer-HX-BL-162.json",
+      "last_result_ref": "agent-work/results/20261214T221656Z-interviewer-HX-BL-162.json",
       "execution_state": "reanalysis_requested",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261214T221449Z-product_designer-HX-BL-162-interviewer.json"
+        "ref": "agent-work/handoffs/20261214T221656Z-interviewer-HX-BL-162-programmer.json"
       },
       "current_interview_ref": "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
@@ -12721,11 +12721,11 @@
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Включить виджет отряда в общий каталог с независимой видимостью и восстановлением. Сохранить ранее согласованный виджет припаса."
       },
-      "ready_for_development": false,
+      "ready_for_development": true,
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "alignment",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-162-reanalysis.json",
@@ -12736,11 +12736,19 @@
           "agent-work/evidence/HX-BL-162/20261214T221449Z-product_designer-HX-BL-162/desktop.jpg",
           "agent-work/evidence/HX-BL-162/20261214T221449Z-product_designer-HX-BL-162/phone.jpg",
           "agent-work/evidence/HX-BL-162/20261214T221449Z-product_designer-HX-BL-162/narrow.jpg",
-          "agent-work/results/20261214T221449Z-product_designer-HX-BL-162.json"
+          "agent-work/results/20261214T221449Z-product_designer-HX-BL-162.json",
+          "agent-work/specs/HX-BL-162-widgets-F1.0.md",
+          "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
+          "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
+          "agent-work/results/20261214T221656Z-interviewer-HX-BL-162.json"
         ],
         "prior_material_only": true,
-        "last_stage": "concept"
-      }
+        "last_stage": "alignment"
+      },
+      "spec_ref": "agent-work/specs/HX-BL-162-widgets-F1.0.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-162-widgets-F1.0.md",
+      "spec_version": "F1.0",
+      "final_spec_version": "F1.0"
     },
     {
       "source": {
