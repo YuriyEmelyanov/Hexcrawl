@@ -185,7 +185,65 @@ try {
   await tab(master,'hexcrawl');
   if (await panel(master).isHidden()) await toggle(master).click();
   await panel(master).getByText(/Каноэ · Свободных мест 1 · Груз 0/).waitFor();
-  console.log('Crows roster: one last seat, cargo rights, load derived from inventory, and clean recovery.');
+
+  // An existing hero can be delegated and taken back without changing its
+  // last accepted movement or sharing the original player's other hero.
+  const secondName=(await second.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
+  await tab(first,'characters');
+  await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
+  await first.locator('#assigned-hero-share-player').selectOption({label:secondName});
+  await first.locator('#share-assigned-hero').click();
+  const delegated=panel(second).getByRole('combobox',{name:'Мира',exact:true});
+  await delegated.waitFor();
+  assert.equal(await panel(second).getByRole('combobox',{name:'Ива',exact:true}).count(),0);
+  await selectMove(second,'Мира','Пешком');
+  await panel(master).getByText(/Каноэ · Свободных мест 2 · Груз 0/).waitFor();
+  await selectMove(second,'Мира','Каноэ · Пассажир');
+  await panel(master).getByText(/Каноэ · Свободных мест 1 · Груз 0/).waitFor();
+  await tab(master,'characters');
+  const assignments=master.locator('[data-vtt-section="heroes"] details').filter({hasText:'Назначения игрокам'});
+  if (!await assignments.evaluate(node=>node.open)) await assignments.locator(':scope > summary').click();
+  await assignments.getByRole('combobox').selectOption({label:secondName});
+  await assignments.getByRole('checkbox',{name:/^Мира/}).uncheck();
+  await delegated.waitFor({state:'detached'});
+  assert.equal(await panel(second).getByRole('combobox',{name:'Рен',exact:true}).count(),1);
+  await tab(master,'hexcrawl');
+  await panel(master).getByText(/Каноэ · Свободных мест 1 · Груз 0/).waitFor();
+  await selectMove(master,'Ива','Каноэ · Пассажир');
+  await panel(master).getByText(/Каноэ · Свободных мест 0 · Груз 0/).waitFor();
+
+  // Settings already provide the invitation. In EN it opens an EN guest
+  // panel without replacing the room identity or the guest's cached access.
+  if (!await master.locator('.language-toggle').isVisible()) await master.locator('.header-links-toggle').click();
+  await master.locator('.language-toggle').click();
+  await master.waitForFunction(()=>document.documentElement.lang==='en');
+  await tab(master,'settings');
+  const englishLink=await master.getByRole('link',{name:'Player link',exact:true}).getAttribute('href');
+  assert.equal(new URL(englishLink).searchParams.get('lang'),'en');
+  assert.equal(new URL(englishLink).hash,new URL(invite).hash);
+  await second.goto(englishLink);
+  await second.getByRole('tab',{name:'Hexcrawl',exact:true}).click();
+  const party=toggle(second);
+  await party.getByText(/^Party/).waitFor();
+  await party.press('Enter');
+  await panel(second).getByText(/^Canoe · Seats available 0/).waitFor();
+  assert.equal(await panel(second).getByRole('combobox',{name:'Мира',exact:true}).count(),0);
+  assert.equal(await panel(second).getByRole('spinbutton',{name:'Slots per passenger'}).count(),0);
+  await selectMove(second,'Рен','Canoe · Passenger');
+  const rejected=panel(second).locator('.vtt-roster-member').filter({has:second.getByRole('combobox',{name:'Рен',exact:true})});
+  await rejected.getByRole('alert').getByText('No seats available.',{exact:true}).waitFor();
+  assert.equal(await second.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+  if (dir) await second.screenshot({path:join(dir,'roster-player-en.png')});
+  await panel(second).getByRole('combobox',{name:'Рен',exact:true}).press('Escape');
+  assert.equal(await party.getAttribute('aria-expanded'),'false');
+  assert.equal(await party.evaluate(element=>element===document.activeElement),true);
+  await tab(master,'hexcrawl');
+  await toggle(master).press('Enter');
+  await panel(master).getByText(/^Canoe · Seats available 0/).waitFor();
+  await panel(master).getByRole('combobox',{name:'Мира',exact:true}).press('Escape');
+  assert.equal(await toggle(master).evaluate(element=>element===document.activeElement),true);
+  assert.equal(await master.locator('[data-vtt-party]').first().getAttribute('data-vtt-party'),position);
+  console.log('Crows roster: last seat, separate cargo and teams, recovery, delegation and revocation, EN invitation and keyboard focus.');
 } catch (error) {
   for (const page of pages.filter(page=>!page.isClosed())) {
     console.error(await panel(page).allTextContents());

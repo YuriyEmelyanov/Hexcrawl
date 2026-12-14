@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {crowsVehicleCatalog,crowsVehicleSpeed,passengerCapacity} from '../src/crowsTransport.ts';
+import {crowsVehicleCatalog,crowsVehicleSpeed,crowsWalkingSpeed,passengerCapacity} from '../src/crowsTransport.ts';
 import {applyRosterAction,readStoredRoster,rosterView} from '../scripts/vtt-preview/roster.mjs';
 
 test('PT3 catalog and campaign slots keep the last seat exact for all six vehicles',()=>{
@@ -17,6 +17,13 @@ test('PT3 catalog and campaign slots keep the last seat exact for all six vehicl
   assert.equal(crowsVehicleSpeed('wagon',[{size:'Large',speed:5}]),undefined);
   assert.equal(crowsVehicleSpeed('wagon',[{size:'Large',speed:5},{size:'Large',speed:0}]),0);
   assert.equal(crowsVehicleSpeed('wagon',[{size:'Huge',speed:6}]),6);
+});
+
+test('walking speed is unknown without a profile and reflects occupied wound slots only',()=>{
+  assert.equal(crowsWalkingSpeed(undefined),undefined);
+  assert.equal(crowsWalkingSpeed({}),undefined);
+  assert.equal(crowsWalkingSpeed({speed:0,slotEntry2:'owned',wound2:1}),0);
+  assert.equal(crowsWalkingSpeed({speed:5,slotEntry2:'owned',wound2:1,wound3:2,slotEntry4:'spare'}),4);
 });
 
 test('one last seat, replay, permissions and saved state keep the accepted roster',()=>{

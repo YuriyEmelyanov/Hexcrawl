@@ -33,6 +33,16 @@ function isCount(value: unknown): value is number {
   return Number.isSafeInteger(value) && (value as number) >= 0;
 }
 
+export function crowsWalkingSpeed(profile: Record<string,unknown> | undefined) {
+  const speed = profile?.speed;
+  if (!isCount(speed)) return undefined;
+  let occupiedWounds = 0;
+  for (let slot = 1; slot <= 10; slot++) {
+    if (typeof profile?.['slotEntry'+slot] === 'string' && Number(profile?.['wound'+slot]) > 0) occupiedWounds++;
+  }
+  return Math.max(0,speed-occupiedWounds);
+}
+
 export function passengerCapacity(slots: unknown, cargo: unknown, perPassenger: unknown) {
   if (!isCount(slots) || !isCount(cargo) || !isCount(perPassenger) || perPassenger === 0) return undefined;
   return {places:Math.max(0, Math.floor((slots - cargo) / perPassenger)), cargoFits:cargo <= slots};

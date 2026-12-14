@@ -9,7 +9,8 @@ const labels = {
     name:'Название транспорта', rename:'Переименовать', remove:'Убрать из вылазки',
     pets:'Питомцы', petType:'Вид питомца', petName:'Имя питомца', owner:'Герой', addPet:'Добавить питомца',
     riding:'Верхом', harness:'Упряжь', noHarness:'Без упряжи', speed:'Скорость', freeSlots:'Свободных слотов',
-    needsTeam:'Нужна упряжь', stamina:'Выносливость', unavailable:'Недоступен'},
+    needsTeam:'Нужна упряжь', stamina:'Выносливость', unavailable:'Недоступен',
+    noSeat:'Свободных мест нет.', driverTaken:'Место управляющего занято.', notAvailable:'Транспорт недоступен.'},
   en:{roster:'Party', foot:'On foot', unassigned:'Unassigned', outside:'Outside party', driver:'Drive', passenger:'Passenger',
     seats:'Seats available', unknown:'Seats unavailable for calculation', cost:'Slots per passenger', save:'Save', add:'Add vehicle',
     settings:'Vehicles', failed:'Change rejected. Check the current party and available seats.',
@@ -18,8 +19,19 @@ const labels = {
     name:'Vehicle name', rename:'Rename', remove:'Remove from party',
     pets:'Pets', petType:'Pet type', petName:'Pet name', owner:'Hero', addPet:'Add pet',
     riding:'Ride', harness:'Harness', noHarness:'Unhitched', speed:'Speed', freeSlots:'Free slots',
-    needsTeam:'Needs a draft team', stamina:'Stamina', unavailable:'Unavailable'}
+    needsTeam:'Needs a draft team', stamina:'Stamina', unavailable:'Unavailable',
+    noSeat:'No seats available.', driverTaken:'The driver position is occupied.', notAvailable:'Vehicle unavailable.'}
 };
+
+function rejectedMemberMessage(action, roster, t) {
+  const vehicle = roster.vehicles.find(row => row.id === action.vehicleId);
+  if (!vehicle) return t.failed;
+  if (vehicle.unavailable) return t.notAvailable;
+  if ('draftUnits' in crowsVehicleCatalog[vehicle.type] && vehicle.speed === undefined) return t.needsTeam;
+  if (action.mode === 'passenger' && vehicle.freeSeats === 0) return t.noSeat;
+  if (action.mode === 'driver' && vehicle.driverOccupied) return t.driverTaken;
+  return t.failed;
+}
 
 function staminaForm(name,value,maximum,t,disabled,commit) {
   const form = document.createElement('form');
@@ -193,7 +205,7 @@ export function createRosterPanel(toggleHost, host, send, language) {
   let current;
   let open = false;
   let working = false;
-  let failed = false;
+  let rejected;
   let signature;
   let pending;
   let settingsOpen = false;
@@ -220,13 +232,13 @@ export function createRosterPanel(toggleHost, host, send, language) {
     const requestId = pending?.key === key ? pending.id : crypto.randomUUID();
     pending = {key,id:requestId};
     working = true;
-    failed = false;
+    rejected = undefined;
     render();
     try {
       if (await send({...action,requestId})) pending = undefined;
-      else failed = true;
+      else rejected = action;
     } catch {
-      failed = true;
+      rejected = action;
     } finally {
       working = false;
       render();
@@ -239,7 +251,8 @@ export function createRosterPanel(toggleHost, host, send, language) {
   function render() {
     toggle.hidden = !current;
     setOpen(open);
-    error.textContent = current && failed ? t.failed : '';
+    error.textContent = current && rejected && rejected.kind !== 'roster-set-member' ? t.failed : '';
+    error.hidden = !error.textContent;
     if (!current) {
       fields.replaceChildren();
       signature = undefined;
@@ -248,15 +261,17 @@ export function createRosterPanel(toggleHost, host, send, language) {
     const {roster,cards,disabled} = current;
     const isBusy = disabled || working;
     toggle.textContent = [t.roster, roster.members.length].join(' · ');
-    const next = JSON.stringify([roster,cards,isBusy]);
+    const next = JSON.stringify([roster,cards,isBusy,rejected]);
     if (signature === next) return;
     signature = next;
     const vehicleName = vehicle => vehicle.label || crowsVehicleCatalog[vehicle.type].name[language];
     const petName = pet => pet.label || crowsPetCatalog[pet.type].name[language];
     fields.replaceChildren();
     for (const card of cards) {
-      const row = document.createElement('label');
+      const row = document.createElement('div');
       row.className = 'vtt-roster-member';
+      const name = document.createElement('span');
+      name.textContent = card.name;
       const select = document.createElement('select');
       const currentMember = roster.members.find(member => member.heroId === card.id);
       select.disabled = isBusy;
@@ -282,8 +297,20 @@ export function createRosterPanel(toggleHost, host, send, language) {
         void submit({kind:'roster-set-member',heroId:card.id,mode:mode||null,
           ...(targetId && (mode === 'mount' ? {petId:targetId} : {vehicleId:targetId}))});
       };
-      row.append(card.name, select);
-      if (currentMember?.speed !== undefined) row.append(t.speed + ' ' + currentMember.speed);
+      row.append(name,select);
+      if (currentMember?.speed !== undefined) {
+        const speed = document.createElement('small');
+        speed.textContent = t.speed + ' ' + currentMember.speed;
+        row.append(speed);
+      }
+      if (rejected?.kind === 'roster-set-member' && rejected.heroId === card.id) {
+        const error = document.createElement('small');
+        error.role = 'alert';
+        error.id = 'vtt-roster-rejected-' + card.id;
+        error.textContent = rejectedMemberMessage(rejected,roster,t);
+        select.setAttribute('aria-describedby',error.id);
+        row.append(error);
+      }
       fields.append(row);
     }
     for (const vehicle of roster.vehicles) {

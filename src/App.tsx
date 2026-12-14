@@ -16199,9 +16199,15 @@ export function App() {
     if (!vttSelection.length) return;
     if (await sendVttAction('set-object-visibility', {visibility, targets: vttSelection})) clearVttSelection();
   };
-  const vttPlayerLink = vttPreview && vttView?.playerPath
+  const baseVttPlayerLink = vttPreview && vttView?.playerPath
     ? vttView.playerUrl ?? new URL(vttView.playerPath, vttPreview.url).href
     : undefined;
+  const vttPlayerLink = (() => {
+    if (!baseVttPlayerLink || !staticVtt || vttView?.mapMode !== 'crows' || language !== 'en') return baseVttPlayerLink;
+    const url = new URL(baseVttPlayerLink);
+    url.searchParams.set('lang','en');
+    return url.href;
+  })();
   const vttMapChanged = vttCommandError === 'map-changed' || (vttMapOutdated && !vttCommandBusy);
   const vttReloadButton = (vttMapChanged || vttCommandError === 'invalid-edit') && vttKey && (
     <button type="button" className="secondary" disabled={vttCommandBusy} onClick={() => void loadLatestVttMap()}>

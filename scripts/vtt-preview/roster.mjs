@@ -1,4 +1,4 @@
-import {crowsPetCatalog, crowsVehicleCatalog, crowsVehicleSpeed, defaultPassengerSlots, isCrowsPetType,
+import {crowsPetCatalog, crowsVehicleCatalog, crowsVehicleSpeed, crowsWalkingSpeed, defaultPassengerSlots, isCrowsPetType,
   isCrowsVehicleType, mountedHeroSlots, passengerCapacity} from '../../src/crowsTransport.ts';
 
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -304,7 +304,7 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
     members:roster.members.filter(member => allowed.has(member.heroId)).map(member => {
       const pet = (roster.pets ?? []).find(row => row.id === member.petId);
       const vehicle = roster.vehicles.find(row => row.id === member.vehicleId);
-      const foot = cards.find(card => card.id === member.heroId)?.crow?.speed;
+      const foot = crowsWalkingSpeed(cards.find(card => card.id === member.heroId)?.crow);
       const speed = vehicle ? vehicleSpeed(vehicle,roster) : pet && pet.stamina > 0 ? crowsPetCatalog[pet.type].speed
         : member.mode === 'foot' ? foot : undefined;
       return {...member,...(speed !== undefined && {speed})};
