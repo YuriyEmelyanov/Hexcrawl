@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T21:35:38Z",
+  "updated_at": "2026-12-14T21:40:34Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-14T21:40:34Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "business_analyst",
-      "next_step": "На двух героях Crows пройди создание, стартовые вещи, связь с домашней деревней и перенос между картами. Сверь #556 и #555. Как сохранить старый текст деревни, права и отряд без повторного ввода? Начни с игры, не со старого F1-07.",
+      "next_role": "product_designer",
+      "next_step": "Сравнить три способа начала игры, показать исправление одного поля и вклад героя в скорость на телефоне и ПК.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261214T130205Z-programmer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261214T130205Z-programmer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261214T213724Z-business_analyst-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261214T213724Z-business_analyst-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-002.json",
@@ -9054,19 +9054,13 @@
         "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/begin-88-390.png",
         "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/result-88-390.png"
       ],
-      "execution_state": "reanalysis_requested",
+      "execution_state": "concept",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
-        "depends_on": [
-          "HX-BL-085",
-          "HX-BL-086",
-          "HX-BL-087"
-        ],
-        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
-        "next_role_after_gate": "business_analyst"
+        "ref": "agent-work/handoffs/20261214T213724Z-business_analyst-HX-BL-088-product_designer.json",
+        "condition": "Сравнить три способа начала игры, показать исправление одного поля и вклад героя в скорость на телефоне и ПК."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214T213724Z-business_analyst-HX-BL-088-product_designer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-hero-scene.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9151,12 +9145,18 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "concept",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
-          "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json"
+          "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
+          "agent-work/evidence/HX-BL-088/reanalysis/desktopAfter.jpg",
+          "agent-work/evidence/HX-BL-088/reanalysis/mobileAfter.jpg",
+          "agent-work/evidence/HX-BL-088/reanalysis/mobileOpen.jpg",
+          "agent-work/evidence/HX-BL-088/reanalysis/desktopOpen.jpg",
+          "agent-work/specs/HX-BL-088-analysis-R2.md"
         ],
-        "prior_material_only": true
+        "prior_material_only": true,
+        "last_stage": "analysis"
       },
       "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531"
     },
