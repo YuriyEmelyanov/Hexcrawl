@@ -1,0 +1,100 @@
+{
+  "task_id": "HX-BL-088",
+  "role": "programmer",
+  "stage": "implement_pt3",
+  "run_id": "20261214T060524Z-programmer-HX-BL-088",
+  "claim_ref": "agent-work/claims/20261214T060524Z-programmer-HX-BL-088.json",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "launch_started_at": "2026-12-14T06:03:58Z",
+  "acquired_at": "2026-12-14T06:05:24Z",
+  "heartbeat_at": "2026-12-14T06:05:24Z",
+  "generation": 4095,
+  "status": "ready",
+  "execution_running": false,
+  "programmer_slot": true,
+  "start_remaining_ms": 3514000,
+  "input_ref": "agent-work/handoffs/HX-BL-088-20261213T1820-answers.json",
+  "approvals_blob": "b50ab556415559505e8406f9288103b078613d71",
+  "completed_at": "2026-12-14T06:30:24Z",
+  "head_sha": "d90ed5a322957b091a97554b25aa29011ab10b52",
+  "pr": 555,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+  "draft": true,
+  "result_ref": "agent-work/results/20261214T060524Z-programmer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261214T060524Z-programmer-HX-BL-088-programmer.json",
+  "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
+  "previous_handoff_ref": "agent-work/handoffs/HX-BL-088-20261213T1820-answers.json",
+  "queue": {
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "step": "Реализовать встроенный каталог PT3 и создание героя одной командой по F1.0. Проверить 36 пар d6 и восстановление. Открыть черновой PR для Check."
+      },
+      {
+        "task_id": "HX-BL-089",
+        "role": "business_analyst",
+        "step": "Довести F1.0 с правилом кампании по ROSTER-Q05 B. Сверить пересчёт на шести видах транспорта и показать обновлённый макет на действующей карте."
+      },
+      {
+        "task_id": "HX-BL-094",
+        "role": "business_analyst",
+        "step": "Сверить готовность зависимостей HX-BL-079, HX-BL-085, HX-BL-090, HX-BL-093 и подготовить спецификацию фичи."
+      },
+      {
+        "task_id": "HX-BL-093",
+        "role": "reviewer",
+        "step": "Сверить опубликованный пакет PR #553 и закрыть учёт оценки по затронутым критериям."
+      }
+    ],
+    "selected": "HX-BL-088",
+    "skipped": []
+  },
+  "checks": {
+    "failure": {
+      "job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49225155504/job/151435663359",
+      "step": 12,
+      "log": "locator.waitFor: Timeout 30000ms exceeded. [data-chat-proposal-author] Следопыт, test/browser/vtt-static.mjs:692:57, page errors: []. Причина не установлена."
+    },
+    "check_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49225155504/job/151435663702",
+    "node_tests": "621/621, tsc, build OK",
+    "local": "Node 24.24.0, node --test test/crowsHero.test.mjs test/vttStaticRoomService.test.mjs: 18/18. 36×4 вариантов, транспозиция 1,2 / 2,1, характеристики и валюты. Проверены повтор UUID после нуля, readStoredHeroCards, readStoredInventory, исключение профиля из v1. Не полный браузерный сценарий.",
+    "ci": {
+      "id": 49225155504,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 842,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49225155504/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49225155504/logs",
+      "workflow_id": 363737317
+    },
+    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49225155504",
+    "browser": "Локальный Chromium не запустился. Браузерные задания Check покрывают старые сценарии. Новая команда пока на уровне модели."
+  },
+  "evidence": {
+    "files": [
+      "src/crowsPT3.ts",
+      "src/crowsHero.ts",
+      "src/vttHeroCards.ts",
+      "scripts/vtt-preview/room-model.mjs",
+      "scripts/vtt-preview/hero-access.mjs",
+      "test/crowsHero.test.mjs"
+    ],
+    "source_sha256": "4400d79d88581fb701c394a95d8207d6f59c5122a81c4c1121b4046e7a4f66c0",
+    "source": "MCDM October 2026 PT3, 02 Character Booklet pp. 1–6. Спорная разбивка repair take, shape сверена с Transmuter Inventory Cards по профессиям (Repair Book и Take Shape Book).",
+    "catalog": 36
+  },
+  "summary": "Реализован серверный обработчик локальной комнаты, проверка профиля, каталог и атомарная выдача. Владелец переключил текущий запуск на приёмку A модели 2.0. Отдельная оценка A не заменяет независимую проверку #555 и не закрывает учёт #553 по действующей модели.",
+  "estimate": "Остаток ориентировочно 4–9 активных часов за 4–9 этапов, 1–2 дня без ожидания владельца. Уверенность низкая из-за двух UI и проверок состояния при смене доступа. Сохранить один PR по F1.0.",
+  "next_role": "programmer",
+  "next_step": "Сначала диагностировать test/browser/vtt-static.mjs:692 на #555. После отмены хода второй вкладкой ведущего гость предлагает соседний гекс 2. Первая вкладка 30 с не видит автора «Следопыт». Записать ревизию предложения, ID автора и обе проекции, проверить доставку отмены гостю перед кликом. Повторять после инструментирования или исправления, не менять тайм-аут. Продолжить в том же draft PR #555 с d90ed5a. Подключить generateCrow к панели героев мастера и гостя RU/EN, источник PT3, открытие и редактирование частичного профиля, состояния, раны, экипировку и связь с деревней по F1.0. Сверить доступ, потерянный ответ, полный экспорт и восстановление в браузере. На новом head дождаться нового Check и передать полный пакет независимому проверяющему.",
+  "release_authorized": false,
+  "independent_review": false,
+  "private_stand": false,
+  "from_role": "programmer",
+  "to_role": "programmer",
+  "implementation_authorized": true
+}
