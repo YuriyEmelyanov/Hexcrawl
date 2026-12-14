@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:26:55Z",
+  "updated_at": "2026-12-14T22:34:08Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -14039,7 +14039,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-14T22:34:08Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -14095,7 +14095,7 @@
         "A01.5/10 · Оба канала и норматив на физическом iPhone"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию и воспроизводимый сценарий для A01.5 по методике 2.0-A3. Повторить с одним файлом карты и игры, четырьмя игроками и 10 ходами. Измерить от передачи файла до активного управления. При превышении 10 с разнести загрузку текущего состояния и архива.",
+      "next_step": "Повторить A01.5 на реальном WebRTC, в двух сетях и пяти физических/браузерных профилях. При превышении 10 с разделить время чтения, восстановления, кадра и подключения.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -14107,6 +14107,28 @@
             "gain": 2.8
           }
         }
+      },
+      "draft_spec_ref": "agent-work/specs/HX-BL-173-restore-to-play-F1.0.md",
+      "draft_spec_version": "F1.0",
+      "next_handoff_ref": "agent-work/handoffs/20261214T223214Z-business_analyst-HX-BL-173-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261214T223214Z-business_analyst-HX-BL-173.json",
+      "last_result_ref": "agent-work/results/20261214T223214Z-business_analyst-HX-BL-173.json",
+      "execution_gate": {
+        "status": "waiting_environment",
+        "ref": "agent-work/handoffs/20261214T223214Z-business_analyst-HX-BL-173-business_analyst.json",
+        "condition": "Доступ к двум контрольным сетям и пяти профилям 2.0-A3 либо их результаты."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-173-restore-to-play-F1.0.md",
+          "agent-work/evidence/HX-BL-173/20261214T223214Z-business_analyst-HX-BL-173/baseline.json",
+          "agent-work/results/20261214T223214Z-business_analyst-HX-BL-173.json"
+        ]
       }
     },
     {
