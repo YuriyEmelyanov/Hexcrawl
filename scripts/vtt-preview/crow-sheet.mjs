@@ -1,4 +1,4 @@
-import {crowRestBlocked, crowWearableLimit} from '../../src/crowsHero.ts';
+import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
 
 const fields = [
   ['background','Предыстория','Background'], ['trait','Черта','Trait'],
@@ -161,7 +161,7 @@ export function createCrowSheet(host, ru) {
     const effectiveSpeed = speed === '' ? '' : Math.max(0,Number(speed)-penalty);
     summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background,
       speed && (ru ? 'Скорость ' : 'Speed ') + effectiveSpeed].filter(Boolean).join(' · ');
-    const count = Object.values(worn).reduce((total,quantity) => total + quantity,0);
+    const count = crowWornCount({wornItems:worn});
     const blocked = crowRestBlocked({wornItems:worn});
     restStatus.textContent = count
       ? (ru ? 'Магические предметы: ' : 'Magic items: ') + count + '/' + crowWearableLimit +

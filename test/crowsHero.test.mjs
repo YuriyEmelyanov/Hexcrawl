@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {crowRestBlocked,rollCrow,readCrow} from '../src/crowsHero.ts';
+import {rollCrow,readCrow} from '../src/crowsHero.ts';
+import {crowRestBlocked} from '../scripts/vtt-preview/crow-wearables.mjs';
+import {startPreview} from '../scripts/vtt-preview/server.mjs';
 import {backgrounds} from '../src/crowsPT3.ts';
 import {nextRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {readStoredHeroCards,heroCardBundle} from '../src/vttHeroCards.ts';
@@ -139,4 +141,26 @@ test('PT3 wearable count uses worn stock and blocks rest above three, separate f
   assert.equal(crowRestBlocked(unlinked[0].crow),false);
   assert.equal(unlinked[0].crow.armorEntry,suit.id);
   assert.equal(crowRestBlocked(readCrow({version:1,edition:'PT3',wearables:4})),false);
+});
+
+test('the split preview serves the Crows sheet and its browser-ready wearable rules on both origins', async () => {
+  const preview=await startPreview({playerPort:0});
+  try {
+    assert.notEqual(preview.base,preview.playerBase);
+    for (const origin of [preview.base,preview.playerBase]) {
+      const sheet=await fetch(new URL('/crow-sheet.mjs',origin));
+      assert.equal(sheet.status,200);
+      const source=await sheet.text();
+      const dependency=source.match(/from '([^']+)'/)?.[1];
+      assert.ok(dependency,'the sheet loads shared wearable rules');
+      const rules=await fetch(new URL(dependency,sheet.url));
+      assert.equal(rules.status,200);
+      assert.match(rules.headers.get('content-type'),/^text\/javascript\b/);
+      const browserRules=await import('data:text/javascript;base64,'+Buffer.from(await rules.text()).toString('base64'));
+      assert.equal(browserRules.crowRestBlocked({wornItems:{ring:4}}),true);
+      assert.equal(browserRules.crowRestBlocked({wornItems:{ring:3}}),false);
+    }
+  } finally {
+    await preview.close();
+  }
 });
