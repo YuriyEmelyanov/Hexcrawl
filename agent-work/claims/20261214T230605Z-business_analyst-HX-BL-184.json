@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-14T23:06:05Z",
   "start_remaining_ms": 1477351,
   "generation": 4234,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-14T23:07:05Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Повторить потерю ответа на настоящем RTC и захватить ID запроса на входе нового мастера. Сравнить одну квитанцию, один расход и остаток до/после попытки с тем же ID.",
+  "summary": "При потере ответа 200 закрыта первая вкладка мастера и продолжена игра во второй. Остаток 0 у гостей и после восстановления. В экспорте ровно одна квитанция с исходным ID расхода.",
+  "condition_to_continue": "Среда с нативным RTC и возможностью разово блокировать ответ без подмены подтверждённой записи. Локальная смена вкладки уже пройдена.",
+  "result_ref": "agent-work/results/20261214T230605Z-business_analyst-HX-BL-184.json",
+  "handoff_ref": "agent-work/handoffs/20261214T230605Z-business_analyst-HX-BL-184-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-184-inventory-spend-host-handover-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-184/20261214T230605Z-business_analyst-HX-BL-184/baseline.json",
+    "agent-work/specs/HX-BL-184-inventory-spend-host-handover-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
