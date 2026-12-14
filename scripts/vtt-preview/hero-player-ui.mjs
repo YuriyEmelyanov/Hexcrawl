@@ -1,4 +1,5 @@
 import {createInventoryPanel} from './inventory-ui.mjs';
+import {createCrowSheet} from './crow-sheet.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
@@ -14,6 +15,11 @@ export function setupHeroAccess(path, headers, fragment, {
   const description = get('assigned-hero-description');
   const identity = get('hero-player-name');
   const createButton = get('create-assigned-hero');
+  const ru = document.documentElement.lang !== 'en';
+  const generateButton = document.createElement('button');
+  generateButton.type = 'button';
+  generateButton.hidden = true;
+  createButton.after(generateButton);
   const saveButton = get('save-assigned-hero');
   const cancelButton = get('cancel-assigned-hero');
   const controllers = get('assigned-hero-controllers');
@@ -32,6 +38,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let registration;
   let pendingCheck = 0;
   let authorized = false;
+  let crows = false;
   let cards = [];
   let player;
   let players = [];
@@ -40,11 +47,18 @@ export function setupHeroAccess(path, headers, fragment, {
   let inventoryRecipients = [];
   let currentCard;
   let newCardId;
+  let pendingCrowId;
   let busy = false;
   let generation = 0;
   let revision = -1;
   const notify = message => {status.textContent = message; status.hidden = !message;};
   const inventoryHost = document.createElement('div');
+  const crowProfile = document.createElement('div');
+  crowProfile.hidden = true;
+  form.append(crowProfile);
+  const crowSheet = createCrowSheet(crowProfile, ru);
+  let loadedCard;
+  let loadedNewCardId;
   form.after(inventoryHost);
   const inventory = createInventoryPanel(inventoryHost, action =>
     submitAction(action, applyProjection, '', ''));
@@ -142,6 +156,10 @@ export function setupHeroAccess(path, headers, fragment, {
     identity.textContent = player ? 'Вы: ' + player.name : '';
     createButton.hidden = !selfRegistration || !authorized || Boolean(newCardId);
     createButton.disabled = busy;
+    generateButton.hidden = createButton.hidden || !crows;
+    generateButton.disabled = busy;
+    generateButton.textContent = pendingCrowId && !busy
+      ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать героя' : 'Generate hero');
     cardsList.replaceChildren(...cards.map(card => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -152,6 +170,7 @@ export function setupHeroAccess(path, headers, fragment, {
       button.addEventListener('click', () => {
         newCardId = undefined;
         currentCard = card;
+        loadedCard = undefined;
         name.value = card.name;
         description.value = card.description;
         notify('');
@@ -166,6 +185,13 @@ export function setupHeroAccess(path, headers, fragment, {
     saveButton.textContent = newCardId ? 'Создать героя' : 'Сохранить героя';
     cancelButton.hidden = !newCardId;
     cancelButton.disabled = busy;
+    crowProfile.hidden = !crows || form.hidden;
+    if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
+      loadedCard = currentCard;
+      loadedNewCardId = newCardId;
+      crowSheet.load(currentCard?.crow);
+    }
+    crowSheet.setDisabled(busy || crowProfile.hidden);
     renderSharing();
     renderInventory();
   }
@@ -194,6 +220,7 @@ export function setupHeroAccess(path, headers, fragment, {
       token = undefined;
       forgetCachedAccess(attempted);
       authorized = false;
+      crows = false;
       cards = [];
       if (player) onPlayer?.(null);
       player = undefined;
@@ -203,6 +230,7 @@ export function setupHeroAccess(path, headers, fragment, {
       inventoryRecipients = [];
       currentCard = undefined;
       newCardId = undefined;
+      pendingCrowId = undefined;
       renderCards();
       notify('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.');
       return;
@@ -213,6 +241,7 @@ export function setupHeroAccess(path, headers, fragment, {
     if (resetDraft) {
       currentCard = undefined;
       newCardId = undefined;
+      pendingCrowId = undefined;
     }
     if (currentCard && !data.cards.some(card => card.id === currentCard.id)) {
       currentCard = undefined;
@@ -220,10 +249,12 @@ export function setupHeroAccess(path, headers, fragment, {
     }
     const nextPlayers = data.players ?? [];
     const nextAssignments = data.assignments ?? {};
-    const changed = resetDraft || exportButton.hidden || JSON.stringify(cards) !== JSON.stringify(data.cards) ||
+    const nextCrows = data.crows === true;
+    const changed = resetDraft || exportButton.hidden || crows !== nextCrows || JSON.stringify(cards) !== JSON.stringify(data.cards) ||
       JSON.stringify(player) !== JSON.stringify(data.player) || JSON.stringify(players) !== JSON.stringify(nextPlayers) ||
       JSON.stringify(assignments) !== JSON.stringify(nextAssignments);
     cards = data.cards;
+    crows = nextCrows;
     if (player?.id !== data.player?.id) onPlayer?.(data.player?.id ?? null);
     player = data.player;
     players = nextPlayers;
@@ -385,6 +416,26 @@ export function setupHeroAccess(path, headers, fragment, {
     name.focus();
   });
 
+  generateButton.addEventListener('click', () => {
+    if (!crows || !selfRegistration || !authorized || busy || newCardId) return;
+    const id = pendingCrowId ?? crypto.randomUUID();
+    pendingCrowId = id;
+    notify('');
+    const unconfirmed = ru ? 'Сохранение героя не подтверждено. Повторите попытку.'
+      : 'Hero creation is unconfirmed. Try again.';
+    void submitAction({kind:'create-player-hero', id, generateCrow:true, ru}, data => {
+      const generated = data.cards.find(entry => entry.id === id);
+      if (generated) {
+        pendingCrowId = undefined;
+        currentCard = generated;
+        name.value = generated.name;
+        description.value = generated.description;
+        notify('');
+      } else notify(unconfirmed);
+      applyProjection(data);
+    }, unconfirmed, unconfirmed);
+  });
+
   cancelButton.addEventListener('click', () => {
     newCardId = undefined;
     notify('');
@@ -401,7 +452,7 @@ export function setupHeroAccess(path, headers, fragment, {
     renderCards();
     try {
       const data = await request(access, action).catch(error => {
-        if (!inventoryAction) throw error;
+        if (!inventoryAction && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.
@@ -450,7 +501,8 @@ export function setupHeroAccess(path, headers, fragment, {
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!currentCard && !newCardId) return;
-    const card = {name:name.value, description:description.value};
+    const profile = crows ? crowSheet.read() : undefined;
+    const card = {name:name.value, description:description.value, ...(profile && {crow:profile})};
     const creating = Boolean(newCardId);
     const action = creating ? {kind:'create-player-hero', id:newCardId, card}
       : {kind:'edit-assigned-hero', id:currentCard.id, cardRevision:currentCard.revision, card};

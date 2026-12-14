@@ -23,6 +23,99 @@ const sectionTitle = 'Тайник за колесом';
 const sectionText = 'Содержимое отдельного закрытого раздела';
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
 
+async function checkCrowHero(master,guest,other,mode) {
+  await tab(master,'characters');
+  const generateHero = page => page.getByRole('button',{name:/^(Сгенерировать героя|Generate hero)$/});
+  const crowSource = page => page.getByRole('link',{name:/^Crows PT3/});
+  if (mode === 'classic') {
+    assert.equal(await generateHero(master).isVisible(), false);
+    assert.equal(await generateHero(guest).isVisible(), false);
+    return;
+  }
+  await generateHero(master).click();
+  await crowSource(master).waitFor();
+  const masterName = await master.locator('[data-vtt-section="heroes"] form input').first().inputValue();
+  assert.ok(masterName, 'one action generates and opens the GM hero');
+  assert.equal(await guest.locator('#assigned-heroes').getByRole('button',{name:masterName,exact:true}).count(),0);
+  const dropped = loopback.dropNextResponse(({view,body}) =>
+    view === 'heroes' && Boolean(body) && JSON.parse(body).generateCrow === true);
+  await generateHero(guest).click();
+  await crowSource(guest).waitFor();
+  const guestName = await guest.locator('#assigned-hero-name').inputValue();
+  assert.ok(guestName && guestName !== masterName);
+  assert.equal(dropped.status,200,'the host saved the hero before losing the response');
+  assert.equal(await guest.locator('#assigned-heroes button').count(),1,'retry uses the original hero ID');
+  assert.equal(await other.locator('#assigned-heroes').getByRole('button',{name:guestName,exact:true}).count(),0);
+  await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:guestName,exact:true}).click();
+  await crowSource(master).waitFor();
+  const backupName = 'Герой Crows после броска';
+  await guest.getByText(/^Лист Crows/).click();
+  await guest.getByLabel('Скорость',{exact:true}).fill('0');
+  await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).check();
+  await guest.getByLabel('Слот 1',{exact:true}).selectOption({label:'Голод'});
+  await guest.locator('#assigned-hero-name').fill(backupName);
+  await guest.locator('#save-assigned-hero').click();
+  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
+  await crowSource(guest).waitFor();
+  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'0');
+  assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
+  assert.equal(await guest.getByLabel('Слот 1',{exact:true}).inputValue(),'2');
+  await guest.locator('#create-assigned-hero').click();
+  await guest.locator('#assigned-hero-name').fill('Перенесённый герой');
+  await guest.getByText(/^Лист Crows/).click();
+  await guest.getByLabel('Разум',{exact:true}).fill('1');
+  await guest.locator('#save-assigned-hero').click();
+  await guest.locator('#assigned-heroes').getByRole('button',{name:'Перенесённый герой',exact:true}).click();
+  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await guest.getByLabel('Разум',{exact:true}).inputValue(),'1');
+  assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'');
+  await guest.reload();
+  await tab(guest,'characters');
+  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
+  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
+  assert.equal(await guest.getByLabel('Слот 1',{exact:true}).inputValue(),'2');
+  const personal = page => page.locator('[data-inventory-holder]:not([data-inventory-holder="shared"])');
+  const ration = page => personal(page).locator('[data-inventory-entry]').filter({hasText:/Рацион|Ration/});
+  await ration(guest).locator('.vtt-inventory__quantity').getByText('6',{exact:true}).waitFor();
+  await ration(guest).getByRole('button',{name:/^(Списать|Spend)$/}).click();
+  const spending = personal(guest).locator('[data-inventory-action="inventory-spend"]');
+  await spending.getByRole('spinbutton').fill('6');
+  await spending.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
+  await ration(guest).locator('.vtt-inventory__quantity').getByText('0',{exact:true}).waitFor();
+  await tab(master,'settings');
+  const files = master.locator('[data-vtt-section="files"]');
+  if (!await files.evaluate(node => node.open)) await files.locator(':scope > summary').click();
+  const [download] = await Promise.all([master.waitForEvent('download'),
+    files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
+  const game = await readFile(await download.path());
+  const backup = JSON.parse(game).vttMaster.snapshot.recovery;
+  const savedHero = backup.heroes.cards.find(card => card.name === backupName);
+  assert.equal(savedHero.crow.wound1,2);
+  assert.equal(savedHero.crow.rolls.length,5);
+  assert.equal(backup.inventory.entries.filter(item => item.holder === savedHero.id && item.name === 'Рацион').length,1);
+  const restoredContext = await browser.newContext({viewport:{width:980,height:850}});
+  try {
+    await loopback.attach(restoredContext);
+    const restored = await restoredContext.newPage();
+    restored.setDefaultTimeout(12000);
+    await restored.goto(origin);
+    await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await restored.locator('input[type=file]').first().setInputFiles({name:'crows-game.json',
+      mimeType:'application/json',buffer:game});
+    await tab(restored,'characters');
+    await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
+    await ration(restored).locator('.vtt-inventory__quantity').getByText('0',{exact:true}).waitFor();
+    await restored.getByText(/^(Лист Crows|Crows sheet)/).click();
+    assert.equal(await restored.getByRole('checkbox',{name:/^(Ослаблен|Weakened)$/}).isChecked(),true);
+    assert.equal(await restored.getByLabel(/^(Слот|Slot) 1$/).inputValue(),'2');
+  } finally {
+    await restoredContext.close();
+  }
+  console.log('Crows hero: one action, lost reply, player isolation, partial sheet and recovery with a spent ration.');
+}
+
 async function selectPoint(master, coordinate) {
   const toggle = master.locator('[data-vtt-visibility-select]');
   await master.locator('[data-vtt-visibility-select]:enabled').waitFor();
@@ -109,7 +202,7 @@ async function renamePlace(master, entry, name) {
 
 try {
   for (const mode of ['classic','crows']) {
-    const masterContext = await browser.newContext({viewport:{width:980,height:850}});
+    const masterContext = await browser.newContext({viewport:{width:980,height:850}, acceptDownloads:true});
     const guestContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true});
     const otherContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true});
     await Promise.all([loopback.attach(masterContext),loopback.attach(guestContext),loopback.attach(otherContext)]);
@@ -146,6 +239,7 @@ try {
       await other.goto(invite);
       await tab(other,'characters');
       await other.locator('#hero-player-name').waitFor();
+      await checkCrowHero(master,guest,other,mode);
       await tab(master,'reference');
       await master.getByText(/^(Карточки|Cards)$/).click();
       await master.locator('[data-vtt-reference-new-card]').click();

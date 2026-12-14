@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
+import {createCrowSheet} from '../scripts/vtt-preview/crow-sheet.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
   type HeroCard, type HeroCardAction} from './vttHeroCards';
 
@@ -27,13 +28,31 @@ type InventoryProps = {
 };
 
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, inventoryAction}:
+  sharedControl, inventory, inventoryAction, crows}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
-  {action: SharedProps['action'] & ManagementProps['action']}) {
+  {action: SharedProps['action'] & ManagementProps['action']; crows: boolean}) {
   const ru = language === 'ru';
-  const [draft, setDraft] = useState<{id: string; revision?: number; name: string; description: string}>();
+  const [draft, setDraft] = useState<Omit<HeroCard, 'revision'> & {revision?: number}>();
   const [inventoryHero, selectInventoryHero] = useState<string>();
   const [failed, setFailed] = useState(false);
+  const [generationFailed, setGenerationFailed] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [generatedId, setGeneratedId] = useState<string>();
+  const pendingCrow = useRef<string>();
+  const crowHost = useRef<HTMLDivElement>(null);
+  const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
+  const draftId = draft?.id;
+  const crow = draft?.crow;
+  useEffect(() => {
+    if (!crows || !draftId || !crowHost.current) return;
+    const sheet = createCrowSheet(crowHost.current, ru);
+    sheet.load(crow);
+    crowSheet.current = sheet;
+    return () => {crowSheet.current = undefined;};
+  }, [crows, draftId, crow, ru]);
+  useEffect(() => {
+    crowSheet.current?.setDisabled(disabled);
+  }, [disabled, crows, draftId, crow, ru]);
   const inventoryHost = useRef<HTMLDivElement>(null);
   const inventoryPanel = useRef<ReturnType<typeof createInventoryPanel>>();
   const submitInventory = useRef(inventoryAction);
@@ -48,6 +67,33 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       rows:inventory?.rows ?? [], links:inventory?.links
     });
   }, [cards, disabled, inventory, inventoryHero, language]);
+  useEffect(() => {
+    if (!generatedId) return;
+    const generated = cards.find(card => card.id === generatedId);
+    if (generated) {
+      selectInventoryHero(generated.id);
+      setDraft(generated);
+      setFailed(false);
+      setGeneratedId(undefined);
+    }
+  }, [cards, generatedId]);
+  const generate = async () => {
+    if (disabled || generating) return;
+    const id = pendingCrow.current ?? crypto.randomUUID();
+    pendingCrow.current = id;
+    setGenerating(true);
+    setGenerationFailed(false);
+    try {
+      if (await action('create-hero', {id, generateCrow:true, ru})) {
+        pendingCrow.current = undefined;
+        setGeneratedId(id);
+      } else setGenerationFailed(true);
+    } catch {
+      setGenerationFailed(true);
+    } finally {
+      setGenerating(false);
+    }
+  };
   return <details className="vtt-panel-section" data-vtt-section="heroes" open={sharedControl || undefined}>
     <summary>{ru ? 'Герои' : 'Heroes'}</summary>
     <div className="controls">
@@ -58,13 +104,20 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         setDraft({id:crypto.randomUUID(), name:'', description:''});
         setFailed(false);
       }}>{ru ? 'Добавить героя' : 'Add hero'}</button>
+      {crows && <button type="button" disabled={disabled || generating} onClick={() => void generate()}>
+        {generationFailed ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать героя' : 'Generate hero')}
+      </button>}
     </div>
+    {crows && generationFailed && <small role="alert">
+      {ru ? 'Сохранение героя не подтверждено. Повторите попытку.' : 'Hero creation is unconfirmed. Try again.'}
+    </small>}
     {draft && <form className="vtt-hero-card" onSubmit={async event => {
       event.preventDefault();
       const card = readHeroCardFields(draft);
       if (!card || disabled) return;
+      const profile = crows ? crowSheet.current?.read() : undefined;
       const saved = await action(draft.revision === undefined ? 'create-hero' : 'edit-hero',
-        {id:draft.id, card, cardRevision:draft.revision});
+        {id:draft.id, card:{...card, ...(profile && {crow:profile})}, cardRevision:draft.revision});
       setFailed(!saved);
       if (saved) {
         selectInventoryHero(draft.id);
@@ -79,6 +132,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         <textarea rows={3} maxLength={heroCardDescriptionLength} value={draft.description} disabled={disabled}
           onChange={event => setDraft({...draft, description:event.currentTarget.value})}/>
       </label>
+      {crows && <div ref={crowHost}/>}
       <div className="controls">
         <button type="submit" disabled={disabled || !draft.name.trim()}>{ru ? 'Сохранить героя' : 'Save hero'}</button>
         <button type="button" className="secondary" disabled={disabled}

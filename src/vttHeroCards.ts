@@ -70,8 +70,9 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
   let next: HeroCard[];
   if (action.kind === 'create-hero') {
     const fields = readHeroCardFields(action.card);
-    if (!fields) return null;
-    next = [{...fields, id:action.id, revision:0}];
+    const crow = action.card?.crow === undefined ? undefined : readCrow(action.card.crow);
+    if (!fields || crow === null) return null;
+    next = [{...fields, ...(crow && {crow}), id:action.id, revision:0}];
   } else {
     const bundle = readHeroCardBundle(action.bundle);
     if (!bundle) return null;
@@ -80,7 +81,8 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
 
   const known = cards.filter(card => card.id === action.id || card.id.startsWith(action.id + ':'));
   if (known.length) return known.length === next.length && next.every((card, index) =>
-    known[index].id === card.id && exactFields(known[index], card)) ? cards : null;
+    known[index].id === card.id && exactFields(known[index], card) &&
+    JSON.stringify(known[index].crow) === JSON.stringify(card.crow)) ? cards : null;
   const combined = [...cards, ...next];
   return withinBudget(combined) ? combined : null;
 }

@@ -969,8 +969,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if (previous.some(c => c.name === card.name)) card.name += ' · ' + (previous.length + 1);
     const added = applyHeroCardAction(previous, {kind:'create-hero',id:action.id,card});
     if (!added || added === previous) return null;
-    const cards = readStoredHeroCards([...previous,{...card,id:action.id,revision:0}]);
-    if (!cards) return null;
+    const cards = added;
     let inventory = room.inventory;
     for (const item of kit) {
       inventory = applyInventoryAction(inventory,{kind:'inventory-add',requestId:crypto.randomUUID(),
@@ -982,6 +981,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if (master) return {...room,inventory,heroCards:cards,state:nextPlaybackRevision(room.state)};
     return saveHeroAccess({...room,inventory},grantHeroControl(room.heroAccess,action.id,player.id),cards);
   }
+  if ((action.kind === 'create-hero' || action.kind === 'create-player-hero') && action.card?.crow?.rolls !== undefined) return null;
   if (isInventoryAction(action)) {
     if (!sharedHeroControl) return null;
     const player = master ? undefined : await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
