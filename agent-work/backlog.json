@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T21:44:01Z",
+  "updated_at": "2026-12-14T21:46:32Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9945,7 +9945,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-14T21:46:32Z",
       "requirements": [
         "Игровые действия автоматически попадают в историю чата. Отдельного журнала сцен, формы записи и ручного подтверждения записи нет. Фильтры меняют только отображение.",
         "Учитывать события приложения, включая подтверждённые перемещения, броски и проверки. Сохранять формулу, грани и итог. Не придумывать сюжетные последствия. Не дублировать уже выведенные события.",
@@ -9959,8 +9959,8 @@
         "Проверить перезагрузку, срок более 30 дней, восстановление из полного файла до момента снимка в чистом профиле и отсутствие истории в обычной карте.",
         "Проверить доступ к истории в чате на ПК и телефоне, RU/EN, не нарушив ввод сообщений и показ маршрута."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Проследи путь от события до ответа мастера «что произошло?». Проверь автоматическую историю без ручного журнала, видимость и повторный вход.",
+      "next_role": "product_designer",
+      "next_step": "Сравнить три варианта поиска в существующем чате. Показать обычный и отфильтрованный вид без второй ленты.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9978,8 +9978,8 @@
       "reserve_source_version": "R2",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:44:41Z",
-      "latest_result_ref": "agent-work/results/20261214T073223Z-business_analyst-HX-BL-094.json",
-      "last_result_ref": "agent-work/results/20261214T073223Z-business_analyst-HX-BL-094.json",
+      "latest_result_ref": "agent-work/results/20261214T214415Z-business_analyst-HX-BL-094.json",
+      "last_result_ref": "agent-work/results/20261214T214415Z-business_analyst-HX-BL-094.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-094-SCENE-D2.md",
       "draft_spec_version": "D2",
       "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-D2.acceptance.json",
@@ -9987,19 +9987,12 @@
       "current_interview_ref": "agent-work/interviews/HX-BL-094/SCENE/round-001.json",
       "open_question_ids": [],
       "ui_preview_refs": [],
-      "execution_state": "reanalysis_requested",
-      "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
+      "execution_state": "concept",
+      "next_handoff_ref": "agent-work/handoffs/20261214T214415Z-business_analyst-HX-BL-094-product_designer.json",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
-        "depends_on": [
-          "HX-BL-079",
-          "HX-BL-085",
-          "HX-BL-090",
-          "HX-BL-093"
-        ],
-        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
-        "next_role_after_gate": "business_analyst"
+        "ref": "agent-work/handoffs/20261214T214415Z-business_analyst-HX-BL-094-product_designer.json",
+        "condition": "Сравнить три варианта поиска в существующем чате. Показать обычный и отфильтрованный вид без второй ленты."
       },
       "model_2": {
         "gain": 0,
@@ -10041,12 +10034,15 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "concept",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
-          "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json"
+          "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
+          "agent-work/evidence/HX-BL-094/reanalysis/chat.jpg",
+          "agent-work/specs/HX-BL-094-analysis-R2.md"
         ],
-        "prior_material_only": true
+        "prior_material_only": true,
+        "last_stage": "analysis"
       }
     },
     {
