@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4184,
+  "revision": 4185,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T215719Z-interviewer-HX-BL-094-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-088",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261214T220011Z-interviewer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261214T220011Z-interviewer-HX-BL-088.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-14T21:58:53Z",
-      "start_remaining_ms": 3522000,
-      "acquired_at": "2026-12-14T22:00:11Z",
-      "heartbeat_at": "2026-12-14T22:00:11Z",
-      "generation": 4184,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json"
     }
   ],
   "history": [
@@ -9224,6 +9205,47 @@
       "released_at": "2026-12-14T21:58:11Z",
       "result_ref": "agent-work/results/20261214T215719Z-interviewer-HX-BL-094.json",
       "handoff_ref": "agent-work/handoffs/20261214T215719Z-interviewer-HX-BL-094-programmer.json"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261214T220011Z-interviewer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261214T220011Z-interviewer-HX-BL-088.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-14T21:58:53Z",
+      "start_remaining_ms": 3522000,
+      "acquired_at": "2026-12-14T22:00:11Z",
+      "heartbeat_at": "2026-12-14T22:00:11Z",
+      "generation": 4184,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
+      "next_stage": "implementation",
+      "next_role": "programmer",
+      "next_step": "Сверить #555 с F2.0 и актуальным main. Провести один игровой проход от создания до пересчёта пешего хода Crows, довести HERO-01–08, сохранить самокритику c ПК и телефоном и запустить Check для нового SHA в том же PR.",
+      "summary": "Сверены R2, разрешение на реализацию и ответ Q06. F2.0 закрепляет один источник скорости, собственные данные листа и отсутствие миграции старого штрафа. Все шесть вопросов закрыты.",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+        "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
+        "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
+        "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg",
+        "agent-work/evidence/HX-BL-088/concept-R2/390.jpg"
+      ],
+      "pr": 555,
+      "previous_head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
+      "previous_base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "prior_material_only": true,
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "result_ref": "agent-work/results/20261214T220011Z-interviewer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json",
+      "completed_at": "2026-12-14T22:01:12Z",
+      "stage_outcome": "alignment_complete",
+      "released_at": "2026-12-14T22:01:19Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -9245,14 +9267,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-14T22:00:11Z",
+  "updated_at": "2026-12-14T22:01:19Z",
   "programmer_slot": "20261214T215835Z-programmer-HX-BL-094",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T215835Z-programmer-HX-BL-094",
-    "20261214T220011Z-interviewer-HX-BL-088"
+    "20261214T215835Z-programmer-HX-BL-094"
   ],
-  "generation": 4184,
+  "generation": 4185,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
