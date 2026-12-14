@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T12:41:28Z",
+  "updated_at": "2026-12-14T12:55:35Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8990,7 +8990,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T10:14:16Z",
+      "updated_at": "2026-12-14T12:55:35Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
@@ -8998,7 +8998,7 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
       "next_role": "programmer",
-      "next_step": "Получить итог текущего Check на c1475e4a609d360726bed69de9ef6b4587dc3531. При успехе следующий этап по CROW-HERO-Q05. При отказе локализовать первую новую ошибку. Независимая приёмка полного листа после согласования CROW-HERO-Q05.",
+      "next_step": "Завершить проверку полноты реализации листа #555 по варианту A и передать точную сборку независимому приёмщику. Check 49260515122 успешен. Не ждать реализации лагеря и конца DT.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9020,11 +9020,9 @@
       "last_result_ref": "agent-work/results/20261214T095910Z-programmer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
-      "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-001.json",
-      "interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/decisions.json",
-      "open_question_ids": [
-        "CROW-HERO-Q05"
-      ],
+      "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-002.json",
+      "interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-002.json",
+      "open_question_ids": [],
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/begin-88-1363.png",
         "agent-work/evidence/HX-BL-088/20261213T114718Z-business_analyst-HX-BL-088/result-88-1363.png",
@@ -9033,18 +9031,17 @@
       ],
       "ui_preview_pending": false,
       "ui_preview_status": "proposal_linked_in_chat",
-      "execution_state": "native_preview_asset_fixed",
+      "execution_state": "hero_scope_agreed_check_passed",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261214T095910Z-programmer-HX-BL-088-programmer.json",
+        "status": "ready",
         "pr": 555,
         "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
         "check_run_id": 49260515122,
-        "check_status": "in_progress",
-        "on_success": "waiting_owner_CROW-HERO-Q05"
+        "check_status": "success",
+        "ref": "agent-work/handoffs/HX-BL-088-20261214-hero-scene-answers.json"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T095910Z-programmer-HX-BL-088-programmer.json",
-      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
+      "next_handoff_ref": "agent-work/handoffs/HX-BL-088-20261214-hero-scene-answers.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-hero-scene.json",
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
       "spec_version": "F1.0",
@@ -9118,7 +9115,8 @@
             ]
           }
         }
-      }
+      },
+      "integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
     },
     {
       "task_id": "HX-BL-089",
@@ -9549,7 +9547,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T21:20:10Z",
+      "updated_at": "2026-12-14T12:55:35Z",
       "requirements": [
         "Темп, запас пути, EN, нагрузка, транспорт, дороги и переправы. Спецификация определяет пересчёт при смене темпа, ранении или пересадке посреди дня."
       ],
@@ -9613,7 +9611,8 @@
             ]
           }
         }
-      }
+      },
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
     },
     {
       "task_id": "HX-BL-093",
@@ -9776,7 +9775,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T07:34:59Z",
+      "updated_at": "2026-12-14T12:55:35Z",
       "requirements": [
         "Открытые и скрытые броски, решения и последствия с привязкой к участникам, месту и времени."
       ],
@@ -9784,7 +9783,7 @@
         "Провести сцену, проверить права доступа к записям и восстановление журнала."
       ],
       "next_role": "business_analyst",
-      "next_step": "При ответах владельца по SCENE-Q01–Q05 обновить черновик до F1.0 и оформить принятую матрицу сохранения, раскрытия и восстановления.",
+      "next_step": "Уточнить только SCENE-Q01 и SCENE-Q02. Затем завершить F1.0 с уже принятыми решениями Q03–Q05.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9813,10 +9812,7 @@
       "current_interview_ref": "agent-work/interviews/HX-BL-094/SCENE/round-001.json",
       "open_question_ids": [
         "SCENE-Q01",
-        "SCENE-Q02",
-        "SCENE-Q03",
-        "SCENE-Q04",
-        "SCENE-Q05"
+        "SCENE-Q02"
       ],
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-094/20261214T073223Z-business_analyst-HX-BL-094/scene-1363.webp",
@@ -9824,13 +9820,13 @@
       ],
       "ui_preview_pending": false,
       "ui_preview_status": "proposal_shown_in_chat",
-      "execution_state": "waiting_owner_answers",
-      "next_handoff_ref": "agent-work/handoffs/20261214T073223Z-business_analyst-HX-BL-094-business_analyst.json",
+      "execution_state": "scene_two_answers_pending",
+      "next_handoff_ref": "agent-work/handoffs/HX-BL-094-20261214-hero-scene-answers.json",
       "execution_gate": {
         "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261214T073223Z-business_analyst-HX-BL-094-business_analyst.json",
-        "condition": "owner responds to SCENE-Q01–Q05",
-        "interview_ref": "agent-work/interviews/HX-BL-094/SCENE/round-001.json"
+        "condition": "SCENE-Q01, SCENE-Q02",
+        "interview_ref": "agent-work/interviews/HX-BL-094/SCENE/round-001.json",
+        "ref": "agent-work/handoffs/HX-BL-094-20261214-hero-scene-answers.json"
       },
       "model_2": {
         "gain": 0,
@@ -9860,7 +9856,9 @@
             ]
           }
         }
-      }
+      },
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-hero-scene.json"
     },
     {
       "task_id": "HX-BL-095",
@@ -9992,7 +9990,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T21:24:11Z",
+      "updated_at": "2026-12-14T12:55:35Z",
       "requirements": [
         "Место и укрытие, перевод времени, расход припасов и сохранение результата."
       ],
@@ -10060,7 +10058,8 @@
             ]
           }
         }
-      }
+      },
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
     },
     {
       "task_id": "HX-BL-097",
@@ -10086,7 +10085,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T21:25:14Z",
+      "updated_at": "2026-12-14T12:55:35Z",
       "requirements": [
         "Условия укрытия, восстановление и последствия миазмы на действующих листах и состоянии вылазки."
       ],
@@ -10141,7 +10140,8 @@
             ]
           }
         }
-      }
+      },
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
     },
     {
       "task_id": "HX-BL-098",
@@ -10168,7 +10168,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T21:26:26Z",
+      "updated_at": "2026-12-14T12:55:35Z",
       "requirements": [
         "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
       ],
@@ -10225,7 +10225,8 @@
             ]
           }
         }
-      }
+      },
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
     },
     {
       "task_id": "HX-BL-099",
@@ -10254,7 +10255,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-09T21:27:25Z",
+      "updated_at": "2026-12-14T12:55:35Z",
       "requirements": [
         "Ходы, время, проверки событий, расход ресурсов и возврат итогов в вылазку."
       ],
@@ -10293,7 +10294,8 @@
             ]
           }
         }
-      }
+      },
+      "hero_integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md"
     },
     {
       "task_id": "HX-BL-100",

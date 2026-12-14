@@ -2,13 +2,10 @@
   "schema_version": 1,
   "task_id": "HX-BL-094",
   "round": 1,
-  "status": "pending_owner",
+  "status": "partially_answered",
   "open_question_ids": [
     "SCENE-Q01",
-    "SCENE-Q02",
-    "SCENE-Q03",
-    "SCENE-Q04",
-    "SCENE-Q05"
+    "SCENE-Q02"
   ],
   "questions": [
     {
@@ -60,7 +57,9 @@
         }
       ],
       "recommendation": "A",
-      "consequence": "Оба варианта исключают автоматическую выдачу закрытой подписи, координат, ссылки и заметки."
+      "consequence": "Оба варианта исключают автоматическую выдачу закрытой подписи, координат, ссылки и заметки.",
+      "answer": "A",
+      "owner_answer": "A"
     },
     {
       "question_id": "SCENE-Q04",
@@ -77,7 +76,9 @@
         }
       ],
       "recommendation": "A",
-      "consequence": "A сохраняет совместимые записи кампании. Полная копия должна пройти обычную проверку целостности."
+      "consequence": "A сохраняет совместимые записи кампании. Полная копия должна пройти обычную проверку целостности.",
+      "answer": "A",
+      "owner_answer": "A"
     },
     {
       "question_id": "SCENE-Q05",
@@ -94,15 +95,24 @@
         }
       ],
       "recommendation": "A",
-      "consequence": "A сохраняет контекст долгой кампании. B ограничивает рост активного журнала, старый контекст остаётся в своевременно сделанных копиях."
+      "consequence": "A сохраняет контекст долгой кампании. B ограничивает рост активного журнала, старый контекст остаётся в своевременно сделанных копиях.",
+      "answer": "A",
+      "owner_answer": "A"
     }
   ],
-  "continuation": "Сохранить ответы, закрыть отмеченные развилки в F1.0, сверить согласованный сценарий у мастера и двух гостей. До ответа статус реализации не меняется.",
+  "continuation": "Уточнить только SCENE-Q01 и SCENE-Q02. Затем завершить F1.0 с уже принятыми решениями Q03–Q05.",
   "created_at": "2026-12-14T07:34:59Z",
   "spec_ref": "agent-work/specs/HX-BL-094-SCENE-D1.md",
   "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-D1.acceptance.json",
   "ui_preview_refs": [
     "agent-work/evidence/HX-BL-094/20261214T073223Z-business_analyst-HX-BL-094/scene-1363.webp",
     "agent-work/evidence/HX-BL-094/20261214T073223Z-business_analyst-HX-BL-094/scene-390.webp"
-  ]
+  ],
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-14-hero-scene.json",
+  "owner_answers": {
+    "SCENE-Q03": "A",
+    "SCENE-Q04": "A",
+    "SCENE-Q05": "A"
+  },
+  "updated_at": "2026-12-14T12:55:35Z"
 }
