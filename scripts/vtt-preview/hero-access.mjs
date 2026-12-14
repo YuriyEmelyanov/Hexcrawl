@@ -60,9 +60,10 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   const cards = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)) : [];
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;
-  return {...view, ...(room.state.mapMode === 'crows' && {crows:true}), player:{id:player.id, name:player.name},
+  const crows = room.state.mapMode === 'crows';
+  return {...view, ...(crows && {crows:true}), player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
-    inventory:inventoryRows(room.inventory, cards, room.referenceLibrary),
+    inventory:inventoryRows(room.inventory, cards, room.referenceLibrary, crows ? player.id : undefined),
     inventoryRecipients:inventoryRecipients(room, player.id),
     assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
 }

@@ -1,3 +1,5 @@
+import {canReadReferencePart} from '../vtt-static/reference-library.mjs';
+
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = value => typeof value === 'string' && idPattern.test(value);
 const isCardId = value => typeof value === 'string' && value.length > 0 && value === value.trim();
@@ -70,13 +72,12 @@ export function readStoredInventory(value, heroCards) {
   return {version:1, entries, receipts};
 }
 
-export function inventoryRows(inventory, heroCards, library) {
+export function inventoryRows(inventory, heroCards, library, readerId) {
   const allowed = heroCards && holdersFor(heroCards);
   return (inventory?.entries ?? []).filter(entry => !allowed || allowed.has(entry.holder)).map(({cardId, ...entry}) => {
-    // Permission to publish a card's name in chat does not grant guest access to the card.
-    const card = allowed ? undefined : itemCard(library, cardId);
-    if (card) {
-      return {...entry, cardId, card:{title:card.title, text:card.text}};
+    const card = itemCard(library, cardId);
+    if (card && (!allowed || (readerId && canReadReferencePart(card, readerId)))) {
+      return {...entry, ...(!allowed && {cardId}), card:{title:card.title, text:card.text}};
     }
     return entry;
   });

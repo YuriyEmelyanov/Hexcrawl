@@ -53,6 +53,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     crowSheet.current?.setDisabled(disabled);
   }, [disabled, crows, draftId, crow, ru]);
+  useEffect(() => {
+    crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
+  }, [inventory, crows, draftId, crow, ru]);
   const inventoryHost = useRef<HTMLDivElement>(null);
   const inventoryPanel = useRef<ReturnType<typeof createInventoryPanel>>();
   const submitInventory = useRef(inventoryAction);

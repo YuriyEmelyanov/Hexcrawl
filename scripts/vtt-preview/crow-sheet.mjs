@@ -20,6 +20,9 @@ export function createCrowSheet(host, ru) {
   const summary = document.createElement('summary');
   const source = document.createElement('a');
   const inputs = new Map();
+  const backpack = new Map();
+  let stock = [];
+  let selections = new Map();
   source.href = 'https://www.patreon.com/mcdm/posts/crows-public-3-172281213';
   source.target = '_blank';
   source.rel = 'noreferrer';
@@ -63,32 +66,65 @@ export function createCrowSheet(host, ru) {
     select.setAttribute('aria-label', caption);
     select.append(...causes.map((cause,index) => new Option(cause, String(index))));
     label.append(caption, select);
-    wounds.append(label);
     inputs.set('wound' + slot, select);
+    const equipment = document.createElement('label');
+    const item = document.createElement('select');
+    const name = (ru ? 'Вещь в слоте ' : 'Item in slot ') + slot;
+    item.setAttribute('aria-label',name);
+    item.addEventListener('change', () => {
+      selections.set(slot,item.value);
+      refreshSummary();
+    });
+    equipment.append(name,item);
+    const slotRow = document.createElement('div');
+    slotRow.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem';
+    select.style.maxWidth = item.style.maxWidth = '100%';
+    slotRow.append(label,equipment);
+    wounds.append(slotRow);
+    backpack.set(slot,item);
   }
   box.append(states,wounds);
   host.replaceChildren(box, source);
   let profile;
+  function renderStock() {
+    for (const [slot,select] of backpack) {
+      select.replaceChildren(new Option(ru ? 'Пусто' : 'Empty',''),
+        ...stock.map(entry => new Option(entry.name,entry.id)));
+      const selected = selections.get(slot);
+      select.value = stock.some(entry => entry.id === selected) ? selected : '';
+    }
+    refreshSummary();
+  }
   function refreshSummary() {
     const background = inputs.get('background').value;
     const speed = inputs.get('speed').value;
+    const penalty = [...backpack].filter(([slot,item]) => item.value && inputs.get('wound' + slot).value !== '0').length;
+    const effectiveSpeed = speed === '' ? '' : Math.max(0,Number(speed)-penalty);
     summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background,
-      speed && (ru ? 'Скорость ' : 'Speed ') + speed].filter(Boolean).join(' · ');
+      speed && (ru ? 'Скорость ' : 'Speed ') + effectiveSpeed].filter(Boolean).join(' · ');
   }
   box.addEventListener('input',refreshSummary);
   return {
     load(crow) {
       profile = crow;
       box.open = false;
+      selections = new Map([...backpack.keys()].map(slot => [slot,crow?.['slotEntry' + slot] ?? '']));
       for (const [key,input] of inputs) {
         const value = crow?.[key];
         if (input.type === 'checkbox') input.checked = value === 1;
         else input.value = value ?? (input.tagName === 'SELECT' ? '0' : '');
       }
-      refreshSummary();
+      renderStock();
+    },
+    setStock(rows) {
+      const next = rows.filter(row => row.quantity > 0).map(({id,name}) => ({id,name}));
+      if (JSON.stringify(stock) === JSON.stringify(next)) return;
+      stock = next;
+      renderStock();
     },
     setDisabled(disabled) {
       for (const input of inputs.values()) input.disabled = disabled;
+      for (const select of backpack.values()) select.disabled = disabled;
     },
     read() {
       const updated = {...profile, version:1, edition:'PT3'};
@@ -98,6 +134,11 @@ export function createCrowSheet(host, ru) {
           if (value || profile?.[key] !== undefined) updated[key] = value;
         } else if (input.value === '') delete updated[key];
         else updated[key] = input.type === 'number' ? input.valueAsNumber : input.value;
+      }
+      for (const [slot,select] of backpack) {
+        const key = 'slotEntry' + slot;
+        if (select.value) updated[key] = select.value;
+        else delete updated[key];
       }
       return Object.keys(updated).length > 2 || profile ? updated : undefined;
     }

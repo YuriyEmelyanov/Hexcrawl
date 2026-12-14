@@ -8,7 +8,7 @@ import {travelStepMs} from './room-playback.mjs';
 import {applyInventoryAction, inventoryRows, isInventoryAction, readStoredInventory} from './inventory.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
   readConfirmedRouteJournal, readConfirmedRoutePrefix} from './confirmed-route.mjs';
-import {rollCrow} from '../../src/crowsHero.ts';
+import {crowSlotEntry, rollCrow} from '../../src/crowsHero.ts';
 import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
@@ -955,7 +955,24 @@ function saveHeroAccess(room, access, heroCards = room.heroCards) {
   return {...room, heroCards, heroAccess:{...access, revision:revision + 1}, state:nextPlaybackRevision(room.state)};
 }
 
+function retainCrowStockSlots(cards, inventory) {
+  const holders = new Map((inventory?.entries ?? []).filter(entry => entry.quantity > 0)
+    .map(entry => [entry.id, entry.holder]));
+  return cards.map(card => {
+    if (!card.crow) return card;
+    const invalid = Object.entries(card.crow).filter(([field,id]) =>
+      crowSlotEntry.test(field) && holders.get(id) !== card.id);
+    if (!invalid.length) return card;
+    const crow = {...card.crow};
+    for (const [field] of invalid) delete crow[field];
+    return {...card,crow,revision:card.revision + 1};
+  });
+}
+
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false}) {
+  if (action.card?.crow && typeof action.card.crow === 'object' &&
+      Object.entries(action.card.crow).some(([field, entryId]) => crowSlotEntry.test(field) &&
+        !room.inventory?.entries.some(entry => entry.id === entryId && entry.holder === action.id && entry.quantity > 0))) return null;
   if (action.card?.crow !== undefined && (!sharedHeroControl || room.state.mapMode !== 'crows')) return null;
   if (action.generateCrow === true) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows' ||
@@ -990,7 +1007,9 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const inventory = applyInventoryAction(room.inventory, action, master ? 'master' : player.id,
       room.heroCards ?? [], canManage, room.state.revision, room.referenceLibrary);
     if (!inventory) return null;
-    return inventory === room.inventory ? room : {...room, inventory, state:nextPlaybackRevision(room.state)};
+    if (inventory === room.inventory) return room;
+    const heroCards = room.state.mapMode === 'crows' ? retainCrowStockSlots(room.heroCards ?? [], inventory) : room.heroCards;
+    return {...room, inventory, ...(heroCards && {heroCards}), state:nextPlaybackRevision(room.state)};
   }
   if (action.kind === 'finish-route-expedition') {
     if (!master) return null;

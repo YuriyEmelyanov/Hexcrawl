@@ -87,8 +87,12 @@ function readCard(value) {
     ...(tableLink && {tableLink})};
 }
 
+export function canReadReferencePart(part, playerId) {
+  return part.readable === true || Boolean(playerId && part.readerIds?.includes(playerId));
+}
+
 export function projectReferenceReading(library, playerId) {
-  const allows = part => part.readable === true || Boolean(playerId && part.readerIds?.includes(playerId));
+  const allows = part => canReadReferencePart(part, playerId);
   return (library?.cards ?? []).flatMap(card => {
     const sections = (card.sections ?? []).filter(allows)
       .map(({id, title, text}) => ({id, title, text}));

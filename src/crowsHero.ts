@@ -5,6 +5,8 @@ const stats = ['mind','strength','agility'];
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes'];
 const fields = ['stamina','maxStamina','effort','maxEffort','speed','xp','wearables','ad','maxAd'];
 const conditions = ['Blessed','Grabbed','Prone','Vulnerable','Unconscious','Weakened'];
+export const crowSlotEntry = /^slotEntry(10|[1-9])$/;
+const stockId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
 export function readCrow(value:unknown): Crow | null {
   const x = value as Record<string, unknown>;
@@ -17,6 +19,11 @@ export function readCrow(value:unknown): Crow | null {
   }
   for (const [k,v] of Object.entries(x)) {
     if (['edition','version','rolls'].includes(k)) continue;
+    if (crowSlotEntry.test(k)) {
+      if (typeof v !== 'string' || !stockId.test(v)) return null;
+      out[k] = v;
+      continue;
+    }
     if (textKeys.includes(k)) {
       if (typeof v !== 'string' || v.length > 500) return null;
       out[k] = v;

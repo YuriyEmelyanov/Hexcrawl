@@ -36,6 +36,7 @@ function makePanelIcon(pathData) {
 }
 
 function createPlayerTabs() {
+  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
   const room = document.querySelector('.vtt-room-card');
   const sidebar = room.querySelector('.side-panel');
   const controls = sidebar.querySelector('.vtt-game-controls');
@@ -126,8 +127,8 @@ function createPlayerTabs() {
     tab.type = 'button';
     tab.id = 'vtt-tab-' + key;
     tab.dataset.vttTab = key;
-    tab.setAttribute('aria-label', VTT_TAB_LABELS.ru[key]);
-    tab.title = VTT_TAB_LABELS.ru[key];
+    tab.setAttribute('aria-label', VTT_TAB_LABELS[language][key]);
+    tab.title = VTT_TAB_LABELS[language][key];
     tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
     tab.setAttribute('role', 'tab');
     panel.id = 'vtt-panel-' + key;
@@ -153,7 +154,9 @@ function createPlayerTabs() {
     }
   }
   list.addEventListener('keydown', event => navigateVttTabs(list, event));
-  select('hexcrawl');
+  const opensCharacters = new URLSearchParams(location.search).get('panel') === 'characters';
+  select(opensCharacters ? 'characters' : 'hexcrawl');
+  if (opensCharacters) setCollapsed(false,false);
   heroes.open = true;
   return {
     chat:controls.querySelector('#vtt-panel-chat'),
@@ -165,6 +168,8 @@ function createPlayerTabs() {
 }
 
 const fragment = new URLSearchParams(location.hash.slice(1));
+const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
+document.documentElement.lang = language;
 const invite = fragment.get('room');
 const host = fragment.get('host');
 const loading = document.getElementById('vtt-loading');
@@ -203,7 +208,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const updateCompendium = mountCompendium(workspace.compendium, document.documentElement.lang === 'en' ? 'en' : 'ru');
   updateCompendium();
   workspace.chat.append(chatHost);
-  const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, 'ru', false, request,
+  const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, language, false, request,
     () => guest.connected);
 
   window.addEventListener('pagehide', event => {
