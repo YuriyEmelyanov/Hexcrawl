@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "stage_id": "CROW-HERO",
+  "round_id": "round-003",
+  "draft_spec_ref": "agent-work/specs/HX-BL-088-concept-R2.md",
+  "draft_spec_version": "R2",
+  "trigger": "Пересмотр после публикации #556 и перехода к продуктовому циклу",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json",
+    "agent-work/decisions/owner-2026-12-14-hero-scene.json",
+    "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CROW-HERO-Q06",
+      "topic": "Старые сведения о ранах",
+      "requirement_refs": [
+        "F1-04",
+        "F1-07",
+        "AC11"
+      ],
+      "question": "В старом отряде уже отмечены две раны с вещами, но не известны конкретные слоты. Как перейти к подробному листу?",
+      "reason": "Число не определяет, в каких слотах находятся вещи. Автоматическая раскладка выдумывает детали, сложение штрафов замедлит дважды.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Сохранить прежний штраф до первой осознанной замены подробным учётом. Показать изменение перед подтверждением. Не складывать."
+        },
+        {
+          "id": "B",
+          "text": "Сразу попросить уточнить слоты перед первым автоматическим расчётом. Остальные действия и ручной режим доступны."
+        }
+      ],
+      "recommendation": "A сохраняет темп и не прерывает игру.",
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": {},
+  "interpretation": null,
+  "open_question_ids": [
+    "CROW-HERO-Q06"
+  ],
+  "new_question_ids": [
+    "CROW-HERO-Q06"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "checked_at": "2026-12-14T21:36:44Z",
+    "is_enabled": true
+  }
+}
