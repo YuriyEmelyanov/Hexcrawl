@@ -161,12 +161,13 @@ async function checkCrowHero(master,guest,other,mode) {
     await rest.scrollIntoViewIfNeeded();
     await guest.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-mobile.jpg',quality:68});
   }
+  await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
+  const masterRest = master.locator('[data-crow-rest-status]');
+  await masterRest.waitFor({state:'hidden'});
   await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
   await guest.getByText(/^Лист Crows/).click();
   assert.equal(await worn.inputValue(),'4');
-  await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
-  const masterRest = master.locator('[data-crow-rest-status]');
   await masterRest.getByText(/4\/3/).waitFor();
   if (process.env.CROWS_HERO_EVIDENCE) {
     await master.setViewportSize({width:1363,height:936});

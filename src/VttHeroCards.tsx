@@ -41,6 +41,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const pendingCrow = useRef<string>();
   const crowHost = useRef<HTMLDivElement>(null);
   const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
+  const draftEdited = useRef(false);
   const draftId = draft?.id;
   const crow = draft?.crow;
   const inventoryRows = useRef(inventory?.rows);
@@ -58,6 +59,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
   }, [inventory, crows, draftId, crow, ru]);
+  useEffect(() => {
+    if (!crows || draft?.revision === undefined || draftEdited.current) return;
+    const updated = cards.find(card => card.id === draft.id);
+    if (updated && updated.revision > draft.revision) setDraft(updated);
+  }, [cards, crows, draft]);
   const inventoryHost = useRef<HTMLDivElement>(null);
   const inventoryPanel = useRef<ReturnType<typeof createInventoryPanel>>();
   const submitInventory = useRef(inventoryAction);
@@ -77,6 +83,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     const generated = cards.find(card => card.id === generatedId);
     if (generated) {
       selectInventoryHero(generated.id);
+      draftEdited.current = false;
       setDraft(generated);
       setFailed(false);
       setGeneratedId(undefined);
@@ -104,8 +111,14 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     <div className="controls">
       {cards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}
         aria-pressed={draft?.id === card.id || (Boolean(inventory) && inventoryHero === card.id)}
-        onClick={() => {selectInventoryHero(card.id); setDraft(card); setFailed(false);}}>{card.name}</button>)}
+        onClick={() => {
+          draftEdited.current = false;
+          selectInventoryHero(card.id);
+          setDraft(card);
+          setFailed(false);
+        }}>{card.name}</button>)}
       <button type="button" disabled={disabled} onClick={() => {
+        draftEdited.current = false;
         setDraft({id:crypto.randomUUID(), name:'', description:''});
         setFailed(false);
       }}>{ru ? 'Добавить героя' : 'Add hero'}</button>
@@ -116,7 +129,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     {crows && generationFailed && <small role="alert">
       {ru ? 'Сохранение героя не подтверждено. Повторите попытку.' : 'Hero creation is unconfirmed. Try again.'}
     </small>}
-    {draft && <form className="vtt-hero-card" onSubmit={async event => {
+    {draft && <form className="vtt-hero-card" onInput={() => {draftEdited.current = true;}} onSubmit={async event => {
       event.preventDefault();
       const card = readHeroCardFields(draft);
       if (!card || disabled) return;
