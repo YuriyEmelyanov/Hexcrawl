@@ -1,0 +1,197 @@
+{
+  "sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "fixtures": [
+    "test/fixtures/classic-six-regions-seed42.json",
+    "test/fixtures/lake-reentry-map.json"
+  ],
+  "metrics": [
+    {
+      "series": 1,
+      "valid": 23,
+      "browser": "158.0.8127.0",
+      "growth": 26.622747363904214,
+      "reports": [
+        {
+          "cycle": 3,
+          "name": "classic-six-regions-seed42.json",
+          "bytes": 14504784,
+          "nodes": 1320,
+          "documents": 8,
+          "jsEventListeners": 477
+        },
+        {
+          "cycle": 23,
+          "name": "classic-six-regions-seed42.json",
+          "bytes": 18366356,
+          "nodes": 1320,
+          "documents": 8,
+          "jsEventListeners": 477
+        }
+      ]
+    },
+    {
+      "series": 2,
+      "valid": 23,
+      "browser": "158.0.8127.0",
+      "growth": 26.338705972803506,
+      "reports": [
+        {
+          "cycle": 3,
+          "name": "classic-six-regions-seed42.json",
+          "bytes": 14541580,
+          "nodes": 1320,
+          "documents": 8,
+          "jsEventListeners": 477
+        },
+        {
+          "cycle": 23,
+          "name": "classic-six-regions-seed42.json",
+          "bytes": 18371644,
+          "nodes": 1320,
+          "documents": 8,
+          "jsEventListeners": 477
+        }
+      ]
+    },
+    {
+      "series": 3,
+      "valid": 23,
+      "browser": "158.0.8127.0",
+      "growth": 26.52619432759999,
+      "reports": [
+        {
+          "cycle": 3,
+          "name": "classic-six-regions-seed42.json",
+          "bytes": 14517876,
+          "nodes": 1320,
+          "documents": 8,
+          "jsEventListeners": 477
+        },
+        {
+          "cycle": 23,
+          "name": "classic-six-regions-seed42.json",
+          "bytes": 18368916,
+          "nodes": 1320,
+          "documents": 8,
+          "jsEventListeners": 477
+        }
+      ]
+    }
+  ],
+  "median_growth_pct": 26.52619432759999,
+  "threshold_pct": 20,
+  "heapDiff": [
+    {
+      "type": "object",
+      "name": "Object",
+      "additionalSelfBytes": 1162168,
+      "additionalCount": 41482
+    },
+    {
+      "type": "code",
+      "name": "system / InstructionStream",
+      "additionalSelfBytes": 547200,
+      "additionalCount": 265
+    },
+    {
+      "type": "number",
+      "name": "heap number",
+      "additionalSelfBytes": 382860,
+      "additionalCount": 31905
+    },
+    {
+      "type": "array",
+      "name": "(object elements)",
+      "additionalSelfBytes": 197880,
+      "additionalCount": 5957
+    },
+    {
+      "type": "native",
+      "name": "system / PropertyArray",
+      "additionalSelfBytes": 168560,
+      "additionalCount": 4540
+    },
+    {
+      "type": "code",
+      "name": "system / TrustedByteArray",
+      "additionalSelfBytes": 157088,
+      "additionalCount": 615
+    },
+    {
+      "type": "native",
+      "name": "blink::NetworkResourcesData::ResourceData",
+      "additionalSelfBytes": 111888,
+      "additionalCount": 378
+    },
+    {
+      "type": "object",
+      "name": "Array",
+      "additionalSelfBytes": 101184,
+      "additionalCount": 6324
+    },
+    {
+      "type": "code",
+      "name": "system / ProtectedFixedArray",
+      "additionalSelfBytes": 45248,
+      "additionalCount": 79
+    },
+    {
+      "type": "native",
+      "name": "system / WeakArrayList",
+      "additionalSelfBytes": 39404,
+      "additionalCount": 224
+    },
+    {
+      "type": "string",
+      "name": "lake",
+      "additionalSelfBytes": 33904,
+      "additionalCount": 2119
+    },
+    {
+      "type": "code",
+      "name": "system / FeedbackVector",
+      "additionalSelfBytes": 26496,
+      "additionalCount": 185
+    },
+    {
+      "type": "string",
+      "name": "trail",
+      "additionalSelfBytes": 25600,
+      "additionalCount": 1280
+    },
+    {
+      "type": "string",
+      "name": "germanic",
+      "additionalSelfBytes": 25200,
+      "additionalCount": 1260
+    },
+    {
+      "type": "code",
+      "name": "system / Code",
+      "additionalSelfBytes": 19080,
+      "additionalCount": 265
+    },
+    {
+      "type": "string",
+      "name": "region_boundary",
+      "additionalSelfBytes": 19040,
+      "additionalCount": 680
+    }
+  ],
+  "heapSignatureCounts": {
+    "cycle3": {
+      "documents": 6,
+      "regions": 84,
+      "river_vertices": 13095,
+      "before_after_objects": 7
+    },
+    "cycle23": {
+      "documents": 48,
+      "regions": 564,
+      "river_vertices": 25535,
+      "before_after_objects": 28
+    }
+  },
+  "source_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b6cbe66437ee1048b93c3373dfb4bc500edaf990/src/App.tsx#L14048",
+  "limitation": "Patterns indicate retained map structures. Aggregate self sizes and signatures do not prove individual dominator paths. Local Chromium only."
+}
