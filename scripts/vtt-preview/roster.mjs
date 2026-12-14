@@ -1,5 +1,5 @@
 import {crowsPetCatalog, crowsVehicleCatalog, crowsVehicleSpeed, crowsWalkingSpeed, defaultPassengerSlots, isCrowsPetType,
-  isCrowsVehicleType, mountedHeroSlots, passengerCapacity} from '../../src/crowsTransport.ts';
+  isCrowsVehicleType, mountedHeroSlots, passengerCapacity, passengerOverload} from '../../src/crowsTransport.ts';
 
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = value => typeof value === 'string' && idPattern.test(value);
@@ -79,16 +79,23 @@ function cargoWeight(id, base, cargo, inventory) {
     const stack = BigInt(load.stackSize);
     total += ((count + stack - 1n) / stack) * BigInt(load.slotsPerStack);
   }
-  return Number(total > BigInt(Number.MAX_SAFE_INTEGER) ? BigInt(Number.MAX_SAFE_INTEGER) : total);
+  return total;
+}
+
+function visibleCargoSlots(weight) {
+  if (weight === undefined) return undefined;
+  return weight > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(weight);
 }
 
 function vehicleCapacity(vehicle, roster, inventory) {
-  const capacity = passengerCapacity(crowsVehicleCatalog[vehicle.type].slots,
-    cargoWeight(vehicle.id,vehicle.cargoSlots,roster.cargo,inventory), roster.passengerSlots);
+  const slots = crowsVehicleCatalog[vehicle.type].slots;
+  const cargo = cargoWeight(vehicle.id,vehicle.cargoSlots,roster.cargo,inventory);
+  const capacity = passengerCapacity(slots,visibleCargoSlots(cargo),roster.passengerSlots);
   const members = roster.members;
   const aboard = members.filter(member => member.vehicleId === vehicle.id);
   const passengers = aboard.filter(member => member.mode === 'passenger').length;
-  return {places:capacity?.places, passengers, cargoFits:capacity?.cargoFits,
+  return {places:capacity?.places, passengers, cargo,
+    overload:passengerOverload(slots,cargo,roster.passengerSlots,passengers),
     driverOccupied:aboard.some(member => member.mode === 'driver')};
 }
 
@@ -246,7 +253,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
     for (const vehicle of roster.vehicles) {
       const before = vehicleCapacity(vehicle, roster, inventory);
       const after = vehicleCapacity(vehicle, {...roster,passengerSlots:target}, inventory);
-      if (after.places !== undefined && after.passengers > after.places && after.places < before.places) return null;
+      if (before.overload !== undefined && after.overload > before.overload) return null;
     }
     return {...next, passengerSlots:target};
   }
@@ -271,7 +278,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
     const before = cargoWeight(vehicle.id,vehicle.cargoSlots,roster.cargo,inventory);
     const after = cargoWeight(vehicle.id,vehicle.cargoSlots,cargo,inventory);
     const state = vehicleCapacity(vehicle, {...roster,cargo}, inventory);
-    if (after === undefined || (after > before && (!state.cargoFits || state.passengers > state.places))) return null;
+    if (after === undefined || (after > before && state.overload !== 0n)) return null;
     return {...next,cargo};
   }
   const current = roster.members.find(member => member.heroId === target);
@@ -282,14 +289,15 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
     const mount = roster.pets?.find(pet => pet.id === member.petId);
     if (!mount || mount.heroId !== target || mount.vehicleId || mount.stamina === 0 ||
         crowsPetCatalog[mount.type].size === 'Medium' ||
-        itemSlots(mount,{...roster,members}) - cargoWeight(mount.id,0,roster.cargo,inventory) < mountedHeroSlots) return null;
+        cargoWeight(mount.id,0,roster.cargo,inventory) + BigInt(mountedHeroSlots) > BigInt(itemSlots(mount,{...roster,members}))) return null;
   }
   if (member.vehicleId && (current?.vehicleId !== vehicleId || current.mode !== mode)) {
     const vehicle = roster.vehicles.find(entry => entry.id === vehicleId);
     if (!vehicle || vehicleSpeed(vehicle,roster) === undefined) return null;
-    const capacity = vehicleCapacity(vehicle, {...roster,members}, inventory);
+    if (vehicleCapacity(vehicle,roster,inventory).overload !== 0n) return null;
+    const capacity = vehicleCapacity(vehicle,{...roster,members},inventory);
     if (mode === 'driver' && capacity.driverOccupied) return null;
-    if (mode === 'passenger' && (!capacity.cargoFits || capacity.places === undefined || capacity.passengers >= capacity.places)) return null;
+    if (mode === 'passenger' && capacity.passengers >= capacity.places) return null;
   }
   return {...next,members:[...members,member]};
 }
@@ -310,7 +318,7 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
       return {...member,...(speed !== undefined && {speed})};
     }),
     ...(roster.pets?.length && {pets:roster.pets.filter(pet => master || allowed.has(pet.heroId)).map(pet => ({
-      ...pet,freeSlots:Math.max(0,itemSlots(pet,roster)-cargoWeight(pet.id,0,roster.cargo,inventory)),
+      ...pet,freeSlots:Math.max(0,itemSlots(pet,roster)-visibleCargoSlots(cargoWeight(pet.id,0,roster.cargo,inventory))),
       mountable:!pet.vehicleId && pet.stamina > 0 && crowsPetCatalog[pet.type].size !== 'Medium'
     }))}),
     cargoStock:stock.map(({id,name,quantity})=>({id,name,quantity})),
@@ -323,7 +331,9 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
         ...(vehicle.stamina === 0 && {unavailable:true}),
         ...(speed !== undefined && {speed}),
         ...(capacity.places !== undefined && {freeSeats:Math.max(0,capacity.places-capacity.passengers)}),
-        ...(master && {stamina:vehicle.stamina ?? crowsVehicleCatalog[vehicle.type].stamina,cargoSlots:cargoWeight(vehicle.id,vehicle.cargoSlots,roster.cargo,inventory),passengers:capacity.passengers})};
+        ...(capacity.overload > 0n && {overloaded:true,...(master && {overloadSlots:capacity.overload.toString()})}),
+        ...(master && {stamina:vehicle.stamina ?? crowsVehicleCatalog[vehicle.type].stamina,
+          cargoSlots:visibleCargoSlots(capacity.cargo),passengers:capacity.passengers})};
     })
   };
 }

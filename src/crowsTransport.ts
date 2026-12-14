@@ -48,6 +48,14 @@ export function passengerCapacity(slots: unknown, cargo: unknown, perPassenger: 
   return {places:Math.max(0, Math.floor((slots - cargo) / perPassenger)), cargoFits:cargo <= slots};
 }
 
+export function passengerOverload(slots: unknown, cargo: unknown, perPassenger: unknown, passengers: unknown) {
+  const cargoSlots = typeof cargo === 'bigint' ? cargo : isCount(cargo) ? BigInt(cargo) : undefined;
+  if (!isCount(slots) || cargoSlots === undefined || cargoSlots < 0n ||
+      !isCount(perPassenger) || perPassenger === 0 || !isCount(passengers)) return undefined;
+  const excess = cargoSlots + BigInt(passengers) * BigInt(perPassenger) - BigInt(slots);
+  return excess > 0n ? excess : 0n;
+}
+
 const draftUnits = {Large:1, Huge:2, 'Holy Shit':8} as const;
 type DraftAnimal = {size:string; speed?:number};
 

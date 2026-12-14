@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
@@ -53,6 +54,15 @@ async function createHero(page,name) {
 
 function selectMove(page,hero,move) {
   return panel(page).getByRole('combobox',{name:hero,exact:true}).selectOption({label:move});
+}
+
+async function exportGame(page) {
+  await tab(page,'settings');
+  const files=page.locator('[data-vtt-section="files"]');
+  if (!await files.evaluate(node=>node.open)) await files.locator(':scope > summary').click();
+  const [download]=await Promise.all([page.waitForEvent('download'),
+    files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
+  return readFile(await download.path());
 }
 
 try {
@@ -158,12 +168,7 @@ try {
   assert.equal(await master.locator('[data-vtt-party]').first().getAttribute('data-vtt-party'),position);
   await actual(master).locator('[data-vtt-movement]').waitFor();
 
-  await tab(master,'settings');
-  const files=master.locator('[data-vtt-section="files"]');
-  if (!await files.evaluate(node=>node.open)) await files.locator(':scope > summary').click();
-  const [download]=await Promise.all([master.waitForEvent('download'),
-    files.getByRole('button',{name:/^(JSON игры мастера|Master game JSON)$/}).click()]);
-  const game=await readFile(await download.path());
+  const game=await exportGame(master);
   const backup=JSON.parse(game).vttMaster.snapshot.recovery.roster;
   assert.equal(backup.passengerSlots,10);
   assert.equal(backup.members.filter(member=>member.mode==='passenger').length,1);
@@ -243,6 +248,62 @@ try {
   await panel(master).getByRole('combobox',{name:'Мира',exact:true}).press('Escape');
   assert.equal(await toggle(master).evaluate(element=>element===document.activeElement),true);
   assert.equal(await master.locator('[data-vtt-party]').first().getAttribute('data-vtt-party'),position);
+  // The existing save is a local fixture for a campaign that predates its slot cost.
+  const legacyGame=JSON.parse(game);
+  const {masterKey,snapshot}=legacyGame.vttMaster;
+  const legacyRoster=snapshot.recovery.roster;
+  delete legacyRoster.passengerSlots;
+  legacyRoster.cargo[0].slotsPerStack=4;
+  const {backupSeal,...confirmed}=snapshot;
+  legacyGame.vttMaster.snapshot.backupSeal=createHash('sha256')
+    .update(JSON.stringify(['vtt-master-backup-v1',masterKey,confirmed])).digest('hex');
+  await Promise.all([master.context().close(),restored.context().close()]);
+  const legacy=await newPage(desktop);
+  await legacy.goto(origin);
+  const language=legacy.locator('.language-toggle');
+  if (await language.textContent()==='EN') await language.click();
+  await legacy.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await legacy.locator('input[type=file]').first().setInputFiles({name:'roster-legacy.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(legacyGame))});
+  await tab(legacy,'hexcrawl');
+  await toggle(legacy).click();
+  const legacyPanel=panel(legacy);
+  await legacyPanel.getByText(/^Каноэ · Свободных мест 0 · Груз 12 сл\. · Перегруз 2 сл\./).waitFor();
+  if (dir) await legacy.screenshot({path:join(dir,'roster-restored-overload.png')});
+
+  await legacyPanel.getByText('Транспорт',{exact:true}).click();
+  const costInput=legacyPanel.getByRole('spinbutton',{name:'Слотов на пассажира'});
+  const slotsForm=legacyPanel.locator('form').filter({has:legacy.getByRole('spinbutton',{name:'Слотов на пассажира'})});
+  assert.equal(await costInput.inputValue(),'10');
+  await costInput.fill('11');
+  await slotsForm.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await legacyPanel.getByRole('alert').filter({hasText:/Для нового числа слотов не хватает места.*Каноэ/}).waitFor();
+  assert.equal(await costInput.inputValue(),'10');
+
+  const driver=legacyPanel.getByRole('combobox',{name:'Рен',exact:true});
+  const driverBefore=await driver.inputValue();
+  await selectMove(legacy,'Рен','Каноэ · Управлять');
+  await legacyPanel.getByRole('alert').filter({hasText:'Сначала устраните перегруз.'}).waitFor();
+  assert.equal(await driver.inputValue(),driverBefore);
+  if (dir) await legacy.screenshot({path:join(dir,'roster-restored-overload-rejected.png')});
+
+  await costInput.fill('9');
+  await slotsForm.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await legacyPanel.getByText(/^Каноэ · Свободных мест 0 · Груз 12 сл\. · Перегруз 1 сл\./).waitFor();
+  await legacyPanel.getByText('Груз',{exact:true}).click();
+  const legacyCargo=legacyPanel.locator('[data-vtt-roster-cargo]');
+  await legacyCargo.getByRole('spinbutton',{name:'Количество'}).fill('4');
+  await legacyCargo.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await legacyPanel.getByText(/^Каноэ · Свободных мест 0 · Груз 8 сл\. · Скорость 5$/).waitFor();
+  await selectMove(legacy,'Рен','Каноэ · Управлять');
+  await legacy.waitForFunction(()=>document.querySelector('[data-roster-hero][aria-label="Рен"]')?.value.startsWith('driver:'));
+  const recovered=JSON.parse(await exportGame(legacy)).vttMaster.snapshot.recovery.roster;
+  assert.equal(recovered.passengerSlots,9);
+  assert.equal(recovered.cargo[0].quantity,4);
+  assert.equal(recovered.members.filter(member=>member.mode==='passenger').length,1);
+  assert.equal(recovered.members.filter(member=>member.mode==='driver').length,1);
+  console.log('Restored Crows overload: new load rejected, unloading kept the existing passenger and allowed the driver.');
+
   console.log('Crows roster: last seat, separate cargo and teams, recovery, delegation and revocation, EN invitation and keyboard focus.');
 } catch (error) {
   for (const page of pages.filter(page=>!page.isClosed())) {

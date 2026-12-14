@@ -1,4 +1,4 @@
-import {crowsPetCatalog, crowsVehicleCatalog, passengerCapacity} from './crowsTransport.ts';
+import {crowsPetCatalog, crowsVehicleCatalog, passengerOverload} from './crowsTransport.ts';
 
 const labels = {
   ru:{roster:'Состав', foot:'Пешком', unassigned:'Без назначения', outside:'Вне вылазки', driver:'Управлять', passenger:'Пассажир',
@@ -9,7 +9,7 @@ const labels = {
     name:'Название транспорта', rename:'Переименовать', remove:'Убрать из вылазки',
     pets:'Питомцы', petType:'Вид питомца', petName:'Имя питомца', owner:'Герой', addPet:'Добавить питомца',
     riding:'Верхом', harness:'Упряжь', noHarness:'Без упряжи', speed:'Скорость', freeSlots:'Свободных слотов',
-    needsTeam:'Нужна упряжь', stamina:'Выносливость', unavailable:'Недоступен',
+    overloaded:'Перегруз', unloadFirst:'Сначала устраните перегруз.', needsTeam:'Нужна упряжь', stamina:'Выносливость', unavailable:'Недоступен',
     noSeat:'Свободных мест нет.', driverTaken:'Место управляющего занято.', notAvailable:'Транспорт недоступен.'},
   en:{roster:'Party', foot:'On foot', unassigned:'Unassigned', outside:'Outside party', driver:'Drive', passenger:'Passenger',
     seats:'Seats available', unknown:'Seats unavailable for calculation', cost:'Slots per passenger', save:'Save', add:'Add vehicle',
@@ -19,7 +19,7 @@ const labels = {
     name:'Vehicle name', rename:'Rename', remove:'Remove from party',
     pets:'Pets', petType:'Pet type', petName:'Pet name', owner:'Hero', addPet:'Add pet',
     riding:'Ride', harness:'Harness', noHarness:'Unhitched', speed:'Speed', freeSlots:'Free slots',
-    needsTeam:'Needs a draft team', stamina:'Stamina', unavailable:'Unavailable',
+    overloaded:'Overloaded', unloadFirst:'Reduce the load before boarding.', needsTeam:'Needs a draft team', stamina:'Stamina', unavailable:'Unavailable',
     noSeat:'No seats available.', driverTaken:'The driver position is occupied.', notAvailable:'Vehicle unavailable.'}
 };
 
@@ -27,6 +27,7 @@ function rejectedMemberMessage(action, roster, t) {
   const vehicle = roster.vehicles.find(row => row.id === action.vehicleId);
   if (!vehicle) return t.failed;
   if (vehicle.unavailable) return t.notAvailable;
+  if (vehicle.overloaded) return t.unloadFirst;
   if ('draftUnits' in crowsVehicleCatalog[vehicle.type] && vehicle.speed === undefined) return t.needsTeam;
   if (action.mode === 'passenger' && vehicle.freeSeats === 0) return t.noSeat;
   if (action.mode === 'driver' && vehicle.driverOccupied) return t.driverTaken;
@@ -254,9 +255,9 @@ export function createRosterPanel(toggleHost, host, send, language) {
     const projectedRoster = current?.roster;
     const costBlocked = rejected?.kind === 'roster-set-passenger-slots' ? projectedRoster?.vehicles.filter(vehicle => {
       const slots = crowsVehicleCatalog[vehicle.type].slots;
-      const before = passengerCapacity(slots,vehicle.cargoSlots,projectedRoster.passengerSlots);
-      const after = passengerCapacity(slots,vehicle.cargoSlots,rejected.passengerSlots);
-      return before && after && after.places < before.places && vehicle.passengers > after.places;
+      const before = passengerOverload(slots,vehicle.cargoSlots,projectedRoster.passengerSlots,vehicle.passengers);
+      const after = passengerOverload(slots,vehicle.cargoSlots,rejected.passengerSlots,vehicle.passengers);
+      return before !== undefined && after !== undefined && after > before;
     }) : undefined;
     const vehicleName = vehicle => vehicle.label || crowsVehicleCatalog[vehicle.type].name[language];
     error.textContent = costBlocked?.length ? t.costBlocked + ' ' + costBlocked.map(vehicleName).join(', ')
@@ -325,6 +326,9 @@ export function createRosterPanel(toggleHost, host, send, language) {
       const info = document.createElement('div');
       info.textContent = vehicleName(vehicle)+' · '+(vehicle.freeSeats === undefined ? t.unknown : t.seats+' '+vehicle.freeSeats);
       if (vehicle.cargoSlots !== undefined) info.textContent += ' · '+t.cargo+' '+vehicle.cargoSlots+' '+t.slots;
+      if (vehicle.overloaded) {
+        info.textContent += ' · '+t.overloaded+(vehicle.overloadSlots === undefined ? '' : ' '+vehicle.overloadSlots+' '+t.slots);
+      }
       if (vehicle.unavailable) info.textContent += ' · '+t.unavailable;
       else if (vehicle.speed !== undefined) info.textContent += ' · '+t.speed+' '+vehicle.speed;
       else if ('draftUnits' in crowsVehicleCatalog[vehicle.type]) info.textContent += ' · '+t.needsTeam;

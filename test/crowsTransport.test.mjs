@@ -86,6 +86,47 @@ test('cargo counts live stock once and rejects overloading without moving a pass
   assert.equal(rosterView(removed,cards,true,inventory).vehicles[0].cargoSlots,9);
 });
 
+test('a restored overload blocks increases and new seats until the crew unloads',()=>{
+  const cards=[{id:'mira'},{id:'ren'},{id:'iva'}];
+  const vehicleId=crypto.randomUUID(), entryId=crypto.randomUUID();
+  const inventory={entries:[{id:entryId,holder:'mira',name:'Rations',quantity:6}]};
+  const action=(kind,data)=>({kind,requestId:crypto.randomUUID(),revision:0,...data});
+  const apply=(roster,cmd)=>applyRosterAction(roster,cmd,'master',cards,()=>true,0,inventory);
+  const old=readStoredRoster({
+    version:1,
+    vehicles:[{id:vehicleId,type:'canoe',label:'',cargoSlots:0}],
+    members:[{heroId:'mira',mode:'passenger',vehicleId}],
+    cargo:[{entryId,vehicleId,quantity:6,stackSize:2,slotsPerStack:4}],
+    receipts:[]
+  },cards);
+  const view=(roster,master=true)=>rosterView(roster,cards,master,inventory).vehicles[0];
+  const cost=passengerSlots=>action('roster-set-passenger-slots',{passengerSlots});
+  const board=(heroId,mode)=>action('roster-set-member',{heroId,vehicleId,mode});
+
+  assert.equal(old.passengerSlots,10);
+  assert.equal(view(old).overloadSlots,'2');
+  assert.equal(view(old,false).overloaded,true);
+  assert.equal(view(old,false).overloadSlots,undefined);
+  assert.equal(apply(old,cost(11)),null);
+  assert.equal(apply(old,board('ren','driver')),null);
+  assert.equal(apply(old,board('iva','passenger')),null);
+  assert.equal(apply(old,board('mira','driver')),null);
+  const reduced=apply(old,cost(9));
+  assert.equal(view(reduced).overloadSlots,'1');
+  assert.equal(apply(reduced,cost(10)),null);
+  const unloading=action('roster-set-cargo',{entryId,vehicleId,quantity:4,stackSize:2,slotsPerStack:4});
+  const unloaded=apply(reduced,unloading);
+  assert.equal(view(unloaded).cargoSlots,8);
+  assert.equal(view(unloaded).overloaded,undefined);
+  assert.deepEqual(unloaded.members,old.members);
+  const drive=board('ren','driver');
+  const withDriver=apply(unloaded,drive);
+  assert.equal(view(withDriver).driverOccupied,true);
+  assert.equal(apply(withDriver,drive),withDriver);
+  assert.equal(apply(old,unloading).passengerSlots,10);
+  assert.equal(old.receipts.length,0);
+});
+
 test('PT3 pets carry independent cargo, occupy one role and set land vehicle speed',()=>{
   const cards=[{id:'mira',crow:{speed:0}},{id:'ren'},{id:'other'}];
   const entryId=crypto.randomUUID();
