@@ -1,0 +1,52 @@
+{
+  "task_id": "HX-BL-096",
+  "stage": "concept",
+  "from_role": "business_analyst",
+  "to_role": "product_designer",
+  "next_role": "product_designer",
+  "next_step": "Спроектировать быстрый старт из отряда, показать дефицит и вмешательство без второго перевода часов.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261214T214846Z-business_analyst-HX-BL-096-product_designer.json",
+    "condition": "Спроектировать быстрый старт из отряда, показать дефицит и вмешательство без второго перевода часов."
+  },
+  "summary": "Существующее завершение дня сдвигает дату на сутки. Отделены ночёвка и новый день, добавлены пропущенные сценарии дозора и прерывания B08.5.",
+  "completed_at": "2026-12-14T21:50:03Z",
+  "input_ref": "agent-work/handoffs/20261215-HX-BL-096-reanalysis.json",
+  "main_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "criteria": {
+    "gain": 5,
+    "criteria": {
+      "B08.5": {
+        "current": 0,
+        "max": 5,
+        "gain": 5
+      },
+      "D01.3": {
+        "current": 0.04,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-238"
+        ]
+      },
+      "D01.5": {
+        "current": 0.02,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-239"
+        ]
+      }
+    }
+  },
+  "result_ref": "agent-work/results/20261214T214846Z-business_analyst-HX-BL-096.json",
+  "evidence_refs": [
+    "agent-work/handoffs/20261215-HX-BL-096-reanalysis.json",
+    "agent-work/evidence/HX-BL-096/reanalysis/before.jpg",
+    "agent-work/specs/HX-BL-096-analysis-R2.md"
+  ],
+  "open_question_ids": [],
+  "release_authorized": false,
+  "implementation_authorized": false
+}
