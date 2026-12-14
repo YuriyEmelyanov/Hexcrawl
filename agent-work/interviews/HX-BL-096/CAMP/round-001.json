@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-096",
+  "stage_id": "CAMP",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-096-concept-R2.md",
+  "draft_spec_version": "R2",
+  "trigger": "Пересмотр после публикации #556 и перехода к продуктовому циклу",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CAMP-Q01",
+      "topic": "Календарь",
+      "requirement_refs": [
+        "R02",
+        "B08.5/5"
+      ],
+      "question": "Разрешать отдых без часов?",
+      "reason": "Сохраняется выбор мастера отключить отслеживание.",
+      "options": [
+        {
+          "id": "A",
+          "text": "При выключенных часах записать отдых без сдвига, в режиме даты спросить о смене даты, при полном учёте сдвинуть только на интервал."
+        },
+        {
+          "id": "B",
+          "text": "Требовать часы для лагеря."
+        }
+      ],
+      "recommendation": "A",
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "CAMP-Q02",
+      "topic": "Недостача",
+      "requirement_refs": [
+        "R03",
+        "B08.5/3"
+      ],
+      "question": "У троих из четырёх есть еда.",
+      "reason": "Нужно определить возможность неполного отдыха.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Остановить подтверждение до исправления."
+        },
+        {
+          "id": "B",
+          "text": "Дать мастеру отметить, кто без еды, без полного эффекта для него."
+        }
+      ],
+      "recommendation": "B",
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "CAMP-Q03",
+      "topic": "Укрытие",
+      "requirement_refs": [
+        "R01",
+        "B08.5/1"
+      ],
+      "question": "Как определять укрытие?",
+      "reason": "Важны полномочия мастера и тайна места.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Выбирает мастер."
+        },
+        {
+          "id": "B",
+          "text": "Предложить по явному свойству доступного места, мастер может исправить, при неизвестности выбрать вручную."
+        }
+      ],
+      "recommendation": "B",
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "CAMP-Q05",
+      "topic": "Прерывание",
+      "requirement_refs": [
+        "B08.5/4"
+      ],
+      "question": "Нападение через два часа. Когда расходуются припасы?",
+      "reason": "Влияет на остатки и повторный старт.",
+      "options": [
+        {
+          "id": "A",
+          "text": "При завершении. Уже съеденное до нападения учитывать отдельно."
+        },
+        {
+          "id": "B",
+          "text": "При старте. При прерывании расход не возвращается."
+        }
+      ],
+      "recommendation": "A",
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "CAMP-Q06",
+      "topic": "Дозор",
+      "requirement_refs": [
+        "B08.5/2"
+      ],
+      "question": "Какой учёт охраны нужен?",
+      "reason": "Для проверки сна нужны часы, но поминутная раскладка не обязательна.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Выбор героев и длительности дозора с предупреждением о сне, без таблицы смен."
+        },
+        {
+          "id": "B",
+          "text": "Точный порядок смен и интервалы."
+        }
+      ],
+      "recommendation": "A",
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": {},
+  "interpretation": null,
+  "open_question_ids": [
+    "CAMP-Q01",
+    "CAMP-Q02",
+    "CAMP-Q03",
+    "CAMP-Q05",
+    "CAMP-Q06"
+  ],
+  "new_question_ids": [
+    "CAMP-Q01",
+    "CAMP-Q02",
+    "CAMP-Q03",
+    "CAMP-Q05",
+    "CAMP-Q06"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "checked_at": "2026-12-14T21:36:44Z",
+    "is_enabled": true
+  },
+  "deferred": [
+    "CAMP-Q04 относится к опознанию предмета, не к базовому лагерю."
+  ]
+}
