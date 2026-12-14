@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-089",
+  "role": "programmer",
+  "stage": "prevent_new_load_on_restored_overloaded_transport",
+  "run_id": "20261214T120013Z-programmer-HX-BL-089",
+  "claim_ref": "agent-work/claims/20261214T120013Z-programmer-HX-BL-089.json",
+  "branch": "feature/hx-bl-089-roster",
+  "head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "launch_started_at": "2026-12-14T11:59:17Z",
+  "acquired_at": "2026-12-14T12:00:13Z",
+  "heartbeat_at": "2026-12-14T12:00:13Z",
+  "generation": 4139,
+  "status": "completed",
+  "execution_running": false,
+  "programmer_slot": true,
+  "start_remaining_ms": 3544000,
+  "input_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
+  "approvals_blob": "b8caac3354a49a12503d9d32f7f1983fcfa86326",
+  "pr": 556,
+  "merge_sha": "aede2ca6abb2007b09897fa88e866e476ab474d0",
+  "tree_sha": "5e6257162e9fe11f068dbc48c928a077891dc65d",
+  "check": {
+    "id": 49282512923,
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49282512923"
+  },
+  "implementation_complete": true,
+  "independent_acceptance": false,
+  "previous_check": {
+    "id": 49282208639,
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49282208639"
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T120013Z-programmer-HX-BL-089/restored-overload.json",
+  "tests": {
+    "check": "625/625, final build, separate exact tsc",
+    "roster": "exact pass",
+    "compendium": "pass prior roster change",
+    "regression": "reject/load/recover exact pass"
+  },
+  "completed_at": "2026-12-14T12:16:06Z",
+  "result_ref": "agent-work/results/20261214T120013Z-programmer-HX-BL-089.json",
+  "handoff_ref": "agent-work/handoffs/20261214T120013Z-programmer-HX-BL-089-reviewer.json",
+  "summary": "Устранены три замечания независимой приёмки #556. Старая копия показывает перегруз, увеличение и новое место отклоняются, разгрузка сохраняет прежнего пассажира и позволяет назначить управляющего. Браузерный сценарий и сборка/проверка типов точного SHA прошли, локальный общий прогон 625/625, Check новой сборки запущен.",
+  "next_role": "reviewer",
+  "next_step": "После успеха Check 49282512923 повторить независимую приёмку F1.1 точного head/base. Воспроизвести старое сохранение, отказ в увеличении перегруза и новом месте, разгрузку и повторную выгрузку. Закрыть оставшиеся сценарии матрицы приёмки. При новом отказе использовать первый упавший шаг.",
+  "release_authorized": false
+}
