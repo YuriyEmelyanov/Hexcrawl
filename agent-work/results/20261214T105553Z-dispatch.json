@@ -1,0 +1,490 @@
+{
+  "schema_version": 1,
+  "run_id": "20261214T105553Z-dispatch",
+  "launch_started_at": "2026-12-14T10:55:53Z",
+  "completed_at": "2026-12-14T11:35:01Z",
+  "deadline": "2026-12-14T11:55:53.000Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "0e6abc8e1b1afff1d37462e9d804743cf2c56ca7",
+  "product_priority": {
+    "mode": "epic_first",
+    "active_epic_id": "HX-BL-080",
+    "active_task_id": null,
+    "decision_ref": "agent-work/decisions/owner-2026-12-13-crows-queue-priority.json",
+    "updated_at": "2026-12-13T07:43:41Z"
+  },
+  "status": "completed",
+  "stop_reason": "next_programmer_time_gate",
+  "stages": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-089",
+      "role": "programmer",
+      "stage": "fix_crows_guest_compendium_locale_ci",
+      "run_id": "20261214T105741Z-programmer-HX-BL-089",
+      "claim_ref": "agent-work/claims/20261214T105741Z-programmer-HX-BL-089.json",
+      "branch": "feature/hx-bl-089-roster",
+      "head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "launch_started_at": "2026-12-14T10:55:53Z",
+      "acquired_at": "2026-12-14T10:57:41Z",
+      "heartbeat_at": "2026-12-14T10:57:41Z",
+      "generation": 4133,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 3492000,
+      "input_ref": "agent-work/handoffs/20261214T101451Z-programmer-HX-BL-089-reviewer.json",
+      "approvals_blob": "0c94a18af1f776ddb1cc6949113f21400d48df0a",
+      "released_at": "2026-12-14T11:11:37Z",
+      "completed_at": "2026-12-14T11:11:37Z",
+      "result_ref": "agent-work/results/20261214T105741Z-programmer-HX-BL-089.json",
+      "handoff_ref": "agent-work/handoffs/20261214T105741Z-programmer-HX-BL-089-reviewer.json",
+      "summary": "Воспроизведено падение теста справочника Crows на английском приглашении. В #556 проверки теперь отдельно подтверждают RU и EN и сохраняют проверки выдачи и отзыва прав, перезагрузки и выгрузки. Локально оба браузерных сценария и npm run check (624/624) прошли.",
+      "ops_commit": "e0b11d85ba506cd738b205e0684813dd56c322ef"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-160",
+      "role": "programmer",
+      "stage": "fix_editor_view_geometry_at_compact_width",
+      "run_id": "20261214T111220Z-programmer-HX-BL-160",
+      "claim_ref": "agent-work/claims/20261214T111220Z-programmer-HX-BL-160.json",
+      "branch": "feature/hx-bl-160-compact-layout",
+      "head_sha": "72ddb5705b11c155b7d0ac5da447384a649a88fb",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "launch_started_at": "2026-12-14T10:55:53Z",
+      "acquired_at": "2026-12-14T11:12:20Z",
+      "heartbeat_at": "2026-12-14T11:12:20Z",
+      "generation": 4135,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 2613000,
+      "input_ref": "agent-work/handoffs/20261214T102637Z-programmer-HX-BL-160-programmer.json",
+      "approvals_blob": "0c94a18af1f776ddb1cc6949113f21400d48df0a",
+      "released_at": "2026-12-14T11:28:06Z",
+      "completed_at": "2026-12-14T11:28:06Z",
+      "result_ref": "agent-work/results/20261214T111220Z-programmer-HX-BL-160.json",
+      "handoff_ref": "agent-work/handoffs/20261214T111220Z-programmer-HX-BL-160-programmer.json",
+      "summary": "Устранены переносы ряда «Обнаружение» и строки препятствия. Локально прошли полный save/history браузерный сценарий, включая 1500/390/320, и npm run check (619/619). Открытый #558 обновлён, новый Check запущен.",
+      "ops_commit": "da1209afdbcbcff8efbbae49c4fd595e4f4ad2e3"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-089",
+      "role": "reviewer",
+      "stage": "independent_acceptance_roster_F11_exact_build",
+      "run_id": "20261214T112828Z-reviewer-HX-BL-089",
+      "claim_ref": "agent-work/claims/20261214T112828Z-reviewer-HX-BL-089.json",
+      "branch": "feature/hx-bl-089-roster",
+      "head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "launch_started_at": "2026-12-14T10:55:53Z",
+      "acquired_at": "2026-12-14T11:28:28Z",
+      "heartbeat_at": "2026-12-14T11:28:28Z",
+      "generation": 4137,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": false,
+      "start_remaining_ms": 1645000,
+      "input_ref": "agent-work/handoffs/20261214T105741Z-programmer-HX-BL-089-reviewer.json",
+      "approvals_blob": "0c94a18af1f776ddb1cc6949113f21400d48df0a",
+      "released_at": "2026-12-14T11:33:53Z",
+      "completed_at": "2026-12-14T11:33:53Z",
+      "result_ref": "agent-work/results/20261214T112828Z-reviewer-HX-BL-089.json",
+      "handoff_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
+      "summary": "Независимая приёмка #556 заблокирована. Оба нарушения подтверждены штатным импортом совместимого сохранения в чистом профиле, действиями мастера и повторной выгрузкой. Не отображается перегруз восстановленного каноэ. Штатные состав и справочник и все шесть строк PT3 прошли.",
+      "ops_commit": "f1646fdfcec92e49aebbc75726afb2509bb5b845"
+    }
+  ],
+  "queue": {
+    "observed_at": "2026-12-14T11:34:25Z",
+    "ready_routes": [
+      {
+        "id": "HX-BL-089",
+        "role": "programmer",
+        "handoff_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
+        "reason": "Независимая точная приёмка обнаружила нарушения восстановления перегруженного транспорта"
+      }
+    ],
+    "selected": {
+      "id": "HX-BL-089",
+      "role": "programmer",
+      "handoff_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
+      "start_deferred": "time_gate"
+    },
+    "selection_history": [
+      {
+        "id": "HX-BL-089",
+        "role": "programmer",
+        "reason": "приоритет Crows; отказ browser на тесте справочника при английском приглашении"
+      },
+      {
+        "id": "HX-BL-160",
+        "role": "programmer",
+        "observed_at": "2026-12-14T11:12:11Z",
+        "ready_epic_routes": [],
+        "reason": "в Crows #555 ждёт решение, новый Check #556 шёл, #094 ждёт решения, прочие этапы зависят от этих пакетов. Сбой Check #558 был раньше продолжения #557 в очереди программиста."
+      },
+      {
+        "id": "HX-BL-089",
+        "role": "reviewer",
+        "observed_at": "2026-12-14T11:28:27Z",
+        "reason": "точный Check #556 прошёл, роль проходит порог 20 минут"
+      }
+    ],
+    "skipped": [
+      {
+        "ids": [
+          "HX-BL-088"
+        ],
+        "reason": "Check успешен, CROW-HERO-Q05 открыт",
+        "resume_on": "решение о границах применения правил отдыха, урона и окончания DT"
+      },
+      {
+        "ids": [
+          "HX-BL-094"
+        ],
+        "reason": "открытый раунд SCENE",
+        "resume_on": "ответы SCENE-Q01–Q05"
+      },
+      {
+        "ids": [
+          "HX-BL-092"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-088",
+          "HX-BL-089"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-095"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-096"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-089"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-097"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-098"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-094"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-099"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-100"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-101"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-102"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-088",
+          "HX-BL-089"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-103"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-102"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-104"
+        ],
+        "reason": "неопубликованные зависимости",
+        "resume_on": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ]
+      },
+      {
+        "ids": [
+          "HX-BL-089"
+        ],
+        "reason": "остаток 21:28 при пороге больше 30 минут для исправления",
+        "resume_on": "следующий запуск с достаточным остатком; затем новый точный Check и повторная независимая приёмка"
+      },
+      {
+        "ids": [
+          "HX-BL-159"
+        ],
+        "reason": "продолжение согласованной реализации вне приоритетного эпика",
+        "resume_on": "свободная очередь Crows; Check 49243958383 успешен, полный каталог и CTRL-AC01–05"
+      },
+      {
+        "ids": [
+          "HX-BL-160"
+        ],
+        "reason": "точный Check 49275099071 идёт",
+        "resume_on": "успех — полная матрица LAYOUT-AC01–06, отказ — первая новая причина"
+      },
+      {
+        "ids": [
+          "HX-BL-162"
+        ],
+        "reason": "штатная аналитическая очередь ниже готового исправления",
+        "resume_on": "после проверки очереди приоритетных этапов"
+      }
+    ]
+  },
+  "time_gate": {
+    "role": "programmer",
+    "observed_at": "2026-12-14T11:34:25Z",
+    "selected_task": "HX-BL-089",
+    "remaining_ms": 1288000,
+    "threshold_ms": 1800000
+  },
+  "checks": [
+    {
+      "pr": 555,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+      "head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "merge_sha": "b484dbd95c7bca26c71c4b4f48542184c207958c",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "check": {
+        "id": 49260515122,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49260515122"
+      }
+    },
+    {
+      "pr": 556,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/556",
+      "head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "merge_sha": "71c077d10e4f87d4093861fbaf8a86d796d52193",
+      "branch": "feature/hx-bl-089-roster",
+      "check": {
+        "id": 49270742918,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49270742918"
+      }
+    },
+    {
+      "pr": 557,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/557",
+      "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "merge_sha": "1cf2c40141a92b86d1d7a76fa5e5c3d023f303e3",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "check": {
+        "id": 49243958383,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49243958383"
+      }
+    },
+    {
+      "pr": 558,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/558",
+      "head_sha": "72ddb5705b11c155b7d0ac5da447384a649a88fb",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "merge_sha": "624c6e429faf0d70d11fd2614128fb46a4a67544",
+      "branch": "feature/hx-bl-160-compact-layout",
+      "check": {
+        "id": 49275099071,
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49275099071"
+      }
+    }
+  ],
+  "observed_previous_failures": [
+    {
+      "run": 49264710299,
+      "jobs": [
+        [
+          "browser",
+          "failure"
+        ],
+        [
+          "check",
+          "success"
+        ],
+        [
+          "world-random",
+          "success"
+        ],
+        [
+          "engraved-map-comparison",
+          "skipped"
+        ]
+      ],
+      "lines": [
+        {
+          "job": 151567523210,
+          "name": "browser",
+          "log": [
+            "2026-12-14T10:38:04.6108062Z ##[error]Process completed with exit code 1."
+          ]
+        }
+      ]
+    },
+    {
+      "run": 49265366705,
+      "jobs": [
+        [
+          "browser",
+          "failure"
+        ],
+        [
+          "world-random",
+          "success"
+        ],
+        [
+          "check",
+          "success"
+        ],
+        [
+          "engraved-map-comparison",
+          "skipped"
+        ]
+      ],
+      "lines": [
+        {
+          "job": 151569602132,
+          "name": "browser",
+          "log": [
+            "2026-12-14T10:35:36.1730634Z AssertionError [ERR_ASSERTION]: edit/view row spacing must match at 1500",
+            "2026-12-14T10:35:36.1741299Z     at file:///home/runner/work/Hexcrawl/Hexcrawl/test/browser/save-history.smoke.mjs:183:10 {",
+            "2026-12-14T10:35:36.1742916Z   actual: [",
+            "2026-12-14T10:35:36.1746735Z   expected: [",
+            "2026-12-14T10:35:36.1905447Z ##[error]Process completed with exit code 1."
+          ]
+        }
+      ]
+    }
+  ],
+  "ci_cycle": {
+    "new_drafts": [],
+    "reused_drafts": [
+      556,
+      558
+    ],
+    "state": "Точные черновики проверены. Изменения запустили Check. Резерв не выбран: в очереди есть готовое исправление."
+  },
+  "independent_review": {
+    "pr": 556,
+    "head_sha": "f128756b9b8d5db51bcd6c55d21487bfa8b452a7",
+    "tree_sha": "9e0137b9394fc8ef1e8de2f4e8e9cb1703a74d6f",
+    "verdict": "blocked",
+    "defects": [
+      "перегруз 2→3 после изменения K",
+      "новый управляющий при старом перегрузе",
+      "отсутствие значения перегруза в интерфейсе"
+    ],
+    "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T112828Z-reviewer-HX-BL-089/review.md"
+  },
+  "programmer_slot": null,
+  "other_owners_preserved": [
+    [
+      "HX-RSR-001",
+      "research_agent",
+      "2026-12-04-203102-islands"
+    ]
+  ],
+  "stand": {
+    "version": 72,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "access": "custom",
+    "live_pr": 553,
+    "current_acceptance": null,
+    "new_deployments": 0
+  },
+  "automation_health": {
+    "start": {
+      "at": "2026-12-14T10:57:06Z",
+      "enabled": true
+    },
+    "end": {
+      "at": "2026-12-14T11:34:25Z",
+      "enabled": true,
+      "status": "active"
+    },
+    "pause_applied": false,
+    "errors": []
+  },
+  "release": {
+    "main_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+    "merged": false,
+    "public_release": false
+  },
+  "next_step": {
+    "task_id": "HX-BL-089",
+    "role": "programmer",
+    "handoff_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
+    "action": "Исправить восстановленный перегруз ROSTER-REV-01–03 в #556. Проверить атомарный отказ, возможность разгрузки и занятие места после устранения перегруза. Новый Check и повторная независимая приёмка."
+  }
+}
