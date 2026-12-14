@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T22:05:07Z",
+  "updated_at": "2026-12-14T22:06:05Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12104,8 +12104,8 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T22:05:07Z",
-      "status": "Согласована",
+      "updated_at": "2026-12-14T22:06:05Z",
+      "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
       "title": "Единые иконки и элементы управления",
@@ -12113,9 +12113,9 @@
       "epic_id": "HX-BL-157",
       "release_order": 2,
       "depends_on": [],
-      "implementation_authorized": false,
-      "next_role": "interviewer",
-      "next_step": "Сверить концепцию C и CTRL-AC01–05 с разрешением на блок HX-BL-159. Если новых существенных решений нет, выдать чистовую передачу на реализацию в существующем #557.",
+      "implementation_authorized": true,
+      "next_role": "programmer",
+      "next_step": "В существующем #557 сверить текущий main и F2.0; унифицировать фактические повторы и развести состояние вкладки, открытие кубиков и клавиатурный фокус. Пройти CTRL-AC01–05, сохранить самокритику и запустить Check для нового SHA.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12165,12 +12165,12 @@
       "execution_state": "concept",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261214T220149Z-product_designer-HX-BL-159-interviewer.json"
+        "ref": "agent-work/handoffs/20261214T220559Z-interviewer-HX-BL-159-programmer.json"
       },
-      "ready_for_development": false,
-      "next_handoff_ref": "agent-work/handoffs/20261214T220149Z-product_designer-HX-BL-159-interviewer.json",
-      "last_result_ref": "agent-work/results/20261214T220149Z-product_designer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261214T220149Z-product_designer-HX-BL-159.json",
+      "ready_for_development": true,
+      "next_handoff_ref": "agent-work/handoffs/20261214T220559Z-interviewer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261214T220559Z-interviewer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261214T220559Z-interviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12200,7 +12200,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "alignment",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -12211,13 +12211,20 @@
           "agent-work/evidence/HX-BL-159/20261214T220149Z-product_designer-HX-BL-159/1363.jpg",
           "agent-work/evidence/HX-BL-159/20261214T220149Z-product_designer-HX-BL-159/390.jpg",
           "agent-work/evidence/HX-BL-159/20261214T220149Z-product_designer-HX-BL-159/320.jpg",
-          "agent-work/results/20261214T220149Z-product_designer-HX-BL-159.json"
+          "agent-work/results/20261214T220149Z-product_designer-HX-BL-159.json",
+          "agent-work/specs/HX-BL-159-controls-F2.0.md",
+          "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
+          "agent-work/results/20261214T220559Z-interviewer-HX-BL-159.json"
         ],
         "prior_material_only": true,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
       "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2",
-      "open_question_ids": []
+      "open_question_ids": [],
+      "spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+      "spec_version": "F2.0",
+      "final_spec_version": "F2.0"
     },
     {
       "source": {
