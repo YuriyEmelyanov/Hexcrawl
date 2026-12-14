@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T15:50:32Z",
+  "updated_at": "2026-12-14T16:08:06Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9173,11 +9173,14 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-14T16:08:06Z",
       "requirements": [
         "Общее управление во всех режимах. Участие героя переносит всё имущество листа в расчёт отряда. Транспорт, питомцы и вещи находятся на листе или в одном из нескольких личных и общих схронов.",
         "Рассчитывать скорость по группе, пригодным средствам и нагрузке без выбора конкретных всадников. Видимость виджета в настройках, автоматический расчёт скорости и ход времени переключаются независимо.",
-        "Использовать существующие листы, инвентарь, часы и путь. Сохранить ручную игру. Все проверки R2 обязательны до новой передачи."
+        "Использовать существующие листы, инвентарь, часы и путь. Сохранить ручную игру. Все проверки R2 обязательны до новой передачи.",
+        "По умолчанию в отряде все герои. Мастер меняет весь состав, игрок — своих и делегированных героев. Подключение игроков не меняет состав. Сохранённые исключения не сбрасываются.",
+        "Виджет показывает участников по именам и действующую скорость. Одно нажатие открывает подробности и доступ к листам. Мастер видит источник, применённые ограничения и расчёт.",
+        "Режим скорости «Авто / Вручную» доступен мастеру через виджет и настройки. Ручная скорость сохраняется при изменении состава. Возврат к автоматике сразу использует текущие данные. Управление часами независимо."
       ],
       "acceptance_outline": [
         "B08.1/1 · Начать пустую карту через интерфейс. Подключить двух игроков. Перетащить героя с животным и транспортом в отряд и обратно. Права и держатель прежние.",
@@ -9185,10 +9188,11 @@
         "B08.1/3 · 4 героя и 3 лошади дают пеший темп. При перегрузе видно его влияние. Переместить четвёртую лошадь из схрона на лист активного героя, вернуть назад. Изменить число участников. Ни одного обязательного назначения.",
         "B08.1/4 · Проверить равную, недостаточную и неизвестную вместимость. Тяга, перевозка груза, нездоровое животное, неподходящая среда, одна лошадь не учитывается дважды.",
         "B08.1/5 · Изменить нагрузку через перенос в схрон, сверить результат после отмены и восстановления. Включить и выключить каждую комбинацию автоматики. Сверить путь, время, остаток дня и историю, включая повтор подтверждения.",
-        "Проверить возврат из редактора, все режимы и четыре сочетания автоматики по R2."
+        "Проверить возврат из редактора, все режимы и четыре сочетания автоматики по R2.",
+        "Виджет показывает всех четырёх сразу. Мастер ставит 6, игрок оставляет своего героя на базе. При расчётных 10 ручные 6 сохраняются до возврата в «Авто». Проверить отмену прогноза пути без изменения часов."
       ],
       "next_role": "business_analyst",
-      "next_step": "Вернуть HX-BL-089 аналитику. Сверить R2 на обычном пути мастера и игрока, согласовать оставшиеся правила нагрузки и времени и подготовить чистовую спецификацию. Сохранить #556 и его проверки как историю. До нового согласования не разрабатывать по F1.1 и не выпускать v73.",
+      "next_step": "Подготовить чистовую спецификацию по R2.1. Проверить виджет, вход через маркер и пример 4 героя / 3 лошади в обеих ролях. До реализации уточнить неразрешённые правила из R2.1. Ранний проект F1.1 не возобновлять.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9209,7 +9213,7 @@
       "last_result_ref": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json",
       "reserve_updated_at": "2026-12-12T00:42:17Z",
       "draft_spec_ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
-      "draft_spec_version": "R2",
+      "draft_spec_version": "R2.1",
       "current_interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/round-002.json",
       "interview_ref": "agent-work/interviews/HX-BL-089/ROSTER/round-002.json",
       "open_question_ids": [],
@@ -9217,17 +9221,19 @@
         "agent-work/specs/HX-BL-089-party-R2/Party.jpg",
         "agent-work/specs/HX-BL-089-party-R2/Phone.jpg",
         "agent-work/specs/HX-BL-089-party-R2/Settings.jpg",
-        "agent-work/specs/HX-BL-089-party-R2/HexCrawl-Party.html"
+        "agent-work/specs/HX-BL-089-party-R2/HexCrawl-Party.html",
+        "agent-work/specs/HX-BL-089-party-R2/Map390.jpg",
+        "agent-work/specs/HX-BL-089-party-R2/Details390.jpg"
       ],
       "ui_preview_pending": true,
       "ui_preview_status": "proposal_pending_owner_review",
       "execution_state": "owner_changes_requested",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.json"
+        "ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.1.json"
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.json",
-      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.json",
+      "next_handoff_ref": "agent-work/handoffs/20261214-HX-BL-089-owner-analyst-R2.1.json",
+      "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-party-R2.1.json",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -9243,8 +9249,8 @@
           "scope": "Общее поведение во всех режимах. Следующий замер по R2. Баллы за прошлый срез не менять."
         }
       ],
-      "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f",
-      "tree_sha": "2b7ac701ca891a48b73df7ead4a703901ec40d76",
+      "head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+      "tree_sha": "5e6257162e9fe11f068dbc48c928a077891dc65d",
       "pr": 556,
       "branch": "feature/hx-bl-089-roster",
       "model_2": {
@@ -9293,7 +9299,8 @@
         "final_spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
         "owner_handoff_ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
         "previous_result": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json"
-      }
+      },
+      "comparison_ref": "agent-work/specs/HX-BL-089-party-R2/comparison.md"
     },
     {
       "task_id": "HX-BL-090",
