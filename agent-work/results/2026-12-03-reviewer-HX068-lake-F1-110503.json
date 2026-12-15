@@ -1,0 +1,42 @@
+{
+  "task_id": "HX-BL-068",
+  "role": "reviewer",
+  "run_id": "2026-12-03-reviewer-HX068-lake-F1-110503",
+  "generation": 2021,
+  "pr": 532,
+  "head_sha": "5d118960e4277b99547f7c21503af0bd147b29a5",
+  "base_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T11:40:27.327Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T11:45:24.633Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "verdict": "changes_requested",
+  "evidence_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5d118960-110503/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-068/2026-12-03-review-5d118960-110503/score-assessment.json",
+  "findings": [
+    "HX068-REV-SINGLE-LAKE-CYCLE",
+    "HX068-REV-ISLAND-SIZE-ONE"
+  ],
+  "release_authorized": false,
+  "result": "Слияние двух озёр прошло. Независимая приёмка обнаружила новый цикл рек при расширении одного озера и ограничение острова одним гексом вопреки общей генерации. PR возвращён на два точечных исправления.",
+  "next": {
+    "task_id": "HX-BL-068",
+    "role": "programmer",
+    "pr": 532,
+    "head_sha": "5d118960e4277b99547f7c21503af0bd147b29a5",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX068-lake-F1-110503-programmer.json",
+    "status": "queued_time_threshold",
+    "step": "Исправить оба замечания PR №532. Применить проверку изменённой гидрологии и атомарный отказ для нуля/одного/нескольких ID. Убрать лимит острова в один гекс через общий расчёт связной формы и окружения. Повторить seed 42 (3,-5), верхний seed 7, двухозёрное слияние и Check на новом SHA."
+  }
+}

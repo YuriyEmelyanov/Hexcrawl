@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "pr": 522,
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "integration_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+  "site_source_sha": "83635278c5ab5c49319c2ecc151c0b3b5ea1c8be",
+  "worker_sha256": "d966312bb8b9924fc35a050b91a621421ae27d736151f7827eb0d262d3136a17",
+  "client_bundle_sha256": "cebea6f1b0bc20a6d5cc4ca3d86ccd1c63cd3ff4da2db0d2937edfc013521d99",
+  "fixture_sha256": "7697d53fa3cb2ec2cea888a71239101f7011646f43935090ae40911a870cbd62",
+  "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-room-release-and-capacity.json",
+  "baseline_ref": "agent-work/evidence/HX-BL-078/room-capacity-v1/measurement.json",
+  "runtime": {
+    "node": "24.22.3",
+    "http": "loopback only",
+    "storage": "SQLite adapter with both real D1 migrations",
+    "rendering": "Chromium with distinct contexts for all rooms and guests",
+    "prod_traffic": false
+  },
+  "method": {
+    "browser": "Native editor loads committed Classic fixture. Two anonymous guest contexts per room, each of six rounds proposes and confirms one valid turn per room. Measure master button click to DOM position updated in both guests. One-room and five-room stages. Validate same invitation across all turns.",
+    "near_limit": "Five rooms with the same routes and 13,500 valid synthetic master lines give snapshots 992,566 bytes. Fifteen scheduled local HTTP polling clients, verify six rounds of confirmed positions. Measure confirmed request start to verified guest GET. This stage does not measure painting.",
+    "capacity": "Fill application via normal Worker room lifecycle to 64, verify further create 503 and again following link closure; assert existing guest initially still reads the room and revoked invitation is denied. Separate SQLite file test inserts 1,000 artificial 1 MiB serialized values for physical page sizing. This uses both real migrations but bypasses the Worker 64-room cap, as intended for storage sizing.",
+    "replay": "With accepted Sites distribution and both migrations in the checkout, run the replay script from checkout using Node 24. Set HX_CAPACITY_TLS_KEY and HX_CAPACITY_TLS_CERT to a local test certificate and HX_CAPACITY_CHROMIUM to a local Chromium binary or wrapper. Run storage.mjs from the same checkout. Both scripts use only local ephemeral databases."
+  },
+  "replay_refs": [
+    "agent-work/evidence/HX-BL-078/room-capacity-local-a8fa77f/replay.mjs",
+    "agent-work/evidence/HX-BL-078/room-capacity-local-a8fa77f/storage.mjs"
+  ],
+  "runs": [
+    {
+      "one_room_browser": {
+        "room_count": 1,
+        "client_count": 3,
+        "confirmed_turns": 6,
+        "p95_click_to_both_guests_ms": 233.49,
+        "max_ms": 233.49,
+        "snapshot_sizes_bytes": [
+          79988
+        ],
+        "requests": {
+          "command": 12,
+          "guest_get": 66,
+          "master_get": 14
+        },
+        "statuses": {
+          "200": 92
+        },
+        "bytes": {
+          "command": 500820,
+          "guest_get": 243275,
+          "master_get": 1116372
+        },
+        "unexpected_errors": 0,
+        "elapsed_ms": 6961.080002000001,
+        "indexed_snapshot_reads": 92
+      },
+      "five_rooms_browser": {
+        "room_count": 5,
+        "client_count": 15,
+        "confirmed_turns": 30,
+        "p95_click_to_both_guests_ms": 239.36,
+        "max_ms": 264.4,
+        "snapshot_sizes_bytes": [
+          79988,
+          79988,
+          79988,
+          79988,
+          79988
+        ],
+        "requests": {
+          "guest_get": 456,
+          "command": 60,
+          "master_get": 92
+        },
+        "statuses": {
+          "200": 608
+        },
+        "bytes": {
+          "guest_get": 1683641,
+          "command": 2504109,
+          "master_get": 7336187
+        },
+        "unexpected_errors": 0,
+        "elapsed_ms": 9472.008709000002,
+        "indexed_snapshot_reads": 608
+      },
+      "five_heavy_rooms_http": {
+        "room_count": 5,
+        "client_count": 15,
+        "confirmed_turns": 30,
+        "p95_confirm_to_guest_read_ms": 459.54,
+        "snapshot_sizes_bytes": [
+          992566,
+          992566,
+          992566,
+          992566,
+          992566
+        ],
+        "requests": {
+          "master_get": 80,
+          "guest_get": 414,
+          "command": 60
+        },
+        "statuses": {
+          "200": 554
+        },
+        "bytes": {
+          "master_get": 79386770,
+          "guest_get": 1528661,
+          "command": 29881890
+        },
+        "unexpected_errors": 0,
+        "elapsed_ms": 8282.145728,
+        "indexed_snapshot_reads": 554
+      },
+      "pilot_storage_boundary": {
+        "rooms": 64,
+        "snapshot_bytes": 9681387,
+        "database_page_bytes": 9916416,
+        "create_at_capacity_status": 503,
+        "create_after_closing_invitation_status": 503
+      }
+    },
+    {
+      "one_room_browser": {
+        "room_count": 1,
+        "client_count": 3,
+        "confirmed_turns": 6,
+        "p95_click_to_both_guests_ms": 175.67,
+        "max_ms": 175.67,
+        "snapshot_sizes_bytes": [
+          79988
+        ],
+        "requests": {
+          "command": 12,
+          "guest_get": 68,
+          "master_get": 14
+        },
+        "statuses": {
+          "200": 94
+        },
+        "bytes": {
+          "command": 500820,
+          "guest_get": 250752,
+          "master_get": 1116366
+        },
+        "unexpected_errors": 0,
+        "elapsed_ms": 7154.488755,
+        "indexed_snapshot_reads": 94
+      },
+      "five_rooms_browser": {
+        "room_count": 5,
+        "client_count": 15,
+        "confirmed_turns": 30,
+        "p95_click_to_both_guests_ms": 267.49,
+        "max_ms": 291.06,
+        "snapshot_sizes_bytes": [
+          79988,
+          79988,
+          79988,
+          79988,
+          79988
+        ],
+        "requests": {
+          "command": 60,
+          "guest_get": 466,
+          "master_get": 95
+        },
+        "statuses": {
+          "200": 621
+        },
+        "bytes": {
+          "command": 2504109,
+          "guest_get": 1720206,
+          "master_get": 7575429
+        },
+        "unexpected_errors": 0,
+        "elapsed_ms": 9660.798061999998,
+        "indexed_snapshot_reads": 621
+      },
+      "five_heavy_rooms_http": {
+        "room_count": 5,
+        "client_count": 15,
+        "confirmed_turns": 30,
+        "p95_confirm_to_guest_read_ms": 430.13,
+        "snapshot_sizes_bytes": [
+          992566,
+          992566,
+          992566,
+          992566,
+          992566
+        ],
+        "requests": {
+          "master_get": 80,
+          "guest_get": 417,
+          "command": 60
+        },
+        "statuses": {
+          "200": 557
+        },
+        "bytes": {
+          "master_get": 79386765,
+          "guest_get": 1540030,
+          "command": 29881890
+        },
+        "unexpected_errors": 0,
+        "elapsed_ms": 8254.905549,
+        "indexed_snapshot_reads": 557
+      },
+      "pilot_storage_boundary": {
+        "rooms": 64,
+        "snapshot_bytes": 9681387,
+        "database_page_bytes": 9916416,
+        "create_at_capacity_status": 503,
+        "create_after_closing_invitation_status": 503
+      }
+    }
+  ],
+  "storage_scale": {
+    "rooms": 1000,
+    "min_snapshot_bytes": 1048576,
+    "max_snapshot_bytes": 1048576,
+    "snapshot_bytes": 1048576000,
+    "page_count": 256362,
+    "page_size_bytes": 4096,
+    "database_file_bytes": 1050058752,
+    "overhead_bytes": 1482752
+  },
+  "summary": {
+    "storage_rooms": 1000,
+    "local_sqlite_file_bytes": 1050058752,
+    "storage_budget_bytes": 2147483648,
+    "worker_pilot_configured_room_limit": 64,
+    "validated_simultaneous_local_browser_rooms": 5,
+    "browser_guest_contexts": 10,
+    "master_contexts": 5,
+    "turns_total_two_runs": 60,
+    "browser_p95_ms_range": [
+      239.36,
+      267.49
+    ],
+    "heavy_http_p95_ms_range": [
+      430.13,
+      459.54
+    ],
+    "typical_uncompressed_responses_bytes_per_second": 1221405,
+    "heavy_uncompressed_responses_bytes_per_second": 13423374,
+    "hosted_capacity": null
+  },
+  "interpretation": {
+    "supported": "Five simultaneous tables at tested local workload, with all 30 confirmations per complete browser run and all 30 heavy HTTP confirmations verified; p95 below one second in both runs. A 1,000-room storage target fits proposed 2 GiB engineering budget in local SQLite.",
+    "measured_bottleneck": "Full-state master polling accounted for about 98% of GET response bytes at the near-limit stage. A revision check and smaller responses to unchanged state are the next technical option if hosted measurements reach account limits. Preserve verified visibility and turn timing.",
+    "limitations": [
+      "Short local repeat runs, latency does not include public network or managed D1. Realistic map loads may vary. Measured payload bytes are uncompressed. No estimate of provider charges or guarantee of hosted concurrency.",
+      "Current exact Worker still caps creation at 64, and link revocation does not free active room space. The 1,000-row measurement measures storage only, separate from the current creation cap."
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "temporary local measurement",
+    "source": "read-only accepted build; diagnostic replay saved with evidence"
+  }
+}

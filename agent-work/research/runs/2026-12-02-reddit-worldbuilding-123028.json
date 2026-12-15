@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-worldbuilding-123028",
+  "task_id": "HX-RSR-001",
+  "base_sha": "a8173a319aa062fd52263b8a835c5e422671660a",
+  "started_at": "2026-12-02T12:30:28.643Z",
+  "completed_at": "2026-12-02T12:40:50.897Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-worldbuilding-123028-started.json",
+  "status": "completed",
+  "stage": "Ноябрь 2026: r/KnaveRPG, r/legendkeeper и r/WorldAnvil",
+  "selection": {
+    "chosen": "Три соседних малых сообщества с доступным полным месячным архивом.",
+    "alternatives": [
+      {
+        "task": "r/worldbuilding и r/hexroll",
+        "reason": "Источник вернул наблюдаемую архивную ошибку; границы сохранены, повтор не удерживал запуск."
+      },
+      {
+        "task": "top20 L1",
+        "reason": "Reddit имеет действующий приоритет владельца."
+      }
+    ]
+  },
+  "result": {
+    "communities_closed": 3,
+    "records_screened": 232,
+    "candidates_reviewed": 6,
+    "new_confirmed_pairs": 0,
+    "annual_independent_pairs": 203,
+    "november_independent_pairs": 18,
+    "registry_delta": 0,
+    "summary_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-small-communities-123028-summary.json"
+  },
+  "observed_errors": [
+    {
+      "subreddit": "worldbuilding",
+      "kind": "posts",
+      "window": "2026-11-01T00:00:00Z/2026-12-01T00:00:00Z",
+      "observed_error": "{\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}",
+      "cause_status": "unknown"
+    },
+    {
+      "subreddit": "hexroll",
+      "kind": "mixed",
+      "window": "2026-11-01T00:00:00Z/2026-12-01T00:00:00Z",
+      "observed_error": "{\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}",
+      "cause_status": "unknown"
+    }
+  ],
+  "impact": "Рейтинг не изменён. Три сообщества переведены из pending в annual_archive_screened без ложного включения универсальных карт.",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-small-communities-123028-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-knaverpg-123028-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-knaverpg-123028-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-knaverpg-123028-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-legendkeeper-123028-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-legendkeeper-123028-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-legendkeeper-123028-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldanvil-123028-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldanvil-123028-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldanvil-123028-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "Продолжить доступный ноябрьский архив r/imaginarymaps: посты before=1795865324, комментарии before=1796075173, общий after=1793491199; пагинировать до начала месяца. r/DnD оставить последним.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": {
+      "research": {
+        "enabled": true,
+        "recorded_status": "in_progress"
+      },
+      "team": {
+        "enabled": true,
+        "recorded_status": "completed"
+      }
+    }
+  }
+}

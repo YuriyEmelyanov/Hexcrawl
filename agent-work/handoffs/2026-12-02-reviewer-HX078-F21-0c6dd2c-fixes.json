@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+  "tree_sha": "0bfef0722b52e9317efb3cb9dc4fc5830c016293",
+  "role": "reviewer",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "run_id": "2026-12-02-reviewer-HX078-F21-0c6dd2c",
+  "status": "changes_requested",
+  "next_role": "programmer",
+  "next_step": "Программисту исправить VTT2-REV-06 и VTT2-REV-07 одним пакетом. Сохранить ручное скрытие при правке из открытой вкладки предыдущей версии и убрать только скрытую тропу в наблюдении общего брода. Затем повторить нормальный импорт PR №523 и полный Check на новом SHA.",
+  "review_ready": false,
+  "publication_authorized": false,
+  "execution_authorized": true,
+  "rework_from_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/score-assessment.json",
+  "result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F21-0c6dd2c.json",
+  "findings": [
+    {
+      "id": "VTT2-REV-06",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT2-R05",
+        "VTT2-R06"
+      ],
+      "title": "Поворот карты во вкладке прошлой версии снимает ручное скрытие объектов",
+      "reproduction": "Открыть игру под PR №523, оставить вкладку мастера открытой. Под PR №524 восстановить ту же комнату и скрыть деревню и реку. Вернуться к их гексу. После получения последней версии комнаты в оставшейся старой вкладке повернуть карту и вернуться в игру.",
+      "actual": "Запрос штатного поворота получил 200, карта сохранила прежний дайджест и ссылку. Деревня и река сразу вернулись игроку. Ключи всех 12 точек были потеряны.",
+      "expected": "Поворот карты сохраняет ручные скрытия и управление объектами. Если прежняя вкладка не может применить изменение без потери состояния, действие отклоняется с возможностью обновить вкладку и повторить.",
+      "source": [
+        "scripts/vtt-preview/room-model.mjs:38",
+        "scripts/vtt-sites/worker.mjs:130"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/verification.json",
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/after-previous-tab-rotation.jpg"
+    },
+    {
+      "id": "VTT2-REV-07",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT2-R06"
+      ],
+      "title": "На общем броде две части скрытой тропы остаются в памяти игрока",
+      "reproduction": "Открыть допустимую карту с двумя отдельно выделяемыми встречными тропами через один брод и непричастной третьей тропой. Сделать наблюдения в комнате со старым форматом, восстановить её тем же файлом с ключами видимости, включить память и скрыть только первую тропу.",
+      "actual": "После перезапуска гость видит 7 штрихов вместо 5 в контрольной комнате с ключами с самого начала. Оба лишних пунктирных подхода относятся к скрытой тропе. Вторая и независимая третья тропы остаются.",
+      "expected": "После скрытия первой тропы остаются только штрихи второй и третьей, как в комнате с ключами с начала наблюдения.",
+      "source": [
+        "scripts/vtt-preview/map-memory.mjs:25",
+        "scripts/vtt-preview/routes.mjs:352"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/verification.json",
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/legacy-ford-after-hide.png"
+    }
+  ],
+  "confirmed_previous_findings": [
+    "VTT2-REV-05",
+    "VTT2-CI-01"
+  ],
+  "open_question_ids": [
+    "VTT2-Q02"
+  ],
+  "acceptance": "Перепроверить настоящую старую вкладку PR №523 после включения ручного скрытия из обновлённого мастера, в том числе поворот и последующую игру. Перепроверить общий брод двумя отдельно выбранными встречными тропами, одну скрыть после миграции, перезапустить, сравнить гостя с такой же комнатой, созданной новой версией. Сохранить прежние наблюдения, ссылку и позицию при импорте и отказ на несовпадающей карте. Подтвердить полный Check."
+}

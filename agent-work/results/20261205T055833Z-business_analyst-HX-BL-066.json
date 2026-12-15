@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "draft_ref": "agent-work/specs/HX-BL-066-reserve-draft.md",
+  "result_ref": "agent-work/results/20261205T055833Z-business_analyst-HX-BL-066.json",
+  "revision": "R12",
+  "status": "reserve_draft_updated",
+  "updated_at": "2026-12-05T06:01:04Z",
+  "next_step": "После утверждения HX-BL-066 выбрать источник данных о стоке в RELIEF-RSV-Q02, использовать точный вход Classic seed 42, (-1,4), при приёмке AC18.",
+  "task_id": "HX-BL-066",
+  "role": "business_analyst",
+  "run_id": "20261205T055833Z-business_analyst-HX-BL-066",
+  "claim_ref": "agent-work/claims/20261205T055833Z-business_analyst-HX-BL-066.json",
+  "stage": "Резерв: проверить последнюю попытку построения гор у входящей реки",
+  "launch_started_at": "2026-12-05T05:56:53Z",
+  "completed_at": "2026-12-05T06:01:04Z",
+  "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "draft_blob_sha": "56081a51dd761194443f03ff09c0edf40d773024",
+  "acceptance_ids": [
+    "RELIEF-RSV-AC18"
+  ],
+  "outcome": "На контрольной карте подтверждён обход ограничения класса высоты в последней попытке. Добавлена приёмка сохранения запрета на проверенном водоразделе, положительная пара и контроль обычного стока.",
+  "observations": {
+    "method": "Published source and test trees verified by Git tree IDs; Node Classic command and existing generation harness for the editor callback; browser not exercised.",
+    "source_tree": "a534b98e4b65f82c36800e70b843dc066649b22d",
+    "test_tree": "40264fb9ba64795938f62a6b909fa9cdbde01829",
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "editorObservations": [
+      {
+        "biomeId": "mountains",
+        "anchorHex": {
+          "q": -1,
+          "r": 4
+        },
+        "options": {
+          "sizeCategory": "locality",
+          "biomeId": "mountains",
+          "coastalPreference": "mainland"
+        },
+        "success": true,
+        "error": null,
+        "before": {
+          "regions": 6,
+          "vertices": 27,
+          "end": "48.497,140",
+          "streams": {
+            "geography": 3497367774,
+            "poi": 2142906155
+          }
+        },
+        "after": {
+          "regions": 7,
+          "vertices": 31,
+          "end": "121.244,182",
+          "height": 3,
+          "biome": "mountains",
+          "streams": {
+            "geography": 4162839441,
+            "poi": 3910530771
+          }
+        },
+        "retainedPrefix": true,
+        "warning": {
+          "regionId": 7,
+          "attempt": 29,
+          "riverHeightConstraint": {
+            "maxHeight": 1,
+            "reasons": [
+              "incoming river 1: new height <= 1"
+            ]
+          },
+          "effectiveRiverHeightConstraint": {
+            "maxHeight": 1,
+            "reasons": [
+              "incoming river 1: new height <= 1"
+            ]
+          },
+          "trimmedOutgoingRiverIds": [],
+          "adjacentBiomeIds": [
+            "open_plains"
+          ],
+          "biomeLandType": "wild",
+          "acceptedWithStandardWeights": true
+        }
+      },
+      {
+        "biomeId": "open_plains",
+        "anchorHex": {
+          "q": -1,
+          "r": 4
+        },
+        "options": {
+          "sizeCategory": "locality",
+          "biomeId": "open_plains",
+          "coastalPreference": "mainland"
+        },
+        "success": true,
+        "error": null,
+        "before": {
+          "regions": 6,
+          "vertices": 27,
+          "end": "48.497,140",
+          "streams": {
+            "geography": 3497367774,
+            "poi": 2142906155
+          }
+        },
+        "after": {
+          "regions": 7,
+          "vertices": 29,
+          "end": "72.746,182",
+          "height": 1,
+          "biome": "open_plains",
+          "streams": {
+            "geography": 1850049252,
+            "poi": 3910530771
+          }
+        },
+        "retainedPrefix": true
+      }
+    ],
+    "nodeObservation": {
+      "fixture": "classic-six-regions-seed42.json",
+      "anchorHex": {
+        "q": -1,
+        "r": 4
+      },
+      "warning": {
+        "regionId": 7,
+        "attempt": 29,
+        "riverHeightConstraint": {
+          "maxHeight": 1,
+          "reasons": [
+            "incoming river 1: new height <= 1"
+          ]
+        },
+        "effectiveRiverHeightConstraint": {
+          "maxHeight": 1,
+          "reasons": [
+            "incoming river 1: new height <= 1"
+          ]
+        },
+        "trimmedOutgoingRiverIds": [],
+        "adjacentBiomeIds": [
+          "open_plains"
+        ],
+        "biomeLandType": "wild",
+        "acceptedWithStandardWeights": true
+      },
+      "kind": "region",
+      "biome": "mountains",
+      "height": 3,
+      "regionId": 7,
+      "regionCountBefore": 6,
+      "regionCountAfter": 7,
+      "oldRiver": {
+        "length": 27,
+        "start": "-169.741,-154",
+        "end": "48.497,140",
+        "seam": 26,
+        "sectors": [
+          [
+            6,
+            "-169.741,-154",
+            "-72.746,-182",
+            2
+          ],
+          [
+            5,
+            "-72.746,-182",
+            "24.249,-154",
+            2
+          ],
+          [
+            4,
+            "24.249,-154",
+            "48.497,-140",
+            2
+          ],
+          [
+            4,
+            "48.497,-140",
+            "72.746,-98",
+            3
+          ],
+          [
+            3,
+            "72.746,-98",
+            "72.746,-70",
+            3
+          ],
+          [
+            3,
+            "72.746,-70",
+            "48.497,-56",
+            3
+          ],
+          [
+            1,
+            "48.497,-56",
+            "48.497,-28",
+            3
+          ],
+          [
+            1,
+            "48.497,-28",
+            "24.249,-14",
+            3
+          ],
+          [
+            1,
+            "24.249,-14",
+            "-24.249,98",
+            3
+          ],
+          [
+            2,
+            "-24.249,98",
+            "48.497,140",
+            3
+          ]
+        ]
+      },
+      "newRiver": {
+        "length": 31,
+        "start": "-169.741,-154",
+        "end": "121.244,182",
+        "seam": 26,
+        "sectors": [
+          [
+            6,
+            "-169.741,-154",
+            "-72.746,-182",
+            2
+          ],
+          [
+            5,
+            "-72.746,-182",
+            "24.249,-154",
+            2
+          ],
+          [
+            4,
+            "24.249,-154",
+            "48.497,-140",
+            2
+          ],
+          [
+            4,
+            "48.497,-140",
+            "72.746,-98",
+            3
+          ],
+          [
+            3,
+            "72.746,-98",
+            "72.746,-70",
+            3
+          ],
+          [
+            3,
+            "72.746,-70",
+            "48.497,-56",
+            3
+          ],
+          [
+            1,
+            "48.497,-56",
+            "48.497,-28",
+            3
+          ],
+          [
+            1,
+            "48.497,-28",
+            "24.249,-14",
+            3
+          ],
+          [
+            1,
+            "24.249,-14",
+            "-24.249,98",
+            3
+          ],
+          [
+            2,
+            "-24.249,98",
+            "48.497,140",
+            3
+          ],
+          [
+            7,
+            "48.497,140",
+            "121.244,182",
+            3
+          ]
+        ]
+      },
+      "stablePrefix": true
+    },
+    "undo_redo_exact_for_both_editor_cases": true
+  },
+  "score_model_version": "1.3-rc8",
+  "score": {
+    "delta": 0,
+    "criterion": "S01-C02",
+    "rule": "RIV-003",
+    "forecast_L1_max": 0.9876543209876543
+  },
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-05T05:57:08Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-05T06:01:04Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}

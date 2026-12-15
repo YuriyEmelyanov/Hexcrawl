@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "run_id": "20261213T123529Z-dispatch",
+  "status": "completed",
+  "started_at": "2026-12-13T12:35:29Z",
+  "completed_at": "2026-12-13T12:59:46Z",
+  "deadline_at": "2026-12-13T13:35:29Z",
+  "dispatcher_ref": "agent-work/team/dispatch.md",
+  "dispatcher_blob_sha": "0e6abc8e1b1afff1d37462e9d804743cf2c56ca7",
+  "authoritative_branch": "agent-operations",
+  "stages": [
+    {
+      "task_id": "HX-BL-162",
+      "role": "business_analyst",
+      "stage": "widget_specification",
+      "run_id": "20261213T123632Z-business_analyst-HX-BL-162",
+      "status": "widgets_spec_drafted_field_choice_pending",
+      "acquired_at": "2026-12-13T12:36:32Z",
+      "remaining_at_start_ms": 3537000,
+      "finished_at": "2026-12-13T12:39:12Z",
+      "result_ref": "agent-work/results/20261213T123632Z-business_analyst-HX-BL-162.json",
+      "result_commit": "ed567e29a5ec8de426afa7e8a5c11a11c0e12a44",
+      "handoff_ref": "agent-work/handoffs/20261213T123632Z-business_analyst-HX-BL-162-business_analyst.json",
+      "evidence_prefix": "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/",
+      "summary": "Подготовлен F0.9 для переноса, сохранения и размеров виджетов. На опубликованном main выявлено отсутствие структурированного здоровья героя; сохранены два варианта проверки и макеты на 1363 и 390 px."
+    },
+    {
+      "task_id": "HX-BL-093",
+      "role": "reviewer",
+      "stage": "accept_exact_compendium_pr553",
+      "run_id": "20261213T125004Z-reviewer-HX-BL-093",
+      "status": "independently_accepted_exact_pr553",
+      "acquired_at": "2026-12-13T12:50:04Z",
+      "remaining_at_start_ms": 2725000,
+      "finished_at": "2026-12-13T12:56:45Z",
+      "result_ref": "agent-work/results/20261213T125004Z-reviewer-HX-BL-093.json",
+      "result_commit": "bc2a560e66618f09c2e40b89314a2b769fde18b9",
+      "handoff_ref": "agent-work/handoffs/20261213T125004Z-reviewer-HX-BL-093-programmer.json",
+      "evidence_prefix": "agent-work/evidence/HX-BL-093/20261213T125004Z-reviewer-HX-BL-093/",
+      "summary": "Независимый проверяющий принял точную сборку F1.1 для приватного стенда. Подтверждены отдельные права, отзыв, изоляция привязки и восстановление."
+    },
+    {
+      "task_id": "HX-BL-093",
+      "role": "programmer",
+      "stage": "owner_private_stand",
+      "run_id": "20261213T125722Z-programmer-HX-BL-093",
+      "status": "awaiting_owner_private_acceptance",
+      "acquired_at": "2026-12-13T12:57:22Z",
+      "remaining_at_start_ms": 2287000,
+      "finished_at": "2026-12-13T12:58:58Z",
+      "result_ref": "agent-work/results/20261213T125722Z-programmer-HX-BL-093.json",
+      "result_commit": "4f9523b1043fb7466e9f56e0e04e653020cd426b",
+      "handoff_ref": "agent-work/handoffs/20261213T125722Z-programmer-HX-BL-093-owner.json",
+      "evidence_prefix": "agent-work/evidence/HX-BL-093/20261213T125722Z-programmer-HX-BL-093/",
+      "summary": "На общем приватном стенде версия 70 точного независимо принятого PR #553. Подтверждены источник сохранённой версии, успешный деплой и совпадение всех 200 файлов с принятой сборкой."
+    }
+  ],
+  "next": "Принять на приватном стенде версию 70 PR #553. Слияние в main и публичный выпуск требуют отдельного разрешения на этот SHA.",
+  "queue": {
+    "owner_priority": {
+      "mode": "epic_first",
+      "active_epic_id": "HX-BL-080",
+      "active_task_id": null,
+      "decision_ref": "agent-work/decisions/owner-2026-12-13-crows-queue-priority.json",
+      "updated_at": "2026-12-13T07:43:41Z"
+    },
+    "active_epic_id": "HX-BL-080",
+    "ready_routes": [],
+    "skipped": [
+      {
+        "task_id": "HX-BL-088",
+        "reason": "crows_pt3_catalog_distribution_route",
+        "resume_when": "Продолжить HX-BL-088 после подтверждения условий использования данных PT3 для встроенного набора либо после решения владельца о подключении совместимого каталога кампании. Сохранить одно нажатие для создания героя. Проверить выдачу и восстановление на точной ветке, затем открыть один draft PR для Check."
+      },
+      {
+        "task_id": "HX-BL-089",
+        "reason": "owner_answer",
+        "resume_when": "По ROSTER-Q05 уточнить пассажирскую вместимость без вымышленных чисел, закончить F1.0, показать макет на действующем интерфейсе и передать единый блок программисту."
+      },
+      {
+        "task_id": "HX-BL-092",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-089"
+        ],
+        "resume_when": "Выпуск HX-BL-088, HX-BL-089"
+      },
+      {
+        "task_id": "HX-BL-093",
+        "reason": "owner_private_acceptance",
+        "resume_when": "Принять на приватном стенде версию 70 PR #553. Слияние в main и публичный выпуск требуют отдельного разрешения на этот SHA."
+      },
+      {
+        "task_id": "HX-BL-094",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-093"
+        ],
+        "resume_when": "Выпуск HX-BL-093"
+      },
+      {
+        "task_id": "HX-BL-095",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ],
+        "resume_when": "Выпуск HX-BL-088, HX-BL-092, HX-BL-094"
+      },
+      {
+        "task_id": "HX-BL-096",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-089",
+          "HX-BL-093"
+        ],
+        "resume_when": "Выпуск HX-BL-089, HX-BL-093"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ],
+        "resume_when": "Выпуск HX-BL-088, HX-BL-092, HX-BL-096"
+      },
+      {
+        "task_id": "HX-BL-098",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-093",
+          "HX-BL-094"
+        ],
+        "resume_when": "Выпуск HX-BL-093, HX-BL-094"
+      },
+      {
+        "task_id": "HX-BL-099",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ],
+        "resume_when": "Выпуск HX-BL-088, HX-BL-092, HX-BL-094, HX-BL-098"
+      },
+      {
+        "task_id": "HX-BL-100",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ],
+        "resume_when": "Выпуск HX-BL-088, HX-BL-094"
+      },
+      {
+        "task_id": "HX-BL-101",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ],
+        "resume_when": "Выпуск HX-BL-088, HX-BL-092, HX-BL-094, HX-BL-098, HX-BL-100"
+      },
+      {
+        "task_id": "HX-BL-102",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-089"
+        ],
+        "resume_when": "Выпуск HX-BL-088, HX-BL-089"
+      },
+      {
+        "task_id": "HX-BL-103",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-093",
+          "HX-BL-102"
+        ],
+        "resume_when": "Выпуск HX-BL-093, HX-BL-102"
+      },
+      {
+        "task_id": "HX-BL-104",
+        "reason": "Публикация зависимостей",
+        "depends_on": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ],
+        "resume_when": "Выпуск HX-BL-095, HX-BL-097, HX-BL-099, HX-BL-101, HX-BL-103"
+      }
+    ],
+    "selected_task_id": "HX-BL-093",
+    "next_role": "owner",
+    "next_step": "Принять на приватном стенде версию 70 PR #553. Слияние в main и публичный выпуск требуют отдельного разрешения на этот SHA.",
+    "next_handoff_ref": "agent-work/handoffs/20261213T125722Z-programmer-HX-BL-093-owner.json",
+    "programmer_slot": null,
+    "gate_checked_at": "2026-12-13T12:59:39Z",
+    "remaining_ms": 2150000,
+    "threshold_ms": null,
+    "approvals_blob": "b50ab556415559505e8406f9288103b078613d71",
+    "team_active_stage": null,
+    "overlap_initial_selection": {
+      "task_id": "HX-BL-162",
+      "skipped": [
+        {
+          "task_id": "HX-BL-093",
+          "reason": "Действующий слот в предыдущем запуске",
+          "resume_when": "Сохранить Check и освободить задачу"
+        },
+        {
+          "task_id": "HX-BL-159",
+          "reason": "Занят слот программиста",
+          "resume_when": "Освобождение слота и отсутствие доступного этапа Crows"
+        },
+        {
+          "task_id": "HX-BL-160",
+          "reason": "Пересекается с принимаемой навигацией мастера и игрока PR #553",
+          "resume_when": "Закреплён итоговый интерфейс #553 и нет доступной работы Crows"
+        }
+      ]
+    }
+  },
+  "blockers": [
+    {
+      "task_id": "HX-BL-162",
+      "reason": "WIDGET-Q01: источник данных для первого виджета героя"
+    }
+  ],
+  "stop_reason": "На общем приватном стенде один независимо принятый PR #553 версии 70 ожидает личной приёмки владельца.",
+  "private_stand": {
+    "pr": 553,
+    "task_ids": [
+      "HX-BL-093"
+    ],
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version": 70,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_8894c93ca9e88191abacf04cb5b0915a",
+    "deployment_id": "appgdep_6b1e96772db48191b349d7a3482567fe",
+    "site_source_sha": "2953a61164261d0e93677acbe3c652c4d40687c2",
+    "artifact_hash": "sha256:015a3635c1dbb1c98aa7c866242911dddf0fa47952cccd5fafb5d0dac933b6c9",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-13T12:58:58Z",
+    "base_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
+    "head_sha": "6a7e45cbdfe5b222a16966fe810bc199f2b7720c",
+    "merge_sha": "d3e354d5ae27800cc6ec7e7a73f314abb2413ecf",
+    "tree_sha": "d336ca95e861d104c3691ced5cdec7de3a23f11f",
+    "deployment_verified": true,
+    "independently_accepted": true,
+    "owner_acceptance_pending": true,
+    "release_authorized": false,
+    "status": "awaiting_owner_private_acceptance",
+    "private_stand_ref": "agent-work/evidence/HX-BL-093/20261213T125722Z-programmer-HX-BL-093/private-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-093/20261213T125004Z-reviewer-HX-BL-093/independent-review.md",
+    "owner_handoff_ref": "agent-work/handoffs/20261213T125722Z-programmer-HX-BL-093-owner.json",
+    "access": "owner_private",
+    "published_baseline_pr": 554,
+    "published_baseline_sha": "7b5569a3437d1faa0d18a3ca1cf13003cc7aaf75",
+    "pause_condition_met": true,
+    "pause_performed": true,
+    "snapshot_observed_at": "2026-12-13T12:59:39Z"
+  },
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "is_enabled": true,
+      "status": "active",
+      "observed_after": "2026-12-13T12:35:29Z",
+      "observed_before": "2026-12-13T12:36:32Z"
+    },
+    "end": {
+      "is_enabled": false,
+      "schedule_status": "paused",
+      "observed_at": "2026-12-13T12:59:41Z"
+    },
+    "pause_performed": true,
+    "pause_reason": "На общем приватном стенде один независимо принятый PR #553 версии 70 ожидает личной приёмки владельца."
+  },
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-13-crows-queue-priority.json",
+  "merged_or_released_in_this_run": false
+}

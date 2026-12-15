@@ -1,0 +1,72 @@
+{
+  "head_sha": "f3af0a323a76a689e190fb9b4ec96fae7e9cd34c",
+  "tree_sha": "c82acdf74b188018cc305fa6713384db50da5b0e",
+  "previous_head_sha": "cbf6e6048ae5619b5ffc5c75d9191e1d8a8f2689",
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/f22/f3af0a3/mixed-selection-master.jpg",
+    "agent-work/evidence/HX-BL-078/f22/cbf6e60/camera-narrow.jpg",
+    "agent-work/evidence/HX-BL-078/f22/cbf6e60/camera-wide.jpg"
+  ],
+  "checks": [
+    {
+      "name": "production HTTPS браузерный сценарий",
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed",
+      "coverage": [
+        "настоящая Classic-карта: смешанный выбор гекса, участка реки, участка дороги и POI",
+        "пунктир не закрывает просветы, а клик в просвет выбирает гекс",
+        "команды камеры, мобильный экран и гостевая карта",
+        "историческая комната, импорт и исходная гостевая ссылка"
+      ]
+    },
+    {
+      "name": "VTT route model",
+      "command": "node --test test/vttRoutes.test.mjs",
+      "status": "passed",
+      "total": 12,
+      "passed": 12,
+      "skipped": 0,
+      "coverage": [
+        "автоматическая видимость рядом с отрядом",
+        "независимый показ и скрытие соседних участков",
+        "миграция ручного скрытия и запомненной геометрии",
+        "перезапуск с исходной гостевой ссылкой и отсутствие ключей в гостевых данных"
+      ]
+    },
+    {
+      "name": "TypeScript",
+      "command": "tsc --noEmit",
+      "status": "passed"
+    },
+    {
+      "name": "GitHub Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46861008307"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+    "head_sha": "f3af0a323a76a689e190fb9b4ec96fae7e9cd34c",
+    "scope_base_sha": "cbf6e6048ae5619b5ffc5c75d9191e1d8a8f2689",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node VTT routes",
+        "added": 1,
+        "modified": 0,
+        "scenario_or_risk": "Одна регрессия миграции v5 и состояния соседних участков при показе, скрытии, повторном входе и памяти"
+      },
+      {
+        "suite": "production HTTPS Chromium",
+        "added": 0,
+        "modified": 1,
+        "scenario_or_risk": "Использована та же сквозная проверка выбора и гостевой камеры, обновлена проверка ключа участка"
+      }
+    ],
+    "reuse_or_new_reason": "Существующий браузерный сценарий служит проверкой интерфейса; отдельный тест модели нужен для миграции сохранённых переопределений и памяти.",
+    "source": "diff test/vttRoutes.test.mjs и test/browser/vtt-production-preview.mjs"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-onednd-resume2-162619",
+  "status": "checkpoint_posts_complete_comments_partial",
+  "subreddit": "onednd",
+  "period_utc": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z"
+  },
+  "posts": {
+    "status": "complete_from_previous_stage",
+    "total_available_rows_screened": 323,
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-130347-coverage.json"
+  },
+  "comments": {
+    "status": "partial_source_timeout",
+    "previous_available_unique_rows_screened": 1487,
+    "additional_unique_rows_screened": 1387,
+    "total_available_unique_rows_screened": 2874,
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-resume2-162619-comment-manifest.json",
+    "resume_before_epoch": 1795115356,
+    "observed_error": "Timeout. Maybe slow down a bit"
+  },
+  "screening": {
+    "additional_raw_records_screened": 1388,
+    "additional_unique_records_screened": 1387,
+    "total_available_posts_and_comments_screened": 3197,
+    "passes": [
+      "topic",
+      "tool names/domains"
+    ],
+    "candidates_reviewed": 7,
+    "qualified_independent_author_tool_pairs": 0,
+    "new_registry_tools": 0
+  },
+  "limitations": [
+    "Completeness is for records returned by the public archive; deleted or omitted Reddit records may be absent.",
+    "Comments remain partial because the archive backend returned its timeout message at the exact continuation cursor."
+  ],
+  "cause_status": "unknown",
+  "exact_continuation": "comments before=1795115356 after source cooldown; do not repeat immediately in the same stage",
+  "r_DnD_touched": false,
+  "generated_at": "2026-12-02T16:37:39.447Z"
+}

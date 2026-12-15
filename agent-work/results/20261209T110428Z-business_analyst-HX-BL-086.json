@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "role": "business_analyst",
+  "stage": "Резерв аналитика · повтор публикации результата таблицы после очистки буфера",
+  "run_id": "20261209T110428Z-business_analyst-HX-BL-086",
+  "status": "reserve_draft_revised",
+  "launch_started_at": "2026-12-09T10:55:19.460129Z",
+  "started_at": "2026-12-09T11:04:28Z",
+  "completed_at": "2026-12-09T11:04:36Z",
+  "start_remaining_ms": 3051460,
+  "threshold_ms": 1200000,
+  "threshold_passed": true,
+  "claim_ref": "agent-work/claims/20261209T110428Z-business_analyst-HX-BL-086.json",
+  "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md",
+  "draft_version": "R10",
+  "evidence_ref": "agent-work/evidence/HX-BL-086/20261209T110428Z-business_analyst-HX-BL-086/analysis.json",
+  "source_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/db448b6e017b4be1857b9d9039e0d47d95cbfdb4/scripts/vtt-static/chat-relay.mjs#L45-L68",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/db448b6e017b4be1857b9d9039e0d47d95cbfdb4/test/vttChatRelay.test.mjs#L109-L130",
+    "agent-work/specs/HX-BL-086-reserve-draft.md"
+  ],
+  "outcome": "Разделены последствия потери подтверждения уже принятой публикации и не принятой первой попытки. Добавлен критерий для обеих веток после очистки чат-буфера.",
+  "next_step": "После HX-BL-079 сверить с принятой политикой чата и определить место хранения состояния публикации в штатном анализе HX-BL-086.",
+  "release_authorized": false,
+  "publication_performed": false
+}

@@ -1,0 +1,47 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "stage": "independent_recheck_chat_relay_sequence",
+  "run_id": "20261206T112621Z-reviewer-HX-BL-079",
+  "status": "changes_requested",
+  "launch_started_at": "2026-12-06T11:04:54Z",
+  "completed_at": "2026-12-06T11:30:12Z",
+  "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+  "head_tree_sha": "3152d57173cdf4f2f009aa14a29758f1ab6d7ee0",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "pr": 540,
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "next_role": "programmer",
+  "next_step": "Исправить HX079-REV-06 в PR №540: запомнить наблюдаемый порядок потоков при смене поколения, включая поздний ответ старого опроса в соседней вкладке, сохранив порядок sequence при расхождении часов. Повторить браузерный тест с задержкой и перезагрузкой.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T112621Z-reviewer-HX-BL-079-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T112621Z-reviewer-HX-BL-079/independent-relay-order.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T112621Z-reviewer-HX-BL-079/score-assessment.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T11:26:21Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-06T11:30:13Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false
+  },
+  "verified_fixed": [
+    "HX079-REV-05",
+    "HX079-REV-04",
+    "HX079-HISTORY-MERGE"
+  ],
+  "open_findings": [
+    "HX079-REV-06",
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "check_status": "in_progress",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47643684901",
+  "release_authorized": false
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "from": "programmer",
+  "to": "reviewer",
+  "stage": "independent_acceptance_webrtc_transport",
+  "status": "candidate_awaiting_independent_acceptance",
+  "mode": "manual",
+  "recorded_at": "2026-12-09T06:31:50Z",
+  "pr": 540,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
+  "branch": "agent/hx079-chat-transport",
+  "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+  "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "legacy_head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+  "scope_decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+  "scope": "Чат, броски, профили участников и сообщения о подтверждённом маршруте перенесены в статический VTT на существующем WebRTC. Worker, D1 и TURN для этой версии не требуются.",
+  "result_ref": "agent-work/results/20261209-programmer-HX079-PR540-webrtc-candidate.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261209-owner-HX079-PR540-webrtc-programmer.json",
+  "verification": {
+    "typescript": "passed",
+    "vite_production_build": "passed",
+    "focused_core": {
+      "status": "passed",
+      "tests": 9
+    },
+    "chromium_mock_rtc": {
+      "status": "passed",
+      "guest_contexts": 3,
+      "cross_tab_master_actions": "Во второй вкладке мастера предложение маршрута получило автора и отменилось. После подтверждения нового предложения на всех вкладках мастера и игроков появилась ровно одна запись о переходе."
+    },
+    "native_rtc": {
+      "status": "not_verified",
+      "reason": "Подключение с native ICE в текущей песочнице не получило кандидатов."
+    },
+    "github_check": {
+      "run_id": 48244449152,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48244449152",
+      "status": "pending",
+      "confirmed_at": "2026-12-09T06:31:50Z"
+    },
+    "previous_full_local_suite": {
+      "status": "passed_before_final_edit",
+      "tests_passed": 579,
+      "tests_total": 579,
+      "command": "npm run check"
+    }
+  },
+  "release_authorized": false,
+  "stand_deployed": true,
+  "schedule_status": "paused",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №540 на точном SHA 238b4b1 на приватном стенде v56. Проверить реальный WebRTC, чат, броски, профили, подтверждённый маршрут из второй вкладки мастера, переподключение и итог GitHub Check. Приёмка владельца на v56 открыта.",
+  "supersedes_candidate_sha": "772221af52613aa090a9288661cb3f3ec2e4f14f",
+  "review_followup": {
+    "found_in_review": "Действие мастера во второй вкладке не добавляло запись о подтверждённом переходе в общую историю.",
+    "resolution": "Вкладки мастера одного origin передают действие вкладке, управляющей сеансом WebRTC. Она публикует запись участникам."
+  },
+  "private_stand": {
+    "task_id": "HX-BL-079",
+    "pr": 540,
+    "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+    "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version": 56,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_eedf294d41988191999e3e9ae852326e",
+    "deployment_id": "appgdep_6b18f76156ac8191a9556ac14c70a10f",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "site_source_sha": "e3926493643f7633dbc12a85ba445167c0cecd5b",
+    "archive_hash": "sha256:8ea8af201e5bd9ce9b79a1d0cc63aefbb43584e7b2eb1f6fedc776cf42f75491",
+    "previous_version": 55,
+    "status": "awaiting_acceptance",
+    "deployed_at": "2026-12-09T06:38:35.892704+00:00",
+    "access": "owner_only",
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json",
+    "handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json",
+    "reviewer_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json"
+  },
+  "stand_evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json",
+  "private_owner_acceptance_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json"
+}

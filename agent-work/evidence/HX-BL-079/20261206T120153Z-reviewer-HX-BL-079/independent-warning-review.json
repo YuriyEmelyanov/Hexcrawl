@@ -1,0 +1,52 @@
+{
+  "head_sha": "f72eddee080ea2a66961468e515029a15fc4820c",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "b761a9c8cebb55c8be4281f6e6157de0f0c4ef8f",
+  "pr": 540,
+  "independent": true,
+  "fixture": "Fresh exact git checkout, real Chromium against durable Preview and compiled Sites Worker backed by SQLite",
+  "passed": [
+    "Real restart gap in both implementations",
+    "Ordinary old and new sequence 1 ordering and reload",
+    "New tab uses latest stored cursor and draft; an active stale tab continues with its own cursor",
+    "Actual same-stream TTL loss warns in both tabs",
+    "Three transport tests and browser draft regression"
+  ],
+  "finding": {
+    "id": "HX079-REV-08",
+    "contract": [
+      "CHAT-R04",
+      "CHAT-AC02"
+    ],
+    "confirmed_fixed": "A missed actual old event 2 across restart and both tabs correctly warn; the same is true for same-generation TTL when event 2 was never cached.",
+    "observed": "On the same stream, B already cached 2 before expiry and A can see complete ordered [1,2,3] after receiving its held response. The server flags its individual resume, and A warns despite complete shared local history. B shows no warning. On predecessor 8b298f1, exact same continuous browser history shows no warning.",
+    "reproduction": [
+      "Hold A’s sampled response for sequence 1 while B sees :1 and :2.",
+      "Advance the compiled Worker test clock 121s, accept :3, B persists it, release A; A renders all three. Verify A’s status and exact request/response.",
+      "Candidate f72eddee uses A's :1, receives :3 and gap:true; predecessor uses saved :3 with gap:false. Counterexample without B receiving :2 must continue to warn in both."
+    ],
+    "expected": "When the shared browser cache proves every skipped event of the same relay stream has already been recovered and retained, keep displaying the complete history and omit the missed-events warning. Show the warning for a real gap or an unknown end of a previous stream."
+  },
+  "ci": [
+    [
+      "check",
+      "in_progress",
+      null
+    ],
+    [
+      "browser",
+      "in_progress",
+      null
+    ],
+    [
+      "world-random",
+      "in_progress",
+      null
+    ],
+    [
+      "engraved-map-comparison",
+      "completed",
+      "skipped"
+    ]
+  ]
+}

@@ -1,0 +1,451 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab",
+  "tree_sha": "826ea939552a621033056bf242514de7014293fd",
+  "role": "reviewer",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "run_id": "2026-12-02-reviewer-HX078-cd6c8c4",
+  "checked_at": "2026-12-02T07:11:57.748Z",
+  "checked_previous": [
+    "VTT2-REV-05",
+    "VTT2-REV-06",
+    "VTT2-REV-07",
+    "VTT2-CI-01"
+  ],
+  "exact_ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46821901906",
+    "run": {
+      "id": 46821901906,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 579,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/46821901906/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/46821901906/logs",
+      "workflow_id": 363737317
+    },
+    "jobs": [
+      {
+        "id": 143257422633,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46821901906,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm run check",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 143257422984,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46821901906,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npx playwright install --with-deps chromium",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Run npm run test:browser:rng",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      {
+        "id": 143257423006,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46821901906,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run npm ci",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run npm run build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run npx playwright install --with-deps chromium",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Capture HX-BL-062 Classic and Knave discovery",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Compare river 1 and road 1 on the same map",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 9
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10
+          },
+          {
+            "name": "Run npm run test:browser",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 35
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 36
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 37
+          }
+        ]
+      },
+      {
+        "id": 143257424584,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46821901906,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "local_checks": {
+    "sites_build": "successful",
+    "node_targeted": {
+      "passed": 12,
+      "executed": 12,
+      "skipped": 0
+    },
+    "precise_checkout": "cd6c8c4db8bbba4b19d3ac02979d07fb69a850ab"
+  },
+  "rotation": {
+    "publishedClientArtworkVersion": 4,
+    "acceptedMapEditStatus": 200,
+    "sameRoomLink": true,
+    "mapDigestUnchanged": true,
+    "position": {
+      "q": 0,
+      "r": 0
+    },
+    "pointBefore": false,
+    "pointAfter": false,
+    "riverBefore": false,
+    "riverAfter": false,
+    "remainingKeyedPois": 12,
+    "rotatedGuestProfiles": 2,
+    "olderContentChangeStatus": 409,
+    "nextConfirmedStep": {
+      "q": 1,
+      "r": 0
+    }
+  },
+  "import_check": {
+    "differentMapRefused": true,
+    "turnsBeforeImport": 4,
+    "retainedPosition": {
+      "q": 4,
+      "r": -2
+    },
+    "restoredSameLink": true,
+    "guestProfiles": 2,
+    "poiAndRiverHiddenInRemembered": true,
+    "poiAndRiverHiddenInCurrent": true,
+    "unrelatedMemoryPreserved": true,
+    "hiddenAfterWorkerRestart": true
+  },
+  "ford": {
+    "actual": 5,
+    "control": 5,
+    "svg_equal": true,
+    "road_ids": [
+      1,
+      2,
+      3
+    ]
+  },
+  "width": {
+    "legacyArtworkVersion": 4,
+    "position": {
+      "q": 4,
+      "r": 0
+    },
+    "originalWidth": 5.33472,
+    "editedWidth": 8.72954,
+    "historyCount": 1,
+    "afterHideCount": 1,
+    "master": "hidden",
+    "sameLink": true,
+    "hideViaMapUI": true,
+    "guestDomStrokes": 1,
+    "historyEqual": true
+  },
+  "history": {
+    "historicalCoordinate": "0,0",
+    "knownToMasterBefore": true,
+    "knownToMasterAfter": true,
+    "candidateAPIStatus": "unseen",
+    "uiBadge": "unseen",
+    "uiLabel": "Unseen",
+    "guestHasHex": false,
+    "partyPosition": {
+      "q": 4,
+      "r": -2
+    },
+    "guestSameLink": true
+  },
+  "findings": [
+    {
+      "id": "VTT2-REV-08",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT2-R05",
+        "VTT2-R06"
+      ],
+      "title": "Река остаётся в памяти игрока после ручного скрытия, если мастер менял полноводность до восстановления комнаты",
+      "reproduction": "На сборке PR №523 открыть 5–6-мильную карту с рекой №1 в гексе 0,0. Оставить вкладку мастера открытой при обновлении сервиса до PR №524. Пройти четыре хода к 4,0 до обновления формата комнаты. В старой вкладке через «Создание карты» поменять полноводность с 2 на 4, сохраняя ID и русло. Вернуться в VTT, выгрузить приватный JSON и открыть его в новом мастере. Включить «Сейчас и ранее», выделить реку на карте, нажать «Скрыть». Проверить гостя по прежней ссылке, в том числе после перезагрузки.",
+      "actual": "Редактор изменил ширину с 5.33472 до 8.72954. Мастер получил 200 и отметку «Скрыто вручную». На карте игрока и после перезагрузки остался тот же штрих с прежней шириной 5.33472.",
+      "expected": "До скрытия игрок видит именно ранее показанную ширину. После скрытия эта же река целиком исчезает из гостевой памяти без удаления других рек или троп. Готовность проверяется одним сквозным сценарием смены версии, редактирования, скрытия и повторного входа.",
+      "source": [
+        "scripts/vtt-preview/map-memory.mjs:13",
+        "scripts/vtt-preview/routes.mjs:334"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/verification.json",
+      "images": [
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/master-after-hide.jpg",
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/guest-after-hide.jpg"
+      ]
+    },
+    {
+      "id": "VTT2-REV-09",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R04",
+        "VTT2-R06"
+      ],
+      "title": "После импорта старой комнаты мастер видит «Ещё не видели» на ранее посещённом гексе",
+      "reproduction": "В комнате PR №523 с картой Classic seed 42 начать на 0,0, пройти четыре подтверждённых хода, пока 0,0 уйдёт из обзора. В новой версии открыть ту же комнату через приватный JSON, включить «Сейчас и ранее». Сверить карту мастера и карту игрока по прежней ссылке.",
+      "actual": "Гекс 0,0 остаётся в истории до и после миграции. На карте мастера метка «Ещё не видели». Игроку гекс правильно не выдаётся, поскольку достоверного снимка нет.",
+      "expected": "На полной карте мастер должен отличать известный посещённый гекс от гекса, которого игроки ещё не видели. До нового наблюдения существующий запрет выдачи актуального содержимого гостю сохраняется.",
+      "source": [
+        "scripts/vtt-preview/room-model.mjs:169",
+        "src/App.tsx:19619"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/verification.json",
+      "images": [
+        "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/master-legacy-history.jpg"
+      ]
+    }
+  ],
+  "limitations": [
+    "Воспроизведение выполнено в Chromium на собранных версиях PR №523 и №524. Среда Sites эмулирована локально с SQLite-адаптером D1.",
+    "VTT2-Q02 о промежуточном рельефе вынесен за F2.1.",
+    "Независимый агент со свежим контекстом повторил ошибку сопоставления русла на модели и проверил источник метки истории. Основной проверяющий независимо подтвердил оба сценария в браузере."
+  ],
+  "evidence_asset_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/guest-after-hide.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/master-after-hide.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/master-legacy-history.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/rotation-still-hidden.jpg"
+  ]
+}

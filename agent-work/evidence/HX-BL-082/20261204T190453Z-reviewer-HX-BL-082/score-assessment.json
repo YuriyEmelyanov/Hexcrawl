@@ -1,0 +1,57 @@
+{
+  "task_id": "HX-BL-082",
+  "pr": 536,
+  "head_sha": "c74600a00d824cb0720469177c6409b9a6e8b873",
+  "baseline_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "model_version": "1.3-rc8",
+  "status": "preliminary_accepted_exact_sha",
+  "confirmed_increment": 0,
+  "applied_delta": 0,
+  "level_totals": {
+    "L1": {
+      "before": 222.44260024516217,
+      "after": 222.44260024516217,
+      "delta": 0
+    },
+    "L2": {
+      "before": null,
+      "after": null,
+      "delta": null
+    },
+    "L3": {
+      "before": null,
+      "after": null,
+      "delta": null
+    }
+  },
+  "criteria": [
+    {
+      "criterion_id": "S04-C03",
+      "level": "L1",
+      "grade_before": "unchanged",
+      "grade_after": "unchanged",
+      "delta": 0,
+      "method": "Calendar is optional room state. Native map/guest export contract is unchanged.",
+      "evidence": [
+        "agent-work/evidence/HX-BL-082/20261204T190453Z-reviewer-HX-BL-082/verification.json"
+      ]
+    },
+    {
+      "criterion_id": "S04-C03",
+      "level": "L2",
+      "grade_before": null,
+      "grade_after": null,
+      "points_before": null,
+      "points_after": null,
+      "delta": null,
+      "method": "Calendar role projection, state restore and guard against draft exposure were verified on the staged PR; no accepted numeric L2 transition.",
+      "evidence": [
+        "agent-work/evidence/HX-BL-082/20261204T190453Z-reviewer-HX-BL-082/verification.json",
+        "agent-work/research/experiments/score-model-1.3/rc3-quality/catalog.json"
+      ]
+    }
+  ],
+  "limits": [
+    "Preliminary assessment for the standalone verified PR only."
+  ]
+}

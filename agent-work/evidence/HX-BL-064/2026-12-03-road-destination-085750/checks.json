@@ -1,0 +1,171 @@
+{
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "previous_head_sha": "3e09348027d577755456c68ba289cb432bcbf058",
+  "criteria": [
+    "COAST-AC02a",
+    "COAST-AC02b",
+    "COAST-AC05"
+  ],
+  "source_blobs": {
+    "src/App.tsx": "63aa3afdd17d2b8ed3e80473bf579a63adbf6452",
+    "test/browser/generation.smoke.mjs": "47d5a8ea3269e6a744285fd85108952343ff672e"
+  },
+  "node": {
+    "suites": [
+      "roadContinuation",
+      "regionGeneration",
+      "generationDiagnostics",
+      "saveSafety"
+    ],
+    "passed": 119
+  },
+  "typescript": "passed",
+  "vite": "passed",
+  "generation_smoke": {
+    "clicks": 18,
+    "completed": [
+      {
+        "mode": "coast",
+        "regions": 5
+      },
+      {
+        "mode": "auto",
+        "regions": 6
+      },
+      {
+        "mode": "mainland",
+        "regions": 6
+      }
+    ],
+    "regeneration": true,
+    "undo": true,
+    "jsonReload": true,
+    "errorRecovery": true,
+    "pageErrors": []
+  },
+  "browser_witness": [
+    {
+      "type": "endpoint",
+      "stream": 1,
+      "land_added": [
+        {
+          "q": 0,
+          "r": 3
+        }
+      ],
+      "tiles_added": 57,
+      "perimeter": 76,
+      "undo": true,
+      "redo": true,
+      "fresh_import": true,
+      "alerts": [],
+      "page_errors": []
+    },
+    {
+      "type": "limit",
+      "stream": 1816551016,
+      "land_added": [],
+      "tiles_added": 0,
+      "perimeter": 0,
+      "undo": true,
+      "redo": true,
+      "fresh_import": true,
+      "alerts": [
+        "The sea could not be extended. The map was preserved."
+      ],
+      "page_errors": []
+    },
+    {
+      "type": "control",
+      "stream": 1816551016,
+      "land_added": [
+        {
+          "q": 5,
+          "r": 1
+        },
+        {
+          "q": 5,
+          "r": 2
+        },
+        {
+          "q": 6,
+          "r": 0
+        },
+        {
+          "q": 6,
+          "r": 1
+        },
+        {
+          "q": 6,
+          "r": 2
+        },
+        {
+          "q": 7,
+          "r": 2
+        },
+        {
+          "q": 5,
+          "r": 3
+        },
+        {
+          "q": 6,
+          "r": 3
+        },
+        {
+          "q": 5,
+          "r": 4
+        }
+      ],
+      "tiles_added": 59,
+      "perimeter": 74,
+      "undo": true,
+      "redo": true,
+      "fresh_import": true,
+      "alerts": [],
+      "page_errors": []
+    },
+    {
+      "type": "control",
+      "stream": 1429274099,
+      "land_added": [],
+      "tiles_added": 53,
+      "perimeter": 74,
+      "undo": true,
+      "redo": true,
+      "fresh_import": true,
+      "alerts": [],
+      "page_errors": []
+    }
+  ],
+  "preserved": [
+    "Existing road ID and earlier segments",
+    "Existing river segments",
+    "Compact owner control: 53 cells, 74 edges, no additional dry land",
+    "Safe counter bounds with unchanged state"
+  ],
+  "git_check": {
+    "id": 47075845693,
+    "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47075845693",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "test_change_summary": {
+    "base_sha": "3e09348027d577755456c68ba289cb432bcbf058",
+    "head_sha": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+    "added": 0,
+    "removed": 0,
+    "modified": 2,
+    "suite": "test/browser/generation.smoke.mjs",
+    "scenario": "No extra land in control; approved one-cell coastal road destination including undo, redo and reimport",
+    "reuse_or_new_reason": "Expand the existing compact growth and protected exit scenarios",
+    "source": "Logical browser scenario diff between prior head and exact head"
+  },
+  "previews": {
+    "before": "agent-work/evidence/HX-BL-064/2026-12-03-road-destination-085750/road-before.webp",
+    "after": "agent-work/evidence/HX-BL-064/2026-12-03-road-destination-085750/road-after.webp",
+    "mobile": "agent-work/evidence/HX-BL-064/2026-12-03-road-destination-085750/road-mobile.webp"
+  }
+}

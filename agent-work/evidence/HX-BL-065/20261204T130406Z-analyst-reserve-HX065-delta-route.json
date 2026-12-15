@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-065",
+  "run_id": "20261204T130406Z-analyst-reserve-HX065-delta-route",
+  "mode": "read_only_source_comparison",
+  "main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "reviewed_package_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+  "tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
+  "predecessor_main_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "known_positive_control": {
+    "seed": 44,
+    "anchor": {
+      "q": 0,
+      "r": 0
+    },
+    "coastalPreference": "coast",
+    "targetSize": 9,
+    "route": "compatibility adapter: test omits clickGeneration",
+    "fork_vertex": "96.995,-28",
+    "arm_mouth": "96.995,-56",
+    "peer_mouth_from_R5": "121.244,-14",
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/test/riverIntegration.test.mjs#L12-L24",
+    "release_ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324873511"
+  },
+  "ordinary_classic": {
+    "route": "ordinary click passes workGeneration, enabling extracted Classic rules",
+    "guard": "allNewSeaKeys.length > 0, after completeRegionRiverEnds",
+    "graph": "final model terrain for sea boundary; path append precedes persisted ID allocation",
+    "refs": {
+      "legacy": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/src/App.tsx#L9913-L9915",
+      "bridge": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/src/App.tsx#L10716-L10733",
+      "click": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/src/App.tsx#L10965-L10979",
+      "delta": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/src/regionConstruction.ts#L850-L881",
+      "rules": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/src/classicRegionRules.ts#L1246-L1293",
+      "ids": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/src/manualRivers.ts#L352-L374"
+    }
+  },
+  "manual_and_compatibility_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/src/App.tsx#L9913-L9915",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/9542f87b347a7d042b201cb949ce980a4bb8be9d/test/riverIntegration.test.mjs#L12-L24"
+  ],
+  "classification": "The published package contains an ordinary Classic delta route. The known positive case proves its compatibility control only; no positive interactive reproduction at this SHA was established.",
+  "sampling_performed": false,
+  "new_seeds_attempted": 0,
+  "change_in_score": 0,
+  "open_owner_question": "DELTA-AUTO-Q01",
+  "prior_round_blob_sha": "f439fdec49334be6c1bc0661323a7a15bd7acf07",
+  "unchanged_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX065-automatic-delta-D1-owner.json",
+  "recorded_at": "2026-12-04T13:04:52Z"
+}

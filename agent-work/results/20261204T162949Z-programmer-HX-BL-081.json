@@ -1,0 +1,49 @@
+{
+  "status": "checkpoint_awaiting_ci",
+  "pr": 533,
+  "head_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/8ddce8c/https-fixtures.json",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47377226620",
+  "test_change_summary": {
+    "base_sha": "6d51855e3e1d698558f89b504e2b3782b4085b43",
+    "head_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+    "added": 0,
+    "removed": 0,
+    "modified": 4,
+    "suite": "Browser/HTTPS production",
+    "scenario": [
+      "Legacy artwork upgrade",
+      "Backup replace-all",
+      "Backup keep-newer",
+      "Cancellation of a pending launch superseded by importing another map"
+    ],
+    "reuse_or_new_reason": "Прежние сценарии заставляли отправлять маршрут до постановки и дожидаться ответа, который сам тест удерживал. Сохранены проверки прежних контрактов.",
+    "count_source": "git diff 6d51855..8ddce8c, one existing browser suite covering four distinct scenarios including the two restore variants."
+  },
+  "summary": "Локальный сквозной VTT прогон через HTTPS и 13 затронутых Node-проверок успешны. Код продукта совпадает с 6d51855. Новый полный CI запущен.",
+  "next_step": "После Check независимо принять POS-F2 на 8ddce8c, включая запуск комнаты до постановки, права, перенос, ход по шагам и старые сохранения. После технической приёмки обновить общий приватный стенд PR №533.",
+  "task_id": "HX-BL-081",
+  "role": "programmer",
+  "run_id": "20261204T162949Z-programmer-HX-BL-081",
+  "claim_ref": "agent-work/claims/20261204T162949Z-programmer-HX-BL-081.json",
+  "claim_generation": 2926,
+  "launch_started_at": "2026-12-04T16:03:14Z",
+  "started_at": "2026-12-04T16:29:49Z",
+  "completed_at": "2026-12-04T16:34:52Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T16:29:46Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T16:34:50Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

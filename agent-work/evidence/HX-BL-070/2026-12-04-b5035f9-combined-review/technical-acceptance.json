@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-04T10:53:09Z",
+  "task_ids": [
+    "HX-BL-070",
+    "HX-BL-071"
+  ],
+  "combined_pr": 529,
+  "covered_pr": 530,
+  "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+  "tree_sha": "c28c65b32b6fd0f28e86535c61c69bcfc659494e",
+  "base_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "verdict": "accepted_technical",
+  "spec_refs": [
+    "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+    "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md"
+  ],
+  "git": {
+    "merged": false,
+    "mergeable": true,
+    "head_contains_exact_published_main": true
+  },
+  "ci": {
+    "head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "run_id": 47318031239,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47318031239",
+    "jobs": [
+      {
+        "id": 144990131219,
+        "name": "world-random",
+        "conclusion": "success"
+      },
+      {
+        "id": 144990131406,
+        "name": "check",
+        "conclusion": "success"
+      },
+      {
+        "id": 144990131824,
+        "name": "browser",
+        "conclusion": "success"
+      },
+      {
+        "id": 144990133140,
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped"
+      }
+    ],
+    "node_tests": {
+      "passed": 518,
+      "failed": 0,
+      "skipped": 0
+    },
+    "vtt_http_and_room_coverage": [
+      "Verify VTT production build over HTTPS",
+      "Verify VTT room recovery and supported map modes"
+    ],
+    "checked_at": "2026-12-04T10:53:09Z"
+  },
+  "reviewer_browser_parity": {
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "versions": [
+      "33200307dc420073663916f02db59dd684916fb8",
+      "b5035f9f2e567a9669b72bc29e37277a1606322f"
+    ],
+    "build_command": "npm run build:vtt-sites",
+    "browser": "Chromium 158",
+    "scenario": "Real Classic editor on both builds: load the same seed 42 JSON, generate at -1,0 and 1,3, reroll the last region.",
+    "canonical_fields": [
+      "map",
+      "generation",
+      "counters"
+    ],
+    "hash_algorithm": "sha256 of normalized JSON with recursively sorted keys",
+    "identical_at_all_four_checkpoints": true,
+    "checkpoints": [
+      {
+        "step": "import",
+        "regions": 6,
+        "biome": "mixed_forested_hills",
+        "vertices": 27,
+        "mouth": "48.497,140",
+        "map": "204a2e06eb2402214db84a323cd8997b5a4be7b3d2bfee21b0aa2bf59ccabae1",
+        "rng": "d46dfcd3fe81d3fc76611a0feea0d9ce571c6f19ea71b849b3c841d3cfa426d6",
+        "counters": "cba6a81c3dfbfca679f54adb3f47f8cd4ee30068d30c1f3ba62dfb467283b575"
+      },
+      {
+        "step": "-1,0",
+        "regions": 7,
+        "biome": "hilly_woodland",
+        "vertices": 37,
+        "mouth": "48.497,140",
+        "map": "86b9180e3f2dbba70840155b9dde2fc9e1b2ca8e72fd79bd9c81a1521fa0c407",
+        "rng": "9eb9db7ff4a82bd55e5ce696cf1d2702243734ab6dba9849942d6b1384ecd4b0",
+        "counters": "150003cc662342c2a49365f0616c14b412cdb50b667a31255770b5131d464931"
+      },
+      {
+        "step": "1,3",
+        "regions": 8,
+        "biome": "semi_desert",
+        "vertices": 43,
+        "mouth": "193.99,140",
+        "map": "4c687e5e21538549ceba19612284f7482f7ba58634eb879a6a3f72e13e0800c9",
+        "rng": "0cf0b91fed65b1227c69c64181e993b22dfde22da45742252694f1365783ae09",
+        "counters": "faacd354a351a1fe1831b40bebb597dafb44910a86c9d9f4ee383aa16ac4506d"
+      },
+      {
+        "step": "reroll",
+        "regions": 8,
+        "biome": "swamp",
+        "vertices": 37,
+        "mouth": "48.497,140",
+        "map": "e2c67371d335fad253d9dfdf0aac8a9248013fa90891dd571e9c0d910029327c",
+        "rng": "9928d14377664d93ca914b84e68f2facc678348697ce1c8a3929ed01b6252c28",
+        "counters": "84a8c5bc730215cb5a3ac74c1d761dcbd8e0177bf3eecb47433a9719ef8409a2"
+      }
+    ],
+    "page_errors": 0,
+    "dialogs": 0
+  },
+  "independent_agent": {
+    "product_sha": "ac2a1b219639dab157266b611e06617044b6f1e6",
+    "product_cases_passed": 11,
+    "exact_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+    "exact_successor_cases_passed": 3,
+    "diagnostic_injection_calls": {
+      "ordinary_attempt": 30,
+      "fallback_completion": 30,
+      "restore_verified": true
+    },
+    "findings": {
+      "RIV016": "fixed",
+      "diagnostic_previous_ci_failure": "fixed on the exact candidate"
+    }
+  },
+  "release_target": {
+    "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "slug": "hexcrawl-vtt-pilot-522",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "visibility": "custom",
+    "owner_only_verified": true,
+    "latest_version_number": 2
+  },
+  "private_deployed": false,
+  "owner_publication_authorized": false,
+  "published": false,
+  "limitations": [
+    "Personal owner acceptance on the authorized private stand remains a separate release requirement.",
+    "Classic ordinary region generation has one core entry. Classic reroll and coastal-island initial routing retain existing editor paths and share the extracted river network and endpoint completion; their parity and coastal regression checks passed."
+  ],
+  "previous_evidence": "agent-work/evidence/HX-BL-070/2026-12-04-main-integration-b5035f9/verification.json"
+}

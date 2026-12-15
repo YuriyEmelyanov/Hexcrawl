@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-081",
+  "run_id": "20261204T090058Z-programmer-HX081-route-continuity",
+  "role": "programmer",
+  "status": "review_ready",
+  "launch_started_at": "2026-12-04T09:00:58Z",
+  "branch": "agent/hx081-vtt-party-placement",
+  "pr": 533,
+  "head_sha": "ff2094a6795482418ae81a068ffc20c84e68076d",
+  "previous_head_sha": "e183505f6c514612bfad82ef5c0a814094fb93bb",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F1.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/ff2094a/verification.json",
+  "handoff_ref": "agent-work/handoffs/20261204T090058Z-programmer-HX081-route-continuity-reviewer.json",
+  "findings_addressed": [
+    "HX081-REV-06"
+  ],
+  "result": "После второго подтверждения оба подключённых гостя увидели все 11+2 перехода в правильном порядке, включая оба прибытия. В исходной сборке гость с задержкой 900 мс пропускал два гекса.",
+  "checks": {
+    "targeted_node": "20/20 passed",
+    "compiled_worker": {
+      "latencies_ms": [
+        900,
+        1250
+      ],
+      "positions_per_viewer": 14,
+      "viewers_per_run": 4,
+      "reconnect": "pass",
+      "fog_modes": "pass",
+      "revocation": "pass"
+    },
+    "standalone": {
+      "latencies_ms": [
+        900
+      ],
+      "positions_per_viewer": 14,
+      "viewers_per_run": 3
+    },
+    "exact_github_check": {
+      "run": 47303438635,
+      "status": "in_progress_at_handoff"
+    }
+  },
+  "next_role": "reviewer",
+  "next_step": "Независимая повторная приёмка HX081-REV-06 на точном SHA и проверка GitHub CI.",
+  "publication_authorized": false,
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T09:00:58Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-04T09:07:42Z",
+      "is_enabled": true
+    },
+    "restored": false,
+    "errors": []
+  }
+}

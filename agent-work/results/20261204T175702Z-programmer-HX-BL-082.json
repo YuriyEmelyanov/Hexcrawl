@@ -1,0 +1,56 @@
+{
+  "status": "checkpoint_awaiting_ci",
+  "summary": "Calendar corrections pass App generation-loader check, 36 VTT Node tests, 10 Chromium scenarios, both offline recovery paths, and compiled Worker date/time flow.",
+  "pr": 536,
+  "head_sha": "c74600a00d824cb0720469177c6409b9a6e8b873",
+  "base_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "evidence_ref": "agent-work/evidence/HX-BL-082/c74600a/ci-fixes.json",
+  "check_run": {
+    "id": 47392929736,
+    "name": "Check",
+    "status": "in_progress",
+    "conclusion": null,
+    "run_number": 706,
+    "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47392929736/jobs",
+    "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47392929736/logs",
+    "workflow_id": 363737317
+  },
+  "test_change_summary": {
+    "base_sha": "daeae2756a9762bf9748eff57c7566c4cf191344",
+    "head_sha": "c74600a00d824cb0720469177c6409b9a6e8b873",
+    "added": 0,
+    "removed": 0,
+    "modified": 4,
+    "suite": "Chromium VTT room preview",
+    "scenario": "The same player projection scenario verifies first, second and master views in Classic, Knave, Crows and Mythic. Calendar is an expected authorized field, while the exact field allowlist still protects other room fields.",
+    "reuse_or_new_reason": "Extend the existing parameterized role/visibility test. No duplicate browser case added.",
+    "count_source": "git diff of test/browser/vtt-room-preview.mjs and its four scenario entries",
+    "executed": 10,
+    "passed": 10,
+    "skipped": 0
+  },
+  "handoff_ref": "agent-work/handoffs/20261204T175702Z-programmer-HX-BL-082-reviewer.json",
+  "task_id": "HX-BL-082",
+  "role": "programmer",
+  "run_id": "20261204T175702Z-programmer-HX-BL-082",
+  "claim_ref": "agent-work/claims/20261204T175702Z-programmer-HX-BL-082.json",
+  "claim_generation": 2991,
+  "launch_started_at": "2026-12-04T17:31:48Z",
+  "started_at": "2026-12-04T17:57:02Z",
+  "completed_at": "2026-12-04T18:01:23Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T17:57:01Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T18:01:20Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

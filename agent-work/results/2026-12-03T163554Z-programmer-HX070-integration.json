@@ -1,0 +1,130 @@
+{
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "run_id": "2026-12-03T163554Z-programmer-HX070-integration",
+  "claim_ref": "agent-work/claims/2026-12-03T163554Z-programmer-HX070-integration.json",
+  "launch_started_at": "2026-12-03T16:35:54Z",
+  "started_at": "2026-12-03T17:05:03Z",
+  "completed_at": "2026-12-03T17:33:51Z",
+  "ownership_generation": 2304,
+  "role_selection_reason": "Точный Check c775f2c завершился успешно, свободный утверждённый этап — прямой вызов Classic на вынесенных правилах с PR №530.",
+  "status": "implementation_checkpoint",
+  "result_ref": "agent-work/results/2026-12-03T163554Z-programmer-HX070-integration.json",
+  "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+  "branch": "agent/hx070-classic-region-core-f1",
+  "pr": 529,
+  "integration_checkpoint": {
+    "head_sha": "b6edcd195b886574eff856a590f54b79563f209b",
+    "branch": "agent/hx070-native-classic-integration-c775-7689",
+    "tree_sha": "efdbb59a6909808eabf4bbfa183a3fcb11b7c11b",
+    "input_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+    "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb"
+  },
+  "handoff_ref": "agent-work/handoffs/2026-12-03T163554Z-programmer-HX070-integration-continue.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/b6edcd1/native-integration.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T17:05:03Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T17:33:51Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "delivered": "Рабочий прямой вызов Classic на Node.js 24. Получены совпадающие с редактором карты 5–6 миль и состояние RNG на последовательных ходах, включая побережье, урочище и атомарный отказ. Восстановлены метаданные моря и разделяемое заполнение метаданных POI.",
+  "test_change_summary": {
+    "base_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+    "head_sha": "b6edcd195b886574eff856a590f54b79563f209b",
+    "added": 3,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node --test test/classicRegionCommand.test.mjs",
+    "scenarios": [
+      "Первый прямой ход и атомарный отказ на занятой клетке",
+      "Два продолжения на старой карте с авторской заметкой и проверкой сохранения входа",
+      "Побережье и одинаковые идентификаторы/счётчики морей"
+    ],
+    "reuse_or_new_reason": "Существующие тесты обеспечивают контроль редактора и геометрии. Новый отдельный вход исполняется напрямую нативным Node, поэтому прежний набор не обнаруживал потерю реестра моря и авторских данных за пределами App.",
+    "count_source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/c775f2c20337f07f743a1e4138669656499270e6...b6edcd195b886574eff856a590f54b79563f209b"
+  },
+  "verification": {
+    "exact_pr_529": {
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47155790191",
+      "jobs": [
+        [
+          "check",
+          "success",
+          []
+        ],
+        [
+          "world-random",
+          "success",
+          []
+        ],
+        [
+          "browser",
+          "success",
+          []
+        ],
+        [
+          "engraved-map-comparison",
+          "skipped",
+          []
+        ]
+      ]
+    },
+    "native_node": "24.22.3 without App/React",
+    "typescript": "passed",
+    "production_build": "passed",
+    "targeted_node": {
+      "ran": 36,
+      "passed": 36
+    },
+    "per_editor_checkpoint": {
+      "cases": 19,
+      "matched": 19
+    },
+    "native_snapshot_chain": {
+      "cases": 20,
+      "matched": 20,
+      "successes": 19,
+      "expected_refusals": 1
+    },
+    "full_local_node": {
+      "status": "incomplete_with_failure",
+      "command": "npm run check",
+      "failed_file": "test/mapTransactions.test.mjs",
+      "detail": "Reported a file-level failure before final suite summary. Stopped the local invocation once bounded evidence was captured.",
+      "exit_code": 130
+    },
+    "candidate_browser": {
+      "status": "incomplete_with_failure",
+      "build_head_sha": "b6edcd195b886574eff856a590f54b79563f209b",
+      "first_attempt": "Missing Git provenance in archived checkout, corrected using a detached exact-tree worktree.",
+      "corrected_attempt": "Target crashed in one-mile.smoke.mjs",
+      "generation_smoke": "Target crashed in Mythic wait after the Classic section; Classic-only retry also reported Target crashed in addRegion.",
+      "baseline_same_local_runner": "c775f2c passed 19 actions in generation.smoke.mjs",
+      "cause": "unconfirmed"
+    },
+    "local_browser_and_node_processes_closed": true
+  },
+  "scope_limit": "Реальный клик Classic пока сравнивался с прямым вызовом. Общая привязка реального обработчика, проверка вручную добавленной точки и итоговый совместный CI остаются на следующем этапе. Масштаб 1 миля остаётся на стороне интерфейса.",
+  "approval_state": {
+    "implementation_authorized": true,
+    "review_ready": false,
+    "publication_authorized": false,
+    "published": false
+  },
+  "no_writing_processes_running": true,
+  "next_role": "programmer",
+  "next_step": "Разобрать сбой браузера и mapTransactions на b6edcd1 относительно c775f2c. Затем подключить общий набор правил к клику Classic и проверить на том же SHA два хода с ручной точкой, отказ, Undo/Redo и импорт. Передать независимому проверяющему после полного CI."
+}

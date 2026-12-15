@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-11-11T0838-programmer-PR496-canonical",
+  "task_id": "HX-BL-051",
+  "pr": 496,
+  "head_sha": "3aff650ca8a2c6c24989bcb97f0fefe346fabec7",
+  "tree_sha": "4274d71d2d38222c0cefa6f1ebd6640a40235487",
+  "status": "superseded_by_explicit_owner_A_plus_fill",
+  "current_role": "programmer",
+  "next_role": "programmer",
+  "next_step": "Реализовать C-FILL DTL-1.2 непосредственно в PR496: обычный генератор, одно действие заполняет выбранный12/24-гекс до полного покрытия; затем полный новыйSHA и независимая проверка всего496.",
+  "scope": "Только оставшаяся генерация пустой части выбранного отображаемого гекса1/12/24мили в текущем PR496. Остальные продуктовые задачи ждут завершения496.",
+  "input_evidence": [
+    "agent-work/evidence/PR496-owner-corrections-0838/reviewer/3aff650/independent-review.json",
+    "agent-work/evidence/PR496-owner-corrections-0838/checks.json",
+    "agent-work/evidence/PR496-owner-corrections-0838/remainder-scope.json",
+    "agent-work/specs/HX-BL-051-DETAIL1.md",
+    "agent-work/proposals/2026-11-11-HX-BL-051-GRID-Q01.json"
+  ],
+  "options": [
+    {
+      "id": "A",
+      "recommended": true,
+      "behavior": "Click selects legal existing source candidate at world position; normal region may extend outside displayed cell.",
+      "impact": "Small reuse adapter; existing water/road algorithms and region size unchanged.1mile is a view/anchor, not a promise of one-mile generated area."
+    },
+    {
+      "id": "B",
+      "behavior": "New result must stay within the selected display cell.",
+      "impact": "New spatial generation/boundary behavior, especially1mile; requires further geometry and water/road specification before implementation."
+    }
+  ],
+  "dependency": {
+    "id": "GRID-Q01",
+    "status": "resolved",
+    "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-fill-selected-cell.json"
+  },
+  "deliverable": "Проверяемые условия генерации по выбранной семантике: принятая часть/география/ID/RNG сохраняются, пустой доступный участок вызывает реальное действие, границы/ошибки явно заданы; затем actualUI и новый exactSHA review.",
+  "completion_criteria": [
+    "Владелец явно выбирает семантикуA/B либо задаёт иной предел; молчание не выбор.",
+    "Спецификация C03/G10 согласована с выбранной семантикой; новый объём сверх разрешённого не предполагается.",
+    "Программист доводит выбранный результат в496, сохраняет exactSHA checks и UI.",
+    "Независимый проверяющий принимает весь текущий496 на новом SHA; score_assessment1.2 до передачи на отдельное разрешение публикации."
+  ],
+  "already_complete": [
+    "GRID-C01/C02/C04/C05/C06/C07/C08 в проверенных границах",
+    "Текущая самостоятельная сохранностьG09, manual/measured geometry, history/import и CLASSIFY1 регрессии"
+  ],
+  "deferred_integration": {
+    "stage": "D",
+    "formats": [
+      12,
+      13
+    ],
+    "status": "not_in_current_standalone_package_unverified",
+    "reason": "Later explicit owner finish496-first, do not transplant502; preserve future literalTABLES1/PF2 requirement."
+  },
+  "authority_status": {
+    "task_start": "already_approved",
+    "A_or_B_choice": "resolved_A_plus_fill",
+    "publication": "not_authorized",
+    "other_product_work": "wait_for496"
+  },
+  "full_task_complete": false,
+  "release_ready": false,
+  "recorded_at": "2026-11-11T10:01:35.517Z",
+  "decision_aid_ref": "agent-work/evidence/GRID-Q01-analyst-1011/decision-aid.json",
+  "recommendation": {
+    "option_id": "A",
+    "strength": "recommended_not_approved",
+    "reason": [
+      "Смена1/6/12/24 уже определена как представление одной карты, а не изменение генерации.",
+      "Сохраняется действующий генератор6миль, его размер региона, водные/дорожные алгоритмы, RNG и уже принятая территория.",
+      "Ранее владелец отверг поштучное заполнение как основной режим и указал, что карта может создаваться сотнями гексов; это поддерживает отсутствие искусственного обрезания, но само по себе не является решением о выходе за границу."
+    ],
+    "owner_authority_required": true,
+    "approval_inferred": false
+  },
+  "user_example": {
+    "before": "На востоке выбранного12-мильного гекса видна пустая доступная часть; западная часть уже принята и не меняется.",
+    "option_A_after": "Один клик запускает обычную генерацию региона от мировой точки. Новый кандидат может пересечь границу выбранного12-мильного гекса и появится также в соседнем отображаемом гексе. Вода, дороги, размер региона и RNG работают как сейчас.",
+    "option_B_after": "Один клик создаёт результат только внутри выбранного12-мильного гекса. Для1мили результат также обязан обрезаться по одномильной границе. Нужно отдельно определить размер, обрезку рек/дорог и поведение у края.",
+    "unchanged_both": [
+      "Ранее принятая территория не изменяется.",
+      "Переключение масштаба само ничего не генерирует.",
+      "Новый результат сначала кандидат и требует существующего действия принятия."
+    ]
+  },
+  "updated_at": "2026-11-11T10:12:52.779Z",
+  "superseded_by": "agent-work/handoffs/2026-11-11T1357-PR496-C-FILL-programmer.json"
+}

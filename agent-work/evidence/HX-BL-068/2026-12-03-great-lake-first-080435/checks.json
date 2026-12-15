@@ -1,0 +1,101 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+  "base_sha": "c179eedb4d9856be020740c4c55377af599598da",
+  "dependency": {
+    "pr": 531,
+    "head_sha": "c179eedb4d9856be020740c4c55377af599598da",
+    "release_approval": false,
+    "reason": "Единый алгоритм размещения островной суши."
+  },
+  "source_blobs": [
+    [
+      "src/App.tsx",
+      "178f892d6655f4c7eb7d80096d9a91687940af7e"
+    ],
+    [
+      "test/regionGeneration.test.mjs",
+      "b323e9afb27c5f0207f64688bd9221fc7f3d76e3"
+    ]
+  ],
+  "checks": {
+    "node": "24.22.3",
+    "tsc": "passed",
+    "vite_build": "passed",
+    "node_focused": {
+      "executed": 68,
+      "passed": 68,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        "regionGeneration",
+        "riverEndpoints",
+        "generationDiagnostics"
+      ]
+    },
+    "browser_existing_generation": {
+      "status": "passed",
+      "clicks": 18,
+      "undo": true,
+      "reimport": true,
+      "recovery": true,
+      "coastal_regressions": true
+    },
+    "browser_first_lake": {
+      "desktop": "1360x1050",
+      "mobile": "390x844",
+      "seed": 7,
+      "profile": "great_lake",
+      "category": "locality",
+      "anchor": "0,0",
+      "fresh_water": 6,
+      "shore": 12,
+      "island": "1,0",
+      "png_bytes": 132418,
+      "undo_redo": "passed",
+      "json_import": "passed",
+      "reproducibility": "Desktop and mobile document contents match except UUID identities assigned to new VTT points through the existing identity allocator. Each document retains its identities after import, undo and redo."
+    },
+    "native_large_check": {
+      "seed": 8,
+      "category": "vast_land",
+      "fresh_water": 52,
+      "status": "passed"
+    },
+    "retained_negative_result": "Native trial on large seeds 7 and 42 rejected cyclic hydrology and kept the empty map. Продолжение с существующего гекса и слияние ещё не реализованы.",
+    "ci": {
+      "head_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+      "status": "in_progress",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47066798481",
+      "conclusion": null
+    }
+  },
+  "screenshots": {
+    "desktop": "agent-work/evidence/HX-BL-068/2026-12-03-great-lake-first-080435/desktop.webp",
+    "mobile": "agent-work/evidence/HX-BL-068/2026-12-03-great-lake-first-080435/mobile.webp",
+    "desktop_options": "agent-work/evidence/HX-BL-068/2026-12-03-great-lake-first-080435/desktop-options.webp",
+    "mobile_options": "agent-work/evidence/HX-BL-068/2026-12-03-great-lake-first-080435/mobile-options.webp"
+  },
+  "test_change_summary": {
+    "base_sha": "c179eedb4d9856be020740c4c55377af599598da",
+    "head_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node, regionGeneration",
+    "scenario": "Six wet hexes, one enclosed dry island, valid complete river network and exact undo/redo on the first Classic click.",
+    "reuse_or_new_reason": "Existing coast tests exercise marine growth from an imported coast. This tests the new first freshwater click through the existing generation harness.",
+    "count_source": "Diff against pinned parent + node runner"
+  },
+  "acceptance_covered": [
+    "GL-AC01 first turn",
+    "GL-AC04 lower bound and one upper-range point",
+    "GL-AC05 basic JSON and PNG"
+  ],
+  "remaining": [
+    "Продолжение существующей карты и корректное объединение озёр с сохранением ID, объектов и рек.",
+    "Полный контроль диапазонов, побережья и невозможных ходов.",
+    "Сведение зависимости №531 после независимой проверки и проверка итогового пакета."
+  ]
+}

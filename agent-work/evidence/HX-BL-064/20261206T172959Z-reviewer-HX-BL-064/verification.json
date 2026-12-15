@@ -1,0 +1,65 @@
+{
+  "task_id": "HX-BL-064",
+  "pr": 543,
+  "head_sha": "581ccd8bddebaf3cce0ad8dfac11d0f197d884c2",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_tree_sha": "cbb488de3acca258d896542677fdeed8869f9cdc",
+  "spec_ref": "agent-work/specs/HX-BL-064-adjacent-sea-identity-F1.md",
+  "workflow_run_id": 47673795643,
+  "required_checks": "check, browser, world-random passed",
+  "method": "Fresh exact-head worktree, production build, Chromium using normal map actions and JSON import/export, focused deterministic tests.",
+  "focus": "9/9 focused Node sea tests passed",
+  "browser": [
+    {
+      "case": "Classic actual growth click -2,3",
+      "verdict": "passed",
+      "choices": [
+        "tie → 7",
+        "reversed source rows → 7",
+        "№12 majority → 12",
+        "numeric tie 9 versus 10 → 9"
+      ],
+      "invariants": "Retain old membership, names and counter. Each growth round-trips through Undo/Redo."
+    },
+    {
+      "case": "Classic refresh and naming",
+      "verdict": "passed",
+      "notes": "RU/EN cards and search show separate seas; current export reload retains the complete map, RNG and counters."
+    },
+    {
+      "case": "Regenerate and delete",
+      "verdict": "passed",
+      "notes": "Each runs without dialogs, retains old names, and exact Undo/Redo restores map, RNG and counters."
+    },
+    {
+      "case": "Old and malformed saves",
+      "verdict": "passed",
+      "notes": "V2–v8 migrated historic connected water to a single ID without terrain changes. Four invalid v10 registries rejected atomically in Chromium. Focused suite tested v9."
+    },
+    {
+      "case": "Manual bridge joining historically separate oceans",
+      "verdict": "failed",
+      "finding": "SEA04-manual-bridge"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SEA04-manual-bridge",
+      "steps": [
+        "Открыть приложенный JSON в редакторе Classic.",
+        "Выбрать сухой гекс (3,1). В ручной правке поверхности выбрать «Море» и нажать «Готово»."
+      ],
+      "actual": "Гекс 3,1 сразу становится частью моря №12. Общая акватория №7/№12 соединяется с ранее отдельным морем №17, а этап ручного слияния не открывается. Все три записи остаются, правка уже в истории.",
+      "expected": "Для соединения прежде раздельных океанов использовать действующий выбор наследника и проверку потери имени по SEA02–SEA04. В данном примере участвуют восточное и дальнее море. Западное море №7 сохраняет свой состав и имя. До разрешения выбора карта и история прежние. Обычный прибрежный рост продолжает сохранять границы именованных морей.",
+      "evidence": [
+        "agent-work/evidence/HX-BL-064/20261206T172959Z-reviewer-HX-BL-064/manual-bridge-start.json",
+        "agent-work/evidence/HX-BL-064/20261206T172959Z-reviewer-HX-BL-064/manual-bridge-result.json",
+        "agent-work/evidence/HX-BL-064/20261206T172959Z-reviewer-HX-BL-064/manual-bridge-after.png"
+      ],
+      "source_ref": "docs/sea-names.md#устойчивые-имена-морей"
+    }
+  ],
+  "limitations": [
+    "Broader generated geography corpus was exercised by required GitHub jobs; targeted observations are not new L1 criteria."
+  ]
+}

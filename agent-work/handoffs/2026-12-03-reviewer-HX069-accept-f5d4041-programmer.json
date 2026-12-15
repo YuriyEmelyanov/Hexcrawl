@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage_id": "2026-12-03-reviewer-HX069-accept-f5d4041",
+  "state": "review_changes_requested",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+  "pr": 528,
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-069/review/f5d4041/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/README.md",
+  "latest_result_ref": "agent-work/results/2026-12-03-reviewer-HX069-accept-f5d4041.json",
+  "remaining_work": "Обязательный CI и повторная независимая приёмка.",
+  "next_role": "programmer",
+  "next_step": "Исправить RV10 у Эйкбю, сохранив внешнюю тропу и её порт при смене внутренней дороги; повторить F1-AC9 и RV07–RV09.",
+  "implementation_authorized": true,
+  "publication_authorized": false,
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47017332751",
+  "prior_result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-connected-water.json",
+  "checks": {
+    "run_id": 47017332751,
+    "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47017332751",
+    "conclusion": "success",
+    "completed_at": "2026-12-03T02:23:17Z",
+    "jobs": [
+      {
+        "id": 143949993614,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143949994043,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "id": 143949994052,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "id": 143949996094,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15678408622,
+        "name": "terrain-render-preview"
+      },
+      {
+        "id": 15678274157,
+        "name": "HX-BL-041-UI"
+      },
+      {
+        "id": 15676904358,
+        "name": "ONE-MILE1-UI"
+      },
+      {
+        "id": 15676549819,
+        "name": "HX-BL-024-UI"
+      },
+      {
+        "id": 15676419097,
+        "name": "HX-BL-078-production-https"
+      }
+    ]
+  },
+  "review_ready": false,
+  "release_authorized": false,
+  "review_evidence_ref": "agent-work/evidence/HX-BL-069/review/8037dbf/verification.json",
+  "review_findings": [
+    "RV07",
+    "RV08"
+  ],
+  "prior_verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/verification.json",
+  "resolved_review_findings": [
+    "RV07",
+    "RV08",
+    "RV09"
+  ],
+  "score_assessment": {
+    "version": "1.3-rc8",
+    "assessed_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "status": "insufficient_evidence",
+    "criteria": [
+      {
+        "criterion_id": "S02-C01",
+        "row_id": "SEED-07",
+        "level": "L1",
+        "grade_before": "unsupported",
+        "grade_after": "unsupported",
+        "points_before": 0,
+        "points_after": 0,
+        "max_points": 10,
+        "delta": 0
+      },
+      {
+        "criterion_id": "S03-C02",
+        "row_id": "RER-16",
+        "level": "L1",
+        "grade_before": "partial",
+        "grade_after": "partial",
+        "points_before": 1.2,
+        "points_after": 1.2,
+        "max_points": 2.4,
+        "delta": 0
+      }
+    ],
+    "method": "Chromium и Node. F1-AC1, AC6 подтверждены; RV10 блокирует F1-AC9.",
+    "evidence": [
+      "agent-work/evidence/HX-BL-069/review/f5d4041/verification.json",
+      "agent-work/evidence/HX-BL-069/review/f5d4041/rv10-eikby-browser-input.json",
+      "agent-work/evidence/HX-BL-069/review/f5d4041/README.md"
+    ],
+    "limitations": "Оценка опубликованной версии не менялась."
+  },
+  "supplementary_review_ref": "agent-work/evidence/HX-BL-069/review/8037dbf/rv09-supplement.json",
+  "required_scenarios": [
+    "F1-AC1–AC9",
+    "RV01–RV09",
+    "return to old room with HTTPS"
+  ],
+  "score_status": "review_pending",
+  "issues": [
+    {
+      "id": "RV10",
+      "severity": "high",
+      "criterion": "F1-R09 / F1-AC9",
+      "reproduce": "Импортировать приложенную карту Classic seed 6. Выбрать «Местность», «Материк», остальное «Авто». Добавить регион в 3,0 и нажать «Перегенерировать регион». У города есть внешняя именованная тропа road:1 от 1,0 до 2,0 и новое примыкание road:3 от 3,0 до 2,0.",
+      "observed": "Дважды на точной сборке Chromium: DETAIL1 incomplete_route_coverage в prepare_commit первой попытки. Прежний регион из 8 гексов, данные карты и потоки RNG сохранены. В экспортном сравнении исключены savedAt и вручную изменённый для кадра выбранный гекс.",
+      "expected": "Появляется совместимый вариант, внешняя дорога и её порт, имя, заметка и внешний участок города сохраняются. Внутреннее примыкание пересобирается либо перебирается новый вариант.",
+      "suspected_code": "src/detailGeography.ts:228–238 and 314–317; src/App.tsx:14684–14689",
+      "input_ref": "agent-work/evidence/HX-BL-069/review/f5d4041/rv10-eikby-browser-input.json",
+      "browser_runs": 2,
+      "debug": {
+        "kind": "programming-error",
+        "reason": "Error: DETAIL1 incomplete_route_coverage",
+        "result": "rolled-back",
+        "action": "regenerate",
+        "anchorHex": {
+          "q": 3,
+          "r": 0
+        },
+        "options": {
+          "mode": "classic",
+          "targetSize": 6,
+          "landType": "auto",
+          "biomeId": "auto",
+          "coastalPreference": "mainland"
+        },
+        "attempt": 1,
+        "tractAttempt": 0,
+        "stage": "prepare_commit",
+        "seaRecoveryAttempt": 0,
+        "reclaimedSeaKeys": [],
+        "random": {
+          "before": {
+            "generatorVersion": "regions-2026-10-24-rng.1",
+            "rngVersion": "mulberry32-v1",
+            "masterSeed": 6,
+            "streams": {
+              "geography": 2519766386,
+              "poi": 3599190435
+            }
+          },
+          "after": {
+            "generatorVersion": "regions-2026-10-24-rng.1",
+            "rngVersion": "mulberry32-v1",
+            "masterSeed": 6,
+            "streams": {
+              "geography": 2519766386,
+              "poi": 3599190435
+            }
+          }
+        },
+        "inputOptions": {
+          "sizeCategory": "locality",
+          "landType": "auto",
+          "biome": "auto",
+          "coastal": "mainland",
+          "mode": "classic"
+        },
+        "targetSize": 6,
+        "rejectionCounts": {},
+        "message": "Error: DETAIL1 incomplete_route_coverage",
+        "stack": "Error: DETAIL1 incomplete_route_coverage\n    at jr (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:315787)\n    at U2 (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:328858)\n    at Qv (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:325524)\n    at N_ (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:73:294134)\n    at tR (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:73:263916)\n    at my (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:74:6709)\n    at n8 (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:76:2035)\n    at http://127.0.0.1:45679/assets/index-NNnoGkWp.js:76:2101\n    at Sw (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:24283)\n    at Vf (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:42409)",
+        "algorithmVersion": "regions-2026-10-24-rng.1",
+        "maxAttempts": 30,
+        "warningCounts": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-extend-035540",
+  "status": "completed_static_contract_verification",
+  "started_at": "2026-12-03T03:56:45.621Z",
+  "completed_at": "2026-12-03T03:57:38.930Z",
+  "game_id": "AWN",
+  "operation_id": "AWN-obs-04",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "selection": {
+    "chosen": "AWN directed stocking and adjacent extension",
+    "why": "Первый незакрытый exact-current-SHA frontier после завершённого SI; снижает неопределённость высокоуровневого L1 workflow без изменения рейтинга.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Архивный источник остаётся заблокирован; курсор сохранён."
+      },
+      {
+        "task": "AWN ruin typing",
+        "not_chosen": "Следующий corpus component; extension workflow определяет сохранность всех последующих объектов."
+      }
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://ru.scribd.com/document/888183808/AshesWithoutNumber-FreeVersion-071025 — с. 143–144, 249",
+    "edition": "Ashes Without Number Free Edition, file 071025, EN",
+    "locator": "с. 143–144, 249",
+    "trigger_or_user_action": "Выбрать пустые гексы для направленного наполнения; при выходе за рамку добавить соседний участок, не меняя уже подготовленную карту.",
+    "inputs_and_units": {
+      "existing_footprint": "набор q/r и сохранённых объектов",
+      "selected_inside_hexes": "0..N адресов q/r",
+      "adjacent_anchor": "один candidate q/r",
+      "start_radius": "3–4 гекса, рекомендация источника",
+      "exploration_footprint": "6×6",
+      "known_destination_corridor": "ширина 3 гекса"
+    },
+    "constraints": [
+      "Существующий пустой гекс и новый участок — разные ветки.",
+      "Другая область не наполняется автоматически.",
+      "6×6 и ширина 3 — профиль подготовки, не общий максимальный размер."
+    ],
+    "exact_output": "Только выбранные внутренние адреса получают наполнение; новый соседний регион добавляется через выбранный candidate; прежние regions/POI/rivers/roads/names/notes сохраняются после save/reopen.",
+    "acceptance": [
+      {
+        "given": "Существующий пустой A и соседний candidate C; старая точка P, река и дорога.",
+        "when": "Наполнить A, добавить регион через C, нанести R и сохранить.",
+        "expected": "A/R добавлены; P, река, дорога и иная геометрия прежние; неподобранные гексы не заполнены."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "13292–13370, 13992–14110",
+      "finding": "addRegionToMap принимает выбранный candidate, строит соседний регион, добавляет его к [...regions] и коммитит полную карту с прежними rivers/roads/POI/toponyms/notes."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "14130–14201, 14852–14900",
+      "finding": "capture/transaction и rollback работают с полным MapSnapshot; неуспех возвращает backup."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "16973–17030",
+      "finding": "Import восстанавливает regions, candidates, rivers, roads, notes, POI, names и counters; frontier пересчитывается без подмены сохранённых адресов."
+    },
+    {
+      "ref": "src/manualPois.ts",
+      "sha": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "lines": "39–71, 80–149",
+      "finding": "Выбранные POI адресуемы и редактируются точечно; операция не запускает глобальное наполнение."
+    },
+    {
+      "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-awn-replay-114050.json",
+      "sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "finding": "Предыдущий runtime подтверждает внутреннюю правку и расширение с сохранением адресов; используется как supporting runtime, не как доказательство текущего SHA."
+    }
+  ],
+  "verdict": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "components": {
+      "manual_selected_stocking_inside_existing_footprint": "implemented",
+      "candidate_adjacent_region_extension": "implemented",
+      "append_preserves_existing_regions": "implemented",
+      "save_reopen_regions_pois_rivers_roads_names_notes": "implemented",
+      "automatic_start_radius_3_4_profile": "not_implemented",
+      "automatic_6x6_exploration_profile": "not_implemented",
+      "automatic_three_hex_corridor_profile": "not_implemented",
+      "limit_major_ruins_1_2": "not_implemented"
+    },
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "Ручной workflow направленного наполнения и расширения с сохранением старой карты поддержан на текущем коде. Игровые профили 3–4, 6×6, полоса шириной 3 и лимит 1–2 руин не реализованы и не должны выводиться из общего генератора.",
+    "recheck_trigger": "Опубликованный SHA с optional AWN preparation profile или runtime regression на текущем SHA после изменения map extension/serialization."
+  },
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}

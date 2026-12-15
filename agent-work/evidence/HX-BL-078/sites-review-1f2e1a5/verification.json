@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-29-reviewer-HX078-sites-1f2e1a5-0200",
+  "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
+  "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "draft_integration_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "parent_pr": 519,
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "recorded_at": "2026-11-28T23:02:37.689Z",
+  "verdict": "changes_requested",
+  "independent_static_review": {
+    "fresh_context": true,
+    "findings": [
+      "F521-SITES-SIGNIN-DRAFT-001",
+      "F521-SITES-MASTER-SETUP-002"
+    ],
+    "notes": [
+      "GitHub exact head tree equals synthetic integration tree",
+      "SQL migration unchanged",
+      "signed-in identity and room key provide separate checks for the master",
+      "current CI browser runs Node preview"
+    ]
+  },
+  "archive": {
+    "name": "HexCrawl-Sites-pilot-PR521.tar.gz",
+    "library_file_id": "libfile_fde3_f-89ae14186ba881919375a6f0ec3f40d9_3c7ce53bef508191bc31de4d3dfa12cc",
+    "library_version_id": null,
+    "sha256": "88dcd93e17e8e9066efaa766d77e23810342796e0f2b02d9db7ad6268dd2920d",
+    "bytes": 9698095,
+    "hosting_project_id_present": false,
+    "member_hashes": {
+      "dist/server/index.js": "e09f39ce29587dad9fa037c4fe8be1cdab80b7bed0fc1adf7d2b41fbad310bbb",
+      "dist/client/index.html": "87219929f99c94e1a3f77970eef12c3f67214295849b05443ad588a033ea7948",
+      "dist/.openai/drizzle/0001_vtt_pilot_rooms.sql": "1d0e83d01cd09e57ba9adb6ac37e84cdbfb1f8aa154876251ef6e4b3b02d0220"
+    },
+    "archive_sha_verified": true,
+    "member_hashes_verified": true
+  },
+  "ci": {
+    "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "checkout_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+    "tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46190345300",
+    "status": "success",
+    "checks": [
+      {
+        "name": "browser",
+        "id": 141119552812,
+        "conclusion": "success"
+      },
+      {
+        "name": "check",
+        "id": 141119552885,
+        "conclusion": "success"
+      },
+      {
+        "name": "world-random",
+        "id": 141119552894,
+        "conclusion": "success"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "id": 141119554008,
+        "conclusion": "skipped"
+      }
+    ],
+    "node": {
+      "executed": 460,
+      "passed": 460,
+      "skipped": 0,
+      "failed": 0
+    },
+    "browser_scope": "Legacy Node preview and HTTPS, not Sites infrastructure",
+    "checked_exact_checkout": true
+  },
+  "runtime": {
+    "status": "passed",
+    "fixture": "Classic seed 42",
+    "archiveWorker": true,
+    "archiveAssets": true,
+    "archiveD1Migration": true,
+    "unavailableUntilConfigured": true,
+    "signedOut401": true,
+    "nonMaster403": true,
+    "masterPage200": true,
+    "twoPlayerViewsMatch": true,
+    "positionBefore": "0,1",
+    "positionAfter": "0,0",
+    "sameMasterAfterWorkerRestart": true,
+    "sameInviteAfterWorkerRestart": true,
+    "oldInviteRevoked": true,
+    "newInviteRetainsPosition": true
+  },
+  "browser": {
+    "kind": "local mocked platform return",
+    "fixture": "Classic seed 44, cached room",
+    "auth_round_trip": {
+      "before": {
+        "rotated": true,
+        "seed": 44,
+        "visible_control": "Вернуть исходный поворот карты",
+        "screenshot": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/before-sign-in.jpg",
+        "sha256": "8228491e946ee1b5fa5bddbc3d503f7953079b17399a6a46e4411b1d5495aedf"
+      },
+      "after": {
+        "rotated": false,
+        "seed": 44,
+        "visible_status": "Game map restored.",
+        "screenshot": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/after-sign-in.jpg",
+        "sha256": "7d5dad27cc86d0fcad99e4b3638888cada82b15fa0f978de4d4830817f582ab1"
+      },
+      "real_platform_sign_in": false,
+      "result": "draft rotation lost"
+    },
+    "unconfigured_master": {
+      "prior_cache_restored": true,
+      "master_tab_path": "/master",
+      "master_response": "Room unavailable",
+      "editor_hint": false,
+      "result": "misclassified missing configuration"
+    }
+  },
+  "findings": [
+    {
+      "id": "F521-SITES-SIGNIN-DRAFT-001",
+      "status": "open",
+      "severity": "blocking",
+      "acceptance": [
+        "VTT-AC01",
+        "VTT-AC08"
+      ],
+      "code_refs": [
+        "src/App.tsx:16038",
+        "src/App.tsx:16071",
+        "src/App.tsx:16202",
+        "src/App.tsx:18563"
+      ],
+      "observation": "На Classic seed 44 повернуть уже открытую карту, нажать «Гекскроул» без активного входа и перейти по ссылке входа. После локальной имитации возврата на / редактор восстановил прежний снимок карты в исходной ориентации. Рабочая правка пропала.",
+      "expected": "После штатного возврата со входа остаются текущая рабочая карта, ориентация и выбранный стартовый гекс. На новой карте без старого снимка черновик должен пережить тот же переход.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/verification.json"
+    },
+    {
+      "id": "F521-SITES-MASTER-SETUP-002",
+      "status": "open",
+      "severity": "blocking",
+      "acceptance": [
+        "VTT-AC08"
+      ],
+      "code_refs": [
+        "scripts/vtt-sites/worker.mjs:53",
+        "scripts/vtt-sites/worker.mjs:92",
+        "scripts/vtt-sites/worker.mjs:185",
+        "src/App.tsx:16058"
+      ],
+      "observation": "При незаданном ID мастера и наличии кэша комнаты кнопка «Гекскроул» отправляет пользователя во вкладку /master с JSON Room unavailable. В редакторе сообщение о причине не появляется.",
+      "expected": "Неполная конфигурация остаётся в редакторе и объясняет пользователю, почему комната недоступна. Путь к подтверждённому локальному снимку при действительно отсутствующей комнате продолжает работать.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-1f2e1a5/verification.json"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+    "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": [],
+    "scenario_risk": "Сохранность текущей карты в браузере между переходом ко входу и возвратом; штатная обработка настройки мастера.",
+    "reuse_or_new_reason": "Сверены существующие CI и архивный D1-сценарий. Дополнительные проверки браузера с локальным возвратом выполнены временно.",
+    "count_source": "git diff --name-status 8309bd7 1f2e1a5"
+  },
+  "limitations": [
+    "Фактический вход через платформу, привязки DB/ASSETS на размещённом сайте и гостевая аудитория требуют отдельной проверки целевого закрытого проекта. Локальное перенаправление воспроизводит навигацию без входа в реальный аккаунт. Для проверки разграничения локального кэша использовать раздельные профили, поскольку общий кэш существовал до этого изменения и разделение по учётным записям пока не подтверждено."
+  ]
+}

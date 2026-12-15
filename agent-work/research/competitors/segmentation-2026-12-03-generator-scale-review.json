@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-segmentation-generator-scale-062538",
+  "status": "completed_review_of_eight_scale_labels",
+  "checked_at": "2026-12-03T06:45:45Z",
+  "segmentation_ref": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+  "initial_blob": "21a10bef2f9d5765a74bc91c7b2c316fc83a1d83",
+  "unchanged_registry_blob": "b91c704658185aab97a97f4106d24e4a36745e52",
+  "checked": 8,
+  "rows": [
+    {
+      "id": "hexal",
+      "before": "Указана в реестре, масштаб генерации требует проверки",
+      "after": "Да, региональная гекс-карта",
+      "operation": "Задать плотность, таблицы и seed; сгенерировать рельеф, встречи и ориентиры по гексам рабочего поля.",
+      "sources": [
+        "https://hexal.online/"
+      ],
+      "limitation": "Генерация рельефа по полю подтверждена. Документация не обещает автоматическое построение речных и дорожных сетей."
+    },
+    {
+      "id": "infinite-atlas-mntronslien",
+      "before": "Указана в реестре, масштаб генерации требует проверки",
+      "after": "Да, региональная гекс-карта",
+      "operation": "В выделенных гексах сгенерировать/перебросить биомы и рельеф. Встроенный пример имеет физический шаг 6 миль.",
+      "sources": [
+        "http://atlas.direwolf.uk/#demo",
+        "agent-work/research/runs/2026-12-02-reddit-worldbuilding-resume-215503.json"
+      ],
+      "limitation": "Переиспользованы первичная HTML-проверка и авторское демо от 02.12. Сайт не открылся при новом поисковом чтении."
+    },
+    {
+      "id": "mb-realm-maker-mmacphail",
+      "before": "Указана в реестре, масштаб генерации требует проверки",
+      "after": "Да, региональная гекс-карта",
+      "operation": "Создать регион Mythic Bastionland 12×12 выбранным алгоритмом распределения местности и править кистью.",
+      "sources": [
+        "https://mmacphail.itch.io/mythic-bastionland-realm-maker",
+        "https://github.com/mmacphail/mythic-bastionland-realm-generator"
+      ],
+      "limitation": "Редактор и генерация подтверждены страницей автора."
+    },
+    {
+      "id": "nevirr-simplemap",
+      "before": "Указана в реестре, масштаб генерации требует проверки",
+      "after": "Указана в реестре, масштаб генерации требует проверки",
+      "operation": "Сохранённый пример и пост подтверждают работу кистью на 50×30 гексах.",
+      "sources": [
+        "https://www.reddit.com/r/mapmaking/comments/1rnar1f/"
+      ],
+      "limitation": "Автоматическая генерация региональной карты не подтверждена. При новом запросе сайт вернул таймаут. Не делать вывод об отсутствии."
+    },
+    {
+      "id": "ryanbarrett-hex-crawler",
+      "before": "Указана в реестре, масштаб генерации требует проверки",
+      "after": "Да, региональная гекс-карта",
+      "operation": "Сгенерировать карту 12×12 из seed, задать плотность кластеров или достраивать соседние гексы при исследовании.",
+      "sources": [
+        "https://github.com/ryanbarrett/hex-crawler/blob/73a3897051fd7aae32f0c35f02bdefc85ba2c68a/README.md"
+      ],
+      "limitation": "Документация проекта подтверждает полную сетку и достраивание."
+    },
+    {
+      "id": "sofamr-shadowdark-hexmap-generator",
+      "before": "Указана в реестре, масштаб генерации требует проверки",
+      "after": "Только содержимое или отдельные гексы",
+      "operation": "Ввести число гексов и получить последовательность пронумерованных элементов с рельефом, опасностью и POI.",
+      "sources": [
+        "https://github.com/sofamr/Shadowdark-Hexmap-Generator/blob/HEAD/script.js"
+      ],
+      "limitation": "generateMap() использует порядковый номер и предыдущий элемент. Координат, географической топологии и закреплённого положения в объекте карты этот путь не задаёт."
+    },
+    {
+      "id": "trickyturtle-hexcrawl-builder",
+      "before": "Указана в реестре, масштаб генерации требует проверки",
+      "after": "Да, региональная гекс-карта",
+      "operation": "Рассчитать ширину и высоту, создать координатную гекс-сетку, распределить сушу, берега, океан и биомы с учётом формы региона.",
+      "sources": [
+        "https://github.com/trickyturtle/hexcrawl_builder/blob/e14a0360a6523d08435125ddac7ec97275f8685f/src/engine/generator/terrainGenerator.js"
+      ],
+      "limitation": "Код generateHexes(), строки 348–365, создаёт поле с координатами."
+    },
+    {
+      "id": "world-map-maker-tools-rpg",
+      "before": "Указана в реестре, масштаб генерации требует проверки",
+      "after": "Да, региональная гекс-карта",
+      "operation": "Выбрать гексагональную доску, размер, сид и форму суши, затем сгенерировать рельеф и поправить его вручную.",
+      "sources": [
+        "https://tools.roleplaying.jp/tools/world_map_maker/",
+        "https://tools.roleplaying.jp/tools/world_map_maker/sample_en.json"
+      ],
+      "limitation": "Редактор на японском. Авторский пример 42×29 с масштабом подтверждает региональный сценарий. Сам исходный seed для примера не установлен."
+    }
+  ],
+  "native_regional_or_hex_growth_before": 107,
+  "native_regional_or_hex_growth_after": 113,
+  "remaining_unknown": [
+    "nevirr-simplemap"
+  ],
+  "classification_caveat": "Automatic generation of terrain over a regional hex grid is sufficient for this label. It does not imply generation of roads, rivers, settlements or a full sandbox. Network and editing columns are unchanged. For Shadowdark this is a format-of-generation clarification, not a removal from the digital registry."
+}

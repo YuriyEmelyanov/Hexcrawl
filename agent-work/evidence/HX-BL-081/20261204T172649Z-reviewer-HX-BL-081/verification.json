@@ -1,0 +1,178 @@
+{
+  "head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "tree_sha": "a09688ed3cce3189c6b97038a46281e67496eddb",
+  "target": "POS-AC04-RV1",
+  "map": "test/fixtures/classic-six-regions-seed42.json",
+  "github_check": {
+    "run_id": 47384224420,
+    "jobs": [
+      {
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "id": 145220153065
+      },
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "id": 145220153505
+      },
+      {
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "id": 145220153607
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped",
+        "id": 145220155911
+      }
+    ]
+  },
+  "node": {
+    "command": "node --test test/vttPartyPlacement.test.mjs test/vttRoutes.test.mjs test/vttMasterBackup.test.mjs test/vttSitesSnapshot.test.mjs",
+    "executed": 30,
+    "passed": 30,
+    "skipped": 0
+  },
+  "chromium": {
+    "environments": [
+      "Editor Preview",
+      "Compiled Sites Worker against SQLite with actual D1 migrations"
+    ],
+    "new_room_unplaced": true,
+    "land_start_for_both_guests": true,
+    "guest_cannot_place_or_relocate": true,
+    "blocked_candidate_start": true,
+    "route_pending_kept_on_cancel": true,
+    "stale_relocation_rejected": true,
+    "missing_relocation_rejected": true,
+    "visibility_action": "Immediately after the route confirmation, hide hex 4,-2 while both guest state requests are held",
+    "observed": {
+      "master": [
+        "0,1",
+        "1,1",
+        "1,0"
+      ],
+      "guest_desktop": [
+        "0,1",
+        "1,1",
+        "1,0"
+      ],
+      "guest_phone_reduced_motion": [
+        "0,1",
+        "1,1",
+        "1,0"
+      ],
+      "hidden_hex_absent": true
+    },
+    "diagnostic_script_sha256": "551fa70cae21f208460b21f36fde3379df3325d2fe2cb9c06d65fb1b66beb8ca"
+  },
+  "revised_test_review": "The room-level test covers replay authorization at the projection boundary after delayed poll. The stream test covers a permission revision crossing async preparation. Existing invitation invalidation case remains sensitive and adapts to the same interface. The two additions protect different failure windows.",
+  "previous_full_consensus_evidence": "agent-work/evidence/HX-BL-081/20261204T170231Z-reviewer-HX-BL-081/verification.json",
+  "inherited_criteria": "No changes outside server replay and room revision coordination. Use earlier UI and backup checks for unchanged portions, cross-check head against full Check.",
+  "observed_at": "2026-12-04T17:29:07Z",
+  "task_id": "HX-BL-081",
+  "pr": 533,
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "review_status": "accepted_exact_sha",
+  "independent": {
+    "agent": "pos_f2_final_c38c",
+    "exact_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+    "detached_archive_verified": true,
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "preview_and_compiled_worker_with_d1_migrations": "passed",
+    "test_party_placement": {
+      "executed": 8,
+      "passed": 8
+    },
+    "clients": 2,
+    "frames": [
+      "0,1",
+      "1,1",
+      "1,0"
+    ],
+    "revision": 11,
+    "visibility_mode": "remembered",
+    "authorization_order": "Hide hex and POI; close name and save-backed description; reveal another hex and POI name before either guest polls",
+    "raw_frame_projection": "No closed values or internal permission keys",
+    "mutation_denied": [
+      "guest confirmation",
+      "guest visibility change",
+      "guest POI field permission change"
+    ],
+    "normal_single_step": "0,0 for both guests",
+    "rotated_invite": "Active stream stops after first frame and replacement invite retains the settled room",
+    "diagnostic_command": "npm run build:vtt-sites && node independent-playback.mjs",
+    "diagnostic_type": "Temporary independent reviewer diagnostic; 2 transports, not permanent test changes",
+    "verdict": "passed"
+  },
+  "closed_findings": [
+    {
+      "id": "POS-AC04-RV1",
+      "status": "verified_fixed"
+    }
+  ],
+  "remaining_findings": [],
+  "evidence_previous_worker": {
+    "proofs": [
+      {
+        "samples": [
+          "0,1",
+          "1,1",
+          "1,0"
+        ],
+        "active": [
+          "0s"
+        ]
+      },
+      {
+        "samples": [
+          "0,1",
+          "1,1",
+          "1,0"
+        ],
+        "active": [
+          "0.26s, 0.26s"
+        ]
+      },
+      {
+        "samples": [
+          "0,1",
+          "1,1",
+          "1,0"
+        ],
+        "active": [
+          "0s"
+        ]
+      }
+    ],
+    "views": [
+      1,
+      1
+    ],
+    "position": {
+      "q": 1,
+      "r": 0
+    }
+  },
+  "score_assessment_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/score-assessment.json",
+  "private_acceptance": "awaiting exact head on same stand",
+  "release_authorized": false,
+  "test_change_summary": {
+    "base_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+    "head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node vttPartyPlacement",
+    "scenario": "Отложенный опрос после ручного скрытия, закрытия полей POI и смены ревизии во время отправки; отзыв приглашения сохраняет прежнее поведение.",
+    "reuse_or_new_reason": "Подтверждённый сбой связан с новым контрактом непрерывности. Существующая проверка отзыва приглашения переиспользована.",
+    "count_source": "git diff 8ddce8c..c38c65d, две новые test() и адаптация одного test() к проекции с контролем ревизии.",
+    "review_conclusion": "The room-level test covers replay authorization at the projection boundary after delayed poll. The stream test covers a permission revision crossing async preparation. Existing invitation invalidation case remains sensitive and adapts to the same interface. The two additions protect different failure windows."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "task_id": "HX-BL-075",
+  "role": "business_analyst",
+  "stage_id": "RER-08-RESERVE",
+  "stage": "Резерв. Переброс части содержимого поселения с сохранением роли и места",
+  "run_id": "2026-12-03-analyst-reserve-HX075-settlement-content-070330",
+  "reserve": true,
+  "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "branch": "agent-operations",
+  "base_sha": "a6b0e41ac206e134870d136ee14be945eaa46bcf",
+  "generation": 1857,
+  "started_at": "2026-12-03T07:11:03.331Z",
+  "acquired_at": "2026-12-03T07:11:03.331Z",
+  "heartbeat_at": "2026-12-03T07:11:03.331Z",
+  "dispatch_started_at": "2026-12-03T07:03:30Z",
+  "claim_ref": "agent-work/claims/2026-12-03-analyst-reserve-HX075-settlement-content-070330.json",
+  "status": "reserve_draft_updated",
+  "execution_running": true,
+  "completed_at": "2026-12-03T07:12:26.433Z",
+  "draft_ref": "agent-work/specs/HX-BL-075-reserve-draft.md",
+  "section": "R6 · RER-08",
+  "result": "Подготовил отдельный сценарий переброса части содержимого поселения, четыре проверки сохранности и две развилки. Реальный JSON Classic v10 даёт контроль Дирксбурга, двух дорог и моста. Положительная карта с группами относится к будущему согласованному этапу.",
+  "basis": {
+    "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "fixture_sha": "6b1aed51aedbe33a56771fb86f92b51424d6fb17",
+    "criterion_ref": "agent-work/score/rules/S03-C02.md",
+    "criterion": "RER-08"
+  },
+  "selection_reason": "Программист занят HX-BL-064, штатный аналитический этап HX-BL-079 завершён. RER-08 независим от открытых развилок о названии.",
+  "next": {
+    "task_id": "HX-BL-075",
+    "role": "owner",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX075-point-name-reroll-D1-owner.json",
+    "step": "Сохранён отдельный контроль RER-08 в резерве. Штатная передача RER-NAME-Q01–04 остаётся открытой."
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T07:10:24.553Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T07:12:25.086Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}

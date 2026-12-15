@@ -1,0 +1,148 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1700",
+  "status": "ready_for_approved_fix",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "head_sha": "c1784f9838a03d16ab9ed4f798daf630e8b97057",
+  "tree_sha": "6e20107be9121850d5517d03e15597e9055cd582",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1700.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1700-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/score-assessment.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/resumed-selected-game.jpg",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46427993897",
+  "next_role": "programmer",
+  "next_step": "Программисту исправить F522-F11-010/012 одним пакетом: повтор после 503 с ещё не активированным резервом должен находить ту же действующую игру, что новая вкладка; истёкший первый резерв сохраняет загруженную карту; повтор соединения после сбоя не создаёт ещё одну комнату. На новом SHA повторить эти три случая и предыдущие три воспроизведения.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T14:02:00.109Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T14:06:45.627Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "release_authorized": false,
+  "source_role": "reviewer",
+  "authorization": "approved_existing_HX078_F11_restoration",
+  "findings": [
+    {
+      "id": "F522-F11-010",
+      "severity": "P2",
+      "status": "partially_verified_open",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08"
+      ],
+      "location": "src/App.tsx:16135–16183",
+      "title": "Повтор в прежней вкладке выбирает устаревшую игру при неактивированном резерве",
+      "steps": [
+        "Оставить подтверждённую старую игру A и действующую B с неподтверждённым редактором запуском. Начать резерв C, не активируя его.",
+        "Открыть редактор при временном 503, снять сбой проверки и повторить вход до истечения C.",
+        "Сравнить с новой вкладкой того же профиля."
+      ],
+      "expected": "Оба входа выбирают B и тот же ход 0,0 без создания комнаты.",
+      "actual": {
+        "case": "same-tab retry during a still-inactive newer reservation",
+        "retryOpenedActiveRoom": false,
+        "retryOpenedOldRoom": true,
+        "retryPosition": "0,1",
+        "freshControlOpenedActiveRoom": true,
+        "freshPosition": "0,0",
+        "activeRooms": 2
+      },
+      "comparison": {
+        "parent": {
+          "case": "same-tab retry during a still-inactive newer reservation",
+          "retryOpenedActiveRoom": false,
+          "retryOpenedOldRoom": true,
+          "retryPosition": "0,1",
+          "freshControlOpenedActiveRoom": true,
+          "freshPosition": "0,0",
+          "activeRooms": 2
+        },
+        "integrated": {
+          "case": "same-tab retry during a still-inactive newer reservation",
+          "retryOpenedActiveRoom": false,
+          "retryOpenedOldRoom": true,
+          "retryPosition": "0,1",
+          "freshControlOpenedActiveRoom": true,
+          "freshPosition": "0,0",
+          "activeRooms": 2
+        },
+        "classification": "preexisting_and_reproduced_on_both_shas"
+      },
+      "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/pending-after-503.mjs"
+    },
+    {
+      "id": "F522-F11-012",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08"
+      ],
+      "title": "Истёкший резерв теряет карту и может породить лишнюю комнату при повторе",
+      "cases": [
+        {
+          "variant": "Первый резерв",
+          "location": "src/App.tsx:16084–16097,16480–16498",
+          "steps": [
+            "Загрузить реальную карту, начать первую игру и прервать активацию временным 503.",
+            "Закрыть вкладки, дождаться истечения резерва и открыть свежий редактор в том же профиле."
+          ],
+          "expected": "Загруженная карта остаётся доступной для продолжения.",
+          "actual": {
+            "case": "first inactive reservation expired before reopening a new tab",
+            "mapRetained": false,
+            "canContinue": false
+          },
+          "parent": {
+            "case": "first inactive reservation expired before reopening a new tab",
+            "mapRetained": true,
+            "canContinue": true
+          },
+          "classification": "regression_exact_sha",
+          "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/fresh-expired-first-room.mjs"
+        },
+        {
+          "variant": "Резерв на другой карте и повтор после второй ошибки сервиса",
+          "location": "src/App.tsx:16140–16179,16265–16271",
+          "steps": [
+            "Есть одна активная игра A. На другой карте создать резерв B, прервать активацию. Свежий редактор открывается с 503.",
+            "Дать B истечь, вернуть HEAD. При проверке запасного подключения один раз вернуть 503 на POST и повторить обычный вход."
+          ],
+          "expected": "Редактор сохраняет намерение продолжить A; число комнат равно одному.",
+          "actual": {
+            "case": "expired different-map reservation then temporary fallback POST failure",
+            "newInvitation": true,
+            "position": "-3,5",
+            "activeRooms": 2
+          },
+          "classification": "confirmed_on_exact_sha",
+          "witness": "agent-work/evidence/HX-BL-078/f11-review-c1784f9/different-map-retry.mjs"
+        }
+      ],
+      "test_environment": "Истечение ускорено только в локальной D1 fixture, в одной неактивированной записи."
+    }
+  ],
+  "acceptance": [
+    "Сопоставить обычный повтор после 503 и свежий редактор при действующем неактивированном резерве.",
+    "Сохранить карту после истечения первого резерва и проверить обычный старт после открытия новой вкладки.",
+    "После 503 на проверке запасного подключения повтор сохраняет правильную игру, приглашение и число комнат.",
+    "Перепроверить прежние три воспроизведения, включая сохранение карты и кнопки повтора в исходной вкладке."
+  ]
+}

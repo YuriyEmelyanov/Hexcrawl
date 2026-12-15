@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "from": "reviewer",
+  "to": "programmer",
+  "next_role": "programmer",
+  "status": "changes_requested",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+  "result_ref": "agent-work/results/20261212T082506Z-reviewer-HX-BL-091.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T082506Z-reviewer-HX-BL-091/verification.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261212T080446Z-programmer-HX-BL-091-reviewer.json",
+  "release_authorized": false,
+  "next_step": "Исправить HX091-R3-01 по ROUTE-R09/AC07 в существующем PR #550. При аварийном импорте старого файла использовать более свежий подтверждённый кэш той же комнаты при проверяемой совместимости. Прогнать регрессию и Check на новом SHA, затем вернуть на независимую приёмку.",
+  "pr": {
+    "number": 550,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+    "draft": true
+  },
+  "check": {
+    "id": 48950362559,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48950362559",
+    "conclusion": "success"
+  },
+  "tree_sha": "41fc5e9e1f0889f921f3b31a4e77b4230fe0b5f5",
+  "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.acceptance.json",
+  "findings": [
+    {
+      "id": "HX091-R3-01",
+      "severity": "release_blocking",
+      "requirements": [
+        "ROUTE-R09",
+        "ROUTE-AC07"
+      ],
+      "input": "Untouched private JSON from published base at revision 1 with no route layer, valid newer cache from the same existing master room at revision 3. The live room is unavailable.",
+      "expected": "Restore confirmed position 0/0 and the movement with its original ID from the newer compatible same-room cache.",
+      "actual": "File plus cache restores 0/1 and an empty journal with the partial-history notice. Cache-only control restores 0/0 with its original movement ID.",
+      "criterion": "For legitimate legacy exports prefer the newer compatible snapshot from an independently established same room. Preserve intentional legacy-only recovery, reject proofs from unrelated or unconfirmed lineages, and keep a new invitation on actual room loss.",
+      "sources": [
+        "src/vttRouteRecovery.ts:26-32",
+        "src/App.tsx:13621-13626"
+      ]
+    }
+  ],
+  "original_review_ref": "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/verification.json",
+  "validation_limits": "Старый файл без нового кэша и валидные актуальные копии показали штатные результаты. Полный нативный комбинированный набор остаётся открытым."
+}

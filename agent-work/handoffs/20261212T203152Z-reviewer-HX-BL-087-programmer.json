@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-087",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "created_at": "2026-12-12T20:40:50Z",
+  "run_id": "20261212T203152Z-reviewer-HX-BL-087",
+  "branch": "feature/hx-bl-087-campaign-inventory",
+  "head_sha": "e592b96a0ff1e3a5c1a3e04f32da691614ac5e85",
+  "tree_sha": "fae802227d90bef0694bb1db570b801eb81e6212",
+  "base_sha": "b9609ce5a5305b2fd50fe14f2e3304e1c2530015",
+  "pr_number": 552,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/552",
+  "check_run_id": 49021058965,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49021058965",
+  "merge_sha": "75821208cbc9565a302385a395ddae6f71a80320",
+  "spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.acceptance.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261212T200315Z-programmer-HX-BL-087-reviewer.json",
+  "result_ref": "agent-work/results/20261212T203152Z-reviewer-HX-BL-087.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T203152Z-reviewer-HX-BL-087/verification.md",
+  "next_step": "В PR #552 исправить подтверждение списания при потере ответа. Воспроизвести на последней порции: автоматически подтвердить исходную операцию или разрешить повтор с тем же ID, без повторного списания. Запустить Check и передать обновлённый SHA на независимую проверку.",
+  "status": "ready",
+  "release_authorized": false,
+  "independent_agent": "stock087_independent",
+  "review_verdict": "changes_requested",
+  "blocking_acceptance_ids": [
+    "STOCK-AC03"
+  ],
+  "score_assessment_ref": "agent-work/evidence/HX-BL-087/20261212T203152Z-reviewer-HX-BL-087/score-assessment.json",
+  "regression_acceptance": "Отбросить первый ответ 200 на расход последней единицы. В интерфейсе подтверждён результат или можно повторить с идентичным ID. Остаток 0, одна операция, сообщение об ошибке исчезает. Не нарушить актуальные права или конкурентный расход."
+}

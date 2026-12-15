@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-region-004-044904",
+  "status": "completed",
+  "stage": "AWN-REGION-L1-004 bounded evidence audit",
+  "started_at": "2026-12-03T04:49:04.011Z",
+  "completed_at": "2026-12-03T04:51:10.243Z",
+  "branch": "agent-operations",
+  "selection": {
+    "chosen": "Resolve saved AWN-REGION-L1-004 after Reddit archive inconsistency persisted.",
+    "alternatives": [
+      {
+        "task": "Retry same r/DnD source",
+        "reason": "Contract says choose another permitted slice when the same blocker persists."
+      },
+      {
+        "task": "PF1-UC-003-L1",
+        "reason": "AWN-REGION-L1-004 was the saved top20 continuation pointer and could be closed with existing source packet plus exact code."
+      }
+    ]
+  },
+  "result": {
+    "operation_status": "partial",
+    "master_pre_session_allowlist_export": "not_implemented",
+    "portable_guest_projection_archive": "implemented",
+    "live_visibility_layer": "L2",
+    "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b"
+  },
+  "saved_results": [
+    "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-region-004-044904.json",
+    "agent-work/research/top20-l1/handoffs/2026-12-03-top20-l1-awn-region-004-044904.json",
+    "agent-work/research/runs/2026-12-03-top20-l1-awn-region-004-044904.json"
+  ],
+  "impact": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "product_changed": false
+  },
+  "exact_continuation": "Use fresh top20 state; do not repeat AWN-REGION-L1-004 unless product SHA changes. Reddit remains at r/DnD after=1795092862.",
+  "needs_owner_action": false
+}

@@ -1,0 +1,38 @@
+{
+  "pr": 540,
+  "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+  "previous_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+  "tree_sha": "2aa2993d20446670f70220cd982b7f41d7be6c60",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "scope": "F1.2",
+  "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47691465939",
+  "tests": {
+    "required_github": "success",
+    "node_transport": "6/6 independently passed",
+    "worker_sqlite": {
+      "old_head_repro": "explicit +25s acknowledgement retained +120s deadline; event purged before expected",
+      "exact_head": "explicit +25s acknowledgement persisted +145s deadline, passive read and message reused lease. No room requests during scheduled sweep. Record persisted at +120s and +144.999s; removed at +145s",
+      "concurrency": "new tab survived stale leave and concurrent sweep; isolated room, guest and GM messages, profiles and last explicit departure passed",
+      "script_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/worker-acceptance.mjs"
+    },
+    "browser_inline_390": "same authenticated tab renewed while inline map editing, no leave request",
+    "browser_script_ref": "agent-work/evidence/HX-BL-079/20261206T202720Z-reviewer-HX-BL-079/inline-editor-presence.mjs",
+    "build": "Prior exact programmer build passed; independent duplicate resource-killed and full duplicate stopped after matching GitHub checks."
+  },
+  "stand_metadata": {
+    "live_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "latest": 37,
+    "access": "custom",
+    "linked_scheduler_count": 0,
+    "checked_at": "2026-12-06T20:28:06Z"
+  },
+  "hosted_release_gate": {
+    "status": "unverified",
+    "condition": "Use an authorized candidate host that actually invokes the scheduled Worker independently of room visits. After silent mobile departure, inspect the working VTT rows without polling the room.",
+    "stand_live_version": 37,
+    "stand_current_package_pr": 543,
+    "stand_automation_count": 0,
+    "stand_waiting_owner": true
+  },
+  "verdict": "accepted_code_scope_hosted_release_gate_pending"
+}

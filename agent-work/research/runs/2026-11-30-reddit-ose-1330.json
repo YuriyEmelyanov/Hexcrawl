@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-ose-1330",
+  "status": "completed_all_accessible_ose_period",
+  "source_sha": "4bfe330a4ffb6b24feccea3fa6d6d3e3c472a331",
+  "started_from_sha": "ded17ceb67a94b73a1dd09a95a8a6b3643dc0d18",
+  "started_at": "2026-11-30T10:31:16.647Z",
+  "recorded_at": "2026-11-30T10:37:54.547Z",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-ose-1330.json",
+  "selected_task": "Закончить годовой срез r/OSE по созданию и наполнению региональных гекс-карт НРИ.",
+  "selection_basis": "r/OSE следует после завершённого r/WWN в checkpoint. r/Mausritter следующий. Формализация L1 топ-20 ниже по действующему приоритету.",
+  "stage": "Годовой архив, два поисковых прохода, атрибуция инструмента и дедупликация.",
+  "last_successful_step": "Получены все окна доступного архива, пересчитаны год и месяцы с диапазонами мест.",
+  "stop_reason": "Годовой срез доступного архива закрыт.",
+  "counts": {
+    "posts": 552,
+    "comments": 3213,
+    "search_candidates": 265,
+    "evidence_rows": 22
+  },
+  "observations": {
+    "confirmed": [
+      {
+        "id": "1qma973",
+        "author": "Big_Atmosphere_109",
+        "tool": "worldographer",
+        "action": "campaign_preparation"
+      }
+    ],
+    "new_registry_entries": [],
+    "registry_size": 278,
+    "annual_before": [
+      {
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "baseline_place": "1",
+        "baseline_authors": 42,
+        "added": 6,
+        "total": 48,
+        "preparation_cases_expansion": 5,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 1,
+        "expanded_place": "1"
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "baseline_place": "19–29",
+        "baseline_authors": 2,
+        "added": 0,
+        "total": 2,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "24–31"
+      }
+    ],
+    "annual_after": [
+      {
+        "tool_id": "worldographer",
+        "tool": "Worldographer",
+        "baseline_place": "1",
+        "baseline_authors": 42,
+        "added": 7,
+        "total": 49,
+        "preparation_cases_expansion": 6,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 1,
+        "expanded_place": "1"
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "baseline_place": "19–29",
+        "baseline_authors": 2,
+        "added": 0,
+        "total": 2,
+        "preparation_cases_expansion": 0,
+        "played_cases_expansion": 0,
+        "trial_cases_expansion": 0,
+        "expanded_place": "24–31"
+      }
+    ],
+    "january_worldographer": {
+      "period_utc": "2026-01",
+      "tool_id": "worldographer",
+      "tool": "Worldographer",
+      "baseline_place": "2–3",
+      "baseline_authors": 3,
+      "added": 2,
+      "total": 5,
+      "preparation_cases_expansion": 2,
+      "played_cases_expansion": 0,
+      "trial_cases_expansion": 0,
+      "expanded_place": "2"
+    },
+    "pending_attribution": [
+      {
+        "id": "op8gplg",
+        "what": "Какой редактор использован для региональной гекс-карты, а какой для карт встреч."
+      },
+      {
+        "id": "ntne412",
+        "what": "Региональная карта The Sun’s Betrayal нарисована в Dungeon Scrawl или вручную."
+      },
+      {
+        "id": "1vtljz1",
+        "what": "Редактор подробной карты Dolmenwood."
+      }
+    ],
+    "hex_crawl_ru_new_authors": 0
+  },
+  "next": {
+    "queue": 4,
+    "subreddit": "Mausritter",
+    "procedure": "Обработать r/Mausritter за весь период 01.11.2025–31.10.2026 UTC. Переиспользовать доступный архив, пройти по тематике и реестру, проверить HexCrawl.ru, сверить публикации и реплики по авторам и проектам, пересчитать сравнение и сохранить охват."
+  },
+  "refs": {
+    "checkpoint": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-ose-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-ose-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+    "monthly_comparison": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+    "registry": "agent-work/research/competitors/registry.json"
+  },
+  "scope_controls": {
+    "active_game_ranking_changed": false,
+    "score_changed": false,
+    "product_queue_changed": false,
+    "baseline_changed": false,
+    "top20_checkpoint_changed": false
+  },
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T10:31:09.957Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T10:31:09.921Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_at": "2026-11-30T10:37:54.547Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_at": "2026-11-30T10:37:54.582Z"
+      }
+    ]
+  }
+}

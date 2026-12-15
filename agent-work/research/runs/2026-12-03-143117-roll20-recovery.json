@@ -1,0 +1,249 @@
+{
+  "run_id": "2026-12-03-143117-roll20-recovery",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/Roll20 — узкие повторные интервалы января и февраля",
+  "base_sha": "8589229deac087d677cc3796c214990f6d938889",
+  "completed_at": "2026-12-03T14:44:43Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1768759200,
+        "to_epoch_exclusive": 1768770000,
+        "asc": 100,
+        "desc": 100,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769160150,
+        "to_epoch_exclusive": 1769161500,
+        "asc": 2,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769162850,
+        "to_epoch_exclusive": 1769164200,
+        "asc": 0,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769164200,
+        "to_epoch_exclusive": 1769165550,
+        "asc": 0,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769165550,
+        "to_epoch_exclusive": 1769166900,
+        "asc": 2,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769332950,
+        "to_epoch_exclusive": 1769334300,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769335650,
+        "to_epoch_exclusive": 1769337000,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769419350,
+        "to_epoch_exclusive": 1769420700,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769688000,
+        "to_epoch_exclusive": 1769698800,
+        "asc": 1,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769698800,
+        "to_epoch_exclusive": 1769709600,
+        "asc": 5,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769709600,
+        "to_epoch_exclusive": 1769720400,
+        "asc": 2,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1769720400,
+        "to_epoch_exclusive": 1769731200,
+        "asc": 10,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "curl: (28) Connection timed out after 10002 milliseconds"
+    },
+    {
+      "asc": "curl: (28) Connection timed out after 10002 milliseconds"
+    },
+    {
+      "asc": "curl: (28) Connection timed out after 10002 milliseconds"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-roll20-recovery-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-roll20-recovery.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-roll20-recovery-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-roll20-recovery.json",
+  "cell_changes": [
+    {
+      "community": "Roll20",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1555,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1768759200,
+          "to_epoch_exclusive": 1768770000
+        },
+        {
+          "from_epoch": 1769160150,
+          "to_epoch_exclusive": 1769161500
+        },
+        {
+          "from_epoch": 1769162850,
+          "to_epoch_exclusive": 1769164200
+        },
+        {
+          "from_epoch": 1769164200,
+          "to_epoch_exclusive": 1769165550
+        },
+        {
+          "from_epoch": 1769165550,
+          "to_epoch_exclusive": 1769166900
+        },
+        {
+          "from_epoch": 1769332950,
+          "to_epoch_exclusive": 1769334300
+        },
+        {
+          "from_epoch": 1769335650,
+          "to_epoch_exclusive": 1769337000
+        },
+        {
+          "from_epoch": 1769419350,
+          "to_epoch_exclusive": 1769420700
+        },
+        {
+          "from_epoch": 1769688000,
+          "to_epoch_exclusive": 1769698800
+        },
+        {
+          "from_epoch": 1769698800,
+          "to_epoch_exclusive": 1769709600
+        },
+        {
+          "from_epoch": 1769709600,
+          "to_epoch_exclusive": 1769720400
+        },
+        {
+          "from_epoch": 1769720400,
+          "to_epoch_exclusive": 1769731200
+        }
+      ]
+    },
+    {
+      "community": "Roll20",
+      "month_utc": "2026-02",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 1021,
+      "new_ids": 0,
+      "open_epochs": []
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 305,
+    "rows_added": 0,
+    "tool_changes": []
+  },
+  "next": "r/DungeonMasters — готовые архивные посты декабря–марта, затем r/imaginarymaps — декабрьский курсор. По r/Roll20 оставить январские узкие интервалы и остальные непроверенные месяцы.",
+  "needs_owner_action": false
+}

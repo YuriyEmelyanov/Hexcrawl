@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-archive-eligibility-082555",
+  "stage": "Reddit r/DnD: доступность архивной выгрузки",
+  "status": "checkpoint_no_eligible_exact_interval_source",
+  "run_started_at": "2026-12-03T08:25:55.819649Z",
+  "completed_at": "2026-12-03T08:30:20Z",
+  "base_sha": "f4f999db2b475511d7e986d2eba5d0c8fb6564da",
+  "retry_head": "472c0ad1ec6434649551e70d2b8cf93c3d4b0818",
+  "last_successful_step": "Сверены живой checkpoint, каталог Arctic Shift, отдельные зеркала и альтернативный недельный ряд Oscylo.",
+  "source_checks": [
+    {
+      "url": "https://oscylo.com/sub/dnd",
+      "access": "public_index",
+      "observed": "За неделю к 22 ноября 28 тыс. оценочных постов и комментариев, 23,3 тыс. напрямую учтены. Ряд не содержит ID, точных времён и текстов для разборки окна.",
+      "method": "https://oscylo.com/reddit-statistics/access-change"
+    },
+    {
+      "url": "https://github.com/ArthurHeitmann/arctic_shift/blob/master/download_links.md",
+      "observed": "В каталоге есть октябрь 2026, ноябрь 2026 при проверке не найден."
+    },
+    {
+      "url": "https://academictorrents.com/details/8412b89151101d88c915334c45d9c223169a1a60",
+      "observed": "Январь перечислен одним файлом комментариев 42,03 GB; точечный доступ не найден."
+    },
+    {
+      "url": "https://www.modelscope.cn/datasets/open-index/arctic",
+      "observed": "Индекс карточки заявляет охват до февраля 2026. Январские файлы комментариев не подтверждены в доступном дереве."
+    },
+    {
+      "url": "https://huggingface.co/datasets/Avni2110/pushshift-reddit/tree/main/original_dump",
+      "method": "https://github.com/reddit-data-wrangling/fetch-academic-torrents",
+      "observed": "Документированная верхняя граница комментариев — декабрь 2025."
+    }
+  ],
+  "failed_operation": {
+    "tool": "web open",
+    "action": "Проверить опубликованное дерево метаданных январских комментариев ModelScope",
+    "locator": "https://www.modelscope.cn/api/v1/datasets/open-index/arctic/repo/tree?Recursive=False&Revision=master&Root=%2Fdata%2Fcomments%2F2026%2F01"
+  },
+  "observed_error": "URL https://www.modelscope.cn/api/v1/datasets/open-index/arctic/repo/tree?Recursive=False&Revision=master&Root=%2Fdata%2Fcomments%2F2026%2F01 is not accessible via this tool.",
+  "cause_status": "unknown",
+  "stop_reason": "Допустимая точная выгрузка не подтверждена; ранее отклонённый запрос Arctic Shift не повторялся.",
+  "prior_archive_auto_review": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-072653.json",
+  "write_retry": {
+    "error_code": 409,
+    "observed_error": "is at 4eba3e29dde323d8f1bb6f89b4a382e3e2c93d29 but expected 7b752e53e9d8032b9c6dae5ecd9415f91142846b",
+    "resolution": "Fresh head and unchanged research checkpoint verified."
+  },
+  "new_rows": 0,
+  "new_rank_pairs": 0,
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "kind": "comments",
+    "window": {
+      "from_inclusive_epoch": 1795092863,
+      "to_exclusive_epoch": 1795111200
+    },
+    "resume_after_epoch": 1795092862,
+    "open_minute_starts": [
+      1795092863,
+      1795093283,
+      1795093343,
+      1795093463,
+      1795093523,
+      1795093583,
+      1795093883,
+      1795093943,
+      1795094003,
+      1795094123,
+      1795094183,
+      1795094363,
+      1795094423,
+      1795094483
+    ],
+    "minute_length_seconds": 60,
+    "overlap_id": "19svenolrspr5",
+    "historical_resume": {
+      "kind": "comments",
+      "status": "partial",
+      "window_start": "2026-01-15T18:00:00Z",
+      "window_end_exclusive": "2026-01-16T00:00:00Z",
+      "start_inclusive": "2026-01-15T22:20:09Z",
+      "end_exclusive": "2026-01-15T23:26:37Z",
+      "resume_after_utc": "2026-01-15T22:20:08Z",
+      "forward_overlap_ids": [
+        "nzt92f8"
+      ],
+      "reverse_overlap_ids": [
+        "nztm1zq"
+      ]
+    },
+    "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+  },
+  "needs_owner_action": false
+}

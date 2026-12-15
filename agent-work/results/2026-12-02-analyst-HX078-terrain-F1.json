@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-TERRAIN",
+  "status": "final_spec_saved",
+  "role": "business_analyst",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "base_pr": 526,
+  "final_spec_ref": "agent-work/specs/HX-BL-078-vtt-terrain-F1.md",
+  "spec_version": "Terrain F1",
+  "interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-terrain-boundary-visible.json",
+  "open_question_ids": [],
+  "implementation_authorized": true,
+  "publication_authorized": false,
+  "estimated_remaining_runs": [
+    3,
+    5
+  ],
+  "acceptance": [
+    "T-AC01",
+    "T-AC02",
+    "T-AC03",
+    "T-AC04",
+    "T-AC05",
+    "T-AC06"
+  ],
+  "score_criteria": [
+    {
+      "level": "L2",
+      "criterion_id": "S04-C03",
+      "expected_delta": null,
+      "status": "unknown"
+    },
+    {
+      "level": "L1",
+      "criterion_id": "S02-C05",
+      "baseline_points": 7.407407407407407,
+      "expected_delta": 0,
+      "status": "score_neutral"
+    }
+  ],
+  "result_ref": "agent-work/results/2026-12-02-analyst-HX078-terrain-F1.json",
+  "next_step": "Реализовать автоматический обзор по высоте цели и обеим линиям по границе, с пересчётом и сохранением памяти. Сквозной сценарий на Classic seed42, целевые проверки и независимая приёмка точного SHA.",
+  "run_id": "2026-12-02-analyst-HX078-terrain-F1",
+  "generation": 1552,
+  "started_at": "2026-12-02T19:13:08.047Z",
+  "completed_at": "2026-12-02T19:14:19.543Z",
+  "next_role": "programmer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-HX078-terrain-F1-programmer.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T19:13:03Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T19:14:16Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "fixture_evidence": [
+    {
+      "path": "test/fixtures/classic-six-regions-seed42.json",
+      "observed": "Released visibility includes same-height straight and two blocked boundary controls. Observers, targets, and elevation values extracted using normal mapCells."
+    },
+    {
+      "path": "test/fixtures/suppressed-road-endpoint.json",
+      "observed": "Mountain at distances 3 and 4. Height 3 intermediate between mountain observer and height 2 goal on unique line."
+    }
+  ]
+}

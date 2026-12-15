@@ -1,0 +1,46 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "stage": "independent_verify_recovered_chat_interval",
+  "run_id": "20261206T121028Z-reviewer-HX-BL-079",
+  "launch_started_at": "2026-12-06T11:57:15Z",
+  "completed_at": "2026-12-06T12:13:06Z",
+  "head_sha": "6440348eaf17a32a63995f60fa3c08a0529bc6a0",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "branch": "agent/hx079-chat-transport",
+  "result_ref": "agent-work/results/20261206T121028Z-reviewer-HX-BL-079.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T12:10:27Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T12:13:07Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "status": "changes_requested",
+  "pr": 540,
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "head_tree_sha": "dd9e00a11b80523f89224f6fe4cbebcbd561cb06",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T121028Z-reviewer-HX-BL-079/independent-gap-coverage.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T121028Z-reviewer-HX-BL-079/score-assessment.json",
+  "check_status": "in_progress",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47647688395",
+  "verified_fixed": [
+    "HX079-REV-07",
+    "HX079-REV-08"
+  ],
+  "open_findings": [
+    "HX079-REV-09",
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false,
+  "next_role": "programmer",
+  "next_step": "Исправить HX079-REV-09 в PR №540 6440348: проверять весь диапазон нового курсора, включая пробелы между пришедшими событиями. Подтвердить предупреждение для 1,2,3,5 при потере 4, отсутствие предупреждения при полностью восстановленном диапазоне и сохранение порядка после перезапуска.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T121028Z-reviewer-HX-BL-079-programmer.json"
+}

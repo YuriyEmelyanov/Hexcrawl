@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-158",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "created_at": "2026-12-13T03:48:13Z",
+  "run_id": "20261213T034331Z-reviewer-HX-BL-158",
+  "branch": "feature/hx-bl-158-adjustable-panels",
+  "head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
+  "base_sha": "c5c1bdb8fb677c11d312fe6690c7cef8a25e8c14",
+  "tree_sha": "c9860e921c70a5c85173c1bf9e0726d2bdd03118",
+  "pr_number": 554,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/554",
+  "merge_sha": "6f3f0ecd9be3d0344f325357c5f3f6519e70f0b4",
+  "check_run_id": 49061450828,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49061450828",
+  "check_browser_job_id": 150913759969,
+  "spec_ref": "agent-work/specs/HX-BL-158-adjustable-panels-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-158-adjustable-panels-F1.0.acceptance.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261213T032431Z-programmer-HX-BL-158-reviewer.json",
+  "result_ref": "agent-work/results/20261213T034331Z-reviewer-HX-BL-158.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-158/20261213T034331Z-reviewer-HX-BL-158/independent-recheck.md",
+  "next_step": "В том же PR #554 согласовать расчёт максимальной ширины, направление перетаскивания и положение ручки виджета «Эффекты» со стороной его закрепления. Проверить увеличение после сужения, обе стороны, клавиатуру и мышь, сохранность высоты и границ окна. Сохранить регрессии обелиска и календаря, дождаться Check нового SHA и повторить независимую приёмку.",
+  "status": "ready",
+  "release_authorized": false,
+  "implementation_authorized": true,
+  "candidate_branch": "feature/hx-bl-158-adjustable-panels",
+  "review_verdict": "changes_required",
+  "blocking_criteria": [
+    "PANEL-R03"
+  ],
+  "closed_criteria": [
+    "PANEL-AC01 / PANEL-R06",
+    "PANEL-R03 calendar alignment"
+  ],
+  "blockers": [
+    {
+      "criterion": "PANEL-R03",
+      "observed": "При правой основной панели мастер не может расширить окно «Эффекты» клавиатурой или мышью. При 1363×936 ArrowLeft сохраняет 374 px, после сужения ArrowRight до 362 px перетаскивание не увеличивает ширину. Высота при жесте растёт 168→208 px.",
+      "expected": "Изменение ширины доступно на обеих сторонах, клавиатура и перетаскивание расширяют и сужают окно, ручка и содержимое остаются в пределах окна.",
+      "evidence": [
+        "effects-candidate.log",
+        "effects-base.log",
+        "candidate-effect-resize-right.png"
+      ],
+      "cause": "При привязке поповера слева x=16 формула bounds.right-16 в src/vttEffectResize.ts использует текущую ширину в качестве максимума."
+    }
+  ],
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "candidate_head_sha": "4e7c33cd5b17748018fe8fc4f13b17b069a760e6",
+    "pr_number": 554,
+    "criterion_ids": [
+      "S04-C02",
+      "S04-C05",
+      "S04-C03"
+    ],
+    "l1_before": 236.8245900781324,
+    "l1_after": 236.8245900781324,
+    "l1_delta": 0,
+    "l2_grade": null,
+    "assessed_increment": 0,
+    "assessment_status": "acceptance_blocked_no_grade_change"
+  },
+  "checked_spec_version": "F1.0",
+  "coverage_limitations": [
+    "Physical devices unavailable",
+    "Guest app's existing RU-only entry has no EN selection, so English guest flow unverified"
+  ]
+}

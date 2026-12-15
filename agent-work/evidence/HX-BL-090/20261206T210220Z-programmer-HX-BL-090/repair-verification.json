@@ -1,0 +1,62 @@
+{
+  "task_id": "HX-BL-090",
+  "pr": 544,
+  "head_sha": "0fd5dfc8d392b8b5e0059dcce9f2681f2d408f89",
+  "head_tree_sha": "50cfc30ffe53acd5d1b8bc0ae4b2f51b6083268a",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "prior_head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+  "spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
+  "spec_version": "F1",
+  "review_source": "agent-work/evidence/HX-BL-090/20261206T203320Z-reviewer-HX-BL-090/verification.json",
+  "additional_issue_ref": "agent-work/evidence/HX-BL-090/20261206T203320Z-reviewer-HX-BL-090/supplementary-minute-input.json",
+  "checks": {
+    "node": "24.22.3",
+    "typescript": "pass",
+    "focused_units": "30 passed",
+    "git_diff_check": "pass",
+    "browser_production_https": "pass on exact tree, including date-only and off at 1120px, switch revocation under hidden clock, failed input 1e1 and accepted input 10 at 390px",
+    "local_full_check": "stopped duplicate after GitHub check for exact SHA passed, 130; no local full-pass claim",
+    "workflow_run": 47701828169,
+    "required_jobs": [
+      {
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "implementation": [
+    "Show/hide touches only existing date/clock; date-only without prior time disables show Time, fully off disables all parts.",
+    "Manual calendar saves explicit time to unlock minute controls. A retained hidden clock can still be shown without a fresh entry.",
+    "Compact editor marks unsupported input adjacent to field, blocks submission, and saves validated numbers."
+  ],
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-090/20261206T210220Z-programmer-HX-BL-090/calendar-date-only-before-clock.jpg",
+      "sha256": "fc4a4a288ddaecf6f1585be9ceb0491c7996171fde1777bf3608d88be869f61a",
+      "commit": "d08e9081da26b3d04b787bb800da7e7560ed603a"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-090/20261206T210220Z-programmer-HX-BL-090/calendar-minute-validation-mobile.jpg",
+      "sha256": "af7429b1e381c31f03b24a86e5a6434fed3d60289c22381342ca9c924245b3e2",
+      "commit": "d08e9081da26b3d04b787bb800da7e7560ed603a"
+    }
+  ],
+  "private_stand": "awaiting independent review and availability",
+  "scope_assessment": "unpublished, no score applied"
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+  "tree_sha": "41fc5e9e1f0889f921f3b31a4e77b4230fe0b5f5",
+  "parent_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "run_id": "20261212T000540Z-programmer-HX-BL-091",
+  "previous_result_ref": "agent-work/handoffs/20261211T231232Z-reviewer-HX-BL-091-programmer.json",
+  "owner_spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "acceptance_ids": [
+    "ROUTE-AC12"
+  ],
+  "previous_independent_review_ref": "agent-work/results/20261211T231232Z-reviewer-HX-BL-091.json",
+  "finding_closed_in_programmer_verification": "HX091-R2-01",
+  "cause": "cachedRouteBoundary was marked before fetch or IndexedDB commit, so one unsuccessful write was treated as durable.",
+  "implementation": "A tab maintains one in-flight backup write. An accepted durable write marks its specific boundary. Failed, stale or invalid responses release the pending flag and remain eligible on the next live-state poll.",
+  "baseline_probe": {
+    "status": "reproduced",
+    "candidate": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+    "observed_position": {
+      "q": 0,
+      "r": 0
+    },
+    "cancelled_turns_restored": 1,
+    "rolled_back_position": {
+      "q": 0,
+      "r": 1
+    },
+    "rollback_revision": 4
+  },
+  "before_after_browser": {
+    "prior_exact_build": "Four standard cases pass, new case with one transient abort fails to restore 0,1. Independent original probe captures 0,0 and one discarded turn.",
+    "candidate_build": "Five cases pass, including the intentional abort once; persisted revision returns to 0,1 with an empty journal after removal of only live IndexedDB room storage.",
+    "fixture": "Classic six regions, seed 42, 1100×800; local signaling fixture"
+  },
+  "integration_browser": {
+    "transport_fixture": "passed",
+    "guests": 3,
+    "native": "timed_out_at_first_guest",
+    "native_baseline": "Same timeout on released main, prior confirmed comparison.",
+    "ice_control": {
+      "chromium": "158",
+      "host_candidates": [
+        0,
+        0
+      ],
+      "connected": false,
+      "description": "Two unmodified RTCPeerConnection instances in a loopback browser page with no external signaling or STUN did not gather any ICE candidates or deliver a data-channel message."
+    }
+  },
+  "historical_limits": {
+    "source": "Replayed prior exact service controls. Current-line revision outside confirmed boundary was discarded, preserved position marked partial. Historical past-line test deliberately rewrites both revision and its stored limit and recalculates internal seal; tolerated artificial self-consistent re-authoring is not covered by this cache retry change.",
+    "focused_probes": 4
+  },
+  "test_change_summary": {
+    "base_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+    "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+    "node": {
+      "added": 0,
+      "removed": 0,
+      "modified": 0
+    },
+    "browser": {
+      "added": 1,
+      "removed": 0,
+      "modified": 4,
+      "scenario": "Abort one route backup IndexedDB transaction during explicit rollback, await retry, remove live room storage, confirm restored position and no cancelled turn. Existing recovery scenarios use existing loopback fixture and wait for committed UI state."
+    }
+  },
+  "release_authorized": false,
+  "independent_acceptance": "pending",
+  "full_check": {
+    "status": "passed",
+    "node": "24.24.0",
+    "tests": 606,
+    "passed": 606,
+    "failed": 0,
+    "typescript": true,
+    "vite_build": true,
+    "source_tree_verified": true
+  },
+  "screenshot_refs": [
+    "agent-work/evidence/HX-BL-091/20261212T000540Z-programmer-HX-BL-091/master-archive.png"
+  ]
+}

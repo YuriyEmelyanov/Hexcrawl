@@ -1,0 +1,50 @@
+{
+  "source_matrix_ref": "agent-work/evidence/HX-BL-089/20261214T071520Z-business_analyst-HX-BL-089/transport-checks.json",
+  "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.0.md",
+  "spec_version": "F1.0",
+  "decision_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
+  "mockup": {
+    "shown_in_current_chat": true,
+    "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+    "fixture": "test/fixtures/classic-six-regions-seed42.json (Crows on, party at 0,1)",
+    "language": "ru",
+    "viewport": [
+      {
+        "width": 1363,
+        "height": 936
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "files": [
+      "roster-1363.webp",
+      "roster-390.webp",
+      "roster-1363-before.webp",
+      "roster-390-before.webp"
+    ],
+    "scope": "proposal",
+    "checked": [
+      "initial map",
+      "changed boarding takes free seats from 1 to 0",
+      "close roster preserves the hex and movement controls",
+      "viewport has no horizontal overflow"
+    ]
+  },
+  "impact": {
+    "baseline": 236.8245900781324,
+    "model": "1.3-rc8",
+    "criterion_ids": [
+      "S06-C04",
+      "S04-C04"
+    ],
+    "delta": "unknown"
+  },
+  "change_authority": {
+    "root": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+    "feature": "agent-work/decisions/owner-2026-12-13-ROSTER-round-1.json",
+    "passenger_rule": "ROSTER-Q05 B"
+  },
+  "estimates": "6–10 active hours, 1–2 workdays before private stand if CI and reviewer available"
+}

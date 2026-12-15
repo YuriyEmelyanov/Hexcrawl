@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-093333-kickstarter-2010",
+  "status": "checkpoint_kickstarter_2010_catalog_controls",
+  "stage": "kickstarter_2010_catalog",
+  "base_sha": "ce520d5e57d55f27e19c583eedbfaea84730a43e",
+  "started_at": "2026-12-05T09:33:33.888382Z",
+  "last_successful_step": "Сверка независимого каталога с опубликованным счётчиком Kickstarter. Подтверждены настольные НРИ в рубриках Video Games и Mobile Games.",
+  "failed_operation": {
+    "tool": "Public catalogue and ICPSR metadata",
+    "action": "Сверить поимённый индекс всех запусков 2010 года",
+    "locator": "https://doi.org/10.3886/ICPSR38050.v3"
+  },
+  "observed_error": "Kickstarter Project Restricted-Use Data (DS2)",
+  "stop_reason": "Открытая вторичная выгрузка содержит 10 519 ID по всем категориям против 11 130 запусков в отчёте Kickstarter. Границы двух источников не выровнены. В архиве ICPSR названия, краткие описания и URL доступны только в наборе с ограничением доступа.",
+  "cause_status": "confirmed",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-093333-kickstarter-2010.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-093333-gameontabletop-2018-matrix.json",
+    "result_ref": null,
+    "closed": 53,
+    "total": 153,
+    "blocker": "Открытая вторичная выгрузка содержит 10 519 ID по всем категориям против 11 130 запусков в отчёте Kickstarter. Границы двух источников не выровнены. В архиве ICPSR названия, краткие описания и URL доступны только в наборе с ограничением доступа.",
+    "closed_before": 53,
+    "closed_after": 53,
+    "delta": 0,
+    "new_games": 0
+  },
+  "next": "Возвращаться к Kickstarter × 2010 при появлении поимённого каталога, который позволяет сверить запуски и ошибочные рубрики с контрольными итогами. Следующий этап брать на другой площадке с проверяемой датой первоначального запуска.",
+  "needs_owner_action": false
+}

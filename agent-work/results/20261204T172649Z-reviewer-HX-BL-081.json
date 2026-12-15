@@ -1,0 +1,63 @@
+{
+  "status": "accepted_exact_sha",
+  "summary": "Independently verified the fix for the two-guest movement replay timing defect in Preview and Sites Worker. The guest view reflects the latest hidden hex and POI permissions on all responsive replay frames.",
+  "pr": 533,
+  "head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "evidence_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47384224420",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/score-assessment.json",
+  "confirmed_delta": 0,
+  "test_change_summary": {
+    "base_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+    "head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node vttPartyPlacement",
+    "scenario": "Отложенный опрос после ручного скрытия, закрытия полей POI и смены ревизии во время отправки; отзыв приглашения сохраняет прежнее поведение.",
+    "reuse_or_new_reason": "Подтверждённый сбой связан с новым контрактом непрерывности. Существующая проверка отзыва приглашения переиспользована.",
+    "count_source": "git diff 8ddce8c..c38c65d, две новые test() и адаптация одного test() к проекции с контролем ревизии.",
+    "review_conclusion": "The room-level test covers replay authorization at the projection boundary after delayed poll. The stream test covers a permission revision crossing async preparation. Existing invitation invalidation case remains sensitive and adapts to the same interface. The two additions protect different failure windows."
+  },
+  "handoff_ref": "agent-work/handoffs/20261204T172649Z-reviewer-HX-BL-081-programmer.json",
+  "limits": [
+    "Private site update queued. This stage confirmed the source package and did not deploy it."
+  ],
+  "next_eligible": {
+    "task_id": "HX-BL-081",
+    "role": "programmer",
+    "head_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+    "stage": "update_shared_private_stand",
+    "reason": "programmer_minimum_remaining_time_not_met",
+    "checked_at": "2026-12-04T17:30:07Z",
+    "required_remaining_seconds_exclusive": 1800,
+    "latest_start_exclusive": "2026-12-04T17:29:18Z",
+    "available_remaining_seconds": 1751,
+    "handoff_ref": "agent-work/handoffs/20261204T172649Z-reviewer-HX-BL-081-programmer.json"
+  },
+  "task_id": "HX-BL-081",
+  "role": "reviewer",
+  "run_id": "20261204T172649Z-reviewer-HX-BL-081",
+  "claim_ref": "agent-work/claims/20261204T172649Z-reviewer-HX-BL-081.json",
+  "claim_generation": 2974,
+  "launch_started_at": "2026-12-04T16:59:18Z",
+  "started_at": "2026-12-04T17:26:49Z",
+  "completed_at": "2026-12-04T17:30:10Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T17:26:47Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T17:30:08Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

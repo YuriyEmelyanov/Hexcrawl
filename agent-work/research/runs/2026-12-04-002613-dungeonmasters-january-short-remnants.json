@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-002613-dungeonmasters-january-short-remnants",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DungeonMasters — январский остаток комментариев",
+  "base_sha": "fce4066558529a9bba7ca6359d94ff699ea0f3e1",
+  "launch_started_at": "2026-12-04T00:26:13.146895Z",
+  "recorded_at": "2026-12-04T01:08:39Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-002613-dungeonmasters-january-short-remnants-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-002613-dungeonmasters-january-short-remnants.json",
+  "changes": [
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 8138,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1768597200,
+          "to_epoch_exclusive": 1768598100
+        },
+        {
+          "from_epoch": 1768598100,
+          "to_epoch_exclusive": 1768599000
+        },
+        {
+          "from_epoch": 1768599000,
+          "to_epoch_exclusive": 1768599900
+        },
+        {
+          "from_epoch": 1768599900,
+          "to_epoch_exclusive": 1768600800
+        },
+        {
+          "from_epoch": 1768600800,
+          "to_epoch_exclusive": 1768601700
+        },
+        {
+          "from_epoch": 1768603500,
+          "to_epoch_exclusive": 1768604400
+        },
+        {
+          "from_epoch": 1768604400,
+          "to_epoch_exclusive": 1768605300
+        },
+        {
+          "from_epoch": 1768605300,
+          "to_epoch_exclusive": 1768606200
+        },
+        {
+          "from_epoch": 1768606200,
+          "to_epoch_exclusive": 1768607100
+        },
+        {
+          "from_epoch": 1768607100,
+          "to_epoch_exclusive": 1768608000
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 232,
+    "annual_delta": 0,
+    "annual_tools": 68
+  },
+  "covered": 792,
+  "total": 888,
+  "next": "The smaller archive windows reduced the January DungeonMasters remainder. Their exact minutes and HTTP errors are pinned. Next take September 2026 FoundryVTT comments with a bounded archive availability probe; revisit January only with a working response or alternate retrieval.",
+  "needs_owner_action": false
+}

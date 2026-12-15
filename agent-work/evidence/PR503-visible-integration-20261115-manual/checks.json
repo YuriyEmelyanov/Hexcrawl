@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-051",
+  "pr": 503,
+  "current_head_sha": "afebeb085e0bc0059e317ff6a64d02a9f8e46393",
+  "tree_sha": "b6c451cea311fdef56bd8c784238898ffcf191ed",
+  "local_equivalent_sha": "04f7ad301db4455930279a62901984ef42f733fa",
+  "local_tree_exact_match": true,
+  "node": "24.22.1",
+  "targeted": {
+    "passed": 5,
+    "failed": 0,
+    "command": "node --test --test-name-pattern='G208-AUTO real refinement|GEO2 actual connected land-only|GEO2 complete immutable|GEO2 actual mixed' test/geometryPlan.test.mjs test/mapTransactions.test.mjs",
+    "risks": [
+      "actual React all-mode lake contour correspondence",
+      "mixed fullness widths",
+      "retained and mixed source-key hex cards including native floating corner tolerance",
+      "Cancel/domain state preservation",
+      "actual generation/seams/UndoRedo"
+    ]
+  },
+  "tsc": "passed",
+  "full_check_history": [
+    {
+      "local_sha": "7dd0db5cc5dad826f70aa5d584e85d64fc73f0c8",
+      "tree_sha": "9f2635195801000cdd4e4e3b385dcc17190ac2cd",
+      "node_passed": 424,
+      "node_failed": 0,
+      "build": "passed",
+      "does_not_accept_changed_final_tree": true
+    },
+    {
+      "head_sha": "7457c43003cd46b103ad6fcf435d7e2c2fd48dab",
+      "run_id": 43728689525,
+      "node_passed": 422,
+      "node_failed": 2,
+      "cause": "Domain cancel incorrectly invoked requestAnimationFrame in the non-DOM harness.",
+      "fix": "Keep domain cancel independent; UI close wrapper restores browser focus.",
+      "status": "fixed_in_current_head_targeted_passed_final_full_CI_pending"
+    },
+    {
+      "head_sha": "b7b9701733cf623a4792a8336e3e9836fa883297",
+      "run_id": 43730085215,
+      "node_passed": 424,
+      "node_failed": 0,
+      "tsc": "passed",
+      "build": "passed",
+      "browser": "passed",
+      "rng_browser": "passed"
+    },
+    {
+      "head_sha": "c950e166760d2f454e921df7b6b09dccf1c59991",
+      "run_id": 43731714225,
+      "node_passed": 424,
+      "node_failed": 0,
+      "tsc": "passed",
+      "build": "passed",
+      "browser": "passed",
+      "rng_browser": "passed"
+    },
+    {
+      "head_sha": "afebeb085e0bc0059e317ff6a64d02a9f8e46393",
+      "tree_sha": "b6c451cea311fdef56bd8c784238898ffcf191ed",
+      "run_id": 43734521536,
+      "check_job_id": 132874154423,
+      "node_passed": 424,
+      "node_failed": 0,
+      "tsc": "passed",
+      "build": "passed",
+      "browser": "passed",
+      "rng_browser": "passed"
+    }
+  ],
+  "browser": {
+    "head_sha": "afebeb085e0bc0059e317ff6a64d02a9f8e46393",
+    "merge_checkout_sha": "ab37fe7627cead5c799c2f8f5da7b12d360812d6",
+    "checkout_tree": "b6c451cea311fdef56bd8c784238898ffcf191ed",
+    "run_id": 43734521536,
+    "browser_job_id": 132874154295,
+    "browser_status": "passed",
+    "rng_browser_job_id": 132874154074,
+    "rng_browser_status": "passed",
+    "artifact_id": 14169778337,
+    "manifest_status": "passed",
+    "paths": 53,
+    "crossings": 7,
+    "ford_variant": "explicit_legal_F2_ford_and_weakened_paint_asserted",
+    "viewports": [
+      1500,
+      390,
+      320
+    ],
+    "locales": [
+      "ru",
+      "en"
+    ],
+    "cases": [
+      "GEO2-UI-preview-apply-history-roundtrip-PNG",
+      "G209-AUTO-source-edit-error-busy-RU-EN"
+    ],
+    "pngs": [
+      "geo2-tiles.png",
+      "geo2-emoji.png",
+      "geo2-color.png",
+      "geo2-rotated.png",
+      "geo2-preview-accepted-only.png"
+    ],
+    "ordinary_success": "resolved rapid disabled through existing source controls; no additional geometry consent",
+    "failure": "explicitly injected preparation failure preserves map, RNG and Redo; full native stable POI ID displayed",
+    "busy": "held real file import uses existing busy guards; import never auto-refines",
+    "images": [
+      "actual/geo2-preview-ru-1500.jpg",
+      "actual/geo2-accepted-1500.jpg"
+    ],
+    "not_final_head_acceptance": false
+  },
+  "local_browser": {
+    "status": "blocked_before_scenarios",
+    "reason": "Chromium socket() EPERM; no identical retry",
+    "ci_fallback_executed": true
+  },
+  "tests_changed": {
+    "node_logical_cases_added": 0,
+    "node_logical_cases_removed": 0,
+    "node_existing_cases_extended": 2,
+    "browser_named_cases_added": 2,
+    "browser_existing_script_reused": true,
+    "new_risks": [
+      "real React lake contour vs river mask in all modes",
+      "mixed river widths/cards/marks",
+      "initial preview and accepted-only export",
+      "RU/EN source-edit failure and busy lifecycle"
+    ],
+    "no_new_random_series": true
+  },
+  "release": false,
+  "final_status": "all_required_checks_passed",
+  "build": "passed"
+}

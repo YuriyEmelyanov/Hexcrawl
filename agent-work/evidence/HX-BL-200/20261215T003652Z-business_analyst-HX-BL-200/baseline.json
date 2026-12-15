@@ -1,0 +1,82 @@
+{
+  "task_id": "HX-BL-200",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "surfaceCases": [
+      {
+        "target": "lake",
+        "losses": [
+          {
+            "id": "poi:1:0,0",
+            "type": "poi",
+            "key": "0,0"
+          }
+        ],
+        "requiresConsent": true,
+        "afterConsentPointPreserved": false,
+        "notesPreserved": true,
+        "exactUndoRedo": true,
+        "reimportExact": true
+      },
+      {
+        "target": "land",
+        "losses": [
+          {
+            "id": "waterPoi:0,0",
+            "type": "waterPoi",
+            "key": "0,0"
+          },
+          {
+            "id": "lake:3",
+            "type": "lake",
+            "key": "lake:3"
+          },
+          {
+            "id": "name:lake:3",
+            "type": "name",
+            "key": "lake:3"
+          }
+        ],
+        "requiresConsent": true,
+        "afterConsentPointPreserved": false,
+        "notesPreserved": true,
+        "exactUndoRedo": true,
+        "reimportExact": true
+      }
+    ],
+    "openChecks": [
+      "B03.4/DEP-03",
+      "B03.4/DEP-04",
+      "B03.4/DEP-05",
+      "B03.4/DEP-08",
+      "B03.4/DEP-11",
+      "B03.4/DEP-13",
+      "B03.4/DEP-14",
+      "B03.4/DEP-15",
+      "B03.4/RER-02",
+      "B03.4/RER-06",
+      "B03.4/RER-07",
+      "B03.4/RER-08",
+      "B03.4/RER-09",
+      "B03.4/RER-10",
+      "B03.4/RER-11",
+      "B03.4/RER-12a",
+      "B03.4/RER-12b",
+      "B03.4/RER-13",
+      "B03.4/RER-14",
+      "B03.4/RER-15",
+      "B03.4/RER-17",
+      "B03.4/RER-18",
+      "B03.4/RER-19",
+      "B03.4/RER-20",
+      "B03.4/RER-21",
+      "B03.4/RER-22",
+      "B03.4/RER-23",
+      "B03.4/RER-24"
+    ],
+    "mode": "Actual App callbacks on released source with deterministic fixture"
+  },
+  "summary": "Проверены оба направления смены поверхности. Редактор показывает потерю точки до записи и после подтверждения удаляет прежнюю точку. Заметка, Undo/Redo и повторный импорт работают. Сохранение самого объекта остаётся открытым.",
+  "condition_to_continue": "Решение владельца по переходу типов и приоритету выборочных операций. После этого концепция, сверка и актуальная передача на реализацию.",
+  "score_delta": 0
+}

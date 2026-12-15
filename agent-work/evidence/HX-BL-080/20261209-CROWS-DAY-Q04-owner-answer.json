@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-080",
+  "question_id": "CROWS-DAY-Q04",
+  "answer": "A",
+  "status": "owner_answer_recorded",
+  "recorded_at": "2026-12-09T06:24:35Z",
+  "decision_ref": "agent-work/decisions/owner-2026-12-09-HX080-CROWS-DAY-Q04.json",
+  "draft_spec_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+  "requirement_refs": [
+    "CROWS-DAY-RSV-AC15",
+    "CROWS-DAY-RSV-AC16"
+  ],
+  "scenario": "Один мастер и игрок A уже в комнате. Мастер подтверждает два перехода. Игрок B входит, пока у A идёт анимация маршрута.",
+  "expected_observation": {
+    "connected_player_before_arrival": "На промежуточном гексе остаток 2.",
+    "connected_player_on_arrival": "Отряд в конечном гексе, остаток 0.",
+    "gm_and_new_player_after_confirmation": "Конечная позиция и остаток 0 сразу.",
+    "authoritative_state": "Оба шага списаны ровно один раз при подтверждении маршрута."
+  },
+  "verification_status": "awaiting_implementation"
+}

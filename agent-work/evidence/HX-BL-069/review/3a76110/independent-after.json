@@ -1,0 +1,656 @@
+{
+  "schema": "hexcrawl-map",
+  "generation": {
+    "generatorVersion": "regions-2026-10-24-rng.1",
+    "rngVersion": "mulberry32-v1",
+    "masterSeed": 6,
+    "streams": {
+      "geography": 3399790544,
+      "poi": 3535249238
+    }
+  },
+  "version": 15,
+  "savedAt": "2026-12-03T03:02:09.357Z",
+  "map": {
+    "physicalGrid": {
+      "smallLakes": {
+        "nextId": 12,
+        "lakes": [
+          {
+            "id": 3,
+            "cells": [
+              {
+                "q": 16,
+                "r": -3
+              },
+              {
+                "q": 16,
+                "r": -2
+              }
+            ],
+            "origin": "automatic"
+          },
+          {
+            "id": 4,
+            "cells": [
+              {
+                "q": 18,
+                "r": 2
+              },
+              {
+                "q": 19,
+                "r": 1
+              }
+            ],
+            "origin": "automatic"
+          },
+          {
+            "id": 5,
+            "cells": [
+              {
+                "q": 22,
+                "r": 2
+              },
+              {
+                "q": 22,
+                "r": 3
+              },
+              {
+                "q": 23,
+                "r": 2
+              }
+            ],
+            "origin": "automatic"
+          },
+          {
+            "id": 10,
+            "origin": "automatic",
+            "cells": [
+              {
+                "q": 11,
+                "r": -3
+              }
+            ]
+          },
+          {
+            "id": 11,
+            "origin": "automatic",
+            "cells": [
+              {
+                "q": 24,
+                "r": -11
+              }
+            ]
+          }
+        ]
+      },
+      "fineCellEdits": {},
+      "poiIdentities": {
+        "version": 1,
+        "nextId": 8,
+        "byLegacyRef": {
+          "poi:1:2,0": "detail-poi:1",
+          "poi:2:3,-1": "detail-poi:6",
+          "poi:2:4,0": "detail-poi:7"
+        }
+      },
+      "schema": "hexcrawl.detail1",
+      "version": 3,
+      "active": true,
+      "grid": {
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "orientation": "pointy",
+        "convention": "across_flats"
+      },
+      "source": {
+        "stepMiles": 6,
+        "physicalConvention": "unknown",
+        "displayAssumption": "project_across_flats_6mi"
+      },
+      "viewStep": 6,
+      "poiFootprints": [
+        {
+          "worldAnchor": {
+            "x": 13.1,
+            "y": 0
+          },
+          "poiId": "detail-poi:1",
+          "legacyRef": "poi:1:2,0",
+          "cells": [
+            {
+              "q": 11,
+              "r": 0
+            },
+            {
+              "q": 12,
+              "r": 0
+            },
+            {
+              "q": 13,
+              "r": 0
+            },
+            {
+              "q": 14,
+              "r": 0
+            },
+            {
+              "q": 15,
+              "r": 0
+            }
+          ],
+          "extent": {
+            "kind": "measured_polygon",
+            "sourceId": "independent-boundary-control",
+            "unit": "mile",
+            "method": "positive_area_intersection",
+            "sourcePolygon": [
+              {
+                "x": 10.8,
+                "y": -0.2
+              },
+              {
+                "x": 15.15,
+                "y": -0.2
+              },
+              {
+                "x": 15.15,
+                "y": 0.2
+              },
+              {
+                "x": 10.8,
+                "y": 0.2
+              }
+            ]
+          },
+          "attachments": [
+            {
+              "kind": "route",
+              "routeKind": "trail",
+              "routeId": "road:1",
+              "accessNodeId": "port:1,0|2,0:11,0",
+              "entry": {
+                "x": 10.9,
+                "y": 0
+              }
+            },
+            {
+              "kind": "route",
+              "routeKind": "trail",
+              "routeId": "road:4",
+              "accessNodeId": "port:2,0|3,-1:12,0",
+              "entry": {
+                "x": 12.115470053837925,
+                "y": -0.19999999999999998
+              }
+            }
+          ]
+        },
+        {
+          "worldAnchor": {
+            "x": 15,
+            "y": -5.196152422706632
+          },
+          "poiId": "detail-poi:6",
+          "legacyRef": "poi:2:3,-1",
+          "cells": [
+            {
+              "q": 18,
+              "r": -6
+            }
+          ],
+          "extent": {
+            "kind": "representative",
+            "catalogueId": "POI-SIZE1",
+            "namespace": "land",
+            "typeId": "lair",
+            "representativeExtentMiles": 0.05,
+            "basis": "project_assumption_not_measured"
+          },
+          "attachments": [
+            {
+              "kind": "route",
+              "routeKind": "trail",
+              "routeId": "road:4",
+              "accessNodeId": "port:2,0|3,-1:18,-6",
+              "entry": {
+                "x": 15,
+                "y": -5.196152422706632
+              }
+            }
+          ]
+        },
+        {
+          "worldAnchor": {
+            "x": 24,
+            "y": 0
+          },
+          "poiId": "detail-poi:7",
+          "legacyRef": "poi:2:4,0",
+          "cells": [
+            {
+              "q": 24,
+              "r": 0
+            }
+          ],
+          "extent": {
+            "kind": "representative",
+            "catalogueId": "POI-SIZE1",
+            "namespace": "land",
+            "typeId": "tower",
+            "representativeExtentMiles": 0.03,
+            "basis": "project_assumption_not_measured"
+          },
+          "attachments": []
+        }
+      ]
+    },
+    "seas": [],
+    "nextSeaId": 1,
+    "editorNames": {
+      "road:1": {
+        "ru": "Западная тропа",
+        "en": "West trail"
+      }
+    },
+    "riverFeatures": {
+      "rapids": [],
+      "waterfalls": []
+    },
+    "tags": {
+      "schemaVersion": 1,
+      "instances": [],
+      "rollCounters": {}
+    },
+    "poiDiscovery": {
+      "poi:2:4,0": "passage",
+      "poi:2:3,-1": "exploration"
+    },
+    "gmNotesByHexKey": {
+      "2,0": "Заметка мастера 🧭\nExact note"
+    },
+    "kingdoms": [],
+    "obstacles": [],
+    "regions": [
+      {
+        "id": 1,
+        "hexes": [
+          {
+            "q": 0,
+            "r": 0
+          },
+          {
+            "q": 1,
+            "r": 0
+          },
+          {
+            "q": 2,
+            "r": 0
+          }
+        ],
+        "centerHex": {
+          "q": 2,
+          "r": 0
+        },
+        "anchorHex": {
+          "q": 1,
+          "r": 0
+        },
+        "targetSize": 18,
+        "finalSize": 3,
+        "sizeCategory": "tract",
+        "sizeLabel": "Урочище",
+        "biomeLandType": "wild",
+        "heightLevel": 1,
+        "biomeId": "open_plains",
+        "biomeLabel": "Открытые равнины",
+        "biomePrimaryEmoji": "🌱",
+        "biomeSecondaryEmojis": [],
+        "biomeEmojiLabel": "🌱",
+        "pointsOfInterest": [],
+        "isCoastal": false,
+        "isTract": false,
+        "pointOfInterestKinds": {},
+        "generationMode": "classic",
+        "suppressCentralPoi": false,
+        "centralPoiKind": "city"
+      },
+      {
+        "generationMode": "classic",
+        "id": 2,
+        "hexes": [
+          {
+            "q": 3,
+            "r": 0
+          },
+          {
+            "q": 3,
+            "r": -1
+          },
+          {
+            "q": 4,
+            "r": -1
+          },
+          {
+            "q": 4,
+            "r": -2
+          },
+          {
+            "q": 2,
+            "r": -1
+          },
+          {
+            "q": 4,
+            "r": 0
+          }
+        ],
+        "centerHex": {
+          "q": 3,
+          "r": -1
+        },
+        "anchorHex": {
+          "q": 3,
+          "r": 0
+        },
+        "targetSize": 6,
+        "finalSize": 6,
+        "sizeCategory": "locality",
+        "sizeLabel": "Местность",
+        "biomeLandType": "wild",
+        "heightLevel": 2,
+        "biomeId": "open_hills",
+        "biomeLabel": "Открытые холмы",
+        "biomePrimaryEmoji": "〰️",
+        "biomeSecondaryEmojis": [],
+        "biomeEmojiLabel": "〰️",
+        "centralPoiKind": "lair",
+        "riverSlope": {
+          "radius": 10,
+          "edgeCount": 0,
+          "totalContribution": 1,
+          "vector": {
+            "x": 0.5,
+            "y": -0.8660254037844387
+          },
+          "strength": 1,
+          "confidence": 1,
+          "direction": "NE",
+          "directionScores": {
+            "E": 0,
+            "NE": 1,
+            "NW": 0,
+            "W": 0,
+            "SW": 0,
+            "SE": 0
+          }
+        },
+        "isCoastal": false,
+        "pointsOfInterest": [
+          {
+            "q": 4,
+            "r": 0
+          }
+        ],
+        "pointOfInterestKinds": {
+          "4,0": "tower"
+        }
+      }
+    ],
+    "candidateHexes": [
+      {
+        "q": 1,
+        "r": -1
+      },
+      {
+        "q": 0,
+        "r": -1
+      },
+      {
+        "q": -1,
+        "r": 0
+      },
+      {
+        "q": -1,
+        "r": 1
+      },
+      {
+        "q": 0,
+        "r": 1
+      },
+      {
+        "q": 1,
+        "r": 1
+      },
+      {
+        "q": 2,
+        "r": 1
+      },
+      {
+        "q": 3,
+        "r": 1
+      },
+      {
+        "q": 3,
+        "r": -2
+      },
+      {
+        "q": 5,
+        "r": -1
+      },
+      {
+        "q": 5,
+        "r": -2
+      },
+      {
+        "q": 5,
+        "r": -3
+      },
+      {
+        "q": 4,
+        "r": -3
+      },
+      {
+        "q": 2,
+        "r": -2
+      },
+      {
+        "q": 5,
+        "r": 0
+      },
+      {
+        "q": 4,
+        "r": 1
+      }
+    ],
+    "rivers": [
+      {
+        "id": 3,
+        "regionId": 2,
+        "vertexPath": [
+          {
+            "key": "169.741,14",
+            "x": 169.74097914175,
+            "y": 13.999999999999998
+          },
+          {
+            "key": "169.741,-14",
+            "x": 169.74097914175,
+            "y": -13.999999999999998
+          },
+          {
+            "key": "145.492,-28",
+            "x": 145.4922678357857,
+            "y": -28
+          },
+          {
+            "key": "145.492,-56",
+            "x": 145.4922678357857,
+            "y": -56
+          },
+          {
+            "key": "169.741,-70",
+            "x": 169.74097914174996,
+            "y": -70
+          }
+        ],
+        "sectors": [
+          {
+            "id": "river-3-sector-1",
+            "riverId": 3,
+            "sectorIndex": 1,
+            "vertexPath": [
+              {
+                "key": "169.741,14",
+                "x": 169.74097914175,
+                "y": 13.999999999999998
+              },
+              {
+                "key": "169.741,-14",
+                "x": 169.74097914175,
+                "y": -13.999999999999998
+              },
+              {
+                "key": "145.492,-28",
+                "x": 145.4922678357857,
+                "y": -28
+              },
+              {
+                "key": "145.492,-56",
+                "x": 145.4922678357857,
+                "y": -56
+              },
+              {
+                "key": "169.741,-70",
+                "x": 169.74097914174996,
+                "y": -70
+              }
+            ],
+            "edgeKeys": [
+              "169.741,-14|169.741,14",
+              "145.492,-28|169.741,-14",
+              "145.492,-28|145.492,-56",
+              "145.492,-56|169.741,-70"
+            ],
+            "startVertexKey": "169.741,14",
+            "endVertexKey": "169.741,-70",
+            "startReason": "river_start",
+            "endReason": "river_end",
+            "fullness": 2,
+            "assignedRegionId": 2
+          }
+        ],
+        "controlPoints": {
+          "startVertex": {
+            "x": 169.74097914174996,
+            "y": 13.999999999999998,
+            "key": "169.741,14"
+          },
+          "middlePurpleVertex": {
+            "x": 145.4922678357857,
+            "y": -56,
+            "key": "145.492,-56"
+          },
+          "endVertex": {
+            "x": 169.74097914175,
+            "y": -70,
+            "key": "169.741,-70"
+          },
+          "startMode": "red vertex"
+        }
+      }
+    ],
+    "roads": [
+      {
+        "id": 1,
+        "regionId": 1,
+        "segments": [
+          {
+            "from": {
+              "q": 1,
+              "r": 0
+            },
+            "to": {
+              "q": 2,
+              "r": 0
+            },
+            "kind": "trail"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "regionId": 2,
+        "segments": [
+          {
+            "from": {
+              "q": 3,
+              "r": -1
+            },
+            "to": {
+              "q": 2,
+              "r": 0
+            },
+            "kind": "trail"
+          }
+        ]
+      }
+    ],
+    "crossings": [],
+    "terrainByHexKey": {},
+    "waterPoiByHexKey": {},
+    "biomeOverrideByHexKey": {
+      "2,0": "mountains"
+    },
+    "toponyms": {
+      "seed": 42,
+      "model": "germanic",
+      "names": {
+        "region:1": {
+          "en": "Ulvdal",
+          "ru": "Ульвдаль",
+          "kind": "region",
+          "model": "germanic",
+          "revision": 0
+        },
+        "region:2": {
+          "en": "Kaltmoor",
+          "ru": "Кальтмор",
+          "kind": "region",
+          "model": "germanic",
+          "revision": 0
+        },
+        "river:3": {
+          "en": "Kopervliet",
+          "ru": "Копервлит",
+          "kind": "river",
+          "model": "germanic",
+          "revision": 0
+        },
+        "settlement:1:2,0": {
+          "en": "Eikby",
+          "ru": "Эйкбю",
+          "kind": "settlement",
+          "model": "germanic",
+          "revision": 0
+        }
+      }
+    }
+  },
+  "counters": {
+    "nextLakeId": 20,
+    "nextRoadId": 5,
+    "nextObstacleId": 1,
+    "nextRiverId": 4
+  },
+  "ui": {
+    "generationMode": "classic",
+    "selectedHex": {
+      "q": 3,
+      "r": -1
+    },
+    "isMapRotated": false,
+    "mapScale": 1.1
+  }
+}

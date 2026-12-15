@@ -1,0 +1,70 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "spec_version": "F3.1",
+  "pr": 526,
+  "model_version": "1.3-rc8",
+  "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+  "tree_sha": "8f3c7c2aaf5bdd0ab04561ed4cd34953a947df7f",
+  "baseline_release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "baseline_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR525-assessment.json",
+  "status": "provisional_rejected",
+  "confirmed_increment": 0,
+  "criteria": [
+    {
+      "level": "L2",
+      "criterion_id": "S04-C03",
+      "before": {
+        "grade": null,
+        "points": null,
+        "implementation": "Имеются отдельные проекции мастера и гостя, текущая и запоминаемая видимость и ручное управление объектами."
+      },
+      "after": {
+        "grade": null,
+        "points": null,
+        "implementation": "Подтверждены исправления F31-REV-01 и F31-REV-02. Новое закрытое описание другой точки на том же гексе может раскрываться при восстановлении принятого снимка с сохранением новых записей."
+      },
+      "delta": 0,
+      "assessment_status": "insufficient_evidence_for_grade_transition",
+      "method": "Сверка последнего выпущенного дерева и сценария Classic в Chromium. Реальный архив гостя, разграничение прав, две политики на Sites Worker и SQLite, штатные сценарии других режимов.",
+      "evidence": [
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/verification.json",
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/privacy-reproduction.json",
+        "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/verification.json"
+      ],
+      "limitation": "Численная база L2 и перехода критерия отсутствует. Размещённый PR и реальный D1 не проверялись."
+    },
+    {
+      "level": "L1",
+      "criterion_id": "S02-C05",
+      "before": {
+        "grade": "75/75 принятых единиц веса",
+        "points": 7.407407407407407
+      },
+      "after": {
+        "grade": "75/75 принятых единиц веса",
+        "points": 7.407407407407407
+      },
+      "delta": 0,
+      "assessment_status": "score_neutral",
+      "method": "Сверка правил VAL-01–VAL-04 и исходной приёмки PR515. F3.1 не добавляет приёмку по правилам общего валидатора мира.",
+      "evidence": [
+        "agent-work/score/rules/S02-C05.md",
+        "agent-work/evidence/HX-BL-073/release-b1b8c1b/score-assessment.json"
+      ]
+    }
+  ],
+  "level_totals": {
+    "L1": {
+      "before": 212.79061577987846,
+      "after": 212.79061577987846,
+      "delta": 0
+    },
+    "L2": {
+      "before": null,
+      "after": null,
+      "delta": 0
+    }
+  },
+  "score_applied": false
+}

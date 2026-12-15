@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage": "Classic reroll F1 exterior rivers",
+  "run_id": "2026-12-02-programmer-HX069-reroll-exterior-rivers",
+  "handoff": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-boundary-river-network.json",
+  "base_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "min": 30,
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX069-reroll-exterior-rivers.json",
+  "acquired_at": "2026-12-02T21:54:15.938Z",
+  "heartbeat_at": "2026-12-02T21:54:15.938Z",
+  "dispatch_started_at": "2026-12-02T21:33:20Z",
+  "generation": 1623,
+  "status": "completed",
+  "execution_running": false,
+  "stage_status": "implementation_checkpoint",
+  "outcome": "Переброс Classic сохраняет удаление независимой внешней реки и новую геометрию отредактированного полностью внешнего русла. На реальной карте из шести регионов сохраняются три вручную изменённых внешних ребра смешанной реки и внешняя переправа. Подтверждены новый вариант региона, валидность сети, Undo/Redo и повторное открытие JSON. Старое поведение команды удаления региона покрыто отдельно.",
+  "head_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+  "pr": 528,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "suite": "mapTransactions",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "command": "node --test --test-name-pattern='Classic reroll|checkpoint|regenerat' test/mapTransactions.test.mjs",
+      "log": "✔ manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo (9517.866251ms)\n✔ regeneration confirms checkpoint and replacement losses together (11723.766728ms)\n✔ restoring a region checkpoint automatically removes lakes conflicting with the restored paths (3544.352844ms)\n✔ E6 generation checkpoint warns before restoring changed water and restores authored lake data together (189.561156ms)\n✔ SEA real continuation and checkpoint restore retain identity and require explicit named-water warning (179.908657ms)\n✔ Classic reroll retains a manually changed exterior crossing when the road seam disappears (5615.121168ms)\n✔ Classic reroll protects a moved named point by its current region (18104.781248ms)\n✔ Classic reroll retries access that misses a city crossing the region boundary (1856.564743ms)\n✔ Classic reroll keeps a new named trail entirely outside the replacement (6568.493622ms)\n✔ Classic reroll preserves an edited independent exterior river (516.412666ms)\n✔ Classic reroll retains an edited exterior reach of a river crossing the boundary (13341.069333ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73984.852304\n"
+    },
+    "browser": {
+      "passed": 2,
+      "scenarios": [
+        {
+          "direction": "out",
+          "seed": 42,
+          "source": "-1,0",
+          "target": "-1,1",
+          "sameNamedPlace": true,
+          "previousAddressRemoved": true,
+          "confirmationTested": false,
+          "changedLastRegion": true,
+          "undo": true,
+          "redo": true,
+          "reopen": true,
+          "prompts": []
+        },
+        {
+          "direction": "in",
+          "seed": 42,
+          "source": "-1,1",
+          "target": "-1,0",
+          "sameNamedPlace": false,
+          "previousAddressRemoved": true,
+          "confirmationTested": true,
+          "changedLastRegion": true,
+          "undo": true,
+          "redo": true,
+          "reopen": true,
+          "prompts": [
+            "Будут заменены авторские названия точек в последнем регионе (1).\n«Отменить» восстановит прежнюю карту. Продолжить?",
+            "Будут заменены авторские названия точек в последнем регионе (1).\n«Отменить» восстановит прежнюю карту. Продолжить?"
+          ]
+        }
+      ]
+    },
+    "gitHub": [
+      {
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46982016783",
+        "id": 46982016783
+      },
+      {
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46982016651",
+        "id": 46982016651
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+    "head_sha": "541e61aa8b6257017454e759f003d1aacc21b304",
+    "added": 2,
+    "removed": 0,
+    "modified": 2,
+    "suites": [
+      {
+        "suite": "Node mapTransactions",
+        "added": 2,
+        "removed": 0,
+        "modified": 2,
+        "scenarios": [
+          "Правка независимой внешней реки, история и импорт",
+          "Правка внешнего участка смешанной реки, переправа и целостность RIV",
+          "Удаление последнего региона и переброс с удалённой внешней рекой",
+          "Единое подтверждение других потерь при перебросе"
+        ],
+        "reuse_or_new_reason": "Проверки удаления и подтверждения расширены в существующем покрытии. Два новых сценария различают полную ручную замену русла и частичную защиту внешнего участка при генерации."
+      }
+    ],
+    "count_source": "Сравнение логических test() по двум SHA и diff содержимого сценариев. Браузерные проверки выполнены отдельно."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/541e61a/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/4265b6d/README.md",
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "Продолжить PR №528 с проверки смещения или исчезновения старого речного стыка. Получить новый регион с сохранённым внешним руслом и допустимыми соединением и переправами по F1-AC4 и F1-AC7. Затем полный CI и независимая приёмка.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-exterior-rivers-mixed-seam-continuation.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T21:54:13Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T22:10:24Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-02T22:10:29.042Z"
+}

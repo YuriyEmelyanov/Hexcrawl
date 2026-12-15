@@ -1,0 +1,6 @@
+# OSE — проверка карты Plains of Gnaron в Quick-Start 2026
+
+Necrotic Gnome выпустила Quick-Start 27 ноября. На официальном фрагменте карты вокруг Zingra есть поселения, реки, дороги и Fnorm Forest, но нет гекс-сетки, масштаба гекса или его номера. Издатель помещает в Fnorm Forest The Hole in the Oak, The Incandescent Grottoes и The Mud Shrines of Lorgg. Это подтверждает связь готовых приключений с регионом. Вклад в сценарий гекс-карты пока остаётся открытым. [Анонс релиза](https://necroticgnome.com/blogs/news/big-savings-and-new-releases-in-our-black-friday-bonanza) · [Фрагмент карты](https://necroticgnome.com/cdn/shop/articles/Plains_of_Gnaron_Map_Excerpt.jpg?v=1793271262&width=1500)
+
+Открытая десятистраничная выдержка содержит часть книги игрока. Для проверки полной региональной карты и ключа нужен отдельный файл ведущего. Немецкая кампания OSE предлагает знакомые приключения как подземелья и один pointcrawl. Она показывает интерес к локализованному изданию. Привязка её сборов к региональным гексам на этом основании была бы преждевременной. [Открытый образец](https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/600328-sample.pdf) · [Карточка немецкой кампании](https://www.gameontabletop.com/cf6180/old-school-essentials-klassische-fantasy.html)
+

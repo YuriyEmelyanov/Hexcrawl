@@ -1,0 +1,77 @@
+{
+  "task_id": "HX-BL-070",
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "seed": 42,
+  "size_category": "locality",
+  "other_options": "auto",
+  "selected_coordinates": {
+    "first": {
+      "q": 4,
+      "r": -6
+    },
+    "second": {
+      "q": -1,
+      "r": 0
+    }
+  },
+  "method": "Existing App generation and history callbacks via generation-harness. The last call simulates an outdated request for an occupied cell normally removed from the UI.",
+  "initial": {
+    "map_rng": "1c057fdfba2bc80a85127ce8a1455ddc6482051b86528395367b961801c9f359",
+    "region_count": 6,
+    "candidate_count": 42,
+    "rng": {
+      "geography": 3497367774,
+      "poi": 2142906155
+    },
+    "undo_depth": 1,
+    "redo_depth": 0
+  },
+  "first_and_second_success": {
+    "map_rng": "05530eb4c48241be6732ed7b1babf830e2bd52cb28a3ba3513dc326faea3d048",
+    "region_count": 8,
+    "candidate_count": 43,
+    "rng": {
+      "geography": 2098237740,
+      "poi": 119516751
+    },
+    "undo_depth": 3,
+    "redo_depth": 0
+  },
+  "before_stale_call": {
+    "map_rng": "44b621b85fb58398be556bf55731a53a7dae5a0ee6754fc2489002b9ccd437b6",
+    "region_count": 7,
+    "candidate_count": 45,
+    "rng": {
+      "geography": 1786108055,
+      "poi": 3910530771
+    },
+    "undo_depth": 2,
+    "redo_depth": 1
+  },
+  "after_stale_call": {
+    "map_rng": "00bd9cbc3575e9e789aba44f78fe4109f9650b37435db67119113fcf9c25b732",
+    "region_count": 8,
+    "candidate_count": 45,
+    "rng": {
+      "geography": 883354997,
+      "poi": 119516751
+    },
+    "undo_depth": 3,
+    "redo_depth": 0
+  },
+  "after_redo": {
+    "map_rng": "00bd9cbc3575e9e789aba44f78fe4109f9650b37435db67119113fcf9c25b732",
+    "region_count": 8,
+    "candidate_count": 45,
+    "rng": {
+      "geography": 883354997,
+      "poi": 119516751
+    },
+    "undo_depth": 3,
+    "redo_depth": 0
+  },
+  "rejection_reason": null,
+  "failed_command_preserves_map_rng_and_history": false,
+  "redo_restores_same_result": false
+}

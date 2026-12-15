@@ -1,0 +1,59 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-programmer-HX078-F11-reload-race",
+  "status": "awaiting_exact_ci",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+  "head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+  "tree_sha": "c049effc3e42790126386d36fe93acd954849da0",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-reload-race.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-reload-race-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-ad0bd23/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-recovery-ad0bd23/saved-position-during-combined-failure.jpg",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46402101088",
+  "next_role": "reviewer",
+  "next_step": "После успешного Check. Независимо проверить на точном SHA ad0bd23 весь сценарий VTT. Воспроизвести немедленное обновление после выдачи ссылки, остановку до первой загрузки мастера, отказ активации при существующей игре, сочетание отказов кэша и сети, отмену и истечение временного запуска.",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T10:34:19.537Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T10:41:40.074Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "source_role": "programmer",
+  "authorization": "approved_F11_independent_review",
+  "previous_ci_regression": {
+    "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+    "run_id": 46399691177,
+    "job_id": 141782812181,
+    "failed_step": "Verify VTT room recovery and supported map modes",
+    "source": "test/browser/vtt-room-preview.mjs:487",
+    "symptom": "После появления приглашения и мгновенного обновления редактор открывал другой ключ. Повтор новой проверки на окончательном SHA прошёл, ожидание подтверждения смоделировано контролируемо."
+  },
+  "acceptance": [
+    "Удержать ответ о готовности комнаты для редактора, дождаться ссылки в мастере, сразу закрыть вкладку мастера и обновить редактор. Восстанавливаются новый ключ и камера.",
+    "Прервать первую загрузку мастера до активации и повторно открыть ту же первую комнату из прежнего браузера. При наличии старой подтверждённой игры и отказе активации новой восстанавливается старая комната.",
+    "Повторить двойной отказ записи и сети с перезагрузкой, чтением сохранённого гекса, новым ходом после подключения и восстановлением длительного хранения. Два игрока постоянно используют исходную ссылку.",
+    "Повторить отмену после серверной записи, потерю ответа с истечением резервации, повторную активацию и сохранность действующих комнат при отмене."
+  ],
+  "limitations": [
+    "Целевой хостинг ещё не проверялся. Вторичная миграция применяется к D1 до запуска Worker. Локальная миграция на старой базе сохранила существующую комнату.",
+    "При 503 на первом /open обычного входа сохранённая позиция остаётся в кэше и доступна после штатного повторного подключения. Это известное прежнее ограничение."
+  ],
+  "checks_status": "in_progress"
+}

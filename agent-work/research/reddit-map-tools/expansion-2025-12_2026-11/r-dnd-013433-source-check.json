@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-reddit-dnd-gap16-013433",
+  "subreddit": "DnD",
+  "checked_at": "2026-12-03T01:36:28.460Z",
+  "status": "blocked_before_first_page",
+  "target_window": {
+    "start_inclusive": "2026-11-17T17:12:50Z",
+    "end_exclusive": "2026-11-17T17:30:00Z",
+    "resume_after_epoch": 1794935569
+  },
+  "attempts": [
+    {
+      "direction": "forward",
+      "params": {
+        "after": 1794935569,
+        "limit": 100,
+        "sort": "asc"
+      },
+      "observed_error": "Timeout. Maybe slow down a bit"
+    },
+    {
+      "direction": "forward",
+      "params": {
+        "after": 1794935569,
+        "limit": 50,
+        "sort": "asc"
+      },
+      "observed_error": "Timeout. Maybe slow down a bit"
+    },
+    {
+      "direction": "reverse",
+      "params": {
+        "before": 1794936600,
+        "limit": 50,
+        "sort": "desc"
+      },
+      "observed_error": "Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "rows_retrieved": 0,
+  "cursor_unchanged": true,
+  "continuation": "Retry the same exact window with bidirectional queries after source cooldown; do not advance until both boundaries are proven.",
+  "needs_owner_action": false
+}

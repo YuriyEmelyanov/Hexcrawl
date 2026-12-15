@@ -1,0 +1,65 @@
+{
+  "task_id": "HX-BL-096",
+  "stage": "alignment",
+  "from_role": "interviewer",
+  "to_role": "interviewer",
+  "next_role": "interviewer",
+  "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+  "execution_gate": {
+    "status": "waiting_owner",
+    "ref": "agent-work/handoffs/20261214T215132Z-interviewer-HX-BL-096-interviewer.json",
+    "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+  },
+  "summary": "Согласование лагеря по 5 решениям в трёх вопросах. Опознание предмета вне базового сценария.",
+  "completed_at": "2026-12-14T21:52:08Z",
+  "input_ref": "agent-work/handoffs/20261214T215012Z-product_designer-HX-BL-096-interviewer.json",
+  "main_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "criteria": {
+    "gain": 5,
+    "criteria": {
+      "B08.5": {
+        "current": 0,
+        "max": 5,
+        "gain": 5
+      },
+      "D01.3": {
+        "current": 0.04,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-238"
+        ]
+      },
+      "D01.5": {
+        "current": 0.02,
+        "max": 2,
+        "gain": 0,
+        "owner": [
+          "HX-BL-239"
+        ]
+      }
+    }
+  },
+  "result_ref": "agent-work/results/20261214T215132Z-interviewer-HX-BL-096.json",
+  "evidence_refs": [
+    "agent-work/handoffs/20261215-HX-BL-096-reanalysis.json",
+    "agent-work/evidence/HX-BL-096/reanalysis/before.jpg",
+    "agent-work/specs/HX-BL-096-analysis-R2.md",
+    "agent-work/evidence/HX-BL-096/concept-R2/propose961363.jpg",
+    "agent-work/evidence/HX-BL-096/concept-R2/propose96390.jpg",
+    "agent-work/evidence/HX-BL-096/concept-R2/stop961363.jpg",
+    "agent-work/evidence/HX-BL-096/concept-R2/stop96390.jpg",
+    "agent-work/specs/HX-BL-096-concept-R2.md",
+    "agent-work/interviews/HX-BL-096/CAMP/round-001.json",
+    "agent-work/interviews/HX-BL-096/CAMP/decisions.json"
+  ],
+  "open_question_ids": [
+    "CAMP-Q01",
+    "CAMP-Q02",
+    "CAMP-Q03",
+    "CAMP-Q05",
+    "CAMP-Q06"
+  ],
+  "release_authorized": false,
+  "implementation_authorized": false
+}

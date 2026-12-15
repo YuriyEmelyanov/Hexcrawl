@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "business_analyst",
+  "run_id": "2026-12-02-analyst-reserve-HX069-multiple-regions",
+  "stage": "analyst_reserve",
+  "status": "reserve_draft_saved",
+  "head_sha": "ebfb61aa050c1378ba66a37bfb50f227a1cc4b57",
+  "base_sha": "ebfb61aa050c1378ba66a37bfb50f227a1cc4b57",
+  "execution_started_at": "2026-12-02T07:59:09.054Z",
+  "completed_at": "2026-12-02T08:37:32.770Z",
+  "draft_ref": "agent-work/specs/HX-BL-069-reserve-draft.md",
+  "draft_version": "R1",
+  "source_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-D1.md",
+  "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX069-multiple-regions.json",
+  "execution_gate": {
+    "task_id": "HX-BL-078",
+    "condition": "completed"
+  },
+  "next_step": "После HX-BL-078 включить сценарий A/B/C в штатную приёмку D1. Согласование RR-Q01–RR-Q03 ведётся по сохранённому раунду.",
+  "normal_route_preserved": true,
+  "open_question_ids": [
+    "RR-Q01",
+    "RR-Q02",
+    "RR-Q03"
+  ],
+  "new_question_ids": [],
+  "score_status": "draft_supplement_score_neutral",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T08:36:22.696Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-02T08:37:32.770Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "execution": {
+    "generation": 1356,
+    "claim_ref": "agent-work/claims/2026-12-02-analyst-reserve-HX069-multiple-regions.json",
+    "remaining_ms_at_claim": 1355937
+  },
+  "result": "Резервный сценарий для карты с тремя регионами проверяет сохранность двух внешних областей после двух перебросов последней. Эталон обновляется между перебросами. Включены Undo/Redo и холодный импорт."
+}

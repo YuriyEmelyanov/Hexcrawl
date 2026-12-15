@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-013000-worldbuilding-july-surrounding",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — остаток июльских постов",
+  "base_sha": "717b5f0dae8475e5732a1c675a3e1ba7cd971657",
+  "launch_started_at": "2026-12-04T01:30:00.188996Z",
+  "recorded_at": "2026-12-04T02:07:56Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-013000-worldbuilding-july-surrounding-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-013000-worldbuilding-july-surrounding.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-07",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3847,
+      "new_ids": 132,
+      "open_epochs": [
+        {
+          "from_epoch": 1784970000,
+          "to_epoch_exclusive": 1784975400
+        },
+        {
+          "from_epoch": 1784975400,
+          "to_epoch_exclusive": 1784980800
+        },
+        {
+          "from_epoch": 1785153600,
+          "to_epoch_exclusive": 1785159000
+        },
+        {
+          "from_epoch": 1785159000,
+          "to_epoch_exclusive": 1785164400
+        },
+        {
+          "from_epoch": 1785456000,
+          "to_epoch_exclusive": 1785461400
+        },
+        {
+          "from_epoch": 1785477600,
+          "to_epoch_exclusive": 1785483000
+        },
+        {
+          "from_epoch": 1785499200,
+          "to_epoch_exclusive": 1785504600
+        },
+        {
+          "from_epoch": 1785504600,
+          "to_epoch_exclusive": 1785510000
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 232,
+    "annual_delta": 0,
+    "annual_tools": 68
+  },
+  "covered": 794,
+  "total": 888,
+  "next": "В июле r/worldbuilding подтверждено 732 часа из 744. Необходимо вернуться к восьми 90-минутным окнам при рабочем архиве. Следующий ограниченный срез — мартовские комментарии r/DungeonMasters с точными сохранёнными пробелами.",
+  "needs_owner_action": false
+}

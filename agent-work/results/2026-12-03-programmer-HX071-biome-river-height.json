@@ -1,0 +1,120 @@
+{
+  "head_sha": "419e601ca03586728e7e8d16a367931b6ed504ce",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "pr": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/530",
+  "primary_criterion": "CORE03-AC01",
+  "stage": "biome_and_river_constraints",
+  "node": {
+    "passed": 14,
+    "failed": 0,
+    "log": "✔ prefers one level above the highest neighbour for only outgoing rivers (1.867428ms)\n✔ prefers height one when a full river flows into a height-one neighbour (0.29205ms)\n✔ does not apply the preference without rivers or with an incoming river (7.089363ms)\n✔ keeps the normal fallback when no neighbouring height is known (0.287889ms)\n✔ the shared biome rule uses river heights and preserves RNG on a refused forced biome (2.754659ms)\n✔ dead forest labels, weights, heights and symmetric neighbour rules (1396.42697ms)\n✔ automatic settled generation never chooses a zero-weight dead forest, even at exact height (1777.453679ms)\n✔ the real region handler stores and restores each dead-forest biome (347.031309ms)\n✔ manual biomes use existing neighbor profiles and survive generation and JSON import (9889.930448ms)\n✔ diagnostics default off; detailed logging does not change generation or randomness (2070.112024ms)\n✔ exhausted attempts produce one contextual summary and no debug stream (25.868786ms)\n✔ incompatible coastal endpoints exhaust retries before creating a tract (112.414356ms)\n✔ late tract failure only reports programming error; diagnostic survives later actions (38.0346ms)\n✔ last rejection records lake reentry rather than a stale earlier river failure (274.297435ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 18383.906163\n"
+  },
+  "browser": {
+    "undoRedo": true,
+    "exact_export_vs_main": [
+      {
+        "file": "seed42-start.json",
+        "sha256": "a2a01fe945ac47f3c8abbedf98a2daed844150f8c86b45b3dc6c7f7c9d6de5b1",
+        "regions": 6,
+        "biome": "mixed_forested_hills",
+        "height": 2,
+        "cells": 10,
+        "river_vertices": 27,
+        "river_outlet": "48.497,140",
+        "rng": {
+          "geography": 3497367774,
+          "poi": 2142906155
+        }
+      },
+      {
+        "file": "seed42-region-7.json",
+        "sha256": "96b557cf25cec8dbb8c0aa9e44a3308d7472d12bb9c431e46c82833e8cd0ad4a",
+        "regions": 7,
+        "biome": "hilly_woodland",
+        "height": 2,
+        "cells": 38,
+        "river_vertices": 37,
+        "river_outlet": "48.497,140",
+        "rng": {
+          "geography": 3090076986,
+          "poi": 2327153446
+        }
+      },
+      {
+        "file": "seed42-region-8.json",
+        "sha256": "baffaacfdacf3addce1adfd23fd02f5b87afd8c5a409e9a1efe013a1d73c4a30",
+        "regions": 8,
+        "biome": "semi_desert",
+        "height": 1,
+        "cells": 21,
+        "river_vertices": 43,
+        "river_outlet": "193.99,140",
+        "rng": {
+          "geography": 611522903,
+          "poi": 2703224328
+        }
+      }
+    ]
+  },
+  "typescript": "passed",
+  "build": "passed",
+  "ci": {
+    "id": 47010019704,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47010019704",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "419e601ca03586728e7e8d16a367931b6ed504ce",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node biomeHeight",
+    "scenario_risk": "Связанное ограничение высоты, отказ принудительного понижения и сохранность обоих RNG.",
+    "reuse_or_new_reason": "Старые проверки вызывают только предпочтение исходящего русла, новая покрывает связанный выбор и отказ.",
+    "source": "test/biomeHeight.test.mjs"
+  },
+  "limitations": "Вынесены выбор биома и правила вычисления допустимой высоты по речным контактам. Построение и проверка связного речного пути находятся в App. Интеграционный прогон PR №529 и №530 впереди.",
+  "task_id": "HX-BL-071",
+  "run_id": "2026-12-03-programmer-HX071-biome-river-height",
+  "role": "programmer",
+  "result": "biome_rule_and_river_constraints_verified",
+  "score_forecast": {
+    "model_version": "1.3-rc8",
+    "criterion_id": "S02-C04",
+    "row_id": "CORE-03",
+    "baseline_grade": "unmet",
+    "before": 0,
+    "max_rule_share": 20,
+    "weighted_l1_delta_if_fully_verified": 2.4691358024691357,
+    "baseline_release_sha": "7ecf76c5c71724e1d810ba34480e4962c98b444e",
+    "rules_ref": "agent-work/score/rules/S02-C04.md",
+    "current_ref": "agent-work/score/current-score.json",
+    "L2_L3": "unknown"
+  },
+  "visible_evidence_ref": "agent-work/evidence/HX-BL-071/core03-F1/419e601/README.md",
+  "verification_ref": "agent-work/evidence/HX-BL-071/core03-F1/419e601/verification.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T01:12:36.177Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T01:16:07.632Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-03T01:16:12.210Z",
+  "next": {
+    "task_id": "HX-BL-071",
+    "role": "programmer",
+    "step": "После CI на 419e601ca03586728e7e8d16a367931b6ed504ce вынести подготовку продолжения речной сети без изменения правил. Проверить пять секторов озёрного пути (CORE03-AC02) и совместный пакет с командой HX-BL-070.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-biome-river-height-continue.json"
+  }
+}

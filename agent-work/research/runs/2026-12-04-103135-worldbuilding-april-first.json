@@ -1,0 +1,70 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-04-103135-worldbuilding-april-first",
+  "stage": "reddit_comment_archive",
+  "launch_started_at": "2026-12-04T10:31:35.363935Z",
+  "started_at": "2026-12-04T10:33:10.729Z",
+  "recorded_at": "2026-12-04T10:45:30.396Z",
+  "base_sha": "ef50896ce3d5c13e485e64cca7cea56d6dce8b6f",
+  "last_successful_step": "Bounded April archive enumeration and context decisions from the canonical registry.",
+  "failed_operation": {
+    "tool": "Arctic Shift public API",
+    "action": "ascending/descending archive searches",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": [
+    "curl: (28) Connection timed out after 12003 milliseconds",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 12004 milliseconds",
+    "curl: (28) Connection timed out after 12001 milliseconds",
+    "curl: (28) Connection timed out after 12002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Limited date interval completed. Source gaps and remaining UTC date range are preserved.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-first-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-first-id-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-first-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-103135-worldbuilding-april-first.json"
+  ],
+  "stats": {
+    "previous_records": 0,
+    "distinct_ids_added": 11243,
+    "records": 11243,
+    "verified_seconds": 453600,
+    "verified_seconds_added": 453600,
+    "verified_records_added": 7639,
+    "windows_attempted": 168,
+    "windows_expected": 168,
+    "verified_windows": 165,
+    "unattempted": 0,
+    "remaining_intervals": 84,
+    "remaining_unverified_seconds": 151200,
+    "text_unavailable_in_replay": 149,
+    "candidates": 68,
+    "unresolved_context_cases": 1,
+    "rank_events": 0,
+    "new_ranked_pairs": 0
+  },
+  "rank_update_ref": null,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-04",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1775005200,
+      "to_epoch_exclusive": 1775007000
+    },
+    "open_intervals": 84,
+    "untraversed_from_epoch": 1775606400,
+    "preferred_after_this_stage": "Continue April ascending from the untraversed cursor with exact gaps retained.",
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-04",
+      "kind": "comments",
+      "from_inclusive_epoch": 1775606400,
+      "to_exclusive_epoch": 1776211200
+    }
+  },
+  "needs_owner_action": false
+}

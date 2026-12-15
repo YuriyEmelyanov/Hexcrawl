@@ -1,0 +1,65 @@
+{
+  "task_id": "HX-BL-064",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX064-coastal-owner-feedback-115642",
+  "status": "awaiting_check",
+  "head_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "pr": 531,
+  "result": [
+    "Обычный цвет морских кандидатов.",
+    "Без подтверждения по кнопке переброса суши и моря.",
+    "Последний морской ход перебрасывается с исходной точки, включая ход без острова.",
+    "Повторный Classic-переброс сохраняет факт удаления внешней реки."
+  ],
+  "next_role": "reviewer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-coastal-owner-feedback-115642-reviewer.json",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-03-private-pr-acceptance-and-marine-followup.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-programmer-HX064-coastal-owner-feedback-115642/verification.json",
+  "private_site": {
+    "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+    "project_id": "appgprj_6b1157c085148191b2db3ceafad8a376",
+    "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_704d2eb48e0c8191a1e01dea16ea45ef",
+    "deployment_id": "appgdep_6b115eab39008191be5718c80d38b99c",
+    "source_head_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+    "site_source_commit": "54c1b070f3c478614cc616d21c24fb402e0b7adf",
+    "verified_status": "succeeded",
+    "access": "owner-only",
+    "fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-seed42.json",
+    "known_island_fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-island-demo.json",
+    "desktop_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/coastal-island-desktop.png",
+    "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T12:08:24.827Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T12:21:50.875Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "test_change_summary": {
+    "base_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+    "head_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+    "added": 1,
+    "removed": 0,
+    "modified": 6,
+    "suite": [
+      "Node",
+      "browser generation"
+    ],
+    "scenario": [
+      "Переброс последнего морского хода без острова и точное Undo/Redo.",
+      "Общий цвет кандидатов, отсутствие подтверждения для суши, защита удалённых внешних рек при повторном перебросе, восстановление одномильных правок и редакторских данных через Undo."
+    ],
+    "reuse_or_new_reason": "Четыре существующих Node-кейса и два браузерных сценария приведены к изменённому контракту; ранее не проверялся морской переброс, когда сухопутных регионов не добавилось.",
+    "source": "diff head-to-head"
+  }
+}

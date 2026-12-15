@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "role": "business_analyst",
+  "run_id": "2026-12-02-analyst-reserve-HX064-coast-fixture",
+  "generation": 1414,
+  "completed_at": "2026-12-02T10:28:34.938Z",
+  "status": "reserve_draft_updated",
+  "spec_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
+  "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX064-coast-fixture.json",
+  "source_refs": [
+    "agent-work/research/acceptance/L1-PR509/classic-common/coastal-lake-seed42-desktop-export.json"
+  ],
+  "source_blob": "d6f0655f2c8e604cbc0d0fa9c287862d9b76b999",
+  "verification": {
+    "method": "Проверка содержимого контрольного JSON по шести аксиальным соседям",
+    "deep": [
+      3,
+      3
+    ],
+    "eligible": [
+      2,
+      3
+    ],
+    "deep_only": [
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "lake_id": 1,
+    "existing_sea_id": 12
+  },
+  "summary": "Подобран точный сохранённый пример с мелководьем, глубиной, переходом и отдельным озером. У критериев смежности и появления острова теперь разные ID.",
+  "next_step": "После HX-BL-078 перенести контрольный файл и ожидания MARINE-RSV-AC03/04/05 в штатную приёмку D3.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T09:58:16.025Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T10:28:34.938Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false
+  }
+}

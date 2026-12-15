@@ -1,0 +1,174 @@
+{
+  "launch_started_at": "2026-12-09T06:55:26.288510Z",
+  "first_self_recorded_utc": "2026-12-09 06:55:45 UTC",
+  "completed_at": "2026-12-09T07:50:24Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "ffe54f3d0872ff0bf0b989c5eb667575685bd539",
+  "stop_reason": "selected_reviewer_time_gate",
+  "stages": [
+    {
+      "role": "reviewer",
+      "task_id": "HX-BL-079",
+      "stage": "independent_acceptance_webrtc_transport",
+      "status": "changes_requested",
+      "run_id": "20261209T065832Z-reviewer-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T065832Z-reviewer-HX-BL-079.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T065832Z-reviewer-HX-BL-079/verification.json",
+      "released_at": "2026-12-09T07:07:25Z",
+      "start_remaining_ms": 3414288
+    },
+    {
+      "role": "business_analyst",
+      "task_id": "HX-BL-079",
+      "stage": "webrtc_chat_session_lifecycle_specification",
+      "status": "scoped_specification_ready",
+      "run_id": "20261209T070751Z-business_analyst-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T070751Z-business_analyst-HX-BL-079.json",
+      "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
+      "released_at": "2026-12-09T07:09:24Z",
+      "start_remaining_ms": 2855288
+    },
+    {
+      "role": "programmer",
+      "task_id": "HX-BL-079",
+      "stage": "fix_same_room_master_tabs_and_reconnect",
+      "status": "fixes_implemented_ci_blocked",
+      "run_id": "20261209T070950Z-programmer-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T070950Z-programmer-HX-BL-079.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T070950Z-programmer-HX-BL-079/verification.json",
+      "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+      "released_at": "2026-12-09T07:48:42Z",
+      "start_remaining_ms": 2736288
+    }
+  ],
+  "time_gate": {
+    "task_id": "HX-BL-079",
+    "role": "reviewer",
+    "stage": "independent_exact_scoped_f13_review",
+    "remaining_ms": 372288,
+    "threshold_ms": 1200000,
+    "checked_at": "2026-12-09T07:49:14Z",
+    "reason": "time_gate",
+    "next_handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
+  },
+  "approval_blob": "5287e0e77fe9d48883bd79c847c648788682f55c",
+  "observed_during_launch": [
+    {
+      "task_id": "HX-BL-085",
+      "pr": 545,
+      "status": "published_score_completed",
+      "result_ref": "agent-work/results/20261209T072932Z-reviewer-HX-BL-085.json",
+      "credited_to_this_launch": false
+    }
+  ],
+  "release_checks": [
+    {
+      "run_id": "20261209T065832Z-reviewer-HX-BL-079",
+      "released": true,
+      "active": false,
+      "released_at": "2026-12-09T07:07:25Z"
+    },
+    {
+      "run_id": "20261209T070751Z-business_analyst-HX-BL-079",
+      "released": true,
+      "active": false,
+      "released_at": "2026-12-09T07:09:24Z"
+    },
+    {
+      "run_id": "20261209T070950Z-programmer-HX-BL-079",
+      "released": true,
+      "active": false,
+      "released_at": "2026-12-09T07:48:42Z"
+    }
+  ],
+  "candidate": {
+    "pr": 540,
+    "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+    "head_tree_sha": "ef618ffd0efab196c11a95317d6594c1c420bb60",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "draft": true,
+    "merged": false,
+    "ci": {
+      "run_id": 48250595994,
+      "overall": "cancelled",
+      "attempts": 2,
+      "native_webrtc": "passed_in_both_attempts",
+      "production_https": "passed_in_both_attempts",
+      "generic_room_recovery": "interrupted_by_15_minute_job_limit_in_both_attempts_passed_locally"
+    },
+    "independent_review": "queued",
+    "product_decision_pending": "CHAT-RTC-Q01",
+    "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
+  },
+  "stand_queue": {
+    "checked_at": "2026-12-09T07:49:42Z",
+    "first": {
+      "task_id": "HX-BL-079",
+      "pr": 540,
+      "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+      "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
+      "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+      "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+      "version": 56,
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_eedf294d41988191999e3e9ae852326e",
+      "deployment_id": "appgdep_6b18f76156ac8191a9556ac14c70a10f",
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "site_source_sha": "e3926493643f7633dbc12a85ba445167c0cecd5b",
+      "archive_hash": "sha256:8ea8af201e5bd9ce9b79a1d0cc63aefbb43584e7b2eb1f6fedc776cf42f75491",
+      "previous_version": 55,
+      "status": "awaiting_acceptance",
+      "deployed_at": "2026-12-09T06:38:35.892704+00:00",
+      "access": "owner_only",
+      "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json",
+      "handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json",
+      "reviewer_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
+      "observed_version": 56,
+      "observed_status": "succeeded",
+      "independent_review_of_deployed_older_head": "changes_requested"
+    },
+    "second": null,
+    "pause_conditions_met": false,
+    "observations": [
+      {
+        "pr": 534,
+        "exclusion": "merged_and_published"
+      },
+      {
+        "pr": 543,
+        "exclusion": "merged_and_published"
+      },
+      {
+        "pr": 545,
+        "exclusion": "merged_and_published_score_accounted"
+      }
+    ]
+  },
+  "automation_health": {
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "status": "checked",
+      "checked_after_utc": "2026-12-09T06:55:45Z",
+      "checked_before_utc": "2026-12-09T06:57:38Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-09T06:42:45.038053+00:00",
+      "schedule_status": "active"
+    },
+    "end": {
+      "checked_at": "2026-12-09T07:49:42Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-09T07:46:45.850140+00:00",
+      "schedule_status": "active",
+      "error": null
+    },
+    "restoration_performed": false,
+    "pause_performed": false
+  },
+  "publications_this_run": [],
+  "next": {
+    "task_id": "HX-BL-079",
+    "role": "reviewer",
+    "pr": 540,
+    "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+    "handoff_ref": "agent-work/handoffs/20261209T070950Z-programmer-HX-BL-079-reviewer.json"
+  }
+}

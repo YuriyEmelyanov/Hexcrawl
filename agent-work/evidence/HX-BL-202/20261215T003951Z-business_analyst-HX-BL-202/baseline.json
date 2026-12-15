@@ -1,0 +1,22 @@
+{
+  "task_id": "HX-BL-202",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "matchedTests": 3,
+    "failedTests": 0,
+    "tests": [
+      "test/vttRoutes.test.mjs confirmed route rejects stale/invalid",
+      "test/crowsDay.test.mjs speed bands, guide, mode and weather",
+      "test/vttWeather.test.mjs initial/off state"
+    ],
+    "exactBehavior": {
+      "staleRejectsWithoutMovement": true,
+      "thunderstormDayBudgetDelta": -2,
+      "edgeClosureNotVerified": true
+    },
+    "scope": "Exact source fixtures, no UI acceptance."
+  },
+  "summary": "Три контрольных теста подтвердили отказ устаревшего маршрута и количественное влияние грозы на дневной ход Crows. Открытие льда, закрытие конкретного пути штормом и выключение портала требуют отдельного правила.",
+  "condition_to_continue": "Решение владельца по первому набору условий льда, шторма и порталов. Затем концепция для отображения причин и независимые проверки после реализации.",
+  "score_delta": 0
+}

@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-30-reviewer-HX078-F11-final-4edfbbd",
+  "role": "reviewer",
+  "stage_id": "VTT-FIRST",
+  "status": "changes_requested_first_slice_ac03",
+  "verdict": "changes_requested",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "branch": "agent/hx078-f11-resume",
+  "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+  "base_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+  "integration_tree_sha": "2119a0e49bba5352f6ee0dcca8b6cf0a09be31e4",
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "previous_ref": "agent-work/results/2026-11-30-programmer-HX078-legacy-paired-poi.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46491147388",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-final-4edfbbd.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-final-4edfbbd-programmer.json",
+  "review_brief_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/acceptance.md",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/score-assessment.json",
+  "review_summary": {
+    "status": "changes_requested_first_slice_ac03",
+    "reviewed_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "blocking_criterion": "VTT-AC03",
+    "finding_id": "HX078-AC03-FORD-DUPLICATE",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/verification.json",
+    "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-final-4edfbbd.json",
+    "local_checks_completed": true,
+    "hosted_verified": false,
+    "next_role": "programmer",
+    "next_step": "Исправить в PR522 повторную отрисовку полупрозрачных штрихов брода, когда сохранение содержит один физический участок дороги в прямом и обратном направлениях. Подтвердить по двум версиям e5-river-editor.json, что вид игрока рисует каждый разрешённый участок один раз, и проверить паром, поворот и прежнюю ссылку после перезапуска. На новом SHA повторить приёмку и отдельно согласовать размещённый пилот.",
+    "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/score-assessment.json"
+  },
+  "review_finding": {
+    "id": "HX078-AC03-FORD-DUPLICATE",
+    "criterion": "VTT-AC03 / VTT-R04",
+    "priority": "P2",
+    "blocks_full_acceptance": true,
+    "title": "Старое сохранение с повторным участком затемняет брод у игрока",
+    "expected": "Один полупрозрачный штрих на разрешённый участок, одинаковый результат для одной физической дороги.",
+    "actual": "При старте в 0,0 VTT выводит два одинаковых штриха брода с opacity 0.42. На контрольном сохранении выводится один.",
+    "reproduction": [
+      "Открыть test/fixtures/e5-river-editor.json со штатным бродом и выбрать гекс 0,0.",
+      "В копии файла добавить к roads[0].segments[0] экземпляр с переставленными from и to, не меняя crossing kind ford.",
+      "Открыть каждую карту в редакторе и зайти по ссылке игрока. Сравнить полупрозрачные участки на той же координате."
+    ],
+    "source_scope": [
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/4edfbbd4501ba3d8badf2a723a905f823c1403c5/src/saveValidation.ts#L168",
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/4edfbbd4501ba3d8badf2a723a905f823c1403c5/src/App.tsx#L12829",
+      "https://github.com/YuriyEmelyanov/Hexcrawl/blob/4edfbbd4501ba3d8badf2a723a905f823c1403c5/scripts/vtt-preview/routes.mjs#L96"
+    ],
+    "reproduction_ref": "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/reproduce-ford.mjs",
+    "visual_evidence": [
+      "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/ford-control.jpg",
+      "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/ford-duplicate.jpg"
+    ],
+    "observation": {
+      "fixture": "e5-river-editor.json",
+      "samples": [
+        {
+          "duplicate": false,
+          "startingHex": {
+            "q": 0,
+            "r": 0
+          },
+          "position": "0,0",
+          "fordMarks": 1,
+          "fordApproaches": 1,
+          "uniqueFordApproaches": 1,
+          "renderedLines": 1,
+          "opacity": "0.42"
+        },
+        {
+          "duplicate": true,
+          "startingHex": {
+            "q": 0,
+            "r": 0
+          },
+          "position": "0,0",
+          "fordMarks": 1,
+          "fordApproaches": 2,
+          "uniqueFordApproaches": 1,
+          "renderedLines": 2,
+          "opacity": "0.42"
+        }
+      ],
+      "expected": "a repeated legacy edge renders once"
+    }
+  },
+  "all_release_criteria": [
+    {
+      "id": "VTT-AC01",
+      "status": "passed_locally_with_hosted_and_capacity_limits",
+      "finding": "Classic, Knave 2e, Crows и Mythic: вход, две гостевые вкладки, совместный ход. На Worker проверена смена ссылки и HTTP 404 со старой."
+    },
+    {
+      "id": "VTT-AC02",
+      "status": "passed_locally",
+      "finding": "Две вкладки предложили ходы, мастер отменил предложение без перехода и затем подтвердил пять ходов. В штатном прогоне пройден вход на водный гекс."
+    },
+    {
+      "id": "VTT-AC03",
+      "status": "failed_legacy_duplicate_ford",
+      "finding": "Режимы карты, отдельный туман мастера, три варианта парных POI, паром и фаза штрихов проверены. У брода повторный участок даёт два штриха вместо одного."
+    },
+    {
+      "id": "VTT-AC06",
+      "status": "passed_locally",
+      "finding": "Два игрока получили одинаковую разрешённую проекцию, мастер видел 52 гекса, игроки 7. Мастерская заметка не попала в гостевой ответ, кнопки мастера скрыты, отозванная ссылка дала 404."
+    },
+    {
+      "id": "VTT-AC08",
+      "status": "passed_locally",
+      "finding": "После перезапуска Worker/D1 и новой вкладки в профиле мастера прежняя ссылка открыла ту же позицию в чистом гостевом профиле. Неподтверждённое предложение отдельно восстановлено штатным тестом."
+    },
+    {
+      "id": "VTT-AC12",
+      "status": "passed_on_local_integrated_https",
+      "finding": "В чистом профиле старый приватный файл открывает текущую позицию для прежних приглашений, неверный файл сохраняет карту, отдельная комната изолирована."
+    }
+  ],
+  "role_selection_reason": "Владелец прямо поручил проверить выпуск 1. Передача программиста на точном SHA имеет статус review_ready.",
+  "review_ready": false,
+  "review_completed": true,
+  "accepted": false,
+  "release_authorized": false,
+  "published": false,
+  "result_ru": "Локальные сценарии входа, движения и восстановления подтверждены. AC03 не пройден: старое сохранение с повтором участка в прямом и обратном направлении дублирует штрих брода.",
+  "next_role": "programmer",
+  "next_step": "Исправить в PR522 повторную отрисовку полупрозрачных штрихов брода, когда сохранение содержит один физический участок дороги в прямом и обратном направлениях. Подтвердить по двум версиям e5-river-editor.json, что вид игрока рисует каждый разрешённый участок один раз, и проверить паром, поворот и прежнюю ссылку после перезапуска. На новом SHA повторить приёмку и отдельно согласовать размещённый пилот.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T19:38:59.468Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T19:50:03.474Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_performed": false
+  },
+  "execution_running": false,
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "confirmed_increment": 0,
+    "delta": null,
+    "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "criteria": [
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "finding": "Состояние и разделение прав подтверждены локально, требуется размещённая проверка."
+      },
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "finding": "Туман и проекция подтверждены локально с дефектом отрисовки брода AC03."
+      }
+    ],
+    "evidence": [
+      "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "agent-work/evidence/HX-BL-078/vtt-first-acceptance-4edfbbd/verification.json",
+      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46491147388"
+    ],
+    "method": "Independent fresh exact SHA browser, independently merged HTTPS build and Worker/D1; checked public deployment metadata and candidate head separately.",
+    "publication_accounting": "not_due_unpublished"
+  },
+  "hosted_review": {
+    "status": "pending_new_exact_package_and_approved_guest_audience",
+    "candidate_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "observed_audience": "custom",
+    "observed_deployment_nonproduction": true,
+    "hosted_source_commit": "5763480d41091f9eb7831be8cf7386186fade1ef",
+    "previous_approved_pr_head": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "approval_ref": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+    "checked_using": "independent read-only Sites deployment/audience metadata and GitHub approvals",
+    "regional_status": "unverified_from_russian_network",
+    "remaining": "After the code recheck, confirm exact build, anonymous Chromium guest join, actual hosted click-to-visible time and recovery with a new browser on the same link. Verify Russian fixed-line and mobile without VPN."
+  },
+  "test_change_summary": {
+    "base_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "scope": "Reviewer changed no product tests; additional reproducer stays in review evidence.",
+    "candidate_test_change_summary": {
+      "base_sha": "a83c37e028c49490c8e02cfc638cafd2d543ba19",
+      "head_sha": "4edfbbd4501ba3d8badf2a723a905f823c1403c5",
+      "added": 4,
+      "removed": 0,
+      "modified": 6,
+      "suites": [
+        {
+          "suite": "Chromium test/browser/vtt-room-preview.mjs",
+          "added": 3,
+          "removed": 0,
+          "modified": 6,
+          "scenario": "Both POIs visible, water only (rotated), neither visible. Both-visible also checks restart. Existing four editor-profile cases and two ferry variants still validate the fields of the allowed route segments.",
+          "scenario_ids": [
+            "both-visible",
+            "water-only",
+            "neither-visible"
+          ],
+          "risk": "Supported land/water pairs drew two smaller markers. The allowed graphics-only trail phase needs to stay within one cycle.",
+          "reuse_or_new_reason": "Use the normal VTT browser runner with lake-reentry-map.json and update the existing shared public route-schema assertion."
+        },
+        {
+          "suite": "Node test/vttRoutes.test.mjs",
+          "added": 1,
+          "removed": 0,
+          "modified": 0,
+          "scenario": "A dashed line clips to a hex with the phase of the source stroke. A solid path uses no phase.",
+          "risk": "A clipped trail started its dashes over. Existing geometry bounds only verified coordinates, and would pass on the defective pattern.",
+          "reuse_or_new_reason": "The single focused Node case executes the existing public projection directly."
+        }
+      ],
+      "count_source": "git diff a83c37e028c49490c8e02cfc638cafd2d543ba19..4edfbbd4501ba3d8badf2a723a905f823c1403c5 -- test/browser/vtt-room-preview.mjs test/vttRoutes.test.mjs. Three explicit Chromium inputs, six uses of the changed schema check and one Node case."
+    }
+  }
+}

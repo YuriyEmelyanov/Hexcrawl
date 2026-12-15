@@ -1,0 +1,91 @@
+{
+  "task_id": "HX-BL-066",
+  "method": "Read-only extraction of saved directed river sectors and comparison with the archived terrain counter. No generation, UI, or implementations tested.",
+  "source_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "fixture": {
+    "path": "test/fixtures/lake-reentry-map.json",
+    "blob_sha": "805c51d992bad9d1513ea5a9146c3e9d342d9fac",
+    "river_id": 3,
+    "selected": {
+      "regions": [
+        {
+          "id": 2,
+          "biome": "plain_mixed_forest",
+          "height": 1
+        },
+        {
+          "id": 10,
+          "biome": "mixed_forested_hills",
+          "height": 2
+        },
+        {
+          "id": 11,
+          "biome": "coniferous_mountain_forest",
+          "height": 3
+        }
+      ],
+      "sectors": [
+        {
+          "id": "3:sector:4",
+          "region": 11,
+          "fullness": 2,
+          "nodes": [
+            "606.218,238",
+            "581.969,224",
+            "581.969,196",
+            "557.72,182",
+            "533.472,196",
+            "509.223,182"
+          ],
+          "start": "lake",
+          "end": "region_boundary"
+        },
+        {
+          "id": "3:sector:5",
+          "region": 10,
+          "fullness": 2,
+          "nodes": [
+            "509.223,182",
+            "484.974,196",
+            "460.726,182",
+            "436.477,196",
+            "412.228,182",
+            "387.979,196",
+            "363.731,182",
+            "339.482,196"
+          ],
+          "start": "region_boundary",
+          "end": "region_boundary"
+        },
+        {
+          "id": "3:sector:6",
+          "region": 2,
+          "fullness": 2,
+          "nodes": [
+            "339.482,196",
+            "315.233,182",
+            "315.233,154",
+            "290.985,140",
+            "266.736,154",
+            "242.487,140",
+            "242.487,112",
+            "218.238,98",
+            "193.99,112",
+            "169.741,98"
+          ],
+          "start": "region_boundary",
+          "end": "region_boundary"
+        }
+      ]
+    }
+  },
+  "historical": {
+    "ref": "agent-work/research/acceptance/L1-PR509/classic-common/hydrology/terrain.mjs",
+    "sha": "59161a5672546a94b167bc5638ec4b777f1a5396",
+    "seed2_direct_size": 8,
+    "note": "Counts pairs of directed adjoining edges across accepted states."
+  },
+  "existing_criterion": "RELIEF-RSV-AC03",
+  "score_rule": "RIV-003",
+  "score_delta": 0
+}

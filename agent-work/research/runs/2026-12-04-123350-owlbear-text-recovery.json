@@ -1,0 +1,58 @@
+{
+  "run_id": "2026-12-04-123350-owlbear-text-recovery",
+  "stage": "reddit_owlbear_missing_text_alternate_archive",
+  "status": "checkpoint_saved_source_test",
+  "launch_started_at": "2026-12-04T12:33:50.939079Z",
+  "recorded_at": "2026-12-04T12:54:08.863Z",
+  "base_sha": "3c14837ae9726bbe4ea057521fc495677c3058d5",
+  "last_successful_step": "Tested a separately documented public backup archive using exact IDs and known-good controls in the saved priority cells.",
+  "failed_operation": {
+    "tool": "Arctic Shift / PullPush",
+    "action": "Public listing by exact archived IDs",
+    "locator": "https://pullpush.io/"
+  },
+  "observed_error": [
+    "HTTP 429: {\"error\":\"Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Public exact-source requests did not restore the required texts.",
+  "needs_owner_action": false,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-06",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1780273800,
+      "to_epoch_exclusive": 1780275600
+    },
+    "open_intervals": 47,
+    "untraversed_from_epoch": 1780876800,
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-06",
+      "kind": "comments",
+      "from_inclusive_epoch": 1780876800,
+      "to_exclusive_epoch": 1781481600
+    }
+  },
+  "stats": {
+    "target_cells": 17,
+    "prior_ids": 3936,
+    "exact_unresolved": 57,
+    "recovered": 0,
+    "closed_delta": 0,
+    "new_pairs": 0
+  },
+  "coverage_status": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-123350-small-reddit-recovery.json",
+    "result_ref": null,
+    "blocker": "Known unrecoverable text and unverified archive windows remain.",
+    "closed": 654,
+    "total": 888
+  },
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-123350-owlbear-text-recovery-coverage.json"
+  ]
+}

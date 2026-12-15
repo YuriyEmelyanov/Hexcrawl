@@ -1,0 +1,90 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+  "tree_sha": "8f3c7c2aaf5bdd0ab04561ed4cd34953a947df7f",
+  "branch": "agent/hx078-vtt-f31",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/verification.json",
+  "publication_authorized": false,
+  "published": false,
+  "role": "reviewer",
+  "run_id": "2026-12-02-reviewer-HX078-F31-8b90fdd",
+  "reviewed_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+  "status": "changes_requested",
+  "verdict": "changes_requested",
+  "claim_ref": "agent-work/claims/2026-12-02-reviewer-HX078-F31-8b90fdd.json",
+  "run_started_at": "2026-12-02T16:57:29.000Z",
+  "stage_started_at": "2026-12-02T17:19:36.446Z",
+  "completed_at": "2026-12-02T17:24:25.961Z",
+  "time_gate_at_start": {
+    "checked_at": "2026-12-02T17:19:36.445Z",
+    "remaining_ms": 2272554,
+    "required_more_than_minutes": 20
+  },
+  "findings": [
+    {
+      "id": "F31-REV-03",
+      "requirement": "F3-R01, F3-R05, F3-AC01",
+      "severity": "blocking",
+      "summary": "Режим «Сохранить более новые записи» раскрывает закрытое описание другой точки через права восстановленной точки на том же гексе.",
+      "steps": [
+        "На Classic 0,1 у исходного монастыря открыть описание и сохранить S0.",
+        "Заменить монастырь на точку с другим стабильным ID; записать новое описание и оставить его закрытым.",
+        "В чистом браузере загрузить S0 и подтвердить сохранение более новых записей. Проверить гостевой GET /state."
+      ],
+      "expected": "Новая закрытая запись не появляется в гостевом представлении. Старая точка сохраняет свою ранее разрешённую запись. Поздний текст остаётся у мастера.",
+      "observed": "HTTP 200, восстановлен исходный ID, а гостю отдан закрытый текст новой точки. Имя новой точки корректно сохранено отдельно.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/privacy-reproduction.json",
+      "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3"
+    }
+  ],
+  "verified_fixed_findings": [
+    "F31-REV-01",
+    "F31-REV-02"
+  ],
+  "independent_review": "Свежий агент, отдельный checkout точного SHA, самостоятельная сборка Worker и Chromium. Оба прежних замечания закрываются. Дополнительная проверка сочетания замены и восстановления выявила утечку между объектами.",
+  "checks": {
+    "node": {
+      "picked": 22,
+      "passed": 22
+    },
+    "packaged_worker": "passed initial road and both large description policies; same hex replacement case failed",
+    "production_https": "passed",
+    "legacy_inline_description": "passed",
+    "full_programmer_suite": "483 passed on exact committed source"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T17:19:35.633Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T17:24:25.961Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "test_governance": "Обе добавленные проверки защитили ранее подтверждённые отдельные риски. Нужна регрессия сочетания восстановления и прежних прав.",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/score-assessment.json",
+  "next_role": "programmer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-privacy-8b90fdd.json",
+  "next_step": "Исправить переход закрытого описания другой точки на восстановленную точку с прежним разрешением. Повторить оба варианта восстановления и гостевую проекцию на новом SHA.",
+  "review_ready": false,
+  "visual_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/personal-notes-master.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-desktop.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-mobile.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/player-archive-editor.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/replace-all.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/keep-newer.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/master-restored.jpg"
+  ],
+  "ui_shown_in_chat": true
+}

@@ -1,0 +1,24 @@
+{
+  "task_id": "HX-BL-082",
+  "role": "business_analyst",
+  "spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-F2.md",
+  "old_spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-F1.md",
+  "preview_ref": "agent-work/previews/HX-BL-082-start-calendar-F2/index.html",
+  "proposed_image_ref": "agent-work/previews/HX-BL-082-start-calendar-F2/calendar.jpg",
+  "owner_decision_ref": "agent-work/decisions/owner-2026-12-04-HX081-start-inside-hexcrawl.json",
+  "dependency": {
+    "pr": 533,
+    "head_sha": "8ddce8c997aa2507cb143a204b3adc159368fbc4",
+    "condition": "independent POS-F2 acceptance before building dependent stage"
+  },
+  "criteria_delta": [
+    "TIME-F2-R03 confirms date and position together inside existing room",
+    "TIME-F2-AC05 rejects activation side effects from cancelling, reloading or unauthorized/repeated placement"
+  ],
+  "score": {
+    "model_version": "1.3-rc8",
+    "l1": "score-neutral",
+    "l2": "unknown"
+  },
+  "next_step": "После независимой приёмки POS-F2 из PR №533 создать отдельную интеграционную ветку от проверенного SHA. Реализовать настройку 17.04.1482 08:35 при первом размещении в уже открытой комнате и сверить отображение у гостя."
+}

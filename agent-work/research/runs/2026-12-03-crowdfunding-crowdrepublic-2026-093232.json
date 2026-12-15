@@ -1,0 +1,32 @@
+{
+  "status": "checkpoint_public_catalog_partial",
+  "run_id": "2026-12-03-crowdfunding-crowdrepublic-2026-093232",
+  "stage": "CrowdRepublic × 2026 — проверка площадки",
+  "base_sha": "0d5f4b71d7432bbe8120b9cd237aafa0ac7743fe",
+  "launch_started_at": "2026-12-03T09:32:32Z",
+  "started_at": "2026-12-03T10:06:53Z",
+  "completed_at": "2026-12-03T10:09:57Z",
+  "data_ref": "agent-work/research/crowdfunding/crowdrepublic-2026-2026-12-03.json",
+  "matrix_ref": "agent-work/research/crowdfunding/progress.json",
+  "diagnostic": {
+    "status": "checkpoint_public_catalog_partial",
+    "last_successful_step": "Раздел «Ролевые игры» загрузил названия нескольких десятков карточек, включая Kingmaker, ROOT и PF2. Годовые границы требуют прямых карточек.",
+    "failed_operation": {
+      "tool": "Cloud browser",
+      "action": "извлечь ссылки на карточки после открытия категории",
+      "locator": "https://crowdrepublic.ru/projects/RPG"
+    },
+    "observed_error": "Runtime.evaluate timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed.",
+    "cause_status": "unknown",
+    "stop_reason": "Чтение внутреннего списка вернуло тайм-аут; текстовый индекс платформы показывает основные страницы без карточек.",
+    "needs_owner_action": false,
+    "resume": "Открывать первичные карточки из категории по отдельности или через публичные объявления издателей. Для Kingmaker/RU получить точный URL на карточку, начало сбора, подтверждение сценария и сумму; для Колыбели Интриг — дату и гекс-локатор."
+  },
+  "impact": "Подтверждены карточки русскоязычных изданий PF2 и ROOT в каталоге. Региональный гекскроульный проект с установленным запуском 2026 года в просмотренных материалах пока не подтверждён.",
+  "next": {
+    "platform": "Kickstarter",
+    "year": 2025,
+    "step": "Очередь по файлу. Начать с сверки Beyond the Woods, When Dusk Falls, Western Reaches и Solarcrawl, затем наполнить год. Сохраняются условные открытые окна площадок 2026 и поиск прямой карточки издательской серии 2026 Populated Hexes."
+  },
+  "needs_owner_action": false
+}

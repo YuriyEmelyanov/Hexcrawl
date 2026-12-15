@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+  "head_tree_sha": "821ad275f0d8eddf32e62b1ac10e3f3f53347fe0",
+  "draft_integration_sha": "1ec07b68bc28882402ab44e513927f593e006cc4",
+  "combined_candidate_tree_sha": "f15ac70aa0103fdd42c4b27161e8da6f41ff025e",
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "date": "2026-11-28",
+  "recorded_at": "2026-11-28T19:05:22.932Z",
+  "run_id": "2026-11-28-reviewer-HX078-resume-8309bd7-2200",
+  "role": "reviewer",
+  "claim_ref": "agent-work/claims/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
+  "generation": 1024,
+  "role_selection_reason": "Точный SHA PR №521 ожидает независимой приёмки замечания по утверждённому HX-BL-078, конфликтующих claims нет.",
+  "status": "local_pilot_review_accepted_sites_preflight_pending",
+  "result": "Независимая локальная приёмка исправления завершена. Повторный вход мастера сохранил ту же комнату, позицию, приглашение и предложенный ход. При гонке с подтверждением ход применяется один раз, отзыв прежней ссылки сохраняется.",
+  "review_verdict": "accepted_local_pilot",
+  "local_review_accepted": true,
+  "closed_findings": [
+    "F521-RESUME-REVISION-001"
+  ],
+  "open_review_findings": [],
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46168681650",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/retry-message.jpg",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
+  "preliminary_score_delta": 0,
+  "current_candidate_score_update_status": "not_due_unpublished",
+  "test_change_summary": {
+    "base_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+    "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": [],
+    "scenario_risk": "Поворот карты и повторный вход во время одновременно зафиксированного действия игрока или мастера.",
+    "reuse_or_new_reason": "Проверки браузера и HTTPS взяты из действующего CI, локальные проверки конкурирующих записей проведены временно. В коммите изменены только scripts/vtt-sites/worker.mjs и src/App.tsx.",
+    "count_source": "git diff --name-status 27a2be17d8488b3cc28522453b8c223da4e7a5a3 8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-28T18:59:17.964Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-28T19:05:22.932Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek",
+      "error": null
+    },
+    "restoration_attempted": false,
+    "errors": []
+  },
+  "next_role": "programmer",
+  "next_step": "Подготовить на принятом SHA сборку для закрытого предпросмотра на ChatGPT Сайтах. Проверить требования к привязкам D1 (DB) и статики (ASSETS), подготовить вход мастера и сохранить отдельный вход игрока. Передать точный пакет и шаги проверки сохранения позиции и приглашения после перезапуска.",
+  "next_step_authorization": "approved_existing_HX078_sites_preflight",
+  "next_handoff_ref": "agent-work/handoffs/2026-11-28-reviewer-HX078-resume-8309bd7-2200-sites-preflight.json",
+  "owner_decision_required_for_next_step": false,
+  "limitations": [
+    "Приёмка локального Worker/D1. Идентификация мастера, постоянство D1 после перезапуска на ChatGPT Сайтах и гостевой вход снаружи требуют проверки в целевой среде. Доступ для гостей и выпуск требуют согласования."
+  ]
+}

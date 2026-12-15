@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-structural-links-020231",
+  "status": "completed_static_boundary",
+  "started_at_utc": "2026-12-03T02:02:57.518Z",
+  "completed_at_utc": "2026-12-03T02:07:29.813Z",
+  "operation_id": "AWN-obs-02",
+  "game_id": "AWN",
+  "disposition": "keep_L1",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "evidence": [
+    {
+      "path": "src/App.tsx",
+      "blob_sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "locators": [
+        "Region type lines 226–263",
+        "HexcrawlSaveData lines 554–604",
+        "MapSnapshot lines 2422–2450",
+        "createSaveData lines 15991–16033",
+        "prepareSavedDocument lines 16973–17031"
+      ],
+      "finding": "POI position/kind, stable POI identity, names and gmNotesByHexKey are persisted. No enclave-to-water/resource relation field is present in document, export or import reconstruction."
+    },
+    {
+      "path": "src/manualPois.ts",
+      "blob_sha": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "locators": [
+        "PoiRegion/PoiDocument lines 7–12",
+        "poiLocatorKey/poiNameLocators lines 20–59",
+        "preparePoiMove lines 83–151"
+      ],
+      "finding": "POIs have canonical owner addresses and relocation identity. These are identities of the POIs themselves, not typed outgoing resource/water references from a settlement."
+    },
+    {
+      "path": "src/saveValidation.ts",
+      "blob_sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "locators": [
+        "gmNotesByHexKey validation block",
+        "region/terrain/POI structural validation"
+      ],
+      "finding": "Notes validate only as text keyed by an existing hex. No typed relation or target-ID validation exists for settlement supplies."
+    }
+  ],
+  "acceptance_cases": [
+    {
+      "case": "E links W1 and R while same-named W2 remains separate",
+      "status": "not_implemented_structurally",
+      "reason": "No native relation field survives export/import; a note mentioning W1/R is free text and cannot prove W1 rather than W2."
+    },
+    {
+      "case": "No-enclave map preserves water and ruins",
+      "status": "schema_supported_runtime_unverified",
+      "reason": "Settlement kind is optional and water/ruins are independent map records, but this stage did not execute a deterministic browser save/reopen."
+    }
+  ],
+  "conclusion": "Requirement readiness is complete, implementation remains partial. Exact typed linking is absent on current main; no absence is inferred for the independent no-enclave round-trip.",
+  "rating_or_score_changed": false,
+  "backlog_changed": false,
+  "needs_owner_action": false,
+  "exact_continuation": "Implement or expose a typed enclave→water/resource relation only through normal product planning, then run both deterministic round-trips; independently run the no-enclave save/reopen case."
+}

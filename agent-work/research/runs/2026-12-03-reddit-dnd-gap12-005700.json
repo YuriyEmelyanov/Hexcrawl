@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap12-005700",
+  "status": "completed",
+  "stage": "r/DnD twelfth exact November comment gap recovery",
+  "started_at_utc": "2026-12-03T00:57:41.038Z",
+  "completed_source_review_at_utc": "2026-12-03T01:02:43.995Z",
+  "goal": "Close the next saved r/DnD November comment window.",
+  "completion_condition": "Both boundaries proven, all rows screened, checkpoint advanced.",
+  "selection": {
+    "chosen": "Recover r/DnD 2026-11-13T23:46:04Z–2026-11-14T00:00:00Z.",
+    "alternatives": [
+      {
+        "task": "Top-20 L1 formalization",
+        "reason_not_chosen": "Reddit remains the active higher priority."
+      },
+      {
+        "task": "Later r/DnD window",
+        "reason_not_chosen": "Exact gaps are processed in checkpoint order."
+      }
+    ]
+  },
+  "result": {
+    "retrieved_unique_rows": 50,
+    "candidates_reviewed": 2,
+    "accepted_pairs": 0,
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_entries": 298,
+    "closed_window": {
+      "start_inclusive": "2026-11-13T23:46:04Z",
+      "end_exclusive": "2026-11-14T00:00:00Z"
+    },
+    "next_window": {
+      "start_inclusive": "2026-11-14T23:18:56Z",
+      "end_exclusive": "2026-11-14T23:30:00Z",
+      "resume_after_epoch": 1794698335
+    },
+    "open_windows_after": 40
+  },
+  "diagnostic": {
+    "status": "completed",
+    "last_successful_step": "Forward and reverse 60-row retries produced the same 50 in-window IDs and crossed opposite boundaries.",
+    "observed_error": "Initial forward attempt: Timeout. Maybe slow down a bit; initial reverse attempt: Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "recovered": true,
+    "needs_owner_action": false,
+    "claim_commit": "60d30e5266dbab6bdf0c86dca62bb22a736ff823"
+  },
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-005700-gap-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-005700-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-005700-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-005700-comparison.json",
+    "run": "agent-work/research/runs/2026-12-03-reddit-dnd-gap12-005700.json"
+  }
+}

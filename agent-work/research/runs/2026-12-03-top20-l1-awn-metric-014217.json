@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-metric-014217",
+  "status": "completed",
+  "stage": "AWN-obs-01 metric grid dimensions verification",
+  "started_at_utc": "2026-12-03T01:43:13.285Z",
+  "completed_at_utc": "2026-12-03T01:44:55.165Z",
+  "goal": "Determine whether current published HexCrawl can enter and preserve AWN's exact metric step and independent dimensions.",
+  "completion_condition": "Exact control/schema evidence for 23×28/20×30 at 5 km, or evidence-backed inability; saved continuation.",
+  "selection": {
+    "chosen": "AWN-obs-01 from the fresh top20-L1 index after the Reddit archive blocker.",
+    "alternatives": [
+      {
+        "task": "Immediate r/DnD retry",
+        "reason_not_chosen": "The same source timeout was already checkpointed in this run."
+      },
+      {
+        "task": "Broader AWN rescan",
+        "reason_not_chosen": "The index named one bounded next operation."
+      }
+    ]
+  },
+  "result": {
+    "requirement_readiness": "ready",
+    "implementation_status": "partial",
+    "evidence_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "new_knowledge": "The exact AWN inputs are not executable through published native controls: scale is 1 or 6 miles and region size is categorical, with no independent row/column fields.",
+    "acceptance_cases_executable": 0,
+    "acceptance_cases_total": 2,
+    "next_operation": "AWN-obs-02",
+    "rating_change": false,
+    "score_change": false,
+    "backlog_change": false
+  },
+  "diagnostic": {
+    "status": "completed",
+    "last_successful_step": "Observed published control inventory and pinned the exact App.tsx selector implementation on current main.",
+    "observed_error": null,
+    "cause_status": "confirmed",
+    "needs_owner_action": false,
+    "claim_commit": "573b53079c985992b2f5d51edd2e7ea20044fadc"
+  },
+  "refs": {
+    "coverage": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-metric-014217.json",
+    "game": "agent-work/research/top20-l1/games/AWN.json",
+    "index": "agent-work/research/top20-l1/index.json",
+    "run": "agent-work/research/runs/2026-12-03-top20-l1-awn-metric-014217.json"
+  }
+}

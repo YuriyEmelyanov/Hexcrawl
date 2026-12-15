@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-01-reddit-regional-003151",
+  "status": "checkpoint",
+  "stage": "Два годовых архива продолжены, ноябрьский срез r/HexCrawl закрыт по доступному архиву",
+  "started_at": "2026-12-01T00:31:51.401Z",
+  "completed_work_at": "2026-12-01T00:40:08.355Z",
+  "base_sha": "1c514fd758d91e302ee1d39bfa4b86cf1aa86b76",
+  "claim_ref": "agent-work/claims/2026-12-01-reddit-regional-003151.json",
+  "started_marker_commit_sha": "d668ed85d993231377766bca2b5ba17c01b96fa6",
+  "last_successful_step": "Постраничная тематическая проверка и сверка с 287 инструментами двух годовых архивов. Отдельно проверены все доступные ноябрьские записи r/HexCrawl.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Полнотекстовый поиск комментариев hexcrawl и hexcrawl.ru на годовых подсрезах",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search",
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "error_code": "HTTP 422",
+    "cause_status": "unknown"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": "HTTP 422",
+  "errors": [
+    {
+      "tool": "Arctic Shift",
+      "action": "Полнотекстовый поиск комментариев hexcrawl и hexcrawl.ru на годовых подсрезах",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "observed_error": "Timeout. Maybe slow down a bit",
+      "error_code": "HTTP 422",
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "curl",
+      "action": "Чтение результатов поиска hexcrawl в r/imaginarymaps за май–июль 2026",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "observed_error": "curl: (28) Operation timed out after 16002 milliseconds with 0 bytes received",
+      "error_code": 28,
+      "cause_status": "unknown"
+    },
+    {
+      "tool": "web open",
+      "action": "Чтение первичных веток и проверка трёх вложений",
+      "locator": "https://www.reddit.com/r/worldbuilding/comments/1pse5ve/",
+      "observed_error": "DisabledError",
+      "cause_status": "unknown"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "У двух крупных сообществ остаются открытые интервалы годового архива. Часть полнотекстовых запросов вернула тайм-ауты. Архивный курсор позволяет продолжать с указанной секунды.",
+  "needs_owner_action": false,
+  "owner_action": null,
+  "selection": "Годовое расширение Reddit — действующий приоритет владельца. Продолжены уже начатые сборы без пересканирования закрытых месяцев. Ноябрьская публикация обработана отдельным срезом после окончания месяца UTC. Формализация top-20 и YouTube остаются на ранее записанных контрольных точках.",
+  "annual": {
+    "interval": {
+      "start_inclusive_utc": "2025-11-01T00:00:00Z",
+      "end_exclusive_utc": "2026-11-01T00:00:00Z"
+    },
+    "communities": {
+      "imaginarymaps": {
+        "subreddit": "imaginarymaps",
+        "status": "annual_posts_complete_comments_partial_staged",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-003151.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-003151.json",
+        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-233008.json",
+        "summary": {
+          "posts": 12307,
+          "comments": 11585,
+          "post_months": 12,
+          "comment_months": 0,
+          "new_posts": 0,
+          "new_comments": 7525,
+          "registry_dictionary_size": 287,
+          "filtered_candidate_posts": 66,
+          "filtered_candidate_comments": 2,
+          "owner_product_hits_available_content": 0,
+          "new_unique_pairs_this_run": 0,
+          "previous_staged_pairs": 0,
+          "ranking_applied_pairs": 0
+        }
+      },
+      "worldbuilding": {
+        "subreddit": "worldbuilding",
+        "status": "annual_archive_partial_staged_for_ordered_merge",
+        "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-003151.json",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-003151.json",
+        "previous_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-233008.json",
+        "summary": {
+          "posts": 7785,
+          "comments": 6535,
+          "post_months": 2,
+          "comment_months": 0,
+          "new_posts": 3828,
+          "new_comments": 3663,
+          "registry_dictionary_size": 287,
+          "filtered_candidate_posts": 39,
+          "filtered_candidate_comments": 1,
+          "owner_product_hits_available_content": 0,
+          "new_unique_pairs_this_run": 0,
+          "previous_staged_pairs": 1,
+          "ranking_applied_pairs": 0
+        }
+      }
+    },
+    "official_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+    "official_monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+    "staged_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-staged-world-maps-233008.json",
+    "official_new_pairs": 0,
+    "official_cumulative_pairs": 76,
+    "staged_projection_conditional_total": 104,
+    "owner_hexcrawl_ru": {
+      "authors": 2,
+      "rank_min": 24,
+      "rank_max": 31
+    },
+    "registry_delta": 0,
+    "registry_verified_total": 287,
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json"
+  },
+  "november_2026": {
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/november-2026/r-hexcrawl-003151.json",
+    "posts": 4,
+    "comments": 54,
+    "regional_l1_independent_pairs": 4,
+    "author_count": 4,
+    "external_tools_ranked": 1,
+    "hexcrawl_ru_authors": 0,
+    "new_registry_tools": 0,
+    "verified_registry_total": 287,
+    "activity": {
+      "trial": 4,
+      "confirmed_campaign_preparation": 0,
+      "confirmed_play_usage": 0,
+      "qualified_recommendation_only": 0
+    },
+    "campaign_context_trial_count": 1
+  },
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/november-2026/r-hexcrawl-003151.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-003151.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-evidence-003151.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-003151.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-evidence-003151.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/README.md",
+    "agent-work/research/runs/2026-12-01-reddit-regional-003151.json"
+  ],
+  "exact_continuation": "Первая открытая позиция учёта — r/Pathfinder2e, затем r/Pathfinder_RPG. Продолжить годовые комментарии Pathfinder через архивные окна или сохранённые ветки. Параллельно продолжить комментарии r/imaginarymaps с сохранённых границ ноября и декабря 2025 и незапущенных месяцев; r/worldbuilding — посты с 9 января 2026 21:39:26 UTC, комментарии с 3 ноября 2025 15:45:47 UTC и остальные открытые месяцы. Точные курсоры и ID на границах — в годовых отчётах. Для ноября 2026 отдельно собрать r/osr, r/rpg, r/mapmaking и перепроверить край месяца r/HexCrawl на доиндексацию.",
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "80e93098-f2b4-8321-9667-ed7089a32a2a",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T00:30:00Z",
+          "started_at": "2026-12-01T00:30:59.218656Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T00:31:36.478Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "23059f23-ce60-8329-a606-992b8f543f49",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T00:00:00Z",
+          "started_at": "2026-12-01T00:01:23.011506Z",
+          "completed_at": "2026-12-01T00:12:18.584129Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T00:31:40.830Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "80e93098-f2b4-8321-9667-ed7089a32a2a",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T00:30:00Z",
+          "started_at": "2026-12-01T00:30:59.218656Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T00:36:11.632Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "23059f23-ce60-8329-a606-992b8f543f49",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T00:00:00Z",
+          "started_at": "2026-12-01T00:01:23.011506Z",
+          "completed_at": "2026-12-01T00:12:18.584129Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T00:36:11.718Z"
+      }
+    ]
+  },
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38"
+}

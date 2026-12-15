@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-222556-foundry-february-comment-remnants",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — остаток февральских комментариев 2026",
+  "base_sha": "672ddfac1d2bbecc6fd0ae253bdb08425cfc1525",
+  "launch_started_at": "2026-12-03T22:25:56.276657Z",
+  "recorded_at": "2026-12-03T22:33:13Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-222556-foundry-february-comment-remnants-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-222556-foundry-february-comment-remnants.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-02",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 4103,
+      "new_ids": 13,
+      "open_epochs": [
+        {
+          "from_epoch": 1770141600,
+          "to_epoch_exclusive": 1770148800
+        },
+        {
+          "from_epoch": 1771034400,
+          "to_epoch_exclusive": 1771041600
+        },
+        {
+          "from_epoch": 1771092000,
+          "to_epoch_exclusive": 1771099200
+        },
+        {
+          "from_epoch": 1771135200,
+          "to_epoch_exclusive": 1771142400
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 228,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 790,
+  "total": 888,
+  "next": "Осталось 4 двухчасовых интервала февраля r/FoundryVTT. Перейти к шести получасовым остаткам августа и сентября r/worldbuilding, затем к январским комментариям r/FoundryVTT и r/DungeonMasters.",
+  "needs_owner_action": false
+}

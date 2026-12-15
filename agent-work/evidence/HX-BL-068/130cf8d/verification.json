@@ -1,0 +1,71 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+  "tree_sha": "374c26dd4e5293fe7e6b91ebd63f519211b86c6c",
+  "integrated_main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "fix_sha": "080045299853e3ccf5993f0b3de63c2080b25e78",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "reason": "Контракт GL-AC07: допустимый сток к известной нижней воде, в том числе при последующей генерации берега.",
+  "changes": [
+    "Сток к известному пресному водоёму на понижении проходит тот же валидатор, что и морской.",
+    "Построение притока и стока работает для обычного участка и запасного урочища.",
+    "Исправление перенесено в действующую команду генерации Classic, включая подготовку воды и валидатор рек."
+  ],
+  "checks": {
+    "node": {
+      "run": 75,
+      "passed": 75,
+      "skipped": 0
+    },
+    "typescript": "passed",
+    "build": "passed",
+    "git_diff_check": "passed",
+    "chromium": [
+      {
+        "target": "seed 36 / нижнее пресное озеро",
+        "fixture_ref": "agent-work/evidence/HX-BL-068/20261204T160734Z-reviewer-HX-BL-068-inland-fixture.json",
+        "river_ids": [
+          1,
+          2
+        ],
+        "json_matches_fixture": true,
+        "png_dimensions": [
+          922,
+          532
+        ],
+        "reimport": true,
+        "page_errors": []
+      },
+      {
+        "target": "seed 51 / следующий прибрежный клик в мобильном редакторе",
+        "viewport": [
+          390,
+          844
+        ],
+        "tract": true,
+        "river_ids": [
+          1,
+          2
+        ],
+        "undo_redo_exact": true,
+        "result_ref": "agent-work/evidence/HX-BL-068/130cf8d/seed51-coast.json",
+        "page_errors": []
+      }
+    ],
+    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47374312215",
+    "ci_state_at_handoff": "pending"
+  },
+  "test_change_summary": {
+    "base_sha": "d0349418bffe646490cfdc60fe418a144028ce5c",
+    "head_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node / regionGeneration.test.mjs",
+    "scenario": "Отдельный сток в нижнее пресное озеро и приток/сток при штатной генерации урочища рядом с Великим озером",
+    "reuse_or_new_reason": "Прежние проверки контролировали известное море и закрытую чашу; эти две наблюдаемые развилки не проверялись.",
+    "count_source": "Два новых test() в diff d034941..0800452; последующая интеграция сохранила оба."
+  },
+  "release_authorized": false
+}

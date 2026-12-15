@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-12-01-programmer-HX078-room-capacity-local-1500",
+  "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
+  "branch": "agent/hx078-f11-resume",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "generation": 1238,
+  "acquired_at": "2026-12-01T12:01:00.136Z",
+  "heartbeat_at": "2026-12-01T12:01:00.136Z",
+  "status": "room_capacity_local_verified_waiting_finish_export_choice",
+  "programmer_slot": true,
+  "scope": "Только локальный замер точного пакета, покрытие 1 и 5 комнат, границы хранения и отдельный результат.",
+  "role_selection_reason": "Готов независимый локальный этап по утверждённому поручению в приоритетной задаче VTT.",
+  "input_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-room-lifecycle-capacity-programmer.json",
+  "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-room-release-and-capacity.json",
+  "result": "Локально подтверждены 5 одновременных комнат с 15 вкладками и хранение 1 000 снимков по 1 МиБ в пределах 2 ГиБ. Пилотный предел 64 воспроизведён. Граница одновременных комнат на Sites остаётся для замера в целевой среде.",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-room-capacity-local-1500-analyst.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/room-capacity-local-a8fa77f/verification.json",
+  "checks": {
+    "storage_rooms": 1000,
+    "local_sqlite_file_bytes": 1050058752,
+    "storage_budget_bytes": 2147483648,
+    "worker_pilot_configured_room_limit": 64,
+    "validated_simultaneous_local_browser_rooms": 5,
+    "browser_guest_contexts": 10,
+    "master_contexts": 5,
+    "turns_total_two_runs": 60,
+    "browser_p95_ms_range": [
+      239.36,
+      267.49
+    ],
+    "heavy_http_p95_ms_range": [
+      430.13,
+      459.54
+    ],
+    "typical_uncompressed_responses_bytes_per_second": 1221405,
+    "heavy_uncompressed_responses_bytes_per_second": 13423374,
+    "hosted_capacity": null
+  },
+  "blocker": {
+    "type": "owner_specification_choice",
+    "status": "awaiting_owner_answer",
+    "question_id": "VTT-END-Q01",
+    "round_ref": "agent-work/interviews/HX-BL-078/ROOM-LIFECYCLE/round-001.json",
+    "waiting_for": "Решение о содержимом переносимого файла после явного окончательного завершения игры.",
+    "also_required_for_public_release": "Подтверждение целевой площадки и окружения с квотой для нагрузочного прохода."
+  },
+  "next_role": "business_analyst",
+  "next_step": "После ответа владельца на VTT-END-Q01 аналитик фиксирует формат копии завершённой комнаты и передаёт программисту чистовую спецификацию с результатом замера. До ответа действует текущий сценарий сохранения комнат. Повторный боевой замер после согласования площадки.",
+  "next_step_authorization": "awaiting_owner_answer_to_room_end_contract",
+  "production_authorized": false,
+  "published": false,
+  "score_delta": null,
+  "test_change_summary": {
+    "base_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "temporary local measurement",
+    "source": "read-only accepted build; diagnostic replay saved with evidence"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T12:00:13.198Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T12:06:08.566Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-01T12:07:04.559Z"
+}

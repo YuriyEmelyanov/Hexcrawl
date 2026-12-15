@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "substage": "PRODUCTION-DNS-PROPAGATION",
+  "run_id": "2026-12-01-programmer-HX078-production-cutover-verification",
+  "role": "programmer",
+  "status": "owner_cname_saved_public_resolution_still_old",
+  "pr": 522,
+  "head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "site_release": {
+    "project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+    "version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_529d84b805c481919c6370762335532b",
+    "source_commit_sha": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "site_deployment_id": "appgdep_6b0ec3f17bd08191ad6b9dd1f8fdfa54",
+    "domain_id": "appgdom_6b0ecc8745e08191a0c112b853db8d9c",
+    "hostname": "app.hexcrawl.ru",
+    "status": "pending",
+    "provider_status": "active",
+    "ssl_status": "pending_validation",
+    "validation_records": [
+      {
+        "record_type": "TXT",
+        "name": "_openai-site-verification.app.hexcrawl.ru",
+        "value": "openai-site-verification=E5EmZArpQKJvyMG1R9j47jX9F74lgEouT9aBvpeyGmo"
+      },
+      {
+        "record_type": "TXT",
+        "name": "_cf-custom-hostname.app.hexcrawl.ru",
+        "value": "51b268db-b7a5-4f65-910e-599fea76a0c2"
+      }
+    ],
+    "traffic_record": {
+      "host": "app.hexcrawl.ru",
+      "type": "CNAME",
+      "value": "custom-domains.chatgpt.site."
+    },
+    "rollback": {
+      "host": "app.hexcrawl.ru",
+      "type": "CNAME",
+      "value": "yuriyemelyanov.github.io.",
+      "observed_recursive_ttl_seconds": 21354,
+      "previous_nameservers": [
+        "ns1.reg.ru.",
+        "ns2.reg.ru."
+      ],
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "verified_https_status": 200
+    },
+    "txt_dns_verified": true,
+    "txt_verified_at": "2026-12-01T14:31:06.975Z",
+    "sites_last_checked": "2026-12-01T14:51:23.671967+00:00",
+    "site_public_ready": true,
+    "exact_source_verified": "d3deb290e63e156513815b449d55a69eb92a27f9",
+    "anonymous_https_status": 200,
+    "owner_reported_cname_saved": true,
+    "public_resolver_new_cname_observed": false,
+    "existing_prod_https": 200
+  },
+  "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json",
+  "previous_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-public-Sites-cutover-preflight-manual-cname.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-production-cutover-verification.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/production-cutover-793265e/cname-propagation-initial.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-cutover-verification-observe-cname.json",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-production-cutover-verification-observe-cname.json",
+  "next_role": "programmer",
+  "next_step": "Повторно проверить CNAME app.hexcrawl.ru и статус TLS Sites. Пока доступные ответы DNS указывают на GitHub Pages, не запускать VTT-проверку на старой версии. После появления цели custom-domains.chatgpt.site. и подтверждённой принятой сборки провести сквозной сценарий с мастером и двумя гостями.",
+  "next_step_authorization": "authorized_awaiting_observable_cname_and_https",
+  "production_release_authorized": true,
+  "release_authorized": true,
+  "owner_decision_required_for_next_step": false,
+  "published": false,
+  "result": "Сверены четыре резолвера, проведены пять повторных выборок и проверен HTTPS. Боевой редактор доступен через GitHub Pages, новая маршрутизация ещё не видна. Подготовлен браузерный сценарий для точного принятого пакета на боевом домене.",
+  "production_blocker": {
+    "id": "HX078-PRODUCTION-CNAME-PROPAGATION-UNCONFIRMED",
+    "summary": "Владелец сообщил о сохранении CNAME. Четыре публичных резолвера видят прежний CNAME, боевой HTTPS отдаёт GitHub Pages. Из доступной среды авторитетные серверы Рег.ру не ответили, поэтому источник задержки не установлен.",
+    "status": "blocked_external",
+    "awaiting": "Появление нового CNAME по внешнему DNS и готовность боевого HTTPS",
+    "proposed_value": "custom-domains.chatgpt.site.",
+    "observed_value": "yuriyemelyanov.github.io.",
+    "additional_release_approval_required": false
+  },
+  "completed_at": "2026-12-01T14:52:30.127Z",
+  "claim_ref": "agent-work/claims/2026-12-01-programmer-HX078-production-cutover-verification.json",
+  "generation": 1262,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "status": "checked",
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T14:46:49.527Z",
+      "is_enabled": true
+    },
+    "end": {
+      "status": "checked",
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T14:51:45.040Z",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "dns_changed_by_run": false,
+  "main_changed_by_run": false,
+  "site_public_access_changed_by_run": false
+}

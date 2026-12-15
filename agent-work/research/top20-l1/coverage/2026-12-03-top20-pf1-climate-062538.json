@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-pf1-climate-062538",
+  "checked_at": "2026-12-03T06:33:33Z",
+  "status": "completed_bounded_climate_static_audit",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "scope": "PF1 Ultimate Campaign Exploration, только две существующие операции интерпретации климата. Перемещение и проверки Survival вне этого среза.",
+  "source_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+  "source_release": "Paizo, Ultimate Campaign 2013, Pathfinder 1e. Legacy PRD EN.",
+  "source_locators": [
+    "Random Map Generation, lines 345–358",
+    "Hex Terrain Types → Desert, lines 257–260"
+  ],
+  "rules_refs": {
+    "common_rules_blob": "d53284a51d6fb726238f029909856ac18a652560",
+    "game_bindings_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+    "common_rule_id": "map.terrain_zones",
+    "model_criteria": [
+      "S01-C02",
+      "S01-C04",
+      "S01-C05"
+    ]
+  },
+  "evidence": {
+    "kind": "static_code_and_save_schema",
+    "blobs": [
+      {
+        "path": "src/App.tsx",
+        "blob_sha": "794764817a8c1fee3b62467c7c29761204d97235"
+      },
+      {
+        "path": "src/rendering/manualBiomes.ts",
+        "blob_sha": "8f1a83eaebcca9b67637fdb56a912fcd147ae5c0"
+      },
+      {
+        "path": "src/modes/kingdoms.ts",
+        "blob_sha": "a33b80de2f5de74785a90432f2736c907eddcf71"
+      },
+      {
+        "path": "src/saveValidation.ts",
+        "blob_sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530"
+      }
+    ],
+    "locators": {
+      "src/App.tsx": [
+        "554–592 supported save fields",
+        "16099 effective biome",
+        "16179–16189 set/reset by hex",
+        "16654–16671 export of terrain, names, features and override",
+        "17665–17676 import",
+        "20123–20132 editor"
+      ],
+      "src/rendering/manualBiomes.ts": [
+        "30–41 snow biomes and compatibility ids"
+      ],
+      "src/modes/kingdoms.ts": [
+        "2, supported generation modes"
+      ],
+      "src/saveValidation.ts": [
+        "142–158, terrain and override shape"
+      ]
+    },
+    "runtime_test_run": false
+  },
+  "related_backlog": [
+    {
+      "task_id": "HX-BL-021",
+      "relationship": "Published generic biomes, including snowy plain. No exact PF1 climate profile task found by title in the read backlog."
+    }
+  ],
+  "operations": [
+    {
+      "id": "PF1-UC-006-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Random Map Generation — examples of climate adaptation, PRD строки 345–347",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "Таблица описывает обобщённые типы умеренной зоны. Автор разрешает ведущему адаптировать категории: Plain может изображать ледяной простор в холодной местности или щелочную равнину в засушливой. Оба примера — варианты, а не обязательные соответствия.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-006-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось."
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-006-L1",
+        "common_rule_ids": [
+          "map.terrain_zones"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "map.terrain_zones",
+            "criterion_ids": [
+              "S01-C05",
+              "S01-C04",
+              "S01-C02"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "model": {
+        "game_unit_id": "PF1",
+        "operation_id": "PF1-UC-006-L1",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PF1.json#PF1-UC-006-L1",
+        "related_common_criterion_ids": [
+          "S01-C02",
+          "S01-C04",
+          "S01-C05"
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Random Map Generation — examples of climate adaptation, PRD строки 345–347)",
+        "normative_kind": "optional_subsystem; clause applicability limited to selected source procedure",
+        "applicability": "PF1 Ultimate Campaign regional map preparation; ordinary Classic is not silently replaced",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер задаёт смысл категорий для выбранного климата.",
+        "inputs_and_units": {
+          "source_type": "plain",
+          "interpretation": "icefield chosen by GM",
+          "source_parameters": {
+            "default_climate": "temperate",
+            "adaptation": "GM judgement",
+            "author_examples": {
+              "frozen": "icefield",
+              "arid": "alkali flat"
+            }
+          }
+        },
+        "product_operation": "Сохранить явную авторскую интерпретацию категории отдельно от исходного результата таблицы.",
+        "expected_output": "plain может отображаться как выбранное мастером ледяное поле без изменения исходного броска.",
+        "constraints_and_exceptions": [
+          "Не навязывать климатический симулятор или новую таблицу.",
+          "Источник не задаёт универсальную матрицу пересчёта биомов."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-006-L1-AC01",
+            "given": "Источник далplain; мастер выбрал ледяное поле.",
+            "when": "Сохранить интерпретацию.",
+            "expected": "Исходныйplain и авторское ледяное поле различимы."
+          },
+          {
+            "id": "PF1-UC-006-L1-AC02",
+            "given": "Климатическая интерпретация не выбрана.",
+            "when": "Разрешитьplain.",
+            "expected": "Обычный исходный тип, не автоматический арктический профиль."
+          },
+          {
+            "id": "PF1-UC-006-L1-AC03",
+            "given": "Гекс (3,−1), первый d20=11, исходная категория plain. Мастер выбирает щелочную равнину.",
+            "when": "Зафиксировать трактовку, сохранить и открыть карту.",
+            "expected": "У того же гекса исходный результат остаётся 11 → plain, а отображаемый вариант — щелочная равнина. Соседние гексы сохраняют свой прежний вид."
+          }
+        ],
+        "source_vs_product_interpretation": "Источник задаёт игровую процедуру/совет. Сохранение, границы входов и защита существующей карты — исследовательская продуктовая интерпретация, не авторское требование к ПО или готовая спецификация.",
+        "canonical_rule_refs": [
+          "map.terrain_zones"
+        ],
+        "unresolved_parameters": [
+          "Связь исходных категорий с действующими24BiomeId требует решения аналитика; автоматическая эквивалентность не установлена."
+        ]
+      },
+      "implementation": {
+        "status": "partial",
+        "present": "Мастер может применить snow_plains к существующему сухопутному гексу. Код хранит биом региона отдельно от локальной правки и восстанавливает её при импорте.",
+        "missing": "В поддерживаемой схеме нет отдельных PF1 category, d20 и authored interpretation; значение open_plains у соседского профиля snow_plains описывает совместимость биомов, а не сохранённый результат броска. Щелочная равнина как отдельный тип в просмотренной палитре не найдена.",
+        "checks": [
+          [
+            "AC01",
+            "partial_static",
+            "Ручной снежный биом и сохранение переопределения видны в коде; PF1 plain и бросок отдельно отсутствуют."
+          ],
+          [
+            "AC02",
+            "partial_static",
+            "Сброс переопределения наследует существующий региональный биом; разрешения PF1 plain нет."
+          ],
+          [
+            "AC03",
+            "not_implemented_as_profile",
+            "Для 11 → plain одновременно с отдельной авторской трактовкой нет модели PF1; свободное описание не засчитано."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "PF1-UC-013-L1",
+      "disposition": "keep_L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Desert — cold desert, PRD строки 259–260",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "Замёрзшую холодную пустыню правило предлагает трактовать как равнину. Тёплый сезон с размокшим грунтом соответствует болоту.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-013-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось."
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-013-L1",
+        "common_rule_ids": [
+          "map.terrain_zones"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "map.terrain_zones",
+            "criterion_ids": [
+              "S01-C05",
+              "S01-C04",
+              "S01-C02"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "model": {
+        "game_unit_id": "PF1",
+        "operation_id": "PF1-UC-013-L1",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PF1.json#PF1-UC-013-L1",
+        "related_common_criterion_ids": [
+          "S01-C02",
+          "S01-C04",
+          "S01-C05"
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Desert — cold desert, PRD строки 259–260)",
+        "normative_kind": "optional_subsystem_examples_and_guidance",
+        "applicability": "Pathfinder 1e Ultimate Campaign Exploration only; selected terrain/element context",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер выбирает сезон холодной пустыни.",
+        "inputs_and_units": {
+          "cold_desert": {
+            "permafrost": "plain",
+            "thaw": "marsh"
+          },
+          "units": "source terrain categories, season chosen by GM",
+          "source_parameters": {
+            "cold_desert": {
+              "permafrost": "plain",
+              "thaw": "marsh"
+            },
+            "units": "source terrain categories, season chosen by GM"
+          }
+        },
+        "product_operation": "По явному выбору ведущего показать холодную пустыню как plain при мерзлоте либо marsh при оттепели, сохранив остальные объекты карты; не запускать автоматическую смену сезонов.",
+        "expected_output": "Для мерзлоты указано plain, для оттепели marsh; названия/авторское описание местности сохранены.",
+        "constraints_and_exceptions": [
+          "Основной раздел пустыни описывает тёплые/умеренные пустыни.",
+          "Источник не задаёт даты сезонов или климатическую генерацию."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-013-L1-AC01",
+            "given": "Холодная пустыня, мерзлота.",
+            "when": "Задать сезонную трактовку.",
+            "expected": "Для применения Exploration отмечено plain."
+          },
+          {
+            "id": "PF1-UC-013-L1-AC02",
+            "given": "Та же местность, выбран тёплый сезон/оттепель.",
+            "when": "Изменить трактовку мастером.",
+            "expected": "Для применения Exploration отмечено marsh; нет автоматического мирового календаря."
+          },
+          {
+            "id": "PF1-UC-013-L1-AC03",
+            "given": "Холодная пустыня в (1,0), сохранены поселение E, река R и имя участка.",
+            "when": "Мастер вручную переключает трактовку мерзлота → оттепель и открывает сохранение.",
+            "expected": "Эффективная категория меняется plain → marsh, холодная пустыня остаётся исходным типом. Поселение E, река R и имя сохранены. Календарь сам не переключает трактовку."
+          }
+        ],
+        "source_vs_product_interpretation": "Source defines tabletop examples/effects. Choosing, displaying, preserving edited content and these software acceptance examples are researcher translation for strategist/analyst, not an approved specification or implementation.",
+        "canonical_rule_refs": [
+          "map.terrain_zones"
+        ],
+        "unresolved_parameters": []
+      },
+      "implementation": {
+        "status": "partial",
+        "present": "Код допускает смену локального биома между сухопутной равниной и болотом. Обновление распространяет захваченную карту, меняя слой biomeOverrideByHexKey. Импорт и экспорт включают слой, реки, дороги и данные мест.",
+        "missing": "Нет отдельной исходной категории холодная пустыня и поля выбранного состояния мерзлота/оттепель со сценарием plain/marsh. Один override на адрес не хранит одновременно оба сезонных состояния и исходную категорию.",
+        "checks": [
+          [
+            "AC01",
+            "partial_static",
+            "Равнина есть в палитре; специальная смена трактовки мерзлоты отсутствует."
+          ],
+          [
+            "AC02",
+            "partial_static",
+            "Болото есть в палитре; ручная смена биома не является PF1 сезонной операцией."
+          ],
+          [
+            "AC03",
+            "partial_static",
+            "Код не очищает другие слои при передаче карты с override; полный PF1 roundtrip не выполнялся."
+          ]
+        ]
+      }
+    }
+  ],
+  "remaining": "Сверить готовый профиль при его появлении. Ближайший открытый PF1 срез — стационарные Difficult-элементы, PF1-UC-008-L1."
+}

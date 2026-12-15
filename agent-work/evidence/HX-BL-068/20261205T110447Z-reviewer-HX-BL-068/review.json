@@ -1,0 +1,29 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "head_sha": "3b8d5be29f6c51ea86b0f5da8c4b516e2ec48dc4",
+  "accepted": false,
+  "criterion": "GL-F3-AC08",
+  "finding": {
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "seed": 42,
+    "mode": "Classic / Great Lake / locality",
+    "click": "-2,-1",
+    "pocket": "-1,0",
+    "actual": "The newly enclosed shoreline cell is registered as lake.",
+    "expected": "Dry peninsula attached to the old shore; if impossible, keep an opening or decline atomically.",
+    "feasibility": "The same input succeeds with the existing dry branch in a diagnostic invocation. The normal handler accepts the water branch before trying dry."
+  },
+  "owner_geometry_ref": "agent-work/evidence/HX-BL-068/20261205T110337Z-business_analyst-HX-BL-068/owner-map-enclosure.json",
+  "control": "Classic seed42, existing covered click (3,-6) fills (3,-5) with dry land. The tracked test checks occupancy, not dry terrain in every supported closure.",
+  "stand": {
+    "version_number": 13,
+    "deployment_id": "appgdep_6b13ef1552288191808eb5955f4e482e",
+    "status": "succeeded",
+    "site_source_sha": "4be58e7ada009b0d3bf0c03508bd828dd29f9ba9",
+    "application_source_tree_matches": true
+  },
+  "fresh_reviewer": "peninsula_review",
+  "score_assessment": "Deferred until the exact corrected package is accepted."
+}

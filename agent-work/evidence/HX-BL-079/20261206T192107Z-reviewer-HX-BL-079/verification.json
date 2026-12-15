@@ -1,0 +1,36 @@
+{
+  "pr": 540,
+  "head_sha": "e98fa4354e3a55bf4876a13c20ffd9d60f778076",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "head_tree_sha": "f8b07fcecfb00574a592e62a861e6569ef807d53",
+  "workflow_run_id": 47679310439,
+  "verdict": "changes_required",
+  "required_ci": "check, browser and world-random green",
+  "verified": [
+    "390px real chat has no clear button, message and 4dF work.",
+    "Two browser tabs independently hold connections; last pagehide clears server, browser restores cached message.",
+    "Six existing Node tests passed.",
+    "Exact Worker with local D1 passed normal last leave, separate room/profile retention, stale leave vs new send and sweep, cold reload and invitation refresh."
+  ],
+  "findings": [
+    {
+      "id": "CHAT-LEAVE-AC03-confirmed-lease",
+      "actual": "Worker accepted POST presence at t=26000 ms, retained old deadline t=121000 ms. With no room request, scheduled D1 sweep removed a newer event 95 seconds after that heartbeat.",
+      "expected": "Successful explicit presence acknowledgment at t=26000 ms persists lease until t=146000 ms. Passive requests may throttle their writes.",
+      "reproduction": [
+        "Begin last tab presence at t=1000.",
+        "Send explicit presence heartbeat and a chat event at t=26000.",
+        "At t=121000 call scheduled cleanup and read SQLite working row without fetching the room."
+      ],
+      "files": [
+        "scripts/vtt-preview/chat-relay.mjs",
+        "scripts/vtt-preview/server.mjs",
+        "scripts/vtt-sites/worker.mjs"
+      ]
+    }
+  ],
+  "hosting_release_gate": {
+    "status": "unverified",
+    "reason": "No linked scheduling capability configured for current private site. Current private slot is occupied by exact PR543 pending owner acceptance. Local Worker invocation is not proof of automatic hosting execution."
+  }
+}

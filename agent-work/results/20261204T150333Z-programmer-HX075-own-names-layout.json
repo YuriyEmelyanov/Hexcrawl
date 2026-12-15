@@ -1,0 +1,82 @@
+{
+  "task_id": "HX-BL-075",
+  "role": "programmer",
+  "run_id": "20261204T150333Z-programmer-HX075-own-names-layout",
+  "claim_ref": "agent-work/claims/20261204T150333Z-programmer-HX075-own-names-layout.json",
+  "claim_generation": 2889,
+  "launch_started_at": "2026-12-04T14:37:42Z",
+  "started_at": "2026-12-04T15:03:33Z",
+  "completed_at": "2026-12-04T15:08:11Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T15:03:31Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T15:08:10Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  },
+  "status": "checkpoint_awaiting_ci",
+  "outcome": "Confirmed stable mobile card on the legacy Mythic save and retained one-click reroll of a long authored Classic name with exact Undo/Redo.",
+  "pr": 534,
+  "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+  "evidence_ref": "agent-work/evidence/HX-BL-075/80900a7/verification.json",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47361259644",
+  "checks": [
+    {
+      "suite": "Node toponyms",
+      "outcome": "passed",
+      "executed": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "suite": "TypeScript and production build",
+      "outcome": "passed"
+    },
+    {
+      "suite": "Chromium 390 and 1500 legacy fixture and previously failing HX023 step",
+      "outcome": "passed"
+    },
+    {
+      "suite": "Chromium actual Classic hand-authored name",
+      "outcome": "passed",
+      "observations": [
+        "Compact reroll action still labelled and works",
+        "Same row dimensions in read/edit at 390 px",
+        "Valkhuizen replaced the previous authored name; exact Undo/Redo"
+      ]
+    },
+    {
+      "suite": "Full browser",
+      "outcome": "Repository Check in progress. The duplicate local attempt was stopped after passing the prior blocker and continuing through HX076.",
+      "link": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47361259644"
+    }
+  ],
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-075/80900a7/desktop.jpg",
+    "agent-work/evidence/HX-BL-075/80900a7/mobile.jpg"
+  ],
+  "test_change_summary": {
+    "base_sha": "3dbb7f50bf6b8c5756752150541cd195980f5da6",
+    "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "browser / save-history",
+        "scenario": "Existing mobile edit/read row invariant checks legacy imported Mythic ownership even when generation selector says Classic.",
+        "reuse_or_new_reason": "Extend the existing failing browser scenario with one explicit risk assertion; no second case."
+      }
+    ],
+    "count_source": "One changed assertion in existing test/browser/save-history.smoke.mjs lifecycle; no new declarations."
+  },
+  "release_authorized": false
+}

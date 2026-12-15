@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "platform": "BackerKit",
+  "year": 2022,
+  "status": "open_missing_year_end_launch_roster",
+  "run_id": "2026-12-05-103032-backerkit-beta",
+  "previous_ref": "agent-work/research/crowdfunding/2026-12-05-093333-backerkit-2022.json",
+  "control_points": [
+    {
+      "date": "2022-09-15",
+      "count": 15,
+      "unit": "creators with backers, all categories",
+      "url": "https://blog.backerkit.com/new-projects-launching-on-crowdfunding-by-backerkit/"
+    },
+    {
+      "date": "2022-12-02",
+      "count": 35,
+      "unit": "platform report says that projects funded, all categories",
+      "url": "https://www.backerkit.com/blog/crowdfunding-by-backerkit-now-accepting-applications-for-2023/"
+    },
+    {
+      "date": "2022-12-21",
+      "count": 42,
+      "unit": "projects whose creators partnered with platform, all categories",
+      "url": "https://www.backerkit.com/blog/backerkit-year-in-review-2022/"
+    }
+  ],
+  "negative_control": {
+    "title": "Carrion Lands",
+    "source": "https://www.backerkit.com/c/projects/gallant-knight-games/carrion-lands",
+    "end_utc": "2022-11-17T20:01:00Z",
+    "pledged_usd": 14300,
+    "goal_usd": 20000,
+    "backers": 355,
+    "implication": "Нативный запуск с недостигнутой целью. Счётчик funded нельзя принимать за полный список запусков."
+  },
+  "source_checks": [
+    {
+      "url": "https://www.backerkit.com/sitemap.xml",
+      "observed_error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.backerkit.com/c/projects",
+      "observed_error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.backerkit.com/c/feeds/all_time/projects?sort_by=most_backers",
+      "assessment": "Доступная в индексе общая выдача ранжируется по спонсорам, нет подтверждения охвата стартов в 2022."
+    },
+    {
+      "url": "https://www.backerkit.com/c/categories/role-playing-games",
+      "assessment": "Текущая тематическая витрина без подтверждённого исчерпывающего фильтра 2022."
+    }
+  ],
+  "conclusion": "Комбинация отсечек не идентифицирует полный исторический каталог. Оставить прежнюю классификацию документации и не повторять просмотр карточек без нового каталога.",
+  "next": "Переключиться на площадку с доступным деноминатором; вернуться только при появлении полного списка нативных запусков по исходным датам."
+}

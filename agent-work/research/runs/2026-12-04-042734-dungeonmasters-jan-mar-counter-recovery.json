@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-042734-dungeonmasters-jan-mar-counter-recovery",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DungeonMasters — проверка открытых интервалов января и марта",
+  "base_sha": "d2ca1544101ffc9851fc2815eadc7439bc0736d7",
+  "launch_started_at": "2026-12-04T04:27:34.104679Z",
+  "recorded_at": "2026-12-04T04:58:23.358Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Compare minute counters and archive ID sets",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search/aggregate"
+  },
+  "observed_error": [
+    "HTTP 422 — Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-042734-dungeonmasters-jan-mar-counter-recovery-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-042734-dungeonmasters-jan-mar-counter-recovery.json",
+  "changes": [
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 8138,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1768597200,
+          "to_epoch_exclusive": 1768598100
+        },
+        {
+          "from_epoch": 1768598100,
+          "to_epoch_exclusive": 1768599000
+        },
+        {
+          "from_epoch": 1768599000,
+          "to_epoch_exclusive": 1768599900
+        },
+        {
+          "from_epoch": 1768599900,
+          "to_epoch_exclusive": 1768600800
+        },
+        {
+          "from_epoch": 1768600800,
+          "to_epoch_exclusive": 1768601700
+        },
+        {
+          "from_epoch": 1768603500,
+          "to_epoch_exclusive": 1768604400
+        },
+        {
+          "from_epoch": 1768604400,
+          "to_epoch_exclusive": 1768605300
+        },
+        {
+          "from_epoch": 1768605300,
+          "to_epoch_exclusive": 1768606200
+        },
+        {
+          "from_epoch": 1768606200,
+          "to_epoch_exclusive": 1768607100
+        },
+        {
+          "from_epoch": 1768607100,
+          "to_epoch_exclusive": 1768608000
+        }
+      ]
+    },
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-03",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 7028,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1774555200,
+          "to_epoch_exclusive": 1774557000
+        },
+        {
+          "from_epoch": 1774557000,
+          "to_epoch_exclusive": 1774558800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 233,
+    "annual_delta": 0,
+    "annual_tools": 68
+  },
+  "covered": 797,
+  "total": 888,
+  "next": "Продолжить следующий крупный незакрытый срез r/worldbuilding — комментарии с 1 по 7 января 2026 UTC, с сохранением точных пропусков.",
+  "needs_owner_action": false
+}

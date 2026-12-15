@@ -1,0 +1,34 @@
+{
+  "head_sha": "294c367bde069c9de6e0ab1f2f2f04bc95406758",
+  "head_tree_sha": "e78acb2ac85a20f6790d72dae3695416fd4e59db",
+  "previous_head_sha": "b47cee59a3e65ef786fe794aa47a1e907b0a20ec",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "node": "24.22.3",
+  "finding": "HX072-REV-01",
+  "changes": [
+    "Recognize JSX and predefined browser UI globals bound to lib.dom even when imported module has neither React nor executed DOM at load.",
+    "Use resolved symbols so local identifiers and model fields named document stay valid.",
+    "Permanent regression composes a real non-React viewport module via two runtime links."
+  ],
+  "positive": [
+    "All three clean entry graphs passed with unchanged baseline counts.",
+    "Local regression and standalone commands passed (2 focused tests).",
+    "After control injections, restored original graph and ephemeral source standalone passed."
+  ],
+  "negative": [
+    "direct viewport re-export; transitive viewport re-export in the permanent test",
+    "direct React",
+    "two-hop JSX",
+    "type import",
+    "inline import type",
+    "literal dynamic JSX import",
+    "named type re-export",
+    "globalThis.document, both scanner and cold runtime"
+  ],
+  "check": {
+    "id": 47653659416,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47653659416",
+    "status": "in_progress"
+  },
+  "local_full_check": "Started Node 24 npm run check before rerouting. Initial parallel local run caught an outdated assertion and several child suites terminated without assertion output; unchanged command retried on the exact tree with limited CPU affinity and still running at transfer."
+}

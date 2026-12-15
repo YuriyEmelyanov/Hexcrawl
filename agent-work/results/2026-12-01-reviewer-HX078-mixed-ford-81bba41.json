@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-reviewer-HX078-mixed-ford-81bba41",
+  "role": "reviewer",
+  "role_selection_reason": "По утверждённому VTT была готова проверка точного SHA после успеха CI. Реестр подтверждал отсутствие другого исполнителя по задаче.",
+  "status": "changes_requested_first_slice_ac03",
+  "review_verdict": "changes_requested",
+  "review_completed": true,
+  "review_ready": false,
+  "pr": 522,
+  "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+  "reviewed_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+  "reviewed_package": {
+    "pr": 522,
+    "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "tree_sha": "9ee32bc8920519964ac9f201cbc73eba9abf002b",
+    "integrated_tree_sha": "9ee32bc8920519964ac9f201cbc73eba9abf002b",
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46566253580"
+  },
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "programmer_result_ref": "agent-work/results/2026-12-01-programmer-HX078-mixed-ford-0600.json",
+  "claim_ref": "agent-work/claims/2026-12-01-reviewer-HX078-mixed-ford-81bba41.json",
+  "claim_generation": 1181,
+  "completion": "Подтверждены оба порядка смешанной записи. Найдено расхождение с редактором для двух отдельных дорог на одном броде, при сохранении входа игроков и состояния комнаты.",
+  "open_review_findings": [
+    "HX078-AC03-FORD-LEGACY-RESUME"
+  ],
+  "finding": {
+    "id": "HX078-AC03-FORD-LEGACY-RESUME",
+    "severity": "P2",
+    "status": "open",
+    "criterion": "VTT-AC03",
+    "requirement": "VTT-R04",
+    "summary": "При восстановлении старого снимка две отдельные дороги с совпадающими отметками брода дают дорожный и тропный штрихи. В редакторе та же карта даёт два дорожных штриха.",
+    "verified_against": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+    "where": [
+      "server/vtt/routes.mjs:67",
+      "server/vtt/routes.mjs:124",
+      "src/App.tsx:12855",
+      "src/saveValidation.ts:168"
+    ],
+    "fixture": {
+      "map": "Тестовый экземпляр реальной карты, записанный редактором и комнатой до исправления",
+      "edge": "0,0|1,0",
+      "legacy_groups": [
+        {
+          "road_id": 1,
+          "kind": "road",
+          "direction": "forward"
+        },
+        {
+          "road_id": 1,
+          "kind": "trail",
+          "direction": "reverse"
+        },
+        {
+          "road_id": 2,
+          "kind": "road",
+          "direction": "forward"
+        }
+      ],
+      "coincident_ford_marks": 2
+    },
+    "expected": [
+      "road",
+      "road"
+    ],
+    "actual": [
+      "road",
+      "trail"
+    ],
+    "recovery_modes": [
+      "прежняя ссылка комнаты после перезапуска",
+      "приватный JSON комнаты"
+    ],
+    "my_previous_link_and_game_state_preserved": true,
+    "scope": "Паритет рисунка и сохранение отдельно записанных путей в рамках первого выпуска.",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release1-81bba41/verification.json"
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release1-81bba41/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-mixed-ford-81bba41-programmer.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/vtt-release1-81bba41/score-assessment.json",
+  "score_assessment_status": "insufficient_evidence",
+  "current_candidate_score_update_status": "not_due_unpublished",
+  "test_change_summary": {
+    "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
+    "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node test/vttRoutes.test.mjs",
+    "scenario": "Оба порядка смешанной записи, однородные снимки, разные внешние концы, простая пара отметок, сохранение состояния.",
+    "risk": "При объединении совместимых записей можно скрыть отдельный путь. Простой пример с двумя отметками не защищает случай с тремя группами и двумя независимо записанными дорогами.",
+    "reuse_or_new_reason": "Расширение существующего теста оправдано отдельной ветвью нормализации. Случай совпадающих отметок можно добавить к той же проверке.",
+    "count_source": "git diff 18a0f5e4666eb4307e3369b10974b5e77c3d77ee..81bba414c1f4b2372f97620b9a6002057872c9cd -- test/vttRoutes.test.mjs",
+    "executed": 2,
+    "passed": 2,
+    "skipped": 0
+  },
+  "known_review_limitations": [
+    "Проверено в локальном Chromium на дереве объединения с актуальным main и по CI точного head. Хостинговый пилот для этого SHA не проводился.",
+    "Ожидание прежней позиции в открытой вкладке само по себе не доказывает послерестартовое обновление. Свежий второй игрок и снимок серверного состояния проверяют восстановление независимо."
+  ],
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-12-01T04:04:47.290Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T04:04:47.290Z"
+    },
+    "end": {
+      "status": "checked",
+      "at": "2026-12-01T04:10:13.451Z",
+      "is_enabled": true,
+      "method": "automations.peek",
+      "checked_at": "2026-12-01T04:10:13.451Z"
+    },
+    "recovery_performed": false,
+    "errors": []
+  },
+  "next_role": "programmer",
+  "next_step": "Программисту исправить восстановление двух отдельных дорог с совпадающим бродом: сохранить оба дорожных пути, восстановить стиль первой записи смешанного пути и подтвердить совпадение рисунка с редактором при обоих способах восстановления. Передать новый SHA на независимую проверку.",
+  "pilot_authorized_for_head": false,
+  "publication_authorized": false,
+  "release_approved": false,
+  "completed_at": "2026-12-01T04:10:13.451Z"
+}

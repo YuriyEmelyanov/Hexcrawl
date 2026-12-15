@@ -1,0 +1,27 @@
+{
+  "pr": 538,
+  "head_sha": "e2452fcf198bb40832ccb0063c4120201cfaea6b",
+  "tree_sha": "677ce8258b0ee7930fcc76b4628a5f8df16acb34",
+  "previous_head_sha": "8992479b6230470133fe2cff63436825f1af76ae",
+  "base_sha": "dde33b2767d4eb3c00454ac79ef59e7e2f367389",
+  "previous_run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47534980693",
+  "failure": "The previous hosted VTT check timed out opening the master's POI card after Show. Guest POI visibility does not establish completion of the master POST and selection clear.",
+  "fix": "Wait for successful set-object-visibility POST and an unselected POI card before selecting the point again.",
+  "changed_paths": [
+    "test/browser/vtt-production-preview.mjs"
+  ],
+  "local_https": {
+    "status": "passed",
+    "assertions": [
+      "confirmed Show response",
+      "cleared and reopened the POI",
+      "master private text retained",
+      "guest payload remained private",
+      "only the name opened to guests"
+    ]
+  },
+  "new_full_check": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47536630144",
+    "status": "in_progress"
+  }
+}

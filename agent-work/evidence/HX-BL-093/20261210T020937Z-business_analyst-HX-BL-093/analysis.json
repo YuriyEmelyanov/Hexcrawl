@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-093",
+  "run_id": "20261210T020937Z-business_analyst-HX-BL-093",
+  "source_refs": [
+    "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4/src/App.tsx",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4/test/browser/vtt-static.mjs"
+  ],
+  "details": {
+    "acceptance": "PLACE-AC15",
+    "test_layer": "locally rebuilt published main, Chromium isolated master and guest contexts, project loopback transport fixture",
+    "observations": [
+      {
+        "profile": "classic",
+        "browser": "Chromium",
+        "transport": "loopback fixture",
+        "openedEarlierBackup": true,
+        "guestSawNewerClosedTextAfterKeepNewer": true,
+        "freshGuestExportContainsNewerText": true,
+        "replaceAllRestoredOldText": true
+      },
+      {
+        "profile": "crows",
+        "browser": "Chromium",
+        "transport": "loopback fixture",
+        "openedEarlierBackup": true,
+        "guestSawNewerClosedTextAfterKeepNewer": true,
+        "freshGuestExportContainsNewerText": true,
+        "replaceAllRestoredOldText": true
+      }
+    ],
+    "screenshots": {
+      "classic": "agent-work/evidence/HX-BL-093/20261210T020937Z-business_analyst-HX-BL-093/classic-guest.png",
+      "crows": "agent-work/evidence/HX-BL-093/20261210T020937Z-business_analyst-HX-BL-093/crows-guest.png"
+    },
+    "screenshots_sha256": {
+      "classic": "289ff8e217e0b2887e5e3a263025f826934ad377ab6d1c5fffea5ec0294b196a",
+      "crows": "83e0d1954bdfa4f5758b181c0415c68b59e240250515066a50276df015999810"
+    },
+    "browser_verified": true,
+    "private_stand_verified": false,
+    "independent_release_acceptance": false
+  },
+  "implementation_verified": false
+}

@@ -1,0 +1,61 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "1c5ef3c4a71658938cef75bdc93ff0dcc9825d42",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "reviewer": "accept_1c5_import",
+  "owner_map": "hexcrawl-map-2026-12-05T11-46-32-357Z.json",
+  "checks": {
+    "owner_last_region": {
+      "old_ids": 13,
+      "regenerated": [
+        13,
+        12
+      ],
+      "deleted_through_empty": true,
+      "exact_undo_redo": true,
+      "confirmed_one_mile_lake_losses_on_last_two_deletions": [
+        17,
+        3
+      ]
+    },
+    "owner_shape": {
+      "coordinate": [
+        2,
+        -1
+      ],
+      "size": "locality",
+      "old_refused_atomically": true,
+      "new_accepted": true,
+      "water_count": 8,
+      "dry_count": 2,
+      "previous_river_paths_preserved": 11,
+      "undo_redo_import_exact": true
+    },
+    "focused_exact": 13,
+    "integrated_main": {
+      "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+      "tree": "a3e7f57f6f303a6b5bfc0dcc2e11cb364c1a6d32",
+      "typecheck": true,
+      "focused_tests": 14
+    },
+    "chromium": "passed",
+    "build": "passed"
+  },
+  "stand_observation": {
+    "version": 15,
+    "site_source_commit": "ff431fd3c07e3bec90bd9617395b147c3807146f",
+    "source_matches": true,
+    "asset_https_status": "not matched in first request"
+  },
+  "verdict": "changes_requested",
+  "finding": {
+    "id": "GL-F3-AC11-NAME",
+    "steps": "Add authored name to existing waterPoi:4,-1 on the owner JSON and regenerate #13; compare editorNames before/after.",
+    "actual": "Regeneration succeeds and silently drops the authored name after replacing the point at 4,-1.",
+    "expected": "Apply the existing authored-name protection used by last-region checkpoint operations; retain stable names, otherwise preserve the original map and explain the refusal.",
+    "existing_guard": "retainPoiNames and authoredNameError in src/App.tsx."
+  },
+  "public_release_authorized": false
+}

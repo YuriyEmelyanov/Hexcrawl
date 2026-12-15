@@ -1,0 +1,80 @@
+{
+  "status": "changes_requested",
+  "pr": 545,
+  "head_sha": "722a2d4d49cacd5b7131957eb4abc067936f31b1",
+  "head_tree_sha": "fa1b5a08cef92b3ae677ff1a3a3df014f0a66614",
+  "final_spec_ref": "agent-work/specs/HX-BL-085-vtt-hero-cards-F1.1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-085/20261207T111355Z-reviewer-HX-BL-085/verification.json",
+  "summary": "Независимо проверены назначение, JSON, отзыв, изоляция и конкурентная правка. Найдены два дефекта: общий счётчик конфликтует с действиями мастера, а новая ссылка в открытой вкладке требует перезагрузки.",
+  "findings": [
+    {
+      "id": "HX085-REV01",
+      "requirements": [
+        "CARD-R02",
+        "CARD-R03"
+      ],
+      "observed": "После сохранения игроком описания героя присвоение, отзыв или перевыдача из ещё не обновившейся вкладки мастера отвергаются из-за общей ревизии комнаты.",
+      "reproduction": "Отложить следующий обычный GET мастера, сохранить карточку от игрока (200), назначить другого героя Борису до чтения очередной ревизии. POST назначения вернул 409, в серверном списке назначения без изменений.",
+      "expected": "Несвязанная правка карточки не мешает изменению доступа мастером. Реальные конфликты изменений доступа проверяются атомарно."
+    },
+    {
+      "id": "HX085-REV02",
+      "requirements": [
+        "CARD-R03",
+        "CARD-R09"
+      ],
+      "observed": "Новая личная ссылка на ту же комнату не обрабатывается в уже открытой гостевой вкладке. Chromium меняет фрагмент, запрос прав отсутствует.",
+      "reproduction": "После отзыва открыть заново выданную ссылку в той же вкладке. Сработало событие hashchange, запросов доступа нет. Полная перезагрузка или чистая вкладка принимают ту же ссылку.",
+      "expected": "Новая ссылка в текущей вкладке проходит серверную проверку и показывает актуальные назначения."
+    }
+  ],
+  "remaining_scope": "После исправлений независимо проверить новый SHA. CARD-R07 — следующим срезом.",
+  "release_authorized": false,
+  "exact_ci": {
+    "run_id": 47798913023,
+    "checks": [
+      [
+        "browser",
+        "success"
+      ],
+      [
+        "world-random",
+        "success"
+      ],
+      [
+        "check",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "skipped"
+      ]
+    ]
+  },
+  "exact_tests": {
+    "browser": "pass",
+    "browser_sha256": "b8d64f174b0f27efabdcc5e10fe07cc2da3bf8a95e224ed2407d4a976e90b543",
+    "unit": 27,
+    "worker_sqlite": "pass",
+    "reproduction_sha256": "a7ab0cfdfa736999185cd914171d3f43300df5540ef6ee78e0f158e18db70cf9"
+  },
+  "integration": {
+    "main": "8947c4ec4c6dfe17f87aa957647e8c520e87d89f",
+    "tree": "31da96ca8c32d5a1c89d78ff2640403df6258903",
+    "unit": 44,
+    "tsc": "pass",
+    "browser": "failed on reassigned Ren at Boris page"
+  },
+  "model_reproduction": {
+    "initialMasterRevision": 4,
+    "guestEditRevision": 5,
+    "assignmentWithoutNewPoll": "rejected",
+    "assignmentAfterPoll": "accepted",
+    "originalAssigneeUnchangedByGuestEdit": true
+  },
+  "guest_reproduction": {
+    "samePathNavigatedWithoutDocumentReload": true,
+    "renewedLinkCheckedOnHashChange": false,
+    "renewedLinkAfterFullReload": true
+  }
+}

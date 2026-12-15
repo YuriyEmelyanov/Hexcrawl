@@ -1,0 +1,1625 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-113343-worldbuilding-may-week2",
+  "stage": "reddit_worldbuilding_may_08_14",
+  "status": "checkpoint_saved",
+  "launch_started_at": "2026-12-04T11:33:43.314191Z",
+  "started_at": "2026-12-04T11:50:22.932Z",
+  "recorded_at": "2026-12-04T11:58:08.450Z",
+  "base_sha": "4b02834867e7e53205f9129b1fdbba821af9ec9e",
+  "last_successful_step": "Bidirectional archive queries and thematic/registry screening through the specified UTC boundary.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "search comments both directions",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": {
+    "HTTP 422: Timeout. Maybe slow down a bit": 32,
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received": 1,
+    "curl: (28) Connection timed out after 12003 milliseconds": 1,
+    "curl: (28) Connection timed out after 12002 milliseconds": 1
+  },
+  "rank_pending": null,
+  "cause_status": "unknown",
+  "stop_reason": "Bounded archive work complete. Remaining UTC span, exact open intervals and inaccessible texts retained.",
+  "needs_owner_action": false,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-05",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1777595400,
+      "to_epoch_exclusive": 1777597200
+    },
+    "open_intervals": 115,
+    "untraversed_from_epoch": 1778803200,
+    "preferred_after_this_stage": "Continue May comments from the next untouched UTC interval. Retry only identified gaps when source response improves.",
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-05",
+      "kind": "comments",
+      "from_inclusive_epoch": 1778803200,
+      "to_exclusive_epoch": 1779408000
+    }
+  },
+  "stats": {
+    "expected_requests": 168,
+    "initial_windows_attempted": 168,
+    "unattempted": [],
+    "records": 11195,
+    "verified_records": 9517,
+    "unavailable_text": 104,
+    "verified_windows": 194,
+    "attempted_seconds": 604800,
+    "verified_seconds": 540000,
+    "observed_errors": {
+      "HTTP 422: Timeout. Maybe slow down a bit": 32,
+      "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received": 1,
+      "curl: (28) Connection timed out after 12003 milliseconds": 1,
+      "curl: (28) Connection timed out after 12002 milliseconds": 1
+    },
+    "start_epoch": 1778198400,
+    "stop_epoch": 1778803200,
+    "records_cumulative": 21097,
+    "verified_seconds_cumulative": 1002600,
+    "text_unavailable_cumulative": 206,
+    "open_intervals": 115,
+    "new_pairs": 0,
+    "candidates": 87
+  },
+  "coverage_status": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "result_ref": null,
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-113343-worldbuilding-may-week2.json",
+    "blocker": "Unverified monthly cells remain in the saved archive matrix.",
+    "closed": 653,
+    "total": 888
+  },
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-113343-worldbuilding-may-week2-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-113343-worldbuilding-may-week2.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-113343-worldbuilding-may-week2-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-113343-worldbuilding-may-week2-id-ledger.json"
+  ],
+  "rank_update_ref": null,
+  "scope": {
+    "subreddit": "worldbuilding",
+    "kind": "comments",
+    "month_utc": "2026-05",
+    "from_inclusive_epoch": 1778198400,
+    "to_exclusive_epoch": 1778803200
+  },
+  "why": {
+    "chosen": "Fresh archive windows 8–14 May UTC at the saved cursor; prior exact gaps retained.",
+    "alternatives": [
+      "April source gaps require source recovery. r/DnD retains its separate cursor."
+    ]
+  },
+  "prior_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-113343-worldbuilding-may.json",
+  "archive_ledger_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-113343-worldbuilding-may-week2-archive-ledger.json",
+  "archive_id_ledger_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-113343-worldbuilding-may-week2-id-ledger.json",
+  "method": "Hourly ascending/descending ID agreement below limit. Failing or capped windows split into half-hours. All returned IDs screened with current registry names/domains and thematic patterns.",
+  "exact_open": [
+    {
+      "from_epoch": 1777595400,
+      "to_epoch_exclusive": 1777597200
+    },
+    {
+      "from_epoch": 1777597200,
+      "to_epoch_exclusive": 1777599000
+    },
+    {
+      "from_epoch": 1777615200,
+      "to_epoch_exclusive": 1777617000
+    },
+    {
+      "from_epoch": 1777617000,
+      "to_epoch_exclusive": 1777618800
+    },
+    {
+      "from_epoch": 1777629600,
+      "to_epoch_exclusive": 1777631400
+    },
+    {
+      "from_epoch": 1777640400,
+      "to_epoch_exclusive": 1777642200
+    },
+    {
+      "from_epoch": 1777642200,
+      "to_epoch_exclusive": 1777644000
+    },
+    {
+      "from_epoch": 1777647600,
+      "to_epoch_exclusive": 1777649400
+    },
+    {
+      "from_epoch": 1777649400,
+      "to_epoch_exclusive": 1777651200
+    },
+    {
+      "from_epoch": 1777705200,
+      "to_epoch_exclusive": 1777707000
+    },
+    {
+      "from_epoch": 1777708800,
+      "to_epoch_exclusive": 1777710600
+    },
+    {
+      "from_epoch": 1777710600,
+      "to_epoch_exclusive": 1777712400
+    },
+    {
+      "from_epoch": 1777721400,
+      "to_epoch_exclusive": 1777723200
+    },
+    {
+      "from_epoch": 1777723200,
+      "to_epoch_exclusive": 1777725000
+    },
+    {
+      "from_epoch": 1777725000,
+      "to_epoch_exclusive": 1777726800
+    },
+    {
+      "from_epoch": 1777726800,
+      "to_epoch_exclusive": 1777728600
+    },
+    {
+      "from_epoch": 1777734000,
+      "to_epoch_exclusive": 1777735800
+    },
+    {
+      "from_epoch": 1777735800,
+      "to_epoch_exclusive": 1777737600
+    },
+    {
+      "from_epoch": 1777741200,
+      "to_epoch_exclusive": 1777743000
+    },
+    {
+      "from_epoch": 1777780800,
+      "to_epoch_exclusive": 1777782600
+    },
+    {
+      "from_epoch": 1777784400,
+      "to_epoch_exclusive": 1777786200
+    },
+    {
+      "from_epoch": 1777791600,
+      "to_epoch_exclusive": 1777793400
+    },
+    {
+      "from_epoch": 1777798800,
+      "to_epoch_exclusive": 1777800600
+    },
+    {
+      "from_epoch": 1777802400,
+      "to_epoch_exclusive": 1777804200
+    },
+    {
+      "from_epoch": 1777804200,
+      "to_epoch_exclusive": 1777806000
+    },
+    {
+      "from_epoch": 1777806000,
+      "to_epoch_exclusive": 1777807800
+    },
+    {
+      "from_epoch": 1777807800,
+      "to_epoch_exclusive": 1777809600
+    },
+    {
+      "from_epoch": 1777813200,
+      "to_epoch_exclusive": 1777815000
+    },
+    {
+      "from_epoch": 1777822200,
+      "to_epoch_exclusive": 1777824000
+    },
+    {
+      "from_epoch": 1777825800,
+      "to_epoch_exclusive": 1777827600
+    },
+    {
+      "from_epoch": 1777827600,
+      "to_epoch_exclusive": 1777829400
+    },
+    {
+      "from_epoch": 1777829400,
+      "to_epoch_exclusive": 1777831200
+    },
+    {
+      "from_epoch": 1777838400,
+      "to_epoch_exclusive": 1777840200
+    },
+    {
+      "from_epoch": 1777849200,
+      "to_epoch_exclusive": 1777851000
+    },
+    {
+      "from_epoch": 1777856400,
+      "to_epoch_exclusive": 1777858200
+    },
+    {
+      "from_epoch": 1777858200,
+      "to_epoch_exclusive": 1777860000
+    },
+    {
+      "from_epoch": 1777860000,
+      "to_epoch_exclusive": 1777861800
+    },
+    {
+      "from_epoch": 1777861800,
+      "to_epoch_exclusive": 1777863600
+    },
+    {
+      "from_epoch": 1777863600,
+      "to_epoch_exclusive": 1777865400
+    },
+    {
+      "from_epoch": 1777867200,
+      "to_epoch_exclusive": 1777869000
+    },
+    {
+      "from_epoch": 1777872600,
+      "to_epoch_exclusive": 1777874400
+    },
+    {
+      "from_epoch": 1777876200,
+      "to_epoch_exclusive": 1777878000
+    },
+    {
+      "from_epoch": 1777878000,
+      "to_epoch_exclusive": 1777879800
+    },
+    {
+      "from_epoch": 1777896000,
+      "to_epoch_exclusive": 1777897800
+    },
+    {
+      "from_epoch": 1777926600,
+      "to_epoch_exclusive": 1777928400
+    },
+    {
+      "from_epoch": 1777930200,
+      "to_epoch_exclusive": 1777932000
+    },
+    {
+      "from_epoch": 1777932000,
+      "to_epoch_exclusive": 1777933800
+    },
+    {
+      "from_epoch": 1777933800,
+      "to_epoch_exclusive": 1777935600
+    },
+    {
+      "from_epoch": 1777935600,
+      "to_epoch_exclusive": 1777937400
+    },
+    {
+      "from_epoch": 1777937400,
+      "to_epoch_exclusive": 1777939200
+    },
+    {
+      "from_epoch": 1777944600,
+      "to_epoch_exclusive": 1777946400
+    },
+    {
+      "from_epoch": 1777951800,
+      "to_epoch_exclusive": 1777953600
+    },
+    {
+      "from_epoch": 1777960800,
+      "to_epoch_exclusive": 1777962600
+    },
+    {
+      "from_epoch": 1777962600,
+      "to_epoch_exclusive": 1777964400
+    },
+    {
+      "from_epoch": 1777971600,
+      "to_epoch_exclusive": 1777973400
+    },
+    {
+      "from_epoch": 1777975200,
+      "to_epoch_exclusive": 1777977000
+    },
+    {
+      "from_epoch": 1777986000,
+      "to_epoch_exclusive": 1777987800
+    },
+    {
+      "from_epoch": 1777989600,
+      "to_epoch_exclusive": 1777991400
+    },
+    {
+      "from_epoch": 1778016600,
+      "to_epoch_exclusive": 1778018400
+    },
+    {
+      "from_epoch": 1778032800,
+      "to_epoch_exclusive": 1778034600
+    },
+    {
+      "from_epoch": 1778040000,
+      "to_epoch_exclusive": 1778041800
+    },
+    {
+      "from_epoch": 1778043600,
+      "to_epoch_exclusive": 1778045400
+    },
+    {
+      "from_epoch": 1778061600,
+      "to_epoch_exclusive": 1778063400
+    },
+    {
+      "from_epoch": 1778112000,
+      "to_epoch_exclusive": 1778113800
+    },
+    {
+      "from_epoch": 1778113800,
+      "to_epoch_exclusive": 1778115600
+    },
+    {
+      "from_epoch": 1778115600,
+      "to_epoch_exclusive": 1778117400
+    },
+    {
+      "from_epoch": 1778117400,
+      "to_epoch_exclusive": 1778119200
+    },
+    {
+      "from_epoch": 1778140800,
+      "to_epoch_exclusive": 1778142600
+    },
+    {
+      "from_epoch": 1778142600,
+      "to_epoch_exclusive": 1778144400
+    },
+    {
+      "from_epoch": 1778144400,
+      "to_epoch_exclusive": 1778146200
+    },
+    {
+      "from_epoch": 1778148000,
+      "to_epoch_exclusive": 1778149800
+    },
+    {
+      "from_epoch": 1778149800,
+      "to_epoch_exclusive": 1778151600
+    },
+    {
+      "from_epoch": 1778151600,
+      "to_epoch_exclusive": 1778153400
+    },
+    {
+      "from_epoch": 1778153400,
+      "to_epoch_exclusive": 1778155200
+    },
+    {
+      "from_epoch": 1778158800,
+      "to_epoch_exclusive": 1778160600
+    },
+    {
+      "from_epoch": 1778162400,
+      "to_epoch_exclusive": 1778164200
+    },
+    {
+      "from_epoch": 1778164200,
+      "to_epoch_exclusive": 1778166000
+    },
+    {
+      "from_epoch": 1778166000,
+      "to_epoch_exclusive": 1778167800
+    },
+    {
+      "from_epoch": 1778182200,
+      "to_epoch_exclusive": 1778184000
+    },
+    {
+      "from_epoch": 1778229000,
+      "to_epoch_exclusive": 1778230800
+    },
+    {
+      "from_epoch": 1778245200,
+      "to_epoch_exclusive": 1778247000
+    },
+    {
+      "from_epoch": 1778351400,
+      "to_epoch_exclusive": 1778353200
+    },
+    {
+      "from_epoch": 1778353200,
+      "to_epoch_exclusive": 1778355000
+    },
+    {
+      "from_epoch": 1778356800,
+      "to_epoch_exclusive": 1778358600
+    },
+    {
+      "from_epoch": 1778364000,
+      "to_epoch_exclusive": 1778365800
+    },
+    {
+      "from_epoch": 1778495400,
+      "to_epoch_exclusive": 1778497200
+    },
+    {
+      "from_epoch": 1778499000,
+      "to_epoch_exclusive": 1778500800
+    },
+    {
+      "from_epoch": 1778518800,
+      "to_epoch_exclusive": 1778520600
+    },
+    {
+      "from_epoch": 1778531400,
+      "to_epoch_exclusive": 1778533200
+    },
+    {
+      "from_epoch": 1778549400,
+      "to_epoch_exclusive": 1778551200
+    },
+    {
+      "from_epoch": 1778556600,
+      "to_epoch_exclusive": 1778558400
+    },
+    {
+      "from_epoch": 1778574600,
+      "to_epoch_exclusive": 1778576400
+    },
+    {
+      "from_epoch": 1778585400,
+      "to_epoch_exclusive": 1778587200
+    },
+    {
+      "from_epoch": 1778594400,
+      "to_epoch_exclusive": 1778596200
+    },
+    {
+      "from_epoch": 1778598000,
+      "to_epoch_exclusive": 1778599800
+    },
+    {
+      "from_epoch": 1778603400,
+      "to_epoch_exclusive": 1778605200
+    },
+    {
+      "from_epoch": 1778605200,
+      "to_epoch_exclusive": 1778607000
+    },
+    {
+      "from_epoch": 1778607000,
+      "to_epoch_exclusive": 1778608800
+    },
+    {
+      "from_epoch": 1778608800,
+      "to_epoch_exclusive": 1778610600
+    },
+    {
+      "from_epoch": 1778610600,
+      "to_epoch_exclusive": 1778612400
+    },
+    {
+      "from_epoch": 1778616000,
+      "to_epoch_exclusive": 1778617800
+    },
+    {
+      "from_epoch": 1778617800,
+      "to_epoch_exclusive": 1778619600
+    },
+    {
+      "from_epoch": 1778682600,
+      "to_epoch_exclusive": 1778684400
+    },
+    {
+      "from_epoch": 1778684400,
+      "to_epoch_exclusive": 1778686200
+    },
+    {
+      "from_epoch": 1778693400,
+      "to_epoch_exclusive": 1778695200
+    },
+    {
+      "from_epoch": 1778704200,
+      "to_epoch_exclusive": 1778706000
+    },
+    {
+      "from_epoch": 1778715000,
+      "to_epoch_exclusive": 1778716800
+    },
+    {
+      "from_epoch": 1778718600,
+      "to_epoch_exclusive": 1778720400
+    },
+    {
+      "from_epoch": 1778722200,
+      "to_epoch_exclusive": 1778724000
+    },
+    {
+      "from_epoch": 1778752800,
+      "to_epoch_exclusive": 1778754600
+    },
+    {
+      "from_epoch": 1778763600,
+      "to_epoch_exclusive": 1778765400
+    },
+    {
+      "from_epoch": 1778779800,
+      "to_epoch_exclusive": 1778781600
+    },
+    {
+      "from_epoch": 1778787000,
+      "to_epoch_exclusive": 1778788800
+    },
+    {
+      "from_epoch": 1778788800,
+      "to_epoch_exclusive": 1778790600
+    },
+    {
+      "from_epoch": 1778792400,
+      "to_epoch_exclusive": 1778794200
+    }
+  ],
+  "candidate_review": [
+    {
+      "id": "okjwztl",
+      "author": "whiplashomega",
+      "utc": "2026-05-08T00:50:40.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t6sto1/_/okjwztl/",
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Switch from World Anvil to LegendKeeper described as general database/notes use.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t6sto1/"
+      ]
+    },
+    {
+      "id": "okk0ykz",
+      "author": "Plus_Oil5692",
+      "utc": "2026-05-08T01:16:01.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1f8bnna/_/okk0ykz/",
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Tested World Anvil, Obsidian Portal and Campfire to set up a D&D wiki. No regional hex-map operation.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1f8bnna/"
+      ]
+    },
+    {
+      "id": "okk1kz2",
+      "author": "whiplashomega",
+      "utc": "2026-05-08T01:19:58.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t6sto1/_/okk1kz2/",
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okkcq3b",
+      "author": "Nevaroth021",
+      "utc": "2026-05-08T02:29:21.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t6u8rz/_/okkcq3b/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okmfims",
+      "author": "RadioactiveCashew",
+      "utc": "2026-05-08T11:57:50.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7488d/_/okmfims/",
+      "tools": [
+        "legendkeeper"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Generic suggestions for annotating an imported image: PowerPoint or note/map systems. No qualifying first-person application.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t7488d/"
+      ]
+    },
+    {
+      "id": "okmg56j",
+      "author": "KappaccinoNation",
+      "utc": "2026-05-08T12:01:28.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7488d/_/okmg56j/",
+      "tools": [
+        "legendkeeper",
+        "obsidian-leaflet"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Recommends map annotation/visualisation for routes between manually placed nodes. No RPG regional hex operation.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t7488d/"
+      ]
+    },
+    {
+      "id": "okmiph7",
+      "author": "CuriousWombat42",
+      "utc": "2026-05-08T12:16:08.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7488d/_/okmiph7/",
+      "tools": [
+        "ms-paint"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okmndtu",
+      "author": "RadioactiveCashew",
+      "utc": "2026-05-08T12:41:44.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7488d/_/okmndtu/",
+      "tools": [
+        "wonderdraft"
+      ],
+      "disposition": "registry_candidate_unconfirmed",
+      "access_level": "public_archive",
+      "reason": "Own Wonderdraft maps followed by ProcGenesis whole-world generation. Primary generator overview confirms planetary terrain and seeded cartography; target regional hex operation remains unconfirmed.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t7488d/",
+        "https://procgenesis.com/generators.html"
+      ]
+    },
+    {
+      "id": "okmngkc",
+      "author": "zawerty14",
+      "utc": "2026-05-08T12:42:08.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7488d/_/okmngkc/",
+      "tools": [
+        "legendkeeper"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oknb6mw",
+      "author": "Luke5353",
+      "utc": "2026-05-08T14:36:57.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t791sb/_/oknb6mw/",
+      "tools": [
+        "krita"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Draws a bridge / island geography map in Krita and models bridges in Rhino. No RPG regional hex map evidenced.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t791sb/"
+      ]
+    },
+    {
+      "id": "oknyq15",
+      "author": "BigpappyCoatesy",
+      "utc": "2026-05-08T16:20:46.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7b5co/_/oknyq15/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Procreate used for digital fiction illustration.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t7b5co/"
+      ]
+    },
+    {
+      "id": "okozvv0",
+      "author": "SuperStingray",
+      "utc": "2026-05-08T19:09:06.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t71606/_/okozvv0/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okpkal9",
+      "author": "DamascusSeraph_",
+      "utc": "2026-05-08T20:47:03.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7jyf0/_/okpkal9/",
+      "tools": [
+        "ms-paint"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okq2sk4",
+      "author": "tico600",
+      "utc": "2026-05-08T22:24:50.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t6sto1/_/okq2sk4/",
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okqntqt",
+      "author": "TheRpgBard",
+      "utc": "2026-05-09T00:28:52.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7oho3/_/okqntqt/",
+      "tools": [
+        "goblins-henchman-hexcel-crawler"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Marketplace link in a discussion of naming places; no qualifying hex editor operation.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t7oho3/"
+      ]
+    },
+    {
+      "id": "okref4o",
+      "author": "aFalseSlimShady",
+      "utc": "2026-05-09T03:17:43.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7r4aq/_/okref4o/",
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okrlzg6",
+      "author": "cinnamonsky4062",
+      "utc": "2026-05-09T04:11:26.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7r4aq/_/okrlzg6/",
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okrxzko",
+      "author": "skyrimshuffle17",
+      "utc": "2026-05-09T05:47:33.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t7uxjg/_/okrxzko/",
+      "tools": [
+        "azgaar"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Links Azgaar Armoria for heraldry.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t7uxjg/"
+      ]
+    },
+    {
+      "id": "oktf6j9",
+      "author": "SaintUlvemann",
+      "utc": "2026-05-09T13:07:53.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t83gt9/_/oktf6j9/",
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oku703n",
+      "author": "PistolTaeja",
+      "utc": "2026-05-09T15:36:39.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t87th9/_/oku703n/",
+      "tools": [
+        "google-slides"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oku7j5o",
+      "author": "Tolkin349",
+      "utc": "2026-05-09T15:39:18.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t87th9/_/oku7j5o/",
+      "tools": [
+        "canva",
+        "google-slides"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oku8iy9",
+      "author": "ilikelobster2",
+      "utc": "2026-05-09T15:44:18.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t87th9/_/oku8iy9/",
+      "tools": [
+        "canva",
+        "google-slides"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okuww3t",
+      "author": "conbutt",
+      "utc": "2026-05-09T17:46:50.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t8bns7/_/okuww3t/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okuxrpq",
+      "author": "darkpower467",
+      "utc": "2026-05-09T17:51:06.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t8bns7/_/okuxrpq/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okv7v3p",
+      "author": "DarthMaw23",
+      "utc": "2026-05-09T18:42:50.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t87th9/_/okv7v3p/",
+      "tools": [
+        "canva"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okv86wu",
+      "author": "ilikelobster2",
+      "utc": "2026-05-09T18:44:33.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t87th9/_/okv86wu/",
+      "tools": [
+        "canva"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okvbauy",
+      "author": "DarthMaw23",
+      "utc": "2026-05-09T19:00:50.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t87th9/_/okvbauy/",
+      "tools": [
+        "canva"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okwmsv9",
+      "author": "Greedy_Homework_6838",
+      "utc": "2026-05-09T23:29:56.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t8q6hx/_/okwmsv9/",
+      "tools": [
+        "krita"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okwpmks",
+      "author": "Eliysiaa",
+      "utc": "2026-05-09T23:47:17.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t8mr4a/_/okwpmks/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okwpx5c",
+      "author": "Akira_Tamisama",
+      "utc": "2026-05-09T23:49:07.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t8q6hx/_/okwpx5c/",
+      "tools": [
+        "krita"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okypsl1",
+      "author": "darwinistinabox",
+      "utc": "2026-05-10T08:43:51.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t903hz/_/okypsl1/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "okyt6rv",
+      "author": "Dravidistan",
+      "utc": "2026-05-10T09:15:51.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t91zh0/_/okyt6rv/",
+      "tools": [
+        "grass-gis",
+        "wonderdraft"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Wonderdraft attribution is for an illustrated temple-town and a fantasy setting; no regional RPG hex operation shown.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t91zh0/"
+      ]
+    },
+    {
+      "id": "ol03eyq",
+      "author": "Zarpaulus",
+      "utc": "2026-05-10T14:32:08.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t8umz3/_/ol03eyq/",
+      "tools": [
+        "goblins-henchman-hexcel-crawler"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Mongoose Traveller book citation describes space travel calculations, not use of a digital geographic regional hex tool.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t8umz3/"
+      ]
+    },
+    {
+      "id": "ol0oqvr",
+      "author": "CancelAcrobatic3857",
+      "utc": "2026-05-10T16:17:20.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t8q7sq/_/ol0oqvr/",
+      "tools": [
+        "gimp"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "GIMP used on drawings or photographic in-universe creature record, outside scope.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t8q7sq/"
+      ]
+    },
+    {
+      "id": "ol1gbtq",
+      "author": "AWildNarratorAppears",
+      "utc": "2026-05-10T18:25:31.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t9d78z/_/ol1gbtq/",
+      "tools": [
+        "legendkeeper"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Creator shared a timeline tool via LegendKeeper, with no target map use.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t9d78z/"
+      ]
+    },
+    {
+      "id": "ol2nfxr",
+      "author": "theuncoveredlamp",
+      "utc": "2026-05-10T22:00:57.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t9ja09/_/ol2nfxr/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol3fo9x",
+      "author": "Cynical-Savant",
+      "utc": "2026-05-11T00:48:40.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t9ja09/_/ol3fo9x/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol3zedv",
+      "author": "somnambulista23",
+      "utc": "2026-05-11T02:48:58.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t9ja09/_/ol3zedv/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol44r8f",
+      "author": "The_Noremac42",
+      "utc": "2026-05-11T03:25:42.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t9rdes/_/ol44r8f/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol46iz2",
+      "author": "TheRpgBard",
+      "utc": "2026-05-11T03:38:18.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t9oe3d/_/ol46iz2/",
+      "tools": [
+        "gimp",
+        "photoshop",
+        "wonderdraft",
+        "worldographer"
+      ],
+      "disposition": "recommendation_only",
+      "access_level": "public_archive",
+      "activity": "recommendation",
+      "reason": "Worldographer is listed as a hex-based choice while advising a novelist. No first-person map work is attributed to the recommender.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t9oe3d/",
+        "https://worldographer.com/manual/03-overview-getting-started/"
+      ],
+      "tool_id": "worldographer"
+    },
+    {
+      "id": "ol5ld1e",
+      "author": "Norm_Bleac",
+      "utc": "2026-05-11T10:44:15.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t9s4dj/_/ol5ld1e/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol70ngv",
+      "author": "therealmcart",
+      "utc": "2026-05-11T15:23:22.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ta68rb/_/ol70ngv/",
+      "tools": [
+        "inkarnate",
+        "qgis"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Recommends tracing real-world city transport and surface features in QGIS; ordinary city mapping.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1ta68rb/"
+      ]
+    },
+    {
+      "id": "ol71hg4",
+      "author": "No_Pirate_4737",
+      "utc": "2026-05-11T15:27:06.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t9ja09/_/ol71hg4/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol7m2tv",
+      "author": "Real_Rip7665",
+      "utc": "2026-05-11T16:59:32.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ta68rb/_/ol7m2tv/",
+      "tools": [
+        "qgis"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Tried QGIS for the city-drawing question without a regional hex operation.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1ta68rb/"
+      ]
+    },
+    {
+      "id": "ol84ss4",
+      "author": "Zoofachhandel",
+      "utc": "2026-05-11T18:22:23.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol84ss4/",
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "First-person Inkarnate use for a world map without a digital RPG hex map or cell operation described.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/"
+      ]
+    },
+    {
+      "id": "ol84y2r",
+      "author": "Correct-House-4985",
+      "utc": "2026-05-11T18:23:06.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol84y2r/",
+      "tools": [
+        "inkarnate",
+        "wonderdraft"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol86un4",
+      "author": "HunterUrsinus",
+      "utc": "2026-05-11T18:32:14.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol86un4/",
+      "tools": [
+        "inkarnate",
+        "wonderdraft"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol873t1",
+      "author": "HunterUrsinus",
+      "utc": "2026-05-11T18:33:26.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol873t1/",
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol88zxw",
+      "author": "HunterUrsinus",
+      "utc": "2026-05-11T18:42:03.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol88zxw/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol8d6v3",
+      "author": "JaiyaPapaya",
+      "utc": "2026-05-11T19:01:01.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol8d6v3/",
+      "tools": [
+        "sketchbook-pro"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol8dj4d",
+      "author": "TheFoolman",
+      "utc": "2026-05-11T19:02:35.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol8dj4d/",
+      "tools": [
+        "wonderdraft"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol8g4jg",
+      "author": "axolicion",
+      "utc": "2026-05-11T19:14:32.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol8g4jg/",
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol8nhms",
+      "author": "Raucasz",
+      "utc": "2026-05-11T19:48:36.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol8nhms/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol8o9da",
+      "author": "HunterUrsinus",
+      "utc": "2026-05-11T19:52:07.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol8o9da/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol8oiae",
+      "author": "Echidna299792458",
+      "utc": "2026-05-11T19:53:14.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol8oiae/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol8ve1k",
+      "author": "compacktdisck",
+      "utc": "2026-05-11T20:24:40.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol8ve1k/",
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Reports Photoshop pencil smoothing of world map linework; no regional tabletop hex map described.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/"
+      ]
+    },
+    {
+      "id": "ol8ros5",
+      "author": "Darckrun",
+      "utc": "2026-05-11T20:07:47.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol8ros5/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol9tvzs",
+      "author": "HunterUrsinus",
+      "utc": "2026-05-11T23:21:38.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol9tvzs/",
+      "tools": [
+        "gimp",
+        "photoshop"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "ol9u6op",
+      "author": "HunterUrsinus",
+      "utc": "2026-05-11T23:23:19.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/ol9u6op/",
+      "tools": [
+        "gimp",
+        "photoshop"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olawuud",
+      "author": "Lapis_Wolf",
+      "utc": "2026-05-12T03:10:03.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/olawuud/",
+      "tools": [
+        "krita"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olbebkv",
+      "author": "Stevenwave",
+      "utc": "2026-05-12T05:13:06.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tap8li/_/olbebkv/",
+      "tools": [
+        "grass-gis"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olbvo59",
+      "author": "ZincConsumer",
+      "utc": "2026-05-12T07:34:36.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/_/olbvo59/",
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Paint sketches of biomes, followed by Inkarnate or hand illustration; no documented regional hex operation.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tabj2o/"
+      ]
+    },
+    {
+      "id": "olddqkz",
+      "author": "Pangea-Akuma",
+      "utc": "2026-05-12T13:47:32.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tap8li/_/olddqkz/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oldebqe",
+      "author": "TheRpgBard",
+      "utc": "2026-05-12T13:50:22.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tb1nhu/_/oldebqe/",
+      "tools": [
+        "inkscape"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "General advice for elevation, scale and contours using Inkscape. No specific personal regional hex work.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tb1nhu/"
+      ]
+    },
+    {
+      "id": "oldxx5q",
+      "author": "EverEatGolatschen",
+      "utc": "2026-05-12T15:19:48.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1t2p8bo/_/oldxx5q/",
+      "tools": [],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Hex here denotes a fictional curse or magic, unrelated to maps.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1t2p8bo/"
+      ]
+    },
+    {
+      "id": "ole317b",
+      "author": "TheRpgBard",
+      "utc": "2026-05-12T15:42:10.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tb1nhu/_/ole317b/",
+      "tools": [
+        "inkscape"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Same contour-line discussion and generic Inkscape recommendation.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tb1nhu/"
+      ]
+    },
+    {
+      "id": "ole9qr1",
+      "author": "BdBalthazar",
+      "utc": "2026-05-12T16:11:47.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tb5pw9/_/ole9qr1/",
+      "tools": [],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "D&D campaign/world-map workflow, without identifying a digital tool or a regional hex map.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tb5pw9/"
+      ]
+    },
+    {
+      "id": "olexy61",
+      "author": "Derptinn",
+      "utc": "2026-05-12T17:57:31.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tb8p4l/_/olexy61/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olesq8y",
+      "author": "Lybermann31",
+      "utc": "2026-05-12T17:34:57.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tavr87/_/olesq8y/",
+      "tools": [
+        "photoshop",
+        "procreate"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Composes existing cartographic art and retouches images in Procreate for a fiction plot, with no documented regional RPG hex work.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tavr87/"
+      ]
+    },
+    {
+      "id": "olf98wt",
+      "author": "Mister-Muse",
+      "utc": "2026-05-12T18:48:38.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tb66la/_/olf98wt/",
+      "tools": [
+        "azgaar"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olf3e7x",
+      "author": "emexos",
+      "utc": "2026-05-12T18:21:37.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tavr87/_/olf3e7x/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olfphga",
+      "author": "therealmcart",
+      "utc": "2026-05-12T20:01:58.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1ta68rb/_/olfphga/",
+      "tools": [
+        "qgis"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olj23h6",
+      "author": "No_Elk_2403",
+      "utc": "2026-05-13T08:20:45.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tbsi3m/_/olj23h6/",
+      "tools": [
+        "azgaar"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Generic software identification for a fictional Cold War world map.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tbsi3m/"
+      ]
+    },
+    {
+      "id": "olj5wfe",
+      "author": "FloZone",
+      "utc": "2026-05-13T08:54:25.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tbfrwn/_/olj5wfe/",
+      "tools": [
+        "inkscape"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Inkscape attribution for a language-distribution atlas. No RPG regional hex operation.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tbfrwn/"
+      ]
+    },
+    {
+      "id": "olkse9e",
+      "author": "Relevant-Bullfrog215",
+      "utc": "2026-05-13T14:48:39.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tby31o/_/olkse9e/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oln1jmr",
+      "author": "matteoarts",
+      "utc": "2026-05-13T20:52:19.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tc9pse/_/oln1jmr/",
+      "tools": [
+        "gimp",
+        "photoshop"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olmx0li",
+      "author": "McThorn_",
+      "utc": "2026-05-13T20:30:33.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tbjy5e/_/olmx0li/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olmsrg6",
+      "author": "Ronnoc527",
+      "utc": "2026-05-13T20:10:27.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tbqa98/_/olmsrg6/",
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olnp9zc",
+      "author": "jaxprog",
+      "utc": "2026-05-13T22:53:23.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tccwtz/_/olnp9zc/",
+      "tools": [
+        "inkarnate"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Suggests importing and detailing a map in Inkarnate without first-person use or qualifying hex action.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tccwtz/"
+      ]
+    },
+    {
+      "id": "olo5rii",
+      "author": "reasonably-human",
+      "utc": "2026-05-14T00:25:03.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tcbfd7/_/olo5rii/",
+      "tools": [
+        "procreate"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olqfrev",
+      "author": "BdBalthazar",
+      "utc": "2026-05-14T10:17:13.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tct69n/_/olqfrev/",
+      "tools": [],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olqjcil",
+      "author": "Lorelei_Ravenhill",
+      "utc": "2026-05-14T10:44:35.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tcqmgq/_/olqjcil/",
+      "tools": [
+        "sketchbook-pro"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olqr5r8",
+      "author": "Storenplier64",
+      "utc": "2026-05-14T11:37:34.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tcakye/_/olqr5r8/",
+      "tools": [
+        "krita"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Used Krita for spherical planetary texture rendering, with no RPG regional hex use.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1tcakye/"
+      ]
+    },
+    {
+      "id": "olrva3d",
+      "author": "TheOneInATrenchcoat_",
+      "utc": "2026-05-14T15:05:20.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tbjy5e/_/olrva3d/",
+      "tools": [
+        "grass-gis"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "oltck2t",
+      "author": "AVOLI7ION",
+      "utc": "2026-05-14T19:05:33.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1td7fno/_/oltck2t/",
+      "tools": [
+        "photoshop"
+      ],
+      "disposition": "out_of_scope",
+      "access_level": "public_archive",
+      "reason": "Photoshop is mentioned for a flag design, outside scope.",
+      "context_sources": [
+        "https://www.reddit.com/r/worldbuilding/comments/1td7fno/"
+      ]
+    },
+    {
+      "id": "olu39j1",
+      "author": "thicka",
+      "utc": "2026-05-14T21:12:55.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tdb0yj/_/olu39j1/",
+      "tools": [
+        "ms-paint"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    },
+    {
+      "id": "olu54m9",
+      "author": "Vinx909",
+      "utc": "2026-05-14T21:22:06.000Z",
+      "permalink": "https://www.reddit.com/r/worldbuilding/comments/1tbudc1/_/olu54m9/",
+      "tools": [
+        "world-anvil"
+      ],
+      "disposition": "no_supported_regional_rpg_hex_operation_in_screen",
+      "access_level": "public_archive"
+    }
+  ],
+  "rank_pending_detail": null
+}

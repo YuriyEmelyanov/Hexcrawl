@@ -1,0 +1,1811 @@
+{
+  "schema_version": 1,
+  "experiment_id": "HX-RSR-CROWDFUNDING-SUPPORT-SENSITIVITY-v0.10",
+  "version": "0.10",
+  "run_id": "2026-12-03-123441-support-sensitivity",
+  "stage": "Приоритет поддержки Shadowdark, OSE и сопоставимый сценарий 5e",
+  "status": "scenario_validation_priority_proposal",
+  "checked_at": "2026-12-03T12:46:39Z",
+  "base": {
+    "ranking": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "ranking_blob_sha": "aca91a7d487a31427cf5230867f66ac6e04b857d",
+    "cohort": "agent-work/score/cohorts-2026-11-15.json",
+    "cohort_blob_sha": "5b961833b1c7c004a189aa8ee4d080ec2fe48760",
+    "activation": "agent-work/research/proposals/CROWS-ranked-inclusion-v3.json",
+    "model": "three-scenario-ranks-1.4-CROWS-addition"
+  },
+  "method": {
+    "rank": "D=M*p_s*T_s; tie uses average occupied ranks; exact input equality. Apply multiplicative scenario-only shock to p_s, holding other inputs fixed. Recompute overall on games with all three scenarios.",
+    "threshold": "Strict threshold D_next/D_target−1. For top10 the threshold is relative to current rank-10 D; if already inside, zero.",
+    "grid": "Perturbations are illustrative only, without probability or empirical calibration. Crowdfunding figures never enter D. Independent and simultaneous sensitivity are both stored.",
+    "cohort": "Membership sensitivity based on tie-aware top lists. D>1000 and documented applicability remain separate admission conditions.",
+    "no_score_evidence": "No runtime performed. Relevant implementation status remains per existing evidence."
+  },
+  "checks": {
+    "base": {
+      "SD": {
+        "D": [
+          3467.8,
+          3121.02,
+          4334.75
+        ],
+        "scenario_ranks": [
+          4,
+          8,
+          9
+        ],
+        "overall_place": 4.5
+      },
+      "OSE": {
+        "D": [
+          2387.625,
+          2196.615,
+          2578.635
+        ],
+        "scenario_ranks": [
+          8,
+          12,
+          14
+        ],
+        "overall_place": 8
+      },
+      "DND5": {
+        "D": [
+          33819.361817198485,
+          50729.04272579773,
+          70457.00378583018
+        ],
+        "scenario_ranks": [
+          1,
+          1,
+          1
+        ],
+        "overall_place": 1
+      }
+    },
+    "thresholds": {
+      "SD.play_now": {
+        "baseline": {
+          "D": 4334.75,
+          "p": 0.25,
+          "rank": 9
+        },
+        "next": {
+          "id": "KNAVE2",
+          "D": 4456.215,
+          "U": 222.81075,
+          "rank": 8
+        },
+        "strictly_above_next_factor": 0.02802122383067074,
+        "above_next_delta_p_points": 0.7005305957667685,
+        "top10_above_factor": 0
+      },
+      "OSE.develop": {
+        "baseline": {
+          "D": 2196.615,
+          "p": 0.22999999999999998,
+          "rank": 12
+        },
+        "next": {
+          "id": "NUM",
+          "D": 2197.125,
+          "U": 109.85625,
+          "rank": 11
+        },
+        "strictly_above_next_factor": 0.0002321754153551403,
+        "above_next_delta_p_points": 0.005340034553168226,
+        "top10_above_factor": 0.02010365949426718
+      },
+      "OSE.play_now": {
+        "baseline": {
+          "D": 2578.635,
+          "p": 0.27,
+          "rank": 14
+        },
+        "next": {
+          "id": "ROOT",
+          "D": 2630.4750000000004,
+          "U": 131.52375000000004,
+          "rank": 13
+        },
+        "strictly_above_next_factor": 0.0201036594942674,
+        "above_next_delta_p_points": 0.5427988063452198,
+        "top10_above_factor": 0.1358218592394813
+      }
+    },
+    "grid": [
+      {
+        "delta": -0.05,
+        "games": {
+          "SD": {
+            "D": [
+              3467.8,
+              3121.02,
+              4118.0125
+            ],
+            "scenario_ranks": [
+              4,
+              8,
+              9
+            ],
+            "overall_place": 4.5
+          },
+          "OSE": {
+            "D": [
+              2387.625,
+              2086.7842499999997,
+              2449.70325
+            ],
+            "scenario_ranks": [
+              8,
+              12,
+              14
+            ],
+            "overall_place": 8
+          },
+          "DND5": {
+            "D": [
+              33819.361817198485,
+              50729.04272579773,
+              70457.00378583018
+            ],
+            "scenario_ranks": [
+              1,
+              1,
+              1
+            ],
+            "overall_place": 1
+          }
+        },
+        "cohort_membership_change": {
+          "5": {},
+          "10": {},
+          "20": {}
+        }
+      },
+      {
+        "delta": 0,
+        "games": {
+          "SD": {
+            "D": [
+              3467.8,
+              3121.02,
+              4334.75
+            ],
+            "scenario_ranks": [
+              4,
+              8,
+              9
+            ],
+            "overall_place": 4.5
+          },
+          "OSE": {
+            "D": [
+              2387.625,
+              2196.615,
+              2578.635
+            ],
+            "scenario_ranks": [
+              8,
+              12,
+              14
+            ],
+            "overall_place": 8
+          },
+          "DND5": {
+            "D": [
+              33819.361817198485,
+              50729.04272579773,
+              70457.00378583018
+            ],
+            "scenario_ranks": [
+              1,
+              1,
+              1
+            ],
+            "overall_place": 1
+          }
+        },
+        "cohort_membership_change": {
+          "5": {},
+          "10": {},
+          "20": {}
+        }
+      },
+      {
+        "delta": 0.01,
+        "games": {
+          "SD": {
+            "D": [
+              3467.8,
+              3121.02,
+              4378.0975
+            ],
+            "scenario_ranks": [
+              4,
+              8,
+              9
+            ],
+            "overall_place": 4.5
+          },
+          "OSE": {
+            "D": [
+              2387.625,
+              2218.58115,
+              2604.42135
+            ],
+            "scenario_ranks": [
+              8,
+              11,
+              14
+            ],
+            "overall_place": 7.5
+          },
+          "DND5": {
+            "D": [
+              33819.361817198485,
+              50729.04272579773,
+              70457.00378583018
+            ],
+            "scenario_ranks": [
+              1,
+              1,
+              1
+            ],
+            "overall_place": 1
+          }
+        },
+        "cohort_membership_change": {
+          "5": {},
+          "10": {},
+          "20": {}
+        }
+      },
+      {
+        "delta": 0.03,
+        "games": {
+          "SD": {
+            "D": [
+              3467.8,
+              3121.02,
+              4464.7925000000005
+            ],
+            "scenario_ranks": [
+              4,
+              8,
+              8
+            ],
+            "overall_place": 4
+          },
+          "OSE": {
+            "D": [
+              2387.625,
+              2262.51345,
+              2655.9940500000002
+            ],
+            "scenario_ranks": [
+              8,
+              10,
+              13
+            ],
+            "overall_place": 6
+          },
+          "DND5": {
+            "D": [
+              33819.361817198485,
+              50729.04272579773,
+              70457.00378583018
+            ],
+            "scenario_ranks": [
+              1,
+              1,
+              1
+            ],
+            "overall_place": 1
+          }
+        },
+        "cohort_membership_change": {
+          "5": {},
+          "10": {
+            "develop": {
+              "entered": [
+                "OSE"
+              ],
+              "left": [
+                "ROOT"
+              ]
+            }
+          },
+          "20": {}
+        }
+      },
+      {
+        "delta": 0.05,
+        "games": {
+          "SD": {
+            "D": [
+              3467.8,
+              3121.02,
+              4551.4875
+            ],
+            "scenario_ranks": [
+              4,
+              8,
+              8
+            ],
+            "overall_place": 4
+          },
+          "OSE": {
+            "D": [
+              2387.625,
+              2306.44575,
+              2707.5667500000004
+            ],
+            "scenario_ranks": [
+              8,
+              10,
+              13
+            ],
+            "overall_place": 6
+          },
+          "DND5": {
+            "D": [
+              33819.361817198485,
+              50729.04272579773,
+              70457.00378583018
+            ],
+            "scenario_ranks": [
+              1,
+              1,
+              1
+            ],
+            "overall_place": 1
+          }
+        },
+        "cohort_membership_change": {
+          "5": {},
+          "10": {
+            "develop": {
+              "entered": [
+                "OSE"
+              ],
+              "left": [
+                "ROOT"
+              ]
+            }
+          },
+          "20": {}
+        }
+      },
+      {
+        "delta": 0.1,
+        "games": {
+          "SD": {
+            "D": [
+              3467.8,
+              3121.02,
+              4768.225
+            ],
+            "scenario_ranks": [
+              4,
+              8,
+              7
+            ],
+            "overall_place": 3.5
+          },
+          "OSE": {
+            "D": [
+              2387.625,
+              2416.2765,
+              2836.4985000000006
+            ],
+            "scenario_ranks": [
+              8,
+              10,
+              12
+            ],
+            "overall_place": 6
+          },
+          "DND5": {
+            "D": [
+              33819.361817198485,
+              50729.04272579773,
+              70457.00378583018
+            ],
+            "scenario_ranks": [
+              1,
+              1,
+              1
+            ],
+            "overall_place": 1
+          }
+        },
+        "cohort_membership_change": {
+          "5": {},
+          "10": {
+            "develop": {
+              "entered": [
+                "OSE"
+              ],
+              "left": [
+                "ROOT"
+              ]
+            }
+          },
+          "20": {}
+        }
+      },
+      {
+        "delta": 0.15,
+        "games": {
+          "SD": {
+            "D": [
+              3467.8,
+              3121.02,
+              4984.9625
+            ],
+            "scenario_ranks": [
+              4,
+              8,
+              7
+            ],
+            "overall_place": 3.5
+          },
+          "OSE": {
+            "D": [
+              2387.625,
+              2526.1072499999996,
+              2965.43025
+            ],
+            "scenario_ranks": [
+              8,
+              10,
+              10
+            ],
+            "overall_place": 6
+          },
+          "DND5": {
+            "D": [
+              33819.361817198485,
+              50729.04272579773,
+              70457.00378583018
+            ],
+            "scenario_ranks": [
+              1,
+              1,
+              1
+            ],
+            "overall_place": 1
+          }
+        },
+        "cohort_membership_change": {
+          "5": {},
+          "10": {
+            "develop": {
+              "entered": [
+                "OSE"
+              ],
+              "left": [
+                "ROOT"
+              ]
+            },
+            "play_now": {
+              "entered": [
+                "OSE"
+              ],
+              "left": [
+                "CAIRN2"
+              ]
+            }
+          },
+          "20": {}
+        }
+      },
+      {
+        "delta": 0.2,
+        "games": {
+          "SD": {
+            "D": [
+              3467.8,
+              3121.02,
+              5201.7
+            ],
+            "scenario_ranks": [
+              4,
+              8,
+              7
+            ],
+            "overall_place": 3.5
+          },
+          "OSE": {
+            "D": [
+              2387.625,
+              2635.9379999999996,
+              3094.362
+            ],
+            "scenario_ranks": [
+              8,
+              10,
+              10
+            ],
+            "overall_place": 6
+          },
+          "DND5": {
+            "D": [
+              33819.361817198485,
+              50729.04272579773,
+              70457.00378583018
+            ],
+            "scenario_ranks": [
+              1,
+              1,
+              1
+            ],
+            "overall_place": 1
+          }
+        },
+        "cohort_membership_change": {
+          "5": {},
+          "10": {
+            "develop": {
+              "entered": [
+                "OSE"
+              ],
+              "left": [
+                "ROOT"
+              ]
+            },
+            "play_now": {
+              "entered": [
+                "OSE"
+              ],
+              "left": [
+                "CAIRN2"
+              ]
+            }
+          },
+          "20": {}
+        }
+      }
+    ],
+    "singles": {
+      "SD.play_now": [
+        {
+          "delta": 0,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.01,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4378.0975
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.03,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4464.7925000000005
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                8
+              ],
+              "overall_place": 4
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.05,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4551.4875
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                8
+              ],
+              "overall_place": 4
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.1,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4768.225
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                7
+              ],
+              "overall_place": 3.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.15,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4984.9625
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                7
+              ],
+              "overall_place": 3.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.2,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                5201.7
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                7
+              ],
+              "overall_place": 3.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        }
+      ],
+      "OSE.develop": [
+        {
+          "delta": 0,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.01,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2218.58115,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                11,
+                14
+              ],
+              "overall_place": 7.5
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.03,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2262.51345,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                10,
+                14
+              ],
+              "overall_place": 7
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {
+              "develop": {
+                "entered": [
+                  "OSE"
+                ],
+                "left": [
+                  "ROOT"
+                ]
+              }
+            },
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.05,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2306.44575,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                10,
+                14
+              ],
+              "overall_place": 7
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {
+              "develop": {
+                "entered": [
+                  "OSE"
+                ],
+                "left": [
+                  "ROOT"
+                ]
+              }
+            },
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.1,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2416.2765,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                10,
+                14
+              ],
+              "overall_place": 7
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {
+              "develop": {
+                "entered": [
+                  "OSE"
+                ],
+                "left": [
+                  "ROOT"
+                ]
+              }
+            },
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.15,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2526.1072499999996,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                10,
+                14
+              ],
+              "overall_place": 7
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {
+              "develop": {
+                "entered": [
+                  "OSE"
+                ],
+                "left": [
+                  "ROOT"
+                ]
+              }
+            },
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.2,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2635.9379999999996,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                10,
+                14
+              ],
+              "overall_place": 7
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {
+              "develop": {
+                "entered": [
+                  "OSE"
+                ],
+                "left": [
+                  "ROOT"
+                ]
+              }
+            },
+            "20": {}
+          }
+        }
+      ],
+      "OSE.play_now": [
+        {
+          "delta": 0,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2578.635
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.01,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2604.42135
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                14
+              ],
+              "overall_place": 8
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.03,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2655.9940500000002
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                13
+              ],
+              "overall_place": 7.5
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.05,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2707.5667500000004
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                13
+              ],
+              "overall_place": 7.5
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.1,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2836.4985000000006
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                12
+              ],
+              "overall_place": 7
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {},
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.15,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                2965.43025
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                10
+              ],
+              "overall_place": 6
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {
+              "play_now": {
+                "entered": [
+                  "OSE"
+                ],
+                "left": [
+                  "CAIRN2"
+                ]
+              }
+            },
+            "20": {}
+          }
+        },
+        {
+          "delta": 0.2,
+          "games": {
+            "SD": {
+              "D": [
+                3467.8,
+                3121.02,
+                4334.75
+              ],
+              "scenario_ranks": [
+                4,
+                8,
+                9
+              ],
+              "overall_place": 4.5
+            },
+            "OSE": {
+              "D": [
+                2387.625,
+                2196.615,
+                3094.362
+              ],
+              "scenario_ranks": [
+                8,
+                12,
+                10
+              ],
+              "overall_place": 6
+            },
+            "DND5": {
+              "D": [
+                33819.361817198485,
+                50729.04272579773,
+                70457.00378583018
+              ],
+              "scenario_ranks": [
+                1,
+                1,
+                1
+              ],
+              "overall_place": 1
+            }
+          },
+          "cohort_membership_change": {
+            "5": {},
+            "10": {
+              "play_now": {
+                "entered": [
+                  "OSE"
+                ],
+                "left": [
+                  "CAIRN2"
+                ]
+              }
+            },
+            "20": {}
+          }
+        }
+      ]
+    },
+    "reproduced": {
+      "overall_rows": 71,
+      "scenario_rows": {
+        "create": 74,
+        "develop": 71,
+        "play_now": 71
+      }
+    },
+    "baseline_ratio": {
+      "dnd_sd_play": 16.253994759981587,
+      "dnd_ose_play": 27.323372166215915
+    },
+    "number_of_tests": 33,
+    "original_rank_rows_match": true,
+    "original_cohort_pin_match": true
+  },
+  "evidence": {
+    "SD": [
+      {
+        "url": "https://www.kickstarter.com/projects/shadowdarkrpg/western-reaches",
+        "backers": 17339,
+        "platform": "Kickstarter",
+        "year": 2025,
+        "evidence": "Bundle with ready GM/player hex maps and key"
+      },
+      {
+        "url": "https://www.kickstarter.com/projects/fireside-tales/when-dusk-falls",
+        "backers": 331,
+        "platform": "Kickstarter",
+        "year": 2025,
+        "evidence": "Independent ready hex region, smaller bundle"
+      }
+    ],
+    "OSE": [
+      {
+        "url": "https://www.kickstarter.com/projects/pulphummock/gotfn-trilogy",
+        "backers": 1671,
+        "platform": "Kickstarter",
+        "year": 2025,
+        "evidence": "Regional ready campaign, not evaluated as a core book"
+      },
+      {
+        "url": "https://www.kickstarter.com/projects/spellsword/the-evils-of-illmire-a-mini-mega-hexcrawl-adventure-zine",
+        "backers": 516,
+        "platform": "Kickstarter",
+        "year": 2020,
+        "evidence": "19 ready keys"
+      },
+      {
+        "url": "https://www.kickstarter.com/projects/thirdkingdom/filling-in-the-blanks-a-guide-to-populating-hexes",
+        "backers": 685,
+        "platform": "Kickstarter",
+        "year": 2020,
+        "evidence": "Content procedure for a chosen hex"
+      }
+    ],
+    "DND5": [
+      {
+        "url": "https://www.kickstarter.com/projects/oldoakgames/beyond-the-woods-old-school-exploration-and-survival-for-5e",
+        "backers": 2170,
+        "platform": "Kickstarter",
+        "year": 2025,
+        "evidence": "Ready map plus broader classes/survival package"
+      },
+      {
+        "url": "https://www.kickstarter.com/projects/johnnfour/the-demonplague-a-5e-campaign-with-sandbox-and-hex",
+        "backers": 1002,
+        "platform": "Kickstarter",
+        "year": 2018,
+        "evidence": "Ready valley and procedure to fill a chosen hex. Publisher: https://www.roleplayingtips.com/demonplague/"
+      }
+    ]
+  },
+  "comparability": {
+    "same_platform_year_bundle": {
+      "SD_to_DND5": 7.990322580645161,
+      "independent_SD_to_DND5": 0.15253456221198156,
+      "OSE_to_DND5": 0.7700460829493088
+    },
+    "content_only": "OSE 2020 versus 5e 2018 compares the procedure, not audience; different years and both broader packages.",
+    "exclusions": [
+      "Core books compared to add-ons",
+      "Sums of backers across overlapping campaigns",
+      "35% or other calibration inferred from counts",
+      "Creation ranking inference from possession of a ready map"
+    ]
+  },
+  "proposal": {
+    "id": "HX-RSR-CROWDFUNDING-SUPPORT-v0.10",
+    "scope": "Приоритизировать в исследовательской проверке общий сценарий открытия готовой карты и ключа для Shadowdark/OSE; отдельно проверить наполнение для OSE и 5e.",
+    "before": "Данные в исследовании сгруппированы по кампании, готовый поход и наполнение не имеют общей контрольной операции.",
+    "after": "Две контрольные операции с фиксированными входом и выходом; состав и числа активного рейтинга остаются в исходной версии до эмпирической калибровки и решения владельца.",
+    "numeric_candidate": "none",
+    "actions": [
+      {
+        "scenario": "play_now",
+        "sources": [
+          "Western Reaches official campaign materials",
+          "The Evils of Illmire author product page"
+        ],
+        "trigger": "Ведущий открывает подготовленную карту и выбирает гекс с ключом.",
+        "input": {
+          "hex_a": "H2",
+          "hex_b": "H3",
+          "gm_key": "Ruined post",
+          "player_label": "Waypost"
+        },
+        "expected": "H2 сохраняет адрес и мастерский ключ после сохранения и открытия. На стороне игрока H2 сначала без мастерского текста, после раскрытия доступна заданная публичная подпись. H3 неизменён.",
+        "existing_links": [
+          "agent-work/research/top20-l1/games/SD.json",
+          "agent-work/research/top20-l1/games/OSE.json",
+          "content.place_description",
+          "S05-C01"
+        ],
+        "scope": "Адрес и сохранение — L1; изменение видимости в сессии — L2; вымышленная контрольная подпись."
+      },
+      {
+        "scenario": "develop",
+        "sources": [
+          "Filling in the Blanks, author description",
+          "The Demonplague, Roleplaying Tips, feature list"
+        ],
+        "trigger": "На готовом слое ведущий выбирает H2 и закрепляет за ним результат используемой процедуры.",
+        "input": {
+          "hex_existing": "H2",
+          "neighbor": "H3",
+          "fixture_result": "Ruined post"
+        },
+        "expected": "На H2 одна точка, существующий биом H2 и геометрия H3 сохранены. После открытия JSON результат доступен по прежнему ID. Фикстура — проверка адреса, а не воссоздание таблиц издания.",
+        "existing_links": [
+          "content.place_description",
+          "content.site_links",
+          "S05-C01",
+          "agent-work/research/top20-l1/games/OSE.json#OSE-ORR-2026-005-L1"
+        ],
+        "scope": "Общая операция, неизвестная точная вероятность таблиц не заменяется числами."
+      }
+    ]
+  },
+  "needs_owner_action": false
+}

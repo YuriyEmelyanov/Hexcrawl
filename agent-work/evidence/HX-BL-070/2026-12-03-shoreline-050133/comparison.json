@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-070",
+  "base_sha": "fcb733e9d37e9e9b2c2cfcbea4c3c47242bbebc1",
+  "head_sha": "47978e06cf37797ebe71b9dcebb157ed6f2d1ca6",
+  "integrated_with_pr_530": "194ad70af3b8a0536059849007b2ae5302713e60",
+  "integrated_mode": "local three-way composition; no integration push",
+  "method": "Chromium using production Vite builds; map field of JSON exported through editor; deterministic exact comparison with prior exact head using Python sorted keys + compact separators (UTF-8); array order retained. Undo/Redo checked against whole export within each browser session.",
+  "control_maps": {
+    "classic": "test/fixtures/classic-six-regions-seed42.json",
+    "sea": "test/fixtures/sea-pocket-map.json"
+  },
+  "scenarios": [
+    {
+      "click": "-1,0",
+      "regions": 7,
+      "candidates": 46,
+      "sha256": "5a48b96a2bd8de232e018d3b37ec25bcf062c3829b990785797c82c649c408c7"
+    },
+    {
+      "click": "1,3",
+      "regions": 8,
+      "candidates": 58,
+      "sha256": "a605c107a7cc5c20117397be4c9db0df23de922bbe372a24a18cb6e7005cc8b9"
+    },
+    {
+      "click": "3,-3",
+      "regions": 16,
+      "removed_previous_sea": [
+        "4,-4",
+        "3,-4",
+        "3,-5"
+      ],
+      "sha256": "7caa28b1641abbfaaf70019d7be58c66f3ece504d3899a764bb51e3fa6dcc4c3",
+      "screenshots": [
+        "agent-work/evidence/HX-BL-070/2026-12-03-shoreline-050133/coast-before.jpg",
+        "agent-work/evidence/HX-BL-070/2026-12-03-shoreline-050133/coast-after.jpg"
+      ]
+    },
+    {
+      "click": "4,-6",
+      "regions": 7,
+      "river_id": 1,
+      "lake_contacts": [
+        "72.746,-70",
+        "24.249,-14"
+      ],
+      "sectors": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "fullness": 3,
+      "sha256": "bcc78f895e5fec54f891b00d49f88095aae269f3e9a8bcf3ddb73686250af9b4"
+    }
+  ],
+  "passed": true,
+  "known_limit": "CORE02 complete direct command still needs extraction; browser scenario exports matched published stage's previously checked PR base, not a publication."
+}

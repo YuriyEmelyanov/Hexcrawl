@@ -1,0 +1,71 @@
+{
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "stage_id": "CORE02-complete",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "47978e06cf37797ebe71b9dcebb157ed6f2d1ca6",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-resolve-shoreline-050133.json",
+  "next_step": "После CI на 47978e0 продолжить отделение полной команды Classic. Вынести оставшийся расчёт итоговой карты и проверить прямой запуск AC01–AC05.",
+  "checks": {
+    "node": "24.22.3",
+    "tsc": "passed",
+    "build": "passed",
+    "node_focused": {
+      "suites": [
+        "regionGeneration",
+        "seaRecovery",
+        "tractSeaSource",
+        "riverEndpoints",
+        "lakeReentry",
+        "generationDiagnostics"
+      ],
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": 4,
+    "github_workflow": {
+      "workflow": "Check",
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47040526679",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "status": "implementation_checkpoint",
+  "release_authorized": false,
+  "run_id": "2026-12-03-programmer-HX070-resolve-shoreline-050133",
+  "dispatch_started_at": "2026-12-03T05:01:33Z",
+  "finished_at": "2026-12-03T05:11:26.616Z",
+  "result": "Замкнутые участки моря и суши, связь моря с устьем и итоговые кандидаты теперь вычисляются в regionShoreline по входу попытки вне App.",
+  "test_change_summary": {
+    "base_sha": "fcb733e9d37e9e9b2c2cfcbea4c3c47242bbebc1",
+    "head_sha": "47978e06cf37797ebe71b9dcebb157ed6f2d1ca6",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "source": "exact two-file production-only diff; existing harness scenarios"
+  },
+  "comparisons_ref": "agent-work/evidence/HX-BL-070/2026-12-03-shoreline-050133/comparison.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T05:01:48.972Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T05:11:19.400Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "note": "Предварительную оценку уровня и приёмку оставить до полного AC01–AC05. Продуктовый эффект сохраняется.",
+  "owner_decision_required": false,
+  "published": false
+}

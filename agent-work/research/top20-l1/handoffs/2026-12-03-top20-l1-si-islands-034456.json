@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-islands-034456",
+  "status": "research_complete_no_development_started",
+  "game_id": "SI",
+  "operation_id": "SI-obs-01",
+  "criterion_ids": [
+    "S01-C03"
+  ],
+  "disposition": "keep_L1",
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 100, шаг 3 Envision the Starting Area; с. 103, шаг 4 Build a Seaside Settlement",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, PDF MUH051V200, июнь 2024, EN",
+    "locator": "с. 100, 103",
+    "trigger_or_user_action": "Выбрать ветку акватории и нанести 4/3/2 главных острова плюс отдельные меньшие островки.",
+    "inputs_and_units": {
+      "branch": "Myriads|Margins|Reaches",
+      "main_island_quota": "4|3|2 объекта",
+      "islets": "0..N дополнительных объектов",
+      "geometry": "контуры и координаты каждого острова"
+    },
+    "constraints": [
+      "Не считать административные регионы островами.",
+      "Дополнительные островки не расходуют квоту главных островов.",
+      "Масштаб/гекс-сетка — продуктовая проекция."
+    ],
+    "exact_output": "После save/reopen ровно 4/3/2 объекта с role=main_island; островки имеют отдельные ID/координаты и role=islet, не уменьшая квоту.",
+    "acceptance": [
+      {
+        "given": "Ветка Margins, три главных острова I1–I3 и два островка J1–J2.",
+        "when": "Сохранить и открыть.",
+        "expected": "I1–I3 остаются main_island, J1–J2 islet; квота main=3."
+      }
+    ]
+  },
+  "implementation": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "components": {
+      "land_sea_geometry_and_coordinates": "implemented",
+      "save_reopen_of_regions_and_water": "implemented",
+      "stable_island_identity": "not_implemented",
+      "main_vs_islet_role": "not_implemented",
+      "branch_quota_4_3_2": "not_implemented"
+    },
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "География сохраняется, но административный регион не эквивалентен острову. Нет island entity/role/quota.",
+    "recheck_trigger": "Опубликованный SHA с connected-land island registry, stable islandId, role and quota profile."
+  },
+  "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-islands-034456.json",
+  "owner_impact": "Можно сохранять географию, но модель не знает границ/ролей островов и квоты. Никакая разработка не запущена.",
+  "next_research_operation": {
+    "operation_id": "SI-obs-02",
+    "focus": "устойчивый островной объект с name/size/terrain/vitality",
+    "completion_condition": "Отделить region/sea names от island identity и проверить структурные свойства острова."
+  }
+}

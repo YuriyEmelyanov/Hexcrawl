@@ -1,0 +1,50 @@
+{
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "head_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "tree_sha": "779a78ed2521394019eb53bb34051dc77b8256d0",
+  "finding_id": "HX064-F21-R4-DELETE-CONFIRM",
+  "scope": "Classic land rollback if the sea layout changed; ordinary land authored POI validation retained",
+  "baseline": "Old hosted v8 byte-matched bundle reproduced the screenshot on both viewports.",
+  "verified_bundle": {
+    "path": "/assets/index-Do11fFAD.js",
+    "sha256": "a742e64f68e47455ff6f9bc83c59ef26b02d4701a223cf9b23cbed0231367314"
+  },
+  "independent_review": {
+    "viewports": [
+      {
+        "width": 390,
+        "height": 844,
+        "method": "touch tap"
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "method": "click"
+      }
+    ],
+    "scenario": "Classic fixture seed 42, geography 4; Marine (2,3), then Coast land (-1,8). Exact checkpoint map/counters/generation; exact full export Undo/Redo excluding savedAt.",
+    "expected_dialogs": 0,
+    "observed_dialogs": 0,
+    "controls": [
+      "Authored coastal POI name: deletion refused with reason and document exact.",
+      "Dry inland region with GM note: still confirms; dismissal preserves exact document."
+    ],
+    "page_errors": 0
+  },
+  "checks": {
+    "typecheck": "pass",
+    "build": "pass",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47188563808",
+    "ci_status_at_record": "in_progress",
+    "local_full_browser": "Chromium renderer crashed while adding test regions before reaching regression; independent focused mobile and desktop runs passed."
+  },
+  "tests": {
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "generation.smoke.mjs",
+    "scenario": "One logical coast-land delete/Undo/Redo case appended to generation smoke."
+  }
+}

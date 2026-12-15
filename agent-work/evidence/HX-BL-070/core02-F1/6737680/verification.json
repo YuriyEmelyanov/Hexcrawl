@@ -1,0 +1,133 @@
+{
+  "task_id": "HX-BL-070",
+  "head_sha": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+  "tree_sha": "6318b07ef3ec04a344b60d3d8ea3500ec2aa5d87",
+  "comparison_base_sha": "ded31f27d564cd9ae6075901bd555834a8c9ba07",
+  "base_ci": {
+    "run_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47025269743",
+    "conclusion": "success",
+    "jobs": [
+      [
+        "browser",
+        "success"
+      ],
+      [
+        "check",
+        "success"
+      ],
+      [
+        "world-random",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "skipped"
+      ]
+    ]
+  },
+  "scope": "Из App вынесены морские ограничения роста, занятость, выбор центра, размерная категория, первичный фронтир и вход для рек. Штатный ход использует ту же функцию, которая запускается напрямую в Node 24.",
+  "browser": {
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "seed": 42,
+    "anchors": [
+      "-1,0",
+      "1,3"
+    ],
+    "region_totals": [
+      6,
+      7,
+      8
+    ],
+    "new_sizes": [
+      38,
+      21
+    ],
+    "candidate_totals": [
+      42,
+      46,
+      58
+    ],
+    "comparison": "Полные семантические выгрузки вариантов из base/head совпадают побайтно, исключая время до сериализации. Undo/Redo точны.",
+    "full_save_sha256": [
+      "96b557cf25cec8dbb8c0aa9e44a3308d7472d12bb9c431e46c82833e8cd0ad4a",
+      "baffaacfdacf3addce1adfd23fd02f5b87afd8c5a409e9a1efe013a1d73c4a30"
+    ],
+    "sea_pocket": {
+      "regions": [
+        15,
+        16
+      ],
+      "removed": [
+        "4,-4",
+        "3,-4",
+        "3,-5"
+      ],
+      "undoRedo": true
+    }
+  },
+  "node": {
+    "plain_module": "src/regionFootprint.ts",
+    "trace": "Временная обёртка вокруг существующего VM harness записывает значения географического потока на каждой попытке. Прямой вызов модуля Node воспроизводит их, сравнивает точные координаты и рёбра, не расходует поток POI и не меняет исходный terrain.",
+    "attempts": [
+      {
+        "region": 7,
+        "anchor": "-1,0",
+        "center": "-5,1",
+        "attempts": 2,
+        "cells": 38,
+        "geographyDraws": [
+          32,
+          36
+        ],
+        "footprintSha256": "590fbe00f684c22fc5c61895e80f9b92e523997038146c71446608d5be71493f",
+        "directGeometryEqualsProduction": true,
+        "terrainInputUnchanged": true,
+        "poiUnused": true
+      },
+      {
+        "region": 8,
+        "anchor": "1,3",
+        "center": "2,3",
+        "attempts": 1,
+        "cells": 21,
+        "geographyDraws": [
+          20
+        ],
+        "footprintSha256": "238133620caefae148e84e0aed9be92b83a201e891f7426c077aa4f44bc89454",
+        "directGeometryEqualsProduction": true,
+        "terrainInputUnchanged": true,
+        "poiUnused": true
+      }
+    ],
+    "probe_ref": "agent-work/evidence/HX-BL-070/core02-F1/6737680/footprint-probe.mjs"
+  },
+  "limitations": [
+    "Whole-region command is not yet directly callable. Current direct test replays the attempts entered by the App, after its other rules decide whether to retry.",
+    "No score change or release. CORE02-AC01–AC05 remain pending as a full package."
+  ],
+  "test_change_summary": {
+    "base_sha": "ded31f27d564cd9ae6075901bd555834a8c9ba07",
+    "head_sha": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node test harness",
+    "source": "Diff includes a harness seam relocation for existing center failure injection; logical scenarios unchanged.",
+    "ran": {
+      "generation_diagnostics_region_sea": {
+        "pass": 59,
+        "fail": 0
+      },
+      "focused_world_matrix": {
+        "reporter_pass": 19,
+        "reporter_fail": 0
+      },
+      "chromium": {
+        "seed42_base_and_candidate": true,
+        "sea_pocket": true
+      },
+      "typescript": "passed",
+      "build": "passed"
+    }
+  }
+}

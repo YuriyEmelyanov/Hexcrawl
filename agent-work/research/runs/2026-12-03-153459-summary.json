@@ -1,0 +1,2863 @@
+{
+  "schema_version": 1,
+  "status": "completed_available_reddit_stages_annual_work_open",
+  "run_id": "2026-12-03-153459-summary",
+  "task_id": "HX-RSR-001",
+  "stage": "Годовой Reddit, доступные исторические окна вне r/DnD",
+  "base_sha": "1360c42854f776a93f58e74cfc36ef8582d63f8c",
+  "started_at": "2026-12-03T15:34:59.670056Z",
+  "first_clock_observed_utc": "2026-12-03 15:37:40 UTC",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-03-153459-dungeonmasters-april-started.json",
+  "completed_at": "2026-12-03T16:18:26Z",
+  "last_successful_step": "Read back stage results, archive matrix, rank and canonical competitor segmentation at exact GitHub SHA.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional archive ID listing of remaining UTC intervals",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "exact_intervals_in": [
+      "agent-work/research/runs/2026-12-03-153459-dungeonmasters-april.json",
+      "agent-work/research/runs/2026-12-03-153459-dungeonmasters-summer-autumn.json",
+      "agent-work/research/runs/2026-12-03-153459-foundryvtt-march.json",
+      "agent-work/research/runs/2026-12-03-153459-onednd-january-summer.json",
+      "agent-work/research/runs/2026-12-03-153459-dmacademy-dec-jan.json",
+      "agent-work/research/runs/2026-12-03-153459-roll20-winter-spring-comments.json",
+      "agent-work/research/runs/2026-12-03-153459-dndnext-february-march.json",
+      "agent-work/research/runs/2026-12-03-153459-roll20-may-october-posts.json",
+      "agent-work/research/runs/2026-12-03-153459-dungeonmasters-april-october.json",
+      "agent-work/research/runs/2026-12-03-153459-dungeonmasters-december-comments.json",
+      "agent-work/research/runs/2026-12-03-153459-onednd-summer-recovery.json",
+      "agent-work/research/runs/2026-12-03-153459-dndnext-march-recovery.json",
+      "agent-work/research/runs/2026-12-03-153459-imaginarymaps-december-recovery.json",
+      "agent-work/research/runs/2026-12-03-153459-roll20-archive-alternative.json",
+      "agent-work/research/runs/2026-12-03-153459-dungeonmasters-december-corrected.json",
+      "agent-work/research/runs/2026-12-03-153459-dndnext-february-narrow.json"
+    ]
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Connection timed out after 10003 milliseconds",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "HTTP 400: 'permalink' is not a valid field",
+    "curl: (28) Connection timed out after 10001 milliseconds",
+    "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 10004 milliseconds",
+    "curl: (28) Connection timed out after 10015 milliseconds",
+    "curl: (28) Connection timed out after 10006 milliseconds",
+    "curl: (28) Connection timed out after 10007 milliseconds",
+    "curl: (28) Connection timed out after 10009 milliseconds",
+    "curl: (28) Connection timed out after 10005 milliseconds",
+    "curl: (28) Connection timed out after 10047 milliseconds",
+    "curl: (28) Operation timed out after 10006 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Remaining time at the next-stage check was at or below twenty minutes.",
+  "automation_start": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "status": "active",
+      "run": {
+        "id": "9ac0ecbe-35ec-8321-b047-0a9e3262ad2f",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T15:30:00Z",
+        "started_at": "2026-12-03T15:34:59.670056Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "run": {
+        "id": "012272d8-ac50-8331-a260-f2203c731204",
+        "recorded_status": "failed",
+        "scheduled_for": "2026-12-03T14:00:00Z",
+        "started_at": "2026-12-03T14:33:01.767930Z",
+        "completed_at": "2026-12-03T15:03:05.642821Z",
+        "chat_ref": null
+      }
+    }
+  ],
+  "automation_end": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "status": "active",
+      "run": {
+        "id": "9ac0ecbe-35ec-8321-b047-0a9e3262ad2f",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T15:30:00Z",
+        "started_at": "2026-12-03T16:07:04.145074Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "status": "active",
+      "run": {
+        "id": "afae835b-a320-8333-86d9-ecc2951a4a89",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-03T16:00:00Z",
+        "started_at": "2026-12-03T16:02:40.675548Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    }
+  ],
+  "stage_count": 19,
+  "stages": [
+    {
+      "run_id": "2026-12-03-153459-dungeonmasters-april",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dungeonmasters-april.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dungeonmasters-april-coverage.json",
+      "sha": "b2dcadff51f3fdc0a12e913ce9d85cf12ece5771",
+      "cell_changes": [
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-04",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 495,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1777447800,
+              "to_epoch_exclusive": 1777450500
+            },
+            {
+              "from_epoch": 1777453200,
+              "to_epoch_exclusive": 1777455900
+            },
+            {
+              "from_epoch": 1777458600,
+              "to_epoch_exclusive": 1777461300
+            },
+            {
+              "from_epoch": 1777461300,
+              "to_epoch_exclusive": 1777464000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-foundryvtt-february",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-foundryvtt-february.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-foundryvtt-february-coverage.json",
+      "sha": "206bf13732d41ba191cce66efd8373d88f7194da",
+      "cell_changes": [
+        {
+          "community": "FoundryVTT",
+          "month_utc": "2026-02",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "records": 486,
+          "new_ids": 0,
+          "open_epochs": []
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-dungeonmasters-summer-autumn",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dungeonmasters-summer-autumn.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dungeonmasters-summer-autumn-coverage.json",
+      "sha": "f154d6b6355eef39ceb72e0c2a898008ff2f31bb",
+      "cell_changes": [
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-07",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 483,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1782993600,
+              "to_epoch_exclusive": 1783001700
+            },
+            {
+              "from_epoch": 1783001700,
+              "to_epoch_exclusive": 1783009800
+            },
+            {
+              "from_epoch": 1783009800,
+              "to_epoch_exclusive": 1783017900
+            },
+            {
+              "from_epoch": 1783584900,
+              "to_epoch_exclusive": 1783593000
+            },
+            {
+              "from_epoch": 1783601100,
+              "to_epoch_exclusive": 1783609200
+            },
+            {
+              "from_epoch": 1783609200,
+              "to_epoch_exclusive": 1783617300
+            },
+            {
+              "from_epoch": 1783625400,
+              "to_epoch_exclusive": 1783633500
+            },
+            {
+              "from_epoch": 1783908900,
+              "to_epoch_exclusive": 1783917000
+            },
+            {
+              "from_epoch": 1783925100,
+              "to_epoch_exclusive": 1783933200
+            },
+            {
+              "from_epoch": 1784111400,
+              "to_epoch_exclusive": 1784119500
+            },
+            {
+              "from_epoch": 1784127600,
+              "to_epoch_exclusive": 1784135700
+            },
+            {
+              "from_epoch": 1784208600,
+              "to_epoch_exclusive": 1784216700
+            },
+            {
+              "from_epoch": 1784216700,
+              "to_epoch_exclusive": 1784224800
+            },
+            {
+              "from_epoch": 1784224800,
+              "to_epoch_exclusive": 1784232900
+            },
+            {
+              "from_epoch": 1784232900,
+              "to_epoch_exclusive": 1784241000
+            },
+            {
+              "from_epoch": 1784249100,
+              "to_epoch_exclusive": 1784257200
+            },
+            {
+              "from_epoch": 1784840400,
+              "to_epoch_exclusive": 1784848500
+            },
+            {
+              "from_epoch": 1784856600,
+              "to_epoch_exclusive": 1784872800
+            },
+            {
+              "from_epoch": 1784937600,
+              "to_epoch_exclusive": 1785002400
+            }
+          ]
+        },
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-08",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 495,
+          "new_ids": 495,
+          "open_epochs": [
+            {
+              "from_epoch": 1785542400,
+              "to_epoch_exclusive": 1785607200
+            },
+            {
+              "from_epoch": 1785607200,
+              "to_epoch_exclusive": 1785672000
+            },
+            {
+              "from_epoch": 1785801600,
+              "to_epoch_exclusive": 1785866400
+            },
+            {
+              "from_epoch": 1785866400,
+              "to_epoch_exclusive": 1785931200
+            },
+            {
+              "from_epoch": 1787227200,
+              "to_epoch_exclusive": 1787292000
+            },
+            {
+              "from_epoch": 1787292000,
+              "to_epoch_exclusive": 1787356800
+            },
+            {
+              "from_epoch": 1787616000,
+              "to_epoch_exclusive": 1787680800
+            },
+            {
+              "from_epoch": 1787680800,
+              "to_epoch_exclusive": 1787745600
+            },
+            {
+              "from_epoch": 1787745600,
+              "to_epoch_exclusive": 1787810400
+            },
+            {
+              "from_epoch": 1787810400,
+              "to_epoch_exclusive": 1787875200
+            },
+            {
+              "from_epoch": 1787875200,
+              "to_epoch_exclusive": 1787940000
+            },
+            {
+              "from_epoch": 1787940000,
+              "to_epoch_exclusive": 1788004800
+            },
+            {
+              "from_epoch": 1788177600,
+              "to_epoch_exclusive": 1788199200
+            },
+            {
+              "from_epoch": 1788199200,
+              "to_epoch_exclusive": 1788220800
+            }
+          ]
+        },
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-09",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 576,
+          "new_ids": 576,
+          "open_epochs": [
+            {
+              "from_epoch": 1788350400,
+              "to_epoch_exclusive": 1788415200
+            },
+            {
+              "from_epoch": 1788415200,
+              "to_epoch_exclusive": 1788480000
+            },
+            {
+              "from_epoch": 1788609600,
+              "to_epoch_exclusive": 1788674400
+            },
+            {
+              "from_epoch": 1788674400,
+              "to_epoch_exclusive": 1788739200
+            },
+            {
+              "from_epoch": 1788868800,
+              "to_epoch_exclusive": 1788933600
+            },
+            {
+              "from_epoch": 1788933600,
+              "to_epoch_exclusive": 1788998400
+            },
+            {
+              "from_epoch": 1789128000,
+              "to_epoch_exclusive": 1789192800
+            },
+            {
+              "from_epoch": 1789192800,
+              "to_epoch_exclusive": 1789257600
+            },
+            {
+              "from_epoch": 1789516800,
+              "to_epoch_exclusive": 1789581600
+            },
+            {
+              "from_epoch": 1789581600,
+              "to_epoch_exclusive": 1789646400
+            },
+            {
+              "from_epoch": 1789646400,
+              "to_epoch_exclusive": 1789711200
+            },
+            {
+              "from_epoch": 1789711200,
+              "to_epoch_exclusive": 1789776000
+            },
+            {
+              "from_epoch": 1789905600,
+              "to_epoch_exclusive": 1789970400
+            },
+            {
+              "from_epoch": 1789970400,
+              "to_epoch_exclusive": 1790035200
+            },
+            {
+              "from_epoch": 1790164800,
+              "to_epoch_exclusive": 1790229600
+            },
+            {
+              "from_epoch": 1790229600,
+              "to_epoch_exclusive": 1790294400
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-foundryvtt-march",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-foundryvtt-march.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-foundryvtt-march-coverage.json",
+      "sha": "71e71787d6380915d532427c9fc2ae1fa891adba",
+      "cell_changes": [
+        {
+          "community": "FoundryVTT",
+          "month_utc": "2026-03",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 496,
+          "new_ids": 496,
+          "open_epochs": [
+            {
+              "from_epoch": 1772668800,
+              "to_epoch_exclusive": 1772690400
+            },
+            {
+              "from_epoch": 1772690400,
+              "to_epoch_exclusive": 1772712000
+            },
+            {
+              "from_epoch": 1772712000,
+              "to_epoch_exclusive": 1772733600
+            },
+            {
+              "from_epoch": 1772733600,
+              "to_epoch_exclusive": 1772755200
+            },
+            {
+              "from_epoch": 1772928000,
+              "to_epoch_exclusive": 1772949600
+            },
+            {
+              "from_epoch": 1772949600,
+              "to_epoch_exclusive": 1772971200
+            },
+            {
+              "from_epoch": 1772971200,
+              "to_epoch_exclusive": 1772992800
+            },
+            {
+              "from_epoch": 1772992800,
+              "to_epoch_exclusive": 1773014400
+            },
+            {
+              "from_epoch": 1773835200,
+              "to_epoch_exclusive": 1773856800
+            },
+            {
+              "from_epoch": 1773856800,
+              "to_epoch_exclusive": 1773878400
+            },
+            {
+              "from_epoch": 1774051200,
+              "to_epoch_exclusive": 1774072800
+            },
+            {
+              "from_epoch": 1774072800,
+              "to_epoch_exclusive": 1774094400
+            },
+            {
+              "from_epoch": 1774137600,
+              "to_epoch_exclusive": 1774224000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-onednd-january-summer",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-onednd-january-summer.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-onednd-january-summer-coverage.json",
+      "sha": "7c61ca5f9de858d25d127edb65f353a80989ce99",
+      "cell_changes": [
+        {
+          "community": "onednd",
+          "month_utc": "2026-01",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 366,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1769642437,
+              "to_epoch_exclusive": 1769642707
+            },
+            {
+              "from_epoch": 1769642707,
+              "to_epoch_exclusive": 1769642943
+            }
+          ]
+        },
+        {
+          "community": "onednd",
+          "month_utc": "2026-05",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 275,
+          "new_ids": 275,
+          "open_epochs": [
+            {
+              "from_epoch": 1778727600,
+              "to_epoch_exclusive": 1778781600
+            },
+            {
+              "from_epoch": 1778835600,
+              "to_epoch_exclusive": 1778889600
+            },
+            {
+              "from_epoch": 1779159600,
+              "to_epoch_exclusive": 1779213600
+            },
+            {
+              "from_epoch": 1779969600,
+              "to_epoch_exclusive": 1780077600
+            },
+            {
+              "from_epoch": 1780185600,
+              "to_epoch_exclusive": 1780207200
+            }
+          ]
+        },
+        {
+          "community": "onednd",
+          "month_utc": "2026-06",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 344,
+          "new_ids": 344,
+          "open_epochs": [
+            {
+              "from_epoch": 1780488000,
+              "to_epoch_exclusive": 1780596000
+            },
+            {
+              "from_epoch": 1780596000,
+              "to_epoch_exclusive": 1780704000
+            },
+            {
+              "from_epoch": 1780704000,
+              "to_epoch_exclusive": 1780812000
+            },
+            {
+              "from_epoch": 1780812000,
+              "to_epoch_exclusive": 1780920000
+            },
+            {
+              "from_epoch": 1780920000,
+              "to_epoch_exclusive": 1781028000
+            },
+            {
+              "from_epoch": 1781028000,
+              "to_epoch_exclusive": 1781136000
+            },
+            {
+              "from_epoch": 1781136000,
+              "to_epoch_exclusive": 1781244000
+            },
+            {
+              "from_epoch": 1781244000,
+              "to_epoch_exclusive": 1781352000
+            },
+            {
+              "from_epoch": 1781352000,
+              "to_epoch_exclusive": 1781460000
+            },
+            {
+              "from_epoch": 1781460000,
+              "to_epoch_exclusive": 1781568000
+            },
+            {
+              "from_epoch": 1781568000,
+              "to_epoch_exclusive": 1781676000
+            },
+            {
+              "from_epoch": 1781676000,
+              "to_epoch_exclusive": 1781784000
+            },
+            {
+              "from_epoch": 1782216000,
+              "to_epoch_exclusive": 1782324000
+            },
+            {
+              "from_epoch": 1782324000,
+              "to_epoch_exclusive": 1782432000
+            },
+            {
+              "from_epoch": 1782648000,
+              "to_epoch_exclusive": 1782756000
+            },
+            {
+              "from_epoch": 1782756000,
+              "to_epoch_exclusive": 1782864000
+            }
+          ]
+        },
+        {
+          "community": "onednd",
+          "month_utc": "2026-07",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 369,
+          "new_ids": 369,
+          "open_epochs": [
+            {
+              "from_epoch": 1782864000,
+              "to_epoch_exclusive": 1782972000
+            },
+            {
+              "from_epoch": 1782972000,
+              "to_epoch_exclusive": 1783080000
+            },
+            {
+              "from_epoch": 1783296000,
+              "to_epoch_exclusive": 1783404000
+            },
+            {
+              "from_epoch": 1783404000,
+              "to_epoch_exclusive": 1783512000
+            },
+            {
+              "from_epoch": 1783512000,
+              "to_epoch_exclusive": 1783620000
+            },
+            {
+              "from_epoch": 1783620000,
+              "to_epoch_exclusive": 1783728000
+            },
+            {
+              "from_epoch": 1783944000,
+              "to_epoch_exclusive": 1784052000
+            },
+            {
+              "from_epoch": 1784052000,
+              "to_epoch_exclusive": 1784160000
+            },
+            {
+              "from_epoch": 1784160000,
+              "to_epoch_exclusive": 1784268000
+            },
+            {
+              "from_epoch": 1784268000,
+              "to_epoch_exclusive": 1784376000
+            },
+            {
+              "from_epoch": 1784592000,
+              "to_epoch_exclusive": 1784700000
+            },
+            {
+              "from_epoch": 1784700000,
+              "to_epoch_exclusive": 1784808000
+            },
+            {
+              "from_epoch": 1785456000,
+              "to_epoch_exclusive": 1785477600
+            },
+            {
+              "from_epoch": 1785477600,
+              "to_epoch_exclusive": 1785499200
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-dmacademy-dec-jan",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dmacademy-dec-jan.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dmacademy-dec-jan-coverage.json",
+      "sha": "bae9ee1218a3bc41339c2ccc29fdaa93a75201d3",
+      "cell_changes": [
+        {
+          "community": "DMAcademy",
+          "month_utc": "2025-12",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "records": 1327,
+          "new_ids": 0,
+          "open_epochs": []
+        },
+        {
+          "community": "DMAcademy",
+          "month_utc": "2026-01",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 1533,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1767359250,
+              "to_epoch_exclusive": 1767361275
+            },
+            {
+              "from_epoch": 1767606300,
+              "to_epoch_exclusive": 1767608325
+            },
+            {
+              "from_epoch": 1767610350,
+              "to_epoch_exclusive": 1767612375
+            },
+            {
+              "from_epoch": 1767612375,
+              "to_epoch_exclusive": 1767614400
+            },
+            {
+              "from_epoch": 1767794625,
+              "to_epoch_exclusive": 1767796650
+            },
+            {
+              "from_epoch": 1767796650,
+              "to_epoch_exclusive": 1767798675
+            },
+            {
+              "from_epoch": 1768780800,
+              "to_epoch_exclusive": 1768782825
+            },
+            {
+              "from_epoch": 1768786875,
+              "to_epoch_exclusive": 1768788900
+            },
+            {
+              "from_epoch": 1768788900,
+              "to_epoch_exclusive": 1768790925
+            },
+            {
+              "from_epoch": 1768794975,
+              "to_epoch_exclusive": 1768797000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-roll20-winter-spring-comments",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-roll20-winter-spring-comments.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-roll20-winter-spring-comments-coverage.json",
+      "sha": "9ea928406f1ca8ebbba55cb8a76bcace0c8630e3",
+      "cell_changes": [
+        {
+          "community": "Roll20",
+          "month_utc": "2026-01",
+          "kind": "comments",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 1555,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1769160150,
+              "to_epoch_exclusive": 1769160487
+            },
+            {
+              "from_epoch": 1769160487,
+              "to_epoch_exclusive": 1769160825
+            },
+            {
+              "from_epoch": 1769160825,
+              "to_epoch_exclusive": 1769161162
+            },
+            {
+              "from_epoch": 1769163187,
+              "to_epoch_exclusive": 1769163525
+            },
+            {
+              "from_epoch": 1769164537,
+              "to_epoch_exclusive": 1769164875
+            },
+            {
+              "from_epoch": 1769165212,
+              "to_epoch_exclusive": 1769165550
+            },
+            {
+              "from_epoch": 1769165887,
+              "to_epoch_exclusive": 1769166225
+            },
+            {
+              "from_epoch": 1769166562,
+              "to_epoch_exclusive": 1769166900
+            },
+            {
+              "from_epoch": 1769333287,
+              "to_epoch_exclusive": 1769333625
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-03",
+          "kind": "comments",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 1129,
+          "new_ids": 1129,
+          "open_epochs": [
+            {
+              "from_epoch": 1772517600,
+              "to_epoch_exclusive": 1772528400
+            },
+            {
+              "from_epoch": 1772582400,
+              "to_epoch_exclusive": 1772593200
+            },
+            {
+              "from_epoch": 1773360000,
+              "to_epoch_exclusive": 1773370800
+            },
+            {
+              "from_epoch": 1773392400,
+              "to_epoch_exclusive": 1773403200
+            },
+            {
+              "from_epoch": 1773986400,
+              "to_epoch_exclusive": 1773997200
+            },
+            {
+              "from_epoch": 1773997200,
+              "to_epoch_exclusive": 1774008000
+            },
+            {
+              "from_epoch": 1774137600,
+              "to_epoch_exclusive": 1774148400
+            },
+            {
+              "from_epoch": 1774159200,
+              "to_epoch_exclusive": 1774170000
+            },
+            {
+              "from_epoch": 1774278000,
+              "to_epoch_exclusive": 1774288800
+            },
+            {
+              "from_epoch": 1774569600,
+              "to_epoch_exclusive": 1774580400
+            },
+            {
+              "from_epoch": 1774742400,
+              "to_epoch_exclusive": 1774764000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-dndnext-february-march",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dndnext-february-march.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dndnext-february-march-coverage.json",
+      "sha": "52de8f96b7bb9bd730d62c4f689ff881442a9697",
+      "cell_changes": [
+        {
+          "community": "dndnext",
+          "month_utc": "2026-02",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 756,
+          "new_ids": 756,
+          "open_epochs": [
+            {
+              "from_epoch": 1769904000,
+              "to_epoch_exclusive": 1769936400
+            },
+            {
+              "from_epoch": 1769968800,
+              "to_epoch_exclusive": 1770001200
+            },
+            {
+              "from_epoch": 1770195600,
+              "to_epoch_exclusive": 1770228000
+            },
+            {
+              "from_epoch": 1771912800,
+              "to_epoch_exclusive": 1771945200
+            }
+          ]
+        },
+        {
+          "community": "dndnext",
+          "month_utc": "2026-03",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 751,
+          "new_ids": 751,
+          "open_epochs": [
+            {
+              "from_epoch": 1772841600,
+              "to_epoch_exclusive": 1772906400
+            },
+            {
+              "from_epoch": 1772906400,
+              "to_epoch_exclusive": 1772971200
+            },
+            {
+              "from_epoch": 1772971200,
+              "to_epoch_exclusive": 1773036000
+            },
+            {
+              "from_epoch": 1773036000,
+              "to_epoch_exclusive": 1773100800
+            },
+            {
+              "from_epoch": 1773230400,
+              "to_epoch_exclusive": 1773295200
+            },
+            {
+              "from_epoch": 1773295200,
+              "to_epoch_exclusive": 1773360000
+            },
+            {
+              "from_epoch": 1773360000,
+              "to_epoch_exclusive": 1773424800
+            },
+            {
+              "from_epoch": 1773424800,
+              "to_epoch_exclusive": 1773489600
+            },
+            {
+              "from_epoch": 1773489600,
+              "to_epoch_exclusive": 1773554400
+            },
+            {
+              "from_epoch": 1773554400,
+              "to_epoch_exclusive": 1773619200
+            },
+            {
+              "from_epoch": 1773619200,
+              "to_epoch_exclusive": 1773684000
+            },
+            {
+              "from_epoch": 1773684000,
+              "to_epoch_exclusive": 1773748800
+            },
+            {
+              "from_epoch": 1773748800,
+              "to_epoch_exclusive": 1773813600
+            },
+            {
+              "from_epoch": 1773813600,
+              "to_epoch_exclusive": 1773878400
+            },
+            {
+              "from_epoch": 1773878400,
+              "to_epoch_exclusive": 1773943200
+            },
+            {
+              "from_epoch": 1773943200,
+              "to_epoch_exclusive": 1774008000
+            },
+            {
+              "from_epoch": 1774008000,
+              "to_epoch_exclusive": 1774072800
+            },
+            {
+              "from_epoch": 1774072800,
+              "to_epoch_exclusive": 1774137600
+            },
+            {
+              "from_epoch": 1774137600,
+              "to_epoch_exclusive": 1774202400
+            },
+            {
+              "from_epoch": 1774202400,
+              "to_epoch_exclusive": 1774267200
+            },
+            {
+              "from_epoch": 1774267200,
+              "to_epoch_exclusive": 1774332000
+            },
+            {
+              "from_epoch": 1774332000,
+              "to_epoch_exclusive": 1774396800
+            },
+            {
+              "from_epoch": 1774396800,
+              "to_epoch_exclusive": 1774461600
+            },
+            {
+              "from_epoch": 1774461600,
+              "to_epoch_exclusive": 1774526400
+            },
+            {
+              "from_epoch": 1774656000,
+              "to_epoch_exclusive": 1774720800
+            },
+            {
+              "from_epoch": 1774720800,
+              "to_epoch_exclusive": 1774785600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-roll20-may-october-posts",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-roll20-may-october-posts.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-roll20-may-october-posts-coverage.json",
+      "sha": "184ac7cd9b3c2f46e34f6d989b4807cebbf3d7cc",
+      "cell_changes": [
+        {
+          "community": "Roll20",
+          "month_utc": "2026-05",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "records": 182,
+          "new_ids": 182,
+          "open_epochs": []
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-06",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 159,
+          "new_ids": 159,
+          "open_epochs": [
+            {
+              "from_epoch": 1780596000,
+              "to_epoch_exclusive": 1780650000
+            },
+            {
+              "from_epoch": 1780650000,
+              "to_epoch_exclusive": 1780704000
+            },
+            {
+              "from_epoch": 1780704000,
+              "to_epoch_exclusive": 1780758000
+            },
+            {
+              "from_epoch": 1780758000,
+              "to_epoch_exclusive": 1780812000
+            },
+            {
+              "from_epoch": 1780866000,
+              "to_epoch_exclusive": 1780920000
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-07",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 143,
+          "new_ids": 143,
+          "open_epochs": [
+            {
+              "from_epoch": 1783944000,
+              "to_epoch_exclusive": 1783998000
+            },
+            {
+              "from_epoch": 1783998000,
+              "to_epoch_exclusive": 1784052000
+            },
+            {
+              "from_epoch": 1784052000,
+              "to_epoch_exclusive": 1784106000
+            },
+            {
+              "from_epoch": 1784106000,
+              "to_epoch_exclusive": 1784160000
+            },
+            {
+              "from_epoch": 1784160000,
+              "to_epoch_exclusive": 1784214000
+            },
+            {
+              "from_epoch": 1784214000,
+              "to_epoch_exclusive": 1784268000
+            },
+            {
+              "from_epoch": 1784376000,
+              "to_epoch_exclusive": 1784430000
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-08",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 116,
+          "new_ids": 116,
+          "open_epochs": [
+            {
+              "from_epoch": 1785650400,
+              "to_epoch_exclusive": 1785704400
+            },
+            {
+              "from_epoch": 1787162400,
+              "to_epoch_exclusive": 1787216400
+            },
+            {
+              "from_epoch": 1787702400,
+              "to_epoch_exclusive": 1787756400
+            },
+            {
+              "from_epoch": 1787756400,
+              "to_epoch_exclusive": 1787810400
+            },
+            {
+              "from_epoch": 1787810400,
+              "to_epoch_exclusive": 1787864400
+            },
+            {
+              "from_epoch": 1787864400,
+              "to_epoch_exclusive": 1787918400
+            },
+            {
+              "from_epoch": 1787918400,
+              "to_epoch_exclusive": 1787972400
+            },
+            {
+              "from_epoch": 1788026400,
+              "to_epoch_exclusive": 1788134400
+            },
+            {
+              "from_epoch": 1788134400,
+              "to_epoch_exclusive": 1788156000
+            },
+            {
+              "from_epoch": 1788156000,
+              "to_epoch_exclusive": 1788177600
+            },
+            {
+              "from_epoch": 1788177600,
+              "to_epoch_exclusive": 1788199200
+            },
+            {
+              "from_epoch": 1788199200,
+              "to_epoch_exclusive": 1788220800
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-09",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 152,
+          "new_ids": 152,
+          "open_epochs": [
+            {
+              "from_epoch": 1788436800,
+              "to_epoch_exclusive": 1788490800
+            },
+            {
+              "from_epoch": 1788922800,
+              "to_epoch_exclusive": 1788976800
+            },
+            {
+              "from_epoch": 1789246800,
+              "to_epoch_exclusive": 1789300800
+            },
+            {
+              "from_epoch": 1789516800,
+              "to_epoch_exclusive": 1789570800
+            },
+            {
+              "from_epoch": 1789570800,
+              "to_epoch_exclusive": 1789624800
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-10",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 101,
+          "new_ids": 101,
+          "open_epochs": [
+            {
+              "from_epoch": 1790866800,
+              "to_epoch_exclusive": 1790920800
+            },
+            {
+              "from_epoch": 1790974800,
+              "to_epoch_exclusive": 1791028800
+            },
+            {
+              "from_epoch": 1792324800,
+              "to_epoch_exclusive": 1792432800
+            },
+            {
+              "from_epoch": 1792432800,
+              "to_epoch_exclusive": 1792540800
+            },
+            {
+              "from_epoch": 1792756800,
+              "to_epoch_exclusive": 1792864800
+            },
+            {
+              "from_epoch": 1792864800,
+              "to_epoch_exclusive": 1792972800
+            },
+            {
+              "from_epoch": 1793188800,
+              "to_epoch_exclusive": 1793296800
+            },
+            {
+              "from_epoch": 1793296800,
+              "to_epoch_exclusive": 1793404800
+            },
+            {
+              "from_epoch": 1793448000,
+              "to_epoch_exclusive": 1793469600
+            },
+            {
+              "from_epoch": 1793469600,
+              "to_epoch_exclusive": 1793491200
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-dungeonmasters-april-october",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dungeonmasters-april-october.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dungeonmasters-april-october-coverage.json",
+      "sha": "15657cc3fbf28d13f21c297ea94b504bb2ff653b",
+      "cell_changes": [
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-04",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "records": 495,
+          "new_ids": 0,
+          "open_epochs": []
+        },
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-08",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 495,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1785866400,
+              "to_epoch_exclusive": 1785882600
+            },
+            {
+              "from_epoch": 1785882600,
+              "to_epoch_exclusive": 1785898800
+            },
+            {
+              "from_epoch": 1787292000,
+              "to_epoch_exclusive": 1787308200
+            },
+            {
+              "from_epoch": 1787308200,
+              "to_epoch_exclusive": 1787324400
+            },
+            {
+              "from_epoch": 1787324400,
+              "to_epoch_exclusive": 1787340600
+            },
+            {
+              "from_epoch": 1787340600,
+              "to_epoch_exclusive": 1787356800
+            },
+            {
+              "from_epoch": 1787713200,
+              "to_epoch_exclusive": 1787729400
+            },
+            {
+              "from_epoch": 1787729400,
+              "to_epoch_exclusive": 1787745600
+            },
+            {
+              "from_epoch": 1787745600,
+              "to_epoch_exclusive": 1787761800
+            },
+            {
+              "from_epoch": 1787761800,
+              "to_epoch_exclusive": 1787778000
+            },
+            {
+              "from_epoch": 1787810400,
+              "to_epoch_exclusive": 1787826600
+            },
+            {
+              "from_epoch": 1787826600,
+              "to_epoch_exclusive": 1787842800
+            },
+            {
+              "from_epoch": 1787842800,
+              "to_epoch_exclusive": 1787859000
+            },
+            {
+              "from_epoch": 1787859000,
+              "to_epoch_exclusive": 1787875200
+            },
+            {
+              "from_epoch": 1787875200,
+              "to_epoch_exclusive": 1787891400
+            },
+            {
+              "from_epoch": 1787891400,
+              "to_epoch_exclusive": 1787907600
+            },
+            {
+              "from_epoch": 1787972400,
+              "to_epoch_exclusive": 1787988600
+            },
+            {
+              "from_epoch": 1787988600,
+              "to_epoch_exclusive": 1788004800
+            }
+          ]
+        },
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-09",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 576,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1788350400,
+              "to_epoch_exclusive": 1788366600
+            },
+            {
+              "from_epoch": 1788366600,
+              "to_epoch_exclusive": 1788382800
+            },
+            {
+              "from_epoch": 1788382800,
+              "to_epoch_exclusive": 1788399000
+            },
+            {
+              "from_epoch": 1788399000,
+              "to_epoch_exclusive": 1788415200
+            },
+            {
+              "from_epoch": 1788674400,
+              "to_epoch_exclusive": 1788690600
+            },
+            {
+              "from_epoch": 1788690600,
+              "to_epoch_exclusive": 1788706800
+            },
+            {
+              "from_epoch": 1788706800,
+              "to_epoch_exclusive": 1788723000
+            },
+            {
+              "from_epoch": 1788723000,
+              "to_epoch_exclusive": 1788739200
+            },
+            {
+              "from_epoch": 1789128000,
+              "to_epoch_exclusive": 1789144200
+            },
+            {
+              "from_epoch": 1789144200,
+              "to_epoch_exclusive": 1789160400
+            },
+            {
+              "from_epoch": 1789160400,
+              "to_epoch_exclusive": 1789176600
+            },
+            {
+              "from_epoch": 1789176600,
+              "to_epoch_exclusive": 1789192800
+            },
+            {
+              "from_epoch": 1789192800,
+              "to_epoch_exclusive": 1789209000
+            },
+            {
+              "from_epoch": 1789209000,
+              "to_epoch_exclusive": 1789225200
+            },
+            {
+              "from_epoch": 1789225200,
+              "to_epoch_exclusive": 1789241400
+            },
+            {
+              "from_epoch": 1789241400,
+              "to_epoch_exclusive": 1789257600
+            },
+            {
+              "from_epoch": 1789581600,
+              "to_epoch_exclusive": 1789597800
+            },
+            {
+              "from_epoch": 1789597800,
+              "to_epoch_exclusive": 1789614000
+            },
+            {
+              "from_epoch": 1789970400,
+              "to_epoch_exclusive": 1789986600
+            },
+            {
+              "from_epoch": 1789986600,
+              "to_epoch_exclusive": 1790002800
+            },
+            {
+              "from_epoch": 1790002800,
+              "to_epoch_exclusive": 1790019000
+            },
+            {
+              "from_epoch": 1790019000,
+              "to_epoch_exclusive": 1790035200
+            },
+            {
+              "from_epoch": 1790229600,
+              "to_epoch_exclusive": 1790245800
+            },
+            {
+              "from_epoch": 1790245800,
+              "to_epoch_exclusive": 1790262000
+            },
+            {
+              "from_epoch": 1790262000,
+              "to_epoch_exclusive": 1790278200
+            },
+            {
+              "from_epoch": 1790278200,
+              "to_epoch_exclusive": 1790294400
+            }
+          ]
+        },
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2026-10",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 702,
+          "new_ids": 702,
+          "open_epochs": [
+            {
+              "from_epoch": 1790877600,
+              "to_epoch_exclusive": 1790893800
+            },
+            {
+              "from_epoch": 1790893800,
+              "to_epoch_exclusive": 1790910000
+            },
+            {
+              "from_epoch": 1790910000,
+              "to_epoch_exclusive": 1790926200
+            },
+            {
+              "from_epoch": 1790926200,
+              "to_epoch_exclusive": 1790942400
+            },
+            {
+              "from_epoch": 1791460800,
+              "to_epoch_exclusive": 1791477000
+            },
+            {
+              "from_epoch": 1791477000,
+              "to_epoch_exclusive": 1791493200
+            },
+            {
+              "from_epoch": 1791525600,
+              "to_epoch_exclusive": 1791541800
+            },
+            {
+              "from_epoch": 1791541800,
+              "to_epoch_exclusive": 1791558000
+            },
+            {
+              "from_epoch": 1791752400,
+              "to_epoch_exclusive": 1791768600
+            },
+            {
+              "from_epoch": 1791768600,
+              "to_epoch_exclusive": 1791784800
+            },
+            {
+              "from_epoch": 1791784800,
+              "to_epoch_exclusive": 1791801000
+            },
+            {
+              "from_epoch": 1791801000,
+              "to_epoch_exclusive": 1791817200
+            },
+            {
+              "from_epoch": 1792173600,
+              "to_epoch_exclusive": 1792189800
+            },
+            {
+              "from_epoch": 1792189800,
+              "to_epoch_exclusive": 1792206000
+            },
+            {
+              "from_epoch": 1792335600,
+              "to_epoch_exclusive": 1792351800
+            },
+            {
+              "from_epoch": 1792351800,
+              "to_epoch_exclusive": 1792368000
+            },
+            {
+              "from_epoch": 1792432800,
+              "to_epoch_exclusive": 1792449000
+            },
+            {
+              "from_epoch": 1792449000,
+              "to_epoch_exclusive": 1792465200
+            },
+            {
+              "from_epoch": 1793080800,
+              "to_epoch_exclusive": 1793097000
+            },
+            {
+              "from_epoch": 1793097000,
+              "to_epoch_exclusive": 1793113200
+            },
+            {
+              "from_epoch": 1793113200,
+              "to_epoch_exclusive": 1793129400
+            },
+            {
+              "from_epoch": 1793129400,
+              "to_epoch_exclusive": 1793145600
+            },
+            {
+              "from_epoch": 1793469600,
+              "to_epoch_exclusive": 1793475000
+            },
+            {
+              "from_epoch": 1793475000,
+              "to_epoch_exclusive": 1793480400
+            },
+            {
+              "from_epoch": 1793480400,
+              "to_epoch_exclusive": 1793485800
+            },
+            {
+              "from_epoch": 1793485800,
+              "to_epoch_exclusive": 1793491200
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-foundryvtt-april-may",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-foundryvtt-april-may.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-foundryvtt-april-may-coverage.json",
+      "sha": "9d46f542a1e9e093aa9a6190354027027d061f84",
+      "cell_changes": [
+        {
+          "community": "FoundryVTT",
+          "month_utc": "2026-04",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "records": 473,
+          "new_ids": 473,
+          "open_epochs": []
+        },
+        {
+          "community": "FoundryVTT",
+          "month_utc": "2026-05",
+          "kind": "posts",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "archive_ids_enumerated_some_text_unavailable",
+          "records": 521,
+          "new_ids": 521,
+          "open_epochs": []
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-augur-scifi-segmentation",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-augur-scifi-segmentation.json",
+      "coverage_ref": "agent-work/research/competitors/2026-12-03-153459-augur-scifi-segmentation-delta.json",
+      "sha": "c2b025f95135d49165820238b0bafb011e135551",
+      "cell_changes": []
+    },
+    {
+      "run_id": "2026-12-03-153459-dungeonmasters-december-comments",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dungeonmasters-december-comments.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dungeonmasters-december-comments-coverage.json",
+      "sha": "048cb68e4cd1e4037f6966b70b438002adea7c6a",
+      "cell_changes": [
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "before": "no_monthly_archive_traversal_verified",
+          "after": "partially_enumerated",
+          "records": 5176,
+          "new_ids": 5176,
+          "open_epochs": [
+            {
+              "from_epoch": 1764590400,
+              "to_epoch_exclusive": 1764612000
+            },
+            {
+              "from_epoch": 1764612000,
+              "to_epoch_exclusive": 1764633600
+            },
+            {
+              "from_epoch": 1764676800,
+              "to_epoch_exclusive": 1764698400
+            },
+            {
+              "from_epoch": 1764784800,
+              "to_epoch_exclusive": 1764806400
+            },
+            {
+              "from_epoch": 1764849600,
+              "to_epoch_exclusive": 1764871200
+            },
+            {
+              "from_epoch": 1764871200,
+              "to_epoch_exclusive": 1764892800
+            },
+            {
+              "from_epoch": 1764936000,
+              "to_epoch_exclusive": 1764957600
+            },
+            {
+              "from_epoch": 1764957600,
+              "to_epoch_exclusive": 1764979200
+            },
+            {
+              "from_epoch": 1764979200,
+              "to_epoch_exclusive": 1765000800
+            },
+            {
+              "from_epoch": 1765000800,
+              "to_epoch_exclusive": 1765022400
+            },
+            {
+              "from_epoch": 1765065600,
+              "to_epoch_exclusive": 1765087200
+            },
+            {
+              "from_epoch": 1765087200,
+              "to_epoch_exclusive": 1765108800
+            },
+            {
+              "from_epoch": 1765108800,
+              "to_epoch_exclusive": 1765130400
+            },
+            {
+              "from_epoch": 1765130400,
+              "to_epoch_exclusive": 1765152000
+            },
+            {
+              "from_epoch": 1765152000,
+              "to_epoch_exclusive": 1765173600
+            },
+            {
+              "from_epoch": 1765195200,
+              "to_epoch_exclusive": 1765216800
+            },
+            {
+              "from_epoch": 1765216800,
+              "to_epoch_exclusive": 1765238400
+            },
+            {
+              "from_epoch": 1765238400,
+              "to_epoch_exclusive": 1765260000
+            },
+            {
+              "from_epoch": 1765260000,
+              "to_epoch_exclusive": 1765281600
+            },
+            {
+              "from_epoch": 1765281600,
+              "to_epoch_exclusive": 1765303200
+            },
+            {
+              "from_epoch": 1765303200,
+              "to_epoch_exclusive": 1765324800
+            },
+            {
+              "from_epoch": 1765324800,
+              "to_epoch_exclusive": 1765346400
+            },
+            {
+              "from_epoch": 1765346400,
+              "to_epoch_exclusive": 1765368000
+            },
+            {
+              "from_epoch": 1765368000,
+              "to_epoch_exclusive": 1765389600
+            },
+            {
+              "from_epoch": 1765389600,
+              "to_epoch_exclusive": 1765411200
+            },
+            {
+              "from_epoch": 1765411200,
+              "to_epoch_exclusive": 1765432800
+            },
+            {
+              "from_epoch": 1765432800,
+              "to_epoch_exclusive": 1765454400
+            },
+            {
+              "from_epoch": 1765454400,
+              "to_epoch_exclusive": 1765476000
+            },
+            {
+              "from_epoch": 1765476000,
+              "to_epoch_exclusive": 1765497600
+            },
+            {
+              "from_epoch": 1765497600,
+              "to_epoch_exclusive": 1765519200
+            },
+            {
+              "from_epoch": 1765519200,
+              "to_epoch_exclusive": 1765540800
+            },
+            {
+              "from_epoch": 1765540800,
+              "to_epoch_exclusive": 1765562400
+            },
+            {
+              "from_epoch": 1765562400,
+              "to_epoch_exclusive": 1765584000
+            },
+            {
+              "from_epoch": 1765584000,
+              "to_epoch_exclusive": 1765605600
+            },
+            {
+              "from_epoch": 1765605600,
+              "to_epoch_exclusive": 1765627200
+            },
+            {
+              "from_epoch": 1765627200,
+              "to_epoch_exclusive": 1765648800
+            },
+            {
+              "from_epoch": 1765648800,
+              "to_epoch_exclusive": 1765670400
+            },
+            {
+              "from_epoch": 1765670400,
+              "to_epoch_exclusive": 1765692000
+            },
+            {
+              "from_epoch": 1765692000,
+              "to_epoch_exclusive": 1765713600
+            },
+            {
+              "from_epoch": 1765713600,
+              "to_epoch_exclusive": 1765735200
+            },
+            {
+              "from_epoch": 1765735200,
+              "to_epoch_exclusive": 1765756800
+            },
+            {
+              "from_epoch": 1765800000,
+              "to_epoch_exclusive": 1765821600
+            },
+            {
+              "from_epoch": 1765821600,
+              "to_epoch_exclusive": 1765843200
+            },
+            {
+              "from_epoch": 1765886400,
+              "to_epoch_exclusive": 1765908000
+            },
+            {
+              "from_epoch": 1765908000,
+              "to_epoch_exclusive": 1765929600
+            },
+            {
+              "from_epoch": 1766059200,
+              "to_epoch_exclusive": 1766080800
+            },
+            {
+              "from_epoch": 1766080800,
+              "to_epoch_exclusive": 1766102400
+            },
+            {
+              "from_epoch": 1766188800,
+              "to_epoch_exclusive": 1766210400
+            },
+            {
+              "from_epoch": 1766210400,
+              "to_epoch_exclusive": 1766232000
+            },
+            {
+              "from_epoch": 1766232000,
+              "to_epoch_exclusive": 1766253600
+            },
+            {
+              "from_epoch": 1766253600,
+              "to_epoch_exclusive": 1766275200
+            },
+            {
+              "from_epoch": 1766404800,
+              "to_epoch_exclusive": 1766426400
+            },
+            {
+              "from_epoch": 1766426400,
+              "to_epoch_exclusive": 1766448000
+            },
+            {
+              "from_epoch": 1766534400,
+              "to_epoch_exclusive": 1766556000
+            },
+            {
+              "from_epoch": 1766556000,
+              "to_epoch_exclusive": 1766577600
+            },
+            {
+              "from_epoch": 1766620800,
+              "to_epoch_exclusive": 1766642400
+            },
+            {
+              "from_epoch": 1766642400,
+              "to_epoch_exclusive": 1766664000
+            },
+            {
+              "from_epoch": 1766707200,
+              "to_epoch_exclusive": 1766728800
+            },
+            {
+              "from_epoch": 1766728800,
+              "to_epoch_exclusive": 1766750400
+            },
+            {
+              "from_epoch": 1766750400,
+              "to_epoch_exclusive": 1766772000
+            },
+            {
+              "from_epoch": 1766772000,
+              "to_epoch_exclusive": 1766793600
+            },
+            {
+              "from_epoch": 1766836800,
+              "to_epoch_exclusive": 1766858400
+            },
+            {
+              "from_epoch": 1766858400,
+              "to_epoch_exclusive": 1766880000
+            },
+            {
+              "from_epoch": 1766880000,
+              "to_epoch_exclusive": 1766901600
+            },
+            {
+              "from_epoch": 1766901600,
+              "to_epoch_exclusive": 1766923200
+            },
+            {
+              "from_epoch": 1766923200,
+              "to_epoch_exclusive": 1766944800
+            },
+            {
+              "from_epoch": 1766944800,
+              "to_epoch_exclusive": 1766966400
+            },
+            {
+              "from_epoch": 1767009600,
+              "to_epoch_exclusive": 1767031200
+            },
+            {
+              "from_epoch": 1767031200,
+              "to_epoch_exclusive": 1767052800
+            },
+            {
+              "from_epoch": 1767096000,
+              "to_epoch_exclusive": 1767117600
+            },
+            {
+              "from_epoch": 1767117600,
+              "to_epoch_exclusive": 1767139200
+            },
+            {
+              "from_epoch": 1767139200,
+              "to_epoch_exclusive": 1767160800
+            },
+            {
+              "from_epoch": 1767160800,
+              "to_epoch_exclusive": 1767182400
+            },
+            {
+              "from_epoch": 1767182400,
+              "to_epoch_exclusive": 1767204000
+            },
+            {
+              "from_epoch": 1767204000,
+              "to_epoch_exclusive": 1767225600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-onednd-summer-recovery",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-onednd-summer-recovery.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-onednd-summer-recovery-coverage.json",
+      "sha": "d426b256fbaa8c6086de8f374fd5df250830e365",
+      "cell_changes": [
+        {
+          "community": "onednd",
+          "month_utc": "2026-05",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 275,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1778727600,
+              "to_epoch_exclusive": 1778781600
+            },
+            {
+              "from_epoch": 1778835600,
+              "to_epoch_exclusive": 1778889600
+            },
+            {
+              "from_epoch": 1779159600,
+              "to_epoch_exclusive": 1779213600
+            },
+            {
+              "from_epoch": 1780023600,
+              "to_epoch_exclusive": 1780077600
+            },
+            {
+              "from_epoch": 1780196400,
+              "to_epoch_exclusive": 1780207200
+            }
+          ]
+        },
+        {
+          "community": "onednd",
+          "month_utc": "2026-06",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 390,
+          "new_ids": 46,
+          "open_epochs": [
+            {
+              "from_epoch": 1780488000,
+              "to_epoch_exclusive": 1780542000
+            },
+            {
+              "from_epoch": 1780542000,
+              "to_epoch_exclusive": 1780596000
+            },
+            {
+              "from_epoch": 1780650000,
+              "to_epoch_exclusive": 1780704000
+            },
+            {
+              "from_epoch": 1780758000,
+              "to_epoch_exclusive": 1780812000
+            },
+            {
+              "from_epoch": 1780812000,
+              "to_epoch_exclusive": 1780866000
+            },
+            {
+              "from_epoch": 1781460000,
+              "to_epoch_exclusive": 1781514000
+            },
+            {
+              "from_epoch": 1782270000,
+              "to_epoch_exclusive": 1782324000
+            }
+          ]
+        },
+        {
+          "community": "onednd",
+          "month_utc": "2026-07",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 392,
+          "new_ids": 23,
+          "open_epochs": [
+            {
+              "from_epoch": 1783641600,
+              "to_epoch_exclusive": 1783663200
+            },
+            {
+              "from_epoch": 1783668600,
+              "to_epoch_exclusive": 1783674000
+            },
+            {
+              "from_epoch": 1783944000,
+              "to_epoch_exclusive": 1783965600
+            },
+            {
+              "from_epoch": 1783987200,
+              "to_epoch_exclusive": 1783992600
+            },
+            {
+              "from_epoch": 1783992600,
+              "to_epoch_exclusive": 1783998000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-dndnext-march-recovery",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dndnext-march-recovery.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dndnext-march-recovery-coverage.json",
+      "sha": "bbe0af565870c99ed82be13bfaa45653782e9a00",
+      "cell_changes": [
+        {
+          "community": "dndnext",
+          "month_utc": "2026-03",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 751,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1772841600,
+              "to_epoch_exclusive": 1772874000
+            },
+            {
+              "from_epoch": 1772874000,
+              "to_epoch_exclusive": 1772906400
+            },
+            {
+              "from_epoch": 1772906400,
+              "to_epoch_exclusive": 1772938800
+            },
+            {
+              "from_epoch": 1772938800,
+              "to_epoch_exclusive": 1772971200
+            },
+            {
+              "from_epoch": 1773748800,
+              "to_epoch_exclusive": 1773781200
+            },
+            {
+              "from_epoch": 1773910800,
+              "to_epoch_exclusive": 1773943200
+            },
+            {
+              "from_epoch": 1773975600,
+              "to_epoch_exclusive": 1774008000
+            },
+            {
+              "from_epoch": 1774040400,
+              "to_epoch_exclusive": 1774072800
+            },
+            {
+              "from_epoch": 1774072800,
+              "to_epoch_exclusive": 1774105200
+            },
+            {
+              "from_epoch": 1774105200,
+              "to_epoch_exclusive": 1774137600
+            },
+            {
+              "from_epoch": 1774202400,
+              "to_epoch_exclusive": 1774234800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-imaginarymaps-december-recovery",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-imaginarymaps-december-recovery.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-imaginarymaps-december-recovery-coverage.json",
+      "sha": "ef32ae3e5950b7423c8a53ead94a9e7649517144",
+      "cell_changes": [
+        {
+          "community": "imaginarymaps",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 5273,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1765240425,
+              "to_epoch_exclusive": 1765240762
+            },
+            {
+              "from_epoch": 1765240762,
+              "to_epoch_exclusive": 1765241100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-roll20-archive-alternative",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-roll20-archive-alternative.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-roll20-archive-alternative-coverage.json",
+      "sha": "b814d108195187eb1f5cd4f93e9b3c13df313532",
+      "cell_changes": [
+        {
+          "community": "Roll20",
+          "month_utc": "2026-06",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 159,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1780596000,
+              "to_epoch_exclusive": 1780650000
+            },
+            {
+              "from_epoch": 1780650000,
+              "to_epoch_exclusive": 1780704000
+            },
+            {
+              "from_epoch": 1780704000,
+              "to_epoch_exclusive": 1780758000
+            },
+            {
+              "from_epoch": 1780758000,
+              "to_epoch_exclusive": 1780812000
+            },
+            {
+              "from_epoch": 1780866000,
+              "to_epoch_exclusive": 1780920000
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-07",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 143,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1783944000,
+              "to_epoch_exclusive": 1783998000
+            },
+            {
+              "from_epoch": 1783998000,
+              "to_epoch_exclusive": 1784052000
+            },
+            {
+              "from_epoch": 1784052000,
+              "to_epoch_exclusive": 1784106000
+            },
+            {
+              "from_epoch": 1784106000,
+              "to_epoch_exclusive": 1784160000
+            },
+            {
+              "from_epoch": 1784160000,
+              "to_epoch_exclusive": 1784214000
+            },
+            {
+              "from_epoch": 1784214000,
+              "to_epoch_exclusive": 1784268000
+            },
+            {
+              "from_epoch": 1784376000,
+              "to_epoch_exclusive": 1784430000
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-08",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 116,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1785650400,
+              "to_epoch_exclusive": 1785704400
+            },
+            {
+              "from_epoch": 1787162400,
+              "to_epoch_exclusive": 1787216400
+            },
+            {
+              "from_epoch": 1787702400,
+              "to_epoch_exclusive": 1787756400
+            },
+            {
+              "from_epoch": 1787756400,
+              "to_epoch_exclusive": 1787810400
+            },
+            {
+              "from_epoch": 1787810400,
+              "to_epoch_exclusive": 1787864400
+            },
+            {
+              "from_epoch": 1787864400,
+              "to_epoch_exclusive": 1787918400
+            },
+            {
+              "from_epoch": 1787918400,
+              "to_epoch_exclusive": 1787972400
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-09",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 152,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1788436800,
+              "to_epoch_exclusive": 1788490800
+            },
+            {
+              "from_epoch": 1788922800,
+              "to_epoch_exclusive": 1788976800
+            },
+            {
+              "from_epoch": 1789246800,
+              "to_epoch_exclusive": 1789300800
+            },
+            {
+              "from_epoch": 1789516800,
+              "to_epoch_exclusive": 1789570800
+            },
+            {
+              "from_epoch": 1789570800,
+              "to_epoch_exclusive": 1789624800
+            }
+          ]
+        },
+        {
+          "community": "Roll20",
+          "month_utc": "2026-10",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 106,
+          "new_ids": 5,
+          "open_epochs": [
+            {
+              "from_epoch": 1790866800,
+              "to_epoch_exclusive": 1790920800
+            },
+            {
+              "from_epoch": 1790974800,
+              "to_epoch_exclusive": 1791028800
+            },
+            {
+              "from_epoch": 1792324800,
+              "to_epoch_exclusive": 1792378800
+            },
+            {
+              "from_epoch": 1792432800,
+              "to_epoch_exclusive": 1792486800
+            },
+            {
+              "from_epoch": 1792486800,
+              "to_epoch_exclusive": 1792540800
+            },
+            {
+              "from_epoch": 1792756800,
+              "to_epoch_exclusive": 1792810800
+            },
+            {
+              "from_epoch": 1792810800,
+              "to_epoch_exclusive": 1792864800
+            },
+            {
+              "from_epoch": 1792864800,
+              "to_epoch_exclusive": 1792918800
+            },
+            {
+              "from_epoch": 1792918800,
+              "to_epoch_exclusive": 1792972800
+            },
+            {
+              "from_epoch": 1793188800,
+              "to_epoch_exclusive": 1793242800
+            },
+            {
+              "from_epoch": 1793296800,
+              "to_epoch_exclusive": 1793350800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-dungeonmasters-december-corrected",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dungeonmasters-december-corrected.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dungeonmasters-december-corrected-coverage.json",
+      "sha": "e0e1a47d18c5632eb28faa89b64f45b8959acde1",
+      "cell_changes": [
+        {
+          "community": "DungeonMasters",
+          "month_utc": "2025-12",
+          "kind": "comments",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 5385,
+          "new_ids": 209,
+          "open_epochs": [
+            {
+              "from_epoch": 1764590400,
+              "to_epoch_exclusive": 1764612000
+            },
+            {
+              "from_epoch": 1764612000,
+              "to_epoch_exclusive": 1764633600
+            },
+            {
+              "from_epoch": 1764676800,
+              "to_epoch_exclusive": 1764698400
+            },
+            {
+              "from_epoch": 1764784800,
+              "to_epoch_exclusive": 1764806400
+            },
+            {
+              "from_epoch": 1764849600,
+              "to_epoch_exclusive": 1764871200
+            },
+            {
+              "from_epoch": 1764871200,
+              "to_epoch_exclusive": 1764892800
+            },
+            {
+              "from_epoch": 1764936000,
+              "to_epoch_exclusive": 1764957600
+            },
+            {
+              "from_epoch": 1764957600,
+              "to_epoch_exclusive": 1764979200
+            },
+            {
+              "from_epoch": 1764979200,
+              "to_epoch_exclusive": 1765000800
+            },
+            {
+              "from_epoch": 1765000800,
+              "to_epoch_exclusive": 1765022400
+            },
+            {
+              "from_epoch": 1765065600,
+              "to_epoch_exclusive": 1765087200
+            },
+            {
+              "from_epoch": 1765087200,
+              "to_epoch_exclusive": 1765108800
+            },
+            {
+              "from_epoch": 1765108800,
+              "to_epoch_exclusive": 1765130400
+            },
+            {
+              "from_epoch": 1765130400,
+              "to_epoch_exclusive": 1765152000
+            },
+            {
+              "from_epoch": 1765152000,
+              "to_epoch_exclusive": 1765173600
+            },
+            {
+              "from_epoch": 1765195200,
+              "to_epoch_exclusive": 1765216800
+            },
+            {
+              "from_epoch": 1765238400,
+              "to_epoch_exclusive": 1765260000
+            },
+            {
+              "from_epoch": 1765260000,
+              "to_epoch_exclusive": 1765281600
+            },
+            {
+              "from_epoch": 1765281600,
+              "to_epoch_exclusive": 1765303200
+            },
+            {
+              "from_epoch": 1765303200,
+              "to_epoch_exclusive": 1765324800
+            },
+            {
+              "from_epoch": 1765324800,
+              "to_epoch_exclusive": 1765346400
+            },
+            {
+              "from_epoch": 1765368000,
+              "to_epoch_exclusive": 1765389600
+            },
+            {
+              "from_epoch": 1765389600,
+              "to_epoch_exclusive": 1765411200
+            },
+            {
+              "from_epoch": 1765411200,
+              "to_epoch_exclusive": 1765432800
+            },
+            {
+              "from_epoch": 1765432800,
+              "to_epoch_exclusive": 1765454400
+            },
+            {
+              "from_epoch": 1765648800,
+              "to_epoch_exclusive": 1765670400
+            },
+            {
+              "from_epoch": 1765670400,
+              "to_epoch_exclusive": 1765692000
+            },
+            {
+              "from_epoch": 1765713600,
+              "to_epoch_exclusive": 1765735200
+            },
+            {
+              "from_epoch": 1765735200,
+              "to_epoch_exclusive": 1765756800
+            },
+            {
+              "from_epoch": 1765800000,
+              "to_epoch_exclusive": 1765821600
+            },
+            {
+              "from_epoch": 1765821600,
+              "to_epoch_exclusive": 1765843200
+            },
+            {
+              "from_epoch": 1765886400,
+              "to_epoch_exclusive": 1765908000
+            },
+            {
+              "from_epoch": 1765908000,
+              "to_epoch_exclusive": 1765929600
+            },
+            {
+              "from_epoch": 1766059200,
+              "to_epoch_exclusive": 1766080800
+            },
+            {
+              "from_epoch": 1766080800,
+              "to_epoch_exclusive": 1766102400
+            },
+            {
+              "from_epoch": 1766188800,
+              "to_epoch_exclusive": 1766210400
+            },
+            {
+              "from_epoch": 1766210400,
+              "to_epoch_exclusive": 1766232000
+            },
+            {
+              "from_epoch": 1766232000,
+              "to_epoch_exclusive": 1766253600
+            },
+            {
+              "from_epoch": 1766253600,
+              "to_epoch_exclusive": 1766275200
+            },
+            {
+              "from_epoch": 1766404800,
+              "to_epoch_exclusive": 1766426400
+            },
+            {
+              "from_epoch": 1766426400,
+              "to_epoch_exclusive": 1766448000
+            },
+            {
+              "from_epoch": 1766534400,
+              "to_epoch_exclusive": 1766556000
+            },
+            {
+              "from_epoch": 1766556000,
+              "to_epoch_exclusive": 1766577600
+            },
+            {
+              "from_epoch": 1766620800,
+              "to_epoch_exclusive": 1766642400
+            },
+            {
+              "from_epoch": 1766642400,
+              "to_epoch_exclusive": 1766664000
+            },
+            {
+              "from_epoch": 1766707200,
+              "to_epoch_exclusive": 1766728800
+            },
+            {
+              "from_epoch": 1766728800,
+              "to_epoch_exclusive": 1766750400
+            },
+            {
+              "from_epoch": 1766750400,
+              "to_epoch_exclusive": 1766772000
+            },
+            {
+              "from_epoch": 1766772000,
+              "to_epoch_exclusive": 1766793600
+            },
+            {
+              "from_epoch": 1766836800,
+              "to_epoch_exclusive": 1766858400
+            },
+            {
+              "from_epoch": 1766858400,
+              "to_epoch_exclusive": 1766880000
+            },
+            {
+              "from_epoch": 1766880000,
+              "to_epoch_exclusive": 1766901600
+            },
+            {
+              "from_epoch": 1766901600,
+              "to_epoch_exclusive": 1766923200
+            },
+            {
+              "from_epoch": 1766923200,
+              "to_epoch_exclusive": 1766944800
+            },
+            {
+              "from_epoch": 1766944800,
+              "to_epoch_exclusive": 1766966400
+            },
+            {
+              "from_epoch": 1767009600,
+              "to_epoch_exclusive": 1767031200
+            },
+            {
+              "from_epoch": 1767031200,
+              "to_epoch_exclusive": 1767052800
+            },
+            {
+              "from_epoch": 1767096000,
+              "to_epoch_exclusive": 1767117600
+            },
+            {
+              "from_epoch": 1767117600,
+              "to_epoch_exclusive": 1767139200
+            },
+            {
+              "from_epoch": 1767139200,
+              "to_epoch_exclusive": 1767160800
+            },
+            {
+              "from_epoch": 1767160800,
+              "to_epoch_exclusive": 1767182400
+            },
+            {
+              "from_epoch": 1767182400,
+              "to_epoch_exclusive": 1767204000
+            },
+            {
+              "from_epoch": 1767204000,
+              "to_epoch_exclusive": 1767225600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "2026-12-03-153459-dndnext-february-narrow",
+      "result_ref": "agent-work/research/runs/2026-12-03-153459-dndnext-february-narrow.json",
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-153459-dndnext-february-narrow-coverage.json",
+      "sha": "980f611282f8f7e2e55c3be02da3c6d776b93890",
+      "cell_changes": [
+        {
+          "community": "dndnext",
+          "month_utc": "2026-02",
+          "kind": "posts",
+          "before": "partially_enumerated",
+          "after": "partially_enumerated",
+          "records": 756,
+          "new_ids": 0,
+          "open_epochs": [
+            {
+              "from_epoch": 1769914800,
+              "to_epoch_exclusive": 1769925600
+            },
+            {
+              "from_epoch": 1769931000,
+              "to_epoch_exclusive": 1769936400
+            },
+            {
+              "from_epoch": 1769968800,
+              "to_epoch_exclusive": 1769979600
+            },
+            {
+              "from_epoch": 1769979600,
+              "to_epoch_exclusive": 1769990400
+            },
+            {
+              "from_epoch": 1769990400,
+              "to_epoch_exclusive": 1769995800
+            },
+            {
+              "from_epoch": 1769995800,
+              "to_epoch_exclusive": 1770001200
+            },
+            {
+              "from_epoch": 1770195600,
+              "to_epoch_exclusive": 1770206400
+            },
+            {
+              "from_epoch": 1770217200,
+              "to_epoch_exclusive": 1770222600
+            },
+            {
+              "from_epoch": 1771912800,
+              "to_epoch_exclusive": 1771923600
+            },
+            {
+              "from_epoch": 1771923600,
+              "to_epoch_exclusive": 1771934400
+            },
+            {
+              "from_epoch": 1771939800,
+              "to_epoch_exclusive": 1771945200
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "period_utc": "[2025-12-01, 2026-12-01)",
+    "communities": 37,
+    "total_cells": 888,
+    "covered_before": 722,
+    "covered_after": 728,
+    "added_covered_cells": [
+      [
+        "DMAcademy",
+        "2025-12",
+        "posts",
+        1327
+      ],
+      [
+        "DungeonMasters",
+        "2026-04",
+        "posts",
+        495
+      ],
+      [
+        "FoundryVTT",
+        "2026-02",
+        "posts",
+        486
+      ],
+      [
+        "FoundryVTT",
+        "2026-04",
+        "posts",
+        473
+      ],
+      [
+        "FoundryVTT",
+        "2026-05",
+        "posts",
+        521
+      ],
+      [
+        "Roll20",
+        "2026-05",
+        "posts",
+        182
+      ]
+    ],
+    "unclosed_cells": 160,
+    "annual_unclosed": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "dndnext",
+      "DungeonMasters",
+      "FoundryVTT",
+      "onednd",
+      "Roll20",
+      "DnD"
+    ],
+    "new_archive_ids": 13199,
+    "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-153459-dndnext-february-narrow.json",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "limit": "Archive ID enumeration may include inaccessible or removed text. Targeted reads and missing ranges are not marked whole-cell coverage."
+  },
+  "rank": {
+    "annual_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-153459-dungeonmasters-december-comments-annual.csv",
+    "monthly_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-153459-dungeonmasters-december-comments-monthly.csv",
+    "rollup_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-153459-dungeonmasters-december-comments-summary.json",
+    "counts": {
+      "annual_before": 215,
+      "annual_confirmed": 216,
+      "annual_conditional": 224,
+      "annual_delta": 1,
+      "november_confirmed": 19,
+      "november_conditional": 20,
+      "annual_tools": 65,
+      "registry_plus_owner_rows": 307,
+      "rows_added": 1,
+      "tool_changes": [
+        [
+          "worldographer",
+          "Worldographer",
+          30,
+          1,
+          1
+        ]
+      ]
+    },
+    "annual_before_launch": 212,
+    "annual_added_this_run": 4,
+    "hexCrawl": {
+      "tool_id": "hexcrawl-ru",
+      "tool": "HexCrawl.ru",
+      "unique_author_tool_pairs": "1",
+      "rank_min": "31",
+      "rank_max": "65",
+      "coverage_status": "confirmed_minimum",
+      "brand_search_queries": "hexcrawl.ru | app.hexcrawl.ru | HexCrawl ru",
+      "search_year_volume_or_index": "",
+      "search_rank": "",
+      "reddit_rank_comparable": "",
+      "mean_reddit_search_rank": "",
+      "search_source": "Google Trends via Supermetrics",
+      "search_status": "insufficient_trends_data",
+      "search_period_start": "2025-12-01",
+      "search_period_end": "2026-11-30",
+      "search_geo": "worldwide",
+      "search_channel": "google_web",
+      "search_query_applied": "\"hexcrawl.ru\" + \"app.hexcrawl.ru\" + \"HexCrawl ru\"",
+      "search_batch": "",
+      "search_batch_interest": "",
+      "search_scale_factor": ""
+    },
+    "worldographer": {
+      "tool_id": "worldographer",
+      "tool": "Worldographer",
+      "unique_author_tool_pairs": "30",
+      "rank_min": "1",
+      "rank_max": "1",
+      "coverage_status": "confirmed_minimum",
+      "brand_search_queries": "Worldographer",
+      "search_year_volume_or_index": "0.3083",
+      "search_rank": "44",
+      "reddit_rank_comparable": "1",
+      "mean_reddit_search_rank": "22.5",
+      "search_source": "Google Trends via Supermetrics",
+      "search_status": "comparable",
+      "search_period_start": "2025-12-01",
+      "search_period_end": "2026-11-30",
+      "search_geo": "worldwide",
+      "search_channel": "google_web",
+      "search_query_applied": "Worldographer",
+      "search_batch": "ten",
+      "search_batch_interest": "0.3083",
+      "search_scale_factor": "1"
+    },
+    "google_trends_preservation_check": {
+      "fields": [
+        "search_year_volume_or_index",
+        "search_rank",
+        "search_source",
+        "search_status",
+        "search_period_start",
+        "search_period_end",
+        "search_geo",
+        "search_channel",
+        "search_query_applied",
+        "search_batch",
+        "search_batch_interest",
+        "search_scale_factor"
+      ],
+      "existing_differences": []
+    },
+    "prior_pilot_evidence_preserved": [
+      {
+        "author": "ggarulli",
+        "tool_id": "perilous-shores",
+        "source_id": "1pd7biv",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      },
+      {
+        "author": "ggarulli",
+        "tool_id": "owlbear-rodeo",
+        "source_id": "1pd7biv",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      },
+      {
+        "author": "professor_grimm",
+        "tool_id": "owlbear-rodeo",
+        "source_id": "ns4k6n2",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-owlbearrodeo-132812-december-recovery.json"
+      }
+    ]
+  },
+  "competitors": {
+    "registry_rows": 306,
+    "new_confirmed": 1,
+    "remaining_to_200": 0,
+    "segmentation_rows": 306,
+    "validation_ref": "agent-work/research/competitors/segmentation-2026-12-03-coverage.json",
+    "registry_blob_sha": "82ca93d9b7e8f03e4d00b5fa7c438146ac78fc62",
+    "segmentation_blob_sha": "ee8b57c02a2087d1f354c8844b1a15fee0a26bdb"
+  },
+  "r_dnd_cursor_preserved": true,
+  "needs_owner_action": false,
+  "next": "Продолжить r/Roll20 × июнь 2026 × posts (пять сохранённых интервалов) и r/FoundryVTT × март 2026 × posts по данным exact_open. Для более объёмного r/DungeonMasters × декабрь 2025 × comments сохранена последняя сверка 5 385 ID и точные разрывы. Возобновить исторические месяцы остальных сообществ по матрице. Ноябрьское подтверждённое покрытие переиспользовать. Курсор r/DnD использовать после доступных окон либо при появлении рабочего источника.",
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-153459-dungeonmasters-april.json",
+    "agent-work/research/runs/2026-12-03-153459-foundryvtt-february.json",
+    "agent-work/research/runs/2026-12-03-153459-dungeonmasters-summer-autumn.json",
+    "agent-work/research/runs/2026-12-03-153459-foundryvtt-march.json",
+    "agent-work/research/runs/2026-12-03-153459-onednd-january-summer.json",
+    "agent-work/research/runs/2026-12-03-153459-dmacademy-dec-jan.json",
+    "agent-work/research/runs/2026-12-03-153459-roll20-winter-spring-comments.json",
+    "agent-work/research/runs/2026-12-03-153459-dndnext-february-march.json",
+    "agent-work/research/runs/2026-12-03-153459-roll20-may-october-posts.json",
+    "agent-work/research/runs/2026-12-03-153459-dungeonmasters-april-october.json",
+    "agent-work/research/runs/2026-12-03-153459-foundryvtt-april-may.json",
+    "agent-work/research/runs/2026-12-03-153459-augur-scifi-segmentation.json",
+    "agent-work/research/runs/2026-12-03-153459-dungeonmasters-december-comments.json",
+    "agent-work/research/runs/2026-12-03-153459-onednd-summer-recovery.json",
+    "agent-work/research/runs/2026-12-03-153459-dndnext-march-recovery.json",
+    "agent-work/research/runs/2026-12-03-153459-imaginarymaps-december-recovery.json",
+    "agent-work/research/runs/2026-12-03-153459-roll20-archive-alternative.json",
+    "agent-work/research/runs/2026-12-03-153459-dungeonmasters-december-corrected.json",
+    "agent-work/research/runs/2026-12-03-153459-dndnext-february-narrow.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-153459-dndnext-february-narrow.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-153459-dungeonmasters-december-comments-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-153459-dungeonmasters-december-comments-monthly.csv",
+    "agent-work/research/competitors/segmentation-2026-12-03-coverage.json"
+  ]
+}

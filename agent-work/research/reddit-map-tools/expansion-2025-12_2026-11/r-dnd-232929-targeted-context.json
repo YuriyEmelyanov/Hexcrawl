@@ -1,0 +1,390 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-reddit-dnd-archive-context-232929",
+  "subreddit": "DnD",
+  "method": "Тематический и реестровый проход по девяти деревьям и четырём запросам по авторам, проверка родительской ветки, карты и первоисточника продукта.",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "sources": {
+    "author-Degenerate-9000": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "params": {
+        "author": "Degenerate-9000",
+        "subreddit": "DnD",
+        "after": "2025-11-30T23:59:59Z",
+        "before": "2026-12-01",
+        "body": "hex OR map OR Wonderdraft OR Hex Kit OR Inkarnate",
+        "limit": 60
+      },
+      "ids": [
+        "nyf37bk",
+        "nyf2m6m"
+      ],
+      "more_nodes": 0
+    },
+    "author-ProtonPirate": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "params": {
+        "author": "ProtonPirate",
+        "subreddit": "DnD",
+        "after": "2025-11-30T23:59:59Z",
+        "before": "2026-12-01",
+        "body": "hex OR map OR Wonderdraft OR Hex Kit OR Inkarnate",
+        "limit": 60
+      },
+      "ids": [
+        "ozsjszz"
+      ],
+      "more_nodes": 0
+    },
+    "author-SupRspi": {
+      "status": "422",
+      "error": "Timeout. Maybe slow down a bit",
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "params": {
+        "author": "SupRspi",
+        "subreddit": "DnD",
+        "after": "2025-11-30T23:59:59Z",
+        "before": "2026-12-01",
+        "body": "hex OR map OR Wonderdraft OR Hex Kit OR Inkarnate",
+        "limit": 60
+      },
+      "ids": [],
+      "more_nodes": 0
+    },
+    "author-sirchapolin": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/search",
+      "params": {
+        "author": "sirchapolin",
+        "subreddit": "DnD",
+        "after": "2025-11-30T23:59:59Z",
+        "before": "2026-12-01",
+        "body": "hex OR map OR Wonderdraft OR Hex Kit OR Inkarnate",
+        "limit": 60
+      },
+      "ids": [
+        "o1fh66l",
+        "nrx4wmc"
+      ],
+      "more_nodes": 0
+    },
+    "reddit-1q6weu6": {
+      "status": "403",
+      "error": null,
+      "source": "https://www.reddit.com/r/DnD/comments/1q6weu6.json",
+      "params": {
+        "limit": 30,
+        "raw_json": 1
+      },
+      "ids": [],
+      "more_nodes": 0
+    },
+    "reddit-1r7lp1v": {
+      "status": "403",
+      "error": null,
+      "source": "https://www.reddit.com/r/DnD/comments/1r7lp1v.json",
+      "params": {
+        "limit": 40,
+        "raw_json": 1
+      },
+      "ids": [],
+      "more_nodes": 0
+    },
+    "reddit-1v6ev5b": {
+      "status": "403",
+      "error": null,
+      "source": "https://www.reddit.com/r/DnD/comments/1v6ev5b.json",
+      "params": {
+        "limit": 50,
+        "raw_json": 1
+      },
+      "ids": [],
+      "more_nodes": 0
+    },
+    "release": {
+      "status": "404",
+      "error": "Not Found",
+      "source": "https://api.github.com/repos/ArthurHeitmann/arctic_shift/releases/tags/2026_11",
+      "params": {},
+      "ids": [],
+      "more_nodes": 0
+    },
+    "tree-1pc3mc9": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1pc3mc9",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "nruxy2i"
+      ],
+      "more_nodes": 0
+    },
+    "tree-1q2gkf2": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1q2gkf2",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "nxcvfc4",
+        "nxcxdei",
+        "nxcyigh",
+        "nxcwv7e",
+        "nxcxfhh",
+        "nxd1s0r",
+        "nxdj1u8",
+        "nxdpdjr"
+      ],
+      "more_nodes": 0
+    },
+    "tree-1q6weu6": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1q6weu6",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "nyaz46g",
+        "nyf2m6m",
+        "nyb128y",
+        "nyb17cs",
+        "nyf2a3e",
+        "nyb26jc",
+        "nyf37bk",
+        "nybm5yp",
+        "nyhangd",
+        "nyy1ujz",
+        "nz27xkt"
+      ],
+      "more_nodes": 0
+    },
+    "tree-1qjerzj": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1qjerzj",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "o0zjg49",
+        "o1223xi",
+        "o1ldjxm",
+        "o1mmaav",
+        "o1mr9wt",
+        "o1msdeo"
+      ],
+      "more_nodes": 0
+    },
+    "tree-1r7lp1v": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1r7lp1v",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "o5yauna",
+        "o5yj65y",
+        "o5yaxoa",
+        "o5yilxc",
+        "o5zpu0m",
+        "o652wcm",
+        "o65fgcm",
+        "o7lo6zq"
+      ],
+      "more_nodes": 0
+    },
+    "tree-1slxj9n": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1slxj9n",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "oga1hj7",
+        "ogblj35",
+        "ogcagtp",
+        "ogdit4t",
+        "ogdm4n5",
+        "oga1nud",
+        "ogb1vx7",
+        "oga2h7f",
+        "ogb4zji",
+        "oga4tjn",
+        "ogaxvyk",
+        "ogb1rwz",
+        "ogj03x2",
+        "oga5pqp",
+        "oga9jlu",
+        "oga63no",
+        "ogafdpr",
+        "oga69n9",
+        "oga7xdc",
+        "ogaa20o",
+        "ogaajt2",
+        "ogaf031",
+        "ogaftlh",
+        "ogai0pr",
+        "ogb8vlg",
+        "ogag754",
+        "ogai321",
+        "ogak11j",
+        "ogaka24",
+        "ogam67t",
+        "ogavzky",
+        "ogbxg7i",
+        "ogc007m",
+        "ogc9oy1",
+        "ogc9tk4",
+        "ogcfx9z",
+        "ogcjfhe",
+        "ogdb42z",
+        "ogep84o"
+      ],
+      "more_nodes": 0
+    },
+    "tree-1v6ev5b": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1v6ev5b",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "ozqkn07",
+        "ozqpmrr",
+        "ozrgom2",
+        "ozsik7t",
+        "ozyznvl",
+        "ozuxws3",
+        "ozvc0az",
+        "p031kd7",
+        "ozrxxit",
+        "ozsjszz",
+        "ozs42kv",
+        "ozt8h3z",
+        "oztbgeu",
+        "oztiyhm",
+        "ozubq53",
+        "ozuswh4",
+        "ozv2648",
+        "ozvaayi",
+        "ozvcgd7",
+        "ozxp5ys",
+        "ozwh34a",
+        "ozxqapl",
+        "ozyswr2"
+      ],
+      "more_nodes": 0
+    },
+    "tree-1vq32b3": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1vq32b3",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "p42b207",
+        "p42c24k",
+        "p42plfp",
+        "p42xdxx",
+        "p4352hi",
+        "p47p5ts",
+        "p4e3hkv",
+        "p4fhqh0"
+      ],
+      "more_nodes": 0
+    },
+    "tree-1xdkqpr": {
+      "status": "200",
+      "error": null,
+      "source": "https://arctic-shift.photon-reddit.com/api/comments/tree",
+      "params": {
+        "link_id": "1xdkqpr",
+        "limit": 100,
+        "start_breadth": 30,
+        "start_depth": 10
+      },
+      "ids": [
+        "19rjll83ujao3",
+        "19rjln10tserp",
+        "19rjnhzefzq9u",
+        "19rjnmj7pisow",
+        "19rjp441g62mb",
+        "19rjln24unu80",
+        "19rjma57bqrwh",
+        "19rjn5emmbjr9",
+        "19rjnch711jnk",
+        "19rjr1g0rcpfn",
+        "19rjzmvrzx1vk",
+        "19rk6rfva0m9s",
+        "19rld6xabwurk",
+        "19rjnphhk94g0",
+        "19rjnx4s1ecap",
+        "19rjohl3d52v5",
+        "19rjoxagkamyq",
+        "19rjnxd4y5zut",
+        "19rjo8jvusloh",
+        "19rjrld5r5nt1",
+        "19rkz4c7axd4x"
+      ],
+      "more_nodes": 0
+    }
+  },
+  "reviewed_comments": {
+    "DnD|comments": {
+      "rows": 127,
+      "theme": 18,
+      "registry": 4,
+      "both": 0,
+      "owner": 0,
+      "retained": 22
+    }
+  },
+  "dispositions_by_thread": {
+    "1r7lp1v": "Получено 8 ответов. Автор описывает будущий способ исследования; приложение не названо. Вопрос о приложении остался без ответа в доступном дереве.",
+    "1v6ev5b": "Получено 23 ответа. Автор делится PDF и схемой совмещения пяти регионов; редактор не указан.",
+    "1q6weu6": "Получено 11 ответов. Автор подтвердил вариант печати; распределение Wonderdraft и Dungeondraft между гексовой и боевыми картами не прояснилось."
+  },
+  "limits": "Прямое чтение JSON Reddit в трёх пробах вернуло 403. Деревья подтверждены архивом, тематическая выборка не подтверждает полноту годового листинга."
+}

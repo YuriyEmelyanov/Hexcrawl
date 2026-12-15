@@ -1,0 +1,25 @@
+{
+  "task_id": "HX-BL-079",
+  "stage": "analyst_reserve",
+  "source_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
+  "draft_commit": "c2ca7f8f34e23acafbf3fea7df5f689b7d92bf7c",
+  "reserve_revision": "R8",
+  "accepted_map_route_evidence": "agent-work/evidence/HX-BL-081/20261204T172649Z-reviewer-HX-BL-081/verification.json",
+  "accepted_map_route": [
+    "0,1",
+    "1,1",
+    "1,0"
+  ],
+  "scope": "Explicitly distinguish confirmed turn from the later room revisions, player playback frames and post-reconnect snapshot. Existing CHAT-R01–06 and retention requirements apply.",
+  "new_acceptance": [
+    "CHAT-AC06A",
+    "CHAT-AC06B"
+  ],
+  "source_paths": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c38c65d01d80b2399f0fc2c373e266dc1ec7c474/scripts/vtt-preview/room.mjs#L90-L101",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/blob/c38c65d01d80b2399f0fc2c373e266dc1ec7c474/scripts/vtt-preview/room-model.mjs#L637-L653"
+  ],
+  "product_validation": "The map route was verified on PR 533. Chat transport and application are not yet available.",
+  "score": "L1 score-neutral; L2 unknown"
+}

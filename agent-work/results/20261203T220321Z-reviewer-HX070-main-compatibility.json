@@ -1,0 +1,113 @@
+{
+  "task_id": "HX-BL-070",
+  "linked_task_id": "HX-BL-071",
+  "pr": 529,
+  "included_dependency_pr": 530,
+  "current_main_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "combined_sha": "ce87d8571976047ec64d210436e52ba8b4f50493",
+  "common_base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "github_mergeable": false,
+  "github_mergeable_state": "dirty",
+  "checked_at": "2026-12-03T22:10:20Z",
+  "method": "Four common files from the two GitHub tree comparisons. All three blobs validated against GitHub Git trees before running read-only git merge-file --diff3. This verifies text conflicts, not the behavior of an integrated package.",
+  "files": [
+    {
+      "path": "docs/region-generation.md",
+      "blobs": [
+        "2bdc735a7a2228bd9f57dc1390807a2225f20dfc",
+        "9e245f8db94e2cab8446147b07e5a86002aa9da3",
+        "58c548902b9df1446266911d10bf758741dd52cd"
+      ],
+      "exit_code": 0,
+      "conflict_hunks": 0,
+      "contexts": []
+    },
+    {
+      "path": "src/App.tsx",
+      "blobs": [
+        "794764817a8c1fee3b62467c7c29761204d97235",
+        "7ebfd4d465345d6a0fc509fedc62022a4051c8c2",
+        "fde3d76703bd62b7c474b005015f897b2c6c9b6f"
+      ],
+      "exit_code": 2,
+      "conflict_hunks": 2,
+      "contexts": [
+        "function rollTractTargetSize(rng: RandomStreams = fallbackRandomStreams): number {",
+        "const options = buildGenerationOptions();"
+      ]
+    },
+    {
+      "path": "test/helpers/generation-harness.mjs",
+      "blobs": [
+        "9ed8bfc6f67512b9555d6f21396417ab0a697f06",
+        "05d5e5fb6ac2875f9d92cbaaa5d3390a5c241dd3",
+        "d6f3a4ab7d455ef6cb132b712fa8d6e3c0248f66"
+      ],
+      "exit_code": 1,
+      "conflict_hunks": 1,
+      "contexts": [
+        "const instrumented = prefix + `return {"
+      ]
+    },
+    {
+      "path": "test/saveSafety.test.mjs",
+      "blobs": [
+        "637f0a76ca4f67065570f63990675c8bf02f1718",
+        "d1a373fe6fdec37d5f61ba78b321ea6029203d60",
+        "c530d6de2f7036b2a299c64fa5eed87deee9aa98"
+      ],
+      "exit_code": 0,
+      "conflict_hunks": 0,
+      "contexts": []
+    }
+  ],
+  "confirmed_conflicts": [
+    {
+      "file": "src/App.tsx",
+      "hunks": 2,
+      "scope": "Coastal growth and inland region generator, plus the interactive coastal commit/reroll path."
+    },
+    {
+      "file": "test/helpers/generation-harness.mjs",
+      "hunks": 1,
+      "scope": "Exports of coastal and Classic generation functions for regression checks."
+    }
+  ],
+  "technical_acceptance_preserved_for_exact_sha": true,
+  "public_release_dependency": "Integrate the combined branch against current main in an isolated branch, preserve released PR531 behavior, then independently check exact integrated SHA and follow the private acceptance and explicit release gates.",
+  "regression_acceptance": [
+    "Coastal region growth and island creation from published PR 531",
+    "Classic generator parity and deterministic RNG from PR 529/530",
+    "Last coastal land deletion without confirmation and exact Undo/Redo",
+    "Classic export/import, legacy maps, VTT editor and guest view"
+  ],
+  "existing_private_handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json",
+  "published": false,
+  "run_id": "20261203T220321Z-reviewer-HX070-main-compatibility",
+  "role": "reviewer",
+  "status": "post_release_merge_conflicts_confirmed",
+  "result_ref": "agent-work/results/20261203T220321Z-reviewer-HX070-main-compatibility.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-03-PR529-main-33200307-conflicts.json",
+  "completed_at": "2026-12-03T22:10:20Z",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T22:08:15Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T22:10:20Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next": {
+    "task_id": "HX-BL-070",
+    "role": "owner",
+    "step": "Выбрать приватный адрес для личной приёмки совмещённой сборки ce87d85. После выделения адреса программист выкладывает на него точную сборку и проверяет её, сохраняя действующий публичный сайт.",
+    "handoff_ref": "agent-work/handoffs/20261203T203704Z-reviewer-HX071-ce87d85-combined-private-site.json"
+  }
+}

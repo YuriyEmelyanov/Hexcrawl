@@ -1,0 +1,602 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-coverage-inventory-093901",
+  "status": "remaining_coverage_inventory",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "as_of": "2026-12-02T09:40:35Z",
+  "base_sha": "1f7a683115bac110a64042093639a043730c05c3",
+  "source_pins": {
+    "queue_checkpoint_blob": "395824539033d49f241506dee9f75b5332c83fd6",
+    "queue_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/community-queue.csv",
+    "queue_blob": "485212e49da673933a3845f1ab012293fb5e048d",
+    "dnd_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
+    "dnd_blob": "61f99ea45133e759d8664e9b260a247733eb53c4",
+    "baseline_ref": "agent-work/research/reddit-map-tools/coverage.json",
+    "baseline_blob": "e94dc0e920e490eb8322c5fdeafd8831a2e4b294"
+  },
+  "groups": {
+    "already_processed": 18,
+    "dnd_partial": 1,
+    "staged_in_order": 3,
+    "remaining_archive_pass": 15
+  },
+  "findings": {
+    "communities_waiting": 19,
+    "priority_subreddits_november_archive": [
+      {
+        "subreddit": "osr",
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-coverage.json",
+        "coverage_blob": "19ab2dc2b905c4468ab2d92fdcdc2b61841b9200",
+        "post_rows": 538,
+        "comment_rows": 6586,
+        "open_november_intervals": 0,
+        "known_historical_counter_residual_dates": []
+      },
+      {
+        "subreddit": "MythicBastionland",
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-coverage.json",
+        "coverage_blob": "f4b0355d3c11b8bd21eaaf414b8e0ff13dd9ef04",
+        "post_rows": 34,
+        "comment_rows": 222,
+        "open_november_intervals": 0,
+        "known_historical_counter_residual_dates": []
+      },
+      {
+        "subreddit": "rpg",
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-rpg-november-2026-083232-coverage.json",
+        "coverage_blob": "95879c03cd29f82dfe39b5e60e7f4ae0065be4f3",
+        "post_rows": 794,
+        "comment_rows": 23304,
+        "open_november_intervals": 0,
+        "known_historical_counter_residual_dates": [
+          "2026-04-21",
+          "2026-05-11"
+        ]
+      },
+      {
+        "subreddit": "mapmaking",
+        "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-coverage.json",
+        "coverage_blob": "e533ee320acb3c9ed8b6b644f1708d667d4c162d",
+        "post_rows": 413,
+        "comment_rows": 2275,
+        "open_november_intervals": 0,
+        "known_historical_counter_residual_dates": [
+          "2026-04-21",
+          "2026-09-25"
+        ]
+      }
+    ],
+    "known_dnd_open_comment_windows": 115,
+    "days_with_archive_counter_differences_historical_baseline": [
+      "mapmaking/comments/2026-04-21",
+      "rpg/comments/2026-04-21",
+      "mapmaking/comments/2026-09-25"
+    ],
+    "known_missing_body_historical_baseline": {
+      "id": "ol4e2sz",
+      "subreddit": "rpg",
+      "kind": "comments",
+      "month_utc": "2026-05",
+      "utc_day": "2026-05-11",
+      "lower_bound_utc": "2026-05-11T01:44:36Z",
+      "upper_bound_utc": "2026-05-11T13:00:07Z",
+      "identified_by": "parent_id of reply in same thread, bounded by thread creation and reply",
+      "child_id": "ol6708x",
+      "thread_id": "1t9pc58",
+      "source_child": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ol6708x",
+      "source_thread": "https://arctic-shift.photon-reddit.com/api/posts/ids?ids=1t9pc58",
+      "direct_lookup": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ol4e2sz",
+      "direct_lookup_count": 0,
+      "permalink": "https://www.reddit.com/r/rpg/comments/1t9pc58/_/ol4e2sz/",
+      "author": null,
+      "body": null,
+      "ranked": false,
+      "decision": "needs_review"
+    },
+    "rechecked_missing_body_access": {
+      "status": "unavailable",
+      "operation": "curl Arctic Shift /api/comments/ids",
+      "observed_error": "curl: (28) Connection timed out after 5002 milliseconds",
+      "source_url": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ol4e2sz"
+    }
+  },
+  "dnd_months": [
+    {
+      "month": "2025-12",
+      "active_status": "available_archive_closed",
+      "comments": 128718,
+      "open_comments": 0,
+      "posts": 6859,
+      "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-072859-december-comment-manifest.json"
+    },
+    {
+      "month": "2026-01",
+      "active_status": "archive_partial",
+      "comments": 58537,
+      "posts": 7850,
+      "open_comments": 63,
+      "first_open": {
+        "kind": "comments",
+        "status": "partial",
+        "window_start": "2026-01-15T18:00:00Z",
+        "window_end_exclusive": "2026-01-16T00:00:00Z",
+        "start_inclusive": "2026-01-15T22:20:09Z",
+        "end_exclusive": "2026-01-15T23:26:37Z",
+        "resume_after_utc": "2026-01-15T22:20:08Z",
+        "forward_overlap_ids": [
+          "nzt92f8"
+        ],
+        "reverse_overlap_ids": [
+          "nztm1zq"
+        ]
+      }
+    },
+    {
+      "month": "2026-02",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-03",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-04",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-05",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-06",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-07",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-08",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-09",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-10",
+      "active_status": "full_archive_coverage_not_established_in_current_checkpoint",
+      "comments": null,
+      "open_comments": null,
+      "posts": null
+    },
+    {
+      "month": "2026-11",
+      "active_status": "archive_partial",
+      "posts": 4091,
+      "comments": 82918,
+      "open_comments": 52,
+      "first_open": {
+        "start_inclusive": "2026-11-03T22:49:22Z",
+        "end_exclusive": "2026-11-03T22:54:22Z",
+        "window_start": "2026-11-03T18:00:00Z",
+        "window_end_exclusive": "2026-11-04T00:00:00Z",
+        "kind": "comments",
+        "resume_after_utc": "2026-11-03T22:49:21Z",
+        "resume_overlap_ids": [
+          "19s3ljskzb5ur"
+        ],
+        "reverse_overlap_ids": [
+          "19s3lrshszmzp"
+        ],
+        "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-043153-november-comment-patch-manifest.json",
+        "forward_overlap_ids": [
+          "19s3ljskzb5ur"
+        ]
+      }
+    }
+  ],
+  "queue": [
+    {
+      "priority": 1,
+      "subreddit": "osr",
+      "stage": "already_processed",
+      "checkpoint_status": "november_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-osr-november-2026-072931-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 2,
+      "subreddit": "MythicBastionland",
+      "stage": "already_processed",
+      "checkpoint_status": "november_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-mythicbastionland-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mythicbastionland-november-2026-072931-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 3,
+      "subreddit": "rpg",
+      "stage": "already_processed",
+      "checkpoint_status": "november_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-rpg-november-2026-083232-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 4,
+      "subreddit": "mapmaking",
+      "stage": "already_processed",
+      "checkpoint_status": "november_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 5,
+      "subreddit": "Solo_Roleplaying",
+      "stage": "already_processed",
+      "checkpoint_status": "november_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-solo_roleplaying-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-solo_roleplaying-november-2026-093156-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 6,
+      "subreddit": "shadowdark",
+      "stage": "already_processed",
+      "checkpoint_status": "november_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-shadowdark-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-shadowdark-november-2026-093156-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 7,
+      "subreddit": "inkarnate",
+      "stage": "already_processed",
+      "checkpoint_status": "november_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-inkarnate-year-223042.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-inkarnate-november-2026-093156-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 8,
+      "subreddit": "Pathfinder2e",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-comment-windows-062645.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder2e-103444-coverage.json",
+      "prior_period_available_archive_partial": true,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 9,
+      "subreddit": "dungeondraft",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dungeondraft-year-212827.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeondraft-123142-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 10,
+      "subreddit": "wonderdraft",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wonderdraft-year-212827.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wonderdraft-123142-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 11,
+      "subreddit": "FantasyMapGenerator",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymapgenerator-year-223042.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymapgenerator-123142-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 12,
+      "subreddit": "Mausritter",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-mausritter-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mausritter-133028-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 13,
+      "subreddit": "Dolmentown",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-dolmentown-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dolmentown-133028-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 14,
+      "subreddit": "Pathfinder_RPG",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder_rpg-comment-windows-053109.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pathfinder_rpg-133028-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 15,
+      "subreddit": "crowsrpg",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-crowsrpg-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-crowsrpg-143150-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 16,
+      "subreddit": "FantasyMaps",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-fantasymaps-year-223042.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymaps-143150-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 17,
+      "subreddit": "PirateBorg",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pirateborg-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-pirateborg-143150-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 18,
+      "subreddit": "WWN",
+      "stage": "already_processed",
+      "checkpoint_status": "annual_archive_screened",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-wwn-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wwn-152903-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": true
+    },
+    {
+      "priority": 19,
+      "subreddit": "DnD",
+      "stage": "dnd_partial",
+      "checkpoint_status": "november_posts_complete_comments_partial",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-coverage.json",
+      "prior_period_available_archive_partial": true,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 20,
+      "subreddit": "ForbiddenLands",
+      "stage": "staged_in_order",
+      "checkpoint_status": "available_year_archive_reviewed_staged_in_queue",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-forbiddenlands-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 21,
+      "subreddit": "HexCrawl",
+      "stage": "staged_in_order",
+      "checkpoint_status": "available_year_archive_reviewed_staged_in_queue",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-hexcrawl-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-hexcrawl-193410-staged.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 22,
+      "subreddit": "OSE",
+      "stage": "staged_in_order",
+      "checkpoint_status": "available_year_archive_reviewed_staged_in_queue",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-ose-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-ose-193410-staged.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 23,
+      "subreddit": "worldbuilding",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldbuilding-year-003151.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json",
+      "prior_period_available_archive_partial": true,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 24,
+      "subreddit": "hexroll",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/profile-communities-probe.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 25,
+      "subreddit": "KnaveRPG",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-knaverpg-coverage.json",
+      "prepared_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/november-085233-targeted-coverage.json",
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 26,
+      "subreddit": "legendkeeper",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-legendkeeper-year-212827.json",
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 27,
+      "subreddit": "WorldAnvil",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-worldanvil-year-212827.json",
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 28,
+      "subreddit": "imaginarymaps",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-imaginarymaps-year-003151.json",
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": true,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 29,
+      "subreddit": "DMAcademy",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 30,
+      "subreddit": "DnDBehindTheScreen",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 31,
+      "subreddit": "dndnext",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 32,
+      "subreddit": "DungeonMasters",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 33,
+      "subreddit": "FantasyGrounds",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 34,
+      "subreddit": "FoundryVTT",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 35,
+      "subreddit": "onednd",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 36,
+      "subreddit": "OwlbearRodeo",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    },
+    {
+      "priority": 37,
+      "subreddit": "Roll20",
+      "stage": "remaining_archive_pass",
+      "checkpoint_status": "november_archive_pending",
+      "earlier_period_evidence_ref": null,
+      "prepared_ref": null,
+      "prior_period_available_archive_partial": false,
+      "included_by_current_queue": false
+    }
+  ],
+  "interpretation": "18 шагов очереди завершены в пределах доступных архивов. Три уже подготовленных сообщества входят в оставшиеся 19. 115 — только нанесённые на карту разрывы двух месяцев r/DnD; девять месяцев без подтверждённого сплошного охвата и другие сообщества могут добавить окна. Сравнение агрегатных счётчиков отдельно от подтверждённых интервалов.",
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Для r/DnD после закрытия известных окон сверить сплошной архив февраля–октября 2026 за 9 календарных месяцев. Точечные свидетельства этого периода уже есть. Для исторических остатков первых четырёх вернуться по конкретному ID или изменившемуся источнику."
+}

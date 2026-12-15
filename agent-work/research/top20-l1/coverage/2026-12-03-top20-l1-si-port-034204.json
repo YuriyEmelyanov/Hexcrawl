@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-port-034204",
+  "status": "completed_static_contract_verification",
+  "started_at": "2026-12-03T03:42:04.809Z",
+  "completed_at": "2026-12-03T03:43:11.750Z",
+  "game_id": "SI",
+  "operation_id": "SI-obs-03",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "selection": {
+    "chosen": "SI coastal port structured fields",
+    "why": "Следующий recorded frontier and a complete source operation with existing exact code evidence.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Unchanged timeout."
+      },
+      {
+        "task": "SI controller",
+        "not_chosen": "Completed and released immediately before this stage."
+      }
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 103 Build a Seaside Settlement; с. 164 Settlement Size; с. 168 Settlement Focus (Shore); с. 175 Settlement Name",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, PDF MUH051V200, июнь 2024, EN",
+    "locator": "с. 103, 164, 168, 175",
+    "trigger_or_user_action": "Выбрать берег A–B и поставить именованный стартовый порт с размером и занятием Shore.",
+    "inputs_and_units": {
+      "island": "ID острова",
+      "port_position": "сухопутный гекс A и береговая грань к морскому B",
+      "settlement_size": "категория из Settlement Size",
+      "shore_focus": "выбранное занятие Shore",
+      "name": "строка"
+    },
+    "constraints": [
+      "Не генерировать экономику/цены/торговые потоки.",
+      "Другие поселения могут быть внутри острова; берег обязателен именно для стартового порта.",
+      "Общий текст заметки не является структурными size/focus."
+    ],
+    "exact_output": "После save/reopen порт остаётся у выбранной грани A–B и хранит name/size/focus; внутренний C не получает объект.",
+    "acceptance": [
+      {
+        "given": "A граничит с морским B, C внутри; имя «Сигнал», size=Village, focus=Trade.",
+        "when": "Сохранить и открыть.",
+        "expected": "Порт на A–B с теми же name/size/focus; C пуст."
+      },
+      {
+        "given": "Выбран внутренний C без береговой грани.",
+        "when": "Подтвердить стартовый порт.",
+        "expected": "Операция отклонена; порт не создан автоматически в C или A."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "173–206, 240–265, 17329–17450",
+      "finding": "Поселения представлены типами capital/city/town/village; POI имеет устойчивый locator и authored name. Region.isCoastal — флаг региона, не выбранной береговой грани POI."
+    },
+    {
+      "ref": "src/manualPois.ts",
+      "sha": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "lines": "6–18, 39–70, 80–149",
+      "finding": "POI хранит type/name/tags и переносится по сухопутным гексам. Classic policy не требует примыкания поселения к морю; полей settlement size/focus нет."
+    },
+    {
+      "ref": "src/crowsSettlements.ts",
+      "sha": "bf12b51d39f57a508f1f2e5b3c488d1a9cd559fc",
+      "lines": "19–33, 59–83, 109–116",
+      "finding": "Crows-слой хранит home/prosperity/buildings и использует тип POI как категорию размера, но не хранит Sundered Isles shore_focus и не является общим портовым профилем."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "80, 88–121",
+      "finding": "Сериализация подтверждает authored name, POI kind и region.isCoastal; адресного shore edge, source size category и focus у POI нет."
+    }
+  ],
+  "verdict": {
+    "status": "partial",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "components": {
+      "addressed_name": "implemented",
+      "generic_settlement_kind_as_size": "partial",
+      "selected_shore_edge_constraint": "not_implemented",
+      "shore_focus": "not_implemented",
+      "save_reopen": "implemented_for_existing_name_and_kind"
+    },
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "reason": "Имя и общий тип поселения сохраняются, но конкретный берег не валидируется и занятие Shore не структурировано. Region.isCoastal слишком крупнозернист.",
+    "recheck_trigger": "Опубликованный SHA с portShoreEdge и source-aligned size/focus fields on stable POI locator."
+  },
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "launch_started_at": "2026-12-09T10:55:19.460129Z",
+  "launch_start_source": "recorded_current_run",
+  "first_self_recorded_utc": "2026-12-09T10:55:36Z",
+  "completed_at": "2026-12-09T11:06:30Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "ffe54f3d0872ff0bf0b989c5eb667575685bd539",
+  "dispatch_branch": "agent-operations",
+  "previous_launch_ref": "agent-work/results/20261209T095844Z-dispatch.json",
+  "remaining_at_close_ms": 2929460,
+  "stages": [
+    {
+      "task_id": "HX-BL-080",
+      "role": "business_analyst",
+      "stage": "Резерв аналитика · контроль первого входа в комнату Crows",
+      "status": "reserve_draft_revised",
+      "run_id": "20261209T110316Z-business_analyst-HX-BL-080",
+      "result_ref": "agent-work/results/20261209T110316Z-business_analyst-HX-BL-080.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-080/20261209T110316Z-business_analyst-HX-BL-080/analysis.json",
+      "draft_ref": "agent-work/specs/HX-BL-080-reserve-draft.md",
+      "draft_version": "R6",
+      "started_at": "2026-12-09T11:03:16Z",
+      "start_remaining_ms": 3123460,
+      "threshold_ms": 1200000,
+      "released_at": "2026-12-09T11:03:32Z"
+    },
+    {
+      "task_id": "HX-BL-086",
+      "role": "business_analyst",
+      "stage": "Резерв аналитика · повтор публикации результата таблицы после очистки буфера",
+      "status": "reserve_draft_revised",
+      "run_id": "20261209T110428Z-business_analyst-HX-BL-086",
+      "result_ref": "agent-work/results/20261209T110428Z-business_analyst-HX-BL-086.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-086/20261209T110428Z-business_analyst-HX-BL-086/analysis.json",
+      "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md",
+      "draft_version": "R10",
+      "started_at": "2026-12-09T11:04:28Z",
+      "start_remaining_ms": 3051460,
+      "threshold_ms": 1200000,
+      "released_at": "2026-12-09T11:04:42Z"
+    }
+  ],
+  "claims_released": [
+    "20261209T110316Z-business_analyst-HX-BL-080",
+    "20261209T110428Z-business_analyst-HX-BL-086"
+  ],
+  "next": {
+    "task_id": "HX-BL-079",
+    "pr": 540,
+    "status": "programmer_ownership_pending_result",
+    "role": "programmer",
+    "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "active_claim_ref": "agent-work/claims/20261209T090607Z-programmer-HX-BL-079.json",
+    "handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
+    "generation": 3685,
+    "last_heartbeat_at": "2026-12-09T09:06:07Z",
+    "next_step": "Получить результат или подтверждённую передачу HX-BL-079 F1.4/AC05. Независимо проверить новый точный SHA на доставку сообщения после возврата последней вкладки мастера и проверить эту ветку вместе с догрузкой новому игроку. v57 остаётся в личной приёмке.",
+    "release_authorized": false
+  },
+  "waiting": [
+    {
+      "task_id": "HX-BL-079",
+      "pr": 540,
+      "status": "programmer_ownership_pending_result",
+      "role": "programmer",
+      "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+      "active_claim_ref": "agent-work/claims/20261209T090607Z-programmer-HX-BL-079.json",
+      "handoff_ref": "agent-work/handoffs/20261209T090224Z-analyst-HX-BL-079-programmer.json",
+      "generation": 3685,
+      "last_heartbeat_at": "2026-12-09T09:06:07Z",
+      "next_step": "Получить результат или подтверждённую передачу HX-BL-079 F1.4/AC05. Независимо проверить новый точный SHA на доставку сообщения после возврата последней вкладки мастера и проверить эту ветку вместе с догрузкой новому игроку. v57 остаётся в личной приёмке.",
+      "release_authorized": false
+    }
+  ],
+  "stop_reason": "regular_work_owned_and_ready_reserve_slices_completed",
+  "open_pull_requests": [
+    {
+      "number": "VTT · Вкладки, история чата и расширенные броски",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/546",
+      "title": "VTT · Вкладки, история чата и расширенные броски"
+    },
+    {
+      "number": "HX-BL-079 · Чат, кубы и история перемещений по WebRTC",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
+      "title": "HX-BL-079 · Чат, кубы и история перемещений по WebRTC"
+    }
+  ],
+  "reserve_candidates_checked": [
+    {
+      "task_id": "HX-BL-057",
+      "reason": "Владелец снял согласование."
+    },
+    {
+      "task_id": "HX-BL-066",
+      "reason": "Для уточнения русел в R13 нужен профильный источник или результат проверки."
+    },
+    {
+      "task_id": "HX-BL-079",
+      "reason": "F1.4/AC05 закреплён за предыдущим запуском. Нового SHA, результата или передачи нет."
+    },
+    {
+      "task_id": "HX-BL-080",
+      "reason": "Первый вход и чат на v57 покрыты CROWS-RSV-AC21. Следующий сквозной прогон ждёт реализованных и согласованных контрактов маршрута и дорожного дня.",
+      "completed": "R6"
+    },
+    {
+      "task_id": "HX-BL-086",
+      "reason": "Повтор публикации по истечении окна транспорта покрыт REF-AC10. Следующие пункты требуют решений REF-Q05–Q06 или принятого контракта HX-BL-079.",
+      "completed": "R10"
+    },
+    {
+      "task_id": "HX-BL-087",
+      "reason": "R7 покрывает удаление связанной карточки. Следующий шаг зависит от готовности справочника и ответов STOCK-Q01–Q03."
+    },
+    {
+      "task_id": "HX-BL-088",
+      "reason": "Связь героя с NPC домашней деревни проверена по Playtest 3. Дальше нужны решения по составу листа и переносимым данным либо новый источник."
+    },
+    {
+      "task_id": "HX-BL-089",
+      "reason": "Повторное открытие состава и места покрыто. Остались ROSTER-Q01–Q04 и совместимость транспорта с утверждёнными запасами."
+    },
+    {
+      "task_id": "HX-BL-091",
+      "reason": "R6 покрывает переключение вкладок после предложения. Следующие пункты требуют принятого чата и решений ROUTE-Q01–Q02."
+    },
+    {
+      "task_id": "HX-BL-092",
+      "reason": "Темп, EN и дорожные поправки уже трассированы в R7. Дальше нужны DAY-Q01–Q02 о совместном применении и минимальной дальности."
+    },
+    {
+      "task_id": "HX-BL-093",
+      "reason": "Привязка открытия к существующему ID проверена по Playtest 3. Следующий шаг зависит от формата карточек справочника и доступа."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "reason": "R7 покрывает аудитории броска и последствия. Следующие пункты требуют решений SCENE-Q01–Q04 и принятого поведения доступа, места и чата."
+    },
+    {
+      "task_id": "HX-BL-095",
+      "reason": "Дорожные встречи и порог EN трассированы по Playtest 3. Нужны согласованные сцена, маршрут и совместное применение проверок."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "reason": "Условия и прерывание отдыха уже разобраны. Дальше нужны правила расхода запасов, состава группы и доступов к месту."
+    },
+    {
+      "task_id": "HX-BL-097",
+      "reason": "Три исхода сопротивления и восстановление в миазме разобраны. Дальше нужны согласованные механики отдыха и дорожного дня."
+    },
+    {
+      "task_id": "HX-BL-098",
+      "reason": "Перенос сцены и права при выдаче личной ссылки покрыты. Следующие пункты ждут LOCAL-Q01–Q04, доступов и журнала."
+    },
+    {
+      "task_id": "HX-BL-099",
+      "reason": "Время исследовательского хода и таймер разобраны по Playtest 3. Дальше нужны правила сцены и подтверждённые операции дорожного дня."
+    },
+    {
+      "task_id": "HX-BL-100",
+      "reason": "Срок эффекта при возврате часов покрыт. Дальше нужны MAG-Q01–Q04 и принятый контракт журнала."
+    },
+    {
+      "task_id": "HX-BL-101",
+      "reason": "Пауза и резерв боя описаны в R3. События раунда требуют BATTLE-Q01–Q03 и согласованных сцен и магии."
+    },
+    {
+      "task_id": "HX-BL-102",
+      "reason": "Замена героя при восстановлении описана в R3. Дальше нужны согласованные границы состава, вещей и правила развития."
+    },
+    {
+      "task_id": "HX-BL-103",
+      "reason": "Двадцатидневный цикл и очередь события описаны. Следующие пункты ждут решений по составу запасов и развитию героев или нового источника."
+    },
+    {
+      "task_id": "HX-BL-104",
+      "reason": "Потеря комнаты покрыта R3. Следующий сквозной шаг ждёт утверждённого комплекта Cornath и готовности дочерних механик."
+    }
+  ],
+  "current_private_stand": {
+    "schema_version": 1,
+    "task_id": "HX-BL-079",
+    "pr": 546,
+    "source_prs": [
+      540,
+      546
+    ],
+    "head_sha": "db448b6e017b4be1857b9d9039e0d47d95cbfdb4",
+    "head_tree_sha": "44081005e4e099ced274f286be3fda5586574cf0",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "pr540_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+    "previous_version": 56,
+    "version": 57,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_0b317c81bf9c8191b4f8fd3d8b459a2f",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "deployment_id": "appgdep_6b192df26ac08191b23065bfe075d101",
+    "deployment_status": "succeeded",
+    "site_source_sha": "db8bd3f9c670ffbbbf5a5e4fb5de1713c3ee9304",
+    "archive_hash": "sha256:1e626c6016a65ce3bd6f36ca30ec60507ee6015da537aaaba59797ac6040adf6",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "deployed_at": "2026-12-09T10:31:26.960380+00:00",
+    "access": "owner_only",
+    "status": "awaiting_acceptance",
+    "acceptance_scope": "Вкладки, прямой стартовый гекс, текущий чат с догрузкой за 120 секунд и формулы кубов",
+    "owner_quote": "Объедини и на тестовый стенд.",
+    "release_authorized": false,
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR546-v57/private-stand.json",
+    "handoff_ref": "agent-work/handoffs/20261209-HX079-PR546-v57-owner.json",
+    "site_observation": {
+      "status": "active",
+      "access_mode": "custom",
+      "latest_version_number": 57,
+      "current_live_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+    },
+    "seen_at": "2026-12-09T11:06:30Z",
+    "site_version_observation": {
+      "id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_0b317c81bf9c8191b4f8fd3d8b459a2f",
+      "version_number": 57,
+      "source": {
+        "commit_sha": "db8bd3f9c670ffbbbf5a5e4fb5de1713c3ee9304"
+      },
+      "deployment_id": "appgdep_6b192df26ac08191b23065bfe075d101"
+    },
+    "deployment_observation": {
+      "status": "succeeded",
+      "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_0b317c81bf9c8191b4f8fd3d8b459a2f",
+      "deployment_id": "appgdep_6b192df26ac08191b23065bfe075d101",
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+    },
+    "exact_candidate_ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48281441880",
+    "ci_results": [
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Verify static VTT with two players",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "queued_other_pr_ready_only_waiting_for_stand": false,
+    "pause_conditions_met": false
+  },
+  "publications_this_run": [],
+  "automation_health": {
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "status": "checked",
+      "enabled": true,
+      "schedule_status": "active",
+      "updated_at": "2026-12-09T10:06:47.469321+00:00",
+      "at": "2026-12-09T10:55:56.948Z"
+    },
+    "end": {
+      "at": "2026-12-09 11:05:52 UTC",
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "status": "checked",
+      "enabled": true,
+      "schedule_status": "active",
+      "updated_at": "2026-12-09T10:06:47.469321+00:00"
+    },
+    "restoration_performed": false,
+    "pause_performed": false,
+    "errors": []
+  }
+}

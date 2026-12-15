@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-01-reddit-rpg-083232",
+  "status": "completed_selected_communities_partial_rolling_year",
+  "stage": "reviewed_public_november_windows_and_rolling_recalculation",
+  "base_sha": "779eae3a39f646ad4be23ec5e7d5aec694345725",
+  "started_at": "2026-12-01T08:32:32.385576Z",
+  "finished_at": "2026-12-01T08:47:27.218Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-01-reddit-rpg-083232-started.json",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "choice": "Продолжение r/rpg и r/mapmaking следует очереди по числу наблюдавшихся пар в текущем приоритете владельца. Декабрь 2025 — октябрь 2026 переиспользован. Топ-20 правил ждёт конца приоритетного расширения.",
+  "completion_condition": "Пройти доступные архивы двух ближайших сообществ за ноябрь, выполнить тематический и реестровый проход, подтвердить действия в родительских ветках и на картах, записать свидетельства и пересчитать год/месяцы в порядке очереди.",
+  "last_successful_step": "Годовая и помесячная сводки, общий дедуп и контрольная точка сверены после обоих сохранений.",
+  "community_results": [
+    {
+      "subreddit": "rpg",
+      "commit_sha": "7549bac972a9a878ce3df2273b82a1a7e5b4e4d3",
+      "posts": 794,
+      "comments": 23304,
+      "accepted_local_pairs_november": 0,
+      "accepted_local_pairs_current_year": 33,
+      "new_global_pairs_current_year": 0,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-rpg-november-2026-083232-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-rpg-november-2026-083232-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-rpg-november-2026-083232-comparison.json"
+    },
+    {
+      "subreddit": "mapmaking",
+      "commit_sha": "eb515ec70b19652046f98f9d22ad83b026449f52",
+      "posts": 413,
+      "comments": 2275,
+      "accepted_local_pairs_november": 4,
+      "accepted_local_pairs_current_year": 27,
+      "new_global_pairs_current_year": 4,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-mapmaking-november-2026-083232-comparison.json"
+    }
+  ],
+  "rolling_year": {
+    "pairs_before": 274,
+    "pairs_after": 278,
+    "november_pairs": 13,
+    "external_registry_total": 290,
+    "external_registry_delta": 0,
+    "external_tools_in_rolling_comparison": 75,
+    "hexcrawl_ru": {
+      "pairs": 2,
+      "rank_min": 24,
+      "rank_max": 32,
+      "november_pairs": 0
+    },
+    "ranked_subreddits": 37,
+    "communities_reviewed_for_window": 4,
+    "subreddit_pair_counts_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
+    "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+    "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  },
+  "known_differences": [
+    "HEXROLL в r/rpg рекомендовал автор с подтверждённым применением инструмента в другом сабреддите в марте. Ноябрьская рекомендация зафиксирована и не создаёт новую пару.",
+    "В r/mapmaking четыре пары дали три автора. Hexomap впервые получил независимое применение в текущей годовой сводке.",
+    "Merak Map Maker и Magna Urbis проверены по первоисточникам, надёжного доказательства работы с региональной гекс-картой для НРИ пока нет."
+  ],
+  "coverage_limitations": [
+    "Предварительный результат по материализованным свидетельствам из очереди 37 сообществ. Нулевые значения в ещё открытых сообществах означают ноль учтённых пар на этом этапе.",
+    "Архивная выдача за оба сообщества исчерпана, дневные счётчики индекса нигде не выше числа полученных комментариев. Дополнительные записи относительно счётчиков и более поздняя индексация возможны.",
+    "В декабре–октябре у r/rpg и r/mapmaking унаследованы три архивных окна с четырьмя недостающими комментариями по счётчикам."
+  ],
+  "recovered_observations": [
+    {
+      "failed_operation": "Arctic Shift comments/search, последняя часть 15 ноября r/rpg",
+      "observed_error": "Timeout. Maybe slow down a bit",
+      "error_code": "HTTP 422",
+      "cause_status": "unknown",
+      "recovery": "Перекрывающийся доступный поиск с сортировкой от новых к старым закрыл интервал, добавлены два комментария."
+    },
+    {
+      "failed_operation": "Цикл сохранения r/rpg, проверка владения HX-RSR-001",
+      "observed_error": "Scoped research lease has changed",
+      "cause_status": "confirmed",
+      "recovery": "Проверка первоначально обращалась к owners по ключу задачи, хотя это массив. Активный claim с теми же run_id и generation подтверждён в active_owners. Повтор с чтением active_owners прошёл."
+    }
+  ],
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/evidence.csv",
+  "product_rank_score_or_backlog_changed": false,
+  "automation_checks": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "b4f851f5-e280-8321-b5a9-083a36c60a80",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T08:30:00Z",
+          "started_at": "2026-12-01T08:32:32.385576Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T08:34:22.588Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "c546682c-cca0-8331-807b-55200753778e",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T08:00:00Z",
+          "started_at": "2026-12-01T07:58:17.793021Z",
+          "completed_at": "2026-12-01T08:07:09.440717Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T08:34:22.487Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "b4f851f5-e280-8321-b5a9-083a36c60a80",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T08:30:00Z",
+          "started_at": "2026-12-01T08:32:32.385576Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T08:46:48.801Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "c546682c-cca0-8331-807b-55200753778e",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T08:00:00Z",
+          "started_at": "2026-12-01T07:58:17.793021Z",
+          "completed_at": "2026-12-01T08:07:09.440717Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0dab79-23d4-83ed-b0ba-39409ef8393a"
+          }
+        },
+        "at": "2026-12-01T08:46:48.565Z"
+      }
+    ]
+  },
+  "next_step": {
+    "queue": 5,
+    "subreddit": "Solo_Roleplaying",
+    "procedure": "Закрыть недостающие архивные окна в r/Solo_Roleplaying. Переиспользовать проверенные данные декабря 2025 — октября 2026, выполнить тематический и реестровый проход за ноябрь 2026, затем обновить дедупликацию и диапазоны мест."
+  },
+  "needs_owner_action": false
+}

@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-top20-l1-si-atlas-replay-114656",
+  "status": "bounded_three_map_relationships_tested",
+  "base_sha": "46a5ce0c4bd08da9514d5fcbf92455132c3111ec",
+  "published_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "publication_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR524.json",
+  "publication_evidence_blob": "19cbcd85952763672462d60fb4b702e180b22a9f",
+  "previous_source_handoff_ref": "agent-work/research/top20-l1/handoffs/2026-11-25-top20-l1-si-atlas-1630.json",
+  "source_pins": {
+    "app": {
+      "remote": "cbd5778001abc6a84a9aff87be076b13f43e5366",
+      "local": "cbd5778001abc6a84a9aff87be076b13f43e5366",
+      "match": true
+    },
+    "fixture": {
+      "path": "test/fixtures/e5-river-editor.json",
+      "local": "02291bc39be1b8476cef7b7641b9fb6bdc973f6a",
+      "remote": "02291bc39be1b8476cef7b7641b9fb6bdc973f6a"
+    },
+    "relevant_code": [
+      "src/App.tsx:1234 riverFeatureEligibility",
+      "src/App.tsx:2407 MapSnapshot",
+      "src/App.tsx:17935 roadLandRegion",
+      "src/App.tsx:17942 startRoadDraft",
+      "src/App.tsx:17952 appendRoadDraft"
+    ]
+  },
+  "scope": "Действия до начала игры. Наземные пути, береговая река и контролёр конкретного порта. Ходы перемещения, динамический контроль и пороги судоходности не исследовались.",
+  "method": "Штатный редактор в Chromium на локальной сборке опубликованного кода. Повторное открытие выполнялось через экспорт, перезагрузку и импорт. Исходная тестовая карта v7 расширена тремя водными гексами.",
+  "checks": [
+    {
+      "name": "SI-CYC-SETTLEMENT-CONTROLLER-L1",
+      "status": "observed",
+      "result": {
+        "ports": {
+          "0,0": "town",
+          "1,0": "village"
+        },
+        "before": {
+          "0,0": "Контролёр F1",
+          "1,0": "Контролёр F2"
+        },
+        "after": {
+          "0,0": "Контролёр F3",
+          "1,0": "Контролёр F2"
+        },
+        "geometryPreserved": true,
+        "widgetNames": [],
+        "typedFactionLinkVerified": false,
+        "dialogs": []
+      }
+    },
+    {
+      "name": "SI-CYC-KNOWN-SEA-ROUTE-L1",
+      "status": "observed",
+      "result": {
+        "cells": [
+          "0/1",
+          "0/2",
+          "0/3"
+        ],
+        "roadEditorRejectsWater": true,
+        "startFromWater": 0,
+        "roadsAfter": 1,
+        "dedicatedSeaPathVerified": false,
+        "dialogs": []
+      }
+    },
+    {
+      "name": "SI-CYC-KNOWN-RIVER-L1",
+      "status": "observed",
+      "result": {
+        "riverId": 1,
+        "vertexKeys": [
+          "24.249,-14",
+          "24.249,14"
+        ],
+        "mouthKey": "24.249,14",
+        "seaCoords": {
+          "q": 0,
+          "r": 1
+        },
+        "segmentControls": [
+          "Поверхность",
+          "Тип участка 1",
+          "Переправа 1:1"
+        ],
+        "routeAndMouthPreserved": true,
+        "gmNotePreserved": true,
+        "unknownUpstreamPlaces": 0,
+        "typedNavigableSegmentVerified": false,
+        "dialogs": []
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "SI-CYC-SETTLEMENT-CONTROLLER-L1",
+      "source": {
+        "edition": "Sundered Isles Guidebook, Shawn Tomkin, EN, июнь 2024, MUH051V200-PDF",
+        "source_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+        "primary_url": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+        "locator": "с. 101, Set Faction Influence; с. 103, Build a Seaside Settlement, Who is in control here?",
+        "publisher_url": "https://tomkinpress.com/products/sundered-isles-digital-edition",
+        "recorded_facts": "В шаге 4 выбирают контролирующую стартовое поселение фракцию. Ранговая таблица помогает сделать выбор; бросок опционален при неопределённости.",
+        "author_project_key": "shawn-tomkin:sundered-isles:guidebook-2024-06",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "printed_sections_rechecked"
+      },
+      "disposition": "keep_L1",
+      "operational_requirement": {
+        "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 101, Set Faction Influence; с. 103, Build a Seaside Settlement, Who is in control here?",
+        "normative_kind": "optional_starting_area_procedure",
+        "applicability": "Подготовка стартовой акватории по шагам 4–5, если мастер выбрал представление на гексах",
+        "layer": "L1",
+        "trigger_or_user_action": "Назначить известную контролирующую фракцию конкретному береговому поселению и сохранить карту.",
+        "inputs_and_units": {
+          "settlement_id": "одна существующая точка приморского поселения",
+          "faction_id": "одна выбранная фракция",
+          "region": "район сохраняется как география, без конвертации рангов в территории"
+        },
+        "product_operation": "Назначить известную контролирующую фракцию конкретному береговому поселению и сохранить карту.",
+        "expected_output": "Карточка поселения хранит ссылку на эту фракцию и прежний адрес. Замена контролёра одного порта не меняет другие места.",
+        "constraints_and_exceptions": [
+          "Броски таблицы влияния, дипломатия и изменение контроля в ходе игры относятся к L2.",
+          "Это исследовательский кандидат на переиспользование действующей общей операции. Выбор интерфейса и объёма требует продуктовой сверки."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "У портов A и B разные контролёры F1 и F2.",
+            "when": "Назначить F3 только порту A и снова открыть карту.",
+            "expected": "Адреса A и B совпадают с исходными; у A F3, у B F2. Территории района не пересчитаны."
+          }
+        ],
+        "source_vs_product_interpretation": "Из источника следует тип места или отношение. Гексы, конкретное графическое представление, проверка сохранения и тестовые адреса относятся к HexCrawl.",
+        "canonical_rule_refs": [
+          "map.faction_control",
+          "content.place_description"
+        ],
+        "unresolved_parameters": [
+          "Не установлено, есть ли способ хранить эту связь в текущем продукте."
+        ]
+      },
+      "model_criterion_ids": [
+        "S06-C01",
+        "S05-C01",
+        "S04-C04"
+      ],
+      "rule_ids": [
+        "map.faction_control",
+        "content.place_description"
+      ],
+      "exact_binding_id": null,
+      "evidence_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "implementation_status": "partial",
+      "confirmed": "При смене текста F1→F3 по адресу A сохранились оба порта и F2 в адресе B. Геометрия и адреса после JSON прежние.",
+      "unverified": "Имя и заметка адресованы месту на карте. Устойчивая структурная ссылка на запись фракции и сценарий смены контролёра через отдельный типизированный элемент остаются unknown."
+    },
+    {
+      "id": "SI-CYC-KNOWN-SEA-ROUTE-L1",
+      "source": {
+        "edition": "Sundered Isles Guidebook, Shawn Tomkin, EN, июнь 2024, MUH051V200-PDF",
+        "source_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+        "primary_url": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+        "locator": "с. 104, Add Notable Locations, Location Details d100=16–19; с. 105, размещение известных/неизвестных результатов",
+        "publisher_url": "https://tomkinpress.com/products/sundered-isles-digital-edition",
+        "recorded_facts": "Обычная таблица допускает важный торговый маршрут. При неопределённом местоположении результат оставляют слухом.",
+        "author_project_key": "shawn-tomkin:sundered-isles:guidebook-2024-06",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "printed_sections_rechecked"
+      },
+      "disposition": "keep_L1",
+      "operational_requirement": {
+        "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 104, Add Notable Locations, Location Details d100=16–19; с. 105, размещение известных/неизвестных результатов",
+        "normative_kind": "optional_starting_area_procedure",
+        "applicability": "Подготовка стартовой акватории по шагам 4–5, если мастер выбрал представление на гексах",
+        "layer": "L1",
+        "trigger_or_user_action": "Нанести известный торговый маршрут в акватории по выбранным мастером водным участкам и сохранить его.",
+        "inputs_and_units": {
+          "oracle": "d100=16–19 или прямой выбор",
+          "positions": "в тесте упорядоченные адреса трёх водных гексов",
+          "uncertain": "без геометрии, если адреса ещё неизвестны"
+        },
+        "product_operation": "Нанести известный торговый маршрут в акватории по выбранным мастером водным участкам и сохранить его.",
+        "expected_output": "Известный маршрут сохраняет имя и порядок участков. Для слуха линия не появляется.",
+        "constraints_and_exceptions": [
+          "Порядок участков — геометрия выбранного пути, не правило времени морского перехода.",
+          "Торговля, блокада и патрули в ходе игры не входят в проверку. S01-C04 только аналог связи пути; морской маршрут не считается наземной дорогой."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Выпало 18; мастер указал W1→W2→W3 и имя маршрута.",
+            "when": "Сохранить и открыть карту.",
+            "expected": "Одна связная линия с заданным именем и тремя адресами в исходном порядке."
+          },
+          {
+            "given": "Выпало 19; путь только известен по слухам.",
+            "when": "Сохранить без выбранных адресов.",
+            "expected": "Новой линии или точки с вымышленными координатами нет."
+          }
+        ],
+        "source_vs_product_interpretation": "Из источника следует тип места или отношение. Гексы, конкретное графическое представление, проверка сохранения и тестовые адреса относятся к HexCrawl.",
+        "canonical_rule_refs": [
+          "map.routes_and_barriers"
+        ],
+        "unresolved_parameters": [
+          "Схема морских маршрутов на актуальном SHA не установлена."
+        ]
+      },
+      "model_criterion_ids": [
+        "S01-C04",
+        "S04-C04"
+      ],
+      "rule_ids": [
+        "map.routes_and_barriers"
+      ],
+      "exact_binding_id": null,
+      "evidence_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "implementation_status": "unknown",
+      "confirmed": "Начало наземного пути на море недоступно. Попытка продлить наземный черновик от берега к 0/1 отклонена. Прежние дороги сохранены, линия по морю не создана.",
+      "unverified": "Отдельный авторский инструмент морского пути с именем и последовательностью W1→W2→W3 не подтверждён. Негативный результат ограничен наземным редактором. Сценарий сохранения слуха отдельно не проверялся."
+    },
+    {
+      "id": "SI-CYC-KNOWN-RIVER-L1",
+      "source": {
+        "edition": "Sundered Isles Guidebook, Shawn Tomkin, EN, июнь 2024, MUH051V200-PDF",
+        "source_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+        "primary_url": "https://studylib.net/doc/28483088/ironsworn-sundered-isles",
+        "locator": "с. 104, Add Notable Locations, Location Details d100=98–100; с. 105, отметка на карте",
+        "publisher_url": "https://tomkinpress.com/products/sundered-isles-digital-edition",
+        "recorded_facts": "В обычной таблице один исход задаёт широкую судоходную реку. Вопрос о месте выше по реке допускает неопределённый ответ.",
+        "author_project_key": "shawn-tomkin:sundered-isles:guidebook-2024-06",
+        "access_level": "public_primary_text_third_party_host_selected_sections",
+        "verification": "printed_sections_rechecked"
+      },
+      "disposition": "keep_L1",
+      "operational_requirement": {
+        "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 104, Add Notable Locations, Location Details d100=98–100; с. 105, отметка на карте",
+        "normative_kind": "optional_starting_area_procedure",
+        "applicability": "Подготовка стартовой акватории по шагам 4–5, если мастер выбрал представление на гексах",
+        "layer": "L1",
+        "trigger_or_user_action": "Нанести известную реку на остров и сохранить её связь с берегом и выделенным судоходным участком, если он задан мастером.",
+        "inputs_and_units": {
+          "oracle": "d100=98–100 или прямой выбор",
+          "geometry": "связная линия по острову до берега",
+          "navigable": "выбранный мастером участок, без численного порога"
+        },
+        "product_operation": "Нанести известную реку на остров и сохранить её связь с берегом и выделенным судоходным участком, если он задан мастером.",
+        "expected_output": "Русло сохраняет непрерывность и положение устья. Помеченный участок остаётся у той же линии. Открытый вопрос не создаёт место выше по течению автоматически.",
+        "constraints_and_exceptions": [
+          "Ширина в метрах, глубина и порог судоходности не заданы.",
+          "Броски плавания относятся к L2."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "На острове выбран путь R1→R2→устье M; R2–M объявлен судоходным, место выше по реке неизвестно.",
+            "when": "Сохранить и снова открыть карту.",
+            "expected": "Геометрия до M и метка R2–M сохранены. Новая точка у R1 не добавлена."
+          }
+        ],
+        "source_vs_product_interpretation": "Из источника следует тип места или отношение. Гексы, конкретное графическое представление, проверка сохранения и тестовые адреса относятся к HexCrawl.",
+        "canonical_rule_refs": [
+          "map.river_network"
+        ],
+        "unresolved_parameters": [
+          "Способ хранения судоходности на нынешней версии не подтверждён."
+        ]
+      },
+      "model_criterion_ids": [
+        "S01-C02",
+        "S04-C04"
+      ],
+      "rule_ids": [
+        "map.river_network"
+      ],
+      "exact_binding_id": null,
+      "evidence_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "implementation_status": "partial",
+      "confirmed": "После JSON река сохранила последовательность вершин и устье у водной ячейки 0/1. Заметка к гексу сохранена, новых мест выше по течению нет.",
+      "unverified": "Судоходность не подтверждена как свойство участка. Браузер сохранил лишь текст мастера в гексе. Проверено повторное открытие готового русла; не проверено авторское нанесение нового русла."
+    }
+  ],
+  "recovered_errors": [
+    {
+      "stage": "import_fixture",
+      "observed_error": "Timeout 8000ms exceeded; locator polygon.hex[data-hex-key=1,0] did not become visible.",
+      "cause_status": "unknown",
+      "recovery": "Повторили с исходной версией формата v7 из существующей тестовой карты. Все три сценария завершены."
+    }
+  ],
+  "runner_source": "import fs from 'node:fs/promises';\nimport assert from 'node:assert/strict';\nimport { chromium } from '/tmp/hx-rsr-lair-091140/node_modules/playwright/index.mjs';\nimport { regionFixture } from '/tmp/hx-rsr-lair-091140/test/helpers/region-fixture.mjs';\nimport { createGenerationState } from '/tmp/hx-rsr-lair-091140/src/worldRandom.ts';\n\nconst base='http://127.0.0.1:46989';\nconst browser=await chromium.launch({headless:true,executablePath:'/tmp/hx524-08-chromium',args:['--no-sandbox','--disable-dev-shm-usage']});\nfunction fixture({river=false, grid=false, candidate=false}={}) {\n  const d=regionFixture('classic',{river});\n  d.version=10;\n  d.generation=createGenerationState(420);\n  d.map.seas=[];\n  d.map.nextSeaId=1;\n  d.map.gmNotesByHexKey={};\n  d.map.editorNames={};\n  d.map.biomeOverrideByHexKey={};\n  for(const reg of d.map.regions) {reg.biomeLandType='wild';reg.pointsOfInterest=[];reg.pointOfInterestKinds={};}\n  if(grid) {\n    d.map.regions=[d.map.regions[0]];\n    d.map.regions[0].hexes=Array.from({length:36},(_,i)=>({q:i%6,r:Math.floor(i/6)-2}));\n    d.map.regions[0].finalSize=36;\n  }\n  if(candidate) d.map.candidateHexes=[{q:4,r:0}];\n  return d;\n}\n\nconst geo=d=>d.map.regions.map(r=>[r.id,r.hexes,r.biomeId]);\nconst nameRecords=d=>[...Object.entries(d.map.editorNames??{}),...Object.entries(d.map.toponyms?.names??{})];\nconst hasName=(d,address,value)=>nameRecords(d).some(([key,n])=>key.endsWith(':'+address)&&n.ru===value);\nconst kinds=d=>Object.assign({}, ...d.map.regions.map(r=>r.pointOfInterestKinds));\nasync function perform(test) {\n  const context=await browser.newContext({viewport:{width:1700,height:1100},acceptDownloads:true});\n  try {\n    await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());\n    const p=await context.newPage(),errors=[],dialogs=[];\n    p.setDefaultTimeout(8000);\n    p.on('pageerror',e=>errors.push(e.message));p.on('dialog',x=>{dialogs.push(x.message());return x.dismiss()});\n    const btn=name=>p.getByRole('button',{name,exact:true});\n    const panel=p.locator('.info-block--hex');\n    const cell=key=>p.locator('polygon.hex[data-hex-key=\"'+key+'\"]');\n    const language=async()=>{if(await btn('Переключить на русский').count())await btn('Переключить на русский').click();};\n    const load=async d=>{\n      await p.locator('input[type=file]').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(d))});\n      try {await cell('1,0').waitFor();} catch (e) {throw Error(String(e)+' '+JSON.stringify(dialogs));}\n      await p.waitForFunction(()=>{const e=document.querySelector('.controls--transfer > button');return e&&!e.disabled;});\n    };\n    const exportMap=async(fmt='JSON')=>{\n      const menu=p.locator('details.export-menu');\n      if(await menu.getAttribute('open')===null)await menu.locator('summary').click();\n      const [d]=await Promise.all([p.waitForEvent('download'),btn(fmt).click()]);\n      const data=await fs.readFile(await d.path());\n      if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();\n      return fmt==='JSON'?JSON.parse(data):data;\n    };\n    const reopen=async()=>{\n      const d=await exportMap();\n      await p.reload();\n      await language();\n      await load(d);\n      const opened=await exportMap();\n      assert.deepEqual(geo(opened),geo(d));\n      assert.deepEqual(kinds(opened),kinds(d));\n      assert.deepEqual(opened.map.editorNames,d.map.editorNames);\n      assert.deepEqual(opened.map.gmNotesByHexKey,d.map.gmNotesByHexKey);\n      return opened;\n    };\n    const select=async key=>{\n      await cell(key).click({force:true});\n      const shown=(await panel.innerText()).split('\\n').find(line=>/Координаты гекса:|Hex coordinates:/i.test(line));\n      assert.equal(shown?.trim().split(/\\s+/).at(-1),key.replace(',','/'),await panel.innerText());\n    };\n    const edit=async()=>{if(await btn('Редактировать').count())await btn('Редактировать').click();};\n    const add=async(key,kind,name)=>{\n      await select(key);await edit();\n      await btn('Редактировать точку интереса').click();\n      const c=panel.getByRole('combobox',{name:'Выберите точку интереса'});\n      const options=await c.locator('option').evaluateAll(e=>e.map(o=>o.value));\n      assert.ok(options.includes(kind),JSON.stringify(options));\n      await c.selectOption(kind);\n      if(name) {\n        const pick=panel.locator('[data-name-key$=\":'+key+'\"]');\n        await pick.click();\n        const field=panel.getByRole('textbox',{name:'Название',exact:true});\n        await field.fill(name);\n        await panel.getByRole('textbox',{name:'Название (English)',exact:true}).fill(name);\n        await field.press('Enter');\n        await field.waitFor({state:'hidden'});\n      }\n      return options;\n    };\n    const writeNote=async (key,value)=>{\n      await select(key);await edit();\n      const textbox=panel.getByRole('textbox',{name:'Заметки мастера'});\n      if(!await textbox.count())await panel.locator('.gm-notes button').click();\n      await textbox.fill(value);await textbox.press('Escape');\n    };\n    await p.goto(base);\n    await language();\n    const result=await test({p,panel,cell,btn,load,select,add,writeNote,reopen,exportMap,dialogs});\n    assert.deepEqual(errors,[]);\n    return {...result,dialogs};\n  }finally{await context.close();}\n}\n\nconst makeSea=async()=>{\n  const d=JSON.parse(await fs.readFile('/tmp/hx-rsr-lair-091140/test/fixtures/e5-river-editor.json','utf8'));\n  d.generation=createGenerationState(721);\n  d.map.terrainByHexKey={...d.map.terrainByHexKey,...Object.fromEntries(['0,1','0,2','0,3'].map(k=>[k,{terrainOverride:'sea'}]))};\n  d.map.gmNotesByHexKey={};\n  d.map.editorNames={};\n  d.map.regions[0].suppressCentralPoi=true;\n  d.map.regions[0].pointsOfInterest=[];\n  d.map.regions[0].pointOfInterestKinds={};\n  return d;\n};\nconst tests=[\n['SI-CYC-SETTLEMENT-CONTROLLER-L1',async({p,panel,cell,load,add,writeNote,reopen,select})=>{\n  await load(await makeSea());\n  assert.ok(await cell('0,1').evaluate(e=>e.classList.contains('sea')));\n  await add('0,0','town','Порт A');\n  await add('1,0','village','Порт B');\n  await writeNote('0,0','Контролёр F1');\n  await writeNote('1,0','Контролёр F2');\n  const initial=await reopen();\n  await writeNote('0,0','Контролёр F3');\n  const revised=await reopen();\n  assert.deepEqual(geo(revised),geo(initial));\n  assert.deepEqual(kinds(revised),{'0,0':'town','1,0':'village'});\n  assert.ok(hasName(revised,'0,0','Порт A')&&hasName(revised,'1,0','Порт B'));\n  assert.deepEqual(revised.map.gmNotesByHexKey,{'0,0':'Контролёр F3','1,0':'Контролёр F2'});\n  await select('0,0');\n  const widgetNames=await panel.locator('input,select,textarea').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')??e.name));\n  return {ports:kinds(revised),before:initial.map.gmNotesByHexKey,after:revised.map.gmNotesByHexKey,geometryPreserved:true,widgetNames,typedFactionLinkVerified:false};\n}],\n['SI-CYC-KNOWN-SEA-ROUTE-L1',async({p,panel,cell,load,btn,reopen,exportMap})=>{\n  await load(await makeSea());\n  for(const k of ['0,1','0,2','0,3'])assert.ok(await cell(k).evaluate(e=>e.classList.contains('sea')));\n  const before=await exportMap();\n  const start=btn('Начать путь отсюда');\n  const edit=btn('Редактировать');\n  await cell('0,0').click({force:true});\n  if(await edit.count()) await edit.click();\n  await start.click();\n  await cell('0,1').click({force:true});\n  const report=await p.getByText('Нужен соседний сухопутный гекс без повтора.',{exact:true}).count();\n  assert.ok(report>0);\n  await btn('Сбросить черновик').click();\n  await cell('0,1').click({force:true});\n  const startFromWater=await start.count();\n  assert.equal(startFromWater,0);\n  const saved=await reopen();\n  assert.deepEqual(saved.map.roads,before.map.roads);\n  return {cells:['0/1','0/2','0/3'],roadEditorRejectsWater:true,startFromWater,roadsAfter:saved.map.roads.length,dedicatedSeaPathVerified:false};\n}],\n['SI-CYC-KNOWN-RIVER-L1',async({p,panel,cell,load,btn,select,writeNote,reopen,exportMap})=>{\n  await load(await makeSea());\n  const before=await exportMap();\n  const r=before.map.rivers[0];\n  assert.equal(r.vertexPath.at(-1)?.key,'24.249,14');\n  const seaCoords={q:0,r:1};\n  assert.ok(await cell('0,1').evaluate(e=>e.classList.contains('sea')));\n  await writeNote('0,0','R2–M: участок объявлен судоходным');\n  await select('0,0');\n  const river=panel.locator('[data-river-choice=\"1\"]');\n  if(await river.count()) await river.click();\n  const segmentControls=await panel.locator('select[aria-label]').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')));\n  const saved=await reopen();\n  assert.deepEqual(saved.map.rivers,before.map.rivers);\n  assert.deepEqual(kinds(saved),{});\n  assert.equal(saved.map.gmNotesByHexKey['0,0'],'R2–M: участок объявлен судоходным');\n  return {riverId:r.id,vertexKeys:r.vertexPath.map(v=>v.key),mouthKey:r.vertexPath.at(-1).key,seaCoords,segmentControls,routeAndMouthPreserved:true,gmNotePreserved:true,unknownUpstreamPlaces:0,typedNavigableSegmentVerified:false};\n}]];\nconst result=[];\ntry {\n  for(const [name,test] of tests) {\n    try {result.push({name,status:'observed',result:await perform(test)});}\n    catch (error) {result.push({name,status:'unknown',error:String(error)});}\n    console.log(JSON.stringify(result.at(-1)));\n    await fs.writeFile('/tmp/hx-awn-114050.5V5dVl/si-output.json',JSON.stringify(result,null,2)+'\\n');\n  }\n}finally {await browser.close();}\n"
+}

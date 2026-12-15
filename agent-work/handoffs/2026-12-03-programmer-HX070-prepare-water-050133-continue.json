@@ -1,0 +1,42 @@
+{
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "stage_id": "CORE02-features-full-command",
+  "status": "implementation_checkpoint",
+  "pr": 529,
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "5573e965c3f40207fece01a507ac0adfab3ffcf3",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-prepare-water-050133.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-03-region-water-050133.json",
+  "next_step": "Дождаться CI на 5573e96. После успеха вынести подготовку дорог и POI из попытки Classic и подключить полную команду без React. Собрать доказательства CORE02-AC01–AC05.",
+  "checks": {
+    "node": "24.22.3",
+    "tsc": "passed",
+    "build": "passed",
+    "node_focused": {
+      "suites": [
+        "regionGeneration",
+        "seaRecovery",
+        "tractSeaSource",
+        "riverEndpoints",
+        "lakeReentry",
+        "generationDiagnostics"
+      ],
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0
+    },
+    "browser": "passed on isolated and synthetic combined builds",
+    "github_workflow": {
+      "workflow": "Check",
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47042882013",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "parent_check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47040526679"
+  },
+  "release_authorized": false
+}

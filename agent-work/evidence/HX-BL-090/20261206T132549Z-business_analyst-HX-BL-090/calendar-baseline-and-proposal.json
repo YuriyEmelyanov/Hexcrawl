@@ -1,0 +1,18 @@
+{
+  "main_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "task_id": "HX-BL-090",
+  "baseline": {
+    "calendar": "src/vttCalendar.ts: three modes, HH:mm validated, year 0–10000, compact labels only show hours",
+    "widget": "src/VttCalendarWidget.tsx: existing manual day/month/year/hour editor",
+    "server": "scripts/vtt-preview/room-model.mjs: set-calendar uses master, active room position and matching revision",
+    "gameplay_expiry": "No corresponding timed effect state on selected baseline."
+  },
+  "mock_assets": [
+    "agent-work/previews/HX-BL-090-time-advance-D1/desktop.webp",
+    "agent-work/previews/HX-BL-090-time-advance-D1/mobile.webp"
+  ],
+  "mock_sha": "60415cfe1c37d8a73b9e53efbc66b714593930a5",
+  "test": "Chromium 158 passed mock 23:30 → 00:30, expiry at 00:15, narrow viewport and popover close.",
+  "ui_preview_shown_in_current_chat": true,
+  "limits": "Interaction mock. Time advancement, storage and gameplay effects are not implemented."
+}

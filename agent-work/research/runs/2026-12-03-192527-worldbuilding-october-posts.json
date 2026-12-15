@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-192527-worldbuilding-october-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — первая октябрьская выгрузка постов",
+  "base_sha": "66357cab5aa22b31577744c159c2a481b309233f",
+  "launch_started_at": "2026-12-03T19:25:27Z",
+  "recorded_at": "2026-12-03T19:49:08Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-192527-worldbuilding-october-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-192527-worldbuilding-october-posts.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-10",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 2983,
+      "new_ids": 2983,
+      "open_epochs": [
+        {
+          "from_epoch": 1791439200,
+          "to_epoch_exclusive": 1791460800
+        },
+        {
+          "from_epoch": 1792044000,
+          "to_epoch_exclusive": 1792065600
+        },
+        {
+          "from_epoch": 1792130400,
+          "to_epoch_exclusive": 1792152000
+        },
+        {
+          "from_epoch": 1793426400,
+          "to_epoch_exclusive": 1793448000
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 223,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 772,
+  "total": 888,
+  "next": {
+    "subreddit": "Roll20",
+    "selection": "Use bounded surrounding time blocks to reconcile exact open December, March, May, August and October comment intervals."
+  },
+  "needs_owner_action": false
+}

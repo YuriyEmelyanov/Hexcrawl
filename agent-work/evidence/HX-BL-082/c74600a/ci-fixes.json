@@ -1,0 +1,67 @@
+{
+  "task_id": "HX-BL-082",
+  "pr": 536,
+  "head_sha": "c74600a00d824cb0720469177c6409b9a6e8b873",
+  "tree_sha": "32fea0a0739b7c07f4fb75031b1279b11a0b8e23",
+  "previous_head": "daeae2756a9762bf9748eff57c7566c4cf191344",
+  "integration_base_sha": "c38c65d01d80b2399f0fc2c373e266dc1ec7c474",
+  "spec_ref": "agent-work/specs/HX-BL-082-vtt-start-date-time-F2.md",
+  "check_run": {
+    "id": 47392929736,
+    "name": "Check",
+    "status": "in_progress",
+    "conclusion": null,
+    "run_number": 706,
+    "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47392929736/jobs",
+    "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47392929736/logs",
+    "workflow_id": 363737317
+  },
+  "closed_findings_from": "agent-work/evidence/HX-BL-082/20261204T175610Z-reviewer-HX-BL-082/ci-failures.json",
+  "changes": [
+    "Inline the calendar fieldset in App, preserving the normal generation test runner.",
+    "Validate calendar in each open master/player view while retaining the strict guest allowlist.",
+    "Use the same complete client snapshot in ordinary caching, pre-edit persistence and lost-response recovery."
+  ],
+  "types": "passed",
+  "vtt_node": {
+    "executed": 36,
+    "passed": 36,
+    "skipped": 0
+  },
+  "generation_harness": "Loaded, rendered and serialized seed 42 with no missing module",
+  "world_acceptance_local": {
+    "status": "stopped_duplicate",
+    "exit": 130,
+    "reason": "Hosted required Check is running; local world-only suite continued without reporting a result. The direct failing App loader route and all VTT tests passed."
+  },
+  "compiled_worker_build": "passed",
+  "browser_cases": [
+    "classic",
+    "knave",
+    "crows",
+    "mythic",
+    "classic-generated-editor-restore",
+    "lake-start-and-return",
+    "paired-pois",
+    "trail-ferry",
+    "trail-ferry-legacy-reversed-copy",
+    "ford-legacy-reversed-copy"
+  ],
+  "actual_calendar_cli": "Classic seed 42, both connected and late guest, exact 17.04.1482 08:35 and read-only recovery under both edit interruption patterns passed.",
+  "browser_test_changes": {
+    "base_sha": "daeae2756a9762bf9748eff57c7566c4cf191344",
+    "head_sha": "c74600a00d824cb0720469177c6409b9a6e8b873",
+    "added": 0,
+    "removed": 0,
+    "modified": 4,
+    "suite": "Chromium VTT room preview",
+    "scenario": "The same player projection scenario verifies first, second and master views in Classic, Knave, Crows and Mythic. Calendar is an expected authorized field, while the exact field allowlist still protects other room fields.",
+    "reuse_or_new_reason": "Extend the existing parameterized role/visibility test. No duplicate browser case added.",
+    "count_source": "git diff of test/browser/vtt-room-preview.mjs and its four scenario entries",
+    "executed": 10,
+    "passed": 10,
+    "skipped": 0
+  },
+  "previous_ui_specimen_ref": "agent-work/evidence/HX-BL-082/daeae27/time-F2.json",
+  "release_authorized": false
+}

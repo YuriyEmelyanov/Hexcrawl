@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-competitor-segmentation-final-audit-072653",
+  "status": "completed_registry_segmentation_reconciliation",
+  "as_of": "2026-12-03T08:03:54Z",
+  "catalog": {
+    "registry_ref": "agent-work/research/competitors/registry.json",
+    "registry_blob": "b91c704658185aab97a97f4106d24e4a36745e52",
+    "segmentation_ref": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+    "segmentation_blob": "4edf19751b380a82dfb58121c30e6e581a13d915",
+    "registry_ids": 298,
+    "segmentation_ids": 298,
+    "missing": [],
+    "duplicates": [],
+    "creation_rows_without_source": [],
+    "confirmed_vtt_relationship_rows_without_source": [],
+    "owner_separate": "hexcrawl-ru",
+    "current_target_200_met": true,
+    "new_registry_tools": 0
+  },
+  "distributions": {
+    "Генерация карты": {
+      "Отрисовка или преобразование данных": 3,
+      "Не подтверждена": 150,
+      "Да, региональная гекс-карта": 106,
+      "Только содержимое или отдельные гексы": 21,
+      "Регион или мир с наложенной гекс-сеткой": 2,
+      "Региональная гекс-карта через встроенный сторонний генератор": 1,
+      "Мир и регион на основе симуляции": 1,
+      "Генерация слоя рельефа": 1,
+      "Растровое изображение карты": 1,
+      "Регион на основе данных рельефа": 2,
+      "Да, достраивает карту по гексам": 7,
+      "Указана в реестре, масштаб генерации требует проверки": 1,
+      "Да, отдельный режим генерации рельефа": 1,
+      "Генерация подложки суши": 1
+    },
+    "Редактирование карты": {
+      "Не подтверждено": 92,
+      "Да, объекты или содержимое на существующей карте": 19,
+      "Да, ручная графическая сборка": 25,
+      "Да, региональная карта": 151,
+      "Да, средствами модуля VTT": 4,
+      "Да, средствами сцены или карты платформы": 6,
+      "Да, редактирование сгенерированной карты": 1
+    },
+    "Сетевая сессия VTT": {
+      "Самостоятельная сессия не подтверждена": 248,
+      "Подтверждён только показ": 17,
+      "Закрытая альфа": 1,
+      "Через Foundry VTT": 16,
+      "Да, собственная совместная сессия": 13,
+      "Подтверждён только экспорт": 3
+    },
+    "Основной сценарий продукта": {
+      "Технические инструменты": 13,
+      "Решение для НРИ или сеттинга": 52,
+      "Генератор региональной карты": 45,
+      "Универсальные редакторы": 25,
+      "Гекс-редактор региона": 95,
+      "ИИ общего назначения": 2,
+      "VTT и менеджеры кампаний": 24,
+      "Модули карт в других программах": 18,
+      "Общая картография": 11,
+      "Генератор наполнения гексов": 13
+    }
+  },
+  "clarifications": {
+    "regional_generation_rows_labelled_including_hex_growth": 113,
+    "terrestrial_in_same_label_scope": 112,
+    "space_sector": "spacer-foundry-vtt",
+    "embedded_external_generator": "cartomancer-dimitroff",
+    "regional_simulation_LAN": "cartovox",
+    "native_triple": [
+      "hexer",
+      "hexroll"
+    ],
+    "strict_reddit_pairs_with_native_terrestrial_generator": 69,
+    "strict_pairs_on_a_product_with_own_network_vtt": 18,
+    "strict_pairs_on_triple_products": 13
+  },
+  "foundry_review": "agent-work/research/competitors/segmentation-2026-12-03-foundry-dependencies.json",
+  "leader_feature_review": "agent-work/research/competitors/segmentation-2026-12-03-leader-function-review.json",
+  "universal_review": "agent-work/research/competitors/segmentation-2026-12-03-universal-editor-workflows.json",
+  "owner_evidence": "agent-work/research/competitors/segmentation-2026-12-03-hexcrawl-feature-line.json",
+  "limitations": "Инвентаризация проверяет охват и текущие формулировки. Типы генерации не складывают генерацию карты, наполнения и подложки. Docs подтверждают 13 собственных сетевых сессий разных способов размещения. Наличие функции и доказанное использование конкретным автором оставлены отдельными полями."
+}

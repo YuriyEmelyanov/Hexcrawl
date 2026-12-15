@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HexCrawl · Начало игры</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#e6eef9;background:#0a121f;--panel:#101b2a;--line:#354c65;--accent:#92c7f1;--muted:#afc2d5}
+*{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:28px}h1{font-size:28px;margin:0 0 6px}h2{font-size:16px;margin:18px 0 10px}p{margin:0;color:var(--muted);line-height:1.45}aside{display:grid;grid-template-columns:minmax(460px,1fr) minmax(330px,390px);gap:22px;align-items:start}.frame{background:#0b1625;border:1px solid var(--line);border-radius:18px;overflow:hidden}.map{min-height:132px;background:#243d54;position:relative;display:grid;place-items:center;overflow:hidden}.map::before{content:"";position:absolute;inset:-20px;opacity:.47;background-color:#405847;background-image:repeating-linear-gradient(32deg,transparent 0px,transparent 25px,#618277 26px,transparent 28px),repeating-linear-gradient(-32deg,transparent 0px,transparent 25px,#618277 26px,transparent 28px);mask-image:linear-gradient(90deg,#000,transparent 92%)}.map>span{position:relative;background:#164c64;padding:20px 24px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-weight:700;color:#cceaff}.panel{padding:17px;border-top:1px solid var(--line);background:var(--panel)}.start{font-weight:650;color:#e6eef9;margin:0 0 14px}.calendar{padding:14px;border:1px solid var(--line);border-radius:12px}.calendar h3{margin:0 0 10px;font-size:14px}.modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}button{font:inherit;font-size:13px;color:#e8f2ff;background:#132236;border:1px solid #58718e;border-radius:8px;padding:7px 10px}.selected{border-color:var(--accent);background:#234965;color:#e8f6ff}.fields{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px}label{display:grid;gap:4px;font-size:12px;color:var(--muted)}input{min-width:0;width:100%;border:1px solid var(--line);background:#0d1929;color:#e8f2ff;padding:7px;border-radius:7px;font:inherit;font-size:15px}.actions{display:flex;gap:8px;margin-top:12px}.primary{background:#9bcbf2;color:#112539;border-color:#9bcbf2;font-weight:750}.narrow .fields{grid-template-columns:1fr 1fr 1.45fr}.note{font-size:13px;margin-top:12px}.none{padding:12px;border:1px solid var(--line);border-radius:10px;background:#111d2b;margin-top:10px;font-size:13px;color:#c9d9ea}
+@media (max-width:800px){main{padding:18px}aside{grid-template-columns:1fr}.fields{grid-template-columns:repeat(3,minmax(55px,1fr))}.map{min-height:100px}}
+.roombar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:#0b1625}.roombar strong{font-size:14px}</style>
+<main><h1>Игровая дата и время VTT</h1><p>Предложение F2 для выбора старта внутри открытой комнаты VTT</p>
+<aside>
+<section><h2>Широкий экран · дата и время</h2><div class="frame"><div class="roombar"><strong>Гекскроул</strong><button type="button">Ссылка игроков</button></div><div class="map"><span>0, 1</span></div><div class="panel">
+<p class="start">Стартовый гекс (0, 1)</p>
+<div class="calendar"><h3>Игровое время</h3>
+<div class="modes"><button class="selected">Дата и время</button><button>Только дата</button><button>Без даты и времени</button></div>
+<div class="fields"><label>День <input readonly value="17"></label><label>Месяц <input readonly value="04"></label><label>Год <input readonly value="1482"></label><label>Время <input readonly value="08:35"></label></div></div>
+<div class="actions"><button class="primary">Начать здесь</button><button>Отложить</button></div>
+</div></div></section>
+<section class="narrow"><h2>Телефон · только дата</h2><div class="frame"><div class="roombar"><strong>Гекскроул</strong><button type="button">Ссылка игроков</button></div><div class="map"><span>0, 1</span></div><div class="panel">
+<p class="start">Стартовый гекс (0, 1)</p>
+<div class="calendar"><h3>Игровое время</h3>
+<div class="modes"><button>Дата и время</button><button class="selected">Только дата</button><button>Без даты и времени</button></div>
+<div class="fields"><label>День <input readonly value="17"></label><label>Месяц <input readonly value="04"></label><label>Год <input readonly value="1482"></label></div></div>
+<div class="actions"><button class="primary">Начать здесь</button><button>Отложить</button></div>
+</div></div><div class="none">В режиме «Без даты и времени» поля скрыты. Выбранный гекс и кнопка старта доступны.</div></section>
+</aside><p class="note">«Отложить» убирает настройку старта. Карта и действующая ссылка остаются в той же комнате.</p></main></html>

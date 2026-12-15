@@ -1,0 +1,60 @@
+{
+  "task_id": "HX-BL-075",
+  "pr": 534,
+  "branch": "agent/hx075-generated-names-f1",
+  "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+  "previous_head_sha": "3dbb7f50bf6b8c5756752150541cd195980f5da6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "fix": "Property ownership gates Classic generation even on a legacy kingdom save. Compact control keeps a slot of the same width in read/edit.",
+  "checks": [
+    {
+      "suite": "Node toponyms",
+      "outcome": "passed",
+      "executed": 6,
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "suite": "TypeScript and production build",
+      "outcome": "passed"
+    },
+    {
+      "suite": "Chromium 390 and 1500 legacy fixture and previously failing HX023 step",
+      "outcome": "passed"
+    },
+    {
+      "suite": "Chromium actual Classic hand-authored name",
+      "outcome": "passed",
+      "observations": [
+        "Compact reroll action still labelled and works",
+        "Same row dimensions in read/edit at 390 px",
+        "Valkhuizen replaced the previous authored name; exact Undo/Redo"
+      ]
+    },
+    {
+      "suite": "Full browser",
+      "outcome": "Repository Check in progress. The duplicate local attempt was stopped after passing the prior blocker and continuing through HX076.",
+      "link": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47361259644"
+    }
+  ],
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-075/80900a7/desktop.jpg",
+    "agent-work/evidence/HX-BL-075/80900a7/mobile.jpg"
+  ],
+  "test_change_summary": {
+    "base_sha": "3dbb7f50bf6b8c5756752150541cd195980f5da6",
+    "head_sha": "80900a72c3e6293d3810004b891b7ac97dcf89eb",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "browser / save-history",
+        "scenario": "Existing mobile edit/read row invariant checks legacy imported Mythic ownership even when generation selector says Classic.",
+        "reuse_or_new_reason": "Extend the existing failing browser scenario with one explicit risk assertion; no second case."
+      }
+    ],
+    "count_source": "One changed assertion in existing test/browser/save-history.smoke.mjs lifecycle; no new declarations."
+  },
+  "release_authorized": false
+}

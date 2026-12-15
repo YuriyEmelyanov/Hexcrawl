@@ -1,0 +1,47 @@
+{
+  "status": "review_ready",
+  "result": "PR №532 исправляет перегенерацию и возвращает исходную контрольную точку при последующем удалении. JSON с удалённым гексом открывается, Undo возвращает озеро и заметку. Полный GitHub Check прошёл.",
+  "pr": 532,
+  "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+  "tree_sha": "1dc3745899dcfe025bdc2f86a244d2f85c529d4a",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "verification_ref": "agent-work/evidence/HX-BL-068/20261204T211951Z-programmer-HX-BL-068/verification.json",
+  "test_change_summary": {
+    "base_sha": "215c66cf0cad94c8cf59e057a0c21cdb21dc599c",
+    "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node.js 24: test/regionGeneration.test.mjs",
+    "scenario_risk": "Re-roll a merged Great Lake, delete it, then validate the exact restored map and RNG and compare Undo/Redo.",
+    "reuse_or_new_reason": "Extended the existing region-generation suite with one distinct end-to-end scenario. Existing one-lake and water-editor cases do not cover deletion after repeating a two-ID Great Lake merge.",
+    "count_source": "git diff 215c66cf0..00303ed8 -- test/regionGeneration.test.mjs"
+  },
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47427848107",
+  "release_authorized": false,
+  "task_id": "HX-BL-068",
+  "role": "programmer",
+  "run_id": "20261204T211951Z-programmer-HX-BL-068",
+  "claim_ref": "agent-work/claims/20261204T211951Z-programmer-HX-BL-068.json",
+  "claim_generation": 3091,
+  "launch_started_at": "2026-12-04T21:03:42Z",
+  "started_at": "2026-12-04T21:19:51Z",
+  "completed_at": "2026-12-04T21:37:26Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04 21:19:36 UTC",
+      "is_enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04 21:37:26 UTC",
+      "is_enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

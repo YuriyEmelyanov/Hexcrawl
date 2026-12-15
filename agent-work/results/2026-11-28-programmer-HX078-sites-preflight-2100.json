@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+  "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "head_tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
+  "draft_integration_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "published": false,
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "release_ready": false,
+  "date": "2026-11-29",
+  "recorded_at": "2026-11-28T21:26:39.212Z",
+  "run_id": "2026-11-28-programmer-HX078-sites-preflight-2100",
+  "role": "programmer",
+  "claim_ref": "agent-work/claims/2026-11-28-programmer-HX078-sites-preflight-2100.json",
+  "generation": 1026,
+  "role_selection_reason": "В очереди согласованный HX-BL-078 с независимой приёмкой предыдущего SHA и готовой инженерной передачей. Слот и задача свободны. PR №521 ожидает закрытый пилот, публикация отдельно.",
+  "status": "review_ready",
+  "result": "Подготовлен и локально проверен пакет ChatGPT Sites. Назначенный мастер открывает комнату, два игрока используют общее приглашение. После хода и перезапуска Worker позиция 0,0 и ссылка сохранились. Отозванная ссылка закрыта.",
+  "result_ref": "agent-work/results/2026-11-28-programmer-HX078-sites-preflight-2100.json",
+  "checks": {
+    "local": {
+      "command": "npm run check",
+      "status": "passed",
+      "node": "24.22.3",
+      "typescript": "passed",
+      "node_suite": {
+        "executed": 460,
+        "passed": 460,
+        "failed": 0,
+        "skipped": 0
+      },
+      "build": "passed"
+    },
+    "ci": {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46190345300",
+      "run_id": 46190345300,
+      "status": "in_progress",
+      "conclusion": null,
+      "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+      "checkout_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+      "jobs": [
+        {
+          "name": "browser",
+          "id": 141119552812,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "id": 141119552885,
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "world-random",
+          "id": 141119552894,
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "id": 141119554008,
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "runtime_archive": {
+      "status": "passed",
+      "fixture": "Classic seed 42",
+      "archiveWorker": true,
+      "archiveAssets": true,
+      "archiveD1Migration": true,
+      "unavailableUntilConfigured": true,
+      "signedOut401": true,
+      "nonMaster403": true,
+      "masterPage200": true,
+      "twoPlayerViewsMatch": true,
+      "positionBefore": "0,1",
+      "positionAfter": "0,0",
+      "sameMasterAfterWorkerRestart": true,
+      "sameInviteAfterWorkerRestart": true,
+      "oldInviteRevoked": true,
+      "newInviteRetainsPosition": true
+    },
+    "legacy_local_pilot": {
+      "status": "passed",
+      "same_worker_binary_in_final_archive": true,
+      "sameMap": true,
+      "rotationChange": true,
+      "simultaneousProposalPreserved": true,
+      "reopenedStatus": 200,
+      "sameMasterKey": true,
+      "samePlayerInvite": true,
+      "samePosition": true,
+      "sustainedContention": {
+        "status": 409,
+        "code": "room-changed",
+        "competingWrites": 3,
+        "retryStatus": 200
+      },
+      "realMapMismatch": {
+        "status": 409,
+        "code": "different-map"
+      }
+    },
+    "combined_preflight": {
+      "status": "clean_merge_tree",
+      "accepted_parent_integration_sha": "627fa5a499ff33f73c6486034412c170232bc699",
+      "tree_sha": "018b8bc9b7a29ffe88907047451369225f028a57"
+    }
+  },
+  "archive": {
+    "name": "HexCrawl-Sites-pilot-PR521.tar.gz",
+    "library_file_id": "libfile_fde3_f-89ae14186ba881919375a6f0ec3f40d9_3c7ce53bef508191bc31de4d3dfa12cc",
+    "library_version_id": null,
+    "sha256": "88dcd93e17e8e9066efaa766d77e23810342796e0f2b02d9db7ad6268dd2920d",
+    "bytes": 9698095,
+    "hosting_project_id_present": false,
+    "member_hashes": {
+      "dist/server/index.js": "e09f39ce29587dad9fa037c4fe8be1cdab80b7bed0fc1adf7d2b41fbad310bbb",
+      "dist/client/index.html": "87219929f99c94e1a3f77970eef12c3f67214295849b05443ad588a033ea7948",
+      "dist/.openai/drizzle/0001_vtt_pilot_rooms.sql": "1d0e83d01cd09e57ba9adb6ac37e84cdbfb1f8aa154876251ef6e4b3b02d0220"
+    }
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-28T20:58:27.383Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-28T21:26:39.212Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek",
+      "error": null
+    },
+    "restoration_attempted": false,
+    "errors": []
+  },
+  "test_change_summary": {
+    "base_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+    "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": [],
+    "scenario_risk": "Вход мастера и разделение полномочий, упаковка ресурсов и миграции, сохранение состояния после перезапуска, отзыв приглашения.",
+    "reuse_or_new_reason": "Существующий npm run check и прежняя диагностика конфликта дополнены разовой проверкой распакованного пилота. Продуктовый diff не меняет постоянные сценарии проверки.",
+    "count_source": "git diff --name-status 8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c 1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "temporary_diagnostic_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/verify-packaged-pilot.mjs"
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/master-signin.jpg",
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/score-evidence.json",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить коммит 1f2e1a5 PR №521. Локально перепроверить состав пакета, разделение прав мастера и игрока, восстановление и отзыв ссылки. Результат на ChatGPT Сайтах требует зарегистрированного закрытого проекта с подтверждёнными DB, ASSETS и входом мастера.",
+  "next_handoff_ref": "agent-work/handoffs/2026-11-28-programmer-HX078-sites-preflight-2100-review.json",
+  "published_score_update": "not_due_unpublished",
+  "limitations": [
+    "В доступных проектах владельца и редактора HexCrawl не найден. Для прогона на платформе нужны зарегистрированный закрытый Site, его project_id, серверная идентификация мастера, подтверждённые DB и ASSETS и разрешение на размещение проверенного пакета. Гостевой вход без аккаунта требует отдельного согласования аудитории. Архив собран без идентификатора проекта. В локальном предпросмотре проверены макет входа и имитация платформенной идентификации."
+  ],
+  "owner_decision_required_for_next_step": false
+}

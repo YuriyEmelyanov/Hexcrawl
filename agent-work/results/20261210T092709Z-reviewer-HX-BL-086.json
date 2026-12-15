@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "spec_version": "F1.0",
+  "spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.acceptance.json",
+  "pr": 548,
+  "branch": "agent/hx086-reference-tables",
+  "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+  "head_sha": "d9c3783fb7b66dd5cd89830773b79ab96a75e5d2",
+  "head_tree_sha": "cc3e5fd787517650abcb7c41398b464d742a30bf",
+  "private_stand_decision_ref": "agent-work/decisions/owner-2026-12-10-HX-BL-086-private-stand.json",
+  "release_authorized": false,
+  "run_id": "20261210T092709Z-reviewer-HX-BL-086",
+  "role": "reviewer",
+  "status": "accepted",
+  "review_verdict": "accepted",
+  "completed_at": "2026-12-10T09:41:32.475Z",
+  "accepted_criteria": [
+    "REF-AC01",
+    "REF-AC02",
+    "REF-AC03",
+    "REF-AC04",
+    "REF-AC05",
+    "REF-AC06",
+    "REF-AC07",
+    "REF-AC08",
+    "REF-AC09",
+    "REF-AC10",
+    "REF-AC11",
+    "REF-AC12",
+    "REF-AC13",
+    "REF-AC14",
+    "REF-AC15"
+  ],
+  "closed_findings": [
+    "REF-REV-01",
+    "REF-REV-02",
+    "REF-REV-03"
+  ],
+  "evidence_ref": "agent-work/evidence/HX-BL-086/PR548-d9c3783/independent-browser.json",
+  "checks": {
+    "independent_npm_run_check": {
+      "passed": 601,
+      "failed": 0,
+      "types": "passed",
+      "build": "passed"
+    },
+    "node_targeted": {
+      "passed": 30,
+      "failed": 0
+    },
+    "github_run_id": 48514496324,
+    "github_browser_job_id": 149041126143,
+    "github_checked_merge_sha": "4d8ffff650d318befc6270039c8e9a413250ae24",
+    "github_checked_merge_tree_sha": "cc3e5fd787517650abcb7c41398b464d742a30bf",
+    "native_web_rtc": "passed",
+    "current_product_base_verified": true
+  },
+  "test_change_summary": {
+    "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "head_sha": "d9c3783fb7b66dd5cd89830773b79ab96a75e5d2",
+    "node_cases_added": 12,
+    "node_cases_removed": 0,
+    "browser_suite_modified": 1,
+    "browser_scenarios_added": 4,
+    "reason": "Режимы броска, перенос JSON, видимость и защита конкурентных записей в штатном интерфейсе."
+  },
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "criteria": [
+      "S04-C03",
+      "S04-C04"
+    ],
+    "source_ref": "agent-work/score/current-score.json",
+    "L1_before": 236.8245900781324,
+    "uncredited_before_publication": true,
+    "numerical_delta": "unknown",
+    "reason": "Наблюдения привязаны к точной приёмочной сборке. Подтверждённый выпуск и пересчёт — отдельный этап."
+  },
+  "next_handoff_ref": "agent-work/handoffs/20261210T092709Z-reviewer-HX-BL-086-private-stand.json"
+}

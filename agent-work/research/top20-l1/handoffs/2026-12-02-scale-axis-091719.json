@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-scale-axis-091719",
+  "status": "research_handoff",
+  "base_sha": "f30c5c3569ea4a8e119e976409603515439061a2",
+  "title": "Физический масштаб и ось измерения в D&D 5e и PF1",
+  "primary_scenario": "create",
+  "layer": "L1",
+  "problem": "Одинаковое число миль может определять другую ширину и площадь. Штатный импорт поддерживает одну проектную конвенцию, а зум меняет только камеру.",
+  "benefit": "По двум игровым требованиям есть воспроизводимый результат на одном опубликованном дереве.",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-02-scale-axis-091719.json",
+  "requirement_refs": [
+    "agent-work/research/top20-l1/games/DND5.json#DND5-2014-002-L1-v2-draft",
+    "agent-work/research/top20-l1/games/PF1.json#PF1-UC-001-L1"
+  ],
+  "canonical_rule_ids": [
+    "map.physical_hex_scale"
+  ],
+  "criterion_ids": [
+    "S04-C04",
+    "S01-C05"
+  ],
+  "acceptance_checks": [
+    {
+      "given": "Classic, 6 миль между сторонами, конвенция источника unknown и POI.",
+      "when": "Изменить зум и открыть экспортированный JSON.",
+      "expected": "Шаг 6, карта и unknown сохранены; вычислимые 31,176915 кв. миль — свойство геометрии приложения."
+    },
+    {
+      "given": "PF1 Ultimate Campaign, 12 миль между противоположными вершинами, выбранный POI.",
+      "when": "Сохранить и открыть профиль, проверить геометрию и POI.",
+      "expected": "Между сторонами 10,392305 миль, площадь 93,530744 кв. миль. Адрес POI прежний. 12 миль между сторонами остаётся другой картой."
+    }
+  ],
+  "score_delta": null,
+  "needs_owner_action": false
+}

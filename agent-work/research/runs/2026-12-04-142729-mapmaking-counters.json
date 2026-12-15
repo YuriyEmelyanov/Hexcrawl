@@ -1,0 +1,91 @@
+{
+  "run_id": "2026-12-04-142729-mapmaking-counters",
+  "stage": "reddit_archive_counter_reconciliation",
+  "status": "checkpoint_saved",
+  "started_at": "2026-12-04T14:27:29.257983Z",
+  "base_sha": "b99024e80bb64e9c76a5fa566399af3c1f57b6d3",
+  "recorded_at": "2026-12-04T14:36:29.840Z",
+  "last_successful_step": "Bidirectional archive inventories now preserve all 234 IDs for the exact two UTC dates. Daily activity series still exceed each listing by one.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile exact date search results to dated archive counters",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": [
+    {
+      "day_utc": "2026-04-21",
+      "live_listing": 126,
+      "archive_counter": 127,
+      "unavailable_text_ids": [],
+      "remaining_index_gap": 1
+    },
+    {
+      "day_utc": "2026-09-25",
+      "live_listing": 108,
+      "archive_counter": 109,
+      "unavailable_text_ids": [
+        "pc1d3zb"
+      ],
+      "remaining_index_gap": 1
+    }
+  ],
+  "stop_reason": "Each exact UTC day still has one unidentified indexed record. September additionally has one identified record with unavailable text.",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "report_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-142729-mapmaking-counters-exact.json",
+  "matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-mapmaking-counters.json",
+  "completion": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-142729-mapmaking-counters.json",
+    "result_ref": null,
+    "blocker": "Exact UTC gaps and records with unavailable substantive text remain.",
+    "closed": 654,
+    "total": 888
+  },
+  "progress": {
+    "reddit": {
+      "closed": 654,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 48,
+      "total": 153
+    }
+  },
+  "next": {
+    "reddit": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-07",
+      "kind": "comments",
+      "first_open": {
+        "from_epoch": 1782865800,
+        "to_epoch_exclusive": 1782867600
+      },
+      "open_intervals": 263,
+      "untraversed_from_epoch": null,
+      "next_available_cell": {
+        "subreddit": "worldbuilding",
+        "month_utc": "2026-08",
+        "kind": "comments",
+        "from_inclusive_epoch": 1785542400,
+        "to_exclusive_epoch": 1786147200
+      }
+    },
+    "crowdfunding": {
+      "platform": "Ulule",
+      "year": 2022,
+      "step": "Review original 2022 campaigns before any late pledges and reuse the native French catalogue page ranges. Keep 2023 open pending complete annual catalogue coverage."
+    },
+    "blocked_exact_rechecks": [
+      {
+        "subreddit": "mapmaking",
+        "days": [
+          "2026-04-21",
+          "2026-09-25"
+        ],
+        "condition": "A separately downloadable archive or directly attributable missing ID becomes available."
+      }
+    ]
+  }
+}

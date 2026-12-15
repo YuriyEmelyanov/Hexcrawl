@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-research-041553-summary",
+  "status": "completed_with_reddit_source_inconsistency",
+  "started_at": "2026-12-03T04:15:53.285Z",
+  "completed_at": "2026-12-03T04:57:25.477Z",
+  "branch": "agent-operations",
+  "stages": [
+    {
+      "run_id": "2026-12-03-reddit-dnd-gap19-retry-041553",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-retry-041553.json",
+      "result": "Closed r/DnD 10:37:12–12:00:00 UTC with matching 159/159 asc/desc sets; 0 qualified candidates; open exact windows 34→33."
+    },
+    {
+      "run_id": "2026-12-03-reddit-dnd-gap20-segment1-043621",
+      "status": "checkpoint",
+      "result_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-segment1-043621.json",
+      "result": "Observed 85 unique IDs in 12:54:23–13:24:23 UTC, but asc/desc and aligned/offset sets differed; 2 broad 'hex' hits were spell false positives; cursor unchanged."
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-awn-region-004-044904",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-awn-region-004-044904.json",
+      "result": "AWN-REGION-L1-004 overall partial; master pre-session E/R allowlist export not implemented, portable guest projection archive implemented via L2 path."
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-pf1-terrain-d20-045228",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-pf1-terrain-d20-045228.json",
+      "result": "PF1-UC-003-L1 not implemented; all six first-d20 acceptance cases resolved on exact published SHA."
+    },
+    {
+      "run_id": "2026-12-03-top20-l1-pf1-element-d20-045453",
+      "status": "completed",
+      "result_ref": "agent-work/research/runs/2026-12-03-top20-l1-pf1-element-d20-045453.json",
+      "result": "PF1-UC-004-L1 not implemented; all six independent second-d20 acceptance cases resolved on exact published SHA."
+    }
+  ],
+  "aggregate": {
+    "reddit": {
+      "strict_annual_author_tool_pairs": 204,
+      "november_author_tool_pairs": 19,
+      "verified_registry_total": 298,
+      "open_exact_windows": 33,
+      "new_accepted_pairs": 0,
+      "next": {
+        "subreddit": "DnD",
+        "start_inclusive": "2026-11-19T12:54:23Z",
+        "end_exclusive": "2026-11-19T18:00:00Z",
+        "resume_after_epoch": 1795092862,
+        "overlap_ids": [
+          "19svenolrspr5"
+        ]
+      }
+    },
+    "top20_l1": {
+      "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "operations_closed": [
+        "AWN-REGION-L1-004",
+        "PF1-UC-003-L1",
+        "PF1-UC-004-L1"
+      ],
+      "not_implemented_components": [
+        "AWN master pre-session known-place allowlist export",
+        "PF1 first terrain d20 profile",
+        "PF1 independent second element d20 profile"
+      ]
+    },
+    "mutations": {
+      "rating": false,
+      "method": false,
+      "score": false,
+      "backlog": false,
+      "product": false,
+      "main": false,
+      "schedules": false
+    }
+  },
+  "errors": [
+    {
+      "stage": "r/DnD gap20 segment",
+      "observed_error": "js execution timed out; kernel reset, rerun your request",
+      "cause_status": "unknown",
+      "recovery": "Restarted browser and saved exact checkpoint."
+    },
+    {
+      "stage": "r/DnD gap20 segment",
+      "observed_error": "Archive returned non-identical record sets for asc/desc and aligned/offset partitions despite zero request failures.",
+      "cause_status": "unknown",
+      "recovery": "Did not advance cursor."
+    },
+    {
+      "stage": "automation end check",
+      "observed_error": "Research automation recorded_status=failed and latest_result='There was a problem with your scheduled task.' at 2026-12-03T04:45:43.467077Z while repository writes continued.",
+      "cause_status": "unknown",
+      "recovery": "Schedule remains enabled and active; immutable results are saved in GitHub."
+    }
+  ],
+  "automation_checks": {
+    "research": {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "recorded_run_id": "c5005345-1510-8325-ad7d-69e1c36c2266",
+      "recorded_status": "failed",
+      "recorded_completed_at": "2026-12-03T04:45:43.467077Z"
+    },
+    "main_team": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "recorded_run_id": "3c43c277-0c58-8325-9eca-8f1aafd218a5",
+      "recorded_status": "completed",
+      "recorded_completed_at": "2026-12-03T04:41:28.087389Z"
+    }
+  },
+  "final_gate": {
+    "checked_at": "2026-12-03T04:57:25.477Z",
+    "deadline_at": "2026-12-03T05:15:53.285Z",
+    "remaining_minutes": 18.463466666666665,
+    "start_next": false,
+    "rule": "strictly more than 20 minutes required"
+  },
+  "stop_reason": "time_gate_reached_after_fifth_released_stage",
+  "needs_owner_action": false
+}

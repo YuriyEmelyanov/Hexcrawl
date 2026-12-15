@@ -1,0 +1,79 @@
+{
+  "task_id": "HX-BL-090",
+  "role": "programmer",
+  "stage": "implement_vtt_game_time_and_effects",
+  "run_id": "20261206T200626Z-programmer-HX-BL-090",
+  "launch_started_at": "2026-12-06T20:04:46Z",
+  "completed_at": "2026-12-06T20:26:50Z",
+  "branch": "codex/hx090-vtt-game-time",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+  "status": "implementation_complete_required_ci_pending",
+  "pr_number": 544,
+  "spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
+  "spec_version": "F1",
+  "head_tree_sha": "389ee87cc02704cae2f5926d23b2dac398dd6793",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47696721933",
+  "workflow_run_id": 47696721933,
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261206T200626Z-programmer-HX-BL-090/verification.json",
+  "check_state_at_close": [
+    {
+      "name": "browser",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "check",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "name": "world-random",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "result_ref": "agent-work/results/20261206T200626Z-programmer-HX-BL-090.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T20:05:09Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T20:26:52Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next_role": "reviewer",
+  "next_step": "После обязательных проверок GitHub независимо принять PR №544 на SHA ce73c71e. Проверить скрытый календарь через полночь, истечение и скрытый эффект, восстановление и защищённую выдачу гостю.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T200626Z-programmer-HX-BL-090-reviewer.json",
+  "from": "programmer",
+  "to": "reviewer",
+  "exact_pr": 544,
+  "integration_note": "PR №544 основан на main 733cca9. PR №540 затрагивает часть тех же файлов VTT; после изменения общей базы проверить итоговые ветки и требования повторно.",
+  "private_stand_requires_queue": true,
+  "screen_evidence": [
+    {
+      "repo_path": "agent-work/evidence/HX-BL-090/20261206T200626Z-programmer-HX-BL-090/calendar-master-desktop.jpg",
+      "sha256": "bc30b66c8f2052514a3fcaa753dd55affeb02d397cd61ee819b71ef0a6f0602e",
+      "commit": "aed21b1322b34cbf009ec7d2b659ee3f8c3535e0"
+    },
+    {
+      "repo_path": "agent-work/evidence/HX-BL-090/20261206T200626Z-programmer-HX-BL-090/calendar-master-mobile.jpg",
+      "sha256": "37a8221f2a78e9aef62b7cc9b9e92039e1056691ecb25d239424792ec9346fe8",
+      "commit": "aed21b1322b34cbf009ec7d2b659ee3f8c3535e0"
+    },
+    {
+      "repo_path": "agent-work/evidence/HX-BL-090/20261206T200626Z-programmer-HX-BL-090/calendar-player-mobile.jpg",
+      "sha256": "ea8b385e247243ac3467191a083d6e263d4cf1d69ae3fd2a70b591a2a793be25",
+      "commit": "aed21b1322b34cbf009ec7d2b659ee3f8c3535e0"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "head_sha": "81d0ce434347627af2a991d7085c4d4c78426ce0",
+  "previous_head_sha": "419e601ca03586728e7e8d16a367931b6ed504ce",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "pr": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/530",
+  "failure": {
+    "job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47010019704/job/143925135583",
+    "log": [
+      "2026-12-03T01:26:02.3957064Z locator.waitFor: Timeout 30000ms exceeded.",
+      "2026-12-03T01:26:02.3958076Z   - waiting for getByRole('link', { name: /^(Ссылка игроков|Player link)$/ }) to be visible",
+      "2026-12-03T01:26:02.3958712Z     at openRoom (/home/runner/work/Hexcrawl/Hexcrawl/test/browser/vtt-production-preview.mjs:173:24)",
+      "2026-12-03T01:26:02.3959404Z     at async file:///home/runner/work/Hexcrawl/Hexcrawl/test/browser/vtt-production-preview.mjs:1531:5 {",
+      "2026-12-03T01:26:02.3960260Z     \"  - waiting for getByRole('link', { name: /^(Ссылка игроков|Player link)$/ }) to be visible\""
+    ]
+  },
+  "fix": "Тот же тестовый файл blob 27bff22875474c89cf64ff7e03b0ba784ffc82ab, который подтвердил зелёный HTTPS CI PR №529. Тест ждёт актуальное состояние комнаты после прямого обращения к её API.",
+  "ci": {
+    "id": 47012133525,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47012133525",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "test_change_summary": {
+    "base_sha": "419e601ca03586728e7e8d16a367931b6ed504ce",
+    "head_sha": "81d0ce434347627af2a991d7085c4d4c78426ce0",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Playwright production HTTPS",
+    "scenario_risk": "Сохранение отдельной личности точки и старой ссылки после работы с текущей комнатой.",
+    "reuse_or_new_reason": "Обновлена точка синхронизации в действующем тесте.",
+    "source": "Diff test/browser/vtt-production-preview.mjs"
+  },
+  "next": {
+    "task_id": "HX-BL-071",
+    "role": "programmer",
+    "step": "После CI на 81d0ce434347627af2a991d7085c4d4c78426ce0 продолжить отделение построения речной сети, пройти озёрный контроль и затем проверить совместимость с HX-BL-070.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-stabilize-https-ci-continue.json"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-093333-gameontabletop-2019",
+  "stage": "gameontabletop_2019_catalog",
+  "started_at": "2026-12-05T09:33:33.888382Z",
+  "base_sha": "ebf92ff81dfb96cdb3ab4407a10c6cf29826697a",
+  "status": "checkpoint_displayed_phase_date_conflict",
+  "last_successful_step": "Verified the visible 2019 date window and adjacent native pages; confirmed three campaign signals and a cross-year initial launch.",
+  "failed_operation": {
+    "tool": "Game On Tabletop public catalogue",
+    "action": "Verify the original start year for the entire catalogue",
+    "locator": "https://www.gameontabletop.com/crowdfunding.php"
+  },
+  "observed_error": "Current phase differs from original campaign launch (cf194 within 2019, cf234 across 2019/2020).",
+  "stop_reason": "Порядок отражает даты отображаемой фазы. Есть кампания 2019 в позднем этапе 2020, а полного списка начальных дат первичных кампаний площадка не показала.",
+  "cause_status": "confirmed",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-093333-gameontabletop-2019.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-093333-gameontabletop-2018-matrix.json",
+    "result_ref": null,
+    "closed": 53,
+    "total": 153,
+    "blocker": "Порядок отражает даты отображаемой фазы. Есть кампания 2019 в позднем этапе 2020, а полного списка начальных дат первичных кампаний площадка не показала.",
+    "closed_before": 53,
+    "closed_after": 53,
+    "delta": 0,
+    "new_games": 0,
+    "new_edition_candidates": 1,
+    "proposal_ref": "agent-work/research/proposals/2026-12-05-093333-gameontabletop-2019-acks1-v0.1.md"
+  },
+  "next": "Искать современный полному году индекс исходных дат или выгрузку с разделением первичных сборов и поздних взносов. Перейти к независимому проверяемому кандидату или каталогу другой площадки, пока этот пробел не решён.",
+  "needs_owner_action": false
+}

@@ -1,0 +1,62 @@
+{
+  "task_id": "HX-BL-075",
+  "method": "Read-only fixture and pure toponym generator. The synthetic second name was added only to a transient lookup for the selection control; no UI or future feature was run.",
+  "main_sha": "33200307dc420073663916f02db59dd684916fb8",
+  "files": [
+    {
+      "path": "test/fixtures/classic-six-regions-seed42.json",
+      "sha": "6b1aed51aedbe33a56771fb86f92b51424d6fb17"
+    },
+    {
+      "path": "src/toponyms.ts",
+      "sha": "d748053073e663d10589d1279e6027e9a9982a07",
+      "line": 100
+    },
+    {
+      "path": "src/manualPois.ts",
+      "sha": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "line": 64
+    },
+    {
+      "path": "src/App.tsx",
+      "sha": "7ebfd4d465345d6a0fc509fedc62022a4051c8c2",
+      "lines": [
+        18505,
+        18512
+      ]
+    }
+  ],
+  "control": {
+    "target": "settlement:1:0,0",
+    "existing": {
+      "en": "Dirksburg",
+      "ru": "Дирксбург",
+      "kind": "settlement",
+      "model": "germanic",
+      "revision": 0
+    },
+    "candidate": {
+      "en": "Valkhuizen",
+      "ru": "Валькхаузен",
+      "kind": "settlement",
+      "model": "germanic",
+      "revision": 1
+    },
+    "authoredControl": {
+      "key": "poi:2:0,2",
+      "ru": "Особая скала",
+      "en": "Valkhuizen"
+    },
+    "afterFilteringAsCrossRegistryControl": {
+      "en": "Zandendam",
+      "ru": "Зандендам",
+      "kind": "settlement",
+      "model": "germanic",
+      "revision": 2
+    },
+    "seed": 2246822465
+  },
+  "accepted_rule": "RER-NAME-RSV-AC08",
+  "open_question": "RER-NAME-Q02",
+  "score_delta": 0
+}

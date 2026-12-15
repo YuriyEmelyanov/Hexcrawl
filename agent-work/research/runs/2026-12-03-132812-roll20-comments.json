@@ -1,0 +1,79 @@
+{
+  "run_id": "2026-12-03-132812-roll20-comments",
+  "status": "partial_archive_score_replayed",
+  "stage": "r/Roll20, январские и февральские комментарии",
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-132812-jan-feb-comments.json",
+  "base_sha": "3d22ab85d06ebbc9f84788d799a59721116dddba",
+  "completed_at": "2026-12-03T14:06:12Z",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-132812-roll20-comments.json",
+  "last_successful_step": "Тематическая, реестровая и контекстная проверка полученных архивных строк",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "operation": "Двунаправленное перечисление ID отдельных UTC-окон",
+    "locators": [
+      {
+        "subreddit": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1768564800,
+        "to_epoch_exclusive": 1769904000,
+        "asc": null,
+        "desc": 100,
+        "asc_only": 0,
+        "desc_only": 100
+      },
+      {
+        "subreddit": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1771416000,
+        "to_epoch_exclusive": 1771718400,
+        "asc": 100,
+        "desc": 100,
+        "asc_only": 2,
+        "desc_only": 2
+      },
+      {
+        "subreddit": "Roll20",
+        "kind": "comments",
+        "from_epoch": 1771718400,
+        "to_epoch_exclusive": 1772323200,
+        "asc": 100,
+        "desc": 100,
+        "asc_only": 100,
+        "desc_only": 100
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "asc": "curl: (22) The requested URL returned error: 422"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Часть листьев временно не отвечает или не совпадает",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-roll20-132812-jan-feb-comments.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-132812-roll20-comments.json"
+  ],
+  "cells": [
+    {
+      "subreddit": "Roll20",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "from": "no_monthly_archive_traversal_verified",
+      "to": "partially_enumerated",
+      "records": 744
+    },
+    {
+      "subreddit": "Roll20",
+      "month_utc": "2026-02",
+      "kind": "comments",
+      "from": "no_monthly_archive_traversal_verified",
+      "to": "partially_enumerated",
+      "records": 993
+    }
+  ],
+  "rank_stats": null,
+  "registry_delta": {},
+  "next": "r/DnDBehindTheScreen: применить сверку июльских постов и оставшиеся октябрьские комментарии. r/imaginarymaps: применить декабрьское продолжение от nsr4fo7. Поздние комментарии r/Roll20 продолжить от открытых границ журнала.",
+  "needs_owner_action": false
+}

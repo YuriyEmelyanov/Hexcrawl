@@ -1,0 +1,107 @@
+{
+  "task_id": "HX-BL-070",
+  "linked_task_id": "HX-BL-071",
+  "run_id": "20261204T115620Z-reviewer-HX070-HX071-score-9542f87",
+  "role": "reviewer",
+  "claim_ref": "agent-work/claims/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json",
+  "claim_generation": 2814,
+  "started_at": "2026-12-04T11:56:20Z",
+  "scheduled_launch_started_at": "2026-12-04T11:56:39Z",
+  "completed_at": "2026-12-04T12:01:15Z",
+  "status": "published_score_update_completed",
+  "score_update_status": "completed",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T11:56:21Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T12:01:14Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  },
+  "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+  "release_tree_sha": "56ba93a07fd7515008b03e4952352ecec75bed4d",
+  "pr": 529,
+  "covered_pr": 530,
+  "reason": "Точный опубликованный пакет готов к независимой сверке и учёту.",
+  "outcome": "Подтверждена версия 9 на app.hexcrawl.ru. В историю 1.3-rc8 добавлены CORE-02 и CORE-03 по двум задачам. L1 +6,172839506, всего 222,442600245.",
+  "score_commit": "0e2732af4a41707c8cd9f2e955ed7297f8f7ed78",
+  "criteria": [
+    {
+      "task_id": "HX-BL-070",
+      "criterion_id": "S02-C04",
+      "row_id": "CORE-02",
+      "grade_before": "unsupported",
+      "grade_after": "complete",
+      "points_before": 0,
+      "points_after": 3.7037037037037037,
+      "delta": 3.7037037037037037,
+      "method": "Same standalone and editor action outcomes, deterministic follow-on state, known rollback and document/history checks.",
+      "source": "agent-work/score/rules/S02-C04.md",
+      "evidence": [
+        "agent-work/evidence/HX-BL-070/2026-12-04-b5035f9-combined-review/technical-acceptance.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47318031239",
+        "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-delete-confirmation-review.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324873511",
+        "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/score-verification.json"
+      ],
+      "level": "L1",
+      "l1_delta": 3.7037037037037037,
+      "source_ref": "agent-work/score/rules/S02-C04.md",
+      "accepted_weight": 30
+    },
+    {
+      "task_id": "HX-BL-071",
+      "criterion_id": "S02-C04",
+      "row_id": "CORE-03",
+      "grade_before": "unsupported",
+      "grade_after": "complete",
+      "points_before": 0,
+      "points_after": 2.4691358024691357,
+      "delta": 2.4691358024691357,
+      "method": "Independent detached and editor verification of biome, RNG, lake-cycle rejection and end-to-end river continuation. Exact published-baseline browser parity and VTT checks.",
+      "source": "agent-work/score/rules/S02-C04.md",
+      "evidence": [
+        "agent-work/evidence/HX-BL-070/2026-12-04-b5035f9-combined-review/technical-acceptance.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47318031239",
+        "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-delete-confirmation-review.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47324873511",
+        "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/score-verification.json"
+      ],
+      "level": "L1",
+      "l1_delta": 2.4691358024691357,
+      "source_ref": "agent-work/score/rules/S02-C04.md",
+      "accepted_weight": 20
+    }
+  ],
+  "level_totals": {
+    "L1": {
+      "before": 216.26976073898933,
+      "after": 222.44260024516217,
+      "delta": 6.172839506172839
+    },
+    "L2": {
+      "before": null,
+      "after": null,
+      "delta": null
+    },
+    "L3": {
+      "before": null,
+      "after": null,
+      "delta": null
+    }
+  },
+  "assessment_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/score-assessment.json",
+  "verification_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/score-verification.json",
+  "release_result_ref": "agent-work/results/20261204T115159Z-programmer-HX070-HX071-public-6fd4e35.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
+  "independent_reviewer": "review_public_529",
+  "next_step": "Перечитать штатную очередь с учётом свежего поручения владельца о погоде VTT."
+}

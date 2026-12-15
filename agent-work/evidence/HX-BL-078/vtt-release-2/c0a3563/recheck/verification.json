@@ -1,0 +1,554 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "role": "reviewer",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "c0a35630edf7e7be554f4a120d550da8c0c212fc",
+  "tree_sha": "507f9bab6a5b1330a5ce6e3e05824e2c91082f02",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "prior_review_ref": "agent-work/results/2026-12-02-reviewer-HX078-scoped-F21.json",
+  "verdict": "changes_requested",
+  "checked_at": "2026-12-02T03:09:43.962Z",
+  "reviewed_commit_tree_verified": true,
+  "independent": {
+    "fresh_context_agent": true,
+    "root_reproduced_legacy_on_worker": true
+  },
+  "original_findings_verified_in_original_scenarios": [
+    "VTT2-REV-01",
+    "VTT2-REV-02",
+    "VTT2-REV-03",
+    "VTT2-REV-04"
+  ],
+  "new_findings": [
+    {
+      "id": "VTT2-REV-05",
+      "severity": "blocking",
+      "kind": "product_behavior",
+      "requirements": [
+        "VTT2-R02",
+        "VTT2-R03",
+        "VTT2-R06",
+        "VTT-AC04",
+        "VTT-AC06"
+      ],
+      "title": "Восстановленная комната показывает игроку объекты после команды «Скрыть»",
+      "reproduction": "Создать комнату и экспортировать приватный JSON в сборке PR №523. После перехода сервера на PR №524 подтвердить несколько обычных ходов в той же комнате до её повторного импорта. В новом профиле импортировать старый файл, включить «Сейчас и ранее» и скрыть ранее увиденную точку за пределами обзора.",
+      "actual": "На Classic seed 42 после четырёх ходов от (0,0) до (4,-2) у мастера деревня помечена скрытой, а в памяти игрока она видна по прежней ссылке даже после перезапуска Worker. В модели аналогично остаётся речной штрих. «Сейчас» скрывает эти объекты.",
+      "expected": "Скрытая цель исчезает из гостевой проекции в обоих режимах и после возобновления. Ранее действительно показанные непричастные объекты и прежняя ссылка сохраняются.",
+      "cause": "Переоткрытие сохраняет снимки mapMemory, сделанные до обновления ключей объектов. Эти сохранённые геометрия и POI не сопоставляются с ключами текущей карты, поэтому действие Hide фильтрует только актуальные адресуемые копии.",
+      "source": [
+        "scripts/vtt-preview/room-model.mjs:65",
+        "scripts/vtt-preview/map-memory.mjs:60"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/verification.json",
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/legacy-hidden-still-visible.jpg"
+    },
+    {
+      "id": "VTT2-CI-01",
+      "severity": "blocking",
+      "kind": "test_contract",
+      "title": "Обязательный браузерный набор проверяет три устаревших ожидания",
+      "reproduction": "Запустить node test/browser/vtt-room-preview.mjs на точном SHA. Выполнить отдельно диагностический прогон копии с выровненными ожиданиями.",
+      "actual": "CI и неизменённый локальный тест падают на строке 157, потому что кнопка «Вся карта» теперь видна гостям. После исправления ожидания следующими падают строка 215 из-за разрешённого поля visibilityMode и строка 209 из-за сравнения гостевых переправ с ключами видимости из ответа мастеру. В копии с тремя поправками прошли все 10 сценариев.",
+      "expected": "Обязательный набор проходит на точном новом SHA. Проверки гостевого allowlist и полного разрешённого рисунка переправ сохранены. Камера доступна гостям, приватные ключи в ответ гостя не попадают.",
+      "source": [
+        "test/browser/vtt-room-preview.mjs:157",
+        "test/browser/vtt-room-preview.mjs:215",
+        "test/browser/vtt-room-preview.mjs:209"
+      ],
+      "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46795408035/job/143168188427#step:14:1",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/verification.json"
+    }
+  ],
+  "check_summary": {
+    "ci_run_id": 46795408035,
+    "ci_conclusion": "failure",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46795408035",
+    "ci_steps": [
+      {
+        "id": 143168188005,
+        "name": "check",
+        "conclusion": "success",
+        "failed": []
+      },
+      {
+        "id": 143168188368,
+        "name": "world-random",
+        "conclusion": "success",
+        "failed": []
+      },
+      {
+        "id": 143168188427,
+        "name": "browser",
+        "conclusion": "failure",
+        "failed": [
+          "Verify VTT room recovery and supported map modes"
+        ]
+      },
+      {
+        "id": 143168190253,
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped",
+        "failed": []
+      }
+    ],
+    "local": {
+      "vtt_route_tests": "7/7",
+      "fresh_context_targeted": "9/9",
+      "sites_build": "passed",
+      "production_https": "passed",
+      "room_preview_exact": "failed",
+      "room_preview_diagnostic_only": "10 scenarios passed after three expectation corrections in a temporary copy",
+      "classic_steps": "830/830",
+      "mythic_steps": "410/410"
+    }
+  },
+  "evidence": {
+    "worker": {
+      "legacy": {
+        "oldPackage": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+        "preservedInvitation": true,
+        "preservedDigest": true,
+        "preservedProposal": true,
+        "pois": 12,
+        "routes": 92,
+        "showObjectStatus": 200
+      },
+      "camera": {
+        "cells": 416,
+        "confirmedSteps": 96,
+        "start": "0,0",
+        "final": [
+          9,
+          2
+        ],
+        "guestRevisionUnchanged": true,
+        "users": [
+          {
+            "size": "wide",
+            "viewport": {
+              "width": 1120,
+              "height": 720
+            },
+            "offscreenBefore": true,
+            "visibleAfterFit": true,
+            "panWorks": true,
+            "known": 113
+          },
+          {
+            "size": "narrow",
+            "viewport": {
+              "width": 420,
+              "height": 700
+            },
+            "offscreenBefore": true,
+            "visibleAfterFit": true,
+            "panWorks": true,
+            "known": 113
+          }
+        ]
+      }
+    },
+    "legacy_memory": {
+      "turnsBeforeImport": 4,
+      "position": {
+        "q": 4,
+        "r": -2
+      },
+      "sameLink": true,
+      "initialStatus": "unseen",
+      "masterShows": "hidden",
+      "pointBefore": {
+        "q": 0,
+        "r": 0,
+        "icon": "/poi/v2/land/village.svg",
+        "fill": "#ACB978",
+        "label": "Village"
+      },
+      "pointAfter": {
+        "q": 0,
+        "r": 0,
+        "icon": "/poi/v2/land/village.svg",
+        "fill": "#ACB978",
+        "label": "Village"
+      },
+      "oldPointRemains": true,
+      "oldPointRemainsAfterRestart": true,
+      "pointVisibleInCurrent": false
+    },
+    "capacity": [
+      {
+        "fixture": "lake-reentry-map.json",
+        "mapMode": "classic",
+        "hexes": 416,
+        "reachable": 416,
+        "authoredStrokes": 566,
+        "initialBytes": 506303,
+        "confirmedSteps": 830,
+        "requestedSteps": 830,
+        "rememberedAreas": 416,
+        "maxSnapshotBytes": 694316,
+        "capBytes": 1048576,
+        "maxConfirmMs": 198,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "encodedMemory": true,
+        "plainBytes": 1061668,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      },
+      {
+        "fixture": "terrain-display-map.json",
+        "mapMode": "mythic",
+        "hexes": 206,
+        "reachable": 206,
+        "authoredStrokes": 398,
+        "initialBytes": 342309,
+        "confirmedSteps": 410,
+        "requestedSteps": 410,
+        "rememberedAreas": 206,
+        "maxSnapshotBytes": 464756,
+        "capBytes": 1048576,
+        "maxConfirmMs": 159,
+        "memorySwitchHttp": 200,
+        "playerMode": "remembered",
+        "encodedMemory": true,
+        "plainBytes": 694927,
+        "failure": null,
+        "environment": "Built Sites worker + local SQLite adapter, real editor capture, timings local only"
+      }
+    ],
+    "diagnostic": [
+      {
+        "mode": "classic",
+        "fixture": "classic-six-regions-seed42.json",
+        "contexts": 5,
+        "durableRoomRestart": true,
+        "failedSavePreservedMove": true,
+        "revokedOpenTabs": 2,
+        "closedAndRotatedLinksSurvivedRestart": true,
+        "nativeLaunchFromSavedFineView": true,
+        "nativeZoomRetainedAfterRecovery": true,
+        "allCells": 52,
+        "firstCells": 7,
+        "afterCells": 6,
+        "from": {
+          "q": 0,
+          "r": 1
+        },
+        "to": {
+          "q": 0,
+          "r": 0
+        },
+        "proposedDirection": 2,
+        "rotated": false,
+        "matchedEngravings": 3,
+        "matchedBlends": 1,
+        "editorRoutes": 92,
+        "playerRoutesBefore": 7,
+        "playerRoutesAfter": 7,
+        "markTypes": [
+          "bridge"
+        ],
+        "marksBefore": [
+          "bridge"
+        ],
+        "marksAfter": [
+          "bridge"
+        ],
+        "masterPoints": 12,
+        "playerPointsBefore": [],
+        "playerPointsAfter": [
+          {
+            "q": 0,
+            "r": 0,
+            "icon": "/poi/v2/land/village.svg",
+            "fill": "#ACB978",
+            "label": "Village"
+          }
+        ],
+        "editorImport": true,
+        "reopenedFromEditor": true,
+        "previewSurvivesReload": true,
+        "samePlayerLink": true
+      },
+      {
+        "mode": "knave",
+        "fixture": "classic-six-regions-seed42.json",
+        "contexts": 3,
+        "durableRoomRestart": false,
+        "failedSavePreservedMove": false,
+        "allCells": 52,
+        "firstCells": 7,
+        "afterCells": 6,
+        "from": {
+          "q": 0,
+          "r": 1
+        },
+        "to": {
+          "q": 0,
+          "r": 0
+        },
+        "proposedDirection": 2,
+        "rotated": false,
+        "matchedEngravings": 3,
+        "matchedBlends": 1,
+        "editorRoutes": 92,
+        "playerRoutesBefore": 7,
+        "playerRoutesAfter": 7,
+        "markTypes": [
+          "bridge"
+        ],
+        "marksBefore": [
+          "bridge"
+        ],
+        "marksAfter": [
+          "bridge"
+        ],
+        "masterPoints": 12,
+        "playerPointsBefore": [],
+        "playerPointsAfter": [
+          {
+            "q": 0,
+            "r": 0,
+            "icon": "/poi/v2/land/village.svg",
+            "fill": "#ACB978",
+            "label": "Village"
+          }
+        ],
+        "editorImport": true,
+        "reopenedFromEditor": true,
+        "previewSurvivesReload": true,
+        "samePlayerLink": true
+      },
+      {
+        "mode": "crows",
+        "fixture": "classic-six-regions-seed42.json",
+        "contexts": 3,
+        "durableRoomRestart": false,
+        "failedSavePreservedMove": false,
+        "allCells": 52,
+        "firstCells": 7,
+        "afterCells": 6,
+        "from": {
+          "q": 0,
+          "r": 1
+        },
+        "to": {
+          "q": 0,
+          "r": 0
+        },
+        "proposedDirection": 2,
+        "rotated": false,
+        "matchedEngravings": 3,
+        "matchedBlends": 1,
+        "editorRoutes": 92,
+        "playerRoutesBefore": 7,
+        "playerRoutesAfter": 7,
+        "markTypes": [
+          "bridge"
+        ],
+        "marksBefore": [
+          "bridge"
+        ],
+        "marksAfter": [
+          "bridge"
+        ],
+        "masterPoints": 12,
+        "playerPointsBefore": [],
+        "playerPointsAfter": [
+          {
+            "q": 0,
+            "r": 0,
+            "icon": "/poi/v2/land/village.svg",
+            "fill": "#ACB978",
+            "label": "Tiny village"
+          }
+        ],
+        "editorImport": true,
+        "reopenedFromEditor": true,
+        "previewSurvivesReload": true,
+        "samePlayerLink": true
+      },
+      {
+        "mode": "mythic",
+        "fixture": "terrain-display-map.json",
+        "contexts": 3,
+        "durableRoomRestart": false,
+        "failedSavePreservedMove": false,
+        "allCells": 206,
+        "firstCells": 7,
+        "afterCells": 7,
+        "from": {
+          "q": 0,
+          "r": 1
+        },
+        "to": {
+          "q": 0,
+          "r": 0
+        },
+        "proposedDirection": 2,
+        "rotated": true,
+        "matchedEngravings": 6,
+        "matchedBlends": 1,
+        "editorRoutes": 398,
+        "playerRoutesBefore": 13,
+        "playerRoutesAfter": 9,
+        "markTypes": [
+          "ferry",
+          "bridge",
+          "waterfall"
+        ],
+        "marksBefore": [
+          "bridge"
+        ],
+        "marksAfter": [
+          "ferry"
+        ],
+        "masterPoints": 41,
+        "playerPointsBefore": [
+          {
+            "q": 0,
+            "r": 1,
+            "icon": "/poi/v2/land/capital.svg",
+            "fill": "#ACB978",
+            "label": "Seat"
+          }
+        ],
+        "playerPointsAfter": [],
+        "editorImport": true,
+        "reopenedFromEditor": true,
+        "previewSurvivesReload": true,
+        "samePlayerLink": true
+      },
+      {
+        "mode": "classic-generated-editor-restore",
+        "seed": 42,
+        "startingHex": "3,-2",
+        "confirmedHex": "4,-2",
+        "sameEditorGeography": true,
+        "samePlayerLink": true,
+        "confirmedReload": true,
+        "pendingProposalReload": true,
+        "fileImport": false,
+        "distinctPlayerOrigin": true,
+        "playerContexts": 2,
+        "deniedMasterRoutesOnPlayerOrigin": true,
+        "samePlayerLinkAfterServiceRestart": true,
+        "browserConfirmedSnapshot": true,
+        "offlineReadOnly": true,
+        "oldRoomReconnected": true,
+        "firstMasterLoadInterrupted": true,
+        "resumedOriginalRoomFromCachedMap": true,
+        "existingPlayerResumedWithoutReload": true
+      },
+      {
+        "mode": "lake-start-and-return",
+        "regionlessLake": "-2,12",
+        "waterInRegion": "-2,10",
+        "waterBiomeOmittedAfterReload": true,
+        "playerLinkPreserved": true
+      },
+      {
+        "mode": "paired-pois",
+        "fixture": "lake-reentry-map.json",
+        "hex": "-3,11",
+        "variants": [
+          "both-visible",
+          "water-only",
+          "neither-visible"
+        ],
+        "playerContexts": 2,
+        "sameLinkAfterRestart": true
+      },
+      {
+        "mode": "trail-ferry",
+        "banks": [
+          "0,0",
+          "1,0"
+        ],
+        "nativeApproaches": 2,
+        "wholeGlyph": true,
+        "visibleTrailApproachesPerBank": 1,
+        "hiddenFrom": "2,0"
+      },
+      {
+        "mode": "trail-ferry-legacy-reversed-copy",
+        "banks": [
+          "0,0",
+          "1,0"
+        ],
+        "nativeApproaches": 2,
+        "wholeGlyph": true,
+        "visibleTrailApproachesPerBank": 1,
+        "hiddenFrom": "2,0"
+      },
+      {
+        "mode": "ford-legacy-reversed-copy",
+        "fadedStrokes": 1,
+        "sameApproaches": true
+      }
+    ],
+    "production": {
+      "mode": "production-https",
+      "editorOrigin": true,
+      "separateMasterAndPlayerOrigins": true,
+      "productionEntry": true,
+      "confirmedMove": true,
+      "roomRestart": true,
+      "samePlayerLink": true,
+      "authorisedProjectionAfterRestart": true,
+      "publicBundleSecretFree": true,
+      "isolatedRooms": true,
+      "sameMapEditorRecovery": true,
+      "linkedEditorTabsIsolated": true,
+      "privateMasterFileReopened": true,
+      "guestCameraOnWideAndNarrowScreens": true,
+      "legacyPrivateImportUpgradesObjectSelection": true,
+      "failedNewGameKeepsExistingRoom": true,
+      "delayedNewGameKeepsImportedEditorIndependent": true,
+      "delayedNewGameReservationReleased": true,
+      "copiedTabPreservesPendingPrivateImport": true,
+      "freshEditorFollowsExplicitImport": true,
+      "explicitGameOutranksEarlierFailedRecovery": true,
+      "firstExpiredReservationKeepsMapAcrossTabs": true,
+      "lostEditReplyRestoresCommittedMap": true,
+      "lostEditRequestKeepsConfirmedMap": true,
+      "competingProposalSurvivesRejectedEdit": true,
+      "secondEditorWaitsForActiveEdit": true,
+      "staleEditorCannotOverwriteMap": true,
+      "rejectedEditKeepsRoomAccessible": true,
+      "lostRejectionUsesCompactRecovery": true,
+      "pendingEditOfflineReadOnly": true,
+      "olderSavePreservesLatestTurn": true,
+      "originalInvitationForTwoPlayers": true,
+      "invalidSaveKeepsMap": true,
+      "from": "0,1",
+      "to": "0,0"
+    }
+  },
+  "source_files_modified": false,
+  "limitations": [
+    "Проверка Worker выполнена локально на Chromium и SQLite с интерфейсом D1. Боевые квоты и задержки отдельно не измерялись.",
+    "Сценарий промежуточного рельефа VTT2-Q02 находится за пределами F2.1.",
+    "Диагностическая копия подтвердила остальные браузерные сценарии; обязательный CI по точному коммиту остаётся красным."
+  ],
+  "model_probe": {
+    "remembered_after_hide": {
+      "point_visible": true,
+      "river_visible": true
+    },
+    "current_after_hide": {
+      "point_visible": false,
+      "river_visible": false
+    }
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/legacy-hidden-still-visible.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/c0a3563/recheck/legacy-current-hidden.jpg"
+  ]
+}

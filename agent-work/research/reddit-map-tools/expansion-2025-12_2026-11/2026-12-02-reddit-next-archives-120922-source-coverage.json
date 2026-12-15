@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-next-archives-120922",
+  "status": "archive_source_timeout_no_http",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "generated_at": "2026-12-02T12:10:57.363Z",
+  "attempted_window": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z",
+    "kind": "posts"
+  },
+  "source": "https://arctic-shift.photon-reddit.com/api/posts/search",
+  "archival_probes": [
+    {
+      "subreddit": "worldbuilding",
+      "returncode": 28,
+      "http_code": "000",
+      "observed_error": "curl: (28) Connection timed out after 4002 milliseconds",
+      "rows": null,
+      "requested_window": {
+        "start_inclusive": "2026-11-01T00:00:00Z",
+        "end_exclusive": "2026-12-01T00:00:00Z",
+        "kind": "posts"
+      },
+      "full_archive_coverage": false,
+      "requests": 1
+    },
+    {
+      "subreddit": "hexroll",
+      "returncode": 28,
+      "http_code": "000",
+      "observed_error": "curl: (28) Connection timed out after 4002 milliseconds",
+      "rows": null,
+      "requested_window": {
+        "start_inclusive": "2026-11-01T00:00:00Z",
+        "end_exclusive": "2026-12-01T00:00:00Z",
+        "kind": "posts"
+      },
+      "full_archive_coverage": false,
+      "requests": 1
+    },
+    {
+      "subreddit": "KnaveRPG",
+      "returncode": 28,
+      "http_code": "000",
+      "observed_error": "curl: (28) Connection timed out after 4002 milliseconds",
+      "rows": null,
+      "requested_window": {
+        "start_inclusive": "2026-11-01T00:00:00Z",
+        "end_exclusive": "2026-12-01T00:00:00Z",
+        "kind": "posts"
+      },
+      "full_archive_coverage": false,
+      "requests": 1
+    },
+    {
+      "subreddit": "legendkeeper",
+      "returncode": 28,
+      "http_code": "000",
+      "observed_error": "curl: (28) Connection timed out after 4002 milliseconds",
+      "rows": null,
+      "requested_window": {
+        "start_inclusive": "2026-11-01T00:00:00Z",
+        "end_exclusive": "2026-12-01T00:00:00Z",
+        "kind": "posts"
+      },
+      "full_archive_coverage": false,
+      "requests": 1
+    },
+    {
+      "subreddit": "WorldAnvil",
+      "returncode": 28,
+      "http_code": "000",
+      "observed_error": "curl: (28) Connection timed out after 4002 milliseconds",
+      "rows": null,
+      "requested_window": {
+        "start_inclusive": "2026-11-01T00:00:00Z",
+        "end_exclusive": "2026-12-01T00:00:00Z",
+        "kind": "posts"
+      },
+      "full_archive_coverage": false,
+      "requests": 1
+    }
+  ],
+  "web_index_check": {
+    "communities": [
+      "hexroll",
+      "KnaveRPG",
+      "legendkeeper",
+      "WorldAnvil"
+    ],
+    "sample_no_new_counted_l1": true,
+    "limit": "Наблюдения из индексированной выдачи не закрывают архивные окна. Анонс тумана войны без операции построения L1.",
+    "sample_url": "https://www.reddit.com/r/legendkeeper/comments/1ri8l4s/fog_of_war_option_for_maps/"
+  },
+  "notes": "Во всех запросах HTTP-соединение не установлено. Причина недоступности источника неизвестна. Повторных запросов к этим сообществам в текущем запуске не было."
+}

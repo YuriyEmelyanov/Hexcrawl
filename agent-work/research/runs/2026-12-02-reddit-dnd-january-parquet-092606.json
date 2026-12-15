@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dnd-january-parquet-092606",
+  "status": "checkpoint",
+  "stage": "r/DnD: проверить помесячный архив Parquet и восстановить первое открытое январское окно",
+  "base_sha": "673d1f9256277aa9d460bcd54d4c7067e56432db",
+  "started_at": "2026-12-02T09:06:11Z",
+  "stage_started_at": "2026-12-02T09:26:06Z",
+  "generated_at": "2026-12-02T09:27:54Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-dnd-january-parquet-092606-started.json",
+  "selection_rationale": "Сначала проверен источник, который мог закрыть верхнее открытое окно r/DnD. Повтор пройденных сценариев L1 не возвращает архивные строки; перевод следующих сабреддитов в общий рейтинг нарушает порядок очереди.",
+  "completion_condition": "Получить строки первого пропуска с контрольными пересечениями ID или подтвердить пригодность/границы альтернативного архива и сохранить точку продолжения.",
+  "last_successful_step": "По первичному реестру файлов и манифесту отделены январские выгруженные посты от отсутствующих в зеркале комментариев; проверены существование оригинального дампа и его SHA256, объём сверён со свободным местом.",
+  "failed_operation": {
+    "tool": "curl / Arctic Shift",
+    "action": "Проверить первое открытое окно комментариев r/DnD",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search?subreddit=DnD&after=2026-01-15T22:20:08Z&before=2026-01-15T23:26:37Z&limit=1"
+  },
+  "observed_error": "curl: (28) Connection timed out after 5002 milliseconds",
+  "error_code": 28,
+  "stop_reason": "Окно не получено через API. В проверенных Parquet-файлах отсутствуют январские комментарии. Размер опубликованного оригинала превышает свободное место в рабочем разделе.",
+  "cause_status": "unknown",
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-january-parquet-092606-coverage.json",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-dnd-january-parquet-092606-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "r/DnD: Arctic Shift API, 15.01.2026 22:20:09–23:26:37 UTC, после 22:20:08 UTC с перекрытием nzt92f8 и nztm1zq. Альтернатива — проверяемый отфильтрованный январский архив r/DnD. Если появится ноябрьский дамп, сверить 52 открытых окна. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE.",
+  "needs_owner_action": false,
+  "counts": {
+    "archive_ids_added": 0,
+    "windows_closed": 0,
+    "pairs_added": 0,
+    "jan_retained": 58537,
+    "jan_windows_open": 63,
+    "nov_windows_open": 52,
+    "annual_in_order_pairs": 308,
+    "annual_conditional_with_partial_dnd": 316
+  },
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "changes_made": false
+  }
+}

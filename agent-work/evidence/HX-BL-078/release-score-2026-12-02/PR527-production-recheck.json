@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "pr": 527,
+  "role": "reviewer",
+  "verified_at": "2026-12-02T21:05:55.386Z",
+  "site_project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+  "site_version_id": "appgprj_6b0ec105737881918fe30ec34734e246~appgver_109ad08b45688191bb7c2cfa885d554f",
+  "site_version_number": 6,
+  "site_deployment_id": "appgdep_6b10834dec808191938e23c403d4bfc2",
+  "site_source_sha": "124f6e53b2cf8e5e33f9f8b1885e3f0f6ac1400f",
+  "published_at": "2026-12-02T20:45:15.310177+00:00",
+  "app_url": "https://app.hexcrawl.ru/",
+  "production_domain": {
+    "status": "active",
+    "ssl": "active",
+    "access_mode": "public"
+  },
+  "archive_file_count": 209,
+  "archive_provider_hash": "sha256:b4805b15c6445a371322e845c9dd96697a4aa79ae9c186fca25019f607cfb668",
+  "archive_sha256": "dc7ecf82764c1cf33a381af3c7be708ec4cfee297954d2907b8791dd7325fbfe",
+  "source_match": {
+    "reviewed_head_is_main_ancestor": true,
+    "main_tree_match": true,
+    "site_only_difference": ".openai/hosting.json: Sites project_id",
+    "database_binding": "D1 DB"
+  },
+  "https_smoke": {
+    "editor_bundle": "/assets/index-mxlEWQJY.js",
+    "guest_script": "/ui.mjs",
+    "both_assets_byte_match": true
+  },
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46956638757",
+  "release_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "accepted_sha": "4a9bdc93ea629b14444131d1db7a53dff59d3f43",
+  "release_tree_sha": "67992b68648053a85b66934aa5c38b3452ee6027",
+  "main_ref_readback": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "parent_release_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "reviewed_source": "Реконструировано полное дерево из 531 позиции, git write-tree совпал с приёмкой и main. Чистая выгрузка git archive пересобрана независимо.",
+  "live_asset_hashes_sha256": {
+    "/": "214a12b1e5749a4a8c01121e7cc5277f144fee73bfa3f594c0f67e7733836be5",
+    "/ui.mjs": "f59514558cf8df953784da885edd912611c723965ad40c4bd5e87cdf364d1003",
+    "/assets/index-mxlEWQJY.js": "1a6e8888a69f94529ec6d949678d4fc6c30184553151ecf0f5c0cb1df283b67d"
+  },
+  "cloudflare_injected_scripts_removed_from_live_html": 1,
+  "rebuilt_server_sha256": "31e601292fe47f076f533a28490bdeb8d755619c3345efe075bdef745c594686",
+  "sites_version_and_deploy_verified": true,
+  "ci_verified": true,
+  "production_room_write_performed": false,
+  "limitations": [
+    "JS совпал побайтово, главный HTML совпал после исключения одной служебной вставки Cloudflare.",
+    "Серверный файл проверен в локальной пересборке. Опубликованный приватный серверный bundle и рабочий D1 напрямую не считывались, изменений рабочих комнат не было.",
+    "Численная оценка L2 отсутствует."
+  ]
+}

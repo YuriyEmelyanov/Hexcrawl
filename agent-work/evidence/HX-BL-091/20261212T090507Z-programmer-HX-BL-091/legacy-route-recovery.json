@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "run_id": "20261212T090507Z-programmer-HX-BL-091",
+  "status": "draft_ci_passed",
+  "finding_id": "HX091-R3-01",
+  "criteria": [
+    "ROUTE-R09",
+    "ROUTE-AC07"
+  ],
+  "production_base": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "before_candidate": "28522aeebd5c6613f96d65fb186a428f9122198c",
+  "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+  "tree_sha": "9ad0e6b59ad0a77fb2cf8e8c6873ebd54c815388",
+  "github_merge_sha": "24362db65ac6dfe15a31db5349da83fb90b097cb",
+  "implementation": "Legacy export seal and map digest must match; only a newer cached snapshot with the same map digest and the initial room-derived lineage qualifies. Reuse normal server validation and file-only fallback.",
+  "browser": {
+    "fixture": "test/fixtures/classic-six-regions-seed42.json",
+    "environment": "Chromium, isolated browser profiles, loopback signaling fixture",
+    "before": [
+      {
+        "withFile": true,
+        "earlier": {
+          "revision": 1,
+          "position": {
+            "q": 0,
+            "r": 1
+          },
+          "hasLayer": false
+        },
+        "latest": {
+          "revision": 3,
+          "position": {
+            "q": 0,
+            "r": 0
+          },
+          "turn": "8d5094ef-afd2-4249-be54-e3f727ecc90a"
+        },
+        "recovered": {
+          "position": {
+            "q": 0,
+            "r": 1
+          },
+          "turn": null,
+          "partial": true
+        },
+        "sameRoomBeforeLoss": true,
+        "newRoomAfterLoss": true
+      }
+    ],
+    "after_classic": [
+      {
+        "withFile": false,
+        "earlier": {
+          "revision": 1,
+          "position": {
+            "q": 0,
+            "r": 1
+          },
+          "hasLayer": false
+        },
+        "latest": {
+          "revision": 3,
+          "position": {
+            "q": 0,
+            "r": 0
+          },
+          "turn": "cc842dca-ee02-49ba-bb84-8950114358c0"
+        },
+        "recovered": {
+          "position": {
+            "q": 0,
+            "r": 0
+          },
+          "turn": "cc842dca-ee02-49ba-bb84-8950114358c0",
+          "partial": false
+        },
+        "sameRoomBeforeLoss": true,
+        "newRoomAfterLoss": true
+      },
+      {
+        "withFile": true,
+        "earlier": {
+          "revision": 1,
+          "position": {
+            "q": 0,
+            "r": 1
+          },
+          "hasLayer": false
+        },
+        "latest": {
+          "revision": 3,
+          "position": {
+            "q": 0,
+            "r": 0
+          },
+          "turn": "b8ac4a1a-7f91-454f-8989-ae29f03ace37"
+        },
+        "recovered": {
+          "position": {
+            "q": 0,
+            "r": 0
+          },
+          "turn": "b8ac4a1a-7f91-454f-8989-ae29f03ace37",
+          "partial": false
+        },
+        "sameRoomBeforeLoss": true,
+        "newRoomAfterLoss": true
+      }
+    ],
+    "after_crows": [
+      {
+        "withFile": true,
+        "earlier": {
+          "revision": 1,
+          "position": {
+            "q": 0,
+            "r": 1
+          },
+          "hasLayer": false
+        },
+        "latest": {
+          "revision": 3,
+          "position": {
+            "q": 0,
+            "r": 0
+          },
+          "turn": "68168ee0-2d5a-4b9a-86cf-bd2a6fbe298d"
+        },
+        "recovered": {
+          "position": {
+            "q": 0,
+            "r": 0
+          },
+          "turn": "68168ee0-2d5a-4b9a-86cf-bd2a6fbe298d",
+          "partial": false
+        },
+        "sameRoomBeforeLoss": true,
+        "newRoomAfterLoss": true
+      }
+    ],
+    "existing_route_suite": {
+      "passed": [
+        "Cache-only recovery",
+        "Later cache plus older compatible current file",
+        "Empty journal following a rollback",
+        "Preserving explicitly selected divergent branch"
+      ],
+      "combined_script_limit": "The fifth scenario timed out waiting for the restored party marker during the combined run.",
+      "isolated_fault_injection": {
+        "status": "passed",
+        "description": "Re-running just the aborted IndexedDB transaction with a fresh browser profile recovered the empty journal following rollback without reaching the diagnostic timeout."
+      }
+    }
+  },
+  "reproduction": [
+    "Open the published baseline at the same origin. Import the fixture, start a room at 0,1 and export the private master JSON before upgrading.",
+    "Upgrade the app at that origin. In the same room, confirm movement 0,1 → 0,0 and wait for the newer confirmed backup.",
+    "Remove only the isolated test room header and snapshot while retaining the browser recovery backup. Reload and import the unmodified old JSON.",
+    "Verify recovery at 0,0 under a new room invitation, a single original confirmed move ID and a complete route journal. Select the cache-only path as a control."
+  ],
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/before.png",
+      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+      "viewport": "1100×800"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-091/20261212T090507Z-programmer-HX-BL-091/recovered.png",
+      "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+      "viewport": "1100×800"
+    }
+  ],
+  "local_checks": {
+    "typescript": "passed",
+    "production_build": "passed",
+    "targeted_node": 23,
+    "merge_tree_matches_head": true
+  },
+  "limitations": [
+    "Browser proofs use loopback signaling; native WebRTC is covered separately by GitHub Check.",
+    "Journal behavior changed; UI coordinates and controls are unchanged. Displayed calendar and weather vary between fixtures."
+  ],
+  "check": {
+    "id": 48956057582,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48956057582",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "4dcc978844953510dc1877d2a7c61c180f858d4e",
+    "verified_at": "2026-12-12T09:23:45Z"
+  },
+  "ci_jobs": [
+    {
+      "name": "world-random",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run test:browser:rng",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check Classic core dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run check",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Capture HX-BL-062 Classic and Knave discovery",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Compare river 1 and road 1 on the same map",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run npm run test:browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify static VTT with two players",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify VTT production build over HTTPS",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify VTT room recovery and supported map modes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "local_full_runner": {
+    "status": "stopped_after_ci_success",
+    "reason": "The exact GitHub Check completed npm run check while the duplicate local world-continuation fixtures were still running."
+  }
+}

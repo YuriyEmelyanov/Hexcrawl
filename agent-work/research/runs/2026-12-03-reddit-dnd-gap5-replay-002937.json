@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap5-replay-002937",
+  "status": "completed",
+  "stage": "r/DnD fifth exact November comment gap materialization",
+  "started_at_utc": "2026-12-03T00:32:36.872Z",
+  "completed_source_review_at_utc": "2026-12-03T00:36:00.902Z",
+  "goal": "Materialize the source-complete 8 November r/DnD window that previously failed CAS.",
+  "completion_condition": "Independent forward/reverse boundary proof, all rows screened, detailed artifacts saved, checkpoint advanced.",
+  "selection": {
+    "chosen": "Replay and integrate r/DnD 2026-11-08T21:42:35Z–22:01:51Z.",
+    "alternatives": [
+      {
+        "task": "Next r/DnD gap",
+        "reason_not_chosen": "The saved source-complete window must be integrated before advancing the canonical cursor."
+      },
+      {
+        "task": "Top-20 L1 formalization",
+        "reason_not_chosen": "Reddit remains the active higher priority."
+      }
+    ]
+  },
+  "result": {
+    "retrieved_unique_rows": 51,
+    "candidates_reviewed": 0,
+    "accepted_pairs": 0,
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_entries": 298,
+    "closed_window": {
+      "start_inclusive": "2026-11-08T21:42:35Z",
+      "end_exclusive": "2026-11-08T22:01:51Z"
+    },
+    "next_window": {
+      "start_inclusive": "2026-11-09T16:49:52Z",
+      "end_exclusive": "2026-11-09T17:00:00Z",
+      "resume_after_epoch": 1794242991
+    },
+    "open_windows_after": 47
+  },
+  "diagnostic": {
+    "status": "completed",
+    "last_successful_step": "Forward and reverse pages returned the same 51 in-window IDs and crossed opposite boundaries.",
+    "observed_error": "First forward attempt: Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "recovered": true,
+    "needs_owner_action": false,
+    "claim_commit": "c16c2f2b05c3351328d3d6e96d2ae140580779a6"
+  },
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002937-gap-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002937-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002937-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-002937-comparison.json",
+    "run": "agent-work/research/runs/2026-12-03-reddit-dnd-gap5-replay-002937.json"
+  }
+}

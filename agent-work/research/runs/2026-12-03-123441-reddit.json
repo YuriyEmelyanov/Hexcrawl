@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-123441-reddit",
+  "stage": "Reddit r/DnD и годовые пропуски",
+  "base_sha": "0a5619bc45776fa7549384433516351a59fb4b6a",
+  "started_at": "2026-12-03T12:34:41.997851Z",
+  "completed_at": "2026-12-03T12:37:42Z",
+  "status": "checkpoint_independent_archive_unavailable",
+  "last_successful_step": "Свежая сверка курсора, 37×12×2, 79 сохранённых комментариев по дельте трёх инструментов. В открытом списке 14 минут без полного покрытия.",
+  "failed_operation": {
+    "tool": "web",
+    "action": "Прочитать минутное окно независимого архива PullPush",
+    "locators": [
+      "https://api.pullpush.io/reddit/search/comment/?after=1795092862&before=1795092923&size=30&sort=asc&sort_type=created_utc&subreddit=DnD",
+      "https://api.pullpush.io/reddit/search/comment/?after=1768515608&before=1768515669&size=30&sort=asc&sort_type=created_utc&subreddit=DnD"
+    ]
+  },
+  "observed_error": [
+    "URL https://api.pullpush.io/reddit/search/comment/?after=1795092862&before=1795092923&size=30&sort=asc&sort_type=created_utc&subreddit=DnD is not accessible via this tool.",
+    "URL https://api.pullpush.io/reddit/search/comment/?after=1768515608&before=1768515669&size=30&sort=asc&sort_type=created_utc&subreddit=DnD is not accessible via this tool."
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Независимый PullPush не вернул данные через доступный канал. Нельзя различить отсутствие строк, недоступный интерфейс и отказ источника. Другая выгрузка полного окна не найдена.",
+  "sources": [
+    {
+      "url": "https://www.redlens.dev/posts/why-is-pullpush-reddit-data-missing-recent-months",
+      "observation": "Вторичная проверка показывает единичные данные октября, не гарантирует январскую или ноябрьскую полноту."
+    },
+    {
+      "url": "https://redditarchive.org/about",
+      "observation": "Сервис читает третью сторону; собственного исторического архива нет."
+    },
+    {
+      "url": "https://support.reddithelp.com/hc/en-us/articles/49381918834964-Reddit-for-Researchers-Program",
+      "observation": "Разрешение по отдельной заявке для академических некоммерческих проектов; действующий доступ не подтверждён."
+    },
+    {
+      "url": "https://wiki.communitydata.science/CommunityData%3AHyak_Datasets",
+      "observation": "Индекс описывает материалы по март 2026; файл и публичные права доступа не подтверждены."
+    }
+  ],
+  "previous_archive_rejection_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap20-072653.json",
+  "exact_continuation": {
+    "subreddit": "DnD",
+    "kind": "comments",
+    "window": {
+      "from_inclusive_epoch": 1795092863,
+      "to_exclusive_epoch": 1795111200
+    },
+    "resume_after_epoch": 1795092862,
+    "open_minute_starts": [
+      1795092863,
+      1795093283,
+      1795093343,
+      1795093463,
+      1795093523,
+      1795093583,
+      1795093883,
+      1795093943,
+      1795094003,
+      1795094123,
+      1795094183,
+      1795094363,
+      1795094423,
+      1795094483
+    ],
+    "minute_length_seconds": 60,
+    "overlap_id": "19svenolrspr5",
+    "historical_resume": {
+      "kind": "comments",
+      "status": "partial",
+      "window_start": "2026-01-15T18:00:00Z",
+      "window_end_exclusive": "2026-01-16T00:00:00Z",
+      "start_inclusive": "2026-01-15T22:20:09Z",
+      "end_exclusive": "2026-01-15T23:26:37Z",
+      "resume_after_utc": "2026-01-15T22:20:08Z",
+      "forward_overlap_ids": [
+        "nzt92f8"
+      ],
+      "reverse_overlap_ids": [
+        "nztm1zq"
+      ]
+    },
+    "when": "При доступе к архиву повторить только 14 минут, сравнить полные множества ID двух разбиений, сопоставить с ранее сохранёнными наблюдениями и выполнить тематический и реестровый проход. Затем продолжить остаток до 18:00 UTC."
+  },
+  "matrix": {
+    "ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-072653.json",
+    "blob": "b598963316b8fa5a1ccad04cf0bd078082ced8b3",
+    "communities": 37,
+    "cells": 888,
+    "available_november_posts_and_comments_enumerated": 36,
+    "annual_both_kinds_available_or_counter_residual": [
+      "osr",
+      "MythicBastionland",
+      "rpg",
+      "mapmaking",
+      "Solo_Roleplaying",
+      "shadowdark",
+      "inkarnate",
+      "Pathfinder2e",
+      "dungeondraft",
+      "wonderdraft",
+      "FantasyMapGenerator",
+      "Mausritter",
+      "Dolmentown",
+      "Pathfinder_RPG",
+      "crowsrpg",
+      "FantasyMaps",
+      "PirateBorg",
+      "WWN",
+      "ForbiddenLands",
+      "HexCrawl",
+      "OSE",
+      "hexroll",
+      "KnaveRPG",
+      "legendkeeper",
+      "WorldAnvil"
+    ],
+    "annual_unclosed": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "DnDBehindTheScreen",
+      "dndnext",
+      "DungeonMasters",
+      "FantasyGrounds",
+      "FoundryVTT",
+      "onednd",
+      "OwlbearRodeo",
+      "Roll20",
+      "DnD"
+    ],
+    "cell_status_histogram": {
+      "available_archive_enumerated": 608,
+      "available_archive_counter_or_text_residual": 5,
+      "no_monthly_archive_traversal_verified": 228,
+      "partially_enumerated": 4,
+      "archive_listing_empty": 24,
+      "archive_ids_enumerated_some_text_unavailable": 1,
+      "targeted_only_archive_not_verified": 18
+    },
+    "new_evidence_pairs": 0
+  },
+  "strict_annual": 204,
+  "conditional_annual": 212,
+  "new_archive_rows": 0,
+  "new_pairs": 0,
+  "delta_screen": {
+    "records": 79,
+    "tools": [
+      "worldbinder-atlas",
+      "madhatta-shadowdark-solo-dashboard",
+      "adunis-advanced-hex-map-editor"
+    ],
+    "input_sha256": "24a0cd3394c37abb70c99f63a335e3493e0fbd9c7b125ff299cdf0be717c5e8e",
+    "matches": 0
+  },
+  "needs_owner_action": false,
+  "saved_results": [
+    "agent-work/research/runs/2026-12-03-123441-reddit.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ]
+}

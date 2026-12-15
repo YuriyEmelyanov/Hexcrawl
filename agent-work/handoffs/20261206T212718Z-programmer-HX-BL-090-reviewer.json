@@ -1,0 +1,52 @@
+{
+  "task_id": "HX-BL-090",
+  "role": "programmer",
+  "stage": "synchronize_compact_calendar_wheel_entries",
+  "run_id": "20261206T212718Z-programmer-HX-BL-090",
+  "launch_started_at": "2026-12-06T21:01:24Z",
+  "completed_at": "2026-12-06T21:31:41Z",
+  "branch": "codex/hx090-vtt-game-time",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+  "status": "wheel_draft_synced_ci_pending",
+  "pr_number": 544,
+  "head_tree_sha": "099ecc7cb9f3adb49b3f5b415a7069722c5bed5b",
+  "previous_reviewer_result": "agent-work/results/20261206T212247Z-reviewer-HX-BL-090.json",
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261206T212718Z-programmer-HX-BL-090/verification.json",
+  "workflow_run_id": 47704355592,
+  "checks": {
+    "typescript": "passed",
+    "focused_tests": {
+      "passed": 30,
+      "failed": 0
+    },
+    "production_https_browser": "passed",
+    "full_check": "incomplete_parallel_duplicate"
+  },
+  "evidence": [
+    {
+      "path": "agent-work/evidence/HX-BL-090/20261206T212718Z-programmer-HX-BL-090/calendar-wheel-synchronized.jpg",
+      "sha256": "751db115bd5bbab293a4226d1547e16f0c3d0bf9759c08aa83227c5b3c40ce9d",
+      "commit": "d053a840e201d2533fea465a8702cdbf56feb8f7"
+    }
+  ],
+  "result_ref": "agent-work/results/20261206T212718Z-programmer-HX-BL-090.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T21:27:17Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T21:31:42Z",
+      "is_enabled": false
+    },
+    "restored": false
+  },
+  "next_role": "reviewer",
+  "next_step": "Повторно проверить точный коммит PR №544 после успешных обязательных проверок GitHub. Проверить даты при смене месяца и года, неверные поля и исходные исправления часов и минут.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T212718Z-programmer-HX-BL-090-reviewer.json",
+  "from": "programmer",
+  "to": "reviewer",
+  "expected_head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193"
+}

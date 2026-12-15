@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-FIRST",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-fixes-1000",
+  "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-F11-fixes-1000.json",
+  "branch": "agent/hx078-f11-resume",
+  "base_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+  "head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+  "generation": 1065,
+  "acquired_at": "2026-11-30T06:56:23.649Z",
+  "heartbeat_at": "2026-11-30T06:56:23.649Z",
+  "programmer_slot": true,
+  "scope": "F522-F11-001, F522-F11-002, F522-F11-003",
+  "status": "review_ready",
+  "state": "implementation_in_progress",
+  "execution_running": true,
+  "pr": 522,
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T06:55:58.884Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T06:59:21.492Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "role_selection_reason": "Проверяющий передал три замечания по однозначной F1.1. Ветка и единственный слот свободны до захвата.",
+  "tree_sha": "1a2a094bc9325c49e547e894c205168342c640c2",
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "reviewed_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-0900.json",
+  "findings_addressed": [
+    "F522-F11-001",
+    "F522-F11-002",
+    "F522-F11-003"
+  ],
+  "result": "Сохранена привязка к действующей комнате при неудачном создании новой. При временном обрыве `/state` после успешной проверки приватного импорта на Sites мастер видит последнюю подтверждённую карту без управления. Описание доступа в инструкции Sites приведено в соответствие с Worker.",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-fixes-809100d/verification.json",
+  "review_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-fixes-1000-reviewer.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46370281959",
+  "checks_status": "local_targeted_passed_ci_running",
+  "test_change_summary": {
+    "base_sha": "94a7772acf12739a076e12af3b42b583d8227c46",
+    "head_sha": "809100d7dd15b10b59428abe9cbdbf6b414f93c4",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-production-preview.mjs",
+    "scenario": "Failed new-game request, editor reload, previous room and original invitation preserved.",
+    "reuse_or_new_reason": "Extended the single existing VTT production HTTPS scenario that already created two rooms and checked editor recovery.",
+    "count_source": "git diff baseline reviewer SHA 94a7772..809100d, one direct browser runner scenario."
+  },
+  "next_role": "reviewer",
+  "next_step": "Проверяющему независимо принять исправления PR №522 на точном SHA 809100d: сверить обе ошибки 503, старую ссылку и последнюю подтверждённую позицию на локальном D1, проверить CI и предварительную оценку L2.",
+  "release_authorized": false,
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criterion_ids": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "confirmed_delta": null,
+    "reason": "Новая независимая приёмка и подтверждение размещённого доступа ещё впереди."
+  },
+  "remaining_work": {
+    "estimate_stages": [
+      2,
+      4
+    ],
+    "confidence": "low",
+    "basis": "Независимая приёмка, при необходимости исправления, разрешение и проверка публикации."
+  },
+  "completed_at": "2026-11-30T06:59:21.492Z"
+}

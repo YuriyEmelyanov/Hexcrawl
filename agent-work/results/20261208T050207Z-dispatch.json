@@ -1,0 +1,142 @@
+{
+  "launch_started_at": "2026-12-08T05:02:07.672524Z",
+  "first_self_recorded_utc": "2026-12-08 05:02:23 UTC",
+  "completed_at": "2026-12-08T05:06:34Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "a531cb839b4690137d2f164b3ddd58bd727dc9b7",
+  "stop_reason": "waiting_owner_or_host_after_material_reserve",
+  "stages": [
+    {
+      "task_id": "HX-BL-097",
+      "role": "business_analyst",
+      "stage": "reserve_miasma_one_outcome_per_rest_after_clock_correction",
+      "run_id": "20261208T050422Z-business_analyst-HX-BL-097",
+      "status": "reserve_draft_revised",
+      "revision": "R4",
+      "result_ref": "agent-work/results/20261208T050422Z-business_analyst-HX-BL-097.json",
+      "draft_ref": "agent-work/specs/HX-BL-097-reserve-draft.md",
+      "summary": "Добавил приёмку миазмы при ручном возврате часов. Меняется активность эффекта с часовым сроком, одна запись отдыха, её расход и подтверждённое последствие сохраняются.",
+      "start_remaining_ms": 3465672
+    },
+    {
+      "task_id": "HX-BL-100",
+      "role": "business_analyst",
+      "stage": "reserve_magic_effect_interval_vs_original_application",
+      "run_id": "20261208T050508Z-business_analyst-HX-BL-100",
+      "status": "reserve_draft_revised",
+      "revision": "R5",
+      "result_ref": "agent-work/results/20261208T050508Z-business_analyst-HX-BL-100.json",
+      "draft_ref": "agent-work/specs/HX-BL-100-reserve-draft.md",
+      "summary": "Развёл правку архивного эффекта и возврат часов в его интервал. Добавил проверку тех же целей, ID и единственного броска при переводе часов.",
+      "start_remaining_ms": 3419672
+    },
+    {
+      "task_id": "HX-BL-103",
+      "role": "business_analyst",
+      "stage": "reserve_village_paid_order_eligibility_vs_committed_delivery",
+      "run_id": "20261208T050549Z-business_analyst-HX-BL-103",
+      "status": "reserve_draft_revised",
+      "revision": "R4",
+      "result_ref": "agent-work/results/20261208T050549Z-business_analyst-HX-BL-103.json",
+      "draft_ref": "agent-work/specs/HX-BL-103-reserve-draft.md",
+      "summary": "Добавил развилку для срока оплаченного заказа при ручном возврате даты и проверку, что подтверждённая выдача и оплата остаются однократными.",
+      "start_remaining_ms": 3378672
+    }
+  ],
+  "waiting": [
+    {
+      "task_id": "HX-BL-079",
+      "next_role": "programmer",
+      "next_step": "Подтвердить фоновую очистку PR №540 на целевом стенде после тихого обрыва без запросов комнаты. Требуются реальный фоновый вызов Worker, контрольное чтение БД и доступная среда для точного пакета. После проверки передать на личную приёмку по очереди стенда.",
+      "next_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json",
+      "status": "awaiting_hosted_cleanup_proof",
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab"
+    },
+    {
+      "task_id": "HX-BL-085",
+      "next_role": "owner",
+      "next_step": "Принять карточки, назначения и восстановление кампании на приватном стенде v51 по сценарию. Для публичного выпуска требуется отдельное решение по проверенному пакету.",
+      "next_handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json",
+      "status": "private_owner_acceptance_ready",
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062"
+    }
+  ],
+  "verified_pr_heads": [
+    {
+      "pr": 540,
+      "state": "open",
+      "head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+      "draft": true,
+      "merged": false
+    },
+    {
+      "pr": 545,
+      "state": "open",
+      "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+      "draft": true,
+      "merged": false
+    }
+  ],
+  "release_checks": [
+    {
+      "run_id": "20261208T050422Z-business_analyst-HX-BL-097",
+      "released": true,
+      "active": false
+    },
+    {
+      "run_id": "20261208T050508Z-business_analyst-HX-BL-100",
+      "released": true,
+      "active": false
+    },
+    {
+      "run_id": "20261208T050549Z-business_analyst-HX-BL-103",
+      "released": true,
+      "active": false
+    }
+  ],
+  "publications_this_run": [],
+  "current_private_stand": {
+    "task_id": "HX-BL-085",
+    "pr": 545,
+    "head_sha": "76883cd4505cafda55ab361e0ff181365cdc4062",
+    "version": 51,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "awaiting_owner_acceptance",
+    "evidence_ref": "agent-work/evidence/HX-BL-085/20261208T040144Z-programmer-HX-BL-085/private-stand.json",
+    "handoff_ref": "agent-work/handoffs/20261208T040144Z-programmer-HX-BL-085-owner.json",
+    "observed": {
+      "version": 51,
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "access_mode": "custom",
+      "schedule_count": 0
+    }
+  },
+  "automation_health": {
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-08 05:02:23 UTC",
+      "is_enabled": true,
+      "updated_at": "2026-12-08T04:10:43.514416+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-08T05:06:34Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-08T04:10:43.514416+00:00",
+      "error": null
+    },
+    "restored": false,
+    "replaced_automation": {
+      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": false,
+      "updated_at": "2026-12-07T21:41:11.337293+00:00",
+      "reason": "Owner paused predecessor after replacement was confirmed."
+    }
+  },
+  "approval_blob": "935e20f40280e08bd274031887abb22f85252be3",
+  "next": {
+    "state": "waiting_owner_or_host",
+    "pr545": "Владельцу принять PR №545 на приватном стенде v51.",
+    "pr540": "Подтвердить фоновый вызов Worker и чтение БД без запросов комнаты в доступной среде точного пакета.",
+    "reserve": "Сверить новые материалы для оставшихся черновиков."
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "status": "completed",
+  "launch_started_at": "2026-12-15T06:32:31.976049Z",
+  "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
+  "dispatch_blob_sha": "68aaa051a70317d34a9b9fc4703b6de7868796e7",
+  "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
+  "selected_stage": {
+    "schema_version": 1,
+    "task_id": "HX-BL-160",
+    "role": "programmer",
+    "stage": "implementation",
+    "run_id": "20261215T065439Z-programmer-HX-BL-160",
+    "claim_ref": "agent-work/claims/20261215T065439Z-programmer-HX-BL-160.json",
+    "branch": "feature/hx-bl-160-compact-layout",
+    "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+    "expected_head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+    "launch_started_at": "2026-12-15T06:32:31.976049Z",
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
+    "start_remaining_ms": 2272976,
+    "acquired_at": "2026-12-15T06:54:39Z",
+    "heartbeat_at": "2026-12-15T06:54:39Z",
+    "generation": 4456,
+    "status": "active",
+    "execution_running": true,
+    "programmer_slot": true,
+    "input_ref": "agent-work/handoffs/20261214T221207Z-interviewer-HX-BL-160-programmer.json"
+  },
+  "queue": {
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation"
+      }
+    ],
+    "skipped": [
+      {
+        "task_id": "HX-BL-088",
+        "reason": "waiting_ci",
+        "condition": "Check 49478600647 на ee1f5d1 завершился успешно. При иной версии, отмене или сбое сначала сверить результат CI и назначить один корректный следующий шаг."
+      },
+      {
+        "task_id": "HX-BL-092",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-095",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-096",
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-098",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-099",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-100",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-101",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-102",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-103",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-104",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      }
+    ]
+  },
+  "awaiting_ci": [
+    {
+      "task_id": "HX-BL-088",
+      "pr": 555,
+      "check_id": 49478600647
+    }
+  ],
+  "updated_at": "2026-12-15T07:03:26Z",
+  "active_checkpoint": null,
+  "completed_stages": [
+    {
+      "task_id": "HX-BL-094",
+      "pr": 559,
+      "result_ref": "agent-work/results/20261215T063326Z-programmer-HX-BL-094.json",
+      "release_commit": "0d43b3a596d12e2199089e76fd923aae30ccddbe",
+      "head_sha": "cf15154170aa41261fcf413540ec3a3d10af891a"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "pr": 555,
+      "result_ref": "agent-work/results/20261215T064511Z-programmer-HX-BL-088.json",
+      "release_commit": "184989fc5e887b080ca29e95486a0aee6eb2969e",
+      "head_sha": "9117426f9392f30535722bdb0ff224e2419e38f2"
+    },
+    {
+      "task_id": "HX-BL-159",
+      "pr": 557,
+      "result_ref": "agent-work/results/20261215T064835Z-programmer-HX-BL-159.json",
+      "release_commit": "bc730b818e6716b49bf28a8ebc0973037ba16fdc",
+      "head_sha": "19e41a5cf7f12d28558a888789c696637fb370f8"
+    },
+    {
+      "task_id": "HX-BL-160",
+      "pr": 558,
+      "result_ref": "agent-work/results/20261215T065439Z-programmer-HX-BL-160.json",
+      "release_commit": "ac9bb4ad546437d6fc689f0529918f68baf84606",
+      "head_sha": "f017d28dcf003d3f0967832fd520b77835e78165"
+    }
+  ],
+  "queue_after_094": {
+    "observed_at": "2026-12-15T06:45:11Z",
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation"
+      }
+    ],
+    "remaining_ms": 2840976
+  },
+  "ci_failure_repaired_route": "agent-work/handoffs/20261215T064232Z-dispatch-HX-BL-088-programmer.json",
+  "queue_after_088": {
+    "observed_at": "2026-12-15T06:48:17Z",
+    "remaining_ms": 2654976,
+    "epic_ready": [],
+    "other_ready": [
+      "HX-BL-159",
+      "HX-BL-160",
+      "HX-BL-162"
+    ],
+    "slot": null,
+    "selected": {
+      "task_id": "HX-BL-159",
+      "role": "programmer"
+    },
+    "checks": [
+      [
+        [
+          49481671700,
+          "in_progress",
+          null
+        ]
+      ],
+      [
+        [
+          49482115692,
+          "in_progress",
+          null
+        ]
+      ]
+    ],
+    "skipped": [
+      [
+        "HX-BL-088",
+        "waiting_ci",
+        "Check 49482115692 на 9117426 завершён успешно. При другом head/base/tree сверить объединённый пакет заново."
+      ],
+      [
+        "HX-BL-092",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-094",
+        "waiting_ci",
+        "Check 49481671700 завершился. При успехе продолжить оставшиеся критерии F1.0; при сбое изучить конкретный лог. Независимую приёмку открывать только на полной реализации."
+      ],
+      [
+        "HX-BL-095",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-096",
+        "waiting_owner",
+        "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+      ],
+      [
+        "HX-BL-097",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-098",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-099",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-100",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-101",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-102",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-103",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-104",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ]
+    ]
+  },
+  "queue_after_159": {
+    "observed_at": "2026-12-15T06:54:23Z",
+    "remaining_ms": 2288976,
+    "epic_ready": [],
+    "other_ready": [
+      "HX-BL-160",
+      "HX-BL-162"
+    ],
+    "selected": {
+      "task_id": "HX-BL-160",
+      "role": "programmer"
+    },
+    "slot": null,
+    "checks": [
+      [
+        [
+          49482115692,
+          "in_progress",
+          null
+        ]
+      ],
+      [
+        [
+          49481671700,
+          "in_progress",
+          null
+        ]
+      ],
+      [
+        [
+          49482880613,
+          "in_progress",
+          null
+        ]
+      ]
+    ],
+    "skipped": [
+      [
+        "HX-BL-088",
+        "waiting_ci",
+        "Check 49482115692 на 9117426 завершён успешно. При другом head/base/tree сверить объединённый пакет заново."
+      ],
+      [
+        "HX-BL-092",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-094",
+        "waiting_ci",
+        "Check 49481671700 завершился. При успехе продолжить оставшиеся критерии F1.0; при сбое изучить конкретный лог. Независимую приёмку открывать только на полной реализации."
+      ],
+      [
+        "HX-BL-095",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-096",
+        "waiting_owner",
+        "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+      ],
+      [
+        "HX-BL-097",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-098",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-099",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-100",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-101",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-102",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-103",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ],
+      [
+        "HX-BL-104",
+        "waiting_dependencies",
+        "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      ]
+    ]
+  },
+  "ended_at": "2026-12-15T07:03:26Z",
+  "queue_after_last_stage": {
+    "selected": "HX-BL-094",
+    "role": "programmer",
+    "observed_at": "2026-12-15T07:03:11Z",
+    "remaining_ms": 1760976,
+    "threshold_ms": 1800000,
+    "disposition": "queued_insufficient_time",
+    "ready": [
+      [
+        "HX-BL-094",
+        "HX-BL-080",
+        "programmer",
+        "Довести F1.0 в #559: общий порядок истории, фильтры по игровым датам, участникам и местам и исторические названия с текущими правами. Проверить перенос этих полей, затем открыть независимую техническую приёмку успешной точной сборки."
+      ],
+      [
+        "HX-BL-162",
+        "HX-BL-157",
+        "programmer",
+        "Реализовать WIDGET-AC01–06 одним PR на актуальном main. Начать с работающего пути закрепления рационов, обновления 1→0 и отзыва. Довести раскладку и перенос штатных виджетов, сохранить самокритику и открыть один черновой PR для Check готовой реализации."
+      ]
+    ],
+    "registry": {
+      "programmer_slot": null,
+      "other_owners": [
+        "HX-RSR-001"
+      ]
+    }
+  },
+  "reserve_started": false,
+  "private_stand": {
+    "pr": 556,
+    "version": 79,
+    "status": "accepted_and_released",
+    "owner_acceptance_pending": false
+  },
+  "pause_required": false,
+  "ci": [
+    {
+      "id": 49481671700,
+      "status": "success"
+    },
+    {
+      "id": 49482115692,
+      "jobs": [
+        [
+          "check",
+          "completed",
+          "success"
+        ],
+        [
+          "world-random",
+          "completed",
+          "success"
+        ],
+        [
+          "browser",
+          "in_progress",
+          null
+        ],
+        [
+          "engraved-map-comparison",
+          "completed",
+          "skipped"
+        ]
+      ]
+    },
+    {
+      "id": 49482880613,
+      "jobs": [
+        [
+          "check",
+          "completed",
+          "success"
+        ],
+        [
+          "browser",
+          "in_progress",
+          null
+        ],
+        [
+          "world-random",
+          "completed",
+          "success"
+        ],
+        [
+          "engraved-map-comparison",
+          "completed",
+          "skipped"
+        ]
+      ]
+    },
+    {
+      "id": 49484158721,
+      "jobs": [
+        [
+          "world-random",
+          "in_progress",
+          null
+        ],
+        [
+          "check",
+          "in_progress",
+          null
+        ],
+        [
+          "browser",
+          "in_progress",
+          null
+        ],
+        [
+          "engraved-map-comparison",
+          "completed",
+          "skipped"
+        ]
+      ]
+    }
+  ],
+  "next_step": "Довести F1.0 в #559: общий порядок истории, фильтры по игровым датам, участникам и местам и исторические названия с текущими правами. Проверить перенос этих полей, затем открыть независимую техническую приёмку успешной точной сборки.",
+  "no_merge_or_public_release": true,
+  "action_before_reserve": "Устранено ожидание PR для актуальных согласованных передач. Открыт #559, повторно использованы #555, #557 и #558."
+}

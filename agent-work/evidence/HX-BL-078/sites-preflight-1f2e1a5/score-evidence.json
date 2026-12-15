@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+  "pr_base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "head_tree_sha": "69b708a0153e6f944add4eac7b1a5f1015e503e6",
+  "draft_integration_sha": "0f5ef78c656258ee05d06e22db7077915aa883ae",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "published": false,
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "release_ready": false,
+  "role": "programmer",
+  "recorded_at": "2026-11-28T21:26:39.212Z",
+  "model_version": "1.3-rc8",
+  "status": "prepared_for_independent_review",
+  "published_score_update": "not_due_unpublished",
+  "prior_score_assessment_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/score-assessment.json",
+  "criteria": [
+    {
+      "criterion_id": "S04-C03",
+      "level": "L2",
+      "status": "partial_local_evidence",
+      "observed": "Распакованная Worker/D1 сборка сохранила ход и приглашение после перезапуска. Роли проверены с локальной имитацией платформенного входа.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/verification.json",
+      "limitations": "В доступных проектах владельца и редактора HexCrawl не найден. Для прогона на платформе нужны зарегистрированный закрытый Site, его project_id, серверная идентификация мастера, подтверждённые DB и ASSETS и разрешение на размещение проверенного пакета. Гостевой вход без аккаунта требует отдельного согласования аудитории. Архив собран без идентификатора проекта. В локальном предпросмотре проверены макет входа и имитация платформенной идентификации."
+    },
+    {
+      "criterion_id": "S02-C05",
+      "level": "L1",
+      "status": "score_neutral",
+      "observed": "Изменение не касается общего валидатора мира или VAL-01–04.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/sites-preflight-1f2e1a5/verification.json",
+      "rule_ref": "agent-work/score/rules/S02-C05.md"
+    }
+  ]
+}

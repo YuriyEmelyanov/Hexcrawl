@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-212900-dungeonmasters-winter-comment-remnants",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DungeonMasters exact January, February and early March comment gaps with 3-hour parent intervals",
+  "base_sha": "6b0c10d88f282fd86917ded4b2631aebe779fa5b",
+  "launch_started_at": "2026-12-03T21:29:00.209598Z",
+  "recorded_at": "2026-12-03T21:37:14Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-212900-dungeonmasters-winter-comment-remnants-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-212900-dungeonmasters-winter-comment-remnants.json",
+  "changes": [
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-01",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 8138,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1768341600,
+          "to_epoch_exclusive": 1768343400
+        },
+        {
+          "from_epoch": 1768343400,
+          "to_epoch_exclusive": 1768348800
+        },
+        {
+          "from_epoch": 1768572000,
+          "to_epoch_exclusive": 1768575600
+        },
+        {
+          "from_epoch": 1768597200,
+          "to_epoch_exclusive": 1768600800
+        },
+        {
+          "from_epoch": 1768600800,
+          "to_epoch_exclusive": 1768602600
+        },
+        {
+          "from_epoch": 1768602600,
+          "to_epoch_exclusive": 1768608000
+        },
+        {
+          "from_epoch": 1768813200,
+          "to_epoch_exclusive": 1768816800
+        },
+        {
+          "from_epoch": 1768816800,
+          "to_epoch_exclusive": 1768818600
+        },
+        {
+          "from_epoch": 1768986000,
+          "to_epoch_exclusive": 1768989600
+        },
+        {
+          "from_epoch": 1768989600,
+          "to_epoch_exclusive": 1768991400
+        },
+        {
+          "from_epoch": 1769450400,
+          "to_epoch_exclusive": 1769455800
+        }
+      ]
+    },
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-02",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 5583,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1769918400,
+          "to_epoch_exclusive": 1769920200
+        }
+      ]
+    },
+    {
+      "community": "DungeonMasters",
+      "month_utc": "2026-03",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 2041,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1772416800,
+          "to_epoch_exclusive": 1772420400
+        }
+      ],
+      "untraversed_utc_tail": {
+        "from_epoch": 1773273600,
+        "to_epoch_exclusive": 1775001600
+      }
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 226,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 787,
+  "total": 888,
+  "next": {
+    "subreddit": "DungeonMasters",
+    "selection": "Traverse March 2026 comment tail from 12 March 00:00 UTC to 1 April 00:00 UTC. Keep the remaining January, February and early March interval limits."
+  },
+  "needs_owner_action": false
+}

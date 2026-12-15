@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-103032-perilous-wilds",
+  "status": "verified_dungeon_world_1e_optional_hex_preparation",
+  "checked_at": "2026-12-05T10:44:29.088Z",
+  "game_id": "DWORLD",
+  "baseline": {
+    "active_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "version": "three-scenario-ranks-1.4-CROWS-addition",
+    "rank": null,
+    "rank_status": "unranked_population_or_share_unknown",
+    "observed_active_gms": null,
+    "previous_french_entry": "agent-work/research/crowdfunding/2026-12-04-163243-ulule-2012.json",
+    "previous_french_backers": 102
+  },
+  "games_and_products": [
+    {
+      "type": "standalone core game",
+      "edition": "Dungeon World, first edition 2012",
+      "dedup_key": "kickstarter:sage-kobold:dungeon-world-a-game-with-modern-rules-and-old-sch-0",
+      "campaign_url": "https://www.kickstarter.com/projects/sage-kobold/dungeon-world-a-game-with-modern-rules-and-old-sch-0",
+      "dates_displayed": [
+        "2012-06-04",
+        "2012-06-30"
+      ],
+      "funding": {
+        "backers": 2455,
+        "pledged": 82879,
+        "currency": "USD",
+        "unit": "entire core game crowdfunding campaign"
+      },
+      "map_source": {
+        "url": "https://www.dungeonworldsrd.com/gamemastering/the-world/",
+        "locator": "The World / Creating the World, open-text SRD reproduction",
+        "access": "public SRD",
+        "fact": "After first adventure place the site and nearest settlement and sketch intervening terrain. Hex-paper is an optional substrate; scale can stay abstract. This is existing first-edition advice, independent from Perilous Wilds."
+      }
+    },
+    {
+      "type": "third-party supplement for Dungeon World 1e",
+      "title": "The Perilous Wilds",
+      "edition": "original English 2015",
+      "dedup_key": "kickstarter:1735046512:perilous-journeys",
+      "campaign_url": "https://www.kickstarter.com/projects/1735046512/perilous-journeys",
+      "dates_displayed": [
+        "2015-04-24",
+        "2015-05-24"
+      ],
+      "funding": {
+        "backers": 635,
+        "pledged": 18434,
+        "currency": "USD",
+        "unit": "whole campaign including optional rewards; no attributed amount per hexcrawl or stretch goal"
+      },
+      "title_variants": [
+        "Perilous Journeys on Kickstarter",
+        "The Perilous Wilds on release"
+      ],
+      "author_crosswalk": "https://lampblackandbrimstone.blogspot.com/2015/06/",
+      "map_source": {
+        "url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/156979-sample.pdf#page=10",
+        "locator": "printed p. 10 Draw the Map",
+        "access": "publisher preview",
+        "fact": "For a measured map, optional hex grid with suggested common scales of 3 or 6 miles per hex. Named areas, settlements and sites lie in regions. The GM decides travel times case by case."
+      },
+      "date_conflict": {
+        "source": "https://www.tabletopanalytics.com/creator/penny-lantern-1662",
+        "aggregator_start": "2015-04-23",
+        "resolution": "Use dates displayed by original Kickstarter, no timezone assertion."
+      }
+    },
+    {
+      "type": "revised edition of the same supplement",
+      "edition": "2022 revised",
+      "url": "https://lampblack-brimstone.itch.io/the-perilous-wilds-revised-edition",
+      "pdf_preview": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/407161-sample.pdf",
+      "locators": [
+        "p. 14 optional 3 or 6 mi/hex",
+        "pp. 14–15 starting point and first region",
+        "pp. 16–18 areas, settlements, sites and connectors"
+      ],
+      "separate_campaign_found": false
+    },
+    {
+      "type": "separate sequel",
+      "title": "Dungeon World 2",
+      "source": "https://www.dungeon-world.com/dungeon-world-2-is-coming-to-kickstarter-january-12th-2027/",
+      "announced_launch_day": "2027-01-12",
+      "funding_observed": false
+    },
+    {
+      "type": "related stretch goal",
+      "title": "Freebooters on the Frontier",
+      "source": "https://lampblackandbrimstone.blogspot.com/2015/06/",
+      "separate_campaign_counts_attributed": false
+    }
+  ],
+  "recommendation": {
+    "priority_change": "From general mapping signal to confirmed optional hex creation and manual population under core 1e with 2015/2022 supplemental scales. Treat as qualitative validation candidate; no rank proposal until observed active GMs or comparable adoption evidence.",
+    "candidate_version": "HX-RSR-DWORLD-PERILOUS-v0.1",
+    "overlap_unknown": [
+      "Dungeon World core campaign",
+      "localizations",
+      "original Perilous Journeys campaign",
+      "retail purchases",
+      "contemporary GMs"
+    ],
+    "numeric_rank_change": null,
+    "role": "creation and development of existing region; travel mechanic is deferred"
+  },
+  "operational_requirements": [
+    {
+      "id": "DWORLD-OPTIONAL-HEX-SCALE",
+      "disposition": "keep_L1",
+      "action": "If the GM chooses a measured hex map, select 3 or 6 miles per hex and store the selected unit and scale with the map.",
+      "input_schema": {
+        "miles_per_hex": [
+          3,
+          6
+        ],
+        "scale_optional": true,
+        "geometric_convention": "not specified by source"
+      },
+      "output": "The saved regional map and the loaded copy expose the chosen distance unit and scale; preserving 3 or 6 depends on the test input.",
+      "constraints": [
+        "The two values are examples in the rules; they are not an exhaustive allowed range.",
+        "No travel time is inferred by the optional map scale alone."
+      ],
+      "acceptance": [
+        {
+          "given": "A regional map configured to 3 mi/hex",
+          "when": "Export then reopen",
+          "expected": "3 mi/hex stays visible in the map scale"
+        },
+        {
+          "given": "Same terrain on a separate regional map configured to 6 mi/hex",
+          "when": "Export then reopen",
+          "expected": "6 mi/hex stays visible in the map scale"
+        }
+      ],
+      "common_rule_id": "map.physical_hex_scale",
+      "criterion_id": "S06-C04",
+      "implementation_evidence": "unknown"
+    },
+    {
+      "id": "DWORLD-FIRST-REGION-POPULATION",
+      "disposition": "keep_L1",
+      "action": "Place a designated starting POI, define a region containing it, then place a distinct settlement and a site where specified by the GM.",
+      "inputs": {
+        "first_region_hex_cells": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "start_cell": "A1",
+        "settlement_cell": "A2",
+        "site_cell": "A3"
+      },
+      "output": "Labeled region keeps three POIs in the chosen cells.",
+      "constraints": [
+        "A region contains the starting point if it is the first group-created region.",
+        "Specific coordinates are a product acceptance fixture, not values supplied by the source."
+      ],
+      "acceptance": {
+        "given": "Coordinates in the input sample",
+        "when": "Save and reload",
+        "expected": "A1 is still start, A2 settlement, A3 site; all remain in the designated region"
+      },
+      "existing_mapping": "Manual regional and POI functions; exact current product evidence not checked"
+    }
+  ],
+  "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-103032-crowdrepublic-2015-matrix.json",
+  "proposal_ref": "agent-work/research/proposals/2026-12-05-103032-perilous-wilds-dworld-v0.1.md"
+}

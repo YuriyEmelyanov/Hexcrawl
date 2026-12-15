@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-192527-dndnext-june-oct-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/dndnext — замыкание июньских и октябрьских постов",
+  "base_sha": "8996caf0c269d091b02c45a3dc70b4e5894fd80b",
+  "launch_started_at": "2026-12-03T19:25:27Z",
+  "recorded_at": "2026-12-03T19:36:22Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-192527-dndnext-june-oct-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-192527-dndnext-june-oct-posts.json",
+  "changes": [
+    {
+      "community": "dndnext",
+      "month_utc": "2026-06",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 580,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1782124200,
+          "to_epoch_exclusive": 1782126000
+        },
+        {
+          "from_epoch": 1782747000,
+          "to_epoch_exclusive": 1782748800
+        },
+        {
+          "from_epoch": 1782754200,
+          "to_epoch_exclusive": 1782756000
+        },
+        {
+          "from_epoch": 1782763200,
+          "to_epoch_exclusive": 1782765000
+        }
+      ]
+    },
+    {
+      "community": "dndnext",
+      "month_utc": "2026-10",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 527,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1791601200,
+          "to_epoch_exclusive": 1791603900
+        },
+        {
+          "from_epoch": 1791603900,
+          "to_epoch_exclusive": 1791606600
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 223,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 772,
+  "total": 888,
+  "next": {
+    "subreddit": "FoundryVTT",
+    "selection": "Check narrow August and October post windows using current archive; continue a bounded December or January slice only if available."
+  },
+  "needs_owner_action": false
+}

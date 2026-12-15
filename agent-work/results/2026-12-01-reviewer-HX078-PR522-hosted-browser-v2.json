@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2-production-route.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/verification.json",
+  "status": "sites_pilot_accepted_production_route_pending",
+  "next_role": "strategist_manager",
+  "next_step": "Стратегу подготовить один вариант боевого подключения проверенного Worker/D1 к app.hexcrawl.ru с сохранением редактора, анонимной ссылкой, проверкой на целевом адресе и откатом. После согласования передать на настройку и повторить короткий сценарий перед разрешением выпуска.",
+  "authorization": "release_preparation_only",
+  "role": "reviewer",
+  "run_id": "2026-12-01-reviewer-HX078-PR522-hosted-browser-v2",
+  "generation": 1228,
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "claim_ref": "agent-work/claims/2026-12-01-reviewer-HX078-PR522-hosted-browser-v2.json",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+  "reason": "Независимая проверка принятого точного пакета на версии Sites 2 по прямому разрешению владельца открыть доступ на время теста.",
+  "result": "На точной версии 2 в браузере подтвердились штатный редактор и та же комната, правки региона и точки, два анонимных игрока, ход и восстановление прежней ссылки. Тестовая ссылка отозвана, доступ Sites возвращён владельцу.",
+  "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-PR522-temporary-guest-access.json",
+  "deployment": {
+    "status": "succeeded",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_24d40b20d940819193b3d826013a172f",
+    "version_number": 2,
+    "deployment_id": "appgdep_6b0ea71de6bc8191a214f55c5565d19e",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "source_sha": "83635278c5ab5c49319c2ecc151c0b3b5ea1c8be",
+    "source_tree_sha": "6b8bac8bb5011da3cee8a02edc14cb18747d354d",
+    "accepted_head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "accepted_base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "accepted_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "site_access_mode": "custom",
+    "access_policy_revision_before": 19,
+    "access_policy_revision_after": 21,
+    "owner_only": true,
+    "acceptance_scope": "existing_pilot",
+    "accepted_for_pilot": true
+  },
+  "confirmed_pilot_acceptance": true,
+  "hosted_verified": true,
+  "production_authorized": false,
+  "published_on_product_domain": false,
+  "remaining_production_dependency": {
+    "id": "HX078-PRODUCTION-WORKER-ROUTE",
+    "status": "pending",
+    "origin": "app.hexcrawl.ru",
+    "observed": "Текущий workflow GitHub Pages загружает статический dist и не задаёт HEXCRAWL_VTT_PREVIEW_URL. В проверенной сборке Sites маршруты /open, /activate и /state обслуживает Worker с D1 на том же origin.",
+    "needs": "Выбрать способ выпустить проверенный редактор и Worker/D1 на боевом домене и подтвердить маршрут. Отдельно согласовать точный боевой пакет."
+  },
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/score-assessment.json",
+  "score_assessment_status": "insufficient_evidence",
+  "score_update_status": "not_due_pilot_only",
+  "checks": {
+    "browser_scenario": {
+      "bundle_sha256": "cebea6f1b0bc20a6d5cc4ca3d86ccd1c63cd3ff4da2db0d2937edfc013521d99",
+      "initial": {
+        "position": "-1,1",
+        "visible_cells": 5,
+        "guest_contexts": 2,
+        "anonymous": true
+      },
+      "edited": {
+        "region_hex": "-2,1",
+        "poi_hex": "-1,1",
+        "visible_cells": 11,
+        "old_link_retained": true
+      },
+      "turn": {
+        "from": "-1,1",
+        "to": "0,1",
+        "visible_cells": 9,
+        "confirmations": 1,
+        "guest_proposal_observed_by_both": true
+      },
+      "recovery": {
+        "position": "0,1",
+        "unchanged_invitation": true,
+        "region_poi_retained": true,
+        "guests": 2
+      },
+      "revoke": {
+        "guest_tabs_cleared": 2,
+        "old_link_http": 404
+      }
+    },
+    "anonymous_pilot_closed": true,
+    "anonymous_pilot_status": 401,
+    "external_analytics_requests_blocked": 2
+  },
+  "user_walkthrough": {
+    "package_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "integration_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "site_version": 2,
+    "images": [
+      {
+        "file": "01-editor-before.jpg",
+        "viewport": "1120×720",
+        "caption": "Штатный редактор до правки в активной комнате.",
+        "path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/01-editor-before.jpg",
+        "raw_url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/021ad5ca8a3c40b54ec764f56932ef763269be02/agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/01-editor-before.jpg",
+        "http_status": 200,
+        "mime": "image/jpeg"
+      },
+      {
+        "file": "02-master-edited.jpg",
+        "viewport": "1120×720",
+        "caption": "Мастер вернулся к игровым действиям после добавления региона и точки интереса.",
+        "path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/02-master-edited.jpg",
+        "raw_url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/021ad5ca8a3c40b54ec764f56932ef763269be02/agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/02-master-edited.jpg",
+        "http_status": 200,
+        "mime": "image/jpeg"
+      },
+      {
+        "file": "03-guest-narrow.jpg",
+        "viewport": "420×740",
+        "caption": "Гость по прежней ссылке видит только разрешённый участок после правки.",
+        "path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/03-guest-narrow.jpg",
+        "raw_url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/021ad5ca8a3c40b54ec764f56932ef763269be02/agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/03-guest-narrow.jpg",
+        "http_status": 200,
+        "mime": "image/jpeg"
+      },
+      {
+        "file": "04-master-restored.jpg",
+        "viewport": "1120×720",
+        "caption": "Вернувшийся в комнату мастер видит подтверждённый ход и сохранённую карту.",
+        "path": "agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/04-master-restored.jpg",
+        "raw_url": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/021ad5ca8a3c40b54ec764f56932ef763269be02/agent-work/evidence/HX-BL-078/sites-browser-a8fa77f-v2/04-master-restored.jpg",
+        "http_status": 200,
+        "mime": "image/jpeg"
+      }
+    ],
+    "shown_in_chat": false,
+    "release_preview_pending": true,
+    "presentation_note": "После записи результата текущий запуск предъявляет снимки пилота в чате. Перед боевым выпуском требуется подтвердить точную целевую сборку.",
+    "limitations": [
+      "Конкретный браузерный проход на Sites относится к Classic 5–6 миль. Другие поддержанные режимы и восстановление приватного JSON покрываются прежними проверками точного пакета, в этом запуске на пилоте не повторялись.",
+      "GitHub Pages workflow делает статический dist и не передаёт URL VTT. Боевому app.hexcrawl.ru требуется согласованный способ обслужить редактор вместе с Worker/D1."
+    ]
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T10:47:58.016Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T10:55:09.848Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-01T10:56:02.963Z"
+}

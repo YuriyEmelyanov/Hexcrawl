@@ -1,0 +1,124 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "spec_version": "F3.1",
+  "pr": 526,
+  "head_sha": "a5fa7cf28e7798d8d8ff85b2bf41c6172aed4641",
+  "tree_sha": "33c705efdbc46770c531fbff314d0d62a48ceba4",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "verdict": "changes_requested",
+  "publication_authorized": false,
+  "published": false,
+  "verified_fixed_findings": [
+    "F31-REV-01",
+    "F31-REV-02",
+    "F31-REV-03"
+  ],
+  "checks": {
+    "focused": {
+      "command": "node --test test/vtt*.test.mjs",
+      "passed": 23,
+      "failed": 0,
+      "node": "v24.22.3",
+      "independent": true,
+      "log": "focused.log"
+    },
+    "full": {
+      "command": "npm run check",
+      "passed": 484,
+      "failed": 0,
+      "independent": false,
+      "exact_head_run_reviewed": true,
+      "includes_typescript_and_production_build": true
+    },
+    "packaged_sites": {
+      "command": "npm run build:vtt-sites",
+      "worker_sha256": "2b98cb67b3f28c86749dcaedd215d21f9fedbc50427817e374fdfe644083b7ae",
+      "independent": true,
+      "log": "build-sites.log",
+      "runtime": "Local HTTPS Chromium and SQLite-backed Sites Worker"
+    },
+    "original_privacy_finding": {
+      "status": "fixed",
+      "scenario": "Classic seed 42, monastery (0,1), separate master and guest browser profiles. Original description granted at S0, distinct replacement gets a private description, S0 uploaded and restore explicitly confirmed in fresh master profile.",
+      "results": [
+        "evidence/replacement-privacy-replace-all.json",
+        "evidence/replacement-privacy-keep-newer.json"
+      ],
+      "verified": [
+        "Guest API, card and downloaded JSON contain only the original granted description",
+        "Both policies return HTTP 200 and keep the same invitation",
+        "Keep newer retains replacement description and name only as detached master records",
+        "Restore everything does not retain those later records"
+      ]
+    },
+    "neighboring_controls": {
+      "stable_poi_open_description": {
+        "mode": "remembered",
+        "policies_passed": 2,
+        "evidence": "evidence/same-id-open-description.json"
+      },
+      "unnamed_existing_road_named": {
+        "status": "passed",
+        "id": "road:1",
+        "evidence": "evidence/extra-result.json"
+      },
+      "large_description": {
+        "status": "passed",
+        "policies_passed": 2,
+        "approximate_characters": 1173350,
+        "approximate_restore_bytes": 1282417,
+        "personal_notes_preserved_each_run": 2,
+        "evidence": "evidence/extra-result.json"
+      },
+      "ordinary_hex_long_note": {
+        "status": "passed",
+        "hex": "-1,1",
+        "evidence": "evidence/extra-result.json"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "F31-REV-04",
+      "requirement": "F3-R05, F3-AC03",
+      "severity": "blocking",
+      "summary": "Повторное «Сохранить более новые записи» теряет ранее сохранённую отдельную запись другой точки на том же гексе.",
+      "steps": [
+        "Сохранить S0 с монастырём A в Classic seed 42 на (0,1).",
+        "Заменить A на B с отдельным стабильным ID и записать закрытое описание B. В чистом браузере открыть S0 и подтвердить «Сохранить более новые записи». Описание B присутствует у мастера без привязки.",
+        "Заменить восстановленный A на C с ещё одним стабильным ID, записать другое закрытое описание C и повторить то же восстановление S0. Сверить приватный документ мастера."
+      ],
+      "expected": "Описания B и C остаются как отдельные нетождественные записи мастера. Гостю доступно только разрешённое исходное описание A.",
+      "observed": "Оба восстановления возвращают HTTP 200. После первого в приватном документе есть B. После второго остаётся только C. У B и C разные noteId. Гостевая проекция сохраняет только исходное описание A. Повторено через штатное удаление и добавление точки, редактирование заметки и синхронизацию из редактора. В списке «Записи без привязки к карте» после первого восстановления виден только B, после второго только C. У B и C различаются также sourceId из сохранения.",
+      "mechanism": "scripts/vtt-preview/room-model.mjs:418,441. Detached map индексируется по виду записи и локатору. Новая отдельная запись по тому же локатору затирает предыдущую запись независимо от ID объекта. Ключ записи без привязки совпадает с предшественником 8b90fdd (строки 412,430); a5fa7cf впервые безопасно отделяет новое описание при замене на сохранённом гексе и тем самым делает существующую коллизию воспроизводимой в этом сценарии.",
+      "evidence": [
+        "evidence/repeated-detached-records-ui.json",
+        "evidence/repeated-restore-1.jpg",
+        "evidence/repeated-restore-2.jpg",
+        "evidence/repeated-detached-records.json"
+      ],
+      "reproducer": [
+        "adjacent-ui.mjs",
+        "adjacent.mjs"
+      ],
+      "regression_acceptance": [
+        "Две последовательные замены A→B, A→C на (0,1) и два подтверждения Keep newer оставляют два приватных текста с разными идентификаторами в мастерском документе и в списке на экране.",
+        "Повторное восстановление после загрузки того же старого снимка без новых правок сохраняет обе записи без потери или дублирования. Повтор после конфликтующей ревизии использует обновлённое состояние.",
+        "Гостевой ответ, карточка и JSON содержат разрешённый текст A. Тексты B и C остаются приватными. Одноимённые ранее сохранённые записи без идентификатора читаются после миграции, а Restore everything восстанавливает только набор из файла."
+      ]
+    }
+  ],
+  "limits": [
+    "Hosted Sites and managed D1 were not exercised",
+    "The full Node 484-test suite and production-HTTPS run came from the exact-head implementer logs",
+    "This independent follow-up reran Classic case and controls; other modes and layout evidence belong to the preceding exact-tree comparisons"
+  ],
+  "score": {
+    "model": "1.3-rc8",
+    "confirmed_increment": 0,
+    "applied": false
+  },
+  "ops_writes": false,
+  "product_edits": false
+}

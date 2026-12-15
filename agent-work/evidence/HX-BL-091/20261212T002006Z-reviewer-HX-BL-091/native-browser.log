@@ -1,0 +1,36 @@
+VTT browser states: [
+  {
+    position: '0,1',
+    status: undefined,
+    heroStatus: undefined,
+    chatStatus: '',
+    title: 'Hexcrawl MVP'
+  },
+  {
+    position: '—',
+    status: 'Не удалось подключиться по этой ссылке. Проверьте, что мастер открыл игру, или попросите новую ссылку.',
+    heroStatus: 'Ожидаем подключения к игре…',
+    chatStatus: 'Чат недоступен',
+    title: 'HexCrawl · Карта игроков'
+  },
+  {
+    position: undefined,
+    status: undefined,
+    heroStatus: undefined,
+    chatStatus: undefined,
+    title: ''
+  }
+] page errors: []
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at waitPosition (/workspace/scratch/b6761046b4d6/hx091-review-evidence/static-copy.mjs:15:47)
+    at saveReferenceCardAsFirstGuestJoins (/workspace/scratch/b6761046b4d6/hx091-review-evidence/static-copy.mjs:289:11)
+    at async file:///workspace/scratch/b6761046b4d6/hx091-review-evidence/static-copy.mjs:605:22 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.24.0

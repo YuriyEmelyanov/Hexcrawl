@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dndbehindthescreen-resume2-204543",
+  "status": "checkpoint",
+  "stage": "retry_r_dndbehindthescreen_posts",
+  "run_actual_start_utc": "2026-12-02T20:33:20.975Z",
+  "started_at": "2026-12-02T20:45:43.594Z",
+  "completed_at": "2026-12-02T20:46:43.850Z",
+  "objective": "Complete the missing November posts for r/DnDBehindTheScreen.",
+  "completion_condition": "Archive posts reach the November boundary or an exact persistent external blocker is recorded.",
+  "completion_condition_met": false,
+  "last_successful_step": "Confirmed the existing 93-comment archive is complete and preserved the exact posts cursor.",
+  "failed_operation": {
+    "tool": "Arctic Shift API via curl without client timeout",
+    "action": "fetch first submissions page twice",
+    "safe_locator": "r/DnDBehindTheScreen submissions before=1796083200"
+  },
+  "observed_error": "Expecting value: line 1 column 1 (char 0)",
+  "stop_reason": "Two consecutive empty/non-JSON responses before the first page; exact cursor preserved and queue moved to another permitted slice.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-resume2-204543-source-check.json",
+    "agent-work/research/runs/2026-12-02-reddit-dndbehindthescreen-resume2-204543.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 0,
+    "candidates_reviewed": 0,
+    "qualified_independent_pairs": 0,
+    "registry_delta": 0,
+    "confirmed_annual_pairs": 204,
+    "confirmed_november_pairs": 19
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Retry r/DnDBehindTheScreen posts before=1796083200 after other reachable queue items; comments complete.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dndbehindthescreen-resume2-204543.json"
+}

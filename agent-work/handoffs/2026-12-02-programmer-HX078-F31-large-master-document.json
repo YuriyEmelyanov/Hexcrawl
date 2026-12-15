@@ -1,0 +1,37 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "role": "programmer",
+  "status": "programmer_continuation_ready",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "head_sha": "9422be2f97125c92f279a69e46d1e75f93f10be6",
+  "tree_sha": "fe778d05b74abe0b555ad0d7a4439fb2c9880d77",
+  "branch": "agent/hx078-vtt-f31",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "scope": [
+    "F3-R03",
+    "F3-R04",
+    "F3-R05",
+    "F3-AC03",
+    "F3-AC05"
+  ],
+  "next_step": "Сохранить актуальный документ мастера для карты, которую Worker принимает в пределах действующего лимита запроса, если документ и игровое состояние вместе превышают размер снимка. Затем повторить сценарий старого JSON, оба режима и проверку конфликтующей записи на точном SHA.",
+  "acceptance": "Повторить приложенный сценарий Classic seed 42 с изменением крупной записи (около 1,62 МБ запроса). Открытие старого файла в чистом профиле получает актуальную карту. Оба варианта восстановления применяются после подтверждения, сохраняют игровую ссылку и проверку реальной ревизии. Совместимость старых комнат и хранения не нарушается.",
+  "source_limit_preserved": true,
+  "remaining_estimate": {
+    "work_runs": [
+      3,
+      6
+    ],
+    "excluding_owner_wait": true,
+    "note": "Сохранение документа в действующих границах, приёмка, отдельно согласуемый выпуск и учёт."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/9422be2/verification.json",
+  "reproducer_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/9422be2/worker-capacity-reproducer.mjs",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-point-identity.json",
+  "implementation_authorized": true,
+  "publication_authorized": false
+}

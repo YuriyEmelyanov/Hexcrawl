@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "pr": 540,
+  "role": "programmer",
+  "stage": "implement_guest_buffer_after_last_master",
+  "scope": "F1.4 CHAT-RTC-R04/AC05",
+  "status": "awaiting_owner_acceptance_and_release_permission",
+  "run_id": "20261209T144626Z-programmer-HX-BL-079",
+  "launch_started_at": "2026-12-09T14:46:26Z",
+  "completed_at": "2026-12-09T15:23:18.617Z",
+  "claim_ref": "agent-work/claims/20261209T144626Z-programmer-HX-BL-079.json",
+  "base_sha": "f2d1ee585ed7a6b77f2e38ffc8567bc17cf4e37c",
+  "head_sha": "8c2e46ee502ce5e32ba610e93f872c0d7d1e3e1c",
+  "head_tree_sha": "35bf63953643f5a649ca9e85309fb548ef39ff74",
+  "synthetic_merge_sha": "281dd1f11f9ccd5c3b8789d1f8379c4176069cbf",
+  "feature": "Отправка из открытой вкладки игрока при отсутствии мастера. Догрузка допустимым участникам в пределах 120 секунд. Просроченная строка остаётся у автора.",
+  "edge_case": "Бросок с потерянным подтверждением не пересчитывается после перезапуска мастера. У автора остаётся строка «Доставка не подтверждена».",
+  "tests": {
+    "added": 3,
+    "removed": 0,
+    "modified_browser_scenarios": 1,
+    "focused_passed": 18,
+    "local_suite": {
+      "pass": 589,
+      "fail": 0
+    },
+    "ci_check_status": "success",
+    "ci_jobs": {
+      "browser": {
+        "id": 148403602586,
+        "conclusion": "success",
+        "steps": {
+          "Verify static VTT with two players": "success",
+          "Verify VTT production build over HTTPS": "success",
+          "Verify VTT room recovery and supported map modes": "success"
+        }
+      },
+      "world-random": {
+        "id": 148403603120,
+        "conclusion": "success",
+        "steps": {}
+      },
+      "check": {
+        "id": 148403603608,
+        "conclusion": "success",
+        "steps": {}
+      },
+      "engraved-map-comparison": {
+        "id": 148403606168,
+        "conclusion": "skipped",
+        "steps": {}
+      }
+    }
+  },
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48332182405",
+  "independent_review_ref": "agent-work/results/20261209T145919Z-reviewer-HX-BL-079-AC05.json",
+  "private_stand_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v59/private-stand.json",
+  "next_role": null,
+  "next_step": "Владелец проверяет сценарий AC05 на приватном стенде v59 и отдельно разрешает выпуск точной сборки.",
+  "next_handoff_ref": "agent-work/handoffs/20261209-HX079-PR540-v59-owner.json",
+  "private_stand_version": 59,
+  "release_authorized": false,
+  "publicly_released": false,
+  "owner_pause_preserved": true
+}

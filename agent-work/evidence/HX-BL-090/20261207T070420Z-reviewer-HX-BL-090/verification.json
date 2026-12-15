@@ -1,0 +1,78 @@
+{
+  "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+  "tree_sha": "099ecc7cb9f3adb49b3f5b415a7069722c5bed5b",
+  "reviewed_at": "2026-12-07T07:11:38Z",
+  "verdict": "accepted_scoped",
+  "blockers": [],
+  "requirements": "HX-BL-090 F1, independent exact PR 544 repeat",
+  "prior_finding_reproduced_on": "0fd5dfc8d392b8b5e0059dcce9f2681f2d408f89",
+  "prior_finding": {
+    "typed_day": 31,
+    "visible_after_step": 31,
+    "saved": "28.02.0327"
+  },
+  "fixed_cases": [
+    "ordinary February: visible day 28 and room committed 28.02.0327",
+    "leap February: visible day 29 and room committed 29.02.2000",
+    "year step from leap February: visible day 28 and room committed 28.02.2001",
+    "day step across December: visible fields 01, 01, 2002 and room committed 01.01.2002",
+    "calendar bound: stays 31.12.10000, positive one-day advance refused by form with explanation",
+    "invalid 1e1 minute is marked with inline explanation and cannot be saved; 10 saves",
+    "date-only and off modes require explicit setup of the clock before minute effects",
+    "advances a hidden clock to 00:30 across midnight and expires a 45-minute effect; reopening or resetting time does not restore it",
+    "sharing one effect keeps the second effect and date/time projection private; published effect revocation persists"
+  ],
+  "checks": {
+    "typescript": "pass",
+    "focused_node": {
+      "total": 35,
+      "pass": 35,
+      "fail": 0
+    },
+    "exact_production_https": "pass",
+    "independent_extended_https": "pass",
+    "prior_browser_reproduction": "pass",
+    "ci": {
+      "run_id": 47704355592,
+      "check": "success",
+      "browser": "success",
+      "world-random": "success",
+      "engraved-map-comparison": "skipped"
+    },
+    "browser_version": "Chromium 158.0.8127.0",
+    "git_diff_check": "pass"
+  },
+  "evidence": [
+    {
+      "path": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/calendar-leap-february.jpg",
+      "blob_sha": "f6f65bb0afa6e5e382fe666e932228fde945de67",
+      "commit": "c36e7055bc6b0f998c258932dcd702396aa5ae5a"
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/calendar-year-rollover.jpg",
+      "blob_sha": "55cf3a44abceab995497b7a8a9e2c232947b3f1b",
+      "commit": "c36e7055bc6b0f998c258932dcd702396aa5ae5a"
+    }
+  ],
+  "limits": "Local authorized-room tests under HTTPS and exact GitHub CI. No publication or private owner acceptance performed by this reviewer.",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
+  "integration": {
+    "main_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+    "tree_sha": "23cc48f649762832cf2533c47b12ff45be7885ce",
+    "main_current_when_closed": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+    "merge_conflicts": false,
+    "production_https": "passed",
+    "focused_calendar_and_water_tests": {
+      "passed": 21,
+      "failed": 0
+    },
+    "optional_duplicate_broad_local_check": "stopped; full required exact GitHub check passed"
+  },
+  "private_stand": {
+    "status": "queued",
+    "current_pr": 542,
+    "version": 40
+  },
+  "publication_authorized": false
+}

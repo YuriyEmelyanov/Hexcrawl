@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-worldbuilding-resume13-170445",
+  "task_id": "HX-RSR-001",
+  "status": "blocked_checkpoint",
+  "stage": "r/worldbuilding comments continuation",
+  "run_started_at": "2026-12-02T17:05:10.542Z",
+  "completed_at": "2026-12-02T17:06:41.119Z",
+  "completion_condition": "One substantive cursor advance with all returned records screened or exact external blocker.",
+  "selection": {
+    "chosen": "r/worldbuilding comments continuation",
+    "why": "First incomplete non-r/DnD priority with 21.57 minutes remaining after prior release.",
+    "alternatives": [
+      {
+        "stage": "imaginarymaps",
+        "reason": "Next deferred community after exact worldbuilding blocker is saved."
+      },
+      {
+        "stage": "r/DnD",
+        "reason": "Explicitly last."
+      }
+    ]
+  },
+  "last_successful_step": "Acquired scoped claim and repeated the exact saved comment cursor twice.",
+  "failed_operation": {
+    "tool": "Arctic Shift public archive",
+    "action": "GET /api/comments/search",
+    "safe_locator": "subreddit=worldbuilding, before=1795821345"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "Both bounded attempts returned the archive timeout before any page; exact blocker checkpoint saved.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-resume13-170445-comparison.json"
+  ],
+  "material_result": {
+    "new_unique_comments_screened": 0,
+    "candidates_reviewed": 0,
+    "qualified_pairs_added": 0,
+    "registry_tools_added": 0,
+    "comment_cursor_unchanged": 1795821345
+  },
+  "ranking_impact": "none",
+  "registry_impact": "none",
+  "needs_owner_action": false,
+  "exact_continuation": "worldbuilding comments before=1795821345; posts complete. On the next eligible stage, try next deferred non-r/DnD community if source remains blocked; keep r/DnD last.",
+  "r_DnD_touched": false,
+  "automation_health": {
+    "end": {
+      "checked_at": "2026-12-02T17:05:45.915Z",
+      "research": {
+        "automation_id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule_status": "active",
+        "recorded_status": "in_progress"
+      },
+      "team": {
+        "automation_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule_status": "active",
+        "recorded_status": "in_progress"
+      }
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-worldbuilding-213921",
+  "status": "checkpoint",
+  "stage": "r/worldbuilding comments before=1795821345",
+  "run_actual_start_utc": "2026-12-02T21:30:06.290Z",
+  "started_at": "2026-12-02T21:39:21.424Z",
+  "completed_at": "2026-12-02T21:42:37.754Z",
+  "objective": "Продвинуть незакрытый архив r/worldbuilding; сохранить обработанный диапазон и точную границу.",
+  "completion_condition_met": false,
+  "last_successful_step": "15 страниц и проходы по тематике, названиям и доменам; выбран корректный помесячный артефакт.",
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "four intermediate comments page requests, recovered on retry",
+    "safe_locator": "r/worldbuilding comments starting before=1795821345"
+  },
+  "cause_status": "unknown",
+  "stop_reason": "Окно не исчерпано. Ограниченный устойчивый 15-страничный срез завершён. Следующий этап закрывает очередное малое окно.",
+  "outcome": {
+    "new_unique_comments": 1485,
+    "candidates_reviewed": 51,
+    "qualified_pairs": 0,
+    "registry_delta": 0,
+    "annual_confirmed_minimum": 204,
+    "november_confirmed_minimum": 19,
+    "registry_total": 297
+  },
+  "exact_continuation": "r/DnDBehindTheScreen posts before=1796083200. Resume r/worldbuilding comments before=1795725196.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-worldbuilding-213921-comparison.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/state.json"
+  ],
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-worldbuilding-213921.json",
+  "needs_owner_action": false
+}

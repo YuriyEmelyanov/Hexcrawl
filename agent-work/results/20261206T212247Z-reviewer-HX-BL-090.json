@@ -1,0 +1,51 @@
+{
+  "task_id": "HX-BL-090",
+  "role": "reviewer",
+  "stage": "verify_clock_setup_and_minute_entry",
+  "run_id": "20261206T212247Z-reviewer-HX-BL-090",
+  "launch_started_at": "2026-12-06T21:01:24Z",
+  "completed_at": "2026-12-06T21:26:55Z",
+  "branch": "codex/hx090-vtt-game-time",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_sha": "0fd5dfc8d392b8b5e0059dcce9f2681f2d408f89",
+  "status": "changes_required_compact_calendar_sync",
+  "pr_number": 544,
+  "head_tree_sha": "50cfc30ffe53acd5d1b8bc0ae4b2f51b6083268a",
+  "workflow_run_id": 47701828169,
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261206T212247Z-reviewer-HX-BL-090/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261206T212247Z-reviewer-HX-BL-090/score-assessment.json",
+  "review_findings": [
+    {
+      "id": "TIME-AC01-calendar-day-input-drift",
+      "criteria": [
+        "TIME-R02",
+        "TIME-AC01"
+      ],
+      "title": "После шага месяца поле дня показывает прежнее значение, а сохраняется другое",
+      "actual": "На 15.01.0327 ввести 31 в поле дня и поднять месяц. Поле всё ещё показывает 31, колесо показывает 28, сохранение записывает 28.02.0327.",
+      "expected": "Поля, значения которых корректирует шаг колеса, показывают ту же дату, которая будет сохранена. Неподдерживаемый ввод требует исправления поля.",
+      "file": "src/VttCalendarWidget.tsx",
+      "recheck": [
+        "31 января в феврале обычного и високосного годов",
+        "Переход дня через месяц при отредактированном месяце",
+        "Неверные минуты блокируют сохранение и исправляются обычным вводом"
+      ]
+    }
+  ],
+  "result_ref": "agent-work/results/20261206T212247Z-reviewer-HX-BL-090.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T21:22:46Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T21:26:55Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "next_role": "programmer",
+  "next_step": "Синхронизировать поля компактного календаря после шагов колёс. Проверить 31 января → февраль, переход даты через границу месяца и повторно проверить исправления TIME-R01/R02.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T212247Z-reviewer-HX-BL-090-programmer.json"
+}

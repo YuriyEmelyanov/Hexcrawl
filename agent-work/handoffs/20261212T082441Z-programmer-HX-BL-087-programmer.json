@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-087",
+  "from": "programmer",
+  "to": "programmer",
+  "next_role": "programmer",
+  "status": "implementation_checkpoint",
+  "branch": "feature/hx-bl-087-campaign-inventory",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "head_sha": "d8342e9be2d6b5c71c364bee8257a7a9de351432",
+  "result_ref": "agent-work/results/20261212T082441Z-programmer-HX-BL-087.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T082441Z-programmer-HX-BL-087/service-checkpoint.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261212T081532Z-business_analyst-HX-BL-087-programmer.json",
+  "release_authorized": false,
+  "next_step": "Продолжить на d8342e9. Подключить формы инвентаря мастера и игроков, связь со справочником и разрешённые гостевые представления. Затем проверить STOCK-AC01–AC06 в браузере и открыть черновой PR для готового пакета.",
+  "tree_sha": "288bee333310f436ac3bdcfc2e89174b9dc005d9",
+  "spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.acceptance.json",
+  "implementation_complete": false,
+  "validation": {
+    "typescript": "passed",
+    "vite_build": "passed",
+    "targeted_vtt": {
+      "passed": 35,
+      "failed": 0
+    },
+    "initial_parallel": {
+      "exit_code": 1,
+      "test_process_reporting": {
+        "tests": 369,
+        "passed": 357,
+        "failed": 12
+      },
+      "conclusion": "generic test process failures, not assumed to be assertions"
+    },
+    "isolated_classic": {
+      "passed": 7,
+      "failed": 0
+    },
+    "constrained_full_node_suite": {
+      "tests": 602,
+      "passed": 602,
+      "failed": 0,
+      "exit_code": 0,
+      "test_concurrency": 2,
+      "duration_ms": 939387.341683
+    }
+  },
+  "remaining": [
+    "Master and gamer inventory forms",
+    "Reference card links with existing access projection and exports",
+    "Acceptance on 980 px and 390 px",
+    "Exact CI and independent review once ready"
+  ]
+}

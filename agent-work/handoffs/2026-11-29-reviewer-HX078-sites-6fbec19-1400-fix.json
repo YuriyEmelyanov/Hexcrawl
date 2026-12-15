@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "from_role": "reviewer",
+  "role": "programmer",
+  "run_id": "2026-11-29-reviewer-HX078-sites-6fbec19-1400",
+  "pr": 521,
+  "pr_number": 521,
+  "parent_pr": 519,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "reviewed_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "reviewed_tree_sha": "64b29c2add3d9e20390f7e6cdb745d0e06b306fd",
+  "status": "changes_requested",
+  "publication_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "authorization": "approved_existing_HX078_review_fixes",
+  "owner_decision_required_for_next_step": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/score-assessment.json",
+  "result_ref": "agent-work/results/2026-11-29-reviewer-HX078-sites-6fbec19-1400.json",
+  "findings": [
+    {
+      "id": "F521-SITES-SIGNIN-DRAFT-001",
+      "status": "open_partial",
+      "done_when": "After callback and before any successful /open, reload restores the same selected hex, rotation and edits; the draft clears only after room open plus confirmed snapshot write."
+    },
+    {
+      "id": "F521-SITES-SIGNIN-ROOM-BINDING-003",
+      "status": "open_new",
+      "done_when": "Importing the same save after room A and passing through sign-in opens a distinct room with resume=false and no key A; room A remains unchanged."
+    },
+    {
+      "id": "F521-SITES-MASTER-SETUP-002",
+      "status": "verified_fixed"
+    }
+  ],
+  "scope": [
+    "Change only sign-in draft lifetime and explicit room-binding intent in the existing HX-BL-078 Sites pilot.",
+    "Extend the existing VTT production browser test for the two blocking scenarios; avoid a duplicate permanent harness.",
+    "No deployment, publication, audience change or spend."
+  ],
+  "next_step": "На ветке PR №521 удерживать черновик входа до успешного /open и записи подтверждённого снимка; передавать явное намерение resume/new-room, не восстанавливать старый masterKey после импорта той же карты. Расширить существующий VTT production browser test двумя регрессиями и передать новый точный SHA на независимую проверку.",
+  "done_when": "New exact SHA passes existing CI and both permanent regressions; independent reviewer receives SHA, build hashes and evidence.",
+  "recorded_at": "2026-11-29T11:13:23.385Z"
+}

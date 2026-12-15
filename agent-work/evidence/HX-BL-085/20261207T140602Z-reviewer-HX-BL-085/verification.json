@@ -1,0 +1,54 @@
+{
+  "pr": 545,
+  "head_sha": "064a9805de2efc79c033a08b65b7ed26024e9739",
+  "head_tree_sha": "5e38469b1d1d209f20dbb2f0eb810c11de33f00c",
+  "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+  "scope": [
+    "HX085-REV04",
+    "regression REV01–03"
+  ],
+  "status": "accepted_scoped",
+  "required_ci": {
+    "id": 47831495518,
+    "name": "Check",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 783,
+    "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47831495518/jobs",
+    "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47831495518/logs",
+    "workflow_id": 363737317
+  },
+  "ci_jobs": [
+    [
+      "world-random",
+      "success"
+    ],
+    [
+      "browser",
+      "success"
+    ],
+    [
+      "check",
+      "success"
+    ],
+    [
+      "engraved-map-comparison",
+      "skipped"
+    ]
+  ],
+  "independent_check": {
+    "unit_vtt": 45,
+    "production_https": "pass",
+    "confirmed_flags": [
+      "heroAccessIndependentOfCardRevision",
+      "reissuedLinkInSameTab",
+      "accessSwitchClosesPreviousForm",
+      "staleConflictRefreshKeepsNewAccess"
+    ],
+    "result_sha256": "24d659382aeb58f18204c0b65432bf83c657218de2f79f32849f2cca7360ac49",
+    "module_red_green": "old cache loss reproduced and repaired",
+    "additional_server_generated_409_probe": "POST 409 received, additional cross-proxy delayed GET run timed out. Independent main suite and controlled fetch passed."
+  },
+  "findings": [],
+  "release_authorized": false
+}

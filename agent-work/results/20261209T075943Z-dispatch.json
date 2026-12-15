@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "launch_started_at": "2026-12-09T07:59:43.247978Z",
+  "first_self_recorded_utc": "2026-12-09 08:00:08 UTC",
+  "completed_at": "2026-12-09T08:33:18Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "ffe54f3d0872ff0bf0b989c5eb667575685bd539",
+  "stop_reason": "next_launch_started_after_ci_repair_handoff",
+  "stages": [
+    {
+      "task_id": "HX-BL-079",
+      "role": "reviewer",
+      "stage": "independent_exact_scoped_f13_review",
+      "run_id": "20261209T080112Z-reviewer-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T080112Z-reviewer-HX-BL-079.json",
+      "released": true,
+      "start_remaining_ms": 3511247,
+      "status": "scoped_acceptance_ci_blocked",
+      "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+      "summary": "Независимо проверены чат в двух вкладках, маршрут, догрузка сообщения и броска, срок 120 секунд и восстановление комнаты. Два исправления подтверждены. Полный GitHub Check прерывается по лимиту задания browser.",
+      "next_handoff_ref": "agent-work/handoffs/20261209T080112Z-reviewer-HX-BL-079-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-079",
+      "role": "programmer",
+      "stage": "unblock_full_pr540_browser_ci",
+      "run_id": "20261209T081404Z-programmer-HX-BL-079",
+      "result_ref": "agent-work/results/20261209T081404Z-programmer-HX-BL-079.json",
+      "released": true,
+      "start_remaining_ms": 2739247,
+      "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+      "status": "ci_complete_review_ready",
+      "summary": "Браузерный Check на точном SHA завершён. Проверки нативного WebRTC, HTTPS и восстановления комнаты прошли.",
+      "next_handoff_ref": "agent-work/handoffs/20261209T081404Z-programmer-HX-BL-079-reviewer.json"
+    }
+  ],
+  "claims_released": true,
+  "publications_this_run": [],
+  "current_private_stand": {
+    "task_id": "HX-BL-079",
+    "pr": 540,
+    "head_sha": "238b4b10bb588d179706237470f50b66e9f32eae",
+    "head_tree_sha": "3a76a6f7c96104fcd1f03285ac7b1ae28540f3ba",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version": 56,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_eedf294d41988191999e3e9ae852326e",
+    "deployment_id": "appgdep_6b18f76156ac8191a9556ac14c70a10f",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "site_source_sha": "e3926493643f7633dbc12a85ba445167c0cecd5b",
+    "archive_hash": "sha256:8ea8af201e5bd9ce9b79a1d0cc63aefbb43584e7b2eb1f6fedc776cf42f75491",
+    "previous_version": 55,
+    "status": "awaiting_acceptance",
+    "deployed_at": "2026-12-09T06:38:35.892704+00:00",
+    "access": "owner_only",
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR540-v56/private-stand.json",
+    "handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-v56-owner.json",
+    "reviewer_handoff_ref": "agent-work/handoffs/20261209-programmer-HX079-PR540-webrtc-reviewer.json",
+    "live_version": 56,
+    "deployment_status": "succeeded",
+    "second_other_pr_ready_only_waiting_for_stand": false,
+    "pause_conditions_met": false
+  },
+  "open_owner_question": {
+    "id": "CHAT-RTC-Q01",
+    "presented_at": "2026-12-09 08:25:55 UTC",
+    "options": [
+      "A",
+      "B"
+    ],
+    "reason": "Последняя вкладка мастера закрылась при открытой вкладке гостя."
+  },
+  "next": {
+    "schema_version": 1,
+    "task_id": "HX-BL-079",
+    "pr": 540,
+    "branch": "agent/hx079-chat-transport",
+    "head_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+    "head_tree_sha": "b53453c96e49ffcb3c0b4d5a8fb7c613d29887e0",
+    "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+    "previous_head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
+    "spec_version": "F1.3",
+    "spec_ref": "agent-work/specs/HX-BL-079-chat-webrtc-F1.3.md",
+    "run_id": "20261209T081404Z-programmer-HX-BL-079",
+    "recorded_at": "2026-12-09T08:32:16Z",
+    "stage": "independent_exact_green_ci_review",
+    "role": "reviewer",
+    "from": "programmer",
+    "to": "reviewer",
+    "status": "ready",
+    "scope": "AC01–AC04 и проверка завершённости CI на кандидате, отличающемся от проверенной версии только лимитом браузерного задания.",
+    "result_ref": "agent-work/results/20261209T081404Z-programmer-HX-BL-079.json",
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209T081404Z-programmer-HX-BL-079/verification.json",
+    "previous_review_ref": "agent-work/results/20261209T080112Z-reviewer-HX-BL-079.json",
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48259016862",
+    "open_question_ids": [
+      "CHAT-RTC-Q01"
+    ],
+    "next_role": "reviewer",
+    "next_step": "Отдельный проверяющий сверяет точный SHA bd37ceaf9cedd654bc64271453302a38d32e375a, совпадение исходников приложения с проверенным 19f867d и полный браузерный CI. При положительном заключении AC05 остаётся в ожидании CHAT-RTC-Q01.",
+    "next_handoff_ref": "agent-work/handoffs/20261209T081404Z-programmer-HX-BL-079-reviewer.json",
+    "release_authorized": false
+  },
+  "automation_health": {
+    "jawbone_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "status": "checked",
+      "checked_between_utc": [
+        "2026-12-09 08:00:08 UTC",
+        "2026-12-09T08:01:12Z"
+      ],
+      "is_enabled": true,
+      "updated_at": "2026-12-09T07:46:45.850140+00:00"
+    },
+    "end": {
+      "status": "checked",
+      "checked_between_utc": [
+        "2026-12-09 08:32:47 UTC",
+        "2026-12-09 08:33:18 UTC"
+      ],
+      "is_enabled": true,
+      "updated_at": "2026-12-09T07:46:45.850140+00:00"
+    },
+    "restoration_performed": false,
+    "pause_performed": false,
+    "errors": []
+  }
+}

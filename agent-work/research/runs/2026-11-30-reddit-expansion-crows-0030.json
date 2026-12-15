@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-expansion-crows-0030",
+  "status": "completed_available_archive",
+  "recorded_at": "2026-11-29T21:40:20.176Z",
+  "source_sha": "425054a25a9d2fe84afa8b8eb0a369c6e767d518",
+  "started_from_sha": "92bff8e5c4cb2814f08f2982082180a3042076df",
+  "claim_ref": "agent-work/claims/2026-11-30-reddit-expansion-crows-0030.json",
+  "selected_task": "Годовой срез r/crowsrpg по цифровому созданию региональной гекс-карты",
+  "selection_basis": "Это следующий срез в подтверждённом чекпойнте. r/Solo_Roleplaying планируется после него. Формализация топ-20 сохраняет отдельный чекпойнт по решению владельца о приоритете Reddit.",
+  "completion_condition": "Получены и сверены все помесячные интервалы доступного архива. Пройдены обе группы запросов, подтверждения проверены и дедуплицированы, расширенные сравнения пересчитаны.",
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-crowsrpg-coverage.json",
+  "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-crowsrpg-evidence.json",
+  "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison.csv",
+  "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/comparison-monthly.csv",
+  "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/ranking.csv",
+  "baseline_sha": "c241628a687f161ffc87351ef6d4d2f760a10aee",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+  "new_author_tool_pairs": 2,
+  "cumulative_added_pairs": 58,
+  "new_registry_tools": [],
+  "registry_total": 274,
+  "registry_target": 200,
+  "remaining_to_old_registry_target": 0,
+  "source_refs": [
+    "https://www.reddit.com/r/crowsrpg/comments/1w72cn2/i_recreated_the_cornath_hexer_map_for_you_to/",
+    "https://i.redd.it/9ntbb9grshnh1.png",
+    "https://www.reddit.com/r/crowsrpg/comments/1wasaa5/",
+    "https://i.redd.it/lyz713zzhboh1.jpeg"
+  ],
+  "impact": {
+    "annual_placement_changes": [
+      {
+        "tool_id": "inkarnate",
+        "tool": "Inkarnate",
+        "authors_before": 15,
+        "authors_after": 16,
+        "place_before": "3",
+        "place_after": "3"
+      },
+      {
+        "tool_id": "hexer",
+        "tool": "Hexer",
+        "authors_before": 2,
+        "authors_after": 3,
+        "place_before": "21–31",
+        "place_after": "18–21"
+      },
+      {
+        "tool_id": "hexcrawl-ru",
+        "tool": "HexCrawl.ru",
+        "authors_before": 2,
+        "authors_after": 2,
+        "place_before": "21–31",
+        "place_after": "22–31"
+      }
+    ],
+    "crows_preparation_cases": 2,
+    "crows_played_cases": 0,
+    "owner_product_added_pairs": 0,
+    "game_rank_score_queue_changed": false
+  },
+  "verification": {
+    "archive_buckets": 24,
+    "archive_remaining": 0,
+    "posts_aggregate_matches": true,
+    "comments_aggregate_matches": true,
+    "invalid_timestamps": 0,
+    "monthly_rows": 840,
+    "baseline_and_prior_ranks_reproduced": true,
+    "annual_dedup_reconciled": true
+  },
+  "automation_health": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "checked_before_claim_at": "2026-11-29T21:33:08.965Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "checked_before_claim_at": "2026-11-29T21:33:08.965Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "status": "in_progress",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "checked_at": "2026-11-29T21:39:33.779Z",
+        "next_run_utc": "2026-11-29T21:30:00.000Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "status": "completed",
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "checked_at": "2026-11-29T21:39:33.725Z",
+        "next_run_utc": "2026-11-29T22:00:00.000Z"
+      }
+    ],
+    "schedule_changes": []
+  },
+  "next": {
+    "queue": 3,
+    "subreddit": "Solo_Roleplaying",
+    "procedure": "Проверить годовой архив постов и комментариев по UTC. Тематический проход по картам сольных кампаний, журналам и опубликованным отчётам, затем проход по реестру с приоритетом HEXROLL, HexRoll 5e и адресов проекта. Сверить исходную ветку 1theigw и дату каждого зачтённого сообщения. После завершения сообщества проверить отдельные профильные сабреддиты по profile_community_probe."
+  },
+  "needs_owner_action": false
+}

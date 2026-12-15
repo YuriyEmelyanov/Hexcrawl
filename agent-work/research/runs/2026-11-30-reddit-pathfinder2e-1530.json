@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-11-30-reddit-pathfinder2e-1530",
+  "status": "checkpoint",
+  "selected_task": "Continue the ordered annual r/Pathfinder2e Reddit slice.",
+  "completion_condition": "Complete annual archive plus exact UTC timestamps, thematic and full registry-name/domain pass, ordered dedupe and ranking update; otherwise preserve a precise external-blocker checkpoint.",
+  "selection_rationale": {
+    "chosen": "Pathfinder2e is the next queue item and Reddit expansion is the active owner priority.",
+    "alternatives": [
+      {
+        "task": "Pathfinder_RPG",
+        "disposition": "not selected; queue order and cross-community dedupe prohibit skipping an incomplete predecessor"
+      },
+      {
+        "task": "top20 L1 formalization",
+        "disposition": "not selected; explicitly lower priority while Reddit expansion remains active"
+      }
+    ]
+  },
+  "stage": "Pathfinder2e annual archive retrieval and candidate verification",
+  "last_successful_step": "Systematic thematic/major-tool search, primary Reddit inspection, and prior-expansion author dedupe saved 10 candidates without prematurely changing rankings.",
+  "failed_operation": {
+    "tool": "local HTTP retrieval",
+    "action": "GET Arctic Shift Reddit archive",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/"
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "secondary_observation": "PullPush returned: Rate limit exceeded. This website does not provide free scraping resources for agents. Please contact the administrator on Discord if you're interested in a paid scraping service.",
+  "stop_reason": "The complete annual archive and exact UTC timestamps could not be obtained; a complete community slice and ranking update cannot be asserted.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/r-pathfinder2e-partial-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/checkpoint.json",
+    "agent-work/research/state.json",
+    "agent-work/research/README.md",
+    "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/README.md",
+    "agent-work/research/runs/2026-11-30-reddit-pathfinder2e-1530.json"
+  ],
+  "result_summary": {
+    "completed_communities_unchanged": 12,
+    "in_progress_community": "Pathfinder2e",
+    "candidate_records": 10,
+    "provisional_pair_keys": 6,
+    "eligible_pairs_added": 0,
+    "cumulative_pairs_unchanged": 76,
+    "registry_size_unchanged": 282,
+    "rankings_changed": false
+  },
+  "exact_continuation": [
+    "Retry Arctic Shift for r/Pathfinder2e with bounded submission and comment windows covering 2025-11-01T00:00:00Z through 2026-11-01T00:00:00Z; retain counts and sorted-ID hashes.",
+    "Resolve exact created_utc and direct comment permalink for every retained candidate, including the Narsiph GIMP reply.",
+    "Run the full thematic pass and the full 282-entry registry name/domain pass over the retrieved archive; check HexCrawl.ru on identical grounds.",
+    "Classify ambiguous Harrow Court regional scope and creator independence for the HEXROLL Scroll.",
+    "Deduplicate in queue order against baseline and 12 completed communities, then update annual/monthly comparisons only if the slice is complete.",
+    "After completing r/Pathfinder2e, continue with r/Pathfinder_RPG; do not skip the blocked queue item."
+  ],
+  "needs_owner_action": false,
+  "protected_state": {
+    "main_unchanged": true,
+    "active_game_rating_unchanged": true,
+    "score_unchanged": true,
+    "backlog_unchanged": true,
+    "approvals_unchanged": true,
+    "registry_unchanged": true,
+    "comparison_unchanged": true,
+    "november_2026_excluded": true
+  },
+  "automation_health": {
+    "research": {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "title": "Исследователь HexCrawl",
+      "is_enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "default_timezone": "Europe/Moscow",
+      "last_run": {
+        "id": "dad29d25-9b80-8325-bd2a-fe8f82325a7a",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-11-30T12:30:00Z",
+        "started_at": "2026-11-30T12:29:21.671493Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    "main_team": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "title": "Команда HexCrawl",
+      "is_enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "default_timezone": "Europe/Moscow",
+      "last_run": {
+        "id": "db244b0e-7830-8333-933b-92e90ae91dc1",
+        "recorded_status": "completed",
+        "scheduled_for": "2026-11-30T12:00:00Z",
+        "started_at": "2026-11-30T11:58:57.828404Z",
+        "completed_at": "2026-11-30T12:10:39.567059Z",
+        "chat_ref": {
+          "type": "chatgpt",
+          "id": "6b0d10c2-e330-83ed-9836-12f325fbb660"
+        }
+      }
+    },
+    "checked_at": "2026-11-30T12:41:06.617Z"
+  },
+  "base_sha": "b8fc9ebb7b40e6e681550b36c2e7c3417627da62",
+  "main_sha_at_start": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "main_sha_at_end": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "created_at": "2026-11-30T12:41:06.617Z"
+}

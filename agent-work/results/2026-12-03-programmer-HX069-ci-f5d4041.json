@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX069-ci-f5d4041",
+  "status": "review_ready",
+  "pr": 528,
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "result": "Повторный полный CI точного f5d4041 прошёл. Изменение относительно b040ed4 ограничено HTTPS-сценарием, исходники продукта те же. Пакет передан на повторную независимую приёмку.",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/f5d4041/required-ci.json",
+  "review_evidence_refs": [
+    "agent-work/evidence/HX-BL-069/reroll-F1/f5d4041/https-ci.json",
+    "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/verification.json",
+    null,
+    "agent-work/evidence/HX-BL-069/review/8037dbf/rv09-supplement.json"
+  ],
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/b040ed4/README.md",
+  "ci": {
+    "run_id": 47017332751,
+    "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47017332751",
+    "conclusion": "success",
+    "completed_at": "2026-12-03T02:23:17Z",
+    "jobs": [
+      {
+        "id": 143949993614,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143949994043,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "id": 143949994052,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "id": 143949996094,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15678408622,
+        "name": "terrain-render-preview"
+      },
+      {
+        "id": 15678274157,
+        "name": "HX-BL-041-UI"
+      },
+      {
+        "id": 15676904358,
+        "name": "ONE-MILE1-UI"
+      },
+      {
+        "id": 15676549819,
+        "name": "HX-BL-024-UI"
+      },
+      {
+        "id": 15676419097,
+        "name": "HX-BL-078-production-https"
+      }
+    ]
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:24:58.502Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:25:38.944Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "reviewer",
+    "step": "Независимо проверить f5d4041 по F1-AC1–AC9, включая RV07–RV09, регрессии RV01–RV06, тестовую правку HTTPS и границу города.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-ci-f5d4041-reviewer.json"
+  },
+  "publication_authorized": false,
+  "saved_at": "2026-12-03T02:25:44.835Z"
+}

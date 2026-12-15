@@ -1,0 +1,45 @@
+{
+  "head_sha": "ea76df68db51c7b470384faaf1250ae598ebb795",
+  "tree_sha": "87d1a48b238f7699e002294413f70f75c4273660",
+  "previous_head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+  "checks": [
+    {
+      "name": "production HTTPS браузерный сценарий",
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed",
+      "coverage": [
+        "wheel zoom сохраняет точку под курсором",
+        "pinch меняет масштаб",
+        "жест не меняет ревизию комнаты",
+        "два размера экрана"
+      ]
+    },
+    {
+      "name": "тот же сценарий на прежней реализации",
+      "status": "expected_failure",
+      "check": "wheel zoom keeps the map point under the cursor"
+    },
+    {
+      "name": "GitHub Check",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46857984914"
+    },
+    {
+      "name": "локальный npm run check",
+      "status": "interrupted",
+      "reason": "Комплексная проверка выполняется в GitHub Actions для точного SHA"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+    "head_sha": "ea76df68db51c7b470384faaf1250ae598ebb795",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "production HTTPS Chromium",
+    "scenario_or_risk": "Один сценарий управления камерой гостя с двумя размерами окна",
+    "reuse_or_new_reason": "Расширен существующий сценарий камеры",
+    "source": "diff test/browser/vtt-production-preview.mjs"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "stage": "verify_corrected_chat_expiry_and_attribution",
+  "run_id": "20261206T102233Z-reviewer-HX-BL-079",
+  "claim_ref": "agent-work/claims/20261206T102233Z-reviewer-HX-BL-079.json",
+  "head_sha": "0e43ab08e337ce769d9b0634ebf114902eb7d7fc",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "branch": "agent/hx079-chat-transport",
+  "launch_started_at": "2026-12-06T09:59:46Z",
+  "generation": 3309,
+  "status": "targeted_fixes_verified_idle_retention_open",
+  "execution_running": true,
+  "acquired_at": "2026-12-06T10:22:33Z",
+  "heartbeat_at": "2026-12-06T10:22:33Z",
+  "programmer_slot": false,
+  "pr": 540,
+  "head_tree_sha": "00351fa5be4508cc7b693526f01f8c2cbbdd2a30",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T102233Z-reviewer-HX-BL-079/regression-recheck.json",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47637859649",
+  "next_role": "business_analyst",
+  "next_step": "Зафиксировать границу хранения чата в тишине: 120 секунд действуют для выдачи каждого события; физическая очистка срабатывает на следующем запросе чата. Сверить доступный таймер в текущем окружении без новой автоматизации. Если такого механизма нет, описать решение владельца о гарантированном удалении либо принятии очистки по обращению. Приватная приёмка и выпуск требуют отдельного этапа.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T102233Z-reviewer-HX-BL-079-business_analyst.json",
+  "completed_at": "2026-12-06T10:25:34Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T10:22:33Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-06T10:25:34Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false
+  }
+}

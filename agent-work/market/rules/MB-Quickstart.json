@@ -1,0 +1,493 @@
+{
+  "schema_version": 2,
+  "game_id": "MB",
+  "source_id": "MB-OFFICIAL-QUICKSTART-SNAPSHOT-20261108",
+  "date": "2026-11-09",
+  "status": "bounded_source_inventory_with_2026_11_09_runtime_audit",
+  "source": {
+    "id": "MB-OFFICIAL-QUICKSTART-SNAPSHOT-20261108",
+    "title": "Mythic Bastionland Quickstart.pdf",
+    "edition": "Official free Quickstart snapshot2026-11-08; internal edition/version unspecified, not full book",
+    "author": "Chris McDowall",
+    "publisher": "Bastionland Press",
+    "language": "en",
+    "url": "https://chrismcdee.itch.io/mythic-bastionland",
+    "upload_id": "14160848",
+    "accessed_at": "2026-11-08T23:33:40.453Z",
+    "access_level": "full_text",
+    "access_method": "Official public demo download, primary PDF text + selected visual pages",
+    "sha256": "ed79a47c271d829370af5066da9a6b2f1480ad1e9d2f0be4cc65e001fb977ed8",
+    "size_bytes": 20753950,
+    "pdf_pages": 51,
+    "printed_pdf_page_alignment": "Verified selected pages14/26/28/30 align; not asserted for every page",
+    "author_project_key": "chris-mcdowall:bastionland:mythic-bastionland:quickstart",
+    "parent_project_dedup_key": "chris-mcdowall:bastionland:mythic-bastionland",
+    "limitations": [
+      "Only p14 typical-guideline and barrier clauses newly extracted; earlier Sanctums dependencies remain separate, full book/corpus not audited.",
+      "Pinned official Quickstart bytes rehashed unchanged, selected p14 clauses read visually and as native text; no fresh download/version claim.",
+      "N/6 is number of Barriers, not a per-hex Bernoulli roll; rounding, automatic placement and definition/counting of a connected multi-edge Barrier remain unspecified.",
+      "No runtime test/score claim or raw book/art redistribution."
+    ],
+    "locator": "printed/PDF14 Breaking the Rules paragraph + Wilderness barrier paragraph",
+    "last_additional_read": {
+      "at": "2026-11-09T00:32:07.194Z",
+      "locator": "printed/PDF14 Ruins descriptive clause; p27 Myths ordered-dice procedure and selected index entries",
+      "sha256": "ed79a47c271d829370af5066da9a6b2f1480ad1e9d2f0be4cc65e001fb977ed8"
+    }
+  },
+  "rules": [
+    {
+      "id": "MB-QS-001",
+      "title": "ОриентирN/6барьеров для типичного края",
+      "rule": {
+        "source_id": "MB-OFFICIAL-QUICKSTART-SNAPSHOT-20261108",
+        "url": "https://chrismcdee.itch.io/mythic-bastionland",
+        "printed_page": 14,
+        "pdf_page": 14,
+        "section": "Creating a Realm / Breaking the Rules; Wilderness/Barriers",
+        "locator": "printed/PDF14 Breaking the Rules paragraph + Wilderness barrier paragraph",
+        "paraphrase": "Для типичного края количество барьеров равно одной шестой общего числа гексов. Барьер бывает на одной или нескольких гранях и обычно непроходим. Рекомендации страницы допускают сознательные отступления.",
+        "parameters": {
+          "typical_target": "N_hexes/6",
+          "numerator_unit": "total_hexes_in_prepared_realm",
+          "result_unit": "Barriers_as_named_in_source_not_all_edge_segments",
+          "rounding": null,
+          "sides": "one_or_more_edges",
+          "normal_crossing": false,
+          "normativity": "typical_guideline_explicitly_may_be_bent_or_broken",
+          "placement_algorithm": null,
+          "multi_edge_barrier_identity": null
+        },
+        "normative_kind": "typical_realm_guideline_explicitly_overridable"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.routes_and_barriers"
+        ],
+        "new_generic_rule": false,
+        "related_source_rule": "agent-work/market/rules/MB-Realm-Sheets.json#MB-REALM-002",
+        "clarifies": [
+          "Exact target count vs previously unknown quota/selection.",
+          "One or more edges, not all six.",
+          "Typical guideline is overridable."
+        ],
+        "does_not_resolve": [
+          "Округление приNне кратном6.",
+          "Какие грани выбирать и как считать один связанный/многогранный Barrier.",
+          "Обработка пересечений/края и алгоритм распределения.",
+          "Фактическая поддержка/current implementation SHA и эквивалентность полной книге unknown."
+        ],
+        "rationale": "Same general barrier operation, more explicit source profile; not a second implementation or independent measured demand observation."
+      },
+      "requirements": [
+        {
+          "id": "MB-QS-001-L1",
+          "layer": "L1",
+          "requirement": "Определить ориентир количества барьеров N/6 и сохранить выбранные грани с обычной непроходимостью. Отличать ориентир от реально подготовленного размещения; при неделимом на6N не придумывать округление, при осознанном отступлении не перестраивать карту автоматически.",
+          "status": "partial",
+          "implemented": null,
+          "evidence_id": "MB-AUDIT-MB-QS-001-L1",
+          "evidence_sha": "a246fdf292963fd534a8203f569b9ca48b6292c7",
+          "canonical_rule_ids": [
+            "map.routes_and_barriers"
+          ],
+          "criterion_ids": [
+            "S01-C04",
+            "S01-C05",
+            "S06-C04"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#MB-QS-001-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/MB-Quickstart.json#MB-QS-001",
+            "normative_kind": "typical_realm_guideline_explicitly_overridable",
+            "applicability": "Official Quickstart pinned snapshot p14 barrier and Breaking the Rules clauses only; not automatic equivalence to all Realm Sheet rules",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий выбирает подготовку типичного края, задаёт общее число гексов, получает ориентир количества барьеров и наносит выбранные грани; при желании сохраняет осознанное отступление.",
+            "inputs_and_units": {
+              "N": "число всех гексов подготавливаемого Realm, не число рёбер/биомов/отмеченных гексов",
+              "quantity": "ориентир Barriers=N/6; округление неизвестно",
+              "geometry": "выбранные одна или несколько граней; источник не требует шестиугольного замыкания",
+              "override": "явно выбранное ведущим отступление от типичного края"
+            },
+            "product_operation": "Определить ориентир количества барьеров N/6 и сохранить выбранные грани с обычной непроходимостью. Отличать ориентир от реально подготовленного размещения; при неделимом на6N не придумывать округление, при осознанном отступлении не перестраивать карту автоматически.",
+            "expected_output": "ДляN=6/12/144получены ориентиры1/2/24барьера; выбранная геометрия и отступления сохранены. ПриN=10дробный ориентир известен, целое число остаётся нерешённым.",
+            "constraints_and_exceptions": [
+              "Quickstart задаёт число Barriers=N/6, а не частоту независимых бросков1-in-6длякаждогогекса.",
+              "Один/несколько рёбер допустимы; количество сегментов нельзя автоматически объявить количеством именованных барьеров без определения этой единицы в продукте.",
+              "Округление, алгоритм выбора позиций/сторон, стыки, край карты и группировка многогранного барьера неизвестны.",
+              "В начале страницы рекомендации типичного Realm прямо разрешено менять; осознанное ручное отступление не ошибка источника.",
+              "Сохранение/показ ориентира и фактического результата — продуктовая операционализация; API, архитектура и интерфейс не специфицированы.",
+              "Обычная непроходимость не означает расчёт маршрута/времени или отсутствие любых особых средств пересечения.",
+              "Прежний Realm Sheet профиль остаётся source-specific; его прежние условные AC при доступности только листа сохранены, новая квота проверяется по Quickstart."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "MB-QS-001-L1-AC01",
+                "given": "Ведущий готовит типичный Realm из6гексов по выбранному профилю Quickstart.",
+                "when": "Определить целевое число барьеров.",
+                "expected": "Цель равна1барьеру(6/6); не задан бросокd6длякаждогогекса и не вычислена доля всех рёбер."
+              },
+              {
+                "id": "MB-QS-001-L1-AC02",
+                "given": "Типичный Realm из12гексов, позиции барьеров пока не выбраны.",
+                "when": "Определить целевое число.",
+                "expected": "Цель равна2барьерам(12/6). Это число барьеров, а не подтверждение выбора ровно2гексов; расположение и грани остаются незаданными."
+              },
+              {
+                "id": "MB-QS-001-L1-AC03",
+                "given": "Подготовка типичного края включает144гекса.",
+                "when": "Вычислить целевое число по этому профилю.",
+                "expected": "Цель24барьера(144/6);144здесь заданный вход примера, а не навязанный размер всякой карты."
+              },
+              {
+                "id": "MB-QS-001-L1-AC04",
+                "given": "N=10; правило округления не задано.",
+                "when": "Определить число для размещения.",
+                "expected": "Сырой ориентир10/6=5/3сохранён; целое число/округление остаётся needs_product_decision. Ни1, ни2, ни независимая вероятность1/6не выдаются за точное правило источника."
+              },
+              {
+                "id": "MB-QS-001-L1-AC05",
+                "given": "Ведущий указал один барьер на двух выбранных гранях гекса H; остальные четыре грани не выбирались.",
+                "when": "Нанести выбранную геометрию барьера.",
+                "expected": "Отмечены выбранные две грани с обычной непроходимостью; остальные четыре автоматически не замкнуты. Группировка/подсчёт многогранного барьера ещё требует явного продуктового решения, две грани не объявлены двумя барьерами только по числу сегментов."
+              },
+              {
+                "id": "MB-QS-001-L1-AC06",
+                "given": "ДляN=12типичный ориентир2, но ведущий сознательно выбирает3барьера для собственного Realm.",
+                "when": "Сохранить отступление от типичной рекомендации.",
+                "expected": "Выбранные3барьера сохранены как осознанное отступление, без принудительного удаления третьего; ориентир2не переписан как авторское правило3."
+              },
+              {
+                "id": "MB-QS-001-L1-AC07",
+                "given": "СохраненыN=12, ориентир2, выбранные грани и обычная непроходимость; другие места/местность уже подготовлены.",
+                "when": "Сохранить и снова открыть карту.",
+                "expected": "Ориентир и выбранные грани/свойства восстановлены; местность и POI сохранены, барьеры не переброшены и движение/время партии не рассчитаны."
+              }
+            ],
+            "source_vs_product_interpretation": "Первичный Quickstart прямо задаёт число барьеров как1/6всехгексов, одну/несколько граней и возможность отступать от типичной подготовки. Числа1/2/24и5/3 — арифметика от заданного N. Сохранение и представление неизвестной группировки/округления — наш перевод, не придуманный алгоритм. Это уточнение source-профиля, не новая рейтинговая метрика.",
+            "canonical_rule_refs": [
+              "map.routes_and_barriers"
+            ],
+            "unresolved_parameters": [
+              "Округление приNне кратном6.",
+              "Какие грани выбирать и как считать один связанный/многогранный Barrier.",
+              "Обработка пересечений/края и алгоритм распределения.",
+              "Фактическая поддержка/current implementation SHA и эквивалентность полной книге unknown."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-044"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "readiness": "quota_target_documented_automatic_placement_and_rounding_open",
+          "runtime_assessment": {
+            "audit_ref": "agent-work/research/audits/MB-implementation-2026-11-09.json#MB-AUDIT-MB-QS-001-L1",
+            "source_core_status": "implemented_for_current_144_hex_realm",
+            "actual_behavior": "Текущий144-гексовый край получает24барьера=144/6. Ручное изменение допускает другие количества без перебалансировки.",
+            "remaining_or_product_choice": "Универсальный вводN/6 для других размеров не реализован; текущий режим не предлагает такие размеры. Это расширение, не ошибка фиксированного режима.",
+            "formal_score_coverage_transfer": false
+          },
+          "scope_review": {
+            "run_id": "2026-11-17-MB-scope-audit-1794871662233",
+            "disposition": "keep_L1",
+            "reason": "Уточняет профиль тех же барьеров; не отдельная функция и не требование произвольного размера края.",
+            "product_boundary": "Тот же map.routes_and_barriers, фиксированный144-гексовый край",
+            "audit_ref": "agent-work/research/requirements/MB-scope-audit.json#MB-QS-001-L1",
+            "current_operational_requirement": {
+              "source_rule_ref": "agent-work/market/rules/MB-Quickstart.json#MB-QS-001",
+              "normative_kind": "typical_realm_guideline_explicitly_overridable",
+              "applicability": "Official Quickstart pinned snapshot p14 barrier and Breaking the Rules clauses only; not automatic equivalence to all Realm Sheet rules",
+              "layer": "L1",
+              "trigger_or_user_action": "N=144гекса;ориентирN/6=24барьера;выбранныеграни",
+              "inputs_and_units": {
+                "accepted_profile": "Исходная подготовка144гексов даёт24объекта; ручная правка количества сохраняется без автоматического возвращения к24."
+              },
+              "product_operation": "N=144гекса;ориентирN/6=24барьера;выбранныеграни",
+              "expected_output": "N/6не вероятность на каждую грань. N=10даёт сырой ориентир5/3, округление/группировка не заданы; универсальныйN не входит в принятый профиль.",
+              "constraints_and_exceptions": [
+                null,
+                "Состояние реализации в этом запуске не перепроверялось; старое evidence относится только к исходному SHA."
+              ],
+              "acceptance_cases": [
+                {
+                  "id": "MB-QS-001-L1-SCOPE-AC01",
+                  "given": "Исходная подготовка144гексов даёт24объекта; ручная правка количества сохраняется без автоматического возвращения к24.",
+                  "when": "N=144гекса;ориентирN/6=24барьера;выбранныеграни",
+                  "expected": "N/6не вероятность на каждую грань. N=10даёт сырой ориентир5/3, округление/группировка не заданы; универсальныйN не входит в принятый профиль."
+                }
+              ],
+              "source_vs_product_interpretation": "Исходный текст/числа/исключения сохранены в rule и прежней operational_requirement; здесь только действующая продуктовая проекция с учётом владельца и проверки09.11.",
+              "canonical_rule_refs": [
+                "map.routes_and_barriers"
+              ],
+              "unresolved_parameters": [
+                "Округление приNне кратном6.",
+                "Какие грани выбирать и как считать один связанный/многогранный Barrier.",
+                "Обработка пересечений/края и алгоритм распределения.",
+                "Фактическая поддержка/current implementation SHA и эквивалентность полной книге unknown."
+              ]
+            },
+            "current_implementation": {
+              "status": "not_reverified",
+              "comment": "Текущий144-гексовый край получает24барьера=144/6. Ручное изменение допускает другие количества без перебалансировки. Историческая проверка; применимость текущему продукту в этом запуске не проверялась.",
+              "historical_status": "partial",
+              "evidence_sha": "a246fdf292963fd534a8203f569b9ca48b6292c7",
+              "evidence_ref": "agent-work/research/audits/MB-implementation-2026-11-09.json#MB-AUDIT-MB-QS-001-L1"
+            },
+            "new_development_authorized": false
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_extracted_dependency",
+          "reason": "Обычная непроходимость хранится; движение/обход не извлечены."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "Нет новых механик персонажа."
+        }
+      ]
+    },
+    {
+      "id": "MB-QS-002",
+      "title": "Руины: атмосферный намёк, без обязательной механики",
+      "rule": {
+        "source_id": "MB-OFFICIAL-QUICKSTART-SNAPSHOT-20261108",
+        "url": "https://chrismcdee.itch.io/mythic-bastionland",
+        "printed_page": 14,
+        "pdf_page": 14,
+        "section": "Creating a Realm / Ruins; Myths index p27",
+        "locator": "printed/PDF14 Ruins descriptive clause; p27 Myths ordered-dice procedure and selected index entries",
+        "paraphrase": "Руины намекают на случайный миф, не активный сейчас в данном крае; такой миф может вернуться.",
+        "parameters": {
+          "place_type": "Ruins",
+          "textual_atmosphere": "hints_at_a_myth_not_currently_active",
+          "mandatory_product_algorithm": false,
+          "catalogue_provenance_is_not_runtime_link": true,
+          "automatic_activation": false,
+          "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-09-MB-flavour-and-player-map-layer.json"
+        },
+        "normative_kind": "descriptive_guidance_not_mechanical_algorithm"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "content.place_description"
+        ],
+        "new_generic_rule": false,
+        "rationale": "Уточнение владельца 09.11.2026: руины — атмосферное описание. Проверка списка активных мифов, обязательная связь/фильтр/переброс не требуются как механика L1. Карта игроков относится к следующему общему этапу L2 VTT/ведения гекскроула, а не к недостающим правилам текущего генератора."
+      },
+      "requirements": [
+        {
+          "id": "MB-QS-002-L1",
+          "layer": "L1",
+          "requirement": "Показать или сохранить описание руин. Не превращать намёк/вайб в обязательную проверку активности мифов.",
+          "status": "owner_clarified_descriptive_only",
+          "implemented": true,
+          "evidence_id": "MB-AUDIT-MB-QS-002-L1",
+          "evidence_sha": "a246fdf292963fd534a8203f569b9ca48b6292c7",
+          "canonical_rule_ids": [
+            "content.place_description"
+          ],
+          "criterion_ids": [
+            "S05-C01",
+            "S05-C02"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#MB-QS-002-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/MB-Quickstart.json#MB-QS-002",
+            "normative_kind": "descriptive_guidance_not_mechanical_algorithm",
+            "applicability": "Ruins atmosphere under direct owner clarification2026-11-09; no mandatory active-Myth eligibility procedure",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий просматривает или редактирует описание выбранных руин.",
+            "inputs_and_units": {
+              "place": "одни руины",
+              "description": "атмосферный текст/описание",
+              "active_myth_set": "не является обязательным входом"
+            },
+            "product_operation": "Показать или сохранить описание руин. Не превращать намёк/вайб в обязательную проверку активности мифов.",
+            "expected_output": "Описание руин доступно ведущему и сохраняется; карта не изменяет мифы и не блокирует текст.",
+            "constraints_and_exceptions": [
+              "Нет обязательной связи Ruins→Myth, фильтра, множества активных мифов, особых состояний empty/unknown и каскадного переброса.",
+              "Ведущий свободно интерпретирует атмосферу; это не автоматический сюжетный движок.",
+              "Существующие таблицы описаний и авторские заметки переиспользуются."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "MB-QS-002-L1-DESC-AC01",
+                "given": "Руины имеют сохранённое описание «Кровавое поле битвы». На карте есть миф из того же каталожного ряда.",
+                "when": "Показать описание руин.",
+                "expected": "Текст показан; наличие мифа не блокирует описание и не запускает отбор/переброс."
+              },
+              {
+                "id": "MB-QS-002-L1-DESC-AC02",
+                "given": "Ведущий изменил описание руин на «Камни помнят давнюю войну».",
+                "when": "Сохранить карту и открыть её снова.",
+                "expected": "Авторский текст сохранён; связь с мифом и список активных мифов не требуются."
+              }
+            ],
+            "source_vs_product_interpretation": "Уточнение владельца 09.11.2026: руины — атмосферное описание. Проверка списка активных мифов, обязательная связь/фильтр/переброс не требуются как механика L1. Карта игроков относится к следующему общему этапу L2 VTT/ведения гекскроула, а не к недостающим правилам текущего генератора.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#content.place_description"
+            ],
+            "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-09-MB-flavour-and-player-map-layer.json"
+          },
+          "gap_task_ids": [],
+          "delivery": "research_handoff_not_specification",
+          "readiness": "selected_candidate_eligibility_documented_random_filter_policy_open",
+          "runtime_assessment": {
+            "audit_ref": "agent-work/research/audits/MB-implementation-2026-11-09.json#MB-AUDIT-MB-QS-002-L1",
+            "source_core_status": "existing_descriptive_behavior_no_mechanical_gap",
+            "actual_behavior": "Описание руин и сохранение уже существуют. Совпадение ряда с текущим мифом не является дефектом.",
+            "remaining_or_product_choice": "Нет обязательного фильтра/связи по текущему решению владельца.",
+            "formal_score_coverage_transfer": false
+          },
+          "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-09-MB-flavour-and-player-map-layer.json",
+          "scope_review": {
+            "run_id": "2026-11-17-MB-scope-audit-1794871662233",
+            "disposition": "keep_L1",
+            "reason": "Описание конкретных руин уже входит в принятый генератор мест; сохранение произвольной заметки не является основанием для новой подсистемы.",
+            "product_boundary": "Существующее описание выбранных руин; решение владельца09.11",
+            "audit_ref": "agent-work/research/requirements/MB-scope-audit.json#MB-QS-002-L1",
+            "current_operational_requirement": {
+              "source_rule_ref": "agent-work/market/rules/MB-Quickstart.json#MB-QS-002",
+              "normative_kind": "descriptive_guidance_not_mechanical_algorithm",
+              "applicability": "Ruins atmosphere under direct owner clarification2026-11-09; no mandatory active-Myth eligibility procedure",
+              "layer": "L1",
+              "trigger_or_user_action": "однируины;существующееилиизменённоеописание;списокактивныхмифовнеобязателен",
+              "inputs_and_units": {
+                "accepted_profile": "Описание«Кровавое поле битвы»показано даже при совпадении каталожного ряда с активныммифом; изменённыйтекст восстановлен после открытия."
+              },
+              "product_operation": "однируины;существующееилиизменённоеописание;списокактивныхмифовнеобязателен",
+              "expected_output": "Никаких обязательных связей/фильтров/каскадных перебросов/автоматической активации мифа.",
+              "constraints_and_exceptions": [
+                null,
+                "Состояние реализации в этом запуске не перепроверялось; старое evidence относится только к исходному SHA."
+              ],
+              "acceptance_cases": [
+                {
+                  "id": "MB-QS-002-L1-SCOPE-AC01",
+                  "given": "Описание«Кровавое поле битвы»показано даже при совпадении каталожного ряда с активныммифом; изменённыйтекст восстановлен после открытия.",
+                  "when": "однируины;существующееилиизменённоеописание;списокактивныхмифовнеобязателен",
+                  "expected": "Никаких обязательных связей/фильтров/каскадных перебросов/автоматической активации мифа."
+                }
+              ],
+              "source_vs_product_interpretation": "Исходный текст/числа/исключения сохранены в rule и прежней operational_requirement; здесь только действующая продуктовая проекция с учётом владельца и проверки09.11.",
+              "canonical_rule_refs": [
+                "agent-work/rules/common-rules.json#content.place_description"
+              ],
+              "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-09-MB-flavour-and-player-map-layer.json",
+              "unresolved_parameters": []
+            },
+            "current_implementation": {
+              "status": "not_reverified",
+              "comment": "Описание руин и сохранение уже существуют. Совпадение ряда с текущим мифом не является дефектом. Историческая проверка; применимость текущему продукту в этом запуске не проверялась.",
+              "historical_status": "owner_clarified_descriptive_only",
+              "evidence_sha": "a246fdf292963fd534a8203f569b9ca48b6292c7",
+              "evidence_ref": "agent-work/research/audits/MB-implementation-2026-11-09.json#MB-AUDIT-MB-QS-002-L1"
+            },
+            "new_development_authorized": false
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Подготовка связи, без перемещения/времени."
+        },
+        {
+          "layer": "L3",
+          "status": "not_extracted_dependency",
+          "reason": "Возвращение/развитие мифа и Omens не извлечены."
+        }
+      ]
+    }
+  ],
+  "comparison_summary": {
+    "source_rules": 2,
+    "L1_requirements": 2,
+    "acceptance_examples": 14,
+    "canonical_used": 4,
+    "new_canonical_rules": 0
+  },
+  "completeness": {
+    "status": "partial_checkpoint",
+    "full_game_read": false,
+    "reviewed": "printed/PDF14 Breaking the Rules paragraph + Wilderness barrier paragraph; p14Ruins/p27 ordered-dice/index only",
+    "context_only": "Other p14 clauses read as context; earlier Sanctums dependency recorded separately",
+    "unreviewed": "Remaining Quickstart/full book thematic inventory",
+    "ledger_ref": "agent-work/research/sources/MB-Quickstart-20261108-scope.json"
+  },
+  "shared_rules": {
+    "registry": "agent-work/rules/common-rules.json",
+    "bindings": "agent-work/rules/game-bindings.json",
+    "new_generic_rules": []
+  },
+  "rating_changed": false,
+  "score_changed": false,
+  "runtime_support": {
+    "status": "bounded_audit_partial_or_absent_full_operational_profiles",
+    "evidence_sha": "a246fdf292963fd534a8203f569b9ca48b6292c7",
+    "audit_ref": "agent-work/research/audits/MB-implementation-2026-11-09.json",
+    "findings": [
+      {
+        "requirement_id": "MB-QS-001-L1",
+        "source_core_status": "implemented_for_current_144_hex_realm",
+        "full_operational_requirement_status": "partial"
+      },
+      {
+        "requirement_id": "MB-QS-002-L1",
+        "source_core_status": "existing_descriptive_behavior_no_mechanical_gap",
+        "full_operational_requirement_status": "withdrawn_inferred_mechanics"
+      }
+    ],
+    "score_awarded": false
+  },
+  "additional_source_scopes": [
+    {
+      "id": "MB-OFFICIAL-QUICKSTART-SNAPSHOT-20261108",
+      "title": "Mythic Bastionland Quickstart.pdf",
+      "edition": "Official free Quickstart snapshot2026-11-08; internal edition/version unspecified, not full book",
+      "author": "Chris McDowall",
+      "publisher": "Bastionland Press",
+      "language": "en",
+      "url": "https://chrismcdee.itch.io/mythic-bastionland",
+      "upload_id": "14160848",
+      "accessed_at": "2026-11-09T00:32:07.194Z",
+      "access_level": "full_text",
+      "access_method": "Official public demo download, primary PDF text + selected visual pages",
+      "sha256": "ed79a47c271d829370af5066da9a6b2f1480ad1e9d2f0be4cc65e001fb977ed8",
+      "size_bytes": 20753950,
+      "pdf_pages": 51,
+      "printed_pdf_page_alignment": "Verified selected pages14/26/28/30 align; not asserted for every page",
+      "author_project_key": "chris-mcdowall:bastionland:mythic-bastionland:quickstart",
+      "parent_project_dedup_key": "chris-mcdowall:bastionland:mythic-bastionland",
+      "limitations": [
+        "Only p14 Ruins clause and p27 Myth-selection procedure/index newly extracted; narrative Omens/cast and progression rules are context only.",
+        "Pinned official Quickstart bytes rehashed unchanged; p27 visually checked, p14 clause reread in native text and prior rendered page.",
+        "Random eligible-Myth choice is required, but filter/retry algorithm, conditional probabilities and empty-pool policy are not specified.",
+        "No full-game audit, full literary catalogue or artwork republished; runtime support unknown."
+      ],
+      "locator": "printed/PDF14 Ruins descriptive clause; p27 Myths ordered-dice procedure and selected index entries"
+    }
+  ],
+  "owner_clarification": "Уточнение владельца 09.11.2026: руины — атмосферное описание. Проверка списка активных мифов, обязательная связь/фильтр/переброс не требуются как механика L1. Карта игроков относится к следующему общему этапу L2 VTT/ведения гекскроула, а не к недостающим правилам текущего генератора.",
+  "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-09-MB-flavour-and-player-map-layer.json",
+  "historical_source_questions_superseded_by_owner": [
+    "Округление приNне кратном6.",
+    "Какие грани выбирать и как считать один связанный/многогранный Barrier.",
+    "Обработка пересечений/края и алгоритм распределения.",
+    "Фактическая поддержка/current implementation SHA и эквивалентность полной книге unknown.",
+    "Алгоритм случайного выбора с исключением активных: фильтрация/переброс/условные вероятности.",
+    "Пустой допустимый пул и неполный каталог: конкретное следующее действие.",
+    "Что делать с сохранённым намёком при последующей смене активных мифов, уникальность мифа для разных руин.",
+    "Фактическая поддержка профиля/сохранения в текущем продукте и точное SHA evidence unknown."
+  ],
+  "source_questions": [],
+  "scope_review": {
+    "run_id": "2026-11-17-MB-scope-audit-1794871662233",
+    "audit_ref": "agent-work/research/requirements/MB-scope-audit.json",
+    "status": "all_existing_identified_requirements_reviewed_not_full_book",
+    "current_view_precedence": "requirements[].scope_review governs current research scope; original requirements/status/evidence remain historical inputs",
+    "product_queue_changed": false
+  }
+}

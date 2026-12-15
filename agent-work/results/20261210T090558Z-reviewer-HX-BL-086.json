@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "spec_version": "F1.0",
+  "pr": 548,
+  "branch": "agent/hx086-reference-tables",
+  "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+  "head_sha": "e674d72176eb90f36231273729bc55c2e5a222f2",
+  "head_tree_sha": "450cc5b7ffb0cdb960f8b5692dcec0f89527ebf0",
+  "findings": [
+    {
+      "id": "REF-REV-01",
+      "acceptance_id": "REF-AC05",
+      "severity": "blocking",
+      "scenario": "Скачать или подготовить валидный отдельный JSON таблиц. В пустой Classic-комнате игрок входит, а мастер загружает файл до следующего опроса состояния.",
+      "observed": "Авторитетная ревизия комнаты изменилась после регистрации игрока. Стандартная загрузка вернула HTTP 409 room-changed, справочник не пополнился. На текущей ревизии тот же файл принят.",
+      "expected": "Импорт добавляет таблицы и карточки атомарно поверх текущего авторитетного состояния, включая обычный одновременный вход игрока.",
+      "regression": "Проверить импорт со старой общей ревизией после register-hero-player, а затем штатную форму в браузере."
+    }
+  ],
+  "release_authorized": false,
+  "run_id": "20261210T090558Z-reviewer-HX-BL-086",
+  "role": "reviewer",
+  "status": "changes_requested",
+  "completed_at": "2026-12-10T09:12:16.287Z",
+  "checks": {
+    "targeted_tests": "28/28",
+    "browser": "REF-AC05 defect reproduced",
+    "native_ci": "in_progress_at_verdict",
+    "npm_check": "in_progress_at_verdict",
+    "additional_room_checks": "Double Publish, host turnover, guest redaction and backup validation passed."
+  },
+  "next_handoff_ref": "agent-work/handoffs/20261210T090558Z-reviewer-HX-BL-086-programmer.json"
+}

@@ -1,0 +1,61 @@
+{
+  "task_id": "HX-BL-081",
+  "role": "reviewer",
+  "pr": 533,
+  "head_sha": "6d51855e3e1d698558f89b504e2b3782b4085b43",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "spec_ref": "agent-work/specs/HX-BL-081-vtt-party-placement-F2.md",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47372081846/job/145177332900",
+  "check_job_id": 145177332900,
+  "check_result": "failure",
+  "first_failure": {
+    "file": "test/browser/vtt-production-preview.mjs",
+    "line": 908,
+    "expected_status": 200,
+    "actual_status": 409
+  },
+  "found_in": [
+    "legacy artwork upgrade at lines 892–908",
+    "replace-all and keep-newer recovery at lines 1433–1464"
+  ],
+  "issue": {
+    "type": "test_fixture",
+    "observed": "HTTPS прогон на точном SHA получил 409 на первом предложении маршрута в старой тестовой комнате.",
+    "expected": "Старая комната в сценарии миграции уже содержит отряд на 0,1, поэтому принимает маршрут, а проверка новой комнаты сохраняет обязательную ручную постановку.",
+    "cause": "Фикстуры берут тело первого /open новой комнаты, в котором F2 передаёт position:null. Наследуемые сценарии обновления рисунка и восстановления копии должны явно задавать старую позицию 0,1.",
+    "implementation_scope": "Только вид подготовки двух фикстур в HTTPS-прогоне. Сохранить главную ветку поведения и проверки миграции/restore."
+  },
+  "independent_context": true,
+  "exact_server_probe": [
+    {
+      "start": null,
+      "proposal_http": 409,
+      "placement": "explicit master placement succeeded",
+      "revision_after_proposal": 0
+    },
+    {
+      "start": {
+        "q": 0,
+        "r": 1
+      },
+      "proposal_http": 200,
+      "placement": "legacy starts placed",
+      "revision_after_proposal": 1
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "ec44895d6a486e18908a836d17f543237e8ce38e",
+    "head_sha": "6d51855e3e1d698558f89b504e2b3782b4085b43",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "scope": "integration merge only; content diagnosis before the correction"
+  },
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "delta": 0,
+    "status": "pending_exact_acceptance",
+    "reason": "Needs successful full HTTPS check after test fixture correction."
+  },
+  "next_step": "В HTTPS-прогоне явно создать уже размещённый отряд на 0,1 для старого снимка и обеих политик восстановления. Повторить тест, включая неизменность запрета движения до первого размещения."
+}

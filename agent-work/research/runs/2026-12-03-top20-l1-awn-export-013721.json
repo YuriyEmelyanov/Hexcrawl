@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-awn-export-013721",
+  "status": "completed",
+  "stage": "AWN-REGION-L1-004 selective player export verification",
+  "started_at_utc": "2026-12-03T01:38:51.282Z",
+  "completed_at_utc": "2026-12-03T01:41:23.716Z",
+  "goal": "Replace the stale unknown about selective player export with an exact implementation boundary on a fresh published SHA.",
+  "completion_condition": "Exact SHA/source pins, deterministic evidence assessment, L1 versus live-session boundary, and saved continuation.",
+  "selection": {
+    "chosen": "AWN-REGION-L1-004 after the Reddit archive returned the same timeout in both directions.",
+    "alternatives": [
+      {
+        "task": "Retry the same r/DnD window",
+        "reason_not_chosen": "The just-saved source blocker still applied; immediate repetition would not be a new stage."
+      },
+      {
+        "task": "Broader top-20 rescan",
+        "reason_not_chosen": "The index named one bounded operation with a new VTT evidence signal."
+      }
+    ]
+  },
+  "result": {
+    "requirement_readiness": "ready",
+    "implementation_status": "partial",
+    "evidence_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "new_knowledge": "Portable known-only player JSON is implemented and CI-covered, but export is guest-only from a connected live view; master-side pre-session allowlist export is not verified.",
+    "model_criterion_ids": [
+      "S04-C03",
+      "S04-C04"
+    ],
+    "rating_change": false,
+    "score_change": false,
+    "backlog_change": false,
+    "next_operation": "AWN-obs-01"
+  },
+  "diagnostic": {
+    "status": "completed",
+    "last_successful_step": "Pinned four current-main blobs and a successful merged CI run; classified exact L1/L2 boundary.",
+    "observed_error": null,
+    "cause_status": "confirmed",
+    "needs_owner_action": false,
+    "claim_commit": "ddae1756bbec9b4a7e643014fed8a74131d1f20d"
+  },
+  "refs": {
+    "coverage": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-awn-player-export-013721.json",
+    "game": "agent-work/research/top20-l1/games/AWN.json",
+    "index": "agent-work/research/top20-l1/index.json",
+    "run": "agent-work/research/runs/2026-12-03-top20-l1-awn-export-013721.json"
+  }
+}

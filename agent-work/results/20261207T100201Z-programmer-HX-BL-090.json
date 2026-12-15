@@ -1,0 +1,70 @@
+{
+  "task_id": "HX-BL-090",
+  "role": "programmer",
+  "stage": "deploy_reviewed_calendar_to_private_stand",
+  "run_id": "20261207T100201Z-programmer-HX-BL-090",
+  "launch_started_at": "2026-12-07T10:00:40Z",
+  "completed_at": "2026-12-07T10:04:06Z",
+  "branch": "codex/hx090-vtt-game-time",
+  "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "status": "private_owner_acceptance_ready",
+  "pr": 544,
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261207T100201Z-programmer-HX-BL-090/private-stand.json",
+  "private_acceptance": {
+    "pr": 544,
+    "head_sha": "24818017ee2c21152af44c20b2bdb921a5f67193",
+    "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+    "tree_sha": "099ecc7cb9f3adb49b3f5b415a7069722c5bed5b",
+    "verified_at": "2026-12-07T10:04:05Z",
+    "site_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "site_version": 41,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_27db8919b8b08191b59516503b242abd",
+    "deployment_id": "appgdep_6b16847954308191969322173da7d04f",
+    "source_commit_sha": "6870e5b9da44cfc2d41ab1075e843e1b21c24b71",
+    "deployment_status": "succeeded",
+    "access": "owner-only",
+    "predecessor": {
+      "pr": 542,
+      "version": 40,
+      "release_ref": "agent-work/results/20261207-reviewer-HX063-PR542-release.json"
+    },
+    "hosting_only_differences": [
+      ".openai/hosting.json",
+      "drizzle/0004_vtt_chat.sql",
+      "drizzle/meta/_journal.json"
+    ],
+    "verification": {
+      "exact_code_tree": true,
+      "typescript": "passed",
+      "engraving_catalog": "passed",
+      "sites_build": "passed",
+      "github_required_run": 47704355592,
+      "independent_ref": "agent-work/evidence/HX-BL-090/20261207T070420Z-reviewer-HX-BL-090/verification.json"
+    },
+    "scenario": [
+      "В VTT задайте 31 января, 23:30, и добавьте эффект «Свет» на 45 минут.",
+      "Скройте календарь и прибавьте 1 час. После возврата календаря должно быть 1 февраля, 00:30, а эффект должен истечь.",
+      "Переведите время назад. Эффект должен остаться истёкшим."
+    ],
+    "publication_authorized": false
+  },
+  "result_ref": "agent-work/results/20261207T100201Z-programmer-HX-BL-090.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-07T10:02:01Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T09:43:42.751912+00:00"
+    },
+    "end": {
+      "checked_at": "2026-12-07T10:04:07Z",
+      "is_enabled": true,
+      "updated_at": "2026-12-07T09:43:42.751912+00:00"
+    },
+    "restored": false
+  },
+  "next_role": "owner",
+  "next_step": "Личная приёмка игрового времени PR №544 на общем приватном стенде v41. Перед публичным выпуском сверить актуальную базу и отдельное разрешение.",
+  "next_handoff_ref": "agent-work/handoffs/20261207T100201Z-programmer-HX-BL-090-owner.json"
+}

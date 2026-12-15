@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-pf1-element-d20-045453",
+  "status": "completed_static_full_operation_audit",
+  "checked_at": "2026-12-03T04:55:32.616Z",
+  "game_id": "PF1",
+  "operation_id": "PF1-UC-004-L1",
+  "disposition": "keep_L1",
+  "source": {
+    "edition": "Pathfinder Roleplaying Game 1e, Ultimate Campaign, Paizo, 2013; official Legacy PRD",
+    "url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+    "locator": "Random Map Generation — Terrain Element, PRD строки 359–366",
+    "recorded_facts": "Second independent d20: 1–3 difficult, 4–6 feature, 7–10 hunting_ground, 11–12 resource, 13–14 secret, 15–20 standard."
+  },
+  "operational_requirement": {
+    "trigger_or_user_action": "For the same new regional hex enter a separate second d20.",
+    "inputs_and_units": {
+      "terrain_roll": "integer 1..20 from PF1-UC-003",
+      "element_roll": "separate integer 1..20",
+      "profile": "PF1 Ultimate Campaign Terrain Element"
+    },
+    "expected_output": "Store terrain result and independent element result with separate provenance; Standard adds no mandatory special element.",
+    "exceptions": [
+      "Element is not a daily encounter.",
+      "Do not infer PF1 feature from generic POI or notes."
+    ],
+    "criterion_ids": [
+      "S05-C01",
+      "S05-C03"
+    ],
+    "canonical_rule_ids": [
+      "content.feature_distribution",
+      "content.roll_table_resolution"
+    ]
+  },
+  "implementation_evidence": {
+    "sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "files": [
+      {
+        "path": "src/App.tsx",
+        "blob": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+        "locators": [
+          "weighted biome selection, lines 2532–2645",
+          "mode/profile controls, lines 12504–12589, 15071–15120, 19271–19275",
+          "manual biome override, lines 15448–15539"
+        ],
+        "observed": [
+          "No PF1 mode/profile or second-d20 element resolver is exposed.",
+          "Map generation chooses weighted biome independently of PF1 source ranges.",
+          "Manual biome override and generic POI can preserve geometry/content but do not store a terrain_roll/element_roll pair or source provenance."
+        ]
+      },
+      {
+        "path": "src/worldRandom.ts",
+        "blob": "f7bc073fc38ec2b22b241d841a6ad634ed7b00a1",
+        "locators": [
+          "RandomStreams, lines 8–29"
+        ],
+        "observed": [
+          "Generic geography/POI streams have no PF1 Terrain Element table or Standard result."
+        ]
+      }
+    ]
+  },
+  "acceptance_results": [
+    {
+      "id": "AC01",
+      "input": "terrain=1, element=13",
+      "expected": "forest+secret",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC02",
+      "input": "terrain=14, element=20",
+      "expected": "settlement+standard",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC03",
+      "input": "terrain=17, previous_type=water, element=4",
+      "expected": "water+feature",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC04",
+      "input": "valid first roll, element=0",
+      "expected": "reject pair without map mutation",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC05",
+      "input": "20×20 pairs with explicit previous_type",
+      "expected": "400 unambiguous pairs with separate provenance",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC06",
+      "input": "forest hex with river+village, element=20",
+      "expected": "standard; preserve terrain/river/village; create no special element",
+      "status": "not_implemented"
+    }
+  ],
+  "implementation_status": "not_implemented",
+  "finding": "PF1-UC-004-L1 is not implemented on the exact published SHA. There is no independent second-d20 profile, six PF1 element categories, Standard outcome, 400-pair resolver, or separate terrain/element provenance. Existing biome, POI, river and settlement persistence are supporting primitives only.",
+  "quality_checks": [
+    {
+      "criterion_id": "RA-Q01",
+      "result": "pass",
+      "note": "Primary edition and PRD locator retained."
+    },
+    {
+      "criterion_id": "RA-Q02",
+      "result": "pass",
+      "note": "Complete declared second-d20 operation checked."
+    },
+    {
+      "criterion_id": "RA-Q03",
+      "result": "pass",
+      "note": "Concrete action and same-hex state named."
+    },
+    {
+      "criterion_id": "RA-Q04",
+      "result": "pass",
+      "note": "Two separate rolls and units explicit."
+    },
+    {
+      "criterion_id": "RA-Q05",
+      "result": "pass",
+      "note": "Standard/no-element exception preserved."
+    },
+    {
+      "criterion_id": "RA-Q06",
+      "result": "pass",
+      "note": "Direct L1 hex content operation."
+    },
+    {
+      "criterion_id": "RA-Q07",
+      "result": "pass",
+      "note": "keep_L1 tied to accepted scope."
+    },
+    {
+      "criterion_id": "RA-Q08",
+      "result": "pass",
+      "note": "Exact binding and criteria retained."
+    },
+    {
+      "criterion_id": "RA-Q09",
+      "result": "pass",
+      "note": "Exact SHA and blobs recorded."
+    },
+    {
+      "criterion_id": "RA-Q10",
+      "result": "pass",
+      "note": "Observed code separated from source."
+    },
+    {
+      "criterion_id": "RA-Q11",
+      "result": "pass",
+      "note": "Not implemented is not a score change."
+    },
+    {
+      "criterion_id": "RA-Q12",
+      "result": "pass",
+      "note": "Six deterministic scenarios resolved."
+    },
+    {
+      "criterion_id": "RA-Q13",
+      "result": "pass",
+      "note": "PF1 element separated from encounter/L2."
+    },
+    {
+      "criterion_id": "RA-Q14",
+      "result": "pass",
+      "note": "No generic note/POI substitution."
+    },
+    {
+      "criterion_id": "RA-Q15",
+      "result": "pass",
+      "note": "Exact recheck condition recorded."
+    }
+  ],
+  "remaining_work": [
+    "No further research check on this SHA. Recheck after an explicit PF1 terrain-element profile is published.",
+    "Owner decides whether to add product work; no backlog entry was created."
+  ]
+}

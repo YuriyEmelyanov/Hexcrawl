@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-123441-si-l1-evidence",
+  "game_id": "SI",
+  "operation_id": "SI-obs-02",
+  "status": "ready_requirement_partial_runtime",
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles (с. 102, шаг 3; с. 142, Island Landscape (Size, Terrain, Vitality); с. 147, Island Name)",
+    "normative_kind": "optional_chart_preparation_with_authored_hex_projection",
+    "applicability": "Мастер выбрал региональную морскую гекс-карту как формат собственной кампании. В книге используется схематическая навигационная карта (с. 34, 100), её сетка и масштаб не заданы.",
+    "layer": "L1",
+    "trigger_or_user_action": "Указать контур и имя острова, перенести на него выбранные результаты Island Landscape.",
+    "inputs_and_units": {
+      "island": "отдельный объект; q/r адреса гексов, контур или соответствующий набор клеток",
+      "name": "строка",
+      "size": "категория; интерпретация исходного оракула во времени обхода, без перевода в мили",
+      "terrain": "категория преобладающего рельефа",
+      "vitality": "категория растительности/жизненности из оракула"
+    },
+    "product_operation": "Сохранить контур, имя и три исходных результата как однозначно относящиеся к одному острову.",
+    "expected_output": "На прежнем месте отображается тот же контур; имя, размер, terrain и vitality доступны при выборе острова.",
+    "constraints_and_exceptions": [
+      "Выбор или бросок может производиться вне приложения; полный движок таблиц не требуется.",
+      "Категория размера не задаёт число гексов; один локально изменённый биом не переписывает описание всего острова."
+    ],
+    "acceptance_cases": [
+      {
+        "given": "Остров I с контуром из трёх выбранных гексов; для примера книги выбраны Medium / Elevated / Lush; рядом остров J.",
+        "when": "Назвать I «Маячный» и сохранить его характеристики, закрыть и открыть карту.",
+        "expected": "У I прежние три гекса и все три исходных значения. J и море между островами сохранились."
+      },
+      {
+        "given": "I с доминирующим Elevated и одним локальным прибрежным гексом иного биома.",
+        "when": "Изменить местность этого гекса и открыть сохранение.",
+        "expected": "Правка остаётся локальной; имя, размер, доминирующий рельеф и Vitality I совпадают с сохранёнными."
+      },
+      {
+        "given": "Myriads; Size=35, Terrain=35, Vitality=60. Выбраны контур и имя острова.",
+        "when": "Заполнить карточку острова и открыть сохранение.",
+        "expected": "Medium, Elevated, Lush сохраняются у того же контура. Из таких выходов не вычисляются мили или количество гексов."
+      }
+    ],
+    "source_vs_product_interpretation": "Книга описывает атрибуты и эскиз. Модельная проверка связывает выбранные атрибуты с объектом острова и сохраняет геометрию независимо.",
+    "canonical_rule_refs": [
+      "agent-work/rules/common-rules.json#map.land_water_shapes",
+      "agent-work/rules/common-rules.json#map.terrain_zones"
+    ],
+    "unresolved_parameters": []
+  },
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "criterion_ids": [
+    "S01-C03",
+    "S01-C05"
+  ],
+  "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-123441-si-l1-evidence.json",
+  "summary": {
+    "requirement_readiness": "ready",
+    "implementation_readiness": "partial",
+    "plain_geography_roundtrip": "verified",
+    "typed_island_identity_and_properties": "not_implemented_in_checked_path",
+    "criteria_score_update": false
+  },
+  "next": "Для SI-obs-02 новое измерение имеет смысл при публикации слоя островов с собственными ID и атрибутами. Следующий отдельный опубликованный тест L1 берётся из карты подтверждений, а не из устаревшего поля unknown."
+}

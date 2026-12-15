@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-01-analyst-HX064-marine-map-continuity",
+  "task_id": "HX-BL-064",
+  "role": "business_analyst",
+  "status": "reserve_marine_map_continuity_spec_prepared",
+  "started_at": "2026-12-01T16:08:31.249Z",
+  "completed_at": "2026-12-01T16:09:52.530Z",
+  "claim_ref": "agent-work/claims/2026-12-01-analyst-HX064-marine-map-continuity.json",
+  "generation": 1270,
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "source_spec_ref": "agent-work/specs/HX-BL-064-classic-marine-start-D1.md",
+  "source_spec_version": "D1",
+  "source_spec_blob_sha": "5446e8bbc2bf440e715effbe645c4b8acbca2ad8",
+  "draft_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
+  "draft_blob_sha": "1ee9dbe763803f4a51c7884b1eb053c1460d9f61",
+  "artifact_commit_sha": "bba71e7b3416a01233cae66500c0c55cb6521509",
+  "acceptance_ids": [
+    "MARINE-RSV-AC01",
+    "MARINE-RSV-AC02"
+  ],
+  "outcome": "Описаны две воспроизводимые проверки. После двух морских ходов сравнивать точные координаты карты и границы при Undo/Redo и загрузке JSON. Регрессионный контроль проверяет исходную карту с озером, обычные точки роста и ручную точку интереса.",
+  "selection_reason": "Штатный сквозной проход HX-BL-078 требует принятой сборки на боевом адресе. Остальная штатная очередь отложена до HX-BL-078. HX-BL-064 — первая незавершённая согласованная задача без числового приоритета с пригодным для независимой подготовки контрактом сохранности.",
+  "production_readiness": {
+    "task_id": "HX-BL-078",
+    "pr": 522,
+    "accepted_head_sha": "793265ec0b9ddee125c72d0e63acc4eed0ef9812",
+    "sites_observed_at": "2026-12-01T16:06:10.150482+00:00",
+    "sites_status": "pending",
+    "provider_status": "active_redeploying",
+    "ssl_status": "active",
+    "current_bundle": "/assets/index-AW0A5eNV.js",
+    "expected_bundle": "/assets/index-CoqWiqho.js",
+    "observations": [
+      "Браузер на https://app.hexcrawl.ru/ загрузил index-AW0A5eNV.js",
+      "HTTP 200 с x-github-request-id и тем же старым модулем",
+      "Google Public DNS и Cloudflare DNS вернули новый CNAME"
+    ],
+    "next_handoff_ref": "agent-work/handoffs/2026-12-01-programmer-HX078-registrar-cname-confirmed-verify-production-https.json"
+  },
+  "new_owner_question_ids": [],
+  "existing_open_question_ids": [
+    "MARINE-Q01",
+    "MARINE-Q02",
+    "MARINE-Q03",
+    "MARINE-Q04",
+    "MARINE-Q05",
+    "MARINE-Q06"
+  ],
+  "next_role": "business_analyst",
+  "next_step": "После завершения HX-BL-078 и ответов MARINE-Q01–Q06 перенести уточнения из резервного черновика в чистовую спецификацию.",
+  "next_step_authorization": "reserve_completed_standard_execution_deferred",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T16:05:52.116Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "status": "checked",
+      "checked_at": "2026-12-01T16:09:32.493Z",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "score": {
+    "model": "1.3-rc8",
+    "criterion_id": "S01-C01",
+    "forecast_only": true,
+    "rows": [
+      {
+        "id": "REG-05",
+        "accepted_l1": 0,
+        "max_forecast_delta": 0.97
+      },
+      {
+        "id": "REG-07",
+        "accepted_l1": 0.43,
+        "forecast_delta": 0
+      }
+    ]
+  },
+  "verification": {
+    "artifact_read_back": true,
+    "validated_existing_fixture_and_review_record": true,
+    "feature_runtime_checked": false
+  }
+}

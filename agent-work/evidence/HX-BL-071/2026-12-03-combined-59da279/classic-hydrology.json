@@ -1,0 +1,255 @@
+{
+  "task_id": "HX-BL-071",
+  "run_id": "20261203T175533Z-programmer-HX071-combined",
+  "pr": 530,
+  "head_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "combined_pr": 529,
+  "combined_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+  "combined_tree_sha": "d6c1c6d0309de9aa9489984e3796db31dd21d025",
+  "baseline_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+  "source_module_comparison": {
+    "method": "cmp over exact materialized Git trees PR530 7689d4d7 and combined 59da279",
+    "identical": [
+      "src/regionBiome.ts",
+      "src/riverModel/generation.ts",
+      "src/riverModel/regionCompletion.ts",
+      "src/riverModel/regionConnections.ts",
+      "src/riverModel/regionGeometry.ts",
+      "src/riverModel/regionRouting.ts",
+      "src/riverModel/regionSource.ts"
+    ]
+  },
+  "branch_checks": {
+    "standalone_530": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47083836964",
+    "combined_529": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47170235115",
+    "failed_combined_job": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47170235115/job/144481512943",
+    "combined_failure": "E8 saveSafety test: randomInt injected into the legacy App namespace does not enter the shared native Classic rules. Hosted browser job passed."
+  },
+  "spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "stored_baselines": [
+    "agent-work/evidence/HX-BL-071/2026-12-02-biome-river-control.json",
+    "agent-work/evidence/HX-BL-071/2026-12-02-lake-chain-control.json"
+  ],
+  "verification": {
+    "browser_vtt_accepts_same_map": {
+      "browser": "158.0.8127.0",
+      "fixture": "classic-six-regions-seed42.json",
+      "anchor": "4,-6",
+      "size": "locality",
+      "regions": [
+        6,
+        7
+      ],
+      "lakeRiverPorts": [
+        "72.746,-70",
+        "24.249,-14"
+      ],
+      "sectorFullness": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "sameEditorMap": true,
+      "guestOpened": true,
+      "position": "3,-6",
+      "pageErrors": []
+    },
+    "native_vs_editor_and_exact_baseline": [
+      {
+        "type": "mainland",
+        "matrix": [
+          {
+            "anchorHex": {
+              "q": -1,
+              "r": 0
+            },
+            "regionId": 7,
+            "biome": "hilly_woodland",
+            "height": 2,
+            "hexes": 38,
+            "river1Vertices": 37,
+            "river1Mouth": "48.497,140",
+            "candidateCount": 46,
+            "river1SHA256": "280635767dc65ba1dd00a3df5917ee0b142c592439dbd0779e9052003a54b5f4",
+            "river1PathSHA256": "bbd00d1e9838a98bd6e1953d8975f8793b8aba78b66d3051dfac8dd94916b317",
+            "streams": {
+              "geography": 3090076986,
+              "poi": 2327153446
+            },
+            "exportSHA256": "4c29781acef436da50760a09dffc175763ca586233e4d13dbe4bfc0e6106ff41"
+          },
+          {
+            "anchorHex": {
+              "q": 1,
+              "r": 3
+            },
+            "regionId": 8,
+            "biome": "semi_desert",
+            "height": 1,
+            "hexes": 21,
+            "river1Vertices": 43,
+            "river1Mouth": "193.99,140",
+            "candidateCount": 58,
+            "river1SHA256": "275076dc2ea987c4a2085920d17e03fe68e67a246e032d556222e6ae460e84f0",
+            "river1PathSHA256": "419ab2f02c22e3b99f35576645a13478f175be826308b676a33956cafbe19a5a",
+            "streams": {
+              "geography": 611522903,
+              "poi": 2703224328
+            },
+            "exportSHA256": "02e4dff6c6e66865c2d54b59026ea3b042c3f5bc5cd577ae63b5d5e0bdc5ab62"
+          }
+        ]
+      },
+      {
+        "type": "reroll",
+        "matchesBaseline": true,
+        "undoRedo": true,
+        "exportSHA256": "716664fc4739d5dbf30522d5ec7c50f9337036e102e9591b79113ff7aa28bb6c"
+      },
+      {
+        "type": "lake",
+        "anchor": {
+          "q": 4,
+          "r": -6
+        },
+        "options": {
+          "targetSize": 7,
+          "coastalPreference": "mainland"
+        },
+        "seq": [
+          [
+            "1:sector:5",
+            "region_boundary",
+            "lake",
+            3,
+            "72.746,-98",
+            "72.746,-70"
+          ],
+          [
+            "1:sector:6",
+            "lake",
+            "lake",
+            3,
+            "72.746,-70",
+            "48.497,-56"
+          ],
+          [
+            "1:sector:7",
+            "lake",
+            "lake",
+            3,
+            "48.497,-56",
+            "48.497,-28"
+          ],
+          [
+            "1:sector:8",
+            "lake",
+            "lake",
+            3,
+            "48.497,-28",
+            "24.249,-14"
+          ],
+          [
+            "1:sector:9",
+            "lake",
+            "region_boundary",
+            3,
+            "24.249,-14",
+            "-24.249,98"
+          ]
+        ],
+        "exportSHA256": "05cb73245ed88d1c9d5aed0f968e58580ca3145e6f39c4137cb72b597c645bd5"
+      },
+      {
+        "type": "forced_biome",
+        "anchor": {
+          "q": -1,
+          "r": 0
+        },
+        "options": {
+          "biomeId": "deciduous_forested_hills",
+          "coastalPreference": "mainland"
+        },
+        "selected": {
+          "regionId": 8,
+          "biome": "hilly_woodland",
+          "height": 2,
+          "hexes": 33,
+          "river1Vertices": 40,
+          "river1Mouth": "48.497,140",
+          "candidateCount": 64,
+          "river1SHA256": "ceb9fc0ecd244efe7de821726d3a981b03b4625975c09ffb45639a9c019e50e5",
+          "river1PathSHA256": "c304159400a9531d16c508f4118156cab8da406ec2c332c469129878e97c5380",
+          "streams": {
+            "geography": 2966440095,
+            "poi": 743776121
+          }
+        },
+        "manualNote": "retained",
+        "undoRedo": true,
+        "reloadContinuation": true
+      }
+    ],
+    "explicit_auto_lake_control": {
+      "type": "lake",
+      "anchor": {
+        "q": 4,
+        "r": -6
+      },
+      "options": {
+        "targetSize": 7
+      },
+      "seq": [
+        [
+          "1:sector:5",
+          "region_boundary",
+          "lake",
+          3,
+          "72.746,-98",
+          "72.746,-70"
+        ],
+        [
+          "1:sector:6",
+          "lake",
+          "lake",
+          3,
+          "72.746,-70",
+          "48.497,-56"
+        ],
+        [
+          "1:sector:7",
+          "lake",
+          "lake",
+          3,
+          "48.497,-56",
+          "48.497,-28"
+        ],
+        [
+          "1:sector:8",
+          "lake",
+          "lake",
+          3,
+          "48.497,-28",
+          "24.249,-14"
+        ],
+        [
+          "1:sector:9",
+          "lake",
+          "region_boundary",
+          3,
+          "24.249,-14",
+          "-24.249,98"
+        ]
+      ],
+      "exportSHA256": "05cb73245ed88d1c9d5aed0f968e58580ca3145e6f39c4137cb72b597c645bd5"
+    },
+    "reference_match": "Canonical full editor exports match c775f2c after removing savedAt. Native 5–6 mile snapshot equals actual editor map and RNG. Known river vertex path hashes match saved control.",
+    "controlled_refusal_ref": "agent-work/evidence/HX-BL-070/core02-F1/59da279/classic-editor-binding.json"
+  },
+  "publication_authorized": false,
+  "score_delta_applied": false,
+  "product_source_changes": false
+}

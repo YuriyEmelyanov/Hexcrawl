@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-programmer-HX078-overlapping-ford-0800",
+  "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "previous_head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "reviewer_finding_id": "HX078-AC03-FORD-LEGACY-RESUME",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46580291000",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/verification.json",
+  "release_approved": false,
+  "publication_authorized": false,
+  "pilot_authorized_for_head": false,
+  "status": "review_ready_first_slice_ac03",
+  "execution_state": "review_ready_first_slice_ac03",
+  "review_ready": true,
+  "review_ready_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+  "review_completed": false,
+  "review_verdict": "pending",
+  "review_status": "review_ready_first_slice_ac03",
+  "checks_status": "success",
+  "addressed_findings_pending_review": [
+    "HX078-AC03-FORD-LEGACY-RESUME"
+  ],
+  "open_review_findings": [
+    "HX078-AC03-FORD-LEGACY-RESUME"
+  ],
+  "next_role": "reviewer",
+  "next_step": "Проверяющему независимо принять точный SHA 96e32f5 по спецификации первого выпуска. За один проход сверить восстановление обеих дорог, оба порядка одиночного брода, соседний рисунок, комнату двух игроков и сводную приёмку пакета. После приёмки показать фактический результат и подготовить отдельное согласование проверки обновлённого пилота Sites.",
+  "from_role": "programmer",
+  "authority_status": "approved_existing_scope",
+  "programmer_result_ref": "agent-work/results/2026-12-01-programmer-HX078-overlapping-ford-0800.json",
+  "package": {
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+    "head_tree_sha": "f5b0c22af335cc2886c03b301110fe51594f6e58",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "integrated_tree_sha": "03759e8f4e090ec7fa131bddba22f2ec87d3cbd4",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46580291000"
+  },
+  "checks": {
+    "check": {
+      "status": "success",
+      "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46580291000",
+      "local_integrated": {
+        "executed": 463,
+        "passed": 463,
+        "skipped": 0,
+        "failed": 0,
+        "typecheck": "success",
+        "build": "success"
+      }
+    },
+    "world_random": "success",
+    "browser": "success",
+    "browser_https": "success",
+    "browser_room_recovery": "success",
+    "optional_engraved": "skipped",
+    "sites_build": {
+      "status": "success",
+      "source_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+      "server_sha256": "cda4ed6a506b224645e2051bce6ec4e45eec253e2eb1d87489a677bafb491571"
+    },
+    "git_diff_check": "success"
+  },
+  "acceptance": [
+    "Оба порядка смешанных групп, одна отметка и две совпадающие отметки. Сопоставить полный вид игрока и мастера с редактором, включая соседние штрихи.",
+    "При восстановлении через старый приватный файл и по прежней ссылке сравнить актуальную позицию, историю, ревизию и предложение, проверить второго гостя.",
+    "Сверить все доступные критерии первого выпуска по связанным проверкам, явно выделить результаты поздних выпусков и проверку реакции на фактическом Sites.",
+    "Оформить предварительное заключение L2 1.3-rc8. Оценку опубликованного продукта учитывать по решению от 21.11 после подтверждения выпуска."
+  ],
+  "score_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-overlapping-ford-96e32f5/score-evidence.json",
+  "limitations": [
+    "Снимки v3 содержат рисунок без ID дорог. При неоднозначной геометрии сохраняются отдельные штрихи. Некогда утраченный отдельный штрих из одного старого снимка восстановить по нему нельзя. Открытие исходной карты в редакторе переснимает рисунок.",
+    "Проверка проводилась на тестовой локальной карте. Замер реакции на фактическом адресе Sites и проверка входа гостей на нём остаются отдельным этапом для принятого SHA."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "f82aee65d745a6c7a0e97b3abd7fc13d511b1f70",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "source": "hexcrawl-map-2026-12-05T12-30-05-946Z.json",
+  "source_sha256": "7e32831090708b6abfd8c616736a2a175bab80039e2f444f97977f44179b435f",
+  "seed": 3656657338,
+  "anchor": {
+    "q": -4,
+    "r": 3
+  },
+  "reproduction": {
+    "mode": "Classic, штатный импорт JSON и generateAt в harness редактора",
+    "sizes": [
+      "auto",
+      "locality",
+      "small_region",
+      "region"
+    ],
+    "candidate_available": true,
+    "accepted": false,
+    "error": "Озеро нарушит течение существующих рек. Карта сохранена.",
+    "save_before_and_after_equal_ignoring_timestamp": true,
+    "existing_rivers_unchanged": 11
+  },
+  "diagnostics": {
+    "method": "Логирование веток в отдельной временной копии текущего исходника. Результат штатного поведения подтверждён без правок.",
+    "primary_proposal": "RIV-018:DEGREE:lake:6",
+    "fallback": "Несколько попыток с защитой старых речных вершин отклонены на завершении речного конца у новой суши; часть отсеяна как занятая или недоступная для воды. Поиск текущего кода не обосновывает отсутствие других допустимых форм."
+  },
+  "additional_regression": {
+    "test": "after import, deleting the last region exposes the previous one for regeneration and deletion",
+    "conclusion": "pass; confirm stub fails test on any invocation"
+  },
+  "private_stand": {
+    "version": 16,
+    "runtime_equivalent_to_current_head": false,
+    "reason": "У f82aee6 изменён обработчик удаления последнего региона импортированной карты."
+  },
+  "workflow": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47520538929",
+    "status": "in_progress_at_inspection"
+  },
+  "public_release_ready": false,
+  "score_applied": 0
+}

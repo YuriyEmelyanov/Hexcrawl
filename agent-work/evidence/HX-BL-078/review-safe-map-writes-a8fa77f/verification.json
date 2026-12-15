@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-12-01-reviewer-HX078-safe-map-writes",
+  "generation": 1223,
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "scope_ref": "agent-work/decisions/owner-2026-12-01-HX078-minimum-production-slice.json",
+  "package": {
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "source_tree_sha": "4d655f939c30a8ea6082ae9d3893d8bc47c19315",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "pr_check_merge_sha": "e4c85e49e8fcf170883ea5363fee98b30bdc0b22",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46619105492"
+  },
+  "scope": "Classic 5–6 миль, та же карта и штатный редактор, две гостевые сессии, один подтверждённый ход, восстановление и защита принятых данных.",
+  "findings": [
+    {
+      "id": "HX078-RV-STALE-EDITOR-MAP",
+      "status": "verified_fixed_locally",
+      "criteria": [
+        "VTT-R07",
+        "VTT-R09",
+        "VTT-UI-AC01"
+      ],
+      "observation": "Две вкладки мастера открыты до правки. После добавления региона и новой точки в штатном редакторе оба гостя видят принятую карту. Вторая вкладка получила игровую ревизию, но старая карта не получила права записи. Прямой запрос на свежей игровой ревизии с устаревшим editBase вернул 409 map-changed. Кнопка «Загрузить карту комнаты» вернула регион и POI. После принятого поворота с потерянным ответом эта же кнопка в другой вкладке также сохранила поворот вместе с картой и прежней ссылкой."
+    },
+    {
+      "id": "HX078-RV-REJECTED-EDIT-RECOVERY",
+      "status": "verified_fixed_locally",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "observation": "Запрос изменения карты на 4 314 788 байт отправлен в действительный собранный Worker. При доставленном HTTP 400 кнопка восстановления возвращает подтверждённую карту. При потерянном 400 повторное открытие мастера выполняет 74-байтную сверку по идентификатору и ревизии и открывает прежнюю карту. В обоих вариантах два гостя остаются по прежней ссылке и на прежней позиции."
+    }
+  ],
+  "known_limitations": [
+    {
+      "id": "HX078-RV-LOST-REJECTION-SAME-TAB",
+      "classification": "known_nonblocking_ux_limitation",
+      "criteria": [
+        "VTT-AC08"
+      ],
+      "repro": [
+        "Отклонить крупную правку в Worker и не доставить HTTP 400 мастеру.",
+        "Нажать «Гекскроул» повторно до обновления страницы. Клиент сверяет предыдущую запись и повторно отправляет тот же локальный черновик.",
+        "Если второй HTTP 400 также не доставлен, интерфейс показывает общее сообщение без кнопки «Загрузить карту комнаты»."
+      ],
+      "observed": "Подтверждено браузерным прогоном. Обычное обновление страницы успешно восстанавливает мастера в прежней комнате после двух подряд потерянных отказов; обе гостевые сессии сохранены.",
+      "scope_rationale": "Критерий первого выпуска проверяет переоткрытие карты мастером в прежнем профиле. Проверенный путь восстановления выполняет критерий."
+    }
+  ],
+  "browser": {
+    "environment": "Playwright и Chromium, локальный HTTPS, точный production bundle build:vtt-sites; собранный Worker, обе миграции D1 на временной SQLite.",
+    "integration_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+    "scenarios": [
+      {
+        "id": "stale-open-master",
+        "status": "passed",
+        "guest_contexts": 2
+      },
+      {
+        "id": "lost-reply",
+        "status": "passed",
+        "guest_contexts": 2
+      },
+      {
+        "id": "lost-request",
+        "status": "passed",
+        "guest_contexts": 2
+      },
+      {
+        "id": "stale-revision",
+        "status": "passed",
+        "guest_contexts": 2
+      },
+      {
+        "id": "second-master-tab",
+        "status": "passed",
+        "guest_contexts": 2
+      },
+      {
+        "id": "rejection-received",
+        "status": "passed",
+        "guest_contexts": 2
+      },
+      {
+        "id": "rejection-response-lost",
+        "status": "passed",
+        "guest_contexts": 2
+      }
+    ],
+    "real_rejected_edit": {
+      "bytes": 4314788,
+      "status": 400,
+      "delivered_reply_recovered_by": "load_room_map",
+      "lost_reply_recovered_by": "browser_reload_compact_receipt",
+      "lost_reply_receipt_bytes": 74,
+      "invitation_preserved": true,
+      "guest_contexts": 2
+    },
+    "sustained_reply_loss": {
+      "consecutive_discarded_rejections": 2,
+      "reload_recovered": true,
+      "same_guest_link": true,
+      "guest_contexts": 2
+    },
+    "confirmed_turn_after_recovery": {
+      "status": "passed",
+      "same_invitation": true,
+      "guest_contexts": 2
+    },
+    "narrow": {
+      "width": 412,
+      "height": 780,
+      "reload_action_visible_and_clickable": true
+    },
+    "desktop": {
+      "width": 1120,
+      "height": 720
+    }
+  },
+  "ci": {
+    "run_id": 46619105492,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46619105492",
+    "check_merge_sha": "e4c85e49e8fcf170883ea5363fee98b30bdc0b22",
+    "merge_tree_sha": "4d655f939c30a8ea6082ae9d3893d8bc47c19315",
+    "check": "success",
+    "browser": "success",
+    "world_random": "success",
+    "engraved_map_comparison": "skipped",
+    "steps": [
+      "Verify VTT production build over HTTPS",
+      "Verify VTT room recovery and supported map modes"
+    ]
+  },
+  "independent_review": {
+    "mode": "fresh_agent_and_own_browser",
+    "agent": "map_write_independent_review",
+    "node_vtt_test_cases": {
+      "executed": 3,
+      "passed": 3,
+      "skipped": 0
+    },
+    "worker_and_preview_endpoint_checks": [
+      "Реальная попытка передачи тела 17 МиБ и потерянный отказ.",
+      "74-байтная идемпотентная сверка сохраняет приглашение и данные двух гостей и не даёт поздно принять исходный запрос.",
+      "Старый editBase получает 409 при свежей игровой ревизии, принятые регион и точка видны обоим гостям.",
+      "Потерянный ответ принятой правки восстанавливается после нового подключения к хранилищу.",
+      "Штатная активация комнаты, предложение и подтверждение хода, фильтрация гостевой видимости."
+    ]
+  },
+  "hosted": {
+    "status": "exact_version_absent",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "deployed_version": 1,
+    "deployed_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
+    "pilot_prior_approval_ref": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+    "pilot_prior_accepted_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "current_placement_approved": false
+  },
+  "test_governance": {
+    "base_sha": "fb2ee8fd2ecc7bf3bc03f6065d378bef2f81efb9",
+    "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+    "added": 3,
+    "removed": 0,
+    "modified": 1,
+    "source": "Три отдельные ветви fault в testMapEditRecovery и существующий test в vttRoutes.",
+    "suites": [
+      {
+        "suite": "test/browser/vtt-production-preview.mjs",
+        "added": 3,
+        "removed": 0,
+        "modified": 0,
+        "executed_recovery_variants": 7,
+        "scenario": "Две уже открытые вкладки, защита на сервере и обновление после потерянного ответа на поворот. Явный отказ и отказ с потерей ответа проверяют доступность комнаты."
+      },
+      {
+        "suite": "test/vttRoutes.test.mjs",
+        "added": 0,
+        "removed": 0,
+        "modified": 1,
+        "scenario": "Идентификатор принятой правки, восстановление после сериализации, отсутствие версии карты у гостей и независимость версии карты от предложения хода."
+      }
+    ],
+    "reuse_or_new_reason": "В существующих наборах добавлены разные граничные исходы, которых раньше не было; модель расширена в действующем тесте. Отдельные диагностические прогоны Worker не входят в постоянное изменение тестов.",
+    "review_conclusion": "Три добавленных параметра защищают различающиеся переходы с устаревшей копией либо с отказом. Существующий тест модели расширен проверкой срока жизни квитанции и разделения мастерского и гостевого представлений. Диагностика реального отказа Worker и повторного отказа проверены отдельно и не входят в число правок."
+  },
+  "screenshots": [
+    {
+      "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-conflict.jpg",
+      "size": "1120×720",
+      "scenario": "Устаревшая вкладка мастера. Предупреждение и кнопка загрузки подтверждённой карты."
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/confirmed-map-restored.jpg",
+      "size": "1120×720",
+      "scenario": "После загрузки принятая карта, точка интереса, токен и прежняя комната в штатном интерфейсе."
+    },
+    {
+      "path": "agent-work/evidence/HX-BL-078/review-safe-map-writes-a8fa77f/stale-editor-mobile.jpg",
+      "size": "412×780",
+      "scenario": "Кнопка восстановления в узком окне."
+    }
+  ]
+}

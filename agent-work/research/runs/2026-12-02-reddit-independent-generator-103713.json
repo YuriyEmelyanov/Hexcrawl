@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-independent-generator-103713",
+  "status": "completed_reproducible_independent_view",
+  "stage": "Сделать воспроизводимый расчёт отдельного независимого Reddit-среза",
+  "started_at": "2026-12-02T10:27:39.894Z",
+  "stage_started_at": "2026-12-02T10:37:13.659Z",
+  "base_sha": "629868fde22b1187ebf89790c3d79a1d2a589c3b",
+  "generated_at": "2026-12-02T10:39:50.259Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-independent-generator-103713-started.json",
+  "selection_rationale": "Проверка выявила потерю ролей. Автоматический пересчёт предотвращает возврат 21 авторской пары при следующей загрузке, тогда как ещё один запрос к недоступному временному окну этого не решает.",
+  "completion_condition": "Генератор отделяет использование, демонстрации создателей и неизвестные роли. Проверены все 12 месяцев и год на реальном CSV и заведомых граничных примерах.",
+  "last_successful_step": "Реальный CLI и отдельный расчёт совпали. Пересчитаны четыре CSV и сопроводительная сводка.",
+  "failed_operation": null,
+  "observed_error": null,
+  "stop_reason": "Условие этапа выполнено.",
+  "cause_status": "confirmed",
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. При закрытии каждого сообщества пересчитать независимый минимум по новой выгрузке и проверенным ролям; первой очередью типизировать применимые базовые строки r/osr, начиная с Worldographer и Hex Kit.",
+  "needs_owner_action": false,
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/rank-independent.mjs",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-initial-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-policy.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-filtered_creator_cases-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-filtered_creator_cases-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-confirmed_minimum-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-confirmed_minimum-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "changes_made": false
+  },
+  "totals": {
+    "creator_filtered": 287,
+    "confirmed_minimum": 119,
+    "confirmed_minimum_tool_count": 42,
+    "owner_confirmed": [
+      "hexcrawl-ru",
+      "HexCrawl.ru",
+      1,
+      22,
+      42
+    ],
+    "counts_by_disposition": {
+      "mixed_legacy_summary": 21,
+      "recommendation_without_own_use_in_saved_basis": 52,
+      "legacy_role_pending": 177,
+      "creator_case": 49,
+      "usable": 174,
+      "unknown_utc_time": 5,
+      "use_stage_pending": 2
+    }
+  }
+}

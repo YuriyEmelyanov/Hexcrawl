@@ -1,0 +1,176 @@
+{
+  "launch_started_at": "2026-12-14T21:36:42Z",
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "health_checked_at": "2026-12-14T21:36:44Z",
+  "automation_active": true,
+  "schedule_status": "active",
+  "schedule_note": "В ответе планировщика следующая отметка 01:00 МСК уже прошла. Последующее владение 22:00:11 UTC по HX-BL-088 зафиксировано. Не создавать дубль.",
+  "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+  "finished_at": "2026-12-14T22:26:04Z",
+  "completed": [
+    {
+      "task_id": "HX-BL-088",
+      "stage": "analysis",
+      "result_ref": "agent-work/results/20261214T213724Z-business_analyst-HX-BL-088.json",
+      "summary": "Перепроверены 8 требований. 47 элементов ввода в раскрытом листе, конфликт источников скорости с #556, деревня без устойчивого ID. 6 тестов и браузерные сценарии прошли на #555 отдельно."
+    },
+    {
+      "task_id": "HX-BL-088",
+      "stage": "concept",
+      "result_ref": "agent-work/results/20261214T214059Z-product_designer-HX-BL-088.json",
+      "summary": "Сравнены форма, управление через отряд и сводка героя. Предложена сводка с правкой по месту, подготовлены два макета на карте #556."
+    },
+    {
+      "task_id": "HX-BL-088",
+      "stage": "alignment",
+      "result_ref": "agent-work/results/20261214T214305Z-interviewer-HX-BL-088.json",
+      "summary": "Сохранены ответы Q01–05. Предложены единая скорость и подробные слоты с переходом со старого числового штрафа. Ожидается только Q06."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "stage": "analysis",
+      "result_ref": "agent-work/results/20261214T214415Z-business_analyst-HX-BL-094.json",
+      "summary": "Сверены два реальных броска и 12 тестов. Разделены временная доставка, переписка и постоянные события кампании. Выявлен риск утечки локального броска."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "stage": "concept",
+      "result_ref": "agent-work/results/20261214T214646Z-product_designer-HX-BL-094.json",
+      "summary": "Выбран поиск внутри чата. После критики вернули ввод и адресата в режим поиска. 4 кадра на действующей карте."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "stage": "alignment",
+      "result_ref": "agent-work/results/20261214T214803Z-interviewer-HX-BL-094.json",
+      "summary": "D2 сохранён, Q01–02 сняты, Q03–05 A применены. Уточняется перенос сугубо личного броска игрока."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "stage": "analysis",
+      "result_ref": "agent-work/results/20261214T214846Z-business_analyst-HX-BL-096.json",
+      "summary": "Существующее завершение дня сдвигает дату на сутки. Отделены ночёвка и новый день, добавлены пропущенные сценарии дозора и прерывания B08.5."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "stage": "concept",
+      "result_ref": "agent-work/results/20261214T215012Z-product_designer-HX-BL-096.json",
+      "summary": "Сравнены пошаговый мастер, действия по гексу и старт от отряда. Удалено дублирование выбора еды. Показаны нехватка и прерывание до изменений."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "stage": "alignment",
+      "result_ref": "agent-work/results/20261214T215132Z-interviewer-HX-BL-096.json",
+      "summary": "Согласование лагеря по 5 решениям в трёх вопросах. Опознание предмета вне базового сценария."
+    },
+    {
+      "task_id": "HX-BL-106",
+      "stage": "analysis",
+      "result_ref": "agent-work/results/20261214T215248Z-business_analyst-HX-BL-106.json",
+      "summary": "Завершено ранее согласованное сравнение. «Чёрная тушь» уже выбрана, реализация в HX-BL-157. Подтверждена клавиатурная регулировка на #556. Новый PR не нужен."
+    },
+    {
+      "task_id": "HX-BL-159",
+      "stage": "analysis",
+      "result_ref": "agent-work/results/20261214T215341Z-business_analyst-HX-BL-159.json",
+      "summary": "На пяти ширинах сохранены 40×40 и клавиатура. Отделить выбор вкладки от открытого инструмента. Каталог #557 неполон."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "stage": "alignment",
+      "result_ref": "agent-work/results/20261214T215719Z-interviewer-HX-BL-094.json",
+      "summary": "SCENE-Q03–06 A учтены с проверками. Интервью завершено. Реализация в согласованных границах."
+    },
+    {
+      "task_id": "HX-BL-094",
+      "stage": "implementation",
+      "result_ref": "agent-work/results/20261214T215835Z-programmer-HX-BL-094.json",
+      "summary": "Контрольная точка Q06 A в draft #559. Личный архив переживает 151 событие и перезагрузку. 629/629 локально и Check прошли. F1.0 в работе."
+    }
+  ],
+  "queue": {
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      },
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null
+      }
+    ],
+    "skipped": [
+      {
+        "task_id": "HX-BL-092",
+        "reason": "Зависимости HX-BL-088",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-095",
+        "reason": "Зависимости HX-BL-088, HX-BL-092, HX-BL-094",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-096",
+        "reason": "Решение владельца",
+        "resume": "Получен ответ"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "reason": "Зависимости HX-BL-088, HX-BL-092, HX-BL-096",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-098",
+        "reason": "Зависимости HX-BL-094",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-099",
+        "reason": "Зависимости HX-BL-088, HX-BL-092, HX-BL-094, HX-BL-098",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-100",
+        "reason": "Зависимости HX-BL-088, HX-BL-094",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-101",
+        "reason": "Зависимости HX-BL-088, HX-BL-092, HX-BL-094, HX-BL-098, HX-BL-100",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-102",
+        "reason": "Зависимости HX-BL-088",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-103",
+        "reason": "Зависимости HX-BL-102",
+        "resume": "Публикация зависимостей"
+      },
+      {
+        "task_id": "HX-BL-104",
+        "reason": "Зависимости HX-BL-095, HX-BL-097, HX-BL-099, HX-BL-101, HX-BL-103",
+        "resume": "Публикация зависимостей"
+      }
+    ],
+    "selected": {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "implementation",
+      "priority": null
+    }
+  },
+  "remaining_ms": 638000,
+  "threshold_ms": 1800000,
+  "stop_reason": "До конца часа меньше 30 минут. Оставить разработку в очереди.",
+  "private_stand_status": "accepted_and_released",
+  "owner_pause": false,
+  "release_authorized": false,
+  "own_locks_released": true
+}

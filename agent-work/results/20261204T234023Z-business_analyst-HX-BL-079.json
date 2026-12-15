@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "status": "reserve_draft_updated",
+  "revision": "R12",
+  "source_spec": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.md",
+  "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
+  "draft_commit": "bfbdf581340d3c4f508f00c44ea460b8d58d5e5c",
+  "acceptance_ids": [
+    "CHAT-AC02H",
+    "CHAT-AC02I",
+    "CHAT-AC02J",
+    "CHAT-AC04A"
+  ],
+  "summary": "Описана проверка восстановления после перезапуска временного буфера. Браузер сохраняет принятые строки, показывает пропуск и принимает события нового потока. Повтор доставки не добавляет дубль, неизвестное подтверждение не перебрасывает кубы. Постоянный снимок, экспорт и журналы проверяются по синтетическим меткам.",
+  "blocking_handoff_ref": "agent-work/handoffs/20261204T055719Z-programmer-HX079-chat-transport-probe-blocked.json",
+  "next_step": "Включить сценарии CHAT-AC02H–J и CHAT-AC04A в приёмку F1 при подтверждении комнатного канала с временным буфером и приватной среды с управляемым перезапуском.",
+  "implementation_started": false,
+  "score_impact": {
+    "L1": "score-neutral",
+    "L2": "unknown"
+  },
+  "task_id": "HX-BL-079",
+  "role": "business_analyst",
+  "run_id": "20261204T234023Z-business_analyst-HX-BL-079",
+  "claim_ref": "agent-work/claims/20261204T234023Z-business_analyst-HX-BL-079.json",
+  "generation": 3113,
+  "launch_started_at": "2026-12-04T23:35:13Z",
+  "started_at": "2026-12-04T23:40:23Z",
+  "completed_at": "2026-12-04T23:41:13Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T23:40:22Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T23:41:13Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

@@ -1,0 +1,572 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1400",
+  "status": "changes_requested",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+  "head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+  "tree_sha": "c049effc3e42790126386d36fe93acd954849da0",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1400.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-ad0bd23/verification.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1400-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Программисту закрыть F522-F11-008 в PR №522: при временной недоступности проверки сохранить подготовленную комнату и повторить проверку перед обычным входом. На новом SHA подтвердить восстановление действующей игры с прежним приглашением при наличии старой комнаты и при первой игре после истечения срока резерва, затем повторно передать на приёмку.",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T11:04:10.418Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T11:09:34.717Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "verdict": "changes_requested",
+  "checks": {
+    "ci": {
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46402101088",
+      "jobs": [
+        {
+          "name": "world-random",
+          "id": 141791079846,
+          "conclusion": "success"
+        },
+        {
+          "name": "browser",
+          "id": 141791080132,
+          "conclusion": "success"
+        },
+        {
+          "name": "check",
+          "id": 141791080231,
+          "conclusion": "success"
+        },
+        {
+          "name": "engraved-map-comparison",
+          "id": 141791081995,
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "exact_node_preview": {
+      "executed": 8,
+      "passed": 8,
+      "results": [
+        {
+          "mode": "classic",
+          "fixture": "classic-six-regions-seed42.json",
+          "contexts": 5,
+          "durableRoomRestart": true,
+          "failedSavePreservedMove": true,
+          "revokedOpenTabs": 2,
+          "closedAndRotatedLinksSurvivedRestart": true,
+          "nativeLaunchFromSavedFineView": true,
+          "nativeZoomRetainedAfterRecovery": true,
+          "allCells": 52,
+          "firstCells": 7,
+          "afterCells": 6,
+          "from": {
+            "q": 0,
+            "r": 1
+          },
+          "to": {
+            "q": 0,
+            "r": 0
+          },
+          "proposedDirection": 2,
+          "rotated": false,
+          "matchedEngravings": 3,
+          "matchedBlends": 1,
+          "editorRoutes": 92,
+          "playerRoutesBefore": 7,
+          "playerRoutesAfter": 7,
+          "markTypes": [
+            "bridge"
+          ],
+          "marksBefore": [
+            "bridge"
+          ],
+          "marksAfter": [
+            "bridge"
+          ],
+          "masterPoints": 12,
+          "playerPointsBefore": [],
+          "playerPointsAfter": [
+            {
+              "q": 0,
+              "r": 0,
+              "icon": "/poi/v2/land/village.svg",
+              "fill": "#ACB978"
+            }
+          ],
+          "editorImport": true,
+          "reopenedFromEditor": true,
+          "previewSurvivesReload": true,
+          "samePlayerLink": true
+        },
+        {
+          "mode": "knave",
+          "fixture": "classic-six-regions-seed42.json",
+          "contexts": 3,
+          "durableRoomRestart": false,
+          "failedSavePreservedMove": false,
+          "allCells": 52,
+          "firstCells": 7,
+          "afterCells": 6,
+          "from": {
+            "q": 0,
+            "r": 1
+          },
+          "to": {
+            "q": 0,
+            "r": 0
+          },
+          "proposedDirection": 2,
+          "rotated": false,
+          "matchedEngravings": 3,
+          "matchedBlends": 1,
+          "editorRoutes": 92,
+          "playerRoutesBefore": 7,
+          "playerRoutesAfter": 7,
+          "markTypes": [
+            "bridge"
+          ],
+          "marksBefore": [
+            "bridge"
+          ],
+          "marksAfter": [
+            "bridge"
+          ],
+          "masterPoints": 12,
+          "playerPointsBefore": [],
+          "playerPointsAfter": [
+            {
+              "q": 0,
+              "r": 0,
+              "icon": "/poi/v2/land/village.svg",
+              "fill": "#ACB978"
+            }
+          ],
+          "editorImport": true,
+          "reopenedFromEditor": true,
+          "previewSurvivesReload": true,
+          "samePlayerLink": true
+        },
+        {
+          "mode": "crows",
+          "fixture": "classic-six-regions-seed42.json",
+          "contexts": 3,
+          "durableRoomRestart": false,
+          "failedSavePreservedMove": false,
+          "allCells": 52,
+          "firstCells": 7,
+          "afterCells": 6,
+          "from": {
+            "q": 0,
+            "r": 1
+          },
+          "to": {
+            "q": 0,
+            "r": 0
+          },
+          "proposedDirection": 2,
+          "rotated": false,
+          "matchedEngravings": 3,
+          "matchedBlends": 1,
+          "editorRoutes": 92,
+          "playerRoutesBefore": 7,
+          "playerRoutesAfter": 7,
+          "markTypes": [
+            "bridge"
+          ],
+          "marksBefore": [
+            "bridge"
+          ],
+          "marksAfter": [
+            "bridge"
+          ],
+          "masterPoints": 12,
+          "playerPointsBefore": [],
+          "playerPointsAfter": [
+            {
+              "q": 0,
+              "r": 0,
+              "icon": "/poi/v2/land/village.svg",
+              "fill": "#ACB978"
+            }
+          ],
+          "editorImport": true,
+          "reopenedFromEditor": true,
+          "previewSurvivesReload": true,
+          "samePlayerLink": true
+        },
+        {
+          "mode": "mythic",
+          "fixture": "terrain-display-map.json",
+          "contexts": 3,
+          "durableRoomRestart": false,
+          "failedSavePreservedMove": false,
+          "allCells": 206,
+          "firstCells": 7,
+          "afterCells": 7,
+          "from": {
+            "q": 0,
+            "r": 1
+          },
+          "to": {
+            "q": 0,
+            "r": 0
+          },
+          "proposedDirection": 2,
+          "rotated": true,
+          "matchedEngravings": 6,
+          "matchedBlends": 1,
+          "editorRoutes": 398,
+          "playerRoutesBefore": 13,
+          "playerRoutesAfter": 9,
+          "markTypes": [
+            "ferry",
+            "bridge",
+            "waterfall"
+          ],
+          "marksBefore": [
+            "bridge"
+          ],
+          "marksAfter": [
+            "ferry"
+          ],
+          "masterPoints": 41,
+          "playerPointsBefore": [
+            {
+              "q": 0,
+              "r": 1,
+              "icon": "/poi/v2/land/capital.svg",
+              "fill": "#ACB978"
+            }
+          ],
+          "playerPointsAfter": [],
+          "editorImport": true,
+          "reopenedFromEditor": true,
+          "previewSurvivesReload": true,
+          "samePlayerLink": true
+        },
+        {
+          "mode": "classic-generated-editor-restore",
+          "seed": 42,
+          "startingHex": "3,-2",
+          "confirmedHex": "4,-2",
+          "sameEditorGeography": true,
+          "samePlayerLink": true,
+          "confirmedReload": true,
+          "pendingProposalReload": true,
+          "fileImport": false,
+          "distinctPlayerOrigin": true,
+          "playerContexts": 2,
+          "deniedMasterRoutesOnPlayerOrigin": true,
+          "samePlayerLinkAfterServiceRestart": true,
+          "browserConfirmedSnapshot": true,
+          "offlineReadOnly": true,
+          "oldRoomReconnected": true,
+          "firstMasterLoadInterrupted": true,
+          "resumedOriginalRoomFromCachedMap": true,
+          "existingPlayerResumedWithoutReload": true
+        },
+        {
+          "mode": "lake-start-and-return",
+          "regionlessLake": "-2,12",
+          "waterInRegion": "-2,10",
+          "waterBiomeOmittedAfterReload": true,
+          "playerLinkPreserved": true
+        },
+        {
+          "mode": "trail-ferry",
+          "banks": [
+            "0,0",
+            "1,0"
+          ],
+          "nativeApproaches": 2,
+          "wholeGlyph": true,
+          "visibleTrailApproachesPerBank": 1,
+          "hiddenFrom": "2,0"
+        },
+        {
+          "mode": "trail-ferry-legacy-reversed-copy",
+          "banks": [
+            "0,0",
+            "1,0"
+          ],
+          "nativeApproaches": 2,
+          "wholeGlyph": true,
+          "visibleTrailApproachesPerBank": 1,
+          "hiddenFrom": "2,0"
+        }
+      ]
+    },
+    "exact_sites_worker_d1": {
+      "observations": [
+        {
+          "case": "failed explicit new game followed by reload",
+          "nextInvitationChanged": false,
+          "previousRoomCount": 1,
+          "currentRoomCount": 1,
+          "originalPlayersStillInOriginalRoom": true,
+          "localWorkerD1": true,
+          "originalConfirmedPosition": "0,1"
+        },
+        {
+          "mode": "bundled Sites Worker and Miniflare D1",
+          "anonymousMaster": true,
+          "twoIndependentGuestBrowsers": true,
+          "cachedResume": true,
+          "privateFileLatestTurn": true,
+          "oldInvitationStillWorks": true,
+          "invalidPrivateFileKeepsEditor": true,
+          "failedNewGameKeepsExistingRoom": true,
+          "confirmedPosition": "0,1"
+        },
+        {
+          "case": "temporary room state outage immediately after successful private import verification",
+          "savedConfirmedPosition": "0,0",
+          "displayedWhileUnavailable": "0,1",
+          "oldFileNotApplied": true,
+          "livePositionAfterReconnect": "0,1",
+          "samePlayerLinkAfterReconnect": true
+        },
+        {
+          "case": "room cache write fails after valid private JSON verification",
+          "verifiedStatus": 200,
+          "liveRoomOpened": true,
+          "localSaveWarning": true,
+          "confirmedPosition": "0,1",
+          "sameInvitation": true
+        },
+        {
+          "case": "verified resume after transient initial private-file verification error and editor reload",
+          "mapRetained": true,
+          "reconnectBlocksStartingAnotherImport": true,
+          "confirmedPosition": "0,1",
+          "sameLink": true,
+          "noDuplicate": true
+        },
+        {
+          "case": "cached editor resume before room UI on transient /open 503",
+          "cachedPosition": "0,0",
+          "masterPopupClosed": true,
+          "positionShown": false,
+          "sameLinkAfterRetry": true,
+          "noDuplicate": true
+        },
+        {
+          "case": "server returns reserved room before switch; late response releases reservation",
+          "countBeforeLaunch": 1,
+          "retainedRoomCount": 1,
+          "masterEverOpenedNewRoom": false,
+          "importedSelection": "-3,5",
+          "popupDiscarded": true,
+          "staleBindingAfterReload": false,
+          "sameLinkAndPositionForTwoPlayers": true
+        },
+        {
+          "case": "combined confirmed-room cache write and temporary state failure",
+          "offlinePosition": "0,1",
+          "markerVisible": true,
+          "controlsDisabled": true,
+          "invitationHidden": true,
+          "stillVisibleAfterReload": true
+        },
+        {
+          "case": "offline tab fallback advances with subsequent live turns and yields to durable cache",
+          "latestOfflinePosition": "0,0",
+          "bothPlayersFollowed": true,
+          "clearedAfterDurableSave": true,
+          "sameInvitation": true
+        },
+        {
+          "alert": "Unable to save the snapshot before opening the room. Confirmed position 0,1."
+        },
+        {
+          "case": "both snapshot storage options fail",
+          "verifiedStatus": 200,
+          "retainedEditorDraft": true,
+          "confirmedPositionShown": "0,1",
+          "retryVisible": true,
+          "sameInvitation": true
+        },
+        {
+          "case": "lost launch response, expiry and repeated activation",
+          "pendingBeforeExpiry": 1,
+          "pendingAfterExpiryOnlyNew": true,
+          "expiredOwnKeyRejected": true,
+          "activatedIdempotently": true,
+          "cancelAfterActivationPreservesRoom": true,
+          "preexistingRoomPreserved": true
+        },
+        {
+          "case": "activation outage during new room and old editor recovery",
+          "activeRooms": 1,
+          "reservations": 1,
+          "previousBindingRetained": true,
+          "existingMasterReadsWithoutActivation": true,
+          "sameInvitation": true
+        }
+      ],
+      "temporary_diagnostics": true
+    },
+    "fault_reproduction": [
+      {
+        "case": "new room active, status unavailable during editor reload, server recovered before retry",
+        "statusOnEditorReload": 503,
+        "newRoomHadMasterAndPlayer": true,
+        "retryOpenedPreviousRoom": true,
+        "stagedBindingCleared": true,
+        "actualRoomCount": 2
+      }
+    ],
+    "integration_preflight": {
+      "base_main": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "tree": "023ced517a98b34b5d46c22cdcd08bff7de86d9c",
+      "merge_tree": "clean",
+      "tsc": "passed",
+      "targeted_riverIntegration": {
+        "executed": 12,
+        "passed": 12,
+        "failed": 0
+      },
+      "combined_acceptance": "blocked_by_same_product_issue_on_pr"
+    }
+  },
+  "findings_open": [
+    {
+      "id": "F522-F11-008",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "criteria": [
+        "VTT-R02",
+        "VTT-R07",
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "source": [
+        "src/App.tsx:16063–16067",
+        "src/App.tsx:16382–16404",
+        "src/App.tsx:16037–16047"
+      ],
+      "cause": "Проверка состояния приравнивает 503 и сетевую ошибку к отсутствию активной комнаты. Ветка восстановления возвращается к прежнему ключу либо к карте без ключа, а штатное открытие стирает черновик, который ещё связывает новую игру с редактором.",
+      "expected": "Временная неизвестность должна сохранить привязку к подготовленной игре и позволить повторно проверить именно её. После восстановления обычный вход открывает уже действующую комнату с тем же приглашением. Срок резерва не отменяет действующую комнату.",
+      "reproductions": [
+        {
+          "variant": "existing confirmed room, replacement already active",
+          "environment": "Chromium, bundled same-origin Sites Worker and Miniflare D1 on exact SHA",
+          "steps": [
+            "Открыть прежнюю комнату и сохранить её в редакторе.",
+            "Начать новую игру. Дождаться приглашения у мастера и входа игрока в неё. На проверку статуса комнаты в редакторе временно вернуть 503.",
+            "Обновить редактор, восстановить доступность проверки и нажать обычную кнопку «Гекскроул»."
+          ],
+          "observed": "Открылась прежняя игра, хотя новая уже доступна игроку. Запись восстановления новой игры удалилась. Обе серверные комнаты остались живыми."
+        },
+        {
+          "variant": "first room already active, local reservation deadline elapsed",
+          "environment": "Fresh read-only review agent, Chromium and exact Node VTT preview",
+          "steps": [
+            "Начать первую игру, удерживая подтверждение готовности для редактора. У мастера провести ход с 0,1 на 0,0.",
+            "После истечения срока временного резерва обновить редактор при ответе 503 на проверку. Вернуть сервис и нажать обычную кнопку «Гекскроул»."
+          ],
+          "observed": "Редактор показал «Карта игры восстановлена». Обычный вход создал второе приглашение в комнату на 0,1. Исходная ссылка всё ещё открыла игру на 0,0."
+        }
+      ]
+    }
+  ],
+  "verified_previous": [
+    "F522-F11-006",
+    "F522-F11-007",
+    "CI immediate editor reload regression"
+  ],
+  "test_change_summary": {
+    "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+    "head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+    "added": 0,
+    "removed": 0,
+    "modified": 2,
+    "suites": [
+      {
+        "suite": "test/browser/vtt-production-preview.mjs",
+        "scenario": "Смена карты при запоздавшем ответе и отмена временного запуска."
+      },
+      {
+        "suite": "test/browser/vtt-room-preview.mjs",
+        "scenario": "Немедленное обновление редактора после выдачи приглашения до подтверждения привязки."
+      }
+    ],
+    "reuse_or_new_reason": "Два существующих сквозных сценария расширены по двум независимым рискам. Воспроизведение сочетаний отказов — временная диагностика, не постоянные сценарии.",
+    "count_source": "Сопоставление логических сценариев в diff 57bdbd2..ad0bd23."
+  },
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "head_sha": "ad0bd23c4cd55abcda61280fcc7984dc941051c8",
+    "tree_sha": "c049effc3e42790126386d36fe93acd954849da0",
+    "status": "insufficient_evidence",
+    "delta": null,
+    "confirmed_increment": 0,
+    "publication_accounting": "not_due_unpublished",
+    "method": "Сверка AC01/06/08/12, двух локальных браузерных воспроизведений и действующей формулы. L1 веса VAL не переносятся в L2; проверка PR511 уже закрыта в истории.",
+    "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "VTT-AC01",
+          "VTT-AC06",
+          "agent-work/evidence/HX-BL-078/f11-review-ad0bd23/verification.json"
+        ],
+        "limitation": "Локально подтверждено разделение мастера и игроков. Размещённый доступ и полный охват строки не проверены."
+      },
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "VTT-AC08",
+          "VTT-AC12",
+          "agent-work/evidence/HX-BL-078/f11-review-ad0bd23/verification.json"
+        ],
+        "limitation": "Подтверждён неправильный возврат после временной ошибки проверки действующей комнаты."
+      }
+    ]
+  },
+  "limitations": [
+    "Размещение и публичный доступ на выбранном Site не проверялись."
+  ],
+  "separate_reviewer": {
+    "fresh_context": true,
+    "work": "Own Chromium + Node preview variant; source review."
+  }
+}

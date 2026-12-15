@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "timezone": "Europe/Moscow",
+  "run_id": "2026-10-22:f89530abe1e237493dddb533502bb772ae1ab4e5:evening",
+  "baseline_sha": "f89530abe1e237493dddb533502bb772ae1ab4e5",
+  "strategy": {
+    "version": "1.0",
+    "status": "approved",
+    "ref": "docs/strategy/vision.md",
+    "branch": "main",
+    "sha": "f89530abe1e237493dddb533502bb772ae1ab4e5",
+    "approval_ref": "owner-approval-2026-10-22-vision"
+  },
+  "budget_status": "bounded_baseline_approved_future_work_not_approved",
+  "execution_allowed": false,
+  "facts": [
+    "За сутки 21.10 20:56 — 22.10 20:56 МСК в main вошёл PR470; сравнение с прежним baseline содержит только Markdown-документы, код продукта не изменён.",
+    "HX-CLEAN-001 завершена; merge f89530abe1e237493dddb533502bb772ae1ab4e5. Повторное разрешение на PR470 не требуется.",
+    "Workflow39762899075 завершён успешно: типы/регрессионные тесты/сборка, браузерная проверка генерации production build, публикация.",
+    "В бэклоге 42 записи: 1 done, 1 awaiting_approval, остальные proposed/implemented_unverified. Наличие CI не подтверждает всю зрелость S09-C03.",
+    "Пять открытых PR:458 (draft preview),320,201,190,146. Открытый PR не доказывает актуальность дефекта или отсутствие функции в main.",
+    "Текущий score не оценён. Изменение документации не даёт основания начислять баллы продукта.",
+    "Решение владельца о времени21:00 имеет приоритет над устаревшим01:00 в main-документах; оперативный latest уже содержит21:00.",
+    "Владелец согласовал HX-STR-001; ограниченный evidence audit выполнен. Баллы не включают непроверенные внешние критерии."
+  ],
+  "tasks": [
+    {
+      "task_id": "HX-STR-001",
+      "status": "done",
+      "strategy_version": "1.0",
+      "baseline_sha": "f89530abe1e237493dddb533502bb772ae1ab4e5",
+      "owner_role": "analyst_reviewer",
+      "outcome": "Таблица фактического состояния50 критериев на одном SHA и три обоснованных следующих кандидата; неизвестное явно отмечено.",
+      "criterion_id": null,
+      "current_grade": null,
+      "target_grade": null,
+      "potential_delta": null,
+      "confidence": null,
+      "dependencies": [],
+      "scope": "Один ограниченный проход по текущему main и существующим evidence/CI; без изменений продукта, новых нагрузочных серий, изображений, внешних исследований и запуска исполнителей. Сопоставить evidence с50 критериями, выделить критические пробелы и учесть старые открытые PR без их автоматического принятия.",
+      "acceptance_checks": [
+        "Ровно50 уникальных criterion_id, весов в сумме1000; grade только при достаточном evidence, иначе unverified; для каждого источник/SHA/метод/ограничения.",
+        "Подтверждённые баллы и непроверенная доля показаны раздельно; историческая оценка не перенесена.",
+        "Три следующие задачи сопоставлены по цели, риску потери данных, зависимостям, ожидаемому эффекту и затратам; неизвестные delta не выдуманы.",
+        "Отдельно показано, какие выводы нельзя сделать по имеющимся тестам; проверяющий может воспроизвести ссылки на evidence."
+      ],
+      "evidence_path": "agent-work/evidence/baseline-f89530a.md",
+      "budget": {
+        "status": "owner_approved_bounded_scope",
+        "limit": null,
+        "actual_usage": "unknown",
+        "scope_cap": "Один проход, без массовых прогонов/делегирования/изменений продукта; выполнен."
+      },
+      "stop_conditions": [
+        "нет согласования задачи или проверяемого бюджета — не начинать",
+        "baseline изменился — зафиксировать и пересогласовать затронутый scope",
+        "исчерпан согласованный бюджет или требуется новый тяжёлый прогон — сохранить частичный результат и остановиться"
+      ],
+      "expected_output": [
+        "agent-work/score/current-score.json",
+        "agent-work/evidence/baseline-f89530a.md",
+        "agent-work/backlog.json"
+      ],
+      "approval_ref": "owner-approval-2026-10-22-baseline-audit",
+      "rollback": "Только операционные записи; при ошибке исправить отдельным коммитом, сохранив прежнюю историю.",
+      "result_ref": "agent-work/evidence/baseline-f89530a.md",
+      "completed_on": "2026-10-22"
+    }
+  ],
+  "decisions_needed": [
+    "Выбрать следующую доработку из трёх кандидатов и согласовать её scope/ресурсы; baseline повторно не согласовывать."
+  ],
+  "deferred_candidates": [
+    {
+      "task_id": "HX-BL-003",
+      "task": "Оптимизация производительности",
+      "reason": "Один из ближайших кандидатов, но свежих замеров/локализованного узкого места нет; перед оптимизацией нужны baseline и согласованный профиль."
+    },
+    {
+      "task_id": "HX-BL-040",
+      "task": "Связанные истории и слухи",
+      "reason": "Сильный вклад в игровой результат; перед реализацией нужно проверить зависимости сохранения/редактирования, иначе дорого переделывать."
+    },
+    {
+      "task": "Маркетинговый эксперимент «регион → первая экспедиция»",
+      "reason": "Полезен для ранних пользователей, но сначала нужно подтвердить пригодность сценария. Затем отдельный краткий бриф: аудитория, материал, канал, CTA, измерение; публикация отдельно."
+    }
+  ],
+  "blockers": [],
+  "result_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/pull/470",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/39762899075",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/compare/d3c146c3c048160fa83b57dad6824a8f8faf3bca...f89530abe1e237493dddb533502bb772ae1ab4e5",
+    "agent-work/evidence/baseline-f89530a.md",
+    "agent-work/score/current-score.json",
+    "agent-work/score/next-candidates.json"
+  ],
+  "plan_id": "2026-10-22:f89530abe1e237493dddb533502bb772ae1ab4e5",
+  "plan_revision": 6,
+  "status": "baseline_completed_next_candidates_proposed",
+  "planning_for": "2026-10-23",
+  "reflection": {
+    "observation": "Предыдущий план запрашивал уже исполненный merge и содержал старый baseline/расписание; latest и approvals были свежее.",
+    "adjustment": "Каждый план согласовывать с фактическим main, approvals и решениями владельца; повторно не запрашивать закрытые решения.",
+    "cost_forecast_result": "Данных о фактических затратах и завершённом baseline нет; точность оценок пока не измерена."
+  }
+}

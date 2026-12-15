@@ -1,0 +1,375 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-013-manual",
+  "generation": 1117,
+  "branch": "agent/hx078-f11-resume",
+  "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+  "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "tree_sha": "57e725aa4e99580fc0a80762040f34f0aee10c49",
+  "pr": 522,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "programmer_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-013-manual-reviewer.json",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-013-manual.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/score-assessment.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/resumed-explicit-game.jpg",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46454465738",
+  "release_authorized": false,
+  "published": false,
+  "local_https_status": "passed",
+  "combined_main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "combined_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
+  "verified_findings": [
+    "F522-F11-010",
+    "F522-F11-011",
+    "F522-F11-012",
+    "F522-F11-013"
+  ],
+  "test_change_summary": {
+    "base_sha": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "test:browser:vtt-production",
+    "scenario": "Явная активация новой игры между двумя попытками восстановления, позиция и приглашение после повтора в прежней вкладке",
+    "reuse_or_new_reason": "Новый логический случай в имеющемся HTTPS-тесте, задействующий фактическую активацию комнаты. Прежний тест проверял таймаут подтверждения и импорт отдельно; новая проверка падает на предыдущем SHA из-за ошибочной ссылки.",
+    "count_source": "git diff 3637af5..0b2081b — test/browser/vtt-production-preview.mjs::testPrivateRecovery, самостоятельная цепочка отказ → новая игра → повтор",
+    "temporary_worker_controls": 10
+  },
+  "score_assessment": {
+    "task_id": "HX-BL-078",
+    "pr": 522,
+    "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "tree_sha": "57e725aa4e99580fc0a80762040f34f0aee10c49",
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "delta": null,
+    "confirmed_increment": 0,
+    "publication_accounting": "not_due_unpublished",
+    "method": "Независимая локальная сверка F1.1 и 1.3-rc8. Для L2 в действующем current-score нет принятого значения; вес L1 не переносился.",
+    "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+    "current_score_ref": "agent-work/score/current-score.json",
+    "criteria": [
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "agent-work/evidence/HX-BL-078/f11-review-0b2081b/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46454465738"
+        ],
+        "limit": "Основные сценарии сохранности, повтора и приватного импорта пройдены в локальном пакете. Не подтверждён размещённый пакет и отдельная числовая доля по этой строке L2."
+      },
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "agent-work/evidence/HX-BL-078/f11-review-0b2081b/verification.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46454465738"
+        ],
+        "limit": "Локально подтверждено базовое разделение видов. Фактический адрес, гостевой проход и полная доля по этой строке L2 остаются открыты."
+      }
+    ]
+  },
+  "status": "local_accepted_delivery_pending",
+  "findings": [],
+  "open_review_findings": [],
+  "reviewer_role_reason": "Прямое поручение владельца и готовый точный коммит при разрешённой локальной приёмке.",
+  "next_role": "programmer",
+  "next_role_status": "waiting_owner_sites_pilot_authorization",
+  "next_step": "После отдельного разрешения владельца разместить на ChatGPT Sites проверенный пакет PR №522 0b2081b вместе с интеграцией и проверить реальный вход мастера и двух игроков без аккаунта, ход и сохранение ссылки. До разрешения выпущенный продукт не обновляется.",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-013-manual-sites-pilot.json",
+  "timing_observation": {
+    "classification": "preexisting_interleaving_outside_f013",
+    "witness_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/activation-during-fallback.mjs",
+    "reason": "После закрытия окна мастера ранее отправленный запрос активации доходит до сервера уже после выбора комнаты при повторном входе. В момент проверки редактора новая игра ещё оставалась резервом. Прежняя вкладка завершает начатое восстановление A и остаётся привязана к A, новая видит активированную тем временем игру B. Повторено на обоих SHA; уже активированной игры к моменту выбора в этом случае нет.",
+    "status": "observed_non_blocking_for_checked_fix"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T16:05:32.164Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T16:11:54.979Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "reviewer_independence": "Чистая рабочая копия точного SHA, отдельный ревьюер с чистым контекстом и собственная сверка двух состояний входа.",
+  "worker": {
+    "executed": 10,
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "runtime": "Chromium and isolated Worker/D1",
+    "scenarios": {
+      "explicit-new-game-after-failed-recovery": [
+        {
+          "case": "explicit new game replaces failed recovery before editor confirmation",
+          "replacementPosition": "-3,5",
+          "retryPosition": "-3,5",
+          "freshPosition": "-3,5",
+          "retryMatchesReplacement": true,
+          "retryMatchesOldGame": false,
+          "freshMatchesReplacement": true,
+          "activeRooms": 2
+        }
+      ],
+      "not-activated": [
+        {
+          "case": "explicit replacement never activated",
+          "reservation": "reserved",
+          "retryPosition": "0,1",
+          "freshPosition": "0,1",
+          "retryMatchesPrevious": true,
+          "freshMatchesPrevious": true,
+          "activeRooms": 1
+        }
+      ],
+      "repeated-failure": [
+        {
+          "case": "activated replacement survives another unavailable confirmation and a resume error",
+          "replacementPosition": "-3,5",
+          "retryPosition": "-3,5",
+          "freshPosition": "-3,5",
+          "retryMatchesReplacement": true,
+          "retryMatchesOldGame": false,
+          "freshMatchesReplacement": true,
+          "activeRooms": 2
+        }
+      ],
+      "replacement-expired": [
+        {
+          "case": "explicit replacement never activated",
+          "reservation": "expired",
+          "retryPosition": "0,1",
+          "freshPosition": "0,1",
+          "retryMatchesPrevious": true,
+          "freshMatchesPrevious": true,
+          "activeRooms": 1
+        }
+      ],
+      "pending-after-503": [
+        {
+          "case": "same-tab retry during a still-inactive newer reservation",
+          "retryOpenedActiveRoom": true,
+          "retryOpenedOldRoom": false,
+          "retryPosition": "0,0",
+          "freshControlOpenedActiveRoom": true,
+          "freshPosition": "0,0",
+          "activeRooms": 2
+        }
+      ],
+      "fresh-expired-first-room": [
+        {
+          "case": "first inactive reservation expired before reopening a new tab",
+          "mapRetained": true,
+          "canContinue": true
+        },
+        {
+          "case": "expired reservation confirmed missing before ordinary start",
+          "oneActiveRoom": true,
+          "expiredReservationPruned": true,
+          "position": "0,1"
+        }
+      ],
+      "different-map-retry": [
+        {
+          "case": "expired different-map reservation then temporary fallback POST failure",
+          "newInvitation": false,
+          "position": "0,1",
+          "activeRooms": 1
+        }
+      ],
+      "explicit-resume": [
+        {
+          "case": "explicit private-file resume then fresh editor after older unverified launch",
+          "importedKeepsInvite": true,
+          "importedPosition": "0,1",
+          "keepsImportedRoom": true,
+          "revertedToPriorRoom": false,
+          "resumedPosition": "0,1",
+          "activeRooms": 2
+        }
+      ],
+      "expired-head-fallback": [
+        {
+          "case": "same-tab retry after a newer reservation expired during outage",
+          "retryOpenedActiveRoom": true,
+          "retryOpenedOldRoom": false,
+          "retryPosition": "0,0",
+          "freshControlOpenedActiveRoom": true,
+          "freshPosition": "0,0",
+          "activeRooms": 2
+        }
+      ],
+      "copied-private": [
+        {
+          "case": "ordinary import in copied tab during pending private restore",
+          "keepsMap": true,
+          "retryAvailable": true,
+          "activeRooms": 1,
+          "livePlayersStillAt": "0,1"
+        }
+      ]
+    }
+  },
+  "combined_production_https": [
+    {
+      "mode": "production-https",
+      "editorOrigin": true,
+      "separateMasterAndPlayerOrigins": true,
+      "productionEntry": true,
+      "confirmedMove": true,
+      "roomRestart": true,
+      "samePlayerLink": true,
+      "authorisedProjectionAfterRestart": true,
+      "publicBundleSecretFree": true,
+      "isolatedRooms": true,
+      "sameMapEditorRecovery": true,
+      "linkedEditorTabsIsolated": true,
+      "privateMasterFileReopened": true,
+      "failedNewGameKeepsExistingRoom": true,
+      "delayedNewGameKeepsImportedEditorIndependent": true,
+      "delayedNewGameReservationReleased": true,
+      "copiedTabPreservesPendingPrivateImport": true,
+      "freshEditorFollowsExplicitImport": true,
+      "explicitGameOutranksEarlierFailedRecovery": true,
+      "firstExpiredReservationKeepsMapAcrossTabs": true,
+      "olderSavePreservesLatestTurn": true,
+      "originalInvitationForTwoPlayers": true,
+      "invalidSaveKeepsMap": true,
+      "from": "0,1",
+      "to": "0,0"
+    }
+  ],
+  "github_actions": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46454465738",
+    "jobs": [
+      {
+        "name": "world-random",
+        "id": 141973531961,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "check",
+        "id": 141973532994,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "name": "browser",
+        "id": 141973533224,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          [
+            "Verify VTT production build over HTTPS",
+            "success"
+          ],
+          [
+            "Verify VTT room recovery and supported map modes",
+            "success"
+          ]
+        ]
+      },
+      {
+        "name": "engraved-map-comparison",
+        "id": 141973534965,
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "test_sensitivity": {
+    "parent": "3637af57097ffe4bd8d0e577c219af2e060bd340",
+    "status": "expected_failure",
+    "assertion": "ordinary recovery in the earlier tab keeps the later explicitly activated game"
+  },
+  "timing": {
+    "classification": "preexisting_interleaving_outside_f013",
+    "witness_ref": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/activation-during-fallback.mjs",
+    "reason": "После закрытия окна мастера ранее отправленный запрос активации доходит до сервера уже после выбора комнаты при повторном входе. В момент проверки редактора новая игра ещё оставалась резервом. Прежняя вкладка завершает начатое восстановление A и остаётся привязана к A, новая видит активированную тем временем игру B. Повторено на обоих SHA; уже активированной игры к моменту выбора в этом случае нет.",
+    "status": "observed_non_blocking_for_checked_fix",
+    "head": [
+      {
+        "case": "replacement activates after retry starts and before older resume completes",
+        "replacementHead": 202,
+        "retryPosition": "0,1",
+        "secondRetryPosition": "0,1",
+        "freshPosition": "-3,5",
+        "retryMatchesOldGame": true,
+        "secondRetryMatchesOldGame": true,
+        "freshMatchesReplacement": true,
+        "activeRooms": 2
+      }
+    ],
+    "parent": [
+      {
+        "case": "replacement activates after retry starts and before older resume completes",
+        "replacementHead": null,
+        "retryPosition": "0,1",
+        "secondRetryPosition": "0,1",
+        "freshPosition": "-3,5",
+        "retryMatchesOldGame": true,
+        "secondRetryMatchesOldGame": true,
+        "freshMatchesReplacement": true,
+        "activeRooms": 2
+      }
+    ]
+  },
+  "screenshot": {
+    "path": "agent-work/evidence/HX-BL-078/f11-review-0b2081b/resumed-explicit-game.jpg",
+    "blob_sha": "e2b0593774164c3ca21e8f4b4c391d09dacf2a7c",
+    "same_tab_and_fresh_tab_images_identical": true,
+    "position": "-3,5"
+  },
+  "deployment_gate": {
+    "stage": "controlled_sites_trial_after_approval",
+    "target": "ChatGPT Sites",
+    "owner_platform_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+    "pilot_plan_ref": "agent-work/handoffs/2026-11-28-HX078-sites-room-pilot.md",
+    "sites_discovery": {
+      "status": "checked",
+      "count": 0,
+      "has_more": false,
+      "matches": []
+    },
+    "placed_test": "Упаковать проверенное дерево вместе с интеграцией. Подтвердить D1 и ASSETS на фактическом адресе. На тестовой карте проверить вход мастера и двух игроков, один ход, сохранение позиции и прежнего приглашения, а в отдельно разрешённой аудитории — вход без аккаунта.",
+    "release_authorized": false,
+    "public_audience_authorized": false,
+    "additional_cost_authorized": false,
+    "prerequisite": "Отдельное решение владельца на размещение точного пакета и допустимую аудиторию для гостевой проверки."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap18-reverse-024849",
+  "status": "completed",
+  "stage": "r/DnD gap18 lower reverse reconciliation",
+  "started_at_utc": "2026-12-03T02:48:49.823Z",
+  "completed_at_utc": "2026-12-03T02:55:29.080Z",
+  "goal": "Complete independent reverse reconciliation of the 36 saved lower-bound comments in r/DnD gap18.",
+  "result": {
+    "window_complete": true,
+    "forward_unique_comments": 141,
+    "reverse_unique_comments": 141,
+    "overlap_comments": 141,
+    "candidates_reviewed": 6,
+    "accepted_pairs": 0,
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_entries": 298,
+    "open_windows_before": 35,
+    "open_windows_after": 34
+  },
+  "concrete_new_knowledge": "Timestamp-only limit=1 pagination skipped one sibling in each of two duplicate-second groups. Bounded same-second queries recovered both pairs and completed 141/141 overlap.",
+  "transient_observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": null,
+  "needs_owner_action": false,
+  "next_step": "Recover r/DnD comments 2026-11-19T10:37:12Z–2026-11-19T12:00:00Z with bidirectional pagination that preserves same-second siblings.",
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-024849-gap18-final-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-024849-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-024849-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-024849-comparison.json",
+    "run": "agent-work/research/runs/2026-12-03-reddit-dnd-gap18-reverse-024849.json"
+  }
+}

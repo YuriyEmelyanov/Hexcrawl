@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "base_sha": "4919a9d2d014ab023495c163c44999c3b8eb670b",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-01-reddit-dnd-gaps-223408-started.json",
+  "generated_at": "2026-12-01T22:41:59.715Z",
+  "selected_task": "Закрыть открытые интервалы ноября r/DnD и проверить связь программы с конкретной региональной картой в исторических ветках.",
+  "selection_rationale": {
+    "chosen": "r/DnD первый незакрытый срез очереди; исторический поиск дополняет недоступный сплошной архив.",
+    "alternatives": [
+      "r/ForbiddenLands подготовлен следующим по очереди.",
+      "Формализация L1 топ-20 уступает текущему Reddit-приоритету."
+    ]
+  },
+  "completion_condition": "Закрытие ноябрьских окон на проверенном архиве или сохранение частичного результата с наблюдаемым препятствием.",
+  "status": "checkpoint",
+  "run_id": "2026-12-01-reddit-dnd-gaps-223408",
+  "stage": "r/DnD: неполные окна комментариев ноября и атрибуция в годовых постах",
+  "last_successful_step": "Закрыто 1 окно; добавлено 21 архивных ID. В январе подтверждён отдельный пример Photoshop.",
+  "failed_operation": {
+    "tool": "Arctic Shift public API",
+    "action": "Пагинация архивных комментариев и поиск по реестру",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "error_code": 422,
+  "additional_observed_error": "Too many requests",
+  "additional_error_code": 429,
+  "cause_status": "unknown",
+  "stop_reason": "API вернул таймауты и ограничение частоты. Ноябрьский дамп на момент проверки не опубликован по ожидаемому тегу.",
+  "needs_owner_action": false,
+  "exact_continuation": "r/DnD: 52 неполных ноябрьских интервалов, первый 2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z UTC (правая граница исключена). Проверить появление официального дампа 2026_11. При повторном лимите API выполнить поиски по конкретным тематическим веткам и повторить ограниченные ещё не проверенные интервалы после восстановления доступа. Затем закрыть декабрь 2025 — октябрь 2026 и применить r/ForbiddenLands, r/HexCrawl и r/OSE по очереди.",
+  "result": {
+    "new_unique_comments": 21,
+    "previous_comment_archive_unique": 82847,
+    "retained_november_comments": 82868,
+    "overlap_ids_removed": 1,
+    "attempted_gaps": 44,
+    "closed_gaps": 1,
+    "incomplete_intervals": 52,
+    "first_open": {
+      "start_inclusive": "2026-11-03T22:49:22Z",
+      "end_exclusive": "2026-11-03T22:54:22Z",
+      "window_start": "2026-11-03T18:00:00Z",
+      "window_end_exclusive": "2026-11-04T00:00:00Z",
+      "kind": "comments",
+      "resume_after_utc": "2026-11-03T22:49:21Z",
+      "resume_overlap_ids": [
+        "19s3ljskzb5ur"
+      ],
+      "reverse_overlap_ids": [
+        "19s3lrshszmzp"
+      ],
+      "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-comments-manifest.json"
+    },
+    "records_reviewed_with_exact_source": 10,
+    "historical_post_ids": 40,
+    "public_trees_success": 5,
+    "observed_errors": {
+      "422 Timeout. Maybe slow down a bit": 161,
+      "000 curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received": 1,
+      "000 curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received": 1,
+      "429 Too many requests": 9
+    },
+    "archive_fallback": {
+      "fallback_1": {
+        "source": "https://api.github.com/repos/ArthurHeitmann/arctic_shift/releases/tags/2026_11",
+        "observed_http": 404,
+        "observed_message": "Not Found",
+        "released_last_found": "2026_10",
+        "last_release_date_utc": "2026-11-14T11:11:27Z",
+        "last_release_url": "https://github.com/ArthurHeitmann/arctic_shift/releases/tag/2026_10"
+      },
+      "fallback_2": {
+        "source": "https://api.pullpush.io/reddit/search/comment/",
+        "observed_http": 200,
+        "rows": 0,
+        "range": "2026-11-03T22:49:22Z — 2026-11-03T22:54:22Z",
+        "qualification": "Отсутствие выдачи на пробе не подтверждает покрытие."
+      }
+    },
+    "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-coverage.json",
+    "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-evidence.json",
+    "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-comparison.json",
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-223408-comments-manifest.json",
+    "conditional_november": 19,
+    "registry_total": 293,
+    "registry_delta": 0
+  },
+  "ranking": {
+    "published_annual": 308,
+    "published_november": 18,
+    "conditional_annual": 313,
+    "conditional_november": 19,
+    "photoshop_january": {
+      "published": [
+        "photoshop",
+        "Adobe Photoshop",
+        1,
+        13,
+        26
+      ],
+      "conditional": [
+        "photoshop",
+        "Adobe Photoshop",
+        2,
+        6,
+        13
+      ]
+    },
+    "photoshop_annual": {
+      "published": [
+        "photoshop",
+        "Adobe Photoshop",
+        11,
+        6,
+        6
+      ],
+      "conditional": [
+        "photoshop",
+        "Adobe Photoshop",
+        12,
+        6,
+        6
+      ]
+    }
+  },
+  "automation_health": {
+    "start": [
+      true,
+      true
+    ],
+    "end": [
+      true,
+      true
+    ],
+    "changes_made": false
+  },
+  "active_game_ranking_or_product_score_changed": false
+}

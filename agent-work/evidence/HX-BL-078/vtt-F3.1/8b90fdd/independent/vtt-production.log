@@ -1,0 +1,31 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hexcrawl-mvp@0.1.0 test:browser:vtt-production
+> node test/browser/vtt-production-preview.mjs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hexcrawl-mvp@0.1.0 build
+> node scripts/verify-engraving-catalog.mjs && vite build
+
+Verified 36 engraving PNGs against the catalog.
+vite v5.4.21 building for production...
+transforming...
+✓ 138 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                      1.35 kB │ gzip:   0.78 kB
+dist/assets/automaticOneMile.worker-CUk9lXmC.js    228.73 kB
+dist/assets/index-BQhMCFwm.css                      35.36 kB │ gzip:   7.52 kB
+dist/assets/automaticOneMileJob-DthylB6P.js          0.37 kB │ gzip:   0.26 kB
+dist/assets/mythMaterialData-CYKefgRu.js           279.70 kB │ gzip: 109.54 kB
+dist/assets/index-C4fkD183.js                    1,277.29 kB │ gzip: 398.11 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.41s
+(node:18) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"mode":"production-https","editorOrigin":true,"separateMasterAndPlayerOrigins":true,"productionEntry":true,"confirmedMove":true,"roomRestart":true,"samePlayerLink":true,"authorisedProjectionAfterRestart":true,"publicBundleSecretFree":true,"isolatedRooms":true,"sameMapEditorRecovery":true,"linkedEditorTabsIsolated":true,"privateMasterFileReopened":true,"guestCameraOnWideAndNarrowScreens":true,"legacyPrivateImportUpgradesObjectSelection":true,"failedNewGameKeepsExistingRoom":true,"delayedNewGameKeepsImportedEditorIndependent":true,"delayedNewGameReservationReleased":true,"copiedTabPreservesPendingPrivateImport":true,"freshEditorFollowsExplicitImport":true,"explicitGameOutranksEarlierFailedRecovery":true,"firstExpiredReservationKeepsMapAcrossTabs":true,"lostEditReplyRestoresCommittedMap":true,"lostEditRequestKeepsConfirmedMap":true,"competingProposalSurvivesRejectedEdit":true,"secondEditorWaitsForActiveEdit":true,"staleEditorCannotOverwriteMap":true,"rejectedEditKeepsRoomAccessible":true,"lostRejectionUsesCompactRecovery":true,"pendingEditOfflineReadOnly":true,"olderSavePreservesLatestTurn":true,"restoreBothMasterPolicies":true,"restoreCancellationAndRevisionConflict":true,"sameSlotReplacementHasNewIdentity":true,"originalInvitationForTwoPlayers":true,"invalidSaveKeepsMap":true,"from":"0,1","to":"0,0"}

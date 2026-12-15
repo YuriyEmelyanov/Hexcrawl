@@ -1,0 +1,70 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+  "tree_sha": "8f3c7c2aaf5bdd0ab04561ed4cd34953a947df7f",
+  "branch": "agent/hx078-vtt-f31",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/verification.json",
+  "publication_authorized": false,
+  "published": false,
+  "findings": [
+    {
+      "id": "F31-REV-03",
+      "requirement": "F3-R01, F3-R05, F3-AC01",
+      "severity": "blocking",
+      "summary": "Режим «Сохранить более новые записи» раскрывает закрытое описание другой точки через права восстановленной точки на том же гексе.",
+      "steps": [
+        "На Classic 0,1 у исходного монастыря открыть описание и сохранить S0.",
+        "Заменить монастырь на точку с другим стабильным ID; записать новое описание и оставить его закрытым.",
+        "В чистом браузере загрузить S0 и подтвердить сохранение более новых записей. Проверить гостевой GET /state."
+      ],
+      "expected": "Новая закрытая запись не появляется в гостевом представлении. Старая точка сохраняет свою ранее разрешённую запись. Поздний текст остаётся у мастера.",
+      "observed": "HTTP 200, восстановлен исходный ID, а гостю отдан закрытый текст новой точки. Имя новой точки корректно сохранено отдельно."
+    }
+  ],
+  "repro": {
+    "case": "closed-replacement-description-inherited-by-restored-point",
+    "target": "0,1",
+    "backupRevision": 2,
+    "liveRevision": 3,
+    "restoredRevision": 4,
+    "originalId": "514af1ff-8d87-4f8e-86c3-bbd6b0b67482",
+    "replacementId": "0201a4e3-d7b0-4c68-86d0-257f01e59fd7",
+    "reattachedId": "514af1ff-8d87-4f8e-86c3-bbd6b0b67482",
+    "originalDescription": "Описание старого монастыря для игроков",
+    "guestSawReplacementBeforeRestore": false,
+    "guestDescriptionAfterRestore": "Закрытое описание новой точки. Код 90385.",
+    "actualGuestReceivedClosedDescription": true,
+    "restoreStatus": 200,
+    "detachedName": {
+      "kind": "editorNames",
+      "key": "poi:1:0,1",
+      "value": {
+        "ru": "Новая точка",
+        "en": "Replacement point"
+      }
+    }
+  },
+  "summary": "Свежий агент, отдельный checkout точного SHA, самостоятельная сборка Worker и Chromium. Оба прежних замечания закрываются. Дополнительная проверка сочетания замены и восстановления выявила утечку между объектами.",
+  "checks": {
+    "node": {
+      "picked": 22,
+      "passed": 22
+    },
+    "packaged_worker": "passed initial road and both large description policies; same hex replacement case failed",
+    "production_https": "passed",
+    "legacy_inline_description": "passed",
+    "full_programmer_suite": "483 passed on exact committed source"
+  },
+  "files": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/reproduce-replacement-privacy.mjs",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/identity-cases.json",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/browser-prior-regressions.json",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/independent/vtt-production.log"
+  ]
+}

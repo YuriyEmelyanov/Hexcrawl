@@ -1,0 +1,35 @@
+{
+  "task_id": "HX-BL-079",
+  "from": "reviewer",
+  "to": "programmer",
+  "head_sha": "8b298f1aee5dab4b395562eca2d59bb336419de3",
+  "head_tree_sha": "3dedbffc31b47a5b132def46ce079c81efcdb0fd",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "pr": 540,
+  "branch": "agent/hx079-chat-transport",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "result_ref": "agent-work/results/20261206T113511Z-reviewer-HX-BL-079.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T113511Z-reviewer-HX-BL-079/independent-late-response.json",
+  "finding": {
+    "id": "HX079-REV-07",
+    "severity": "medium",
+    "contract": "CHAT-R04",
+    "source": "src/vttChat.ts, local save() adopts a shared cursor from a newer relay generation",
+    "observed": "A real unsampled event in the old relay is missing after restart without a warning in the delayed tab. The sibling warns as expected. The delayed tab requests using the sibling's new-generation cursor; relay responds gap:false.",
+    "expected": "A participant who has missed an event receives «Часть событий пропущена». Accepted history stays ordered and the real gap is detected on the tab's next poll.",
+    "reproduction": [
+      "Hold a sampled poll for previous relay event sequence 1 in tab A.",
+      "Accept old relay event sequence 2 without allowing either tab to sample it; restart the durable Preview backend; let B persist the new relay’s sequence 1.",
+      "Release A’s old response and wait for its next poll. On 8b298f1, the poll uses B’s new cursor and gap:false. On aec3061, it sends the older tab cursor, gets gap:true and shows the warning."
+    ],
+    "suggested_fix": "Keep the delayed tab's own last server-confirmed cursor across a change of relay stream. Shared history can still retain observed stream order and deduplicate. Check same-stream sync and one genuinely missing event."
+  },
+  "next_step": "Исправить HX079-REV-07 в PR №540 8b298f1: после смены потока запрашивать историю с курсором самой вкладки, чтобы сервер мог сообщить о пропуске. Сохранить порядок общих сообщений и черновики. Проверить настоящий пропуск события на двух вкладках при перезапуске.",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47644486302",
+  "remaining_outside_this_fix": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false
+}

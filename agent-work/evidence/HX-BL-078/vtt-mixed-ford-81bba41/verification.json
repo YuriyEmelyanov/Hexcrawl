@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-1",
+  "pr": 522,
+  "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+  "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "finding_id": "HX078-AC03-FORD-LEGACY-RESUME",
+  "previous_ref": "agent-work/results/2026-12-01-reviewer-HX078-release1-18a0f5e.json",
+  "result": "В старой комнате брод восстанавливается одним штрихом и сохраняет тип первого участка, как в редакторе. В браузере подтверждены оба порядка смешанной копии и оба способа восстановления. Старая ссылка, позиция, история, ревизия и неподтверждённый ход сохранены. Полный браузерный набор VTT и сборка Sites прошли локально.",
+  "method": "Парные полные группы дороги и тропы сопоставлены по одной отметке брода и общим внешним концам участка. Первая запись задаёт тип и направление рисунка. Для неоднозначных совпадений сохраняются отдельные пути.",
+  "checks": {
+    "node": {
+      "status": "passed",
+      "executed": 2,
+      "passed": 2,
+      "skipped": 0
+    },
+    "browser": {
+      "local": true,
+      "status": "passed",
+      "fixture": "test/fixtures/e5-river-editor.json; added a reverse copy of the other style",
+      "road_first": {
+        "geometry": {
+          "checkpoint": "actual-road-artwork",
+          "directAndPrivateMatch": true,
+          "matchesEditor": true,
+          "firstStyle": "road",
+          "playerRouteStrokes": 2,
+          "masterRouteStrokes": 3
+        },
+        "state": {
+          "beforeArtwork": 3,
+          "afterArtwork": 4,
+          "afterDirectReload": 1,
+          "afterPrivateImport": 1,
+          "afterEditorReopen": 1,
+          "playerLinkPreserved": true,
+          "positionPreserved": true,
+          "revisionPreserved": true,
+          "historyPreserved": true,
+          "proposalPreserved": true,
+          "secondCleanPlayer": true
+        },
+        "screenshot_sha256": "7ae531c588bd033f53b7c3c8bff320c99e09cc659362e5ed2a23a67452838545"
+      },
+      "trail_first": {
+        "geometry": {
+          "checkpoint": "actual-road-artwork",
+          "directAndPrivateMatch": true,
+          "matchesEditor": true,
+          "firstStyle": "trail",
+          "playerRouteStrokes": 2,
+          "masterRouteStrokes": 3
+        },
+        "state": {
+          "beforeArtwork": 3,
+          "afterArtwork": 4,
+          "afterDirectReload": 1,
+          "afterPrivateImport": 1,
+          "afterEditorReopen": 1,
+          "playerLinkPreserved": true,
+          "positionPreserved": true,
+          "revisionPreserved": true,
+          "historyPreserved": true,
+          "proposalPreserved": true,
+          "secondCleanPlayer": true
+        },
+        "screenshot_sha256": "ffdf0a2b1efe8a5d9f6c5139dcd04fb31bf864b21f5852ad2ff28c78180348c9"
+      },
+      "full_suite": {
+        "executed": 10,
+        "passed": 10,
+        "skipped": 0,
+        "scenarios": [
+          "classic",
+          "knave",
+          "crows",
+          "mythic",
+          "classic-generated-editor-restore",
+          "lake-start-and-return",
+          "paired-pois",
+          "trail-ferry",
+          "trail-ferry-legacy-reversed-copy",
+          "ford-legacy-reversed-copy"
+        ]
+      }
+    },
+    "sites_bundle": {
+      "command": "npm run build:vtt-sites",
+      "exit_code": 0,
+      "source_blobs_match_pr": true
+    },
+    "ci": {
+      "run_id": 46566253580,
+      "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46566253580",
+      "jobs": [
+        {
+          "name": "browser",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Verify VTT production build over HTTPS",
+              "status": "pending",
+              "conclusion": null
+            },
+            {
+              "name": "Verify VTT room recovery and supported map modes",
+              "status": "pending",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "world-random",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": []
+        },
+        {
+          "name": "check",
+          "status": "in_progress",
+          "conclusion": null,
+          "steps": [
+            {
+              "name": "Run npm run check",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "name": "engraved-map-comparison",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "integration": {
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+      "tree_sha": "9ee32bc8920519964ac9f201cbc73eba9abf002b"
+    },
+    "hosted": {
+      "status": "not_verified_exact_head"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "18a0f5e4666eb4307e3369b10974b5e77c3d77ee",
+    "head_sha": "81bba414c1f4b2372f97620b9a6002057872c9cd",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "Node test/vttRoutes.test.mjs",
+    "scenario": "Расширен существующий сценарий архива: оба порядка смешанной записи, однородные снимки, разные внешние концы, две отметки брода и сохранённое состояние.",
+    "risk": "Архив хранит рисунок без идентификаторов дороги. Объединение без достаточных геометрических признаков могло бы удалить отдельный путь.",
+    "reuse_or_new_reason": "Добавлены варианты к существующей проверке восстановления. Диагностика Chromium временная.",
+    "count_source": "git diff 18a0f5e4666eb4307e3369b10974b5e77c3d77ee..81bba414c1f4b2372f97620b9a6002057872c9cd -- test/vttRoutes.test.mjs",
+    "executed": 2,
+    "passed": 2,
+    "skipped": 0,
+    "baseline": {
+      "executed": 2,
+      "passed": 1,
+      "failed_expected": 1
+    }
+  },
+  "screens": [
+    "agent-work/evidence/HX-BL-078/vtt-mixed-ford-81bba41/before.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-mixed-ford-81bba41/restored-road-first.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-mixed-ford-81bba41/restored-trail-first.jpg"
+  ],
+  "recorded_at": "2026-12-01T03:09:30.836Z"
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "role": "programmer",
+  "pr": 532,
+  "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+  "head_tree_sha": "bc93d1efc43007003b8695500805d4b47853ed22",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "checked_at": "2026-12-04T23:39:38Z",
+  "technical_acceptance_ref": "agent-work/evidence/HX-BL-068/20261204T232953Z-reviewer-HX-BL-068/verification.json",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47443844888",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "previous_stand": {
+    "task_id": "HX-BL-068",
+    "pr": 532,
+    "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+    "head_tree_sha": "1dc3745899dcfe025bdc2f86a244d2f85c529d4a",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261204T214702Z-programmer-HX-BL-068/private-stand.json",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_cd63185c49f081918eb8860e7b22330d",
+    "version_number": 8,
+    "deployment_id": "appgdep_6b13357fd30481918c6973e43006853c",
+    "site_source_commit": "7077ce337c3325a4ebf3d1aace1957ad633024ab",
+    "condition": "awaiting_owner_private_acceptance",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "status": "succeeded",
+    "access": "owner-only"
+  },
+  "stand": {
+    "task_id": "HX-BL-068",
+    "pr": 532,
+    "head_sha": "b612d27cb456e37c0df25fbe1cb600027d2dd08c",
+    "head_tree_sha": "bc93d1efc43007003b8695500805d4b47853ed22",
+    "evidence_ref": "agent-work/evidence/HX-BL-068/20261204T233641Z-programmer-HX-BL-068/private-stand.json",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_303dc51a3120819190de0a326118f323",
+    "version_number": 9,
+    "deployment_id": "appgdep_6b134eeff13081919e4b7fac4ba73cd0",
+    "site_source_commit": "7d9c123f8e3ba22cf34b82cb6228416c18e97c32",
+    "status": "succeeded",
+    "access": "owner-only",
+    "condition": "awaiting_owner_private_acceptance"
+  },
+  "source_verification": {
+    "tracked_files_matching": 553,
+    "only_difference": "project_id in .openai/hosting.json",
+    "d1_binding": "DB",
+    "site_source_tree": "582eb98d49a89c10199775f586a8919dc8370c56",
+    "archive_sha256": "035ed8b16de380601c1d9b0c8f64c7e395e0dd0bcc07bf1bc3924f665d1e86c8",
+    "worker_sha256": "31e601292fe47f076f533a28490bdeb8d755619c3345efe075bdef745c594686",
+    "provider_archive_hash": "sha256:c07622591b15dab92e56452824b86adcfd39db134deb192b6624b60f1cb7bd5d",
+    "provider_file_count": 209
+  },
+  "access_policy": {
+    "version": 9,
+    "state": "active",
+    "access": "custom",
+    "users": 1,
+    "groups": 0,
+    "external": 0,
+    "policy_revision": 21,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+  },
+  "http_verification": {
+    "anonymous_http": 401,
+    "credential_http": 200,
+    "assets": {
+      "/assets/index-DMy1JRZb.css": {
+        "authorized_http": 200,
+        "anonymous_http": 401,
+        "sha256": "10b2203107e327607378a1739d28ad416f633db1b2a281c3c6685f6466ea962f",
+        "html_references_asset": true,
+        "matches_built_bytes": true
+      },
+      "/assets/index-DxTEfl1Q.js": {
+        "authorized_http": 200,
+        "anonymous_http": 401,
+        "sha256": "545c62c8b39621eba76661c280926a117e20dcab9b79e29de8d035907c3afc2b",
+        "html_references_asset": true,
+        "matches_built_bytes": true
+      }
+    },
+    "verified": true
+  },
+  "scenarios": [
+    {
+      "seed": 4,
+      "steps": "Classic 5–6 миль. Выбрать «Биом: Великое озеро», «Местность». Нажать (0,0), затем выбрать «Малый регион» и нажать (-2,-1). Суша (-2,0) сохраняется. После второго хода у неё шесть соседей-вода."
+    },
+    {
+      "seed": 272,
+      "steps": "На новой карте Classic выбрать «Местность» и «Великое озеро». Нажать (0,0), проверить остров (-1,0) с шестью водными соседями."
+    },
+    {
+      "seed": 8,
+      "steps": "На новой карте Classic выбрать «Местность» и «Великое озеро». Нажать (0,0), выбрать «Биом: Авто», дважды нажать «Перегенерировать регион». На прежнем месте остаётся озеро, «Отменить» и «Повторить» сохраняют состояние карты."
+    }
+  ],
+  "visual_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T230432Z-programmer-HX-BL-068/peninsula.jpg",
+  "public_release_authorized": false
+}

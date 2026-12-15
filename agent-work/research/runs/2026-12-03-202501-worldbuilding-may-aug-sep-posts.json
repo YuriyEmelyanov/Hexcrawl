@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-202501-worldbuilding-may-aug-sep-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding May, August and September 2026 posts: recheck bounded surrounding archive windows",
+  "base_sha": "b75ed25caa99be5b9856e85910c94573328f88ae",
+  "launch_started_at": "2026-12-03T20:25:01.968401Z",
+  "recorded_at": "2026-12-03T21:01:17Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 10000 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10039 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-202501-worldbuilding-may-aug-sep-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-202501-worldbuilding-may-aug-sep-posts.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-05",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 4006,
+      "new_ids": 0,
+      "open_epochs": []
+    },
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-08",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 4019,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1787637600,
+          "to_epoch_exclusive": 1787648400
+        }
+      ]
+    },
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-09",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3146,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1789603200,
+          "to_epoch_exclusive": 1789614000
+        },
+        {
+          "from_epoch": 1790056800,
+          "to_epoch_exclusive": 1790067600
+        },
+        {
+          "from_epoch": 1790218800,
+          "to_epoch_exclusive": 1790229600
+        },
+        {
+          "from_epoch": 1790240400,
+          "to_epoch_exclusive": 1790251200
+        },
+        {
+          "from_epoch": 1790305200,
+          "to_epoch_exclusive": 1790316000
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 226,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "covered": 784,
+  "total": 888,
+  "next": {
+    "subreddit": "Roll20",
+    "selection": "Reconcile December, March and August comment remnants with new two-hour bounding intervals."
+  },
+  "needs_owner_action": false
+}

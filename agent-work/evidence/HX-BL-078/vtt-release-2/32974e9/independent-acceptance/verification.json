@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+  "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "run_id": "2026-12-02-reviewer-HX078-32974e9",
+  "execution_started_at": "2026-12-02T07:59:09.054Z",
+  "role": "reviewer",
+  "recorded_at": "2026-12-02T08:29:41.136Z",
+  "independent_reviewer": "Отдельный проверяющий со свежим контекстом, свой checkout и новая сборка Sites. GitHub status также проверен самостоятельно.",
+  "source_review": {
+    "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+    "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+    "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+    "merge_base_verified": true,
+    "corrective_diff_check": "clean",
+    "nonblocking_carryover": "Полный diff отмечает пустую строку в конце src/rendering/vttMapArtwork.ts:208; на поведение не влияет."
+  },
+  "checks": {
+    "exact_ci": {
+      "head_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+      "run_id": 46837850696,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46837850696",
+      "status": "success",
+      "jobs": [
+        {
+          "id": 143310639598,
+          "name": "browser",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Verify VTT production build over HTTPS",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Verify VTT room recovery and supported map modes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            }
+          ]
+        },
+        {
+          "id": 143310639888,
+          "name": "world-random",
+          "conclusion": "success",
+          "steps": []
+        },
+        {
+          "id": 143310639905,
+          "name": "check",
+          "conclusion": "success",
+          "steps": []
+        },
+        {
+          "id": 143310641441,
+          "name": "engraved-map-comparison",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    "local": {
+      "sites_build": "passed",
+      "tsc": "passed",
+      "targeted": {
+        "executed": 13,
+        "passed": 13,
+        "skipped": 0
+      },
+      "production_https": "passed"
+    }
+  },
+  "browser_results": {
+    "river": {
+      "legacyArtworkVersion": 4,
+      "position": {
+        "q": 4,
+        "r": 0
+      },
+      "originalWidth": 5.33472,
+      "editedWidth": 8.72954,
+      "originalArrow": 4,
+      "editedArrow": 6.000000000000001,
+      "before": [
+        {
+          "kind": "river",
+          "width": 7.03213,
+          "points": [
+            [
+              -24.248711305964292,
+              -14
+            ],
+            [
+              -24.248711305964292,
+              14
+            ]
+          ]
+        },
+        {
+          "kind": "river-arrow",
+          "width": 1.2,
+          "arrowSize": 5,
+          "points": [
+            [
+              -24.248711305964292,
+              -5
+            ],
+            [
+              -24.248711305964292,
+              5
+            ]
+          ]
+        },
+        {
+          "kind": "river",
+          "width": 5.33472,
+          "points": [
+            [
+              24.248711305964292,
+              -14
+            ],
+            [
+              24.248711305964292,
+              14
+            ]
+          ]
+        },
+        {
+          "kind": "river-arrow",
+          "width": 1.2,
+          "arrowSize": 4,
+          "points": [
+            [
+              24.248711305964292,
+              -4
+            ],
+            [
+              24.248711305964292,
+              4
+            ]
+          ]
+        }
+      ],
+      "after": [
+        {
+          "kind": "river",
+          "width": 7.03213,
+          "points": [
+            [
+              -24.248711305964292,
+              -14
+            ],
+            [
+              -24.248711305964292,
+              14
+            ]
+          ]
+        },
+        {
+          "kind": "river-arrow",
+          "width": 1.2,
+          "arrowSize": 5,
+          "points": [
+            [
+              -24.248711305964292,
+              -5
+            ],
+            [
+              -24.248711305964292,
+              5
+            ]
+          ]
+        }
+      ],
+      "targetBefore": 2,
+      "targetAfter": 0,
+      "master": "hidden",
+      "sameLink": true,
+      "hideViaMapUI": true,
+      "guestDomStrokes": 2,
+      "pollingWithoutReload": true,
+      "hiddenAfterRestartAndGuestReload": true
+    },
+    "history": {
+      "historicalCoordinate": "0,0",
+      "knownToMasterBefore": true,
+      "knownToMasterAfter": true,
+      "candidateAPIStatus": "earlier",
+      "uiBadge": "earlier",
+      "uiLabel": "Seen earlier",
+      "guestHasHex": false,
+      "partyPosition": {
+        "q": 4,
+        "r": -2
+      },
+      "guestSameLink": true,
+      "guestStartsWithNoSnapshot": true,
+      "guestContainsStartAfterObservation": true,
+      "guestRemembersStartAfterLeaving": true,
+      "finalPosition": {
+        "q": 4,
+        "r": -2
+      }
+    },
+    "rotation": {
+      "publishedClientArtworkVersion": 4,
+      "acceptedMapEditStatus": 200,
+      "sameRoomLink": true,
+      "mapDigestUnchanged": true,
+      "position": {
+        "q": 0,
+        "r": 0
+      },
+      "pointBefore": false,
+      "pointAfter": false,
+      "riverBefore": false,
+      "riverAfter": false,
+      "remainingKeyedPois": 12,
+      "rotatedGuestProfiles": 2,
+      "olderContentChangeStatus": 409,
+      "nextConfirmedStep": {
+        "q": 1,
+        "r": 0
+      }
+    },
+    "legacy_import": {
+      "differentMapRefused": true,
+      "turnsBeforeImport": 4,
+      "retainedPosition": {
+        "q": 4,
+        "r": -2
+      },
+      "restoredSameLink": true,
+      "guestProfiles": 2,
+      "poiAndRiverHiddenInRemembered": true,
+      "poiAndRiverHiddenInCurrent": true,
+      "unrelatedMemoryPreserved": true,
+      "hiddenAfterWorkerRestart": true
+    },
+    "ford": {
+      "actual": 5,
+      "control": 5,
+      "svg_equal": true
+    },
+    "production_https": {
+      "mode": "production-https",
+      "editorOrigin": true,
+      "separateMasterAndPlayerOrigins": true,
+      "productionEntry": true,
+      "confirmedMove": true,
+      "roomRestart": true,
+      "samePlayerLink": true,
+      "authorisedProjectionAfterRestart": true,
+      "publicBundleSecretFree": true,
+      "isolatedRooms": true,
+      "sameMapEditorRecovery": true,
+      "linkedEditorTabsIsolated": true,
+      "privateMasterFileReopened": true,
+      "guestCameraOnWideAndNarrowScreens": true,
+      "legacyPrivateImportUpgradesObjectSelection": true,
+      "failedNewGameKeepsExistingRoom": true,
+      "delayedNewGameKeepsImportedEditorIndependent": true,
+      "delayedNewGameReservationReleased": true,
+      "copiedTabPreservesPendingPrivateImport": true,
+      "freshEditorFollowsExplicitImport": true,
+      "explicitGameOutranksEarlierFailedRecovery": true,
+      "firstExpiredReservationKeepsMapAcrossTabs": true,
+      "lostEditReplyRestoresCommittedMap": true,
+      "lostEditRequestKeepsConfirmedMap": true,
+      "competingProposalSurvivesRejectedEdit": true,
+      "secondEditorWaitsForActiveEdit": true,
+      "staleEditorCannotOverwriteMap": true,
+      "rejectedEditKeepsRoomAccessible": true,
+      "lostRejectionUsesCompactRecovery": true,
+      "pendingEditOfflineReadOnly": true,
+      "olderSavePreservesLatestTurn": true,
+      "originalInvitationForTwoPlayers": true,
+      "invalidSaveKeepsMap": true,
+      "from": "0,1",
+      "to": "0,0"
+    }
+  },
+  "test_assessment": "Один новый тест проверяет русло и стрелку вместе с соседней рекой, существующий тест изменён в одном ожидании мастерской истории. Гостевое ограничение осталось отдельной проверкой.",
+  "findings": [],
+  "product_baseline_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/cd6c8c4/acceptance/verification.json",
+  "programmer_evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/legacy-provenance/verification.json",
+  "limitations": [
+    "Миграция проверена в Chromium на локальных сборках Sites с SQLite-адаптером D1.",
+    "Проверены соседние реки с различимой геометрией и портретный гостевой экран.",
+    "Промежуточный рельеф VTT2-Q02 вне этого выпуска."
+  ],
+  "artifacts": [
+    "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/river-before-hide.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/river-after-hide.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-release-2/32974e9/independent-acceptance/history-master.jpg"
+  ]
+}

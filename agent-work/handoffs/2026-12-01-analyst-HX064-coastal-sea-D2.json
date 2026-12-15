@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "run_id": "2026-12-01-analyst-HX064-coastal-sea-D2",
+  "role": "business_analyst",
+  "stage_id": "MARINE-START",
+  "state": "scope_captured_waiting_on_owner_branches_and_vtt",
+  "scope_ref": "agent-work/decisions/owner-2026-12-01-HX064-coastal-sea-scope.json",
+  "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D2.md",
+  "draft_spec_version": "D2",
+  "round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json",
+  "interview_ref": "agent-work/interviews/HX-BL-064/MARINE-START/decisions.json",
+  "map_preview_ref": "agent-work/evidence/HX-BL-064/coastal-sea-D2/map-proposal.png",
+  "supersedes_for_current_release": [
+    "agent-work/specs/HX-BL-064-classic-marine-start-D1.md",
+    "agent-work/specs/HX-BL-064-reserve-draft.md#морской-проход--marine-rsv-ac01"
+  ],
+  "next_role": "business_analyst",
+  "next_step": "После завершения HX-BL-078 аналитик продолжает HX-BL-064 по D2 и зафиксированным ответам MARINE-R02. Если развилки ещё открыты, аналитик согласует их перед чистовой спецификацией.",
+  "execution_gate": {
+    "task_id": "HX-BL-078",
+    "condition": "completed",
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+  },
+  "implementation_authorized": false,
+  "release_authorized": false
+}

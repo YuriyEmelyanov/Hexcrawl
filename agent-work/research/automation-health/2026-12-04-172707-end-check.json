@@ -1,0 +1,179 @@
+{
+  "status": "saved_bounded_results_and_checkpoints",
+  "run_id": "2026-12-04-172707-summary",
+  "stage": "verify_saved_results_and_exact_next",
+  "launch_started_at": "2026-12-04T17:27:07.494564Z",
+  "first_clock_observation": "2026-12-04 17:27:44 UTC",
+  "start": {
+    "researcher": {
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "status": "active",
+      "next": "2026-12-04T20:30:00+03:00",
+      "last": {
+        "id": "8478a111-913c-832d-ae46-53a226ccac21",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T17:30:00Z",
+        "started_at": "2026-12-04T17:27:07.494564Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    "team": {
+      "enabled": true,
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "status": "active",
+      "next": "2026-12-04T20:00:00+03:00",
+      "last": {
+        "id": "0930b8bd-0040-8330-9b4b-aa140bda7fae",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T17:00:00Z",
+        "started_at": "2026-12-04T16:58:47.510594Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    }
+  },
+  "end": {
+    "researcher": {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "enabled": true,
+      "schedule_status": "active",
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+      "last_run": {
+        "id": "8478a111-913c-832d-ae46-53a226ccac21",
+        "recorded_status": "in_progress",
+        "scheduled_for": "2026-12-04T17:30:00Z",
+        "started_at": "2026-12-04T17:59:12.256568Z",
+        "completed_at": null,
+        "chat_ref": null
+      }
+    },
+    "team": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "enabled": true,
+      "schedule_status": "active",
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+      "last_run": {
+        "id": "0930b8bd-0040-8330-9b4b-aa140bda7fae",
+        "recorded_status": "failed",
+        "scheduled_for": "2026-12-04T17:00:00Z",
+        "started_at": "2026-12-04T17:31:39.049911Z",
+        "completed_at": "2026-12-04T18:01:43.093005Z",
+        "chat_ref": null
+      }
+    },
+    "checked_at": "2026-12-04T18:14:11Z"
+  },
+  "timing_observation": "The automation later advertised a new attempt start under the same scheduled run ID. The first confirmed launch start remains the time base for all stages.",
+  "base_sha": "51eef3d5e972cd8f0f8773a584eea5cfbd0408bf",
+  "baseline": {
+    "reddit": {
+      "closed": 655,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 50,
+      "total": 153
+    }
+  },
+  "ending": {
+    "reddit": {
+      "closed": 655,
+      "total": 888
+    },
+    "crowdfunding": {
+      "closed": 50,
+      "total": 153
+    }
+  },
+  "stage_gate": {
+    "launch_budget_minutes": 60,
+    "threshold_minutes": 20,
+    "remaining_seconds": 776.494564,
+    "next_stage_eligible": false
+  },
+  "last_successful_step": "Verified all stage reports and researched coverage against the saved source matrices after releasing own stage claims.",
+  "failed_operation": [
+    {
+      "tool": "Arctic Shift",
+      "action": "Bidirectional archive listing",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+    },
+    {
+      "tool": "Web retrieval",
+      "action": "Read historical project and player-facing rules",
+      "locator": "https://planeta.ru/campaigns/redemptionofdoom"
+    }
+  ],
+  "observed_errors": {
+    "reddit": {
+      "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received": 31,
+      "HTTP 422: Timeout. Maybe slow down a bit": 191,
+      "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received": 15,
+      "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received": 38,
+      "curl: (28) Operation timed out after 12003 milliseconds with 0 bytes received": 2
+    },
+    "crowdfunding": {
+      "Planeta.ru select native project": "Вам КАПЧА!"
+    }
+  },
+  "cause_status": {
+    "reddit": "unknown",
+    "crowdfunding": "confirmed"
+  },
+  "completed_work_refs": [
+    "agent-work/research/runs/2026-12-04-172707-planeta-2020.json",
+    "agent-work/research/runs/2026-12-04-172707-planeta-2021.json",
+    "agent-work/research/runs/2026-12-04-172707-reddit-archive-2.json",
+    "agent-work/research/runs/2026-12-04-172707-reddit-archive-3.json",
+    "agent-work/research/runs/2026-12-04-172707-reddit-archive.json"
+  ],
+  "owner_findings": [
+    "Проверены 38 кампаний Planeta.ru за 2020–2021 годы. В проверенном срезе нет подтверждённых региональных гекс-процедур. По данным автора «Финансов и инвестиций для детей», в сборе свыше 600 тыс. ₽ участвовала площадка. Сумма включает финансирование площадки, доля средств от независимых покупателей неизвестна.",
+    "В Reddit сохранено продолжение r/worldbuilding до 27 августа, 18:00 UTC. Новых подтверждённых пар «автор — инструмент» в доступных материалах нет.",
+    "Годовой рейтинг Reddit остаётся предварительным из-за архивных пропусков. Итоговое предложение по играм ждёт полного охвата каталогов кампаний."
+  ],
+  "observed_reddit_archive_entries": 8548,
+  "observed_unavailable_reddit_texts": 75,
+  "next": {
+    "reddit": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-08",
+      "kind": "comments",
+      "from_inclusive_epoch": 1787853600,
+      "to_exclusive_epoch": 1788220800
+    },
+    "crowdfunding": {
+      "platform": "Planeta.ru",
+      "year": 2019,
+      "step": "Use dated 2019 Tesera issues and publishing partner citations. Check exact Planeta locators and attributed source rule evidence; keep 2020 operator-funded signals annotated and prior native catalogue gaps open."
+    },
+    "dnd": {
+      "subreddit": "DnD",
+      "action": "recover_next_exact_window",
+      "posts_complete": true,
+      "resume_after_epoch": 1795092862,
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "forward_overlap_ids": [
+        "19svenolrspr5"
+      ],
+      "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    }
+  },
+  "stop_reason": "The remaining time was below the threshold for another research stage after checking the saved stage results and release records.",
+  "needs_owner_action": false,
+  "stage_selection": [
+    {
+      "group": "Reddit",
+      "basis": "The saved r/worldbuilding comment windows were reachable in part. The small-community mirrors supplied identical post shards and no 2026 comment partition. No new source justified restarting r/DnD."
+    },
+    {
+      "group": "Crowdfunding",
+      "basis": "The saved Planeta.ru years were independently reachable through dated editor archives and creator statements while native historical cards and exact Reddit gaps remained blocked."
+    }
+  ]
+}

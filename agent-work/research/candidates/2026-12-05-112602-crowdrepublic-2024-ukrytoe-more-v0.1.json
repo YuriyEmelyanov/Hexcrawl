@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "UKM-2024",
+  "proposal_id": "HX-RSR-UKM-CROWDFUNDING-v0.1",
+  "version": "0.1",
+  "status": "awaiting_owner_approval",
+  "game": {
+    "title": "Укрытое море: Благословенный прилив",
+    "author": "Ex Nihilum",
+    "type": "standalone_rpg",
+    "catalogue_match": "Нет записи с тем же названием в текущем каталоге",
+    "catalogue_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "catalogue_sha": "fd5378628253a8911ed344aa46049b444b3992d5"
+  },
+  "sources": [
+    {
+      "url": "https://crowdrepublic.ru/projects/1066486",
+      "locator": "Кампания, комплекты и «Пенные отмели» в материалах сверхцелей",
+      "backers": 66,
+      "amount_rub": 432030,
+      "launch_utc": "2024-09-20T10:00:00Z",
+      "finish_utc": "2024-12-21T20:59:00Z"
+    },
+    {
+      "url": "https://huggingface.co/datasets/exnihilum/ttrpg-ouw25-ru/tree/5ca5318",
+      "locator": "chunks.parquet; ouw25-4-4-prostranstva-puteshestviy--0009, ouw25-2-4-po-moryam-po-volnam--0003",
+      "sha256": "4a87ea6cdbd3a50c4a853c75d1e8bf512cc10c0e089c1aa6916f1dff3748eb9c",
+      "access_level": "public author CC0 corpus"
+    },
+    {
+      "url": "https://rpgbook.ru/pdf-preview/787#page=5",
+      "locator": "Карманный путеподитель, название региона и локатор стр. 31"
+    }
+  ],
+  "operational_requirements": [
+    {
+      "id": "UKM-RECON-01",
+      "source_rule_ref": "Пространства путешествий → Предварительная разведка → Катерные рейды, ouw25-4-4-prostranstva-puteshestviy--0009",
+      "normative_kind": "published_game_procedure",
+      "applicability": "Экипаж на якоре, моторный катер, разведка",
+      "layer": "L2",
+      "disposition": "defer_L2",
+      "trigger_or_user_action": "Ведущий прокладывает маршрут отдельного разведывательного катера из гекса своего судна.",
+      "inputs_and_units": "Стартовый гекс, запас топлива, 8–10 склянок, выбранные клетки.",
+      "product_operation": "Отметить маршрут катера в одном направлении на два гекса либо один гекс туда и обратно, сохранив позицию основного судна.",
+      "expected_output": "Разведанный целевой гекс и путь катера. Маркер главного судна на исходном гексе.",
+      "constraints_and_exceptions": "При таком запасе разведка на два гекса в один конец не включает обратный путь. Правила погоды и навигационных ошибок являются отдельными, реализация на продуктовом SHA неизвестна.",
+      "acceptance_cases": [
+        {
+          "given": "Судно в A стоит на якоре, гексы B и C соседние вдоль маршрута. Выбран запас для двух переходов.",
+          "when": "Мастер выбирает рейс A → B → A.",
+          "expected": "Катер возвращается на A, B имеет отметку разведки. Вариант A → B → C заканчивается в C, обратный рейс требует ресурса."
+        }
+      ],
+      "source_vs_product_interpretation": "Дальность и режимы установлены автором. Раздельные маркеры и отметка обследования — предлагаемая приёмка.",
+      "canonical_rule_refs": [
+        "travel.reconnaissance_cost",
+        "travel.visit_and_reveal"
+      ],
+      "unresolved_parameters": [
+        "Размер гекса в физических единицах",
+        "Полная таблица «Пенных отмелей» и точная версия выданной карты"
+      ]
+    }
+  ],
+  "market_effect": "Пригодность к ведению по морским гексам подтверждена. Генерация геометрии и общая аудитория неизвестны; включить в исследовательские кандидаты без числового места."
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-068",
+  "role": "business_analyst",
+  "run_id": "2026-12-02-analyst-reserve-HX068-lake-coast-guard",
+  "generation": 1419,
+  "completed_at": "2026-12-02T10:30:47.942Z",
+  "status": "reserve_draft_updated",
+  "spec_ref": "agent-work/specs/HX-BL-068-reserve-draft.md",
+  "result_ref": "agent-work/results/2026-12-02-analyst-reserve-HX068-lake-coast-guard.json",
+  "source_refs": [
+    "agent-work/research/acceptance/L1-PR509/classic-common/coastal-lake-seed42-desktop-export.json"
+  ],
+  "source_blob": "d6f0655f2c8e604cbc0d0fa9c287862d9b76b999",
+  "verification": {
+    "method": "Проверка точного JSON по шести аксиальным соседям",
+    "target": [
+      2,
+      3
+    ],
+    "adjacent_existing_sea": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "existing_sea_id": 12,
+    "existing_lake_id": 1,
+    "existing_lake_cells": [
+      [
+        -3,
+        2
+      ],
+      [
+        -3,
+        3
+      ]
+    ]
+  },
+  "summary": "Добавлен реальный берег для проверки отказа от морского стыка, готовые координаты и отдельный контроль старого моря и озера.",
+  "next_step": "После HX-BL-078 включить береговой сценарий R2 в GL-AC02 и GL-AC04 при подготовке штатной спецификации и раунда GL-Q01–GL-Q04.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T09:58:16.025Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T10:30:47.942Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false
+  }
+}

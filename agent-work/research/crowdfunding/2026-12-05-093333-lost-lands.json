@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-093333-lost-lands",
+  "checked_at": "2026-12-05T10:08:18.096Z",
+  "status": "verified_two_campaign_sources_no_rating_change",
+  "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-093333-gameontabletop-2018-matrix.json",
+  "review_scope": "Two original Kickstarter campaigns in the same Frog God Games setting; platform years remain open.",
+  "campaigns": [
+    {
+      "id": "kickstarter:froggodgames:the-world-of-the-lost-lands",
+      "url": "https://www.kickstarter.com/projects/froggodgames/the-world-of-the-lost-lands",
+      "title": "The World of the Lost Lands",
+      "type": "system-neutral campaign setting",
+      "period_as_published": [
+        "2019-02-18",
+        "2019-04-04"
+      ],
+      "date_basis": "Kickstarter date display, UTC timestamp not obtained",
+      "backers": 1331,
+      "pledged": 157049,
+      "currency": "USD",
+      "funding_unit": "entire original campaign",
+      "publisher": "https://www.froggodgames.com/products/158076",
+      "publisher_map": "https://www.froggodgames.com/products/796",
+      "faq": "https://www.kickstarter.com/projects/froggodgames/the-world-of-the-lost-lands/faqs",
+      "source_access": "public platform, publisher and legal preview",
+      "map_source": {
+        "url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/304434-sample.pdf#page=8",
+        "locator": "printed p. 7, A Matter of Scale",
+        "scope": "Ready geographic layer, map reading and user-defined regional scale interpretation",
+        "default_miles_per_hex": 50,
+        "optional_miles_per_hex": [
+          {
+            "north_latitude_deg": 60,
+            "miles": 30
+          },
+          {
+            "north_latitude_deg": 50,
+            "miles": 40
+          },
+          {
+            "north_latitude_deg": 40,
+            "miles": 45
+          },
+          {
+            "north_latitude_deg": [
+              25,
+              35
+            ],
+            "miles": 50
+          },
+          {
+            "north_latitude_deg": 15,
+            "miles": 55
+          }
+        ],
+        "missing": "The published rows do not define interpolation, southern latitudes or distance conventions for unlabeled bands."
+      },
+      "edition_attributions": [
+        {
+          "id": "PF1",
+          "kind": "edition addendum and optional PDF adventure",
+          "shares": "unknown"
+        },
+        {
+          "id": "DND5",
+          "kind": "edition addendum and optional PDF adventure",
+          "shares": "unknown"
+        },
+        {
+          "id": "SWC",
+          "kind": "Swords & Wizardry optional PDF adventure; exact core edition unidentified",
+          "shares": "unknown"
+        }
+      ],
+      "edition_source": "https://www.froggodgames.com/products/325101"
+    },
+    {
+      "id": "kickstarter:froggodgames:the-lost-lands-cults-of-the-sundered-kingdoms",
+      "url": "https://www.kickstarter.com/projects/froggodgames/the-lost-lands-cults-of-the-sundered-kingdoms",
+      "title": "The Lost Lands: Cults of the Sundered Kingdoms",
+      "type": "regional adventure and gazetteer for Pathfinder and Swords & Wizardry",
+      "period_as_published": [
+        "2015-04-17",
+        "2015-05-24"
+      ],
+      "date_basis": "Kickstarter date display, UTC timestamp not obtained",
+      "backers": 499,
+      "pledged": 45000,
+      "currency": "USD",
+      "funding_unit": "entire original paired-system campaign",
+      "publisher": "https://www.froggodgames.com/products/16910",
+      "source_access": "public platform, publisher and legal preview",
+      "map_source": {
+        "url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/176545-sample.pdf#page=6",
+        "locator": "The Sundered Kingdoms, PDF preview page 6",
+        "miles_per_hex": 50,
+        "features": [
+          "settlements",
+          "fortresses",
+          "ruins",
+          "points of interest",
+          "roads and trails"
+        ],
+        "scope": "Ready regional hex map with mapped keys. Map creation procedure not shown."
+      },
+      "edition_attributions": [
+        {
+          "id": "PF1",
+          "kind": "original rules variant",
+          "shares": "unknown"
+        },
+        {
+          "id": "SWC",
+          "kind": "original Swords & Wizardry rules variant; Complete/Revised subedition not assigned",
+          "shares": "unknown"
+        }
+      ]
+    }
+  ],
+  "operational_requirement": {
+    "disposition": "keep_L1",
+    "source_scope": "Research comparison for an existing shared criterion, not an implementation or a product requirement to model map projection.",
+    "action": "Put the published regional map on a grid with a scale of 50 miles per hex and retain that explicit scale on export and reopen.",
+    "inputs": {
+      "miles_per_hex": 50,
+      "unit": "mi",
+      "map_layer": "regional prepared map",
+      "geometry_convention": "unknown in source"
+    },
+    "output": "Retained scale 50 miles per hex and point locations in original hexes.",
+    "acceptance": [
+      {
+        "input": "50-mile scale and an existing settlement in its original cell; save and reopen",
+        "expected": "Same settlement remains in same hex, scale still 50 miles per hex"
+      },
+      {
+        "input": "source latitude spot checks at 60°, 40°, 30° and 15° N",
+        "expected": "Published option gives 30, 45, 50 and 55 miles per hex respectively. No interpolation or projection requirements inferred."
+      }
+    ],
+    "common_rule_id": "map.physical_hex_scale",
+    "criterion_id": "S06-C04",
+    "implementation_evidence": "unknown at current product SHA"
+  },
+  "ranking": {
+    "ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "version": "three-scenario-ranks-1.4-CROWS-addition",
+    "PF1": {
+      "place": 13
+    },
+    "SWC": {
+      "place": 21
+    },
+    "DND5": {
+      "place": 1
+    },
+    "proposed_numerical_change": null,
+    "impact": "Qualitative support for running and adapting a prepared regional map. Campaigns do not identify per-system backers or overlap."
+  },
+  "proposal_ref": "agent-work/research/proposals/2026-12-05-093333-lost-lands-map-support-v0.1.md"
+}

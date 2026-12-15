@@ -1,0 +1,63 @@
+{
+  "task_id": "HX-BL-079",
+  "role": "reviewer",
+  "stage": "independent_verify_whole_chat_sequence_interval",
+  "run_id": "20261206T121703Z-reviewer-HX-BL-079",
+  "launch_started_at": "2026-12-06T11:57:15Z",
+  "completed_at": "2026-12-06T12:20:28Z",
+  "head_sha": "4399fa103b83b7baba126c30a3f2935681b7a92b",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "branch": "agent/hx079-chat-transport",
+  "result_ref": "agent-work/results/20261206T121703Z-reviewer-HX-BL-079.json",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-06T12:17:02Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-06T12:20:29Z",
+      "is_enabled": true
+    },
+    "restored": false
+  },
+  "status": "changes_requested",
+  "pr": 540,
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "head_tree_sha": "f5530c02089d14dde471e1587ab83abd672011c6",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T121703Z-reviewer-HX-BL-079/independent-whole-interval.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-079/20261206T121703Z-reviewer-HX-BL-079/score-assessment.json",
+  "check_status": "in_progress",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47648216428",
+  "verified_fixed": [
+    "HX079-REV-09",
+    "HX079-REV-08",
+    "HX079-REV-07"
+  ],
+  "open_findings": [
+    "HX079-REV-10",
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false,
+  "next_role": "programmer",
+  "next_step": "Исправить HX079-REV-10 в PR №540 4399fa1. Сверять получение до применения лимита истории в 150 записей. Проверить поздний полностью доставленный ответ, настоящий пропуск внутри диапазона и предупреждение после перезапуска.",
+  "next_handoff_ref": "agent-work/handoffs/20261206T121703Z-reviewer-HX-BL-079-programmer.json",
+  "from": "reviewer",
+  "to": "programmer",
+  "finding": {
+    "id": "HX079-REV-10",
+    "contract": [
+      "CHAT-R04",
+      "CHAT-AC02"
+    ],
+    "severity": "medium",
+    "observed": "A's delayed response after :1 actually contains :2 and is complete. B has already advanced to :152 and the intentionally limited browser history retains :3–:152. Cache trimming runs first, discarding :2 and causing a sticky missed-events warning in A. B has no warning. The following interval in A is fully recovered.",
+    "expected": "Prove coverage with the events received in the current response and shared history before applying the 150-entry display/cache limit. The expected rolling history limit should not show a notification.",
+    "steps": [
+      "Hold A’s complete :2 response while B receives :2–:152 in lawful batches.",
+      "Release A; verify its complete :2 response had gap:false and next interval 3–152 is locally complete. Exact 4399fa1 falsely warns; predecessor 6440348 did not in this same case."
+    ]
+  }
+}

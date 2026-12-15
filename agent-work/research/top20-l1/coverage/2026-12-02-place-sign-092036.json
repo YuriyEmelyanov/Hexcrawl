@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-top20-l1-place-sign-092036",
+  "base_sha": "8d498429682dfeb2e34372828130c6e03bf85565",
+  "status": "discovery_mode_and_legacy_clue_verified",
+  "checked_at": "2026-12-02T09:23:51Z",
+  "published_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "accepted_sha": "32974e9b1d3e221141eddfb4462d32f880280b20",
+  "tree_sha": "50b563eeea539c6b56f3fa075c0766909120447b",
+  "publication_evidence_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR524.json",
+  "source_blobs": {
+    "src/App.tsx": "cbd5778001abc6a84a9aff87be076b13f43e5366",
+    "src/poiDiscovery.ts": "071a33c496a0064f2c587a8557e27b91ec32343e",
+    "src/knaveClassic.ts": "81bb009bc52e39825a4338e8d0485ce1c911a9b6",
+    "agent-work/specs/HX-BL-062-discovery-F1.md": "d2fe989ea8f08e44cf3b231fba0db07dbdd75ffa",
+    "agent-work/interviews/HX-BL-062/DISC/decisions.json": "9a4ff4cf566e38a0aeea1fded6777ab5eb61b4c2"
+  },
+  "method": {
+    "fixture": "Existing Classic regionFixture, v10; test one plain save and one with valid legacy Knave clueText plus independent gmNote.",
+    "runtime": "Chromium 1500×1000, real import, UI discovery change, POI move, JSON download, reload and reimport; exact reviewed tree served locally.",
+    "runner_sha256": "4d7f84a171be74836f018ec4d9f901ed28c07e73e540fac81fbfe74817185f4c",
+    "runner_source": "import fs from 'node:fs/promises';\nimport assert from 'node:assert/strict';\nimport {chromium} from 'playwright';\nimport {regionFixture} from './test/helpers/region-fixture.mjs';\nimport {createGenerationState} from './src/worldRandom.ts';\nimport {newKnaveLayer} from './src/knaveClassic.ts';\n\nconst base='http://127.0.0.1:46983', priorKey='poi:1:2,0', targetKey='poi:1:1,0';\nconst clue='На камнях белые следы когтей', gmNote='За камнями скрывается вымышленный дракон';\nconst browser=await chromium.launch({headless:true,executablePath:'/tmp/hx524-08-chromium',args:['--no-sandbox','--disable-dev-shm-usage']});\nconst result=[];\nfor(const legacy of [false,true]){\n const ctx=await browser.newContext({viewport:{width:1500,height:1000},acceptDownloads:true});\n try{\n  await ctx.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());\n  const p=await ctx.newPage(),errors=[],dialogs=[];\n  p.setDefaultTimeout(10000);p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>{dialogs.push(d.message());return d.dismiss()});\n  await p.goto(base);const button=name=>p.getByRole('button',{name,exact:true});\n  if(await button('Переключить на русский').count())await button('Переключить на русский').click();\n  const read=async()=>{\n    const menu=p.locator('details.export-menu');\n    if(await menu.getAttribute('open')===null)await menu.locator('summary').click();\n    const [d]=await Promise.all([p.waitForEvent('download'),button('JSON').click()]);\n    const s=JSON.parse(await fs.readFile(await d.path(),'utf8'));\n    if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();return s;\n  };\n  const load=async v=>{\n    await p.locator('input[type=file]').setInputFiles({name:'region-sign.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(v))});\n    await p.locator('polygon.hex[data-hex-key=\"2,0\"]').waitFor();\n    await p.waitForFunction(()=>document.querySelector('.controls--transfer > button')&&!document.querySelector('.controls--transfer > button').disabled);\n  };\n  const select=key=>p.locator('polygon.hex[data-hex-key=\"'+key+'\"]').click({force:true});\n  const edit=async()=>{if(await button('Редактировать').count())await button('Редактировать').click();};\n  const f=regionFixture();\n  f.version=10;f.generation=createGenerationState(42);f.map.seas=[];f.map.nextSeaId=1;\n  f.map.regions[0].biomeLandType='wild';f.map.regions[0].pointOfInterestKinds['2,0']='ruins';\n  f.map.editorNames={[priorKey]:{ru:'Северные руины',en:'North Ruins'}};\n  f.map.gmNotesByHexKey={'2,0':gmNote};\n  if(legacy){f.ui.knaveEnabled=true;f.map.knave=newKnaveLayer();f.map.knave.discoveryByPoi[priorKey]={mode:'exploration',clueText:clue};}\n  await load(f);await select('2,0');\n  const imported=await read();\n  assert.equal(imported.map.editorNames[priorKey].ru,'Северные руины');\n  assert.equal(imported.map.gmNotesByHexKey['2,0'],gmNote);\n  if(legacy){assert.equal(imported.map.poiDiscovery[priorKey],'exploration');assert.deepEqual(imported.map.knave.discoveryByPoi,{});assert.equal(JSON.stringify(imported).includes(clue),false);}\n  else assert.equal(imported.map.knave,undefined);\n  await edit();\n  const panel=p.locator('.info-block--hex [data-knave-panel]');\n  const fields=await panel.locator('input,textarea,select').evaluateAll(els=>els.map(e=>({tag:e.localName,label:e.getAttribute('aria-label')})));\n  assert.equal(fields.some(q=>q.tag==='textarea'||q.tag==='input'),false);\n  await panel.getByRole('combobox',{name:'Обнаружение',exact:true}).selectOption('interaction');\n  await button('Готово').click();\n  const edited=await read();assert.equal(edited.map.poiDiscovery[priorKey],'interaction');assert.deepEqual(edited.map.gmNotesByHexKey,imported.map.gmNotesByHexKey);\n  await edit();await p.locator('[data-poi-move]').click();\n  await p.getByRole('textbox',{name:'Новый гекс q',exact:true}).fill('1');\n  await p.getByRole('textbox',{name:'Новый гекс r',exact:true}).fill('0');\n  await button('Готово').click();\n  const moved=await read();\n  assert.equal(moved.map.poiDiscovery[priorKey],undefined);assert.equal(moved.map.poiDiscovery[targetKey],'interaction');\n  assert.deepEqual(moved.map.gmNotesByHexKey,imported.map.gmNotesByHexKey);\n  await p.reload();await load(moved);await select('1,0');\n  const reopened=await read();\n  assert.equal(reopened.map.editorNames[targetKey].ru,'Северные руины');\n  assert.equal(reopened.map.poiDiscovery[targetKey],'interaction');\n  assert.deepEqual(reopened.map.gmNotesByHexKey,{'2,0':gmNote});\n  assert.deepEqual(errors,[]);assert.deepEqual(dialogs,[]);\n  result.push({profile:legacy?'Knave 2e':'Classic',inputVersion:f.version,outputVersion:reopened.version,renderedFields:fields,discoveryBeforeEdit:imported.map.poiDiscovery?.[priorKey]??null,discoveryAfterMove:reopened.map.poiDiscovery,targetKey,gmNoteLocation:'2,0',inputCluePresent:legacy,outputCluePresent:legacy?JSON.stringify(reopened).includes(clue):null,errors,dialogs});\n }finally{await ctx.close();}\n}\nawait browser.close();\nawait fs.writeFile('place-sign-evidence.json',JSON.stringify(result,null,2)+'\\n');\nconsole.log(JSON.stringify(result));\n",
+    "reproduce": "Build accepted tree and serve dist on 127.0.0.1:46983. Save runner_source as research-place-sign.mjs, set installed Chromium path and run with node."
+  },
+  "tests": [
+    {
+      "id": "DND5-2014-013-L1-v2-draft",
+      "game_id": "DND5",
+      "source": {
+        "ref": "agent-work/market/rules/DND5-2014.json#DND5-2014-013",
+        "edition": "D&D 5e Dungeon Master's Guide 2014, русский перевод PHantom 2016",
+        "locator": "historical printed p108 Перемещение по карте",
+        "access_level": "retained_historical_extract_only_not_primary_reverified"
+      },
+      "binding": "DND5-2014-013-L1",
+      "common_rules": [
+        "content.discovery_levels"
+      ],
+      "criterion_ids": [
+        "S04-C03",
+        "S05-C03"
+      ],
+      "disposition": "keep_L1",
+      "result": "В Classic отдельный режим обнаружения редактируется, следует за руинами и сохраняется. Наблюдаемый текст не имеет отдельного поля в проверенной карточке, запись ведущего остаётся в гексе.",
+      "limit": "Нормативность источника и полный способ отделения наблюдаемого текста от описания ведущего открыты.",
+      "current_status": "partial"
+    },
+    {
+      "id": "SD-CORE-079-L1",
+      "game_id": "SD",
+      "source": {
+        "ref": "agent-work/market/rules/Shadowdark-Core.json#SD-CORE-079",
+        "edition": "Shadowdark RPG Core, copyright2023; supplied filename v4.6, internal revision unverified",
+        "locator": {
+          "printed": [
+            194,
+            199,
+            210,
+            211,
+            213,
+            218,
+            221,
+            223,
+            227,
+            230,
+            234,
+            246,
+            248,
+            255,
+            263,
+            264,
+            265
+          ],
+          "pdf": [
+            198,
+            203,
+            214,
+            215,
+            217,
+            222,
+            225,
+            227,
+            231,
+            234,
+            238,
+            250,
+            252,
+            259,
+            267,
+            268,
+            269
+          ],
+          "section": "Clues, camouflage, tracking and sensed quarry"
+        },
+        "access_level": "owner_supplied_full_text_reused_via_coverage_and_source_analysis"
+      },
+      "binding": "SD-CORE-079-L1",
+      "common_rules": [
+        "content.tracks_and_ground",
+        "content.place_description",
+        "content.discovery_levels"
+      ],
+      "criterion_ids": [
+        "S05-C01",
+        "S05-C03",
+        "S02-C02"
+      ],
+      "disposition": "keep_L1",
+      "result": "В Classic видимость объекта задана отдельным режимом. В тесте нет типизированной связи «признак → скрытое логово» и не проверяется проекция игроку.",
+      "limit": "Операция проверена лишь на общей карточке Classic, не подтверждены адресное раскрытие и связь со скрытым источником для Shadowdark.",
+      "current_status": "partial"
+    },
+    {
+      "id": "KNAVE2-073-L1",
+      "game_id": "KNAVE2",
+      "source": {
+        "ref": "https://www.scribd.com/document/697405773/Knave-2e-Spreads",
+        "edition": "Knave Second Edition, first printing",
+        "locator": [
+          2
+        ],
+        "access_level": "selected_printed_pages_in_publisher_text_on_public_mirror"
+      },
+      "binding": "KNAVE2-073-L1",
+      "common_rules": [
+        "content.discovery_levels",
+        "content.static_hazard",
+        "map.audience_views"
+      ],
+      "criterion_ids": [
+        "S04-C03",
+        "S05-C03",
+        "S07-C01"
+      ],
+      "disposition": "keep_L1",
+      "result": "При импорте v10 режим exploration переносится в общую запись. Текст старой улики опускается из нового экспорта. Изменённый режим следует за руинами, заметка ведущего остаётся в исходном гексе.",
+      "limit": "Открыта проверка отдельного предупреждения в представлении игрока. Вывод о предупреждении не переносится с одного перечислимого режима.",
+      "current_status": "partial"
+    }
+  ],
+  "runtime_observation": [
+    {
+      "profile": "Classic",
+      "inputVersion": 10,
+      "outputVersion": 10,
+      "renderedFields": [
+        {
+          "tag": "select",
+          "label": "Обнаружение"
+        }
+      ],
+      "discoveryBeforeEdit": null,
+      "discoveryAfterMove": {
+        "poi:1:1,0": "interaction"
+      },
+      "targetKey": "poi:1:1,0",
+      "gmNoteLocation": "2,0",
+      "inputCluePresent": false,
+      "outputCluePresent": null,
+      "errors": [],
+      "dialogs": []
+    },
+    {
+      "profile": "Knave 2e",
+      "inputVersion": 10,
+      "outputVersion": 10,
+      "renderedFields": [
+        {
+          "tag": "select",
+          "label": "Проходимость"
+        },
+        {
+          "tag": "select",
+          "label": "Обнаружение"
+        }
+      ],
+      "discoveryBeforeEdit": "exploration",
+      "discoveryAfterMove": {
+        "poi:1:1,0": "interaction"
+      },
+      "targetKey": "poi:1:1,0",
+      "gmNoteLocation": "2,0",
+      "inputCluePresent": true,
+      "outputCluePresent": false,
+      "errors": [],
+      "dialogs": []
+    }
+  ],
+  "product_decision": {
+    "task_id": "HX-BL-062",
+    "decision_ref": "agent-work/interviews/HX-BL-062/DISC/decisions.json",
+    "spec_ref": "agent-work/specs/HX-BL-062-discovery-F1.md",
+    "requirement": "R3–R4 / AC4",
+    "outcome": "Подтверждено намеренное поведение. Поле «Улика» снято; при импорте старый режим сохраняется, текст не переносится. Исходный файл остаётся прежним; новый экспорт не содержит старого текста."
+  },
+  "limitations": [
+    "Фикстура проверяет редактор ведущего. Ведущий и игрок в отдельной комнате не запускались. Видимость текста и скрытая связь в представлении игрока остаются unknown.",
+    "Тест не меняет действующее решение о снятии текстового поля, приёмочную оценку или очередь."
+  ]
+}

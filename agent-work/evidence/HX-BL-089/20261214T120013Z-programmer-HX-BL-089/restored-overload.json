@@ -1,0 +1,45 @@
+{
+  "task_id": "HX-BL-089",
+  "head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "tree_sha": "5e6257162e9fe11f068dbc48c928a077891dc65d",
+  "previous_review_ref": "agent-work/handoffs/20261214T112828Z-reviewer-HX-BL-089-programmer.json",
+  "findings_addressed": [
+    "ROSTER-REV-01",
+    "ROSTER-REV-02",
+    "ROSTER-REV-03"
+  ],
+  "reproduction": {
+    "capacity": 20,
+    "confirmedCargo": 12,
+    "restoredDefaultPassengerSlots": 10,
+    "passengers": 1,
+    "overload": 2
+  },
+  "expected_and_observed": {
+    "increase_10_to_11": "rejected, value stays 10",
+    "new_driver": "rejected with roster constraint message and existing movement preserved",
+    "indication": "GM sees exact overload 2 slots; guest projection discloses overloaded state without cargo or slot amount",
+    "decrease_10_to_9": "allowed, overload 1",
+    "unload_6_to_4": "allowed, overload cleared; existing passenger same",
+    "driver_after_unload": "accepted; passenger, driver, cargo quantity 4 and slot cost 9 round-trip"
+  },
+  "verification": {
+    "unit": "6/6 Crows transport",
+    "browser": "exact roster browser success, including normal EN/RU and old compatible file",
+    "compendium": "Classic/Crows from prior intermediate, no relevant product change",
+    "typecheck": "exact tsc --noEmit pass",
+    "build": "exact production build passes"
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-089/20261214T120013Z-programmer-HX-BL-089/final-restored-overload.jpg",
+    "agent-work/evidence/HX-BL-089/20261214T120013Z-programmer-HX-BL-089/final-restored-overload-refusal.jpg"
+  ],
+  "check": {
+    "id": 49282512923,
+    "status": "pending",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49282512923"
+  },
+  "independent_acceptance": false
+}

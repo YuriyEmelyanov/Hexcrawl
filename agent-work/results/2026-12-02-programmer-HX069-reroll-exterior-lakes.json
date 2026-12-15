@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "stage": "Classic reroll F1 exterior lakes",
+  "run_id": "2026-12-02-programmer-HX069-reroll-exterior-lakes",
+  "handoff": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-removed-trail-exterior-lake.json",
+  "base_sha": "a771791698fd3db9c0de0463ef7a0d854c8f4102",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "min": 30,
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX069-reroll-exterior-lakes.json",
+  "acquired_at": "2026-12-02T23:28:00.567Z",
+  "heartbeat_at": "2026-12-02T23:28:00.567Z",
+  "dispatch_started_at": "2026-12-02T23:04:51Z",
+  "generation": 1643,
+  "status": "completed",
+  "execution_running": false,
+  "stage_status": "implementation_checkpoint",
+  "outcome": "Ручное осушение полностью внешнего независимого озера сохраняется при перебросе. Новое независимое внешнее озеро сохраняет водную точку, её имя и заметку. Проверены отмена, повтор, открытие JSON, три старых карты и две перегенерации трёхрегионной карты.",
+  "head_sha": "891a9e4636234884b2223fe3b21fa5be9f1b7ce6",
+  "pr": 528,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "log": "✔ manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo (9056.061411ms)\n✔ regeneration confirms checkpoint and replacement losses together (10097.071346ms)\n✔ restoring a region checkpoint automatically removes lakes conflicting with the restored paths (2765.631454ms)\n✔ E6 delete restores water but Classic reroll preserves a removed exterior lake (325.402689ms)\n✔ SEA real continuation and checkpoint restore retain identity and require explicit named-water warning (196.054048ms)\n✔ Classic reroll retains a manually changed exterior crossing when the road seam disappears (4559.452859ms)\n✔ Classic reroll protects a moved named point by its current region (14922.859881ms)\n✔ Classic reroll retries access that misses a city crossing the region boundary (1412.085754ms)\n✔ Classic reroll keeps a new named trail entirely outside the replacement (5966.499777ms)\n✔ Classic reroll preserves an edited independent exterior river (419.034978ms)\n✔ Classic reroll retains an edited exterior reach of a river crossing the boundary (10862.485248ms)\n✔ Classic reroll keeps an edited confluence when the old regional connection disappears (12371.262142ms)\n✔ Classic reroll does not restore a removed exterior trail or its named ferry (249.416331ms)\n✔ Classic reroll preserves a new independent exterior lake and its water point (305.011367ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75995.943306"
+    },
+    "browser": {
+      "browser": true,
+      "createdAt": "-2,-3",
+      "lakeHex": "0,0",
+      "oldLakeId": 3,
+      "removedLakeNotRestored": true,
+      "changedLastRegion": true,
+      "undoRedo": true,
+      "prompts": []
+    },
+    "legacy_json_v2": [
+      {
+        "name": "baseline-classic",
+        "key": "0,0",
+        "anchor": {
+          "q": 2,
+          "r": 0
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "name": "manual-edit-map",
+        "key": "0,0",
+        "anchor": {
+          "q": 1,
+          "r": -1
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "name": "legacy-optionals",
+        "key": "0,0",
+        "anchor": {
+          "q": 2,
+          "r": 0
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      }
+    ],
+    "repeated_three_region_reroll": [
+      {
+        "iteration": 1,
+        "biome": "snow_plains",
+        "note": "Заметка A 0",
+        "named": "1,0",
+        "deleted": "2,0",
+        "lastRegionSize": 10,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "iteration": 2,
+        "biome": "open_hills",
+        "note": "Заметка A 1",
+        "named": "1,0",
+        "deleted": "2,0",
+        "lastRegionSize": 7,
+        "undoRedo": true,
+        "json": true
+      }
+    ],
+    "github": [
+      {
+        "id": 46995358352,
+        "name": "Check",
+        "status": "pending",
+        "conclusion": null,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46995358352"
+      },
+      {
+        "id": 46995358245,
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46995358245"
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "a771791698fd3db9c0de0463ef7a0d854c8f4102",
+    "head_sha": "891a9e4636234884b2223fe3b21fa5be9f1b7ce6",
+    "added": 1,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node mapTransactions",
+        "added": 1,
+        "removed": 0,
+        "modified": 1,
+        "scenarios": [
+          "Новое независимое внешнее озеро, именованная точка, заметка, отмена и JSON",
+          "Сценарий E6 дополнен проверкой, что переброс не возвращает осушённое озеро, хотя удаление региона восстанавливает снимок"
+        ],
+        "reuse_or_new_reason": "Создание и осушение проверяют разные направления изменений. Предыдущее покрытие удаления региона расширено без дублирования."
+      }
+    ],
+    "count_source": "По логическим test() и изменениям сценария между двумя SHA."
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-069/reroll-F1/891a9e4/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/891a9e4/README.md",
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "Проверить PR №528 на связанном с рекой внешнем озере и на изменённом внешнем берегу. При воспроизведении потери перенести действительные ручные правки с сохранением речных связей. Затем сверить полный CI и передать F1 на независимую приёмку.",
+    "handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX069-reroll-exterior-lakes-connected-waters.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T23:27:57Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-02T23:32:39Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-02T23:32:44.022Z"
+}

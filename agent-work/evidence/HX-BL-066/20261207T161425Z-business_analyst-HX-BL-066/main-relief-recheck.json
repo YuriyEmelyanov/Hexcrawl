@@ -1,0 +1,128 @@
+{
+  "source_sha": "8947c4ec4c6dfe17f87aa957647e8c520e87d89f",
+  "fixture": "classic-six-regions-seed42.json",
+  "anchor": "-1,4",
+  "build": "Vite production preview",
+  "chromium": "158.0.8127.0",
+  "reports": [
+    {
+      "tested_biome": "mountains",
+      "created_biome": "mountains",
+      "height_class": 3,
+      "regions_before": 6,
+      "regions_after": 7,
+      "river_1_vertices_before": 27,
+      "river_1_vertices_after": 31,
+      "previous_end": "48.497,140",
+      "new_end": "121.244,182",
+      "unchanged_upstream": true,
+      "undo_redo_map_and_rng": true,
+      "page_errors": [],
+      "dialogs": [],
+      "warnings": []
+    },
+    {
+      "tested_biome": "open_plains",
+      "created_biome": "open_plains",
+      "height_class": 1,
+      "regions_before": 6,
+      "regions_after": 7,
+      "river_1_vertices_before": 27,
+      "river_1_vertices_after": 29,
+      "previous_end": "48.497,140",
+      "new_end": "72.746,182",
+      "unchanged_upstream": true,
+      "undo_redo_map_and_rng": true,
+      "page_errors": [],
+      "dialogs": [],
+      "warnings": []
+    }
+  ],
+  "tree_sha": "3bfb45298c855cb4ce54b7b934eb41cbfb2ebf14",
+  "fixture_sha256": "7697d53fa3cb2ec2cea888a71239101f7011646f43935090ae40911a870cbd62",
+  "warning_diagnostic": [
+    {
+      "biomeId": "mountains",
+      "height": 3,
+      "warning": {
+        "level": "warn",
+        "args": [
+          "[generation]",
+          {
+            "kind": "generated",
+            "reason": "region_created",
+            "result": "region",
+            "action": "add",
+            "anchorHex": {
+              "q": -1,
+              "r": 4
+            },
+            "options": {
+              "mode": "classic",
+              "targetSize": "auto",
+              "sizeCategory": "locality",
+              "landType": "auto",
+              "biomeId": "mountains",
+              "coastalPreference": "mainland"
+            },
+            "attempt": 30,
+            "tractAttempt": 0,
+            "stage": "prepare_commit",
+            "seaRecoveryAttempt": 0,
+            "reclaimedSeaKeys": [],
+            "random": {
+              "before": {
+                "generatorVersion": "regions-2026-10-24-rng.1",
+                "rngVersion": "mulberry32-v1",
+                "masterSeed": 42,
+                "streams": {
+                  "geography": 3497367774,
+                  "poi": 2142906155
+                }
+              },
+              "after": {
+                "generatorVersion": "regions-2026-10-24-rng.1",
+                "rngVersion": "mulberry32-v1",
+                "masterSeed": 42,
+                "streams": {
+                  "geography": 4162839441,
+                  "poi": 3910530771
+                }
+              }
+            },
+            "inputOptions": {
+              "sizeCategory": "locality",
+              "landType": "auto",
+              "biome": "mountains",
+              "coastal": "mainland",
+              "mode": "classic"
+            },
+            "targetSize": 7,
+            "rejectionCounts": {
+              "river_height_constraint_failed": 29
+            },
+            "algorithmVersion": "regions-2026-10-24-rng.1",
+            "maxAttempts": 30,
+            "warningCounts": {
+              "Region attempt has no biome satisfying river height constraints": 30
+            }
+          }
+        ]
+      },
+      "count": 1
+    },
+    {
+      "biomeId": "open_plains",
+      "height": 1,
+      "warning": null,
+      "count": 0
+    }
+  ],
+  "screenshot_ref": "agent-work/evidence/HX-BL-066/20261207T161425Z-business_analyst-HX-BL-066/main-mountains-after.jpg",
+  "source_path": "src/regionConstruction.ts#L516-L530",
+  "limitations": [
+    "Same visual terrain-class outcome, not a measurement of river bed slope",
+    "No independently measured divide or valley in the fixture",
+    "Development and release still require the owner decisions in R10"
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "task_id": "HX-BL-064",
+  "stage_id": "MARINE-START",
+  "draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D3.md",
+  "draft_spec_version": "D3",
+  "interview_status": "interview_completed",
+  "interview_completed": true,
+  "round_refs": [
+    "agent-work/interviews/HX-BL-064/MARINE-START/round-001.json",
+    "agent-work/interviews/HX-BL-064/MARINE-START/round-002.json",
+    "agent-work/interviews/HX-BL-064/MARINE-START/round-003.json",
+    "agent-work/interviews/HX-BL-064/MARINE-START/round-004.json"
+  ],
+  "confirmed_decisions": [
+    {
+      "id": "MARINE-SCOPE-01",
+      "source_ref": "agent-work/decisions/owner-2026-11-24-approve-HX064-marine-start.json",
+      "owner_quote": "Согласовываю 064",
+      "interpretation": "Classic в масштабе 5–6 миль, морской старт и два последовательных морских продолжения, включая ход без соседней суши.",
+      "requirement_refs": [
+        "Согласование",
+        "Требования 1–3"
+      ]
+    },
+    {
+      "id": "MARINE-SCOPE-02",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-coastal-sea-scope.json",
+      "interpretation": "Добавить морские кандидаты для продолжения карты.",
+      "requirement_refs": [
+        "D2-R02",
+        "D2-AC01"
+      ]
+    },
+    {
+      "id": "MARINE-SCOPE-03",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-coastal-sea-scope.json",
+      "interpretation": "Гексы глубокого моря показывать темнее, глубина соответствует отсутствию суши рядом.",
+      "requirement_refs": [
+        "D2-R01",
+        "D2-AC01"
+      ]
+    },
+    {
+      "id": "MARINE-SCOPE-04",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-coastal-sea-scope.json",
+      "interpretation": "Морские кандидаты около глубокого моря в текущем выпуске скрыты. Расширение и остальные правила работы с глубоким морем выделены в последующие этапы.",
+      "requirement_refs": [
+        "D2-R02",
+        "D2-AC01",
+        "D2-AC04"
+      ]
+    },
+    {
+      "id": "MARINE-SCOPE-05",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-coastal-sea-scope.json",
+      "interpretation": "Проработать размер области, создание прибрежных островов и их возможное содержимое.",
+      "requirement_refs": [
+        "MARINE-Q03",
+        "MARINE-Q07",
+        "MARINE-Q08"
+      ]
+    }
+  ],
+  "confirmed_draft_invariants": [
+    "Выбранная клетка входит в связанную акваторию, прежние клетки и объекты сохраняются.",
+    "На JSON-повторе и Undo/Redo совпадают карта и координаты точек роста. PNG отображает акваторию. Сухопутный старт и выбор озера сохраняются.",
+    "Остров за проливом и архипелаг — следующие самостоятельные этапы родительской задачи."
+  ],
+  "open_question_ids": [],
+  "owner_answers": [
+    {
+      "question_id": "MARINE-Q03",
+      "topic": "размер моря в «Авто»",
+      "owner_quote": "Q-03 размеры суши разные, чообы были разные пятна биомов. Для моря такого не надо. Чтоб острова поместились, наверное в режиме авто пусть используется самый большой регион. Вручную мастер может выбрать иной. Но все регионы будут называться Море.",
+      "status": "working_direction",
+      "interpretation": "В «Авто» брать существующий максимальный диапазон «Обширный край» (51–60), а не сухопутное распределение размеров. Ручной выбор доступен. Морские регионы отображаются как «Море» при любом размере.",
+      "requirement_refs": [
+        "D3-R01",
+        "D3-AC01"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q04",
+      "topic": "смешанная граница",
+      "owner_quote": "Q04 кандидат с прибрежным морем должен быть.",
+      "status": "resolved",
+      "interpretation": "Один сосед по ребру из прибрежного моря достаточен, включая совместное соседство с глубиной. Только глубокие морские соседи кандидата не дают.",
+      "requirement_refs": [
+        "D3-R02",
+        "D3-AC02"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q07",
+      "topic": "подход к островам",
+      "owner_quote": "Q-07 предлагаю также как озера на суше. Нужно подумать над биомами, реками и точками интереса на островах. В целом, точки интереса создавать как обычно рэндомно. Надо прдумать как соединять тропами, озерами.",
+      "status": "partial_resolved",
+      "interpretation": "Острова автоматически создаются в прибрежном море по аналогии с генерацией озёр на суше. Вероятность, гарантия появления и правило внешнего края остаются открыты.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "topic": "содержимое острова",
+      "owner_quote": "Нужно подумать над биомами, реками и точками интереса на островах. В целом, точки интереса создавать как обычно рэндомно. Надо прдумать как соединять тропами, озерами.",
+      "status": "partial_resolved",
+      "interpretation": "Обычные случайные POI Classic. Биомы, озёра, реки и правила соединения путями требуют уточнения. Ручные инструменты сохраняются.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q09",
+      "topic": "границы первого этапа и остров на краю",
+      "owner_quote": "Q09 ок. Только не все гексы будут глубокими. Гексы у островов не глубокие, и если остров на краю, то можно и морем можно продолжить и даже сушей - продолжение крайнего острова.",
+      "status": "resolved",
+      "interpretation": "Начинаем с карты с берегом, также островным. Море с общей стороной с островом мелкое. Внешняя свободная клетка может продолжать остров сушей, прибрежная вода даёт морское продолжение. Отдельный старт на пустой карте и рост только от глубины отложены.",
+      "requirement_refs": [
+        "D3-R02",
+        "D3-R03",
+        "D3-AC02"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json"
+    },
+    {
+      "question_id": "MARINE-Q07",
+      "status": "resolved",
+      "selected_option": "A",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Остров необязателен",
+      "interpretation": "Морской ход может законно создать только море даже при наличии места под остров. Отсутствие острова не создаёт ошибку и само по себе не вызывает новый бросок.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q11",
+      "status": "resolved",
+      "selected_option": "A",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Содержимое островов",
+      "interpretation": "К сформированному острову применяются действующие правила Classic для биомов, случайных POI, озёр, рек и сухопутных путей. Пролив не превращается в сушу ради соединения объектов.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "status": "resolved",
+      "owner_quote": "Море и острава. Остров необязателен в море. К островам применять обычные правила классик.",
+      "topic": "Случайные POI и связанные механики",
+      "interpretation": "Частичный ответ о случайных POI дополнен общим правилом Classic. Отдельных таблиц островного наполнения нет.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q01",
+      "owner_quote": "Море Q01. Клик на морском гексе запускает морской рост. Там вариантов нет.\nКлик по гексу кандидату не касающемуся берега запускает морской ромт",
+      "interpretation": "На карте с берегом клик по свободному прибрежному морскому кандидату без общей стороны с существующей сушей запускает морской рост. Клик по кандидату с общей стороной с берегом по штатным правилам запускает сухопутный рост. У одного гекса-кандидата одно действие.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q05",
+      "owner_quote": "Море Q05. См ответ выше. С моря мы пока не начинаем.",
+      "interpretation": "При открытии карты действия кандидатов вновь определяет её география. Морское продолжение доступно из готовой карты с берегом.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q06",
+      "owner_quote": "Море Q06. Точки интереса только в прибрежной воде. Как обычно. В глубоком море нет точек интереса.",
+      "interpretation": "Использовать обычные правила генерации водных точек Classic на прибрежных морских гексах. Глубокие морские гексы пусты в новом результате генерации. Для островной суши действуют отдельные обычные правила Classic.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q10",
+      "owner_quote": "Море Q10 может.",
+      "interpretation": "Новый остров может образоваться на внешней кромке созданной карты. На построенных гексах он отделён от другой суши морем. От края острова доступно обычное сухопутное продолжение.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    }
+  ],
+  "decisions": [
+    {
+      "question_id": "MARINE-Q03",
+      "status": "working_direction",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "В «Авто» брать существующий максимальный диапазон «Обширный край» (51–60), а не сухопутное распределение размеров. Ручной выбор доступен. Морские регионы отображаются как «Море» при любом размере.",
+      "requirement_refs": [
+        "D3-R01",
+        "D3-AC01"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q04",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "Один сосед по ребру из прибрежного моря достаточен, включая совместное соседство с глубиной. Только глубокие морские соседи кандидата не дают.",
+      "requirement_refs": [
+        "D3-R02",
+        "D3-AC02"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q07",
+      "status": "partial_resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "Острова автоматически создаются в прибрежном море по аналогии с генерацией озёр на суше. Вероятность, гарантия появления и правило внешнего края остаются открыты.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "status": "partial_resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "Обычные случайные POI Classic. Биомы, озёра, реки и правила соединения путями требуют уточнения. Ручные инструменты сохраняются.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q09",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-01-HX064-marine-R02-answers.json",
+      "interpretation": "Начинаем с карты с берегом, также островным. Море с общей стороной с островом мелкое. Внешняя свободная клетка может продолжать остров сушей, прибрежная вода даёт морское продолжение. Отдельный старт на пустой карте и рост только от глубины отложены.",
+      "requirement_refs": [
+        "D3-R02",
+        "D3-R03",
+        "D3-AC02"
+      ]
+    },
+    {
+      "question_id": "MARINE-Q07",
+      "status": "resolved",
+      "selected_option": "A",
+      "interpretation": "Морской ход может законно создать только море даже при наличии места под остров. Отсутствие острова не создаёт ошибку и само по себе не вызывает новый бросок.",
+      "requirement_refs": [
+        "D3-R03",
+        "D3-AC03"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q11",
+      "status": "resolved",
+      "selected_option": "A",
+      "interpretation": "К сформированному острову применяются действующие правила Classic для биомов, случайных POI, озёр, рек и сухопутных путей. Пролив не превращается в сушу ради соединения объектов.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    },
+    {
+      "question_id": "MARINE-Q08",
+      "status": "resolved",
+      "interpretation": "Частичный ответ о случайных POI дополнен общим правилом Classic. Отдельных таблиц островного наполнения нет.",
+      "requirement_refs": [
+        "D3-R04",
+        "D3-AC04"
+      ],
+      "source_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json"
+    }
+  ],
+  "ui_preview_pending": true,
+  "ui_preview_owner": "programmer",
+  "ready_for_development": true,
+  "next_role": "programmer",
+  "next_role_after_answers": "business_analyst",
+  "next_step": "Реализовать прибрежный рост Classic по F1. Первый проход на береговой карте seed 42 — морской клик (2,3) и сухопутный клик (4,1), затем острова, водные POI и сохранение.",
+  "updated_at": "2026-12-03T05:36:32.494Z",
+  "ui_preview_status": "presented_proposal",
+  "ui_preview": {
+    "version": "D1.1-ui",
+    "preview_ref": "agent-work/evidence/HX-BL-064/marine-start/ui-preview-D1-1/preview.json",
+    "artifact_commit_sha": "16f773e18b98e3101c48a423ac1791920eb4b6ca",
+    "desktop_ref": "agent-work/evidence/HX-BL-064/marine-start/ui-preview-D1-1/desktop.jpg",
+    "narrow_ref": "agent-work/evidence/HX-BL-064/marine-start/ui-preview-D1-1/narrow.jpg",
+    "presentation_channel": "current_team_chat",
+    "presented_at": "2026-11-26T05:06:13.797Z",
+    "prototype": true,
+    "owner_design_response_required": false,
+    "selected_option": null,
+    "app_sha": "6a1bebc61fbb401c5491bea98c6471486a7bbc47"
+  },
+  "ui_preview_handoff_ref": "agent-work/handoffs/2026-11-26T0800-analyst-HX064-marine-ui-interviewer.json",
+  "current_round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-004.json",
+  "conditional_question_ids": [],
+  "map_preview": {
+    "version": "D3",
+    "ref": "agent-work/evidence/HX-BL-064/coastal-sea-D3/map-proposal.png",
+    "kind": "proposal",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38"
+  },
+  "ui_preview_pending_scope": "Способ выбора между морским и сухопутным действием в общей панели. Схема D3 покрывает границу карты.",
+  "deferred_question_ids": [
+    "MARINE-Q02"
+  ],
+  "draft_spec_blob_sha": "9ef9f7e44d1db03ae6ee6a4df4c33d80519e6036",
+  "current_draft_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-D4.md",
+  "latest_owner_decision_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F1.md",
+  "final_spec_version": "F1"
+}

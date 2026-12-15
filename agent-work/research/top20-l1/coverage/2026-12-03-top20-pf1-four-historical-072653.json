@@ -1,0 +1,765 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-pf1-four-historical-072653",
+  "checked_at": "2026-12-03T07:47:09Z",
+  "status": "complete_bounded_review_with_partial_implementation",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "source_release": "Pathfinder RPG 1e Ultimate Campaign (Paizo, 2013), Exploration, официальный Legacy PRD",
+  "source_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+  "prereq": {
+    "game_matrix_blob_sha": "b2acec794200a7b145a0c4275f79635a648a9da7",
+    "common_rules_blob_sha": "d53284a51d6fb726238f029909856ac18a652560",
+    "game_bindings_blob_sha": "f4bb0500fff9b67585d72222253b929ba4e23422"
+  },
+  "tests": {
+    "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "kind": "published code and isolated component runtime",
+    "node": "v24.22.3",
+    "files_verified_by_git_hash_object": {
+      "src/manualRoads.ts": "f9e405a66ecef935c74075d41d34e26d9c96c320",
+      "src/riverCrossings.ts": "fee2868b008fa989fe17858b557e4b545e0250ca",
+      "src/manualWater.ts": "40ff56988bad6c7e9a5e94551e1d8ce197f699e0",
+      "src/seaIdentity.ts": "4e65f346cfcd741e2256c514296e9af2d749ef57",
+      "src/manualPois.ts": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "src/tags/engine.ts": "8d2a207bfddb24c41e8e7d6dafc315ddf9684838",
+      "src/poiDiscovery.ts": "071a33c496a0064f2c587a8557e27b91ec32343e",
+      "test/manualRoads.test.mjs": "68866a0c051e7b197d1b5c5a94ff58c3134a2a92",
+      "test/manualWater.test.mjs": "033ee828e8cd11320a5c3f7dfa8fac07008f4724",
+      "test/riverCrossings.test.mjs": "f46ed4e19d439e0b381d666be967daa5da6d548b"
+    },
+    "existing_tests": {
+      "command": "node --test test/manualRoads.test.mjs test/manualWater.test.mjs test/riverCrossings.test.mjs",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    "additional_direct_runtime_assertions": {
+      "passed": 6,
+      "scope": "POI address keys, dangling names, default village visibility and submerged ruin discovery."
+    },
+    "full_browser_workflow_executed": false
+  },
+  "ops": [
+    {
+      "operation_id": "PF1-UC-005-L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Hex Terrain Types, PRD строки 251–255",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "Гекс получает основной тип по преобладающему покрытию. Граница и местная неоднородность не обязаны совпадать с его краями.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-005-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось."
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-005-L1",
+        "common_rule_ids": [
+          "map.terrain_zones"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "map.terrain_zones",
+            "criterion_ids": [
+              "S01-C05",
+              "S01-C04",
+              "S01-C02"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "model": {
+        "game_unit_id": "PF1",
+        "operation_id": "PF1-UC-005-L1",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PF1.json#PF1-UC-005-L1",
+        "related_common_criterion_ids": [
+          "S01-C02",
+          "S01-C04",
+          "S01-C05"
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Hex Terrain Types — primary terrain; Water, PRD строки 251–255)",
+        "normative_kind": "optional_subsystem; clause applicability limited to selected source procedure",
+        "applicability": "PF1 Ultimate Campaign regional map preparation; ordinary Classic is not silently replaced",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер описывает неоднородную территорию.",
+        "inputs_and_units": {
+          "primary": "forest",
+          "additional": "river; localclearing",
+          "source_parameters": {
+            "primary_terrain": "predominant_not_exclusive"
+          }
+        },
+        "product_operation": "Сохранить основной тип и локальные детали без сведения всей территории к однородной заливке.",
+        "expected_output": "Основнойforest не удаляет реку и локальную поляну.",
+        "constraints_and_exceptions": [
+          "Не выводить из travel-категории запрет локальной географии.",
+          "Новый алгоритм доминирующего биома в051 не утверждается этим исследованием."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-005-L1-AC01",
+            "given": "Гексforest с рекой и поляной.",
+            "when": "Сохранить/открыть.",
+            "expected": "forest, река и поляна остаются."
+          },
+          {
+            "id": "PF1-UC-005-L1-AC02",
+            "given": "Основной типterrain известен, доли не измерены.",
+            "when": "Показать источник профиля.",
+            "expected": "Точные площади/порог преобладания не выдуманы."
+          }
+        ],
+        "source_vs_product_interpretation": "Источник задаёт игровую процедуру/совет. Сохранение, границы входов и защита существующей карты — исследовательская продуктовая интерпретация, не авторское требование к ПО или готовая спецификация.",
+        "canonical_rule_refs": [
+          "map.terrain_zones"
+        ],
+        "unresolved_parameters": []
+      },
+      "disposition": "keep_L1",
+      "requirement_readiness": "source_verified_operation_ready_for_model_review",
+      "implementation": {
+        "status": "partial",
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "previous_evidence": {
+          "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
+          "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
+          "finding": "Биом участка отредактирован в лес, река и поселение сохранились одновременно после JSON. Ручная граница подтипов внутри исходного гекса не проверялась."
+        },
+        "conclusion": "Подтверждены раздельные региональный лес, локальная замена биома на уровне ячейки и река. В проверенной схеме нет отдельной геометрии поляны внутри той же адресной ячейки, которую можно сохранить одновременно с её преобладающим видом. Правило не требует вычислять доли.",
+        "evidence": [
+          "src/App.tsx:16179",
+          "src/App.tsx:16654",
+          "src/App.tsx:17666",
+          "src/App.tsx:20123"
+        ],
+        "validated": "Перезапись локального биома копирует текущее состояние и меняет только один ключ. Статический путь импорта и экспорта раздельный для локальной местности и рек. Исторический браузерный проход подтверждал лес и реку на прежнем SHA.",
+        "gap": "Подготовить гекс с основным лесом, отдельной рекой и адресуемой поляной внутри гекса, затем открыть JSON и проверить все три. Требуется решение о масштабе и представлении поляны до принятия продуктовой задачи."
+      }
+    },
+    {
+      "operation_id": "PF1-UC-009-L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Hex Terrain Types — Feature (Desert…Water), PRD строки 257–344",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "Feature уточняется мастером по образцам местности, например курган, затопленные руины или мост. В разделе подготовленных встреч ведущий заранее выбирает гекс события. Постоянное место можно нанести заранее.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-009-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось.",
+        "terrain_cell_locators": [
+          {
+            "terrain": "desert",
+            "category": "feature",
+            "locator": "Hex Terrain Types > desert > feature; HTML 263",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "forest",
+            "category": "feature",
+            "locator": "Hex Terrain Types > forest > feature; HTML 273",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "hill",
+            "category": "feature",
+            "locator": "Hex Terrain Types > hill > feature; HTML 283",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "marsh",
+            "category": "feature",
+            "locator": "Hex Terrain Types > marsh > feature; HTML 294",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "mountain",
+            "category": "feature",
+            "locator": "Hex Terrain Types > mountain > feature; HTML 306",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "plain",
+            "category": "feature",
+            "locator": "Hex Terrain Types > plain > feature; HTML 318",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "settlement",
+            "category": "feature",
+            "locator": "Hex Terrain Types > settlement > feature; HTML 328",
+            "disposition": "keep_L1"
+          },
+          {
+            "terrain": "water",
+            "category": "feature",
+            "locator": "Hex Terrain Types > water > feature; HTML 339",
+            "disposition": "keep_L1"
+          }
+        ],
+        "supporting_locators": [
+          "Planned Encounters, PRD строки 245–250 (выбрать адрес стационарного места; способы обнаружения за столом)"
+        ]
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-009-L1",
+        "common_rule_ids": [
+          "content.landmarks",
+          "content.place_description"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "content.landmarks",
+            "criterion_ids": [
+              "S01-C04",
+              "S01-C02",
+              "S01-C05"
+            ]
+          },
+          {
+            "rule_id": "content.place_description",
+            "criterion_ids": [
+              "S05-C01"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "model": {
+        "game_unit_id": "PF1",
+        "operation_id": "PF1-UC-009-L1",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PF1.json#PF1-UC-009-L1",
+        "related_common_criterion_ids": [
+          "S01-C02",
+          "S01-C04",
+          "S01-C05",
+          "S05-C01"
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Hex Terrain Types — Feature (Desert…Water), PRD строки 257–344)",
+        "normative_kind": "optional_subsystem_examples_and_guidance",
+        "applicability": "Pathfinder 1e Ultimate Campaign Exploration only; selected terrain/element context",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер уточняет feature-элемент.",
+        "inputs_and_units": {
+          "category": "feature",
+          "terrain_variants": [
+            {
+              "id": "PF1-TE-desert-feature",
+              "terrain": "desert",
+              "category": "feature",
+              "locator": "Hex Terrain Types > desert > feature; HTML 263",
+              "example": "меса",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Not every feature is a far-visible landmark"
+            },
+            {
+              "id": "PF1-TE-forest-feature",
+              "terrain": "forest",
+              "category": "feature",
+              "locator": "Hex Terrain Types > forest > feature; HTML 273",
+              "example": "старовозрастная роща",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Not every feature is a far-visible landmark"
+            },
+            {
+              "id": "PF1-TE-hill-feature",
+              "terrain": "hill",
+              "category": "feature",
+              "locator": "Hex Terrain Types > hill > feature; HTML 283",
+              "example": "курган",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Not every feature is a far-visible landmark"
+            },
+            {
+              "id": "PF1-TE-marsh-feature",
+              "terrain": "marsh",
+              "category": "feature",
+              "locator": "Hex Terrain Types > marsh > feature; HTML 294",
+              "example": "затонувшие руины",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Not every feature is a far-visible landmark"
+            },
+            {
+              "id": "PF1-TE-mountain-feature",
+              "terrain": "mountain",
+              "category": "feature",
+              "locator": "Hex Terrain Types > mountain > feature; HTML 306",
+              "example": "фигурная вершина",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Not every feature is a far-visible landmark"
+            },
+            {
+              "id": "PF1-TE-plain-feature",
+              "terrain": "plain",
+              "category": "feature",
+              "locator": "Hex Terrain Types > plain > feature; HTML 318",
+              "example": "старые окопы",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Not every feature is a far-visible landmark"
+            },
+            {
+              "id": "PF1-TE-settlement-feature",
+              "terrain": "settlement",
+              "category": "feature",
+              "locator": "Hex Terrain Types > settlement > feature; HTML 328",
+              "example": "историческое поселение",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Not every feature is a far-visible landmark"
+            },
+            {
+              "id": "PF1-TE-water-feature",
+              "terrain": "water",
+              "category": "feature",
+              "locator": "Hex Terrain Types > water > feature; HTML 339",
+              "example": "мост",
+              "normative_kind": "illustrative_choice_not_weighted_random_table",
+              "interpretation_note": "Not every feature is a far-visible landmark"
+            }
+          ],
+          "selection": "GM choice; source provides examples, no probability among examples",
+          "source_parameters": {
+            "category": "feature",
+            "terrain_variants": [
+              {
+                "id": "PF1-TE-desert-feature",
+                "terrain": "desert",
+                "category": "feature",
+                "locator": "Hex Terrain Types > desert > feature; HTML 263",
+                "example": "меса",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Not every feature is a far-visible landmark"
+              },
+              {
+                "id": "PF1-TE-forest-feature",
+                "terrain": "forest",
+                "category": "feature",
+                "locator": "Hex Terrain Types > forest > feature; HTML 273",
+                "example": "старовозрастная роща",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Not every feature is a far-visible landmark"
+              },
+              {
+                "id": "PF1-TE-hill-feature",
+                "terrain": "hill",
+                "category": "feature",
+                "locator": "Hex Terrain Types > hill > feature; HTML 283",
+                "example": "курган",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Not every feature is a far-visible landmark"
+              },
+              {
+                "id": "PF1-TE-marsh-feature",
+                "terrain": "marsh",
+                "category": "feature",
+                "locator": "Hex Terrain Types > marsh > feature; HTML 294",
+                "example": "затонувшие руины",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Not every feature is a far-visible landmark"
+              },
+              {
+                "id": "PF1-TE-mountain-feature",
+                "terrain": "mountain",
+                "category": "feature",
+                "locator": "Hex Terrain Types > mountain > feature; HTML 306",
+                "example": "фигурная вершина",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Not every feature is a far-visible landmark"
+              },
+              {
+                "id": "PF1-TE-plain-feature",
+                "terrain": "plain",
+                "category": "feature",
+                "locator": "Hex Terrain Types > plain > feature; HTML 318",
+                "example": "старые окопы",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Not every feature is a far-visible landmark"
+              },
+              {
+                "id": "PF1-TE-settlement-feature",
+                "terrain": "settlement",
+                "category": "feature",
+                "locator": "Hex Terrain Types > settlement > feature; HTML 328",
+                "example": "историческое поселение",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Not every feature is a far-visible landmark"
+              },
+              {
+                "id": "PF1-TE-water-feature",
+                "terrain": "water",
+                "category": "feature",
+                "locator": "Hex Terrain Types > water > feature; HTML 339",
+                "example": "мост",
+                "normative_kind": "illustrative_choice_not_weighted_random_table",
+                "interpretation_note": "Not every feature is a far-visible landmark"
+              }
+            ],
+            "selection": "GM choice; source provides examples, no probability among examples"
+          }
+        },
+        "product_operation": "Разместить выбранную конкретную особенность в гексе, сохранив местность и положение; статус ориентира задавать только подходящему объекту, без вычисления линии видимости.",
+        "expected_output": "Гекс имеет конкретную особенность; ориентир не назначается автоматически всем feature.",
+        "constraints_and_exceptions": [
+          "Старовозрастная роща не обязана быть видна из соседнего гекса.",
+          "Дальность видимости и обнаружение требуют самостоятельных правил; рельеф/лес не перезаписываются."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-009-L1-AC01",
+            "given": "desert; feature; мастер выбрал «меса».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип desert сохранён; показано «меса»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC02",
+            "given": "forest; feature; мастер выбрал «старовозрастная роща».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип forest сохранён; показано «старовозрастная роща»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC03",
+            "given": "hill; feature; мастер выбрал «курган».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип hill сохранён; показано «курган»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC04",
+            "given": "marsh; feature; мастер выбрал «затонувшие руины».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип marsh сохранён; показано «затонувшие руины»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC05",
+            "given": "mountain; feature; мастер выбрал «фигурная вершина».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип mountain сохранён; показано «фигурная вершина»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC06",
+            "given": "plain; feature; мастер выбрал «старые окопы».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип plain сохранён; показано «старые окопы»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC07",
+            "given": "settlement; feature; мастер выбрал «историческое поселение».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип settlement сохранён; показано «историческое поселение»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC08",
+            "given": "water; feature; мастер выбрал «мост».",
+            "when": "Добавить элемент и открыть запись гекса.",
+            "expected": "Тип water сохранён; показано «мост»; численные эффекты не применены."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC09",
+            "given": "Исходное описание мастера уже изменено.",
+            "when": "Сохранить/повторно открыть выбранное описание.",
+            "expected": "Отредактированный текст и исходный тип сохранены; новый случайный пример их не заменил."
+          },
+          {
+            "id": "PF1-UC-009-L1-AC10",
+            "given": "Мастер подготовил постоянное логово в (3,0) и отдельную временную встречу на дороге.",
+            "when": "Выбрать (3,0) для логова и сохранить карту.",
+            "expected": "Логово восстановлено в (3,0). Временная встреча не создаёт постоянный POI и не запускается при открытии файла."
+          }
+        ],
+        "source_vs_product_interpretation": "Source defines tabletop examples/effects. Choosing, displaying, preserving edited content and these software acceptance examples are researcher translation for strategist/analyst, not an approved specification or implementation.",
+        "canonical_rule_refs": [
+          "content.place_description",
+          "content.landmarks"
+        ],
+        "unresolved_parameters": []
+      },
+      "disposition": "keep_L1",
+      "requirement_readiness": "source_verified_operation_ready_for_model_review",
+      "implementation": {
+        "status": "partial",
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "previous_evidence": {
+          "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
+          "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
+          "finding": "Импортирован и сохранён тип ruins в (1,0); операция перемещения имеющегося POI и его тип проверены на тестах. Табличный каталог Feature и автоклассификация Landmark не проверялись."
+        },
+        "conclusion": "Подтверждены адресные POI, вид, имя с двумя языками и отдельные виды для водных объектов; существует типизированный мост на пересечении. Профиль PF1 Feature и точная типизация всех восьми примеров не подтверждены.",
+        "evidence": [
+          "src/manualPois.ts:40",
+          "src/manualPois.ts:52",
+          "src/App.tsx:16191",
+          "src/App.tsx:207",
+          "src/App.tsx:17669",
+          "src/manualRoads.ts:65"
+        ],
+        "validated": "Исполнены проверки независимых ключей деревни, руин и водного объекта и отказа имени с висячей ссылкой. Мост проверен ядром. В исходнике сохранены все 10 известных ожидаемых результатов.",
+        "gap": "Проверить восемь вариантов в основном интерфейсе по исходным критериям. В частности, подтвердить, что затопленные руины в болоте имеют отдельный адресуемый тип при нужном сочетании воды и рельефа и отсутствует автоматическое добавление встречи."
+      }
+    },
+    {
+      "operation_id": "PF1-UC-014-L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Settlement — ordinary and concealed, PRD строки 325–333",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "Поселение обычно лежит на другом типе местности. В скрытом поселении преобладающий вид может совпадать с соседним гексом. Дорожное сокращение времени относится к движению.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-014-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось."
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-014-L1",
+        "common_rule_ids": [
+          "content.place_description",
+          "map.terrain_zones"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "content.place_description",
+            "criterion_ids": [
+              "S05-C01"
+            ]
+          },
+          {
+            "rule_id": "map.terrain_zones",
+            "criterion_ids": [
+              "S01-C05",
+              "S01-C04",
+              "S01-C02"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "model": {
+        "game_unit_id": "PF1",
+        "operation_id": "PF1-UC-014-L1",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PF1.json#PF1-UC-014-L1",
+        "related_common_criterion_ids": [
+          "S01-C02",
+          "S01-C04",
+          "S01-C05",
+          "S05-C01"
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Settlement — ordinary and concealed, PRD строки 325–333)",
+        "normative_kind": "optional_subsystem_examples_and_guidance",
+        "applicability": "Pathfinder 1e Ultimate Campaign Exploration only; selected terrain/element context",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер размещает settlement-гекс.",
+        "inputs_and_units": {
+          "settlement_examples": [
+            "village",
+            "military_camp"
+          ],
+          "underlying_terrain": "GM supplied",
+          "source_parameters": {
+            "settlement_examples": [
+              "village",
+              "military_camp"
+            ],
+            "underlying_terrain": "GM supplied"
+          }
+        },
+        "product_operation": "Записать поселение и отдельный тип местности, на котором оно расположено.",
+        "expected_output": "Поселение не стирает сведения о лесной/болотной/иной основе.",
+        "constraints_and_exceptions": [
+          "Settlement — категория карты, не доказательство конкретного диаметра застройки.",
+          "Размеры town из продукта источником не подтверждены."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-014-L1-AC01",
+            "given": "Поселение в лесу.",
+            "when": "Сохранить карточку.",
+            "expected": "Есть поселение и лесная основа."
+          },
+          {
+            "id": "PF1-UC-014-L1-AC02",
+            "given": "Скрытое поселение выглядит как соседний лес; вход скрыт.",
+            "when": "Сохранить описание и доступ.",
+            "expected": "Лесный облик и скрытый вход не заменены открытым видимым городом."
+          }
+        ],
+        "source_vs_product_interpretation": "Source defines tabletop examples/effects. Choosing, displaying, preserving edited content and these software acceptance examples are researcher translation for strategist/analyst, not an approved specification or implementation.",
+        "canonical_rule_refs": [
+          "map.terrain_zones",
+          "content.place_description"
+        ],
+        "unresolved_parameters": []
+      },
+      "disposition": "keep_L1",
+      "requirement_readiness": "source_verified_operation_ready_for_model_review",
+      "implementation": {
+        "status": "partial",
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "previous_evidence": {
+          "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
+          "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
+          "finding": "Биом (2,0) изменён на лес. Имеющаяся деревня осталась в том же гексе вместе с биомом после JSON. Специфичный профиль Settlement и скрытое поселение не проверялись."
+        },
+        "conclusion": "Поселение и подстилающий лес представлены отдельно. Режим секретного места доступен на адресе POI в Classic, а по умолчанию деревня видима при прохождении на обеих границах случайного диапазона. Отдельная модель входа скрытого поселения на проверенном пути не подтверждена.",
+        "evidence": [
+          "src/manualPois.ts:40",
+          "src/poiDiscovery.ts:7",
+          "src/App.tsx:18138",
+          "src/App.tsx:17668"
+        ],
+        "validated": "Адрес центральной деревни и прямое поведение discoveryForRoll для village при 0 и 99 исполнены. Хранение лесной основы и деревни подтверждалось старым браузерным воспроизведением.",
+        "gap": "На фиксированном лесном гексе задать деревню и отдельный скрытый вход, затем проверить, что после повторного открытия исходный лес, поселение и состояние адреса входа различимы."
+      }
+    },
+    {
+      "operation_id": "PF1-UC-015-L1",
+      "source": {
+        "edition": "Pathfinder Roleplaying Game (первая редакция), Ultimate Campaign, Paizo, 2013, гл. 3 Exploration; официальный Legacy PRD на Archives of Nethys",
+        "locator": "Water — base terrain and feature, PRD строки 336–339",
+        "source_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "recorded_facts": "В водном гексе вода преобладает; берег следует типу смежной местности. Готовый мост — один из примеров Feature. Наличие лодки относится к движению.",
+        "access_level": "public_publisher_prd_republication",
+        "verification": "primary_text_rechecked",
+        "primary_url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+        "author_project_key": "paizo/pathfinder1/ultimate-campaign-2013",
+        "prior_scope_audit_ref": "agent-work/research/requirements/PF1-scope-audit.json#PF1-UC-015-L1",
+        "printed_pagination": "Точное соответствие строк страницам печатного оригинала не устанавливалось."
+      },
+      "canonical": {
+        "binding_id": "PF1-UC-015-L1",
+        "common_rule_ids": [
+          "map.routes_and_barriers",
+          "map.terrain_zones"
+        ],
+        "candidate_binding": false,
+        "binding_lookup_ref": "agent-work/rules/game-bindings.json",
+        "binding_registry_blob": "f4bb0500fff9b67585d72222253b929ba4e23422",
+        "binding_status": "exact_existing_binding",
+        "model_links": [
+          {
+            "rule_id": "map.routes_and_barriers",
+            "criterion_ids": [
+              "S01-C04",
+              "S01-C05",
+              "S01-C02"
+            ]
+          },
+          {
+            "rule_id": "map.terrain_zones",
+            "criterion_ids": [
+              "S01-C05",
+              "S01-C04",
+              "S01-C02"
+            ]
+          }
+        ],
+        "criterion_ids_related_only": []
+      },
+      "model": {
+        "game_unit_id": "PF1",
+        "operation_id": "PF1-UC-015-L1",
+        "operation_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/L1-PR509-functional-review/data/PF1.json#PF1-UC-015-L1",
+        "related_common_criterion_ids": [
+          "S01-C02",
+          "S01-C04",
+          "S01-C05"
+        ]
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html (Water — base terrain and feature, PRD строки 336–339)",
+        "normative_kind": "optional_subsystem_examples_and_guidance",
+        "applicability": "Pathfinder 1e Ultimate Campaign Exploration only; selected terrain/element context",
+        "layer": "L1",
+        "trigger_or_user_action": "Мастер описывает водный гекс и берег/мост.",
+        "inputs_and_units": {
+          "water_kinds": [
+            "river",
+            "lake",
+            "ocean"
+          ],
+          "shore_terrain": "adjacent type",
+          "bridge": "selected feature only",
+          "source_parameters": {
+            "water_kinds": [
+              "river",
+              "lake",
+              "ocean"
+            ],
+            "shore_terrain": "adjacent type",
+            "bridge": "selected feature only"
+          }
+        },
+        "product_operation": "Отметить преобладающую воду, тип прилегающего берега и выбранный проход, если он есть.",
+        "expected_output": "Вода не стирает тип берега; мост записан как отдельное свойство прохода.",
+        "constraints_and_exceptions": [
+          "Описанная проходимость не задаёт ширину воды или координаты моста.",
+          "Источник PF1 не определяет продуктовую привязку рек к рёбрам; действует отдельно решение GEO2."
+        ],
+        "acceptance_cases": [
+          {
+            "id": "PF1-UC-015-L1-AC01",
+            "given": "Озеро примыкает к лесу.",
+            "when": "Задать берег.",
+            "expected": "Вода остаётся основной; берег лесной."
+          },
+          {
+            "id": "PF1-UC-015-L1-AC02",
+            "given": "water+feature, мастер выбирает мост.",
+            "when": "Сохранить проход.",
+            "expected": "Указан мост; source не требует моста в каждом водном гексе."
+          }
+        ],
+        "source_vs_product_interpretation": "Source defines tabletop examples/effects. Choosing, displaying, preserving edited content and these software acceptance examples are researcher translation for strategist/analyst, not an approved specification or implementation.",
+        "canonical_rule_refs": [
+          "map.terrain_zones",
+          "map.routes_and_barriers"
+        ],
+        "unresolved_parameters": []
+      },
+      "disposition": "keep_L1",
+      "requirement_readiness": "source_verified_operation_ready_for_model_review",
+      "implementation": {
+        "status": "partial",
+        "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+        "previous_evidence": {
+          "sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
+          "ref": "agent-work/research/runs/2026-11-27-top20-l1-pf1-corpus-1330.json#verification",
+          "finding": "Река и тропа вместе пережили JSON. Отдельный штатный тест подтвердил сохранение типизированной переправы. Наследование соседнего типа для берега в профиле Pathfinder не проверялось."
+        },
+        "conclusion": "Подтверждены водное тело и смежный сухопутный регион, а на пересечении дороги и реки — самостоятельный тип моста. Поле водной геометрии хранит вид воды и ID озера. Отдельная запись типа берега водного гекса и автоматическое наследование леса не найдены в проверенной схеме.",
+        "evidence": [
+          "src/manualWater.ts:4",
+          "src/manualWater.ts:118",
+          "src/manualRoads.ts:5",
+          "src/manualRoads.ts:65",
+          "src/manualRoads.ts:106",
+          "src/App.tsx:17670"
+        ],
+        "validated": "18 штатных тестов ядра включают идентичность водных тел, пересечения, мост и отказ негодного перехода. Исторический браузерный тест моста сохранён отдельно.",
+        "gap": "Создать лесной сосед водного гекса, привязать лесной берег и выбранный мост, проверить раздельные параметры после повторного открытия. Переход через озеро не вытекает из проверенной поддержки моста над речным ребром."
+      }
+    }
+  ],
+  "limits": "Проверены компоненты на актуальном main. Для четырёх операций сохранены 16 сценариев ожидаемой приёмки, выполнен ограниченный запуск ядра и статическая сверка. Полная интерактивная приёмка строго по PF1 открыта."
+}

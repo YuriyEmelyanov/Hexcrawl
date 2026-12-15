@@ -1,0 +1,30 @@
+{
+  "pr": 542,
+  "head_sha": "7a26a12d0bc6e4c007e141f686825b3ca36b194a",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "head_tree_sha": "0df42cdd1e781b9916be987625f742c4aba7f39b",
+  "findings": [
+    {
+      "id": "LEGEND-AC02-title",
+      "actual": "390px guest with only mountain hex 0,0 visible and map rotated. One-entry right legend is 94px wide in SVG, title measures 160.108px starting at x12. PNG 364x160 clips the title. A two-hex ford map also clips the title in a 115px bottom panel.",
+      "expected": "Measure title width and reserve both horizontal paddings on both layout candidates before comparing final integer raster areas.",
+      "evidence": "agent-work/evidence/HX-BL-063/20261206T171403Z-reviewer-HX-BL-063/narrow-ru.png"
+    },
+    {
+      "id": "LEGEND-AC05-stroke",
+      "actual": "Guest sees a single solid ford trail segment opacity .42 with no dashes. Legend Trail sample is fully opaque with 4.04145 4.04145 dashes.",
+      "expected": "Samples match drawn stroke, including solid and faded kinds. If normal and ford variants coexist, show each actually rendered stroke style once, omitting absent variants.",
+      "evidence": "agent-work/evidence/HX-BL-063/20261206T171403Z-reviewer-HX-BL-063/solid-ford.png"
+    }
+  ],
+  "method": "Independent fresh-context reviewer on exact checkout. Browser editor normal import/PNG, guest room with real master visibility and download buttons at 390px.",
+  "passed": [
+    "Classic editor PNG in RU/EN, rotation, unchanged JSON",
+    "Guest empty projection button disabled and failed image retry recovers identically",
+    "Manually hidden biome, POI and route absent from artwork and legend",
+    "Hidden neighbor does not tint the visible edge"
+  ],
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47673075475",
+  "required_jobs": "check, browser and world-random passed",
+  "spec_ref": "agent-work/specs/HX-BL-063-map-export-legend-F1.md"
+}

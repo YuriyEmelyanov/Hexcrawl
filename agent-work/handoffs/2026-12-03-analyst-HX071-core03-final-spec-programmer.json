@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "stage_id": "2026-12-03-analyst-HX071-core03-final-spec",
+  "task_id": "HX-BL-071",
+  "role": "programmer",
+  "state": "ready_for_development",
+  "spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "final_spec_ref": "agent-work/specs/HX-BL-071-classic-biome-rivers-F1.md",
+  "spec_version": "F1",
+  "approval_ref": "agent-work/decisions/owner-decision-2026-12-02-approve-HX070-HX071-HX075-HX065.json",
+  "source_handoff_ref": "agent-work/handoffs/2026-12-02-VTT-completed-HX-BL-071-analyst.json",
+  "reserve_draft_ref": "agent-work/specs/HX-BL-071-reserve-draft.md",
+  "latest_result_ref": "agent-work/results/2026-12-03-analyst-HX071-core03-final-spec.json",
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "publication_authorized": false,
+  "open_question_ids": [],
+  "interview_status": "not_required_no_material_questions",
+  "analyst_decision_ref": "agent-work/decisions/owner-decision-2026-12-01-analyst-owner-agreement.json",
+  "source_baseline": {
+    "main_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "fixture_path": "test/fixtures/classic-six-regions-seed42.json",
+    "fixture_blob_sha": "6b1aed51aedbe33a56771fb86f92b51424d6fb17",
+    "historical_fixture_sha": "6b1aed51aedbe33a56771fb86f92b51424d6fb17",
+    "identical_fixture_blob": true
+  },
+  "integration": {
+    "task_id": "HX-BL-070",
+    "shared_spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+    "branch_ref": "agent/hx070-classic-region-core-f1",
+    "pr": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
+    "head_at_analysis": "7fbc27cef5cd48f97f890be80d3705a2da4904b5",
+    "notes": "Сверить базу общей команды. Обычный начальный перенос можно вести в собственной ветке с отдельной сравнительной проверкой."
+  },
+  "score_forecast": {
+    "model_version": "1.3-rc8",
+    "criterion_id": "S02-C04",
+    "row_id": "CORE-03",
+    "baseline_grade": "unmet",
+    "before": 0,
+    "max_rule_share": 20,
+    "weighted_l1_delta_if_fully_verified": 2.4691358024691357,
+    "baseline_release_sha": "7ecf76c5c71724e1d810ba34480e4962c98b444e",
+    "rules_ref": "agent-work/score/rules/S02-C04.md",
+    "current_ref": "agent-work/score/current-score.json",
+    "L2_L3": "unknown"
+  },
+  "next_role": "programmer",
+  "next_step": "Снять контрольный экспорт Classic seed 42 на точной выбранной базе. Перенести выбор биома и подготовку речного продолжения на первом штатном ходе CORE03-AC01 и сравнить документ с контрольным.",
+  "created_at": "2026-12-03T00:35:43.809Z"
+}

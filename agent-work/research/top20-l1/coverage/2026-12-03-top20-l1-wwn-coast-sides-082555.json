@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-wwn-coast-sides-082555",
+  "status": "completed_exact_coast_lifecycle",
+  "game_id": "WWN",
+  "operation_id": "WWN-EN-REG-COAST-L1",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "checked_at": "2026-12-03T09:06:50Z",
+  "source": {
+    "edition": "Worlds Without Number Free Edition, copyright2021; PDF metadata 2021-04-02",
+    "locator": [
+      120
+    ],
+    "source_ref": "https://tesera.ru/images/items/2287261/worldswithoutnumber-free.pdf",
+    "access_level": "selected_printed_pages_in_publisher_text_public_mirror",
+    "verification": "english_free_2021_direct_selected_paragraph",
+    "recorded_facts": "Мастер выбирает морские стороны региона до размещения остальной географии. Одна или две стороны допускают несколько прибрежных очертаний. Три дают полуостров, четыре — остров. Хотя бы одна сторона рекомендуется для морских переходов и приключений.",
+    "primary_anchor": {
+      "source_id": "WWN-EN-FREE-040221",
+      "section": "Making the Regional Map, шаг 1",
+      "pdf_page": [
+        123
+      ],
+      "mirror_line_locator": [
+        3910,
+        3914
+      ]
+    },
+    "parallel_deluxe_ru": {
+      "status": "unknown_for_this_paragraph",
+      "ref": "agent-work/market/rules/WWN-Deluxe-RU-coverage-ledger.json"
+    }
+  },
+  "disposition": "keep_L1",
+  "product_criterion_ids": [
+    "S01-C03",
+    "S04-C04"
+  ],
+  "binding_ref": null,
+  "common_rule_ids": [
+    "map.land_water_shapes"
+  ],
+  "requirements_status": {
+    "status": "ready_for_review",
+    "separate_from_implementation": true
+  },
+  "operational_requirement": {
+    "source_rule_ref": "agent-work/research/top20-l1/games/WWN.json#WWN-EN-REG-COAST-L1",
+    "layer": "L1",
+    "normative_kind": "regional_cartography_recommendation",
+    "applicability": "Первичный набросок региона. В приложении мастер по выбору переносит очертание на региональную гекс-карту.",
+    "trigger_or_user_action": "Мастер указывает стороны выбранной области, с которых она выходит к океану.",
+    "inputs_and_units": {
+      "region": "Граница региона, в примере с четырьмя именованными сторонами",
+      "ocean_sides": "Подмножество внешних сторон, 0–4 в прямоугольном примере",
+      "land_exit": "Граница, где мастер сохраняет сухопутное соединение",
+      "water": "Связь с открытым морем"
+    },
+    "product_operation": "Нанести океанское примыкание и выбранный берег. Сохранить связь моря с указанными границами и выход суши там, где он выбран.",
+    "expected_output": "Геометрия берега восстанавливает выбранные морские границы и сухопутный выход после загрузки.",
+    "constraints_and_exceptions": [
+      "Считаются стороны региона. Прямоугольный охват используется в сценариях приёмки.",
+      "Одна или две стороны допускают несколько очертаний. Книга не задаёт алгоритм их выбора.",
+      "Хотя бы одна сторона — рекомендация. Внутриконтинентальная карта допустима по выбору мастера.",
+      "Длины берегов, размеры острова и минимальное число гексов неизвестны."
+    ],
+    "acceptance_cases": [
+      {
+        "id": "WWN-EN-REG-COAST-L1-AC01",
+        "given": "Морские стороны N, E и W. Южный выход суши сохранён.",
+        "when": "Нанести полуостров и снова открыть JSON.",
+        "expected": "Океан связан с N, E и W. Суша непрерывно выходит на S. Внутреннее озеро не добавляет морскую сторону."
+      },
+      {
+        "id": "WWN-EN-REG-COAST-L1-AC02",
+        "given": "Выбраны все четыре морские стороны и один связный участок суши.",
+        "when": "Нанести остров и открыть сохранение.",
+        "expected": "Суша окружена океаном и нигде не касается внешней границы."
+      },
+      {
+        "id": "WWN-EN-REG-COAST-L1-AC03",
+        "given": "Мастер явно выбрал внутриконтинентальную область.",
+        "when": "Создать область без океанского выхода.",
+        "expected": "Шаг не добавил участков моря."
+      }
+    ],
+    "source_vs_product_interpretation": "Источник описывает выбор сторон и очертания. Ручной выбор контактов и их сохранение дают проверяемый результат. Конкретный интерфейс не определён.",
+    "canonical_rule_refs": [
+      "map.land_water_shapes"
+    ],
+    "unresolved_parameters": [
+      "Для границы произвольной формы мастер определяет, что считать стороной.",
+      "Аналог шага 1 в поставленном переводе Deluxe ещё не сверялся."
+    ]
+  },
+  "product_evidence": {
+    "sha": "91a2457dc9d774c983f520dad241848fd8693268",
+    "ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-coast-sides-082555.json",
+    "method": "Actual Classic water edit handlers on published tree, three exact JSON close/reopen replays.",
+    "finding": "Три из трёх исходов подтверждены в ручном редактировании. При море на севере, востоке и западе суша выходит на юг, внутреннее озеро отдельно. При море со всех сторон суша не касается границы. Внутренняя карта сохраняется без моря.",
+    "limitation": "Границы 9×9 заданы в испытательной фикстуре. Стороны без крайних углов и число ячеек — условия примера. Автоматический режим выбора сторон и произвольное определение границы не входят в подтверждение."
+  },
+  "observed_cases": [
+    {
+      "id": "WWN-EN-REG-COAST-L1-AC01",
+      "given": "Морские стороны N, E и W. Южный выход суши сохранён.",
+      "when": "Нанести полуостров и снова открыть JSON.",
+      "expected": "Океан связан с N, E и W. Суша непрерывно выходит на S. Внутреннее озеро не добавляет морскую сторону.",
+      "status": "pass",
+      "observed": {
+        "scenario": "peninsula",
+        "observed": {
+          "oceanSides": [
+            "N",
+            "E",
+            "W"
+          ],
+          "landSides": [
+            "S"
+          ],
+          "seaCells": 23,
+          "lakeCells": 1,
+          "dryComponents": 1,
+          "seaComponents": 1
+        }
+      }
+    },
+    {
+      "id": "WWN-EN-REG-COAST-L1-AC02",
+      "given": "Выбраны все четыре морские стороны и один связный участок суши.",
+      "when": "Нанести остров и открыть сохранение.",
+      "expected": "Суша окружена океаном и нигде не касается внешней границы.",
+      "status": "pass",
+      "observed": {
+        "scenario": "island",
+        "observed": {
+          "oceanSides": [
+            "N",
+            "E",
+            "W",
+            "S"
+          ],
+          "landSides": [],
+          "seaCells": 32,
+          "lakeCells": 0,
+          "dryComponents": 1,
+          "seaComponents": 1
+        }
+      }
+    },
+    {
+      "id": "WWN-EN-REG-COAST-L1-AC03",
+      "given": "Мастер явно выбрал внутриконтинентальную область.",
+      "when": "Создать область без океанского выхода.",
+      "expected": "Шаг не добавил участков моря.",
+      "status": "pass",
+      "observed": {
+        "scenario": "inland",
+        "observed": {
+          "oceanSides": [],
+          "landSides": [
+            "N",
+            "E",
+            "W",
+            "S"
+          ],
+          "seaCells": 0,
+          "lakeCells": 0,
+          "dryComponents": 1,
+          "seaComponents": 0
+        }
+      }
+    }
+  ],
+  "probe_ref": "agent-work/research/top20-l1/coverage/2026-12-03-wwn-coast-sides-082555.probe.mjs",
+  "active_related_task_ref": "agent-work/backlog.json#HX-BL-064",
+  "related_task_relation": "Ручная правка на опубликованном SHA подтверждена по существующей операции. Ход и результат разработки морского старта и продолжения карты отдельно в ведении команды.",
+  "diagnostic": {
+    "observed_error": "AssertionError [ERR_ASSERTION]: peninsula",
+    "cause_status": "confirmed",
+    "recovery": "В фикстуре южные углы считались касанием одновременно востока/запада и юга. Углы отделены от сторон в измерении, контур авторской карты не меняли."
+  },
+  "code_locators": [
+    "src/App.tsx#L15164",
+    "src/App.tsx#L16641",
+    "src/App.tsx#L17788",
+    "src/manualWater.ts#L45"
+  ],
+  "summary": {
+    "operations": 1,
+    "acceptance_cases": 3,
+    "scenarios_passed": 3,
+    "product_scope": "manual_classic_water_edit_and_json_reopen"
+  }
+}

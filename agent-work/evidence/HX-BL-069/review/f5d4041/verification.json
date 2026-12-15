@@ -1,0 +1,1344 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "reviewer",
+  "run_id": "2026-12-03-reviewer-HX069-accept-f5d4041",
+  "status": "review_changes_requested",
+  "pr": 528,
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "result": "RV07–RV09 прошли. Новый RV10 требует исправления и повторной приёмки.",
+  "issues": [
+    {
+      "id": "RV10",
+      "severity": "high",
+      "criterion": "F1-R09 / F1-AC9",
+      "reproduce": "Импортировать приложенную карту Classic seed 6. Выбрать «Местность», «Материк», остальное «Авто». Добавить регион в 3,0 и нажать «Перегенерировать регион». У города есть внешняя именованная тропа road:1 от 1,0 до 2,0 и новое примыкание road:3 от 3,0 до 2,0.",
+      "observed": "Дважды на точной сборке Chromium: DETAIL1 incomplete_route_coverage в prepare_commit первой попытки. Прежний регион из 8 гексов, данные карты и потоки RNG сохранены. В экспортном сравнении исключены savedAt и вручную изменённый для кадра выбранный гекс.",
+      "expected": "Появляется совместимый вариант, внешняя дорога и её порт, имя, заметка и внешний участок города сохраняются. Внутреннее примыкание пересобирается либо перебирается новый вариант.",
+      "suspected_code": "src/detailGeography.ts:228–238 and 314–317; src/App.tsx:14684–14689",
+      "input_ref": "agent-work/evidence/HX-BL-069/review/f5d4041/rv10-eikby-browser-input.json",
+      "browser_runs": 2,
+      "debug": {
+        "kind": "programming-error",
+        "reason": "Error: DETAIL1 incomplete_route_coverage",
+        "result": "rolled-back",
+        "action": "regenerate",
+        "anchorHex": {
+          "q": 3,
+          "r": 0
+        },
+        "options": {
+          "mode": "classic",
+          "targetSize": 6,
+          "landType": "auto",
+          "biomeId": "auto",
+          "coastalPreference": "mainland"
+        },
+        "attempt": 1,
+        "tractAttempt": 0,
+        "stage": "prepare_commit",
+        "seaRecoveryAttempt": 0,
+        "reclaimedSeaKeys": [],
+        "random": {
+          "before": {
+            "generatorVersion": "regions-2026-10-24-rng.1",
+            "rngVersion": "mulberry32-v1",
+            "masterSeed": 6,
+            "streams": {
+              "geography": 2519766386,
+              "poi": 3599190435
+            }
+          },
+          "after": {
+            "generatorVersion": "regions-2026-10-24-rng.1",
+            "rngVersion": "mulberry32-v1",
+            "masterSeed": 6,
+            "streams": {
+              "geography": 2519766386,
+              "poi": 3599190435
+            }
+          }
+        },
+        "inputOptions": {
+          "sizeCategory": "locality",
+          "landType": "auto",
+          "biome": "auto",
+          "coastal": "mainland",
+          "mode": "classic"
+        },
+        "targetSize": 6,
+        "rejectionCounts": {},
+        "message": "Error: DETAIL1 incomplete_route_coverage",
+        "stack": "Error: DETAIL1 incomplete_route_coverage\n    at jr (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:315787)\n    at U2 (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:328858)\n    at Qv (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:325524)\n    at N_ (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:73:294134)\n    at tR (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:73:263916)\n    at my (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:74:6709)\n    at n8 (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:76:2035)\n    at http://127.0.0.1:45679/assets/index-NNnoGkWp.js:76:2101\n    at Sw (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:24283)\n    at Vf (http://127.0.0.1:45679/assets/index-NNnoGkWp.js:40:42409)",
+        "algorithmVersion": "regions-2026-10-24-rng.1",
+        "maxAttempts": 30,
+        "warningCounts": {}
+      }
+    }
+  ],
+  "verified_positives": [
+    "RV01–RV09",
+    "F1-AC1 seed 1 + 4 controls",
+    "AC6 two rerolls, history, JSON",
+    "F1-AC5 three v2 maps",
+    "F1-AC9 two other variants",
+    "20 targeted Node and exact HTTPS"
+  ],
+  "verification_ref": "agent-work/evidence/HX-BL-069/review/f5d4041/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/review/f5d4041/README.md",
+  "walkthrough_shown": true,
+  "ci": {
+    "run_id": 47017332751,
+    "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47017332751",
+    "conclusion": "success",
+    "completed_at": "2026-12-03T02:23:17Z",
+    "jobs": [
+      {
+        "id": 143949993614,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143949994043,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "id": 143949994052,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": []
+      },
+      {
+        "id": 143949996094,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15678408622,
+        "name": "terrain-render-preview"
+      },
+      {
+        "id": 15678274157,
+        "name": "HX-BL-041-UI"
+      },
+      {
+        "id": 15676904358,
+        "name": "ONE-MILE1-UI"
+      },
+      {
+        "id": 15676549819,
+        "name": "HX-BL-024-UI"
+      },
+      {
+        "id": 15676419097,
+        "name": "HX-BL-078-production-https"
+      }
+    ]
+  },
+  "score_assessment": {
+    "version": "1.3-rc8",
+    "assessed_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "status": "insufficient_evidence",
+    "criteria": [
+      {
+        "criterion_id": "S02-C01",
+        "row_id": "SEED-07",
+        "level": "L1",
+        "grade_before": "unsupported",
+        "grade_after": "unsupported",
+        "points_before": 0,
+        "points_after": 0,
+        "max_points": 10,
+        "delta": 0
+      },
+      {
+        "criterion_id": "S03-C02",
+        "row_id": "RER-16",
+        "level": "L1",
+        "grade_before": "partial",
+        "grade_after": "partial",
+        "points_before": 1.2,
+        "points_after": 1.2,
+        "max_points": 2.4,
+        "delta": 0
+      }
+    ],
+    "method": "Chromium и Node. F1-AC1, AC6 подтверждены; RV10 блокирует F1-AC9.",
+    "evidence": [
+      "agent-work/evidence/HX-BL-069/review/f5d4041/verification.json",
+      "agent-work/evidence/HX-BL-069/review/f5d4041/rv10-eikby-browser-input.json",
+      "agent-work/evidence/HX-BL-069/review/f5d4041/README.md"
+    ],
+    "limitations": "Оценка опубликованной версии не менялась."
+  },
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "f5d4041af335f26d31b5eec84ccd7f72967c7b89",
+    "added": 17,
+    "removed": 0,
+    "modified": 5,
+    "suite": "Node mapTransactions 17 additions, 3 modifications; browser save-history and VTT HTTPS one modification each",
+    "scenario_risk": "Сохранность внешней карты, истории и ревизии комнаты.",
+    "reuse_or_new_reason": "Несколько независимых классов потери данных; расширено два прежних браузерных сценария.",
+    "source": "Logical cases in base...head diff; E6 rename is one modification",
+    "reviewer_diagnostics_permanent": false
+  },
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "Исправить RV10 у Эйкбю, сохранив внешнюю тропу и её порт при смене внутренней дороги; повторить F1-AC9 и RV07–RV09.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-accept-f5d4041-programmer.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T02:26:24.782Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T02:35:03.401Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "publication_authorized": false,
+  "saved_at": "2026-12-03T02:35:06.865Z",
+  "details": {
+    "classic": [
+      {
+        "label": "f5d4041-0204",
+        "seed": 42,
+        "current": [
+          "snow_plains",
+          null
+        ],
+        "rerolled": [
+          "snow_plains",
+          null
+        ],
+        "regionsBefore": [
+          1,
+          2,
+          3
+        ],
+        "regionsAfter": [
+          1,
+          2,
+          3
+        ],
+        "changedLastRegion": true,
+        "errors": [],
+        "second": {
+          "changedLastRegion": true,
+          "retained": {
+            "2,1": "semi_desert",
+            "0,1": "open_hills"
+          },
+          "undo": true,
+          "redo": true,
+          "reopen": true
+        }
+      }
+    ],
+    "baseline-ui": [
+      {
+        "label": "baseline",
+        "seed": 42,
+        "current": [
+          "snow_plains",
+          null
+        ],
+        "rerolled": [
+          null,
+          "open_hills"
+        ],
+        "regionsBefore": [
+          1,
+          2,
+          3
+        ],
+        "regionsAfter": [
+          1,
+          2,
+          3
+        ],
+        "changedLastRegion": true,
+        "errors": []
+      }
+    ],
+    "rv09": [
+      {
+        "sectors": [
+          {
+            "id": 1,
+            "edges": [
+              "24.249,-14|24.249,14"
+            ]
+          },
+          {
+            "id": 2,
+            "edges": [
+              "0,28|24.249,14",
+              "-24.249,14|0,28",
+              "-24.249,-14|-24.249,14",
+              "-24.249,-14|-48.497,-28"
+            ]
+          },
+          {
+            "id": 2,
+            "edges": [
+              "-48.497,-28|-72.746,-14"
+            ]
+          }
+        ],
+        "cells": [
+          {
+            "q": -1,
+            "r": 0
+          },
+          {
+            "q": 0,
+            "r": -1
+          },
+          {
+            "q": 1,
+            "r": -2
+          },
+          {
+            "q": 0,
+            "r": -2
+          },
+          {
+            "q": -1,
+            "r": 1
+          },
+          {
+            "q": -2,
+            "r": 1
+          },
+          {
+            "q": 1,
+            "r": -3
+          },
+          {
+            "q": 0,
+            "r": 1
+          },
+          {
+            "q": -2,
+            "r": 2
+          },
+          {
+            "q": -1,
+            "r": -1
+          }
+        ]
+      },
+      {
+        "browser": true,
+        "owner": "waterfall:24.249,14",
+        "anchor": "-1,0",
+        "before": null,
+        "after": null,
+        "sizes": [
+          10,
+          7
+        ],
+        "prompts": [
+          "Будет восстановлено исходное состояние рек. Изменённые русла: Эйра. Ручные отметки: сохранятся. Отмена вернёт карту точно.\n«Отменить» восстановит прежнюю карту. Продолжить?"
+        ],
+        "undoRedo": true,
+        "import": true
+      }
+    ],
+    "ac6": [
+      {
+        "iteration": 1,
+        "biome": "snow_plains",
+        "note": "Заметка A 0",
+        "named": "1,0",
+        "deleted": "2,0",
+        "lastRegionSize": 10,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "iteration": 2,
+        "biome": "open_hills",
+        "note": "Заметка A 1",
+        "named": "1,0",
+        "deleted": "2,0",
+        "lastRegionSize": 7,
+        "undoRedo": true,
+        "json": true
+      }
+    ],
+    "legacy": [
+      {
+        "name": "baseline-classic",
+        "key": "0,0",
+        "anchor": {
+          "q": 2,
+          "r": 0
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "name": "manual-edit-map",
+        "key": "0,0",
+        "anchor": {
+          "q": 1,
+          "r": -1
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      },
+      {
+        "name": "legacy-optionals",
+        "key": "0,0",
+        "anchor": {
+          "q": 2,
+          "r": 0
+        },
+        "preserved": "open_hills",
+        "rerollAfterImport": true,
+        "noActionBeforeExpansion": true,
+        "undoRedo": true,
+        "json": true
+      }
+    ],
+    "seed5-confirm": [
+      [
+        {
+          "seed": 1,
+          "point": "0,1",
+          "anchor": {
+            "q": 1,
+            "r": -1
+          },
+          "sizes": [
+            8,
+            8
+          ],
+          "kept": "snow_plains",
+          "undoRedo": true,
+          "import": true
+        },
+        {
+          "seed": 2,
+          "point": "0,0",
+          "anchor": {
+            "q": 1,
+            "r": 0
+          },
+          "sizes": [
+            8,
+            8
+          ],
+          "kept": "snow_plains",
+          "undoRedo": true,
+          "import": true
+        },
+        {
+          "seed": 3,
+          "point": "0,0",
+          "anchor": {
+            "q": 0,
+            "r": -1
+          },
+          "sizes": [
+            8,
+            8
+          ],
+          "kept": "snow_plains",
+          "undoRedo": true,
+          "import": true
+        },
+        {
+          "seed": 4,
+          "point": "0,1",
+          "anchor": {
+            "q": -1,
+            "r": 1
+          },
+          "sizes": [
+            8,
+            8
+          ],
+          "kept": "snow_plains",
+          "undoRedo": true,
+          "import": true
+        },
+        {
+          "seed": 5,
+          "point": "0,0",
+          "anchor": {
+            "q": 1,
+            "r": 0
+          },
+          "sizes": [
+            8,
+            8
+          ],
+          "kept": "snow_plains",
+          "undoRedo": true,
+          "import": true
+        }
+      ]
+    ],
+    "exact-https": [
+      {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "guestCameraOnWideAndNarrowScreens": true,
+        "legacyPrivateImportUpgradesObjectSelection": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "lostEditReplyRestoresCommittedMap": true,
+        "lostEditRequestKeepsConfirmedMap": true,
+        "competingProposalSurvivesRejectedEdit": true,
+        "secondEditorWaitsForActiveEdit": true,
+        "staleEditorCannotOverwriteMap": true,
+        "rejectedEditKeepsRoomAccessible": true,
+        "lostRejectionUsesCompactRecovery": true,
+        "pendingEditOfflineReadOnly": true,
+        "olderSavePreservesLatestTurn": true,
+        "restoreBothMasterPolicies": true,
+        "restoreCancellationAndRevisionConflict": true,
+        "sameSlotReplacementHasNewIdentity": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    ],
+    "child_city": {
+      "before": {
+        "seed": 6,
+        "timing": "before",
+        "area": [
+          "2,0",
+          "3,0"
+        ],
+        "diameterMiles": 4.4,
+        "roadRef": "road:1",
+        "oldCity": [
+          {
+            "worldAnchor": {
+              "x": 13.1,
+              "y": 0
+            },
+            "poiId": "detail-poi:1",
+            "legacyRef": "poi:1:2,0",
+            "cells": [
+              {
+                "q": 10,
+                "r": 1
+              },
+              {
+                "q": 10,
+                "r": 2
+              },
+              {
+                "q": 11,
+                "r": -1
+              },
+              {
+                "q": 11,
+                "r": 0
+              },
+              {
+                "q": 11,
+                "r": 1
+              },
+              {
+                "q": 11,
+                "r": 2
+              },
+              {
+                "q": 11,
+                "r": 3
+              },
+              {
+                "q": 12,
+                "r": -2
+              },
+              {
+                "q": 12,
+                "r": -1
+              },
+              {
+                "q": 12,
+                "r": 0
+              },
+              {
+                "q": 12,
+                "r": 1
+              },
+              {
+                "q": 12,
+                "r": 2
+              },
+              {
+                "q": 12,
+                "r": 3
+              },
+              {
+                "q": 13,
+                "r": -2
+              },
+              {
+                "q": 13,
+                "r": -1
+              },
+              {
+                "q": 13,
+                "r": 0
+              },
+              {
+                "q": 13,
+                "r": 1
+              },
+              {
+                "q": 13,
+                "r": 2
+              },
+              {
+                "q": 14,
+                "r": -3
+              },
+              {
+                "q": 14,
+                "r": -2
+              },
+              {
+                "q": 14,
+                "r": -1
+              },
+              {
+                "q": 14,
+                "r": 0
+              },
+              {
+                "q": 14,
+                "r": 1
+              },
+              {
+                "q": 14,
+                "r": 2
+              },
+              {
+                "q": 15,
+                "r": -3
+              },
+              {
+                "q": 15,
+                "r": -2
+              },
+              {
+                "q": 15,
+                "r": -1
+              },
+              {
+                "q": 15,
+                "r": 0
+              },
+              {
+                "q": 15,
+                "r": 1
+              },
+              {
+                "q": 16,
+                "r": -2
+              },
+              {
+                "q": 16,
+                "r": -1
+              }
+            ],
+            "extent": {
+              "kind": "manual_size",
+              "diameterMiles": 4.4,
+              "basis": "conditional",
+              "note": "RR-Q03"
+            },
+            "attachments": [
+              {
+                "kind": "route",
+                "routeKind": "trail",
+                "routeId": "road:1",
+                "accessNodeId": "port:1,0|2,0:11,0",
+                "entry": {
+                  "x": 10.9,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        ],
+        "newCity": [
+          {
+            "worldAnchor": {
+              "x": 13.1,
+              "y": 0
+            },
+            "poiId": "detail-poi:1",
+            "legacyRef": "poi:1:2,0",
+            "cells": [
+              {
+                "q": 10,
+                "r": 1
+              },
+              {
+                "q": 10,
+                "r": 2
+              },
+              {
+                "q": 11,
+                "r": -1
+              },
+              {
+                "q": 11,
+                "r": 0
+              },
+              {
+                "q": 11,
+                "r": 1
+              },
+              {
+                "q": 11,
+                "r": 2
+              },
+              {
+                "q": 11,
+                "r": 3
+              },
+              {
+                "q": 12,
+                "r": -2
+              },
+              {
+                "q": 12,
+                "r": -1
+              },
+              {
+                "q": 12,
+                "r": 0
+              },
+              {
+                "q": 12,
+                "r": 1
+              },
+              {
+                "q": 12,
+                "r": 2
+              },
+              {
+                "q": 12,
+                "r": 3
+              },
+              {
+                "q": 13,
+                "r": -2
+              },
+              {
+                "q": 13,
+                "r": -1
+              },
+              {
+                "q": 13,
+                "r": 0
+              },
+              {
+                "q": 13,
+                "r": 1
+              },
+              {
+                "q": 13,
+                "r": 2
+              },
+              {
+                "q": 14,
+                "r": -3
+              },
+              {
+                "q": 14,
+                "r": -2
+              },
+              {
+                "q": 14,
+                "r": -1
+              },
+              {
+                "q": 14,
+                "r": 0
+              },
+              {
+                "q": 14,
+                "r": 1
+              },
+              {
+                "q": 14,
+                "r": 2
+              },
+              {
+                "q": 15,
+                "r": -3
+              },
+              {
+                "q": 15,
+                "r": -2
+              },
+              {
+                "q": 15,
+                "r": -1
+              },
+              {
+                "q": 15,
+                "r": 0
+              },
+              {
+                "q": 15,
+                "r": 1
+              },
+              {
+                "q": 16,
+                "r": -2
+              },
+              {
+                "q": 16,
+                "r": -1
+              }
+            ],
+            "extent": {
+              "kind": "manual_size",
+              "diameterMiles": 4.4,
+              "basis": "conditional",
+              "note": "RR-Q03"
+            },
+            "attachments": [
+              {
+                "kind": "route",
+                "routeKind": "trail",
+                "routeId": "road:1",
+                "accessNodeId": "port:1,0|2,0:11,0",
+                "entry": {
+                  "x": 10.9,
+                  "y": 0
+                }
+              },
+              {
+                "kind": "route",
+                "routeKind": "trail",
+                "routeId": "road:3",
+                "accessNodeId": "port:1,1|2,0:11,1",
+                "entry": {
+                  "x": 11.283816799119158,
+                  "y": 1.2404656914529248
+                }
+              }
+            ]
+          }
+        ],
+        "oldRoad": {
+          "id": 1,
+          "regionId": 1,
+          "segments": [
+            {
+              "from": {
+                "q": 1,
+                "r": 0
+              },
+              "to": {
+                "q": 2,
+                "r": 0
+              },
+              "kind": "trail"
+            }
+          ]
+        },
+        "newRoad": {
+          "id": 1,
+          "regionId": 1,
+          "segments": [
+            {
+              "from": {
+                "q": 1,
+                "r": 0
+              },
+              "to": {
+                "q": 2,
+                "r": 0
+              },
+              "kind": "trail"
+            }
+          ]
+        },
+        "oldRoadName": {
+          "ru": "Западная тропа",
+          "en": "West trail"
+        },
+        "newRoadName": {
+          "ru": "Западная тропа",
+          "en": "West trail"
+        },
+        "oldNeighbor": 8,
+        "newNeighbor": 24,
+        "newVariant": true,
+        "originalCityPreserved": false,
+        "roadPreserved": true,
+        "namePreserved": true,
+        "notePreserved": true,
+        "historyDelta": 1,
+        "error": null,
+        "prompts": [],
+        "undoExact": true,
+        "redoExact": true,
+        "importExact": true
+      },
+      "after": {
+        "seed": 6,
+        "timing": "after",
+        "area": [
+          "2,0",
+          "3,0"
+        ],
+        "diameterMiles": 4.4,
+        "roadRef": "road:2",
+        "oldCity": [
+          {
+            "worldAnchor": {
+              "x": 13.1,
+              "y": 0
+            },
+            "poiId": "detail-poi:1",
+            "legacyRef": "poi:1:2,0",
+            "cells": [
+              {
+                "q": 10,
+                "r": 1
+              },
+              {
+                "q": 10,
+                "r": 2
+              },
+              {
+                "q": 11,
+                "r": -1
+              },
+              {
+                "q": 11,
+                "r": 0
+              },
+              {
+                "q": 11,
+                "r": 1
+              },
+              {
+                "q": 11,
+                "r": 2
+              },
+              {
+                "q": 11,
+                "r": 3
+              },
+              {
+                "q": 12,
+                "r": -2
+              },
+              {
+                "q": 12,
+                "r": -1
+              },
+              {
+                "q": 12,
+                "r": 0
+              },
+              {
+                "q": 12,
+                "r": 1
+              },
+              {
+                "q": 12,
+                "r": 2
+              },
+              {
+                "q": 12,
+                "r": 3
+              },
+              {
+                "q": 13,
+                "r": -2
+              },
+              {
+                "q": 13,
+                "r": -1
+              },
+              {
+                "q": 13,
+                "r": 0
+              },
+              {
+                "q": 13,
+                "r": 1
+              },
+              {
+                "q": 13,
+                "r": 2
+              },
+              {
+                "q": 14,
+                "r": -3
+              },
+              {
+                "q": 14,
+                "r": -2
+              },
+              {
+                "q": 14,
+                "r": -1
+              },
+              {
+                "q": 14,
+                "r": 0
+              },
+              {
+                "q": 14,
+                "r": 1
+              },
+              {
+                "q": 14,
+                "r": 2
+              },
+              {
+                "q": 15,
+                "r": -3
+              },
+              {
+                "q": 15,
+                "r": -2
+              },
+              {
+                "q": 15,
+                "r": -1
+              },
+              {
+                "q": 15,
+                "r": 0
+              },
+              {
+                "q": 15,
+                "r": 1
+              },
+              {
+                "q": 16,
+                "r": -2
+              },
+              {
+                "q": 16,
+                "r": -1
+              }
+            ],
+            "extent": {
+              "kind": "manual_size",
+              "diameterMiles": 4.4,
+              "basis": "conditional",
+              "note": "RR-Q03"
+            },
+            "attachments": [
+              {
+                "kind": "route",
+                "routeKind": "trail",
+                "routeId": "road:2",
+                "accessNodeId": "port:1,0|2,0:11,0",
+                "entry": {
+                  "x": 10.9,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        ],
+        "newCity": [
+          {
+            "worldAnchor": {
+              "x": 13.1,
+              "y": 0
+            },
+            "poiId": "detail-poi:1",
+            "legacyRef": "poi:1:2,0",
+            "cells": [
+              {
+                "q": 10,
+                "r": 1
+              },
+              {
+                "q": 10,
+                "r": 2
+              },
+              {
+                "q": 11,
+                "r": -1
+              },
+              {
+                "q": 11,
+                "r": 0
+              },
+              {
+                "q": 11,
+                "r": 1
+              },
+              {
+                "q": 11,
+                "r": 2
+              },
+              {
+                "q": 11,
+                "r": 3
+              },
+              {
+                "q": 12,
+                "r": -2
+              },
+              {
+                "q": 12,
+                "r": -1
+              },
+              {
+                "q": 12,
+                "r": 0
+              },
+              {
+                "q": 12,
+                "r": 1
+              },
+              {
+                "q": 12,
+                "r": 2
+              },
+              {
+                "q": 12,
+                "r": 3
+              },
+              {
+                "q": 13,
+                "r": -2
+              },
+              {
+                "q": 13,
+                "r": -1
+              },
+              {
+                "q": 13,
+                "r": 0
+              },
+              {
+                "q": 13,
+                "r": 1
+              },
+              {
+                "q": 13,
+                "r": 2
+              },
+              {
+                "q": 14,
+                "r": -3
+              },
+              {
+                "q": 14,
+                "r": -2
+              },
+              {
+                "q": 14,
+                "r": -1
+              },
+              {
+                "q": 14,
+                "r": 0
+              },
+              {
+                "q": 14,
+                "r": 1
+              },
+              {
+                "q": 14,
+                "r": 2
+              },
+              {
+                "q": 15,
+                "r": -3
+              },
+              {
+                "q": 15,
+                "r": -2
+              },
+              {
+                "q": 15,
+                "r": -1
+              },
+              {
+                "q": 15,
+                "r": 0
+              },
+              {
+                "q": 15,
+                "r": 1
+              },
+              {
+                "q": 16,
+                "r": -2
+              },
+              {
+                "q": 16,
+                "r": -1
+              }
+            ],
+            "extent": {
+              "kind": "manual_size",
+              "diameterMiles": 4.4,
+              "basis": "conditional",
+              "note": "RR-Q03"
+            },
+            "attachments": [
+              {
+                "kind": "route",
+                "routeKind": "trail",
+                "routeId": "road:2",
+                "accessNodeId": "port:1,0|2,0:11,0",
+                "entry": {
+                  "x": 10.9,
+                  "y": 0
+                }
+              },
+              {
+                "kind": "route",
+                "routeKind": "trail",
+                "routeId": "road:3",
+                "accessNodeId": "port:1,1|2,0:11,1",
+                "entry": {
+                  "x": 11.283816799119158,
+                  "y": 1.2404656914529248
+                }
+              }
+            ]
+          }
+        ],
+        "oldRoad": {
+          "id": 2,
+          "regionId": 1,
+          "segments": [
+            {
+              "from": {
+                "q": 1,
+                "r": 0
+              },
+              "to": {
+                "q": 2,
+                "r": 0
+              },
+              "kind": "trail"
+            }
+          ]
+        },
+        "newRoad": {
+          "id": 2,
+          "regionId": 1,
+          "segments": [
+            {
+              "from": {
+                "q": 1,
+                "r": 0
+              },
+              "to": {
+                "q": 2,
+                "r": 0
+              },
+              "kind": "trail"
+            }
+          ]
+        },
+        "oldRoadName": {
+          "ru": "Западная тропа",
+          "en": "West trail"
+        },
+        "newRoadName": {
+          "ru": "Западная тропа",
+          "en": "West trail"
+        },
+        "oldNeighbor": 8,
+        "newNeighbor": 24,
+        "newVariant": true,
+        "originalCityPreserved": false,
+        "roadPreserved": true,
+        "namePreserved": true,
+        "notePreserved": true,
+        "historyDelta": 1,
+        "error": null,
+        "prompts": [],
+        "undoExact": true,
+        "redoExact": true,
+        "importExact": true
+      }
+    }
+  },
+  "browser_rollback": {
+    "identical": true,
+    "oldRoads": [
+      1,
+      3
+    ],
+    "regionSize": 8
+  },
+  "independent_reviewer": "accept_f5d4041",
+  "runtime_tree_sha": "1e251a0d919fbffcba0c8975a702822d5bcee0f2",
+  "local_https_recheck": "passed on exact runtime files; supersedes local precheck from intermediate copy"
+}

@@ -1,0 +1,36 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "phase": "F3 interface checkpoint",
+  "head_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
+  "tree_sha": "eec59fdd6f698870d834207611e906927c5c6be5",
+  "prior_sha": "c86735986865f0f07a7f9947ad58690d665d7883",
+  "accepted_for_release": false,
+  "status": "browser_verified_local",
+  "checks": {
+    "typecheck": "passed",
+    "build": "passed",
+    "full_generation_browser": "passed",
+    "great_lake_targeted_browser": "passed",
+    "page_errors": [],
+    "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47353675615",
+    "ci_status": "queued"
+  },
+  "visuals": [
+    "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/desktop.jpg",
+    "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/mobile.jpg"
+  ],
+  "visuals_commit": "e64523d9157213e58d52161f89df330eacbc9ae9",
+  "observation": "English combined label lookup caused old browser failure. The exact current graphics and test logic were built locally. Water in the all-water ownership region now reports Great Lake rather than the underlying land biome; map save format has not changed.",
+  "hydrology_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T140925Z-programmer-HX068-F3-ui.json",
+  "test_change_summary": {
+    "base_sha": "c86735986865f0f07a7f9947ad58690d665d7883",
+    "head_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "browser / generation.smoke",
+    "scenario": "Повторно использован сценарий Великого озера. Исправлено чтение подписи поля, добавлена проверка, что карточка показывает воду вместо леса.",
+    "source": "diff c867359..c730ebf"
+  }
+}

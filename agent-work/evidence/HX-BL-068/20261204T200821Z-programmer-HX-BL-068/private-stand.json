@@ -1,0 +1,61 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+  "head_tree_sha": "374c26dd4e5293fe7e6b91ebd63f519211b86c6c",
+  "review_base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "github_pr_target": "agent/hx064-coastal-growth-f1",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "checked_at": "2026-12-04T20:11:21Z",
+  "verified_stand": {
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_f68f573cc7508191b72e5044e56150a4",
+    "version_number": 7,
+    "deployment_id": "appgdep_6b131e15fc088191aeeae0be05a19beb",
+    "site_source_commit": "83ace1f70b5c13804730ace05a301a0edbe2f6c5",
+    "status": "succeeded",
+    "access": "owner-only"
+  },
+  "previous_stand": {
+    "pr": 533,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_608a09bbd9448191b9fd08f740599cf3",
+    "deployment_id": "appgdep_6b12fa52a184819185c0c05dd2adf62d"
+  },
+  "source_verification": {
+    "tracked_files_matching": 553,
+    "sole_difference": ".openai/hosting.json retains the same private project_id and DB binding",
+    "archive_sha256": "890ff58a1299434ee6d12f7bdae0907ac722fe2eb7b45255d28e5231db530968",
+    "worker_sha256": "31e601292fe47f076f533a28490bdeb8d755619c3345efe075bdef745c594686",
+    "provider_hash": "sha256:024c2e0a539a5ac380cac524acafa1abedd5cdee081a9e7159f93d21280b6dae",
+    "provider_file_count": 209
+  },
+  "access_check": {
+    "owner_allowlist_count": 1,
+    "groups": 0,
+    "external_visitors": 0,
+    "revision_unchanged": true,
+    "unauthenticated_http": 401
+  },
+  "hosted_interactive_owner_acceptance": "pending",
+  "accepted_browser_evidence": "agent-work/evidence/HX-BL-068/20261204T163537Z-reviewer-HX-BL-068/verification.json",
+  "checks_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47374312215",
+  "images": [
+    "agent-work/evidence/HX-BL-068/130cf8d/islands-desktop.jpg",
+    "agent-work/evidence/HX-BL-068/130cf8d/inlet-outlet-mobile.jpg"
+  ],
+  "images_shown_in_chat": true,
+  "scenarios": [
+    {
+      "seed": 7,
+      "steps": "Classic, Биом Великое озеро, размер Обширный край, клик 0,0",
+      "expected": "два острова, без мерцания"
+    },
+    {
+      "seed": 51,
+      "steps": "Classic, Биом Великое озеро, размер Местность, клик 0,0; Биом Авто, Берег Побережье, размер Малый регион, клик 0,1",
+      "expected": "видны отдельный приток и сток к морю"
+    }
+  ],
+  "public_release_authorized": false
+}

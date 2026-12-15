@@ -1,0 +1,29 @@
+{
+  "pr": 543,
+  "head_sha": "581ccd8bddebaf3cce0ad8dfac11d0f197d884c2",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "tree_sha": "cbb488de3acca258d896542677fdeed8869f9cdc",
+  "automation_run": 47673795643,
+  "browser": {
+    "status": "passed_focused",
+    "scenario": "Import adjacentSeaGrowthFixture, click marine candidate -2,3, download and reopen JSON.",
+    "sea_ids": [
+      7,
+      12
+    ],
+    "source": 7,
+    "next_sea_id": 20,
+    "rendered_screenshot": null
+  },
+  "coverage": {
+    "target_water_and_editor_tests": "21 passed",
+    "expanded_focused": "2 passed including regenerate, delete, undo, redo without confirmation",
+    "core_guard": "passed",
+    "production_build": "passed",
+    "full_local_browser": "Chromium crashed before the new scenario. Exact-head CI in progress."
+  },
+  "limitations": [
+    "Old clients requiring one ID for a maximal connected ocean can reject a new save with adjacent named sea identities.",
+    "Published PR 531 is a prior release unrelated to approval for this package."
+  ]
+}

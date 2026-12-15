@@ -1,0 +1,84 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "run_id": "2026-11-30-programmer-HX078-F11-recovery-completion",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+  "tree_sha": "1b60e391f647ee65afedb8562381164a94f1ee95",
+  "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "previous_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1300.json",
+  "result_ref": "agent-work/results/2026-11-30-programmer-HX078-F11-recovery-completion.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-recovery-completion-reviewer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/verification.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-recovery-4c8c2ea/saved-position-during-combined-failure.jpg",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46399691177",
+  "next_role": "reviewer",
+  "next_step": "После обязательного Check на SHA 4c8c2ea. На точном SHA 4c8c2ea независимо принять полный сценарий F1.1: отдельно и вместе оборвать связь и запись в кэш, проверить ещё один ход и обновление вкладки, затем подтвердить освобождение отменённого запуска и сохранение старой игры при недоступной активации.",
+  "release_authorized": false,
+  "status": "awaiting_exact_ci",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T10:09:57.634Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T10:31:51.195Z",
+      "method": "automations.peek",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "result": "Подтверждённая позиция и карта остаются видимыми при одновременном отказе дискового кэша и связи, в том числе после обновления. Отменённый запуск не создаёт активную комнату. Старая привязка переживает отказ активации.",
+  "claim_ref": "agent-work/claims/2026-11-30-programmer-HX078-F11-recovery-completion.json",
+  "generation": 1079,
+  "completed_at": "2026-11-30T10:31:51.195Z",
+  "role_selection_reason": "Оба воспроизведённых P2 утверждённой F1.1 готовы к исправлению. Перед claim проверены 846 заявок, 12 старых маркеров сопоставлены с результатами и историями. Другого владельца нет.",
+  "findings_addressed": [
+    "F522-F11-006",
+    "F522-F11-007"
+  ],
+  "test_change_summary": {
+    "base_sha": "57bdbd2d4fac031d620332c136ed067f60322904",
+    "head_sha": "4c8c2ea5063d6f8e3aac50118865e22b74f98fb1",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "test/browser/vtt-production-preview.mjs",
+    "scenario": "Существующий сценарий задерживает доставку успешного ответа после резервирования комнаты, затем загружает другую карту. Проверяет штатную отмену и старую ссылку обоих игроков.",
+    "reuse_or_new_reason": "Расширен существующий работающий сценарий по тому же пользовательскому пути; временные комбинации отказов отдельно выполнены в Chromium с Miniflare D1, API истечения срока дополнен временной диагностикой.",
+    "count_source": "Git diff прежнего принятого на проверку 57bdbd2 и текущего head; один логический сквозной сценарий."
+  },
+  "checks_status": "in_progress",
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criterion_ids": [
+      "S04-C03",
+      "S02-C05"
+    ],
+    "confirmed_delta": null,
+    "scope": "Проверка сценариев точной сборки. Независимая оценка на этом SHA и опубликованная сборка впереди."
+  },
+  "next_step_authority": "approved_independent_HX078_F11_review",
+  "remaining_work": {
+    "estimate_internal_stages": [
+      1,
+      3
+    ],
+    "confidence": "low",
+    "owner_wait_excluded": true,
+    "steps": [
+      "Независимая проверка точного SHA",
+      "Приёмка совместного пакета",
+      "Отдельное решение о выпуске и проверка размещения"
+    ]
+  }
+}

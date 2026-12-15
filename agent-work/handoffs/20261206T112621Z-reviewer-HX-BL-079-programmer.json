@@ -1,0 +1,33 @@
+{
+  "task_id": "HX-BL-079",
+  "from": "reviewer",
+  "to": "programmer",
+  "head_sha": "aec30619f5e19869965a388b1e360627ec20a261",
+  "head_tree_sha": "3152d57173cdf4f2f009aa14a29758f1ab6d7ee0",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "pr": 540,
+  "branch": "agent/hx079-chat-transport",
+  "spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.1.md",
+  "spec_version": "F1.1",
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261206T112621Z-reviewer-HX-BL-079/independent-relay-order.json",
+  "result_ref": "agent-work/results/20261206T112621Z-reviewer-HX-BL-079.json",
+  "finding": {
+    "id": "HX079-REV-06",
+    "contract": "CHAT-AC02",
+    "role": "programmer",
+    "observed": "A pending response from the previous relay stream arrived after a sibling had persisted the new stream and was sorted after it, live and after reload.",
+    "expected": "Preserve the observed stream transition and relay sequence, including when the earlier stream's first event is received last.",
+    "reproduction": [
+      "Start A and B with shared browser storage and an empty history. Pause A’s real Worker response after sampling old event with sequence 1.",
+      "Reset the fake D1 generation, allow B to sample the new cursor, accept new event sequence 1, wait for B to persist it.",
+      "Release A’s previously sampled response. Expect old event, new event in A’s live and reloaded chat. Preceding af38 returned old,new; aec3061 returned new,old."
+    ]
+  },
+  "next_step": "Исправить HX079-REV-06 в PR №540: запомнить наблюдаемый порядок потоков при смене поколения, включая поздний ответ старого опроса в соседней вкладке, сохранив порядок sequence при расхождении часов. Повторить браузерный тест с задержкой и перезагрузкой.",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47643684901",
+  "remaining_outside_this_fix": [
+    "HX079-CLEAR-BOUNDARY",
+    "HX079-REV-01 idle-room physical deletion"
+  ],
+  "release_authorized": false
+}

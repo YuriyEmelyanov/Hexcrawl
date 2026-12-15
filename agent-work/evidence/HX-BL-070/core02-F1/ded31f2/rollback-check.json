@@ -1,0 +1,43 @@
+{
+  "task_id": "HX-BL-070",
+  "pr": 529,
+  "base_sha": "8383d8e3e6008a22172928eb8637334d8e7142b4",
+  "head_sha": "ded31f27d564cd9ae6075901bd555834a8c9ba07",
+  "prior_failed_ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47022625265",
+    "job_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47022625265/job/143967838068",
+    "tests": 490,
+    "pass": 488,
+    "fail": 2,
+    "cases": [
+      "AC05 classic/programming rollback with redo and next clean control",
+      "AC05 mythic/programming rollback with redo and next clean control"
+    ],
+    "observed": "Оба теста читали generationRef.current в момент подстановки ошибки. Новая попытка готовит предложение на отдельной копии. Classic может уже выбрать размер в принятом запуске, до копирования, поэтому проверка полного равенства рабочего редакторского состояния до и с начала попытки здесь не задаёт правильный контракт."
+  },
+  "fix": "Считать оба использованных потока из предложения, проверить отдельную идентичность рабочего состояния до фиксации и прежние инварианты после отказа. Производственный код с 8383d8e не менялся.",
+  "checks": {
+    "command": "node --experimental-transform-types --test --test-name-pattern AC05 test/worldAcceptance.test.mjs",
+    "log": "(node:14) ExperimentalWarning: Transform Types is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ AC05 classic/programming rollback with redo and next clean control (2554.586933ms)\n✔ AC05 classic/constraint rollback with redo and next clean control (2965.830209ms)\n✔ AC05 mythic/programming rollback with redo and next clean control (30290.644704ms)\n✔ AC05 mythic/constraint rollback with redo and next clean control (44511.465602ms)\n✔ AC05 prepare-regenerate error and successful tract fallback preserve exact stream semantics (538.054652ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 83630.892436\n",
+    "app_blob": "77542cf971813b158d362222d635cc355ada43a9",
+    "region_trials_blob": "0e845a5215bd8ba643d4f43aa801c3f4ea617e98",
+    "test_blob": "0e4ad2a6a7e6ca5d7c98c562ac8b5db16cad29ef",
+    "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47025269743"
+  },
+  "test_change_summary": {
+    "base_sha": "8383d8e3e6008a22172928eb8637334d8e7142b4",
+    "head_sha": "ded31f27d564cd9ae6075901bd555834a8c9ba07",
+    "added": 0,
+    "removed": 0,
+    "modified": 2,
+    "suite": "Node worldAcceptance",
+    "scenario": "AC05 classic/programming и mythic/programming. Состояние обоих потоков берётся из подготовленного региона. Проверяется независимость рабочего снимка, восстановление документа, обеих веток истории и следующий результат на той же карте.",
+    "reuse_or_new_reason": "Уточнена проверка существующего отказа после продвижения случайности для detached region proposal; соседние случаи AC05 сохранены.",
+    "count_source": "Exact GitHub single-file diff, shared injection branch only for kind programming in parameterized Classic and Mythic cases",
+    "ran": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+}

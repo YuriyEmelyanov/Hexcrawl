@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-093333-backerkit-2022",
+  "status": "checkpoint_backerkit_2022_control_count",
+  "stage": "backerkit_2022_beta_catalog",
+  "base_sha": "45df3c10da10bc4429f1f6e95d68ec9c2398a2da",
+  "started_at": "2026-12-05T09:33:33.888382Z",
+  "last_successful_step": "Located the platform's 42-project beta figure and checked the public thematic index and previously unscreened relevant campaign materials.",
+  "failed_operation": {
+    "tool": "Public HTTPS",
+    "action": "Retrieve entire date-bounded native catalogue",
+    "locator": "https://www.backerkit.com/c/feeds/all_time/projects?sort_by=recently_launched"
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "stop_reason": "Нативный каталог BackerKit возвратил HTTP 403. Официальный обзор сообщает о сотрудничестве с 42 проектами всех категорий к 21 декабря, а индекс RPGGeek содержит 11 релевантных записей с окончанием в 2022 и использует собственные исключения.",
+  "cause_status": "unknown",
+  "evidence_ref": "agent-work/research/crowdfunding/2026-12-05-093333-backerkit-2022.json",
+  "crowdfunding": {
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage",
+    "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-093333-gameontabletop-2018-matrix.json",
+    "result_ref": null,
+    "closed": 53,
+    "total": 153,
+    "blocker": "Нативный каталог BackerKit возвратил HTTP 403. Официальный обзор сообщает о сотрудничестве с 42 проектами всех категорий к 21 декабря, а индекс RPGGeek содержит 11 релевантных записей с окончанием в 2022 и использует собственные исключения.",
+    "closed_before": 53,
+    "closed_after": 53,
+    "delta": 0,
+    "new_games": 0
+  },
+  "next": "Проверить каталожную основу Kickstarter × 2010 в архиве ICPSR 38050. Если доступной выгрузке недостаёт дат, названий или описаний, зафиксировать ограничения и использовать другой подтверждённый источник.",
+  "needs_owner_action": false
+}

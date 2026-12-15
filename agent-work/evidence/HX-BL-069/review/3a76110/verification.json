@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "run_id": "2026-12-03-reviewer-HX069-3a76110-023655",
+  "stage_id": "CLASSIC-REROLL-F1",
+  "role": "reviewer",
+  "status": "awaiting_release_approval",
+  "verdict": "accepted",
+  "pr": 528,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+  "accepted_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "tree_sha": "a3e6aebd343e1988244963ad4dce33137bcebd24",
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "review_result_ref": "agent-work/results/2026-12-03-reviewer-HX069-3a76110-023655.json",
+  "verification_ref": "agent-work/evidence/HX-BL-069/review/3a76110/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-069/review/3a76110/score-assessment.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/review/3a76110/README.md",
+  "score_assessment": {
+    "version": "1.3-rc8",
+    "status": "preliminary_accepted",
+    "assessed_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "level": "L1",
+    "criteria": [
+      {
+        "criterion_id": "S02-C01",
+        "row_id": "SEED-07",
+        "level": "L1",
+        "grade_before": "unsupported",
+        "grade_after": "complete",
+        "points_before": 0,
+        "points_after": 10,
+        "max_points": 10,
+        "delta": 10,
+        "l1_delta": 1.4814814814814814,
+        "source_ref": "agent-work/score/rules/S02-C01.md",
+        "evidence": [
+          "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/verification.json"
+        ]
+      },
+      {
+        "criterion_id": "S03-C02",
+        "row_id": "RER-16",
+        "level": "L1",
+        "grade_before": "partial",
+        "grade_after": "complete",
+        "points_before": 1.2,
+        "points_after": 2.4,
+        "max_points": 2.4,
+        "delta": 1.2,
+        "l1_delta": 0.5925925925925926,
+        "source_ref": "agent-work/score/rules/S03-C02.md",
+        "evidence": [
+          "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/independent-observations.json",
+          "agent-work/evidence/HX-BL-069/review/3a76110/verification.json"
+        ]
+      }
+    ],
+    "l1_before": 212.79061577987846,
+    "l1_delta": 2.074074074074074,
+    "l1_projected": 214.86468985395254,
+    "method": "Проверка Classic F1 по контрольным картам и новому варианту. Раздельный остаток каждого правила с весом L1. RER-16 учитывается один раз в текущем срезе, уже зачтённый результат нового варианта не начисляется повторно.",
+    "limitations": "Предварительная оценка только точного кандидатного SHA. Реестр оценки и история приложения обновляются после подтверждённой публикации. L2/L3 не оценивались. Расширенный переброс HX-BL-075 не входит."
+  },
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+    "added": 18,
+    "removed": 0,
+    "modified": 3,
+    "source": "GitHub PR base→head. 18 новых последовательно отдельных test() в Node, один тест изменён/переименован, два существующих browser smoke-сценария расширены.",
+    "suites": [
+      {
+        "suite": "Node mapTransactions",
+        "added": 18,
+        "removed": 0,
+        "modified": 1,
+        "checks": "Внешние объекты курса рек и троп, водоёмы, POI, город на стыке. Случай RV10 воспроизводит реальное нарушение на предыдущем SHA."
+      },
+      {
+        "suite": "Chromium save-history and VTT production HTTPS",
+        "added": 0,
+        "removed": 0,
+        "modified": 2,
+        "checks": "Совпадение внешних правок после переброса и точная история, ожидание полученной ревизии комнаты перед проверкой идентичности заменённого объекта."
+      }
+    ],
+    "stage_delta": {
+      "base_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+      "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+      "added": 0,
+      "removed": 0,
+      "modified": 0
+    },
+    "ran": {
+      "targeted_node": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0
+      },
+      "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+      "browser": "success",
+      "world_random": "success",
+      "full_check": "success"
+    }
+  },
+  "findings": [],
+  "verified_fixed_findings": [
+    "RV01",
+    "RV02",
+    "RV03",
+    "RV04",
+    "RV05",
+    "RV06",
+    "RV07",
+    "RV08",
+    "RV09",
+    "RV10"
+  ],
+  "ci": {
+    "run_id": 47021638224,
+    "head_sha": "3a761102737c15861c6d07ca91121972c0bb8d23",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47021638224",
+    "conclusion": "success",
+    "completed_at": "2026-12-03T02:55:30Z",
+    "jobs": [
+      {
+        "id": 143964526799,
+        "name": "world-random",
+        "conclusion": "success",
+        "completed_at": "2026-12-03T02:48:02Z",
+        "steps": [
+          {
+            "name": "Run npm run build",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:browser:rng",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143964527063,
+        "name": "check",
+        "conclusion": "success",
+        "completed_at": "2026-12-03T02:55:29Z",
+        "steps": [
+          {
+            "name": "Run npm run check",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143964527176,
+        "name": "browser",
+        "conclusion": "success",
+        "completed_at": "2026-12-03T02:51:48Z",
+        "steps": [
+          {
+            "name": "Run npm run build",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run npm run test:browser",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143964529269,
+        "name": "engraved-map-comparison",
+        "conclusion": "skipped",
+        "completed_at": "2026-12-03T02:40:46Z",
+        "steps": []
+      }
+    ],
+    "scope": "Обязательные три задачи CI, браузерные шаги HTTPS и восстановления комнаты прошли на точном SHA."
+  },
+  "publication_authorized": false,
+  "release_authorized": false,
+  "release_ready_for_owner_decision": true,
+  "awaiting_owner_approval": true,
+  "walkthrough_shown": true,
+  "walkthrough_commit": "b3e6a07b290d6c487ad35bc1af1bd13088816600",
+  "next_role": "owner",
+  "next_step": "Владелец решает, выпускать ли на app.hexcrawl.ru принятый PR №528 3a76110. После отдельного разрешения программист проверит базу и точный пакет, выпустит через main и подтвердит сборку.",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-3a76110-023655-owner-release.json",
+  "coverage": [
+    {
+      "criteria": [
+        "F1-AC1",
+        "F1-AC3"
+      ],
+      "scenarios": "Classic seed 1–5; два последовательных переброса seed 42 в Chromium; новый вариант и актуальная правка гекса вместо старого значения из контрольной точки."
+    },
+    {
+      "criteria": [
+        "F1-AC2",
+        "F1-AC6"
+      ],
+      "scenarios": "Два переброса C, меняются биом и заметки A, правки POI в B, удалённая точка не появляется. Точные Undo/Redo и JSON."
+    },
+    {
+      "criteria": [
+        "F1-AC4",
+        "F1-AC7"
+      ],
+      "scenarios": "В Chromium рабочий и исчезнувший речные стыки, пять внешних рёбер, внешняя переправа, именованная укороченная тропа. В Node сохранён отредактированный мост на том же ребре; очищенное имя внешнего водопада не возвращается."
+    },
+    {
+      "criteria": [
+        "F1-AC5"
+      ],
+      "scenarios": "Три прежние карты v2, продолжение после импорта, свежий переброс, ручной биом и повторное открытие."
+    },
+    {
+      "criteria": [
+        "F1-AC8"
+      ],
+      "scenarios": "Chromium. Два направления переноса POI, решение по текущим координатам, отмена подтверждения, Undo/Redo и импорт."
+    },
+    {
+      "criteria": [
+        "F1-AC9"
+      ],
+      "scenarios": "Отдельный проверяющий повторил ранее сломанный RV10 реальными кликами. Два разных варианта, внешний порт West trail (10.9,0), название, заметка и клетки Эйкбю одинаковы. Внутренняя дорога и связанный порт меняются."
+    }
+  ],
+  "independent_reviewer": "hx069_accept_3a76110, fresh context; clean rebuild and actual Chromium mouse, downloads and cold file import.",
+  "limitations": "Точные сцены проверены на Classic и обязательных смежных сценариях. App production не менялся. Функции HX-BL-070, 071 и 075 исключены из пакета.",
+  "method_files": [
+    "agent-work/evidence/HX-BL-069/review/3a76110/independent-normal-ui.mjs",
+    "agent-work/evidence/HX-BL-069/review/3a76110/independent-observations.json",
+    "agent-work/evidence/HX-BL-069/review/3a76110/regression-output.json"
+  ],
+  "confirmed_at": "2026-12-03T03:04:22.742Z"
+}

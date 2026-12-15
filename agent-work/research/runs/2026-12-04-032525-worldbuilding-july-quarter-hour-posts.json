@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-032525-worldbuilding-july-quarter-hour-posts",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/worldbuilding — три оставшихся часа июльских постов",
+  "base_sha": "c5c9d79ed33def214aaa403093914ed01882fee8",
+  "launch_started_at": "2026-12-04T03:25:25.494473Z",
+  "recorded_at": "2026-12-04T03:44:43Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "curl: (28) Connection timed out after 10002 milliseconds",
+    "curl: (28) Connection timed out after 10003 milliseconds",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-032525-worldbuilding-july-quarter-hour-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-032525-worldbuilding-july-quarter-hour-posts.json",
+  "changes": [
+    {
+      "community": "worldbuilding",
+      "month_utc": "2026-07",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 3847,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1785499200,
+          "to_epoch_exclusive": 1785500100
+        },
+        {
+          "from_epoch": 1785500100,
+          "to_epoch_exclusive": 1785501000
+        },
+        {
+          "from_epoch": 1785501000,
+          "to_epoch_exclusive": 1785501900
+        },
+        {
+          "from_epoch": 1785502800,
+          "to_epoch_exclusive": 1785503700
+        },
+        {
+          "from_epoch": 1785503700,
+          "to_epoch_exclusive": 1785504600
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 232,
+    "annual_delta": 0,
+    "annual_tools": 68
+  },
+  "covered": 796,
+  "total": 888,
+  "next": "r/worldbuilding, июльские посты — осталось 5 окон по 15 минут с HTTP 422 или таймаутом соединения. Продолжить декабрьские окна; сверка цифрового кандидата Map Scribe выделена в самостоятельный этап.",
+  "needs_owner_action": false
+}

@@ -1,0 +1,46 @@
+{
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-02-programmer-HX078-F31-personal-notes",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "head_sha": "9a6bbc91f551670dfbc8e98069c51100bb3ab799",
+  "head_tree_sha": "a917bf5b1f61d4234423a2388d2eff51c05c812c",
+  "intermediate_head_sha": "42c80735ca2b7a3fd89250c0e07f57ef42f725c5",
+  "pr": 526,
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "scenario": "Монастырь 0,1, два гостя, два независимых кеша, повторный вход, перенос JSON игрока в оба интерфейса.",
+  "first_walkthrough": {
+    "checks": {
+      "scope": "F3.1 first walkthrough",
+      "privateFields": true,
+      "twoIndependentNotes": true,
+      "hiddenPointTitleRemoved": true,
+      "reloadPreservesNote": true,
+      "mobileCameraOutsidePanel": true
+    },
+    "full_npm_check": {
+      "passed": 476,
+      "failed": 0
+    }
+  },
+  "player_transfer_walkthrough": {
+    "scope": "F3.1 guest transfer walkthrough",
+    "knownGeometryOnly": true,
+    "privatePersonalNote": true,
+    "guestImportIdempotent": true,
+    "ordinaryEditorOpensSameFile": true,
+    "liveRevisionPreserved": true
+  },
+  "focused_node_checks": "✔ point fields stay private independently of visibility and do not carry over to a replacement (1.599674ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 232.962716",
+  "screenshots": {
+    "first_checkpoint": [
+      "agent-work/evidence/HX-BL-078/vtt-F3.1/42c8073/personal-notes-master.jpg",
+      "agent-work/evidence/HX-BL-078/vtt-F3.1/42c8073/personal-notes-player.jpg"
+    ],
+    "player_transfer_exact_head": [
+      "agent-work/evidence/HX-BL-078/vtt-F3.1/9a6bbc9/player-archive-guest.jpg",
+      "agent-work/evidence/HX-BL-078/vtt-F3.1/9a6bbc9/player-archive-editor.jpg"
+    ]
+  },
+  "validation": "focused_success_full_check_in_progress",
+  "app_deployed": false
+}

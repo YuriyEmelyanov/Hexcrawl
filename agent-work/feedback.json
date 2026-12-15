@@ -1,0 +1,1672 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-10",
+  "purpose": "Единый реестр замечаний и багов после доработок; связан с backlog, не дублирует reviewer findings на конкретном SHA.",
+  "records": [
+    {
+      "id": "HX-FB-012",
+      "type": "mode_continuation_localization_and_density",
+      "status": "resolved_published",
+      "reported_on": "2026-11-09",
+      "reported_by": "owner",
+      "source": "Direct current task chat; includes follow-up Water:Land.",
+      "related_task_id": "HX-BL-043",
+      "stage_id": "OWNERFIX1",
+      "title": "Свободное продолжение карты и компактный английский контент Knave",
+      "description": "Owner rejects mode/profile reset lock, Russian results in EN, Source/page explanations, pick wording and large gaps. Water:Land is misleading.",
+      "expected_behavior": [
+        "Existing Knave map continues plain Classic or Mythic without losing accepted content.",
+        "EN shows English row content; RU snapshots and random counters stay intact.",
+        "Card contains short labels, reroll action and result; no Source/pick/page references.",
+        "Compact32px result rows and Surface:Land/Lake/Sea labels."
+      ],
+      "approval_ref": "agent-work/decisions/owner-correction-2026-11-09-HX-BL-043-OWNERFIX1.json",
+      "spec_ref": "agent-work/specs/HX-BL-043-OWNERFIX1.md",
+      "pr": 497,
+      "head_sha": "1299cd0555f1318d921304b5f95a69335b4c80f9",
+      "tree_sha": "1631cd0a0a59f8b5f2d2e50f925111e7f59aefa2",
+      "release_approved": true,
+      "production_fixed": true,
+      "release_sha": "90afe931d9e9f8a2482febf77eaed20b401ceece",
+      "publication_ref": "agent-work/evidence/release-PR497/publication.json",
+      "live_evidence_ref": "agent-work/evidence/release-PR497/live-check.json",
+      "resolved_at": "2026-11-09T09:37:16.049Z"
+    },
+    {
+      "id": "HX-FB-001",
+      "type": "ui_remark",
+      "status": "closed",
+      "reported_on": "2026-10-25",
+      "reported_by": "owner",
+      "source": "Прямое сообщение владельца в текущем чате25.10.2026; URL сообщения недоступен.",
+      "related_task_id": "HX-BL-030",
+      "observed_release_sha": "103d31b9f6f5c76b1f6b45d9d6664fe3f75dd63b",
+      "title": "Поле «Seed мира»: спокойное оформление и положение под выгрузкой/загрузкой",
+      "description": "Владелец просит сделать поле менее ярким, соответствующим общему дизайну, и показывать под разделом выгрузки/загрузки. Уточнение владельца26.10.2026: название и поле в одну строку для компактности.",
+      "expected_behavior": [
+        "Поле «Seed мира» расположено ниже блока выгрузки/загрузки; управление seed не теряется при сворачивании соседних блоков, если это не согласовано отдельно.",
+        "Обычное состояние поля использует спокойное оформление существующих второстепенных полей: без отдельного яркого акцента; сохраняются читаемость, видимый focus и обозначение ошибки.",
+        "Правила seed, генерация, импорт/экспорт и валидация не меняются.",
+        "Подпись Seed мира / World seed слева, поле справа в одной строке, включая390px; ошибки и legacy notice ниже."
+      ],
+      "verification_status": "published_exact_reviewed_tree_live_assets_verified",
+      "priority": "normal",
+      "approval": {
+        "status": "owner_requested",
+        "ref": "owner-decision-2026-10-25-feedback-register",
+        "release_approved": true,
+        "release_ref": "owner-release-2026-10-27-HX-FB-001"
+      },
+      "user_visible_change": {
+        "interface": true,
+        "functionality": false,
+        "before": "По сообщению владельца поле слишком яркое и расположено не под выгрузкой/загрузкой.",
+        "after": "Поле находится под выгрузкой/загрузкой и визуально соответствует второстепенным полям. Подпись и input в одну строку.",
+        "example_status": "actual_before_after_screenshots_available",
+        "requirement": "При подготовке правки показать текущий и предлагаемый/фактический вид по правилам согласования.",
+        "example_ref": "agent-work/evidence/HX-FB-001-developer/report.md",
+        "example_limit": "Actual Chromium production-build screenshots, not independent acceptance."
+      },
+      "joint_fix_assessment": {
+        "candidate_task_id": "HX-BL-003",
+        "status": "developer_assessed_defer",
+        "decision": "defer",
+        "included": false,
+        "assessed_at": "2026-10-25T11:02:35.472Z",
+        "assessed_by": "developer",
+        "reason": "Косметическая правка не связана с подтверждённым performance bottleneck. Отдельный небольшой пакет сохраняет неизменные условия P1 и прозрачность UI-согласования; поле seed не меняется в PR474.",
+        "analyst_status": "completed_defer_separate_package",
+        "evidence_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/474",
+        "analyst_result_ref": "agent-work/results/2026-10-26-analyst-HX-FB-001.json",
+        "analyst_assessed_at": "2026-10-26T06:13:45.257Z"
+      },
+      "acceptance": [
+        "Поле ниже выгрузки/загрузки на desktop и узком экране без перекрытий.",
+        "Стиль согласован с соседними второстепенными полями, focus/error состояния доступны.",
+        "Ввод seed, диапазон uint32, воспроизводимость и сохранение/загрузка работают как прежде.",
+        "Есть до/после и независимая проверка точного SHA; закрытие только после подтверждённого исправления с release evidence.",
+        "Однострочная пара label/input подтверждена фактическими desktop/390px снимками RU/EN; без переноса label, обрезки10 цифр и горизонтального переполнения."
+      ],
+      "branch": "agent/hx-fb-001-seed-row",
+      "pr": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/475",
+      "head_sha": "415349bc9fb9ce72fb2a8bc5e777cc98ea515bd0",
+      "release_sha": "02c2fd5fcbdb2042f2708709ce4f20dfd7354787",
+      "result_ref": "agent-work/results/2026-10-27-developer-HX-FB-001-release.json",
+      "next_step": "Исправление опубликовано и подтверждено; наблюдать только новые сообщения о дефектах.",
+      "score_impact": "score-neutral; отдельный прирост не заявлен",
+      "spec_ref": "agent-work/specs/HX-FB-001.md",
+      "spec_version": "1.1",
+      "spec_status": "ready_for_development",
+      "next_role": null,
+      "evidence_ref": "agent-work/evidence/HX-FB-001-developer/report.md",
+      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/40284793669",
+      "review_result_ref": "agent-work/results/2026-10-27-reviewer-HX-FB-001-415349.json",
+      "review_evidence_ref": "agent-work/evidence/review-HX-FB-001-415349/report.md",
+      "reviewed_sha": "415349bc9fb9ce72fb2a8bc5e777cc98ea515bd0",
+      "review_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/475#pullrequestreview-5660726955",
+      "score_assessment_ref": "agent-work/results/2026-10-27-reviewer-HX-FB-001-415349.json",
+      "released_on": "2026-10-27",
+      "closed_at": "2026-10-27T05:07:24.770Z",
+      "release_evidence_ref": "agent-work/evidence/release-HX-FB-001-02c2fd5/report.md"
+    },
+    {
+      "id": "HX-FB-002",
+      "type": "po_technical_concern",
+      "category": "test_suite_maintainability",
+      "status": "audit_completed",
+      "reported_on": "2026-10-26",
+      "reported_by": "owner_PO",
+      "source": "Прямое поручение владельца: записать аудит тестов как тревогу PO о бесполезном коде; обосновывать новые тесты и кратко сообщать их число и назначение. URL сообщения недоступен.",
+      "title": "Аудит полезности и стоимости тестов; прозрачность роста набора для PO",
+      "description": "PO не понимает состав сообщаемых240тестов и опасается роста бесполезного/дублирующегося/устаревшего кода. Это техническая управленческая тревога, не пользовательский опыт и не воспроизведённый дефект. Число240 — контекст сообщения, не новая проверка main.",
+      "related_task_id": "HX-BL-003",
+      "verification_status": "catalog_source_counts_and_existing_CI_reconciled",
+      "priority": "normal",
+      "approval": {
+        "status": "owner_requested_audit",
+        "ref": "owner-decision-2026-10-26-test-governance",
+        "release_approved": false
+      },
+      "expected_behavior": [
+        "Разовый каталог актуального набора по группам: что защищает, где запускается и сколько занимает; реальные количества отдельно по suite/SHA.",
+        "Проверить дублирование одного сценария/пути, удалённый код и отменённые требования, тесты деталей реализации, нестабильность и дорогую повторную подготовку.",
+        "Каждая рекомендация keep/merge/update/remove имеет конкретные тесты, источник действующего требования, evidence и риск потери покрытия; никакой квоты числа тестов.",
+        "Программист и reviewer оценивают необходимость новых тестов и кратко показывают +/−/изменено и назначение в отчётах."
+      ],
+      "joint_fix_assessment": {
+        "candidate_task_id": "HX-BL-003",
+        "decision": "defer",
+        "included": false,
+        "reason": "Текущая003 validation phase закрыта report-only; аудит выделен отдельно и не задерживает замер. Разработку/выпуск474 не разблокирует.",
+        "assessed_by": "coordinator",
+        "analyst_status": "audit_completed",
+        "developer_status": "pending"
+      },
+      "acceptance": [
+        "Понятный PO каталог групп тестов и отдельные фактические числа по suite/base/head; 240 не используется без проверки.",
+        "Список конкретных кандидатов на объединение/обновление/удаление с обоснованием и сохранением независимых уровней unit/integration/browser.",
+        "Зафиксированы длительность/нестабильность по доступным логам либо unknown; тяжёлые новые серии не запускаются без необходимости.",
+        "Рекомендации и выполненная очистка различаются; текущая разработка/замер не заблокированы общим аудитом.",
+        "В отчётах разработчика/reviewer краткая сводка количества/назначения только при реальных изменениях тестов; при отсутствии изменений строка полностью опущена."
+      ],
+      "user_visible_change": {
+        "interface": false,
+        "functionality": false,
+        "note": "Техническое замечание PO, не UX; изменение поведения продукта не входит в аудит."
+      },
+      "branch": null,
+      "pr": null,
+      "head_sha": null,
+      "release_sha": null,
+      "result_ref": "agent-work/results/2026-10-27-analyst-HX-FB-002-test-catalog.json",
+      "next_role": "strategist_manager",
+      "next_step": "Отдельно принять или отклонить узкий cleanup AUD-02/03/04; не блокировать готовую спецификацию approved HX-BL-024. Удаление функциональных tests не обосновано.",
+      "audit_status": "completed_recommendations_not_implemented",
+      "score_impact": "unknown; дополнительные баллы не заявлены",
+      "reporting_rule": "Пользовательская строка о тестах только при added>0/removed>0/modified>0; при всех нулях опускается. Structured GitHub evidence сохраняется.",
+      "handoff_ref": "agent-work/handoffs/2026-10-27-HX-FB-002-audit.json",
+      "followup_context": {
+        "date": "2026-10-27",
+        "source": "Вопрос PO о6UI-сценариях475 в существующем чате",
+        "scope": "Проверить уникальность2широких semantic-сценариев относительно существующих RNG/save-history; предварительное мнение об избыточности не доказательство дублирования"
+      },
+      "audit_report_ref": "agent-work/evidence/HX-FB-002-test-catalog/catalog.md",
+      "recommendations_ref": "agent-work/evidence/HX-FB-002-test-catalog/recommendations.json",
+      "inventory_ref": "agent-work/evidence/HX-FB-002-test-catalog/inventory.json"
+    },
+    {
+      "id": "HX-FB-003",
+      "type": "ui_and_interaction_remark",
+      "status": "closed",
+      "reported_on": "2026-10-28",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-024",
+      "observed_head_sha": "e01dcbf577558200493323f408ec2285ef4d3947",
+      "title": "Заметки: раскрытие по нажатию, автосохранение, стандартный вид без технической подписи",
+      "description": "Убрать подпись оJSON/экспорте и отдельныеSave/Cancel. Когда текста нет, только «+ Добавить заметку»; существующие заметки открываются кликом. Индикаторsaving/saved около заголовка.",
+      "approval": {
+        "status": "owner_requested",
+        "release_approved": true,
+        "release_ref": "owner-release-2026-10-28-HX-BL-024-f2ee456"
+      },
+      "joint_fix_assessment": {
+        "candidate_task_id": "HX-BL-024",
+        "decision": "include",
+        "included": true,
+        "assessed_by": "business_analyst",
+        "reason": "Прямая корректировка владельца внутри ещё не выпущенного поля заметок; не отдельный продуктовый scope."
+      },
+      "spec_ref": "agent-work/specs/HX-BL-024.md",
+      "spec_version": "1.1",
+      "design_ref": "agent-work/design/HX-BL-024/v2/states.svg",
+      "handoff_ref": "agent-work/handoffs/2026-10-28-HX-BL-024-autosave-ui.md",
+      "next_role": null,
+      "next_step": "Исправление опубликовано; новые замечания учитывать в этом реестре.",
+      "verification_status": "published_exact_reviewed_package_live_assets_verified",
+      "score_impact": "unknown; score unchanged",
+      "head_sha": "f2ee456d42d0b4fb49c533d6bed89f5a2ea23d49",
+      "evidence_ref": "agent-work/evidence/review-HX-BL-024-f2ee456/report.md",
+      "review_ref": "agent-work/results/2026-10-28-reviewer-HX-BL-024-f2ee456.json",
+      "review_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/476#pullrequestreview-5682403774",
+      "closed_at": "2026-10-28T14:03:55.492Z",
+      "release_sha": "a7a8cc58987e97c4495c405374c6a4145f3bc9ff",
+      "release_evidence_ref": "agent-work/evidence/release-HX-BL-024-a7a8cc5/publication.json",
+      "result_ref": "agent-work/results/2026-10-28-developer-HX-BL-024-release-477.json"
+    },
+    {
+      "id": "HX-FB-004",
+      "type": "ui_and_interaction_remark",
+      "status": "released",
+      "reported_on": "2026-10-29",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-023",
+      "title": "Каталог имён убрать за кнопку «Найти объект» ниже информации и авторских заметок",
+      "description": "«Убирай в кнопку найти объект под информацию о регионе/гексе, включая заметки автора.»",
+      "approval": {
+        "status": "owner_requested",
+        "ref": "owner-decision-2026-10-29-HX-BL-023-find-object-placement",
+        "release_approved": false
+      },
+      "spec_ref": "agent-work/specs/HX-BL-023.md",
+      "head_sha": "a265a78a1f287442ec502bac9875d04d8d273060",
+      "next_role": null,
+      "verification_status": "published_exact_reviewed_package_live_assets_verified",
+      "joint_fix_assessment": {
+        "included": true,
+        "reason": "Прямая корректировка ещё не опубликованного E1, без расширения функций редактора"
+      },
+      "spec_version": "2.1",
+      "evidence_ref": "agent-work/evidence/review-HX-BL-023-E1-ui3-a265a78/report.md",
+      "handoff_ref": "agent-work/handoffs/2026-10-29-HX-BL-023-E1-ui3-review-a265a78.json",
+      "ui_actual_manifest_ref": "agent-work/evidence/HX-BL-023-E1-ui3-a265a78/manifest.json",
+      "release_approved": true,
+      "review_ref": "agent-work/results/2026-10-29-reviewer-HX-BL-023-E1-ui3-a265a78.json",
+      "score_assessment_ref": "agent-work/evidence/review-HX-BL-023-E1-ui3-a265a78/score_assessment.json",
+      "next_step": "Исправление выпущено; новые замечания учитывать в этом реестре.",
+      "release_sha": "8f7d17266c53e31428da7c0da6dbbf1afe01d035",
+      "result_ref": "agent-work/results/2026-10-29-developer-release-HX-BL-023-E1-a265a78.json"
+    },
+    {
+      "id": "HX-FB-005",
+      "type": "ui_and_interaction_proposal",
+      "status": "released",
+      "reported_on": "2026-10-29",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-023",
+      "title": "Единый режим редактирования вместо множества карандашей; правка только текущего языка",
+      "description": "Владелец: несколько карандашей у объекта и множество карандашей в панели неприемлемы. Предлагает одну кнопку справа сверху, включая заметки мастера; правку кликом по выделенным доступным объектам; менять только язык интерфейса.",
+      "evidence": {
+        "source": "Attached owner screenshot 1000018429.jpg, current conversation",
+        "observed": "On screenshot settlement row has two adjacent pencil buttons; region/biome/river/lakes have additional pencils",
+        "verification_status": "Screenshot inspected; live independent reproduction not performed in this feedback turn"
+      },
+      "approval": {
+        "status": "approved_owner_instruction",
+        "ref": "owner-decision-2026-10-29-HX-FB-005-direct-edit-mode",
+        "release_approved": false
+      },
+      "proposal": {
+        "placement": "One Edit/Done control at upper right of region/hex information card",
+        "view_mode": "Clean information without per-field pencils; author notes readable",
+        "edit_mode": "Editable names/properties/notes have subtle dashed underline or outline, tap/click/focus opens inline editing; immutable fields not styled as editable",
+        "object_click_scope": "Proposed: information panel; map gestures/selection remain unchanged unless separately specified",
+        "language": "Rename edits only current interface language; other localized name preserved, no automatic translation. Existing notes are single free text; do not invent translation/copies.",
+        "preserve": [
+          "Existing Undo/Redo, notes autosave, import/export, validation and dirty/focus guards",
+          "Existing POI/biome editing consolidated through same mode; no duplicate entry icons"
+        ],
+        "before_after": "Before: village name followed by two visually similar pencil controls. After: plain village row in view mode; one Edit control enables marked clickable village name/properties and notes.",
+        "scope_exclusions": [
+          "New map editing gestures",
+          "Automatic translation",
+          "New localized notes schema",
+          "Other E2-E8 entity operations beyond separately specified scope"
+        ],
+        "score_impact": "unknown; usability feedback does not establish criterion grade increase",
+        "estimate": "Small-to-medium cross-cutting UI amendment: analyst preview/spec, developer, independent reviewer; exact effort after inventory",
+        "priority_reason": "Addresses observed clutter before adding more E2 controls; prevents multiplying the same interaction problem",
+        "dependencies": [
+          "Owner approval of proposed interaction and single-language contract",
+          "Inventory existing POI/biome/name/notes edit flows",
+          "Versioned desktop/narrow preview and acceptance before developer handoff; showing preview is not a third approval gate"
+        ]
+      },
+      "next_role": "reviewer",
+      "next_step": "Published; register only new owner feedback/regressions.",
+      "E2_analysis_assessment": {
+        "decision": "included_by_explicit_owner_correction",
+        "spec_ref": "agent-work/specs/HX-BL-023-E2.md",
+        "spec_version": "E2-2.0",
+        "scope": "Global direct edit + current language only, including master notes; rejected form not implemented"
+      },
+      "previous_approval": {
+        "status": "proposal_not_task_start_approval",
+        "release_approved": false
+      },
+      "previous_E2_analysis_assessment": {
+        "spec_ref": "agent-work/specs/HX-BL-023-E2.md",
+        "decision": "partial_within_existing_E2_only",
+        "included": "One textual Edit terrain entry instead of another biome pencil; no global editor/notes/naming rewrite",
+        "not_included": "Unified global Edit/Done and current-language-only naming remain proposed",
+        "proposal_status_unchanged": true
+      },
+      "current_contract_ref": "agent-work/specs/HX-BL-023-E2.md",
+      "handoff_ref": "agent-work/handoffs/2026-10-30-HX-BL-023-R2-a99c299-review.json",
+      "preview_ref": "agent-work/evidence/HX-BL-023-direct-edit-v2/preview.html",
+      "candidate_sha": "a99c299f0648c2e5c1d65173bdeca50061dcc901",
+      "implementation_ref": "agent-work/results/2026-10-30-developer-HX-BL-023-direct-edit.json",
+      "release_approved": false,
+      "review_result_ref": "agent-work/results/2026-10-30-reviewer-HX-BL-023-direct-063c154.json",
+      "result_ref": "agent-work/results/2026-10-30-developer-HX-BL-023-R2-target.json",
+      "finding_ids": [
+        "HX023-DE-R2"
+      ],
+      "verification_status": "independently_accepted_and_live_exact_tree_verified",
+      "review_ref": "agent-work/results/2026-10-31-reviewer-HX-BL-023-a99c299.json",
+      "review_sha": "a99c299f0648c2e5c1d65173bdeca50061dcc901",
+      "review_evidence_ref": "agent-work/evidence/review-HX-BL-023-a99c299/report.md",
+      "score_assessment_ref": "agent-work/evidence/review-HX-BL-023-a99c299/score_assessment.json",
+      "release_sha": "defaa5c24d546e4283430573c2d4e4f3b6194dc0",
+      "release_result_ref": "agent-work/results/2026-10-31-developer-release-HX-BL-023-E2-a99c299.json",
+      "publication_ref": "agent-work/evidence/release-HX-BL-023-E2-defaa5c/publication.json"
+    },
+    {
+      "feedback_id": "HX-FB-006",
+      "title": "Единая прокрутка панели; карандаш без сдвига информации",
+      "status": "released",
+      "task_id": "HX-BL-023",
+      "source": "Current chat + screenshot: «Убери добавленную прокрутку ... Весь блок должен прокручиваться вместе ... Вместо слова редактировать карандаш ... надпись должна начинаться слева сверху. Делать прямо сейчас.»",
+      "approval_ref": "owner-decision-2026-10-31-panel-layout",
+      "result_ref": "agent-work/results/2026-10-31-developer-panel-walkthrough.json",
+      "pr": 482,
+      "head_sha": "4a46f90be9a0eec795107227d4f3f7af8a417305",
+      "release_approved": true,
+      "next_step": "Проверяющий сверяет завершение обязательного CI PR482 на 4a46f90; затем пакет исправления панели готов к отдельному разрешению публикации. Пока CI идёт, доступно утверждённое уточнение миграции E4 аналитиком.",
+      "owner_follow_up": {
+        "decision_ref": "owner-decision-2026-10-31-release-user-walkthrough",
+        "problem": "Repeated UI rework; previous presentation did not make actual user experience sufficiently clear.",
+        "required_outcome": "Actual exact-package before/after and step-by-step interaction shown before release request.",
+        "process_status": "recorded",
+        "release_walkthrough_status": "shown_and_verified_for_PR482_only",
+        "responsible": "developer_then_reviewer",
+        "PR480": "pending"
+      },
+      "user_walkthrough": {
+        "status": "shown_and_independently_verified",
+        "package_sha": "4a46f90be9a0eec795107227d4f3f7af8a417305",
+        "before_release_sha": "defaa5c24d546e4283430573c2d4e4f3b6194dc0",
+        "pr": 482,
+        "guide": "agent-work/evidence/HX-BL-023-panel-walkthrough/guide.html",
+        "video": "agent-work/evidence/HX-BL-023-panel-walkthrough/demo.webm",
+        "screenshots": "Embedded lossless PNG in guide.html: before/after, desktop/narrow, read/edit/typing/done/undo and context",
+        "scenarios": [
+          "Shared sidebar scrolling",
+          "Pencil opens edit mode",
+          "Escape cancels name draft",
+          "Enter commits name",
+          "Done returns to view",
+          "Undo restores original name"
+        ],
+        "shown_in_chat": true,
+        "shown_details": "Actual video and before/after images plus guide link presented in this run commentary",
+        "reviewer_verification": "agent-work/evidence/HX-BL-023-panel-walkthrough/reviewer.json",
+        "known_limitations": [
+          "Headless Chromium only; no physical phone, touch, Safari or Firefox claim",
+          "Video is desktop only;390px states and scroll measured separately",
+          "Native title verified as attribute; actual browser-chrome tooltip not captured",
+          "Some emoji render as missing-glyph squares, disclosed in walkthrough",
+          "Only6 sampled video frames inspected, with full action source and independent runtime assertions",
+          "Full npm check/browser/world-random not rerun by this reviewer; prior review and root own those checks",
+          "Temporary missing default browser cache prevented initial runtime attempt; retained Chromium fallback succeeded",
+          "User-visible delivery in current chat and publication permission remain root/owner responsibilities; reviewer does not set shown_in_chat",
+          "PR480/481 excluded; no product files, operational branch, shared claim, automation settings, merge or deployment changed"
+        ]
+      },
+      "release_sha": "8b1bb56ab45762e739f2048bccd237af05810c40",
+      "release_result_ref": "agent-work/results/2026-10-31-developer-release-PR482.json",
+      "publication_ref": "agent-work/evidence/release-PR482-8b1bb56/publication.json",
+      "verification_status": "exact_tree_live_assets_and_UI_verified"
+    },
+    {
+      "feedback_id": "HX-FB-007",
+      "task_id": "HX-BL-023",
+      "title": "Одинаковое расстояние между строками просмотра и редактирования",
+      "status": "published",
+      "source": "Current owner: «В режиме просмотра и редактирования должно быть одинаковое расстояние между строками. Расширение отступа необоснованно.»",
+      "approval_ref": "owner-decision-2026-11-01-equal-information-row-spacing",
+      "execution_allowed": true,
+      "pr": 483,
+      "head_sha": "d0f9850a15954c32a17eaa101beffcd17fe60f83",
+      "result_ref": "agent-work/results/2026-11-01-developer-equal-row-spacing.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-023-equal-spacing",
+      "scope": "Inline rows retain same top/height. Supersedes inline44px minimum; standalone44px retained.",
+      "release_approved": true,
+      "release_approval_ref": "owner-release-2026-11-01-PR483-d0f9850",
+      "release_sha": "cd4bd5402ffa92800710f5d4ded32cb1baea774b",
+      "release_result_ref": "agent-work/results/2026-11-01-developer-release-PR483.json",
+      "publication_ref": "agent-work/evidence/release-PR483-cd4bd54/publication.json",
+      "deployment_status": "success"
+    },
+    {
+      "id": "HX-FB-008",
+      "type": "ui_navigation_and_diagnostics_followup",
+      "status": "closed",
+      "reported_on": "2026-11-01",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-010",
+      "related_task_ids": [
+        "HX-BL-023",
+        "HX-BL-038"
+      ],
+      "title": "Скрыть отладку из основной панели; поиск оставить только для выбора объекта",
+      "source": "Current owner discussion: «А зачем нам кнопка отладки под информационным блоком? И нужен ли ещё поиск, если мы всё редактируем в информационном поле?» → proposal → «ОК, зафиксируй в задачах для стратега.»",
+      "requested_direction": {
+        "debug": "Убрать отладку из основной пользовательской панели; сохранить отдельно доступную служебную диагностику. Способ доступа определить при подготовке задачи.",
+        "search": "Сохранить поиск по названиям по всей карте как средство навигации: поиск → выбор результата → информация об объекте → редактирование в информационном блоке.",
+        "duplicates": "Убрать отдельное редактирование названий из каталога результатов. Выбор результата действует одинаково в просмотре и редактировании.",
+        "preserve": "Существующие имена RU/EN, выбор объектов, безопасное завершение черновиков, Undo/Redo и данные карты; прежнее решение HX-FB-004 о размещении поиска не отменяется без отдельного основания."
+      },
+      "before_after": "Сейчас под информацией видна «Отладка: OFF»; каталог поиска в режиме редактирования допускает правку имён. Предложено: отладки в основной панели нет; результат поиска выбирает объект, все правки выполняются в его информации.",
+      "next_role": null,
+      "next_step": "Выпущено в PR485; новые замечания текущего поведения регистрировать отдельно с evidence.",
+      "authorization": {
+        "recording_and_strategist_consideration": "explicitly_requested",
+        "direction": "accepted_in_discussion",
+        "implementation_started": false,
+        "execution_allowed": true,
+        "publication_allowed": false,
+        "note": "01.11 owner explicitly approved bounded task start and scope. Implementation remains queued after current E4; release separately approved.",
+        "task_start": "approved",
+        "approval_ref": "owner-decision-2026-11-01-HX-BL-010-start"
+      },
+      "score_impact": "unknown; UX improvement does not establish grade transition",
+      "scope_exclusions": [
+        "Удаление диагностики из исходников",
+        "Новый глобальный поиск по неименованным данным",
+        "Автоматический перенос/масштабирование карты без отдельного определения поведения",
+        "Новые функции редактора",
+        "Публикация без разрешения"
+      ],
+      "baseline_source_sha": "cd4bd5402ffa92800710f5d4ded32cb1baea774b",
+      "evidence": "Read published tree App.tsx: debug details onToggle uses debugRivers; names catalog filters names/types and uses renderName in editMode, direct-find selects hex in viewMode.",
+      "strategist_assessment": {
+        "result_ref": "agent-work/results/2026-11-01-strategist-score-PR483-cd4bd54.json",
+        "task_id": "HX-BL-010",
+        "proposal_ref": "agent-work/backlog.json#HX-BL-010",
+        "priority": "After approved E4; does not interrupt current work",
+        "scope_status": "approved_queued_after_E4",
+        "execution_allowed": true,
+        "next_step": "После текущего E4 аналитик готовит ограниченную спецификацию HX-BL-010 и показывает desktop/узкий UI; затем разработка и независимая проверка без третьего дизайн-согласования.",
+        "approval_ref": "owner-decision-2026-11-01-HX-BL-010-start"
+      },
+      "approval_ref": "owner-decision-2026-11-01-HX-BL-010-start",
+      "previous_status": "approved_queued_after_E4",
+      "spec_ref": "agent-work/specs/HX-BL-010.md",
+      "spec_version": "1.0",
+      "ui_preview_pending": false,
+      "ui_preview_ref": "agent-work/ui/HX-BL-010-ui-v1/preview.html",
+      "implemented": true,
+      "verified": true,
+      "status_history": [
+        {
+          "from": "specified_ready_for_development",
+          "to": "closed",
+          "at": "2026-11-08T20:02:49.171Z",
+          "reason": "Stale status contradicted accepted and published PR485; current main source and ancestry crosschecked",
+          "result_ref": "agent-work/results/2026-11-08T1957-strategist-next-product.json"
+        }
+      ],
+      "release_sha": "d3e7c49b8a26475f3c74ea388268db60619188b1",
+      "pr": 485,
+      "review_result_ref": "agent-work/results/2026-11-03-reviewer-HX-BL-010-7121a24.json",
+      "release_accounting_ref": "agent-work/results/2026-11-04-strategist-score-PR485-PR484.json",
+      "verification_status": "Prior independent accepted release + current main source/ancestry crosscheck; no new browser run",
+      "current_source_crosscheck": {
+        "app_blob": "f28189bc1e5b1af47cf099102007b9432c71fdbb",
+        "debug_gate_line": 16425,
+        "search_selection_line": 16594,
+        "selected_hex_line": 16717,
+        "release_ancestor_in_main": true
+      }
+    },
+    {
+      "id": "HX-FB-009",
+      "type": "selected_hex_visibility",
+      "status": "closed",
+      "reported_on": "2026-11-02",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-010",
+      "related_task_ids": [
+        "HX-BL-023"
+      ],
+      "feedback_id": "HX-FB-009",
+      "title": "Явное обозначение выбранного гекса на карте",
+      "source": "Current owner: «Нужна подсветка или иное обозначение выбранного гекса.»",
+      "approval_ref": "owner-decision-2026-11-02-selected-hex-indicator",
+      "scope": "Approved owner amendment to HX-BL-010 navigation/selection; no new product task",
+      "requirements": [
+        "Выбранный гекс явно виден на карте после клика и выбора через поиск; обозначение сохраняется после ухода указателя",
+        "Выделение следует ровно одному текущему selectedHex и одинаково работает в просмотре/редактировании",
+        "Обозначение отличается от candidate-гексов и hover/focus; сохраняет видимость тайла/POI и читается на суше/воде в существующих режимах",
+        "Pan/zoom/rotate не меняют выбор; обозначение не мешает выбору дорог/препятствий и не меняет данные/историю",
+        "Визуальный вариант и экспортное поведение уточнить в bounded spec; показать фактические desktop/390 состояния до публикации"
+      ],
+      "ui_preview_pending": false,
+      "ui_preview_responsible": "business_analyst",
+      "owner_response_blocks_development": false,
+      "publication_allowed": false,
+      "evidence": {
+        "release_sha": "e949d2ebda75af3988467c4a8d64715dd3a2e048",
+        "app_blob": "81b16acdb9850aceccdc330ad67cacd06c213ab9",
+        "css_blob": "2c2cf0f996dd7ef5d428e4260cf6865ec5394c7e",
+        "findings": [
+          {
+            "line": 13396,
+            "text": "        : isSelectedCandidate"
+          },
+          {
+            "line": 13426,
+            "text": "  const canEditSelectedPoi = Boolean(selectedRegion && selectedHex && !isSelectedLake && !isSelectedSea);"
+          },
+          {
+            "line": 13427,
+            "text": "  const waterPoiKindOrder = generationMode === 'mythic' ? [] : getWaterPoiKindPool(isSelectedSea ? 'sea' : selectedRegion?.biomeLandType ?? 'wild');"
+          },
+          {
+            "line": 13429,
+            "text": "    if(mutationBlocked() || !selectedHexKey || notesSelectionRef.current !== selectedHexKey || !selectedRegion || isSelectedLake || isSelectedSea || !(biomeId in BIOMES)) return;"
+          },
+          {
+            "line": 13454,
+            "text": "    if(mutationBlocked() || notesSelectionRef.current !== selectedHexKey || !(poiKind in WATER_POI_DETAILS) || !selectedHexKey || (!isSelectedLake && !isSelectedSea)) return;"
+          },
+          {
+            "line": 14984,
+            "text": "                </> : isSelectedLake ? <p><strong>💧 {t.lake}</strong> {renderToponym(`lake:${selectedTerrain?.lakeId}`)}</p>"
+          },
+          {
+            "line": 14985,
+            "text": "                  : isSelectedSea ? <><p><strong>{SEA_EMOJI} {t.sea}</strong></p><div className=\"direct-line\">{renderWaterPoi()}</div></>"
+          },
+          {
+            "line": 14986,
+            "text": "                  : <p><strong>{isSelectedCandidate ? t.candidateForRegion : t.noHexSelected}</strong></p>}"
+          },
+          {
+            "line": 14988,
+            "text": "                {!isSelectedCandidate && selectedRegion ? ("
+          },
+          {
+            "line": 14990,
+            "text": "                    {isSelectedLake ? <p>💧 {t.lake} {renderToponym(`lake:${selectedTerrain?.lakeId}`)}</p> : selectedEffectiveBiomeId ? <div className=\"direct-line\">"
+          },
+          {
+            "line": 15007,
+            "text": "                    {isSelectedLake ? <div className=\"direct-line\">{renderWaterPoi()}</div> : null}"
+          },
+          {
+            "line": 15106,
+            "text": "                      {!isSelectedCandidate && selectedRegion && !isSelectedLake ? ("
+          }
+        ],
+        "runtime_reproduction": "not yet performed; request records required behavior rather than claiming an independently reproduced bug"
+      },
+      "next_role": null,
+      "next_step": "Выпущено в PR485; новые замечания текущего поведения регистрировать отдельно с evidence.",
+      "previous_status": "approved_for_HX_BL_010_specification",
+      "spec_ref": "agent-work/specs/HX-BL-010.md",
+      "spec_version": "1.0",
+      "ui_preview_ref": "agent-work/ui/HX-BL-010-ui-v1/preview.html",
+      "implemented": true,
+      "verified": true,
+      "status_history": [
+        {
+          "from": "specified_ready_for_development",
+          "to": "closed",
+          "at": "2026-11-08T20:02:49.173Z",
+          "reason": "Stale status contradicted accepted and published PR485; current main source and ancestry crosschecked",
+          "result_ref": "agent-work/results/2026-11-08T1957-strategist-next-product.json"
+        }
+      ],
+      "release_sha": "d3e7c49b8a26475f3c74ea388268db60619188b1",
+      "pr": 485,
+      "review_result_ref": "agent-work/results/2026-11-03-reviewer-HX-BL-010-7121a24.json",
+      "release_accounting_ref": "agent-work/results/2026-11-04-strategist-score-PR485-PR484.json",
+      "verification_status": "Prior independent accepted release + current main source/ancestry crosscheck; no new browser run",
+      "current_source_crosscheck": {
+        "app_blob": "f28189bc1e5b1af47cf099102007b9432c71fdbb",
+        "debug_gate_line": 16425,
+        "search_selection_line": 16594,
+        "selected_hex_line": 16717,
+        "release_ancestor_in_main": true
+      }
+    },
+    {
+      "id": "HX-FB-010",
+      "date": "2026-11-06",
+      "title": "Убрать пояснение центральной точки и запускать интерфейс на английском",
+      "status": "closed",
+      "task_id": "HX-BL-023",
+      "source": "Direct owner corrections after PR490 publication",
+      "owner_requests": [
+        "Центральная точка связана с центром региона;можно изменить тип или имя. Убери эту надпись",
+        "И ещё. Стартовым языком сделай английский"
+      ],
+      "scope": "Remove central POI explanatory paragraph in RU/EN and empty location container; initial language en. Preserve central restrictions, type/name editing and live RU/EN toggle. No new persisted-language preference.",
+      "pr": 491,
+      "head_sha": "de0299168e5a74d4e3594db71d657ca8055614e0",
+      "base_sha": "e99cb1236e152e8e6a5987af95e19d601dbc3a78",
+      "release_approved": true,
+      "published": true,
+      "tree_sha": "79b69059c70eed7430bcda93db5d72a6097695d3",
+      "review_ref": "agent-work/evidence/HX-FB-010-PR491-de02991/review-report.json",
+      "score_assessment_ref": "agent-work/evidence/HX-FB-010-PR491-de02991/score-assessment.json",
+      "result_ref": "agent-work/results/2026-11-06-developer-HX-FB-010-PR491.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-06-HX-FB-010-PR491-release.json",
+      "ui_ref": "agent-work/evidence/HX-FB-010-PR491-de02991/ui/README.md",
+      "checks_status": "all_required_CI_passed",
+      "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/42171271911",
+      "closed_at": "2026-11-06T07:12:03Z",
+      "release_sha": "7547a67bbcfb621f1e7c7189518583842ccb055a",
+      "merge_sha": "7547a67bbcfb621f1e7c7189518583842ccb055a",
+      "approval_ref": "owner-release-2026-11-06-PR491-de02991",
+      "publication_ref": "agent-work/evidence/release-PR491-7547a67/publication.json",
+      "release_result_ref": "agent-work/results/2026-11-06-developer-release-PR491.json",
+      "score_update_status": "completed",
+      "score_update_result_ref": "agent-work/results/2026-11-06-strategist-score-PR491.json"
+    },
+    {
+      "id": "HX-FB-011",
+      "type": "ui_consistency_and_clarity",
+      "status": "resolved_published",
+      "reported_on": "2026-11-09",
+      "reported_by": "owner",
+      "source": "Current task chat, direct correction; quotes in approval reference",
+      "related_task_id": "HX-BL-043",
+      "stage_id": "ROLLUI2",
+      "title": "Единый интерфейс бросков MB/Knave, текущий язык и назначение перед кубами",
+      "description": "Knave used read-only custom renderer while MB had common die/reroll pattern. Old KNC spec itself prohibited reroll: confirmed scope/review consistency error. Owner explicitly requests shared behavior, current language badge and entity label before dice/value.",
+      "expected_behavior": [
+        "Shared result/action component reused for MB and Knave; real d100 distinct from compatible-pool choice.",
+        "Language badge shows current language.",
+        "Visible localized entity/table purpose precedes dice/action and result."
+      ],
+      "approval_ref": "agent-work/decisions/owner-approval-2026-11-09-HX-BL-043-ROLLUI2.json",
+      "spec_ref": "agent-work/specs/HX-BL-043-ROLLUI2.md",
+      "release_approved": true,
+      "accepted_sha": "12e65a09c8f93e39ce020cc6a919ec67d6979216",
+      "pr": 495,
+      "review_ref": "agent-work/evidence/review-HX-BL-043-ROLLUI2-12e65a0/independent-review.json",
+      "ci_ref": "agent-work/evidence/HX-BL-043-ROLLUI2/CI-42562224308/summary.json",
+      "result_ref": "agent-work/results/2026-11-09T0404-programmer-HX-BL-043-ROLLUI2.json",
+      "production_fixed": true,
+      "release_sha": "853c639f2c75b725a29eec3d65cfad4dd823ae5f",
+      "publication_ref": "agent-work/evidence/release-PR495/publication.json",
+      "live_evidence_ref": "agent-work/evidence/release-PR495/live-publication-check.json",
+      "resolved_at": "2026-11-09T06:07:26.491Z"
+    },
+    {
+      "id": "HX-FB-013",
+      "type": "product_requirement_and_ui_information_density",
+      "status": "implemented_local_checks_passed_ci_validation_blocked",
+      "reported_on": "2026-11-09",
+      "reported_by": "owner",
+      "title": "Полезная проходимость и обнаружение без заглушек в карточке",
+      "related_task_id": "HX-BL-044",
+      "description": "Uniform unknown/passage and visible Surface criticized by owner; explicit new direction for three terrain classes/contextual discovery/hidden empty values.",
+      "expected_behavior": [
+        "ordinary/difficult/dangerous; ordinary hidden; dangerous includes difficult by default with concrete risk",
+        "biome defaults and context/tag-based discovery, manual exceptions preserved",
+        "Surface only in edit; unknown/empty hidden in read; dice action remains"
+      ],
+      "decision_ref": "agent-work/decisions/owner-direction-2026-11-09-CLASSIFY1.json",
+      "spec_ref": "agent-work/specs/HX-BL-044-CLASSIFY1-implementation.md",
+      "production_fixed": false,
+      "implementation_started": true,
+      "implementation_authorized": true,
+      "pr": 498,
+      "head_sha": "6fd58bd14e47b1c9c7463f96965801cb9efeb15b",
+      "tree_sha": "907c0295ce6da9ec12ba1327d540c2a334541f52",
+      "result_ref": "agent-work/results/2026-11-09T1107-programmer-HX-BL-044-CLASSIFY1.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-09-HX-BL-044-CLASSIFY1-PR498.json",
+      "review_ref": "agent-work/evidence/HX-BL-044-CLASSIFY1/independent-review.json",
+      "release_approved": false,
+      "next_step": "Программист в пределах проверки HX-BL-044/CLASSIFY1 добавляет сохранение точного падающего JSON/seed/streams и контекста в существующий generation browser check, сохранив RIV-011 и RNG. Один ограниченный прогон; при повторе — replay одинаковых входов на main90afe931 и пакете, затем независимое заключение нового SHA. При отсутствии повтора не запускать случайные прогоны до зелёного: оставить unknown/blocked и передать evidence. Алгоритм рек и новые массовые замеры не расширяются автоматически. Готовая отдельная утверждённая работа051/DETAIL1 сохраняется в собственном paused claim."
+    },
+    {
+      "id": "HX-FB-014",
+      "type": "confirmed_owner_requirement_and_UI_mismatch",
+      "status": "approved_C_FILL_spec_ready",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "pr": 496,
+      "title": "Единая рабочая сетка масштаба, локальные данные1мили и осмысленный размерPOI",
+      "description": "Owner rejected shown implementation: mixed visible source/detail grids, old-sized candidates, no camera rescale, extra panel and summary in basic6mile view, wrong POI outlines/defaultsize. Passing old tests/review did not establish owner concept compliance.",
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-unified-grid-correction.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-11-HX-BL-051-unified-grid-correction.json",
+      "expected_behavior": [
+        {
+          "id": "GRID-C01",
+          "requirement": "Один компактный выпадающий список в существующем блоке координат/расположения: «Гекс 1 миля», «Гекс 6 миль», «Гекс 12 миль», «Гекс 24 мили». Убрать отдельную панель кнопок масштаба."
+        },
+        {
+          "id": "GRID-C02",
+          "requirement": "В каждом виде одна видимая сетка выбранного физического размера на всей карте, включая гексы-кандидаты; исходная шестимильная модель не проявляется дополнительной видимой сеткой."
+        },
+        {
+          "id": "GRID-C03",
+          "requirement": "Показывать крупный отображаемый гекс целиком, включая ещё незаполненную часть. Клик по доступной незаполненной части вызывает настоящее действие генерации как кандидат; принятая часть сохраняется."
+        },
+        {
+          "id": "GRID-C04",
+          "requirement": "При выборе1мили камера приближается, при выборе12/24отдаляется так, чтобы отображаемый гекс имел привычный экранный размер базового6мильного. Сохранить понятный мировой фокус; переключение не генерирует и не меняет географию/содержимое."
+        },
+        {
+          "id": "GRID-C05",
+          "requirement": "6миль остаётся стандартным базовым видом и стандартной информационной карточкой; новая обзорная сводка или принудительно свёрнутый исходный гекс здесь не нужны."
+        },
+        {
+          "id": "GRID-C06",
+          "requirement": "1миля показывает только содержимое выбранного локального гекса. POI другой части исходного6мильного гекса не показывать; реку без местного контакта/близости к выбранной ячейке не показывать. Аналитик определяет проверяемые геометрические правила и выносит неоднозначный продуктовый выбор владельцу."
+        },
+        {
+          "id": "GRID-C07",
+          "requirement": "12/24миль агрегируют все реально попавшие биомы/места/реки и прочие относящиеся к области данные, без потери смешанного состава и без дублей одного объекта; незаполненное пространство остаётся незаполненным."
+        },
+        {
+          "id": "GRID-C08",
+          "requirement": "Обводка охвата POI только в режиме1мили и только для объектов с обоснованной протяжённостью целая миля или больше. Для каждого поддерживаемого типа POI определить типичный физический размер в милях и основание/допущение. Малые объекты остаются значками; универсальный минимум одна клетка и произвольный минимум2длялюбойстолицы не заменяют оценку размера."
+        },
+        {
+          "id": "GRID-C09",
+          "requirement": "Сохранить существующие действительные водные/дорожные привязки, идентичность объектов, источник/допущения размеров, JSON/UndoRedo и RNG. Изменение отображаемой сетки не изменяет принятую территорию."
+        }
+      ],
+      "production_fixed": false,
+      "release_approved": false,
+      "next_role": "programmer",
+      "bounded_corrections_verified": true,
+      "remaining_requirement": {
+        "id": "DETAIL1-C-FILL",
+        "status": "independently_accepted_awaiting_publication",
+        "owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-fill-selected-cell.json",
+        "spec_ref": "agent-work/specs/HX-BL-051-DETAIL1.md",
+        "spec_version": "DTL-1.2",
+        "handoff_ref": "agent-work/handoffs/2026-11-11T1357-PR496-C-FILL-programmer.json",
+        "head_sha": "9ca7dc6d5839ed897ccb784ae29d4029a5e76590",
+        "review_ref": "agent-work/evidence/PR496-browser-verification-1803/independent-review.json"
+      },
+      "next_step": "Отдельное решение владельца о публикации принятого9ca; новая разработка054 согласуется по готовой передаче аналитика. production_fixed остаётсяfalse до выпуска.",
+      "GRID_Q01_resolution": {
+        "status": "resolved",
+        "choice": "A_plus_fill",
+        "ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-fill-selected-cell.json"
+      },
+      "owner_correction_ref": "agent-work/decisions/owner-decision-2026-11-12-ONE-MILE1-rivers-crossings-POI-corrections.json",
+      "current_ONE_MILE1_readiness": "reopened_owner_corrections",
+      "latest_followup_feedback_id": "HX-FB-023"
+    },
+    {
+      "id": "HX-FB-015",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "pr": 496,
+      "title": "Удалить служебный текст об охватах и дублирующий заголовок масштаба",
+      "status": "ONE_MILE1_scope_accepted_release_pending",
+      "owner_quote": "Зафиксируй убоать этот текст полностью. Область 24 мили повторение информации гекс 24 мили. Убрать полностью. Пока ничего не меняй.",
+      "requirements": [
+        {
+          "id": "UI-TEXT-01",
+          "requirement": "Полностью убрать служебный текст про сохранённые охваты точек интереса («Охваты точек интереса» / «Охваты POI сохранены»), без замены другим постоянным сообщением о сохранении."
+        },
+        {
+          "id": "UI-TEXT-02",
+          "requirement": "Полностью убрать дублирующий заголовок «Область · 24 мили»: размер уже указан в выбранном «Гекс 24 мили»."
+        }
+      ],
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-remove-redundant-UI-text-deferred.json",
+      "production_fixed": false,
+      "release_approved": false,
+      "next_step": "Программист продолжает тот же утверждённый ONE-MILE1 в draft PR503: завершить сохранение поздних fine-правок через старый generation checkpoint/регенерацию с точным loss-consent и rollback; затем закрыть браузерные evidence камеры/PNG/empty/busy/ошибок и локальных POI/путей, перепроверить полный новый SHA и передать независимому проверяющему. Нового стартового согласования не требуется; публикация запрещена.",
+      "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1.md",
+      "spec_version": "OM-1.0",
+      "current_authority_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-standard-agent-workflow.json",
+      "implementation_allowed_in_next_standard_programmer_run": true,
+      "implementation_authorized_at_recording": false,
+      "implementation_pr": 503,
+      "implementation_sha": "e75383dbaa1832c75e3b1686ee4edd55080ff3b6",
+      "implementation_ref": "agent-work/results/2026-11-12T0204-programmer-ONE-MILE1.json",
+      "actual_UI_pending": false,
+      "full_actual_UI_matrix_pending": true,
+      "actual_UI_ref": "agent-work/evidence/ONE-MILE1-UI-0204/actual/manifest.json",
+      "actual_UI_shown_in_chat": true,
+      "one_mile_scope_status": {
+        "status": "independently_accepted",
+        "head_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+        "pr": 503,
+        "result_ref": "agent-work/results/2026-11-12T1200-programmer-OM-REV-001.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-12T1200-ONE-MILE1-review.json",
+        "full_feedback_closed": false,
+        "scope": "Approved1/6 ONE-MILE1 package accepted; deferred12/24 and otherfeedback scope not closed, publication pending.",
+        "independent_review_ref": "agent-work/evidence/review-ONE-MILE1-2ad-1000/independent-review.json",
+        "finding_ids": [],
+        "finding_status": "addressed_pending_independent_review",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-d419-1400/independent-review.json",
+        "closed_findings": [
+          "OM-REV-001"
+        ]
+      }
+    },
+    {
+      "id": "HX-FB-016",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "pr": 496,
+      "title": "Изображение биома отдельно в каждой одномильной клетке",
+      "status": "ONE_MILE1_scope_accepted_release_pending",
+      "owner_quote": "Фиксируй. Картинка биома в 1 мильном гексе должна быть в квждом гексе. А не оазмером с шестимилтный гекс.",
+      "requirement": {
+        "id": "GRID-BIOME-1MI",
+        "text": "В виде «Гекс 1 миля» каждый отображаемый одномильный гекс с принятой местностью имеет собственное изображение соответствующего биома, подогнанное под размер этой одномильной клетки. Не растягивать одно изображение исходного шестимильного гекса на несколько одномильных клеток.",
+        "acceptance": [
+          "На одной и той же карте в режиме1мили изображения биома повторяются отдельно в каждой принятой одномильной клетке и соответствуют её границам/размеру.",
+          "Один шестимильный рисунок, поверх которого только нарисована мелкая сетка, не удовлетворяет требованию.",
+          "Отрисовка не генерирует новую местность, не изменяет данные карты, RNG, сохранения или историю; незаполненные клетки не получают выдуманный биом."
+        ]
+      },
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-one-mile-biome-tiles-deferred.json",
+      "production_fixed": false,
+      "release_approved": false,
+      "next_step": "Программист продолжает тот же утверждённый ONE-MILE1 в draft PR503: завершить сохранение поздних fine-правок через старый generation checkpoint/регенерацию с точным loss-consent и rollback; затем закрыть браузерные evidence камеры/PNG/empty/busy/ошибок и локальных POI/путей, перепроверить полный новый SHA и передать независимому проверяющему. Нового стартового согласования не требуется; публикация запрещена.",
+      "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1.md",
+      "spec_version": "OM-1.0",
+      "current_authority_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-standard-agent-workflow.json",
+      "implementation_allowed_in_next_standard_programmer_run": true,
+      "implementation_authorized_at_recording": false,
+      "implementation_pr": 503,
+      "implementation_sha": "e75383dbaa1832c75e3b1686ee4edd55080ff3b6",
+      "implementation_ref": "agent-work/results/2026-11-12T0204-programmer-ONE-MILE1.json",
+      "actual_UI_pending": false,
+      "full_actual_UI_matrix_pending": true,
+      "actual_UI_ref": "agent-work/evidence/ONE-MILE1-UI-0204/actual/manifest.json",
+      "actual_UI_shown_in_chat": true,
+      "one_mile_scope_status": {
+        "status": "independently_accepted",
+        "head_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+        "pr": 503,
+        "result_ref": "agent-work/results/2026-11-12T1200-programmer-OM-REV-001.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-12T1200-ONE-MILE1-review.json",
+        "full_feedback_closed": false,
+        "scope": "Approved1/6 ONE-MILE1 package accepted; deferred12/24 and otherfeedback scope not closed, publication pending.",
+        "independent_review_ref": "agent-work/evidence/review-ONE-MILE1-2ad-1000/independent-review.json",
+        "finding_ids": [],
+        "finding_status": "addressed_pending_independent_review",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-d419-1400/independent-review.json",
+        "closed_findings": [
+          "OM-REV-001"
+        ]
+      }
+    },
+    {
+      "id": "HX-FB-017",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "pr": 496,
+      "title": "Одномильный пояс кандидатов в один ряд вдоль построенной территории",
+      "status": "ONE_MILE1_scope_accepted_release_pending",
+      "owner_quote": "Фиксируй. Гексы кандидаты должны быть в один 1 мильный слой вдоль построееного региона в 1 мильной карте",
+      "requirement": {
+        "id": "GRID-CANDIDATE-RIM-1MI",
+        "text": "В режиме1мили отображать гексы-кандидаты одним внешним рядом шириной в один одномильный гекс вдоль границы построенной территории. Не показывать многорядный пояс, полученный отображением целых шестимильных гексов-кандидатов через мелкую сетку.",
+        "acceptance": [
+          "Все показанные кандидаты имеют размер активной1-мильной сетки.",
+          "Пояс кандидатов непосредственно примыкает к построенной территории и имеет толщину один одномильный гекс; второго и последующих внешних рядов нет.",
+          "Отрисовка кандидатов не создаёт принятую местность и не меняет карту или RNG."
+        ]
+      },
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-one-mile-candidate-rim-deferred.json",
+      "production_fixed": false,
+      "release_approved": false,
+      "next_step": "Программист продолжает тот же утверждённый ONE-MILE1 в draft PR503: завершить сохранение поздних fine-правок через старый generation checkpoint/регенерацию с точным loss-consent и rollback; затем закрыть браузерные evidence камеры/PNG/empty/busy/ошибок и локальных POI/путей, перепроверить полный новый SHA и передать независимому проверяющему. Нового стартового согласования не требуется; публикация запрещена.",
+      "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1.md",
+      "spec_version": "OM-1.0",
+      "current_authority_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-standard-agent-workflow.json",
+      "implementation_allowed_in_next_standard_programmer_run": true,
+      "implementation_authorized_at_recording": false,
+      "implementation_pr": 503,
+      "implementation_sha": "e75383dbaa1832c75e3b1686ee4edd55080ff3b6",
+      "implementation_ref": "agent-work/results/2026-11-12T0204-programmer-ONE-MILE1.json",
+      "actual_UI_pending": false,
+      "full_actual_UI_matrix_pending": true,
+      "actual_UI_ref": "agent-work/evidence/ONE-MILE1-UI-0204/actual/manifest.json",
+      "actual_UI_shown_in_chat": true,
+      "one_mile_scope_status": {
+        "status": "independently_accepted",
+        "head_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+        "pr": 503,
+        "result_ref": "agent-work/results/2026-11-12T1200-programmer-OM-REV-001.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-12T1200-ONE-MILE1-review.json",
+        "full_feedback_closed": false,
+        "scope": "Approved1/6 ONE-MILE1 package accepted; deferred12/24 and otherfeedback scope not closed, publication pending.",
+        "independent_review_ref": "agent-work/evidence/review-ONE-MILE1-2ad-1000/independent-review.json",
+        "finding_ids": [],
+        "finding_status": "addressed_pending_independent_review",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-d419-1400/independent-review.json",
+        "closed_findings": [
+          "OM-REV-001"
+        ]
+      }
+    },
+    {
+      "id": "HX-FB-018",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "pr": 496,
+      "title": "Наведение на одномильный гекс показывает только локальную информацию",
+      "status": "ONE_MILE1_scope_accepted_release_pending",
+      "owner_quote": "Фиксируй. При наведении на 1 мильный гекс только информация об этом одномильном гексе. Информация рб исходном не выводится.",
+      "requirement": {
+        "id": "GRID-HOVER-LOCAL-1MI",
+        "text": "При наведении на гекс в режиме1мили выводить только информацию, относящуюся к этому конкретному одномильному гексу. Информация об исходном шестимильном гексе/регионе при этом не выводится.",
+        "acceptance": [
+          "Наведение на разные одномильные клетки одного исходного шестимильного гекса показывает данные соответствующей локальной клетки, а не общую карточку исходного гекса.",
+          "В информации по наведению нет блока/раздела «Исходный гекс и редактирование», «Контекст исходного региона» или другого дублирующего вывода исходного шестимильного гекса.",
+          "POI, реки и прочие объекты отображаются только при их отношении к наведённому одномильному гексу; наличие объекта в другой части исходного гекса само по себе недостаточно.",
+          "Если локальных сведений нет, они не подменяются общей информацией исходного шестимильного гекса."
+        ]
+      },
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-one-mile-hover-local-only-deferred.json",
+      "production_fixed": false,
+      "release_approved": false,
+      "next_step": "Программист продолжает тот же утверждённый ONE-MILE1 в draft PR503: завершить сохранение поздних fine-правок через старый generation checkpoint/регенерацию с точным loss-consent и rollback; затем закрыть браузерные evidence камеры/PNG/empty/busy/ошибок и локальных POI/путей, перепроверить полный новый SHA и передать независимому проверяющему. Нового стартового согласования не требуется; публикация запрещена.",
+      "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1.md",
+      "spec_version": "OM-1.0",
+      "current_authority_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-standard-agent-workflow.json",
+      "implementation_allowed_in_next_standard_programmer_run": true,
+      "implementation_authorized_at_recording": false,
+      "implementation_pr": 503,
+      "implementation_sha": "e75383dbaa1832c75e3b1686ee4edd55080ff3b6",
+      "implementation_ref": "agent-work/results/2026-11-12T0204-programmer-ONE-MILE1.json",
+      "actual_UI_pending": false,
+      "full_actual_UI_matrix_pending": true,
+      "actual_UI_ref": "agent-work/evidence/ONE-MILE1-UI-0204/actual/manifest.json",
+      "actual_UI_shown_in_chat": true,
+      "one_mile_scope_status": {
+        "status": "independently_accepted",
+        "head_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+        "pr": 503,
+        "result_ref": "agent-work/results/2026-11-12T1200-programmer-OM-REV-001.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-12T1200-ONE-MILE1-review.json",
+        "full_feedback_closed": false,
+        "scope": "Approved1/6 ONE-MILE1 package accepted; deferred12/24 and otherfeedback scope not closed, publication pending.",
+        "independent_review_ref": "agent-work/evidence/review-ONE-MILE1-2ad-1000/independent-review.json",
+        "finding_ids": [],
+        "finding_status": "addressed_pending_independent_review",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-d419-1400/independent-review.json",
+        "closed_findings": [
+          "OM-REV-001"
+        ]
+      }
+    },
+    {
+      "id": "HX-FB-019",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "pr": 496,
+      "title": "Цельное отображение одномильной клетки с выбором доминирующего биома",
+      "status": "ONE_MILE1_scope_accepted_release_pending",
+      "owner_quote": "Фиксируй. Если 1 мильный гекс заполнен неполностью - показывать как полностью заполненный. Если в одном 1 мильном гексе несколько биомов - показывать площадь большего, если 2 или 3 разных сделай стандартный алгоритм выбора из биомов.",
+      "requirements": [
+        {
+          "id": "GRID-FULL-FILL-1MI",
+          "text": "В1-мильном виде частично заполненный одномильный гекс визуально отображается как полностью заполненный.",
+          "acceptance": [
+            "При положительной заполненной части отображаемая местность заполняет весь контур этой одномильной клетки, без незаполненного визуального фрагмента внутри неё.",
+            "Это правило отображения: исходная принятая география и фактическая площадь покрытия не изменяются, новая территория не генерируется. Полностью незаполненным клеткам биом не выдумывается."
+          ]
+        },
+        {
+          "id": "GRID-DOMINANT-BIOME-1MI",
+          "text": "Если в одном одномильном гексе встречается несколько биомов, для цельного отображения выбирать биом с наибольшей площадью внутри этой клетки. Для смесей из двух или трёх биомов применять единый стандартный алгоритм выбора.",
+          "acceptance": [
+            "Сравниваются площади биомов именно внутри выбранного одномильного гекса, а не размеры исходных регионов/шестимильных гексов.",
+            "При единственном максимуме выбран соответствующий биом; его изображение оформляет весь отображаемый одномильный гекс по GRID-FULL-FILL-1MI и HX-FB-016.",
+            "Выбор устойчив при повторном отображении, наведении, смене языка и сохранении; визуальная проекция не расходует RNG генерации и не переписывает биомы исходной карты."
+          ],
+          "detail_to_resolve_during_existing_task_analysis": "Владелец не задал конкретное правило равенства площадей. Перед реализацией определить и документировать единое детерминированное разрешение равенства, переиспользуя пригодный общий алгоритм, если он существует; не выдавать произвольный приоритет за прямую цитату владельца. Это деталь анализа в заданных границах, не новое блокирующее согласование дизайна."
+        }
+      ],
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-one-mile-full-fill-dominant-biome-deferred.json",
+      "production_fixed": false,
+      "release_approved": false,
+      "next_step": "Программист продолжает тот же утверждённый ONE-MILE1 в draft PR503: завершить сохранение поздних fine-правок через старый generation checkpoint/регенерацию с точным loss-consent и rollback; затем закрыть браузерные evidence камеры/PNG/empty/busy/ошибок и локальных POI/путей, перепроверить полный новый SHA и передать независимому проверяющему. Нового стартового согласования не требуется; публикация запрещена.",
+      "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1.md",
+      "spec_version": "OM-1.0",
+      "current_authority_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-standard-agent-workflow.json",
+      "implementation_allowed_in_next_standard_programmer_run": true,
+      "implementation_authorized_at_recording": false,
+      "implementation_pr": 503,
+      "implementation_sha": "e75383dbaa1832c75e3b1686ee4edd55080ff3b6",
+      "implementation_ref": "agent-work/results/2026-11-12T0204-programmer-ONE-MILE1.json",
+      "actual_UI_pending": false,
+      "full_actual_UI_matrix_pending": true,
+      "actual_UI_ref": "agent-work/evidence/ONE-MILE1-UI-0204/actual/manifest.json",
+      "actual_UI_shown_in_chat": true,
+      "one_mile_scope_status": {
+        "status": "independently_accepted",
+        "head_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+        "pr": 503,
+        "result_ref": "agent-work/results/2026-11-12T1200-programmer-OM-REV-001.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-12T1200-ONE-MILE1-review.json",
+        "full_feedback_closed": false,
+        "scope": "Approved1/6 ONE-MILE1 package accepted; deferred12/24 and otherfeedback scope not closed, publication pending.",
+        "independent_review_ref": "agent-work/evidence/review-ONE-MILE1-2ad-1000/independent-review.json",
+        "finding_ids": [],
+        "finding_status": "addressed_pending_independent_review",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-d419-1400/independent-review.json",
+        "closed_findings": [
+          "OM-REV-001"
+        ]
+      }
+    },
+    {
+      "id": "HX-FB-020",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "pr": 496,
+      "title": "Режим редактирования выбранного одномильного гекса",
+      "status": "ONE_MILE1_scope_accepted_release_pending",
+      "owner_quote": "Фиксируй. Сделай режим редактирование 1 мильного гекса.",
+      "requirement": {
+        "id": "GRID-EDIT-1MI",
+        "text": "Предусмотреть режим редактирования выбранного одномильного гекса в1-мильном виде карты.",
+        "scope_to_define_during_analysis": [
+          "Определить редактируемые поля и действия именно выбранной одномильной клетки; перечень полей этим сообщением не задан.",
+          "Определить хранение локальных правок и их отношение к исходным шестимильным данным, правилу доминирующего биома и просмотру других масштабов; не подменять локальную правку неоговорённым изменением всего исходного гекса.",
+          "Переиспользовать действующий общий режим редактирования и документ/историю, насколько это соответствует требованию; не вводить отдельный параллельный редактор без необходимости."
+        ],
+        "required_future_evidence": [
+          "Показ предлагаемого и фактического интерфейса в рамках будущей разрешённой работы, desktop/узкий экран.",
+          "Проверка адреса выбранной одномильной клетки, сохранности соседей, сохранения/загрузки и Undo/Redo на точном новомSHA."
+        ]
+      },
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-one-mile-cell-editing-deferred.json",
+      "production_fixed": false,
+      "release_approved": false,
+      "next_step": "Программист продолжает тот же утверждённый ONE-MILE1 в draft PR503: завершить сохранение поздних fine-правок через старый generation checkpoint/регенерацию с точным loss-consent и rollback; затем закрыть браузерные evidence камеры/PNG/empty/busy/ошибок и локальных POI/путей, перепроверить полный новый SHA и передать независимому проверяющему. Нового стартового согласования не требуется; публикация запрещена.",
+      "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1.md",
+      "spec_version": "OM-1.0",
+      "current_authority_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-standard-agent-workflow.json",
+      "implementation_allowed_in_next_standard_programmer_run": true,
+      "implementation_authorized_at_recording": false,
+      "implementation_pr": 503,
+      "implementation_sha": "e75383dbaa1832c75e3b1686ee4edd55080ff3b6",
+      "implementation_ref": "agent-work/results/2026-11-12T0204-programmer-ONE-MILE1.json",
+      "actual_UI_pending": false,
+      "full_actual_UI_matrix_pending": true,
+      "actual_UI_ref": "agent-work/evidence/ONE-MILE1-UI-0204/actual/manifest.json",
+      "actual_UI_shown_in_chat": true,
+      "one_mile_scope_status": {
+        "status": "independently_accepted",
+        "head_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+        "pr": 503,
+        "result_ref": "agent-work/results/2026-11-12T1200-programmer-OM-REV-001.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-12T1200-ONE-MILE1-review.json",
+        "full_feedback_closed": false,
+        "scope": "Approved1/6 ONE-MILE1 package accepted; deferred12/24 and otherfeedback scope not closed, publication pending.",
+        "independent_review_ref": "agent-work/evidence/review-ONE-MILE1-2ad-1000/independent-review.json",
+        "finding_ids": [],
+        "finding_status": "addressed_pending_independent_review",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-d419-1400/independent-review.json",
+        "closed_findings": [
+          "OM-REV-001"
+        ]
+      }
+    },
+    {
+      "id": "HX-FB-021",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "title": "Отдельный PR для1-мильного режима; последовательная реализация масштабов",
+      "status": "ONE_MILE1_scope_accepted_release_pending",
+      "owner_quote": "Фиксируй. Выдели в отдельный pr 1 мильный гекс. Сделаем нормально сначала его. Будем реальзовывать последоввтельно режимы.",
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-PR496-one-mile-separate-PR-first.json",
+      "handoff_ref": "agent-work/handoffs/2026-11-11-ONE-MILE1-split-analysis.json",
+      "related_feedback": [
+        "HX-FB-015",
+        "HX-FB-016",
+        "HX-FB-017",
+        "HX-FB-018",
+        "HX-FB-019",
+        "HX-FB-020"
+      ],
+      "release_approved": false,
+      "separate_pr_created": true,
+      "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1.md",
+      "spec_version": "OM-1.0",
+      "current_authority_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-standard-agent-workflow.json",
+      "implementation_allowed_in_next_standard_programmer_run": true,
+      "implementation_authorized_at_recording": false,
+      "next_step": "Программист продолжает тот же утверждённый ONE-MILE1 в draft PR503: завершить сохранение поздних fine-правок через старый generation checkpoint/регенерацию с точным loss-consent и rollback; затем закрыть браузерные evidence камеры/PNG/empty/busy/ошибок и локальных POI/путей, перепроверить полный новый SHA и передать независимому проверяющему. Нового стартового согласования не требуется; публикация запрещена.",
+      "implementation_pr": 503,
+      "implementation_sha": "e75383dbaa1832c75e3b1686ee4edd55080ff3b6",
+      "implementation_ref": "agent-work/results/2026-11-12T0204-programmer-ONE-MILE1.json",
+      "production_fixed": false,
+      "target_pr": 503,
+      "actual_UI_pending": false,
+      "full_actual_UI_matrix_pending": true,
+      "actual_UI_ref": "agent-work/evidence/ONE-MILE1-UI-0204/actual/manifest.json",
+      "actual_UI_shown_in_chat": true,
+      "one_mile_scope_status": {
+        "status": "independently_accepted",
+        "head_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+        "pr": 503,
+        "result_ref": "agent-work/results/2026-11-12T1200-programmer-OM-REV-001.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-12T1200-ONE-MILE1-review.json",
+        "full_feedback_closed": false,
+        "scope": "Approved1/6 ONE-MILE1 package accepted; deferred12/24 and otherfeedback scope not closed, publication pending.",
+        "independent_review_ref": "agent-work/evidence/review-ONE-MILE1-2ad-1000/independent-review.json",
+        "finding_ids": [],
+        "finding_status": "addressed_pending_independent_review",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-d419-1400/independent-review.json",
+        "closed_findings": [
+          "OM-REV-001"
+        ]
+      }
+    },
+    {
+      "id": "HX-FB-022",
+      "reported_on": "2026-11-11",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "stage_id": "ONE-MILE1",
+      "title": "Одномильная карточка как шестимильная; показать дороги и реки, редактировать локальный гекс",
+      "status": "ONE_MILE1_scope_accepted_release_pending",
+      "owner_quote": "Фиксируй. Мне надо будет посмотреть дороги и реки в режиме одномильного гекса. Ты их реализовал? Интерфейс должен быть максимально похож на 6 мильный гекс. Мы показываем информацию не об области, а о выделенном 1 мильном гексе в этом режиме. И редактируем одномильный гекс.",
+      "requirements": [
+        {
+          "id": "ONE-MILE1-CARD",
+          "text": "В одномильном режиме интерфейс максимально похож на существующий шестимильный. Карточка показывает выделенный конкретный одномильный гекс, не агрегированную область и не исходный шестимильный гекс."
+        },
+        {
+          "id": "ONE-MILE1-EDIT-TARGET",
+          "text": "Действия редактирования относятся к выделенному одномильному гексу. Не подменять их правкой всего исходного шестимильного гекса. Это уточняет HX-FB-020."
+        },
+        {
+          "id": "ONE-MILE1-ROUTE-WATER-SHOW",
+          "text": "Перед приёмкой отдельного одномильного PR предъявить владельцу реальную карту с дорогами, тропами и реками в1-мильном режиме, с локальной карточкой и понятной связью выбранного гекса с проходящими через него объектами.",
+          "acceptance": [
+            "Показать одну и ту же карту в6-мильном и1-мильном видах с реально сохранёнными дорогами/тропами и реками; линии не заменяются справочным текстом.",
+            "Показать выбор одномильной клетки с дорогой/рекой и соседней клетки без соответствующего объекта: карточка содержит только относящиеся локальные сведения.",
+            "Показать редактирование выбранного одномильного гекса, сохранение/загрузку и UndoRedo; соседние клетки и исходные линии не теряются.",
+            "Новый отдельныйPR и изменённыйSHA требуют новых actual evidence и независимой проверки; старое принятие496 не заменяет приёмку ONE-MILE1."
+          ]
+        }
+      ],
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-local-card-roads-rivers-deferred.json",
+      "production_fixed": false,
+      "release_approved": false,
+      "next_step": "Программист продолжает тот же утверждённый ONE-MILE1 в draft PR503: завершить сохранение поздних fine-правок через старый generation checkpoint/регенерацию с точным loss-consent и rollback; затем закрыть браузерные evidence камеры/PNG/empty/busy/ошибок и локальных POI/путей, перепроверить полный новый SHA и передать независимому проверяющему. Нового стартового согласования не требуется; публикация запрещена.",
+      "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1.md",
+      "spec_version": "OM-1.0",
+      "current_authority_ref": "agent-work/decisions/owner-decision-2026-11-11-ONE-MILE1-standard-agent-workflow.json",
+      "implementation_allowed_in_next_standard_programmer_run": true,
+      "implementation_authorized_at_recording": false,
+      "implementation_pr": 503,
+      "implementation_sha": "e75383dbaa1832c75e3b1686ee4edd55080ff3b6",
+      "implementation_ref": "agent-work/results/2026-11-12T0204-programmer-ONE-MILE1.json",
+      "spatial_data_evidence_ref": "agent-work/evidence/ONE-MILE1-0000/spatial-probes.json",
+      "actual_UI_pending": false,
+      "full_actual_UI_matrix_pending": true,
+      "actual_UI_ref": "agent-work/evidence/ONE-MILE1-UI-0204/actual/manifest.json",
+      "actual_UI_shown_in_chat": true,
+      "one_mile_scope_status": {
+        "status": "independently_accepted",
+        "head_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+        "pr": 503,
+        "result_ref": "agent-work/results/2026-11-12T1200-programmer-OM-REV-001.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-12T1200-ONE-MILE1-review.json",
+        "full_feedback_closed": false,
+        "scope": "Approved1/6 ONE-MILE1 package accepted; deferred12/24 and otherfeedback scope not closed, publication pending.",
+        "independent_review_ref": "agent-work/evidence/review-ONE-MILE1-2ad-1000/independent-review.json",
+        "finding_ids": [],
+        "finding_status": "addressed_pending_independent_review",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-d419-1400/independent-review.json",
+        "closed_findings": [
+          "OM-REV-001"
+        ]
+      },
+      "owner_correction_ref": "agent-work/decisions/owner-decision-2026-11-12-ONE-MILE1-rivers-crossings-POI-corrections.json",
+      "current_ONE_MILE1_readiness": "reopened_owner_corrections",
+      "latest_followup_feedback_id": "HX-FB-023"
+    },
+    {
+      "id": "HX-FB-023",
+      "type": "owner_river_crossing_POI_scale_corrections",
+      "status": "GEO2_special_POI_implemented_unmounted_GeometryPlan_UI_pending",
+      "reported_on": "2026-11-12",
+      "reported_by": "owner",
+      "related_task_id": "HX-BL-051",
+      "stage_id": "ONE-MILE1",
+      "observed_pr": 503,
+      "observed_sha": "d41911b8d7c2248f115b182923350dc8d08c0a48",
+      "title": "Рёбра и ширина рек, переходы, размещение/тип/размерPOI и устье в1/6",
+      "requirements": [
+        {
+          "id": "OM-C01",
+          "title": "Реки по рёбрам на каждой сетке",
+          "requirement": "На6- и1-мильной карте русло проходит по рёбрам соответствующих гексов. Просто наложить мелкую сетку на пересекающие её клетки старые линии недостаточно.",
+          "acceptance": "Сопоставимые6/1 примеры: каждый отрезок оси русла принадлежит ребру активной сетки; связность/направление/полноводность и все связанные POI/переходы сохранены по явно согласованному отображению.",
+          "criterion_ids": [
+            "S01-C02",
+            "S02-C02",
+            "S04-C03"
+          ],
+          "status": "owner_requirement_recorded_geometry_contract_needs_reconciliation",
+          "owner_clarification_ref": "agent-work/decisions/owner-decision-2026-11-13-ONE-MILE1-GEO-D01-edge-detours.json",
+          "current_scope_note": "Random stable left/right detours on existing fine-grid edges."
+        },
+        {
+          "id": "OM-C02",
+          "title": "Пересечения дорог с реками",
+          "requirement": "Мост, переправа и брод сохраняют свой тип, положение и привязки при6↔1; на карте различимы действующие изображения каждого типа, не одинаковый кружок и не только текст карточки.",
+          "acceptance": "На одном мире показаны bridge/ferry/ford в6/1 иPNG, дорога подходит к правильным берегам/точкам; JSON/UndoRedo сохраняютID/type/attachments; ограничения полноводностиROAD-10 соблюдены.",
+          "criterion_ids": [
+            "S01-C02",
+            "S01-C04",
+            "S02-C02",
+            "S04-C03"
+          ],
+          "status": "confirmed_rendering_gap_distinct_types_collapsed_to_circle",
+          "owner_clarification_ref": "agent-work/decisions/owner-decision-2026-11-13-ONE-MILE1-GEO-D01-edge-detours.json",
+          "current_scope_note": "Preserve kind/IDs/coherent connectivity; necessary coordinated geographic adaptation follows ownerdirection, prior blanket unchanged-position constraint superseded."
+        },
+        {
+          "id": "OM-C03",
+          "title": "POI у реки остаётся у реки",
+          "requirement": "Если правила размещения/исходное построение требуют реки, фактический якорь/охватPOI связан с нужным речным берегом/участком и на1миле; тот же исходный6-гекс сам по себе не доказывает близость.",
+          "acceptance": "Проследить source requirement и stable water ref; явный пример POI до/после6↔1, берег/вход в физический контур, расстояние и единицы. Непроверенные старые привязкиunknown, неnoneбезусловно. Пользовательскую оценку2.5мили подтвердить измерением отдельно.",
+          "criterion_ids": [
+            "S01-C02",
+            "S02-C02",
+            "S05-C01"
+          ],
+          "status": "shown_town_no_water_attachment_requirement_provenance_unverified",
+          "owner_clarification_ref": "agent-work/decisions/owner-decision-2026-11-13-ONE-MILE1-GEO-D01-edge-detours.json",
+          "current_scope_note": "Owner permits within-parent6mile move to required river."
+        },
+        {
+          "id": "OM-C04",
+          "title": "Размер POI определяет значок и охват",
+          "requirement": "Сохранить прежний контракт: малый объект — marker, крупный — охват одной/нескольких1-мильных клеток с общей внешней границей и однимentityID; не одинаковые безразмерные значки для всех. Реальный/ручной размер приоритетнее каталога.",
+          "acceptance": "На реальных/явно условных размерах показаны marker/onecell/multicell, тип/имя/выбор любой части одногоID, сохранение/PNG/UndoRedo. Не выдавать условный круг за измеренную застройку.",
+          "criterion_ids": [
+            "S02-C02",
+            "S04-C03",
+            "S05-C01"
+          ],
+          "status": "existing_requirement_found_per_object_correctness_not_proven",
+          "owner_clarification_ref": "agent-work/decisions/owner-decision-2026-11-13-ONE-MILE1-GEO-D01-edge-detours.json",
+          "current_scope_note": "Road inside actual full-cell-or-larger POI footprint is visually hidden; no new numerical townsize approved."
+        },
+        {
+          "id": "OM-C05",
+          "title": "Тип перед именем POI",
+          "requirement": "Именованный POI остаётся понятным: тип перед названием, например«Городок Айхенхайм», на текущем языке; наличие имени не скрывает тип.",
+          "acceptance": "Именованный и безымянныйPOI в RU/EN, card/map accessible label при наличии, послеsave/load; корректный фактический type, без угадывания деревни поиконке.",
+          "criterion_ids": [
+            "S04-C05",
+            "S05-C01"
+          ],
+          "status": "confirmed_named_POI_type_omitted_in_fine_label"
+        },
+        {
+          "id": "OM-C06",
+          "title": "Корректное впадение в озеро",
+          "requirement": "Река связно и правдоподобно входит в действительный берег озера в6/1; видимый странный устьевой соединитель на показанном мире требует отдельной проверки.",
+          "acceptance": "Сопоставимые устье/берег/воднаяполоса в6/1/PNG, без разрыва, ложного сухопутного отрезка/несогласованной ширины/конца в произвольном центре. Точные дефекты геометрии отличить от эстетического замечания.",
+          "criterion_ids": [
+            "S01-C02",
+            "S04-C03"
+          ],
+          "status": "owner_visual_finding_source_connector_identified_not_full_geometry_diagnosis"
+        },
+        {
+          "id": "OM-C07",
+          "title": "Физически согласованная ширина рек",
+          "requirement": "По текущему поручению F1 на1-мильной карте должна занимать большую часть гекса: гекс в6разменьше. Смена представления не должна искусственно сужать ту же реку. Восстановить прежнее решение о размере, различать воду/коридор и pixelstroke.",
+          "acceptance": "Указаны источник шкалыF1–5, единицы физическойширины/коридора, явная функцияпроекции6/1 и наглядныйF1…F5; в1миле отношение тойже физическойширины кширинегекса в6разбольше, чемв6. Точные новые мили/метры не выдумывать.",
+          "criterion_ids": [
+            "S01-C02",
+            "S04-C03"
+          ],
+          "status": "owner_qualitative_target_recorded_current_physical_calibration_unresolved"
+        },
+        {
+          "id": "OM-C08",
+          "title": "Оспоренная оценка размера городка",
+          "requirement": "Последующий вопрос владельца:«Городок? Разве городок это отдельный объект где-то внутри одномильного гекса, а не объект, размером в несколько миль?» Каталожные0.8mi дляtown — условная проектная оценка, не измеренный факт. Пересмотреть её основание и соответствие пользовательскому смыслу; town нельзя автоматически считать маленьким маркером только изэтойконстанты.",
+          "acceptance": "Аналитик явно показывает какие размеры/границы считаются застройкой/объектом и их источник; для заданного многомильного городка actual охват соответствует нескольким клеткам. Не превращать вопрос владельца в одобрение выдуманной новой численной таблицы.",
+          "criterion_ids": [
+            "S02-C02",
+            "S04-C03",
+            "S05-C01"
+          ],
+          "status": "catalogue_assumption_challenged_requires_analyst_reassessment"
+        }
+      ],
+      "decision_ref": "agent-work/decisions/owner-decision-2026-11-12-ONE-MILE1-rivers-crossings-POI-corrections.json",
+      "requirements_ref": "agent-work/specs/HX-BL-051-ONE-MILE1-owner-corrections-2026-11-12.md",
+      "lookup_refs": [
+        "agent-work/evidence/ONE-MILE1-owner-corrections-2026-11-12/river-requirements-lookup.json",
+        "agent-work/evidence/ONE-MILE1-owner-corrections-2026-11-12/poi-requirements-lookup.json",
+        "agent-work/evidence/ONE-MILE1-owner-corrections-2026-11-12/river-width-history.json"
+      ],
+      "production_fixed": false,
+      "release_ready": false,
+      "next_role": "programmer",
+      "next_step": "Программист продолжает утверждённую HX-BL-051/GEO2: собрать полный GeometryPlan и public16/physical4 с отдельными authored inputs/refined outputs, сохранёнными choices/fingerprint, Q01/историей, Apply и отображением карты/PNG/UI. Специальные привязки реализованы в candidate pipeline; использовать их без generic fallback. Затем G201–G210, браузерный runtime и независимая проверка полного точного SHA с score_assessment1.2; публикация отдельно.",
+      "bounded_spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1-C02-C05.md",
+      "full_feedback_resolved": false,
+      "bounded_implementation": {
+        "head_sha": "60059737ec94b54db88c2f49c8d16e99da7d85a8",
+        "result_ref": "agent-work/results/2026-11-13T0057-programmer-ONE-MILE1-C02-C05.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-13T0057-ONE-MILE1-C02-C05-review.json",
+        "scope": "OM-C05 and visual/type portion OM-C02; no geographic/physical extent closure",
+        "independent_accepted": false
+      },
+      "bounded_review": {
+        "run_id": "2026-11-13T0304-reviewer-ONE-MILE1-C02-C05",
+        "head_sha": "60059737ec94b54db88c2f49c8d16e99da7d85a8",
+        "verdict": "accepted_bounded_presentation_phase",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-C02-C05-0304/independent-review.json",
+        "result_ref": "agent-work/results/2026-11-13T0304-reviewer-ONE-MILE1-C02-C05.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-13T0304-ONE-MILE1-geometry-contract-analyst.json"
+      },
+      "geometry_evidence_ref": "agent-work/evidence/ONE-MILE1-GEO-0500/analysis.json",
+      "width_projection_spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1-GEO1.md",
+      "geometry_proposal_ref": "agent-work/decisions/proposed-ONE-MILE1-GEO-D01.json",
+      "WR1_implementation": {
+        "run_id": "2026-11-13T0701-programmer-ONE-MILE1-WR1",
+        "head_sha": "3344159406c3619bc3903e7185f7b0a5c4d13de5",
+        "result_ref": "agent-work/results/2026-11-13T0701-programmer-ONE-MILE1-WR1.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-13T0701-ONE-MILE1-WR1-review.json",
+        "status": "completed_WR1_review_ready"
+      },
+      "WR1_review": {
+        "run_id": "2026-11-13T0900-reviewer-ONE-MILE1-WR1",
+        "head_sha": "3344159406c3619bc3903e7185f7b0a5c4d13de5",
+        "verdict": "accepted_bounded_WR1",
+        "review_ref": "agent-work/evidence/review-ONE-MILE1-WR1-0900/independent-review.json",
+        "result_ref": "agent-work/results/2026-11-13T0900-reviewer-ONE-MILE1-WR1.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-13T0900-ONE-MILE1-C06-analyst.json"
+      },
+      "geometry_owner_decision_ref": "agent-work/decisions/owner-decision-2026-11-13-ONE-MILE1-GEO-D01-edge-detours.json",
+      "geometry_direction_status": "resolved_existing_grid_edge_detours",
+      "geometry_spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1-GEO2.md",
+      "geometry_handoff_ref": "agent-work/handoffs/2026-11-13T1104-ONE-MILE1-GEO2-programmer.json",
+      "GEO2_checkpoint": {
+        "run_id": "2026-11-14T2239-programmer-GEO2-special-POI",
+        "task_id": "HX-BL-051",
+        "stage_id": "ONE-MILE1",
+        "substage": "GEO2-SPECIAL-POI",
+        "role": "programmer",
+        "status": "special_POI_implemented_GEO2_in_progress",
+        "head_sha": "cea2f93266913303833ef09477bc8f0c33be63d3",
+        "tree_sha": "70a4d7d6613cc2d0ed5b2556871b265b3f15691f",
+        "working_branch": "agent/hx-bl-051-geo2",
+        "execution_running": false,
+        "result_ref": "agent-work/results/2026-11-14T2239-programmer-GEO2-special-POI.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-14T2239-GEO2-special-POI-continue.json",
+        "checks_ref": "agent-work/evidence/ONE-MILE1-GEO2-special-POI-2239/checks.json",
+        "score_evidence_ref": "agent-work/evidence/ONE-MILE1-GEO2-special-POI-2239/score-evidence.json",
+        "test_change_summary_ref": "agent-work/evidence/ONE-MILE1-GEO2-special-POI-2239/test-change-summary.json",
+        "next_role": "programmer",
+        "next_step": "Программист продолжает утверждённую HX-BL-051/GEO2: собрать полный GeometryPlan и public16/physical4 с отдельными authored inputs/refined outputs, сохранёнными choices/fingerprint, Q01/историей, Apply и отображением карты/PNG/UI. Специальные привязки реализованы в candidate pipeline; использовать их без generic fallback. Затем G201–G210, браузерный runtime и независимая проверка полного точного SHA с score_assessment1.2; публикация отдельно.",
+        "bounded_special_POI_implemented": true,
+        "review_ready": false,
+        "release_authorized": false
+      },
+      "latest_GEO2_interview": {
+        "run_id": "2026-11-14T1124-interviewer-GEO2-owner-answers",
+        "result_ref": "agent-work/results/2026-11-14T1124-interviewer-GEO2-owner-answers.json",
+        "round_ref": "agent-work/interviews/HX-BL-051/ONE-MILE1-GEO2/round-001.json",
+        "decisions_ref": "agent-work/interviews/HX-BL-051/ONE-MILE1-GEO2/decisions.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-14T1124-GEO2-final-spec-analyst.json",
+        "answers_received": 2,
+        "interview_completed": true,
+        "presentation_status": "presented_in_existing_chat_verified"
+      },
+      "latest_GEO2_final_spec": {
+        "run_id": "2026-11-14T1201-analyst-GEO2-final",
+        "result_ref": "agent-work/results/2026-11-14T1201-analyst-GEO2-final.json",
+        "spec_ref": "agent-work/specs/HX-BL-051-ONE-MILE1-GEO2.md",
+        "spec_version": "GEO2-v2",
+        "interview_ref": "agent-work/interviews/HX-BL-051/ONE-MILE1-GEO2/decisions.json",
+        "handoff_ref": "agent-work/handoffs/2026-11-14T1201-GEO2-v2-programmer.json"
+      }
+    },
+    {
+      "id": "HX-FB-024",
+      "type": "vtt_scope_and_input_latency",
+      "related_task_id": "HX-BL-078",
+      "stage_id": "VTT-FIRST",
+      "reported_by": "owner",
+      "reported_on": "2026-11-30",
+      "source": "Existing HexCrawl task chat",
+      "title": "Не закрыт весь объём ТЗ VTT и отклик 2–3 секунды",
+      "description": "Владелец просмотрел пилот, отметил недостающие функции и задержку от кнопки до отображения. Кнопка и точное время не измерялись в этом запуске на Sites.",
+      "observed_pr": 522,
+      "observed_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+      "requirements_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "status": "turn_latency_locally_accepted_hosted_measurement_pending",
+      "candidate_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/turn-latency-review-010fe41/verification.json",
+      "result_ref": "agent-work/results/2026-11-30-programmer-HX078-turn-latency-manual.json",
+      "coverage_ref": "agent-work/evidence/HX-BL-078/turn-latency-010fe41/verification.json",
+      "full_feedback_resolved": false,
+      "production_fixed": false,
+      "release_ready": false,
+      "next_role": "programmer",
+      "next_step": "Программисту продолжить уже утверждённый AC03: сравнить карту комнаты с редактором на одном масштабе и повороте, добавить отсутствующие разрешённые подписи POI, не раскрывая игрокам скрытые поля. Отдельно предложить владельцу обновить закрытый пилот Sites точным принятым SHA; после разрешения измерить открытие, ход и отклик двух гостей и проверить восстановление по прежней ссылке.",
+      "latest_review_ref": "agent-work/results/2026-11-30-reviewer-HX078-turn-latency-manual.json"
+    },
+    {
+      "id": "HX-FB-025",
+      "type": "owner_feedback",
+      "related_task_id": "HX-BL-078",
+      "stage_id": "VTT-FIRST",
+      "reported_by": "owner",
+      "reported_on": "2026-12-01",
+      "source": "existing task chat",
+      "title": "VTT открывает отдельный игровой экран, вместо режима существующей карты",
+      "description": "Кнопка «Гекскроул» из штатного редактора выводит мастера на отдельную страницу. У комнаты свои разметка, панель, вид карты и код отрисовки. На одном участке брод может совпадать, однако правку оформления приходится поддерживать в обоих местах. Владелец отдельно уточнил, что в VTT мастер сохраняет возможность редактировать карту. Штатные инструменты редактора должны быть доступны в той же комнате и на той же карте.",
+      "observed_pr": 522,
+      "observed_sha": "96e32f537ae2dede0fc84b95b63ed07a069f0539",
+      "requirements_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-existing-editor-layout.json",
+      "status": "confirmed_changes_requested",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/editor-layout-96e32f5/verification.json",
+      "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-shared-editor-layout.json",
+      "production_fixed": false,
+      "release_ready": false,
+      "next_role": "programmer",
+      "next_step": "Программисту встроить переключатель «Hexcrawl» в штатную карту app.hexcrawl.ru. Сквозная проверка: мастер прямо в комнате возвращает интерфейс создания карты, добавляет регион и точку интереса, возвращает игровые действия и подтверждает ход. Два игрока по прежней ссылке получают разрешённые изменения и позицию.",
+      "owner_ui_contract": "app.hexcrawl.ru сразу открывает единый VTT. «Hexcrawl» меняет доступные действия с текущей картой в штатной панели. Адрес, документ, камера и активная комната сохраняются. Штатные инструменты редактирования доступны мастеру во время игры. Во время игры мастер возвращает штатный интерфейс создания карты. Он может добавить регион и точку интереса и пользоваться остальными действующими инструментами текущей карты. Игра в той же комнате продолжается, токен, история и ссылка сохраняются."
+    },
+    {
+      "id": "HX-FB-026",
+      "type": "owner_feedback",
+      "related_task_id": "HX-BL-078",
+      "stage_id": "VTT-F2.2-OWNER-FEEDBACK",
+      "reported_by": "owner",
+      "reported_on": "2026-12-02",
+      "source": "Текущий чат задачи",
+      "title": "Размещение кнопок, выделение и паритет карты гостя после PR №524",
+      "description": "Замечания к выпуску VTT. \nВ мобильной версии перенеси блок кнопок перехола на Hexcrawl в верх право.\nВозврат в редактирование карты убери из панели туда же.\nУбери значки с карты и из информационного блока - видно сецчас, видели ранее, ещё не видели, скрыто вручную. Это должно отображаться на кврте. Сейчас это отлично показано затемнением частичным в том числе, можешь доработать.\nВыбор объекта тоже вынеси из информационного блока - отслеживай куда кликнул мастер на точку интереса, свободное место в гексе, дорогу или реку. Повторный клик снимает выделение.\nКарта игроков должна быть в том же дизайне, что и карта мастера. Сейчас это отдельная разработка - другой интерфейс, нет управления картой- приближение, удаление. По сути это включенная кнопка Глазами игроков, только без возможности снятия.",
+      "observed_pr": 524,
+      "observed_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+      "requirements_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.2.md",
+      "decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-PR524-ui-corrections.json",
+      "status": "published_and_verified",
+      "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-ui.json",
+      "production_fixed": true,
+      "release_ready": false,
+      "next_role": null,
+      "next_step": null,
+      "candidate_sha": "5187c1a14c4710eb25af413bc5ccb0624f9b5aa7",
+      "candidate_pr": 525,
+      "evidence_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/verification.json",
+      "release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+      "fixed_in_pr": 525,
+      "score_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-score-PR525.json",
+      "production_evidence_ref": "agent-work/evidence/HX-BL-078/release-score-2026-12-02/PR525-production-recheck.json"
+    },
+    {
+      "id": "HX-FB-027",
+      "related_task_id": "HX-BL-064",
+      "pr": 531,
+      "reported_on": "2026-12-03",
+      "reported_by": "owner",
+      "source": "Текущий чат",
+      "approval_ref": "agent-work/decisions/owner-2026-12-03-private-pr-acceptance-and-marine-followup.json",
+      "observed_head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+      "head_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+      "title": "Морские кандидаты, переброс и частота островов на стенде",
+      "status": "fixed_on_private_preview_pending_review",
+      "result_ref": "agent-work/results/2026-12-03-programmer-HX064-coastal-owner-feedback-115642.json",
+      "private_site_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+      "release_approved": false
+    },
+    {
+      "id": "HX-FB-028",
+      "related_task_id": "HX-BL-064",
+      "pr": 531,
+      "type": "remark",
+      "reported_on": "2026-12-03",
+      "reported_by": "owner",
+      "source": "Текущий чат и скриншот приватного стенда",
+      "approval_ref": "agent-work/decisions/owner-2026-12-03-HX064-delete-no-confirmation.json",
+      "observed_head_sha": "249681962e9a6d8ae068ad0535964cdca9222538",
+      "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+      "title": "Окно подтверждения при удалении последнего морского хода",
+      "status": "technically_verified_owner_pending",
+      "expected": "Без диалога при удалении последнего морского хода, включая ручные правки. Undo возвращает полный документ.",
+      "private_site_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+      "private_site_version": 8,
+      "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+      "release_approved": false,
+      "result_ref": "agent-work/results/2026-12-03T143315Z-programmer-HX064-F21.json",
+      "latest_correction_result_ref": "agent-work/results/2026-12-03T142840Z-analyst-HX064-delete-no-confirmation.json",
+      "next_handoff_ref": "agent-work/handoffs/2026-12-03-analyst-HX064-delete-no-confirmation-programmer.json",
+      "review_result_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json"
+    },
+    {
+      "id": "HX-FB-029",
+      "type": "remark",
+      "related_task_id": "HX-BL-070",
+      "linked_task_id": "HX-BL-071",
+      "pr": 529,
+      "reported_on": "2026-12-04",
+      "reported_by": "owner",
+      "source": "Текущий чат и скриншот приватного стенда PR522; браузерное подтверждение Original river state… Delete the region?",
+      "observed_head_sha": "b5035f9f2e567a9669b72bc29e37277a1606322f",
+      "head_sha": "6fd4e3591c771ca591e7ce71b8fdc83ab890ca52",
+      "title": "Лишнее подтверждение при откате только речного русла",
+      "description": "По кнопке удаления последнего региона браузер прерывает действие сообщением о восстановлении русла Whitewater. Ручные отметки сохраняются, карта целиком возвращается через Undo.",
+      "disposition": "include",
+      "scope": "По нажатию сразу восстановить контрольную точку, если меняются только русла. Проверить точные Undo/Redo и отдельные защиты ручных отметок/водных слоёв/авторских данных. Инвентаризировать остальные native confirm.",
+      "status": "published",
+      "result_ref": "agent-work/results/20261204T112248Z-programmer-HX070-keep-live-river-names.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-delete-confirmation.json",
+      "next_handoff_ref": null,
+      "deployment_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-6fd4e35-private-pilot/deployment.json",
+      "private_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "published": true,
+      "release_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+      "publication_evidence_ref": "agent-work/evidence/HX-BL-070/2026-12-04-9542f87-public/deployment.json",
+      "score_result_ref": "agent-work/results/20261204T115620Z-reviewer-HX070-HX071-score-9542f87.json"
+    },
+    {
+      "id": "HX-FB-030",
+      "type": "remark",
+      "related_task_id": "HX-BL-068",
+      "pr": 532,
+      "reported_on": "2026-12-04",
+      "reported_by": "owner",
+      "source": "Прямое сообщение владельца после проверки приватного стенда",
+      "observed_head_sha": "52346462e21decc798f937b9b6efa231371c6782",
+      "title": "Замечания владельца к PR №532",
+      "description": "Убрать мерцающую подсказку Click Me!, «Великое озеро» выбирать как биом. На карте у озера обычно отсутствуют входящие и выходящие реки.",
+      "expected": "Убрать подсказку, перенести озеро в выбор биома и подготовить исправление речной связи с чашей.",
+      "status": "open",
+      "approval_ref": "agent-work/decisions/owner-2026-12-04-HX068-pr532-private-review.json",
+      "next_step": "Актуализировать спецификацию PR №532 по D3: убрать Click Me!, перенести «Великое озеро» в выбор биома и закрепить правила связи чаши с реками при строительстве берега. Передать программисту новую версию с приёмкой и повторным показом.",
+      "handoff_ref": "agent-work/handoffs/2026-12-04-owner-HX068-PR532-revision-analyst.json"
+    },
+    {
+      "id": "HX-FB-031",
+      "type": "remark",
+      "title": "Выбор стартового гекса внутри гекскроула",
+      "related_task_id": "HX-BL-081",
+      "pr": 533,
+      "reported_on": "2026-12-04",
+      "reported_by": "owner",
+      "source": "Прямое поручение владельца после проверки приватного стенда",
+      "observed_head_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
+      "description": "Стартовый гекс запрашивается перед входом в гекскроул и блокирует начало работы с комнатой.",
+      "expected": "Гекскроул открывается сразу. В новой комнате мастер получает неблокирующее предложение выбрать созданный стартовый гекс уже внутри гекскроула. До подтверждения стартового гекса отряд отсутствует на карте. Все штатные возможности комнаты доступны по действующим правам. Недоступны только действия перемещения отряда, включая маршруты и перенос. Мастер подтверждает выбранный стартовый гекс суши или воды. В этой же комнате появляется маркер отряда и включаются действия перемещения. Существующая комната и восстановление мастерского JSON открываются в сохранённом состоянии, с подтверждённой позицией или без выбранной позиции.",
+      "status": "planned",
+      "approval_ref": "agent-work/decisions/owner-2026-12-04-HX081-start-inside-hexcrawl.json",
+      "handoff_ref": "agent-work/handoffs/2026-12-04-owner-HX081-pr533-start-inside-hexcrawl-programmer.json"
+    },
+    {
+      "id": "HX-FB-032",
+      "type": "bug",
+      "title": "Перегенерация Великого озера создаёт сушу",
+      "related_task_id": "HX-BL-068",
+      "pr": 532,
+      "reported_on": "2026-12-04",
+      "reported_by": "owner",
+      "source": "Прямое сообщение владельца после проверки стенда",
+      "observed_head_sha": "130cf8d84ec5abfde7a0b3dad8154055c42460ca",
+      "head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+      "description": "Когда нажимаю перегенерировать великое озера, появляется регион с сушей.",
+      "expected": "Перегенерация на прежнем стартовом гексе повторно строит Великое озеро.",
+      "status": "verified",
+      "evidence_ref": "agent-work/evidence/HX-BL-068/20261204T211951Z-programmer-HX-BL-068/verification.json",
+      "handoff_ref": "agent-work/handoffs/20261204T211951Z-programmer-HX-BL-068-reviewer.json",
+      "partial_resolution": "Озеро при перегенерации больше не превращается в сушу.",
+      "latest_review_ref": "agent-work/evidence/HX-BL-068/20261204T213803Z-reviewer-HX-BL-068/verification.json",
+      "blocking_review_finding": "HX068-RV-LAKE-ROLLBACK",
+      "verified_head_sha": "00303ed8ae9e1e7f16ac5849aaa1be0bb68cec04",
+      "private_acceptance_status": "pending_on_private_stand",
+      "private_stand_evidence_ref": "agent-work/evidence/HX-BL-068/20261204T214702Z-programmer-HX-BL-068/private-stand.json"
+    },
+    {
+      "id": "HX-FB-033",
+      "type": "bug",
+      "related_task_id": "HX-BL-068",
+      "pr": 532,
+      "reported_on": "2026-12-05",
+      "reported_by": "owner",
+      "observed_head_sha": "a69f8db3a98b657a3f5c37e00c979480207e1092",
+      "title": "Великое озеро отделено от Jarnvatn у −4/3",
+      "description": "На показанной карте создаётся отдельная чаша №7. Brindleburn остаётся без связи с Jarnvatn, часть требуемой сухой кромки остаётся кандидатами.",
+      "expected": "Один ход формирует допустимую сухую кромку с сохранением рек и расширяет Jarnvatn под его ID и именем.",
+      "status": "planned",
+      "approval_ref": "agent-work/decisions/owner-2026-12-05-HX068-jarnvatn-shore-and-merge.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-068/20261205T132933Z-business_analyst-HX-BL-068/jarnvatn-merge-analysis.json",
+      "acceptance_id": "GL-F3-AC12",
+      "handoff_ref": "agent-work/handoffs/20261205T132933Z-business_analyst-HX-BL-068-programmer.json",
+      "next_step": "PR №532: реализовать озёрный ход −4/3 по GL-F3-AC12. На исходной карте сформировать сухую кромку, провести Brindleburn в Jarnvatn и из него с сохранением прежнего русла, затем объединить новую воду с Jarnvatn №6 одной транзакцией. Повторить обычную генерацию и контроль пресного слияния без изменений. Передать новый SHA проверяющему."
+    },
+    {
+      "id": "HX-FB-034",
+      "type": "bug",
+      "title": "Разрешение на описание точки раскрывает другой текст после переноса или восстановления",
+      "related_task_id": "HX-BL-093",
+      "affected_product_task_id": "HX-BL-078",
+      "reported_on": "2026-12-10",
+      "reported_by": "business_analyst",
+      "source": "Воспроизведение через интерфейс локальной production-сборки в отдельных браузерных сессиях ведущего и игрока",
+      "observed_head_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+      "description": "В Classic и Crows разрешение на прежнее описание распространилось на заметку другого гекса после переноса POI и показа маркера. При восстановлении старого JSON с более новыми записями старое разрешение также открыло новый текст той же точки, который был закрыт в действующей комнате. Свежий гостевой JSON в обоих сценариях содержал тестовый текст.",
+      "expected": "Мастер управляет доступом игроков к сведениям о месте. Игровое правило может автоматически открыть только предусмотренные им данные. При обнаружении POI входом в гекс применяется действующее правило режима. Видимость маркера и права на закрытые описания, заметки и связанные карточки учитываются отдельно. Перенос POI сохраняет доступ к уже раскрытым сведениям самого места и привязку личной заметки игрока. Отдельная заметка гекса назначения сохраняет собственные права доступа. Действие «Сохранить более новые записи» сохраняет новую закрытую редакцию с её текущими правами. Действие «Восстановить всё из JSON» восстанавливает текст и права выбранного снимка. Актуальная выдача комнаты и свежий гостевой JSON соблюдают эти права.",
+      "status": "planned",
+      "reproduction_status": "reproduced_local_chromium_classic_and_crows",
+      "priority": null,
+      "approval_status": "approved_with_related_task",
+      "approval_ref": "agent-work/decisions/owner-2026-12-10-HX-FB-034-with-HX-BL-093.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-093/20261210T020937Z-business_analyst-HX-BL-093/analysis.json",
+      "related_evidence_refs": [
+        "agent-work/evidence/HX-BL-093/20261210T011506Z-business_analyst-HX-BL-093/analysis.json",
+        "agent-work/evidence/HX-BL-093/20261210T020937Z-business_analyst-HX-BL-093/analysis.json"
+      ],
+      "acceptance_ids": [
+        "PLACE-AC13",
+        "PLACE-AC15",
+        "PLACE-AC16"
+      ],
+      "joint_fix_assessment": {
+        "status": "include",
+        "scope": "Перенос POI и сохранение более новых записей. Смена имени, обычная правка на месте и полное восстановление JSON проверяются как контрольные случаи. Автоматическое обнаружение проверяется в режиме, где оно предусмотрено правилами.",
+        "reason": "Владелец включил оба случая в HX-BL-093. Исправление следует очередности карточек мест и проходит общую приёмку прав на сведения о месте."
+      },
+      "branch": null,
+      "pr": null,
+      "head_sha": null,
+      "release_sha": null,
+      "next_step": "Внести HX-FB-034 в чистовую спецификацию HX-BL-093. Проверить перенос POI и оба варианта восстановления JSON по PLACE-AC13, PLACE-AC15 и PLACE-AC16 в составе карточек мест."
+    }
+  ],
+  "updated_at": "2026-12-10T08:23:32.522Z"
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-160",
+  "role": "business_analyst",
+  "stage": "concept",
+  "run_id": "20261214T220645Z-business_analyst-HX-BL-160",
+  "claim_ref": "agent-work/claims/20261214T220645Z-business_analyst-HX-BL-160.json",
+  "branch": "agent-operations",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "launch_started_at": "2026-12-14T21:58:53Z",
+  "start_remaining_ms": 3128000,
+  "acquired_at": "2026-12-14T22:06:45Z",
+  "heartbeat_at": "2026-12-14T22:06:45Z",
+  "generation": 4190,
+  "status": "analysis_ready",
+  "execution_running": false,
+  "programmer_slot": false,
+  "input_ref": "agent-work/handoffs/20261215-HX-BL-160-reanalysis.json",
+  "next_stage": "concept",
+  "next_role": "product_designer",
+  "next_step": "Сравнить три компоновки карты, панели и чата. На настоящем интерфейсе проверить длинную историю, фокус и доступность отправки при низкой видимой области в обеих ориентациях. Сохранить LAYOUT-AC01–06; не менять блок значков #557 и отряд #556.",
+  "summary": "На main и #558 воспроизвёл одинаковую потерю доступа к отправке при 390×520 и длинном списке. Подготовил критерии, границы с #556/#557 и слепое задание.",
+  "evidence_refs": [
+    "agent-work/specs/HX-BL-160-analysis-R2.md",
+    "agent-work/evidence/HX-BL-160/20261214T220645Z-business_analyst-HX-BL-160/viewport.json"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "result_ref": "agent-work/results/20261214T220645Z-business_analyst-HX-BL-160.json",
+  "handoff_ref": "agent-work/handoffs/20261214T220645Z-business_analyst-HX-BL-160-product_designer.json",
+  "completed_at": "2026-12-14T22:09:30Z",
+  "inputs": [
+    "agent-work/specs/HX-BL-160-analysis-R2.md",
+    "agent-work/evidence/HX-BL-160/20261214T220645Z-business_analyst-HX-BL-160/viewport.json",
+    "agent-work/specs/HX-BL-160-editor-vtt-layout-F1.0.md"
+  ],
+  "expected_observation": "В низкой области поля доступны при фокусе с длинной историей, а карта и черновик возвращаются при закрытии клавиатуры.",
+  "condition_to_continue": "Три варианта с кадрами актуального интерфейса и указанием ограничений эмуляции.",
+  "from_role": "business_analyst",
+  "to_role": "product_designer"
+}

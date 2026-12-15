@@ -1,0 +1,105 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "e6205eeb7465863061bea5db5009d503560037ab",
+  "head_tree_sha": "cde754be6eb7ae5c5112b5ff2387c0c3f2861f6c",
+  "base_sha": "dde33b2767d4eb3c00454ac79ef59e7e2f367389",
+  "verdict": "independent_scenarios_pass",
+  "spec_ref": "agent-work/specs/HX-BL-068-classic-great-lake-F3.md",
+  "execution": "Fresh independent reviewer. Verified remote target/base and built the exact detached tree separately with Node 24; actual Playwright UI action and export/Undo/Redo/reimport compared without savedAt.",
+  "observations": [
+    {
+      "jarnvatn": {
+        "oldWater": 8,
+        "newWater": 36,
+        "totalWater": 44,
+        "shoreline": [
+          "-4,3",
+          "-4,2",
+          "-5,3"
+        ],
+        "connections": [
+          [
+            1,
+            "in",
+            2
+          ],
+          [
+            1,
+            "out",
+            2
+          ],
+          [
+            4,
+            "out",
+            2
+          ]
+        ],
+        "oldRiverPaths": 11,
+        "oldRiverEdges": 140,
+        "oldRoadSegments": 66,
+        "oldCrossings": 6,
+        "undo": true,
+        "redo": true,
+        "roundtrip": true
+      }
+    },
+    {
+      "hint": {
+        "opening": {
+          "key": "0,0",
+          "candidate": true,
+          "distance": 0.0000022216182747411077
+        },
+        "first": {
+          "key": "1,-2",
+          "candidate": true,
+          "distance": 0.000004715263571597461
+        },
+        "elapsed": 4958,
+        "rotated": true,
+        "narrow": true,
+        "masterHidden": true,
+        "playerHidden": true
+      }
+    }
+  ],
+  "connected_lake_graph": true,
+  "old_road_objects": 18,
+  "shoreline_retained": [
+    "-4,3",
+    "-4,2",
+    "-5,3"
+  ],
+  "latest_check_at_evidence": [
+    {
+      "name": "check",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "name": "browser",
+      "status": "in_progress",
+      "conclusion": null,
+      "current_step": "Verify VTT room recovery and supported map modes",
+      "failed_steps": []
+    },
+    {
+      "name": "world-random",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": []
+    },
+    {
+      "name": "engraved-map-comparison",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47536179033",
+  "links": [
+    "agent-work/evidence/HX-BL-068/20261205T152428Z-programmer-HX-BL-068/main-integration.json",
+    "agent-work/evidence/HX-BL-068/20261205T153237Z-reviewer-HX-BL-068/private-stand-source.json"
+  ]
+}

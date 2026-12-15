@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-coverage-inventory-093901",
+  "status": "completed_coverage_inventory",
+  "stage": "Reddit: сверить архивный остаток и стадию каждого из 37 сообществ",
+  "started_at": "2026-12-02T09:06:11Z",
+  "stage_started_at": "2026-12-02T09:39:01Z",
+  "base_sha": "1f7a683115bac110a64042093639a043730c05c3",
+  "generated_at": "2026-12-02T09:40:35Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-coverage-inventory-093901-started.json",
+  "selection_rationale": "После нескольких предметных браузерных проверок главным остаётся точное продолжение Reddit. Инвентаризация закрывает двойной счёт готовых сообществ и границ r/DnD; ещё одна попытка скачать архив не отвечает на вопрос о размере остатка.",
+  "completion_condition": "Все 37 строк сверены с точкой продолжения, отдельно рассчитаны степени готовности и открытые интервалы, проверен остаток первых четырёх сообществ.",
+  "last_successful_step": "Сверены 37 строк очереди, фактические ноябрьские выгрузки первых четырёх сообществ, январский и ноябрьский манифесты r/DnD и исторические остатки базовой выборки.",
+  "failed_operation": {
+    "tool": "curl Arctic Shift /api/comments/ids",
+    "action": "Получить тело известного исторического комментария r/rpg ol4e2sz",
+    "safe_locator": "https://arctic-shift.photon-reddit.com/api/comments/ids?ids=ol4e2sz"
+  },
+  "observed_error": "curl: (28) Connection timed out after 5002 milliseconds",
+  "error_code": 28,
+  "stop_reason": "Инвентаризация закончена. Отсутствующий текст и незакрытые окна требуют источника.",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-coverage-inventory-093901.json",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-coverage-inventory-093901.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Для r/DnD после закрытия известных окон сверить сплошной архив февраля–октября 2026 за 9 календарных месяцев. Точечные свидетельства этого периода уже есть. Для исторических остатков первых четырёх вернуться по конкретному ID или изменившемуся источнику.",
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "failed"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "failed"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "changes_made": false
+  }
+}

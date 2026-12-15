@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap16-013433",
+  "status": "checkpoint_saved",
+  "stage": "r/DnD sixteenth exact November comment gap recovery",
+  "started_at_utc": "2026-12-03T01:34:52.680Z",
+  "completed_at_utc": "2026-12-03T01:36:28.460Z",
+  "goal": "Close the next saved r/DnD November comment window.",
+  "completion_condition": "Both boundaries proven, all rows screened, checkpoint advanced.",
+  "selection": {
+    "chosen": "Recover r/DnD 2026-11-17T17:12:50Z–2026-11-17T17:30:00Z.",
+    "alternatives": [
+      {
+        "task": "Top-20 L1 formalization",
+        "reason_not_chosen": "Reddit remains the active higher priority."
+      },
+      {
+        "task": "Later r/DnD window",
+        "reason_not_chosen": "Exact gaps must be processed in checkpoint order."
+      }
+    ]
+  },
+  "result": {
+    "retrieved_unique_rows": 0,
+    "candidates_reviewed": 0,
+    "accepted_pairs": 0,
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_entries": 298,
+    "open_windows_after": 37,
+    "cursor_advanced": false
+  },
+  "diagnostic": {
+    "status": "blocked",
+    "last_successful_step": "Claim and started marker saved for the next exact window.",
+    "failed_operation": {
+      "tool": "cloud browser",
+      "action": "read Arctic Shift comments endpoint",
+      "locator": "r/DnD comments, exact window 2026-11-17T17:12:50Z–2026-11-17T17:30:00Z"
+    },
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "stop_reason": "Both direct and reverse bounded archive requests timed out before returning a page.",
+    "saved_results": [
+      "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013433-source-check.json",
+      "agent-work/research/runs/2026-12-03-reddit-dnd-gap16-013433.json"
+    ],
+    "exact_continuation": {
+      "start_inclusive": "2026-11-17T17:12:50Z",
+      "end_exclusive": "2026-11-17T17:30:00Z",
+      "resume_after_epoch": 1794935569
+    },
+    "needs_owner_action": false
+  },
+  "refs": {
+    "source_check": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-013433-source-check.json",
+    "run": "agent-work/research/runs/2026-12-03-reddit-dnd-gap16-013433.json"
+  }
+}

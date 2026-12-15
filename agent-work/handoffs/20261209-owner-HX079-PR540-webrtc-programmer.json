@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "role": "programmer",
+  "from": "owner",
+  "to": "programmer",
+  "stage": "migrate_chat_dice_to_current_webrtc",
+  "status": "manual_work_started",
+  "recorded_at": "2026-12-09T06:22:32Z",
+  "pr": 540,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/540",
+  "legacy_head_sha": "75a4c5e15277f0c699ed53f28147700f5bd795ab",
+  "target_base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "mode": "manual",
+  "schedule_status": "paused",
+  "decision_ref": "agent-work/decisions/owner-2026-12-09-HX079-PR540-webrtc-migration.json",
+  "supersedes_handoff_ref": "agent-work/handoffs/20261206T202720Z-reviewer-HX-BL-079-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Перенести чат, броски, профили участников и сообщения о ходе из PR №540 на текущий WebRTC в main. Проверить новый пакет и передать его на независимую проверку.",
+  "requirements": [
+    "Использовать существующий WebRTC VTT и браузерное хранение. Сборка должна работать как статический сайт GitHub Pages без Worker, D1 и TURN.",
+    "Перенести согласованные пользовательские сценарии HX-BL-079. Сохранить общую историю сообщений и бросков в рамках действующей игровой сессии, локальные черновики и историю, а также атрибуцию подтверждённого маршрута.",
+    "Согласовать проверяемые критерии очистки, привязанные к сроку жизни новой сессии. Проверить мастера и двух гостей, повторное подключение и отсутствие дубликатов."
+  ],
+  "publication_authorized": false
+}

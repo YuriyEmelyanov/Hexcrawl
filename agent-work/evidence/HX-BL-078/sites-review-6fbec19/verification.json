@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-29-reviewer-HX078-sites-6fbec19-1400",
+  "pr": 521,
+  "pr_number": 521,
+  "parent_pr": 519,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+  "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+  "head_tree_sha": "64b29c2add3d9e20390f7e6cdb745d0e06b306fd",
+  "draft_integration_sha": "9926a9471aad8e904fa0e70c7c77a2981d495efa",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "recorded_at": "2026-11-29T11:13:23.385Z",
+  "verdict": "changes_requested",
+  "publication_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "independence": {
+    "fresh_context_agent": true,
+    "source_writes": false,
+    "reviewer_summary": "Static review, independent production build, Chromium IDB/sessionStorage reproduction, exact Worker with SQLite D1 adapter, Miniflare/D1 reproduction."
+  },
+  "diff": {
+    "files": [
+      "scripts/vtt-sites/worker.mjs",
+      "src/App.tsx",
+      "src/vttMapCache.ts"
+    ],
+    "check": "passed",
+    "test_files_changed": 0
+  },
+  "ci": {
+    "run_id": 46245281368,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46245281368",
+    "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "checkout_sha": "9926a9471aad8e904fa0e70c7c77a2981d495efa",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "check",
+        "id": 141290922935,
+        "conclusion": "success"
+      },
+      {
+        "name": "browser",
+        "id": 141290922938,
+        "conclusion": "success"
+      },
+      {
+        "name": "world-random",
+        "id": 141290922705,
+        "conclusion": "success"
+      }
+    ]
+  },
+  "package": {
+    "build": "passed independently",
+    "worker_sha256": "5f780089e15e5fe9930781a5bd67d3ffbf4adb0f2263d8582b240a8a07f80f75",
+    "client_index_sha256": "c7f1e32ad8aa6e401a735335abaf885058e0d846ccbf7911acbf87a822b0a4f4",
+    "matches_programmer_handoff": true
+  },
+  "runtime": {
+    "worker_sqlite": {
+      "status": "passed",
+      "result_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/independent-worker.json",
+      "script_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/independent-worker.mjs",
+      "observed": [
+        "503 unconfigured",
+        "401 unsigned",
+        "403 non-master",
+        "guest master/state 404",
+        "player views match",
+        "move 0,1 to 0,0",
+        "same master and invite after DB reopen",
+        "old invite revoked after rotation"
+      ]
+    },
+    "miniflare": {
+      "status": "passed",
+      "result_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/independent-miniflare.json",
+      "script_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/independent-miniflare-verify.mjs",
+      "observed": [
+        "D1 migration",
+        "ASSETS",
+        "restart",
+        "invite rotation"
+      ]
+    },
+    "browser": {
+      "status": "failed_acceptance_with_reproducible_findings",
+      "result_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/independent-ui.json",
+      "script_ref": "agent-work/evidence/HX-BL-078/sites-review-6fbec19/independent-ui.cjs",
+      "engine": "Chromium production bundle with native IndexedDB and sessionStorage",
+      "observed": {
+        "first_callback": "restored selected 1,1 and rotated view",
+        "reload_before_open_fresh": "lost selection and draft",
+        "reload_before_open_existing": "restored old confirmed 0,1",
+        "open_calls_between_callback_and_reload": 0,
+        "unconfigured_503": "editor retained",
+        "missing_room_404": "confirmed key used",
+        "same_map_after_signin": "resume changed false to true and old room key returned"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "F521-SITES-SIGNIN-DRAFT-001",
+      "severity": "blocking",
+      "status": "partially_addressed_open",
+      "acceptance_ids": [
+        "VTT-AC01",
+        "VTT-AC08"
+      ],
+      "evidence": "The first callback restored Classic seed42 selected 1,1 and rotated view, but F5 before any successful /open removed the one-shot draft. A fresh game reopened with no selected hex; an existing game reopened its old confirmed 0,1 state. App.tsx clears the draft immediately after applying it."
+    },
+    {
+      "id": "F521-SITES-MASTER-SETUP-002",
+      "severity": "resolved",
+      "status": "verified_fixed",
+      "acceptance_ids": [
+        "VTT-AC08"
+      ],
+      "evidence": "503 master-not-configured kept the editor open and explained the missing master. A genuine 404 with the confirmed key still opened /master."
+    },
+    {
+      "id": "F521-SITES-SIGNIN-ROOM-BINDING-003",
+      "severity": "blocking",
+      "status": "new",
+      "acceptance_ids": [
+        "VTT-AC01",
+        "VTT-AC08"
+      ],
+      "evidence": "After room A, importing the same save intentionally sent resume=false without a key before sign-in. The callback rebound the old confirmed masterKey and the next /open sent resume=true with room A key, violating independent-room behavior for two games on the same map."
+    }
+  ],
+  "decision": "Do not accept or publish 6fbec195. Return bounded fixes inside approved HX-BL-078 scope.",
+  "required_fix": [
+    "Retain the sign-in draft until a successful /open and confirmed snapshot write; reload before that must restore the same draft.",
+    "Carry room-binding intent in the draft. Do not infer the old masterKey solely from identical map content after import cleared the binding.",
+    "Add permanent regression coverage for callback then F5 before /open and same-map import then sign-in; extend the existing VTT production browser scenario instead of duplicating a second harness."
+  ],
+  "limitations": [
+    "The sign-in HTTP redirect was locally simulated. Actual ChatGPT Sites sign-in, Cloudflare D1/ASSETS bindings, closed-site audience and account-isolated cache remain a later hosted validation.",
+    "No deployment or publication was performed."
+  ],
+  "test_change_summary": {
+    "base_sha": "1f2e1a5b999e1d570c7376884c9cdbdd2c045a0b",
+    "head_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": [],
+    "scenario_risk": "One-shot sign-in draft loss and accidental reattachment to an old room.",
+    "reuse_or_new_reason": "The exact diff changes no permanent tests. Independent temporary Chromium, SQLite and Miniflare diagnostics prove two distinct regressions. The fix should extend existing VTT production coverage.",
+    "count_source": "git diff --name-status 1f2e1a5..6fbec19",
+    "executed": {
+      "github_ci": {
+        "jobs": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "temporary_chromium": {
+        "scenarios": 5,
+        "acceptance_passed": 3,
+        "blocking_findings": 2
+      },
+      "temporary_worker_sqlite": {
+        "scenarios": 1,
+        "passed": 1
+      },
+      "temporary_miniflare": {
+        "scenarios": 1,
+        "passed": 1
+      }
+    }
+  }
+}

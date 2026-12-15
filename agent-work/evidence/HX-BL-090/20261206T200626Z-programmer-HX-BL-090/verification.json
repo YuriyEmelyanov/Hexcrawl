@@ -1,0 +1,73 @@
+{
+  "pr": 544,
+  "head_sha": "ce73c71ec8edec0cffcb6d4e3b8f9b780547bb59",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "tree_sha": "389ee87cc02704cae2f5926d23b2dac398dd6793",
+  "spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.md",
+  "version": "F1",
+  "features": [
+    "Master command with game-minute advancement, Gregorian rollover through year 0 and 10000",
+    "Elapsed effect remains expired after time reversal and may be explicitly restarted",
+    "Visibility gates date/time components and each effect in guest server projection, including during route streams",
+    "Existing map files leave campaign effects intact; full master backup serializes them"
+  ],
+  "tests": {
+    "node_version": "24.22.3",
+    "typescript": "passed",
+    "git_diff_check": "passed",
+    "calendar_unit": "9/9 passed",
+    "related_quick_regression": "70/70 passed before date-only retention refinement",
+    "site_build": "passed",
+    "worker_sqlite": "passed on exact local tree; master revision receipts, guest denial and field projection",
+    "browser_production_https": "passed, including Classic real-map midnight, 390 px master/guest, effect visibility, guest reload and expired-state retention",
+    "preview_profiles": {
+      "classic": "passed",
+      "knave": "passed",
+      "crows": "passed isolated",
+      "mythic": "local Chromium renderer crashed on both candidate and unchanged base; GitHub browser job pending at time of stage close"
+    },
+    "local_full": "478 passed; parallel runner failed mapTransactions and worldContinuation at file level. mapTransactions passed 62/62 on isolated memory-limited rerun. Required exact-head GitHub check remains authoritative.",
+    "ci": [
+      {
+        "name": "browser",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "workflow_run_id": 47696721933,
+  "screenshots": [
+    {
+      "repo_path": "agent-work/evidence/HX-BL-090/20261206T200626Z-programmer-HX-BL-090/calendar-master-desktop.jpg",
+      "sha256": "bc30b66c8f2052514a3fcaa753dd55affeb02d397cd61ee819b71ef0a6f0602e",
+      "commit": "aed21b1322b34cbf009ec7d2b659ee3f8c3535e0"
+    },
+    {
+      "repo_path": "agent-work/evidence/HX-BL-090/20261206T200626Z-programmer-HX-BL-090/calendar-master-mobile.jpg",
+      "sha256": "37a8221f2a78e9aef62b7cc9b9e92039e1056691ecb25d239424792ec9346fe8",
+      "commit": "aed21b1322b34cbf009ec7d2b659ee3f8c3535e0"
+    },
+    {
+      "repo_path": "agent-work/evidence/HX-BL-090/20261206T200626Z-programmer-HX-BL-090/calendar-player-mobile.jpg",
+      "sha256": "ea8b385e247243ac3467191a083d6e263d4cf1d69ae3fd2a70b591a2a793be25",
+      "commit": "aed21b1322b34cbf009ec7d2b659ee3f8c3535e0"
+    }
+  ],
+  "publication": false,
+  "played_scenario": "Classic seed 42, 31.01.0327 23:30, close guest calendar, 45-minute light plus secret effect, advance one hour. Both expire for GM, only Light visible for guest. Manual correction back to 00:00 keeps expired status. Sharing can be withdrawn."
+}

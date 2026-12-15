@@ -1,0 +1,562 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "pr": 528,
+  "head_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+  "previous_head_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+  "tree_sha": "1a41d18c7e02040f7498df86f47545f6081af41c",
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "log": "✔ manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo (9258.952245ms)\n✔ regeneration confirms checkpoint and replacement losses together (9921.19056ms)\n✔ restoring a region checkpoint automatically removes lakes conflicting with the restored paths (3570.493901ms)\n✔ E6 generation checkpoint warns before restoring changed water and restores authored lake data together (347.949486ms)\n✔ SEA real continuation and checkpoint restore retain identity and require explicit named-water warning (226.14898ms)\n✔ Classic reroll retains a manually changed exterior crossing when the road seam disappears (5632.333821ms)\n✔ Classic reroll protects a moved named point by its current region (16428.740728ms)\n✔ Classic reroll retries access that misses a city crossing the region boundary (1437.496732ms)\n✔ Classic reroll keeps a new named trail entirely outside the replacement (6238.87364ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56520.26359\n"
+    },
+    "browser": {
+      "passed": 2,
+      "scenarios": [
+        {
+          "direction": "out",
+          "seed": 42,
+          "source": "-1,0",
+          "target": "-1,1",
+          "sameNamedPlace": true,
+          "previousAddressRemoved": true,
+          "confirmationTested": false,
+          "changedLastRegion": true,
+          "undo": true,
+          "redo": true,
+          "reopen": true,
+          "prompts": []
+        },
+        {
+          "direction": "in",
+          "seed": 42,
+          "source": "-1,1",
+          "target": "-1,0",
+          "sameNamedPlace": false,
+          "previousAddressRemoved": true,
+          "confirmationTested": true,
+          "changedLastRegion": true,
+          "undo": true,
+          "redo": true,
+          "reopen": true,
+          "prompts": [
+            "Будут заменены авторские названия точек в последнем регионе (1).\n«Отменить» восстановит прежнюю карту. Продолжить?",
+            "Будут заменены авторские названия точек в последнем регионе (1).\n«Отменить» восстановит прежнюю карту. Продолжить?"
+          ]
+        }
+      ]
+    },
+    "gitHub": [
+      {
+        "name": "HX-FB-001 UI acceptance",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46978891078",
+        "id": 46978891078
+      },
+      {
+        "name": "Check",
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46978891104",
+        "id": 46978891104
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "a704eb0666bbeced35e6ce52df17e5a42ae9883f",
+    "head_sha": "4265b6deb22b372c2e8fd16eba01a47289db551e",
+    "added": 3,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "Node mapTransactions",
+        "added": 3,
+        "removed": 0,
+        "modified": 1,
+        "scenarios": [
+          "Перенос именованной точки в обе стороны и отказ от подтверждения",
+          "Переброс рядом с Эйкбю при несовместимом новом подходе",
+          "Новая именованная внешняя тропа и её переправа",
+          "Существующий сценарий сохранения парома расширен типом тропы и ручным водопадом"
+        ],
+        "reuse_or_new_reason": "Два открытых правила F1 и отдельная потеря новой дороги не покрывались существующим тестом парома."
+      }
+    ],
+    "count_source": "Количество логических test() в diff между предыдущим и новым head; временные браузерные проходы учтены в проверках."
+  },
+  "point_baseline": [
+    {
+      "direction": "out",
+      "started": true,
+      "issue": null,
+      "regionsChange": true,
+      "names": {
+        "poi:1:1,0": {
+          "en": "Stone Watch",
+          "ru": "Каменный дозор"
+        }
+      },
+      "oldCell": "statue",
+      "srcIdBefore": null,
+      "srcIdAfter": null
+    },
+    {
+      "direction": "in",
+      "started": false,
+      "issue": "Изменение удалит авторское имя «Каменный дозор». Сначала очистите его явно. Карта не изменена.",
+      "regionsChange": false,
+      "names": {
+        "poi:2:2,-1": {
+          "en": "Stone Watch",
+          "ru": "Каменный дозор"
+        }
+      },
+      "oldCell": null,
+      "srcIdBefore": null,
+      "srcIdAfter": null
+    }
+  ],
+  "border_city": {
+    "baseline": {
+      "placement": "border",
+      "generationError": {
+        "reason": "Error: DETAIL1 new_route_outside_accepted_footprint",
+        "result": "rolled-back",
+        "stage": "prepare_commit"
+      },
+      "documentPreserved": true,
+      "historyPreserved": true,
+      "historyAfterImport": 0,
+      "historyBeforeReroll": 1,
+      "beforeSize": 8,
+      "afterSize": 8,
+      "regionChanged": false,
+      "neighborCoversBoundary": [
+        true,
+        true
+      ],
+      "city": {
+        "id": "detail-poi:1",
+        "footprint": {
+          "worldAnchor": {
+            "x": 14.9,
+            "y": 0
+          },
+          "poiId": "detail-poi:1",
+          "legacyRef": "poi:1:2,0",
+          "cells": [
+            {
+              "q": 14,
+              "r": 0
+            },
+            {
+              "q": 14,
+              "r": 1
+            },
+            {
+              "q": 15,
+              "r": -1
+            },
+            {
+              "q": 15,
+              "r": 0
+            },
+            {
+              "q": 15,
+              "r": 1
+            },
+            {
+              "q": 16,
+              "r": -1
+            },
+            {
+              "q": 16,
+              "r": 0
+            }
+          ],
+          "extent": {
+            "kind": "manual_size",
+            "diameterMiles": 2,
+            "basis": "conditional",
+            "note": "RR-Q03"
+          },
+          "attachments": []
+        },
+        "name": {
+          "en": "Eikby",
+          "ru": "Эйкбю",
+          "kind": "settlement",
+          "model": "germanic",
+          "revision": 0
+        },
+        "note": "Заметка мастера 🧭\nExact note"
+      },
+      "cityAfter": {
+        "id": "detail-poi:1",
+        "footprint": {
+          "worldAnchor": {
+            "x": 14.9,
+            "y": 0
+          },
+          "poiId": "detail-poi:1",
+          "legacyRef": "poi:1:2,0",
+          "cells": [
+            {
+              "q": 14,
+              "r": 0
+            },
+            {
+              "q": 14,
+              "r": 1
+            },
+            {
+              "q": 15,
+              "r": -1
+            },
+            {
+              "q": 15,
+              "r": 0
+            },
+            {
+              "q": 15,
+              "r": 1
+            },
+            {
+              "q": 16,
+              "r": -1
+            },
+            {
+              "q": 16,
+              "r": 0
+            }
+          ],
+          "extent": {
+            "kind": "manual_size",
+            "diameterMiles": 2,
+            "basis": "conditional",
+            "note": "RR-Q03"
+          },
+          "attachments": []
+        },
+        "name": {
+          "en": "Eikby",
+          "ru": "Эйкбю",
+          "kind": "settlement",
+          "model": "germanic",
+          "revision": 0
+        },
+        "note": "Заметка мастера 🧭\nExact note"
+      },
+      "cityPreserved": true,
+      "beforeImportExact": true,
+      "afterImportExact": true
+    },
+    "verified": {
+      "generationError": null,
+      "beforeSize": 8,
+      "afterSize": 14,
+      "regionChanged": true,
+      "cityPreserved": true,
+      "neighborCoversBoundary": [
+        true,
+        true
+      ],
+      "undoExact": true,
+      "redoExact": true,
+      "afterImportExact": true
+    }
+  },
+  "waterfall": {
+    "before": "ручное включение терялось",
+    "after": "водопад сохранён, виден в рендере, Undo/Redo и импорт точны",
+    "vertex": "96.995,112"
+  },
+  "exterior_trail": {
+    "roadId": 3,
+    "geometry": {
+      "id": 3,
+      "regionId": 1,
+      "segments": [
+        {
+          "from": {
+            "q": 0,
+            "r": 0
+          },
+          "to": {
+            "q": -1,
+            "r": 1
+          },
+          "kind": "trail"
+        },
+        {
+          "from": {
+            "q": -1,
+            "r": 1
+          },
+          "to": {
+            "q": 0,
+            "r": 1
+          },
+          "kind": "trail"
+        }
+      ]
+    },
+    "crossings": [
+      {
+        "key": "3:-1,1|0,0:1",
+        "roadId": 3,
+        "roadSegmentKey": "-1,1|0,0",
+        "riverId": 1,
+        "riverEdgeKey": "-24.249,14|0,28",
+        "kind": "bridge"
+      }
+    ],
+    "name": {
+      "en": "Watch trail",
+      "ru": "Тропа дозора"
+    },
+    "regionSizes": [
+      8,
+      60
+    ],
+    "exact": true,
+    "nextRoadId": [
+      4,
+      6
+    ]
+  },
+  "river_existing_seam": {
+    "passed_rerolls": 14,
+    "scope": "Все пять защищённых рёбер сохранились, прежний речной стык остался на месте.",
+    "runs": [
+      {
+        "seed": 42,
+        "anchors": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            2,
+            -4
+          ],
+          [
+            0,
+            -4
+          ]
+        ],
+        "seam": "-72.746,-182",
+        "protectedEdges": [
+          "-48.497,-196|-72.746,-182",
+          "-24.249,-182|-48.497,-196",
+          "-24.249,-182|0,-196",
+          "0,-196|24.249,-182",
+          "24.249,-154|24.249,-182"
+        ],
+        "failures": 0,
+        "losses": 0,
+        "alternative": 0,
+        "unchanged": 0,
+        "rerolls": [
+          {
+            "index": 0,
+            "profile": "auto",
+            "size": 7,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 1,
+            "profile": "mainland",
+            "size": 9,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 2,
+            "profile": "auto",
+            "size": 10,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 3,
+            "profile": "mainland",
+            "size": 6,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 4,
+            "profile": "auto",
+            "size": 9,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 5,
+            "profile": "mainland",
+            "size": 7,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 6,
+            "profile": "auto",
+            "size": 8,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 7,
+            "profile": "mainland",
+            "size": 7,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          }
+        ]
+      },
+      {
+        "seed": 42,
+        "anchors": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            3,
+            -2
+          ],
+          [
+            3,
+            -3
+          ],
+          [
+            2,
+            -4
+          ],
+          [
+            0,
+            -4
+          ]
+        ],
+        "seam": "-72.746,-182",
+        "protectedEdges": [
+          "-48.497,-196|-72.746,-182",
+          "-24.249,-182|-48.497,-196",
+          "-24.249,-182|0,-196",
+          "0,-196|24.249,-182",
+          "24.249,-154|24.249,-182"
+        ],
+        "failures": 0,
+        "losses": 0,
+        "alternative": 0,
+        "unchanged": 0,
+        "rerolls": [
+          {
+            "index": 0,
+            "profile": "coast",
+            "size": 8,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 1,
+            "profile": "auto",
+            "size": 11,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 2,
+            "profile": "mainland",
+            "size": 11,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 3,
+            "profile": "coast",
+            "size": 8,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 4,
+            "profile": "mainland",
+            "size": 36,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          },
+          {
+            "index": 5,
+            "profile": "auto",
+            "size": 20,
+            "preserve": true,
+            "isContinued": true,
+            "regionChange": true,
+            "noticed": null
+          }
+        ]
+      }
+    ]
+  },
+  "criteria": {
+    "model_version": "1.3-rc8",
+    "S02_C01": "Сохранность на картах Classic по переносу точки, истории, внешним дорогам и ручным отметкам. Обобщённая внешняя геометрия требует проверки.",
+    "S03_C02": "Новый вариант последнего региона со старым внешним контуром объекта подтверждён. Прибавка определяется только с полной приёмкой."
+  },
+  "open": [
+    "Подтвердить сохранение вручную удалённого или изменённого полностью внешнего русла. Начать с existing E5-06/AC08, который прямо воспроизводит восстановление удалённой реки; обновить результат для переброса по F1 и оставить прежнее правило удаления целого региона.",
+    "Получить контроль, где прежний речной стык смещается или исчезает, и проверить сохранность внешних рёбер и допустимое окончание или соединение.",
+    "Выполнить полный CI для связного результата и передать на независимую приёмку."
+  ]
+}

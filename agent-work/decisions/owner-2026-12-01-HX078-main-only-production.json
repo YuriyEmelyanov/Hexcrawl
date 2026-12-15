@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "decision_id": "owner-2026-12-01-HX078-main-only-production",
+  "date_local": "2026-12-01",
+  "recorded_at": "2026-12-01T17:29:59.469Z",
+  "task_id": "HX-BL-078",
+  "status": "active",
+  "source": "Прямое поручение владельца в текущем чате команды HexCrawl",
+  "owner_quotes": [
+    "Делай",
+    "Для отображения черновой версии, если надо, запроси другой поддомен. На app.hexcrawl.ru пользователи должны видеть только main."
+  ],
+  "production": {
+    "hostname": "app.hexcrawl.ru",
+    "repository_branch": "main",
+    "source_rule": "Для новой боевой выкладки проверить, что точный проверенный коммит продукта входит в актуальный main и дерево приложения совпадает с принятым. Записать main SHA, Site source SHA при наличии отдельного служебного зеркала и равенство исходников приложения.",
+    "site_project_id": "appgprj_6b0ec105737881918fe30ec34734e246",
+    "routing_scope": "Сохранять текущую привязку DNS и боевое хранилище комнат при смене версии в этом проекте."
+  },
+  "drafts": {
+    "production_hostname_allowed": false,
+    "default": "локальная среда, CI или отдельный тестовый Site",
+    "new_subdomain": "Если действительно нужен отдельный поддомен, сначала запросить решение владельца."
+  },
+  "scope": {
+    "action": "Подготовить интеграцию принятого первого выпуска VTT в main, исправив заголовок гостевой вкладки.",
+    "pr": 523,
+    "head_sha": "41cd333c22c7ff32b1a00490f428234ca2668bea",
+    "implementation_approved": true,
+    "exact_new_package_release_approval_required": true
+  },
+  "prior_release_ref": "agent-work/decisions/owner-2026-12-01-HX078-approve-PR522-production-cutover.json"
+}

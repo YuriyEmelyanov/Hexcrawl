@@ -1,0 +1,46 @@
+{
+  "task_id": "HX-BL-068",
+  "head_sha": "11eb8afc216919287b5655d2c8dab55882a61b6c",
+  "base_sha": "5dffbb298043e52a8c187500837463b39f3362d8",
+  "pr": 532,
+  "checks": {
+    "typecheck": "passed",
+    "build": "passed",
+    "node": "5 targeted Great Lake cases passed",
+    "browser": {
+      "result": "passed; real Classic generator, PNG download and exact Undo/Redo",
+      "seed": 7,
+      "water_cells": 51,
+      "island_cells": 9
+    },
+    "ci": {
+      "id": 47105970198,
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47105970198"
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "0e19f89ae3cda563f81cc3001b02b5d523c30e5f",
+    "head_sha": "11eb8afc216919287b5655d2c8dab55882a61b6c",
+    "added": 1,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node",
+    "scenario": "Верхний диапазон 51–60, многогексовый остров, берег и валидность гидрологии",
+    "reuse_or_new_reason": "Контрольный верхний размер впервые проверяет сохранение водного бюджета независимо от площади острова. Унаследованные тесты PR №531 учтены в его own handoff.",
+    "source": "test/regionGeneration.test.mjs"
+  },
+  "verified_fixes": [
+    "HX068-REV-SINGLE-LAKE-CYCLE",
+    "HX068-REV-ISLAND-SIZE-ONE"
+  ],
+  "artwork": [
+    "agent-work/evidence/HX-BL-068/2026-12-03-programmer-HX068-island-size-115642/before.jpg",
+    "agent-work/evidence/HX-BL-068/2026-12-03-programmer-HX068-island-size-115642/after.jpg"
+  ],
+  "known_limits": [
+    "Остров может отсутствовать в зависимости от броска и геометрии.",
+    "Приватный стенд PR №531 обслуживает только морской пакет. PR №532 пока показан снимками и требует собственной приватной сборки для приёмки владельцем."
+  ]
+}

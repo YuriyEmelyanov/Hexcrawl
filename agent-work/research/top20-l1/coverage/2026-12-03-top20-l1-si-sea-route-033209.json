@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-sea-route-033209",
+  "status": "completed_static_contract_verification",
+  "started_at": "2026-12-03T03:32:09.945Z",
+  "completed_at": "2026-12-03T03:34:26.142Z",
+  "game_id": "SI",
+  "operation_id": "SI-CYC-KNOWN-SEA-ROUTE-L1",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "selection": {
+    "chosen": "SI known sea route exact-SHA verification",
+    "why": "Reddit source was checkpointed after 17 identical timeouts; current top20 pointer was stale after AWN no-enclave completion. SI sea route was the next bounded unknown with existing source and runtime evidence.",
+    "alternatives": [
+      {
+        "task": "Retry r/DnD gap19",
+        "not_chosen": "Unchanged source blocker; contract forbids immediate repeat."
+      },
+      {
+        "task": "Repeat AWN typed link",
+        "not_chosen": "Static absence already established; repeating cannot create implementation evidence."
+      }
+    ]
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://studylib.net/doc/28483088/ironsworn-sundered-isles — с. 104, Add Notable Locations, Location Details d100=16–19; с. 105, размещение известных/неизвестных результатов",
+    "edition": "Sundered Isles Guidebook, Shawn Tomkin, EN, июнь 2024, MUH051V200-PDF",
+    "locator": "с. 104, Location Details d100=16–19; с. 105, known/unknown placement",
+    "trigger_or_user_action": "Нанести известный торговый маршрут по выбранным водным участкам W1→W2→W3, дать ему имя и сохранить карту.",
+    "inputs_and_units": {
+      "oracle": "d100=16–19 или прямой выбор",
+      "positions": "три упорядоченных адреса водных гексов",
+      "name": "строка",
+      "uncertain": "нет адресов — результат остаётся слухом без линии"
+    },
+    "constraints": [
+      "Не считать наземную дорогу морским маршрутом.",
+      "Торговля, блокада, патрули и время перехода вне L1.",
+      "Свободная заметка не доказывает типизированный маршрут."
+    ],
+    "exact_output": "После сохранения/открытия одна именованная линия хранит W1→W2→W3 в исходном порядке; для слуха без адресов линия или точка не создаётся.",
+    "acceptance": [
+      {
+        "case": "known_route",
+        "given": "W1,W2,W3 — существующие водные гексы; имя «Киноварный путь».",
+        "when": "Создать маршрут W1→W2→W3, сохранить и открыть.",
+        "expected": "Одна линия «Киноварный путь» с теми же тремя адресами и порядком."
+      },
+      {
+        "case": "rumor_only",
+        "given": "Результат известен как слух, адреса не выбраны.",
+        "when": "Сохранить карту.",
+        "expected": "Новая линия или точка с вымышленными координатами отсутствует."
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "ref": "src/manualRoads.ts",
+      "sha": "f9e405a66ecef935c74075d41d34e26d9c96c320",
+      "lines": "4, 8, 80–100",
+      "finding": "EditableRoad содержит только id, regionId и segments(from,to,kind road|trail), без name; create отвергает ctx.landRegion(h)===undefined как unknown_or_water_hex."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "14298–14305, 18095–18120, 18149–18157",
+      "finding": "landRegion возвращает undefined для lake/sea; начало и продолжение черновика требуют сушу; UI предлагает только trail/road; пользовательское сообщение требует существующую сушу."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "168–179",
+      "finding": "Сохранение roads валидирует regionId и segments с kind road|trail; поля имени/типа морского маршрута и упорядоченной водной трассы нет."
+    },
+    {
+      "ref": "agent-work/research/top20-l1/coverage/2026-12-02-top20-l1-si-atlas-replay-114656.json",
+      "sha": "9cc97b61d545f14b4af43bee990112c04d28315c",
+      "finding": "Предыдущий runtime: наземный черновик нельзя начать на море и нельзя продолжить с берега на водный 0/1; линия не создана."
+    }
+  ],
+  "verdict": {
+    "status": "not_implemented_on_verified_sha",
+    "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "positive_case": "failed_by_contract",
+    "negative_rumor_case": "no_geometry_is_consistent_but_not_sufficient_for_operation",
+    "requirement_readiness": "ready",
+    "implementation_readiness": "not_implemented",
+    "reason": "Положительный сценарий невозможен: редактор отклоняет воду, сериализуемая модель не содержит имени морского маршрута. Отсутствие автоматически созданной линии для слуха не компенсирует провал положительного сценария.",
+    "recheck_trigger": "Новый опубликованный SHA с отдельным водным route schema/editor и именем; после этого выполнить оба детерминированных случая."
+  },
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "task_id": "HX-BL-070",
+  "run_id": "20261203T175533Z-programmer-HX070-editor-binding",
+  "launch_started_at": "2026-12-03T17:55:33Z",
+  "pr": 529,
+  "head_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+  "tree_sha": "d6c1c6d0309de9aa9489984e3796db31dd21d025",
+  "pr_base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "dependency_pr": 530,
+  "dependency_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "runtime_comparison": {
+    "exercised_sha": "461792c2e04d952ef70587db509b14382965f556",
+    "exact_final_runtime_match": true,
+    "comparison": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/461792c2e04d952ef70587db509b14382965f556...59da2798ea0af7890cd56479812b9ec3c7f10268",
+    "changed_after_runtime_capture": [
+      [
+        "test/helpers/generation-harness.mjs",
+        "modified",
+        2
+      ],
+      [
+        "test/worldAcceptance.test.mjs",
+        "modified",
+        5
+      ]
+    ],
+    "browser_proof_ref": "agent-work/evidence/HX-BL-070/core02-F1/461792c/browser-ac02.json"
+  },
+  "scenario": {
+    "AC01": {
+      "native_runtime": "Node.js 24.22.3",
+      "native_boundaries": "No App.tsx or React imports; base Classic coast seed 7 retained deterministic sea ID 1 and original input."
+    },
+    "AC02": {
+      "browser": {
+        "browser": "158.0.8127.0",
+        "regions": [
+          6,
+          7,
+          8
+        ],
+        "manualPoi": {
+          "key": "poi:1:-1,1",
+          "kind": "ruins",
+          "name": {
+            "en": "Stone Watch",
+            "ru": "Каменный дозор"
+          }
+        },
+        "undo": true,
+        "redo": true,
+        "reload": true,
+        "pageErrors": []
+      },
+      "fixture": "test/fixtures/classic-six-regions-seed42.json",
+      "fixture_edit": {
+        "q": -1,
+        "r": 1,
+        "region_id": 1,
+        "poi_kind": "ruins",
+        "ru": "Каменный дозор",
+        "en": "Stone Watch"
+      },
+      "clicks": [
+        {
+          "q": -1,
+          "r": 0
+        },
+        {
+          "q": 1,
+          "r": 3
+        }
+      ],
+      "node_parity": "First and second direct proposals equal the editor's 5–6 mile map and accepted RNG. Direct result became input to the second call."
+    },
+    "AC03": {
+      "occupied": "Undo second click, attempt previously occupied -1,0, validate exact map and both branches of editor history, then successful Redo.",
+      "geographic_refusal": {
+        "fixture": "source, fullness 5, from test/riverEndpoints.test.mjs",
+        "controlled_input": "Supplied a closed frontier and an anchor-only tract using the same existing fixture seam.",
+        "reason": "Unresolved source of river 1 at -24.249,14: No compatible river termination",
+        "input_unchanged": true,
+        "next_legal_proposal_matches_unmodified_copy": true
+      }
+    },
+    "AC04": {
+      "scenario": "Thirty forced undersize attempts reach the real tract and use the same detached transaction. Verified fault-injection test after the final test correction."
+    },
+    "AC05": {
+      "browser_export_reload": true,
+      "node_next_click_after_reload_matches": true
+    }
+  },
+  "observed_diagnostics": {
+    "old_candidate_node": {
+      "sha": "b6edcd195b886574eff856a590f54b79563f209b",
+      "command": "node test/mapTransactions.test.mjs",
+      "exit": 137,
+      "fail_reason": "Process was killed before a test assertion was reported; cause is unconfirmed."
+    },
+    "new_candidate_browser": {
+      "head_sha": "461792c2e04d952ef70587db509b14382965f556",
+      "generation": {
+        "passed": true,
+        "clicks": 19,
+        "includes": [
+          "coast",
+          "auto",
+          "mainland",
+          "mythic",
+          "undo",
+          "jsonReload",
+          "errorRecovery"
+        ],
+        "page_errors": 0
+      },
+      "real_dom_ac02": {
+        "browser": "158.0.8127.0",
+        "regions": [
+          6,
+          7,
+          8
+        ],
+        "manualPoi": {
+          "key": "poi:1:-1,1",
+          "kind": "ruins",
+          "name": {
+            "en": "Stone Watch",
+            "ru": "Каменный дозор"
+          }
+        },
+        "undo": true,
+        "redo": true,
+        "reload": true,
+        "pageErrors": []
+      }
+    },
+    "shared_fault_injection": {
+      "initial": "World acceptance test stub replaced the previous editor-local lake-reentry helper. As a result the independent river completion path could still accept a fallback tract during a synthetic failure.",
+      "correction": "Inject a closed river end at the shared completion rule for Classic, preserving regular and fallback rejection. Keep the existing Mythic fault path. Changed assertions observe the same map/RNG and both undo/redo stacks.",
+      "latest_targeted_passed": 2
+    }
+  },
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47170235115",
+  "test_change_summary": {
+    "base_sha": "b6edcd195b886574eff856a590f54b79563f209b",
+    "head_sha": "59da2798ea0af7890cd56479812b9ec3c7f10268",
+    "added": 0,
+    "removed": 0,
+    "modified": 2,
+    "suites": [
+      "classicRegionCommand",
+      "worldAcceptance"
+    ],
+    "scenarios": [
+      "Real manually named POI plus exact undo, redo, import and replay",
+      "One Classic fault hook for both ordinary construction and fallback tract"
+    ],
+    "count_source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/b6edcd195b886574eff856a590f54b79563f209b...59da2798ea0af7890cd56479812b9ec3c7f10268"
+  },
+  "limits": [
+    "One-mile geometry is prepared as an editor layer.",
+    "Reroll and intermediate Mythic operations still use the established editor adapter. This change binds the ordinary Classic generation click."
+  ],
+  "publication_authorized": false
+}

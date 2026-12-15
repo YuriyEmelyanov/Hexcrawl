@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "recorded_at": "2026-12-02T10:45:27.985Z",
+  "owner_quote": "Должен закрывать обзор на цель той же высоты.",
+  "source": {
+    "kind": "owner_chat",
+    "date": "2026-12-02",
+    "channel": "current_task_chat",
+    "decision_ref": "agent-work/decisions/owner-2026-12-02-HX078-terrain-equal-height.json"
+  },
+  "interview_ref": "agent-work/interviews/HX-BL-078/VTT-RELEASE-2/round-001.json",
+  "previous_decision_ref": "agent-work/decisions/owner-2026-12-01-HX078-release-2-terrain.json",
+  "decisions": [
+    {
+      "question_id": "VTT2-Q02",
+      "status": "partially_answered",
+      "selected_option_id": "B",
+      "scope": "Сравнение высоты промежуточного гекса и цели",
+      "decision": "Промежуточный гекс закрывает обзор на цель, если его высота равна высоте цели или выше неё. Промежуточный гекс ниже цели сам по себе обзор не закрывает.",
+      "remaining": "Как трактовать две равноценные линии обзора по границе гексов, если одна перекрыта, а другая свободна."
+    }
+  ],
+  "action": "При подготовке спецификации влияния промежуточного рельефа аналитик переносит правило высоты и добавляет сценарий приёмки на равной высоте. Действующий маршрут приёмки PR №525 остаётся прежним."
+}

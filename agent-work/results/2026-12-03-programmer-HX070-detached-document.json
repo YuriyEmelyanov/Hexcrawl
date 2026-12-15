@@ -1,0 +1,110 @@
+{
+  "task_id": "HX-BL-070",
+  "run_id": "2026-12-03-programmer-HX070-detached-document",
+  "role": "programmer",
+  "result": "shared_document_preparation_verified",
+  "pr": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/529",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "previous_head_sha": "7fbc27cef5cd48f97f890be80d3705a2da4904b5",
+  "head_sha": "901ba1b57e679fbdc4dc91c82bd760a25a905236",
+  "checks": {
+    "head_sha": "901ba1b57e679fbdc4dc91c82bd760a25a905236",
+    "base_ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47004000229",
+    "typescript": "passed",
+    "build": "passed",
+    "node": {
+      "passed": 11,
+      "failed": 0,
+      "selected": true,
+      "log": "✔ diagnostics default off; detailed logging does not change generation or randomness (3038.939689ms)\n✔ late tract failure only reports programming error; diagnostic survives later actions (55.380003ms)\n✔ Classic document preparation matches direct Node on two accepted continuations (10262.668735ms)\n✔ v5 obstacle IDs and counter survive migration, round-trip and history; invalid v5 is atomic (11711.457406ms)\n✔ direct names change only the captured locale; exact history, validation, legacy other locale and stale fault guards (41349.087595ms)\n✔ SEA App named split/merge is one explicit atomic water transaction classic (278.587711ms)\n✔ SEA App named split/merge is one explicit atomic water transaction mythic (242.082671ms)\n✔ G208-AUTO actual ordinary river edit atomically updates physical4, preserves unrelated choices, roundtrips16 and restores in one undo redo (4194.35665ms)\n✔ late failure at targetSize=1 preserves state; successful retry clears error (4162.332998ms)\n✔ late failure at targetSize=8 preserves state; successful retry clears error (1926.15113ms)\n✔ R3 late Mythic regeneration failure retains original action and detached inputs (13434.722726ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 65396.835466\n"
+    },
+    "chromium": {
+      "browser": true,
+      "regions": [
+        6,
+        7,
+        8
+      ],
+      "candidates": [
+        42,
+        46,
+        58
+      ],
+      "undoRedo": true,
+      "exports_byte_equal_to_parent": [
+        {
+          "file": "seed42-start.json",
+          "sha256": "a2a01fe945ac47f3c8abbedf98a2daed844150f8c86b45b3dc6c7f7c9d6de5b1",
+          "regions": 6,
+          "candidates": 42,
+          "rng": {
+            "geography": 3497367774,
+            "poi": 2142906155
+          }
+        },
+        {
+          "file": "seed42-region-7.json",
+          "sha256": "96b557cf25cec8dbb8c0aa9e44a3308d7472d12bb9c431e46c82833e8cd0ad4a",
+          "regions": 7,
+          "candidates": 46,
+          "rng": {
+            "geography": 3090076986,
+            "poi": 2327153446
+          }
+        },
+        {
+          "file": "seed42-region-8.json",
+          "sha256": "baffaacfdacf3addce1adfd23fd02f5b87afd8c5a409e9a1efe013a1d73c4a30",
+          "regions": 8,
+          "candidates": 58,
+          "rng": {
+            "geography": 611522903,
+            "poi": 2703224328
+          }
+        }
+      ]
+    },
+    "ci": {
+      "id": 47009308327,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47009308327",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "7fbc27cef5cd48f97f890be80d3705a2da4904b5",
+    "head_sha": "901ba1b57e679fbdc4dc91c82bd760a25a905236",
+    "added": 1,
+    "removed": 0,
+    "modified": 6,
+    "suite": "Node generationDiagnostics/regionGeneration/worldAcceptance",
+    "scenario_risk": "Два хода Classic и совпадение с прямым вызовом. Существующие поздние ошибки генерации переведены на общий шов подготовки.",
+    "reuse_or_new_reason": "Поведение rollback проверяется прежними сценариями с той же точкой отказа. Отдельное сравнение App и прямого вызова раньше проверяло лишь контур.",
+    "source": "логические тесты в diff: один diagnostic, три regionGeneration и два параметризованных worldAcceptance с kind=programming"
+  },
+  "verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/901ba1b/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-070/core02-F1/901ba1b/README.md",
+  "limitations": "Узел нормализует принятые слои. Вся последовательность попыток построения с первого принятого снимка ещё зависит от App; результат CORE-02 и баллы открыты.",
+  "next": {
+    "task_id": "HX-BL-070",
+    "role": "programmer",
+    "step": "После CI на 901ba1b57e679fbdc4dc91c82bd760a25a905236 отделить выполнение попыток построения Classic от состояния интерфейса. Подключить общую команду от принятого снимка до результата «регион», «урочище» или распознаваемого отказа. Сверить CORE02-AC01–AC05.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX070-detached-document-continue.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T01:05:45.697Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T01:11:43.345Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-03T01:11:47.290Z"
+}

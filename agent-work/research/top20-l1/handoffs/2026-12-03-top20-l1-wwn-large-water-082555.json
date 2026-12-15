@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-l1-wwn-large-water-082555",
+  "status": "research_handoff_ready_for_model_review",
+  "layer": "L1",
+  "product_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-wwn-large-water-082555.json",
+  "requirements_matrix_ref": "agent-work/research/top20-l1/games/WWN.json",
+  "summary": {
+    "operations": 2,
+    "acceptance_cases": 8,
+    "partial": 1,
+    "not_implemented": 1,
+    "default_water_regressions": 7,
+    "graph_examples": 5
+  },
+  "operations": [
+    {
+      "id": "WWN-RU-REG-006-L1",
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-006-L1",
+      "common_rule_ids": [
+        "map.land_water_shapes"
+      ],
+      "criterion_ids": [
+        "S01-C03"
+      ],
+      "implementation_status": "not_implemented",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "acceptance": [
+        {
+          "id": "WWN-RU-REG-006-L1-AC01",
+          "given": "enabled=false;existing map неизменна.",
+          "when": "Пропустить шаг.",
+          "expected": "0planned new large bodies;validation does not require at least1."
+        },
+        {
+          "id": "WWN-RU-REG-006-L1-AC02",
+          "given": "enabled=true;count=3.",
+          "when": "Принять число.",
+          "expected": "3planned body identities;число occupied water hexes не фиксируется."
+        },
+        {
+          "id": "WWN-RU-REG-006-L1-AC03",
+          "given": "enabled=true;count=4.",
+          "when": "Проверить число.",
+          "expected": "Отклонить как вне profile range;plan unchanged."
+        }
+      ],
+      "gap": "Адресованный план необязательного шага и проверка 1–3 при включении. Заданные число и форма водных гексов из источника не следуют."
+    },
+    {
+      "id": "WWN-RU-REG-007-L1",
+      "binding_ref": "agent-work/rules/game-bindings.json#WWN-RU-REG-007-L1",
+      "common_rule_ids": [
+        "map.river_network"
+      ],
+      "criterion_ids": [
+        "S01-C02"
+      ],
+      "implementation_status": "partial",
+      "requirement_readiness": {
+        "status": "ready_for_review",
+        "separate_from_implementation": true
+      },
+      "acceptance": [
+        {
+          "id": "WWN-RU-REG-007-L1-AC01",
+          "given": "Selected body L;two distinct external incoming rivers;0outgoing.",
+          "when": "Проверить connections.",
+          "expected": "pass;0outgoing допустимо."
+        },
+        {
+          "id": "WWN-RU-REG-007-L1-AC02",
+          "given": "Selected body L;1incoming;1outgoing.",
+          "when": "Проверить connections.",
+          "expected": "pass для WWN basin-degree clause;не утверждает выполнения RIV capacity."
+        },
+        {
+          "id": "WWN-RU-REG-007-L1-AC03",
+          "given": "Selected body L;0incoming;1outgoing.",
+          "when": "Проверить connections.",
+          "expected": "missing_inflow;план не исправлен автоматически."
+        },
+        {
+          "id": "WWN-RU-REG-007-L1-AC04",
+          "given": "Selected body L;2incoming;2outgoing.",
+          "when": "Проверить connections.",
+          "expected": "too_many_outflows;обаoutgoing ID перечислены;current RIV validity не подменяет WWN profile."
+        },
+        {
+          "id": "WWN-RU-REG-007-L1-AC05",
+          "given": "Существующиймалый lake X вне optional regional step;имеет2outgoing.",
+          "when": "Проверить только selected regional bodies.",
+          "expected": "X не изменён и не объявлен WWN defect;scope exclusion явно записан."
+        }
+      ],
+      "gap": "Проверка для явно выбранного крупного водоёма WWN. Указать защёлку области действия, перечислить внешние ID и сохранить карту при диагностике. Другие озёра используют общую гидрологию."
+    }
+  ],
+  "decision_note": "Мастер включает проверку для выбранного водоёма только в сценарии WWN. Такой шаг требует отдельного решения о включении в продукт."
+}

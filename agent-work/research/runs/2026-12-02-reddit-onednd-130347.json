@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-onednd-130347",
+  "status": "checkpoint",
+  "stage": "r_onednd_november_pagination",
+  "started_at": "2026-12-02T13:03:47.793Z",
+  "completed_at": "2026-12-02T13:07:21.395Z",
+  "base_sha": "1458a95e85f8cf7a756730ae9197dee4e0872f3b",
+  "objective": "Continue the next accessible subreddit from saved cursors; keep r/DnD last.",
+  "completion_condition": "Finish available posts and screen all returned comments through first source error.",
+  "last_successful_step": "Completed the post listing and screened 1387 additional comments through 14 pages.",
+  "failed_operation": {
+    "tool": "Arctic Shift API",
+    "action": "fetch next comments page",
+    "locator": "r/onednd comments before=1795533110"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "cause_status": "unknown",
+  "stop_reason": "Comment archive backend returned a timeout; exact cursor saved.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-130347-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-130347-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-130347-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-130347-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-onednd-130347-comparison.json"
+  ],
+  "outcome": {
+    "additional_records_screened": 1610,
+    "posts_complete": true,
+    "comments_partial": true,
+    "confirmed_independent_pairs_added": 0,
+    "registry_delta": 0
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Resume comments before=1795533110; next accessible subreddit is r/OwlbearRodeo or r/Roll20. Keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-onednd-130347.json"
+}

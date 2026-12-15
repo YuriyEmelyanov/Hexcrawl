@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "paused_no_stage",
+  "launch_started_at": "2026-12-12T16:35:50Z",
+  "launch_start_source": "first recorded UTC clock observation",
+  "completed_at": "2026-12-12T16:36:30Z",
+  "dispatch_branch": "agent-operations",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "a406f765b5bb7f50cadf0fe10bc2c5d3c3e78e9d",
+  "previous_launch_ref": "agent-work/results/20261212T160327Z-dispatch.json",
+  "product_sha": "86a832d5a055f04e2e0b58237dd78c07ffb55063",
+  "stages": [],
+  "claims_released": true,
+  "next": {
+    "role": "owner",
+    "task_id": "HX-BL-091",
+    "status": "awaiting_owner_private_acceptance",
+    "pr_number": 551,
+    "stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "stand_version": 65,
+    "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+    "handoff_ref": "agent-work/handoffs/20261212T163225Z-programmer-HX-BL-091-owner.json",
+    "next_step": "Владелец проверяет принятую сборку PR #551 на приватном стенде v65. Слияние в main и публичный выпуск требуют отдельного разрешения владельца на этот пакет.",
+    "release_authorized": false
+  },
+  "stop_reason": "Команда уже на паузе. Приватный стенд v65 содержит независимо принятую сборку PR #551, ожидающую личной приёмки и отдельного разрешения владельца.",
+  "time_gate": null,
+  "reserve_candidates": [],
+  "current_private_stand": {
+    "pr": 551,
+    "task_ids": [
+      "HX-BL-091"
+    ],
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version": 65,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_cfa090d14f048191a95ef4631878dbea",
+    "deployment_id": "appgdep_6b1d77a754a48191afd813b4299799bf",
+    "site_source_sha": "99384c36a7e42fe49371eec6980226dc4af2ef3b",
+    "artifact_hash": "sha256:b8793ff1e8da589b5f15080aca9735d9b9f5f82a5c778fc0e407e273261d0e1f",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-12T16:35:15Z",
+    "base_sha": "86a832d5a055f04e2e0b58237dd78c07ffb55063",
+    "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+    "tree_sha": "9d360e5aa11a06156adb7ea86d2383e66266da11",
+    "merge_sha": "19ec69ace772d62cc5a2a58cf9d0d0581cecaf22",
+    "deployment_verified": true,
+    "independently_accepted": true,
+    "owner_acceptance_pending": true,
+    "release_authorized": false,
+    "status": "awaiting_owner_private_acceptance",
+    "private_stand_ref": "agent-work/evidence/HX-BL-091/20261212T163225Z-programmer-HX-BL-091/private-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-091/20261212T162845Z-reviewer-HX-BL-091/verification.json",
+    "owner_handoff_ref": "agent-work/handoffs/20261212T163225Z-programmer-HX-BL-091-owner.json",
+    "access": "owner_private",
+    "published_baseline_pr": 550,
+    "published_baseline_sha": "86a832d5a055f04e2e0b58237dd78c07ffb55063",
+    "observed_at": "2026-12-12T16:36:30Z",
+    "observed_current_version": 65,
+    "pause_condition_met": true
+  },
+  "observed_draft_pull_requests": [
+    {
+      "number": 551,
+      "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/551"
+    }
+  ],
+  "draft_pull_requests_this_run": [],
+  "private_deployments_this_run": [],
+  "publications_this_run": [],
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-12T16:36:06Z",
+      "is_enabled": false,
+      "status": "paused"
+    },
+    "end": {
+      "checked_at": "2026-12-12T16:36:30Z",
+      "is_enabled": false,
+      "status": "paused"
+    },
+    "pause_performed": false,
+    "recovery_performed": false,
+    "pause_reason": {
+      "decision_ref": "agent-work/decisions/owner-2026-12-10-pause-team-on-first-stand-pr.json",
+      "pr": 551,
+      "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+      "version": 65,
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "owner_handoff_ref": "agent-work/handoffs/20261212T163225Z-programmer-HX-BL-091-owner.json"
+    }
+  }
+}

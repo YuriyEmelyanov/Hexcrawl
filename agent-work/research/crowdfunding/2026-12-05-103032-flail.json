@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-05-103032-flail",
+  "proposal_id": "HX-RSR-FLAIL-SUPPORT-v0.1",
+  "version": "0.1",
+  "status": "awaiting_owner_approval",
+  "subject": {
+    "title": "FLAIL",
+    "edition": "1e",
+    "author": "Andre Novoa",
+    "publisher": "Games Omnivorous",
+    "type": "independent_core_game",
+    "dedup_key": "games-omnivorous/flail/1e/core"
+  },
+  "catalogue": {
+    "path": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "as_of_sha": "8bce1c4e643d9682e75678dc016de76da30ed541",
+    "result": "absent",
+    "nearby": [
+      {
+        "title": "Cairn 2e",
+        "overall_position": 7
+      },
+      {
+        "title": "Mausritter",
+        "overall_position": 33
+      }
+    ],
+    "proposal": "Исследовательский кандидат без числового места."
+  },
+  "evidence": [
+    {
+      "id": "FLAIL-2026-BK",
+      "kind": "core_campaign_mixed_rewards",
+      "source": "https://www.backerkit.com/c/projects/games-omnivorous/flail-an-old-school-fantasy-brawler",
+      "access_level": "public",
+      "dedup_key": "backerkit/games-omnivorous/flail-an-old-school-fantasy-brawler",
+      "launched_date": "2026-04-07",
+      "ended_at": "2026-05-07T16:01:00Z",
+      "backers": 1632,
+      "pledged": {
+        "amount": 144635,
+        "currency": "EUR"
+      },
+      "limit": "Весь сбор включает книгу, адаптацию Toolbox и другие награды. Распределение и число активных ведущих неизвестны."
+    },
+    {
+      "id": "FLAIL-TOOLBOX-2022-KS",
+      "kind": "generic_physical_toolkit",
+      "source": "https://www.kickstarter.com/projects/gamesomnivorous/hexcrawl-toolbox/",
+      "access_level": "public",
+      "dedup_key": "kickstarter/gamesomnivorous/hexcrawl-toolbox",
+      "launched_date": "2022-11-29",
+      "ended_date": "2022-12-20",
+      "backers": 1245,
+      "pledged": {
+        "amount": 82622,
+        "currency": "USD"
+      },
+      "limit": "Более ранняя системно-нейтральная кампания. Kickstarter показывает 2022 год, описание FLAIL указывает 2023. Числа не суммируются."
+    },
+    {
+      "id": "FLAIL-1E-CORE",
+      "kind": "publisher_rulebook",
+      "source": "https://drive.google.com/file/d/1DzgJUzvWPekIpeZKVZrPhG1r7umsiHf-/view?usp=sharing",
+      "access_level": "public_free_pdf",
+      "sha256": "6d8f453e1584cb60bf8c731ba798b219420fab8782e692248a5b6233e510607c",
+      "page_count": 128,
+      "locator": "§8, печатные стр. 64–69 (PDF 66–71), §9 стр. 72 (PDF 74).",
+      "observed": "19 гексов стартового региона, 12 мест или ориентиров, 7 пустых; 1–2 места детализируются. Два d20-набора для наполнения. Между сессиями после исследования всех или большинства гексов добавляются 12 гексов. Ваншот отдельно использует 20–25 клеток с наполнением около половины."
+    },
+    {
+      "id": "FLAIL-PUBLISHER",
+      "kind": "publisher_identity",
+      "source": "https://gamesomnivorous.com/pages/flail",
+      "access_level": "public"
+    },
+    {
+      "id": "FLAIL-TOOLBOX-APP",
+      "kind": "publisher_tool",
+      "source": "https://hexcrawl-toolbox.gamesomnivorous.com/",
+      "access_level": "public",
+      "locator": "Контролы New, Region Name, Save, Load, Export.",
+      "limit": "Подтверждены контролы. Реализация операций в HexCrawl не проверялась."
+    },
+    {
+      "id": "FLAIL-JAM-2026",
+      "kind": "publisher_open_jam",
+      "source": "https://itch.io/jam/swings-hard-with-flail-jam",
+      "access_level": "public",
+      "submissions": 35,
+      "limit": "Единица измерения — поданные работы."
+    }
+  ],
+  "operational_requirements": [
+    {
+      "id": "FLAIL-L1-01",
+      "disposition": "keep_L1",
+      "implementation_evidence": "unknown",
+      "applicability": "FLAIL 1e, регион кампании",
+      "layer": "L1",
+      "source_rule_ref": "FLAIL-1E-CORE, §8, стр. 64, шаги 1–2",
+      "normative_kind": "default_campaign_procedure",
+      "trigger_or_user_action": "Мастер создаёт стартовый регион и выбирает клетки для наполнения.",
+      "inputs_and_units": "19 гексов, 12 уникальных клеток для мест или ориентиров, 1–2 из них можно детализировать как места приключений.",
+      "product_operation": "Создать шаблон, назначить места выбранным клеткам, сохранить свободные клетки для дальнейшего наполнения.",
+      "expected_output": "19 клеток в гексагональном шаблоне, 12 с местами, 7 свободных.",
+      "constraints_and_exceptions": "Свободные клетки входят в регион. У ваншота отдельная процедура.",
+      "acceptance_cases": [
+        {
+          "given": "Новый регион и 12 различных выбранных клеток.",
+          "when": "Мастер применяет наполнение, сохраняет и повторно открывает карту.",
+          "expected": "19 клеток, те же 12 мест на прежних координатах и 7 свободных."
+        }
+      ],
+      "source_vs_product_interpretation": "Числа из книги. Сохранение и повторное открытие проверяют предлагаемую операцию.",
+      "canonical_rule_refs": [
+        "content.site_density"
+      ],
+      "unresolved_parameters": [
+        "Книга не задаёт размер гекса в милях."
+      ]
+    },
+    {
+      "id": "FLAIL-L1-02",
+      "disposition": "keep_L1",
+      "implementation_evidence": "unknown",
+      "applicability": "FLAIL 1e, регион кампании",
+      "layer": "L1",
+      "source_rule_ref": "FLAIL-1E-CORE, §8, стр. 65, Locations и Landmarks",
+      "normative_kind": "optional_table_or_choice",
+      "trigger_or_user_action": "Мастер выбирает тип таблицы и бросает либо выбирает значения по колонкам.",
+      "inputs_and_units": "Гекс, таблица и пять значений 1–20.",
+      "product_operation": "Прикрепить к клетке место с типом, биомом, состоянием, ключевым признаком и обитателем.",
+      "expected_output": "Место или ориентир с пятью сохранёнными характеристиками в заданной клетке.",
+      "constraints_and_exceptions": "Допустим ручной выбор комбинации.",
+      "acceptance_cases": [
+        {
+          "given": "Таблица Locations и значения 1, 3, 2, 4, 5.",
+          "when": "Мастер заполняет одну клетку.",
+          "expected": "Tower, Steppes, Blessed, Golden tilework, Assassin guild."
+        }
+      ],
+      "source_vs_product_interpretation": "Книга задаёт колонки, броски и ручной выбор. Хранение полей проверяет предлагаемую операцию.",
+      "canonical_rule_refs": [
+        "content.site_density"
+      ],
+      "unresolved_parameters": [
+        "Сопоставление биомов с актуальными профилями."
+      ]
+    },
+    {
+      "id": "FLAIL-L1-03",
+      "disposition": "keep_L1",
+      "implementation_evidence": "unknown",
+      "applicability": "FLAIL 1e, регион кампании",
+      "layer": "L1",
+      "source_rule_ref": "FLAIL-1E-CORE, §8, стр. 69, Expanding the Campaign",
+      "normative_kind": "conditional_campaign_procedure",
+      "trigger_or_user_action": "Мастер между сессиями расширяет существующий регион.",
+      "inputs_and_units": "Готовая карта и 12 новых гексов.",
+      "product_operation": "Добавить 12 гексов с сохранением исходных координат и мест.",
+      "expected_output": "После расширения стартового региона 31 гекс. Старые места сохранились.",
+      "constraints_and_exceptions": "Условие книги — исследованы все или большинство гексов.",
+      "acceptance_cases": [
+        {
+          "given": "Карта из 19 гексов и 12 новых клеток вдоль границы.",
+          "when": "Мастер подтверждает расширение.",
+          "expected": "31 клетка, исходные объекты на прежних координатах."
+        }
+      ],
+      "source_vs_product_interpretation": "Число и условие из книги. Проверка координат проверяет сохранность ранее созданной карты.",
+      "canonical_rule_refs": [
+        "map.extend_preserving_content"
+      ],
+      "unresolved_parameters": [
+        "Точная форма расширения не задана."
+      ]
+    }
+  ],
+  "additional_scope": [
+    {
+      "source_rule_ref": "FLAIL-1E-CORE, стр. 68, Crossing a hex",
+      "disposition": "defer_L2",
+      "reason": "Хронометраж и события при входе в новые клетки. По умолчанию переход занимает две восьмичасовые вахты."
+    }
+  ],
+  "market_unknown": [
+    "Активные ведущие",
+    "Распределение взносов по наградам",
+    "Пересечение аудиторий кампаний",
+    "Фактическое использование карт ведущими"
+  ]
+}

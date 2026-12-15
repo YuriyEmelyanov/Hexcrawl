@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-071414-worldbuilding-january-gap-retry-2",
+  "stage": "r/worldbuilding January exact-gap retry batch 2",
+  "base_sha": "42432f51d46074b64f273100832df9ba293bc71f",
+  "launch_started_at": "2026-12-04T06:34:46.218727566Z",
+  "started_at": "2026-12-04T07:14:14Z",
+  "recorded_at": "2026-12-04T07:17:38Z",
+  "status": "checkpoint_saved",
+  "last_successful_step": "Retried next 20 chronological January gaps after prior batch; 15 verified and screened.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "Verify five target half-hour windows in both directions",
+    "locator": [
+      {
+        "from_epoch": 1767405600,
+        "to_epoch_exclusive": 1767407400
+      },
+      {
+        "from_epoch": 1767407400,
+        "to_epoch_exclusive": 1767409200
+      },
+      {
+        "from_epoch": 1767412800,
+        "to_epoch_exclusive": 1767414600
+      },
+      {
+        "from_epoch": 1767578400,
+        "to_epoch_exclusive": 1767580200
+      },
+      {
+        "from_epoch": 1767585600,
+        "to_epoch_exclusive": 1767587400
+      }
+    ]
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit; HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Second bounded batch completed; 15 of 20 target gaps closed, 5 remained archive-blocked, later exact gaps remain.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-071414-worldbuilding-january-gap-retry-2-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-071414-worldbuilding-january-gap-retry-2.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "counts": {
+    "targeted": 20,
+    "closed": 15,
+    "still_open_targeted": 5,
+    "january_exact_open": 218,
+    "retry_unique_ids": 3862,
+    "new_l1_pairs": 0
+  },
+  "rank_effect": "none",
+  "registry_effect": "none",
+  "next": {
+    "subreddit": "worldbuilding",
+    "kind": "comments",
+    "month_utc": "2026-01",
+    "exact_open_windows": 218,
+    "first_open": {
+      "from_epoch": 1767290400,
+      "to_epoch_exclusive": 1767292200
+    },
+    "continuation_after_epoch": 1767618000,
+    "alternative": "Proceed to next available non-DnD community window if archive errors persist."
+  },
+  "needs_owner_action": false
+}

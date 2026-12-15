@@ -1,0 +1,115 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "260d0f12342c38aecce87fa0dda231a8759f40f8",
+  "base_sha": "c179eedb4d9856be020740c4c55377af599598da",
+  "previous_head_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+  "criteria": [
+    "GL-AC01",
+    "GL-AC02 single lake",
+    "GL-AC03 sea contact",
+    "GL-AC05 shown paths"
+  ],
+  "node": {
+    "suites": [
+      "regionGeneration",
+      "saveSafety"
+    ],
+    "passed": 110,
+    "failed": 0
+  },
+  "typescript": "passed",
+  "vite": "passed",
+  "browser": [
+    {
+      "width": 1440,
+      "seed": 8,
+      "water": 6,
+      "land": [],
+      "undoRedo": true,
+      "import": true,
+      "pngBytes": 33200
+    },
+    {
+      "width": 1440,
+      "seed": 7,
+      "water": 6,
+      "land": [
+        "0,1"
+      ],
+      "undoRedo": true,
+      "import": true,
+      "pngBytes": 48039
+    },
+    {
+      "width": 1440,
+      "mergedLake": 2,
+      "newWater": 7,
+      "oldNameNotePoiRivers": true,
+      "undoRedo": true,
+      "import": true
+    },
+    {
+      "width": 1440,
+      "seaRefusal": true,
+      "unchanged": true
+    },
+    {
+      "width": 390,
+      "seed": 8,
+      "water": 6,
+      "land": [],
+      "undoRedo": true,
+      "import": true,
+      "pngBytes": 33182
+    },
+    {
+      "width": 390,
+      "seed": 7,
+      "water": 6,
+      "land": [
+        "0,1"
+      ],
+      "undoRedo": true,
+      "import": true,
+      "pngBytes": 48136
+    },
+    {
+      "width": 390,
+      "mergedLake": 2,
+      "newWater": 7,
+      "oldNameNotePoiRivers": true,
+      "undoRedo": true,
+      "import": true
+    },
+    {
+      "width": 390,
+      "seaRefusal": true,
+      "unchanged": true
+    }
+  ],
+  "ci": {
+    "status": "pending_scheduling"
+  },
+  "pr531_dependency": {
+    "pr": 531,
+    "recorded_base": "c179eedb4d9856be020740c4c55377af599598da",
+    "current_head": "c492df8c6fcba9147521792e0e206e34a2ee6948",
+    "remaining": "Check combined package once release base is fixed."
+  },
+  "remaining": [
+    "Use standard identity choice and loss confirmation for joining multiple lakes.",
+    "Check corner-only contact, insufficient room and upper size range before acceptance."
+  ],
+  "test_change_summary": {
+    "base_sha": "511b7cf5e6e864932d5e081c2c555084a3bead15",
+    "head_sha": "260d0f12342c38aecce87fa0dda231a8759f40f8",
+    "added": 2,
+    "removed": 0,
+    "modified": 1,
+    "suite": "regionGeneration",
+    "scenario": "All-water, enclosed island, merge one lake and atomic sea refusal.",
+    "reuse_or_new_reason": "Reused the starter island case; added independent all-water and continuation cases.",
+    "source": "Product diff in test/regionGeneration.test.mjs"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "hexcrawl-mvp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser/generation.smoke.mjs && node test/browser/poi-display.smoke.mjs && node test/browser/terrain-color.smoke.mjs && node test/browser/forest-display.smoke.mjs && node test/browser/navigation.smoke.mjs && node test/browser/large-navigation.smoke.mjs",
+    "check": "tsc --noEmit && npm test && npm run build",
+    "build": "vite build",
+    "deploy": "npm run build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.9",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "playwright": "1.62.1",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.10"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "run_id": "2026-12-03-programmer-HX069-ci-8037dbf",
+  "task_id": "HX-BL-069",
+  "role": "programmer",
+  "result": "verified_ci_handed_to_reviewer",
+  "head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "pr": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/528",
+  "checks": {
+    "head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47003309914",
+    "completed_at": "2026-12-03T00:41:09Z",
+    "jobs": [
+      {
+        "id": 143901565962,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143901566355,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143901566723,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143901568315,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/8037dbf/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/8037dbf/README.md",
+  "previous_review_ref": "agent-work/evidence/HX-BL-069/review/16fb6ed/verification.json",
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "reviewer",
+    "step": "Повторная независимая приёмка версии 8037dbff9879fff88d659d8267ab73e9832942e4 по F1, включая RV01–RV06 и сохранность при перебросе, Undo/Redo и открытии JSON.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX069-ci-8037dbf-review.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T01:02:58.305Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T01:04:51.709Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-03T01:04:56.289Z"
+}

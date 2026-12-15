@@ -1,0 +1,21 @@
+{
+  "task_id": "HX-BL-075",
+  "pr": 534,
+  "head_sha": "3dbb7f50bf6b8c5756752150541cd195980f5da6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "risk": "Unstable compact card and reroll exposed for Mythic on a legacy import",
+  "finding": "Открыть baseline-mythic.json, переключить карточку в редактирование на 390 px. На регион и Престол появляются текстовые команды Classic и увеличивают высоту строк. CI 19 → 38 px в двух строках. Локально повторён перенос строки региона 22 → 44 px; доступность обеих лишних команд подтверждена. Режим интерфейса в legacy JSON Classic, а владельцы объектов относятся к Mythic.",
+  "expected": "Classic generated-name action is limited to the agreed object ownership and does not reflow the card when switching edit mode.",
+  "reproduction": [
+    "Use unchanged test/browser/save-history.smoke.mjs at rowGeometry assert",
+    "Compare wide and 390 px. Check actual owner for `region:1` and `settlement:1:3,6`"
+  ],
+  "ci": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47354614345/job/145115713186",
+  "checks": {
+    "check": "passed",
+    "world_random": "passed",
+    "browser": "failed"
+  },
+  "independent_reviewer": "Confirmed source and CI measurements separately with a fresh context",
+  "score_status": "No release assessment while revision is required"
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "run_id": "20261212T082506Z-reviewer-HX-BL-091",
+  "status": "changes_requested",
+  "pr": {
+    "number": 550,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+    "draft": true
+  },
+  "check": {
+    "id": 48950362559,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48950362559",
+    "conclusion": "success"
+  },
+  "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "tree_sha": "41fc5e9e1f0889f921f3b31a4e77b4230fe0b5f5",
+  "independent": true,
+  "reviewer": "separate fresh-context reviewer",
+  "findings": [
+    {
+      "id": "HX091-R3-01",
+      "severity": "release_blocking",
+      "requirements": [
+        "ROUTE-R09",
+        "ROUTE-AC07"
+      ],
+      "input": "Untouched private JSON from published base at revision 1 with no route layer, valid newer cache from the same existing master room at revision 3. The live room is unavailable.",
+      "expected": "Restore confirmed position 0/0 and the movement with its original ID from the newer compatible same-room cache.",
+      "actual": "File plus cache restores 0/1 and an empty journal with the partial-history notice. Cache-only control restores 0/0 with its original movement ID.",
+      "criterion": "For legitimate legacy exports prefer the newer compatible snapshot from an independently established same room. Preserve intentional legacy-only recovery, reject proofs from unrelated or unconfirmed lineages, and keep a new invitation on actual room loss.",
+      "sources": [
+        "src/vttRouteRecovery.ts:26-32",
+        "src/App.tsx:13621-13626"
+      ]
+    }
+  ],
+  "controls": {
+    "cache_only": {
+      "latest": {
+        "revision": 3,
+        "position": "0,0"
+      },
+      "recovered": {
+        "position": "0,0",
+        "same_turn_id": true,
+        "partial": false
+      }
+    },
+    "older_original_file_plus_cache": {
+      "file": {
+        "revision": 1,
+        "position": "0,1",
+        "route_layer": false
+      },
+      "latest": {
+        "revision": 3,
+        "position": "0,0"
+      },
+      "recovered": {
+        "position": "0,1",
+        "turn_count": 0,
+        "partial": true
+      }
+    }
+  },
+  "passed": [
+    "Actual CI static VTT explicitly native; HTTPS, recovery and 606/606",
+    "AC01 placement, cancel, three steps with bridge, relocation and singleton, Classic/Crows",
+    "AC02 concurrent master actions yield one turn/event in two tabs and guest via fixture",
+    "AC04 interrupted live IndexedDB write preserves journal and position; retry commits once",
+    "AC07 current-format exports before/after first move and old file alone in clean profile; fresh room link"
+  ],
+  "remaining": [
+    "AC02 native simultaneous action",
+    "AC03 edit/hide across rooms",
+    "AC05 stock/time browser pass",
+    "AC06 native expired-cursor sequence",
+    "AC08 two-step bridge/handover/timed returns combined",
+    "AC09 map proposal with clock and stock continuity",
+    "AC13 clock and route in browser",
+    "AC15 both modes UI hide timing"
+  ],
+  "earlier_independent_evidence": "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/verification.json",
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criteria": [
+      "S04-C03",
+      "S04-C04"
+    ],
+    "status": "not_applied_returned",
+    "delta": 0,
+    "source_ref": "agent-work/score/current-score.json"
+  }
+}

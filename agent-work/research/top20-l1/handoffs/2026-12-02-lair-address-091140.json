@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-lair-address-091140",
+  "status": "research_handoff",
+  "title": "Принадлежность сведений логову в D&D 5e и OSE",
+  "layer": "L1",
+  "primary_scenario": "create",
+  "base_sha": "e5af3a6f4a9f78b234727a94d55697b0a2277e4c",
+  "problem": "Место и его гексовая заметка ведут себя как разные сущности при переносе.",
+  "benefit": "Ожидаемый результат разделяет верный перенос идентичности, экспорт и принадлежность данных логову.",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-02-lair-address-091140.json",
+  "requirement_refs": [
+    "agent-work/research/top20-l1/games/DND5.json#DND5-2014-015-L1-v2-draft",
+    "agent-work/research/top20-l1/games/OSE.json#OSE-ORR-2026-WILDERNESS-LAIR-L1"
+  ],
+  "criterion_ids": [
+    "S05-C01",
+    "S04-C04"
+  ],
+  "acceptance_checks": [
+    {
+      "given": "Шесть известных логовищ, A с описанием на (2,0).",
+      "when": "Перенести A на (1,1), сохранить и открыть JSON.",
+      "expected": "Вместе с A перемещается его описание, остальные пять мест и их сведения сохраняются."
+    },
+    {
+      "given": "OSE, логово огров, результаты d6 = 4 и 5.",
+      "when": "Подтвердить wilderness lair, перенести (2,0) → (1,0), открыть JSON.",
+      "expected": "У перенесённого логова 45 огров, у исходного гекса записи нет. Для подземного контроля с теми же бросками результат 9."
+    }
+  ],
+  "score_delta": null,
+  "needs_owner_action": false
+}

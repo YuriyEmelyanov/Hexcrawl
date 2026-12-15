@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dndnext-resume5-152843",
+  "status": "checkpoint_source_timeout_after_material_progress",
+  "run_started_at": "2026-12-02T15:26:51.532Z",
+  "stage_started_at": "2026-12-02T15:28:43.137Z",
+  "completed_at": "2026-12-02T15:30:44.805Z",
+  "objective": "Continue the highest-priority saved Reddit archive without touching r/DnD.",
+  "selection_rationale": {
+    "selected": "r/dndnext exact comments cursor",
+    "over": "r/DungeonMasters and later partial communities",
+    "reason": "The checkpoint places r/dndnext first and its comments source had previously returned material pages; its post cursor is a persistent blocker and was not re-probed."
+  },
+  "result": {
+    "records_screened": 694,
+    "pages_completed": 7,
+    "qualified_pairs": 0,
+    "new_registry_tools": 0,
+    "ranking_delta": 0,
+    "registry_delta": 0
+  },
+  "refs": {
+    "manifest": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume5-152843-comment-manifest.json",
+    "coverage": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume5-152843-coverage.json",
+    "evidence": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume5-152843-evidence.json",
+    "comparison": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndnext-resume5-152843-comparison.json",
+    "result": "agent-work/research/runs/2026-12-02-reddit-dndnext-resume5-152843.json"
+  },
+  "source_diagnostic": {
+    "last_successful_step": "Screened 694 unique comments through created_utc 1795827632.",
+    "failed_operation": {
+      "tool": "Arctic Shift API via paginate_archive.py",
+      "action": "fetch next r/dndnext comments page",
+      "safe_locator": "subreddit=dndnext kind=comments before=1795827633"
+    },
+    "observed_error": "Timeout. Maybe slow down a bit",
+    "cause_status": "unknown",
+    "error_code": null,
+    "request_id": null,
+    "trace_id": null,
+    "client_timeout": null
+  },
+  "continuation": {
+    "subreddit": "dndnext",
+    "posts_before_epoch": 1795462350,
+    "comments_before_epoch": 1795827633,
+    "procedure": "Continue comments from the exact cursor; retain the persistent post cursor. If comments block before the first page of the next stage, advance to DungeonMasters. Keep r/DnD last."
+  },
+  "needs_owner_action": false
+}

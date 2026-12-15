@@ -1,0 +1,32 @@
+{
+  "task_id": "HX-BL-094",
+  "branch": "feature/hx-bl-094-game-history",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "eded54c9ad9adf2842e32d94fb75a20c3fab5c11",
+  "tree_sha": "d1286ad6c8971b4cc0cb0dfc9d80d13bc8d11d5d",
+  "next_role": "programmer",
+  "next_step": "Сохранить привязку закрытого совместного броска к проверяемому игроку при восстановлении. Повторить путь с новой личной ссылкой и тёзкой, сохранить исходные грани и исключить метаданные у остальных. Новый Check и обе независимые приёмки точной сборки.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T111205Z-reviewer-HX-BL-094/verdict.md",
+    "agent-work/evidence/HX-BL-094/20261215T111205Z-reviewer-HX-BL-094/recovered-hero-confirmed.log",
+    "agent-work/evidence/HX-BL-094/20261215T111205Z-reviewer-HX-BL-094/guest-audience-before.png",
+    "agent-work/evidence/HX-BL-094/20261215T111205Z-reviewer-HX-BL-094/restored-original-hero.png",
+    "agent-work/evidence/HX-BL-094/20261215T111205Z-reviewer-HX-BL-094/restored-verified-guest.png",
+    "agent-work/evidence/HX-BL-094/20261215T111205Z-reviewer-HX-BL-094/reference-public-320.jpg"
+  ],
+  "stage": "implementation",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "result_ref": "agent-work/results/20261215T111205Z-reviewer-HX-BL-094.json",
+  "input_ref": "agent-work/handoffs/20261215T101231Z-programmer-HX-BL-094-reviewer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
+  "owner_scope_ref": "agent-work/decisions/owner-2026-12-14-auto-history.json",
+  "implementation_authorized": true,
+  "interview_ref": "agent-work/interviews/HX-BL-094/SCENE/decisions.json",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215T111205Z-reviewer-HX-BL-094-programmer.json",
+    "condition": "Дефект согласованного SCENE-Q04 A воспроизведён на eded54c при штатном восстановлении и новой личной ссылке на ID исходного игрока. Существующий PR #559 остаётся единственным."
+  }
+}

@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "status": "draft_ci_succeeded_review_returned_and_checkpoints_saved",
+  "launch_started_at": "2026-12-12T08:03:08Z",
+  "launch_start_source": "first recorded UTC clock observation",
+  "completed_at": "2026-12-12T08:52:06Z",
+  "dispatch_branch": "agent-operations",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "a406f765b5bb7f50cadf0fe10bc2c5d3c3e78e9d",
+  "previous_launch_ref": "agent-work/results/20261212T055916Z-dispatch.json",
+  "product_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "stages": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-091",
+      "role": "programmer",
+      "stage": "draft_ci_dispatch",
+      "run_id": "20261212T080446Z-programmer-HX-BL-091",
+      "claim_ref": "agent-work/claims/20261212T080446Z-programmer-HX-BL-091.json",
+      "launch_started_at": "2026-12-12T08:03:08Z",
+      "acquired_at": "2026-12-12T08:04:46Z",
+      "start_remaining_ms": 3502000,
+      "completed_at": "2026-12-12T08:23:48Z",
+      "status": "draft_ci_passed",
+      "branch": "feature/hx-bl-091-confirmed-route",
+      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Открыт один черновой PR #550 для запуска Check. Точная сборка прошла все применимые CI-задачи, включая нативный статический VTT, HTTPS и восстановление комнаты.",
+      "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T080446Z-programmer-HX-BL-091/check-result.json",
+      "handoff_ref": "agent-work/handoffs/20261212T080446Z-programmer-HX-BL-091-reviewer.json",
+      "next_role": "reviewer",
+      "next_step": "Независимо проверить покрытие ROUTE-AC01–AC15 на точном SHA 28522aee после успешного Check и пройти оставшиеся сценарии. Передать на приватный стенд только после положительной приёмки.",
+      "published": false,
+      "release_authorized": false,
+      "pr": {
+        "number": 550,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+        "draft": true
+      },
+      "check": {
+        "id": 48950362559,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48950362559",
+        "conclusion": "success"
+      },
+      "independent_acceptance": "pending",
+      "stand_ready": false,
+      "result_ref": "agent-work/results/20261212T080446Z-programmer-HX-BL-091.json",
+      "released_at": "2026-12-12T08:24:02Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-087",
+      "role": "business_analyst",
+      "stage": "final_specification",
+      "run_id": "20261212T081532Z-business_analyst-HX-BL-087",
+      "claim_ref": "agent-work/claims/20261212T081532Z-business_analyst-HX-BL-087.json",
+      "launch_started_at": "2026-12-12T08:03:08Z",
+      "acquired_at": "2026-12-12T08:15:32Z",
+      "start_remaining_ms": 2856000,
+      "completed_at": "2026-12-12T08:16:18Z",
+      "status": "specification_complete",
+      "branch": "agent-operations",
+      "head_sha": null,
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Чистовая F1.0 закрепляет общий запас для мастера и игроков, моментальные передачи управляющим героя и аварийное восстановление приватного снимка.",
+      "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T081532Z-business_analyst-HX-BL-087/specification-review.json",
+      "handoff_ref": "agent-work/handoffs/20261212T081532Z-business_analyst-HX-BL-087-programmer.json",
+      "next_role": "programmer",
+      "next_step": "Реализовать STOCK F1.0 в отдельной ветке. Начать со сквозного сценария общего запаса и мгновенной передачи, затем покрыть конкуренцию и восстановление.",
+      "published": false,
+      "release_authorized": false,
+      "spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
+      "spec_version": "F1.0",
+      "acceptance_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.acceptance.json",
+      "preview_refs": [
+        "agent-work/evidence/HX-BL-087/20261212T081532Z-business_analyst-HX-BL-087/layout-980.jpg",
+        "agent-work/evidence/HX-BL-087/20261212T081532Z-business_analyst-HX-BL-087/layout-390.jpg"
+      ],
+      "ui_preview_status": "proposal_shown_in_chat",
+      "owner_decisions_ref": "agent-work/interviews/HX-BL-087/STOCK/decisions.json",
+      "implementation_authorized": true,
+      "result_ref": "agent-work/results/20261212T081532Z-business_analyst-HX-BL-087.json",
+      "released_at": "2026-12-12T08:16:33Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-093",
+      "role": "business_analyst",
+      "stage": "final_specification",
+      "run_id": "20261212T081656Z-business_analyst-HX-BL-093",
+      "claim_ref": "agent-work/claims/20261212T081656Z-business_analyst-HX-BL-093.json",
+      "launch_started_at": "2026-12-12T08:03:08Z",
+      "acquired_at": "2026-12-12T08:16:56Z",
+      "start_remaining_ms": 2772000,
+      "completed_at": "2026-12-12T08:17:10Z",
+      "status": "specification_complete",
+      "branch": "agent-operations",
+      "head_sha": null,
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Чистовая F1.0 закрепляет открытия A/A/A, перенос прав по ID, два вида восстановления и исправление HX-FB-034.",
+      "evidence_ref": "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/specification-review.json",
+      "handoff_ref": "agent-work/handoffs/20261212T081656Z-business_analyst-HX-BL-093-programmer.json",
+      "next_role": "programmer",
+      "next_step": "Реализовать PLACE F1.0 вместе с HX-FB-034 в отдельной ветке. Проверить перенос и оба вида восстановления в Classic и Crows.",
+      "published": false,
+      "release_authorized": false,
+      "spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.md",
+      "spec_version": "F1.0",
+      "acceptance_ref": "agent-work/specs/HX-BL-093-place-cards-F1.0.acceptance.json",
+      "preview_refs": [
+        "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/layout-980.jpg",
+        "agent-work/evidence/HX-BL-093/20261212T081656Z-business_analyst-HX-BL-093/layout-390.jpg"
+      ],
+      "ui_preview_status": "proposal_shown_in_chat",
+      "owner_decisions_ref": "agent-work/interviews/HX-BL-093/PLACE/decisions.json",
+      "implementation_authorized": true,
+      "result_ref": "agent-work/results/20261212T081656Z-business_analyst-HX-BL-093.json",
+      "released_at": "2026-12-12T08:17:24Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-091",
+      "role": "reviewer",
+      "stage": "independent_check_completed",
+      "run_id": "20261212T082506Z-reviewer-HX-BL-091",
+      "claim_ref": "agent-work/claims/20261212T082506Z-reviewer-HX-BL-091.json",
+      "launch_started_at": "2026-12-12T08:03:08Z",
+      "acquired_at": "2026-12-12T08:25:06Z",
+      "start_remaining_ms": 2282000,
+      "completed_at": "2026-12-12T08:33:54Z",
+      "status": "changes_requested",
+      "branch": "feature/hx-bl-091-confirmed-route",
+      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Независимая приёмка точного SHA воспроизвела HX091-R3-01. При импорте штатного старого файла во время аварийного восстановления более свежий совместимый кэш той же комнаты пропускается.",
+      "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T082506Z-reviewer-HX-BL-091/verification.json",
+      "handoff_ref": "agent-work/handoffs/20261212T082506Z-reviewer-HX-BL-091-programmer.json",
+      "next_role": "programmer",
+      "next_step": "Исправить HX091-R3-01 по ROUTE-R09/AC07 в существующем PR #550. При аварийном импорте старого файла использовать более свежий подтверждённый кэш той же комнаты при проверяемой совместимости. Прогнать регрессию и Check на новом SHA, затем вернуть на независимую приёмку.",
+      "published": false,
+      "release_authorized": false,
+      "pr": {
+        "number": 550,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+        "draft": true
+      },
+      "check": {
+        "id": 48950362559,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48950362559",
+        "conclusion": "success"
+      },
+      "verdict": "return_to_programmer",
+      "independent": true,
+      "stand_ready": false,
+      "findings": [
+        {
+          "id": "HX091-R3-01",
+          "severity": "release_blocking",
+          "requirements": [
+            "ROUTE-R09",
+            "ROUTE-AC07"
+          ],
+          "input": "Untouched private JSON from published base at revision 1 with no route layer, valid newer cache from the same existing master room at revision 3. The live room is unavailable.",
+          "expected": "Restore confirmed position 0/0 and the movement with its original ID from the newer compatible same-room cache.",
+          "actual": "File plus cache restores 0/1 and an empty journal with the partial-history notice. Cache-only control restores 0/0 with its original movement ID.",
+          "criterion": "For legitimate legacy exports prefer the newer compatible snapshot from an independently established same room. Preserve intentional legacy-only recovery, reject proofs from unrelated or unconfirmed lineages, and keep a new invitation on actual room loss.",
+          "sources": [
+            "src/vttRouteRecovery.ts:26-32",
+            "src/App.tsx:13621-13626"
+          ]
+        }
+      ],
+      "score_assessment": {
+        "model_version": "1.3-rc8",
+        "level": "L2",
+        "criteria": [
+          "S04-C03",
+          "S04-C04"
+        ],
+        "status": "not_applied_returned",
+        "delta": 0,
+        "source_ref": "agent-work/score/current-score.json"
+      },
+      "result_ref": "agent-work/results/20261212T082506Z-reviewer-HX-BL-091.json",
+      "released_at": "2026-12-12T08:34:08Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-087",
+      "role": "programmer",
+      "stage": "inventory_implementation",
+      "run_id": "20261212T082441Z-programmer-HX-BL-087",
+      "claim_ref": "agent-work/claims/20261212T082441Z-programmer-HX-BL-087.json",
+      "launch_started_at": "2026-12-12T08:03:08Z",
+      "acquired_at": "2026-12-12T08:24:41Z",
+      "start_remaining_ms": 2307000,
+      "completed_at": "2026-12-12T08:51:27Z",
+      "status": "implementation_checkpoint",
+      "branch": "feature/hx-bl-087-campaign-inventory",
+      "head_sha": "d8342e9be2d6b5c71c364bee8257a7a9de351432",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "summary": "Сервисная часть F1.0 сохранена в отдельной ветке. Общий запас, мгновенные передачи, права управления, защита от двойного расхода и аварийный импорт проверены через действующий VTT-сервис.",
+      "evidence_ref": "agent-work/evidence/HX-BL-087/20261212T082441Z-programmer-HX-BL-087/service-checkpoint.json",
+      "handoff_ref": "agent-work/handoffs/20261212T082441Z-programmer-HX-BL-087-programmer.json",
+      "next_role": "programmer",
+      "next_step": "Продолжить на d8342e9. Подключить формы инвентаря мастера и игроков, связь со справочником и разрешённые гостевые представления. Затем проверить STOCK-AC01–AC06 в браузере и открыть черновой PR для готового пакета.",
+      "published": false,
+      "release_authorized": false,
+      "tree_sha": "288bee333310f436ac3bdcfc2e89174b9dc005d9",
+      "spec_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.md",
+      "acceptance_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F1.0.acceptance.json",
+      "implementation_complete": false,
+      "validation": {
+        "typescript": "passed",
+        "vite_build": "passed",
+        "targeted_vtt": {
+          "passed": 35,
+          "failed": 0
+        },
+        "initial_parallel": {
+          "exit_code": 1,
+          "test_process_reporting": {
+            "tests": 369,
+            "passed": 357,
+            "failed": 12
+          },
+          "conclusion": "generic test process failures, not assumed to be assertions"
+        },
+        "isolated_classic": {
+          "passed": 7,
+          "failed": 0
+        },
+        "constrained_full_node_suite": {
+          "tests": 602,
+          "passed": 602,
+          "failed": 0,
+          "exit_code": 0,
+          "test_concurrency": 2,
+          "duration_ms": 939387.341683
+        }
+      },
+      "result_ref": "agent-work/results/20261212T082441Z-programmer-HX-BL-087.json",
+      "released_at": "2026-12-12T08:51:40Z"
+    }
+  ],
+  "claims_released": true,
+  "next": {
+    "task_id": "HX-BL-091",
+    "role": "programmer",
+    "status": "review_findings_pending",
+    "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+    "pr_number": 550,
+    "handoff_ref": "agent-work/handoffs/20261212T082506Z-reviewer-HX-BL-091-programmer.json",
+    "next_step": "Исправить HX091-R3-01 по ROUTE-R09/AC07 в существующем PR #550. При аварийном импорте старого файла использовать более свежий подтверждённый кэш той же комнаты при проверяемой совместимости. Прогнать регрессию и Check на новом SHA, затем вернуть на независимую приёмку.",
+    "check": {
+      "id": 48950362559,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48950362559",
+      "conclusion": "success"
+    },
+    "blocking_finding": "HX091-R3-01"
+  },
+  "stop_reason": "programmer_priority_below_time_threshold",
+  "time_gate": {
+    "task_id": "HX-BL-091",
+    "role": "programmer",
+    "checked_at": "2026-12-12T08:52:01Z",
+    "remaining_ms": 667000,
+    "threshold_ms": 1800000,
+    "started": false
+  },
+  "reserve_candidates": [],
+  "current_private_stand": {
+    "pr": 549,
+    "task_ids": [
+      "HX-BL-086",
+      "HX-BL-122"
+    ],
+    "version": 62,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_16799875eeb88191ab2f718d5562c627",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
+    "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "site_source_sha": "7c4d004181246294cbde209a810986f658a14cc4",
+    "release_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "accepted_and_released",
+    "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-12-HX086-HX122-release.json",
+    "release_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
+    "deployment_verified": true,
+    "owner_acceptance_pending": false,
+    "observed_at": "2026-12-12T08:52:06Z",
+    "observed_current_version": 62,
+    "deployment_status": "succeeded",
+    "main_matches_public_release": true,
+    "pause_condition_met": false
+  },
+  "open_pull_requests": [
+    {
+      "number": 550,
+      "title": "HX-BL-091 · Учёт подтверждённого маршрута",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550"
+    }
+  ],
+  "draft_pull_requests_this_run": [
+    {
+      "number": 550,
+      "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "draft": true,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/550",
+      "check": {
+        "id": 48950362559,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48950362559",
+        "conclusion": "success"
+      }
+    }
+  ],
+  "publications_this_run": [],
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "start": {
+      "checked_at": "2026-12-12T08:03:24Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "end": {
+      "checked_at": "2026-12-12T08:52:06Z",
+      "is_enabled": true,
+      "status": "active"
+    },
+    "pause_performed": false,
+    "recovery_performed": false,
+    "owner_resume_ref": null
+  }
+}

@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-hexcrawl-confluence-093554",
+  "status": "row_level_discrepancy_staged_in_community_order",
+  "subreddit": "HexCrawl",
+  "queue_position": 21,
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "source_readback": {
+    "existing_november_ref": "agent-work/research/reddit-map-tools/expansion-2025-11_2026-10/november-2026/r-hexcrawl-003151.json",
+    "existing_november_blob_sha": "55314de14d04e69bdae77f117e522f1c842ade25",
+    "existing_ordered_evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
+    "existing_ordered_evidence_blob_sha": "5e92751c57e878054f307d015e27c53f964d06a8",
+    "registry_blob_sha": "5394a26cd3fcd64b28f297567b8d1cbb2e144023",
+    "latest_dnd_conditional_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-084934-comparison.json",
+    "confluence_tool_id": "confluence-chronicles",
+    "primary_project_url": "https://confluence-rpg.com/editor",
+    "indexed_primary_discussion": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/",
+    "existing_in_registry": true
+  },
+  "options_reviewed": "Проверены индексированная реплика Reddit и сохранившийся архив с автором, UTC и идентификаторами. Публикация была в исходной выгрузке, хотя её ID отсутствует в кратком staged-файле текущего периода.",
+  "source_limits": "Прямой JSON Reddit и запрос дерева к архиву вернули timeout (28). Индексированный вид достаточен для сверки заявленного действия, но не даёт точного автора/UTC для новых строк. Другие ноябрьские темы не сканировались.",
+  "records": [
+    {
+      "reddit_id": "1y10k6d",
+      "author": "abdelaz3r",
+      "published_utc": "2026-11-20T10:57:12.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/",
+      "action": "Разработчик показал браузерный редактор региональной гекс-карты: рисование биомов по гексам, дороги, реки, переправы, совместное редактирование и экспорт PNG. Ведение L2 показано как раскрытие видимости по нарисованному маршруту и рельефу.",
+      "role": "Редактор, экспорт и видимость",
+      "l1_fit": "yes",
+      "activity": "creator",
+      "disposition": "creator_evidence",
+      "previous_disposition": "creator_evidence",
+      "pair_key": "abdelaz3r|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19sxao4mig59g",
+      "author": "p0ochie",
+      "published_utc": "2026-11-20T14:19:14.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19sxao4mig59g/",
+      "action": "Попробовал перенести региональную карту своей текущей кампании X1 Isle of Dread. Проверил ориентацию гексов и размеры сетки. Завершение переноса и применение результата за столом не подтверждены.",
+      "role": "Редактор, настройка гекс-сетки при переносе",
+      "l1_fit": "yes",
+      "activity": "trial",
+      "disposition": "needs_review_grid_setup_vs_authoring",
+      "previous_disposition": "counted",
+      "pair_key": "p0ochie|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": true
+    },
+    {
+      "reddit_id": "19sxen8emxuw1",
+      "author": "p0ochie",
+      "published_utc": "2026-11-20T15:48:21.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19sxen8emxuw1/",
+      "action": "Уточнил, что ограничение ориентации проявилось при переносе карты из старого модуля.",
+      "role": "Редактор, настройка гекс-сетки",
+      "l1_fit": "yes",
+      "activity": "trial",
+      "disposition": "context_duplicate",
+      "previous_disposition": "context_duplicate",
+      "pair_key": "p0ochie|confluence-chronicles",
+      "duplicate_of": "19sxao4mig59g",
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19t1d8suy5cit",
+      "author": "Death_symphony",
+      "published_utc": "2026-11-22T21:05:27.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19t1d8suy5cit/",
+      "action": "Сообщил, что нарисовал карту в редакторе, и описал впечатления от работы.",
+      "role": "Редактор региональной гекс-карты",
+      "l1_fit": "yes",
+      "activity": "trial",
+      "disposition": "counted",
+      "previous_disposition": "counted",
+      "pair_key": "death_symphony|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": true
+    },
+    {
+      "reddit_id": "19t2qjrzgild0",
+      "author": "Death_symphony",
+      "published_utc": "2026-11-23T15:30:52.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19t2qjrzgild0/",
+      "action": "Нарисовал вторую карту. Описал результат генерации гор и холмов и пожелания к лесам, озёрам, поселениям и вариативности биомов.",
+      "role": "Редактор и генерация оформления рельефа",
+      "l1_fit": "yes",
+      "activity": "trial",
+      "disposition": "context_duplicate",
+      "previous_disposition": "context_duplicate",
+      "pair_key": "death_symphony|confluence-chronicles",
+      "duplicate_of": "19t1d8suy5cit",
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19t78ppw3ntlv",
+      "author": "JohannisVayne",
+      "published_utc": "2026-11-26T04:06:38.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19t78ppw3ntlv/",
+      "action": "Сообщил, что около часа заполнял большую карту и успел заполнить примерно половину.",
+      "role": "Редактор, наполнение региональной карты",
+      "l1_fit": "yes",
+      "activity": "trial",
+      "disposition": "counted",
+      "previous_disposition": "counted",
+      "pair_key": "johannisvayne|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": true
+    },
+    {
+      "reddit_id": "19t8p6nr6o3a9",
+      "author": "ombrediruolo",
+      "published_utc": "2026-11-26T23:43:02.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19t8p6nr6o3a9/",
+      "action": "Попробовал несколько карт и экспорт, спросил о возможности повторного импорта.",
+      "role": "Редактор и экспорт",
+      "l1_fit": "yes",
+      "activity": "trial",
+      "disposition": "counted",
+      "previous_disposition": "counted",
+      "pair_key": "ombrediruolo|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": true
+    },
+    {
+      "reddit_id": "19t9e1pm84iw4",
+      "author": "abdelaz3r",
+      "published_utc": "2026-11-27T09:00:28.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19t9e1pm84iw4/",
+      "action": "Разработчик подтвердил отсутствие импорта на дату публикации и описал сохранение ссылки на редактируемую карту.",
+      "role": "Хранение карты и доступ по ссылке",
+      "l1_fit": "yes",
+      "activity": "creator",
+      "disposition": "creator_evidence",
+      "previous_disposition": "creator_evidence",
+      "pair_key": "abdelaz3r|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19szrcheo72jn",
+      "author": "Feather_Plus",
+      "published_utc": "2026-11-21T23:27:22.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19szrcheo72jn/",
+      "action": "Сообщил, что пользовался редактором, и спросил о масштабе гекса. Конкретное действие создания или наполнения карты не описано.",
+      "role": "Редактор, действие не установлено",
+      "l1_fit": "unknown",
+      "activity": "trial",
+      "disposition": "unverified",
+      "previous_disposition": "unverified",
+      "pair_key": "feather_plus|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19sztjjte2kyr",
+      "author": "Feather_Plus",
+      "published_utc": "2026-11-22T00:16:37.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19sztjjte2kyr/",
+      "action": "Прокомментировал влияние горного рельефа на видимость и предложил увеличить кисть. Конкретное изменение гекса или создание карты не установлено.",
+      "role": "Видимость, пожелание к инструменту",
+      "l1_fit": "unknown",
+      "activity": "trial",
+      "disposition": "unverified",
+      "previous_disposition": "unverified",
+      "pair_key": "feather_plus|confluence-chronicles",
+      "duplicate_of": "19szrcheo72jn",
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19t2tlxn6r5wl",
+      "author": "Rynewulf",
+      "published_utc": "2026-11-23T16:39:28.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19t2tlxn6r5wl/",
+      "action": "Сообщил о кратком знакомстве с редактором без описания действий на карте.",
+      "role": "Редактор, действие не установлено",
+      "l1_fit": "unknown",
+      "activity": "trial",
+      "disposition": "unverified",
+      "previous_disposition": "unverified",
+      "pair_key": "rynewulf|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19sxhcihx1y8y",
+      "author": "Sacrarum",
+      "published_utc": "2026-11-20T16:48:56.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19sxhcihx1y8y/",
+      "action": "Планирует использовать редактор в предстоящем гекскроуле, просит отдельный доступ игроков к карте.",
+      "role": "Планируемое редактирование и доступ для игроков",
+      "l1_fit": "no",
+      "activity": "intended_preparation",
+      "disposition": "intent_only",
+      "previous_disposition": "intent_only",
+      "pair_key": "sacrarum|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19szgxh18cvxe",
+      "author": "ElricofRivia",
+      "published_utc": "2026-11-21T19:33:49.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19szgxh18cvxe/",
+      "action": "Предпочёл остаться на Hexfriend. В этой реплике конкретного применения или рекомендации по созданию карты нет.",
+      "role": "Редактор, действие не установлено",
+      "l1_fit": "no",
+      "activity": "preference",
+      "disposition": "recommendation_without_l1",
+      "previous_disposition": "recommendation_without_l1",
+      "pair_key": "elricofrivia|hexfriend",
+      "duplicate_of": null,
+      "in_existing_count": false
+    },
+    {
+      "reddit_id": "19t6acygysnmo",
+      "author": "abdelaz3r",
+      "published_utc": "2026-11-25T15:16:24.000Z",
+      "permalink": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d/_/19t6acygysnmo/",
+      "action": "Уточнил роль редактора как части приложения кампании. Inkarnate упомянут для сравнения функциональности.",
+      "role": "Редактор Confluence",
+      "l1_fit": "yes",
+      "activity": "creator",
+      "disposition": "creator_evidence",
+      "previous_disposition": "creator_evidence",
+      "pair_key": "abdelaz3r|confluence-chronicles",
+      "duplicate_of": null,
+      "in_existing_count": false
+    }
+  ],
+  "crosspost_dedup": {
+    "existing_author": "abdelaz3r",
+    "pair_key": "abdelaz3r|confluence-chronicles",
+    "other_community": "ForbiddenLands",
+    "other_post_id": "1y0ehs9",
+    "disposition": "creator_evidence_excluded_from_independent_uses_in_both",
+    "staged_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-forbiddenlands-172824-staged.json"
+  },
+  "case": {
+    "current_id": "19sxao4mig59g",
+    "followup_id": "19sxen8emxuw1",
+    "action": "Попытка переноса карты кампании X1 Isle of Dread. Сообщены ориентация гексов и предоставленные размеры. Явного изменения рельефа, заполнения гекса, добавления места или сохранения перенесённой карты не описано.",
+    "dedup_key": "p0ochie|confluence-chronicles",
+    "previous_status": "independent_trial_counted",
+    "proposed_evidence_status": "needs_review",
+    "similar_excluded_case": "https://www.reddit.com/r/ForbiddenLands/comments/1uvd7ip/worldographer_file_of_the_ravenlands_map/",
+    "comparator": "Worldographer: попытку настройки подложки Ravenlands в ноябрьском расширении уже держат на проверке до подтверждения редактирования карты.",
+    "evidence_needed": "Факт нанесения или наполнения хотя бы одного гекса в ходе попытки, либо результат переноса карты в редактор."
+  },
+  "recalculation_kind": "sensitivity_only",
+  "sensitivity": {
+    "annual": {
+      "ordered": {
+        "all_pairs": 308,
+        "confluence": {
+          "count": 4,
+          "rank_min": 15,
+          "rank_max": 17
+        },
+        "hexcrawl_ru": 2
+      },
+      "conditional_dnd": {
+        "all_pairs": 316,
+        "confluence": {
+          "count": 4,
+          "rank_min": 15,
+          "rank_max": 17
+        },
+        "hexcrawl_ru": 2
+      },
+      "ordered_if_hold": {
+        "all_pairs": 307,
+        "confluence": {
+          "count": 3,
+          "rank_min": 17,
+          "rank_max": 24
+        },
+        "hexcrawl_ru": 2
+      },
+      "conditional_dnd_if_hold": {
+        "all_pairs": 315,
+        "confluence": {
+          "count": 3,
+          "rank_min": 17,
+          "rank_max": 24
+        },
+        "hexcrawl_ru": 2
+      }
+    },
+    "november": {
+      "ordered": {
+        "all_pairs": 18,
+        "confluence": {
+          "count": 4,
+          "rank_min": 1,
+          "rank_max": 1
+        },
+        "hexcrawl_ru": 0
+      },
+      "conditional_dnd": {
+        "all_pairs": 19,
+        "confluence": {
+          "count": 4,
+          "rank_min": 1,
+          "rank_max": 1
+        },
+        "hexcrawl_ru": 0
+      },
+      "ordered_if_hold": {
+        "all_pairs": 17,
+        "confluence": {
+          "count": 3,
+          "rank_min": 1,
+          "rank_max": 2
+        },
+        "hexcrawl_ru": 0
+      },
+      "conditional_dnd_if_hold": {
+        "all_pairs": 18,
+        "confluence": {
+          "count": 3,
+          "rank_min": 1,
+          "rank_max": 2
+        },
+        "hexcrawl_ru": 0
+      }
+    }
+  },
+  "applied_to_shared_ranking": false,
+  "new_pairs": 0,
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. В очередном проходе r/HexCrawl сверить 19sxao4mig59g и 19sxen8emxuw1: требуемое дополнительное подтверждение — созданный или изменённый гекс карты X1; только настройка ориентации и размеров оставляет дело в проверке."
+}

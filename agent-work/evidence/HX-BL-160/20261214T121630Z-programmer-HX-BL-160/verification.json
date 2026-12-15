@@ -1,0 +1,53 @@
+{
+  "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "tree_sha": "18d594b412bc7e84b45369fa3bb4d58ca6e9d713",
+  "check": {
+    "id": 49285340349,
+    "status": "in_progress",
+    "conclusion": null,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49285340349"
+  },
+  "failed_ci": {
+    "run": 49275099071,
+    "jobs": [
+      {
+        "job": 151603282812,
+        "name": "browser",
+        "steps": [
+          "Run npm run test:browser"
+        ],
+        "lines": [
+          "2026-12-14T11:32:23.2565249Z AssertionError [ERR_ASSERTION]: discovery option labels fit at 1500",
+          "2026-12-14T11:32:23.2567797Z     at file:///home/runner/work/Hexcrawl/Hexcrawl/test/browser/save-history.smoke.mjs:192:10 {",
+          "2026-12-14T11:32:23.2851818Z ##[error]Process completed with exit code 1."
+        ]
+      }
+    ]
+  },
+  "reproduction_ref": "agent-work/evidence/HX-BL-160/20261214T121630Z-programmer-HX-BL-160/discovery-font-metrics.json",
+  "local_followup": {
+    "test": "save-history.smoke.mjs",
+    "earlier": "The header can auto-collapse at 120 seconds during the wider test. The next language control becomes hidden after the resize.",
+    "fix": "Open the collapsed header via its normal control before switching language.",
+    "final": "Complete save/history workflow passes with 100 mixed undo/redo actions and RU/EN."
+  },
+  "metrics": {
+    "fallback_before_available": 132,
+    "fallback_required": 137.443359375,
+    "final_available": 146,
+    "row_height": 44,
+    "viewport_widths": [
+      1500,
+      390,
+      320
+    ]
+  },
+  "screenshots": [
+    "agent-work/evidence/HX-BL-160/20261214T121630Z-programmer-HX-BL-160/desktop-read.jpg",
+    "agent-work/evidence/HX-BL-160/20261214T121630Z-programmer-HX-BL-160/desktop-edit.jpg",
+    "agent-work/evidence/HX-BL-160/20261214T121630Z-programmer-HX-BL-160/narrow-edit.jpg"
+  ],
+  "implementation_complete": false,
+  "independent_acceptance": false
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "role": "business_analyst",
+  "run_id": "2026-12-02-analyst-HX064-optional-islands",
+  "generation": 1389,
+  "stage": "reserve",
+  "status": "owner_answers_integrated",
+  "execution_started_at": "2026-12-02T08:59:03.146Z",
+  "completed_at": "2026-12-02T09:31:47.759Z",
+  "result": "В требования и приёмку внесены необязательность острова и обычные правила Classic. Добавлены два проверяемых исхода одного сценария.",
+  "decision_ref": "agent-work/decisions/owner-2026-12-02-HX064-optional-islands-classic.json",
+  "reserve_spec_ref": "agent-work/specs/HX-BL-064-reserve-draft.md",
+  "interview_ref": "agent-work/interviews/HX-BL-064/MARINE-START/decisions.json",
+  "open_question_ids": [
+    "MARINE-Q10",
+    "MARINE-Q01",
+    "MARINE-Q05",
+    "MARINE-Q06"
+  ],
+  "next_step": "После завершения HX-BL-078 аналитик переносит решения Q07/Q08/Q11 и доводит оставшиеся Q10/Q01/Q05/Q06 в прибрежной спецификации.",
+  "execution_gate": {
+    "task_id": "HX-BL-078",
+    "condition": "completed",
+    "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "checked_at": "2026-12-02T08:59:36.110Z",
+      "is_enabled": true,
+      "status": "enabled"
+    },
+    "end": {
+      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "checked_at": "2026-12-02T09:31:47.759Z",
+      "is_enabled": true,
+      "status": "enabled"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "result_ref": "agent-work/results/2026-12-02-analyst-HX064-optional-islands.json"
+}

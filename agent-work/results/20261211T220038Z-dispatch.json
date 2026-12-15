@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "status": "completed_next_stage_time_gated",
+  "launch_started_at": "2026-12-11T22:00:38Z",
+  "launch_start_source": "first_utc_clock_in_current_execution",
+  "completed_at": "2026-12-11T22:45:41Z",
+  "dispatch_branch": "agent-operations",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "8ca7bf50fda0d0428f548f1218839b314e75a278",
+  "dispatch_initial_head": "608fb2a2ab32d9f0827a9fc42790f9ac133b0f3e",
+  "previous_launch_ref": "agent-work/results/20261210T040012Z-dispatch.json",
+  "product_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "stages": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-091",
+      "role": "programmer",
+      "run_id": "20261211T220331Z-programmer-HX-BL-091",
+      "stage": "route_journal_confirmed_move_checkpoint",
+      "claim_ref": "agent-work/claims/20261211T220331Z-programmer-HX-BL-091.json",
+      "launch_started_at": "2026-12-11T22:00:38Z",
+      "acquired_at": "2026-12-11T22:03:31Z",
+      "start_remaining_ms": 3427000,
+      "completed_at": "2026-12-11T22:22:40Z",
+      "head_sha": "72f5f8f34f12019376a8b170f365b23c98e5641c",
+      "tree_sha": "822320b6e15c0dc6f0433fe72457ea6ab33904aa",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "branch": "feature/hx-bl-091-confirmed-route",
+      "status": "implementation_checkpoint",
+      "summary": "Подтверждённый ход сохраняется вместе с позицией. Добавлены просмотр последнего хода, закрытие вылазки, архив мастера и восстановление архива из приватной копии.",
+      "evidence_ref": "agent-work/evidence/HX-BL-091/20261211T220331Z-programmer-HX-BL-091/verification.json",
+      "handoff_ref": "agent-work/handoffs/20261211T220331Z-programmer-HX-BL-091.json",
+      "next_role": "programmer",
+      "next_step": "Продолжить реализацию HX-BL-091 F1.0 в сохранённой ветке. Довести восстановление по нескольким источникам одной истории и прогнать ROUTE-AC01–AC15, затем передать точный SHA на независимую проверку.",
+      "published": false,
+      "review_requested": false,
+      "result_ref": "agent-work/results/20261211T220331Z-programmer-HX-BL-091.json",
+      "released_at": "2026-12-11T22:22:52Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-091",
+      "role": "programmer",
+      "stage": "route_recovery_source_reconciliation",
+      "run_id": "20261211T222335Z-programmer-HX-BL-091",
+      "claim_ref": "agent-work/claims/20261211T222335Z-programmer-HX-BL-091.json",
+      "launch_started_at": "2026-12-11T22:00:38Z",
+      "acquired_at": "2026-12-11T22:23:35Z",
+      "start_remaining_ms": 2223000,
+      "completed_at": "2026-12-11T22:43:53Z",
+      "head_sha": "c16a3ac554010870a9aef2883a8332b354d11432",
+      "tree_sha": "6551f187fb7b51dfd0ce47053223723d536fef2b",
+      "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+      "parent_sha": "96d6b10f9fd5cfbbc87f71537eb5eda53449e3d5",
+      "branch": "feature/hx-bl-091-confirmed-route",
+      "status": "implementation_ready_for_independent_review",
+      "summary": "Добавил резерв журнала в браузере, выбор более поздней совместимой копии и восстановление проверенного префикса. Подтвердил два сценария аварийного восстановления в браузере.",
+      "evidence_ref": "agent-work/evidence/HX-BL-091/20261211T222335Z-programmer-HX-BL-091/verification.json",
+      "handoff_ref": "agent-work/handoffs/20261211T222335Z-programmer-HX-BL-091-reviewer.json",
+      "next_role": "reviewer",
+      "next_step": "Независимо проверить точную сборку HX-BL-091 по ROUTE-AC01–AC15. Повторить нативный WebRTC в среде с рабочим подключением гостя и сверить отказ записи и права на актуальную выдачу.",
+      "published": false,
+      "review_requested": true,
+      "result_ref": "agent-work/results/20261211T222335Z-programmer-HX-BL-091.json",
+      "released_at": "2026-12-11T22:44:05Z"
+    }
+  ],
+  "claims_released": true,
+  "next": {
+    "status": "waiting_for_independent_review",
+    "task_id": "HX-BL-091",
+    "role": "reviewer",
+    "head_sha": "c16a3ac554010870a9aef2883a8332b354d11432",
+    "handoff_ref": "agent-work/handoffs/20261211T222335Z-programmer-HX-BL-091-reviewer.json",
+    "next_step": "Независимо проверить точную сборку HX-BL-091 по ROUTE-AC01–AC15. Повторить нативный WebRTC в среде с рабочим подключением гостя и сверить отказ записи и права на актуальную выдачу."
+  },
+  "stop_reason": "reviewer_threshold_not_met_for_this_launch",
+  "time_gate": {
+    "role": "reviewer",
+    "threshold_ms": 1200000,
+    "remaining_at_close_ms": 897000
+  },
+  "current_private_stand": {
+    "pr": 549,
+    "task_ids": [
+      "HX-BL-086",
+      "HX-BL-122"
+    ],
+    "version": 62,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_16799875eeb88191ab2f718d5562c627",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "head_sha": "7406dee5b573783a9040e287d35ec93e46d66da8",
+    "base_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+    "site_source_sha": "7c4d004181246294cbde209a810986f658a14cc4",
+    "release_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "accepted_and_released",
+    "private_stand_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-122/PR549-7406dee/independent-review-and-stand.json",
+    "owner_acceptance_ref": "agent-work/decisions/owner-2026-12-12-HX086-HX122-release.json",
+    "release_result_ref": "agent-work/results/20261212-programmer-HX086-HX122-PR549-public.json",
+    "deployment_verified": true,
+    "owner_acceptance_pending": false
+  },
+  "open_pull_requests": [],
+  "publications_this_run": [],
+  "automation_health": {
+    "start": {
+      "is_enabled": true,
+      "status": "active"
+    },
+    "end": {
+      "is_enabled": true,
+      "status": "active"
+    },
+    "owner_resume_ref": "agent-work/decisions/owner-2026-12-12-team-resume.json",
+    "pause_performed": false
+  }
+}

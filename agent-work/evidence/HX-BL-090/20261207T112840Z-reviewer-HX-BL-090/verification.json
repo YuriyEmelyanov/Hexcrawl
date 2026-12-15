@@ -1,0 +1,116 @@
+{
+  "status": "accepted_exact_head",
+  "pr": 544,
+  "head_sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+  "head_tree_sha": "321003151908232d78f37f2836c5aa54da6e5695",
+  "final_spec_ref": "agent-work/specs/HX-BL-090-vtt-time-advance-F1.1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/score-assessment.json",
+  "review_scope": "TIME-AC07–TIME-AC10",
+  "images": [
+    "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/crows-mobile-list.jpg",
+    "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/crows-mobile-form.jpg",
+    "agent-work/evidence/HX-BL-090/20261207T112840Z-reviewer-HX-BL-090/crows-mobile-bottom.jpg"
+  ],
+  "summary": "Независимая приёмка точной сборки прошла. В Classic и Crows проверены 20 эффектов, постоянная ширина времени и погоды на двух экранах, доступ гостей, полночь, перевод назад и восстановление из резерва.",
+  "release_authorized": false,
+  "browser": [
+    {
+      "sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+      "tree": "321003151908232d78f37f2836c5aa54da6e5695",
+      "reports": [
+        {
+          "mode": "classic",
+          "widthsAndInteractions": {
+            "mobile": {
+              "calendarWidth": 104,
+              "weatherWidth": 104,
+              "listHeight": 256,
+              "scrollTo20": true,
+              "keyboard": true,
+              "mapZoomAndPan": true
+            },
+            "desktop": {
+              "calendarWidth": 104,
+              "weatherWidth": 104,
+              "listHeight": 230.390625,
+              "scrollTo20": true,
+              "keyboard": true,
+              "mapZoomAndPan": true
+            }
+          },
+          "midnight": "0327-02-01 00:30",
+          "hiddenRewind": "0327-02-01 00:00",
+          "backupRestored": true,
+          "guestPublicOnly": true
+        }
+      ]
+    },
+    {
+      "sha": "7eee249e1cf9536581ca7f22056ef4572217e9a3",
+      "tree": "321003151908232d78f37f2836c5aa54da6e5695",
+      "reports": [
+        {
+          "mode": "crows",
+          "widthsAndInteractions": {
+            "mobile": {
+              "calendarWidth": 104,
+              "weatherWidth": 104,
+              "listHeight": 256,
+              "scrollTo20": true,
+              "keyboard": true,
+              "mapZoomAndPan": true
+            },
+            "desktop": {
+              "calendarWidth": 104,
+              "weatherWidth": 104,
+              "listHeight": 230.390625,
+              "scrollTo20": true,
+              "keyboard": true,
+              "mapZoomAndPan": true
+            }
+          },
+          "midnight": "0327-02-01 00:30",
+          "hiddenRewind": "0327-02-01 00:00",
+          "backupRestored": true,
+          "guestPublicOnly": true
+        }
+      ]
+    }
+  ],
+  "exact_check": {
+    "run_id": 47807731601,
+    "jobs": [
+      [
+        "world-random",
+        "success"
+      ],
+      [
+        "browser",
+        "success"
+      ],
+      [
+        "check",
+        "success"
+      ],
+      [
+        "engraved-map-comparison",
+        "skipped"
+      ]
+    ]
+  },
+  "targeted_unit": {
+    "count": 17,
+    "legacy_45_minute_effect": true
+  },
+  "independent_evidence_sha256": "f20dd534b892d5f5e5e99307e7e49da23edc0bbd6c2b301c59977e04fdb013cf",
+  "integration": {
+    "main": "8947c4ec4c6dfe17f87aa957647e8c520e87d89f",
+    "tree": "32ed173edaada6d8566f1dc5a7eb07c472617017",
+    "production_https": "pass",
+    "unit": 46,
+    "typescript": "pass",
+    "result_sha256": "b3038c5ed630d0295f869e11c799cb678126c7b2a137f6c9efedc9a0e6723be1"
+  },
+  "scope_note": "Старый 45-минутный эффект повторно проверен в точном модульном тесте. В браузере применены новые часовые и суточные сроки."
+}

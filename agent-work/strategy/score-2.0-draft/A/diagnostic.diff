@@ -1,0 +1,38 @@
+--- vtt-route-recovery.mjs
++++ check-a.mjs
+@@ -100,7 +100,7 @@
+ try {
+   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
+   fixture.ui.selectedHex = {q:0,r:1};
+-  for (const blockFullBackup of [false, true]) {
++  for (const blockFullBackup of []) {
+     const context = await browser.newContext({viewport:{width:1100,height:800}, acceptDownloads:true});
+     await loopback.attach(context);
+     try {
+@@ -178,7 +178,7 @@
+       await context.close();
+     }
+   }
+-  for (const withFile of [false, true]) {
++  for (const withFile of [true]) {
+     const context = await browser.newContext({viewport:{width:1100,height:800}, acceptDownloads:true});
+     await loopback.attach(context);
+     const page = await context.newPage();
+@@ -208,15 +208,8 @@
+     await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+     if (withFile) await fileInput.setInputFiles({name:'older-game.json',mimeType:'application/json',buffer:olderFile});
+     else await entry.click();
+-    await page.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
+-    await journal.getByText(/^(Последний ход|Last move)/).click();
+-    await journal.getByText('0, 0 → 0, 1',{exact:false}).waitFor();
+-    await journal.locator('[data-vtt-route-archive]').click();
+-    await journal.getByRole('button',{name:/^(Вылазка|Expedition) 1/}).click();
+-    await journal.getByText(/^(Ход|Move) 1/).click();
+-    await journal.getByText('0, 1 → 0, 0',{exact:false}).waitFor();
+-    assert.deepEqual(errors, []);
+-    console.log(withFile ? 'Recovered the later cache with an older compatible file.' : 'Recovered from the cache alone.');
++    await page.waitForTimeout(3000);
++    console.log(JSON.stringify({party:await page.locator('[data-vtt-party]').evaluateAll(els=>els.map(e=>e.getAttribute('data-vtt-party'))), choice:await page.locator('[data-vtt-backup-choice]').count(),body:(await page.locator('body').innerText()).slice(-800),errors}));
+     await context.close();
+   }
+   for (const {withFile, abortCacheWrite} of [

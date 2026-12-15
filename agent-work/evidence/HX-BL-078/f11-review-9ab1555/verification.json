@@ -1,0 +1,294 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "reviewer",
+  "run_id": "2026-11-30-reviewer-HX078-F11-1600",
+  "status": "changes_requested",
+  "branch": "agent/hx078-f11-resume",
+  "pr": 522,
+  "base_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+  "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "tree_sha": "90b51d9f3b61b2f1ffc95f602bf091a92c1ed659",
+  "result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-1600.json",
+  "handoff_ref": "agent-work/handoffs/2026-11-30-reviewer-HX078-F11-1600-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/score-assessment.json",
+  "screenshot_ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/wrong-room-after-private-resume.jpg",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46418311502",
+  "next_role": "programmer",
+  "next_step": "Программисту исправить F522-F11-010/011 одним пакетом VTT. Успешный явный приватный импорт задаёт выбранную игру для новой вкладки; исчезновение резерва после 503 повторно выбирает действующую игру; импорт в копии вкладки сохраняет карту и повтор подключения в исходной. Передать новый точный SHA с прогоном всех трёх сценариев и контрольных F522-F11-008/009.",
+  "release_authorized": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T13:01:01.304Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T13:06:36.442Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "checked_at": "2026-11-30T13:06:36.442Z",
+  "checks": {
+    "exact_ci": [
+      {
+        "job": "check",
+        "result": "success"
+      },
+      {
+        "job": "world-random",
+        "result": "success"
+      },
+      {
+        "job": "browser",
+        "result": "success"
+      },
+      {
+        "job": "engraved-map-comparison",
+        "result": "skipped"
+      }
+    ],
+    "independent_worker_controls": {
+      "browser_passed": 17,
+      "api_passed": 1,
+      "scope": "Первая и вторая игры, приглашение двух игроков, последний ход, число комнат, копии вкладок, 503/404, истечение, отказ старта, приватный файл, сбои хранения."
+    },
+    "combined": {
+      "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+      "tree_sha": "a1266c5604bc0f9e956a91687873c3b7c38246a6",
+      "merge_tree": "clean",
+      "typescript": "passed",
+      "worker": "build_passed",
+      "production_https": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "olderSavePreservesLatestTurn": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      },
+      "blocking_reproduction": {
+        "case": "explicit private-file resume then fresh editor after older unverified launch",
+        "importedKeepsInvite": true,
+        "importedPosition": "0,1",
+        "keepsImportedRoom": false,
+        "revertedToPriorRoom": true,
+        "resumedPosition": "0,0",
+        "activeRooms": 2
+      }
+    },
+    "hosted": "Размещённая сборка не проверялась."
+  },
+  "independent_source_review": {
+    "agent": "/root/vtt_1600_independent",
+    "fresh_context": true
+  },
+  "verified_previous": [
+    "F522-F11-008",
+    "F522-F11-009"
+  ],
+  "findings": [
+    {
+      "id": "F522-F11-010",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "title": "Обычное открытие редактора выбирает другую игру",
+      "criteria": [
+        "VTT-R02",
+        "VTT-R07",
+        "VTT-R10",
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "locations": [
+        "src/vttMapCache.ts:102–113",
+        "src/vttMapCache.ts:166–176",
+        "src/App.tsx:16111–16143",
+        "src/App.tsx:16410–16459"
+      ],
+      "cases": [
+        {
+          "variant": "Явное продолжение A из файла после запуска B; затем новый редактор",
+          "source": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/explicit-resume.mjs",
+          "expected": "A остаётся последней явно продолженной комнатой, позиция 0,1 и приглашение A. B отдельно живёт на 0,0.",
+          "actual": {
+            "case": "explicit private-file resume then fresh editor after older unverified launch",
+            "importedKeepsInvite": true,
+            "importedPosition": "0,1",
+            "keepsImportedRoom": false,
+            "revertedToPriorRoom": true,
+            "resumedPosition": "0,0",
+            "activeRooms": 2
+          },
+          "baseline": {
+            "case": "explicit private-file resume then fresh editor after older unverified launch",
+            "importedKeepsInvite": true,
+            "importedPosition": "0,1",
+            "keepsImportedRoom": true,
+            "revertedToPriorRoom": false,
+            "resumedPosition": "0,1",
+            "activeRooms": 2
+          },
+          "combined": {
+            "case": "explicit private-file resume then fresh editor after older unverified launch",
+            "importedKeepsInvite": true,
+            "importedPosition": "0,1",
+            "keepsImportedRoom": false,
+            "revertedToPriorRoom": true,
+            "resumedPosition": "0,0",
+            "activeRooms": 2
+          },
+          "classification": "regression_reproduced_only_on_new_sha_and_combined_tree"
+        },
+        {
+          "variant": "После 503 истёк более свежий неактивный резерв; повтор из той же вкладки",
+          "source": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/expired-head-fallback.mjs",
+          "environment": "Срок передвинут в прошлое только для одной записи в локальной тестовой D1.",
+          "expected": "Оба пути продолжают B на 0,0 с тем же приглашением и прежним количеством комнат.",
+          "actual": {
+            "case": "same-tab retry after a newer reservation expired during outage",
+            "retryOpenedActiveRoom": false,
+            "retryOpenedOldRoom": true,
+            "retryPosition": "0,1",
+            "freshControlOpenedActiveRoom": true,
+            "freshPosition": "0,0",
+            "activeRooms": 2
+          },
+          "classification": "recovery_gap_reproduced_on_exact_sha"
+        }
+      ]
+    },
+    {
+      "id": "F522-F11-011",
+      "severity": "P2",
+      "status": "open_blocks_acceptance",
+      "title": "Копия вкладки удаляет ожидающий повтора приватный импорт исходной",
+      "criteria": [
+        "VTT-R07",
+        "VTT-R10",
+        "VTT-AC08",
+        "VTT-AC12"
+      ],
+      "locations": [
+        "src/vttMapCache.ts:134–138",
+        "src/vttMapCache.ts:203–215",
+        "src/App.tsx:16501–16512"
+      ],
+      "source": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/copied-private.mjs",
+      "steps": [
+        "Начать приватный импорт с временным 503 и дождаться карты с кнопкой повтора.",
+        "Открыть копию вкладки с 503, импортировать обычный JSON и закрыть копию.",
+        "Перезагрузить исходную вкладку."
+      ],
+      "expected": "Исходная вкладка сохраняет карту и повтор входа; копия использует обычную карту.",
+      "actual": {
+        "case": "ordinary import in copied tab during pending private restore",
+        "keepsMap": false,
+        "retryAvailable": false,
+        "activeRooms": 1,
+        "livePlayersStillAt": "0,1"
+      },
+      "baseline": {
+        "case": "ordinary import in copied tab during pending private restore",
+        "keepsMap": false,
+        "retryAvailable": false,
+        "activeRooms": 1,
+        "livePlayersStillAt": "0,1"
+      },
+      "classification": "preexisting_reproduced_on_both_shas"
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "26e3c2a15f94eab55bb3d6512d58dddcf2b0ba8f",
+    "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suites": [
+      {
+        "suite": "test/browser/vtt-room-preview.mjs",
+        "scenario": "Classic, перезагрузка и повторный вход после временного сбоя и закрытия редактора."
+      }
+    ],
+    "reuse_or_new_reason": "Расширяет существующий путь восстановления. Сочетания с явным переключением и приватным импортом проверены отдельно в временной диагностике.",
+    "count_source": "git diff 26e3c2a..9ab1555; один логический Classic-сценарий."
+  },
+  "score_assessment": {
+    "task_id": "HX-BL-078",
+    "pr": 522,
+    "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "tree_sha": "90b51d9f3b61b2f1ffc95f602bf091a92c1ed659",
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "status": "insufficient_evidence",
+    "delta": null,
+    "confirmed_increment": 0,
+    "publication_accounting": "not_due_unpublished",
+    "method": "Формула rc8, критерии VTT-AC01/03/06/08/12. Действующая оценка L2 и базовые grades не установлены, веса L1 не перенесены.",
+    "formula_ref": "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md",
+    "current_score_ref": "agent-work/score/current-score.json",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46418311502",
+          "agent-work/evidence/HX-BL-078/f11-review-9ab1555/verification.json"
+        ],
+        "limits": "Разделение видов и базовый туман проверены браузером. Размещённая сборка не проверена."
+      },
+      {
+        "criterion_id": "S02-C05",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "evidence": [
+          "agent-work/evidence/HX-BL-078/f11-review-9ab1555/verification.json"
+        ],
+        "limits": "F522-F11-010/011 блокируют подтверждение сохранности при восстановлении."
+      }
+    ]
+  },
+  "screenshot": {
+    "ref": "agent-work/evidence/HX-BL-078/f11-review-9ab1555/wrong-room-after-private-resume.jpg",
+    "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+    "description": "После успешного импорта A на 0,1 новая вкладка открывает B на 0,0. Локальный Worker/D1."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "task_id": "HX-BL-082",
+  "role": "business_analyst",
+  "run_id": "20261204T120850Z-analyst-reserve-HX082-room-context",
+  "claim_ref": "agent-work/claims/20261204T120850Z-analyst-reserve-HX082-room-context.json",
+  "claim_generation": 2822,
+  "started_at": "2026-12-04T12:08:50Z",
+  "completed_at": "2026-12-04T12:09:41Z",
+  "status": "reserve_draft_updated",
+  "mode": "analyst_reserve",
+  "reason": "Утверждённая задача ждёт решений о календаре. Поведение при правках карты, старой копии и будущем выборе погоды можно описать независимо.",
+  "draft_ref": "agent-work/specs/HX-BL-082-reserve-draft.md",
+  "draft_version": "R3",
+  "draft_commit": "35ee2f37c26953cdda3b97818d47ac71825ebf90",
+  "evidence_main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "criteria": [
+    "TIME-RSV-AC12",
+    "TIME-RSV-AC13",
+    "TIME-RSV-AC14"
+  ],
+  "outcome": "Подготовлен контракт сохранения даты VTT при открытии обычного JSON, восстановлении из старой копии и независимом изменении погоды; добавлены три сценария проверки.",
+  "next_step": "После TIME-START-Q01–Q04 аналитик включит пригодный текст R3 в чистовую спецификацию; для HX-BL-083 отдельно ожидаются WX-Q01–Q02.",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T12:08:48Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T12:09:39Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "version": 2,
+  "river": 1,
+  "riverOwner": 1,
+  "terminalSea": [
+    "-13,0"
+  ],
+  "rows": [
+    {
+      "from": "-581.969,-56",
+      "to": "-606.218,-70",
+      "sector": "1:sector:7",
+      "sectorOwner": 4,
+      "fullness": 5,
+      "startCornerSea": false,
+      "endCornerSea": false,
+      "seaEdge": false,
+      "land": [
+        {
+          "hex": "-11,-2",
+          "region": 4,
+          "biome": "plain_deciduous_forest",
+          "height": 1
+        },
+        {
+          "hex": "-12,-1",
+          "region": 4,
+          "biome": "plain_deciduous_forest",
+          "height": 1
+        }
+      ]
+    },
+    {
+      "from": "-606.218,-70",
+      "to": "-630.466,-56",
+      "sector": "1:sector:7",
+      "sectorOwner": 4,
+      "fullness": 5,
+      "startCornerSea": false,
+      "endCornerSea": false,
+      "seaEdge": false,
+      "land": [
+        {
+          "hex": "-12,-1",
+          "region": 4,
+          "biome": "plain_deciduous_forest",
+          "height": 1
+        },
+        {
+          "hex": "-12,-2",
+          "region": 4,
+          "biome": "plain_deciduous_forest",
+          "height": 1
+        }
+      ]
+    },
+    {
+      "from": "-630.466,-56",
+      "to": "-630.466,-28",
+      "sector": "1:sector:7",
+      "sectorOwner": 4,
+      "fullness": 5,
+      "startCornerSea": false,
+      "endCornerSea": true,
+      "seaEdge": false,
+      "land": [
+        {
+          "hex": "-12,-1",
+          "region": 4,
+          "biome": "plain_deciduous_forest",
+          "height": 1
+        },
+        {
+          "hex": "-13,-1",
+          "region": 4,
+          "biome": "plain_deciduous_forest",
+          "height": 1
+        }
+      ]
+    }
+  ],
+  "markedDeltaArms": 0,
+  "storedLongitudinalHeight": false,
+  "schema_version": 1,
+  "task_id": "HX-BL-066",
+  "source_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "source_path": "test/fixtures/sea-pocket-map.json",
+  "method": "Статическое чтение v2. Общие стороны и морские вершины вычислены действующими функциями геометрии. Чтение и пересохранение нового интерфейса относятся к будущей приёмке.",
+  "controls": [
+    "До последней вершины русло проходит по суше. Последнее ребро тоже между двумя гексами суши: устье определяется вершиной, а не типом всего ребра.",
+    "Все три ребра принадлежат сектору региона №4 с полноводностью 5. ID региона русла №1 имеет другое значение и не является высотой или владельцем всех рёбер.",
+    "Море в конечной вершине подтверждено, продольные отметки в исходном JSON отсутствуют."
+  ]
+}

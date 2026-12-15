@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-162510-augur-fantasy-segmentation",
+  "status": "confirmed_l1_content_module_registry_update",
+  "stage": "Реестр и сегментация Augur: Fantasy",
+  "base_sha": "0c9734b629ec41312464e4963b8e2a18853585f1",
+  "recorded_at": "2026-12-03T16:45:22Z",
+  "source_pins": [
+    "https://foundryvtt.com/packages/augur-fantasy",
+    "https://foundryvtt.com/packages/hexlands",
+    "https://foundryvtt.com/creators/augur-studios/",
+    "https://foundryvtt.com/packages/augur-nexus"
+  ],
+  "prior_inputs": {
+    "registry": {
+      "path": "agent-work/research/competitors/registry.json",
+      "blob_sha": "82ca93d9b7e8f03e4d00b5fa7c438146ac78fc62"
+    },
+    "segmentation": {
+      "path": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+      "blob_sha": "ee8b57c02a2087d1f354c8844b1a15fee0a26bdb"
+    }
+  },
+  "inputs": {
+    "registry": {
+      "path": "agent-work/research/competitors/registry.json",
+      "blob_sha": "a86e40880cbd2230ec0b789b90b60ee84aacd0c9"
+    },
+    "segmentation": {
+      "path": "agent-work/research/competitors/segmentation-2026-12-03.csv",
+      "blob_sha": "b2ce58610adc6664304f6e09bd4b772fcc657626"
+    }
+  },
+  "entry": {
+    "id": "augur-fantasy",
+    "name": "Augur: Fantasy",
+    "aliases": [
+      "Augur Fantasy",
+      "Augur Fantasy for Foundry"
+    ],
+    "project_dedup_key": "foundry:augur-fantasy",
+    "publisher": "Augur Studios",
+    "url": "https://foundryvtt.com/packages/augur-fantasy",
+    "sources": [
+      "https://foundryvtt.com/packages/augur-fantasy",
+      "https://foundryvtt.com/packages/hexlands",
+      "https://foundryvtt.com/creators/augur-studios/",
+      "https://foundryvtt.com/packages/augur-nexus",
+      "https://www.reddit.com/r/FoundryVTT/comments/1wc4i4h/"
+    ],
+    "fit": "partial",
+    "disposition": "keep_L1",
+    "layers": [
+      "L1",
+      "L2"
+    ],
+    "l1_action": "На существующей гекс-карте Hexlands сгенерировать разновременные поселения, ресурсные места и соединяющие их дороги. Вручную разместить отдельное поселение или крепость и привязать к его досье сцену.",
+    "l2_action": "Открыть карточку места, выбрать полный или сокращённый вид для игроков и перейти в привязанную сцену Foundry.",
+    "l2_status": "documented",
+    "checked_on": "2026-12-03",
+    "popularity": null,
+    "hex_scope": "confirmed_from_documented_workflow",
+    "product_types": [
+      "content_generator",
+      "functional_module",
+      "campaign_management"
+    ],
+    "access_level": "public_primary_description",
+    "digital_review": {
+      "date": "2026-12-03",
+      "source": "https://foundryvtt.com/packages/augur-fantasy",
+      "locator": "Year-by-Year Regional Development; Settlements, Resource Sites, and Fortifications; Nexus Integration and System Support",
+      "decision": "keep_L1",
+      "basis": "Издатель описывает размещение поселений, крепостей, ресурсных мест и дорог поверх региональной карты Hexlands. Автор Reddit сообщает фактическое наполнение карты этим модулем."
+    },
+    "evidence_limits": "Геометрию гексов и биомы задаёт Hexlands. Между сценами и видами игроков работает Foundry с зависимостью Nexus. Собственная сетевая сессия и экспорт в другой VTT по открытым источникам не подтверждены.",
+    "dedup_basis": "Отдельный опубликованный пакет и манифест augur-fantasy. Пакеты hexlands, augur-scifi, augur-nexus и VTT выполняют отдельные операции."
+  },
+  "functional_scope": {
+    "generation": {
+      "status": "content_only",
+      "operation": "На существующей гекс-карте Hexlands сгенерировать разновременные поселения, ресурсные места и соединяющие их дороги. Вручную разместить отдельное поселение или крепость и привязать к его досье сцену.",
+      "source": "https://foundryvtt.com/packages/augur-fantasy"
+    },
+    "editing": {
+      "status": "partial_content_layer",
+      "operation": "Add and edit authored locations and map symbols on an existing scene.",
+      "source": "https://foundryvtt.com/packages/augur-fantasy"
+    },
+    "own_online_session": {
+      "status": "unconfirmed_host_foundry",
+      "operation": "Открыть карточку места, выбрать полный или сокращённый вид для игроков и перейти в привязанную сцену Foundry.",
+      "source": "https://foundryvtt.com/packages/augur-fantasy"
+    },
+    "export": {
+      "status": "unconfirmed",
+      "source": null
+    }
+  },
+  "independent_reddit_candidate": "https://www.reddit.com/r/FoundryVTT/comments/1wc4i4h/",
+  "annual_table_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-162510-augur-fantasy-segmentation-annual.csv",
+  "registry_size": 307,
+  "registry_plus_owner": 308,
+  "needs_owner_action": false,
+  "next": "r/FoundryVTT, проверить Save 1wc4i4h как отдельные операции Hexlands и Fantasy и применить глобальный дедуп.",
+  "result_ref": "agent-work/research/competitors/2026-12-03-162510-augur-fantasy-segmentation.json"
+}

@@ -1,0 +1,78 @@
+{
+  "key": "owner-criterion-acceptance|733cca9ef364e0839aa7660641071e55f89da44f|1.3-rc8|S03-C05",
+  "idempotency_key": "owner-criterion-acceptance|733cca9ef364e0839aa7660641071e55f89da44f|1.3-rc8|S03-C05",
+  "criterion_id": "S03-C05",
+  "title": "Отмена и повтор изменений",
+  "level": "L1",
+  "model_version": "1.3-rc8",
+  "release_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "stage_id": "criterion_reacceptance",
+  "status": "completed",
+  "verified_at": "2026-12-06T16:57:54.772Z",
+  "applied_at": "2026-12-06T16:57:54.772Z",
+  "before": {
+    "grade": 0.5,
+    "points": 4.938271604938271
+  },
+  "after": {
+    "grade": 1,
+    "points": 9.876543209876543
+  },
+  "delta": 4.938271604938271,
+  "l1_before": 231.88631847319414,
+  "l1_after": 236.8245900781324,
+  "rule_ref": "agent-work/score/rules/S03-C05.md",
+  "assessment_ref": "agent-work/score/assessments/2026-12-06-S03-C05-L1.json",
+  "evidence": [
+    "test/mapTransactions.test.mjs",
+    "agent-work/research/acceptance/L1-PR509/classic-common/README.md"
+  ],
+  "method": "По решению владельца именованные версии исключены из S03-C05 на L1. Семь целевых автопроверок на дереве опубликованного PR №541 прошли. Прежний вклад 50% уже входит в базовый итог L1.",
+  "rows": [
+    {
+      "rule_id": "UNDO-01",
+      "position": "Ручные правки",
+      "condition": "Undo и Redo точно восстанавливают проверенные правки биома, POI, речных объектов, названий и заметок.",
+      "maximum_weight": 20,
+      "accepted_weight": 20,
+      "evidence": "test/mapTransactions.test.mjs"
+    },
+    {
+      "rule_id": "UNDO-02",
+      "position": "Удаление и перегенерация региона",
+      "condition": "Одна отмена восстанавливает регион и затронутые данные.",
+      "maximum_weight": 10,
+      "accepted_weight": 10,
+      "evidence": "test/mapTransactions.test.mjs"
+    },
+    {
+      "rule_id": "UNDO-03",
+      "position": "Импорт и сброс карты",
+      "condition": "Undo возвращает предыдущую карту, Redo повторяет импорт или сброс.",
+      "maximum_weight": 10,
+      "accepted_weight": 10,
+      "evidence": "test/mapTransactions.test.mjs"
+    },
+    {
+      "rule_id": "UNDO-04",
+      "position": "Ветка повтора",
+      "condition": "Ошибка и действие без изменений сохраняют Redo. Новая успешная правка закрывает прежнюю ветку повтора.",
+      "maximum_weight": 10,
+      "accepted_weight": 10,
+      "evidence": "test/mapTransactions.test.mjs"
+    },
+    {
+      "rule_id": "UNDO-05",
+      "position": "Глубина истории",
+      "condition": "100 смешанных операций, 100 отмен и 100 повторов с точной сверкой состояния на каждом шаге.",
+      "maximum_weight": 15,
+      "accepted_weight": 15,
+      "evidence": "test/mapTransactions.test.mjs"
+    }
+  ],
+  "tests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "limitations": "Целевые автотесты через обработчики приложения. Браузерный прогон в этой приёмке не выполнялся."
+}

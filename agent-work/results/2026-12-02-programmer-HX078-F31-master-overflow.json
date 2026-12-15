@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "role": "programmer",
+  "run_id": "2026-12-02-programmer-HX078-F31-master-overflow",
+  "status": "review_ready",
+  "run_started_at": "2026-12-02T16:01:19.000Z",
+  "stage_started_at": "2026-12-02T16:04:01.920Z",
+  "branch": "agent/hx078-vtt-f31",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "tree_sha": "8b8b3d871b7ad1397e63f67446fc72acfcce0b2d",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "claim_ref": "agent-work/claims/2026-12-02-programmer-HX078-F31-master-overflow.json",
+  "outcome": "Собранный Worker сохраняет крупный документ мастера вместе с ревизией комнаты. В двух профилях мастера и профилях двух игроков пройдены оба режима, включая сохранение записи удалённого гекса и отклонение устаревшего подтверждения.",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/0555231/verification.json",
+  "checks": {
+    "full_node": {
+      "command": "npm run check",
+      "exit_code": 0,
+      "node": "24.22.3",
+      "tested_source_sha": "38399f1dcc4caf77c20d3fc87f58031ca7abeef4",
+      "final_head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+      "note": "The only subsequent diff is in the Playwright HTTPS script, outside npm run check. This script ran separately on the final head.",
+      "counters": {
+        "tests": 481,
+        "pass": 481,
+        "fail": 0,
+        "skipped": 0,
+        "duration_ms": 682016.604673
+      }
+    },
+    "targets": {
+      "command": "node --test test/vttSitesMasterStorage.test.mjs test/vttSitesSnapshot.test.mjs test/vttMasterBackup.test.mjs test/vttRoutes.test.mjs test/vttPlayerArchive.test.mjs",
+      "exit_code": 0,
+      "executed": 20,
+      "passed": 20,
+      "skipped": 0
+    },
+    "https": {
+      "command": "npm run test:browser:vtt-production",
+      "exit_code": 0,
+      "tested_source_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+      "details": {
+        "mode": "production-https",
+        "editorOrigin": true,
+        "separateMasterAndPlayerOrigins": true,
+        "productionEntry": true,
+        "confirmedMove": true,
+        "roomRestart": true,
+        "samePlayerLink": true,
+        "authorisedProjectionAfterRestart": true,
+        "publicBundleSecretFree": true,
+        "isolatedRooms": true,
+        "sameMapEditorRecovery": true,
+        "linkedEditorTabsIsolated": true,
+        "privateMasterFileReopened": true,
+        "guestCameraOnWideAndNarrowScreens": true,
+        "legacyPrivateImportUpgradesObjectSelection": true,
+        "failedNewGameKeepsExistingRoom": true,
+        "delayedNewGameKeepsImportedEditorIndependent": true,
+        "delayedNewGameReservationReleased": true,
+        "copiedTabPreservesPendingPrivateImport": true,
+        "freshEditorFollowsExplicitImport": true,
+        "explicitGameOutranksEarlierFailedRecovery": true,
+        "firstExpiredReservationKeepsMapAcrossTabs": true,
+        "lostEditReplyRestoresCommittedMap": true,
+        "lostEditRequestKeepsConfirmedMap": true,
+        "competingProposalSurvivesRejectedEdit": true,
+        "secondEditorWaitsForActiveEdit": true,
+        "staleEditorCannotOverwriteMap": true,
+        "rejectedEditKeepsRoomAccessible": true,
+        "lostRejectionUsesCompactRecovery": true,
+        "pendingEditOfflineReadOnly": true,
+        "olderSavePreservesLatestTurn": true,
+        "restoreBothMasterPolicies": true,
+        "restoreCancellationAndRevisionConflict": true,
+        "sameSlotReplacementHasNewIdentity": true,
+        "originalInvitationForTwoPlayers": true,
+        "invalidSaveKeepsMap": true,
+        "from": "0,1",
+        "to": "0,0"
+      }
+    },
+    "supported_modes": {
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "exit_code": 0,
+      "modes": [
+        "Classic",
+        "Classic + Knave",
+        "Classic + Crows",
+        "Mythic Bastionland"
+      ]
+    },
+    "sites": {
+      "command": "npm run build:vtt-sites and Chromium against the built Worker with the local SQLite D1 adapter",
+      "exit_code": 0,
+      "source_sha": "38399f1dcc4caf77c20d3fc87f58031ca7abeef4",
+      "adapters": [
+        "HTTPS loopback",
+        "actual built Sites client and Worker",
+        "SQLite implementing the D1 call shape"
+      ],
+      "cases": [
+        {
+          "policy": "replace-all",
+          "bytes": 1699892,
+          "initial": 1,
+          "beforeConfirmation": 4,
+          "restored": 6,
+          "roomAndInvitationPreserved": true,
+          "guestContexts": 2,
+          "masterOnlyStorage": true,
+          "freshBrowserReadLatest": true,
+          "personalNotesOfBothGuestsKept": true,
+          "forcedStaleRevisionBeforeConfirmation": true,
+          "largeDetachedNotePreserved": false
+        },
+        {
+          "policy": "keep-newer",
+          "bytes": 1769627,
+          "initial": 1,
+          "beforeConfirmation": 5,
+          "restored": 6,
+          "roomAndInvitationPreserved": true,
+          "guestContexts": 2,
+          "masterOnlyStorage": true,
+          "freshBrowserReadLatest": true,
+          "personalNotesOfBothGuestsKept": true,
+          "forcedStaleRevisionBeforeConfirmation": false,
+          "largeDetachedNotePreserved": true
+        }
+      ],
+      "proof": "agent-work/evidence/HX-BL-078/vtt-F3.1/38399f1/sites-restored-geometry.json",
+      "script": "agent-work/evidence/HX-BL-078/vtt-F3.1/38399f1/sites-restored-geometry.mjs",
+      "legacy_case_script": "agent-work/evidence/HX-BL-078/vtt-F3.1/38399f1/sites-overflow-browser.mjs",
+      "migration": {
+        "journalMigrations": 3,
+        "newObjects": [
+          "vtt_delete_unactivated_documents",
+          "vtt_master_document_parts"
+        ],
+        "preparedStatements": true
+      }
+    },
+    "github": {
+      "status": "no_run_reported",
+      "link": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526/checks"
+    }
+  },
+  "test_change_summary": {
+    "node": {
+      "added": 2,
+      "removed": 0,
+      "modified": 0,
+      "scenarios": [
+        "Atomic storage for large documents and detached notes, keeping the winner after a stale write.",
+        "Deferred room activation preserves document parts and cancellation clears them."
+      ]
+    },
+    "browser": {
+      "added": 0,
+      "removed": 0,
+      "modified": 1,
+      "scenarios": [
+        "Wait until the regular editor can accept an import. The previous test intermittently selected the archive before editor initialization."
+      ]
+    },
+    "base_sha": "9422be2f97125c92f279a69e46d1e75f93f10be6",
+    "head_sha": "0555231ec4f25e1503ffaf1e72865cf637a2da73",
+    "source": "Exact source diff of PR 526."
+  },
+  "visual_refs": [
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/38399f1/restore-all-desktop.jpg",
+    "agent-work/evidence/HX-BL-078/vtt-F3.1/38399f1/keep-newer-mobile.jpg"
+  ],
+  "limitations": [
+    "The worker and database migrations were executed on SQLite locally. This is not evidence of a hosted deployment or hosted database performance.",
+    "The statement and request size limits remain in place. The reproduction used realistic Classic geometry with a synthetic long note. No storage quota or release approval was changed."
+  ],
+  "review_ready": true,
+  "next_role": "reviewer",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-reviewer-HX078-F31-0555231.json",
+  "next_step": "Независимо принять PR №526 по F3.1 на SHA 0555231, повторить оба восстановления, карту с крупной записью и гостевой перенос, затем зафиксировать вердикт и предварительную оценку.",
+  "publication_authorized": false,
+  "published": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-02T16:03:44.822Z",
+      "is_enabled": true
+    },
+    "end": {
+      "checked_at": "2026-12-02T16:25:09.253Z",
+      "is_enabled": true
+    },
+    "restoration_performed": false
+  }
+}

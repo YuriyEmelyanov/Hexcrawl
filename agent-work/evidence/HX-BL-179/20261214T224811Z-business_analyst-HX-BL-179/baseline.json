@@ -1,0 +1,18 @@
+{
+  "task_id": "HX-BL-179",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "browser": "158.0.8127.0",
+    "transaction": "Native IndexedDB readwrite, both roomHeaders and roomSnapshots",
+    "interruptedUncommitted": "Prior whole header and snapshot matched byte-equivalent structure",
+    "committedAndReopened": "Complete new snapshot and header matched",
+    "before": 2,
+    "after": 1,
+    "receiptDelta": 1,
+    "unchangedReceiptOnAbort": true,
+    "scope": "Local Chromium page close, no OS/power failure; controlled pending transaction and normal commit"
+  },
+  "summary": "В Chromium закрытие вкладки во время незавершённой нативной транзакции сохранило прежние заголовок, снимок и квитанции. После штатного подтверждения и повторного открытия виден расход 2→1 с ровно одной новой квитанцией.",
+  "condition_to_continue": "Независимый повтор на неизменной сборке с нативным IndexedDB либо результат такой проверки. Замер одной вкладки Chromium завершён.",
+  "score_delta": 0
+}

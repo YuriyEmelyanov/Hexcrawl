@@ -1,0 +1,97 @@
+{
+  "status": "running",
+  "launch_started_at": "2026-12-15T10:59:14.903688Z",
+  "automation_run_id": "6add03db-0b54-8330-95ad-3b57ebd62c83",
+  "admission_window_minutes": 120,
+  "checkpoint_interval_minutes": 15,
+  "dispatch_blob_sha": "91160d8498dfbaa2e458d12f64ae0b192eb87a1f",
+  "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
+  "completed_stages": [
+    {
+      "task_id": "HX-BL-096",
+      "role": "programmer",
+      "head_sha": "24936a61b9000bd4b7b3c87fde592f97284c1d46",
+      "released_at": "2026-12-15T11:05:33Z",
+      "status": "checkpointed",
+      "outcome": "camp_plan_checkpoint_integration_back_to_analysis",
+      "result_ref": "agent-work/results/20261215T110052Z-programmer-HX-BL-096.json"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "reviewer",
+      "pr": 555,
+      "head_sha": "8c6bd51973bdf1a70114b9463f1018e8929cfaa3",
+      "released_at": "2026-12-15T11:09:11Z",
+      "status": "completed",
+      "outcome": "independent_technical_blocked_wearable_focus",
+      "result_ref": "agent-work/results/20261215T110559Z-reviewer-HX-BL-088.json"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "pr": 555,
+      "head_sha": "861c85214cf661ef24388f0fe46d0cd7e0c9edc5",
+      "released_at": "2026-12-15T11:11:44Z",
+      "status": "completed",
+      "outcome": "wearable_counter_focus_preserved",
+      "result_ref": "agent-work/results/20261215T110933Z-programmer-HX-BL-088.json"
+    },
+    {
+      "task_id": "HX-BL-094",
+      "role": "reviewer",
+      "head_sha": "eded54c9ad9adf2842e32d94fb75a20c3fab5c11",
+      "released_at": "2026-12-15T11:18:40Z",
+      "status": "completed",
+      "outcome": "Техническая приёмка остановлена. Мастер и подлинный игрок видят совместный бросок до снимка, после восстановления его видит только мастер, хотя новая личная ссылка вернула игроку исходного героя. Броски справочника, маршрут, изоляция других аудиторий и хранение предыдущих записей пройдены в заявленных границах.",
+      "result_ref": "agent-work/results/20261215T111205Z-reviewer-HX-BL-094.json"
+    },
+    {
+      "task_id": "HX-BL-094",
+      "role": "programmer",
+      "pr": 559,
+      "head_sha": "1539ca2d0373446deecaa19bf21653d0185e2b4a",
+      "released_at": "2026-12-15T11:23:10Z",
+      "status": "completed",
+      "outcome": "Исправлена потеря совместного броска «Мастеру и мне» после импорта игры и заново выданной личной ссылки. В полном браузерном проходе у подтверждённого игрока одна исходная строка, у тёзки и гостя по обычной ссылке строк нет.",
+      "result_ref": "agent-work/results/20261215T111902Z-programmer-HX-BL-094.json"
+    },
+    {
+      "task_id": "HX-BL-096",
+      "role": "business_analyst",
+      "head_sha": "24936a61b9000bd4b7b3c87fde592f97284c1d46",
+      "released_at": "2026-12-15T11:24:23Z",
+      "status": "completed",
+      "outcome": "Зафиксирован цикл 096/097, точки ответственности 095/096/097, точный сценарий до и после сбоя и два варианта выпуска. Рекомендован один общий пакет полного лагеря Crows после самостоятельного выпуска встреч 095, с решением владельца об исключении.",
+      "result_ref": "agent-work/results/20261215T112334Z-business_analyst-HX-BL-096.json"
+    }
+  ],
+  "checkpoints": [
+    {
+      "period": 1,
+      "scheduled_at": "2026-12-15T11:14:14.903Z",
+      "saved_at": "2026-12-15T11:14:17Z",
+      "task_id": "HX-BL-094",
+      "role": "reviewer",
+      "claim_ref": "agent-work/claims/20261215T111205Z-reviewer-HX-BL-094.json",
+      "stage_status": "active",
+      "progress": "Сохранён рабочий промежуточный план лагеря 24936a6. Независимая проверка #555 обнаружила потерю фокуса счётчика; исправление 861c852 сохранено, Check 49526474326 начат. Начата отдельная приёмка журнала #559 eded54c после зелёного Check.",
+      "saved_changes": [
+        "agent-work/results/20261215T110052Z-programmer-HX-BL-096.json",
+        "agent-work/results/20261215T110559Z-reviewer-HX-BL-088.json",
+        "agent-work/results/20261215T110933Z-programmer-HX-BL-088.json",
+        "agent-work/claims/20261215T111205Z-reviewer-HX-BL-094.json"
+      ],
+      "next_step": "Завершить независимую техническую проверку #559, затем заново выбрать готовый этап по очереди."
+    }
+  ],
+  "queue": {
+    "ready_routes": [
+      "HX-BL-096",
+      "HX-BL-088",
+      "HX-BL-094"
+    ],
+    "selected": "HX-BL-096"
+  },
+  "active_checkpoint": null,
+  "updated_at": "2026-12-15T11:14:17Z"
+}

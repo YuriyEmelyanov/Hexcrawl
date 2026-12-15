@@ -1,0 +1,29 @@
+{
+  "task_id": "HX-BL-065",
+  "pr": 537,
+  "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "model_version": "1.3-rc8",
+  "status": "preliminary_accepted_exact_sha",
+  "level": "L1",
+  "criterion_id": "S01-C02",
+  "rule_id": "RIV-019",
+  "before": {
+    "rule_accepted_percent": 1.5,
+    "automatic_percent": 0
+  },
+  "after_if_published": {
+    "rule_accepted_percent": 3,
+    "automatic_percent": 1.5
+  },
+  "preliminary_delta": 0.2962962962962963,
+  "applied_delta": 0,
+  "applied": false,
+  "formula": "40 × 1000 / 2025 × 1.5%",
+  "evidence": [
+    "agent-work/evidence/HX-BL-065/20261204T194007Z-reviewer-HX-BL-065/verification.json",
+    "agent-work/research/acceptance/L1-PR509/classic-common/hydrology/weighted.md",
+    "agent-work/score/rules/S01-C02.md"
+  ],
+  "limitation": "The accepted manual 1.5% is carried forward without double count. Release to production still requires the owner."
+}

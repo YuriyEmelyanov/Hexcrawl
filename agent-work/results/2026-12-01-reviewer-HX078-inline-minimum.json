@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-12-01-reviewer-HX078-inline-minimum",
+  "pr": 522,
+  "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+  "reviewed_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+  "reviewed_head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+  "status": "review_changes_requested_inline_edit_recovery",
+  "execution_state": "review_changes_requested_inline_edit_recovery",
+  "review_ready": false,
+  "review_completed": true,
+  "review_status": "changes_requested",
+  "review_verdict": "changes_requested",
+  "next_role": "programmer",
+  "next_step": "Программисту устранить HX078-RV-EDIT-ACK-LOSS в PR №522. Восстановление должно различать принятую и непринятую правку после обрыва ответа. На новом SHA проверить обе развилки и тот же код комнаты, приглашение и подтверждённый ход двух гостей. Затем повторить независимую приёмку.",
+  "next_step_authorization": "approved_existing_HX078_review_fixes",
+  "review_ready_sha": null,
+  "release_approved": false,
+  "release_authorized": false,
+  "publication_authorized": false,
+  "published": false,
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-inline-minimum.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-reviewer-HX078-inline-minimum-programmer.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/score-assessment.json",
+  "current_score_assessment_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/score-assessment.json",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "checks_status": "standard_checks_passed_blocking_regression_reproduced",
+  "current_candidate_score_update_status": "not_due_unpublished",
+  "current_review_score_assessment_status": "insufficient_evidence_for_numeric_delta",
+  "current_review_package": {
+    "pr": 522,
+    "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/522",
+    "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+    "source_tree_sha": "4a7e16237db9f31572252cfdb0f486284bc749d0",
+    "pr_base_sha": "6fbec195b2fae3f61534323e0edee067201d616d",
+    "pr_check_merge_sha": "0b3732d7dacccb11c7147cbd027736f0b47ae95f",
+    "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+    "integrated_tree_sha": "13888f4ee30fea27b1c55ba8bfecfb64819a7ddc",
+    "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46596085510"
+  },
+  "reviewed_at": "2026-12-01T08:04:40.456Z",
+  "role": "reviewer",
+  "role_selection_reason": "Приоритет владельца для HX-BL-078. Принята передача review_ready с точным SHA и успешными проверками, реестр свободен для независимой приёмки.",
+  "claim_ref": "agent-work/claims/2026-12-01-reviewer-HX078-inline-minimum.json",
+  "claim_generation": 1204,
+  "prior_result_ref": "agent-work/results/2026-12-01-programmer-HX078-inline-regressions.json",
+  "visible_progress": "На точной сборке Classic независимый проход подтвердил правку карты, отмену и повтор у гостей по прежней ссылке, положение камеры, ход и возврат из кэша и JSON при штатной связи. Проверка потери ответа после записи выявила невозможность возврата мастера после перезагрузки.",
+  "findings": [
+    {
+      "id": "HX078-RV-EDIT-ACK-LOSS",
+      "severity": "release_blocker",
+      "status": "confirmed",
+      "criteria": [
+        "VTT-R07",
+        "VTT-AC08",
+        "VTT-UI-AC01"
+      ],
+      "title": "Потеря ответа после принятой правки блокирует возврат мастера в живую комнату",
+      "trigger": "Сервер сохраняет отредактированную карту, но его ответ на POST /open с editRevision не доходит до мастера. Затем мастер обновляет страницу.",
+      "observed": "В комнате гости продолжают по прежней ссылке и получают правку. Браузер мастера восстанавливает старую карту из кэша, затем штатный вход получает HTTP 409 different-map. Мастер не может продолжить эту комнату через автосохранение.",
+      "expected": "Мастер открывает ту же комнату с подтверждённой картой и позицией. Если сервер не успел принять правку, мастер безопасно восстанавливает прежнее подтверждённое состояние и может повторить свою правку.",
+      "sources": [
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5ffbca495fd841cef55eb16dafd2af7613fc63c5/src/App.tsx#L16227",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/5ffbca495fd841cef55eb16dafd2af7613fc63c5/scripts/vtt-sites/worker.mjs#L125"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json"
+    }
+  ],
+  "open_review_findings": [
+    "HX078-RV-EDIT-ACK-LOSS"
+  ],
+  "hosted": {
+    "target": "ChatGPT Sites",
+    "hosted_exact_build_status": "not_available",
+    "listed_source_shas": [
+      "5763480d41091f9eb7831be8cf7386186fade1ef"
+    ],
+    "prior_pilot_authority": "agent-work/decisions/owner-2026-11-30-HX078-PR522-sites-pilot.json",
+    "observation": "Доступная версия Sites собрана из другого коммита. Для проверки нового принятого кандидата потребуется отдельное разрешение разместить его на целевой площадке. Текущий дефект воспроизведён на собранном Worker и не зависит от удалённого доступа."
+  },
+  "test_change_summary": {
+    "base_sha": "dd4bbc7b6014551bc63e6d98d5fc2ca8ce1b5577",
+    "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+    "added": 0,
+    "removed": 0,
+    "modified": 11,
+    "count_source": "git diff dd4bbc7..5ffbca4 -- test/; именованные прогоны Chromium в передаче программиста, сверенные по вызовам verifyRoom/scenarios и итоговым JSON",
+    "suites": [
+      {
+        "suite": "vtt-production-preview.mjs",
+        "modified": 1,
+        "scenario": "Две комнаты, штатная панель, проверка HTTPS и восстановления."
+      },
+      {
+        "suite": "vtt-room-preview.mjs",
+        "modified": 10,
+        "scenario": "Четыре профиля, Classic с восстановлением, озеро, парные POI, два парома и брод."
+      }
+    ],
+    "reuse_or_new_reason": "Существующие сценарии переведены на ожидаемый интерфейс. Отдельный постоянный прогон пока не нужен: тест случая потери ответа следует включить в существующий сценарий восстановления. Временные диагностические прогоны проверяющего в изменения пакета не входят.",
+    "missed_case": "HX078-RV-EDIT-ACK-LOSS"
+  },
+  "score_assessment": {
+    "schema_version": 1,
+    "task_id": "HX-BL-078",
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "head_sha": "5ffbca495fd841cef55eb16dafd2af7613fc63c5",
+    "integrated_tree_sha": "13888f4ee30fea27b1c55ba8bfecfb64819a7ddc",
+    "status": "insufficient_evidence_for_numeric_delta",
+    "delta": null,
+    "points_credited": 0,
+    "published": false,
+    "method": "Независимая проверка затронутых критериев F1.1 на точном интегрированном дереве. Уровень L2 в действующей оценке не имеет исходного балла.",
+    "criteria": [
+      {
+        "criterion_id": "S04-C03",
+        "grade_before": null,
+        "grade_after": null,
+        "points_before": null,
+        "points_after": null,
+        "delta": null,
+        "observed_contribution": "Разделение мастера и двух гостей, доступная проекция и ход подтверждены по сценарию Classic. Для численной оценки отсутствует установленный исходный балл L2 и проверка целевой площадки.",
+        "status": "insufficient_evidence",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json"
+      },
+      {
+        "criterion_id": "S02-C05",
+        "grade_before": null,
+        "grade_after": null,
+        "points_before": null,
+        "points_after": null,
+        "delta": null,
+        "observed_contribution": "Кэш и JSON штатно восстанавливают ту же комнату. Потеря ответа после принятой правки воспроизводимо препятствует восстановлению мастера.",
+        "status": "blocked_by_review_finding",
+        "evidence_ref": "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json"
+      }
+    ],
+    "recorded_at": "2026-12-01T08:04:40.456Z",
+    "evidence_refs": [
+      "agent-work/evidence/HX-BL-078/review-inline-minimum-5ffbca4/verification.json",
+      "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+      "agent-work/score/current-score.json",
+      "agent-work/research/experiments/score-model-1.3/rc8-levels/README.md"
+    ]
+  },
+  "forecast": {
+    "remaining_runs": [
+      2,
+      4
+    ],
+    "confidence": "low",
+    "includes": "Узкое исправление, повторная приёмка и проход на целевой площадке при доступном размещении.",
+    "excludes_owner_wait": true
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T07:58:44.341Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T08:04:40.456Z",
+      "is_enabled": true,
+      "status": "checked",
+      "method": "automations.peek"
+    },
+    "recovery_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-01T08:04:40.456Z"
+}

@@ -1,0 +1,68 @@
+{
+  "task_id": "HX-BL-085",
+  "pr": 545,
+  "head_sha": "4f68cdf7f932c5553698b18a5ebc6faf9d40fd65",
+  "head_tree_sha": "2d8926099cbe5c4a51e33c85e77e484ed065445b",
+  "base_sha": "34cd13ba8a651a3b34f8a0ecd9217f3ae384db8d",
+  "verification": "independent reviewer with isolated checkout",
+  "status": "changes_requested",
+  "scoped_acceptance": [
+    "HX085-REV01",
+    "HX085-REV02",
+    "HX085-REV03"
+  ],
+  "findings": [
+    {
+      "id": "HX085-REV04",
+      "severity": "P2",
+      "status": "open",
+      "file": "scripts/vtt-preview/hero-player-ui.mjs",
+      "line": 191,
+      "summary": "После ответа 409 на сохранение из старой формы задержанный GET восстановления может очистить уже принятый новый персональный доступ и его кэш.",
+      "steps": [
+        "Отправить сохранение карточки с прежним персональным доступом и получить 409.",
+        "Задержать GET, который следует за отказом.",
+        "В той же вкладке применить новый персональный доступ и дождаться карточек.",
+        "Вернуть ответ unauthorized старого GET. Проекция ошибочно удаляет новый доступ."
+      ],
+      "expected": "Устаревший ответ GET игнорируется по форме поколения и токену. Действующий новый доступ и его кеш сохраняются."
+    }
+  ],
+  "check_run": 47818260387,
+  "jobs": [
+    {
+      "name": "world-random",
+      "conclusion": "success"
+    },
+    {
+      "name": "browser",
+      "conclusion": "success"
+    },
+    {
+      "name": "check",
+      "conclusion": "success"
+    },
+    {
+      "name": "engraved-map-comparison",
+      "conclusion": "skipped"
+    }
+  ],
+  "browser": {
+    "command": "CHROMIUM_EXECUTABLE_PATH=/tmp/chromium npm run test:browser:vtt-production",
+    "status": "pass",
+    "cases": 41,
+    "result_sha256": "21dcb5450a64271bb5a1ac7844b45fb3f4f5dd3fb053f5a32239cbe2f3d0de38"
+  },
+  "unit": {
+    "status": "pass",
+    "tests": 28
+  },
+  "additional": {
+    "case": "controlled DOM and fetch against actual client module",
+    "status": "reproduced HX085-REV04",
+    "browser_fixture_timeout": true,
+    "same_token_keeps_draft": true,
+    "stale_periodic_get_ignored": true,
+    "old_url_keeps_replacement_access": true
+  }
+}

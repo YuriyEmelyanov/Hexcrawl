@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-11-06-developer-HX-BL-023-E8-N-SEA",
+  "role": "developer",
+  "task_id": "HX-BL-023",
+  "stage_id": "E8-N-SEA",
+  "status": "review_ready_registry_sync_blocked",
+  "head_sha": "856fe0946d6050808fadfa040277db8c3ffc5aea",
+  "tree_sha": "9c8585ad4c5aafdec38d242a67ffc54fe7f4402c",
+  "base_sha": "7547a67bbcfb621f1e7c7189518583842ccb055a",
+  "pr": 492,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/492",
+  "spec_ref": "agent-work/specs/HX-BL-023-E8-N-SEA.md",
+  "spec_version": "SEA-1.0",
+  "checks": {
+    "source": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/42246627033",
+    "check": "success",
+    "browser": "success",
+    "world_random": "success",
+    "local_Node": {
+      "executed": 353,
+      "passed": 353,
+      "skipped": 0
+    },
+    "local_browser": {
+      "executed": 8,
+      "passed": 8,
+      "skipped": 0
+    },
+    "local_RNG": "success"
+  },
+  "test_change_summary": {
+    "base_sha": "7547a67bbcfb621f1e7c7189518583842ccb055a",
+    "head_sha": "856fe0946d6050808fadfa040277db8c3ffc5aea",
+    "suite": "Node",
+    "added": 8,
+    "removed": 0,
+    "modified": 9,
+    "scenario_risk": "Persisted Sea components/identity, split heirs before merge, explicit named losses, v9 compatibility and exact history",
+    "reuse_or_new_reason": "Extended existing water,App transaction,import and name suites; no new runner;9 old cases updated for v9 version/fixture coherence",
+    "count_source": "Exact PR492 base/head AST test-call comparison plus parameter expansion; Node runner345→353",
+    "browser": {
+      "suite": "test:browser",
+      "added": 0,
+      "removed": 0,
+      "modified": 1,
+      "unit": "existing save-history smoke workflow",
+      "scenarios": "Sea name family and Classic/Mythic split+merge",
+      "executed": 8,
+      "passed": 8,
+      "skipped": 0
+    },
+    "RNG": {
+      "added": 0,
+      "removed": 0,
+      "modified": 0
+    },
+    "temporary_diagnostics_counted_as_permanent": false
+  },
+  "ui_shown_in_chat": true,
+  "independent_review": "pending",
+  "score_assessment": "pending independent model1.2 assessment; no award",
+  "release_approved": false,
+  "published": false,
+  "main_changed": false,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-11-06T08:24:15Z",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "recovery_performed": false,
+    "errors": [
+      "Previous interrupted attempt has no recorded end peek; no disabled state or cause inferred."
+    ],
+    "continuation_checks": [
+      {
+        "checked_at": "2026-11-06T15:49:59Z",
+        "status": "checked",
+        "is_enabled": true
+      }
+    ],
+    "interrupted_attempt_end": {
+      "status": "unchecked",
+      "is_enabled": null,
+      "reason": "Previous attempt interrupted before end check/result persistence; exact expired-approval action/reason was not exposed."
+    },
+    "end": {
+      "checked_at": "2026-11-06T16:17:06Z",
+      "status": "checked",
+      "is_enabled": true
+    },
+    "limitation": "Point-in-time observations only; no guarantee against later service state changes."
+  },
+  "operational_persistence": {
+    "full_backlog": "blocked_auto_review",
+    "full_evidence_package": "blocked_auto_review",
+    "latest": "not_updated_after_auto_review_block; small existing development handoff now routes reviewer",
+    "reason": "Automatic approval review rejected full public backlog and large logs/fixtures/evidence payloads; no further full-payload retry or indirect rewrite.",
+    "next_step": "Reviewer may use already public PR/CI/spec; full registry/evidence synchronization needs explicit owner authorization accepted by approval review."
+  },
+  "next_role": "reviewer",
+  "next_step": "Независимая проверка856fe09 по SEA-1.0/AC01–AC10 и score_assessment1.2; публикация только после отдельного разрешения.",
+  "completed_at": "2026-11-06T16:17:06Z"
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-079",
+  "pr": 546,
+  "source_prs": [
+    540,
+    546
+  ],
+  "head_sha": "882950b8a8e02f32243f3cf2ae34a0c1f258ee74",
+  "head_tree_sha": "9c7f8f3f7fe03452162c16de0350a45c81db77b1",
+  "base_sha": "e768a7fc4e086f9bb3a21ec4c6fce57cc8145c92",
+  "pr540_sha": "bd37ceaf9cedd654bc64271453302a38d32e375a",
+  "previous_version": 57,
+  "version": 58,
+  "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_7b84c9cf06688191a86debef358feefc",
+  "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+  "deployment_id": "appgdep_6b194db714f08191a36aa3d018f0da0f",
+  "deployment_status": "succeeded",
+  "site_source_sha": "e02253f7e86da3cdf08f8ae4ec24f447f58a3650",
+  "archive_hash": "sha256:9b54abcda4da9243f7668d8771afecfb78045719e0de9534ea274789365985ad",
+  "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "deployed_at": "2026-12-09T12:46:59.741814+00:00",
+  "access": "owner_only",
+  "status": "awaiting_acceptance",
+  "acceptance_scope": "Иконки вкладок рядом со сворачиванием, броски внутри реплик, лоток кубов из любой вкладки, адресация бросков мастера и игроков",
+  "owner_quote": "Вкладки должны быть на уровне, где сворачивалка панели. … Отдельное текстовое поле для кубов убери. … Бросок игрока гм — должны видеть этот игрок и гм.",
+  "release_authorized": false,
+  "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR546-v58/private-stand.json",
+  "handoff_ref": "agent-work/handoffs/20261209-HX079-PR546-v58-owner.json",
+  "role": "owner",
+  "stage": "scoped_private_acceptance",
+  "review": {
+    "evidence_ref": "agent-work/evidence/HX-BL-079/20261209-PR546-v58/private-stand.json",
+    "verdict": "pass_for_scoped_private_acceptance",
+    "sha": "882950b8a8e02f32243f3cf2ae34a0c1f258ee74"
+  },
+  "scenario": [
+    "Открыть v58. Сверить четыре вкладки в одной строке со сворачиванием у мастера и игрока.",
+    "Отправить из чата «Вот у вас 1d17 топоров». Сверить число от 1 до 17 внутри той же строки.",
+    "На вкладке «Гекскроул» открыть кубик рядом с вкладками. Собрать 2d20, выбрать высший или низший, изменить модификатор и бросить.",
+    "Проверить два режима у мастера и три у игрока. При броске «Мастеру и мне» автор и мастер видят одну совпадающую запись, другой игрок её не получает."
+  ],
+  "open_scope": "F1.4 AC05 — отправка после закрытия последней вкладки мастера"
+}

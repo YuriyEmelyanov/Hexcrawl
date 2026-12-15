@@ -1,0 +1,25 @@
+{
+  "task_id": "HX-BL-082",
+  "stage_id": "TIME-START-F1-integration",
+  "status": "verified_integration_checkpoint",
+  "head_sha": "b9fb400e9aa2a1c5e6bc61026d850966ed3aab7c",
+  "tree_sha": "40eedcb11306892f24d54632e57e1700f15eade8",
+  "main_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "dependency_pr": 533,
+  "dependency_sha": "ece29a0276bc31feae83d3d90c19776a2c4e500c",
+  "branch": "agent/hx082-calendar-f1-integration",
+  "checks": {
+    "source_diff_check": "passed",
+    "typecheck": "passed",
+    "production_build": "passed",
+    "node_placement_routes_backup_snapshot": 27,
+    "vtt_production_chromium": "passed",
+    "details": "computing gzip size...\ndist/index.html                                      1.35 kB │ gzip:   0.78 kB\ndist/assets/automaticOneMile.worker-B27VBrLB.js    228.76 kB\ndist/assets/index-77X3F8fh.css                      35.47 kB │ gzip:   7.56 kB\ndist/assets/automaticOneMileJob-DU_wTZdf.js          0.37 kB │ gzip:   0.26 kB\ndist/assets/mythMaterialData-CYKefgRu.js           279.70 kB │ gzip: 109.54 kB\ndist/assets/index-DDMYGRd1.js                    1,415.37 kB │ gzip: 442.53 kB\n\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n✓ built in 12.36s\n(node:5) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n{\"mode\":\"production-https\",\"editorOrigin\":true,\"separateMasterAndPlayerOrigins\":true,\"productionEntry\":true,\"confirmedMove\":true,\"roomRestart\":true,\"samePlayerLink\":true,\"authorisedProjectionAfterRestart\":true,\"publicBundleSecretFree\":true,\"isolatedRooms\":true,\"sameMapEditorRecovery\":true,\"linkedEditorTabsIsolated\":true,\"privateMasterFileReopened\":true,\"guestCameraOnWideAndNarrowScreens\":true,\"legacyPrivateImportUpgradesObjectSelection\":true,\"failedNewGameKeepsExistingRoom\":true,\"delayedNewGameKeepsImportedEditorIndependent\":true,\"delayedNewGameReservationReleased\":true,\"copiedTabPreservesPendingPrivateImport\":true,\"freshEditorFollowsExplicitImport\":true,\"explicitGameOutranksEarlierFailedRecovery\":true,\"firstExpiredReservationKeepsMapAcrossTabs\":true,\"lostEditReplyRestoresCommittedMap\":true,\"lostEditRequestKeepsConfirmedMap\":true,\"competingProposalSurvivesRejectedEdit\":true,\"secondEditorWaitsForActiveEdit\":true,\"staleEditorCannotOverwriteMap\":true,\"rejectedEditKeepsRoomAccessible\":true,\"lostRejectionUsesCompactRecovery\":true,\"pendingEditOfflineReadOnly\":true,\"olderSavePreservesLatestTurn\":true,\"restoreBothMasterPolicies\":true,\"restoreCancellationAndRevisionConflict\":true,\"sameSlotReplacementHasNewIdentity\":true,\"originalInvitationForTwoPlayers\":true,\"invalidSaveKeepsMap\":true,\"from\":\"0,1\",\"to\":\"0,0\"}\n✔ packing room memory preserves the exact snapshots and the retired-link index (63.605408ms)\n✔ small and already stored rooms stay readable and oversize rows are rejected (12.673113ms)\nℹ tests 27\nℹ suites 0\nℹ pass 27\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 577.625851\n"
+  },
+  "outcome": "Сохранён выделенный код ядра main, добавлен useLayoutEffect из PR533. Точка старта, перенос и проекция проходят интеграционные проверки.",
+  "known_limits": [
+    "Календарный экран и дата ещё не реализованы.",
+    "Пакет PR533 на приватном стенде остаётся исходным; публичная выкладка не выполнялась."
+  ],
+  "recorded_at": "2026-12-04T14:36:07Z"
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-089",
+  "role": "reviewer",
+  "stage": "repeat_independent_acceptance_roster_overload",
+  "run_id": "20261214T123224Z-reviewer-HX-BL-089",
+  "claim_ref": "agent-work/claims/20261214T123224Z-reviewer-HX-BL-089.json",
+  "branch": "feature/hx-bl-089-roster",
+  "head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+  "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "launch_started_at": "2026-12-14T11:59:17Z",
+  "acquired_at": "2026-12-14T12:32:24Z",
+  "heartbeat_at": "2026-12-14T12:32:24Z",
+  "generation": 4143,
+  "status": "completed",
+  "execution_running": false,
+  "programmer_slot": false,
+  "start_remaining_ms": 1613000,
+  "input_ref": "agent-work/handoffs/20261214T120013Z-programmer-HX-BL-089-reviewer.json",
+  "approvals_blob": "b8caac3354a49a12503d9d32f7f1983fcfa86326",
+  "pr": 556,
+  "merge_sha": "aede2ca6abb2007b09897fa88e866e476ab474d0",
+  "tree_sha": "5e6257162e9fe11f068dbc48c928a077891dc65d",
+  "check": {
+    "id": 49282512923,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49282512923"
+  },
+  "review_verdict": "accepted",
+  "reviewed_head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+  "independent_agent": "review_556_exact_restore",
+  "independent_acceptance": true,
+  "implementation_complete": true,
+  "required_acceptance_ids": [
+    "ROSTER-F1-01",
+    "ROSTER-F1-02",
+    "ROSTER-F1-03",
+    "ROSTER-F1-04",
+    "ROSTER-F1-05",
+    "ROSTER-F1-06",
+    "ROSTER-F1-07",
+    "ROSTER-F1-08"
+  ],
+  "spec_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.md",
+  "acceptance_ref": "agent-work/specs/HX-BL-089-ROSTER-F1.1.acceptance.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T123224Z-reviewer-HX-BL-089/review.md",
+  "dist_manifest_ref": "agent-work/evidence/HX-BL-089/20261214T123224Z-reviewer-HX-BL-089/dist.sha256",
+  "dist_manifest_sha256": "dc00520ac2788a7a5a84912bb88159472ed96669d3419d876f09aeab0e4bfd45",
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "candidate_head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+    "pr_number": 556,
+    "l1_before": 236.8245900781324,
+    "l1_after": 236.8245900781324,
+    "l1_delta": 0,
+    "l2_grade": null,
+    "assessed_increment": 0,
+    "assessment_status": "acceptance_confirmed_no_numeric_grade_change",
+    "criteria": [
+      {
+        "id": "S06-C04",
+        "level": "L2",
+        "status": "partial_progress_exact_roster",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "method": "Штатный и независимый проход выбора состава, распределения транспорта и безопасного восстановления по матрице F1.1. Остальной цикл вылазки проверяется отдельными задачами."
+      },
+      {
+        "id": "S04-C04",
+        "level": "L2",
+        "status": "partial_exact_roster_roundtrip",
+        "before": {
+          "grade": null,
+          "points": null
+        },
+        "after": {
+          "grade": null,
+          "points": null
+        },
+        "delta": null,
+        "method": "Независимая точная выгрузка и чистый повторный импорт состава, состояний и прав. Корпус всех типов экспорта не переоценивался."
+      }
+    ],
+    "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T123224Z-reviewer-HX-BL-089/review.md"
+  },
+  "private_stand_walkthrough": [
+    "Открыть Crows на общем приватном стенде и перейти к «Перемещение → Состав» (ПК 1363×936 или телефон 390×844).",
+    "В игре с двумя игроками проверить последнее свободное место и сохранение принятого назначения после отказа.",
+    "Для совместимого сохранения проверить, что виден перегруз, новый управляющий и увеличение K отклоняются, а после разгрузки управляющий назначается без высадки пассажира."
+  ],
+  "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "release_authorized": false,
+  "completed_at": "2026-12-14T12:41:28Z",
+  "result_ref": "agent-work/results/20261214T123224Z-reviewer-HX-BL-089.json",
+  "handoff_ref": "agent-work/handoffs/20261214T123224Z-reviewer-HX-BL-089-programmer.json",
+  "summary": "Независимая повторная приёмка F1.1 PR #556 на da1a503 завершена с вердиктом ACCEPTED. Все 8 критериев проверены браузерными и модельными сценариями, три прежних блокера сняты. Точная сборка и сценарий переданы в очередь приватного стенда.",
+  "next_role": "programmer",
+  "next_step": "Сверить актуальный main 855be024 и свободный общий приватный стенд. Собрать и выложить независимо принятую точную сборку PR #556 da1a503/5e625716 для личной приёмки. При изменении main пересобрать и перепроверить новый пакет. Затем передать владельцу версию стенда, SHA и сценарий. Слияние и публичный выпуск требуют отдельного разрешения."
+}

@@ -1,0 +1,79 @@
+{
+  "task_id": "HX-BL-070",
+  "run_id": "20261203T190148Z-reviewer-HX070-7afc86e",
+  "role": "reviewer",
+  "claim_ref": "agent-work/claims/20261203T190148Z-reviewer-HX070-7afc86e.json",
+  "head_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "branch": "agent/hx070-classic-region-core-f1",
+  "pr": 529,
+  "status": "changes_requested",
+  "verdict": "changes_requested",
+  "role_selection_reason": "Exact combined Check and source head confirmed; first ready review in approved queue.",
+  "completed_at": "2026-12-03T19:08:52Z",
+  "result_ref": "agent-work/results/20261203T190148Z-reviewer-HX070-7afc86e.json",
+  "handoff_ref": "agent-work/handoffs/20261203T190148Z-reviewer-HX070-7afc86e-fix.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/7afc86e/independent-acceptance.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T19:01:48Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T19:08:52Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "findings": [
+    "HX070-F1-R1",
+    "HX070-F1-R2",
+    "HX070-F1-R3"
+  ],
+  "validation": {
+    "browser_named_poi_and_history": "passed",
+    "node_targeted": {
+      "ran": 100,
+      "passed": 100
+    },
+    "independent_agent": {
+      "ran": 88,
+      "passed": 88
+    },
+    "github_check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47173455644"
+  },
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "criterion_id": "S02-C04",
+    "rule": "CORE-02",
+    "level": "L1",
+    "head_sha": "7afc86ec9a69e4bae6e5122927b45b12509c8cce",
+    "baseline_sha": "7ecf76c5c71724e1d810ba34480e4962c98b444e",
+    "weight": 25,
+    "normalized_max": 12.345679012345679,
+    "before": {
+      "rule_fraction": 0,
+      "criterion_fraction": 0.4,
+      "grade": "CORE-01 accepted only",
+      "points": 4.938271604938272
+    },
+    "after": {
+      "rule_fraction": 0,
+      "criterion_fraction": 0.4,
+      "grade": "CORE-01 accepted only",
+      "points": 4.938271604938272
+    },
+    "delta": 0,
+    "method": "CORE02-AC01–AC05 review on exact CI head; functional failures block the weighted CORE-02 row",
+    "limitations": "Preliminary review only. No release or score write. CORE-03 qualification remains separately gated on the corrected combined package.",
+    "evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/7afc86e/independent-acceptance.json"
+  },
+  "release_authorized": false,
+  "next_role": "programmer",
+  "next_step": "Исправить три замечания на PR №529: общий бросок категории размера на исходном RNG, проверка идентификаторов до возврата успеха и обязательная проверка занятого кандидата у прямой команды. Сверить оба входа и вернуть новый SHA на независимую приёмку.",
+  "no_writing_processes_running": true
+}

@@ -1,0 +1,46 @@
+{
+  "task_id": "HX-BL-068",
+  "role": "programmer",
+  "run_id": "20261204T142041Z-programmer-HX068-browser-recheck",
+  "claim_ref": "agent-work/claims/20261204T142041Z-programmer-HX068-browser-recheck.json",
+  "claim_generation": 2866,
+  "launch_started_at": "2026-12-04T14:05:10Z",
+  "started_at": "2026-12-04T14:20:41Z",
+  "completed_at": "2026-12-04T14:25:49Z",
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-04T14:20:40Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-04T14:25:48Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restored": false,
+    "errors": []
+  },
+  "status": "interface_checkpoint_verified",
+  "outcome": "Исправлено падение нового браузерного сценария, карточка водяного гекса показывает «Великое озеро» вместо сухопутного биома. Полная проверка генерации в Chromium прошла, обе ширины зафиксированы.",
+  "head_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
+  "pr": 532,
+  "artifact_refs": [
+    "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/desktop.jpg",
+    "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/mobile.jpg"
+  ],
+  "evidence_ref": "agent-work/evidence/HX-BL-068/20261204T142041Z-programmer-HX068-browser-recheck/verification.json",
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47353675615",
+  "next_step": "После полного Check c730ebf продолжить F3: связать пригодный берег с чашей, подтвердить отдельные приток и сток на реальной карте и перепроверить закрытый водосбор.",
+  "test_change_summary": {
+    "base_sha": "c86735986865f0f07a7f9947ad58690d665d7883",
+    "head_sha": "c730ebf55c60f08c25a7424d1d043f95fc9615ed",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "browser / generation.smoke",
+    "scenario": "Повторно использован сценарий Великого озера. Исправлено чтение подписи поля, добавлена проверка, что карточка показывает воду вместо леса.",
+    "source": "diff c867359..c730ebf"
+  }
+}

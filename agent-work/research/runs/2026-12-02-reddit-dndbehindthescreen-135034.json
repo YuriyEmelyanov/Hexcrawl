@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-dndbehindthescreen-135034",
+  "status": "checkpoint",
+  "stage": "r_dndbehindthescreen_november_archive",
+  "started_at": "2026-12-02T13:50:34.833Z",
+  "completed_at": "2026-12-02T13:51:22.391Z",
+  "objective": "Close r/DnDBehindTheScreen November 2026 as far as the source allows.",
+  "completion_condition": "Exhaust both streams or preserve exact continuation after screening available records.",
+  "last_successful_step": "Completed and screened all 93 available comments.",
+  "failed_operation": {
+    "tool": "Arctic Shift Reddit archive",
+    "action": "fetch posts",
+    "safe_locator": "r/DnDBehindTheScreen November 2026"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "archive_backend_timeout",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-post-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-comment-manifest.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-evidence.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dndbehindthescreen-135034-comparison.json"
+  ],
+  "outcome": {
+    "records_screened": 93,
+    "confirmed_independent_pairs_added": 0,
+    "registry_delta": 0,
+    "ranking_changed": false
+  },
+  "needs_owner_action": false,
+  "exact_continuation": "Retry posts at before=1796083200; meanwhile proceed to r/dndnext; keep r/DnD last.",
+  "claim_ref": "agent-work/claims/2026-12-02-reddit-dndbehindthescreen-135034.json"
+}

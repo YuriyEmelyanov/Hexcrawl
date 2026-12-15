@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-093314-worldbuilding-march-tail",
+  "stage": "reddit_worldbuilding_march_tail",
+  "launch_started_at": "2026-12-04T09:33:14.961586Z",
+  "started_at": "2026-12-04T09:52:43Z",
+  "recorded_at": "2026-12-04T10:03:20Z",
+  "status": "checkpoint_saved",
+  "base_sha": "729fd7a03037a08c6399e8ef1c8317e3b722bd95",
+  "last_successful_step": "The committed archive shard was checked with two directions and a screened registry pinned to the active source revision.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "confirm narrowed intervals in both directions",
+    "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-tail-coverage.json"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 12003 milliseconds",
+    "curl: (28) Connection timed out after 12002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Chosen UTC archive slice processed. Exact unmatched or unreachable intervals are preserved for continuation.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-tail-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-093314-worldbuilding-march-tail.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-tail-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "stats": {
+    "previous_records": 32482,
+    "distinct_ids_added": 13684,
+    "records": 46166,
+    "verified_seconds": 2408400,
+    "verified_seconds_added": 766800,
+    "windows_attempted": 240,
+    "windows_closed": 199,
+    "windows_partly_closed": 28,
+    "remaining_intervals": 150,
+    "newly_checked_stage_open_intervals": 54,
+    "text_unavailable_in_replay": 143,
+    "candidates": 70,
+    "unresolved_context_cases": 1,
+    "supplemental_duplicate_records": 0,
+    "new_ranked_pairs": 0
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-03",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1772323200,
+      "to_epoch_exclusive": 1772325000
+    },
+    "open_intervals": 150,
+    "untraversed_from_epoch": null,
+    "preferred_after_this_stage": "Prioritize the March exact archive gaps or move to the next eligible non-DnD cell when the archive repeats a failure."
+  },
+  "needs_owner_action": false
+}

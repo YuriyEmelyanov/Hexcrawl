@@ -1,0 +1,22 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "head_sha": "50b32cda93cc40b98baa5fc80c4a8eeef74ee869",
+  "app_head_sha": "a7e874d5b4a594f791d5bb0c35320768d8a503d3",
+  "base_sha": "bbceb57185d1bb64bc56b60a15cb742133e3defa",
+  "changed_files": [
+    "test/browser/save-history.smoke.mjs"
+  ],
+  "failure": {
+    "check_run_id": 47518620929,
+    "job_id": 145669785553,
+    "script": "test/browser/save-history.smoke.mjs",
+    "line": 403,
+    "assertion": "Expected Delete last region to be disabled after importing JSON."
+  },
+  "updated_contract": "Both last-region controls are active after opening a populated imported map, without a region selector.",
+  "local_smoke": "The exact changed assertions passed and the test reached the later regionless-map HX076 checks; the suite continues.",
+  "new_check_run_id": 47519638703,
+  "private_stand_v16_ref": "agent-work/evidence/HX-BL-068/20261205T121945Z-programmer-HX-BL-068/private-stand.json",
+  "production_release_authorized": false
+}

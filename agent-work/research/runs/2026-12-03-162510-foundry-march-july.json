@@ -1,0 +1,107 @@
+{
+  "run_id": "2026-12-03-162510-foundry-march-july",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — мартовские остатки и посты июня–июля",
+  "base_sha": "3970b7ad2ffa289fe772dcb80b9a24176f091421",
+  "completed_at": "2026-12-03T16:32:38Z",
+  "last_successful_step": "Checked date bounds, archive ID sets, thematic and registry matches and context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Confirm remaining UTC intervals bidirectionally",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "intervals": [
+      {
+        "community": "FoundryVTT",
+        "month_utc": "2026-06",
+        "kind": "posts",
+        "from_epoch": 1782086400,
+        "to_epoch_exclusive": 1782172800,
+        "asc": 13,
+        "desc": null,
+        "errors": {
+          "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+        },
+        "prior_archive_ids_not_reproduced": []
+      }
+    ]
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Exact archive remainder remains open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-foundry-march-july-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-foundry-march-july.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-162510-foundry-march-july-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-162510-foundry-march-july-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-162510-foundry-march-july-conditional-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-162510-foundry-march-july-conditional-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-03-162510-foundry-march-july-summary.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-162510-foundry-march-july-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-162510-foundry-march-july.json",
+  "cell_changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-03",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 496,
+      "new_ids": 0,
+      "open_epochs": []
+    },
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-06",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 444,
+      "new_ids": 444,
+      "open_epochs": [
+        {
+          "from_epoch": 1782086400,
+          "to_epoch_exclusive": 1782172800
+        }
+      ]
+    },
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-07",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "archive_ids_enumerated_some_text_unavailable",
+      "records": 524,
+      "new_ids": 524,
+      "open_epochs": []
+    }
+  ],
+  "rank": {
+    "annual_before": 216,
+    "annual_confirmed": 217,
+    "annual_conditional": 225,
+    "annual_delta": 1,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 307,
+    "rows_added": 1,
+    "tool_changes": [
+      [
+        "foundry-vtt",
+        "Foundry Virtual Tabletop",
+        3,
+        15,
+        20
+      ]
+    ]
+  },
+  "next": {
+    "subreddit": "onednd",
+    "selection": "January residual and August–October posts; r/Roll20 comment stages queued."
+  },
+  "needs_owner_action": false
+}

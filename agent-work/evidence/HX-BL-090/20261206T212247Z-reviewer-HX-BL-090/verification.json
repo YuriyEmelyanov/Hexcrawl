@@ -1,0 +1,35 @@
+{
+  "pr": 544,
+  "head_sha": "0fd5dfc8d392b8b5e0059dcce9f2681f2d408f89",
+  "tree_sha": "50cfc30ffe53acd5d1b8bc0ae4b2f51b6083268a",
+  "base_sha": "733cca9ef364e0839aa7660641071e55f89da44f",
+  "ci_run_id": 47701828169,
+  "checks": "All required CI and independent exact full production HTTPS passed, 46 focused Node tests passed, git diff --check clean.",
+  "verified_prior_repairs": "Date-only and off require explicit clock initialization; previously computed time can be shown; 1e1 shows field validation, 10 saves.",
+  "verdict": "changes_required",
+  "findings": [
+    {
+      "id": "TIME-AC01-calendar-day-input-drift",
+      "criteria": [
+        "TIME-R02",
+        "TIME-AC01"
+      ],
+      "title": "После шага месяца поле дня показывает прежнее значение, а сохраняется другое",
+      "actual": "На 15.01.0327 ввести 31 в поле дня и поднять месяц. Поле всё ещё показывает 31, колесо показывает 28, сохранение записывает 28.02.0327.",
+      "expected": "Поля, значения которых корректирует шаг колеса, показывают ту же дату, которая будет сохранена. Неподдерживаемый ввод требует исправления поля.",
+      "file": "src/VttCalendarWidget.tsx",
+      "recheck": [
+        "31 января в феврале обычного и високосного годов",
+        "Переход дня через месяц при отредактированном месяце",
+        "Неверные минуты блокируют сохранение и исправляются обычным вводом"
+      ]
+    }
+  ],
+  "private_stand": {
+    "version": 37,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "scope": "custom",
+    "scheduled_execution_bindings": 0,
+    "checked_at": "2026-12-06T21:23:28Z"
+  }
+}

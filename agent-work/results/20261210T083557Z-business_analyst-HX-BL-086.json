@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-086",
+  "role": "business_analyst",
+  "stage": "finalize_specification",
+  "run_id": "20261210T083557Z-business_analyst-HX-BL-086",
+  "claim_ref": "agent-work/claims/20261210T083557Z-business_analyst-HX-BL-086.json",
+  "status": "completed_handoff_to_programmer",
+  "analysis_base_sha": "5d4714f6ad61335d6affea6e8e2646f1ac43809f",
+  "product_sha": "6c435bfa8c304aaac8ba57476fe3b99f0f5dd2c4",
+  "final_spec_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.md",
+  "spec_version": "F1.0",
+  "acceptance_ref": "agent-work/specs/HX-BL-086-reference-tables-F1.0.acceptance.json",
+  "interview_ref": "agent-work/interviews/HX-BL-086/REF-TABLES/round-002.json",
+  "owner_decisions_ref": "agent-work/interviews/HX-BL-086/REF-TABLES/decisions.json",
+  "ui_preview_ref": "agent-work/evidence/HX-BL-086/F1.0/reference-tables-preview.png",
+  "ui_review": "Сверен действующий черновой макет и подготовлен уточнённый статический вид ПК и 390 px.",
+  "resolved_question_ids": [
+    "REF-Q01",
+    "REF-Q02",
+    "REF-Q03",
+    "REF-Q04",
+    "REF-Q05",
+    "REF-Q06",
+    "REF-Q07",
+    "REF-Q08"
+  ],
+  "open_question_ids": [],
+  "summary": "Утверждённые REF-Q01–Q08 сведены в F1.0. Добавлены перенос связанных карточек, разрешение ссылок, проверка весов и совместимость копий. Сверен и обновлён макет.",
+  "acceptance_executed_on_implementation": false,
+  "ready_for_development": true,
+  "next_role": "programmer",
+  "next_step": "Реализовать HX-BL-086 по F1.0 отдельным PR от актуального main. Выполнить REF-AC01–AC15 и передать точный SHA независимому проверяющему.",
+  "next_handoff_ref": "agent-work/handoffs/20261210T083557Z-business_analyst-HX-BL-086-programmer.json",
+  "owner_pause": true,
+  "release_authorized": false,
+  "completed_at": "2026-12-10T08:41:21.311Z",
+  "routine_design_decisions": [
+    "Положительные конечные веса с поддержкой дробных значений.",
+    "Ссылки на таблицы разрешаются по ID или по полному имени после Unicode-нормализации и снятия внешних пробелов.",
+    "Коллизия переносимых имён оставляет ссылку для ручной привязки без подмены объектов."
+  ]
+}

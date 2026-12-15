@@ -1,0 +1,71 @@
+{
+  "task_id": "HX-BL-078",
+  "stage": "VTT-TERRAIN F1",
+  "pull_request": 527,
+  "base_sha": "686f8227a4ecb8b1504f0d5869471daddd0d3725",
+  "head_sha": "a74ae2225b2cc7f4fe36eddd46d8f4e0be5c86e2",
+  "tree_sha": "951c9c935614c62ce38e24a7137510ed9cafb2b7",
+  "verdict": "changes_required",
+  "blocking_finding": {
+    "criteria": [
+      "T-R05",
+      "T-AC05"
+    ],
+    "scenario": "Open seed 42 at (1,-3) in the published base build and keep the same SQLite room and invitation when switching to head. At unchanged camera, (2,-5) disappears correctly in Now. Switch to Now and Earlier. The payload lists (2,-5) in rememberedKeys, but both guests and the master player-view draw it at full brightness.",
+    "surfaces": [
+      "guest Chromium 420px",
+      "guest Chromium 910px",
+      "editor master player-view"
+    ],
+    "observed": "opacity 1, fill-opacity 1, filter none, parent opacity 1, parent filter none, no fog overlay",
+    "root_cause": "room-model.mjs:292–293 emits rememberedKeys. The shared renderer vttMapArtwork.ts:1–10,65–98 neither declares nor consumes it and draws each terrain group identically. The existing seen fog at opacity .24 is applied only to the master map by ui.mjs:386–405 and style.css:7–9; the editor master player-view invokes the shared renderer at App.tsx:509–521.",
+    "scope": "Inherited unchanged from the base renderer. Terrain F1 requires the previously observed terrain to come back with dimming.",
+    "repair_boundary": "Render remembered terrain with a shared dimming treatment in the existing renderer while keeping other artwork independent. Extend an existing browser scenario to assert the remembered terrain appearance on both guests and master player-view.",
+    "evidence_directory": "/tmp/hx527-independent-browser-evidence",
+    "style_observations": "/tmp/hx527-independent-browser-evidence/remembered-appearance.json"
+  },
+  "independent_verification": {
+    "source": "GitHub PR and SHA compare, all three changed Git blob hashes, reconstructed complete 531-entry head tree",
+    "node": "24.22.3",
+    "focused_tests": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    },
+    "independent_geometry_comparisons": 3282,
+    "accepted_behavior": [
+      "Target radius, equal and higher obstacles, sparse space, both boundary sides, own and adjacent cells",
+      "Two-guest and master player-view current projection equivalence; unchanged camera during room upgrade",
+      "Proposal/cancellation do not disclose; confirmed steps and round-trip memory",
+      "Unseen terrain edit/deletion retain the snapshot, observation replaces or removes it, and clearing a ridge updates without movement",
+      "Manual hex visibility and independent road/river/point visibility, closed point fields, old room and private backup restoration",
+      "Chromium controls for Classic with rotated map, Mythic, Crows and Knave"
+    ],
+    "permanent_tests": {
+      "added": 2,
+      "modified": 0,
+      "removed": 0,
+      "red_on_base": 2
+    },
+    "browser_script": "/tmp/hx527-independent-browser.mjs",
+    "browser_log": "/tmp/hx527-independent-browser.log",
+    "model_script": "/tmp/hx527-independent-model.mjs",
+    "environment": "Locally compiled Sites Worker on loopback HTTPS with SQLite and Chromium. No GitHub or production writes."
+  },
+  "score": {
+    "model": "1.3-rc8",
+    "S04-C03": {
+      "level": "L2",
+      "grade": null,
+      "points": null,
+      "numeric_delta": null
+    },
+    "S02-C05": {
+      "level": "L1",
+      "accepted_weight": "75/75",
+      "points": 7.407407407407407,
+      "delta": 0
+    },
+    "L3": "out of scope"
+  }
+}

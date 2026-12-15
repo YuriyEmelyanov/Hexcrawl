@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-reddit-dnd-gap18-020035",
+  "subreddit": "DnD",
+  "generated_at": "2026-12-03T02:01:50.117Z",
+  "window": {
+    "start_inclusive": "2026-11-18T23:09:28Z",
+    "end_exclusive": "2026-11-19T00:00:00Z",
+    "resume_after_epoch": 1795043367
+  },
+  "attempts": [
+    {
+      "direction": "forward",
+      "after": 1795043367,
+      "limit": 10,
+      "sort": "asc",
+      "result": "error",
+      "observed_error": "Timeout. Maybe slow down a bit"
+    },
+    {
+      "direction": "forward",
+      "after": 1795043367,
+      "limit": 5,
+      "sort": "asc",
+      "result": "error",
+      "observed_error": "Timeout. Maybe slow down a bit"
+    },
+    {
+      "direction": "reverse",
+      "before": 1795046400,
+      "limit": 5,
+      "sort": "desc",
+      "result": "success",
+      "rows": 5,
+      "first_created_utc": 1795046399,
+      "last_created_utc": 1795046282,
+      "ids": [
+        "19sug48bmnsn5",
+        "19sug47xfzjya",
+        "19sug32hv464i",
+        "19sug2jra1mpx",
+        "19sug13thap4x"
+      ]
+    }
+  ],
+  "status": "blocked_before_forward_first_page",
+  "cause_status": "unknown",
+  "saved_progress": "Reverse boundary contacted; forward cursor produced no rows, so the exact window remains open and the checkpoint cursor is unchanged.",
+  "exact_continuation": "Retry forward after=1795043367 with limit=5 after cooldown, then paginate to 1795046400 and reconcile with the saved reverse boundary.",
+  "needs_owner_action": false
+}

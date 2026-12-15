@@ -1,0 +1,27 @@
+ERROR AC15 classic hide before locator.waitFor: Timeout 16000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vtt-object="river:1:0,28_24d249,14"][data-vtt-object-visibility="hidden"]').first()[22m
+
+    at hideBridgeRiver (/tmp/hx091-independent-r4-evidence/visibility-ui.mjs:228:102)
+    at async file:///tmp/hx091-independent-r4-evidence/visibility-ui.mjs:251:22
+    at async run (/tmp/hx091-independent-r4-evidence/visibility-ui.mjs:205:9)
+    at async file:///tmp/hx091-independent-r4-evidence/visibility-ui.mjs:241:3 {
+  log: [
+    `  - waiting for locator('[data-vtt-object="river:1:0,28_24d249,14"][data-vtt-object-visibility="hidden"]').first()`
+  ],
+  name: 'TimeoutError'
+}
+{"mode":"classic","hideBefore":false,"turn":"882f9b59-4349-4e61-8c81-84129fd96b55","masterCrossing":"bridge","historyCrossing":"bridge","freshAfterExpiry":false}
+PASS AC15 classic hide after
+{"mode":"crows","hideBefore":true,"turn":"12ba8d41-e788-48d4-8d0d-6c1452266227","masterCrossing":"bridge","historyCrossing":null,"freshAfterExpiry":false}
+PASS AC15 crows hide before
+ERROR AC15 crows hide after locator.click: Timeout 16000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-vtt-confirm]:enabled')[22m
+
+    at /tmp/hx091-independent-r4-evidence/visibility-ui.mjs:254:29
+    at async run (/tmp/hx091-independent-r4-evidence/visibility-ui.mjs:205:9)
+    at async file:///tmp/hx091-independent-r4-evidence/visibility-ui.mjs:241:3 {
+  log: [ "  - waiting for locator('[data-vtt-confirm]:enabled')" ],
+  name: 'TimeoutError'
+}

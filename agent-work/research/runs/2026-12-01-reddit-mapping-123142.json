@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-01-reddit-mapping-123142",
+  "status": "completed_three_rolling_communities",
+  "stage": "november_archive_rollover",
+  "base_sha": "4570fc279fa66bd5f788eedb245a603cafd09ef7",
+  "started_at": "2026-12-01T12:31:42.962Z",
+  "finished_at": "2026-12-01T12:40:19.628Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-01-reddit-mapping-123142-started.json",
+  "period_utc": {
+    "start": "2025-12-01",
+    "end_inclusive": "2026-11-30",
+    "start_inclusive_utc": "2025-12-01T00:00:00Z",
+    "end_exclusive_utc": "2026-12-01T00:00:00Z"
+  },
+  "scope_choice": "Выбраны три ближайших сообщества №9–11 с завершёнными историческими окнами и доступным архивом ноября. Формализация L1 остаётся следующим направлением по приоритету владельца.",
+  "completion_condition": "Сверить архивные окна всех трёх сообществ, материализовать независимо подтверждённые пары в порядке очереди и проверить пересчёт.",
+  "last_successful_step": "Охват и свидетельства трёх годовых корпусов сохранены последовательно. Даты UTC и дедупликация по автору и инструменту проверены.",
+  "communities": [
+    {
+      "subreddit": "dungeondraft",
+      "priority": 9,
+      "annual_archive_complete": true,
+      "annual_local": 8,
+      "november_local": 3,
+      "annual_delta": 6,
+      "november_delta": 3,
+      "annual_total": 302,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        35
+      ],
+      "posts": 144,
+      "comments": 268,
+      "archive_counter": {
+        "posts": {
+          "status": "200",
+          "data": [
+            {
+              "date": 1793491200,
+              "value": 144
+            }
+          ],
+          "listing_minus_counter": 0
+        },
+        "comments": {
+          "status": "200",
+          "data": [
+            {
+              "date": 1793491200,
+              "value": 246
+            }
+          ],
+          "listing_minus_counter": 22
+        }
+      },
+      "records": 24,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeondraft-123142-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeondraft-123142-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeondraft-123142-comparison.json",
+      "commit_sha": "7aa1367b4fb3e44a396b04ac672991ff85bd521f"
+    },
+    {
+      "subreddit": "wonderdraft",
+      "priority": 10,
+      "annual_archive_complete": true,
+      "annual_local": 4,
+      "november_local": 0,
+      "annual_delta": 1,
+      "november_delta": 0,
+      "annual_total": 303,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        35
+      ],
+      "posts": 59,
+      "comments": 282,
+      "archive_counter": {
+        "posts": {
+          "status": "200",
+          "data": [
+            {
+              "date": 1793491200,
+              "value": 59
+            }
+          ],
+          "listing_minus_counter": 0
+        },
+        "comments": {
+          "status": "200",
+          "data": [
+            {
+              "date": 1793491200,
+              "value": 272
+            }
+          ],
+          "listing_minus_counter": 10
+        }
+      },
+      "records": 28,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wonderdraft-123142-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wonderdraft-123142-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-wonderdraft-123142-comparison.json",
+      "commit_sha": "a8b4c895b1ec52970c2ed1607a0d01e2f007f266"
+    },
+    {
+      "subreddit": "FantasyMapGenerator",
+      "priority": 11,
+      "annual_archive_complete": true,
+      "annual_local": 4,
+      "november_local": 0,
+      "annual_delta": 4,
+      "november_delta": 0,
+      "annual_total": 307,
+      "november_total": 17,
+      "owner": [
+        2,
+        25,
+        36
+      ],
+      "posts": 44,
+      "comments": 252,
+      "archive_counter": {
+        "posts": {
+          "status": "200",
+          "data": [
+            {
+              "date": 1793491200,
+              "value": 44
+            }
+          ],
+          "listing_minus_counter": 0
+        },
+        "comments": {
+          "status": "200",
+          "data": [
+            {
+              "date": 1793491200,
+              "value": 235
+            }
+          ],
+          "listing_minus_counter": 17
+        }
+      },
+      "records": 12,
+      "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymapgenerator-123142-coverage.json",
+      "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymapgenerator-123142-evidence.json",
+      "comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-fantasymapgenerator-123142-comparison.json",
+      "commit_sha": "33627c602486d3fbed35bd490bc206191ee2cc9c"
+    }
+  ],
+  "summary": {
+    "annual_before": 296,
+    "annual_after": 307,
+    "annual_delta": 11,
+    "november_after": 17,
+    "november_delta": 3,
+    "owner_product": {
+      "authors": 2,
+      "rank_min": 25,
+      "rank_max": 36
+    },
+    "november_posts": 247,
+    "november_comments": 802,
+    "registry_total": 292,
+    "registry_delta": 0
+  },
+  "limits": [
+    "Охват относится к доступному архиву. В ноябре постраничная выгрузка дала на 22, 10 и 17 комментариев больше агрегации Arctic Shift соответственно. В подсчёт охвата вошли фактически просмотренные уникальные ID.",
+    "Декабрь–октябрь переиспользован по прежним доказательствам и манифестам. Неясные случаи и кейсы создателей отражены в свидетельствах."
+  ],
+  "saved": {
+    "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "annual_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison.csv",
+    "monthly_comparison_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/comparison-monthly.csv",
+    "subreddit_counts_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/subreddit-pairs.csv",
+    "baseline_ref": "agent-work/research/reddit-map-tools/hex-only/evidence.csv",
+    "registry_ref": "agent-work/research/competitors/registry.json"
+  },
+  "next": {
+    "queue": 12,
+    "subreddit": "Mausritter",
+    "procedure": "Продолжить с r/Mausritter (№12). Переиспользовать годовые материалы декабря–октября и закрыть ноябрьские окна. Затем взять следующие сообщества по контрольной точке.",
+    "first_open_month": "2026-11",
+    "first_open_window": {
+      "start_inclusive": "2026-11-01T00:00:00Z",
+      "end_exclusive": "2026-12-01T00:00:00Z",
+      "resume_overlap_ids": []
+    }
+  },
+  "needs_owner_action": false,
+  "automation_checks": {
+    "start": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "03dfb9f8-28cc-8331-b607-44911d54bb07",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T12:30:00Z",
+          "started_at": "2026-12-01T12:30:49.884444Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T12:31:32.040Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "64d7b1cb-a164-8323-894d-69202968d718",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T12:00:00Z",
+          "started_at": "2026-12-01T11:59:31.760793Z",
+          "completed_at": "2026-12-01T12:29:07.085853Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0e9a99-0c68-83eb-8142-fe44ccd3fc25"
+          }
+        },
+        "at": "2026-12-01T12:31:31.797Z"
+      }
+    ],
+    "end": [
+      {
+        "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261129T223000\nRRULE:FREQ=HOURLY;BYMINUTE=30;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "03dfb9f8-28cc-8331-b607-44911d54bb07",
+          "recorded_status": "in_progress",
+          "scheduled_for": "2026-12-01T12:30:00Z",
+          "started_at": "2026-12-01T12:30:49.884444Z",
+          "completed_at": null,
+          "chat_ref": null
+        },
+        "at": "2026-12-01T12:40:19.628Z"
+      },
+      {
+        "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+        "enabled": true,
+        "schedule": "BEGIN:VEVENT\nDTSTART;TZID=Europe/Moscow:20261127T180000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
+        "run": {
+          "id": "64d7b1cb-a164-8323-894d-69202968d718",
+          "recorded_status": "completed",
+          "scheduled_for": "2026-12-01T12:00:00Z",
+          "started_at": "2026-12-01T11:59:31.760793Z",
+          "completed_at": "2026-12-01T12:29:07.085853Z",
+          "chat_ref": {
+            "type": "chatgpt",
+            "id": "6b0e9a99-0c68-83eb-8142-fe44ccd3fc25"
+          }
+        },
+        "at": "2026-12-01T12:40:19.513Z"
+      }
+    ]
+  }
+}

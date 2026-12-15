@@ -1,0 +1,70 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-04-103135-worldbuilding-april-tail",
+  "stage": "reddit_worldbuilding_april_comments_apr15_apr30",
+  "launch_started_at": "2026-12-04T10:31:35.363935Z",
+  "started_at": "2026-12-04T11:01:12.579Z",
+  "recorded_at": "2026-12-04T11:18:52.511Z",
+  "base_sha": "cb1f4982c21680282a5353969528f11b19f757b2",
+  "last_successful_step": "Bounded April archive enumeration and context decisions from the canonical registry.",
+  "failed_operation": {
+    "tool": "Arctic Shift public API",
+    "action": "ascending/descending archive searches",
+    "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received",
+    "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received",
+    "curl: (28) Connection timed out after 12002 milliseconds",
+    "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Limited date interval completed. Source gaps and remaining UTC date range are preserved.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-id-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-103135-worldbuilding-april-tail.json"
+  ],
+  "stats": {
+    "previous_records": 21098,
+    "distinct_ids_added": 24255,
+    "records": 45353,
+    "verified_seconds": 2107800,
+    "verified_seconds_added": 1117800,
+    "verified_records_added": 18785,
+    "windows_attempted": 384,
+    "windows_expected": 384,
+    "verified_windows": 427,
+    "unattempted": 0,
+    "remaining_intervals": 269,
+    "remaining_unverified_seconds": 484200,
+    "text_unavailable_in_replay": 202,
+    "candidates": 135,
+    "unresolved_context_cases": 2,
+    "rank_events": 0,
+    "new_ranked_pairs": 0
+  },
+  "rank_update_ref": null,
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-04",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1775005200,
+      "to_epoch_exclusive": 1775007000
+    },
+    "open_intervals": 269,
+    "untraversed_from_epoch": null,
+    "preferred_after_this_stage": "Continue available r/worldbuilding May comments 1–7 May UTC from 1777593600. Retry April exact gaps individually after a source change or when those intervals respond; do not repeat confirmed windows.",
+    "next_available_cell": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-05",
+      "kind": "comments",
+      "from_inclusive_epoch": 1777593600,
+      "to_exclusive_epoch": 1778198400
+    }
+  },
+  "needs_owner_action": false
+}

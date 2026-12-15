@@ -1,0 +1,46 @@
+{
+  "task_id": "HX-BL-079",
+  "baseline_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "fixture": "test/fixtures/classic-six-regions-seed42.json",
+  "calls": [
+    "candidateRoom",
+    "confirmedMasterBackup",
+    "nextRoom",
+    "applyMasterBackup",
+    "roomView"
+  ],
+  "route": {
+    "from": [
+      0,
+      0
+    ],
+    "through": [
+      1,
+      0
+    ],
+    "to": [
+      2,
+      0
+    ],
+    "directions": [
+      "east",
+      "east"
+    ]
+  },
+  "revisions": {
+    "first_before": 0,
+    "first_commit": 2,
+    "restore_commit": 3,
+    "second_commit": 5
+  },
+  "same_room_id": true,
+  "same_invitation": true,
+  "restored_position": [
+    0,
+    0
+  ],
+  "restoration_exposes_confirmed_travel": false,
+  "stale_confirm_refused": true,
+  "verified_contract": "Two different successfully confirmed moves on the same path and the same room around a restoration are different actions. Restoration itself is not a motion action.",
+  "limitation": "Published model tested. Chat projection and buffer require a supported temporary room transport."
+}

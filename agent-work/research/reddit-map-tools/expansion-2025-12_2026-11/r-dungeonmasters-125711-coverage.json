@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-dungeonmasters-125711",
+  "status": "checkpoint_archive_partial_timeout",
+  "subreddit": "DungeonMasters",
+  "period_utc": {
+    "start_inclusive": "2026-11-01T00:00:00Z",
+    "end_exclusive": "2026-12-01T00:00:00Z"
+  },
+  "posts": {
+    "initial_page_rows": 100,
+    "additional_unique_rows": 298,
+    "available_unique_rows_screened": 398,
+    "additional_pages": [
+      {
+        "page": 1,
+        "before": 1795707350,
+        "rows": 100,
+        "new_unique": 100,
+        "min_created_utc": 1795236627,
+        "max_created_utc": 1795700351
+      },
+      {
+        "page": 2,
+        "before": 1795236628,
+        "rows": 100,
+        "new_unique": 99,
+        "min_created_utc": 1794930299,
+        "max_created_utc": 1795236627
+      },
+      {
+        "page": 3,
+        "before": 1794930300,
+        "rows": 100,
+        "new_unique": 99,
+        "min_created_utc": 1794556820,
+        "max_created_utc": 1794930299
+      }
+    ],
+    "sorted_additional_ids_sha256": "8c5439ddef38cf0fe26985ec394a501c3b03a3945bbe37c76199e66f7be7f3e1",
+    "manifest_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dungeonmasters-125711-post-manifest.json",
+    "status": "partial",
+    "resume_before_epoch": 1794556821,
+    "observed_error": "Timeout. Maybe slow down a bit"
+  },
+  "comments": {
+    "initial_page_rows_screened": 100,
+    "additional_rows": 0,
+    "status": "partial",
+    "resume_before_epoch": 1795976495,
+    "observed_error": "Timeout. Maybe slow down a bit"
+  },
+  "screening": {
+    "available_records_total": 498,
+    "additional_records_this_stage": 298,
+    "passes": [
+      "topic",
+      "tool names/domains"
+    ],
+    "regional_hex_candidates_this_stage": 1
+  },
+  "limitations": [
+    "The source returned an explicit backend timeout after three additional post pages and before any additional comment page.",
+    "398 posts and 100 comments are an available-archive lower bound, not complete November coverage."
+  ],
+  "exact_continuation": "posts before=1794556821; comments before=1795976495",
+  "recorded_at": "2026-12-02T13:00:51.165Z"
+}

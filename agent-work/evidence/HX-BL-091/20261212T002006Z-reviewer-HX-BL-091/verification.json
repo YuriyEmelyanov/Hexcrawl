@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+  "tree_sha": "41fc5e9e1f0889f921f3b31a4e77b4230fe0b5f5",
+  "parent_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+  "base_sha": "1b231a4014788c24d5e199c28498079667e60dd2",
+  "branch": "feature/hx-bl-091-confirmed-route",
+  "run_id": "20261212T002006Z-reviewer-HX-BL-091",
+  "previous_result_ref": "agent-work/handoffs/20261212T000540Z-programmer-HX-BL-091-reviewer.json",
+  "reviewer_independent": true,
+  "verdict": "blocked",
+  "scope": "HX091-R2-01 closed; full package blocked",
+  "confirmed_fix": {
+    "finding": "HX091-R2-01",
+    "control_1375": "one aborted write; reverted move restored after room loss",
+    "exact_2852": "abort then successful commit after 466 ms; empty journal and 0,1 restored"
+  },
+  "validation": {
+    "typescript": true,
+    "vite_build": true,
+    "node_vtt_passed": 89,
+    "model_checks": 12,
+    "regression_checks": 4,
+    "browser_recovery_passed": 5,
+    "browser_smoke": "passed with simulated transport",
+    "ac11": "100 private rolls, 100 public rows, one route and correct history gap",
+    "ac14": "6 two-step Crows routes, six unique chat entries, reconnect after expiry",
+    "valid_historical_copy": "three room lineages, preserved original turns and actual limits [2,2]",
+    "desktop_mobile_locales": "1100 px and 390 px, Russian and English"
+  },
+  "full_check": {
+    "programmer_full": "606/606 passed on this exact tree",
+    "independent_full": {
+      "passed": 542,
+      "process_failure": "test/mapTransactions.test.mjs process failed without an individual failed assertion"
+    },
+    "isolated_repeat": {
+      "file": "test/mapTransactions.test.mjs",
+      "passed": 64,
+      "failed": 0,
+      "exit_code": 0
+    }
+  },
+  "blocked_on": {
+    "native_guest": {
+      "chromium": "158.0.8127.0",
+      "first_guest": "timed out",
+      "independent_ice_controls": "0/0 candidates, with and without loopback flags",
+      "native_released_base": "first-guest timeout also reproduced on released main"
+    },
+    "remaining_scope": "See AC01–AC15 matrix. Native first guest, remaining combined scenarios including role change, timing, browser visibility and rejected moves.",
+    "validation_limit": "An artificial past-line backup rewriting both the journal revision and its own limit and recalculating the seal can claim a false older boundary. Valid unmodified copies preserve confirmed history."
+  },
+  "test_change_summary": {
+    "base_sha": "1375feeebf1e8d8f6b778ee1929daf4acd3d2907",
+    "head_sha": "28522aeebd5c6613f96d65fb186a428f9122198c",
+    "browser": {
+      "added": 1,
+      "removed": 0,
+      "modified": 4
+    },
+    "assessment": "The new case produced the wrong recovered state on the prior build and passed on the candidate. Existing assertions retained; loopback fixture and committed UI waits stabilize the runs."
+  },
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "level": "L2",
+    "criteria": [
+      "S04-C03",
+      "S04-C04"
+    ],
+    "status": "pending_full_acceptance_no_increment"
+  },
+  "reviewer_processes_closed": true,
+  "findings": [],
+  "attached_text_refs": [
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/acceptance.md",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/fault-1375.log",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/fault-2852.log",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/native-ice.log",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/native-browser.log",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/recovery-browser-repeat.log",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/browser-11.log",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/browser-14.log",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/static-browser.log",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/browser-07.log"
+  ],
+  "screenshot_refs": [
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/crows-multi-archive-1100.png",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/crows-multi-archive-390.png",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/crows-ru-archive-1100.png",
+    "agent-work/evidence/HX-BL-091/20261212T002006Z-reviewer-HX-BL-091/crows-ru-archive-390.png"
+  ]
+}

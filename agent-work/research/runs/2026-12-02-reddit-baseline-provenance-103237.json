@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-baseline-provenance-103237",
+  "status": "completed_transfer_provenance_audit",
+  "stage": "Аудит перенесённой базовой выборки на признаки независимого использования",
+  "started_at": "2026-12-02T10:27:39.894Z",
+  "stage_started_at": "2026-12-02T10:32:37.338Z",
+  "base_sha": "06f55a4a4aa423074376ca8bf6bade0f0f33d92c",
+  "generated_at": "2026-12-02T10:36:17.766Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-baseline-provenance-103237-started.json",
+  "selection_rationale": "Сверка выявляет систематическую ошибку в верхних сообществах и сразу влияет на сравнение HexCrawl.ru. Сообщества ниже r/DnD пока ждут завершения очереди; повтор архивного запроса не вернёт аффилированность в старые строки.",
+  "completion_condition": "Воспроизведены все годовые и помесячные места; каждая перенесённая строка найдена в историческом наборе; получены отдельные варианты с удалением авторских пар, с советами и смешанными случаями.",
+  "last_successful_step": "На одинаковом основании выявлены 21 аффилированная пара из 308 в текущем переносе. У HexCrawl.ru установлено 1 независимое использование; повторная генерация подтверждается текстом. Составлен список приоритетной перепроверки.",
+  "failed_operation": null,
+  "observed_error": null,
+  "stop_reason": "Ограниченный аудит завершён. Полная переразметка 73 советов и неоднозначных строк требует первичных веток.",
+  "cause_status": "confirmed",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-baseline-provenance-103237-audit.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-baseline-provenance-103237-ranks.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. Перед итоговым ранжированием применять сохранённые исключения по аффилированным парам, а 52 совета и 21 смешанную строку перепроверять по тексту прежде их включения в независимую колонку. Для пяти строк r/osr точное время пока неизвестно.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "changes_made": false
+  },
+  "summary": {
+    "legacy_ordered": {
+      "annual_pairs": 308,
+      "annual_tools": 82,
+      "owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        2,
+        25,
+        36
+      ],
+      "july_owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        2,
+        3,
+        6
+      ],
+      "leaders": [
+        [
+          "worldographer",
+          "Worldographer",
+          50,
+          1,
+          1
+        ],
+        [
+          "hex-kit",
+          "Hex Kit",
+          29,
+          2,
+          2
+        ],
+        [
+          "inkarnate",
+          "Inkarnate",
+          26,
+          3,
+          3
+        ],
+        [
+          "hexroll",
+          "HEXROLL",
+          15,
+          4,
+          4
+        ],
+        [
+          "wonderdraft",
+          "Wonderdraft",
+          12,
+          5,
+          5
+        ]
+      ]
+    },
+    "legacy_conditional_dnd": {
+      "annual_pairs": 316,
+      "annual_tools": 83,
+      "owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        2,
+        25,
+        36
+      ],
+      "july_owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        2,
+        3,
+        6
+      ],
+      "leaders": [
+        [
+          "worldographer",
+          "Worldographer",
+          51,
+          1,
+          1
+        ],
+        [
+          "hex-kit",
+          "Hex Kit",
+          29,
+          2,
+          2
+        ],
+        [
+          "inkarnate",
+          "Inkarnate",
+          28,
+          3,
+          3
+        ],
+        [
+          "hexroll",
+          "HEXROLL",
+          15,
+          4,
+          4
+        ],
+        [
+          "wonderdraft",
+          "Wonderdraft",
+          13,
+          5,
+          5
+        ]
+      ]
+    },
+    "without_declared_creators": {
+      "annual_pairs": 287,
+      "annual_tools": 69,
+      "owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        34,
+        69
+      ],
+      "july_owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        6,
+        15
+      ],
+      "leaders": [
+        [
+          "worldographer",
+          "Worldographer",
+          49,
+          1,
+          1
+        ],
+        [
+          "hex-kit",
+          "Hex Kit",
+          29,
+          2,
+          2
+        ],
+        [
+          "inkarnate",
+          "Inkarnate",
+          26,
+          3,
+          3
+        ],
+        [
+          "hexroll",
+          "HEXROLL",
+          14,
+          4,
+          4
+        ],
+        [
+          "wonderdraft",
+          "Wonderdraft",
+          12,
+          5,
+          5
+        ]
+      ]
+    },
+    "without_declared_creators_plus_dnd": {
+      "annual_pairs": 295,
+      "annual_tools": 70,
+      "owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        34,
+        70
+      ],
+      "july_owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        6,
+        15
+      ],
+      "leaders": [
+        [
+          "worldographer",
+          "Worldographer",
+          50,
+          1,
+          1
+        ],
+        [
+          "hex-kit",
+          "Hex Kit",
+          29,
+          2,
+          2
+        ],
+        [
+          "inkarnate",
+          "Inkarnate",
+          28,
+          3,
+          3
+        ],
+        [
+          "hexroll",
+          "HEXROLL",
+          14,
+          4,
+          4
+        ],
+        [
+          "wonderdraft",
+          "Wonderdraft",
+          13,
+          5,
+          5
+        ]
+      ]
+    },
+    "without_creator_and_documented_advice": {
+      "annual_pairs": 243,
+      "annual_tools": 64,
+      "owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        28,
+        64
+      ],
+      "july_owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        5,
+        15
+      ],
+      "leaders": [
+        [
+          "worldographer",
+          "Worldographer",
+          41,
+          1,
+          1
+        ],
+        [
+          "inkarnate",
+          "Inkarnate",
+          26,
+          2,
+          2
+        ],
+        [
+          "hex-kit",
+          "Hex Kit",
+          23,
+          3,
+          3
+        ],
+        [
+          "wonderdraft",
+          "Wonderdraft",
+          12,
+          4,
+          4
+        ],
+        [
+          "hexroll",
+          "HEXROLL",
+          10,
+          5,
+          5
+        ]
+      ]
+    },
+    "without_creator_and_documented_advice_plus_dnd": {
+      "annual_pairs": 251,
+      "annual_tools": 65,
+      "owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        28,
+        65
+      ],
+      "july_owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        5,
+        15
+      ],
+      "leaders": [
+        [
+          "worldographer",
+          "Worldographer",
+          42,
+          1,
+          1
+        ],
+        [
+          "inkarnate",
+          "Inkarnate",
+          28,
+          2,
+          2
+        ],
+        [
+          "hex-kit",
+          "Hex Kit",
+          23,
+          3,
+          3
+        ],
+        [
+          "wonderdraft",
+          "Wonderdraft",
+          13,
+          4,
+          4
+        ],
+        [
+          "gimp",
+          "GIMP",
+          11,
+          5,
+          5
+        ]
+      ]
+    },
+    "without_creator_advice_and_mixed": {
+      "annual_pairs": 223,
+      "annual_tools": 64,
+      "owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        28,
+        64
+      ],
+      "july_owner_product": [
+        "hexcrawl-ru",
+        "HexCrawl.ru",
+        1,
+        5,
+        14
+      ],
+      "leaders": [
+        [
+          "worldographer",
+          "Worldographer",
+          31,
+          1,
+          1
+        ],
+        [
+          "inkarnate",
+          "Inkarnate",
+          26,
+          2,
+          2
+        ],
+        [
+          "hex-kit",
+          "Hex Kit",
+          16,
+          3,
+          3
+        ],
+        [
+          "wonderdraft",
+          "Wonderdraft",
+          12,
+          4,
+          4
+        ],
+        [
+          "hexroll",
+          "HEXROLL",
+          10,
+          5,
+          5
+        ]
+      ]
+    }
+  }
+}

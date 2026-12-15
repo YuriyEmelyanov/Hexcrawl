@@ -1,0 +1,721 @@
+{
+  "task_id": "HX-BL-070",
+  "spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "run_id": "2026-12-03T163554Z-programmer-HX070-integration",
+  "verified_at": "2026-12-03T17:23:46Z",
+  "pr_number": 529,
+  "pr_head_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+  "dependency_pr_number": 530,
+  "dependency_head_sha": "7689d4d7d393f27599cec214271f41df244e62eb",
+  "common_git_ancestor": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "experiment_branch": "agent/hx070-native-classic-integration-c775-7689",
+  "experiment_sha": "b6edcd195b886574eff856a590f54b79563f209b",
+  "experiment_tree": "efdbb59a6909808eabf4bbfa183a3fcb11b7c11b",
+  "commit_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/commit/b6edcd195b886574eff856a590f54b79563f209b",
+  "observed_three_way_conflicts": [
+    "src/App.tsx",
+    "test/helpers/generation-harness.mjs",
+    "docs/region-generation.md"
+  ],
+  "conflict_resolution": "Оставлена актуальная история PR529. Точные самостоятельные модули из PR530 подключены для прямого вызова Classic. В App вынесено общее правило метаданных POI, старый редактор остаётся сравнительным эталоном. Это выбранные файлы PR530, а не сохранение всех правок той ветки.",
+  "native_execution": {
+    "node": "24.22.3",
+    "entry": "src/regionConstruction.ts#createClassicRegionCommand",
+    "runtime_import_guard": "registerHooks rejects react and App.tsx; initialized a bare snapshot in Node and completed Coast seed 7",
+    "react_dom_browser_required": false,
+    "coast_sea_id": 1,
+    "accepted_unchanged": true
+  },
+  "scenario": {
+    "modes": [
+      "Авто",
+      "Материк",
+      "Побережье"
+    ],
+    "ordinary": true,
+    "tract": true,
+    "occupied_anchor_refusal": true,
+    "locality_existing_lake_passage": {
+      "seed": 42,
+      "anchor": {
+        "q": 4,
+        "r": -6
+      },
+      "awarded_target_size": 7
+    },
+    "compared_base": "All 5–6-mile snapshot observations including sea/POI identities, author fields, counters, terrain, rivers, roads, crossings and geography/POI RNG. The rendering/one-mile physicalGrid projection remains at the editor boundary."
+  },
+  "cohort": {
+    "per_editor_checkpoint": [
+      {
+        "seed": 7,
+        "coast": "coast",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "112aa63fce6f",
+        "editor": "112aa63fce6f",
+        "same": true
+      },
+      {
+        "seed": 7,
+        "coast": "coast",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": -4,
+          "r": 1
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "947b4adbbab4",
+        "editor": "947b4adbbab4",
+        "same": true
+      },
+      {
+        "seed": 7,
+        "coast": "coast",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": -3,
+          "r": 4
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "349bb2a64cb4",
+        "editor": "349bb2a64cb4",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "auto",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "25261ed700a8",
+        "editor": "25261ed700a8",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "auto",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": 5,
+          "r": -2
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "c2a0296713e1",
+        "editor": "c2a0296713e1",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "auto",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 3,
+          "r": -4
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "3139a792ccc9",
+        "editor": "3139a792ccc9",
+        "same": true
+      },
+      {
+        "seed": 24,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "25b179a23db4",
+        "editor": "25b179a23db4",
+        "same": true
+      },
+      {
+        "seed": 24,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": -2,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "06fef5c440f0",
+        "editor": "06fef5c440f0",
+        "same": true
+      },
+      {
+        "seed": 24,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 3,
+          "r": 2
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "8301af03c63a",
+        "editor": "8301af03c63a",
+        "same": true
+      },
+      {
+        "seed": 281,
+        "coast": "coast",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "6d9f2fa0f706",
+        "editor": "6d9f2fa0f706",
+        "same": true
+      },
+      {
+        "seed": 281,
+        "coast": "coast",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": 2,
+          "r": -1
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "98f3406ae5d5",
+        "editor": "98f3406ae5d5",
+        "same": true
+      },
+      {
+        "seed": 281,
+        "coast": "coast",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 0,
+          "r": 2
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "da7881339997",
+        "editor": "da7881339997",
+        "same": true
+      },
+      {
+        "seed": 103,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "e8b292d39022",
+        "editor": "e8b292d39022",
+        "same": true
+      },
+      {
+        "seed": 103,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": -1,
+          "r": 3
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "2ade0e862b48",
+        "editor": "2ade0e862b48",
+        "same": true
+      },
+      {
+        "seed": 103,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 4,
+          "r": -4
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "7b03a02deadc",
+        "editor": "7b03a02deadc",
+        "same": true
+      },
+      {
+        "seed": 56,
+        "coast": "coast",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "a044a347f824",
+        "editor": "a044a347f824",
+        "same": true
+      },
+      {
+        "seed": 56,
+        "coast": "coast",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": 5,
+          "r": -3
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "9da6d6938eec",
+        "editor": "9da6d6938eec",
+        "same": true
+      },
+      {
+        "seed": 56,
+        "coast": "coast",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": false,
+        "different": [],
+        "native": null,
+        "editor": "9da6d6938eec",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "auto",
+        "fixture": true,
+        "step": 0,
+        "anchor": {
+          "q": 4,
+          "r": -6
+        },
+        "options": 7,
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "49e9c49c2725",
+        "editor": "49e9c49c2725",
+        "same": true
+      }
+    ],
+    "native_prior_snapshot": [
+      {
+        "seed": 7,
+        "coast": "coast",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "112aa63fce6f",
+        "editor": "112aa63fce6f",
+        "same": true
+      },
+      {
+        "seed": 7,
+        "coast": "coast",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": -4,
+          "r": 1
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "947b4adbbab4",
+        "editor": "947b4adbbab4",
+        "same": true
+      },
+      {
+        "seed": 7,
+        "coast": "coast",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": -3,
+          "r": 4
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "349bb2a64cb4",
+        "editor": "349bb2a64cb4",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "auto",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "25261ed700a8",
+        "editor": "25261ed700a8",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "auto",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": 5,
+          "r": -2
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "c2a0296713e1",
+        "editor": "c2a0296713e1",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "auto",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 3,
+          "r": -4
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "3139a792ccc9",
+        "editor": "3139a792ccc9",
+        "same": true
+      },
+      {
+        "seed": 24,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "25b179a23db4",
+        "editor": "25b179a23db4",
+        "same": true
+      },
+      {
+        "seed": 24,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": -2,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "06fef5c440f0",
+        "editor": "06fef5c440f0",
+        "same": true
+      },
+      {
+        "seed": 24,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 3,
+          "r": 2
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "8301af03c63a",
+        "editor": "8301af03c63a",
+        "same": true
+      },
+      {
+        "seed": 281,
+        "coast": "coast",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "6d9f2fa0f706",
+        "editor": "6d9f2fa0f706",
+        "same": true
+      },
+      {
+        "seed": 281,
+        "coast": "coast",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": 2,
+          "r": -1
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "98f3406ae5d5",
+        "editor": "98f3406ae5d5",
+        "same": true
+      },
+      {
+        "seed": 281,
+        "coast": "coast",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 0,
+          "r": 2
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "da7881339997",
+        "editor": "da7881339997",
+        "same": true
+      },
+      {
+        "seed": 103,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "e8b292d39022",
+        "editor": "e8b292d39022",
+        "same": true
+      },
+      {
+        "seed": 103,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": -1,
+          "r": 3
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "2ade0e862b48",
+        "editor": "2ade0e862b48",
+        "same": true
+      },
+      {
+        "seed": 103,
+        "coast": "mainland",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 4,
+          "r": -4
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "7b03a02deadc",
+        "editor": "7b03a02deadc",
+        "same": true
+      },
+      {
+        "seed": 56,
+        "coast": "coast",
+        "fixture": false,
+        "step": 0,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "a044a347f824",
+        "editor": "a044a347f824",
+        "same": true
+      },
+      {
+        "seed": 56,
+        "coast": "coast",
+        "fixture": false,
+        "step": 1,
+        "anchor": {
+          "q": 5,
+          "r": -3
+        },
+        "success": true,
+        "kind": "tract",
+        "different": [],
+        "native": "9da6d6938eec",
+        "editor": "9da6d6938eec",
+        "same": true
+      },
+      {
+        "seed": 56,
+        "coast": "coast",
+        "fixture": false,
+        "step": 2,
+        "anchor": {
+          "q": 0,
+          "r": 0
+        },
+        "success": false,
+        "different": [],
+        "native": null,
+        "editor": "9da6d6938eec",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "mainland",
+        "fixture": true,
+        "step": 0,
+        "anchor": {
+          "q": -1,
+          "r": 0
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "35dbfff4c98a",
+        "editor": "35dbfff4c98a",
+        "same": true
+      },
+      {
+        "seed": 42,
+        "coast": "mainland",
+        "fixture": true,
+        "step": 1,
+        "anchor": {
+          "q": 1,
+          "r": 3
+        },
+        "success": true,
+        "kind": "region",
+        "different": [],
+        "native": "bc11b99fc4d3",
+        "editor": "bc11b99fc4d3",
+        "same": true
+      }
+    ]
+  },
+  "defects_fixed": [
+    "При прямом прибрежном вызове корректно обновляются seas и nextSeaId, с отказом в случае нерешённого выбора имени либо утраты авторского названия.",
+    "Правило метаданных POI теперь вызывается через один модуль как редактором, так и прямой командой."
+  ],
+  "targeted_node": {
+    "run": 36,
+    "passed": 36,
+    "failed": 0,
+    "suites": [
+      "classicRegionCommand",
+      "biomeHeight",
+      "riverEndpoints",
+      "seaRecovery",
+      "generationDiagnostics"
+    ]
+  },
+  "typescript": {
+    "command": "tsc --noEmit",
+    "status": "passed"
+  },
+  "diff_check": "passed",
+  "test_change_summary": {
+    "base_sha": "c775f2c20337f07f743a1e4138669656499270e6",
+    "head_sha": "b6edcd195b886574eff856a590f54b79563f209b",
+    "added": 3,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node --test test/classicRegionCommand.test.mjs",
+    "scenarios": [
+      "Первый прямой ход и атомарный отказ на занятой клетке",
+      "Два продолжения на старой карте с авторской заметкой и проверкой сохранения входа",
+      "Побережье и одинаковые идентификаторы/счётчики морей"
+    ],
+    "reuse_or_new_reason": "Существующие тесты обеспечивают контроль редактора и геометрии. Новый отдельный вход исполняется напрямую нативным Node, поэтому прежний набор не обнаруживал потерю реестра моря и авторских данных за пределами App.",
+    "count_source": "https://github.com/YuriyEmelyanov/Hexcrawl/compare/c775f2c20337f07f743a1e4138669656499270e6...b6edcd195b886574eff856a590f54b79563f209b"
+  },
+  "readiness": "integration_checkpoint",
+  "remaining": [
+    "Подключить общий набор правил к штатному входу Classic, сохранив транзакцию редактора, экспорт JSON, Undo/Redo и обработку ошибок.",
+    "Завершить сценарий AC03 с проверкой обеих веток истории и повторным допустимым ходом на том же совмещённом пакете.",
+    "Точный интеграционный head с полным CI передать на независимую приёмку."
+  ],
+  "review_ready": false,
+  "published": false
+}

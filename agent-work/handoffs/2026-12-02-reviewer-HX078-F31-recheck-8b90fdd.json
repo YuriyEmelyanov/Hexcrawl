@@ -1,0 +1,123 @@
+{
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-3",
+  "branch": "agent/hx078-vtt-f31",
+  "head_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+  "tree_sha": "8f3c7c2aaf5bdd0ab04561ed4cd34953a947df7f",
+  "base_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+  "pr": 526,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/526",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-3-F3.1.md",
+  "spec_version": "F3.1",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/verification.json",
+  "publication_authorized": false,
+  "published": false,
+  "role": "reviewer",
+  "status": "review_ready",
+  "implementation_result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-review-fixes.json",
+  "findings_addressed": [
+    "F31-REV-01",
+    "F31-REV-02"
+  ],
+  "previous_review_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F31-review-fixes-0555231.json",
+  "scope": [
+    "F3-R03",
+    "F3-R04",
+    "F3-R05",
+    "F3-AC03",
+    "F3-AC05",
+    "Regressions across full package"
+  ],
+  "acceptance": [
+    "First name stays attached to an existing road; moved point keeps later name by stable ID; unmatched name is detached.",
+    "Point note over 1 MiB is accepted at the same limits as an ordinary note, read only once from canonical save, private until explicit disclosure.",
+    "Old room, same invitation, notes of both guests and unapplied turns preserve agreed behavior.",
+    "Verify both policies and exact SHA independently. Record preliminary score and verify active visual walkthrough before asking for release."
+  ],
+  "checks": {
+    "full_check": {
+      "command": "npm run check",
+      "status": "passed",
+      "node": 24,
+      "total": 483,
+      "passed": 483,
+      "failed": 0,
+      "skipped": 0
+    },
+    "production_https": {
+      "command": "npm run test:browser:vtt-production",
+      "status": "passed"
+    },
+    "vtt_room_preview": {
+      "command": "node test/browser/vtt-room-preview.mjs",
+      "status": "passed",
+      "scenarios": [
+        "classic",
+        "knave",
+        "crows",
+        "mythic",
+        "classic-generated-editor-restore",
+        "lake-start-and-return",
+        "paired-pois",
+        "trail-ferry",
+        "trail-ferry-legacy-reversed-copy",
+        "ford-legacy-reversed-copy"
+      ],
+      "initial_retry": "Concurrent Chromium run crashed; serial retry passed."
+    },
+    "packaged_worker": {
+      "command": "npm run build:vtt-sites + scripted native Classic scenario",
+      "status": "passed"
+    },
+    "github_actions": {
+      "status": "no_exact_run_observed_at_handoff",
+      "note": "Exact branch content verified. Required project commands passed locally on Node 24."
+    }
+  },
+  "user_walkthrough": {
+    "package_sha": "8b90fddae440fec98d0d2f6c18bc7ce0f1745ef3",
+    "before_release_sha": "324fd2ddeeb5a34c85e49c58cd0f5e5261913729",
+    "scenario": "Open the same Classic seed 42 map at 0,1 in the current released Git tree and candidate, on 1120×800 and 390×844.",
+    "desktop": {
+      "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-desktop.jpg",
+      "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-desktop.jpg"
+    },
+    "narrow": {
+      "before": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/before-mobile.jpg",
+      "after": "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-mobile.jpg"
+    },
+    "increments": [
+      {
+        "text": "Master selects the visible point, separately shares its name or description. Closing removes that field from the live guest view.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/personal-notes-master.jpg"
+        ]
+      },
+      {
+        "text": "Player clicks the monastery and types a personal note. Player JSON opens as known map in editor without access to room controls.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-desktop.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/after-mobile.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/player-archive-editor.jpg"
+        ]
+      },
+      {
+        "text": "Master imports older JSON: live state opens before confirmation. Choose both policies on the same map, cancel or confirm. Confirmation restores the saved place and preserves invitation and local notes.",
+        "frames": [
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/replace-all.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/keep-newer.jpg",
+          "agent-work/evidence/HX-BL-078/vtt-F3.1/8b90fdd/master-restored.jpg"
+        ]
+      }
+    ],
+    "known_limitations": [
+      "Notes persist in the current player browser unless transferred via JSON.",
+      "Local Chromium and locally built Sites Worker with SQLite were exercised; hosted D1 not exercised in this run."
+    ],
+    "shown_in_chat": false,
+    "reviewer_verification": "pending exact SHA"
+  },
+  "release_preview_pending": true,
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F31-review-fixes.json",
+  "next_step": "Независимая приёмка F3.1 на 8b90fdd. Повторить две ошибки восстановления, закрытие полей и обе политики на штатной карте, сверить полный пакет и зафиксировать предварительную оценку."
+}

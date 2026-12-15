@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-pf1-terrain-d20-045228",
+  "status": "completed_static_full_operation_audit",
+  "checked_at": "2026-12-03T04:53:43.443Z",
+  "game_id": "PF1",
+  "operation_id": "PF1-UC-003-L1",
+  "disposition": "keep_L1",
+  "source": {
+    "edition": "Pathfinder Roleplaying Game 1e, Ultimate Campaign, Paizo, 2013; official Legacy PRD",
+    "url": "https://legacy.aonprd.com/ultimateCampaign/campaignSystems/exploration.html",
+    "locator": "Random Map Generation — Terrain Type, PRD строки 349–358",
+    "recorded_facts": "d20: 1–3 forest, 4–6 hill, 7–8 marsh, 9–10 mountain, 11–13 plain, 14 settlement, 15–16 water, 17–20 previous; desert is manual only."
+  },
+  "operational_requirement": {
+    "trigger_or_user_action": "Для нового регионального гекса ввести первый d20.",
+    "inputs_and_units": {
+      "roll": "integer 1..20",
+      "previous_type": "explicit PF1 source category or unknown",
+      "profile": "PF1 Ultimate Campaign Terrain Type"
+    },
+    "expected_output": "Store roll, PF1 profile and exact result; 17–20 reuse explicit previous type; unknown previous yields needs_previous.",
+    "exceptions": [
+      "Desert is permitted as manual author choice but has no invented d20 interval.",
+      "Do not substitute PF2 or generic weighted generation."
+    ],
+    "criterion_ids": [
+      "S01-C05",
+      "S05-C01"
+    ],
+    "canonical_rule_ids": [
+      "content.roll_table_resolution",
+      "map.terrain_distribution"
+    ]
+  },
+  "implementation_evidence": {
+    "sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "files": [
+      {
+        "path": "src/App.tsx",
+        "blob": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+        "locators": [
+          "chooseBiomeLandType/chooseWeightedRandom/chooseBiomeId, lines 2532–2645",
+          "generation state/profile controls, lines 12504–12589 and 15071–15120",
+          "manual biome override, lines 15448–15539",
+          "mode selector, lines 19271–19275"
+        ],
+        "observed": [
+          "Automatic terrain uses product weights, adjacency compatibility and random streams, not PF1 d20 ranges.",
+          "Only Classic and Mythic modes plus Knave 2e/Crows toggles are exposed; no PF1 profile.",
+          "Manual biome override stores a selected biome per hex, but no roll, source profile, previous_type or needs_previous state."
+        ]
+      },
+      {
+        "path": "src/worldRandom.ts",
+        "blob": "f7bc073fc38ec2b22b241d841a6ad634ed7b00a1",
+        "locators": [
+          "RandomStreams and draw functions, lines 8–29"
+        ],
+        "observed": [
+          "Generic geography/POI random streams contain no PF1 table resolver or provenance."
+        ]
+      }
+    ]
+  },
+  "acceptance_results": [
+    {
+      "id": "AC01",
+      "input": "roll=14",
+      "expected": "settlement",
+      "observed": "No PF1 d20 resolver/profile exists.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC02",
+      "input": "roll=17 and 20; previous_type=marsh",
+      "expected": "marsh without reroll",
+      "observed": "No typed previous_type or repeat outcome exists.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC03",
+      "input": "roll=17; previous_type unknown",
+      "expected": "needs_previous",
+      "observed": "No needs_previous state exists.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC04",
+      "input": "0,21,1.5",
+      "expected": "reject without map mutation",
+      "observed": "No PF1 roll input exists to validate.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC05",
+      "input": "all integers 1..20",
+      "expected": "one exact PF1 range each",
+      "observed": "No PF1 range table exists.",
+      "status": "not_implemented"
+    },
+    {
+      "id": "AC06",
+      "input": "all 1..20 with previous_type=plain",
+      "expected": "no desert; 14 settlement; 17–20 plain",
+      "observed": "Generic weighted biome generation is unrelated; manual biome override can choose terrain but stores no PF1 roll/profile provenance.",
+      "status": "not_implemented"
+    }
+  ],
+  "implementation_status": "not_implemented",
+  "finding": "PF1-UC-003-L1 is not implemented on exact published main SHA. Generic weighted biome generation and manual per-hex overrides are adjacent primitives only; they do not resolve or persist the PF1 d20 profile, previous-type repeat, needs_previous, invalid-input behavior, or desert exclusion.",
+  "quality_checks": [
+    {
+      "criterion_id": "RA-Q01",
+      "result": "pass",
+      "note": "Source edition and exact PRD locator retained."
+    },
+    {
+      "criterion_id": "RA-Q02",
+      "result": "pass",
+      "note": "Entire declared PF1 first-d20 operation checked."
+    },
+    {
+      "criterion_id": "RA-Q03",
+      "result": "pass",
+      "note": "Concrete user action and map state named."
+    },
+    {
+      "criterion_id": "RA-Q04",
+      "result": "pass",
+      "note": "Roll/profile/previous units explicit."
+    },
+    {
+      "criterion_id": "RA-Q05",
+      "result": "pass",
+      "note": "Ranges and desert exception preserved."
+    },
+    {
+      "criterion_id": "RA-Q06",
+      "result": "pass",
+      "note": "Direct regional-map terrain operation."
+    },
+    {
+      "criterion_id": "RA-Q07",
+      "result": "pass",
+      "note": "keep_L1 tied to accepted scope."
+    },
+    {
+      "criterion_id": "RA-Q08",
+      "result": "pass",
+      "note": "Existing binding and criteria retained."
+    },
+    {
+      "criterion_id": "RA-Q09",
+      "result": "pass",
+      "note": "Exact SHA and blobs recorded."
+    },
+    {
+      "criterion_id": "RA-Q10",
+      "result": "pass",
+      "note": "Observed code separated from source rule."
+    },
+    {
+      "criterion_id": "RA-Q11",
+      "result": "pass",
+      "note": "Not implemented is component result, not score."
+    },
+    {
+      "criterion_id": "RA-Q12",
+      "result": "pass",
+      "note": "Six deterministic acceptance cases evaluated."
+    },
+    {
+      "criterion_id": "RA-Q13",
+      "result": "pass",
+      "note": "Generic and PF1 profiles separated."
+    },
+    {
+      "criterion_id": "RA-Q14",
+      "result": "pass",
+      "note": "No backlog/product mutation inferred."
+    },
+    {
+      "criterion_id": "RA-Q15",
+      "result": "pass",
+      "note": "Exact continuation and recheck condition stated."
+    }
+  ],
+  "remaining_work": [
+    "No further research check on this SHA. Recheck only after code adds a PF1 terrain-table profile/resolver.",
+    "Owner decides whether product development is warranted; no backlog task was created."
+  ]
+}

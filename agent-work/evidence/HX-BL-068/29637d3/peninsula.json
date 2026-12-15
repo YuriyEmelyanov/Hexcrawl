@@ -1,0 +1,33 @@
+{
+  "task_id": "HX-BL-068",
+  "pr": 532,
+  "recorded_at": "2026-12-04T22:26:01.029Z",
+  "base_sha": "a4a8210f5d5bc82ba6005beefe637dc0abc87a0c",
+  "head_sha": "29637d3bdebde5d01b11bbfe56dc5435a887b4c9",
+  "source": "Прямое поручение владельца",
+  "requirements": [
+    "Гекс суши у края чаши может остаться полуостровом. Для его окружения генератор не добавляет воду за пределами исходной чаши. Следующий обычный ход расширения озера может окружить этот же участок водой, сохраняя исходные сухие гексы и их данные."
+  ],
+  "verification": {
+    "focused_node": "11 passed",
+    "typescript": "passed",
+    "fixture": {
+      "seed": 4,
+      "first": {
+        "water_hexes": 10,
+        "dry_hex": "-2,0",
+        "shore": "at least one adjacent hex left unbuilt"
+      },
+      "second": {
+        "candidate": "-2,-1",
+        "size": "small_region",
+        "water_hexes": 19,
+        "result": "previous dry hex surrounded by the same lake"
+      },
+      "undo": "restores first snapshot",
+      "json": "both snapshots validated"
+    }
+  },
+  "ci_run_id": 47438016544,
+  "public_release_authorized": false
+}

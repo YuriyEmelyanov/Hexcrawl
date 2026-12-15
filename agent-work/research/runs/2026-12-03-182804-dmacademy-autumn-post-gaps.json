@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-182804-dmacademy-autumn-post-gaps",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/DMAcademy — остатки постов августа–октября",
+  "base_sha": "07bc77754ca23fbac6793ef7d0210cf511ef7da7",
+  "launch_started_at": "2026-12-03T18:28:04Z",
+  "recorded_at": "2026-12-03T18:48:24Z",
+  "last_successful_step": "Scoped UTC archive reconciliation and screening",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile both search orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit"
+  ],
+  "stop_reason": "Unmatched or unavailable archive ranges remain for exact continuation",
+  "cause_status": "unknown",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-182804-dmacademy-autumn-post-gaps-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-182804-dmacademy-autumn-post-gaps.json",
+  "changes": [
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-08",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1173,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1786793400,
+          "to_epoch_exclusive": 1786795200
+        }
+      ]
+    },
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-09",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1104,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1790298000,
+          "to_epoch_exclusive": 1790299800
+        }
+      ]
+    },
+    {
+      "community": "DMAcademy",
+      "month_utc": "2026-10",
+      "kind": "posts",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 1039,
+      "new_ids": 0,
+      "open_epochs": [
+        {
+          "from_epoch": 1792386000,
+          "to_epoch_exclusive": 1792387800
+        },
+        {
+          "from_epoch": 1793471400,
+          "to_epoch_exclusive": 1793473200
+        },
+        {
+          "from_epoch": 1793487600,
+          "to_epoch_exclusive": 1793489400
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_confirmed": 222,
+    "annual_delta": 0,
+    "annual_tools": 67
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "selection": "Apply matching archived IDs and remaining exact March and April post windows."
+  },
+  "needs_owner_action": false
+}

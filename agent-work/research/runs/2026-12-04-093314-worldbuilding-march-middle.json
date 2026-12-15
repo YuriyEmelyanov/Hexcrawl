@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-04-093314-worldbuilding-march-middle",
+  "stage": "reddit_worldbuilding_march_middle",
+  "launch_started_at": "2026-12-04T09:33:14.961586Z",
+  "started_at": "2026-12-04T09:36:10Z",
+  "recorded_at": "2026-12-04T09:48:11Z",
+  "status": "checkpoint_saved",
+  "base_sha": "1dccc6c2302db5026b29fbd8cecfc3972d254c9b",
+  "last_successful_step": "The committed archive shard was checked with two directions and a screened registry pinned to the active source revision.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments/search",
+    "action": "confirm narrowed intervals in both directions",
+    "locator": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-middle-coverage.json"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 12002 milliseconds",
+    "curl: (28) Connection timed out after 12003 milliseconds",
+    "curl: (28) Connection timed out after 12005 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Chosen UTC archive slice processed. Exact unmatched or unreachable intervals are preserved for continuation.",
+  "result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-middle-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-093314-worldbuilding-march-middle.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-093314-worldbuilding-march-middle-archive-ledger.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/evidence.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-conditional-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-conditional-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-093314-worldbuilding-march-middle-summary.json"
+  ],
+  "stats": {
+    "previous_records": 11676,
+    "distinct_ids_added": 20806,
+    "records": 32482,
+    "verified_seconds": 1641600,
+    "verified_seconds_added": 1094400,
+    "windows_attempted": 336,
+    "windows_closed": 283,
+    "windows_partly_closed": 42,
+    "remaining_intervals": 96,
+    "newly_checked_stage_open_intervals": 64,
+    "text_unavailable_in_replay": 221,
+    "candidates": 150,
+    "unresolved_context_cases": 4,
+    "supplemental_duplicate_records": 0,
+    "new_ranked_pairs": 1
+  },
+  "next": {
+    "subreddit": "worldbuilding",
+    "month_utc": "2026-03",
+    "kind": "comments",
+    "first_open": {
+      "from_epoch": 1772323200,
+      "to_epoch_exclusive": 1772325000
+    },
+    "open_intervals": 96,
+    "untraversed_from_epoch": 1774137600,
+    "preferred_after_this_stage": "Continue from 2026-03-22T00:00:00.000Z and retain the independent earlier month remainders."
+  },
+  "needs_owner_action": false
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-091",
+  "from": "programmer",
+  "to": "owner",
+  "next_role": "owner",
+  "stage": "deploy_accepted_cache_freshness_to_private_stand",
+  "status": "private_stand_deployed_awaiting_owner",
+  "branch": "fix/hx091-confirmed-recovery-freshness",
+  "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+  "base_sha": "86a832d5a055f04e2e0b58237dd78c07ffb55063",
+  "tree_sha": "9d360e5aa11a06156adb7ea86d2383e66266da11",
+  "merge_sha": "19ec69ace772d62cc5a2a58cf9d0d0581cecaf22",
+  "result_ref": "agent-work/results/20261212T163225Z-programmer-HX-BL-091.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-091/20261212T163225Z-programmer-HX-BL-091/private-stand.json",
+  "previous_handoff_ref": "agent-work/handoffs/20261212T162845Z-reviewer-HX-BL-091-programmer.json",
+  "next_step": "Владелец проверяет принятую сборку PR #551 на приватном стенде v65. Слияние в main и публичный выпуск требуют отдельного разрешения владельца на этот пакет.",
+  "release_authorized": false,
+  "pr": {
+    "number": 551,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/551",
+    "draft": true
+  },
+  "check": {
+    "id": 48996109615,
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/48996109615",
+    "status": "completed",
+    "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+    "conclusion": "success",
+    "verified_at": "2026-12-12T16:28:00Z"
+  },
+  "private_stand": {
+    "pr": 551,
+    "task_ids": [
+      "HX-BL-091"
+    ],
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version": 65,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_cfa090d14f048191a95ef4631878dbea",
+    "deployment_id": "appgdep_6b1d77a754a48191afd813b4299799bf",
+    "site_source_sha": "99384c36a7e42fe49371eec6980226dc4af2ef3b",
+    "artifact_hash": "sha256:b8793ff1e8da589b5f15080aca9735d9b9f5f82a5c778fc0e407e273261d0e1f",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-12T16:35:15Z",
+    "base_sha": "86a832d5a055f04e2e0b58237dd78c07ffb55063",
+    "head_sha": "d90c47a851ba33f0b0277d5e27feacf966c11858",
+    "tree_sha": "9d360e5aa11a06156adb7ea86d2383e66266da11",
+    "merge_sha": "19ec69ace772d62cc5a2a58cf9d0d0581cecaf22",
+    "deployment_verified": true,
+    "independently_accepted": true,
+    "owner_acceptance_pending": true,
+    "release_authorized": false,
+    "status": "awaiting_owner_private_acceptance",
+    "private_stand_ref": "agent-work/evidence/HX-BL-091/20261212T163225Z-programmer-HX-BL-091/private-stand.json",
+    "independent_review_ref": "agent-work/evidence/HX-BL-091/20261212T162845Z-reviewer-HX-BL-091/verification.json",
+    "owner_handoff_ref": "agent-work/handoffs/20261212T163225Z-programmer-HX-BL-091-owner.json",
+    "access": "owner_private",
+    "published_baseline_pr": 550,
+    "published_baseline_sha": "86a832d5a055f04e2e0b58237dd78c07ffb55063"
+  },
+  "independent_accepted": true,
+  "stand_ready": true,
+  "independent_review_ref": "agent-work/evidence/HX-BL-091/20261212T162845Z-reviewer-HX-BL-091/verification.json",
+  "owner_acceptance_pending": true,
+  "spec_ref": "agent-work/specs/HX-BL-091-confirmed-route-F1.0.md",
+  "test_fixture": "https://raw.githubusercontent.com/YuriyEmelyanov/Hexcrawl/d90c47a851ba33f0b0277d5e27feacf966c11858/test/fixtures/classic-six-regions-seed42.json",
+  "owner_scenario": [
+    "На стенде v65 открой тестовую карту Classic и подтверди переход через мост из 0,1 в 0,0.",
+    "Без нового движения включи показ подписи погоды в настройках виджетов. Скачай «Карта + игра» и открой файл в отдельном профиле браузера.",
+    "Проверь позицию 0,0, исходную запись перехода и сохранённое отображение погоды с подписью. Для сценария автоматической потери тестовой комнаты смотри точную независимую проверку: свежая копия восстанавливает настройку и ход, а при сбое полной копии показывается последнее положение офлайн."
+  ]
+}

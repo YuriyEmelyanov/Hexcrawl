@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-top20-pf1-climate-062538",
+  "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-pf1-climate-062538.json",
+  "operation_ids": [
+    "PF1-UC-006-L1",
+    "PF1-UC-013-L1"
+  ],
+  "status": "research_requirements_ready_implementation_partial",
+  "expected_acceptance": [
+    {
+      "id": "PF1-UC-006-L1-AC01",
+      "given": "Источник далplain; мастер выбрал ледяное поле.",
+      "when": "Сохранить интерпретацию.",
+      "expected": "Исходныйplain и авторское ледяное поле различимы."
+    },
+    {
+      "id": "PF1-UC-006-L1-AC02",
+      "given": "Климатическая интерпретация не выбрана.",
+      "when": "Разрешитьplain.",
+      "expected": "Обычный исходный тип, не автоматический арктический профиль."
+    },
+    {
+      "id": "PF1-UC-006-L1-AC03",
+      "given": "Гекс (3,−1), первый d20=11, исходная категория plain. Мастер выбирает щелочную равнину.",
+      "when": "Зафиксировать трактовку, сохранить и открыть карту.",
+      "expected": "У того же гекса исходный результат остаётся 11 → plain, а отображаемый вариант — щелочная равнина. Соседние гексы сохраняют свой прежний вид."
+    },
+    {
+      "id": "PF1-UC-013-L1-AC01",
+      "given": "Холодная пустыня, мерзлота.",
+      "when": "Задать сезонную трактовку.",
+      "expected": "Для применения Exploration отмечено plain."
+    },
+    {
+      "id": "PF1-UC-013-L1-AC02",
+      "given": "Та же местность, выбран тёплый сезон/оттепель.",
+      "when": "Изменить трактовку мастером.",
+      "expected": "Для применения Exploration отмечено marsh; нет автоматического мирового календаря."
+    },
+    {
+      "id": "PF1-UC-013-L1-AC03",
+      "given": "Холодная пустыня в (1,0), сохранены поселение E, река R и имя участка.",
+      "when": "Мастер вручную переключает трактовку мерзлота → оттепель и открывает сохранение.",
+      "expected": "Эффективная категория меняется plain → marsh, холодная пустыня остаётся исходным типом. Поселение E, река R и имя сохранены. Календарь сам не переключает трактовку."
+    }
+  ],
+  "scope": "Handle master-chosen mapping only. PF1 category and displayed result should be separately inspectable. No calendar or global climate simulation inferred.",
+  "related_backlog": [
+    {
+      "task_id": "HX-BL-021",
+      "relationship": "Published generic biomes, including snowy plain. No exact PF1 climate profile task found by title in the read backlog."
+    }
+  ]
+}

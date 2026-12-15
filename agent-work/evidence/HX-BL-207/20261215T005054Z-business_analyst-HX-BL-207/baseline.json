@@ -1,0 +1,15 @@
+{
+  "task_id": "HX-BL-207",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "source": "scripts/vtt-static/reference-library.mjs",
+    "unsupportedConditionsRemovedByImport": true,
+    "onceFlagRemoved": true,
+    "firstRow": "only-clear",
+    "afterRestoreAndWeatherChange": "only-clear",
+    "cmdIdsDiffer": true
+  },
+  "summary": "Справочник сохраняет результаты, но при импорте не удерживает условия строки и признак одноразовости. Один и тот же исход повторился после сохранения и смены погоды при новом ID запроса.",
+  "condition_to_continue": "Подтверждена постановка фильтра до броска, фиксации одноразового результата и совместимости существующих файлов.",
+  "score_delta": 0
+}

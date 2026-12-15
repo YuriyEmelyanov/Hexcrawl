@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "draft_ref": "agent-work/specs/HX-BL-079-reserve-draft.md",
+  "result_ref": "agent-work/results/20261205T080428Z-business_analyst-HX-BL-079.json",
+  "revision": "R15",
+  "status": "reserve_draft_updated",
+  "updated_at": "2026-12-05T08:05:51Z",
+  "next_step": "При штатной подготовке F1 включить эталон Fudge и CHAT-AC08A–C в проверку формул. Доставку и восстановление броска проверить на трёх клиентах после подтверждения временного транспорта и отдельной приватной среды.",
+  "task_id": "HX-BL-079",
+  "role": "business_analyst",
+  "run_id": "20261205T080428Z-business_analyst-HX-BL-079",
+  "claim_ref": "agent-work/claims/20261205T080428Z-business_analyst-HX-BL-079.json",
+  "stage": "Резерв: эталон бросков Fudge и границы формул",
+  "launch_started_at": "2026-12-05T08:03:16Z",
+  "completed_at": "2026-12-05T08:05:51Z",
+  "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "draft_blob_sha": "261c54e2a5b7541e235f9cc20492052a9b007b54",
+  "source_spec_ref": "agent-work/specs/HX-BL-079-vtt-chat-dice-F1.md",
+  "decision_ref": "agent-work/decisions/owner-2026-12-04-HX079-chat-identity-fudge-buffer.json",
+  "acceptance_ids": [
+    "CHAT-AC08A",
+    "CHAT-AC08B",
+    "CHAT-AC08C"
+  ],
+  "outcome": "Подготовлен и независимо проверен математический эталон 4dF+2 и граничные примеры по согласованному CHAT-R02. Зафиксированы ожидаемые реакции комнаты на корректный и некорректный ввод.",
+  "reference": {
+    "distribution": [
+      [
+        -2,
+        1
+      ],
+      [
+        -1,
+        4
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        1,
+        16
+      ],
+      [
+        2,
+        19
+      ],
+      [
+        3,
+        16
+      ],
+      [
+        4,
+        10
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        6,
+        1
+      ]
+    ],
+    "expected_tuples": 81,
+    "methods": [
+      "exhaustive enumeration of four ordered triples of faces",
+      "independent coefficient calculation from (1+x+x²)^4"
+    ],
+    "vectors": [
+      {
+        "formula": "4dF",
+        "faces": [
+          1,
+          0,
+          -1,
+          1
+        ],
+        "modifier": 0,
+        "total": 1
+      },
+      {
+        "formula": "4dF+2",
+        "faces": [
+          1,
+          0,
+          -1,
+          1
+        ],
+        "modifier": 2,
+        "total": 3
+      },
+      {
+        "formula": "4dF+2",
+        "faces": [
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "modifier": 2,
+        "total": -2
+      },
+      {
+        "formula": "4dF+2",
+        "faces": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "modifier": 2,
+        "total": 6
+      },
+      {
+        "formula": "20dF-99",
+        "faces": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "modifier": -99,
+        "total": -119
+      },
+      {
+        "formula": "20dF+99",
+        "faces": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "modifier": 99,
+        "total": 119
+      },
+      {
+        "formula": "1d4-99",
+        "faces": [
+          1
+        ],
+        "modifier": -99,
+        "total": -98
+      },
+      {
+        "formula": "20d100+99",
+        "faces": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "modifier": 99,
+        "total": 2099
+      },
+      {
+        "formula": "2d10-1",
+        "faces": [
+          1,
+          10
+        ],
+        "modifier": -1,
+        "total": 10
+      }
+    ],
+    "invalid": [
+      "0dF",
+      "21dF",
+      "1dF+100",
+      "1dF-100",
+      "1d7",
+      "2d6+",
+      "2d6+1d4",
+      "2d6junk"
+    ]
+  },
+  "product_runtime_tested": false,
+  "pending_runtime_check": true,
+  "score_model_version": "1.3-rc8",
+  "score": {
+    "L1": "score-neutral",
+    "L2": "unknown",
+    "criteria": [
+      "S04-C03"
+    ]
+  },
+  "release_authorized": false,
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-05T08:03:35Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-05T08:05:51Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}

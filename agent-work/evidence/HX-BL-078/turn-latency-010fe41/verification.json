@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "pr": 522,
+  "base_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "head_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+  "tree_sha": "3157bf6e9a55eb163d4ab0c8f8ac93e4079b3e05",
+  "verified_local_commit": "a98ee04545075cb193fb94641295fdb266f800e0",
+  "integrated_tree_sha": "366cb93f0d18e898df5c66c0f90275db33e997ee",
+  "coverage": {
+    "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+    "delivered_pilot_baseline": "Basic authorized movement, current-area projection and recovery were implemented. Two anonymous guests and one movement verified by prior live HTTP evidence; browser-hosted first master activation still incomplete.",
+    "release_1_remaining": [
+      {
+        "criteria": [
+          "VTT-AC03"
+        ],
+        "finding": "Room rendering reuses map art but lacks full label parity with editor (e.g. POI captions). Validate on the same real map and authorized projection, at matching scale, center and rotation."
+      },
+      {
+        "criteria": [
+          "VTT-AC01",
+          "VTT-AC02",
+          "VTT-AC06",
+          "VTT-AC08",
+          "VTT-AC12"
+        ],
+        "finding": "Complete the hosted editor→master→two guests browser path, measured proposal/confirmation and reopen. Include private-JSON recovery on the same room/link; local acceptance is distinct from hosted evidence."
+      }
+    ],
+    "release_2_remaining": [
+      {
+        "criteria": [
+          "VTT-AC04",
+          "VTT-AC06",
+          "VTT-AC07"
+        ],
+        "finding": "Shared current/previous view mode, last-seen snapshots, player eye view, manual element reveal or hide, per-element visual state."
+      }
+    ],
+    "release_3_remaining": [
+      {
+        "criteria": [
+          "VTT-AC05",
+          "VTT-AC06",
+          "VTT-AC11"
+        ],
+        "finding": "Per-field disclosure, shared party journal, complete-state transfer including history and controls, explicit old snapshot action."
+      }
+    ],
+    "projection_corrected": "Basic private JSON recovery AC12 is Release 1 under F1.1. Full journal/history/disclosure transfer remains Release 3 under AC05."
+  },
+  "latency": {
+    "reported_seconds": [
+      2,
+      3
+    ],
+    "observed_on_actual_host": false,
+    "author_action_before": "POST then GET; initial UI feedback absent",
+    "author_action_after": "one POST returns committed room view, immediate local pending feedback",
+    "other_clients": "poll after each completed read plus 200 ms; unchanged",
+    "cold_entry": "separate editor path with save, POST /open, room module loading and activation; no change",
+    "measurement_plan": "On a valid approved hosted package collect click→pending, request→committed state, response→map rendering, commit→both guests and cold editor→usable room. Record same map/mode/browser-run and p50/p95."
+  },
+  "checks": {
+    "browser_https": {
+      "status": "passed",
+      "details": [
+        "visible pending message while POST delayed",
+        "proposal came from successful POST while polling returned old revision",
+        "stale poll did not remove the arrow",
+        "existing confirmed movement, restart, recovery and guest restriction checks passed"
+      ]
+    },
+    "worker_d1": {
+      "status": "passed",
+      "details": [
+        "old deployed Worker ACK-only baseline verified",
+        "candidate command response equal to canonical caller view",
+        "guest role restriction, stale confirm, revocation verified",
+        "final Workers byte-for-byte equal to executable used in the compare"
+      ]
+    },
+    "typescript": "passed",
+    "production_build": "passed",
+    "sites_worker_build": "passed",
+    "node": {
+      "parallel_exit": 130,
+      "parallel_status": "incomplete_interrupted",
+      "observed_passed_lines": 419,
+      "observed_failed_files": [
+        "test/geometryPlan.test.mjs",
+        "test/riverIntegration.test.mjs"
+      ],
+      "retry_exit": 0,
+      "retry_status": "passed_in_serial",
+      "retry_count": 20,
+      "limit": "Parallel all-files run was stopped while one of its long test files was still running; no full-suite pass claimed. Both files that reported failures passed in the separate serial retry."
+    }
+  },
+  "test_change_summary": {
+    "base_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "head_sha": "010fe419fc0a3caf02c5b95316791c2567b797ef",
+    "added": 0,
+    "removed": 0,
+    "modified": 1,
+    "suite": "browser VTT production HTTPS",
+    "scenario_or_risk": "Visible pending at delayed POST; apply the filtered result while GET is stale and reject display rollback.",
+    "reuse_or_new_reason": "Extended the existing end-to-end movement case; no duplicate test case.",
+    "count_source": "test/browser/vtt-production-preview.mjs diff"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T17:18:57.736Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T17:32:38.026Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_performed": false
+  }
+}

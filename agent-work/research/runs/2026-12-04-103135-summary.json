@@ -1,0 +1,396 @@
+{
+  "status": "completed_bounded_stages_annual_work_open",
+  "run_id": "2026-12-04-103135-summary",
+  "result_ref": "agent-work/research/runs/2026-12-04-103135-summary.json",
+  "checkpoint_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json",
+  "started_at": "2026-12-04T10:31:35.363935Z",
+  "first_clock_observed_utc": "2026-12-04T10:31:50.797Z",
+  "completed_at": "2026-12-04T11:20:06.088Z",
+  "stages_saved": 4,
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-04-103135-worldbuilding-april-tail.json",
+  "registry_validation_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-tail-coverage.json",
+  "annual_rank_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-103135-worldbuilding-april-second-annual.csv",
+  "crowdfunding_ref": "agent-work/research/crowdfunding/2026-12-04-103135-crowdrepublic-2015.json",
+  "next": {
+    "reddit": {
+      "subreddit": "worldbuilding",
+      "month_utc": "2026-04",
+      "kind": "comments",
+      "first_open": {
+        "from_epoch": 1775005200,
+        "to_epoch_exclusive": 1775007000
+      },
+      "open_intervals": 269,
+      "untraversed_from_epoch": null,
+      "preferred_after_this_stage": "Continue available r/worldbuilding May comments 1–7 May UTC from 1777593600. Retry April exact gaps individually after a source change or when those intervals respond; do not repeat confirmed windows.",
+      "next_available_cell": {
+        "subreddit": "worldbuilding",
+        "month_utc": "2026-05",
+        "kind": "comments",
+        "from_inclusive_epoch": 1777593600,
+        "to_exclusive_epoch": 1778198400
+      }
+    },
+    "crowdfunding": {
+      "platform": "Ulule",
+      "year": 2026,
+      "step": "Сверить доступный каталог Ulule за 2026, искать на французском и английском. Подтверждать дату запуска, авторство, результаты и конкретную региональную гекс-операцию по нативным карточкам и доступным материалам."
+    },
+    "dnd_cursor": {
+      "subreddit": "DnD",
+      "action": "recover_next_exact_window",
+      "posts_complete": true,
+      "resume_after_epoch": 1795092862,
+      "window": {
+        "from_inclusive_epoch": 1795092863,
+        "to_exclusive_epoch": 1795111200
+      },
+      "forward_overlap_ids": [
+        "19svenolrspr5"
+      ],
+      "reason": "Gap19 closed 159/159; continue next chronological November comment window."
+    }
+  },
+  "needs_owner_action": false,
+  "crowdfunding_matrix_ref": "agent-work/research/crowdfunding/2026-12-04-103135-crowdrepublic-2015-matrix.json",
+  "end_check_ref": "agent-work/research/automation-health/2026-12-04-103135-end-check.json",
+  "schema_version": 1,
+  "launch_id": "afd39fa8-67c8-832d-bd1f-728cb20e655b",
+  "stage": "research_launch_summary",
+  "base_sha": "8ecac61d2d87858fea8e558a5f6d877594a17253",
+  "started_marker_ref": "agent-work/claims/2026-12-04-103135-worldbuilding-april-first.json",
+  "recorded_at": "2026-12-04T11:20:06.088Z",
+  "last_successful_step": "Verified read-back and release of each bounded research stage; independent floor and open archive windows checked against fresh matrix.",
+  "failed_operation": [
+    {
+      "tool": "Arctic Shift public API",
+      "action": "ascending/descending archive searches",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+    },
+    {
+      "tool": "Public HTTP (curl); web open",
+      "action": "Open original starter funding page",
+      "locator": "https://crowdrepublic.ru/project/1004601/Pathfinder-rolevaya-igra-Startovyy-nabor"
+    },
+    {
+      "tool": "Arctic Shift public API",
+      "action": "ascending/descending archive searches",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+    },
+    {
+      "tool": "Arctic Shift public API",
+      "action": "ascending/descending archive searches",
+      "locator": "https://arctic-shift.photon-reddit.com/api/comments/search"
+    }
+  ],
+  "observed_error": [
+    {
+      "run_id": "2026-12-04-103135-worldbuilding-april-first",
+      "observed_error": [
+        "curl: (28) Connection timed out after 12003 milliseconds",
+        "HTTP 422: Timeout. Maybe slow down a bit",
+        "curl: (28) Connection timed out after 12004 milliseconds",
+        "curl: (28) Connection timed out after 12001 milliseconds",
+        "curl: (28) Connection timed out after 12002 milliseconds"
+      ]
+    },
+    {
+      "run_id": "2026-12-04-103135-crowdrepublic-2015",
+      "observed_error": "HTTP 404"
+    },
+    {
+      "run_id": "2026-12-04-103135-worldbuilding-april-second",
+      "observed_error": [
+        "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received",
+        "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received",
+        "HTTP 422: Timeout. Maybe slow down a bit"
+      ]
+    },
+    {
+      "run_id": "2026-12-04-103135-worldbuilding-april-tail",
+      "observed_error": [
+        "HTTP 422: Timeout. Maybe slow down a bit",
+        "curl: (28) Operation timed out after 12002 milliseconds with 0 bytes received",
+        "curl: (28) Operation timed out after 12001 milliseconds with 0 bytes received",
+        "curl: (28) Connection timed out after 12002 milliseconds",
+        "curl: (28) Operation timed out after 12000 milliseconds with 0 bytes received"
+      ]
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Remaining launch budget is at or below the strict 20-minute next-stage threshold. Exact research continuations are saved.",
+  "launch_deadline": "2026-12-04T11:31:35.363Z",
+  "remaining_ms_at_final_check": 690828,
+  "stages": [
+    {
+      "run_id": "2026-12-04-103135-worldbuilding-april-first",
+      "status": "checkpoint_saved",
+      "ref": "agent-work/research/runs/2026-12-04-103135-worldbuilding-april-first.json",
+      "commit": "95788ef541867c504dffe37f522ab4f62982ddbe",
+      "metrics": {
+        "previous_records": 0,
+        "distinct_ids_added": 11243,
+        "records": 11243,
+        "verified_seconds": 453600,
+        "verified_seconds_added": 453600,
+        "verified_records_added": 7639,
+        "windows_attempted": 168,
+        "windows_expected": 168,
+        "verified_windows": 165,
+        "unattempted": 0,
+        "remaining_intervals": 84,
+        "remaining_unverified_seconds": 151200,
+        "text_unavailable_in_replay": 149,
+        "candidates": 68,
+        "unresolved_context_cases": 1,
+        "rank_events": 0,
+        "new_ranked_pairs": 0
+      }
+    },
+    {
+      "run_id": "2026-12-04-103135-crowdrepublic-2015",
+      "status": "completed_bounded_stage",
+      "ref": "agent-work/research/runs/2026-12-04-103135-crowdrepublic-2015.json",
+      "commit": "334244246271884ad7bf9452f8630e11df66b63a",
+      "metrics": {
+        "catalog_scope": "limited contemporaneous opening-year scan, no official 2015 denominator",
+        "launch_month": "2015-04",
+        "native_candidate_cards": 2,
+        "native_cards_accessible": 0,
+        "rpg_campaigns_located": 1,
+        "excluded_card_games": 1,
+        "separate_year_comparison_projects": 1,
+        "regional_hex_operations_confirmed": 0,
+        "matrix_counts": {
+          "documented_bounded": 56,
+          "before_independent_launch": 48,
+          "open": 49
+        }
+      }
+    },
+    {
+      "run_id": "2026-12-04-103135-worldbuilding-april-second",
+      "status": "checkpoint_saved",
+      "ref": "agent-work/research/runs/2026-12-04-103135-worldbuilding-april-second.json",
+      "commit": "37739c2a7e57c67ba85d8be07045c9de8098ce57",
+      "metrics": {
+        "previous_records": 11243,
+        "distinct_ids_added": 9855,
+        "records": 21098,
+        "verified_seconds": 990000,
+        "verified_seconds_added": 536400,
+        "verified_records_added": 8269,
+        "windows_attempted": 168,
+        "windows_expected": 168,
+        "verified_windows": 189,
+        "unattempted": 0,
+        "remaining_intervals": 122,
+        "remaining_unverified_seconds": 219600,
+        "text_unavailable_in_replay": 136,
+        "candidates": 91,
+        "unresolved_context_cases": 5,
+        "rank_events": 1,
+        "new_ranked_pairs": 1
+      }
+    },
+    {
+      "run_id": "2026-12-04-103135-worldbuilding-april-tail",
+      "status": "checkpoint_saved",
+      "ref": "agent-work/research/runs/2026-12-04-103135-worldbuilding-april-tail.json",
+      "commit": "07a8d1328d22b3d0632a9aaeb4913a219357478e",
+      "metrics": {
+        "previous_records": 21098,
+        "distinct_ids_added": 24255,
+        "records": 45353,
+        "verified_seconds": 2107800,
+        "verified_seconds_added": 1117800,
+        "verified_records_added": 18785,
+        "windows_attempted": 384,
+        "windows_expected": 384,
+        "verified_windows": 427,
+        "unattempted": 0,
+        "remaining_intervals": 269,
+        "remaining_unverified_seconds": 484200,
+        "text_unavailable_in_replay": 202,
+        "candidates": 135,
+        "unresolved_context_cases": 2,
+        "rank_events": 0,
+        "new_ranked_pairs": 0
+      }
+    }
+  ],
+  "reddit": {
+    "verified_cells": 797,
+    "total_cells": 888,
+    "annual_unclosed": [
+      "worldbuilding",
+      "imaginarymaps",
+      "DMAcademy",
+      "dndnext",
+      "DungeonMasters",
+      "FoundryVTT",
+      "onednd",
+      "DnD"
+    ],
+    "april": {
+      "records": 45353,
+      "verified_seconds": 2107800,
+      "open_intervals": 269,
+      "cursor": null,
+      "verified_ids": 34693,
+      "text_unavailable": 487,
+      "total_seconds": 2592000,
+      "next_stage_check": {
+        "head": "28de470a8c33781ada6d7d503134565599ece642",
+        "remaining_ms": 739650,
+        "next_cutoff": "2026-12-04T11:11:35.363935Z",
+        "eligible_next": false,
+        "claim": [
+          [
+            "HX-BL-070",
+            null
+          ]
+        ],
+        "rank": 237,
+        "next": {
+          "subreddit": "worldbuilding",
+          "month_utc": "2026-04",
+          "kind": "comments",
+          "first_open": {
+            "from_epoch": 1775005200,
+            "to_epoch_exclusive": 1775007000
+          },
+          "open_intervals": 269,
+          "untraversed_from_epoch": null,
+          "preferred_after_this_stage": "Continue available r/worldbuilding May comments 1–7 May UTC from 1777593600. Retry April exact gaps individually after a source change or when those intervals respond; do not repeat confirmed windows.",
+          "next_available_cell": {
+            "subreddit": "worldbuilding",
+            "month_utc": "2026-05",
+            "kind": "comments",
+            "from_inclusive_epoch": 1777593600,
+            "to_exclusive_epoch": 1778198400
+          }
+        },
+        "crowdfunding": {
+          "platform": "Ulule",
+          "year": 2026,
+          "step": "Сверить доступный каталог Ulule за 2026, искать на французском и английском. Подтверждать дату запуска, авторство, результаты и конкретную региональную гекс-операцию по нативным карточкам и доступным материалам."
+        }
+      }
+    },
+    "march": {
+      "open_intervals": 197
+    },
+    "confirmed_pairs": 237,
+    "tools": 68,
+    "owner_product": 1,
+    "google_trends_verification": {
+      "fields": 15,
+      "diff": [],
+      "annual": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-103135-worldbuilding-april-second-annual.csv",
+      "monthly": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-04-103135-worldbuilding-april-second-monthly.csv",
+      "delta": {
+        "annual_before": 236,
+        "annual_confirmed": 237,
+        "annual_delta": 1,
+        "annual_tools": 68,
+        "annual_conditional": 245,
+        "november_confirmed": 19,
+        "november_conditional": 20,
+        "rows_added": 1,
+        "month_deltas": {
+          "2026-04": 1
+        },
+        "tool_changes": [
+          {
+            "tool_id": "hex-kit",
+            "before": [
+              13,
+              3,
+              3
+            ],
+            "after": [
+              14,
+              3,
+              3
+            ]
+          }
+        ]
+      },
+      "ev": {
+        "subreddit": "worldbuilding",
+        "author": "Mister-Muse",
+        "tool_id": "hex-kit",
+        "date_utc": "2026-04-10T20:12:57.000Z",
+        "source_type": "comments",
+        "source_id": "ofg3k36",
+        "permalink": "https://www.reddit.com/r/worldbuilding/comments/1shwv64/_/ofg3k36/",
+        "source_phase": "expansion",
+        "use_stage": "trial",
+        "tool_role": "Пробовал собирать карту местности из тайлов в Hex Kit. Узкая специализация инструмента подтверждена издателем. Переход к подготовке кампании или игре не подтверждён.",
+        "access_level": "public_archive_first_person",
+        "evidence_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-04-103135-worldbuilding-april-second-coverage.json"
+      },
+      "workflow_monthly_repair": {
+        "evidence_added": [
+          [
+            "ofg3k36",
+            "trial",
+            "hex-kit"
+          ]
+        ],
+        "conditional_annual_baseline_matched": true,
+        "conditional_monthly_prior_correction": {
+          "reproduced_omission": {
+            "month_utc": "2026-01",
+            "tool_id": "wonderdraft",
+            "author": "EightSun",
+            "source_id": "o1tpl7y"
+          },
+          "prior_table_spot": "An already eligible January Wonderdraft row was omitted only from the conditional monthly derivative. The 17 one-pair January rows had a maximum rank of 23 instead of 24.",
+          "previous_monthly_blob": "125e2e88618ff799c937281aeb27644a53a0dd8c"
+        }
+      }
+    }
+  },
+  "registry": {
+    "external": 313,
+    "new_external_this_launch": 0,
+    "segmented": 313,
+    "owner_product_separate": true
+  },
+  "crowdfunding": {
+    "ref": "agent-work/research/crowdfunding/2026-12-04-103135-crowdrepublic-2015.json",
+    "counts": {
+      "documented_bounded": 56,
+      "before_independent_launch": 48,
+      "open": 49
+    },
+    "next": {
+      "platform": "Ulule",
+      "year": 2026,
+      "step": "Сверить доступный каталог Ulule за 2026, искать на французском и английском. Подтверждать дату запуска, авторство, результаты и конкретную региональную гекс-операцию по нативным карточкам и доступным материалам."
+    }
+  },
+  "automation_end": {
+    "checked_at": "2026-12-04T11:20:02.241Z",
+    "research_agent": {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "observed_run_status": "failed",
+      "observed_run_id": "afd39fa8-67c8-832d-bd1f-728cb20e655b",
+      "next_run_time": "2026-12-04T14:30:00+03:00"
+    },
+    "main_team": {
+      "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "is_enabled": true,
+      "schedule_status": "active",
+      "observed_run_status": "completed",
+      "observed_run_id": "569e0b40-5258-832a-8c03-bcc43b5828ab",
+      "next_run_time": "2026-12-04T15:00:00+03:00"
+    }
+  },
+  "active_game_ranking_blob": "aca91a7d487a31427cf5230867f66ac6e04b857d",
+  "owner_decision_requested": false
+}

@@ -1,0 +1,3 @@
+# Предложение интерфейса VTT-чата · D1
+
+[Широкий экран](desktop.webp) · [Узкий экран 390 px](mobile.webp) · [Обрыв связи](offline.webp). Карта взята из [действующего вида отряда](https://github.com/YuriyEmelyanov/Hexcrawl/blob/6e3ceaf6051bf36743f5faa897463aa9d4dc11ba/agent-work/evidence/HX-BL-078/vtt-terrain-F1/a74ae22/independent/legacy-remembered-master-eyes.png). Элементы карты и названия штатных действий использованы как основа. Текст и бросок в макете демонстрационные. Браузерная проверка подтвердила ширину без горизонтальной прокрутки, открытие/сворачивание панели и состояние «связь прервана». [Черновик](../../specs/HX-BL-079-vtt-chat-dice-D1.md).

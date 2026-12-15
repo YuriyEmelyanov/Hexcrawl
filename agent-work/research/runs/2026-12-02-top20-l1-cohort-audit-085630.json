@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-02-top20-l1-cohort-audit-085630",
+  "status": "completed_bounded_cohort_audit",
+  "base_sha": "ef76150b2c44dab312d1098f436d758eaf1b739c",
+  "execution_started_at": "2026-12-02T08:33:31Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-top20-l1-cohort-audit-085630-started.json",
+  "selected_task": "L1 топ-20 — сводная проверка когорты, требований, привязок и статуса evidence",
+  "generated_at": "2026-12-02T09:03:25Z",
+  "selection_rationale": {
+    "selected": "Свежая сводка по всем 20 играм — точное продолжение контрольной точки от 27.11.2026.",
+    "alternatives": [
+      "Приоритетный Reddit архив снова не ответил, проверенный срез сохранён.",
+      "Новую приёмку UI вынести в отдельный этап по точным игровым сценариям."
+    ]
+  },
+  "completion_condition": "Сверить все записи когорты с реестрами и действующими матрицами, выделить пробелы и уже подтверждённые операции.",
+  "result": {
+    "games": 20,
+    "total_rows": 212,
+    "working_l1": 206,
+    "excluded_or_deferred": 6,
+    "requirements_with_checks": 206,
+    "acceptance_cases": 471,
+    "complete_source_locators": 206,
+    "bindings": {
+      "exact_registered_id": 140,
+      "no_exact_or_parent": 59,
+      "parent_only": 7
+    },
+    "declared_common_rules_missing": 0,
+    "model_matrix_matches": 171,
+    "registered_ledger_matches": 167,
+    "active_common_criterion_link": 205,
+    "scope_conflicts_against_model_matrix": 6,
+    "open_source_or_scope_parameters": 123,
+    "historical_sha": 98,
+    "implementation_statuses_in_working_files": {
+      "unknown": 175,
+      "partial": 31
+    },
+    "with_bounded_evidence_sha_reference": 63,
+    "linked_published_crows_cases": 3,
+    "vaarn_source_locators_reverified": 2,
+    "crows_accepted_cases_linked": [
+      "CROWS-04",
+      "CROWS-05",
+      "CROWS-08"
+    ],
+    "crows_release_sha": "3d85da66a5d115c049a512664ef72ca448eabc20",
+    "coverage_ref": "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json",
+    "handoff_ref": "agent-work/research/top20-l1/handoffs/2026-12-02-cohort-audit-085630.json"
+  },
+  "saved_result_refs": [
+    "agent-work/research/top20-l1/coverage/2026-12-02-cohort-audit-085630.json",
+    "agent-work/research/top20-l1/handoffs/2026-12-02-cohort-audit-085630.json"
+  ],
+  "next": "r/DnD — 15.01.2026 22:20:09–23:26:37 UTC при восстановлении архива. Резервный этап L1 — сквозной тест адресованных логовищ на одном опубликованном SHA для DND5/OSE.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "completed"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "failed"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "changes_made": false
+  }
+}

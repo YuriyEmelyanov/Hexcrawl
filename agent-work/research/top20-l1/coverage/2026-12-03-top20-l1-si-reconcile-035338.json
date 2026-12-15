@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-si-reconcile-035338",
+  "status": "completed_whole_corpus_reconciliation",
+  "started_at": "2026-12-03T03:54:08.598Z",
+  "completed_at": "2026-12-03T03:54:49.331Z",
+  "game_id": "SI",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "scope": {
+    "included": "All seven rows with disposition=keep_L1 in games/SI.json.",
+    "excluded": "SI-obs-05 retained as defer_L2; no L2 implementation inference.",
+    "source_corpus": "Sundered Isles Guidebook June 2024 selected charting/course sections already formalized; no full-book rescan."
+  },
+  "selection": {
+    "chosen": "Whole SI keep_L1 corpus reconciliation",
+    "why": "All component checks now exist on the same published SHA; a unified matrix closes the thematic corpus and prevents unresolved rows from being mistaken for evidence.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Same archive Timeout blocker; safe cursor remains unchanged."
+      },
+      {
+        "task": "Start another game",
+        "not_chosen": "Would leave the already-finished SI checks fragmented instead of producing the required finished thematic result."
+      }
+    ]
+  },
+  "counts": {
+    "keep_L1_operations": 7,
+    "partial": 6,
+    "not_implemented": 1,
+    "implemented": 0,
+    "unknown": 0,
+    "defer_L2_operations": 1
+  },
+  "matrix": [
+    {
+      "operation_id": "SI-obs-01",
+      "criterion_ids": [
+        "S01-C03"
+      ],
+      "disposition": "keep_L1",
+      "requirement_readiness": "ready",
+      "implementation_status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-islands-034456.json",
+      "key_result": "Нет islandId, main/islet role и квоты 4/3/2.",
+      "recheck_only_when": "Repeat only after islandId/role/quota model exists; do not count regions as islands."
+    },
+    {
+      "operation_id": "SI-obs-02",
+      "criterion_ids": [
+        "S01-C03",
+        "S01-C05"
+      ],
+      "disposition": "keep_L1",
+      "requirement_readiness": "ready",
+      "implementation_status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-island-props-034731.json",
+      "key_result": "Нет island-owned name/size/terrain/vitality; региональные поля — только аналоги.",
+      "recheck_only_when": "Повторить только на опубликованном SHA с stable islandId и island-owned name/size/terrain/vitality."
+    },
+    {
+      "operation_id": "SI-obs-03",
+      "criterion_ids": [
+        "S01-C03",
+        "S05-C01"
+      ],
+      "disposition": "keep_L1",
+      "requirement_readiness": "ready",
+      "implementation_status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-port-034204.json",
+      "key_result": "Нет port shore edge и shore_focus; имя/общий settlement kind есть.",
+      "recheck_only_when": "Повторить оба приёмочных случая после published SHA с portShoreEdge и shoreFocus; generic notes не засчитывать."
+    },
+    {
+      "operation_id": "SI-obs-04",
+      "criterion_ids": [
+        "S05-C01"
+      ],
+      "disposition": "keep_L1",
+      "requirement_readiness": "ready",
+      "implementation_status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-locations-035104.json",
+      "key_result": "Нет профиля 1–3, произвольного SI-типа и shore-edge address; известные land/water POI сохраняются.",
+      "recheck_only_when": "Повторить только при опубликованном SI profile/extendable location metadata или принятии shore-edge granularity."
+    },
+    {
+      "operation_id": "SI-CYC-SETTLEMENT-CONTROLLER-L1",
+      "criterion_ids": [
+        "S06-C01",
+        "S05-C01",
+        "S04-C04"
+      ],
+      "disposition": "keep_L1",
+      "requirement_readiness": "ready",
+      "implementation_status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-controller-033859.json",
+      "key_result": "Нет settlementId→factionId; region.kingdomId не эквивалентен.",
+      "recheck_only_when": "Повторить A→F3/B→F2 после опубликованного SHA со структурным controllerFactionId; заметку не засчитывать."
+    },
+    {
+      "operation_id": "SI-CYC-KNOWN-SEA-ROUTE-L1",
+      "criterion_ids": [
+        "S01-C04",
+        "S04-C04"
+      ],
+      "disposition": "keep_L1",
+      "requirement_readiness": "ready",
+      "implementation_status": "not_implemented",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-sea-route-033209.json",
+      "key_result": "Нет именованного упорядоченного водного маршрута.",
+      "recheck_only_when": "Повторить оба приёмочных случая только после опубликованного SHA с отдельной моделью/редактором именованного водного маршрута."
+    },
+    {
+      "operation_id": "SI-CYC-KNOWN-RIVER-L1",
+      "criterion_ids": [
+        "S01-C02",
+        "S04-C04"
+      ],
+      "disposition": "keep_L1",
+      "requirement_readiness": "ready",
+      "implementation_status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "evidence_ref": "agent-work/research/top20-l1/coverage/2026-12-03-top20-l1-si-river-nav-033607.json",
+      "key_result": "Геометрия/гидрология есть, но нет typed navigable/sailable.",
+      "recheck_only_when": "Повторить полный приёмочный случай после опубликованного SHA с типизированным navigable attribute; заметку не засчитывать."
+    }
+  ],
+  "conclusions": [
+    "У всех семи keep_L1 требований готова проверяемая операция и exact-SHA verdict.",
+    "Ни одно keep_L1 требование SI не доказано полностью реализованным.",
+    "Основной общий корень четырёх пробелов — отсутствие domain identity/ownership для island, port edge, controller relation и named water route.",
+    "SI-obs-05 остаётся L2 и не влияет на закрытие L1 корпуса."
+  ],
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}

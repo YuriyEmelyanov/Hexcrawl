@@ -1,0 +1,62 @@
+{
+  "pr": 541,
+  "head_sha": "ec0c6c6677a3a780db5b7d9083d1d73b8a15f3fb",
+  "head_tree_sha": "090eb80048fec13ae143ca7b64180a9e5c3d696e",
+  "base_sha": "bb18bc9911ece119f70a41b477ef590984d4743f",
+  "reviewer": "/root/review_hx072_ec0c6c6",
+  "verdict": "accepted_scoped",
+  "diff_from_294c367": {
+    "test_files": 2,
+    "lines_added": 18,
+    "lines_removed": 10,
+    "application_sources_changed": false
+  },
+  "independent_environment": {
+    "node": "24.22.3",
+    "chromium": "158",
+    "constraint": "sequential in separate worktree, chromium renderer process limit 4"
+  },
+  "exact_exit_codes": {
+    "https_production": 0,
+    "room_preview": 0,
+    "classic_core_guard": 0
+  },
+  "room_count": 10,
+  "log_sha256": {
+    "room": "2c2347b41793436afc70411c50da8894207aff9d3c5eb68ed2224545861658e2",
+    "https": "6d850662faf0a2e727523b74e396873be8859090d51e7c887435e03bd1fe3566"
+  },
+  "verified": [
+    "Map zoom, keyboard pan, fresh full fit, existing forked map projections",
+    "Absent or disabled time-sensitive movement actions when offline; live confirmation retained",
+    "Lost edit reply recovered without resend; earlier URL and room ident verified",
+    "No runtime/product modifications in test correction"
+  ],
+  "ci": {
+    "run": 47658618409,
+    "jobs": [
+      {
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "check",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "guard_step": "success"
+  },
+  "limitations": "At recording, aggregate check pending. Private acceptance is still required. Source for existing private v35 has older PR540 which is out of sync with the current candidate and awaits product choices; no Site write."
+}

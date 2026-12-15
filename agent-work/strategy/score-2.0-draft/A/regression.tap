@@ -1,0 +1,1506 @@
+TAP version 13
+# Subtest: diagnostics default off; detailed logging does not change generation or randomness
+ok 1 - diagnostics default off; detailed logging does not change generation or randomness
+  ---
+  duration_ms: 2464.406541
+  type: 'test'
+  ...
+# Subtest: exhausted attempts produce one contextual summary and no debug stream
+ok 2 - exhausted attempts produce one contextual summary and no debug stream
+  ---
+  duration_ms: 32.351994
+  type: 'test'
+  ...
+# Subtest: incompatible coastal endpoints exhaust retries before creating a tract
+ok 3 - incompatible coastal endpoints exhaust retries before creating a tract
+  ---
+  duration_ms: 80.962292
+  type: 'test'
+  ...
+# Subtest: late tract failure only reports programming error; diagnostic survives later actions
+ok 4 - late tract failure only reports programming error; diagnostic survives later actions
+  ---
+  duration_ms: 33.873065
+  type: 'test'
+  ...
+# Subtest: last rejection records lake reentry rather than a stale earlier river failure
+ok 5 - last rejection records lake reentry rather than a stale earlier river failure
+  ---
+  duration_ms: 201.074029
+  type: 'test'
+  ...
+# Subtest: the first Classic click uses the same seeded region outline as a direct Node call
+ok 6 - the first Classic click uses the same seeded region outline as a direct Node call
+  ---
+  duration_ms: 749.05895
+  type: 'test'
+  ...
+# Subtest: a stale occupied Classic candidate preserves the map, RNG and both history branches
+ok 7 - a stale occupied Classic candidate preserves the map, RNG and both history branches
+  ---
+  duration_ms: 6528.98772
+  type: 'test'
+  ...
+# Subtest: Classic document preparation matches direct Node on two accepted continuations
+ok 8 - Classic document preparation matches direct Node on two accepted continuations
+  ---
+  duration_ms: 5295.679085
+  type: 'test'
+  ...
+# Subtest: import is one exact transaction; invalid and preparation failure preserve both stacks
+ok 9 - import is one exact transaction; invalid and preparation failure preserve both stacks
+  ---
+  duration_ms: 3688.489124
+  type: 'test'
+  ...
+# Subtest: all existing manual families, import, reset, and 100 exact undo/redo snapshots
+ok 10 - all existing manual families, import, reset, and 100 exact undo/redo snapshots
+  ---
+  duration_ms: 12672.814334
+  type: 'test'
+  ...
+# Subtest: manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo
+ok 11 - manual edits do not replace generation checkpoints, regenerate rollback retains undo and redo
+  ---
+  duration_ms: 5929.754521
+  type: 'test'
+  ...
+# Subtest: a restored river cannot silently overwrite a surviving authored name
+ok 12 - a restored river cannot silently overwrite a surviving authored name
+  ---
+  duration_ms: 79.570302
+  type: 'test'
+  ...
+# Subtest: pending file read serializes imports and blocks edits, generation and reset
+ok 13 - pending file read serializes imports and blocks edits, generation and reset
+  ---
+  duration_ms: 143.716621
+  type: 'test'
+  ...
+# Subtest: all manifest saves round-trip unchanged entities, names and can continue then undo
+ok 14 - all manifest saves round-trip unchanged entities, names and can continue then undo
+  ---
+  duration_ms: 9092.622401
+  type: 'test'
+  ...
+# Subtest: v5 obstacle IDs and counter survive migration, round-trip and history; invalid v5 is atomic
+ok 15 - v5 obstacle IDs and counter survive migration, round-trip and history; invalid v5 is atomic
+  ---
+  duration_ms: 5351.000267
+  type: 'test'
+  ...
+# Subtest: no-op and failed imports preserve redo; fresh edit clears it; reset on empty is a no-op
+ok 16 - no-op and failed imports preserve redo; fresh edit clears it; reset on empty is a no-op
+  ---
+  duration_ms: 175.899536
+  type: 'test'
+  ...
+# Subtest: notes autosave coalesces a series, preserves redo on no-op, and commits before other operations
+ok 17 - notes autosave coalesces a series, preserves redo on no-op, and commits before other operations
+  ---
+  duration_ms: 350.796064
+  type: 'test'
+  ...
+# Subtest: import replaces notes exactly and legacy imports clear them; malformed notes preserve full history
+ok 18 - import replaces notes exactly and legacy imports clear them; malformed notes preserve full history
+  ---
+  duration_ms: 235.007087
+  type: 'test'
+  ...
+# Subtest: deleting a real region removes unsupported small lakes and undo restores all of them
+ok 19 - deleting a real region removes unsupported small lakes and undo restores all of them
+  ---
+  duration_ms: 1474.830269
+  type: 'test'
+  ...
+# Subtest: a new trail crossing a retained small lake is rejected before save and history
+ok 20 - a new trail crossing a retained small lake is rejected before save and history
+  ---
+  duration_ms: 1388.447166
+  type: 'test'
+  ...
+# Subtest: regeneration is immediate and checkpoint replacement losses can be undone together
+ok 21 - regeneration is immediate and checkpoint replacement losses can be undone together
+  ---
+  duration_ms: 7044.114737
+  type: 'test'
+  ...
+# Subtest: restoring a region checkpoint automatically removes lakes conflicting with the restored paths
+ok 22 - restoring a region checkpoint automatically removes lakes conflicting with the restored paths
+  ---
+  duration_ms: 2125.64178
+  type: 'test'
+  ...
+# Subtest: removing a neighbouring lake preserves a legacy shoreline across deletion, water editing and reload
+ok 23 - removing a neighbouring lake preserves a legacy shoreline across deletion, water editing and reload
+  ---
+  duration_ms: 1665.173481
+  type: 'test'
+  ...
+# Subtest: expanding into a dry neighbour keeps the accepted manual shore, including legacy saves
+ok 24 - expanding into a dry neighbour keeps the accepted manual shore, including legacy saves
+  ---
+  duration_ms: 8393.741513
+  type: 'test'
+  ...
+# Subtest: delete retains latest surviving notes, confirms loss, undo restores; generation conflict is rejected before commit
+ok 25 - delete retains latest surviving notes, confirms loss, undo restores; generation conflict is rejected before commit
+  ---
+  duration_ms: 20436.393434
+  type: 'test'
+  ...
+# Subtest: direct names change only the captured locale; exact history, validation, legacy other locale and stale fault guards
+ok 26 - direct names change only the captured locale; exact history, validation, legacy other locale and stale fault guards
+  ---
+  duration_ms: 28202.003757
+  type: 'test'
+  ...
+# Subtest: region biome respects stored height and canonical neighbors, keeps all overrides and exact metadata/history
+ok 27 - region biome respects stored height and canonical neighbors, keeps all overrides and exact metadata/history
+  ---
+  duration_ms: 6311.33844
+  type: 'test'
+  ...
+# Subtest: manual road command commits exactly once and stale callback cannot write after import
+ok 28 - manual road command commits exactly once and stale callback cannot write after import
+  ---
+  duration_ms: 194.074301
+  type: 'test'
+  ...
+# Subtest: road draft is ephemeral, blocks other writes, commits once and stale finish is inert
+ok 29 - road draft is ephemeral, blocks other writes, commits once and stale finish is inert
+  ---
+  duration_ms: 3109.336276
+  type: 'test'
+  ...
+# Subtest: E5 native v7 feature intentions and counter survive real import, edits, history and rejected files
+ok 30 - E5 native v7 feature intentions and counter survive real import, edits, history and rejected files
+  ---
+  duration_ms: 785.467246
+  type: 'test'
+  ...
+# Subtest: E5 real river transaction resolves deep ford once and preserves no-op, failure and exact undo redo
+ok 31 - E5 real river transaction resolves deep ford once and preserves no-op, failure and exact undo redo
+  ---
+  duration_ms: 96.430198
+  type: 'test'
+  ...
+# Subtest: E5 real feature and E3 crossing resolution share one accepted transaction with exact reload
+ok 32 - E5 real feature and E3 crossing resolution share one accepted transaction with exact reload
+  ---
+  duration_ms: 77.454218
+  type: 'test'
+  ...
+# Subtest: E5 river draft guards writes, preserves invalid and cancelled work and commits one exact document
+ok 33 - E5 river draft guards writes, preserves invalid and cancelled work and commits one exact document
+  ---
+  duration_ms: 145.283761
+  type: 'test'
+  ...
+# Subtest: source water edit removes unsupported lakes in one action with exact undo and redo
+ok 34 - source water edit removes unsupported lakes in one action with exact undo and redo
+  ---
+  duration_ms: 2973.32659
+  type: 'test'
+  ...
+# Subtest: E6 real water transaction preserves dormant biome, notes, RNG, exact history and v7 roundtrip
+ok 35 - E6 real water transaction preserves dormant biome, notes, RNG, exact history and v7 roundtrip
+  ---
+  duration_ms: 127.32439
+  type: 'test'
+  ...
+# Subtest: E6 real POI/name/tag losses require every explicit answer and Undo restores authored content
+ok 36 - E6 real POI/name/tag losses require every explicit answer and Undo restores authored content
+  ---
+  duration_ms: 195.609294
+  type: 'test'
+  ...
+# Subtest: E6 water cancel/no-op/stale callbacks and snapshot failure preserve map and both history branches
+ok 37 - E6 water cancel/no-op/stale callbacks and snapshot failure preserve map and both history branches
+  ---
+  duration_ms: 315.847421
+  type: 'test'
+  ...
+# Subtest: E6 real water dependencies block roads and require explicit barrier/water-POI loss without deleting notes
+ok 38 - E6 real water dependencies block roads and require explicit barrier/water-POI loss without deleting notes
+  ---
+  duration_ms: 358.604192
+  type: 'test'
+  ...
+# Subtest: E6 real water feature conflict requires Off/Auto together with the accepted geography
+ok 39 - E6 real water feature conflict requires Off/Auto together with the accepted geography
+  ---
+  duration_ms: 215.359301
+  type: 'test'
+  ...
+# Subtest: E6 delete restores water but Classic reroll preserves a removed exterior lake
+ok 40 - E6 delete restores water but Classic reroll preserves a removed exterior lake
+  ---
+  duration_ms: 240.797267
+  type: 'test'
+  ...
+# Subtest: SEA App named split/merge is one explicit atomic water transaction classic
+ok 41 - SEA App named split/merge is one explicit atomic water transaction classic
+  ---
+  duration_ms: 173.942689
+  type: 'test'
+  ...
+# Subtest: SEA App named split/merge is one explicit atomic water transaction mythic
+ok 42 - SEA App named split/merge is one explicit atomic water transaction mythic
+  ---
+  duration_ms: 174.443441
+  type: 'test'
+  ...
+# Subtest: SEA-ADJ a manual bridge preserves all existing seas
+ok 43 - SEA-ADJ a manual bridge preserves all existing seas
+  ---
+  duration_ms: 91.437614
+  type: 'test'
+  ...
+# Subtest: SEA-ADJ coastal turns preserve adjacent named seas, choose by sides and round-trip
+ok 44 - SEA-ADJ coastal turns preserve adjacent named seas, choose by sides and round-trip
+  ---
+  duration_ms: 166.492715
+  type: 'test'
+  ...
+# Subtest: SEA real continuation and checkpoint restore retain identity and require explicit named-water warning
+ok 45 - SEA real continuation and checkpoint restore retain identity and require explicit named-water warning
+  ---
+  duration_ms: 169.077794
+  type: 'test'
+  ...
+# Subtest: G208-AUTO failed scale preparation is localized and preserves the document and redo
+ok 46 - G208-AUTO failed scale preparation is localized and preserves the document and redo
+  ---
+  duration_ms: 181.549191
+  type: 'test'
+  ...
+# Subtest: G208-AUTO actual ordinary river edit atomically updates physical4, preserves unrelated choices, roundtrips16 and restores in one undo redo
+ok 47 - G208-AUTO actual ordinary river edit atomically updates physical4, preserves unrelated choices, roundtrips16 and restores in one undo redo
+  ---
+  duration_ms: 3558.562834
+  type: 'test'
+  ...
+# Subtest: GEO2 actual connected land-only generation retains old refinement and leaves new domain unrefined in one history action
+ok 48 - GEO2 actual connected land-only generation retains old refinement and leaves new domain unrefined in one history action
+  ---
+  duration_ms: 1274.787081
+  type: 'test'
+  ...
+# Subtest: GEO2 actual scoped road and crossing-part removal preserve surviving geometry and one undo redo
+ok 49 - GEO2 actual scoped road and crossing-part removal preserve surviving geometry and one undo redo
+  ---
+  duration_ms: 2458.08155
+  type: 'test'
+  ...
+# Subtest: G208-AUTO actual closure failure and invalid16 import preserve source, refinement and the available redo branch
+ok 50 - G208-AUTO actual closure failure and invalid16 import preserve source, refinement and the available redo branch
+  ---
+  duration_ms: 463.644393
+  type: 'test'
+  ...
+# Subtest: G208-AUTO actual missing required river dependency rejects the source edit without changing map or redo
+ok 51 - G208-AUTO actual missing required river dependency rejects the source edit without changing map or redo
+  ---
+  duration_ms: 662.821958
+  type: 'test'
+  ...
+# Subtest: GEO2 actual mixed river continuation retains scoped crossings, identities and one undo redo
+ok 52 - GEO2 actual mixed river continuation retains scoped crossings, identities and one undo redo
+  ---
+  duration_ms: 1017.572581
+  type: 'test'
+  ...
+# Subtest: GEO2 actual mixed dry road approach preserves existing typed crossing and history
+ok 53 - GEO2 actual mixed dry road approach preserves existing typed crossing and history
+  ---
+  duration_ms: 882.118065
+  type: 'test'
+  ...
+# Subtest: GEO2 scoped lake growth across empty support replans shoreline in one actual water transaction
+ok 54 - GEO2 scoped lake growth across empty support replans shoreline in one actual water transaction
+  ---
+  duration_ms: 4957.15478
+  type: 'test'
+  ...
+# Subtest: Classic reroll retains a manually changed exterior crossing when the road seam disappears
+ok 55 - Classic reroll retains a manually changed exterior crossing when the road seam disappears
+  ---
+  duration_ms: 3751.950551
+  type: 'test'
+  ...
+# Subtest: Classic reroll protects a moved named point by its current region
+ok 56 - Classic reroll protects a moved named point by its current region
+  ---
+  duration_ms: 11750.579846
+  type: 'test'
+  ...
+# Subtest: Classic reroll retries access that misses a city crossing the region boundary
+ok 57 - Classic reroll retries access that misses a city crossing the region boundary
+  ---
+  duration_ms: 1326.190924
+  type: 'test'
+  ...
+# Subtest: Classic reroll keeps a new named trail entirely outside the replacement
+ok 58 - Classic reroll keeps a new named trail entirely outside the replacement
+  ---
+  duration_ms: 4888.384757
+  type: 'test'
+  ...
+# Subtest: Classic reroll preserves an edited independent exterior river
+ok 59 - Classic reroll preserves an edited independent exterior river
+  ---
+  duration_ms: 873.968947
+  type: 'test'
+  ...
+# Subtest: Classic reroll retains an edited exterior reach of a river crossing the boundary
+ok 60 - Classic reroll retains an edited exterior reach of a river crossing the boundary
+  ---
+  duration_ms: 8047.89928
+  type: 'test'
+  ...
+# Subtest: Classic reroll keeps an edited confluence when the old regional connection disappears
+ok 61 - Classic reroll keeps an edited confluence when the old regional connection disappears
+  ---
+  duration_ms: 9457.975831
+  type: 'test'
+  ...
+# Subtest: Classic reroll does not restore a removed exterior trail or its named ferry
+ok 62 - Classic reroll does not restore a removed exterior trail or its named ferry
+  ---
+  duration_ms: 295.400266
+  type: 'test'
+  ...
+# Subtest: Classic reroll preserves a new independent exterior lake and its water point
+ok 63 - Classic reroll preserves a new independent exterior lake and its water point
+  ---
+  duration_ms: 246.081833
+  type: 'test'
+  ...
+# Subtest: Classic reroll keeps a newly edited exterior lake connected to its river
+ok 64 - Classic reroll keeps a newly edited exterior lake connected to its river
+  ---
+  duration_ms: 244.798103
+  type: 'test'
+  ...
+# Subtest: Classic reroll preserves an authored split and names on a separate exterior coast
+ok 65 - Classic reroll preserves an authored split and names on a separate exterior coast
+  ---
+  duration_ms: 1576.881874
+  type: 'test'
+  ...
+# Subtest: Classic reroll keeps the remaining segment of a manually shortened exterior trail
+ok 66 - Classic reroll keeps the remaining segment of a manually shortened exterior trail
+  ---
+  duration_ms: 183.636518
+  type: 'test'
+  ...
+# Subtest: Classic reroll uses current ownership and metadata at a manually edited region boundary
+ok 67 - Classic reroll uses current ownership and metadata at a manually edited region boundary
+  ---
+  duration_ms: 4915.257844
+  type: 'test'
+  ...
+# Subtest: Classic reroll leaves a manual dry shore beside the replacement area
+ok 68 - Classic reroll leaves a manual dry shore beside the replacement area
+  ---
+  duration_ms: 125.356425
+  type: 'test'
+  ...
+# Subtest: Classic reroll retains a newly recreated named exterior trail on the same edge
+ok 69 - Classic reroll retains a newly recreated named exterior trail on the same edge
+  ---
+  duration_ms: 4163.869488
+  type: 'test'
+  ...
+# Subtest: Classic reroll keeps the edited exterior river reach and its existing bridge
+ok 70 - Classic reroll keeps the edited exterior river reach and its existing bridge
+  ---
+  duration_ms: 745.830612
+  type: 'test'
+  ...
+# Subtest: Classic reroll retains a cleared exterior waterfall name on a mixed river
+ok 71 - Classic reroll retains a cleared exterior waterfall name on a mixed river
+  ---
+  duration_ms: 742.189061
+  type: 'test'
+  ...
+# Subtest: Classic reroll rebuilds a replaced city route while retaining its exterior trail port
+ok 72 - Classic reroll rebuilds a replaced city route while retaining its exterior trail port
+  ---
+  duration_ms: 561.839957
+  type: 'test'
+  ...
+# Subtest: reject v7 missing river features
+ok 73 - reject v7 missing river features
+  ---
+  duration_ms: 3.084692
+  type: 'test'
+  ...
+# Subtest: reject v7 array river features
+ok 74 - reject v7 array river features
+  ---
+  duration_ms: 0.324423
+  type: 'test'
+  ...
+# Subtest: reject v7 missing river counter
+ok 75 - reject v7 missing river counter
+  ---
+  duration_ms: 0.271858
+  type: 'test'
+  ...
+# Subtest: reject v7 stale river counter
+ok 76 - reject v7 stale river counter
+  ---
+  duration_ms: 0.218094
+  type: 'test'
+  ...
+# Subtest: reject notes null container
+ok 77 - reject notes null container
+  ---
+  duration_ms: 0.260504
+  type: 'test'
+  ...
+# Subtest: reject notes array container
+ok 78 - reject notes array container
+  ---
+  duration_ms: 0.225434
+  type: 'test'
+  ...
+# Subtest: reject notes scalar container
+ok 79 - reject notes scalar container
+  ---
+  duration_ms: 0.171285
+  type: 'test'
+  ...
+# Subtest: reject notes non-string
+ok 80 - reject notes non-string
+  ---
+  duration_ms: 0.204409
+  type: 'test'
+  ...
+# Subtest: reject notes noncanonical key
+ok 81 - reject notes noncanonical key
+  ---
+  duration_ms: 0.284076
+  type: 'test'
+  ...
+# Subtest: reject notes orphan
+ok 82 - reject notes orphan
+  ---
+  duration_ms: 0.343513
+  type: 'test'
+  ...
+# Subtest: reject notes prototype key
+ok 83 - reject notes prototype key
+  ---
+  duration_ms: 0.204703
+  type: 'test'
+  ...
+# Subtest: reject road wrong structure
+ok 84 - reject road wrong structure
+  ---
+  duration_ms: 0.289736
+  type: 'test'
+  ...
+# Subtest: reject fractional axial
+ok 85 - reject fractional axial
+  ---
+  duration_ms: 0.184542
+  type: 'test'
+  ...
+# Subtest: reject duplicate region id
+ok 86 - reject duplicate region id
+  ---
+  duration_ms: 0.13054
+  type: 'test'
+  ...
+# Subtest: reject invalid region enum
+ok 87 - reject invalid region enum
+  ---
+  duration_ms: 0.365181
+  type: 'test'
+  ...
+# Subtest: reject noncanonical terrain key
+ok 88 - reject noncanonical terrain key
+  ---
+  duration_ms: 0.243371
+  type: 'test'
+  ...
+# Subtest: reject wrong rotation type
+ok 89 - reject wrong rotation type
+  ---
+  duration_ms: 0.697986
+  type: 'test'
+  ...
+# Subtest: reject wrong scale type
+ok 90 - reject wrong scale type
+  ---
+  duration_ms: 0.420723
+  type: 'test'
+  ...
+# Subtest: reject unsafe next road counter
+ok 91 - reject unsafe next road counter
+  ---
+  duration_ms: 0.342354
+  type: 'test'
+  ...
+# Subtest: reject dangling water POI
+ok 92 - reject dangling water POI
+  ---
+  duration_ms: 0.425457
+  type: 'test'
+  ...
+# Subtest: supported corpus: lake-reentry-map
+ok 93 - supported corpus: lake-reentry-map
+  ---
+  duration_ms: 7.049735
+  type: 'test'
+  ...
+# Subtest: supported corpus: sea-pocket-map
+ok 94 - supported corpus: sea-pocket-map
+  ---
+  duration_ms: 3.029161
+  type: 'test'
+  ...
+# Subtest: supported corpus: terrain-display-map
+ok 95 - supported corpus: terrain-display-map
+  ---
+  duration_ms: 6.762124
+  type: 'test'
+  ...
+# Subtest: supported corpus: road-entry-zigzags
+ok 96 - supported corpus: road-entry-zigzags
+  ---
+  duration_ms: 1.230057
+  type: 'test'
+  ...
+# Subtest: save validation accepts blank world text and rejects contradictory Classic profiles
+ok 97 - save validation accepts blank world text and rejects contradictory Classic profiles
+  ---
+  duration_ms: 1.417037
+  type: 'test'
+  ...
+# Subtest: Crows save validates home settlement ownership and building limits
+ok 98 - Crows save validates home settlement ownership and building limits
+  ---
+  duration_ms: 1.082491
+  type: 'test'
+  ...
+# Subtest: Crows save accepts manual environment traits only on existing hexes
+ok 99 - Crows save accepts manual environment traits only on existing hexes
+  ---
+  duration_ms: 0.868614
+  type: 'test'
+  ...
+# Subtest: Crows village beacon extends to radius six only at level five and prosperity ten
+ok 100 - Crows village beacon extends to radius six only at level five and prosperity ten
+  ---
+  duration_ms: 0.154247
+  type: 'test'
+  ...
+# Subtest: Crows generates distinct buildings and valid prosperity for every settlement category
+ok 101 - Crows generates distinct buildings and valid prosperity for every settlement category
+  ---
+  duration_ms: 3.014121
+  type: 'test'
+  ...
+# Subtest: Crows building replacement applies only to eligible Classic structure sites
+ok 102 - Crows building replacement applies only to eligible Classic structure sites
+  ---
+  duration_ms: 1.356602
+  type: 'test'
+  ...
+# Subtest: generated proposals reject overflow in every allocated ID namespace and counter
+ok 103 - generated proposals reject overflow in every allocated ID namespace and counter
+  ---
+  duration_ms: 10.934238
+  type: 'test'
+  ...
+# Subtest: imported boundary roadCounter: production continuation stays valid or rolls back whole document
+ok 104 - imported boundary roadCounter: production continuation stays valid or rolls back whole document
+  ---
+  duration_ms: 512.971348
+  type: 'test'
+  ...
+# Subtest: imported boundary regionId: production continuation stays valid or rolls back whole document
+ok 105 - imported boundary regionId: production continuation stays valid or rolls back whole document
+  ---
+  duration_ms: 153.267365
+  type: 'test'
+  ...
+# Subtest: imported boundary lakeCounter: production continuation stays valid or rolls back whole document
+ok 106 - imported boundary lakeCounter: production continuation stays valid or rolls back whole document
+  ---
+  duration_ms: 305.50879
+  type: 'test'
+  ...
+# Subtest: imported boundary riverId: production continuation stays valid or rolls back whole document
+ok 107 - imported boundary riverId: production continuation stays valid or rolls back whole document
+  ---
+  duration_ms: 15.769775
+  type: 'test'
+  ...
+# Subtest: exhausted kingdom ID refuses production start and preserves document and both stacks
+ok 108 - exhausted kingdom ID refuses production start and preserves document and both stacks
+  ---
+  duration_ms: 734.319642
+  type: 'test'
+  ...
+# Subtest: notes versions 2/3/4/5 accept exact text on actual land/water; v4+ require RNG and future versions reject
+ok 109 - notes versions 2/3/4/5 accept exact text on actual land/water; v4+ require RNG and future versions reject
+  ---
+  duration_ms: 2.178952
+  type: 'test'
+  ...
+# Subtest: E8 v8 authored POI names use real import,exact export and UndoRedo without touching hex notes
+ok 110 - E8 v8 authored POI names use real import,exact export and UndoRedo without touching hex notes
+  ---
+  duration_ms: 465.637589
+  type: 'test'
+  ...
+# Subtest: E8 malformed,orphan and older-version authored names refuse atomically in the real importer
+ok 111 - E8 malformed,orphan and older-version authored names refuse atomically in the real importer
+  ---
+  duration_ms: 74.528449
+  type: 'test'
+  ...
+# Subtest: E8 type change preserves paired settlement name before entity reconciliation
+ok 112 - E8 type change preserves paired settlement name before entity reconciliation
+  ---
+  duration_ms: 22.835704
+  type: 'test'
+  ...
+# Subtest: E8 paired name form commits and clears one atomic land POI
+ok 113 - E8 paired name form commits and clears one atomic land POI
+  ---
+  duration_ms: 40.622244
+  type: 'test'
+  ...
+# Subtest: E8 paired name form commits and clears one atomic water POI
+ok 114 - E8 paired name form commits and clears one atomic water POI
+  ---
+  duration_ms: 45.519633
+  type: 'test'
+  ...
+# Subtest: E8 paired name form commits and clears one atomic center POI
+ok 115 - E8 paired name form commits and clears one atomic center POI
+  ---
+  duration_ms: 39.42977
+  type: 'test'
+  ...
+# Subtest: E8 paired name form rejects half-pairs,duplicates and captured old secondary-field writes
+ok 116 - E8 paired name form rejects half-pairs,duplicates and captured old secondary-field writes
+  ---
+  duration_ms: 83.820446
+  type: 'test'
+  ...
+# Subtest: SEA v2-v8 metadata migration and strict v9 refusal use the real atomic importer
+ok 117 - SEA v2-v8 metadata migration and strict v9 refusal use the real atomic importer
+  ---
+  duration_ms: 175.976732
+  type: 'test'
+  ...
+# Subtest: Classic import restores the growth frontier without promoting an adjacent lake
+ok 118 - Classic import restores the growth frontier without promoting an adjacent lake
+  ---
+  duration_ms: 22.89438
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 preview/cancel/apply and public15 roundtrip use real import and exact undo
+ok 119 - ONE-MILE1 preview/cancel/apply and public15 roundtrip use real import and exact undo
+  ---
+  duration_ms: 198.300139
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 local transaction preserves the other language, neighbouring source and RNG
+ok 120 - ONE-MILE1 local transaction preserves the other language, neighbouring source and RNG
+  ---
+  duration_ms: 243.875262
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 public10 Knave payload survives15 import/export literally
+ok 121 - ONE-MILE1 public10 Knave payload survives15 import/export literally
+  ---
+  duration_ms: 1682.563516
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 rejects private versions, foreign layers and invalid fine data atomically with redo
+ok 122 - ONE-MILE1 rejects private versions, foreign layers and invalid fine data atomically with redo
+  ---
+  duration_ms: 196.448451
+  type: 'test'
+  ...
+# Subtest: reset clears small lakes and local one-mile edits with exact undo and redo
+ok 123 - reset clears small lakes and local one-mile edits with exact undo and redo
+  ---
+  duration_ms: 153.72107
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 older generation checkpoints cannot silently discard later local edits
+ok 124 - ONE-MILE1 older generation checkpoints cannot silently discard later local edits
+  ---
+  duration_ms: 617.551909
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 view/hover/pinned form and stale callbacks preserve local address and camera scale
+ok 125 - ONE-MILE1 view/hover/pinned form and stale callbacks preserve local address and camera scale
+  ---
+  duration_ms: 510.210581
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 regeneration retains edits supported by final candidate rather than temporary empty checkpoint
+ok 126 - ONE-MILE1 regeneration retains edits supported by final candidate rather than temporary empty checkpoint
+  ---
+  duration_ms: 1276.548176
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 ordinary expansion retains lakes when a new river passes through one
+ok 127 - ONE-MILE1 ordinary expansion retains lakes when a new river passes through one
+  ---
+  duration_ms: 2527.118321
+  type: 'test'
+  ...
+# Subtest: ONE-MILE1 Mythic accepts fine geography only after a complete kingdom and preserves retained owners
+ok 128 - ONE-MILE1 Mythic accepts fine geography only after a complete kingdom and preserves retained owners
+  ---
+  duration_ms: 34626.383856
+  type: 'test'
+  ...
+# Subtest: Classic places on mixed maps retain valid discovery records through deletion and reload
+ok 129 - Classic places on mixed maps retain valid discovery records through deletion and reload
+  ---
+  duration_ms: 4879.771809
+  type: 'test'
+  ...
+# Subtest: reset clears authored names, notes and migrated Knave data with one undo and redo
+ok 130 - reset clears authored names, notes and migrated Knave data with one undo and redo
+  ---
+  duration_ms: 44.735167
+  type: 'test'
+  ...
+# Subtest: opening a disconnected region preserves numbered parts and authored addresses across JSON
+ok 131 - opening a disconnected region preserves numbered parts and authored addresses across JSON
+  ---
+  duration_ms: 4648.291288
+  type: 'test'
+  ...
+# Subtest: import assigns each river sector to its supporting part, including a legacy implicit owner
+ok 132 - import assigns each river sector to its supporting part, including a legacy implicit owner
+  ---
+  duration_ms: 54.305148
+  type: 'test'
+  ...
+# Subtest: import splitting follows region geography across Classic and Mythic ownership links
+ok 133 - import splitting follows region geography across Classic and Mythic ownership links
+  ---
+  duration_ms: 46.688309
+  type: 'test'
+  ...
+# Subtest: start calendar rolls a valid day and a whole hour, then validates active date and minute fields
+ok 134 - start calendar rolls a valid day and a whole hour, then validates active date and minute fields
+  ---
+  duration_ms: 8.677307
+  type: 'test'
+  ...
+# Subtest: the master places the party and the calendar atomically, with only the active value projected to guests
+ok 135 - the master places the party and the calendar atomically, with only the active value projected to guests
+  ---
+  duration_ms: 25.475386
+  type: 'test'
+  ...
+# Subtest: private calendar metadata survives map changes and restores only from a valid master backup
+ok 136 - private calendar metadata survives map changes and restores only from a valid master backup
+  ---
+  duration_ms: 13.255574
+  type: 'test'
+  ...
+# Subtest: calendar wheels clamp month ends and wrap hours and minutes
+ok 137 - calendar wheels clamp month ends and wrap hours and minutes
+  ---
+  duration_ms: 22.951933
+  type: 'test'
+  ...
+# Subtest: only the master can change or hide a running calendar, and it can be restored after reload
+ok 138 - only the master can change or hide a running calendar, and it can be restored after reload
+  ---
+  duration_ms: 1.494768
+  type: 'test'
+  ...
+# Subtest: calendar advancement carries whole intervals through year zero, leap days and month boundaries
+ok 139 - calendar advancement carries whole intervals through year zero, leap days and month boundaries
+  ---
+  duration_ms: 0.697922
+  type: 'test'
+  ...
+# Subtest: rewinding a hidden clock restores active effects and keeps private effects private
+ok 140 - rewinding a hidden clock restores active effects and keeps private effects private
+  ---
+  duration_ms: 3.696915
+  type: 'test'
+  ...
+# Subtest: master backups round-trip timed effects and older map backups preserve live effects
+ok 141 - master backups round-trip timed effects and older map backups preserve live effects
+  ---
+  duration_ms: 6.58517
+  type: 'test'
+  ...
+# Subtest: display controls cannot initialize absent clocks or dates
+ok 142 - display controls cannot initialize absent clocks or dates
+  ---
+  duration_ms: 1.033178
+  type: 'test'
+  ...
+# Subtest: date-only mode keeps the previous clock for daily advances and re-enabling time
+ok 143 - date-only mode keeps the previous clock for daily advances and re-enabling time
+  ---
+  duration_ms: 2.087563
+  type: 'test'
+  ...
+# Subtest: editing an effect keeps its identity, starting point, sharing and completed status
+ok 144 - editing an effect keeps its identity, starting point, sharing and completed status
+  ---
+  duration_ms: 2.934199
+  type: 'test'
+  ...
+# Subtest: indefinite effects survive time advances, restore and sharing, and can receive a deadline
+ok 145 - indefinite effects survive time advances, restore and sharing, and can receive a deadline
+  ---
+  duration_ms: 1.515459
+  type: 'test'
+  ...
+# Subtest: master rolls supported dice once per request and feeds one immutable author snapshot
+ok 146 - master rolls supported dice once per request and feeds one immutable author snapshot
+  ---
+  duration_ms: 6.621446
+  type: 'test'
+  ...
+# Subtest: dice expressions apply keep decisions per group before signed modifiers
+ok 147 - dice expressions apply keep decisions per group before signed modifiers
+  ---
+  duration_ms: 3.47712
+  type: 'test'
+  ...
+# Subtest: inline rolls preserve surrounding text and skip whole invalid candidates
+ok 148 - inline rolls preserve surrounding text and skip whole invalid candidates
+  ---
+  duration_ms: 9.672218
+  type: 'test'
+  ...
+# Subtest: GM rolls replay for their author and cannot advance another player cursor or remove its public history
+ok 149 - GM rolls replay for their author and cannot advance another player cursor or remove its public history
+  ---
+  duration_ms: 45.724167
+  type: 'test'
+  ...
+# Subtest: private inline messages replay only to the same player and master after a host handover
+ok 150 - private inline messages replay only to the same player and master after a host handover
+  ---
+  duration_ms: 1.284028
+  type: 'test'
+  ...
+# Subtest: new guests get the current session history with guest-visible movement geography
+ok 151 - new guests get the current session history with guest-visible movement geography
+  ---
+  duration_ms: 0.81385
+  type: 'test'
+  ...
+# Subtest: only the last 100 events can replay while an evicted duplicate keeps its acknowledgement
+ok 152 - only the last 100 events can replay while an evicted duplicate keeps its acknowledgement
+  ---
+  duration_ms: 1.95854
+  type: 'test'
+  ...
+# Subtest: queued guest messages keep their original history deadline and receipt across handover
+ok 153 - queued guest messages keep their original history deadline and receipt across handover
+  ---
+  duration_ms: 0.915924
+  type: 'test'
+  ...
+# Subtest: an older replay cannot displace the 100 newer guest messages
+ok 154 - an older replay cannot displace the 100 newer guest messages
+  ---
+  duration_ms: 2.662117
+  type: 'test'
+  ...
+# Subtest: the idle timer expires events and receipts at the history deadline
+ok 155 - the idle timer expires events and receipts at the history deadline
+  ---
+  duration_ms: 6.407379
+  type: 'test'
+  ...
+# Subtest: only guest profiles persist across host sessions when storage is available
+ok 156 - only guest profiles persist across host sessions when storage is available
+  ---
+  duration_ms: 0.51818
+  type: 'test'
+  ...
+# Subtest: master tab handover keeps the guest cursor and recent receipts in memory
+ok 157 - master tab handover keeps the guest cursor and recent receipts in memory
+  ---
+  duration_ms: 0.555338
+  type: 'test'
+  ...
+# Subtest: a personal hero link preserves browser-only room credentials when created and consumed
+ok 158 - a personal hero link preserves browser-only room credentials when created and consumed
+  ---
+  duration_ms: 2.948965
+  type: 'test'
+  ...
+# Subtest: portable hero cards contain only the selected field values
+ok 159 - portable hero cards contain only the selected field values
+  ---
+  duration_ms: 0.812837
+  type: 'test'
+  ...
+# Subtest: valid imports are atomic and retryable, with distinct identities and no assignment data
+ok 160 - valid imports are atomic and retryable, with distinct identities and no assignment data
+  ---
+  duration_ms: 1.449223
+  type: 'test'
+  ...
+# Subtest: card edits require the version loaded by the editor
+ok 161 - card edits require the version loaded by the editor
+  ---
+  duration_ms: 0.360105
+  type: 'test'
+  ...
+# Subtest: hero access has its own revision and preserves conflicts between master tabs
+ok 162 - hero access has its own revision and preserves conflicts between master tabs
+  ---
+  duration_ms: 3.420364
+  type: 'test'
+  ...
+# Subtest: master restores the confirmed map and turn with either old or newer author records
+ok 163 - master restores the confirmed map and turn with either old or newer author records
+  ---
+  duration_ms: 32.303961
+  type: 'test'
+  ...
+# Subtest: stale, altered, and foreign backups leave the newer room and its pending turn intact
+ok 164 - stale, altered, and foreign backups leave the newer room and its pending turn intact
+  ---
+  duration_ms: 1.708907
+  type: 'test'
+  ...
+# Subtest: newer names follow surviving objects, including a point that moved since the backup
+ok 165 - newer names follow surviving objects, including a point that moved since the backup
+  ---
+  duration_ms: 6.223977
+  type: 'test'
+  ...
+# Subtest: large point descriptions fit in storage and a signed backup without leaking to players
+ok 166 - large point descriptions fit in storage and a signed backup without leaking to players
+  ---
+  duration_ms: 883.523898
+  type: 'test'
+  ...
+# Subtest: repeated restore keeps replacement point descriptions separate and private on the same hex
+ok 167 - repeated restore keeps replacement point descriptions separate and private on the same hex
+  ---
+  duration_ms: 6.728372
+  type: 'test'
+  ...
+# Subtest: lost-room backup restores hero assignments without credentials and rejects incompatible packages
+ok 168 - lost-room backup restores hero assignments without credentials and rejects incompatible packages
+  ---
+  duration_ms: 4.915503
+  type: 'test'
+  ...
+# Subtest: a saved unplaced room keeps access and visibility while only its master can place the party
+ok 169 - a saved unplaced room keeps access and visibility while only its master can place the party
+  ---
+  duration_ms: 15.541547
+  type: 'test'
+  ...
+# Subtest: master relocation preserves the invitation and visits only the destination area
+ok 170 - master relocation preserves the invitation and visits only the destination area
+  ---
+  duration_ms: 4.277754
+  type: 'test'
+  ...
+# Subtest: master can relocate onto water while guests, missing hexes and stale revisions are rejected
+ok 171 - master can relocate onto water while guests, missing hexes and stale revisions are rejected
+  ---
+  duration_ms: 2.075837
+  type: 'test'
+  ...
+# Subtest: a guest replay projects each step through both fog modes without disclosing the end landmark early
+ok 172 - a guest replay projects each step through both fog modes without disclosing the end landmark early
+  ---
+  duration_ms: 30.34992
+  type: 'test'
+  ...
+# Subtest: consecutive confirmations keep the earlier arrival and its fog available to a delayed guest
+ok 173 - consecutive confirmations keep the earlier arrival and its fog available to a delayed guest
+  ---
+  duration_ms: 13.86231
+  type: 'test'
+  ...
+# Subtest: manual visibility and POI changes keep the route and apply to every remaining guest frame
+ok 174 - manual visibility and POI changes keep the route and apply to every remaining guest frame
+  ---
+  duration_ms: 8.349125
+  type: 'test'
+  ...
+# Subtest: the guest stream reprojections use current permissions when a revision changes during preparation
+ok 175 - the guest stream reprojections use current permissions when a revision changes during preparation
+  ---
+  duration_ms: 5.176219
+  type: 'test'
+  ...
+# Subtest: the guest stream stops before sending the next frame when room access changes
+ok 176 - the guest stream stops before sending the next frame when room access changes
+  ---
+  duration_ms: 311.957107
+  type: 'test'
+  ...
+# Subtest: a portable player map contains known geometry and personal text without hidden location or room authority
+ok 177 - a portable player map contains known geometry and personal text without hidden location or room authority
+  ---
+  duration_ms: 5.699996
+  type: 'test'
+  ...
+# Subtest: REF-AC01/12: range rolls include both boundaries, keep numeric dice and record gaps
+ok 178 - REF-AC01/12: range rolls include both boundaries, keep numeric dice and record gaps
+  ---
+  duration_ms: 12.99716
+  type: 'test'
+  ...
+# Subtest: REF-AC12/14: ordered pairs with the same sum select distinct rows and reject ambiguous files
+ok 179 - REF-AC12/14: ordered pairs with the same sum select distinct rows and reject ambiguous files
+  ---
+  duration_ms: 2.674909
+  type: 'test'
+  ...
+# Subtest: REF-AC15: weight boundaries, fractional weights, unsupported ranges and stored old version
+ok 180 - REF-AC15: weight boundaries, fractional weights, unsupported ranges and stored old version
+  ---
+  duration_ms: 2.008311
+  type: 'test'
+  ...
+# Subtest: REF-AC02/07: card rename and deletion preserve accepted labels, weights and correct new fallback
+ok 181 - REF-AC02/07: card rename and deletion preserve accepted labels, weights and correct new fallback
+  ---
+  duration_ms: 3.943375
+  type: 'test'
+  ...
+# Subtest: REF-AC03/06/09/10: publication stores one stable event, and current rights gate unshared labels
+ok 182 - REF-AC03/06/09/10: publication stores one stable event, and current rights gate unshared labels
+  ---
+  duration_ms: 0.966603
+  type: 'test'
+  ...
+# Subtest: REF-AC05/13: portability remaps only selected links and preserves same-title campaign objects
+ok 183 - REF-AC05/13: portability remaps only selected links and preserves same-title campaign objects
+  ---
+  duration_ms: 1.309208
+  type: 'test'
+  ...
+# Subtest: REF-AC05/11/13: typed table links resolve by remap or unique normalized name
+ok 184 - REF-AC05/11/13: typed table links resolve by remap or unique normalized name
+  ---
+  duration_ms: 2.412451
+  type: 'test'
+  ...
+# Subtest: a later cache can extend a saved route and archive its active expedition
+ok 185 - a later cache can extend a saved route and archive its active expedition
+  ---
+  duration_ms: 1.985035
+  type: 'test'
+  ...
+# Subtest: a higher revision cannot join different campaigns or replace saved turns or closed expeditions
+ok 186 - a higher revision cannot join different campaigns or replace saved turns or closed expeditions
+  ---
+  duration_ms: 0.501629
+  type: 'test'
+  ...
+# Subtest: a verified legacy file can recover a later cache on the same map and initial room lineage
+ok 187 - a verified legacy file can recover a later cache on the same map and initial room lineage
+  ---
+  duration_ms: 0.31024
+  type: 'test'
+  ...
+# Subtest: editing an active room updates its map without replacing the turn or invitation
+ok 188 - editing an active room updates its map without replacing the turn or invitation
+  ---
+  duration_ms: 20.322232
+  type: 'test'
+  ...
+# Subtest: a stale editor can rotate the same map without restoring hidden artwork
+ok 189 - a stale editor can rotate the same map without restoring hidden artwork
+  ---
+  duration_ms: 9.302524
+  type: 'test'
+  ...
+# Subtest: a confirmed route observes every stop and rejects stale or invalid routes without moving
+ok 190 - a confirmed route observes every stop and rejects stale or invalid routes without moving
+  ---
+  duration_ms: 10.75316
+  type: 'test'
+  ...
+# Subtest: a clipped trail retains its visible dash pattern without exposing its hidden geometry
+ok 191 - a clipped trail retains its visible dash pattern without exposing its hidden geometry
+  ---
+  duration_ms: 6.13333
+  type: 'test'
+  ...
+# Subtest: a legacy room restores the entire ford and keeps unrelated strokes and game state
+ok 192 - a legacy room restores the entire ford and keeps unrelated strokes and game state
+  ---
+  duration_ms: 18.97708
+  type: 'test'
+  ...
+# Subtest: a mixed visibility update applies atomically and only exposes selected artwork
+ok 193 - a mixed visibility update applies atomically and only exposes selected artwork
+  ---
+  duration_ms: 2.321606
+  type: 'test'
+  ...
+# Subtest: the room remembers only disclosed artwork through a route, map edits, and restart
+ok 194 - the room remembers only disclosed artwork through a route, map edits, and restart
+  ---
+  duration_ms: 27.275687
+  type: 'test'
+  ...
+# Subtest: reobserving a river edge removes the old shared stroke and preserves the off-view continuation
+ok 195 - reobserving a river edge removes the old shared stroke and preserves the off-view continuation
+  ---
+  duration_ms: 7.134502
+  type: 'test'
+  ...
+# Subtest: importing a legacy room binds only the artwork players previously observed to visibility controls
+ok 196 - importing a legacy room binds only the artwork players previously observed to visibility controls
+  ---
+  duration_ms: 10.504622
+  type: 'test'
+  ...
+# Subtest: hiding one remembered trail at a shared ford preserves only the other trail
+ok 197 - hiding one remembered trail at a shared ford preserves only the other trail
+  ---
+  duration_ms: 21.106471
+  type: 'test'
+  ...
+# Subtest: hiding a resized legacy river removes its remembered stroke and arrow only
+ok 198 - hiding a resized legacy river removes its remembered stroke and arrow only
+  ---
+  duration_ms: 2.244104
+  type: 'test'
+  ...
+# Subtest: legacy route overrides survive section upgrade and adjacent sections can change independently
+ok 199 - legacy route overrides survive section upgrade and adjacent sections can change independently
+  ---
+  duration_ms: 8.108748
+  type: 'test'
+  ...
+# Subtest: point fields stay private independently of visibility and do not carry over to a replacement
+ok 200 - point fields stay private independently of visibility and do not carry over to a replacement
+  ---
+  duration_ms: 2.738004
+  type: 'test'
+  ...
+# Subtest: terrain blocks both sides of a sight line only within the target height range
+ok 201 - terrain blocks both sides of a sight line only within the target height range
+  ---
+  duration_ms: 9.618777
+  type: 'test'
+  ...
+# Subtest: terrain sight updates on confirmed steps and keeps hidden terrain snapshots
+ok 202 - terrain sight updates on confirmed steps and keeps hidden terrain snapshots
+  ---
+  duration_ms: 10.553675
+  type: 'test'
+  ...
+# Subtest: stores overflow master data atomically and keeps the winning document on a stale write
+ok 203 - stores overflow master data atomically and keeps the winning document on a stale write
+  ---
+  duration_ms: 2552.710606
+  type: 'test'
+  ...
+# Subtest: activation keeps deferred parts and cancellation removes abandoned parts
+ok 204 - activation keeps deferred parts and cancellation removes abandoned parts
+  ---
+  duration_ms: 1466.347111
+  type: 'test'
+  ...
+# Subtest: packing room memory preserves the exact snapshots and the retired-link index
+ok 205 - packing room memory preserves the exact snapshots and the retired-link index
+  ---
+  duration_ms: 147.131712
+  type: 'test'
+  ...
+# Subtest: small and already stored rooms stay readable and oversize rows are rejected
+ok 206 - small and already stored rooms stay readable and oversize rows are rejected
+  ---
+  duration_ms: 28.860504
+  type: 'test'
+  ...
+# Subtest: local VTT stages, persists and resumes a room while keeping the master map private
+ok 207 - local VTT stages, persists and resumes a room while keeping the master map private
+  ---
+  duration_ms: 1045.800206
+  type: 'test'
+  ...
+# Subtest: ending an expedition preserves its turns and only a confirmed move opens the next one
+ok 208 - ending an expedition preserves its turns and only a confirmed move opens the next one
+  ---
+  duration_ms: 24.341547
+  type: 'test'
+  ...
+# Subtest: a private route backup restores the same archived steps and starts new turn identities
+ok 209 - a private route backup restores the same archived steps and starts new turn identities
+  ---
+  duration_ms: 54.793417
+  type: 'test'
+  ...
+# Subtest: a guest replay and a fresh chat omit a hex hidden before confirming the route
+ok 210 - a guest replay and a fresh chat omit a hex hidden before confirming the route
+  ---
+  duration_ms: 23.971937
+  type: 'test'
+  ...
+# Subtest: local VTT imports a valid legacy master backup and keeps the existing room on failure
+ok 211 - local VTT imports a valid legacy master backup and keeps the existing room on failure
+  ---
+  duration_ms: 20.334222
+  type: 'test'
+  ...
+# Subtest: local VTT records confirmed travel once, projects visible geography, and clears the transient feed
+ok 212 - local VTT records confirmed travel once, projects visible geography, and clears the transient feed
+  ---
+  duration_ms: 26.426284
+  type: 'test'
+  ...
+# Subtest: local VTT returns a tray roll result to its requester and keeps its private feed restricted
+ok 213 - local VTT returns a tray roll result to its requester and keeps its private feed restricted
+  ---
+  duration_ms: 20.720353
+  type: 'test'
+  ...
+# Subtest: guest replay acknowledgement and authorized feeds use the same opaque event identity
+ok 214 - guest replay acknowledgement and authorized feeds use the same opaque event identity
+  ---
+  duration_ms: 37.821275
+  type: 'test'
+  ...
+# Subtest: shared-link players create and share one private sheet with recoverable access
+ok 215 - shared-link players create and share one private sheet with recoverable access
+  ---
+  duration_ms: 44.338934
+  type: 'test'
+  ...
+# Subtest: reference rolls persist in the master room and project only permitted result labels to chat
+ok 216 - reference rolls persist in the master room and project only permitted result labels to chat
+  ---
+  duration_ms: 77.701968
+  type: 'test'
+  ...
+# Subtest: REF-REV-02: a stale card draft conflicts even when it uses the latest room revision
+ok 217 - REF-REV-02: a stale card draft conflicts even when it uses the latest room revision
+  ---
+  duration_ms: 20.241886
+  type: 'test'
+  ...
+# Subtest: reference publication retries pending delivery only, and private copies restore without chat
+ok 218 - reference publication retries pending delivery only, and private copies restore without chat
+  ---
+  duration_ms: 56.610627
+  type: 'test'
+  ...
+# Subtest: map table definitions initialize a new local room without its original cards or history
+ok 219 - map table definitions initialize a new local room without its original cards or history
+  ---
+  duration_ms: 20.463977
+  type: 'test'
+  ...
+# Subtest: a guest registration does not reject a portable reference import based on the previous room revision
+ok 220 - a guest registration does not reject a portable reference import based on the previous room revision
+  ---
+  duration_ms: 14.911533
+  type: 'test'
+  ...
+# Subtest: campaign inventories transfer immediately, protect hero balances and restore a private copy
+ok 221 - campaign inventories transfer immediately, protect hero balances and restore a private copy
+  ---
+  duration_ms: 173.501589
+  type: 'test'
+  ...
+# Subtest: new VTT weather is empty until the master chooses, and off hides it from every guest
+ok 222 - new VTT weather is empty until the master chooses, and off hides it from every guest
+  ---
+  duration_ms: 18.822965
+  type: 'test'
+  ...
+# Subtest: weather reopens legacy rooms and restores explicit weather from either master backup policy
+ok 223 - weather reopens legacy rooms and restores explicit weather from either master backup policy
+  ---
+  duration_ms: 13.823548
+  type: 'test'
+  ...
+# Subtest: eight weather choices occupy equal roll intervals and repeated outcomes are allowed
+ok 224 - eight weather choices occupy equal roll intervals and repeated outcomes are allowed
+  ---
+  duration_ms: 0.276237
+  type: 'test'
+  ...
+# fixture continuation test/fixtures/lake-reentry-map.json/classic: committed
+# fixture continuation test/fixtures/lake-reentry-map.json/mythic: Error: Не удалось построить регион королевства.
+# fixture continuation test/fixtures/sea-pocket-map.json/classic: committed
+# fixture continuation test/fixtures/sea-pocket-map.json/mythic: Error: Не удалось соединить выбранный гекс с королевством.
+# fixture continuation test/fixtures/terrain-display-map.json/classic: committed
+# fixture continuation test/fixtures/terrain-display-map.json/mythic: committed
+# fixture continuation test/fixtures/road-entry-zigzags.json/classic: committed
+# fixture continuation test/fixtures/road-entry-zigzags.json/mythic: committed
+# fixture continuation test/fixtures/import-v2/baseline-empty.json/classic: committed
+# fixture continuation test/fixtures/import-v2/baseline-empty.json/mythic: committed
+# fixture continuation test/fixtures/import-v2/baseline-classic.json/classic: committed
+# fixture continuation test/fixtures/import-v2/baseline-classic.json/mythic: committed
+# fixture continuation test/fixtures/import-v2/baseline-mythic.json/classic: committed
+# fixture continuation test/fixtures/import-v2/baseline-mythic.json/mythic: committed
+# fixture continuation test/fixtures/import-v2/legacy-optionals.json/classic: committed
+# fixture continuation test/fixtures/import-v2/legacy-optionals.json/mythic: committed
+# fixture continuation test/fixtures/lake-reentry-map.json/classic: committed
+# fixture continuation test/fixtures/lake-reentry-map.json/mythic: Error: Не удалось построить регион королевства.
+# fixture continuation test/fixtures/sea-pocket-map.json/classic: committed
+# fixture continuation test/fixtures/sea-pocket-map.json/mythic: Error: Не удалось соединить выбранный гекс с королевством.
+# fixture continuation test/fixtures/terrain-display-map.json/classic: committed
+# fixture continuation test/fixtures/terrain-display-map.json/mythic: committed
+# fixture continuation test/fixtures/road-entry-zigzags.json/classic: committed
+# fixture continuation test/fixtures/road-entry-zigzags.json/mythic: committed
+# fixture continuation test/fixtures/import-v2/baseline-empty.json/classic: committed
+# fixture continuation test/fixtures/import-v2/baseline-empty.json/mythic: committed
+# fixture continuation test/fixtures/import-v2/baseline-classic.json/classic: committed
+# fixture continuation test/fixtures/import-v2/baseline-classic.json/mythic: committed
+# fixture continuation test/fixtures/import-v2/baseline-mythic.json/classic: committed
+# fixture continuation test/fixtures/import-v2/baseline-mythic.json/mythic: committed
+# fixture continuation test/fixtures/import-v2/legacy-optionals.json/classic: committed
+# fixture continuation test/fixtures/import-v2/legacy-optionals.json/mythic: committed
+# fixture continuation test/fixtures/rng-v3/empty.json/classic: committed
+# fixture continuation test/fixtures/rng-v3/empty.json/mythic: committed
+# fixture continuation test/fixtures/rng-v3/classic.json/classic: committed
+# fixture continuation test/fixtures/rng-v3/classic.json/mythic: committed
+# fixture continuation test/fixtures/rng-v3/mythic.json/classic: committed
+# fixture continuation test/fixtures/rng-v3/mythic.json/mythic: committed
+# Subtest: production document exports RNG and undo restores continuation
+ok 225 - production document exports RNG and undo restores continuation
+  ---
+  duration_ms: 2012.287845
+  type: 'test'
+  ...
+# Subtest: generated Classic POIs match the final surface and existing points survive map growth
+ok 226 - generated Classic POIs match the final surface and existing points survive map growth
+  ---
+  duration_ms: 7123.13508
+  type: 'test'
+  ...
+# Subtest: production streams/continuation/undo classic/0
+ok 227 - production streams/continuation/undo classic/0
+  ---
+  duration_ms: 1720.965943
+  type: 'test'
+  ...
+# Subtest: production streams/continuation/undo mythic/0
+ok 228 - production streams/continuation/undo mythic/0
+  ---
+  duration_ms: 62688.354155
+  type: 'test'
+  ...
+# Subtest: production streams/continuation/undo classic/1
+ok 229 - production streams/continuation/undo classic/1
+  ---
+  duration_ms: 1754.13622
+  type: 'test'
+  ...
+# Subtest: production streams/continuation/undo mythic/1
+ok 230 - production streams/continuation/undo mythic/1
+  ---
+  duration_ms: 67909.192998
+  type: 'test'
+  ...
+# Subtest: production streams/continuation/undo classic/123456789
+ok 231 - production streams/continuation/undo classic/123456789
+  ---
+  duration_ms: 2827.535315
+  type: 'test'
+  ...
+# Subtest: production streams/continuation/undo mythic/123456789
+ok 232 - production streams/continuation/undo mythic/123456789
+  ---
+  duration_ms: 90190.65867
+  type: 'test'
+  ...
+# Subtest: production streams/continuation/undo classic/4294967295
+ok 233 - production streams/continuation/undo classic/4294967295
+  ---
+  duration_ms: 1893.845053
+  type: 'test'
+  ...
+# Subtest: production streams/continuation/undo mythic/4294967295
+ok 234 - production streams/continuation/undo mythic/4294967295
+  ---
+  duration_ms: 62734.365508
+  type: 'test'
+  ...
+# Subtest: classic and late Mythic failures restore RNG and both histories
+ok 235 - classic and late Mythic failures restore RNG and both histories
+  ---
+  duration_ms: 9249.383019
+  type: 'test'
+  ...
+# Subtest: v2 migration and v3 validation are deterministic and atomic with redo
+ok 236 - v2 migration and v3 validation are deterministic and atomic with redo
+  ---
+  duration_ms: 1338.429243
+  type: 'test'
+  ...
+# Subtest: regenerate uses current RNG and undo/repeat restores same variant
+ok 237 - regenerate uses current RNG and undo/repeat restores same variant
+  ---
+  duration_ms: 802.363483
+  type: 'test'
+  ...
+# Subtest: seed validation, repeated renders, pre-options exception and duplicate pending callback
+ok 238 - seed validation, repeated renders, pre-options exception and duplicate pending callback
+  ---
+  duration_ms: 295.276083
+  type: 'test'
+  ...
+# Subtest: Mythic regenerate and delete checkpoints restore exact RNG
+ok 239 - Mythic regenerate and delete checkpoints restore exact RNG
+  ---
+  duration_ms: 6543.642346
+  type: 'test'
+  ...
+# Subtest: R1 stale classic callbacks cannot draw or append a transaction, before or after a render
+ok 240 - R1 stale classic callbacks cannot draw or append a transaction, before or after a render
+  ---
+  duration_ms: 588.258027
+  type: 'test'
+  ...
+# Subtest: R2 Mythic regenerate ignores hidden classic size controls and checkpoints pre-action RNG
+ok 241 - R2 Mythic regenerate ignores hidden classic size controls and checkpoints pre-action RNG
+  ---
+  duration_ms: 8502.490472
+  type: 'test'
+  ...
+# Subtest: entire v2 and rng-v3 fixture manifests roundtrip and continue in both modes
+ok 242 - entire v2 and rng-v3 fixture manifests roundtrip and continue in both modes
+  ---
+  duration_ms: 176472.303435
+  type: 'test'
+  ...
+# Subtest: complete malformed RNG value classes reject atomically with redo
+ok 243 - complete malformed RNG value classes reject atomically with redo
+  ---
+  duration_ms: 5281.852933
+  type: 'test'
+  ...
+1..243
+# tests 243
+# suites 0
+# pass 243
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 515744.440214

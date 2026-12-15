@@ -1,0 +1,115 @@
+{
+  "sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+  "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+  "pr": 537,
+  "command": "Classic 5–6 mi → seed → Large region → Coast → click 0,0",
+  "exact_tree": "1164b43636d781460662b4160bf94e8a71857ea7",
+  "chromium": "Headless Chromium with Vite Preview production builds",
+  "ui": {
+    "round_trip": "Fresh browser context verified full river list and counters",
+    "undo_redo": "Before generation, and exact snapshot after redo",
+    "map_drawings": [
+      {
+        "label": "before",
+        "seed": 2,
+        "actualHexes": 38,
+        "parent": 1,
+        "mainMouth": "169.741,70",
+        "arm": null,
+        "armPath": [],
+        "pngBytes": 552403
+      },
+      {
+        "label": "after",
+        "seed": 2,
+        "actualHexes": 38,
+        "parent": 1,
+        "mainMouth": "169.741,70",
+        "arm": 3,
+        "armPath": [
+          "145.492,56",
+          "145.492,28",
+          "169.741,14"
+        ],
+        "pngBytes": 553937
+      },
+      {
+        "label": "three",
+        "seed": 109,
+        "actualHexes": 40,
+        "parent": 1,
+        "mainMouth": "-193.99,-112",
+        "arm": 3,
+        "armPath": [
+          "-169.741,-98",
+          "-145.492,-112",
+          "-145.492,-140",
+          "-169.741,-154"
+        ],
+        "pngBytes": 284304
+      }
+    ],
+    "artifacts": [
+      {
+        "name": "before.json",
+        "sha": "74755dc29d5bb066a164db0f371ec83399a6f18e",
+        "bytes": 30858
+      },
+      {
+        "name": "before.png",
+        "sha": "f07fb44785c6041502b0ccdfe101146b05a75c01",
+        "bytes": 552403
+      },
+      {
+        "name": "after.json",
+        "sha": "927dc372be7c0183d75967a6cc206a297b9e432b",
+        "bytes": 32392
+      },
+      {
+        "name": "after.png",
+        "sha": "c72aa667fdb73a843634e346f127a50ccf13db11",
+        "bytes": 553937
+      },
+      {
+        "name": "three.json",
+        "sha": "0f17aff372cb9b4056ac0fc378cb23b0c314563f",
+        "bytes": 32105
+      },
+      {
+        "name": "three.png",
+        "sha": "ebb732f9746d7ffb628003ba73dca8c15066de17",
+        "bytes": 284304
+      }
+    ]
+  },
+  "performance": {
+    "inputs": "96 identical standalone Classic coast calls per version, seeds 1–24, 4 size categories, warmed each version and interleaved invocation order",
+    "native_results": [
+      {
+        "variant": "base",
+        "inputs": 96,
+        "p50Ms": 10.923679999999877,
+        "p95Ms": 46.74600100000043,
+        "maxMs": 153.76722999999947
+      },
+      {
+        "variant": "candidate",
+        "inputs": 96,
+        "p50Ms": 11.68480400000044,
+        "p95Ms": 44.57210099999975,
+        "maxMs": 92.25530800000024
+      }
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "9542f87b347a7d042b201cb949ce980a4bb8be9d",
+    "head_sha": "22e754ee8369e81dcf75b5104cb210181457f8d6",
+    "added": 2,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node test/classicRegionCommand.test.mjs",
+    "scenario_risk": "Normal Classic 1/2/3-edge mouths, JSON/import/Undo and legacy sector; isolated path length/rejections/order",
+    "reuse_or_new_reason": "Added to existing suite. Existing seed checks do not cover normal 2/3-edge paths, legacy export compatibility, or traversal exclusions.",
+    "count_source": "git diff of test/classicRegionCommand.test.mjs"
+  }
+}

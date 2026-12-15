@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-top20-l1-bsh-040349",
+  "status": "completed_whole_corpus_reconciliation",
+  "started_at": "2026-12-03T04:04:21.819Z",
+  "completed_at": "2026-12-03T04:05:05.467Z",
+  "game_id": "BSH",
+  "product_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "source": {
+    "edition": "Black Sword Hack Ultimate Chaos Edition SRD 1.0.2, EN",
+    "primary_urls": [
+      "https://blackswordhack.github.io/8world.html",
+      "https://blackswordhack.github.io/9city.html",
+      "https://blackswordhack.github.io/10travelers.html"
+    ],
+    "access_level": "author_publisher_open_srd",
+    "corpus": "five already-formalized L1 operations; no source rescan"
+  },
+  "selection": {
+    "chosen": "All five BSH keep_L1 operations",
+    "why": "Three rows were unknown and the two older partial rows used an obsolete SHA; a single current-schema audit closes the compact corpus.",
+    "alternatives": [
+      {
+        "task": "Retry Reddit r/DnD",
+        "not_chosen": "Same archive Timeout; cursor preserved."
+      },
+      {
+        "task": "Only stronghold operation",
+        "not_chosen": "Would leave portal/travel links unknown despite the same schema boundary."
+      }
+    ]
+  },
+  "operational_results": [
+    {
+      "operation_id": "BSH-obs-01",
+      "status": "partial",
+      "action": "name two regions and show labels at overview",
+      "components": {
+        "stable_region_ids_and_geometry": "implemented",
+        "region_name_roundtrip": "implemented",
+        "rename_one_without_other": "implemented",
+        "name_search_catalog": "implemented",
+        "simultaneous_on_map_overview_labels": "not_implemented"
+      },
+      "reason": "Names persist and are searchable, but a rendered overview label layer is not proven/present."
+    },
+    {
+      "operation_id": "BSH-obs-02",
+      "status": "partial",
+      "action": "manually align two territory memberships with river/ridge boundary, allow neutral hex",
+      "components": {
+        "region_hex_membership": "implemented",
+        "manual_transfer_between_regions": "implemented",
+        "river_geometry_preservation_guard": "implemented",
+        "explicit_political_territory_layer": "not_implemented",
+        "semantic_boundary_to_river_ridge_relation": "not_implemented",
+        "neutral_unowned_land_hex": "not_implemented"
+      },
+      "reason": "Administrative region ownership can be edited; political territory/boundary relation and neutral land are not structural."
+    },
+    {
+      "operation_id": "BSH-obs-03",
+      "status": "partial",
+      "action": "place permanent stronghold by d6 form; do not place wandering caravan without camp",
+      "components": {
+        "addressed_named_poi": "implemented",
+        "generic_dungeon_entrance_or_structure_type": "implemented",
+        "bsh_d6_stronghold_resolver": "not_implemented",
+        "underground_stronghold_property": "not_implemented",
+        "mobile_caravan_no_poi_by_omission": "implemented_manual_behavior"
+      },
+      "reason": "A generic permanent POI can be placed, but the BSH table and underground property are absent."
+    },
+    {
+      "operation_id": "BSH-obs-04",
+      "status": "not_implemented",
+      "action": "link one city to exactly three other cities with portal type",
+      "components": {
+        "addressed_cities": "implemented_as_independent_pois",
+        "typed_portal_links": "not_implemented",
+        "exact_three_distinct_destinations_validation": "not_implemented",
+        "incomplete_bundle_state": "not_implemented"
+      },
+      "reason": "No structured city-to-city portal relation; notes cannot substitute."
+    },
+    {
+      "operation_id": "BSH-obs-05",
+      "status": "not_implemented",
+      "action": "store nearest settlement kind and d4-based travel days, optionally without coordinates",
+      "components": {
+        "settlement_poi_kinds": "implemented",
+        "relative_unplaced_settlement_link": "not_implemented",
+        "travel_days_field": "not_implemented",
+        "bsh_d4_city_town_formula": "not_implemented",
+        "unresolved_destination_without_generated_hex": "not_implemented"
+      },
+      "reason": "No structured relative site link or travel-time formula/state."
+    }
+  ],
+  "evidence": [
+    {
+      "ref": "src/manualRegions.ts",
+      "sha": "97c413e41eba79f2342b12d6e8d28e22741c7d45",
+      "lines": "7–16, 30–49, 74–110",
+      "finding": "Region membership and transfers exist; no separate political territory or natural-boundary relation, and land belongs to a region."
+    },
+    {
+      "ref": "src/App.tsx",
+      "sha": "6406ada49021c4c4fe1c27131b09b91854578bfd",
+      "lines": "170–207, 420–467, 1780–1830",
+      "finding": "Region/POI identities, names and generic kinds exist; no BSH adapter, portal link, travel-days model, or overview region-label layer."
+    },
+    {
+      "ref": "src/manualPois.ts",
+      "sha": "bfa989ccb2a8c0db669b83da60740fef9f78fdfc",
+      "lines": "7–10, 39–71, 80–149",
+      "finding": "Named q/r POI and type persist; relations between multiple POIs are absent."
+    },
+    {
+      "ref": "src/saveValidation.ts",
+      "sha": "3bc0fe8b8e4e356ca3a528b9428b5567e2029530",
+      "lines": "59–80, 107–163, 218–219",
+      "finding": "Save schema validates generic region/POI/name data; no portal destinations, stronghold underground property or travel days."
+    },
+    {
+      "ref": "src/tags/engine.ts",
+      "sha": "8d2a207bfddb24c41e8e7d6dafc315ddf9684838",
+      "lines": "1–65",
+      "finding": "Generic tags require an explicit definition; no BSH table definition is registered."
+    }
+  ],
+  "counts": {
+    "keep_L1_operations": 5,
+    "partial": 3,
+    "not_implemented": 2,
+    "implemented": 0,
+    "unknown": 0
+  },
+  "matrix": [
+    {
+      "operation_id": "BSH-obs-01",
+      "status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "Names persist and are searchable, but a rendered overview label layer is not proven/present.",
+      "recheck_trigger": "Published BSH adapter/schema or exact feature evidence; generic note is insufficient."
+    },
+    {
+      "operation_id": "BSH-obs-02",
+      "status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "Administrative region ownership can be edited; political territory/boundary relation and neutral land are not structural.",
+      "recheck_trigger": "Published BSH adapter/schema or exact feature evidence; generic note is insufficient."
+    },
+    {
+      "operation_id": "BSH-obs-03",
+      "status": "partial",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "A generic permanent POI can be placed, but the BSH table and underground property are absent.",
+      "recheck_trigger": "Published BSH adapter/schema or exact feature evidence; generic note is insufficient."
+    },
+    {
+      "operation_id": "BSH-obs-04",
+      "status": "not_implemented",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "No structured city-to-city portal relation; notes cannot substitute.",
+      "recheck_trigger": "Published BSH adapter/schema or exact feature evidence; generic note is insufficient."
+    },
+    {
+      "operation_id": "BSH-obs-05",
+      "status": "not_implemented",
+      "verified_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+      "key_result": "No structured relative site link or travel-time formula/state.",
+      "recheck_trigger": "Published BSH adapter/schema or exact feature evidence; generic note is insufficient."
+    }
+  ],
+  "conclusions": [
+    "BSH regional naming/membership and generic POI primitives are partial building blocks.",
+    "No structured political boundary semantics, overview labels, BSH stronghold resolver, portal links or relative travel-day links exist.",
+    "All five keep_L1 rows now have current exact-SHA verdicts."
+  ],
+  "scope_guards": {
+    "rating_changed": false,
+    "method_changed": false,
+    "score_changed": false,
+    "backlog_changed": false,
+    "canonical_rules_changed": false,
+    "product_changed": false
+  }
+}

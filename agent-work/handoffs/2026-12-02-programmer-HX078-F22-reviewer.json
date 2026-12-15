@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-F2.2-OWNER-FEEDBACK",
+  "head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+  "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "tree_sha": "8b5201e2c81447b761b472167a4600931696fe7e",
+  "local_commit": "b52cd4ba9a308c6efcc809c83216d56755a4f6be",
+  "pr": 525,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/525",
+  "source_matches_exact_tree": true,
+  "checks": {
+    "production": {
+      "status": "passed",
+      "suite": "vtt-production-preview.mjs",
+      "assertions": "HTTPS built app, 4 F2.2 criteria, legacy/import/regression",
+      "exact_tree": true
+    },
+    "inline": {
+      "status": "passed",
+      "suite": "vtt-editor-inline.mjs",
+      "viewport": [
+        390,
+        844
+      ],
+      "exact_tree": true
+    },
+    "sites": {
+      "status": "passed",
+      "command": "npm run build:vtt-sites",
+      "verified_assets": [
+        "vtt-app.css",
+        "vtt-room.page"
+      ],
+      "exact_tree": true
+    },
+    "vtt_node": {
+      "status": "passed",
+      "executed": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exact_tree": true
+    },
+    "room_compatibility": {
+      "status": "passed",
+      "suite": "vtt-room-preview.mjs",
+      "exact_tree": true
+    },
+    "typescript": {
+      "status": "passed",
+      "command": "tsc --noEmit",
+      "scope": "same TypeScript tree; follow-up commit changed only browser test"
+    },
+    "github": {
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "VTT-UX-01",
+      "status": "passed",
+      "summary": "Ширина 390 px, вход и возврат в верхнем правом углу. Добавлены регион и точка в той же комнате. Два гостя продолжают игру по прежней ссылке. Восстановление из браузера и приватного JSON."
+    },
+    {
+      "id": "VTT-UX-02",
+      "status": "passed",
+      "summary": "Убраны значки и легенда. Гексы и отдельные участки затемняются. Проекция гостя проверена после переключения режимов и на старой комнате."
+    },
+    {
+      "id": "VTT-UX-03",
+      "status": "passed",
+      "summary": "Гекс, POI, река и дорога выбраны кликом. Повторный клик снимает гекс. Пакетный показ и скрытие проверены через два клиента; ключи видимости остались на стороне мастера."
+    },
+    {
+      "id": "VTT-UX-04",
+      "status": "passed",
+      "summary": "Мастер и игрок используют общий рендерер проекции и стиль панели; масштаб проверен кнопками на 390 px, клавиатурой, колесом, перетаскиванием и центрированием. Сравнены геометрия и видимые объекты. Команды мастера гостю недоступны."
+    }
+  ],
+  "test_change_summary": {
+    "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+    "head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+    "added": 0,
+    "removed": 0,
+    "modified": 5,
+    "source": "Сопоставление сценариев в git diff базового и точного head; одна проверяемая операция может содержать несколько assertions.",
+    "suites": [
+      {
+        "suite": "vtt-editor-inline.mjs",
+        "modified": 1,
+        "scenario": "Мобильный переход и возврат, сохранение карты, rooms и ссылки."
+      },
+      {
+        "suite": "vtt-production-preview.mjs",
+        "modified": 3,
+        "scenario": "Паритет панели и масштаб камеры; смешанный выбор и повторный клик; выбор точки после восстановления старого JSON."
+      },
+      {
+        "suite": "vtt-room-preview.mjs",
+        "modified": 1,
+        "scenario": "Убран список значков видимости, карта по-прежнему передаёт различие между текущим, виденным и неизвестным."
+      }
+    ],
+    "reuse_or_new_reason": "Переиспользованы существующие браузерные сценарии с сохранёнными картами. Изменения проверяют новые наблюдаемые правила."
+  },
+  "figures": [
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/before-guest.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/guest-mobile.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/master-selection.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/player-eyes-master.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/player-eyes-guest.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/master-mobile-game.jpg",
+    "agent-work/evidence/HX-BL-078/f22/5f77e9f/master-mobile-editor.jpg"
+  ],
+  "limitations": [
+    "Частичное затемнение проверялось на сохранённой карте Classic. Боевую выкладку F2.2 и прохождение в рабочей комнате не выполняли.",
+    "Успешная локальная проверка точного дерева. Полный Check GitHub и независимая приёмка выполняются отдельно."
+  ],
+  "verified_at": "2026-12-02T09:29:06.402Z",
+  "role": "programmer",
+  "run_id": "2026-12-02-programmer-HX078-F22-ui",
+  "generation": 1379,
+  "execution_started_at": "2026-12-02T08:59:03.146Z",
+  "completed_at": "2026-12-02T09:29:06.402Z",
+  "status": "implementation_complete_awaiting_exact_ci",
+  "result": "Реализованы четыре корректировки F2.2. PR №525 и прохождение мобильного редактора, пакетного выделения и гостевой карты подтверждены на локальном точном дереве.",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.2.md",
+  "result_ref": "agent-work/results/2026-12-02-programmer-HX078-F22-ui.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/verification.json",
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить PR №525 5f77e9f по VTT-UX-01–04 после успешного Check. Сверить мобильный вход/выход, выделение и снятие кликом, частичное затемнение, единый вид и масштаб гостя, ранее созданную комнату.",
+  "next_handoff_ref": "agent-work/handoffs/2026-12-02-programmer-HX078-F22-reviewer.json",
+  "publication_authorized": false,
+  "review_ready": false,
+  "review_ready_sha": null,
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "checked_at": "2026-12-02T08:59:36.110Z",
+      "is_enabled": true,
+      "status": "enabled"
+    },
+    "end": {
+      "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "checked_at": "2026-12-02T09:29:06.402Z",
+      "is_enabled": true,
+      "status": "enabled"
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  },
+  "score_evidence": {
+    "model_version": "1.3-rc8",
+    "criterion_id": "S04-C03",
+    "level": "L2",
+    "forecast": "unknown",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/f22/5f77e9f/verification.json"
+  },
+  "required_gate": {
+    "workflow": "Check",
+    "head_sha": "5f77e9f36eecfa5cf549150b7bec946146fe0330",
+    "conclusion": "success",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46850842780"
+  },
+  "draft_pr_for_read_only_checks": true
+}

@@ -1,0 +1,161 @@
+{
+  "task_id": "HX-BL-069",
+  "pr": 528,
+  "head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "result": "changes_requested",
+  "checks": {
+    "head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47003309914",
+    "completed_at": "2026-12-03T00:41:09Z",
+    "jobs": [
+      {
+        "id": 143901565962,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143901566355,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143901566723,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143901568315,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "independent_reviewer": "review8037 with fresh context",
+  "issues": [
+    {
+      "id": "RV07",
+      "severity": "high",
+      "title": "Старая дорога заслоняет пересозданную внешнюю тропу",
+      "reproduce": "На контрольной карте seed 42 достроить второй регион в -2,-3. В первом удалить старую тропу 1 на ребре 0,-1|1,-1, добавить недостающую точку в 0,-1 и создать тропу 3 между теми же гексами. В одной копии назвать её «Новая тропа». Перебросить второй регион в обеих копиях.",
+      "expected": "Переброс принят одной операцией. Тропа 3, прежнее ребро и введённое имя сохраняются, тропа 1 отсутствует.",
+      "observed": "Именованный вариант останавливается с просьбой очистить имя. Без имени переброс меняет второй регион, но возвращает удалённую тропу 1 и теряет тропу 3.",
+      "criterion": "F1 поведение 1–5, F1-R07"
+    },
+    {
+      "id": "RV08",
+      "severity": "high",
+      "title": "Изменённый внешний путь реки теряется, хотя её мост сохранился",
+      "reproduce": "Seed 42. В первом регионе создать реку по ребру 24.249,-14→24.249,14 и мост к тропе 0,0|1,0. Достроить соседний регион. Штатной правкой русла добавить к реке ребро 24.249,14→0,28, сохранив прежний мост. Перебросить соседний регион, подтвердить.",
+      "expected": "Новый вариант соседа, оба принятых внешних ребра остаются, ключ и тип моста прежние.",
+      "observed": "Новый вариант появляется, мост сохраняется, но вручную добавленное ребро 24.249,14→0,28 исчезает. Временный снимок снова использует историческое русло.",
+      "criterion": "F1 поведение 2–5, F1-R07"
+    }
+  ],
+  "verified_positives": [
+    "RV01–RV06",
+    "Перенос POI в обе стороны с отказом и точными Undo/Redo и холодным импортом",
+    "Исчезнувший речной стык со старой внешней переправой",
+    "Пограничный город и осмысленная замена города только внутри области"
+  ],
+  "logs": {
+    "rv07_named": "{\"id\":3,\"before\":{\"roads\":[{\"id\":2,\"regionId\":2,\"segments\":[{\"from\":{\"q\":-1,\"r\":-3},\"to\":{\"q\":-2,\"r\":-3},\"kind\":\"trail\"},{\"from\":{\"q\":-2,\"r\":-3},\"to\":{\"q\":-3,\"r\":-2},\"kind\":\"trail\"}]},{\"id\":3,\"regionId\":1,\"segments\":[{\"from\":{\"q\":0,\"r\":-1},\"to\":{\"q\":1,\"r\":-1},\"kind\":\"trail\"}]}],\"names\":{\"road:3\":{\"en\":\"New trail\",\"ru\":\"Новая тропа\"}}},\"after\":{\"sameKey\":[{\"id\":3,\"regionId\":1,\"segments\":[{\"from\":{\"q\":0,\"r\":-1},\"to\":{\"q\":1,\"r\":-1},\"kind\":\"trail\"}]}],\"names\":{\"road:3\":{\"en\":\"New trail\",\"ru\":\"Новая тропа\"}}},\"pending\":false,\"error\":\"Изменение удалит авторское имя «Новая тропа». Сначала очистите его явно. Карта не изменена.\",\"generationError\":null,\"changed\":false,\"undoDelta\":0}\n",
+    "rv07_unnamed": "{\"id\":3,\"before\":{\"roads\":[{\"id\":2,\"regionId\":2,\"segments\":[{\"from\":{\"q\":-1,\"r\":-3},\"to\":{\"q\":-2,\"r\":-3},\"kind\":\"trail\"},{\"from\":{\"q\":-2,\"r\":-3},\"to\":{\"q\":-3,\"r\":-2},\"kind\":\"trail\"}]},{\"id\":3,\"regionId\":1,\"segments\":[{\"from\":{\"q\":0,\"r\":-1},\"to\":{\"q\":1,\"r\":-1},\"kind\":\"trail\"}]}],\"names\":{}},\"after\":{\"sameKey\":[{\"id\":1,\"regionId\":1,\"segments\":[{\"from\":{\"q\":0,\"r\":-1},\"to\":{\"q\":1,\"r\":-1},\"kind\":\"trail\"}]}],\"names\":{}},\"pending\":true,\"error\":null,\"generationError\":null,\"changed\":true,\"undoDelta\":1}\n",
+    "rv08": "{\"crossingAfterManualEdit\":[{\"key\":\"1:0,0|1,0:1\",\"roadId\":1,\"roadSegmentKey\":\"0,0|1,0\",\"riverId\":1,\"riverEdgeKey\":\"24.249,-14|24.249,14\",\"kind\":\"bridge\"}],\"crossingAfterReroll\":[{\"key\":\"1:0,0|1,0:1\",\"roadId\":1,\"roadSegmentKey\":\"0,0|1,0\",\"riverId\":1,\"riverEdgeKey\":\"24.249,-14|24.249,14\",\"kind\":\"bridge\"}],\"oldCrossing\":{\"key\":\"1:0,0|1,0:1\",\"roadId\":1,\"roadSegmentKey\":\"0,0|1,0\",\"riverId\":1,\"riverEdgeKey\":\"24.249,-14|24.249,14\",\"kind\":\"bridge\"},\"id\":1,\"original\":[\"24.249,-14\",\"24.249,14\"],\"edited\":[\"24.249,-14\",\"24.249,14\",\"0,28\"],\"final\":[\"-48.497,-28\",\"-48.497,-56\",\"-24.249,-70\",\"0,-56\",\"0,-28\",\"24.249,-14\",\"24.249,14\"],\"retained\":false,\"reroll\":true,\"prompts\":1,\"error\":null}\n",
+    "prior_fixes": "✔ E6 delete restores water but Classic reroll preserves a removed exterior lake (944.495151ms)\n✔ Classic reroll retains a manually changed exterior crossing when the road seam disappears (4734.075661ms)\n✔ Classic reroll protects a moved named point by its current region (15508.572539ms)\n✔ Classic reroll retries access that misses a city crossing the region boundary (1706.073698ms)\n✔ Classic reroll keeps a new named trail entirely outside the replacement (6740.661822ms)\n✔ Classic reroll preserves an edited independent exterior river (1430.912061ms)\n✔ Classic reroll retains an edited exterior reach of a river crossing the boundary (21758.9558ms)\n✔ Classic reroll keeps an edited confluence when the old regional connection disappears (21338.187767ms)\n✔ Classic reroll does not restore a removed exterior trail or its named ferry (282.294506ms)\n✔ Classic reroll preserves a new independent exterior lake and its water point (337.009204ms)\n✔ Classic reroll keeps a newly edited exterior lake connected to its river (337.688269ms)\n✔ Classic reroll preserves an authored split and names on a separate exterior coast (2789.133801ms)\n✔ Classic reroll keeps the remaining segment of a manually shortened exterior trail (263.659663ms)\n✔ Classic reroll uses current ownership and metadata at a manually edited region boundary (8868.008279ms)\n✔ Classic reroll leaves a manual dry shore beside the replacement area (174.414529ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89693.014023\n",
+    "city_border": "{\n  \"placement\": \"border\",\n  \"generationError\": null,\n  \"documentPreserved\": false,\n  \"historyPreserved\": false,\n  \"historyAfterImport\": 0,\n  \"historyBeforeReroll\": 1,\n  \"beforeSize\": 8,\n  \"afterSize\": 14,\n  \"regionChanged\": true,\n  \"neighborCoversBoundary\": [\n    true,\n    true\n  ],\n  \"city\": {\n    \"id\": \"detail-poi:1\",\n    \"footprint\": {\n      \"worldAnchor\": {\n        \"x\": 14.9,\n        \"y\": 0\n      },\n      \"poiId\": \"detail-poi:1\",\n      \"legacyRef\": \"poi:1:2,0\",\n      \"cells\": [\n        {\n          \"q\": 14,\n          \"r\": 0\n        },\n        {\n          \"q\": 14,\n          \"r\": 1\n        },\n        {\n          \"q\": 15,\n          \"r\": -1\n        },\n        {\n          \"q\": 15,\n          \"r\": 0\n        },\n        {\n          \"q\": 15,\n          \"r\": 1\n        },\n        {\n          \"q\": 16,\n          \"r\": -1\n        },\n        {\n          \"q\": 16,\n          \"r\": 0\n        }\n      ],\n      \"extent\": {\n        \"kind\": \"manual_size\",\n        \"diameterMiles\": 2,\n        \"basis\": \"conditional\",\n        \"note\": \"RR-Q03\"\n      },\n      \"attachments\": []\n    },\n    \"name\": {\n      \"en\": \"Eikby\",\n      \"ru\": \"Эйкбю\",\n      \"kind\": \"settlement\",\n      \"model\": \"germanic\",\n      \"revision\": 0\n    },\n    \"note\": \"Заметка мастера 🧭\\nExact note\"\n  },\n  \"cityAfter\": {\n    \"id\": \"detail-poi:1\",\n    \"footprint\": {\n      \"worldAnchor\": {\n        \"x\": 14.9,\n        \"y\": 0\n      },\n      \"poiId\": \"detail-poi:1\",\n      \"legacyRef\": \"poi:1:2,0\",\n      \"cells\": [\n        {\n          \"q\": 14,\n          \"r\": 0\n        },\n        {\n          \"q\": 14,\n          \"r\": 1\n        },\n        {\n          \"q\": 15,\n          \"r\": -1\n        },\n        {\n          \"q\": 15,\n          \"r\": 0\n        },\n        {\n          \"q\": 15,\n          \"r\": 1\n        },\n        {\n          \"q\": 16,\n          \"r\": -1\n        },\n        {\n          \"q\": 16,\n          \"r\": 0\n        }\n      ],\n      \"extent\": {\n        \"kind\": \"manual_size\",\n        \"diameterMiles\": 2,\n        \"basis\": \"conditional\",\n        \"note\": \"RR-Q03\"\n      },\n      \"attachments\": []\n    },\n    \"name\": {\n      \"en\": \"Eikby\",\n      \"ru\": \"Эйкбю\",\n      \"kind\": \"settlement\",\n      \"model\": \"germanic\",\n      \"revision\": 0\n    },\n    \"note\": \"Заметка мастера 🧭\\nExact note\"\n  },\n  \"cityPreserved\": true,\n  \"undoExact\": true,\n  \"redoExact\": true,\n  \"beforeImportExact\": true,\n  \"afterImportExact\": true\n}\n",
+    "city_interior": "{\n  \"placement\": \"interior\",\n  \"generationError\": null,\n  \"documentPreserved\": false,\n  \"historyPreserved\": false,\n  \"historyAfterImport\": 0,\n  \"historyBeforeReroll\": 1,\n  \"beforeSize\": 8,\n  \"afterSize\": 24,\n  \"regionChanged\": true,\n  \"neighborCoversBoundary\": [\n    true,\n    true\n  ],\n  \"city\": {\n    \"id\": \"detail-poi:1\",\n    \"footprint\": {\n      \"worldAnchor\": {\n        \"x\": 11.9,\n        \"y\": 0\n      },\n      \"poiId\": \"detail-poi:1\",\n      \"legacyRef\": \"poi:1:2,0\",\n      \"cells\": [\n        {\n          \"q\": 11,\n          \"r\": 0\n        },\n        {\n          \"q\": 11,\n          \"r\": 1\n        },\n        {\n          \"q\": 12,\n          \"r\": -1\n        },\n        {\n          \"q\": 12,\n          \"r\": 0\n        },\n        {\n          \"q\": 12,\n          \"r\": 1\n        },\n        {\n          \"q\": 13,\n          \"r\": -1\n        },\n        {\n          \"q\": 13,\n          \"r\": 0\n        }\n      ],\n      \"extent\": {\n        \"kind\": \"manual_size\",\n        \"diameterMiles\": 2,\n        \"basis\": \"conditional\",\n        \"note\": \"RR-Q03\"\n      },\n      \"attachments\": []\n    },\n    \"name\": {\n      \"en\": \"Eikby\",\n      \"ru\": \"Эйкбю\",\n      \"kind\": \"settlement\",\n      \"model\": \"germanic\",\n      \"revision\": 0\n    },\n    \"note\": \"Заметка мастера 🧭\\nExact note\"\n  },\n  \"cityAfter\": {\n    \"id\": \"detail-poi:1\",\n    \"footprint\": {\n      \"worldAnchor\": {\n        \"x\": 11.9,\n        \"y\": 0\n      },\n      \"poiId\": \"detail-poi:1\",\n      \"legacyRef\": \"poi:1:2,0\",\n      \"cells\": [\n        {\n          \"q\": 11,\n          \"r\": 0\n        },\n        {\n          \"q\": 11,\n          \"r\": 1\n        },\n        {\n          \"q\": 12,\n          \"r\": -1\n        },\n        {\n          \"q\": 12,\n          \"r\": 0\n        },\n        {\n          \"q\": 12,\n          \"r\": 1\n        },\n        {\n          \"q\": 13,\n          \"r\": -1\n        },\n        {\n          \"q\": 13,\n          \"r\": 0\n        }\n      ],\n      \"extent\": {\n        \"kind\": \"manual_size\",\n        \"diameterMiles\": 2,\n        \"basis\": \"conditional\",\n        \"note\": \"RR-Q03\"\n      },\n      \"attachments\": [\n        {\n          \"kind\": \"route\",\n          \"routeKind\": \"trail\",\n          \"routeId\": \"road:2\",\n          \"accessNodeId\": \"port:1,1|2,0:11,1\",\n          \"entry\": {\n            \"x\": 11.477114518257869,\n            \"y\": 0.9056642209174992\n          }\n        }\n      ]\n    },\n    \"name\": {\n      \"en\": \"Eikby\",\n      \"ru\": \"Эйкбю\",\n      \"kind\": \"settlement\",\n      \"model\": \"germanic\",\n      \"revision\": 0\n    },\n    \"note\": \"Заметка мастера 🧭\\nExact note\"\n  },\n  \"cityPreserved\": false,\n  \"undoExact\": true,\n  \"redoExact\": true,\n  \"beforeImportExact\": true,\n  \"afterImportExact\": true\n}\n",
+    "poi_in": "{\"direction\":\"in\",\"seed\":42,\"source\":\"-1,1\",\"target\":\"-1,0\",\"sameNamedPlace\":false,\"previousAddressRemoved\":true,\"confirmationTested\":true,\"changedLastRegion\":true,\"undo\":true,\"redo\":true,\"reopen\":true,\"prompts\":[\"Будут заменены авторские названия точек в последнем регионе (1).\\n«Отменить» восстановит прежнюю карту. Продолжить?\",\"Будут заменены авторские названия точек в последнем регионе (1).\\n«Отменить» восстановит прежнюю карту. Продолжить?\"]}\n",
+    "poi_out": "{\"direction\":\"out\",\"seed\":42,\"source\":\"-1,0\",\"target\":\"-1,1\",\"sameNamedPlace\":true,\"previousAddressRemoved\":true,\"confirmationTested\":false,\"changedLastRegion\":true,\"undo\":true,\"redo\":true,\"reopen\":true,\"prompts\":[]}\n",
+    "river_seam": "{\"seed\":42,\"indices\":[\"0,0\",\"0,2\",\"3,-2\",\"3,-3\",\"2,-4\",\"0,-4\"],\"seam\":\"-72.746,-182\",\"oldRegionSize\":10,\"newRegionSize\":6,\"endedAtOldJunction\":true,\"exteriorCrossing\":\"1:0,0|0,1:1\",\"oldInteriorCrossingRemoved\":true,\"history\":true,\"json\":true,\"prompts\":[\"Будет восстановлено исходное состояние рек. Изменённые русла: Эйра. Ручные отметки: сохранятся. Отмена вернёт карту точно.\\n«Отменить» восстановит прежнюю карту. Продолжить?\"]}\n"
+  },
+  "score_assessment": {
+    "version": "1.3-rc8",
+    "status": "insufficient_evidence",
+    "assessed_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+    "criteria": [
+      {
+        "criterion_id": "S02-C01",
+        "row_id": "SEED-07",
+        "level": "L1",
+        "grade_before": "unsupported",
+        "grade_after": "unsupported",
+        "points_before": 0,
+        "points_after": 0,
+        "max_points": 10,
+        "delta": 0
+      },
+      {
+        "criterion_id": "S03-C02",
+        "row_id": "RER-16",
+        "level": "L1",
+        "grade_before": "partial",
+        "grade_after": "partial",
+        "points_before": 1.2,
+        "points_after": 1.2,
+        "max_points": 2.4,
+        "delta": 0
+      }
+    ],
+    "method": "Независимая повторная приёмка и два воспроизводимых нарушения сохранности внешних объектов.",
+    "evidence": [
+      "agent-work/evidence/HX-BL-069/review/8037dbf/verification.json",
+      "agent-work/evidence/HX-BL-069/reroll-F1/8037dbf/verification.json"
+    ],
+    "limitations": "Предварительный результат отклонённого SHA. Текущая оценка и история релиза не менялись."
+  },
+  "test_change_summary": {
+    "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+    "head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+    "reviewer_permanent_tests": {
+      "added": 0,
+      "removed": 0,
+      "modified": 0
+    },
+    "inspected_fixes": {
+      "added": 3,
+      "removed": 0,
+      "modified": 1
+    },
+    "note": "Два воспроизведения — временные независимые проверки штатных обработчиков."
+  },
+  "next": {
+    "task_id": "HX-BL-069",
+    "role": "programmer",
+    "step": "Исправить RV07 и RV08 в PR №528. По принятой карте сохранять ID и имя пересозданной внешней тропы и полное изменённое внешнее русло с сохранённой переправой. Повторить обе проверки и RV01–RV06.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-reviewer-HX069-accept-8037dbf-fix.json"
+  },
+  "role": "reviewer",
+  "run_id": "2026-12-03-reviewer-HX069-accept-8037dbf",
+  "verification_ref": "agent-work/evidence/HX-BL-069/review/8037dbf/verification.json",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T01:16:45.488Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T01:21:18.817Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "completed_at": "2026-12-03T01:21:23.552Z"
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "recorded_at": "2026-12-03T05:36:32.494Z",
+  "date_local": "2026-12-03",
+  "source": "Прямые ответы владельца в текущем чате",
+  "round_ref": "agent-work/interviews/HX-BL-064/MARINE-START/round-004.json",
+  "answers": [
+    {
+      "question_id": "MARINE-Q01",
+      "owner_quote": "Море Q01. Клик на морском гексе запускает морской рост. Там вариантов нет.\nКлик по гексу кандидату не касающемуся берега запускает морской ромт",
+      "interpretation": "На карте с берегом клик по свободному прибрежному морскому кандидату без общей стороны с существующей сушей запускает морской рост. Клик по кандидату с общей стороной с берегом по штатным правилам запускает сухопутный рост. У одного гекса-кандидата одно действие.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q05",
+      "owner_quote": "Море Q05. См ответ выше. С моря мы пока не начинаем.",
+      "interpretation": "При открытии карты действия кандидатов вновь определяет её география. Морское продолжение доступно из готовой карты с берегом.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q06",
+      "owner_quote": "Море Q06. Точки интереса только в прибрежной воде. Как обычно. В глубоком море нет точек интереса.",
+      "interpretation": "Использовать обычные правила генерации водных точек Classic на прибрежных морских гексах. Глубокие морские гексы пусты в новом результате генерации. Для островной суши действуют отдельные обычные правила Classic.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    },
+    {
+      "question_id": "MARINE-Q10",
+      "owner_quote": "Море Q10 может.",
+      "interpretation": "Новый остров может образоваться на внешней кромке созданной карты. На построенных гексах он отделён от другой суши морем. От края острова доступно обычное сухопутное продолжение.",
+      "status": "resolved",
+      "source_ref": "agent-work/decisions/owner-2026-12-03-HX064-coastal-growth-and-poi.json"
+    }
+  ],
+  "open_question_ids": [],
+  "deferred_question_ids": [
+    "MARINE-Q02"
+  ]
+}

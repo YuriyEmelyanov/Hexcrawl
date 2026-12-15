@@ -1,0 +1,133 @@
+{
+  "run_id": "2026-12-03-143117-imaginarymaps-december",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/imaginarymaps — продолжение декабрьских комментариев",
+  "base_sha": "bf8bf253e2d220bdb1ba19e4c323e43e069efbd3",
+  "completed_at": "2026-12-03T14:55:19Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "imaginarymaps",
+        "kind": "comments",
+        "from_epoch": 1765207350,
+        "to_epoch_exclusive": 1765208025,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "imaginarymaps",
+        "kind": "comments",
+        "from_epoch": 1765212750,
+        "to_epoch_exclusive": 1765214100,
+        "asc": 14,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "imaginarymaps",
+        "kind": "comments",
+        "from_epoch": 1765240425,
+        "to_epoch_exclusive": 1765241100,
+        "asc": null,
+        "desc": 2,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "imaginarymaps",
+        "kind": "comments",
+        "from_epoch": 1765242450,
+        "to_epoch_exclusive": 1765243125,
+        "asc": null,
+        "desc": 1,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "imaginarymaps",
+        "kind": "comments",
+        "from_epoch": 1765243125,
+        "to_epoch_exclusive": 1765243800,
+        "asc": null,
+        "desc": 6,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "asc": "curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received",
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-imaginarymaps-december-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-imaginarymaps-december.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-imaginarymaps-december-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-imaginarymaps-december.json",
+  "cell_changes": [
+    {
+      "community": "imaginarymaps",
+      "month_utc": "2025-12",
+      "kind": "comments",
+      "before": "partially_enumerated",
+      "after": "partially_enumerated",
+      "records": 5273,
+      "new_ids": 953,
+      "open_epochs": [
+        {
+          "from_epoch": 1765207350,
+          "to_epoch_exclusive": 1765208025
+        },
+        {
+          "from_epoch": 1765212750,
+          "to_epoch_exclusive": 1765214100
+        },
+        {
+          "from_epoch": 1765240425,
+          "to_epoch_exclusive": 1765241100
+        },
+        {
+          "from_epoch": 1765242450,
+          "to_epoch_exclusive": 1765243125
+        },
+        {
+          "from_epoch": 1765243125,
+          "to_epoch_exclusive": 1765243800
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 306,
+    "rows_added": 0,
+    "tool_changes": [],
+    "annual_delta": 0
+  },
+  "next": "r/imaginarymaps × декабрь 2025 × comments: сначала пять интервалов в exact_open, затем [1765324800,1767225600) UTC. Последняя непрерывно подтверждённая граница 2025-12-08 15:22:30 UTC, повтор с overlap ID из окна. Ближайшие независимые окна — посты r/onednd, r/dndnext и r/DMAcademy.",
+  "needs_owner_action": false
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "role": "strategist_manager",
+  "run_id": "2026-12-01-strategist-HX078-production-route",
+  "claim_ref": "agent-work/claims/2026-12-01-strategist-HX078-production-route.json",
+  "branch": "agent-operations",
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "status": "production_route_proposed_awaiting_owner",
+  "generation": 1231,
+  "acquired_at": "2026-12-01T11:02:14.128Z",
+  "heartbeat_at": "2026-12-01T11:02:14.128Z",
+  "scope": "Предложение о боевом размещении принятого VTT, с DNS, проверкой и откатом.",
+  "result_ref": "agent-work/results/2026-12-01-strategist-HX078-production-route.json",
+  "handoff_ref": "agent-work/handoffs/2026-12-01-strategist-HX078-production-route-programmer.json",
+  "proposal_ref": "agent-work/proposals/2026-12-01-HX-BL-078-production-sites-route.json",
+  "completed_at": "2026-12-01T11:04:04.048Z",
+  "reason": "После приёмки пилота готов согласуемый этап маршрутизации. Другие согласованные задачи отложены решением владельца до VTT.",
+  "result": "Проверены фактические DNS и исходники. Подготовлен конкретный вариант перевода только app на Sites с проверкой и откатом. Подтверждено, почему текущая статическая выкладка не запускает VTT и что надо устранить в лимите комнат.",
+  "dns": {
+    "checked_on": "2026-12-01",
+    "app": "app.hexcrawl.ru",
+    "type": "CNAME",
+    "target": "yuriyemelyanov.github.io.",
+    "ttl_seconds": 21600,
+    "zone": "hexcrawl.ru",
+    "nameservers": [
+      "ns1.reg.ru.",
+      "ns2.reg.ru."
+    ],
+    "https_status": 200,
+    "resolver": "Google Public DNS JSON via HTTPS",
+    "custom_domains_on_pilot": [],
+    "pilot_mode": "owner_only_version_2"
+  },
+  "confirmed_gap": {
+    "id": "HX078-PROD-ROOM-CAPACITY",
+    "classification": "confirmed_deployment_readiness_gap_by_source",
+    "description": "Worker учитывает общий предел 64 комнат и резерваций. Просроченные резервации чистятся, закрытие ссылки у активной комнаты оставляет запись в этом лимите. При заполнении новые комнаты получают 503. В коде нет штатного удаления завершённой комнаты.",
+    "required": "Проверить инвариант вместимости на синтетической базе и дать предсказуемый способ освободить место для завершённых тестовых/игровых комнат. Сохранить комнаты, к которым возвращаются между встречами. Автоматическую потерю сохраняемых комнат или изменение договора о ссылке вынести на отдельное решение.",
+    "evidence": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/a8fa77f908666b6a4faf36c36a59128d61d65730/scripts/vtt-sites/worker.mjs#L166",
+    "related_feedback": [
+      "HX-FB-024",
+      "HX-FB-025"
+    ]
+  },
+  "decision": {
+    "type": "approve_HX078_production_preparation_on_Sites",
+    "task_id": "HX-BL-078",
+    "proposal_ref": "agent-work/proposals/2026-12-01-HX-BL-078-production-sites-route.json",
+    "status": "proposed",
+    "scope": "Подготовить отдельный боевой проект на Sites и ограниченно доработать жизненный цикл комнат до повторной приёмки. Сохранить текущий app.hexcrawl.ru до отдельного разрешения точного боевого пакета и переключения DNS.",
+    "question": "Согласовать подготовку отдельной боевой сборки HexCrawl на ChatGPT Sites в указанных границах?",
+    "dns_switch_authorized": false,
+    "public_release_authorized": false,
+    "additional_spend_authorized": false
+  },
+  "next_role": "programmer",
+  "next_step": "После согласования программист на отдельном адресе Sites готовит пакет на базе принятого PR №522, проверяет ёмкость и доступность комнат, откат на Pages и отдаёт на независимую проверку до боевого переключения DNS.",
+  "next_step_authorization": "awaiting_owner_approval_production_preparation",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-01T11:00:54.263Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "checked_at": "2026-12-01T11:02:52.337Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_attempted": false,
+    "errors": []
+  },
+  "parallel_candidates": {
+    "checked": [
+      "HX-BL-064",
+      "HX-BL-068",
+      "HX-BL-069"
+    ],
+    "status": "owner_deferred_until_VTT"
+  },
+  "published": false,
+  "score_update_status": "not_due_pilot_only"
+}

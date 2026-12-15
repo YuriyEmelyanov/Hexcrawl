@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HexCrawl · Приёмка A · 14 декабря 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f1;color:#172e31;font:16px/1.53 system-ui,sans-serif}
+main{width:min(1110px,94%);margin:2rem auto 6rem}a{color:#106056;text-underline-offset:3px}aside{background:#123639;color:white;padding:clamp(18px,4vw,48px);border-radius:18px}
+aside>div{letter-spacing:.11em;font-size:13px;color:#b8d6cc;font-weight:650}h1{font-size:clamp(25px,4vw,46px);line-height:1.13;margin:14px 0 24px}aside strong{font-size:clamp(40px,6vw,78px);letter-spacing:-.04em;color:#d9eb9e}aside p{margin:0}aside span{display:inline-block;margin-left:18px;font-size:20px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.group,article,.method{background:white;border:1px solid #d6dfdb;border-radius:12px;padding:20px}.group{text-decoration:none;display:grid;gap:7px;color:inherit}.group:hover{border-color:#087065}.group span{font-size:17px}.group i{height:6px;border-radius:5px;background:#e8ede8}.group u{height:100%;display:block;background:#208272;border-radius:5px}
+section,article{scroll-margin:82px}article{margin:12px 0}header{display:flex;align-items:center;gap:16px}header b,small{font-variant-numeric:tabular-nums;color:#577371}h2{font-size:23px;margin-top:36px}h2 small{float:right;font-weight:500}h3{font-size:19px;flex:1;margin:0;line-height:1.3}header span{font-size:13px;font-weight:650;padding:4px 10px;border-radius:6px;background:#fcf1d6;color:#815513}header strong{font-size:22px;min-width:65px;text-align:right}
+[data-state="0"] header span{background:#fce5de;color:#932d1f}[data-state="2"] header span{background:#def4e9;color:#125d4a}
+.body{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:14px 0 18px;font-size:15px}h4{margin:0 0 5px;color:#486562;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+summary{cursor:pointer;color:#115e55;font-weight:650}footer{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:12px}li{padding:5px 0}li b{color:#168170;font-size:13px;margin-right:8px}.b0 b{color:#98631b}
+.controls{display:flex;gap:10px;flex-wrap:wrap;position:sticky;top:0;background:#f2f4f1;padding:13px 0;z-index:1}button,select,input{font:inherit;border:1px solid #aec3bb;background:white;padding:9px 14px;border-radius:8px;color:inherit;min-width:0}input{flex:1}button,select{cursor:pointer}button:hover{background:#e2eee7}button:focus-visible,summary:focus-visible{outline:3px solid #ce8d2b}.note{font-size:14px;color:#495f5f}#count{font-size:14px}.method{margin:12px 0}
+@media(max-width:850px){nav{grid-template-columns:1fr 1fr}.body{grid-template-columns:1fr;gap:12px}header{display:grid;grid-template-columns:1fr auto;gap:5px}h3{grid-area:2/1/3/3}header strong{grid-area:1/2}header span{width:fit-content}.controls{position:static}input{flex-basis:100%}h2 small{float:none;display:block}.group,article{padding:14px}}
+@media(max-width:520px){nav{grid-template-columns:1fr}aside span{margin:0 0 8px;display:block}main{margin-top:10px}.controls>*{width:100%}}
+@media print{body{background:white;color:#111;font-size:11pt}main{width:100%;margin:0}aside{padding:0;background:white}aside,aside strong,aside>div{color:#111}.controls,#count{display:none}article{break-inside:avoid}h2{break-after:avoid}.body{font-size:10pt}footer{font-size:9pt}summary{font-size:10pt}}
+</style>
+<main><aside><div>HEXCRAWL　/　МОДЕЛЬ 2.0　/　14.12.2026</div><h1>A. Технологическое качество</h1>
+<strong>61,47%</strong><span>92,2 из 150 баллов</span><p>8 пунктов выполнены полностью　·　20 частично　·　2 контрольные процедуры не реализованы</p></aside>
+<nav>@@summary</nav>
+<p><b>До полного выполнения остаётся 57,8 балла.</b> Начните с проверки сохранения при закрытии вкладки, затем с повторной отправки команды через WebRTC и одновременного списания из двух браузеров. Доступность из Москвы и Тюмени требует отдельного 30-дневного измерения.</p>
+<details class="method"><summary>Как посчитана готовность и что изменилось в критериях</summary>@@method</details>
+<div class="note">Опубликованная версия <a href="https://github.com/YuriyEmelyanov/Hexcrawl/tree/855be0249ccd3ee8dac2ec02a751e285287736a5">855be02</a> · <a href="@@report">Протокол приёмки</a> · <a href="https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49173610253">Проверки сборки #553</a>. Процент относится к уточнённой методике. Общая оценка продукта не пересчитана.</div>
+<div class="controls"><input type="search" placeholder="Поиск по ID, результату или действию" aria-label="Поиск"><select aria-label="Статус"><option value="">Все статусы</option><option value="1">Частичное выполнение</option><option value="0">Не реализовано</option><option value="2">Полное выполнение</option></select><button id="show">Раскрыть условия</button><button onclick="window.print()">Печать</button></div>
+<div id="count" aria-live="polite">Показано 30 из 30 пунктов</div>
+@@cards
+</main>
+<script>
+const all=s=>Array.from(document.querySelectorAll(s)),find=s=>document.querySelector(s);
+function filter(){
+ const q=find('input').value.toLowerCase().trim(),state=find('select').value;
+ let n=0;
+ for(const a of all('article')){
+  a.hidden=(state!==''&&state!==a.dataset.state)||!a.textContent.toLowerCase().includes(q);
+  if(!a.hidden)n++;
+ }
+ for(const s of all('section'))s.hidden=!s.querySelector('article:not([hidden])');
+ find('#count').textContent='Показано '+n+' из 30 пунктов';
+}
+find('input').oninput=filter;find('select').onchange=filter;
+all('.group').forEach(x=>x.onclick=()=>{find('input').value=find('select').value='';filter()});
+let openAll=false;
+find('#show').onclick=()=>{openAll=!openAll;all('article details').forEach(x=>x.open=openAll);find('#show').textContent=openAll?'Свернуть условия':'Раскрыть условия'};
+let restore=[];
+window.onbeforeprint=()=>{restore=all('details:not([open])');restore.forEach(x=>x.open=true)};
+window.onafterprint=()=>restore.forEach(x=>x.open=false);
+</script></html>

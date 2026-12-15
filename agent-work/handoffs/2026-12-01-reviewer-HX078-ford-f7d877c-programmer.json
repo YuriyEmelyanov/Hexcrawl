@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "from_role": "reviewer",
+  "next_role": "programmer",
+  "run_id": "2026-12-01-reviewer-HX078-ford-f7d877c",
+  "pr": 522,
+  "head_sha": "f7d877c62c31e5b238d554db88a1d52753b3ece7",
+  "authority_status": "approved_existing_scope_only",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.1.md",
+  "result_ref": "agent-work/results/2026-12-01-reviewer-HX078-ford-f7d877c.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-recheck-f7d877c/verification.json",
+  "finding": {
+    "id": "HX078-AC03-FORD-LEGACY-RESUME",
+    "severity": "P2",
+    "status": "open",
+    "acceptance_ids": [
+      "VTT-AC03",
+      "VTT-AC08",
+      "VTT-AC12"
+    ],
+    "requirement": "VTT-R04",
+    "title": "Сохранённый брод остаётся удвоенным при восстановлении двумя штатными способами",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-ford-recheck-f7d877c/verification.json",
+    "observed": {
+      "legacy_before": 2,
+      "after_direct_master_link": 2,
+      "after_private_json_import": 2,
+      "after_editor_reopen": 1
+    },
+    "expected": "Один штрих в той же комнате на каждом штатном пути восстановления. Игрок сохраняет свою ссылку, а комната сохраняет состояние."
+  },
+  "next_step": "Программисту завершить HX078-AC03-FORD-LEGACY-RESUME: убрать двойной штрих на сохранённом v3-броде при восстановлении по прежней ссылке мастера и через приватный JSON, сохранив ссылку игрока и состояние хода. Затем передать новый SHA на независимую приёмку.",
+  "scope": "Исправить восстановление существующих комнат v3 на двух штатных путях. Проверить, что визуальное обновление не пересоздаёт комнату и не меняет подтверждённую позицию, историю, незавершённое предложение или ссылку игрока.",
+  "completion_criteria": [
+    "На одной комнате, созданной предыдущим точным SHA, и одном сохранённом приватном JSON оба штатных пути дают один штрих брода. Ссылка игрока и состояние комнаты сохраняются.",
+    "Прежний путь запуска из редактора, новые комнаты и паром проходят затронутые проверки. Новый SHA и результаты CI переданы проверяющему."
+  ],
+  "release_authorized": false
+}

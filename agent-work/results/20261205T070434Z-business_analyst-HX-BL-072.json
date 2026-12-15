@@ -1,0 +1,430 @@
+{
+  "schema_version": 1,
+  "draft_ref": "agent-work/specs/HX-BL-072-reserve-draft.md",
+  "result_ref": "agent-work/results/20261205T070434Z-business_analyst-HX-BL-072.json",
+  "revision": "R13",
+  "status": "reserve_draft_updated",
+  "updated_at": "2026-12-05T07:06:26Z",
+  "next_step": "При утверждении HX-BL-072 использовать измеренный граф и CORE04-RSV-AC15 для проверки переноса общего типа и сохранения штатного пользовательского результата Classic.",
+  "task_id": "HX-BL-072",
+  "role": "business_analyst",
+  "run_id": "20261205T070434Z-business_analyst-HX-BL-072",
+  "claim_ref": "agent-work/claims/20261205T070434Z-business_analyst-HX-BL-072.json",
+  "stage": "Резерв: снять базовый граф зависимостей Classic на main",
+  "launch_started_at": "2026-12-05T07:03:32Z",
+  "completed_at": "2026-12-05T07:06:26Z",
+  "base_sha": "e11740559e1e635791d579fe38bce22ec0636553",
+  "draft_blob_sha": "5eaf61d6986ab761f61f97acf83260a4efd92af7",
+  "acceptance_ids": [
+    "CORE04-RSV-AC15"
+  ],
+  "outcome": "Зафиксирован вход и исходный граф Classic: 80 модулей и 317 ссылок с типами, единственная связь с редактором через тип. Без типовых рёбер переходов к редактору нет. Добавлен проверяемый сценарий переноса общего типа без изменения карты.",
+  "observations": {
+    "method": "TypeScript resolution with the project tsconfig, walking import/export/type expressions and literal loads, stopping at UI; omitted-edge analysis is graph-only.",
+    "src_tree": "a534b98e4b65f82c36800e70b843dc066649b22d",
+    "test_tree": "40264fb9ba64795938f62a6b909fa9cdbde01829",
+    "tsconfig_blob": "42e052169000927c1f77716af0ad31c98111881c",
+    "dependency_graph": {
+      "typescript": "5.9.3",
+      "analyses": [
+        {
+          "root": "src/classicRegionCommand.ts",
+          "types": true,
+          "omitKnownEdge": false,
+          "sourceModules": 80,
+          "parsedEdges": 317,
+          "boundaries": [
+            [
+              {
+                "from": "src/classicRegionCommand.ts",
+                "target": "src/regionConstruction.ts",
+                "specifier": "./regionConstruction.ts",
+                "kind": "runtime",
+                "line": 3
+              },
+              {
+                "from": "src/regionConstruction.ts",
+                "target": "src/App.tsx",
+                "specifier": "./App.tsx",
+                "kind": "type",
+                "line": 3
+              }
+            ]
+          ],
+          "unresolved": [],
+          "nonLiteral": [],
+          "external": [],
+          "catalogPaths": {
+            "src/rendering/forestStyle.ts": [
+              {
+                "from": "src/classicRegionCommand.ts",
+                "target": "src/regionConstruction.ts",
+                "specifier": "./regionConstruction.ts",
+                "kind": "runtime",
+                "line": 3
+              },
+              {
+                "from": "src/regionConstruction.ts",
+                "target": "src/modes/woodlandStyle.ts",
+                "specifier": "./modes/woodlandStyle.ts",
+                "kind": "runtime",
+                "line": 17
+              },
+              {
+                "from": "src/modes/woodlandStyle.ts",
+                "target": "src/rendering/forestStyle.ts",
+                "specifier": "../rendering/forestStyle.ts",
+                "kind": "runtime",
+                "line": 1
+              }
+            ],
+            "src/tags/knavePolicy.json": [
+              {
+                "from": "src/classicRegionCommand.ts",
+                "target": "src/poiDiscovery.ts",
+                "specifier": "./poiDiscovery.ts",
+                "kind": "runtime",
+                "line": 2
+              },
+              {
+                "from": "src/poiDiscovery.ts",
+                "target": "src/knaveClassic.ts",
+                "specifier": "./knaveClassic.ts",
+                "kind": "type",
+                "line": 1
+              },
+              {
+                "from": "src/knaveClassic.ts",
+                "target": "src/tags/knave.ts",
+                "specifier": "./tags/knave.ts",
+                "kind": "runtime",
+                "line": 1
+              },
+              {
+                "from": "src/tags/knave.ts",
+                "target": "src/tags/knavePolicy.json",
+                "specifier": "./knavePolicy.json",
+                "kind": "runtime",
+                "line": 4
+              }
+            ]
+          },
+          "renderingTargets": [
+            "src/rendering/baseHexArtwork.ts",
+            "src/rendering/engravingCatalog.json",
+            "src/rendering/forestStyle.ts",
+            "src/rendering/manualBiomes.ts"
+          ],
+          "nonSourceTargets": [
+            "src/rendering/engravingCatalog.json",
+            "src/tags/knavePolicy.json"
+          ]
+        },
+        {
+          "root": "src/classicRegionRules.ts",
+          "types": true,
+          "omitKnownEdge": false,
+          "sourceModules": 76,
+          "parsedEdges": 279,
+          "boundaries": [],
+          "unresolved": [],
+          "nonLiteral": [],
+          "external": [],
+          "catalogPaths": {
+            "src/rendering/forestStyle.ts": [
+              {
+                "from": "src/classicRegionRules.ts",
+                "target": "src/regionDocument.ts",
+                "specifier": "./regionDocument.ts",
+                "kind": "runtime",
+                "line": 1
+              },
+              {
+                "from": "src/regionDocument.ts",
+                "target": "src/modes/woodlandStyle.ts",
+                "specifier": "./modes/woodlandStyle.ts",
+                "kind": "type",
+                "line": 14
+              },
+              {
+                "from": "src/modes/woodlandStyle.ts",
+                "target": "src/rendering/forestStyle.ts",
+                "specifier": "../rendering/forestStyle.ts",
+                "kind": "runtime",
+                "line": 1
+              }
+            ],
+            "src/tags/knavePolicy.json": [
+              {
+                "from": "src/classicRegionRules.ts",
+                "target": "src/regionDocument.ts",
+                "specifier": "./regionDocument.ts",
+                "kind": "runtime",
+                "line": 1
+              },
+              {
+                "from": "src/regionDocument.ts",
+                "target": "src/knaveClassic.ts",
+                "specifier": "./knaveClassic.ts",
+                "kind": "type",
+                "line": 7
+              },
+              {
+                "from": "src/knaveClassic.ts",
+                "target": "src/tags/knave.ts",
+                "specifier": "./tags/knave.ts",
+                "kind": "runtime",
+                "line": 1
+              },
+              {
+                "from": "src/tags/knave.ts",
+                "target": "src/tags/knavePolicy.json",
+                "specifier": "./knavePolicy.json",
+                "kind": "runtime",
+                "line": 4
+              }
+            ]
+          },
+          "renderingTargets": [
+            "src/rendering/baseHexArtwork.ts",
+            "src/rendering/engravingCatalog.json",
+            "src/rendering/forestStyle.ts",
+            "src/rendering/manualBiomes.ts"
+          ],
+          "nonSourceTargets": [
+            "src/rendering/engravingCatalog.json",
+            "src/tags/knavePolicy.json"
+          ]
+        },
+        {
+          "root": "src/regionConstruction.ts",
+          "types": true,
+          "omitKnownEdge": false,
+          "sourceModules": 69,
+          "parsedEdges": 238,
+          "boundaries": [
+            [
+              {
+                "from": "src/regionConstruction.ts",
+                "target": "src/App.tsx",
+                "specifier": "./App.tsx",
+                "kind": "type",
+                "line": 3
+              }
+            ]
+          ],
+          "unresolved": [],
+          "nonLiteral": [],
+          "external": [],
+          "catalogPaths": {
+            "src/rendering/forestStyle.ts": [
+              {
+                "from": "src/regionConstruction.ts",
+                "target": "src/modes/woodlandStyle.ts",
+                "specifier": "./modes/woodlandStyle.ts",
+                "kind": "runtime",
+                "line": 17
+              },
+              {
+                "from": "src/modes/woodlandStyle.ts",
+                "target": "src/rendering/forestStyle.ts",
+                "specifier": "../rendering/forestStyle.ts",
+                "kind": "runtime",
+                "line": 1
+              }
+            ],
+            "src/tags/knavePolicy.json": [
+              {
+                "from": "src/regionConstruction.ts",
+                "target": "src/regionDocument.ts",
+                "specifier": "./regionDocument.ts",
+                "kind": "runtime",
+                "line": 12
+              },
+              {
+                "from": "src/regionDocument.ts",
+                "target": "src/knaveClassic.ts",
+                "specifier": "./knaveClassic.ts",
+                "kind": "type",
+                "line": 7
+              },
+              {
+                "from": "src/knaveClassic.ts",
+                "target": "src/tags/knave.ts",
+                "specifier": "./tags/knave.ts",
+                "kind": "runtime",
+                "line": 1
+              },
+              {
+                "from": "src/tags/knave.ts",
+                "target": "src/tags/knavePolicy.json",
+                "specifier": "./knavePolicy.json",
+                "kind": "runtime",
+                "line": 4
+              }
+            ]
+          },
+          "renderingTargets": [
+            "src/rendering/baseHexArtwork.ts",
+            "src/rendering/forestStyle.ts",
+            "src/rendering/manualBiomes.ts"
+          ],
+          "nonSourceTargets": [
+            "src/tags/knavePolicy.json"
+          ]
+        },
+        {
+          "root": "src/classicRegionCommand.ts",
+          "types": false,
+          "omitKnownEdge": false,
+          "sourceModules": 44,
+          "parsedEdges": 121,
+          "boundaries": [],
+          "unresolved": [],
+          "nonLiteral": [],
+          "external": [],
+          "catalogPaths": {
+            "src/rendering/forestStyle.ts": [
+              {
+                "from": "src/classicRegionCommand.ts",
+                "target": "src/regionConstruction.ts",
+                "specifier": "./regionConstruction.ts",
+                "kind": "runtime",
+                "line": 3
+              },
+              {
+                "from": "src/regionConstruction.ts",
+                "target": "src/modes/woodlandStyle.ts",
+                "specifier": "./modes/woodlandStyle.ts",
+                "kind": "runtime",
+                "line": 17
+              },
+              {
+                "from": "src/modes/woodlandStyle.ts",
+                "target": "src/rendering/forestStyle.ts",
+                "specifier": "../rendering/forestStyle.ts",
+                "kind": "runtime",
+                "line": 1
+              }
+            ]
+          },
+          "renderingTargets": [
+            "src/rendering/baseHexArtwork.ts",
+            "src/rendering/engravingCatalog.json",
+            "src/rendering/forestStyle.ts",
+            "src/rendering/manualBiomes.ts"
+          ],
+          "nonSourceTargets": [
+            "src/rendering/engravingCatalog.json"
+          ]
+        },
+        {
+          "root": "src/classicRegionCommand.ts",
+          "types": true,
+          "omitKnownEdge": true,
+          "sourceModules": 80,
+          "parsedEdges": 316,
+          "boundaries": [],
+          "unresolved": [],
+          "nonLiteral": [],
+          "external": [],
+          "catalogPaths": {
+            "src/rendering/forestStyle.ts": [
+              {
+                "from": "src/classicRegionCommand.ts",
+                "target": "src/regionConstruction.ts",
+                "specifier": "./regionConstruction.ts",
+                "kind": "runtime",
+                "line": 3
+              },
+              {
+                "from": "src/regionConstruction.ts",
+                "target": "src/modes/woodlandStyle.ts",
+                "specifier": "./modes/woodlandStyle.ts",
+                "kind": "runtime",
+                "line": 17
+              },
+              {
+                "from": "src/modes/woodlandStyle.ts",
+                "target": "src/rendering/forestStyle.ts",
+                "specifier": "../rendering/forestStyle.ts",
+                "kind": "runtime",
+                "line": 1
+              }
+            ],
+            "src/tags/knavePolicy.json": [
+              {
+                "from": "src/classicRegionCommand.ts",
+                "target": "src/poiDiscovery.ts",
+                "specifier": "./poiDiscovery.ts",
+                "kind": "runtime",
+                "line": 2
+              },
+              {
+                "from": "src/poiDiscovery.ts",
+                "target": "src/knaveClassic.ts",
+                "specifier": "./knaveClassic.ts",
+                "kind": "type",
+                "line": 1
+              },
+              {
+                "from": "src/knaveClassic.ts",
+                "target": "src/tags/knave.ts",
+                "specifier": "./tags/knave.ts",
+                "kind": "runtime",
+                "line": 1
+              },
+              {
+                "from": "src/tags/knave.ts",
+                "target": "src/tags/knavePolicy.json",
+                "specifier": "./knavePolicy.json",
+                "kind": "runtime",
+                "line": 4
+              }
+            ]
+          },
+          "renderingTargets": [
+            "src/rendering/baseHexArtwork.ts",
+            "src/rendering/engravingCatalog.json",
+            "src/rendering/forestStyle.ts",
+            "src/rendering/manualBiomes.ts"
+          ],
+          "nonSourceTargets": [
+            "src/rendering/engravingCatalog.json",
+            "src/tags/knavePolicy.json"
+          ]
+        }
+      ]
+    },
+    "node_tests": {
+      "command": "node --test test/classicRegionCommand.test.mjs",
+      "exit_code": 0,
+      "passed": 6,
+      "summary": "✔ standalone Classic command builds the first region and rejects an occupied anchor atomically (76.691213ms)\n✔ the direct Classic command uses the editor size category from the original RNG (1487.570261ms)\n✔ an exhausted road ID counter rejects the same candidate in both Classic entries (289.609471ms)\n✔ Classic click and direct command preserve a manually named point through two turns and reload (9474.850888ms)\n✔ Classic coast construction includes the same sea registry and counters as the editor (488.391072ms)\n✔ sea recovery preserves a note-bearing hex or rejects the same turn in both Classic entries (7060.424289ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 20925.312307\n"
+    }
+  },
+  "score_model_version": "1.3-rc8",
+  "score": {
+    "L1_delta": 0,
+    "criterion": "S02-C04",
+    "rule": "CORE-04",
+    "forecast_L1_max": 1.2345679012345678
+  },
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "automation_health": {
+    "jawbone_id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-05T07:03:50Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "end": {
+      "checked_at": "2026-12-05T07:06:26Z",
+      "is_enabled": true,
+      "status": "checked"
+    },
+    "restoration_performed": false,
+    "errors": []
+  }
+}

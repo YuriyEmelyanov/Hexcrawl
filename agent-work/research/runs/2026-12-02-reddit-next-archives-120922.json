@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-02-reddit-next-archives-120922",
+  "task_id": "HX-RSR-001",
+  "base_sha": "d539cb44e398273c1ec7ff82cc9f107b5ee3b49f",
+  "started_at": "2026-12-02T12:05:03.576Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-next-archives-120922-started.json",
+  "status": "checkpoint",
+  "stage": "Проверка доступных архивов следующих трёх сообществ без повторов таймаутов",
+  "last_successful_step": "Три доступных годовых архива применены отдельными коммитами предыдущего этапа. Для пяти следующих сообществ проверены архивные запросы и доступный индекс.",
+  "failed_operation": {
+    "tool": "exec_command/curl",
+    "action": "Однократная проверка соединения со страницей постов ноября 2026 для пяти сообществ",
+    "locator": "https://arctic-shift.photon-reddit.com/api/posts/search"
+  },
+  "observed_error": "curl: (28) Connection timed out after 4002 milliseconds",
+  "error_code": 28,
+  "cause_status": "unknown",
+  "stop_reason": "Архив не вернул HTTP и данные. Срезы временно пропущены согласно текущему указанию владельца.",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-next-archives-120922-source-coverage.json"
+  ],
+  "exact_continuation": "Проверить наличие доступного полного архива r/imaginarymaps или следующего сабреддита. При общей недоступности Arctic Shift использовать сохранённые архивы или другой подтверждённый архив. После восстановления источника вернуться к первым временно отложенным окнам; r/DnD оставить последним.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "status": "completed",
+        "start": "2026-12-02T11:27:46.536635Z"
+      },
+      {
+        "enabled": true,
+        "status": "completed",
+        "start": "2026-12-02T11:48:21.868690Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "status": "completed",
+        "start": "2026-12-02T11:27:46.536635Z"
+      },
+      {
+        "enabled": true,
+        "status": "completed",
+        "start": "2026-12-02T11:48:21.868690Z"
+      }
+    ]
+  }
+}

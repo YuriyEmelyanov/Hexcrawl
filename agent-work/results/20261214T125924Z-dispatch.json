@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "run_id": "20261214T125924Z-dispatch",
+  "launch_started_at": "2026-12-14T12:59:24Z",
+  "completed_at": "2026-12-14T13:07:26Z",
+  "deadline": "2026-12-14T13:59:24.000Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "0e6abc8e1b1afff1d37462e9d804743cf2c56ca7",
+  "product_priority": {
+    "mode": "epic_first",
+    "active_epic_id": "HX-BL-080",
+    "active_task_id": null,
+    "decision_ref": "agent-work/decisions/owner-2026-12-13-crows-queue-priority.json",
+    "updated_at": "2026-12-13T07:43:41Z"
+  },
+  "status": "completed",
+  "stop_reason": "first_independently_accepted_pr_on_private_stand",
+  "stages": [
+    {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "status": "implementation_incomplete",
+      "run_id": "20261214T130205Z-programmer-HX-BL-088",
+      "result_ref": "agent-work/results/20261214T130205Z-programmer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261214T130205Z-programmer-HX-BL-088-programmer.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261214T130205Z-programmer-HX-BL-088/proof.json",
+      "remaining_on_start_ms": 3439000
+    },
+    {
+      "task_id": "HX-BL-089",
+      "role": "programmer",
+      "status": "awaiting_owner_private_acceptance",
+      "run_id": "20261214T130402Z-programmer-HX-BL-089",
+      "result_ref": "agent-work/results/20261214T130402Z-programmer-HX-BL-089.json",
+      "handoff_ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
+      "evidence_ref": "agent-work/evidence/HX-BL-089/20261214T130402Z-programmer-HX-BL-089/proof.json",
+      "remaining_on_start_ms": 3322000
+    }
+  ],
+  "queue": {
+    "observed_at": "2026-12-14T13:07:26Z",
+    "ready_routes": [
+      {
+        "id": "HX-BL-088",
+        "role": "programmer",
+        "handoff_ref": "agent-work/handoffs/20261214T130205Z-programmer-HX-BL-088-programmer.json",
+        "step": "Реализовать связь листа с домашней деревней по стабильному ID для F1-07/AC10. Сохранить свободный текст старых листов. На двух героях проверить сохранение связи после переименования, восстановление и изоляцию кампаний. Проверки действий AC13–16 следуют варианту A и остаются у задач-потребителей. Затем запустить Check для нового SHA и передать лист независимому проверяющему."
+      },
+      {
+        "id": "HX-BL-094",
+        "role": "business_analyst",
+        "handoff_ref": "agent-work/handoffs/HX-BL-094-auto-history.json",
+        "step": "Подготовить F1.0 и макет истории в чате по D2. Сверить автоматическую запись, права, повторный вход и восстановление. Ручную форму и отдельный журнал исключить."
+      }
+    ],
+    "selected": {
+      "id": "HX-BL-089",
+      "role": "programmer",
+      "handoff_ref": "agent-work/handoffs/20261214T123224Z-reviewer-HX-BL-089-programmer.json"
+    },
+    "selection_history": [
+      {
+        "id": "HX-BL-088",
+        "role": "programmer",
+        "reason": "Новый ответ владельца Q05 A; первый готовый этап в эпике по порядку бэклога."
+      },
+      {
+        "id": "HX-BL-089",
+        "role": "programmer",
+        "reason": "Готовый принятый пакет для свободного стенда по условию владельца. Отдельная реализация обнаруженного пробела #555 оставлена в очереди."
+      }
+    ],
+    "skipped": [
+      {
+        "id": "HX-BL-088",
+        "reason": "подтверждена выкладка первого принятого пакета на стенд, пауза владельца",
+        "resume_on": "поручение владельца о возобновлении"
+      },
+      {
+        "id": "HX-BL-094",
+        "reason": "подтверждена выкладка первого принятого пакета на стенд, пауза владельца",
+        "resume_on": "поручение владельца о возобновлении"
+      }
+    ]
+  },
+  "time_gate": {
+    "next_programmer_min_exclusive_ms": 1800000,
+    "stand_start_remaining_ms": 3322000,
+    "remaining_at_finish_ms": 3118000
+  },
+  "ci_cycle": {
+    "pr555": {
+      "id": 49260515122,
+      "conclusion": "success",
+      "browser_job_id": 151553018771,
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49260515122"
+    },
+    "pr556": {
+      "id": 49282512923,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49282512923"
+    },
+    "action": "Повторно использованы существующие PR с успешными Check. Резерв не запускался."
+  },
+  "programmer_slot": null,
+  "other_owners_preserved": [
+    "HX-RSR-001"
+  ],
+  "stand": {
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "deployment_id": "appgdep_6b1fe9b5c51c81919358a82aed120bd5",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_8f9badac688c8191a02c6a4d3caac1b1",
+    "version": 73,
+    "site_source_sha": "f06293cc6ad5184567756e742369c4645aca04db",
+    "artifact_hash": "sha256:e424cc3bebaefe6df6284db09be93222ac5622bcaf1941891cc2f57d1eeb8952",
+    "access": "owner_private",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-14T13:06:14Z",
+    "pr": 556,
+    "task_ids": [
+      "HX-BL-089"
+    ],
+    "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+    "head_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+    "merge_sha": "aede2ca6abb2007b09897fa88e866e476ab474d0",
+    "tree_sha": "5e6257162e9fe11f068dbc48c928a077891dc65d",
+    "independently_accepted": true,
+    "deployment_verified": true,
+    "owner_acceptance_pending": true,
+    "status": "awaiting_owner_private_acceptance",
+    "release_authorized": false,
+    "independent_review_ref": "agent-work/evidence/HX-BL-089/20261214T123224Z-reviewer-HX-BL-089/review.md",
+    "owner_handoff_ref": "agent-work/handoffs/20261214T130402Z-programmer-HX-BL-089-owner.json",
+    "private_stand_ref": "agent-work/evidence/HX-BL-089/20261214T130402Z-programmer-HX-BL-089/proof.json"
+  },
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "initially_enabled": true,
+    "paused": true,
+    "schedule_status": "paused",
+    "verified_at": "2026-12-14T13:06:54Z"
+  },
+  "release": {
+    "merge": false,
+    "public_deploy": false
+  },
+  "next_step": "Личная приёмка версии 73 PR #556 на общем приватном стенде. Публичный выпуск и слияние в main требуют отдельного разрешения владельца. После поручения о возобновлении очередь Crows начнётся с исправления связи с деревней в #555."
+}

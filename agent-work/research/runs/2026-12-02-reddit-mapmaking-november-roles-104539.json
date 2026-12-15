@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-mapmaking-november-roles-104539",
+  "status": "completed_bounded_november_activity_audit",
+  "stage": "Закрыть неопределённые роли двух ноябрьских свидетельств r/mapmaking",
+  "started_at": "2026-12-02T10:27:39.894Z",
+  "stage_started_at": "2026-12-02T10:45:39.910Z",
+  "generated_at": "2026-12-02T10:47:01.761Z",
+  "base_sha": "b142aa3e519f819135838ad05ad8ae0bd0c96d68",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-mapmaking-november-roles-104539-started.json",
+  "selection_rationale": "В двух подтверждённых случаях годовая выборка теряла работы из-за неизвестной стадии кампании. Проверено всё дерево с этими атрибуциями и их влиянием на актуальный ноябрьский подсчёт. Полный повтор r/mapmaking не нужен.",
+  "completion_condition": "Проверены роли всех восьми записей ветки, включены только подтверждённые независимые создания, старый и обновлённый пересчёт воспроизводятся.",
+  "last_successful_step": "Уточнены подтверждённые действия Wendigo_Bob и Chelos-de; сохранены их точные ссылки и UTC. Генератор учитывает явно разрешенные доказательства с неизвестной стадией кампании.",
+  "failed_operation": null,
+  "observed_error": null,
+  "recovered_error": {
+    "tool": "node CLI",
+    "observed_error": "Error: Usage: node rank-independent.mjs evidence.csv policy.json registry.json output-prefix",
+    "recovery": "Повтор с аргументом пути к реестру. Воспроизведение обоих режимов успешно."
+  },
+  "stop_reason": "Точечный ноябрьский этап завершён.",
+  "cause_status": "confirmed",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-mapmaking-november-roles-104539-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/rank-independent-v1.1.mjs",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-mapmaking-november-roles-104539-policy.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-mapmaking-november-roles-104539-summary.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-mapmaking-november-roles-104539-annual.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/independent/2026-12-02-reddit-mapmaking-november-roles-104539-monthly.csv",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. При недоступном архиве следующий независимый срез — предметные исторические строки r/osr вне двух лидеров, затем 52 совета и 21 смешанная строка по первичным источникам.",
+  "needs_owner_action": false,
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last": "in_progress",
+        "last_started": "2026-12-02T10:27:23.106124Z"
+      },
+      {
+        "enabled": true,
+        "last": "completed",
+        "last_started": "2026-12-02T10:30:16.015549Z"
+      }
+    ],
+    "changes_made": false
+  },
+  "counts": {
+    "annual_before": 154,
+    "annual_after": 156,
+    "november_before": 16,
+    "november_after": 18,
+    "registry_delta": 0,
+    "owner_test_pair_count": 1,
+    "leader": [
+      "worldographer",
+      "Worldographer",
+      24,
+      1,
+      1
+    ]
+  }
+}

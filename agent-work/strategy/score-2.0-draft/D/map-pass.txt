@@ -1,0 +1,147 @@
+ok 1 - E8.2 road uses one stable paired name with exact history,reload and real continuation
+ok 2 - E8.2 obstacle uses one stable paired name with exact history,reload and real continuation
+ok 3 - E8.2 crossing uses one stable paired name with exact history,reload and real continuation
+ok 4 - E8.2 rapid uses one stable paired name with exact history,reload and real continuation
+ok 5 - E8.2 waterfall uses one stable paired name with exact history,reload and real continuation
+ok 6 - E8.2 sea uses one stable paired name with exact history,reload and real continuation
+ok 7 - E8.2 path and opaque crossing names survive kind edits and confirmed removal is one transaction
+ok 8 - E8.2 obstacle named deletion cancellation is inert and acceptance restores object+name together
+ok 9 - E8.2 visible feature Off refuses with its authored name; clearing enables the original feature command
+ok 10 - E8.2 import rejects orphan/hidden/composite mistargets atomically and shared waterfall is a single name
+ok 11 - GEO2 canonical shared edges match physical grid and ignore cell order
+ok 12 - GEO2 side choice follows specified UTF8 FNV and is reproducible without shared RNG
+ok 13 - GEO2 all six diameter directions have opposite equal-edge perimeter alternatives
+ok 14 - GEO2 finite edge routing handles blocked alternatives without center shortcuts or mutation
+ok 15 - GEO2 nearest exposed bank handles inside starts, buried confluence banks, side, parent and quadratic lake constraints
+ok 16 - GEO2 POI candidates retain source requirements, same-parent rigid footprints and both route entries; conflicts are atomic
+ok 17 - GEO2 accepted POI source adapter uses actual owner and policy row, not attachment eligibility
+ok 18 - legacy migration assigns deterministic IDs without changing array order or membership
+ok 19 - v5 counter normalization rejects duplicate IDs, duplicate edges and unsafe allocation
+ok 20 - Classic add and remove preserve input and unrelated state without a fake kingdom
+ok 21 - move retains identity and unrelated records while recalculating real kingdom membership
+ok 22 - invalid targets and reversed duplicates reject atomically; source move remains no-op
+ok 23 - E7 height prepares one compatible base projection without rewriting administrative/authored data
+ok 24 - E7 original height/biome pair is an exact no-op even when a legacy pair is incompatible
+ok 25 - E7 transfer preserves union, owned water, order, flags and a noncentral POI
+ok 26 - E7 transfer refuses invalid ownership, nonadjacency, bridge cuts and protected cells
+ok 27 - E7 keeps kingdom membership and refuses removal of the final owned in-area cell
+ok 28 - E7 identifies a new incompatible physical side even between an already incompatible pair
+ok 29 - E7 reparents full bilingual names, tag results and counter prefixes without reroll
+ok 30 - E7 identity migration rejects destination collisions before changing either record
+ok 31 - E8 coordinate relocation migrates complete bilingual names,tag payload/counters and keeps hex layers
+ok 32 - E8 no-op does not reinterpret a legacy type or consume a counter; centers remain protected
+ok 33 - E8 rejects all hidden target identity records before altering any payload
+ok 34 - E8 detects real road and trail source geometry,without rewriting destination paths
+ok 35 - E8 rejects occupied,mismatched,missing and ambiguous coordinates without fallback selection
+ok 36 - E8 water movement preserves the waterbody and applies exact sea/lake pools
+ok 37 - E8 Mythic relocation retains kingdom semantics and refuses a second myth
+ok 38 - E8 sparse POI names cover nonsettlements/water and preserve fallback isolation
+ok 39 - E7 river owner loss remaps only to the receiving region and preserves supported sector identities
+ok 40 - E7 directed heights reject new uphill owner contacts without using surrounding maxima
+ok 41 - E5 migration preserves geometry; monotonic IDs and delta references fail closed
+ok 42 - E5 feature Auto/Off/On intentions, strict states, no-op and failure leave input unchanged
+ok 43 - E5 cleanup preserves shared physical waterfall while deleting only orphaned targets
+ok 44 - E5 reach edit spans region boundaries; no-op/failed source change preserves document
+ok 45 - E5 reverse/create/delete validate physical path, counter and dependencies without mutation
+ok 46 - E5 network validation preserves independent unchanged legacy defects, rejects new ones
+ok 47 - E5 changed delta groups preserve identity and reject invalid parent, arm and overlap
+ok 48 - manual path allocates one ID and deterministic crossings without mutating input
+ok 49 - creation refuses invalid geometry, endpoints, obstacles, duplicate and overflow
+ok 50 - kind no-op returns document and region minimum rejects loss without changes
+ok 51 - deletion preserves destinations and open exits; removable redundant edge keeps other IDs
+ok 52 - crossing edit requires live intersection, rejects deep ford and preserves unrelated records
+ok 53 - E6 creates only registered cells, preserves inputs and no-op identity
+ok 54 - E6 expand/shrink keeps identity; split has an explicit primary and never reuses retired IDs
+ok 55 - E6 merge requires selection of retained old lake; vertex contact does not join bodies
+ok 56 - E6 external sea reclamation requires one explicitly adjacent existing region
+ok 57 - E6 enclosed sea is an explicit lake choice; open sea needs at least two cells
+ok 58 - E6 lake-to-sea joining lists the whole affected body before deleting old identities
+ok 59 - E6 unchanged legacy disconnected lake is preserved; touching it and ID overflow refuse atomically
+ok 60 - SEA01 legacy metadata is numeric-order deterministic and v9 exactly covers sea terrain with connected memberships
+ok 61 - SEA-ADJ exact memberships survive contact and later edits
+ok 62 - SEA02 expansion and split preserve one heir, largest overlap ties numeric, and allocation is detached
+ok 63 - SEA02 a new water patch joins the lowest adjacent ID while preserving both seas
+ok 64 - E7 App transfer keeps full POI identity/history and real reload continuation classic
+ok 65 - E7 App transfer keeps full POI identity/history and real reload continuation mythic
+ok 66 - E7 App height is one atomic explicit biome pair and retains local/underwater overrides
+ok 67 - E7 real dependency preparation enforces ROAD07 category growth and preserves emergency-tract policy
+ok 68 - E7 real hex geometry validates directed owner height contacts and preserves dry F1 paths
+ok 69 - E7 no-op/cancel/stale callbacks and guarded actions retain accepted document and executable Redo
+ok 70 - E7 v7 import retains only an exact unique frontier order; legacy/mismatch/duplicate/empty/sea retain prior normalization
+ok 71 - E7 late clone and v7 format faults keep both stacks, counters and selected UI unchanged
+ok 72 - E8 real POI move is one exact transaction with full payload and literal hex notes classic
+ok 73 - E8 real POI move is one exact transaction with full payload and literal hex notes mythic
+ok 74 - E8 real move cancels/no-ops without consuming Redo and captured handlers cannot act on a new document
+ok 75 - E8 actual path refusal and snapshot fault leave document and both histories exact
+ok 76 - Discovery AC3 edits a central capital with ordinary POI history and reload
+ok 77 - fallback commits a tract with the clicked anchor and no independent river
+ok 78 - coast click without touching river endpoints creates a region
+ok 79 - candidate click: no rivers, sea=false, mode=auto
+ok 80 - candidate click: no rivers, sea=false, mode=coast
+ok 81 - candidate click: no rivers, sea=false, mode=mainland
+ok 82 - candidate click: no rivers, sea=true, mode=auto
+ok 83 - candidate click: no rivers, sea=true, mode=coast
+ok 84 - candidate click: no rivers, sea=true, mode=mainland
+ok 85 - candidate click: incoming, sea=false, mode=auto
+ok 86 - candidate click: incoming, sea=false, mode=coast
+ok 87 - candidate click: incoming, sea=false, mode=mainland
+ok 88 - candidate click: incoming, sea=true, mode=auto
+ok 89 - candidate click: incoming, sea=true, mode=coast
+ok 90 - candidate click: incoming, sea=true, mode=mainland
+ok 91 - candidate click: outgoing, sea=false, mode=auto
+ok 92 - candidate click: outgoing, sea=false, mode=coast
+ok 93 - candidate click: outgoing, sea=false, mode=mainland
+ok 94 - candidate click: outgoing, sea=true, mode=auto
+ok 95 - candidate click: outgoing, sea=true, mode=coast
+ok 96 - candidate click: outgoing, sea=true, mode=mainland
+ok 97 - candidate click: incoming+incoming, sea=false, mode=auto
+ok 98 - candidate click: incoming+incoming, sea=false, mode=coast
+ok 99 - candidate click: incoming+incoming, sea=false, mode=mainland
+ok 100 - candidate click: incoming+incoming, sea=true, mode=auto
+ok 101 - candidate click: incoming+incoming, sea=true, mode=coast
+ok 102 - candidate click: incoming+incoming, sea=true, mode=mainland
+ok 103 - candidate click: outgoing+outgoing, sea=false, mode=auto
+ok 104 - candidate click: outgoing+outgoing, sea=false, mode=coast
+ok 105 - candidate click: outgoing+outgoing, sea=false, mode=mainland
+ok 106 - candidate click: outgoing+outgoing, sea=true, mode=auto
+ok 107 - candidate click: outgoing+outgoing, sea=true, mode=coast
+ok 108 - candidate click: outgoing+outgoing, sea=true, mode=mainland
+ok 109 - candidate click: incoming+outgoing, sea=false, mode=auto
+ok 110 - candidate click: incoming+outgoing, sea=false, mode=coast
+ok 111 - candidate click: incoming+outgoing, sea=false, mode=mainland
+ok 112 - candidate click: incoming+outgoing, sea=true, mode=auto
+ok 113 - candidate click: incoming+outgoing, sea=true, mode=coast
+ok 114 - candidate click: incoming+outgoing, sea=true, mode=mainland
+ok 115 - programming error at exports.generateConnectedRegionFromAnchor preserves map/history and permits recovery
+ok 116 - programming error at getCoastalRiverEndpointHexes preserves map/history and permits recovery
+ok 117 - programming error at assignWaterPoiLayer preserves map/history and permits recovery
+ok 118 - programming error at reconcileRiverCrossings preserves map/history and permits recovery
+ok 119 - expected small-region rejection retries then creates one tract
+ok 120 - late failure at targetSize=1 preserves state; successful retry clears error
+ok 121 - late failure at targetSize=8 preserves state; successful retry clears error
+ok 122 - failed regeneration restores replaced region, selection and full undo history
+ok 123 - Classic Great Lake owns six water cells at the starting hex and preserves one enclosed island on redo
+ok 124 - Classic Great Lake can leave dry land at the edge without adding a water ring
+ok 125 - Classic Great Lake can start with six water hexes and no land
+ok 126 - a new dry shore can feed the Great Lake without an outlet into unexplored land
+ok 127 - a Great Lake does not cut new channels through a pre-existing coastal bank
+ok 128 - Great Lake leaves an existing inland bank intact even with a lower receiver
+ok 129 - Great Lake joins the sea when the next ordinary coast click builds a suitable tract
+ok 130 - Classic Great Lake can generate two separate dry groups within an upper-size water budget
+ok 131 - Classic Great Lake expands one existing lake and refuses a coastal join atomically
+ok 132 - Classic Great Lake fills a newly enclosed shore as a dry peninsula
+ok 133 - Classic Great Lake builds dry land at the click when water would cause a river cycle
+ok 134 - GL-F3-AC10: Great Lake can use an open river end across a dry bank
+ok 135 - GL-F3-AC12: Great Lake extends a basin after completing the river through its bank
+ok 136 - Great Lake merges all touching lakes under the lowest number and preserves the reroll rollback
+ok 137 - after import, deleting the last region exposes the previous one for regeneration and deletion
+ok 138 - imported Great Lake reroll preserves a surviving authored water name and refuses to lose one
+ok 139 - calculates bridge chance from all applicable modifiers
+ok 140 - splits non-bridge crossings between ferry and ford with modifiers
+ok 141 - fullness three and above selects a ferry from the non-bridge remainder
+ok 142 - one Germanic model spans distinct formations while keeping each name internally consistent
+ok 143 - many lakes stay unique in both languages and existing names survive growth and order changes
+ok 144 - reroll preserves the model, renames accept paired values and reject duplicates
+ok 145 - real map handlers save names, keep old names on growth, and restore them on undo
+ok 146 - manual edits to old and regenerated regions survive the region history rollback
+ok 147 - Classic reroll changes only the requested generated name and restores an authored overlay on undo

@@ -1,0 +1,64 @@
+{
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "role": "reviewer",
+  "run_id": "20261203T190148Z-reviewer-HX064-owner-delete-dialog",
+  "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "status": "changes_requested",
+  "finding_id": "HX064-F21-R4-DELETE-CONFIRM",
+  "started_at": "2026-12-03T19:35:33Z",
+  "completed_at": "2026-12-03T19:38:36Z",
+  "execution_running": false,
+  "reviewed_private_preview_version": 8,
+  "reviewed_site_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+  "prior_review_superseded": "agent-work/handoffs/2026-12-03-reviewer-HX064-F21-55eb3fa-owner.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/owner-delete-dialog.json",
+  "reviewed_source": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657/src/App.tsx#L16336-L16397",
+  "source_spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md",
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+  "full_ci_conclusion": "success on attempt 2; scenario missed",
+  "independent_reviewer_result": {
+    "kind": "fresh independent browser reviewer",
+    "environment": "Chromium mobile emulation 390×844; actual entry asset 1893bfc0e829a235728cbafdd72c8e65008b85d98cdfab0e6dcaa7af2c4f7cd9, identical to authenticated live v8 entry asset",
+    "fixture": "classic-coastal-seed42.json; generation.streams.geography=4",
+    "steps": [
+      "Select Russian.",
+      "Generate via the marine candidate (2,3).",
+      "Set «Берег» to «Побережье».",
+      "Create ordinary Classic coastal land at adjacent candidate (-1,8).",
+      "Tap «Удалить последний регион»."
+    ],
+    "observed": "Exactly one native confirmation with the same full Russian text as the owner screenshot, including «Изменённые реки: нет.»",
+    "repeat": "Repeat with candidate (4,-1) gives the same text. Control with automatic coast at (-1,8) produces a river-rollback warning instead.",
+    "additional_control": "With the same (4,-1) land candidate, automatic coast produces zero dialogs."
+  },
+  "owner_private_acceptance": "blocked_by_confirmed_regression",
+  "publication_authorized": false,
+  "score_assessment_status": "blocked_by_unaccepted_package",
+  "production_changed": false,
+  "test_change_summary": {
+    "base_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+    "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+    "added": 0,
+    "removed": 0,
+    "modified": 0
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T19:34:33Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T19:38:36Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "handoff_ref": "agent-work/handoffs/20261203T190148Z-reviewer-HX064-owner-delete-dialog-fix.json",
+  "next_role": "programmer",
+  "next_step": "Исправить подтверждение «Удалить последний регион» в Classic на прибрежной карте по замечанию владельца. Проверить запасной путь отката воды и берега без coastalTurn, точные Undo/Redo и приватный стенд на новом SHA."
+}

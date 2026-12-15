@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "run_id": "2026-11-30-programmer-HX078-Sites-pilot-manual",
+  "pr": 522,
+  "accepted_head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+  "accepted_base_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "acceptance_result_ref": "agent-work/results/2026-11-30-reviewer-HX078-F11-013-manual.json",
+  "deployment": {
+    "status": "succeeded",
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_35e97c2f2c608191a689c7519803b935",
+    "tested_deployment_id": "appgdep_6b0da26c8d6481918ae9fe08a26c18c6",
+    "active_private_deployment_id": "appgdep_6b0da5b594588191b0f89f9149d7bde6",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "source_sha": "5763480d41091f9eb7831be8cf7386186fade1ef",
+    "integrated_tree_sha": "1fa3ca979249041705232c7d0c981673ed042b91",
+    "access_mode": "custom",
+    "anonymous_access_after_private_redeploy": 401
+  },
+  "source_verification": {
+    "tracked_paths": 518,
+    "differences_only": [
+      ".openai/hosting.json (new isolated Site project key)"
+    ],
+    "archive_sha256": "751957561eb2ee86f4be3624324266a7b8f5f6aecc4c7f0da0902e6f3f8b5a5e",
+    "archive_entries": 222,
+    "live_db": {
+      "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+      "bindings": [
+        "DB"
+      ],
+      "selected_binding_name": "DB",
+      "tables": [
+        "vtt_room_launches",
+        "vtt_rooms"
+      ],
+      "model_projection": {
+        "truncated": false,
+        "omitted_project_id": false,
+        "omitted_selected_binding": false,
+        "omitted_bindings": 0,
+        "omitted_tables": 0
+      }
+    },
+    "migrations": [
+      "0001_vtt_pilot_rooms.sql",
+      "0002_vtt_room_launches.sql"
+    ]
+  },
+  "hosted_http": {
+    "origin": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "fixture_sha256": "7697d53fa3cb2ec2cea888a71239101f7011646f43935090ae40911a870cbd62",
+    "checks": [
+      {
+        "phase": "guest_policy_reached_worker",
+        "status": 404,
+        "attempt": 1
+      },
+      {
+        "phase": "activated_room",
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "revision": 0,
+        "map_mode": "classic"
+      },
+      {
+        "phase": "joined",
+        "clients": 2,
+        "cookie_or_site_account": false,
+        "html_status": 200,
+        "player_cell_count": 7,
+        "master_cell_count": 52
+      },
+      {
+        "phase": "confirmed_move",
+        "confirmed_position": {
+          "q": 0,
+          "r": 0
+        },
+        "seen_by_guests": 2,
+        "guest_confirm": 409,
+        "revision": 2,
+        "invitation_retained": true
+      },
+      {
+        "phase": "fresh_confirmed_snapshot",
+        "confirmed_position": {
+          "q": 0,
+          "r": 0
+        },
+        "revision": 2
+      },
+      {
+        "phase": "test_invitation_revoked",
+        "subsequent_guest_status": 404
+      }
+    ],
+    "status": "passed",
+    "method": "Strict TLS over approved relay, first-party only, no redirects, no guest cookies and two independent clients. Master capability was obtained through the normal test-room launch."
+  },
+  "access_window": {
+    "opened_at": "2026-11-30T16:33:15.399Z",
+    "policy_restored_at": "2026-11-30T16:33:35.430Z",
+    "closed_allowlist_verified": true,
+    "run_generated_invitation_revoked": true,
+    "observations_after_policy_restoration": "Fresh anonymous requests continued to return HTTP 200 at / and application 404 at /open and /state.",
+    "remediation": "Deployed the identical saved version using the owner-only private operation.",
+    "remediation_finished_at": "2026-11-30T16:35:14.742674+00:00",
+    "private_endpoint_probes": [
+      [
+        {
+          "path": "/",
+          "status": 401,
+          "cache": null
+        },
+        {
+          "path": "/open",
+          "status": 401,
+          "cache": null
+        },
+        {
+          "path": "/state",
+          "status": 401,
+          "cache": null
+        }
+      ]
+    ]
+  },
+  "earlier_http_retries": [
+    {
+      "status": "timeout",
+      "phase": "room creation connect",
+      "write_confirmed": false
+    },
+    {
+      "status": "gateway_401",
+      "phase": "room creation immediately after public policy update",
+      "write_confirmed": false
+    }
+  ],
+  "hosted_browser": {
+    "status": "blocked_auto_review",
+    "blocked_operation": "browser smoke test including unapproved analytics request",
+    "external_domain": "mc.yandex.ru",
+    "consequence": "The browser interaction, visual rendering and UI automatic refresh on the Sites deployment are unverified. The direct HTTPS smoke did not execute JavaScript or fetch analytics.",
+    "auto_review_reason": "Публичный browser smoke-тест вызывает запрос к стороннему mc.yandex.ru, вероятно отправляя аналитическую/браузерную метаинформацию; пользователь не разрешал такую передачу внешнему получателю."
+  },
+  "test_change_summary": {
+    "base_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "head_sha": "0b2081b9dc3520287fc9bc101269ec067f785007",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "pilot packaging and hosted smoke",
+    "scenario_or_risk": "Two anonymous guests, role boundaries and persistence on the actual deployed room",
+    "reuse_or_new_reason": "Temporary first-party HTTPS diagnostics on the already accepted source",
+    "count_source": "Same accepted PR SHA; only Sites project ID metadata differs from the accepted integrated tree"
+  },
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T16:14:54.550Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "end": {
+      "at": "2026-11-30T16:35:53.252Z",
+      "status": "checked",
+      "is_enabled": true,
+      "method": "automations.peek"
+    },
+    "restoration_performed": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "stage_id": "VTT-RELEASE-2",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.1.md",
+  "branch": "agent/hx078-vtt-f21",
+  "base_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "head_sha": "0c6dd2cde5171b62d1c955043efe5b338b51c389",
+  "tree_sha": "0bfef0722b52e9317efb3cb9dc4fc5830c016293",
+  "role": "reviewer",
+  "pr_number": 524,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/524",
+  "score_model_version": "1.3-rc8",
+  "level": "L2",
+  "status": "preliminary_changes_requested_no_confirmed_increment",
+  "date": "2026-12-02T05:10:10.909Z",
+  "accepted_before_ref": "agent-work/score/current-score.json#levels",
+  "baseline_sha": "38b83127e00ae31617fc35678d3634af4c16bfb1",
+  "criteria": [
+    {
+      "id": "S04-C03",
+      "before": {
+        "grade": null,
+        "points": null
+      },
+      "after": {
+        "grade": null,
+        "points": null
+      },
+      "delta": 0,
+      "method": "Прямая проверка скрытия в двух профилях. Два подтверждённых нарушения согласованного поведения в совмещённом сценарии; прирост не принят.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/verification.json"
+    },
+    {
+      "id": "S02-C05",
+      "before": {
+        "grade": null,
+        "points": null
+      },
+      "after": {
+        "grade": null,
+        "points": null
+      },
+      "delta": 0,
+      "method": "Проверена защита от несовпадающего файла. Прямого нового вклада общего валидатора нет, критерии L1 уже учтены.",
+      "evidence_ref": "agent-work/evidence/HX-BL-078/vtt-release-2/0c6dd2c/recheck/verification.json"
+    }
+  ],
+  "confirmed_increment": 0,
+  "delta": 0,
+  "current_score_mutation": false,
+  "limitations": [
+    "Сквозная проверка выполнена в Chromium на собранных пакетах Sites с локальным интерфейсом SQLite/D1. Боевой хостинг не проверялся в этом этапе.",
+    "Рельеф VTT2-Q02 за пределами F2.1.",
+    "Совмещение текущего и старого клиента и общий брод проверены отдельно от штатных браузерных наборов."
+  ]
+}

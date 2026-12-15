@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03-233243-foundry-may-comments",
+  "task_id": "HX-RSR-001",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/FoundryVTT — комментарии мая 2026",
+  "base_sha": "ceb33da8f9cf18d5e6b9d9d38e5c39c291a2055b",
+  "launch_started_at": "2026-12-03T23:32:43.809366Z",
+  "recorded_at": "2026-12-03T23:56:15Z",
+  "last_successful_step": "UTC window and evidence screening readback",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Reconcile archived records across both response orders",
+    "locator": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search"
+  },
+  "observed_error": [
+    "HTTP 422: Timeout. Maybe slow down a bit",
+    "curl: (28) Connection timed out after 10003 milliseconds",
+    "curl: (28) Connection timed out after 10002 milliseconds"
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive gaps require exact continuation",
+  "artifact_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-233243-foundry-may-comments-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-233243-foundry-may-comments.json",
+  "changes": [
+    {
+      "community": "FoundryVTT",
+      "month_utc": "2026-05",
+      "kind": "comments",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 5072,
+      "new_ids": 5072,
+      "open_epochs": [
+        {
+          "from_epoch": 1777647600,
+          "to_epoch_exclusive": 1777658400
+        },
+        {
+          "from_epoch": 1777896000,
+          "to_epoch_exclusive": 1777906800
+        },
+        {
+          "from_epoch": 1778166000,
+          "to_epoch_exclusive": 1778176800
+        },
+        {
+          "from_epoch": 1778781600,
+          "to_epoch_exclusive": 1778792400
+        },
+        {
+          "from_epoch": 1778965200,
+          "to_epoch_exclusive": 1778976000
+        },
+        {
+          "from_epoch": 1779030000,
+          "to_epoch_exclusive": 1779040800
+        },
+        {
+          "from_epoch": 1779278400,
+          "to_epoch_exclusive": 1779289200
+        },
+        {
+          "from_epoch": 1779300000,
+          "to_epoch_exclusive": 1779310800
+        },
+        {
+          "from_epoch": 1779310800,
+          "to_epoch_exclusive": 1779321600
+        },
+        {
+          "from_epoch": 1779343200,
+          "to_epoch_exclusive": 1779354000
+        },
+        {
+          "from_epoch": 1779354000,
+          "to_epoch_exclusive": 1779364800
+        },
+        {
+          "from_epoch": 1779375600,
+          "to_epoch_exclusive": 1779386400
+        },
+        {
+          "from_epoch": 1779645600,
+          "to_epoch_exclusive": 1779656400
+        },
+        {
+          "from_epoch": 1779656400,
+          "to_epoch_exclusive": 1779667200
+        },
+        {
+          "from_epoch": 1779732000,
+          "to_epoch_exclusive": 1779742800
+        },
+        {
+          "from_epoch": 1779742800,
+          "to_epoch_exclusive": 1779753600
+        },
+        {
+          "from_epoch": 1779796800,
+          "to_epoch_exclusive": 1779807600
+        },
+        {
+          "from_epoch": 1779872400,
+          "to_epoch_exclusive": 1779883200
+        },
+        {
+          "from_epoch": 1779883200,
+          "to_epoch_exclusive": 1779894000
+        },
+        {
+          "from_epoch": 1779894000,
+          "to_epoch_exclusive": 1779904800
+        },
+        {
+          "from_epoch": 1779915600,
+          "to_epoch_exclusive": 1779926400
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 230,
+    "annual_confirmed": 231,
+    "annual_delta": 1,
+    "annual_tools": 68,
+    "annual_conditional": 239,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "registry_plus_owner_rows": 310,
+    "rows_added": 1,
+    "tool_changes": [
+      {
+        "tool_id": "augur-nexus",
+        "before": [
+          1,
+          31,
+          68
+        ],
+        "after": [
+          2,
+          21,
+          31
+        ]
+      }
+    ]
+  },
+  "covered": 790,
+  "total": 888,
+  "next": "Май r/FoundryVTT: сохранены 21 точный интервал. Следующий новый архивный срез — июньские комментарии r/FoundryVTT.",
+  "needs_owner_action": false
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "from_role": "programmer",
+  "to_role": "business_analyst",
+  "status": "waiting_for_answer",
+  "head_sha": "a8fa77f908666b6a4faf36c36a59128d61d65730",
+  "integrated_tree_sha": "8b16dcd684b977bec0ac9dc4dbb7db2df2ffadfc",
+  "scope": "Подготовить чистовую спецификацию точки завершения и формы копии после ответа, используя независимый расчёт локальной ёмкости.",
+  "source_handoff_ref": "agent-work/handoffs/2026-12-01-analyst-HX078-room-lifecycle-capacity-programmer.json",
+  "approval_ref": "agent-work/decisions/owner-2026-12-01-HX078-room-release-and-capacity.json",
+  "result_ref": "agent-work/results/2026-12-01-programmer-HX078-room-capacity-local-1500.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/room-capacity-local-a8fa77f/verification.json",
+  "round_ref": "agent-work/interviews/HX-BL-078/ROOM-LIFECYCLE/round-001.json",
+  "question_id": "VTT-END-Q01",
+  "next_step": "После ответа владельца на VTT-END-Q01 аналитик фиксирует формат копии завершённой комнаты и передаёт программисту чистовую спецификацию с результатом замера. До ответа действует текущий сценарий сохранения комнат. Повторный боевой замер после согласования площадки.",
+  "blocked_by": {
+    "type": "owner_specification_choice",
+    "status": "awaiting_owner_answer",
+    "question_id": "VTT-END-Q01",
+    "round_ref": "agent-work/interviews/HX-BL-078/ROOM-LIFECYCLE/round-001.json",
+    "waiting_for": "Решение о содержимом переносимого файла после явного окончательного завершения игры.",
+    "also_required_for_public_release": "Подтверждение целевой площадки и окружения с квотой для нагрузочного прохода."
+  },
+  "completion": "Трассировка ответа к ROOM-END-R03 и AC02, подтверждённые значения локальной ёмкости отдельно от требований к будущему окружению, затем один следующий шаг программисту."
+}

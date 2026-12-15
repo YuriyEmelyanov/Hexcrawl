@@ -1,0 +1,181 @@
+{
+  "run_id": "2026-12-03-143117-roll20-december-posts",
+  "status": "checkpoint_exact_archive_remainder",
+  "stage": "r/Roll20 — декабрьские исторические посты",
+  "base_sha": "82a00fefea438c4ce6c7cd5819453caf613016ff",
+  "completed_at": "2026-12-03T15:05:51Z",
+  "last_successful_step": "Checked date bounds, archive IDs, thematic and registry matches and candidate context.",
+  "failed_operation": {
+    "tool": "Arctic Shift",
+    "action": "Bidirectional enumeration of available archive IDs",
+    "endpoint": "https://arctic-shift.photon-reddit.com/api/{posts|comments}/search",
+    "locators": [
+      {
+        "community": "Roll20",
+        "kind": "posts",
+        "from_epoch": 1764628200,
+        "to_epoch_exclusive": 1764636300,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "posts",
+        "from_epoch": 1764636300,
+        "to_epoch_exclusive": 1764644400,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "posts",
+        "from_epoch": 1764660600,
+        "to_epoch_exclusive": 1764668700,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "posts",
+        "from_epoch": 1764668700,
+        "to_epoch_exclusive": 1764676800,
+        "asc": null,
+        "desc": 0,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "posts",
+        "from_epoch": 1765980900,
+        "to_epoch_exclusive": 1765989000,
+        "asc": 0,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "posts",
+        "from_epoch": 1766013300,
+        "to_epoch_exclusive": 1766021400,
+        "asc": null,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "posts",
+        "from_epoch": 1766491200,
+        "to_epoch_exclusive": 1766556000,
+        "asc": 7,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      },
+      {
+        "community": "Roll20",
+        "kind": "posts",
+        "from_epoch": 1766815200,
+        "to_epoch_exclusive": 1766880000,
+        "asc": 0,
+        "desc": null,
+        "prior_archive_ids_not_reproduced": null
+      }
+    ]
+  },
+  "observed_error": [
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received"
+    },
+    {
+      "asc": "HTTP 422: Timeout. Maybe slow down a bit",
+      "desc": "curl: (28) Connection timed out after 10002 milliseconds"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    },
+    {
+      "desc": "HTTP 422: Timeout. Maybe slow down a bit"
+    }
+  ],
+  "cause_status": "unknown",
+  "stop_reason": "Archive intervals or calendar remainder still open.",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-roll20-december-posts-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-roll20-december-posts.json"
+  ],
+  "result_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-03-143117-roll20-december-posts-coverage.json",
+  "coverage_matrix_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/coverage-matrix-2026-12-03-143117-roll20-december-posts.json",
+  "cell_changes": [
+    {
+      "community": "Roll20",
+      "month_utc": "2025-12",
+      "kind": "posts",
+      "before": "no_monthly_archive_traversal_verified",
+      "after": "partially_enumerated",
+      "records": 153,
+      "new_ids": 153,
+      "open_epochs": [
+        {
+          "from_epoch": 1764628200,
+          "to_epoch_exclusive": 1764636300
+        },
+        {
+          "from_epoch": 1764636300,
+          "to_epoch_exclusive": 1764644400
+        },
+        {
+          "from_epoch": 1764660600,
+          "to_epoch_exclusive": 1764668700
+        },
+        {
+          "from_epoch": 1764668700,
+          "to_epoch_exclusive": 1764676800
+        },
+        {
+          "from_epoch": 1765980900,
+          "to_epoch_exclusive": 1765989000
+        },
+        {
+          "from_epoch": 1766013300,
+          "to_epoch_exclusive": 1766021400
+        },
+        {
+          "from_epoch": 1766491200,
+          "to_epoch_exclusive": 1766556000
+        },
+        {
+          "from_epoch": 1766815200,
+          "to_epoch_exclusive": 1766880000
+        }
+      ]
+    }
+  ],
+  "rank": {
+    "annual_before": 212,
+    "annual_confirmed": 212,
+    "annual_conditional": 220,
+    "november_confirmed": 19,
+    "november_conditional": 20,
+    "annual_tools": 65,
+    "registry_plus_owner_rows": 306,
+    "rows_added": 0,
+    "tool_changes": [],
+    "annual_delta": 0
+  },
+  "next": "Декабрьские посты r/Roll20: точные остатки перечислены в exact_open. Для января продолжить комментарии по сохранённым узким окнам. Брать независимый r/DMAcademy, затем весенние и летние остатки r/DungeonMasters.",
+  "needs_owner_action": false
+}

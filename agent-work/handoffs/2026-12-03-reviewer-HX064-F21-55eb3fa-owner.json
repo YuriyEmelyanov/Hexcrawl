@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-064",
+  "pr": 531,
+  "stage_id": "CLASSIC-COASTAL-SEA-F2.1",
+  "head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+  "base_sha": "91a2457dc9d774c983f520dad241848fd8693268",
+  "tree_sha": "10a5ccb3ffd5174c313af45eb0dc07b0bd13ad1b",
+  "spec_ref": "agent-work/specs/HX-BL-064-classic-coastal-sea-F2.1.md",
+  "implementation_result_ref": "agent-work/results/2026-12-03T143315Z-programmer-HX064-F21.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/verification.json",
+  "independent_observations_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/independent-observations.json",
+  "private_acceptance_site": {
+    "url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site",
+    "source_head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+    "version_number": 8,
+    "project_id": "appgprj_6b1157c085148191b2db3ceafad8a376",
+    "version_id": "appgprj_6b1157c085148191b2db3ceafad8a376~appgver_790cc412957881918037cbd0c9e91e1a",
+    "deployment_id": "appgdep_6b117ee1c7648191aff2947b1782c20c",
+    "site_source_commit": "b076a145cee659920c629c65af780b6b6e057bae",
+    "archive_hash": "sha256:63a0353f8c41cc3b7e8eb2ae74cd54d804ad19b68c873b2bde380d20ae776d6c",
+    "verified_status": "succeeded",
+    "access": "owner-only",
+    "source_marker_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/preview-version.json",
+    "fixture_url": "https://hexcrawl-coast-pr531.peppyhull9.chatgpt.site/classic-coastal-island-demo.json"
+  },
+  "publication_authorized": false,
+  "role": "owner",
+  "status": "awaiting_private_acceptance",
+  "technical_acceptance_ref": "agent-work/results/2026-12-03T145040Z-reviewer-HX064-F21.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-064/2026-12-03-F21-55eb3fa/score-assessment.json",
+  "checks": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47128627957",
+    "initial_attempt": {
+      "npm_run_check": "passed",
+      "browser_suite": "passed",
+      "rng": "passed",
+      "vtt_production_https": "passed",
+      "vtt_room_recovery": "cancelled by job time limit"
+    },
+    "local_missing_step": {
+      "command": "CHROMIUM_EXECUTABLE_PATH=/tmp/chromium node test/browser/vtt-room-preview.mjs",
+      "exit": 0,
+      "source_head_sha": "55eb3fa38ca3edf8b9574e3cb5749dc9ee18c657",
+      "scope": "room recovery and supported modes"
+    },
+    "github_browser_rerun": "started; must be checked before release"
+  },
+  "next_step": "Личная приёмка владельца на приватном стенде v8. Для выпуска нужно отдельное разрешение на 55eb3fa и подтверждение результата повторного GitHub Check.",
+  "scenario": "Открыть контрольную карту, выбрать морской гекс (2,3), изменить имя моря и добавить заметку. Нажать «Удалить последний регион» один раз, затем «Отменить». Проверить отсутствие окна и восстановление островов, имени и заметки."
+}

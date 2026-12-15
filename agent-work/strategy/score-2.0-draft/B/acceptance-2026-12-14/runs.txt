@@ -1,0 +1,295 @@
+===first
+default 1 village [ 0, 0, 'statue' ] 0 2
+default 2 town [ -2, 0, 'castle' ] 0 4
+default 3 village [ 1, -1, 'obelisk' ] 0 2
+default 4 town [ 0, 2, 'rocks' ] 0 3
+default 5 city [ -1, -2, 'hut' ] 0 5
+default 6 village [ -1, -2, 'obelisk' ] 0 3
+default 7 town [ -2, 0, 'castle' ] 0 8
+default 8 town [ -4, 2, 'rocks' ] 0 8
+default 9 city [ -4, 1, 'stronghold' ] 0 10
+default 10 city [ -2, -3, 'town' ] 0 11
+default 11 town [ -4, 3, 'apiary' ] 0 5
+default 12 town [ 0, -2, 'holy_place' ] 0 7
+default 13 town [ -2, 0, 'holy_place' ] 0 2
+default 14 town [ -2, 0, 'monastery' ] 0 4
+default 15 town [ -3, -1, 'shipwreck' ] 0 6
+default 16 town [ -1, 1, 'brewery' ] 0 5
+default 17 town [ 1, 0, 'town' ] 0 3
+default 18 town [ -3, 2, 'village' ] 0 5
+default 19 town [ -2, 2, 'statue' ] 0 3
+default 20 town [ -2, 0, 'graveyard' ] 0 3
+default 21 town [ -3, 1, 'castle' ] 0 4
+default 22 town [ -1, -2, 'village' ] 0 3
+default 23 town [ -1, 0, 'mill' ] 0 8
+default 24 capital [ -5, 7, 'pasture' ] 0 13
+default 25 city [ -5, 3, 'stronghold' ] 0 11
+default 26 city [ -1, 5, 'town' ] 0 9
+default 27 village [ 0, 0, 'village' ] 0 1
+default 28 city [ -4, -1, 'tower' ] 0 8
+default 29 town [ -1, -1, 'rocks' ] 0 6
+default 30 city [ -3, -1, 'mill' ] 0 10
+POI 30
+mainland 1 village [ 0, 0, 'statue' ] 0 2
+mainland 2 town [ -2, 0, 'castle' ] 0 4
+mainland 3 village [ 1, -1, 'obelisk' ] 0 2
+mainland 4 town [ 0, 2, 'rocks' ] 0 3
+mainland 5 city [ -1, -2, 'hut' ] 0 5
+mainland 6 village [ -1, -2, 'obelisk' ] 0 3
+mainland 7 town [ -2, 0, 'castle' ] 0 5
+mainland 8 town [ -1, 0, 'statue' ] 0 5
+mainland 9 city [ -5, 3, 'brewery' ] 0 9
+mainland 10 city [ -2, -3, 'town' ] 0 11
+mainland 11 town [ -4, 3, 'apiary' ] 0 5
+mainland 12 town [ 0, -2, 'holy_place' ] 0 4
+mainland 13 town [ -2, 0, 'holy_place' ] 0 2
+mainland 14 town [ -2, 0, 'monastery' ] 0 4
+mainland 15 town [ 0, -2, 'village' ] 0 6
+mainland 16 town [ -1, 1, 'brewery' ] 0 5
+mainland 17 town [ 1, 0, 'town' ] 0 3
+mainland 18 town [ -3, 2, 'village' ] 0 5
+mainland 19 town [ -2, 1, 'village' ] 0 3
+mainland 20 town [ -2, 0, 'graveyard' ] 0 3
+mainland 21 town [ -3, 1, 'castle' ] 0 4
+mainland 22 town [ -1, -2, 'village' ] 0 3
+mainland 23 town [ 0, 0, 'town' ] 0 5
+mainland 24 capital [ -5, 7, 'pasture' ] 0 13
+mainland 25 city [ -5, 3, 'stronghold' ] 0 11
+mainland 26 city [ -1, 5, 'town' ] 0 9
+mainland 27 village [ 0, 0, 'village' ] 0 1
+mainland 28 city [ -4, -1, 'tower' ] 0 8
+mainland 29 town [ 0, 0, 'farm' ] 0 4
+mainland 30 city [ -3, -1, 'mill' ] 0 10
+POI 30
+===w3
+[
+  'seas',                  'nextSeaId',
+  'riverFeatures',         'generation',
+  'toponyms',              'toponymSeed',
+  'regions',               'candidateHexes',
+  'rivers',                'roads',
+  'crossings',             'hexTerrainByKey',
+  'biomeOverrideByHexKey', 'waterPoiByKey',
+  'editorNames',           'gmNotesByHexKey',
+  'nextLakeId',            'nextRoadId',
+  'nextRiverId',           'nextObstacleId',
+  'poiDiscovery'
+]
+1 0,0 statue [ 'q', 'r' ] 0 []
+2 -2,0 castle [ 'q', 'r' ] 0 []
+3 1,-1 obelisk [ 'q', 'r' ] 0 []
+descent 3 1 2-2-2-1-1-1-1-1
+4 2,1 statue [ 'q', 'r' ] 0 []
+descent 4 1 2-2-2-2-2-1-1-1-1
+descent 4 3 2-2-2-1-1
+5 -1,-2 hut [ 'q', 'r' ] 0 []
+6 -1,-2 obelisk [ 'q', 'r' ] 0 []
+descent 6 1 2-2-2-1-1-1-1-1-1
+7 -2,0 castle [ 'q', 'r' ] 0 []
+descent 7 1 2-2-2-2-2-2-2-2-2-1-1-1-1
+descent 7 3 2-2-1
+8 -1,0 statue [ 'q', 'r' ] 0 []
+descent 8 1 2-1-1-1-1
+9 -5,3 brewery [ 'q', 'r' ] 0 []
+10 -2,-3 town [ 'q', 'r' ] 0 []
+11 -4,3 apiary [ 'q', 'r' ] 0 []
+12 0,-2 holy_place [ 'q', 'r' ] 0 []
+descent 12 1 2-2-2-2-2-1-1
+13 -2,0 holy_place [ 'q', 'r' ] 0 []
+descent 13 1 2-1-1-1-1
+14 -2,0 monastery [ 'q', 'r' ] 0 []
+descent 14 1 2-2-1-1-1-1
+15 0,-2 village [ 'q', 'r' ] 0 []
+descent 15 1 2-2-2-2-2-2-1-1-1
+16 -1,1 brewery [ 'q', 'r' ] 0 []
+descent 16 1 2-2-2-1-1-1
+17 2,-2 graveyard [ 'q', 'r' ] 0 []
+descent 17 1 2-2-1-1
+18 -3,2 village [ 'q', 'r' ] 0 []
+19 -2,1 village [ 'q', 'r' ] 0 []
+20 -2,0 graveyard [ 'q', 'r' ] 0 []
+descent 20 1 2-1-1-1-1
+21 -3,1 castle [ 'q', 'r' ] 0 []
+descent 21 1 2-1-1-1
+descent 21 4 2-2-2-2-2-2-1-1
+22 -1,-2 village [ 'q', 'r' ] 0 []
+descent 22 1 2-2-2-1-1-1-1-1
+descent 22 3 2-2-2-2-2-1-1
+23 0,2 holy_place [ 'q', 'r' ] 0 []
+descent 23 1 2-2-1-1-1
+24 -5,7 pasture [ 'q', 'r' ] 0 []
+descent 24 1 2-2-2-2-2-2-1-1-1-1
+25 -5,3 stronghold [ 'q', 'r' ] 0 []
+26 -1,5 town [ 'q', 'r' ] 0 []
+descent 26 3 2-2-2-1-1
+27 undefined undefined [] 0 []
+28 -4,-1 tower [ 'q', 'r' ] 0 []
+29 0,0 farm [ 'q', 'r' ] 0 []
+descent 29 1 2-2-2-1-1-1-1
+30 -3,-1 mill [ 'q', 'r' ] 0 []
+descent 35 1 2-2-1-1-1-1-1-1
+descent 42 1 2-2-1-1-1-1
+descent 44 3 2-1
+descent 47 1 2-2-1-1-1-1
+descent 48 1 2-2-1-1-1-1
+descent 49 1 2-2-2-2-2-2-2-1-1
+descent 49 3 2-2-1-1
+descent 50 1 2-2-1-1-1
+descent 51 4 2-1-1
+descent 52 1 2-2-2-1-1-1-1-1
+descent 54 3 2-2-1-1
+descent 56 1 2-1-1-1-1-1
+descent 57 1 3-3-2-1-1-1
+descent 59 1 2-2-1-1-1-1-1
+descent 60 1 2-2-1-1
+{ regions: 240, join: 204, cross: 298, wrong: 0, extraPoi: 29 }
+===g2
+1 0 { q: 0, r: 0 }
+[ 'region:1', 'river:1', 'settlement:1:0,1' ] [
+  'generationMode',    'kingdomId',
+  'id',                'hexes',
+  'centerHex',         'anchorHex',
+  'targetSize',        'finalSize',
+  'sizeCategory',      'sizeLabel',
+  'biomeLandType',     'heightLevel',
+  'biomeId',           'biomeLabel',
+  'biomePrimaryEmoji', 'biomeSecondaryEmojis',
+  'biomeEmojiLabel',   'centralPoiKind',
+  'riverSlope',        'isCoastal',
+  'pointsOfInterest',  'pointOfInterestKinds'
+]
+1 1 { q: 3, r: 0 }
+1 2 { q: 9, r: 0 }
+1 3 { q: 11, r: -2 }
+1 4 { q: 18, r: -7 }
+1 5 { q: 22, r: -9 }
+1 6 { q: 26, r: -8 }
+1 7 { q: 31, r: -10 }
+1 8 { q: 34, r: -10 }
+1 9 { q: -2, r: 2 }
+1 10
+2 0 { q: 0, r: 0 }
+2 1 { q: 3, r: 0 }
+2 2 { q: 9, r: -2 }
+2 3 { q: 14, r: -4 }
+2 4 { q: 17, r: -5 }
+2 5 { q: 23, r: -7 }
+2 6 { q: 25, r: -7 }
+2 7 { q: 26, r: -7 }
+2 8 { q: 29, r: -9 }
+2 9 { q: -4, r: 3 }
+2 10
+3 0 { q: 0, r: 0 }
+3 1 { q: 3, r: 0 }
+3 2 { q: 7, r: -3 }
+3 3 { q: 14, r: -10 }
+3 4 { q: 20, r: -10 }
+3 5 { q: 24, r: -12 }
+3 6 { q: 28, r: -16 }
+3 7 { q: 32, r: -17 }
+3 8 { q: 38, r: -21 }
+3 9 { q: -2, r: 1 }
+3 10
+4 1
+5 1
+6 1
+7 1
+8 1
+9 1
+10 1
+11 1
+12 1
+13 1
+14 1
+15 1
+16 1
+17 1
+18 1
+19 1
+20 1
+21 1
+22 1
+23 1
+24 1
+25 1
+26 1
+27 1
+28 1
+29 1
+30 1
+distinct 30
+===stock
+OK [ 'heroCards', 'heroAccessRevision', 'heroPlayers', 'heroAssignments' ]
+all guest views ok
+cancel ok { q: 0, r: 1 }
+===cycle
+cycle ok
+===vtests
+✔ master rolls supported dice once per request and feeds one immutable author snapshot (4.547342ms)
+✔ dice expressions apply keep decisions per group before signed modifiers (0.676864ms)
+✔ inline rolls preserve surrounding text and skip whole invalid candidates (5.4635ms)
+✔ GM rolls replay for their author and cannot advance another player cursor or remove its public history (22.732323ms)
+✔ private inline messages replay only to the same player and master after a host handover (1.156835ms)
+✔ new guests get the current session history with guest-visible movement geography (0.746737ms)
+✔ only the last 100 events can replay while an evicted duplicate keeps its acknowledgement (1.629927ms)
+✔ queued guest messages keep their original history deadline and receipt across handover (0.660379ms)
+✔ an older replay cannot displace the 100 newer guest messages (1.759739ms)
+✔ the idle timer expires events and receipts at the history deadline (51.554245ms)
+✔ only guest profiles persist across host sessions when storage is available (4.257813ms)
+✔ master tab handover keeps the guest cursor and recent receipts in memory (0.542755ms)
+✔ reopening a stored room ignores empty place fields but applies an explicit clear (6.538594ms)
+✔ PLACE-AC17 classic: guest reading is independent of place visibility and its master-only binding (2.820451ms)
+✔ PLACE-AC13 classic: a moved place keeps its description and never reveals its destination hex note (8.513403ms)
+✔ PLACE-AC17 crows: guest reading is independent of place visibility and its master-only binding (1.040202ms)
+✔ PLACE-AC13 crows: a moved place keeps its description and never reveals its destination hex note (1.826919ms)
+✔ master restores the confirmed map and turn with either old or newer author records (2.833271ms)
+✔ stale, altered, and foreign backups leave the newer room and its pending turn intact (0.760447ms)
+✔ newer names follow surviving objects, including a point that moved since the backup (1.387417ms)
+✔ large point descriptions fit in storage and a signed backup without leaking to players (618.370137ms)
+✔ repeated restore keeps replacement point descriptions separate and private on the same hex (3.425639ms)
+✔ lost-room backup restores hero assignments without credentials and rejects incompatible packages (2.847673ms)
+✔ PLACE-AC15/16 classic: keep-newer preserves revoked access, replace-all restores old grant (1.232588ms)
+✔ PLACE-AC15/16 crows: keep-newer preserves revoked access, replace-all restores old grant (0.925622ms)
+✔ a saved unplaced room keeps access and visibility while only its master can place the party (8.841399ms)
+✔ master relocation preserves the invitation and visits only the destination area (1.422078ms)
+✔ master can relocate onto water while guests, missing hexes and stale revisions are rejected (0.632468ms)
+✔ a guest replay projects each step through both fog modes without disclosing the end landmark early (12.762732ms)
+✔ consecutive confirmations keep the earlier arrival and its fog available to a delayed guest (4.605418ms)
+✔ manual visibility and POI changes keep the route and apply to every remaining guest frame (2.57651ms)
+✔ the guest stream reprojections use current permissions when a revision changes during preparation (3.23079ms)
+✔ the guest stream stops before sending the next frame when room access changes (312.621574ms)
+✔ Travel playback always uses the current compendium, including revocation (0.433062ms)
+✔ a portable player map contains known geometry and personal text without hidden location or room authority (55.750352ms)
+✔ PLACE-AC17: compendium reading is explicit, granular and limited to the fresh projection (2.269255ms)
+✔ REF-AC01/12: range rolls include both boundaries, keep numeric dice and record gaps (4.836711ms)
+✔ REF-AC12/14: ordered pairs with the same sum select distinct rows and reject ambiguous files (5.253489ms)
+✔ REF-AC15: weight boundaries, fractional weights, unsupported ranges and stored old version (2.384375ms)
+✔ REF-AC02/07: card rename and deletion preserve accepted labels, weights and correct new fallback (5.520785ms)
+✔ REF-AC03/06/09/10: publication stores one stable event, and current rights gate unshared labels (6.328703ms)
+✔ REF-AC05/13: portability remaps only selected links and preserves same-title campaign objects (1.079841ms)
+✔ REF-AC05/11/13: typed table links resolve by remap or unique normalized name (7.582431ms)
+✔ Compendium readers are independent for body and section, private by default and revocable (0.91071ms)
+✔ PLACE-AC02/07: a personal place grant follows verified access and a new link after recovery (145.082993ms)
+✔ local VTT stages, persists and resumes a room while keeping the master map private (964.170268ms)
+✔ ending an expedition preserves its turns and only a confirmed move opens the next one (13.494206ms)
+✔ a private route backup restores the same archived steps and starts new turn identities (34.069167ms)
+✔ a guest replay and a fresh chat omit a hex hidden before confirming the route (15.182635ms)
+✔ local VTT imports a valid legacy master backup and keeps the existing room on failure (9.949561ms)
+✔ local VTT records confirmed travel once, projects visible geography, and clears the transient feed (14.830377ms)
+✔ local VTT returns a tray roll result to its requester and keeps its private feed restricted (10.845781ms)
+✔ guest replay acknowledgement and authorized feeds use the same opaque event identity (20.99003ms)
+✔ shared-link players create and share one private sheet with recoverable access (28.244411ms)
+✔ reference rolls persist in the master room and project only permitted result labels to chat (27.512952ms)
+✔ REF-REV-02: a stale card draft conflicts even when it uses the latest room revision (11.767807ms)
+✔ reference publication retries pending delivery only, and private copies restore without chat (17.148805ms)
+✔ map table definitions initialize a new local room without its original cards or history (5.171979ms)
+✔ a guest registration does not reject a portable reference import based on the previous room revision (7.186374ms)
+✔ campaign inventories transfer immediately, protect hero balances and restore a private copy (47.426075ms)
+ℹ tests 60
+ℹ suites 0
+ℹ pass 60
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2267.610756

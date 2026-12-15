@@ -1,0 +1,75 @@
+{
+  "task_id": "HX-BL-078",
+  "role": "programmer",
+  "head_sha": "f328df30b02d81f85f098f4e15e4bc788249c13c",
+  "base_sha": "fd1f90173679a018833c9618a471d9d66241790c",
+  "tree_sha": "1dae64f619b1ab6689adff859d0c74c9a4040754",
+  "pr": 525,
+  "branch": "agent/hx078-f22-ui",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-release-2-F2.2.md",
+  "review_result_ref": "agent-work/results/2026-12-02-reviewer-HX078-F22-f328df3.json",
+  "evidence_ref": "agent-work/evidence/HX-BL-078/f22/f328df3/independent-recheck.json",
+  "score_assessment_ref": "agent-work/evidence/HX-BL-078/f22/f328df3/score-assessment.json",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46867954012",
+  "publication_authorized": false,
+  "next_step": "Исправить F22-R02 в PR №525; прислать новый SHA на независимую приёмку.",
+  "findings": [
+    {
+      "id": "F22-R02",
+      "severity": "release_blocker",
+      "criterion": "VTT-UX-03",
+      "title": "При перекрытии выбирается более дальний штрих",
+      "fixture": "test/fixtures/classic-six-regions-seed42.json",
+      "viewport": [
+        1120,
+        720
+      ],
+      "steps": [
+        "Создать VTT-комнату на контрольной карте с отрядом 0,1.",
+        "Включить «Выделить объекты» и кликнуть в (808,464) на гексе 0,0."
+      ],
+      "observed": "Выбран только более дальний участок дороги (расстояние 1,124 CSS px до оси штриха).",
+      "expected": "Выбрать участок реки (0,503 CSS px); порядок отрисовки применяется при равном расстоянии. Просветы пунктира должны остаться вне выбора.",
+      "root_cause": "src/App.tsx:18798–18812 останавливается на первом painted hit в обратном порядке отрисовки, не сравнивая расстояния.",
+      "regression_criterion": "На той же карте выбрать ближнюю реку, при совпадении расстояний сохранить выбор верхнего штриха. Отдельно повторить клик по штриху и в просвете пунктира на desktop и тап.",
+      "probe": {
+        "strokes": 92,
+        "candidates": 195,
+        "first": {
+          "x": 808,
+          "y": 464,
+          "hex": "0,0",
+          "nearest": {
+            "key": "river:1:0,28_24d249,14",
+            "cssClass": "river-polyline",
+            "paintIndex": 15,
+            "centerlineDistance": 0.5030943420545537
+          },
+          "foremost": {
+            "key": "road:1:0,0_0,1",
+            "cssClass": "road-line",
+            "paintIndex": 74,
+            "centerlineDistance": 1.124478040277726
+          },
+          "hits": [
+            {
+              "key": "river:1:0,28_24d249,14",
+              "cssClass": "river-polyline",
+              "paintIndex": 15,
+              "centerlineDistance": 0.5030943420545537
+            },
+            {
+              "key": "road:1:0,0_0,1",
+              "cssClass": "road-line",
+              "paintIndex": 74,
+              "centerlineDistance": 1.124478040277726
+            }
+          ]
+        },
+        "selected": [
+          "road:1:0,0_0,1"
+        ]
+      }
+    }
+  ]
+}

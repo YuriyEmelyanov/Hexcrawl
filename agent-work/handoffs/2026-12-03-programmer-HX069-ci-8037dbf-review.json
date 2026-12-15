@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-069",
+  "role": "reviewer",
+  "stage_id": "2026-12-03-programmer-HX069-ci-8037dbf",
+  "state": "review_ready",
+  "branch": "agent/hx069-classic-reroll-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+  "pr": 528,
+  "final_spec_ref": "agent-work/specs/HX-BL-069-classic-reroll-F1.md",
+  "verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/8037dbf/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-069/reroll-F1/8037dbf/README.md",
+  "latest_result_ref": "agent-work/results/2026-12-03-programmer-HX069-ci-8037dbf.json",
+  "remaining_work": "Независимая приёмка точного SHA, затем решение владельца о выпуске.",
+  "next_role": "reviewer",
+  "next_step": "Повторная независимая приёмка версии 8037dbff9879fff88d659d8267ab73e9832942e4 по F1, включая RV01–RV06 и сохранность при перебросе, Undo/Redo и открытии JSON.",
+  "implementation_authorized": true,
+  "publication_authorized": false,
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47003309914",
+  "prior_result_ref": "agent-work/results/2026-12-02-programmer-HX069-reroll-connected-water.json",
+  "checks": {
+    "head_sha": "8037dbff9879fff88d659d8267ab73e9832942e4",
+    "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47003309914",
+    "completed_at": "2026-12-03T00:41:09Z",
+    "jobs": [
+      {
+        "id": 143901565962,
+        "name": "world-random",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143901566355,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 143901566723,
+        "name": "browser",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Verify VTT production build over HTTPS",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify VTT room recovery and supported map modes",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 143901568315,
+        "name": "engraved-map-comparison",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "review_ready": true,
+  "release_authorized": false,
+  "review_evidence_ref": "agent-work/evidence/HX-BL-069/review/16fb6ed/verification.json",
+  "review_findings": [
+    "RV01",
+    "RV02",
+    "RV03",
+    "RV04",
+    "RV05",
+    "RV06"
+  ],
+  "prior_verification_ref": "agent-work/evidence/HX-BL-069/reroll-F1/16fb6ed/verification.json",
+  "resolved_review_findings": [
+    "RV01",
+    "RV02",
+    "RV03",
+    "RV04",
+    "RV05",
+    "RV06"
+  ]
+}

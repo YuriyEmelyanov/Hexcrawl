@@ -1,0 +1,653 @@
+{
+  "schema_version": 1,
+  "run_id": "20261214T080020Z-dispatch",
+  "launch_started_at": "2026-12-14T08:00:20Z",
+  "completed_at": "2026-12-14T08:33:23Z",
+  "deadline": "2026-12-14T09:00:20Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "0e6abc8e1b1afff1d37462e9d804743cf2c56ca7",
+  "product_priority": {
+    "mode": "epic_first",
+    "active_epic_id": "HX-BL-080",
+    "active_task_id": null,
+    "decision_ref": "agent-work/decisions/owner-2026-12-13-crows-queue-priority.json",
+    "updated_at": "2026-12-13T07:43:41Z"
+  },
+  "status": "completed",
+  "stop_reason": "next_programmer_time_gate",
+  "stages": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "finish_crows_equipment_locale_and_access",
+      "run_id": "20261214T080106Z-programmer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261214T080106Z-programmer-HX-BL-088.json",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36",
+      "launch_started_at": "2026-12-14T08:00:20Z",
+      "acquired_at": "2026-12-14T08:01:06Z",
+      "heartbeat_at": "2026-12-14T08:01:06Z",
+      "generation": 4109,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 3554000,
+      "input_ref": "agent-work/handoffs/20261214T072929Z-programmer-HX-BL-088-programmer.json",
+      "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
+      "released_at": "2026-12-14T08:12:30Z",
+      "completed_at": "2026-12-14T08:12:30Z",
+      "result_ref": "agent-work/results/20261214T080106Z-programmer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261214T080106Z-programmer-HX-BL-088-programmer.json",
+      "ops_commit": "7ff41813e605e42d089f8085cafa2d989cbd6e06",
+      "summary": "Карточки Crows используют фактические вещи в слотах рюкзака, права на описание снаряжения и английский интерфейс игрока. Проверены отзыв доступа и восстановление."
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-089",
+      "role": "programmer",
+      "stage": "connect_vehicle_cargo_to_live_inventory",
+      "run_id": "20261214T081308Z-programmer-HX-BL-089",
+      "claim_ref": "agent-work/claims/20261214T081308Z-programmer-HX-BL-089.json",
+      "branch": "feature/hx-bl-089-roster",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f",
+      "launch_started_at": "2026-12-14T08:00:20Z",
+      "acquired_at": "2026-12-14T08:13:08Z",
+      "heartbeat_at": "2026-12-14T08:13:08Z",
+      "generation": 4111,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 2832000,
+      "input_ref": "agent-work/handoffs/20261214T072101Z-programmer-HX-BL-089-programmer.json",
+      "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
+      "released_at": "2026-12-14T08:18:46Z",
+      "completed_at": "2026-12-14T08:18:46Z",
+      "result_ref": "agent-work/results/20261214T081308Z-programmer-HX-BL-089.json",
+      "handoff_ref": "agent-work/handoffs/20261214T081308Z-programmer-HX-BL-089-business_analyst.json",
+      "ops_commit": "5bf5731dc1210edc6a470cc7f754a967a940c605",
+      "summary": "Перевозимый груз связан с живым запасом, учитывается один раз и освобождает места при расходе. Добавлены переименование и снятие транспорта с вылазки с сохранением вещей и пассажиров в составе."
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-089",
+      "role": "business_analyst",
+      "stage": "reconcile_pt3_draft_animal_exceptions",
+      "run_id": "20261214T081920Z-business_analyst-HX-BL-089",
+      "claim_ref": "agent-work/claims/20261214T081920Z-business_analyst-HX-BL-089.json",
+      "branch": "agent-operations",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "launch_started_at": "2026-12-14T08:00:20Z",
+      "acquired_at": "2026-12-14T08:19:20Z",
+      "heartbeat_at": "2026-12-14T08:19:20Z",
+      "generation": 4113,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": false,
+      "start_remaining_ms": 2460000,
+      "input_ref": "agent-work/handoffs/20261214T081308Z-programmer-HX-BL-089-business_analyst.json",
+      "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
+      "released_at": "2026-12-14T08:20:39Z",
+      "completed_at": "2026-12-14T08:20:39Z",
+      "result_ref": "agent-work/results/20261214T081920Z-business_analyst-HX-BL-089.json",
+      "handoff_ref": "agent-work/handoffs/20261214T081920Z-business_analyst-HX-BL-089-programmer.json",
+      "ops_commit": "0cb5636beed78884f7a2d160a03fb69b38f6e3bd",
+      "summary": "F1.1 уточняет специальные правила PT3 у трёх тягловых животных и даёт матрицу для выбора питомца, скорости и груза."
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-159",
+      "role": "programmer",
+      "stage": "unify_existing_control_semantics",
+      "run_id": "20261214T082134Z-programmer-HX-BL-159",
+      "claim_ref": "agent-work/claims/20261214T082134Z-programmer-HX-BL-159.json",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2",
+      "launch_started_at": "2026-12-14T08:00:20Z",
+      "acquired_at": "2026-12-14T08:21:34Z",
+      "heartbeat_at": "2026-12-14T08:21:34Z",
+      "generation": 4115,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 2326000,
+      "input_ref": "agent-work/handoffs/20261213T114417Z-business_analyst-HX-BL-159-programmer.json",
+      "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
+      "released_at": "2026-12-14T08:25:36Z",
+      "completed_at": "2026-12-14T08:25:36Z",
+      "result_ref": "agent-work/results/20261214T082134Z-programmer-HX-BL-159.json",
+      "handoff_ref": "agent-work/handoffs/20261214T082134Z-programmer-HX-BL-159-programmer.json",
+      "ops_commit": "81470c9af7b669f50cf9be2801346c5b4bb6b863",
+      "summary": "Сведены общие подписи и стрелки панели, подписи вкладок и кубиков. Выбранное состояние обозначено линией, фокус виден внутри полосы. Build и браузерный сценарий панели с мастером RU/EN и гостем прошли. Первый этап, один черновой #557 запустил Check."
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-160",
+      "role": "business_analyst",
+      "stage": "specify_editor_vtt_compact_panel",
+      "run_id": "20261214T082606Z-business_analyst-HX-BL-160",
+      "claim_ref": "agent-work/claims/20261214T082606Z-business_analyst-HX-BL-160.json",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "head_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "launch_started_at": "2026-12-14T08:00:20Z",
+      "acquired_at": "2026-12-14T08:26:06Z",
+      "heartbeat_at": "2026-12-14T08:26:06Z",
+      "generation": 4117,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": false,
+      "start_remaining_ms": 2054000,
+      "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
+      "released_at": "2026-12-14T08:28:38Z",
+      "completed_at": "2026-12-14T08:28:38Z",
+      "result_ref": "agent-work/results/20261214T082606Z-business_analyst-HX-BL-160.json",
+      "handoff_ref": "agent-work/handoffs/20261214T082606Z-business_analyst-HX-BL-160-programmer.json",
+      "ops_commit": "c87c38fe7c5d6cf3f69fa477c1f614913d48a359",
+      "summary": "Подготовлена F1.0 для редактора и игры на четырёх исходных задачах. Измерены исходный интерфейс и CSS-макет на актуальной базе. При ширине 300 px выявлены перенос Regenerate внутри слова и обрезка Coast. В 844×390 команда движения уже видна; нативная клавиатура входит в приёмку."
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-160",
+      "role": "programmer",
+      "stage": "implement_compact_editor_controls",
+      "run_id": "20261214T082918Z-programmer-HX-BL-160",
+      "claim_ref": "agent-work/claims/20261214T082918Z-programmer-HX-BL-160.json",
+      "branch": "feature/hx-bl-160-compact-layout",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "head_sha": "b2cf4af8a6d3af7619368e4d1c59fb47ed7cd535",
+      "launch_started_at": "2026-12-14T08:00:20Z",
+      "acquired_at": "2026-12-14T08:29:18Z",
+      "heartbeat_at": "2026-12-14T08:29:18Z",
+      "generation": 4119,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 1862000,
+      "input_ref": "agent-work/handoffs/20261214T082606Z-business_analyst-HX-BL-160-programmer.json",
+      "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822",
+      "released_at": "2026-12-14T08:32:09Z",
+      "completed_at": "2026-12-14T08:32:09Z",
+      "result_ref": "agent-work/results/20261214T082918Z-programmer-HX-BL-160.json",
+      "handoff_ref": "agent-work/handoffs/20261214T082918Z-programmer-HX-BL-160-programmer.json",
+      "ops_commit": "085870aea23d77ab1e5c7d63de7553d689d6b24a",
+      "summary": "Сделана компактная панель с исходной шириной 320 px и сохранением личных размеров. Побережье занимает строку, подписи действий помещаются, меню выгрузки остаётся внутри панели. Поле и отправка чата остаются над эмулируемой клавиатурой, карта возвращает высоту. Сборка и браузерный сценарий прошли, #558 запустил Check."
+    }
+  ],
+  "checks": [
+    {
+      "pr": 555,
+      "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36",
+      "tree_sha": "f6e5aa9c490e606ba6304984528f1e1c2d2b253d",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "merge_sha": "bf1851204ce9c18a6072b73dc02d29a9a681984c",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+      "check": {
+        "id": 49241860520,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49241860520"
+      }
+    },
+    {
+      "pr": 556,
+      "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f",
+      "tree_sha": "2b7ac701ca891a48b73df7ead4a703901ec40d76",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "merge_sha": "78cc3672572cad07151eea44138f9afddf2505b4",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/556",
+      "check": {
+        "id": 49242842150,
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49242842150"
+      }
+    },
+    {
+      "pr": 557,
+      "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2",
+      "tree_sha": "de7e7e00e7df598b04534cb4fffeeec93bd73ed8",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "merge_sha": "1cf2c40141a92b86d1d7a76fa5e5c3d023f303e3",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/557",
+      "check": {
+        "id": 49243958383,
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49243958383"
+      }
+    },
+    {
+      "pr": 558,
+      "head_sha": "b2cf4af8a6d3af7619368e4d1c59fb47ed7cd535",
+      "tree_sha": "b99cce5568d58cbd20f2c883849e28989533aa00",
+      "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+      "merge_sha": "1a65b01f1c59d2bcbb12e0adc6eb1cc1abb7a09d",
+      "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/558",
+      "check": {
+        "id": 49244963442,
+        "status": "in_progress",
+        "conclusion": null,
+        "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49244963442"
+      }
+    }
+  ],
+  "local_checks": {
+    "pr555": {
+      "targeted": "20 pass",
+      "build": "pass",
+      "browser": "pass",
+      "full": "603/604; процесс worldContinuation.test.mjs вернул «test failed» без дополнительных причин",
+      "exact_github_check": "success"
+    },
+    "pr556": {
+      "targeted": "19 pass",
+      "build": "pass",
+      "browser": "pass",
+      "full": "613/614; процесс geometryPlan.test.mjs вернул «test failed» без дополнительных причин",
+      "isolated_geometry": "9/9 passed"
+    },
+    "pr557": {
+      "build": "pass",
+      "browser": "pass"
+    },
+    "pr558": {
+      "build": "pass",
+      "browser": "pass",
+      "full_local": "running_when_transferred_to_CI"
+    }
+  },
+  "queue": {
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "pr": 555,
+        "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36",
+        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49241860520",
+        "step": "Продолжить #555 после успешного Check точного SHA. Завершить типизированные носимые магические предметы и связь видимого ограничения отдыха с потребителями листа. Повторить широкую и узкую матрицу F1.0 перед независимой приёмкой."
+      },
+      {
+        "task_id": "HX-BL-162",
+        "role": "business_analyst",
+        "step": "Применить WIDGET-Q01 A и завершить F1.0."
+      }
+    ],
+    "selected": {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "pr": 555,
+      "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49241860520",
+      "step": "Продолжить #555 после успешного Check точного SHA. Завершить типизированные носимые магические предметы и связь видимого ограничения отдыха с потребителями листа. Повторить широкую и узкую матрицу F1.0 перед независимой приёмкой."
+    },
+    "skipped": [
+      {
+        "task_id": "HX-BL-160",
+        "reason": "check_running",
+        "continue_when": "Получен результат Check 49244963442 на b2cf4af8a6d3af7619368e4d1c59fb47ed7cd535",
+        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49244963442"
+      },
+      {
+        "task_id": "HX-BL-159",
+        "reason": "check_running",
+        "continue_when": "Получен результат Check 49243958383 на ad03885a83d8169ffe0699b405895db49ffe89d2",
+        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49243958383"
+      },
+      {
+        "task_id": "HX-BL-089",
+        "reason": "check_running",
+        "continue_when": "Получен результат Check 49242842150 на cda027421b33aa57d53e608030e4c0f3e2cda08f",
+        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49242842150"
+      },
+      {
+        "task_id": "HX-BL-088",
+        "reason": "insufficient_time",
+        "remaining_ms": 1664000,
+        "strictly_more_than_ms": 1800000,
+        "observed_at": "2026-12-14T08:32:36Z",
+        "continue_when": "Следующий запуск с достаточным остатком и свободным слотом"
+      },
+      {
+        "task_id": "HX-BL-092",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-089"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-094",
+        "reason": "owner_decisions",
+        "continue_when": "Ответы SCENE-Q01–Q05"
+      },
+      {
+        "task_id": "HX-BL-095",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-096",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-089"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-098",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-094"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-099",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-100",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-101",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-102",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-088",
+          "HX-BL-089"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-103",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-102"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      },
+      {
+        "task_id": "HX-BL-104",
+        "reason": "unpublished_dependencies",
+        "depends_on": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ],
+        "continue_when": "Опубликованы указанные зависимости"
+      }
+    ],
+    "selection_observations": [
+      {
+        "observed_at": "2026-12-14T08:21:16Z",
+        "priority": "HX-BL-080",
+        "ci": [
+          {
+            "id": 49241860520,
+            "name": "Check",
+            "status": "in_progress",
+            "conclusion": null,
+            "run_number": 847,
+            "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49241860520/jobs",
+            "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49241860520/logs",
+            "workflow_id": 363737317
+          },
+          {
+            "id": 49242842150,
+            "name": "Check",
+            "status": "in_progress",
+            "conclusion": null,
+            "run_number": 848,
+            "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49242842150/jobs",
+            "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49242842150/logs",
+            "workflow_id": 363737317
+          }
+        ],
+        "slot": null
+      },
+      {
+        "observed_at": "2026-12-14T08:26:04Z",
+        "priority": "HX-BL-080",
+        "ci": [
+          {
+            "pr": 555,
+            "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36",
+            "tree_sha": "f6e5aa9c490e606ba6304984528f1e1c2d2b253d",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "bf1851204ce9c18a6072b73dc02d29a9a681984c",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+            "check": {
+              "id": 49241860520,
+              "status": "in_progress",
+              "conclusion": null,
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49241860520"
+            }
+          },
+          {
+            "pr": 556,
+            "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f",
+            "tree_sha": "2b7ac701ca891a48b73df7ead4a703901ec40d76",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "78cc3672572cad07151eea44138f9afddf2505b4",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/556",
+            "check": {
+              "id": 49242842150,
+              "status": "in_progress",
+              "conclusion": null,
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49242842150"
+            }
+          }
+        ],
+        "slot": null
+      },
+      {
+        "observed_at": "2026-12-14T08:29:04Z",
+        "priority": "HX-BL-080",
+        "ci": [
+          {
+            "pr": 555,
+            "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36",
+            "tree_sha": "f6e5aa9c490e606ba6304984528f1e1c2d2b253d",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "bf1851204ce9c18a6072b73dc02d29a9a681984c",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+            "check": {
+              "id": 49241860520,
+              "status": "in_progress",
+              "conclusion": null,
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49241860520"
+            }
+          },
+          {
+            "pr": 556,
+            "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f",
+            "tree_sha": "2b7ac701ca891a48b73df7ead4a703901ec40d76",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "78cc3672572cad07151eea44138f9afddf2505b4",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/556",
+            "check": {
+              "id": 49242842150,
+              "status": "in_progress",
+              "conclusion": null,
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49242842150"
+            }
+          },
+          {
+            "pr": 557,
+            "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2",
+            "tree_sha": "de7e7e00e7df598b04534cb4fffeeec93bd73ed8",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "1cf2c40141a92b86d1d7a76fa5e5c3d023f303e3",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/557",
+            "check": {
+              "id": 49243958383,
+              "status": "in_progress",
+              "conclusion": null,
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49243958383"
+            }
+          }
+        ],
+        "slot": null
+      },
+      {
+        "observed_at": "2026-12-14T08:32:36Z",
+        "priority": "HX-BL-080",
+        "ci": [
+          {
+            "pr": 555,
+            "head_sha": "15df22033b3bded2e14f70616b63fbb2eb5f3d36",
+            "tree_sha": "f6e5aa9c490e606ba6304984528f1e1c2d2b253d",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "bf1851204ce9c18a6072b73dc02d29a9a681984c",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/555",
+            "check": {
+              "id": 49241860520,
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49241860520"
+            }
+          },
+          {
+            "pr": 556,
+            "head_sha": "cda027421b33aa57d53e608030e4c0f3e2cda08f",
+            "tree_sha": "2b7ac701ca891a48b73df7ead4a703901ec40d76",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "78cc3672572cad07151eea44138f9afddf2505b4",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/556",
+            "check": {
+              "id": 49242842150,
+              "status": "in_progress",
+              "conclusion": null,
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49242842150"
+            }
+          },
+          {
+            "pr": 557,
+            "head_sha": "ad03885a83d8169ffe0699b405895db49ffe89d2",
+            "tree_sha": "de7e7e00e7df598b04534cb4fffeeec93bd73ed8",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "1cf2c40141a92b86d1d7a76fa5e5c3d023f303e3",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/557",
+            "check": {
+              "id": 49243958383,
+              "status": "in_progress",
+              "conclusion": null,
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49243958383"
+            }
+          },
+          {
+            "pr": 558,
+            "head_sha": "b2cf4af8a6d3af7619368e4d1c59fb47ed7cd535",
+            "tree_sha": "b99cce5568d58cbd20f2c883849e28989533aa00",
+            "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+            "merge_sha": "1a65b01f1c59d2bcbb12e0adc6eb1cc1abb7a09d",
+            "url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/558",
+            "check": {
+              "id": 49244963442,
+              "status": "in_progress",
+              "conclusion": null,
+              "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49244963442"
+            }
+          }
+        ],
+        "slot": null
+      }
+    ],
+    "rechecked_after_stages": 6,
+    "lock_revision": 4120,
+    "backlog_blob": "f272fcd7a925f8674f800afcc27528c01b9746a2",
+    "approvals_blob": "4ddad356b5d1b6c432517b6e9f477325cae58822"
+  },
+  "ci_routing": {
+    "prior_checks": {
+      "pr555": {
+        "id": 49235876144,
+        "result": "success"
+      },
+      "pr556": {
+        "id": 49235482020,
+        "result": "success"
+      }
+    },
+    "existing_draft_prs_reused": [
+      555,
+      556
+    ],
+    "new_drafts": [
+      557,
+      558
+    ],
+    "historical_wait_scan": "Штатные маршруты переиспользуют существующие PR и ведут к Check до независимой приёмки. Новые ветки получили по одному черновику для запуска Check.",
+    "reserve": "not_selected_while_ready_programmer_stage_waits_for_time"
+  },
+  "automation_health": {
+    "start": {
+      "is_enabled": true
+    },
+    "end": {
+      "is_enabled": true,
+      "schedule_status": "active"
+    },
+    "pause_reason": null
+  },
+  "stand": {
+    "version": 72,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "status": "active",
+    "access_mode": "custom",
+    "waiting": [],
+    "last_pr": 553,
+    "last_version_already_published": true,
+    "new_deployment": false,
+    "pause_triggered": false
+  },
+  "current_main_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+  "current_launch_public_release": false,
+  "programmer_slot_released": true,
+  "next": "Продолжить #555 после успешного Check точного SHA. Завершить типизированные носимые магические предметы и связь видимого ограничения отдыха с потребителями листа. Повторить широкую и узкую матрицу F1.0 перед независимой приёмкой."
+}

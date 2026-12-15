@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-03-reddit-dnd-gap19-025830",
+  "status": "partial_source_blocked",
+  "stage": "r/DnD nineteenth exact November comment gap recovery",
+  "started_at_utc": "2026-12-03T02:58:30.052Z",
+  "checkpointed_at_utc": "2026-12-03T03:00:06.984Z",
+  "goal": "Close r/DnD comments 2026-11-19T10:37:12Z–2026-11-19T12:00:00Z.",
+  "last_successful_step": "A minimal page returned the exact lower-bound row 19sv8jf3snznk at 1795084632; it was saved as an overlap row.",
+  "failed_operation": {
+    "tool": "Arctic Shift comments search",
+    "action": "forward pagination",
+    "safe_locator": "r/DnD after=1795084631 before=1795089600 limit=5, then unbounded limit=100 sort=asc"
+  },
+  "observed_error": "Timeout. Maybe slow down a bit",
+  "stop_reason": "A complete same-second-safe first page could not be established; the cursor was deliberately not advanced.",
+  "cause_status": "unknown",
+  "saved_results": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-025830-source-check.json"
+  ],
+  "exact_continuation": "After source cooldown, retry bounded forward after=1795084631 before=1795089600 with a page size greater than the maximum same-second group; retain overlap ID 19sv8jf3snznk and then paginate bidirectionally.",
+  "needs_owner_action": false,
+  "result": {
+    "saved_boundary_rows": 1,
+    "accepted_pairs": 0,
+    "annual_pairs": 204,
+    "november_pairs": 19,
+    "registry_entries": 298,
+    "open_windows_unchanged": 34
+  },
+  "refs": {
+    "source_check": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/r-dnd-025830-source-check.json",
+    "run": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-025830.json"
+  }
+}

@@ -1,0 +1,2609 @@
+{
+  "schema_version": 2,
+  "game_id": "ROOT",
+  "source_id": "ROOT-CORE-2021-EN",
+  "status": "partial_core_initial_map_and_clearing_content_product_unverified",
+  "date": "2026-11-08",
+  "source": {
+    "id": "ROOT-CORE-2021-EN",
+    "title": "Root: The Roleplaying Game — Core Book",
+    "edition": "First printing2021; English primary book text on third-party HTML host",
+    "author": "Brendan Conway & Mark Diaz Truman",
+    "publisher": "Magpie Games",
+    "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+    "locator": "Making the Woodland224; Map225–227; Control of Clearings / First: The Marquisate228–229; HTML8782–8794,8933–8998; Eyrie230–231 HTML9002–9048; Alliance/Denizens232–234 HTML9053–9144; Fleshing Out235 HTML9147–9315, procedure and six selected cells only",
+    "printed_pages": [
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235
+    ],
+    "pdf_pages": null,
+    "access_level": "full_text_selected_section",
+    "author_project_key": "magpie-games:root-rpg:core2021",
+    "accessed_at": "2026-11-08T06:33:25.189Z",
+    "bibliography_comparison": "First printing2021 credits match official9-page sample previously read, https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/373406-sample.pdf",
+    "access_limitations": [
+      "Third-party text transcription, not publisher-hosted full PDF",
+      "Full-byte identity, visual table layout and latest errata not verified",
+      "Selected initial map/political setup224–234 and procedural clearing content235 extracted; full core inventory/full table corpus not claimed."
+    ],
+    "deduplication": "Same core work as prior p32 clarification; not a second independent audience observation; T&O remains a separate supplement corpus",
+    "language": "en",
+    "revision": null
+  },
+  "rules": [
+    {
+      "id": "ROOT-CORE-001",
+      "title": "Подготовить 12 полян или использовать готовую карту",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          225,
+          226
+        ],
+        "pdf_page": null,
+        "section": "Map of the Woodland",
+        "paraphrase": "Стандартная карта содержит12полян; готовая карта используется без нового построения. Добавление полян останавливается на12.",
+        "parameters": {
+          "clearings_total": 12,
+          "unit": "clearings_not_hexes",
+          "existing_map_option": true
+        },
+        "normative_kind": "procedure_within_Woodland_setup"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "content.site_density"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified",
+        "analogue_binding_ids": [
+          "DND5-2014-014-L1",
+          "KNAVE2-038-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-001-L1",
+          "layer": "L1",
+          "requirement": "Предложить подготовить Лес из12полян; при выборе готового Леса оставить его расположение и содержимое, не запускать заново построение.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "content.site_density"
+          ],
+          "criterion_ids": [
+            "S05-C01",
+            "S07-C02"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-001-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-001",
+            "normative_kind": "procedure_within_Woodland_setup",
+            "applicability": "Root default Woodland preparation; scope is clearings and their named paths, not all hexes/POIs or all games",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий выбирает подготовку нового Леса или уже готовую карту.",
+            "inputs_and_units": {
+              "map_choice": "новая/готовая",
+              "clearings": "поляны; число, не количество гексов"
+            },
+            "product_operation": "Предложить подготовить Лес из12полян; при выборе готового Леса оставить его расположение и содержимое, не запускать заново построение.",
+            "expected_output": "У новой карты12полян; готовая карта не перегенерирована.",
+            "constraints_and_exceptions": [
+              "Не означает12гексов,12регионов или запрет иных POI.",
+              "Поведение для готовой карты, не соответствующей12полянам, этим срезом не определено; не добавлять и не удалять молча."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-001-L1-AC01",
+                "given": "Выбрана новая карта стандартного Леса.",
+                "when": "Завершить добавление полян.",
+                "expected": "Всего12полян; число гексов не выведено из этого правила."
+              },
+              {
+                "id": "ROOT-CORE-001-L1-AC02",
+                "given": "Готовая карта содержит12названных полян и подготовленные связи.",
+                "when": "Выбрать её для кампании.",
+                "expected": "Названия, положения и связи сохранены; новые броски карты не выполнены."
+              }
+            ],
+            "source_vs_product_interpretation": "Числа/условия — прочитанный текст core. Возможность генератора и придуманные примеры объясняют результат для ведущего, без технической схемы, подробного интерфейса или разрешения реализации.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#content.site_density"
+            ],
+            "unresolved_parameters": [
+              "Автоматическая укладка полян на существующие гексы и нестандартные карты — вопрос аналитика."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-043"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-001-L1",
+            "disposition": "keep_L1",
+            "reason": "Двенадцать пространственных мест и использование готовой карты относятся к созданию/наполнению карты; поляны не равны гексам.",
+            "product_boundary": "Создание/редактирование конкретных полян, путей и подписей.",
+            "current_operational_requirement": {
+              "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-001",
+              "normative_kind": "procedure_within_Woodland_setup",
+              "applicability": "Root default Woodland preparation; scope is clearings and their named paths, not all hexes/POIs or all games",
+              "layer": "L1",
+              "trigger_or_user_action": "Ведущий выбирает подготовку нового Леса или уже готовую карту.",
+              "inputs_and_units": {
+                "map_choice": "новая/готовая",
+                "clearings": "поляны; число, не количество гексов",
+                "source_parameters": {
+                  "clearings_total": 12,
+                  "unit": "clearings_not_hexes",
+                  "existing_map_option": true
+                }
+              },
+              "product_operation": "Предложить подготовить Лес из12полян; при выборе готового Леса оставить его расположение и содержимое, не запускать заново построение.",
+              "expected_output": "У новой карты12полян; готовая карта не перегенерирована.",
+              "constraints_and_exceptions": [
+                "Не означает12гексов,12регионов или запрет иных POI.",
+                "Поведение для готовой карты, не соответствующей12полянам, этим срезом не определено; не добавлять и не удалять молча.",
+                "Не утверждать новые сущности/панели/профили или фракционный слой этой ревизией; текущая поддержка не проверялась."
+              ],
+              "acceptance_cases": [
+                {
+                  "id": "ROOT-CORE-001-L1-AC01",
+                  "given": "Выбрана новая карта стандартного Леса.",
+                  "when": "Завершить добавление полян.",
+                  "expected": "Всего12полян; число гексов не выведено из этого правила."
+                },
+                {
+                  "id": "ROOT-CORE-001-L1-AC02",
+                  "given": "Готовая карта содержит12названных полян и подготовленные связи.",
+                  "when": "Выбрать её для кампании.",
+                  "expected": "Названия, положения и связи сохранены; новые броски карты не выполнены."
+                }
+              ],
+              "source_vs_product_interpretation": "Числа/условия — прочитанный текст core. Возможность генератора и придуманные примеры объясняют результат для ведущего, без технической схемы, подробного интерфейса или разрешения реализации.",
+              "canonical_rule_refs": [
+                "agent-work/rules/common-rules.json#content.site_density"
+              ],
+              "unresolved_parameters": [
+                "Автоматическая укладка полян на существующие гексы и нестандартные карты — вопрос аналитика."
+              ]
+            },
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "partial_manual_map",
+              "comment": "Hex regions and POIs exist; there is no Root12-clearing construction profile. Existing import preserves an accepted map, not allRoot invariants.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Map preparation clause; no active travel resolution extracted here."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No combat/character engine required by this clause."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-002",
+      "title": "Выбирать преобладающее сообщество с ограничением количества",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          225,
+          226
+        ],
+        "pdf_page": null,
+        "section": "Map of the Woodland",
+        "paraphrase": "d6задаёт кроликов/мышей/лис; не больше4полян каждого преобладающего сообщества. Переполненный результат перебрасывается; прочие жители не исключаются.",
+        "parameters": {
+          "die": "1d6",
+          "dominant_community_bands": [
+            {
+              "range": [
+                1,
+                2
+              ],
+              "community": "rabbit"
+            },
+            {
+              "range": [
+                3,
+                4
+              ],
+              "community": "mouse"
+            },
+            {
+              "range": [
+                5,
+                6
+              ],
+              "community": "fox"
+            }
+          ],
+          "maximum_per_dominant_community": 4,
+          "birds_dominant": false,
+          "non_dominant_species_still_present": true
+        },
+        "normative_kind": "procedure_within_Woodland_setup"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "content.roll_table_resolution",
+          "content.place_description"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified",
+        "analogue_binding_ids": [
+          "KNAVE2-020-L1",
+          "KNAVE2-045-L1",
+          "DND5-2014-010-L1",
+          "DND5-2014-017-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-002-L1",
+          "layer": "L1",
+          "requirement": "Выбрать сообщество по броску; если уже подготовлены четыре такие поляны, перебросить этот результат. Сохранять речь о большинстве населения, не о единственном виде жителей.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "content.roll_table_resolution",
+            "content.place_description"
+          ],
+          "criterion_ids": [
+            "S05-C01",
+            "S05-C02"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-002-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-002",
+            "normative_kind": "procedure_within_Woodland_setup",
+            "applicability": "Root default Woodland preparation; scope is clearings and their named paths, not all hexes/POIs or all games",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий определяет преобладающее сообщество очередной поляны.",
+            "inputs_and_units": {
+              "d6": "целое1–6",
+              "existing_counts": "число полян с преобладанием каждого сообщества"
+            },
+            "product_operation": "Выбрать сообщество по броску; если уже подготовлены четыре такие поляны, перебросить этот результат. Сохранять речь о большинстве населения, не о единственном виде жителей.",
+            "expected_output": "На каждой поляне одно преобладающее сообщество; одинаковое преобладание встречается не больше четырёх раз.",
+            "constraints_and_exceptions": [
+              "Равные четыре из каждого вида на завершённых12полянах — вывод из общего количества и лимитов, а не дополнительная таблица.",
+              "Политический контроль и присутствие фракций из вида большинства не выводятся."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-002-L1-AC01",
+                "given": "Кроличьих полян ещё нет; заданd6=2.",
+                "when": "Выбрать сообщество.",
+                "expected": "Преобладают кролики; существование мышей/лис на поляне не отрицается."
+              },
+              {
+                "id": "ROOT-CORE-002-L1-AC02",
+                "given": "Есть4кроличьи поляны; последовательностьd6=1,5; лисьих меньше4.",
+                "when": "Выбрать сообщество новой поляны.",
+                "expected": "Первый результат переброшен; в новой поляне преобладают лисы, пятая кроличья не добавлена."
+              },
+              {
+                "id": "ROOT-CORE-002-L1-AC03",
+                "given": "Завершены12полян с тремя допустимыми сообществами и лимитом4.",
+                "when": "Проверить итоговую подготовку.",
+                "expected": "У каждого сообщества4поляны; это проверка следствия ограничений."
+              }
+            ],
+            "source_vs_product_interpretation": "Числа/условия — прочитанный текст core. Возможность генератора и придуманные примеры объясняют результат для ведущего, без технической схемы, подробного интерфейса или разрешения реализации.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#content.roll_table_resolution",
+              "agent-work/rules/common-rules.json#content.place_description"
+            ],
+            "unresolved_parameters": [
+              "Подробная численность населения не задана."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-043"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-002-L1",
+            "disposition": "keep_L1",
+            "reason": "Преобладающее сообщество — простое содержание конкретных полян при подготовке карты; это не генератор личностей/NPC.",
+            "product_boundary": "Создание/редактирование конкретных полян, путей и подписей.",
+            "current_operational_requirement": {
+              "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-002",
+              "normative_kind": "procedure_within_Woodland_setup",
+              "applicability": "Root default Woodland preparation; scope is clearings and their named paths, not all hexes/POIs or all games",
+              "layer": "L1",
+              "trigger_or_user_action": "Ведущий определяет преобладающее сообщество очередной поляны.",
+              "inputs_and_units": {
+                "d6": "целое1–6",
+                "existing_counts": "число полян с преобладанием каждого сообщества",
+                "source_parameters": {
+                  "die": "1d6",
+                  "dominant_community_bands": [
+                    {
+                      "range": [
+                        1,
+                        2
+                      ],
+                      "community": "rabbit"
+                    },
+                    {
+                      "range": [
+                        3,
+                        4
+                      ],
+                      "community": "mouse"
+                    },
+                    {
+                      "range": [
+                        5,
+                        6
+                      ],
+                      "community": "fox"
+                    }
+                  ],
+                  "maximum_per_dominant_community": 4,
+                  "birds_dominant": false,
+                  "non_dominant_species_still_present": true
+                }
+              },
+              "product_operation": "Выбрать сообщество по броску; если уже подготовлены четыре такие поляны, перебросить этот результат. Сохранять речь о большинстве населения, не о единственном виде жителей.",
+              "expected_output": "На каждой поляне одно преобладающее сообщество; одинаковое преобладание встречается не больше четырёх раз.",
+              "constraints_and_exceptions": [
+                "Равные четыре из каждого вида на завершённых12полянах — вывод из общего количества и лимитов, а не дополнительная таблица.",
+                "Политический контроль и присутствие фракций из вида большинства не выводятся.",
+                "Не утверждать новые сущности/панели/профили или фракционный слой этой ревизией; текущая поддержка не проверялась."
+              ],
+              "acceptance_cases": [
+                {
+                  "id": "ROOT-CORE-002-L1-AC01",
+                  "given": "Кроличьих полян ещё нет; заданd6=2.",
+                  "when": "Выбрать сообщество.",
+                  "expected": "Преобладают кролики; существование мышей/лис на поляне не отрицается."
+                },
+                {
+                  "id": "ROOT-CORE-002-L1-AC02",
+                  "given": "Есть4кроличьи поляны; последовательностьd6=1,5; лисьих меньше4.",
+                  "when": "Выбрать сообщество новой поляны.",
+                  "expected": "Первый результат переброшен; в новой поляне преобладают лисы, пятая кроличья не добавлена."
+                },
+                {
+                  "id": "ROOT-CORE-002-L1-AC03",
+                  "given": "Завершены12полян с тремя допустимыми сообществами и лимитом4.",
+                  "when": "Проверить итоговую подготовку.",
+                  "expected": "У каждого сообщества4поляны; это проверка следствия ограничений."
+                }
+              ],
+              "source_vs_product_interpretation": "Числа/условия — прочитанный текст core. Возможность генератора и придуманные примеры объясняют результат для ведущего, без технической схемы, подробного интерфейса или разрешения реализации.",
+              "canonical_rule_refs": [
+                "agent-work/rules/common-rules.json#content.roll_table_resolution",
+                "agent-work/rules/common-rules.json#content.place_description"
+              ],
+              "unresolved_parameters": [
+                "Подробная численность населения не задана."
+              ]
+            },
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No majority-community field or four-per-community policy in published map/setup model; a descriptive note is not an enforced cap.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Map preparation clause; no active travel resolution extracted here."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No combat/character engine required by this clause."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-003",
+      "title": "Развивать пути, учитывая существующий вход и предел12полян",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          225,
+          226
+        ],
+        "pdf_page": null,
+        "section": "Map of the Woodland",
+        "paraphrase": "Число путей выбирается по2d6; существующий путь входит в общее число. Связи соединяют где возможно. После12полян незавершённые линии можно убрать или оставить как отметки.",
+        "parameters": {
+          "path_count_by_2d6": [
+            {
+              "range": [
+                2,
+                2
+              ],
+              "count": 1
+            },
+            {
+              "range": [
+                3,
+                4
+              ],
+              "count": 2
+            },
+            {
+              "range": [
+                5,
+                9
+              ],
+              "count": 3
+            },
+            {
+              "range": [
+                10,
+                11
+              ],
+              "count": 4
+            },
+            {
+              "range": [
+                12,
+                12
+              ],
+              "count": 5
+            }
+          ],
+          "count_incoming_existing_path": true,
+          "stop_new_clearings_at": 12,
+          "unfinished_path_options": [
+            "erase",
+            "retain_as_unfinished_or_lost_route"
+          ],
+          "transcription": "text-only; last12/5row displaced in HTML but returned explicitly at8845–8846; visual PDF collation unknown"
+        },
+        "normative_kind": "procedure_within_Woodland_setup"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "content.roll_table_resolution",
+          "map.routes_and_barriers"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified",
+        "analogue_binding_ids": [
+          "KNAVE2-020-L1",
+          "KNAVE2-045-L1",
+          "DND5-2014-011-L1",
+          "DND5-2014-023-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-003-L1",
+          "layer": "L1",
+          "requirement": "Определить общее число путей; учесть уже подведённые пути и добавить только оставшиеся. По достижении12полян дать ведущему убрать незавершённые линии либо оставить их отметками, без новой поляны ради каждой линии.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "content.roll_table_resolution",
+            "map.routes_and_barriers"
+          ],
+          "criterion_ids": [
+            "S05-C01",
+            "S05-C02",
+            "S01-C04",
+            "S01-C05",
+            "S06-C04",
+            "S01-C02"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-003-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-003",
+            "normative_kind": "procedure_within_Woodland_setup",
+            "applicability": "Root default Woodland preparation; scope is clearings and their named paths, not all hexes/POIs or all games",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий подготавливает пути новой поляны и соединяет её с Лесом.",
+            "inputs_and_units": {
+              "dice": "дваd6, сумма2–12",
+              "existing_paths": "уже подходящие к поляне пути",
+              "clearings_count": "число подготовленных полян"
+            },
+            "product_operation": "Определить общее число путей; учесть уже подведённые пути и добавить только оставшиеся. По достижении12полян дать ведущему убрать незавершённые линии либо оставить их отметками, без новой поляны ради каждой линии.",
+            "expected_output": "У поляны планируется общее число путей по броску; существующий вход не посчитан дополнительно. Число полян не превышает12.",
+            "constraints_and_exceptions": [
+              "Путь здесь — доступная поддерживаемая дорога к соседней поляне; не всякая линия движения по гексам.",
+              "Связность предлагается поддерживать где возможно; численный алгоритм укладки не задан.",
+              "После удаления незавершённых линий итоговое число реально соединённых дорог может быть меньше выпавшего плана."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-003-L1-AC01",
+                "given": "К новой поляне уже подходит1путь; сумма2d6=7.",
+                "when": "Наметить остальные пути.",
+                "expected": "Общий план3; добавляются2линии, не3."
+              },
+              {
+                "id": "ROOT-CORE-003-L1-AC02",
+                "given": "К новой поляне подходит1путь; сумма2d6=2.",
+                "when": "Наметить остальные пути.",
+                "expected": "Общий план1; дополнительных линий0."
+              },
+              {
+                "id": "ROOT-CORE-003-L1-AC03",
+                "given": "На карте12полян и2незавершённые линии; ведущий выбирает оставить отметки.",
+                "when": "Завершить построение.",
+                "expected": "Полян остаётся12; линии отмечены незавершёнными, не выданы за доступные дороги к новым полянам."
+              },
+              {
+                "id": "ROOT-CORE-003-L1-AC04",
+                "given": "Тот же Лес, ведущий выбирает убрать незавершённые линии.",
+                "when": "Завершить подготовку.",
+                "expected": "Линии убраны; число и содержимое12полян сохранены."
+              }
+            ],
+            "source_vs_product_interpretation": "Числа/условия — прочитанный текст core. Возможность генератора и придуманные примеры объясняют результат для ведущего, без технической схемы, подробного интерфейса или разрешения реализации.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#content.roll_table_resolution",
+              "agent-work/rules/common-rules.json#map.routes_and_barriers"
+            ],
+            "unresolved_parameters": [
+              "Случаи, когда существующих путей уже больше выпавшего числа, отдельно не определены.",
+              "Физическая длина и время перехода этим разделом не заданы."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-006",
+            "HX-BL-018"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-003-L1",
+            "disposition": "keep_L1",
+            "reason": "Пути соединяют конкретные места карты; бюджет связей не означает движение партии.",
+            "product_boundary": "Создание/редактирование конкретных полян, путей и подписей.",
+            "current_operational_requirement": {
+              "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-003",
+              "normative_kind": "procedure_within_Woodland_setup",
+              "applicability": "Root default Woodland preparation; scope is clearings and their named paths, not all hexes/POIs or all games",
+              "layer": "L1",
+              "trigger_or_user_action": "Ведущий подготавливает пути новой поляны и соединяет её с Лесом.",
+              "inputs_and_units": {
+                "dice": "дваd6, сумма2–12",
+                "existing_paths": "уже подходящие к поляне пути",
+                "clearings_count": "число подготовленных полян",
+                "source_parameters": {
+                  "path_count_by_2d6": [
+                    {
+                      "range": [
+                        2,
+                        2
+                      ],
+                      "count": 1
+                    },
+                    {
+                      "range": [
+                        3,
+                        4
+                      ],
+                      "count": 2
+                    },
+                    {
+                      "range": [
+                        5,
+                        9
+                      ],
+                      "count": 3
+                    },
+                    {
+                      "range": [
+                        10,
+                        11
+                      ],
+                      "count": 4
+                    },
+                    {
+                      "range": [
+                        12,
+                        12
+                      ],
+                      "count": 5
+                    }
+                  ],
+                  "count_incoming_existing_path": true,
+                  "stop_new_clearings_at": 12,
+                  "unfinished_path_options": [
+                    "erase",
+                    "retain_as_unfinished_or_lost_route"
+                  ],
+                  "transcription": "text-only; last12/5row displaced in HTML but returned explicitly at8845–8846; visual PDF collation unknown"
+                }
+              },
+              "product_operation": "Определить общее число путей; учесть уже подведённые пути и добавить только оставшиеся. По достижении12полян дать ведущему убрать незавершённые линии либо оставить их отметками, без новой поляны ради каждой линии.",
+              "expected_output": "У поляны планируется общее число путей по броску; существующий вход не посчитан дополнительно. Число полян не превышает12.",
+              "constraints_and_exceptions": [
+                "Путь здесь — доступная поддерживаемая дорога к соседней поляне; не всякая линия движения по гексам.",
+                "Связность предлагается поддерживать где возможно; численный алгоритм укладки не задан.",
+                "После удаления незавершённых линий итоговое число реально соединённых дорог может быть меньше выпавшего плана.",
+                "Не утверждать новые сущности/панели/профили или фракционный слой этой ревизией; текущая поддержка не проверялась."
+              ],
+              "acceptance_cases": [
+                {
+                  "id": "ROOT-CORE-003-L1-AC01",
+                  "given": "К новой поляне уже подходит1путь; сумма2d6=7.",
+                  "when": "Наметить остальные пути.",
+                  "expected": "Общий план3; добавляются2линии, не3."
+                },
+                {
+                  "id": "ROOT-CORE-003-L1-AC02",
+                  "given": "К новой поляне подходит1путь; сумма2d6=2.",
+                  "when": "Наметить остальные пути.",
+                  "expected": "Общий план1; дополнительных линий0."
+                },
+                {
+                  "id": "ROOT-CORE-003-L1-AC03",
+                  "given": "На карте12полян и2незавершённые линии; ведущий выбирает оставить отметки.",
+                  "when": "Завершить построение.",
+                  "expected": "Полян остаётся12; линии отмечены незавершёнными, не выданы за доступные дороги к новым полянам."
+                },
+                {
+                  "id": "ROOT-CORE-003-L1-AC04",
+                  "given": "Тот же Лес, ведущий выбирает убрать незавершённые линии.",
+                  "when": "Завершить подготовку.",
+                  "expected": "Линии убраны; число и содержимое12полян сохранены."
+                }
+              ],
+              "source_vs_product_interpretation": "Числа/условия — прочитанный текст core. Возможность генератора и придуманные примеры объясняют результат для ведущего, без технической схемы, подробного интерфейса или разрешения реализации.",
+              "canonical_rule_refs": [
+                "agent-work/rules/common-rules.json#content.roll_table_resolution",
+                "agent-work/rules/common-rules.json#map.routes_and_barriers"
+              ],
+              "unresolved_parameters": [
+                "Случаи, когда существующих путей уже больше выпавшего числа, отдельно не определены.",
+                "Физическая длина и время перехода этим разделом не заданы."
+              ]
+            },
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "partial_geometric_roads",
+              "comment": "Manual roads use adjacent axial segments and protect a geometric network; no Root named-clearing path budget/incoming-count/unfinished-line procedure.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Map preparation clause; no active travel resolution extracted here."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No combat/character engine required by this clause."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-004",
+      "title": "Выбирать неповторяющееся имя поляны",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          225,
+          226,
+          227
+        ],
+        "pdf_page": null,
+        "section": "Map of the Woodland",
+        "paraphrase": "Имя берётся по двум упорядоченнымd6; использованное имя повторно не применяется. При совпадении кубы читаются в обратном порядке или перебрасываются.",
+        "parameters": {
+          "dice": "ordered2d6_not_sum",
+          "unique_clearing_names": true,
+          "duplicate_options": [
+            "reverse_dice_order",
+            "reroll"
+          ],
+          "full_name_table": "not republished; source table and worked examples referenced"
+        },
+        "normative_kind": "procedure_within_Woodland_setup"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "content.roll_table_resolution",
+          "content.place_description"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified",
+        "analogue_binding_ids": [
+          "KNAVE2-020-L1",
+          "KNAVE2-045-L1",
+          "DND5-2014-010-L1",
+          "DND5-2014-017-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-004-L1",
+          "layer": "L1",
+          "requirement": "Получить имя по выбранному порядку кубов; при повторе предложить обратное чтение или новый бросок, не принимая уже занятое имя.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "content.roll_table_resolution",
+            "content.place_description"
+          ],
+          "criterion_ids": [
+            "S05-C01",
+            "S05-C02"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-004-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-004",
+            "normative_kind": "procedure_within_Woodland_setup",
+            "applicability": "Root default Woodland preparation; scope is clearings and their named paths, not all hexes/POIs or all games",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий подбирает имя очередной поляне.",
+            "inputs_and_units": {
+              "dice": "дваd6 с порядком чтения",
+              "used_names": "имена уже подготовленных полян"
+            },
+            "product_operation": "Получить имя по выбранному порядку кубов; при повторе предложить обратное чтение или новый бросок, не принимая уже занятое имя.",
+            "expected_output": "У подготовленных полян разные имена; имена существующей карты не переписаны.",
+            "constraints_and_exceptions": [
+              "В отличие от числа путей кубики имени не складываются.",
+              "Полная литературная таблица здесь не копируется; известные клетки проверены по примеру книги."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-004-L1-AC01",
+                "given": "ИмяSundell уже занято; задана пара2,6; обратное имяOpensky Haven свободно.",
+                "when": "Ведущий выбирает обратное чтение.",
+                "expected": "ВыбраноOpensky Haven по6,2; занятоеSundell не повторено."
+              },
+              {
+                "id": "ROOT-CORE-004-L1-AC02",
+                "given": "Оба имени для исходного и обратного порядка уже заняты.",
+                "when": "Ведущий выбирает переброс и получает свободное имя.",
+                "expected": "Используется новый свободный результат; старые названия не изменены."
+              }
+            ],
+            "source_vs_product_interpretation": "Числа/условия — прочитанный текст core. Возможность генератора и придуманные примеры объясняют результат для ведущего, без технической схемы, подробного интерфейса или разрешения реализации.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#content.roll_table_resolution",
+              "agent-work/rules/common-rules.json#content.place_description"
+            ],
+            "unresolved_parameters": [
+              "Транслитерация/перевод и сравнение вариантов написания — вопрос дальнейшей работы."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-043"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-004-L1",
+            "disposition": "keep_L1",
+            "reason": "Имя конкретного места — существующий класс функций карты; уникальность/бросок относятся к профилю, не NPC.",
+            "product_boundary": "Создание/редактирование конкретных полян, путей и подписей.",
+            "current_operational_requirement": {
+              "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-004",
+              "normative_kind": "procedure_within_Woodland_setup",
+              "applicability": "Root default Woodland preparation; scope is clearings and their named paths, not all hexes/POIs or all games",
+              "layer": "L1",
+              "trigger_or_user_action": "Ведущий подбирает имя очередной поляне.",
+              "inputs_and_units": {
+                "dice": "дваd6 с порядком чтения",
+                "used_names": "имена уже подготовленных полян",
+                "source_parameters": {
+                  "dice": "ordered2d6_not_sum",
+                  "unique_clearing_names": true,
+                  "duplicate_options": [
+                    "reverse_dice_order",
+                    "reroll"
+                  ],
+                  "full_name_table": "not republished; source table and worked examples referenced"
+                }
+              },
+              "product_operation": "Получить имя по выбранному порядку кубов; при повторе предложить обратное чтение или новый бросок, не принимая уже занятое имя.",
+              "expected_output": "У подготовленных полян разные имена; имена существующей карты не переписаны.",
+              "constraints_and_exceptions": [
+                "В отличие от числа путей кубики имени не складываются.",
+                "Полная литературная таблица здесь не копируется; известные клетки проверены по примеру книги.",
+                "Не утверждать новые сущности/панели/профили или фракционный слой этой ревизией; текущая поддержка не проверялась."
+              ],
+              "acceptance_cases": [
+                {
+                  "id": "ROOT-CORE-004-L1-AC01",
+                  "given": "ИмяSundell уже занято; задана пара2,6; обратное имяOpensky Haven свободно.",
+                  "when": "Ведущий выбирает обратное чтение.",
+                  "expected": "ВыбраноOpensky Haven по6,2; занятоеSundell не повторено."
+                },
+                {
+                  "id": "ROOT-CORE-004-L1-AC02",
+                  "given": "Оба имени для исходного и обратного порядка уже заняты.",
+                  "when": "Ведущий выбирает переброс и получает свободное имя.",
+                  "expected": "Используется новый свободный результат; старые названия не изменены."
+                }
+              ],
+              "source_vs_product_interpretation": "Числа/условия — прочитанный текст core. Возможность генератора и придуманные примеры объясняют результат для ведущего, без технической схемы, подробного интерфейса или разрешения реализации.",
+              "canonical_rule_refs": [
+                "agent-work/rules/common-rules.json#content.roll_table_resolution",
+                "agent-work/rules/common-rules.json#content.place_description"
+              ],
+              "unresolved_parameters": [
+                "Транслитерация/перевод и сравнение вариантов написания — вопрос дальнейшей работы."
+              ]
+            },
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "partial_manual_name",
+              "comment": "POI names are editable and saved; no Root ordered-name catalog, reverse-pair collision policy or Woodland uniqueness enforcement.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Map preparation clause; no active travel resolution extracted here."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No combat/character engine required by this clause."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-005",
+      "title": "Применять расстановку выбранных фракций в порядке книги",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          224,
+          228
+        ],
+        "pdf_page": null,
+        "section": "Making the Woodland; Control of Clearings",
+        "locator": "HTML8782–8794,8933–8946",
+        "paraphrase": "Включены Denizens и две или три другие выбранные фракции. Базовую расстановку проходят Marquisate → Eyrie → Alliance, пропуская невыбранные фракции. Смена контроля между неденизенскими фракциями отмечает contested-поляну.",
+        "parameters": {
+          "always_selected": "Denizens",
+          "other_factions_count": [
+            2,
+            3
+          ],
+          "core_order": [
+            "Marquisate",
+            "Eyrie Dynasties",
+            "Woodland Alliance"
+          ],
+          "skip_unselected": true,
+          "contested_trigger": "control_changes_between_non_denizen_factions"
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_control",
+          "map.faction_presence",
+          "content.place_description"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-TO-005-L1",
+          "ROOT-TO-006-L1"
+        ],
+        "mapping_scope": "Applicability/order of existing faction control/presence profiles plus history notes; no inference of global per-clearing presence"
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-005-L1",
+          "layer": "L1",
+          "requirement": "Применять профили расстановки только включённых фракций, сохраняя обязательных Denizens и порядок базовых шагов. При передаче поляны от одной неденизенской фракции другой отмечать её как оспариваемую и оставлять заметку о переходе.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_control",
+            "map.faction_presence",
+            "content.place_description"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-005-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-005",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core First printing2021: L1 initial Woodland preparation; selected faction prerequisites only, expansion profiles separate",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий выбирает состав фракций и начинает начальную политическую расстановку на готовой карте.",
+            "inputs_and_units": {
+              "состав": "Denizens + две или три другие фракции; имена, не численность армий",
+              "контроль поляны до/после": "имена фракций либо отсутствие контроля",
+              "порядок": "шаги выбранных базовых фракций"
+            },
+            "product_operation": "Применять профили расстановки только включённых фракций, сохраняя обязательных Denizens и порядок базовых шагов. При передаче поляны от одной неденизенской фракции другой отмечать её как оспариваемую и оставлять заметку о переходе.",
+            "expected_output": "Выбранный состав не подменён; исключённые шаги пропущены; история передачи контроля и contested отличаются от текущего владельца.",
+            "constraints_and_exceptions": [
+              "Состав кампании не означает присутствия каждой выбранной фракции в каждой поляне; Denizens здесь не получают автоматический политический контроль.",
+              "Дополнительные фракции допустимы при использовании T&O; их расстановка — отдельные проверенные профили, а не предположение из core224.",
+              "Отклонение от стандартных двух/трёх других фракций показать как нестандартный выбор ведущего, не исправлять карту молча."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-005-L1-AC01",
+                "given": "Denizens, Marquisate и Alliance включены; Eyrie выключена.",
+                "when": "Пройти базовую расстановку.",
+                "expected": "Сначала Marquisate, затем Alliance; шаг Eyrie пропущен. Контроль каждой поляны для Denizens автоматически не назначен."
+              },
+              {
+                "id": "ROOT-CORE-005-L1-AC02",
+                "given": "Denizens и все три базовые фракции включены.",
+                "when": "Применить список базовых шагов.",
+                "expected": "Порядок Marquisate → Eyrie → Alliance; выбранные три другие фракции сохранены."
+              },
+              {
+                "id": "ROOT-CORE-005-L1-AC03",
+                "given": "Выбраны Denizens и только одна другая фракция.",
+                "when": "Сопоставить состав со стандартной процедурой.",
+                "expected": "Показано отклонение от нормы две/три; дополнительная фракция не добавлена без выбора ведущего."
+              },
+              {
+                "id": "ROOT-CORE-005-L1-AC04",
+                "given": "A переходит от Marquisate к Eyrie; B из отсутствия контроля получает Marquisate.",
+                "when": "Записать начальную историю переходов.",
+                "expected": "A отмечена contested, текущий контроль Eyrie; B не отмечена contested этим условием. Вид большинства населения не меняет вывод."
+              }
+            ],
+            "source_vs_product_interpretation": "Числа и условия пересказаны из указанного ограниченного корпуса. A/B/S/X и заданные броски — собственные примеры результата. Выбор, сохранение и повторное открытие — перевод на язык генератора, не утверждение о наличии функции и не техническая спецификация. Denizens/состав/порядок — условия применимости существующих профилей, не глобальная фракционная симуляция.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_control",
+              "agent-work/rules/common-rules.json#map.faction_presence",
+              "agent-work/rules/common-rules.json#content.place_description"
+            ],
+            "unresolved_parameters": [
+              "Порядок всех смешанных комбинаций core/дополнения требует применимого профиля дополнения; здесь только порядок трёх core-фракций.",
+              "Точные шаги Eyrie и Alliance в этом запуске не извлечены."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-005-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map preparation only; faction turn not extracted."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No combat or general simulation extracted."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-006",
+      "title": "Выбрать крайнюю поляну крепости Marquisate",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          228,
+          229
+        ],
+        "pdf_page": null,
+        "section": "First: The Marquisate; Woodland Corner",
+        "locator": "HTML8947–8965,8969–8970,8974–8979,8996–8998",
+        "paraphrase": "При включённой Marquisate ведущий выбирает дальний край карты для stronghold или бросает d6: NW/NE/SW/SE для1/2/3/4,5–6переброс. Отмечает крепость и контроль Marquisate над поляной.",
+        "parameters": {
+          "corner_d6": {
+            "1": "NW",
+            "2": "NE",
+            "3": "SW",
+            "4": "SE",
+            "5": "reroll",
+            "6": "reroll"
+          },
+          "manual_corner_allowed": true,
+          "starting_control": "Marquisate",
+          "landmark": "Marquisate stronghold"
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_control",
+          "content.place_description",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-TO-007-L1",
+          "ROOT-TO-011-L1",
+          "ROOT-TO-006-L1"
+        ],
+        "mapping_scope": "Existing preparation action; source-specific parameters remain separate"
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-006-L1",
+          "layer": "L1",
+          "requirement": "Выбрать существующую крайнюю поляну в указанном углу, отметить в ней крепость Marquisate и назначить Marquisate контроль. Для случайного угла перебрасывать5–6; не создавать новую поляну.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_control",
+            "content.place_description",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-006-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-006",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core First printing2021: L1 initial Woodland preparation; selected faction prerequisites only, expansion profiles separate",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий начинает выбранный шаг Marquisate и выбирает крепость вручную либо случайным углом.",
+            "inputs_and_units": {
+              "карта": "имеющиеся поляны и их положения",
+              "угол": "край карты NW/NE/SW/SE либо осмысленный выбор ведущего",
+              "случайный выбор": "один d6, грани1–6"
+            },
+            "product_operation": "Выбрать существующую крайнюю поляну в указанном углу, отметить в ней крепость Marquisate и назначить Marquisate контроль. Для случайного угла перебрасывать5–6; не создавать новую поляну.",
+            "expected_output": "У выбранной поляны есть крепость и контроль Marquisate; результат угла и решение ведущего понятны. Это опорная точка следующей таблицы расстояний.",
+            "constraints_and_exceptions": [
+              "Если Marquisate выключена, её шаг целиком пропускается.",
+              "Текст допускает ручной выбор края; точный математический способ найти край по координатам не задан.",
+              "Контроль de facto может сосуществовать с номинальным гражданским правительством; оно не подменяет контролирующую фракцию.",
+              "Не распространять защиту крепости/механики других фракций за пределы этого шага."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-006-L1-AC01",
+                "given": "Для четырёх независимых случайных выборов заданы d6=1,2,3,4; ведущий указал соответствующие крайние поляны A/B/C/D.",
+                "when": "Назначить крепость по каждому выбору.",
+                "expected": "Получены NW/NE/SW/SE и соответственно A/B/C/D; в каждом примере у выбранной поляны крепость и контроль Marquisate."
+              },
+              {
+                "id": "ROOT-CORE-006-L1-AC02",
+                "given": "Последовательность d6=5,6,3; крайней юго-западной выбрана A.",
+                "when": "Определить случайный угол.",
+                "expected": "5 и6 переброшены; итог SW, крепость и контроль у A. Дополнительные поляны не созданы."
+              },
+              {
+                "id": "ROOT-CORE-006-L1-AC03",
+                "given": "Marquisate включена; ведущий вручную выбрал крайнюю NE-поляну B с номинальным гражданским правительством.",
+                "when": "Подготовить крепость без броска.",
+                "expected": "У B крепость и фактический контроль Marquisate; гражданское описание не выдаётся за отсутствие её контроля."
+              },
+              {
+                "id": "ROOT-CORE-006-L1-AC04",
+                "given": "Marquisate исключена; готовая карта сохранена.",
+                "when": "Пройти список начальных фракций.",
+                "expected": "Крепость Marquisate и её новые назначения контроля не создаются."
+              }
+            ],
+            "source_vs_product_interpretation": "Числа и условия пересказаны из указанного ограниченного корпуса. A/B/S/X и заданные броски — собственные примеры результата. Выбор, сохранение и повторное открытие — перевод на язык генератора, не утверждение о наличии функции и не техническая спецификация. Denizens/состав/порядок — условия применимости существующих профилей, не глобальная фракционная симуляция.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_control",
+              "agent-work/rules/common-rules.json#content.place_description",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "Несколько одинаково крайних кандидатов — выбор ведущего; автоматическое правило ничьей не задано.",
+              "Численность гарнизона и механика осады не определены этим L1-срезом."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-006-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map preparation only; faction turn not extracted."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No combat or general simulation extracted."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-007",
+      "title": "Назначить исходный контроль Marquisate по числу путей",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          228,
+          229
+        ],
+        "pdf_page": null,
+        "section": "Marquisate Control",
+        "locator": "HTML8966–8973,8983–8998",
+        "paraphrase": "Начиная с соседних крепости полян, проверяют остальные поляны таблицей2d6: на1пути контроль5+, на2 —7+, на3 —10+, на4 —12, на5 контроля нет. Расстояние считается пересечёнными путями, не гексами.",
+        "parameters": {
+          "unit": "paths_crossed_from_stronghold_not_hexes",
+          "roll": "sum_of_2d6",
+          "control_minimum_by_paths": {
+            "1": 5,
+            "2": 7,
+            "3": 10,
+            "4": 12
+          },
+          "five_paths_control": false,
+          "over_five_paths": "unknown_not_extrapolated",
+          "stronghold": "already_controlled_no_threshold_roll"
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_control",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-TO-011-L1",
+          "ROOT-TO-006-L1"
+        ],
+        "mapping_scope": "Existing preparation action; source-specific parameters remain separate"
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-007-L1",
+          "layer": "L1",
+          "requirement": "Для каждой рассматриваемой поляны сопоставить заданное расстояние и сумму2d6 с порогом, отметить контроль Marquisate при успехе. На пяти путях не назначать её контроль по этой таблице. Сохранить крепость под её исходным контролем.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_control",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-007-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-007",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core First printing2021: L1 initial Woodland preparation; selected faction prerequisites only, expansion profiles separate",
+            "layer": "L1",
+            "trigger_or_user_action": "После выбора крепости ведущий проходит остальные поляны, начиная с непосредственно связанных с крепостью, и задаёт броски начального контроля.",
+            "inputs_and_units": {
+              "расстояние": "известное число пересекаемых путей от крепости до поляны:1/2/3/4/5",
+              "бросок": "сумма двух d6,2–12",
+              "опора": "уже выбранная крепость и включённая Marquisate"
+            },
+            "product_operation": "Для каждой рассматриваемой поляны сопоставить заданное расстояние и сумму2d6 с порогом, отметить контроль Marquisate при успехе. На пяти путях не назначать её контроль по этой таблице. Сохранить крепость под её исходным контролем.",
+            "expected_output": "Начальная карта контроля соответствует каждому известному расстоянию и броску; неуспех не назначает Eyrie, Alliance или Denizens и не означает отсутствие любых фракций.",
+            "constraints_and_exceptions": [
+              "Это начальная подготовка, а не захват во время игры, передвижение, симуляция войны или численность сил.",
+              "Крепость уже получает контроль отдельным шагом; таблица остальных полян не снимает его.",
+              "Пути — связи между полянами, не клетки, мили, часы или геометрическая длина.",
+              "На5путях контроль не выдается даже при2d6=12. Дальше5не экстраполировать без источника/решения.",
+              "Сумма — обычные2d6; новые модификаторы не добавлены."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-007-L1-AC01",
+                "given": "Поляны A/B на расстоянии1пути; суммы2d6 соответственно4/5.",
+                "when": "Разрешить начальный контроль.",
+                "expected": "A не получает контроль Marquisate; B получает."
+              },
+              {
+                "id": "ROOT-CORE-007-L1-AC02",
+                "given": "A/B на2путях; суммы6/7.",
+                "when": "Разрешить начальный контроль.",
+                "expected": "A не получает контроль Marquisate; B получает."
+              },
+              {
+                "id": "ROOT-CORE-007-L1-AC03",
+                "given": "A/B на3путях; суммы9/10.",
+                "when": "Разрешить начальный контроль.",
+                "expected": "A не получает контроль Marquisate; B получает."
+              },
+              {
+                "id": "ROOT-CORE-007-L1-AC04",
+                "given": "A/B на4путях; суммы11/12.",
+                "when": "Разрешить начальный контроль.",
+                "expected": "A не получает контроль Marquisate; B получает."
+              },
+              {
+                "id": "ROOT-CORE-007-L1-AC05",
+                "given": "A/B на5путях; переданы суммы2/12.",
+                "when": "Применить строку5путей.",
+                "expected": "Обе не получают контроль Marquisate по таблице; другие фракции автоматически не назначены."
+              },
+              {
+                "id": "ROOT-CORE-007-L1-AC06",
+                "given": "Крепость S уже под контролем; поляна X имеет расстояние6, для неё передано12.",
+                "when": "Продолжить подготовку.",
+                "expected": "Контроль S сохранён; для X отмечено неизвестное правило, успех из12 не выведен."
+              },
+              {
+                "id": "ROOT-CORE-007-L1-AC07",
+                "given": "A на2путях с суммой7 получила контроль; B на3путях с9 не получила; крепость S известна.",
+                "when": "Сохранить и снова открыть подготовленную карту.",
+                "expected": "Контроль Marquisate у S/A сохранён, у B не появился; броски без действия ведущего не повторены."
+              }
+            ],
+            "source_vs_product_interpretation": "Числа и условия пересказаны из указанного ограниченного корпуса. A/B/S/X и заданные броски — собственные примеры результата. Выбор, сохранение и повторное открытие — перевод на язык генератора, не утверждение о наличии функции и не техническая спецификация. Denizens/состав/порядок — условия применимости существующих профилей, не глобальная фракционная симуляция.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_control",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "При нескольких маршрутах формулировка не задаёт здесь явно правило выбора маршрута; не предписывать алгоритм кратчайшего пути.",
+              "Строки для6+путей и недостижимой поляны в прочитанной таблице нет.",
+              "Порядок разрешения равных расстояний не задан; не вводить автоматическое правило."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-007-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map preparation only; faction turn not extracted."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No combat or general simulation extracted."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-008",
+      "title": "Разместить исходный Roost и контроль Eyrie",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          230,
+          231
+        ],
+        "pdf_page": null,
+        "section": "Second: The Eyrie Dynasties / Eyrie Control",
+        "locator": "HTML9002–9007,9040–9048",
+        "paraphrase": "При выбранной Eyrie исходный Roost размещают в крайней поляне, противоположной крепости Marquisate, если Marquisate включена. Без Marquisate край выбирает ведущий либо d6 с перебросом5–6. Исходная поляна получает Roost, присутствие и контроль Eyrie; Roost означает укреплённую позицию и местное правительство.",
+        "parameters": {
+          "marquisate_present": "opposite_corner_of_stronghold",
+          "without_marquisate": "GM_choice_or_corner_d6",
+          "corner_d6": {
+            "1": "NW",
+            "2": "NE",
+            "3": "SW",
+            "4": "SE",
+            "5": "reroll",
+            "6": "reroll"
+          },
+          "initial_roosts": 1,
+          "initial_controlled_clearings": 1
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_control",
+          "map.faction_presence",
+          "content.place_description",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-CORE-006-L1",
+          "ROOT-TO-007-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-008-L1",
+          "layer": "L1",
+          "requirement": "Выбрать исходную крайнюю поляну, соблюдая противоположный угол при Marquisate; отметить Roost, присутствие Eyrie и её контроль. При допустимом случайном выборе перебрасывать5–6.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_control",
+            "map.faction_presence",
+            "content.place_description",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-008-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-008",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core2021 selected Eyrie initial Woodland setup; L1 only; other faction profiles separate",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий начинает шаг Eyrie после применимого шага Marquisate.",
+            "inputs_and_units": {
+              "фракции": "включена ли Eyrie и Marquisate",
+              "карта": "имеющиеся крайние поляны и выбранная крепость Marquisate",
+              "случайный угол": "d6,1–6, только при допустимом случайном выборе"
+            },
+            "product_operation": "Выбрать исходную крайнюю поляну, соблюдая противоположный угол при Marquisate; отметить Roost, присутствие Eyrie и её контроль. При допустимом случайном выборе перебрасывать5–6.",
+            "expected_output": "Одна исходная опора Eyrie отмечена на существующей карте; Roost и контроль различимы.",
+            "constraints_and_exceptions": [
+              "Если Eyrie не включена, шаг пропускается.",
+              "Случайный выбор не отменяет обязательный противоположный угол при Marquisate.",
+              "Точный геометрический алгоритм противоположного угла не задан; пример книги использует ближайшее подобие противоположного края.",
+              "Не выводить численность войск из присутствия или Roost."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-008-L1-AC01",
+                "given": "Marquisate включена, крепостьSW; ведущий определил противоположную крайнююNE-полянуA.",
+                "when": "Подготовить начальный Roost.",
+                "expected": "У A один Roost, присутствие и контроль Eyrie; случайный угол не подменяетNE."
+              },
+              {
+                "id": "ROOT-CORE-008-L1-AC02",
+                "given": "Marquisate выключена; четыре независимых выбораd6=1/2/3/4; соответствующие крайние поляны заданы.",
+                "when": "Выбрать исходный Roost.",
+                "expected": "В каждом выборе соответственноNW/NE/SW/SE; выбранная поляна получает Roost и контроль."
+              },
+              {
+                "id": "ROOT-CORE-008-L1-AC03",
+                "given": "Marquisate выключена; последовательностьd6=5,6,2;NE-полянаB выбрана ведущим.",
+                "when": "Выбрать случайный угол.",
+                "expected": "5/6 переброшены; исходный Roost, присутствие и контроль уB."
+              },
+              {
+                "id": "ROOT-CORE-008-L1-AC04",
+                "given": "Eyrie выключена, карта уже подготовлена.",
+                "when": "Перейти к следующим выбранным фракциям.",
+                "expected": "Roost и новые назначения Eyrie не создаются; карта не перегенерирована."
+              }
+            ],
+            "source_vs_product_interpretation": "Параметры пересказаны из Core230–231. A/B/C/D/S и заданные броски — собственные проверяемые примеры. Сохранение/повторное открытие и представление истории — перевод на язык генератора; без технической спецификации/API/архитектуры. Чтение книги не подтверждает реализацию.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_control",
+              "agent-work/rules/common-rules.json#map.faction_presence",
+              "agent-work/rules/common-rules.json#content.place_description",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "Выбор при нескольких одинаково подходящих крайних полянах остаётся решением ведущего."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-008-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map setup only; no faction turn."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No general combat/simulation."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-009",
+      "title": "Разрешать контроль Eyrie и появление Roost по путям",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          230,
+          231
+        ],
+        "pdf_page": null,
+        "section": "Second: The Eyrie Dynasties / Eyrie Control",
+        "locator": "HTML9008–9014,9024–9037",
+        "paraphrase": "Для очередной поляны используется2d6 и число путей от имеющегося Roost:1путь — контроль6–8, контроль с Roost9+;2пути — контроль9–10, с Roost11+;3пути — контроль11, с Roost12; ниже порогов и на4+путях контроля Eyrie нет. Проверки начинают с соседей исходного Roost.",
+        "parameters": {
+          "distance_unit": "paths_crossed_from_existing_Roost_not_hexes",
+          "roll": "sum_2d6",
+          "outcomes": {
+            "1": {
+              "no_control": "2–5",
+              "control_only": "6–8",
+              "control_and_roost": "9–12"
+            },
+            "2": {
+              "no_control": "2–8",
+              "control_only": "9–10",
+              "control_and_roost": "11–12"
+            },
+            "3": {
+              "no_control": "2–10",
+              "control_only": "11",
+              "control_and_roost": "12"
+            },
+            "4+": "no_Eyrie_control"
+          },
+          "caps_ref": "ROOT-CORE-010"
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_control",
+          "content.place_description",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-CORE-007-L1",
+          "ROOT-TO-011-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-009-L1",
+          "layer": "L1",
+          "requirement": "По расстоянию и сумме2d6 назначать один из трёх исходов: нет нового контроля Eyrie; контроль без нового Roost; контроль с новым Roost. Применять ограничения и исключения ROOT-CORE-010.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_control",
+            "content.place_description",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-009-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-009",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core2021 selected Eyrie initial Woodland setup; L1 only; other faction profiles separate",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий последовательно рассматривает допустимые поляны начальной расстановки Eyrie.",
+            "inputs_and_units": {
+              "удалённость": "известное число пересечённых путей от применимого имеющегося Roost",
+              "бросок": "сумма двухd6,2–12",
+              "исходные сведения": "текущий контроль и число имеющихся Roost/контролируемых полян"
+            },
+            "product_operation": "По расстоянию и сумме2d6 назначать один из трёх исходов: нет нового контроля Eyrie; контроль без нового Roost; контроль с новым Roost. Применять ограничения и исключения ROOT-CORE-010.",
+            "expected_output": "У очередной поляны известен исход Eyrie; наличие Roost не отождествлено с любым контролем.",
+            "constraints_and_exceptions": [
+              "При неуспехе существующий контроль другой фракции не снимается.",
+              "4+ включает4и6путей; это явное отличие от неясной строки Marquisate5путей.",
+              "Исходный Roost и крепость Marquisate не проверять этой таблицей как обычные кандидаты.",
+              "Из неуспеха не выводить отсутствие любого фракционного присутствия.",
+              "Это подготовка карты, не ход войны или путешествия."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-009-L1-AC01",
+                "given": "Независимые поляны на1пути; суммы5/6/8/9; лимиты не достигнуты.",
+                "when": "Разрешить каждую.",
+                "expected": "Соответственно: нет контроля Eyrie; контроль без нового Roost; контроль без нового Roost; контроль с новым Roost."
+              },
+              {
+                "id": "ROOT-CORE-009-L1-AC02",
+                "given": "Независимые поляны на2путях; суммы8/9/10/11; лимиты свободны.",
+                "when": "Разрешить каждую.",
+                "expected": "Соответственно: нет контроля Eyrie; контроль без Roost; контроль без Roost; контроль с Roost."
+              },
+              {
+                "id": "ROOT-CORE-009-L1-AC03",
+                "given": "Независимые поляны на3путях; суммы10/11/12; лимиты свободны.",
+                "when": "Разрешить каждую.",
+                "expected": "Соответственно: нет контроля Eyrie; контроль без Roost; контроль с Roost."
+              },
+              {
+                "id": "ROOT-CORE-009-L1-AC04",
+                "given": "A на4путях, B на6; обе суммы12.",
+                "when": "Применить строку4+.",
+                "expected": "Ни A, ни B не получают контроль Eyrie или новый Roost по таблице."
+              },
+              {
+                "id": "ROOT-CORE-009-L1-AC05",
+                "given": "A контролирует Marquisate, это не крепость;1путь от Roost, сумма5.",
+                "when": "Разрешить проверку Eyrie.",
+                "expected": "Marquisate сохраняет контроль A; Eyrie не получает контроль и Roost."
+              }
+            ],
+            "source_vs_product_interpretation": "Параметры пересказаны из Core230–231. A/B/C/D/S и заданные броски — собственные проверяемые примеры. Сохранение/повторное открытие и представление истории — перевод на язык генератора; без технической спецификации/API/архитектуры. Чтение книги не подтверждает реализацию.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_control",
+              "agent-work/rules/common-rules.json#content.place_description",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "Явный способ выбрать маршрут/опору при нескольких путях и Roost в тексте здесь не формализован; принимать известную применимую удалённость, не навязывать алгоритм.",
+              "Недостижимые поляны этим фрагментом не определены."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-009-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map setup only; no faction turn."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No general combat/simulation."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-010",
+      "title": "Соблюдать пределы и историю последовательной расстановки Eyrie",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          230,
+          231
+        ],
+        "pdf_page": null,
+        "section": "Second: The Eyrie Dynasties / Eyrie Control",
+        "locator": "HTML9012–9022",
+        "paraphrase": "После появления нового Roost ранее разрешённые результаты не меняются. Максимум4Roost; дальнейшее размещение Roost игнорируется. На6контролируемых полянах, считая исходный Roost, броски прекращают. Крепость Marquisate исключена; прочие её поляны могут перейти Eyrie.",
+        "parameters": {
+          "maximum_roosts": 4,
+          "maximum_controlled_clearings": 6,
+          "initial_roost_counts_toward_limits": true,
+          "ignore_excess_roost_only": true,
+          "stop_rolls_at_control_cap": true,
+          "skip_marquisate_stronghold": true,
+          "recompute_prior_results": false
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_control",
+          "content.place_description",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-CORE-005-L1",
+          "ROOT-TO-006-L1",
+          "ROOT-TO-011-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-010-L1",
+          "layer": "L1",
+          "requirement": "Учитывать исходный Roost в лимитах; не размещать пятый Roost, сохраняя применимый контроль успешной проверки. Прекратить новые броски после шестой контролируемой поляны. Пропускать крепость Marquisate; при захвате обычной её поляны заменить контроль на Eyrie и связать с историей contested. Новые Roost использовать для дальнейших проверок без пересчёта прошлых.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_control",
+            "content.place_description",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-010-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-010",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core2021 selected Eyrie initial Woodland setup; L1 only; other faction profiles separate",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий продолжает шаг Eyrie после каждого исхода таблицы.",
+            "inputs_and_units": {
+              "текущие итоги": "число Roost и контролируемых полян, включая исходную",
+              "поляна": "является ли крепостью Marquisate; текущая контролирующая фракция",
+              "история": "ранее разрешённые исходы и последовательность ведущего"
+            },
+            "product_operation": "Учитывать исходный Roost в лимитах; не размещать пятый Roost, сохраняя применимый контроль успешной проверки. Прекратить новые броски после шестой контролируемой поляны. Пропускать крепость Marquisate; при захвате обычной её поляны заменить контроль на Eyrie и связать с историей contested. Новые Roost использовать для дальнейших проверок без пересчёта прошлых.",
+            "expected_output": "Не больше4Roost/6контролируемых полян; крепость Marquisate сохранена; ранние исходы не переписаны; переходы контроля понятны.",
+            "constraints_and_exceptions": [
+              "Предел4 относится к Roost, а не ко всем контролируемым полянам.",
+              "Счётчик6 включает исходный Roost; это не ещё6полян сверх него.",
+              "Прекращение касается новых бросков Eyrie, не завершения всей подготовки других фракций.",
+              "Contested-отметка опирается на ранее извлечённое общее условие ROOT-CORE-005.",
+              "Сохранение и повторное открытие — продуктовая интерпретация, не утверждение о функции приложения в книге."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-010-L1-AC01",
+                "given": "Есть3Roost и3контролируемые поляны; новаяA на1пути, сумма9.",
+                "when": "Разрешить A.",
+                "expected": "У A контроль и четвёртый Roost; всего4Roost и4контролируемые поляны."
+              },
+              {
+                "id": "ROOT-CORE-010-L1-AC02",
+                "given": "Есть4Roost и4контролируемые поляны; новаяB на1пути, сумма9.",
+                "when": "Разрешить B.",
+                "expected": "B получает контроль, но пятый Roost не размещается; всего4Roost и5контролируемых полян."
+              },
+              {
+                "id": "ROOT-CORE-010-L1-AC03",
+                "given": "Всего5контролируемых полян с учётом исходного Roost; C на1пути с6, Dещёнепроверена.",
+                "when": "Разрешить C и продолжить.",
+                "expected": "C становится шестой; бросок для D не выполняется. Последующие фракционные шаги не объявлены завершёнными."
+              },
+              {
+                "id": "ROOT-CORE-010-L1-AC04",
+                "given": "S — крепость Marquisate; передан бросок12.",
+                "when": "Пройти список кандидатов Eyrie.",
+                "expected": "S пропущена без проверки; контроль Marquisate и крепость сохранены."
+              },
+              {
+                "id": "ROOT-CORE-010-L1-AC05",
+                "given": "A — обычная поляна Marquisate на1пути, сумма6, лимиты свободны.",
+                "when": "Разрешить переход.",
+                "expected": "Текущий контроль A — Eyrie, новый Roost не размещён; переход от Marquisate отмечен в истории и A contested."
+              },
+              {
+                "id": "ROOT-CORE-010-L1-AC06",
+                "given": "A ранее не получила контроль на3путях с10; затем вB появился новый Roost; для ещё не провереннойC ведущий определил1путь отB и сумму6.",
+                "when": "Продолжить последовательность.",
+                "expected": "Результат A остаётся прежним; C получает контроль без нового Roost по1пути. Прошлый бросок A не переинтерпретирован."
+              },
+              {
+                "id": "ROOT-CORE-010-L1-AC07",
+                "given": "Сохранена карта с4Roost и6контролируемыми полянами Eyrie, крепостью Marquisate и историей переходаA.",
+                "when": "Сохранить и повторно открыть карту.",
+                "expected": "Количество, крепость, текущий контроль и история A сохранены; броски автоматически не повторены."
+              }
+            ],
+            "source_vs_product_interpretation": "Параметры пересказаны из Core230–231. A/B/C/D/S и заданные броски — собственные проверяемые примеры. Сохранение/повторное открытие и представление истории — перевод на язык генератора; без технической спецификации/API/архитектуры. Чтение книги не подтверждает реализацию.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_control",
+              "agent-work/rules/common-rules.json#content.place_description",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "Порядок полян при одинаковой удалённости не задан; результат зависит от выбранной последовательности, её не придумывать как норму книги.",
+              "Повторный запуск всей расстановки после ручного изменения карты требует решения аналитика/ведущего."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-010-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map setup only; no faction turn."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No general combat/simulation."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-011",
+      "title": "Подготовить симпатию Alliance отдельно от контроля",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          232,
+          233
+        ],
+        "pdf_page": null,
+        "section": "Third: The Woodland Alliance / Sympathy and Uprising",
+        "locator": "HTML9053–9075,9113–9114",
+        "paraphrase": "Для каждой поляны бросают2d6 на симпатию Alliance: uncontrolled9+, controlled11+, contested8+. Симпатия означает подпольные ячейки/потенциальную поддержку, не открытый контроль или базу; contested связано с прежней передачей между неденизенскими фракциями.",
+        "parameters": {
+          "roll": "sum_2d6",
+          "sympathy_minimum": {
+            "uncontrolled": 9,
+            "controlled": 11,
+            "contested": 8
+          },
+          "sympathy_implies_base": false,
+          "sympathy_implies_control": false
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_presence",
+          "content.place_description",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-TO-006-L1",
+          "ROOT-CORE-005-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-011-L1",
+          "layer": "L1",
+          "requirement": "По категории и броску отметить симпатию Alliance либо её отсутствие для каждой поляны; сохранить текущий контроль отдельно и подготовить список полян с симпатией для восстаний.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_presence",
+            "content.place_description",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-011-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-011",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core2021 initial Woodland preparation; Alliance only if selected, Denizens concluding step; not ongoing campaign simulation",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий начинает выбранный шаг Alliance после предыдущих базовых фракций.",
+            "inputs_and_units": {
+              "поляны": "все поляны подготовленной карты",
+              "состояние строки": "известная применимая категория uncontrolled/controlled/contested",
+              "броски": "сумма2d6 на каждую поляну,2–12"
+            },
+            "product_operation": "По категории и броску отметить симпатию Alliance либо её отсутствие для каждой поляны; сохранить текущий контроль отдельно и подготовить список полян с симпатией для восстаний.",
+            "expected_output": "Известно, где есть подпольная симпатия, без автоматического создания базы или смены контроля.",
+            "constraints_and_exceptions": [
+              "Если Alliance не выбрана, её шаг пропускается.",
+              "Contested нельзя выводить только из наличия текущего контролёра: нужна история перехода между неденизенскими фракциями.",
+              "Симпатия — отдельный игровой профиль присутствия/описания, не доказанная эквивалентность любому присутствию фракции.",
+              "В этом тексте не задано исключение крепости/Roost из проверки симпатии; исключения финального Denizens не переносить сюда."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-011-L1-AC01",
+                "given": "Две независимые uncontrolled-поляны, суммы8/9.",
+                "when": "Определить симпатию.",
+                "expected": "У первой симпатии нет, у второй есть; база и контроль Alliance не созданы."
+              },
+              {
+                "id": "ROOT-CORE-011-L1-AC02",
+                "given": "Две controlled-поляны Marquisate, суммы10/11.",
+                "when": "Определить симпатию.",
+                "expected": "Симпатия соответственно нет/есть; контроль Marquisate обеих сохранён."
+              },
+              {
+                "id": "ROOT-CORE-011-L1-AC03",
+                "given": "Две поляны заданы ведущим как contested по истории Marquisate→Eyrie; суммы7/8.",
+                "when": "Применить contested-строку.",
+                "expected": "Симпатия нет/есть; история и текущий контроль Eyrie сохранены."
+              },
+              {
+                "id": "ROOT-CORE-011-L1-AC04",
+                "given": "Alliance выключена, готовая карта содержит контроль других фракций.",
+                "when": "Пройти выбранные шаги.",
+                "expected": "Новые броски симпатии Alliance и её базы не создаются."
+              }
+            ],
+            "source_vs_product_interpretation": "Параметры и последовательность пересказаны из выбранного корпуса. A/B/C/D/S/R/U и заданные броски — собственные примеры результата; сохранение/повторное открытие — перевод на язык генератора, не функция из книги. Техническая спецификация/API/архитектура не создаётся; runtime unknown.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_presence",
+              "agent-work/rules/common-rules.json#content.place_description",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "При пересечении исторической contested-отметки с последующей uncontrolled-категорией приоритет строк здесь не формализован; категорию явно определяет ведущий."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-011-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map setup, not campaign faction turn."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No general character/combat engine extracted."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-012",
+      "title": "Разрешить первое восстание Alliance и разместить базу",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          232,
+          233
+        ],
+        "pdf_page": null,
+        "section": "Third: The Woodland Alliance / Sympathy and Uprising",
+        "locator": "HTML9053–9056,9077–9119",
+        "paraphrase": "После симпатии проверяют восстания только в сочувствующих полянах:2d6=1–9без восстания;10–11снимает прежний контроль и размещает базу Alliance;12 дополнительно даёт симпатию во всех connected-полянах. База означает открытый контроль Alliance. После первого восстания дальнейшие броски прекращают.",
+        "parameters": {
+          "roll": "sum_2d6",
+          "uprising_minimum": 10,
+          "base_on": [
+            10,
+            11,
+            12
+          ],
+          "spread_sympathy_on": 12,
+          "stop_after_first_uprising": true,
+          "eligible": "clearings_with_sympathy",
+          "prior_control": "removed_on_success",
+          "new_control": "Woodland Alliance"
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_control",
+          "map.faction_presence",
+          "content.place_description",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-CORE-005-L1",
+          "ROOT-TO-006-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-012-L1",
+          "layer": "L1",
+          "requirement": "Выполнять проверки только в сочувствующих полянах до первого результата10+ или исчерпания кандидатов. При успехе снять прежний контроль, разместить базу и контроль Alliance; при12 добавить симпатию в заданный применимый набор связанных полян. Сохранить полученную карту без последующих бросков восстаний в этой процедуре.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_control",
+            "map.faction_presence",
+            "content.place_description",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-012-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-012",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core2021 initial Woodland preparation; Alliance only if selected, Denizens concluding step; not ongoing campaign simulation",
+            "layer": "L1",
+            "trigger_or_user_action": "После определения симпатии ведущий выбирает порядок полян с симпатией и выполняет проверки восстания.",
+            "inputs_and_units": {
+              "кандидаты": "поляны с симпатией и выбранный порядок",
+              "бросок": "сумма2d6; физически достижимые2–12",
+              "текущий контроль": "фракция либо uncontrolled",
+              "связанные поляны": "известный ведущему набор connected для результата12"
+            },
+            "product_operation": "Выполнять проверки только в сочувствующих полянах до первого результата10+ или исчерпания кандидатов. При успехе снять прежний контроль, разместить базу и контроль Alliance; при12 добавить симпатию в заданный применимый набор связанных полян. Сохранить полученную карту без последующих бросков восстаний в этой процедуре.",
+            "expected_output": "Не более одного начального восстания/базы этим шагом; симпатия в других полянах не превращается автоматически в их контроль.",
+            "constraints_and_exceptions": [
+              "Табличный диапазон1–9 не разрешает ввод1 как физически возможной суммы2d6.",
+              "Отсутствие восстания сохраняет прежний контроль.",
+              "Не переносить защиту крепости/Roost из финального Denizens в Alliance без источника.",
+              "База и контроль следуют смысловому абзацу источника, а не только короткой табличной строке.",
+              "Связь с contested-историей при передаче от другой неденизенской фракции — ранее извлечённый ROOT-CORE-005."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-012-L1-AC01",
+                "given": "Симпатия есть только уA/B; задан порядокA,B; дляA сумма9, дляB10; Cбезсимпатии.",
+                "when": "Пройти восстания.",
+                "expected": "A сохраняет прежний контроль без базы; B получает базу/контроль Alliance, прежний контроль снят; Cне проверяется; дальнейшие броски прекращены."
+              },
+              {
+                "id": "ROOT-CORE-012-L1-AC02",
+                "given": "Aссимпатией, сумма11, до проверки контрольEyrie.",
+                "when": "Разрешить восстание.",
+                "expected": "База и контроль Alliance уA, контроль Eyrie снят; дополнительных симпатий строка11не даёт."
+              },
+              {
+                "id": "ROOT-CORE-012-L1-AC03",
+                "given": "Aссимпатией, сумма12; задан connected-наборB/C; Dв него не входит.",
+                "when": "Разрешить восстание.",
+                "expected": "УA база/контроль Alliance; B/Cполучают симпатию, но не контроль/базы; Dне изменена. Каскад отB/Cне выполнен."
+              },
+              {
+                "id": "ROOT-CORE-012-L1-AC04",
+                "given": "В спискеA/B/C с симпатией первый бросокA=10; дляB/Cзарезервированы11/12.",
+                "when": "Продолжить шаг.",
+                "expected": "После базыA броскиB/Cне выполняются; второй базы и дополнительных симпатий от неиспользованного12нет."
+              },
+              {
+                "id": "ROOT-CORE-012-L1-AC05",
+                "given": "Все сочувствующиеA/B получили2/9; Cбезсимпатии.",
+                "when": "Завершить проверки.",
+                "expected": "Ни базы, ни нового контроля Alliance нет; прежние контролёры сохранены; Cне проверялась."
+              },
+              {
+                "id": "ROOT-CORE-012-L1-AC06",
+                "given": "БазаA, контроль Alliance и симпатия B/C уже подготовлены.",
+                "when": "Сохранить и повторно открыть карту.",
+                "expected": "База, контроль и отдельная симпатия сохранены; броски и распространение автоматически не повторены."
+              }
+            ],
+            "source_vs_product_interpretation": "Параметры и последовательность пересказаны из выбранного корпуса. A/B/C/D/S/R/U и заданные броски — собственные примеры результата; сохранение/повторное открытие — перевод на язык генератора, не функция из книги. Техническая спецификация/API/архитектура не создаётся; runtime unknown.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_control",
+              "agent-work/rules/common-rules.json#map.faction_presence",
+              "agent-work/rules/common-rules.json#content.place_description",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "Порядок полян с симпатией не задан; исход может зависеть от выбора ведущего.",
+              "Охват слова connected (прямая связь или более широкий набор) здесь явно не формализован; для примеров набор задаётся ведущим, автоматический обход/каскад не придуман.",
+              "Что делать при попытке повторить весь setup на уже подготовленной карте, решает аналитик/ведущий."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-012-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map setup, not campaign faction turn."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No general character/combat engine extracted."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-013",
+      "title": "Завершить карту снятием контроля по шагу Denizens",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          234
+        ],
+        "pdf_page": null,
+        "section": "Last: The Denizens",
+        "locator": "HTML9122–9144",
+        "paraphrase": "Последний шаг подготовки проверяет контролируемые поляны кроме крепости Marquisate, любых Eyrie Roost и базы Alliance. Uncontrolled пропускают.2d6=1–10сохраняет контроль,11–12делает поляну uncontrolled; это не восстание Alliance.",
+        "parameters": {
+          "roll": "sum_2d6",
+          "keep_control": "1–10",
+          "remove_control": "11–12",
+          "skip": [
+            "Marquisate stronghold",
+            "Eyrie Roost",
+            "Woodland Alliance base",
+            "uncontrolled"
+          ],
+          "phase": "last_Woodland_setup_step",
+          "result": "uncontrolled_not_Denizens_faction_control"
+        },
+        "normative_kind": "conditional_Woodland_setup_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "map.faction_control",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-TO-013-L1",
+          "ROOT-CORE-010-L1"
+        ]
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-013-L1",
+          "layer": "L1",
+          "requirement": "Пропустить защищённые и уже uncontrolled-поляны. В остальных контролируемых полянах по11–12снять текущий фракционный контроль, по2–10сохранить. Результат снятия отметить как uncontrolled, без назначения нового контролёра или базы Alliance.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "map.faction_control",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S06-C01"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-013-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-013",
+            "normative_kind": "conditional_Woodland_setup_procedure",
+            "applicability": "Root Core2021 initial Woodland preparation; Alliance only if selected, Denizens concluding step; not ongoing campaign simulation",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий завершает начальную подготовку Леса после выбранных фракционных шагов.",
+            "inputs_and_units": {
+              "карта": "текущие контролёры и признаки крепости/Roost/базы",
+              "проверки": "сумма2d6 для каждой допустимой контролируемой поляны"
+            },
+            "product_operation": "Пропустить защищённые и уже uncontrolled-поляны. В остальных контролируемых полянах по11–12снять текущий фракционный контроль, по2–10сохранить. Результат снятия отметить как uncontrolled, без назначения нового контролёра или базы Alliance.",
+            "expected_output": "Подготовленная политическая карта содержит итоговый контроль либо его отсутствие; защищённые опоры сохранены.",
+            "constraints_and_exceptions": [
+              "Не назначать политический контроль Denizens автоматически из названия шага.",
+              "Бинарное присутствие, симпатия, население и описания не равны контролю и не удаляются автоматически этой операцией.",
+              "Таблица1–10 не расширяет физический диапазон суммы2d6ниже2.",
+              "Это финальный начальный шаг, не регулярный ход кампании и не восстание Alliance."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-013-L1-AC01",
+                "given": "Обычные контролируемыеA/B/C, суммы10/11/12.",
+                "when": "Завершить Denizens.",
+                "expected": "Контроль Aсохранён; B/Cстали uncontrolled, новых контролёров нет."
+              },
+              {
+                "id": "ROOT-CORE-013-L1-AC02",
+                "given": "Sкрепость Marquisate; Rимеет Eyrie Roost; Bимеет базу Alliance; зарезервированы12длякаждой.",
+                "when": "Пройти финальную проверку.",
+                "expected": "Все три пропущены без броска; контроль и опоры сохранены."
+              },
+              {
+                "id": "ROOT-CORE-013-L1-AC03",
+                "given": "Uужеuncontrolled, зарезервирован12.",
+                "when": "Пройти финальную проверку.",
+                "expected": "Uпропущена без броска и остаётся uncontrolled; контроль Denizens не создан."
+              },
+              {
+                "id": "ROOT-CORE-013-L1-AC04",
+                "given": "Обычная полянаA под Eyrie, имеет симпатию Alliance, но неRoost/базу; сумма11.",
+                "when": "Разрешить Denizens.",
+                "expected": "Aстала uncontrolled; симпатия сохранена, база/контроль Alliance не появились."
+              },
+              {
+                "id": "ROOT-CORE-013-L1-AC05",
+                "given": "ИтогAcontrolled/Buncontrolled и защищённыеS/Rуже подготовлены.",
+                "when": "Сохранить и снова открыть карту.",
+                "expected": "Контроль/его отсутствие и опоры сохранены; Denizens не запускается заново автоматически."
+              }
+            ],
+            "source_vs_product_interpretation": "Параметры и последовательность пересказаны из выбранного корпуса. A/B/C/D/S/R/U и заданные броски — собственные примеры результата; сохранение/повторное открытие — перевод на язык генератора, не функция из книги. Техническая спецификация/API/архитектура не создаётся; runtime unknown.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#map.faction_control",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "Неописанные дополнительные гарантии/объекты других дополнений требуют отдельного применимого профиля; не распространять исключения по аналогии."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-049"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-013-L1",
+            "disposition": "needs_owner_decision",
+            "reason": "Начальная фракционная расстановка не является последующей симуляцией хода, но требует отдельного слоя контроля/присутствия/симпатий. Его принятие не установлено; заметки/canonicalIDне являются основанием.",
+            "product_boundary": "Политический/factionlayer вне принятого объёма до решения; географические объекты отделены.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "profile_absent",
+              "comment": "No published Root setup state machine or fields for this faction-specific initial placement; notes can describe an accepted outcome but do not execute conditional selection, thresholds, exclusions, caps or order.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Initial map setup, not campaign faction turn."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No general character/combat engine extracted."
+        }
+      ]
+    },
+    {
+      "id": "ROOT-CORE-014",
+      "title": "Наполнить поляну двумя жителями, постройками и проблемами по запросу",
+      "rule": {
+        "source_id": "ROOT-CORE-2021-EN",
+        "url": "https://studylib.net/doc/26230689/rootttprg-corebook-100721",
+        "printed_page": [
+          235
+        ],
+        "pdf_page": null,
+        "section": "Fleshing Out Your Clearings",
+        "locator": "HTML9147–9315; procedure9148–9151; selected cells9161/9202,9212/9252,9262/9312–9313",
+        "paraphrase": "Когда нужно определить содержание поляны, предлагается случайно получить по два результата жителей, построек и проблем. Таблицы6×6; весь литературный корпус здесь не извлекается.",
+        "parameters": {
+          "per_clearing": {
+            "inhabitants": 2,
+            "buildings": 2,
+            "problems": 2
+          },
+          "total_results": 6,
+          "trigger": "when_GM_needs_clearing_fiction",
+          "table_shape": "three6x6tables_labeled2D6",
+          "addressing": "two_coordinates_not_sum; axis_order_unverified",
+          "duplicates": "source_not_specified"
+        },
+        "normative_kind": "optional_random_fiction_preparation_procedure"
+      },
+      "comparison": {
+        "canonical_reuse": [
+          "content.place_description",
+          "content.roll_table_resolution"
+        ],
+        "new_generic_rule": false,
+        "parameter_equivalence": "unverified_source_specific_profile",
+        "analogue_binding_ids": [
+          "ROOT-TO-001-L1",
+          "ROOT-TO-003-L1",
+          "KNAVE2-038-L1"
+        ],
+        "rationale": "Core2/2/2 profile reuses place/roll operations; T&O motivated conflicts remain distinct. No duplicated engine or048 coverage claim."
+      },
+      "requirements": [
+        {
+          "id": "ROOT-CORE-014-L1",
+          "layer": "L1",
+          "requirement": "Выбрать по два результата жителей, построек и проблем и связать шесть позиций с поляной. Позволить ведущему описать их смысл и адресно изменить одну позицию с сохранением остальных.",
+          "status": "unverified",
+          "implemented": null,
+          "evidence_id": null,
+          "evidence_sha": null,
+          "canonical_rule_ids": [
+            "content.place_description",
+            "content.roll_table_resolution"
+          ],
+          "criterion_ids": [
+            "S05-C01",
+            "S05-C02"
+          ],
+          "canonical_binding_ref": "agent-work/rules/game-bindings.json#ROOT-CORE-014-L1",
+          "operational_requirement": {
+            "source_rule_ref": "agent-work/market/rules/ROOT-Core-2021.json#ROOT-CORE-014",
+            "normative_kind": "optional_random_fiction_preparation_procedure",
+            "applicability": "Root Core2021 Fleshing Out Your Clearings235; L1 on-demand content, distinct from political control and T&O detailed conflicts",
+            "layer": "L1",
+            "trigger_or_user_action": "Ведущий выбирает существующую поляну и запрашивает её подробности, когда они нужны.",
+            "inputs_and_units": {
+              "место": "одна поляна",
+              "категории": "жители, постройки, проблемы — по две позиции",
+              "таблицы": "три6×6таблицы, две координаты1–6, не сумма2d6",
+              "изменение": "выбранная позиция и новый результат"
+            },
+            "product_operation": "Выбрать по два результата жителей, построек и проблем и связать шесть позиций с поляной. Позволить ведущему описать их смысл и адресно изменить одну позицию с сохранением остальных.",
+            "expected_output": "У поляны две позиции жителей, две построек и две проблем, отдельно от её политического контроля.",
+            "constraints_and_exceptions": [
+              "Наполнение по необходимости, не обязательное немедленное заполнение всей карты.",
+              "Это не ровно два физических здания/жителя во всей поляне.",
+              "Уникальность и политика совпадений не заданы; повтор строки не доказывает двух разных NPC.",
+              "Два кубика адресуют ячейку, не суммируются; порядок осей несимметричных пар требует сверки.",
+              "Адресная замена и сохранение — продуктовый перевод, не функция из книги.",
+              "Полные108литературных ячеек не публикуются; проверены шесть симметричных угловых ячеек.",
+              "Список проблем не подтверждает полноценную модель конфликтов/эскалаций HX-BL-048."
+            ],
+            "acceptance_cases": [
+              {
+                "id": "ROOT-CORE-014-L1-AC01",
+                "given": "Пустая полянаA; для каждой из трёх таблиц заданы ячейки(1,1) и(6,6).",
+                "when": "Запросить наполнение.",
+                "expected": "Два жителя: Mayor/Judge; две постройки: Mill/Aqueduct; две проблемы: Bear/Strange mystery. Шесть результатов2/2/2; пары не суммируются."
+              },
+              {
+                "id": "ROOT-CORE-014-L1-AC02",
+                "given": "Обе позиции жителей получили(1,1); четыре остальных результата известны.",
+                "when": "Разрешить жителей.",
+                "expected": "Два результата Mayor; четыре остальных сохранены. Уникальность не обеспечивается придуманным обязательным перебросом; число разных лиц решает ведущий."
+              },
+              {
+                "id": "ROOT-CORE-014-L1-AC03",
+                "given": "Поляна создана, подробности ещё не запрошены.",
+                "when": "Сохранить карту.",
+                "expected": "Поляна сохраняется без обязательного немедленного заполнения шести позиций; контроль не используется для выдумывания содержимого."
+              },
+              {
+                "id": "ROOT-CORE-014-L1-AC04",
+                "given": "Шесть результатов уже есть; ведущий заменяет только первую постройку, задавая(6,6).",
+                "when": "Повторить выбор этой позиции.",
+                "expected": "Первая постройка заменена на Aqueduct; остальные пять результатов сохранены. Это продуктовая операция адресного изменения, не обязанность из книги."
+              },
+              {
+                "id": "ROOT-CORE-014-L1-AC05",
+                "given": "Выбрана проблема Bear; мотивы, события и характеристики ведущим не заданы.",
+                "when": "Связать результат с поляной.",
+                "expected": "Название проблемы сохранено; готовый конфликт, мотивация, эскалация, статистика медведя и исход не заявлены."
+              },
+              {
+                "id": "ROOT-CORE-014-L1-AC06",
+                "given": "Шесть результатов связаны сA; ведущий дополнил один описанием.",
+                "when": "Сохранить и снова открыть карту.",
+                "expected": "Шесть результатов, категории и дополнение ведущего сохранены; новые броски не выполнены."
+              }
+            ],
+            "source_vs_product_interpretation": "Норма2/2/2 и моментwhen-needed — процедура источника. Две координаты следуют раскладке6×6; порядок первого/второго кубика по осям unknown. Симметричные(1,1)/(6,6) не решают полную раскладку. A и заданные выборы — собственные примеры. Адресная замена/сохранение — операции генератора, без технической спецификации/API/архитектуры.",
+            "canonical_rule_refs": [
+              "agent-work/rules/common-rules.json#content.place_description",
+              "agent-work/rules/common-rules.json#content.roll_table_resolution"
+            ],
+            "unresolved_parameters": [
+              "Полная визуальная PDF-сверка таблиц и назначение кубиков осям не проведены.",
+              "Политика совпадений, имена/мотивы/конкретизация результатов не заданы этим абзацем.",
+              "Поддержка профиля генератором требует фактического evidence наSHA."
+            ]
+          },
+          "gap_task_ids": [
+            "HX-BL-043"
+          ],
+          "delivery": "research_handoff_not_specification",
+          "scope_review": {
+            "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+            "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json#ROOT-CORE-014-L1",
+            "disposition": "out_of_scope",
+            "reason": "Полный генератор2жителей/2построек/2проблем смешивает места с произвольным NPC/сюжетным наполнением; необходимости всей процедуры для карты не установлено. Простые постройки/сведения отделены компонентами.",
+            "product_boundary": "Простые сведения и постройки конкретного места разрешены; общий NPC/сюжетный генератор исключён.",
+            "current_operational_requirement": null,
+            "new_development_authorized": false,
+            "current_implementation": {
+              "status": "not_reverified",
+              "historical_verdict": "partial_manual_content",
+              "comment": "Six chosen residents/buildings/problems can be written in a note; published table workflow does not produce six independent retained Root results. Generic dice can be reused.",
+              "evidence_sha": "1962fb9a835a9c310e55c1a09415fe180f22cca9",
+              "evidence_refs": [
+                "agent-work/research/audits/ROOT-L1-runtime-2026-11-10-probes.json"
+              ],
+              "current_applicability": "No automatic transfer of10Nov evidence to current productSHA; unknown not absent."
+            }
+          }
+        },
+        {
+          "layer": "L2",
+          "status": "not_applicable",
+          "reason": "Content preparation, no travel resolution."
+        },
+        {
+          "layer": "L3",
+          "status": "not_applicable",
+          "reason": "No NPC combat/stat engine inferred."
+        }
+      ]
+    }
+  ],
+  "comparison_summary": {
+    "source_rules": 14,
+    "L1_requirements": 14,
+    "acceptance_examples": 63,
+    "canonical_used": 6,
+    "new_canonical_rules": 0
+  },
+  "completeness": {
+    "status": "partial_checkpoint",
+    "selected_reviewed_printed_pages": [
+      224,
+      225,
+      226,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235
+    ],
+    "read_mode": "HTML primary-text transcription; bibliography and selected section",
+    "full_core_read": false,
+    "excluded_context": [
+      "Complete literary naming/content tables not reproduced or visually collated",
+      "Request Generator236+ returned near target but not reviewed/extracted",
+      "Other thematic core dependencies except auxiliary32"
+    ],
+    "ledger_ref": "agent-work/market/rules/ROOT-Core-2021-coverage-ledger.json"
+  },
+  "source_questions": [
+    {
+      "id": "ROOT-CORE-Q01",
+      "question": "What if existing paths exceed the rolled total?",
+      "status": "unknown_source_not_specified"
+    },
+    {
+      "id": "ROOT-CORE-Q02",
+      "question": "Collate HTML tables against exact publisher PDF/errata before table-data import;12/5row visually displaced in text rendering.",
+      "status": "unverified_visual_collation"
+    },
+    {
+      "id": "ROOT-CORE-Q03",
+      "question": "При нескольких маршрутах формулировка не задаёт здесь явно правило выбора маршрута; не предписывать алгоритм кратчайшего пути.",
+      "status": "unknown_source_not_explicit"
+    },
+    {
+      "id": "ROOT-CORE-Q04",
+      "question": "Строки для6+путей и недостижимой поляны в прочитанной таблице нет.",
+      "status": "unknown_outside_table"
+    },
+    {
+      "id": "ROOT-CORE-Q05",
+      "question": "Несколько одинаково крайних кандидатов — выбор ведущего; автоматическое правило ничьей не задано.",
+      "status": "GM_judgment_not_invented"
+    },
+    {
+      "id": "ROOT-CORE-Q06",
+      "question": "Eyrie: multiple routes/roosts and equal-distance clearing processing order are not formalized here; no automatic shortest-path/tie-break invented.",
+      "status": "unknown_source_not_explicit"
+    },
+    {
+      "id": "ROOT-CORE-Q07",
+      "question": "Alliance12: exact connected scope not formalized here; accept GM-specified set, no graph expansion invented.",
+      "status": "unknown_source_not_explicit"
+    },
+    {
+      "id": "ROOT-CORE-Q08",
+      "question": "Alliance: sympathy row priority for historical contested then uncontrolled, and uprising clearing order are not formalized here.",
+      "status": "unknown_source_not_explicit"
+    },
+    {
+      "id": "ROOT-CORE-Q09",
+      "question": "Core235 table axis order and duplicate interpretation not confirmed; six symmetric examples do not verify full table corpus.",
+      "status": "unverified_visual_collation_and_source_policy"
+    }
+  ],
+  "shared_rules": {
+    "registry": "agent-work/rules/common-rules.json",
+    "bindings": "agent-work/rules/game-bindings.json",
+    "new_generic_rules": []
+  },
+  "runtime_support": "unverified",
+  "rating_changed": false,
+  "score_changed": false,
+  "scope_review": {
+    "run_id": "2026-11-17-ROOT-scope-audit-1794915083655",
+    "audit_ref": "agent-work/research/requirements/ROOT-scope-audit.json",
+    "status": "all_existing_nonempty_requirements_reviewed_not_full_book",
+    "precedence": "scope_review governs current working applicability; original source/parameters/status/ops preserved. Core224–235later reviewed after oldTOdependencies, fullthematiccore not completed."
+  }
+}

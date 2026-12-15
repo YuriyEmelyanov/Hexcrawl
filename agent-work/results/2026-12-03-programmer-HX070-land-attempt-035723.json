@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-070",
+  "role": "programmer",
+  "state": "implementation_checkpoint",
+  "stage_id": "2026-12-03-programmer-HX070-land-attempt-035723",
+  "branch": "agent/hx070-classic-region-core-f1",
+  "base_sha": "e8aa93e910e1d32c7e7902338956e34d4b4cbf0b",
+  "head_sha": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+  "pr": 529,
+  "final_spec_ref": "agent-work/specs/HX-BL-070-classic-region-command-F1.md",
+  "prior_handoff_ref": "agent-work/handoffs/2026-12-02-analyst-HX070-classic-region-F1-programmer.json",
+  "implementation_authorized": true,
+  "publication_authorized": false,
+  "verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/6737680/verification.json",
+  "visual_ref": "agent-work/evidence/HX-BL-070/core02-F1/6737680/README.md",
+  "result_ref": "agent-work/results/2026-12-03-programmer-HX070-generation-core-entry.json",
+  "waiting_for_checks": {
+    "head_sha": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+    "run_id": 47032660060,
+    "required": [
+      "check",
+      "browser",
+      "world-random"
+    ]
+  },
+  "remaining_work": "После CI на 6737680 перенести целую попытку подготовки региона, включая биом, реки, дороги и итоговый документ, за границу App. Затем подтвердить прямой запуск полной команды по CORE02-AC01–AC05.",
+  "next_role": "programmer",
+  "next_step": "После CI на 6737680 перенести целую попытку подготовки региона, включая биом, реки, дороги и итоговый документ, за границу App. Затем подтвердить прямой запуск полной команды по CORE02-AC01–AC05.",
+  "latest_result_ref": "agent-work/results/2026-12-03-programmer-HX070-land-attempt-035723.json",
+  "prior_result_ref": "agent-work/results/2026-12-03-programmer-HX070-detached-rng-failure-023655.json",
+  "ci_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/47032660060",
+  "previous_evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/901ba1b/verification.json",
+  "prior_verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/ab81223/verification.json",
+  "previous_verification_ref": "agent-work/evidence/HX-BL-070/core02-F1/8383d8e/verification.json",
+  "review_ready": false,
+  "release_authorized": false,
+  "run_id": "2026-12-03-programmer-HX070-land-attempt-035723",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T03:57:36.176Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T04:06:28.395Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "test_change_summary": {
+    "base_sha": "ded31f27d564cd9ae6075901bd555834a8c9ba07",
+    "head_sha": "67376806087f9d42ec3aa4937c2fce2a8276b427",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": "Node test harness",
+    "source": "Diff includes a harness seam relocation for existing center failure injection; logical scenarios unchanged.",
+    "ran": {
+      "generation_diagnostics_region_sea": {
+        "pass": 59,
+        "fail": 0
+      },
+      "focused_world_matrix": {
+        "reporter_pass": 19,
+        "reporter_fail": 0
+      },
+      "chromium": {
+        "seed42_base_and_candidate": true,
+        "sea_pocket": true
+      },
+      "typescript": "passed",
+      "build": "passed"
+    }
+  },
+  "visual_evidence_ref": "agent-work/evidence/HX-BL-070/core02-F1/6737680/README.md",
+  "next": {
+    "task_id": "HX-BL-071",
+    "role": "programmer",
+    "step": "После CI 43fd154 вынести поиск и продолжение геометрии русла, включая замыкание истока и устья. Затем сверить общий результат с HX-BL-070.",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX071-restore-reconcile-test-injection-023655-continue.json"
+  },
+  "completed_at": "2026-12-03T04:06:32.249Z"
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-078",
+  "parent_pr": 519,
+  "pr": 521,
+  "pr_number": 521,
+  "pr_url": "https://github.com/YuriyEmelyanov/Hexcrawl/pull/521",
+  "branch": "agent/hx078-sites-pilot",
+  "base_sha": "1512a150f058ec767fa761a5138351e9d41bac1d",
+  "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+  "head_tree_sha": "821ad275f0d8eddf32e62b1ac10e3f3f53347fe0",
+  "draft_integration_sha": "1ec07b68bc28882402ab44e513927f593e006cc4",
+  "combined_candidate_tree_sha": "f15ac70aa0103fdd42c4b27161e8da6f41ff025e",
+  "main_sha": "3858b059ec940cc77c63b99c29ca17825268ab38",
+  "spec_ref": "agent-work/specs/HX-BL-078-vtt-movement-fog-F1.md",
+  "owner_platform_choice_ref": "agent-work/decisions/owner-2026-11-28-HX078-chatgpt-sites.json",
+  "publication_authorized": false,
+  "guest_audience_authorized": false,
+  "published": false,
+  "release_ready": false,
+  "recorded_at": "2026-11-28T19:05:22.932Z",
+  "role": "reviewer",
+  "verdict": "accepted_local_pilot",
+  "claim_ref": "agent-work/claims/2026-11-28-reviewer-HX078-resume-8309bd7-2200.json",
+  "generation": 1024,
+  "prior_review_ref": "agent-work/results/2026-11-28-reviewer-HX078-sites-27a2be1-1800.json",
+  "independent_static_review": {
+    "status": "passed",
+    "fresh_context": true,
+    "scope": [
+      "client room identity after rotation",
+      "worker reread and merge on revision change",
+      "legacy Node conflict wording"
+    ],
+    "limit": "Existing permanent browser suite exercises Node. Miniflare and browser below exercise the Worker."
+  },
+  "build": {
+    "command": "npm run build:vtt-sites",
+    "status": "passed",
+    "runtime": "Miniflare 4.20260730.0, Worker plus D1"
+  },
+  "ci": {
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46168681650",
+    "status": "success",
+    "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+    "checkout_sha": "1ec07b68bc28882402ab44e513927f593e006cc4",
+    "checkout_tree_sha": "821ad275f0d8eddf32e62b1ac10e3f3f53347fe0",
+    "check": {
+      "job_id": 141051907395,
+      "executed": 460,
+      "passed": 460,
+      "failed": 0,
+      "skipped": 0
+    },
+    "world_random": {
+      "job_id": 141051907389,
+      "conclusion": "success"
+    },
+    "browser": {
+      "job_id": 141051907166,
+      "conclusion": "success",
+      "local_node_suite": "VTT",
+      "production_https_suite": "exact draft integration; confirmed move, restore and invite",
+      "vtt_cases": 8,
+      "production_https_cases": 1
+    },
+    "conditional_skips": [
+      "engraved-map-comparison"
+    ]
+  },
+  "test_change_summary": {
+    "base_sha": "27a2be17d8488b3cc28522453b8c223da4e7a5a3",
+    "head_sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+    "added": 0,
+    "removed": 0,
+    "modified": 0,
+    "suite": [],
+    "scenario_risk": "Поворот карты и повторный вход во время одновременно зафиксированного действия игрока или мастера.",
+    "reuse_or_new_reason": "Проверки браузера и HTTPS взяты из действующего CI, локальные проверки конкурирующих записей проведены временно. В коммите изменены только scripts/vtt-sites/worker.mjs и src/App.tsx.",
+    "count_source": "git diff --name-status 27a2be17d8488b3cc28522453b8c223da4e7a5a3 8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c"
+  },
+  "temporary_checks": {
+    "replayed_programmer_diagnostics": {
+      "status": "passed",
+      "findings": [
+        "parallel valid proposal retained",
+        "3 competing writes return room-changed, manual retry succeeds",
+        "different map returns different-map"
+      ]
+    },
+    "replayed_baseline": {
+      "status": "passed",
+      "fixture": "Classic seed 42",
+      "observations": [
+        "failed save preserves proposal",
+        "concurrent confirmation commits once",
+        "restarted Worker restores position and invite",
+        "old invites still revoked"
+      ]
+    },
+    "reviewer_diagnostics": {
+      "status": "passed",
+      "fixture": "Classic seed 42",
+      "source_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/resume-while-confirming.mjs",
+      "observations": [
+        "confirm overlaps editor reopen, position changes once 0,1 → 0,0 and proposal clears",
+        "invite rotation overlaps editor reopen, old invite stays revoked, new invite reads 0,0 and pending direction 5",
+        "both reopen attempts kept original master room"
+      ]
+    },
+    "browser": {
+      "status": "passed",
+      "locale": "ru",
+      "fixture": "Classic seed 44",
+      "viewport": [
+        1363,
+        936
+      ],
+      "before_position": "2,3",
+      "after_position": "2,3",
+      "same_master_url": true,
+      "same_player_invite": true,
+      "proposal_visible_after_retry": true,
+      "message": "Комната обновляется. Нажмите «Гекскроул» ещё раз.",
+      "screenshot_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/retry-message.jpg",
+      "sha256": "29ccffbc41903399b43e14311a9d22ab1332faa3071302e369991d3153c93e29",
+      "harness_ref": "agent-work/evidence/HX-BL-078/resume-fix-8309bd7/browser-qa.mjs"
+    }
+  },
+  "finding": {
+    "id": "F521-RESUME-REVISION-001",
+    "status": "verified_fixed",
+    "acceptance_ids": [
+      "VTT-AC08"
+    ],
+    "sha": "8309bd7e78c0a3ee173ec6bcd0e17fd80f8aca3c",
+    "evidence_ref": "agent-work/evidence/HX-BL-078/resume-review-8309bd7/verification.json"
+  },
+  "release_readiness": "sites_validation_pending",
+  "limitations": [
+    "Приёмка локального Worker/D1. Идентификация мастера, постоянство D1 после перезапуска на ChatGPT Сайтах и гостевой вход снаружи требуют проверки в целевой среде. Доступ для гостей и выпуск требуют согласования."
+  ]
+}

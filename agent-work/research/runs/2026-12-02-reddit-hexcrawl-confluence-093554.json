@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-RSR-001",
+  "run_id": "2026-12-02-reddit-hexcrawl-confluence-093554",
+  "status": "completed_bounded_evidence_audit",
+  "stage": "Reddit: восполнить известный пробел ноябрьской выгрузки r/HexCrawl и проверить ветку Confluence",
+  "base_sha": "24b9704fff76c8910f756b9f195b2476f9b4701b",
+  "started_at": "2026-12-02T09:06:11Z",
+  "stage_started_at": "2026-12-02T09:35:54Z",
+  "generated_at": "2026-12-02T09:38:15Z",
+  "started_marker_ref": "agent-work/research/automation-health/2026-12-02-reddit-hexcrawl-confluence-093554-started.json",
+  "selection_rationale": "Пока API r/DnD недоступен, дополнительно проверена конкретная ветка источника, который влияет на лидера ноября. Изучение общего корпуса DCC не решает неопределённость Reddit; данные r/HexCrawl сохранены по порядку, без преждевременного слияния.",
+  "completion_condition": "Сверить все ранее зачтённые пары данной ветки с архивными ID, отделить создателя и реплики без действия, рассчитать чувствительность спорного случая без редактирования таблицы.",
+  "last_successful_step": "Четыре прежние пары найдены в архиве и годовом CSV. Подтверждён дубль создателя с r/ForbiddenLands. Одна пара оставлена на повторную проверку по типу действия; посчитан её вклад на месяц и год.",
+  "failed_operation": {
+    "tool": "curl",
+    "action": "Открыть прямой JSON обсуждения Reddit",
+    "safe_locator": "https://www.reddit.com/r/HexCrawl/comments/1y10k6d.json?limit=100&raw_json=1"
+  },
+  "observed_error": "curl: (28) Connection timed out after 5002 milliseconds",
+  "error_code": 28,
+  "stop_reason": "Завершена сверка ветки. Проверка неизвестного действия требует полного текста или результата карты. Приоритет r/DnD остаётся первым.",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "coverage_ref": "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-hexcrawl-confluence-093554-coverage.json",
+  "saved_result_refs": [
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/2026-12-02-reddit-hexcrawl-confluence-093554-coverage.json",
+    "agent-work/research/reddit-map-tools/expansion-2025-12_2026-11/checkpoint.json"
+  ],
+  "exact_continuation": "r/DnD: продолжить комментарии с 2026-01-15T22:20:09Z — 2026-01-15T23:26:37Z UTC по журналу открытых окон. Ноябрь 2026: 52 открытых окон, вернуться при появлении месячного дампа. После r/DnD — r/ForbiddenLands, r/HexCrawl и r/OSE. В очередном проходе r/HexCrawl сверить 19sxao4mig59g и 19sxen8emxuw1: требуемое дополнительное подтверждение — созданный или изменённый гекс карты X1; только настройка ориентации и размеров оставляет дело в проверке.",
+  "automation_health": {
+    "start": [
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "end": [
+      {
+        "enabled": true,
+        "last_run": "failed"
+      },
+      {
+        "enabled": true,
+        "last_run": "in_progress"
+      }
+    ],
+    "changes_made": false
+  },
+  "prior_claim_retry": {
+    "tool": "GitHub GraphQL",
+    "action": "Открыть scoped claim на рабочей ветке",
+    "observed_error": "Something went wrong while executing your query on 2026-12-02T09:35:49Z. Please include `494B:1B4E93:22301F5:6AB3174:6B0FE674` when reporting this issue.",
+    "request_id": "494B:1B4E93:22301F5:6AB3174:6B0FE674",
+    "recovery": "Перечитаны ветка и claims; один повтор успешен."
+  }
+}

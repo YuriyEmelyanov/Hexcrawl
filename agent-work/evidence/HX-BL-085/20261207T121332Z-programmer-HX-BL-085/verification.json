@@ -1,0 +1,38 @@
+{
+  "status": "completed",
+  "pr": 545,
+  "head_sha": "4f68cdf7f932c5553698b18a5ebc6faf9d40fd65",
+  "head_tree_sha": "2d8926099cbe5c4a51e33c85e77e484ed065445b",
+  "verification_ref": "agent-work/evidence/HX-BL-085/20261207T121332Z-programmer-HX-BL-085/verification.json",
+  "summary": "При смене личной ссылки экран закрывает прежнюю форму даже при прежних назначениях. Повторный выбор открывает подтверждённую карточку, сохранение отправляется и принято сервером.",
+  "addressed_findings": [
+    "HX085-REV03"
+  ],
+  "checks": {
+    "typescript": "pass",
+    "unit_vtt": 45,
+    "production_https": "pass",
+    "integration_production_https": "pass",
+    "sites_build": "pass",
+    "git_diff": "pass",
+    "required_ci": {
+      "id": 47818260387,
+      "name": "Check",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 780,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47818260387/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/47818260387/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "release_authorized": false,
+  "old_head_sha": "61e97abfa8fae0c865f64d15bdb4696c530da174",
+  "browser_sha256": "21dcb5450a64271bb5a1ac7844b45fb3f4f5dd3fb053f5a32239cbe2f3d0de38",
+  "integration": {
+    "main": "8947c4ec4c6dfe17f87aa957647e8c520e87d89f",
+    "tree": "30b3ec1a0347d56742a9fb00da5d3b44ba93100a",
+    "result_sha256": "21dcb5450a64271bb5a1ac7844b45fb3f4f5dd3fb053f5a32239cbe2f3d0de38"
+  },
+  "reproduction": "Черновик открыт; опрос со старым ключом прерван; мастер перевыдаёт личную ссылку; та же страница принимает новые права, закрывает черновик. Повторный выбор открывает серверный текст; последнее сохранение возвращает 200."
+}

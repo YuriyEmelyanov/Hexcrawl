@@ -1,0 +1,31 @@
+{
+  "task_id": "HX-BL-064",
+  "role": "programmer",
+  "run_id": "2026-12-03-programmer-HX064-road-geometry-order-100154",
+  "generation": 1974,
+  "head_sha": "d5e2eb455706d6e266b8de6bfa526194eb298eff",
+  "pr": 531,
+  "result": "Конец дороги определяется по геометрии, а продолжение вставляется рядом с примыкающим сегментом. Оба варианта принятого сохранения снова дают один сухой гекс с точкой интереса и тот же контур моря.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "checked_at": "2026-12-03T10:22:58.409Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "end": {
+      "checked_at": "2026-12-03T10:27:52.337Z",
+      "is_enabled": true,
+      "error": null
+    },
+    "restoration_performed": false,
+    "errors": []
+  },
+  "evidence_ref": "agent-work/evidence/HX-BL-064/2026-12-03-road-order-fix-100154/checks.json",
+  "next": {
+    "task_id": "HX-BL-064",
+    "role": "reviewer",
+    "handoff_ref": "agent-work/handoffs/2026-12-03-programmer-HX064-road-geometry-order-100154-review.json",
+    "step": "После зелёного Check на d5e2eb45 повторить независимую приёмку PR №531, подтвердить геометрический конец при перестановке и развороте сегмента и обновить score_assessment."
+  }
+}

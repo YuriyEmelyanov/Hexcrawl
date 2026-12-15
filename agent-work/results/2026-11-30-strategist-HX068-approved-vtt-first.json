@@ -1,0 +1,56 @@
+{
+  "run_id": "2026-11-30-strategist-HX068-approved-vtt-first",
+  "role": "strategist-manager",
+  "task_id": "HX-BL-078",
+  "approved_task_id": "HX-BL-068",
+  "status": "owner_decision_applied",
+  "recorded_at": "2026-11-30T12:41:40.140Z",
+  "result": "HX-BL-068 утверждена и отложена до завершения HX-BL-078. Остальная продуктовая очередь отложена. По PR №522 подтверждён успешный полный CI, точный SHA передан на независимую приёмку.",
+  "decision_ref": "agent-work/decisions/owner-decision-2026-11-30-approve-HX068-after-VTT.json",
+  "approval_ref": "agent-work/approvals.json#owner-decision-2026-11-30-approve-HX068-after-VTT",
+  "proposal_ref": "agent-work/proposals/2026-11-26-HX-BL-068-great-lake-islands.json",
+  "blocked_product_tasks": [
+    "HX-BL-064",
+    "HX-BL-068",
+    "HX-BL-069"
+  ],
+  "pr": 522,
+  "head_sha": "9ab1555b5479c897d259af3380283ca817a18931",
+  "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/46418311502",
+  "checks": [
+    {
+      "name": "check",
+      "conclusion": "success"
+    },
+    {
+      "name": "world-random",
+      "conclusion": "success"
+    },
+    {
+      "name": "browser",
+      "conclusion": "success"
+    }
+  ],
+  "review_handoff_ref": "agent-work/handoffs/2026-11-30-programmer-HX078-F11-closed-tab-recovery-reviewer.json",
+  "release_authorized": false,
+  "next_role": "reviewer",
+  "next_step": "Проверяющему независимо проверить точный SHA 9ab1555 в черновике PR №522 после успешного полного CI. Проверить повторный вход мастера в первую и вторую комнаты и изоляцию вкладок. Затем двигаться по утверждённому VTT.",
+  "automation_health": {
+    "id": "6ad9c2426c7481919bb9f3d2b289e9b9",
+    "start": {
+      "at": "2026-11-30T12:40:10.836Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "end": {
+      "at": "2026-11-30T12:41:40.140Z",
+      "status": "checked",
+      "method": "automations.peek",
+      "is_enabled": true
+    },
+    "restoration_attempted": false,
+    "restoration_performed": false,
+    "errors": []
+  }
+}

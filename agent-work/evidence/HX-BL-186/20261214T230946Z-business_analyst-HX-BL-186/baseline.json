@@ -1,0 +1,74 @@
+{
+  "task_id": "HX-BL-186",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "synthetic": true,
+    "actualCityProbes": 0,
+    "seriesLaunched": false,
+    "fixtures": {
+      "pass717": {
+        "expected": 720,
+        "success": 717,
+        "siteFailure": 3,
+        "probeUnknown": 0,
+        "missing": 0,
+        "duplicate": 0,
+        "quality": true,
+        "meetsA061": true
+      },
+      "fail716": {
+        "expected": 720,
+        "success": 716,
+        "siteFailure": 4,
+        "probeUnknown": 0,
+        "missing": 0,
+        "duplicate": 0,
+        "quality": true,
+        "meetsA061": false
+      },
+      "unavailableProbe": {
+        "expected": 720,
+        "success": 716,
+        "siteFailure": 3,
+        "probeUnknown": 1,
+        "missing": 0,
+        "duplicate": 0,
+        "quality": false,
+        "meetsA061": false
+      },
+      "absentHour": {
+        "expected": 720,
+        "success": 717,
+        "siteFailure": 2,
+        "probeUnknown": 0,
+        "missing": 1,
+        "duplicate": 0,
+        "quality": false,
+        "meetsA061": false
+      },
+      "duplicateHour": {
+        "expected": 720,
+        "success": 716,
+        "siteFailure": 3,
+        "probeUnknown": 1,
+        "missing": 0,
+        "duplicate": 1,
+        "quality": false,
+        "meetsA061": false
+      },
+      "inclusive30s": {
+        "expected": 720,
+        "success": 717,
+        "siteFailure": 3,
+        "probeUnknown": 0,
+        "missing": 0,
+        "duplicate": 0,
+        "quality": true,
+        "meetsA061": true
+      }
+    }
+  },
+  "summary": "Подготовлен протокол контроля доступности на 720 часов для Москвы и Тюмени. На синтетических данных проверены границы 717/720 и 30 с, пропуск часа, дубль и отказ измерителя.",
+  "condition_to_continue": "Доступны две подтверждённые точки измерения в Москве и Тюмени, браузерный запуск без VPN, контрольный адрес и место для сохранения журнала. Сбор еще не запущен.",
+  "score_delta": 0
+}
