@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:21:17Z",
+  "updated_at": "2026-12-15T02:21:54Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -19904,7 +19904,7 @@
         "C03.5 · Различить опасность и длительность текстом и знаком. Поставить короткий нейтральный эффект перед долгой угрозой. За 5 с указать угрозу среди четырёх состояний."
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить ручную отметку риска, раздельные права и сохранность календаря, определить разрешение на F1.1.",
+      "next_step": "После разрешения EFFECT-THREAT-Q01 сверить F1.1 и передать утверждённый объём программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -19914,7 +19914,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-15T02:21:17Z",
+      "updated_at": "2026-12-15T02:21:54Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -19928,18 +19928,18 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T022023Z-product_designer-HX-BL-224-product_designer.json",
-      "latest_result_ref": "agent-work/results/20261215T022023Z-product_designer-HX-BL-224.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T022144Z-interviewer-HX-BL-224-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261215T022144Z-interviewer-HX-BL-224.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T022023Z-product_designer-HX-BL-224-product_designer.json",
-        "condition": "Кадры и проверка целой строки доступны; сверка не требует изменения календаря."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T022144Z-interviewer-HX-BL-224-interviewer.json",
+        "condition": "Разрешение владельца на реализацию HX-BL-224 по F1.1 (EFFECT-THREAT-Q01)."
       },
       "product_cycle": {
         "category": "interface",
         "version": 1,
         "stage": "alignment",
-        "last_stage": "concept",
+        "last_stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-224-effect-hazard-and-duration-F1.0.md",
@@ -19958,10 +19958,15 @@
           "agent-work/evidence/HX-BL-224/20261215T022023Z-product_designer-HX-BL-224/threat-geometry.json",
           "agent-work/evidence/HX-BL-224/20261215T022023Z-product_designer-HX-BL-224/threat-concept.mjs",
           "agent-work/evidence/HX-BL-224/20261215T022023Z-product_designer-HX-BL-224/show-threat.mjs",
-          "agent-work/results/20261215T022023Z-product_designer-HX-BL-224.json"
+          "agent-work/results/20261215T022023Z-product_designer-HX-BL-224.json",
+          "agent-work/specs/HX-BL-224-effect-hazard-and-duration-F1.1.md",
+          "agent-work/interviews/HX-BL-224/20261215T022144Z-interviewer-HX-BL-224/round-001.json",
+          "agent-work/results/20261215T022144Z-interviewer-HX-BL-224.json"
         ]
       },
-      "spec_ref": "agent-work/specs/HX-BL-224-effect-hazard-and-duration-F1.0.md"
+      "spec_ref": "agent-work/specs/HX-BL-224-effect-hazard-and-duration-F1.0.md",
+      "interview_ref": "agent-work/interviews/HX-BL-224/20261215T022144Z-interviewer-HX-BL-224/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-224-effect-hazard-and-duration-F1.1.md"
     },
     {
       "task_id": "HX-BL-225",
