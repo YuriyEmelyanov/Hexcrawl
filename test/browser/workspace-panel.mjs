@@ -5,6 +5,7 @@ import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
+import {clickVttNeighbor} from './vtt-movement.mjs';
 
 const server = await preview({
   ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
@@ -54,15 +55,24 @@ async function verifyCompactEditor(page) {
   await screenshot(page,'editor-compact-controls');
 }
 
-async function verifyChatKeyboard(page) {
+async function verifyChatKeyboard(page, master) {
   const viewport = page.viewportSize();
   await page.setViewportSize({width:844,height:390});
+  // The keyboard interaction must start on the confirmed room, not on the
+  // placeholder rendered immediately after the guest reloads.
+  await page.waitForFunction(() => document.querySelector('#position')?.textContent === '0,1');
+  await tab(page,'hexcrawl');
+  await clickVttNeighbor(page,2);
+  await tab(master,'hexcrawl');
+  const confirm = master.locator('[data-vtt-confirm]:enabled');
+  await confirm.waitFor();
   await tab(page,'chat');
   const compose = page.locator('.vtt-chat input[name=message]');
   const send = page.locator('.vtt-chat [data-message] button');
   const log = page.locator('.vtt-chat > ol');
   const before = await height(page);
   const position = await page.locator('#position').textContent();
+  const scale = await page.locator('#map').evaluate(svg=>svg.getScreenCTM().a);
   const pref = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) =>
     key.startsWith('hexcrawl:workspace-panel:v1:'))));
   const audience = page.locator('.vtt-chat [data-message] select');
@@ -117,11 +127,16 @@ async function verifyChatKeyboard(page) {
   assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),null);
   assert.equal(await height(page),before);
   assert.equal(await page.locator('#position').textContent(),position);
+  await page.waitForFunction(expected=>Math.abs(document.querySelector('#map').getScreenCTM().a-expected)<.02,scale);
   assert.equal(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) =>
     key.startsWith('hexcrawl:workspace-panel:v1:')))),pref);
   console.log('Keyboard viewport bounds:', JSON.stringify({shifted: {bounds:[37,271],controls:shifted},
     layout:{bounds:[0,234],controls:layout}}));
   await page.setViewportSize(viewport);
+  await confirm.click();
+  await page.waitForFunction(() => document.querySelector('#position')?.textContent === '0,0');
+  await confirm.waitFor({state:'hidden'});
+  console.log('Room ready before keyboard exercise; submitted chat and preserved the camera, then confirmed one guest move.');
 }
 
 async function assertSelectedInMap(page, coordinate) {
@@ -397,7 +412,7 @@ try {
   await grip(guest).tap();
   await guest.waitForFunction(h => Math.abs(document.querySelector('.map-viewport').getBoundingClientRect().height - h) < 2, before);
   await screenshot(guest,'guest-restored');
-  await verifyChatKeyboard(guest);
+  await verifyChatKeyboard(guest,master);
   for (const page of [guest,master,other]) assert.equal(await page.locator('.workspace-panel-settings').count(),0);
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {
