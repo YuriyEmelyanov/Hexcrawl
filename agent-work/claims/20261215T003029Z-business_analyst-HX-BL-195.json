@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-15T00:30:29Z",
   "start_remaining_ms": 1786826,
   "generation": 4254,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-15T00:31:34Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Уточнить область совмещения двух документов, предложить способ предварительного просмотра конфликтных клеток и правило для высоты стыка. Сохранить исходные документы и существующий перенос между соседями.",
+  "summary": "Передача существующей пограничной клетки между двумя регионами работает. Пустой стык трёх областей отклонён как клетка без владельца. Импорт отдельного авторского фрагмента заменяет карту, Undo возвращает исходник.",
+  "condition_to_continue": "Согласован старт сценария слияния и правила конфликтов высоты и авторских границ. После согласования пройти концепцию и сверку с интервьюером.",
+  "result_ref": "agent-work/results/20261215T003029Z-business_analyst-HX-BL-195.json",
+  "handoff_ref": "agent-work/handoffs/20261215T003029Z-business_analyst-HX-BL-195-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-195-three-region-authored-seam-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-195/20261215T003029Z-business_analyst-HX-BL-195/baseline.json",
+    "agent-work/specs/HX-BL-195-three-region-authored-seam-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
