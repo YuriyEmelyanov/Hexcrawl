@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-14T23:10:35Z",
+  "updated_at": "2026-12-15T00:09:52Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -15235,7 +15235,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json",
       "approved_at": "2026-12-14T06:59:02Z",
-      "updated_at": "2026-12-14T06:59:02Z",
+      "updated_at": "2026-12-15T00:09:52Z",
       "release_authorized": false,
       "depends_on": [],
       "model_ref": "agent-work/strategy/score-2.0-draft/A/acceptance-2026-12-14/acceptance.json",
@@ -15271,7 +15271,7 @@
         "A06.2/5 · 200 продолжений на детальной сетке"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию и воспроизводимый сценарий для A06.2 по методике 2.0-A3. На тех же seed 1–200 проверить полный документ Mythic, Crows и продолжение на 1 миле. На каждом входе проверять уникальность клеток, связи и допустимый откат. Предел 120 с на вход.",
+      "next_step": "Минимизировать два случая: тройной контакт реки с озером и превышение бюджета подготовки. Передать согласованный технический объём с критериями непрерывности рек, 200/200 и Undo/Redo.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -15299,6 +15299,26 @@
             "gain": 0
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T000141Z-business_analyst-HX-BL-187-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T000141Z-business_analyst-HX-BL-187.json",
+      "spec_ref": "agent-work/specs/HX-BL-187-generation-matrix-600-seeds-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T000141Z-business_analyst-HX-BL-187-business_analyst.json",
+        "condition": "Решение на реализацию ограниченного технического исправления и подтверждённая причина по обоим классам. Для двух зелёных режимов возможна независимая сверка зафиксированной матрицы."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-187-generation-matrix-600-seeds-F1.0.md",
+          "agent-work/evidence/HX-BL-187/20261215T000141Z-business_analyst-HX-BL-187/baseline.json",
+          "agent-work/results/20261215T000141Z-business_analyst-HX-BL-187.json"
+        ]
       }
     },
     {
