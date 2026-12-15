@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:49:25Z",
+  "updated_at": "2026-12-15T02:50:21Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -21340,7 +21340,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:50:21Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -21392,7 +21392,7 @@
         "D01.5/5b · Из приватной копии на другом устройстве начать следующий ход с прежними ранами, грузом, открытиями и заказами"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию с входами, ожидаемыми исходами, зависимостями реализации и разбором открытых решений. Устранить разрывы между листом, отрядом, дорогой, лагерем, риском, добычей и деревней. На каждом переходе записать исходное значение, действие и фактически использованное значение в следующей процедуре.",
+      "next_step": "Взять первую непройденную стрелку из листа HX-BL-088 в поход; затем с точными HX-BL-097/103/104 проверить ночь, продажу и следующее утро без повторного ввода.",
       "model_2": {
         "gain": 1.98,
         "criteria": {
@@ -21412,6 +21412,25 @@
       "party_integration": {
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Сверить состав и схроны после переноса кампании, проверить четыре сочетания настроек скорости и времени."
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T024949Z-business_analyst-HX-BL-239-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T024949Z-business_analyst-HX-BL-239.json",
+      "spec_ref": "agent-work/specs/HX-BL-239-crows-information-flow-contract-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_dependency",
+        "condition": "Доступны точные версии связанных этапов, сквозная фикстура включает новый лист, отдых и продолжение из деревни.",
+        "ref": "agent-work/handoffs/20261215T024949Z-business_analyst-HX-BL-239-business_analyst.json"
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/evidence/HX-BL-239/20261215T024949Z-business_analyst-HX-BL-239/baseline.json",
+          "agent-work/specs/HX-BL-239-crows-information-flow-contract-F1.0.md"
+        ]
       }
     },
     {
