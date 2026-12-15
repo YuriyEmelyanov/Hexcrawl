@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:48:20Z",
+  "updated_at": "2026-12-15T02:49:25Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -21234,7 +21234,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:49:25Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -21291,7 +21291,7 @@
         "D01.3/5b · Вернуться, развить героя и заменить выбывшего. Обновить доступные возможности по H"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию с входами, ожидаемыми исходами, зависимостями реализации и разбором открытых решений. Сверить весь цикл персонажа, слоты и раны, укрытия и прерванный отдых, ход исследования, реакции, заклинания, отход, развитие и замену. Отличать ручной выбор от обязательного расчёта.",
+      "next_step": "После точного результата HX-BL-088 пройти нового героя через HX-BL-097/099, затем добавить риск и замену по HX-BL-101/102. При каждом шаге сохранять фактический результат и следующий вход.",
       "model_2": {
         "gain": 1.96,
         "criteria": {
@@ -21307,6 +21307,25 @@
         "common": "Переиспользовать состояния, инвентарь, сцены и часы",
         "profile": "Специфические процедуры героя",
         "verify": "Перенос раненого без повторной выдачи."
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T024843Z-business_analyst-HX-BL-238-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T024843Z-business_analyst-HX-BL-238.json",
+      "spec_ref": "agent-work/specs/HX-BL-238-crows-hero-rest-exploration-and-replacement-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_dependency",
+        "condition": "Новый Crows-лист принят, у отдыха и хода исследования есть актуальные сборки и одна общая игровая фикстура.",
+        "ref": "agent-work/handoffs/20261215T024843Z-business_analyst-HX-BL-238-business_analyst.json"
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/evidence/HX-BL-238/20261215T024843Z-business_analyst-HX-BL-238/baseline.json",
+          "agent-work/specs/HX-BL-238-crows-hero-rest-exploration-and-replacement-F1.0.md"
+        ]
       }
     },
     {
