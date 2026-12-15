@@ -1,0 +1,24 @@
+{
+  "task_id": "HX-BL-088",
+  "stage": "implementation",
+  "from_role": "dispatch",
+  "to_role": "programmer",
+  "next_role": "programmer",
+  "next_step": "Исправить обработку фрагментов в браузерном тестовом WebSocket-транспорте. Воспроизвести потерю ответа на нескольких логических фреймах, прогнать сценарий листа Crows и новый Check в #555.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215T064232Z-dispatch-HX-BL-088-programmer.json",
+    "condition": "На Playwright GitHub упал разбор завершающего фрагмента RTC-пакета без накопленных предыдущих частей. Воспроизвести и исправить фрагментацию тестового транспорта до независимой приёмки."
+  },
+  "input_ref": "agent-work/handoffs/20261215T060146Z-programmer-HX-BL-088-reviewer.json",
+  "pr": 555,
+  "head_sha": "ee1f5d1c4c506f85124224968621b64512ce6561",
+  "tree_sha": "1ae2e128447205c47dcda20548ad8ddec124d6ee",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+  "check_status": "failure",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49478600647",
+  "job_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49478600647/job/152316371727",
+  "failure": "SyntaxError: Unexpected token 'a'; discardResponseFrame:59 читает завершающий RTC-фрагмент как целый JSON.",
+  "release_authorized": false
+}
