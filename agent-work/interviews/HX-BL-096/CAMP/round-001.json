@@ -31,8 +31,8 @@
       ],
       "recommendation": "A",
       "always_allow_free_text": true,
-      "answer": null,
-      "source": null,
+      "answer": "A",
+      "source": "Владелец, чат HexCrawl.ru, 15.12.2026",
       "dependent_questions": []
     },
     {
@@ -56,8 +56,8 @@
       ],
       "recommendation": "B",
       "always_allow_free_text": true,
-      "answer": null,
-      "source": null,
+      "answer": "B",
+      "source": "Владелец, чат HexCrawl.ru, 15.12.2026",
       "dependent_questions": []
     },
     {
@@ -81,8 +81,8 @@
       ],
       "recommendation": "B",
       "always_allow_free_text": true,
-      "answer": null,
-      "source": null,
+      "answer": "B",
+      "source": "Владелец, чат HexCrawl.ru, 15.12.2026",
       "dependent_questions": []
     },
     {
@@ -105,8 +105,8 @@
       ],
       "recommendation": "A",
       "always_allow_free_text": true,
-      "answer": null,
-      "source": null,
+      "answer": "B",
+      "source": "Владелец, чат HexCrawl.ru, 15.12.2026",
       "dependent_questions": []
     },
     {
@@ -129,32 +129,26 @@
       ],
       "recommendation": "A",
       "always_allow_free_text": true,
-      "answer": null,
-      "source": null,
+      "answer": "A",
+      "source": "Владелец, чат HexCrawl.ru, 15.12.2026",
       "dependent_questions": []
     }
   ],
   "presented_in_chat_at": "2026-12-14T21:52:07Z",
   "presented_in_chat_ref": "Текущий чат команды, ссылка сообщения недоступна",
-  "owner_answers": {},
-  "interpretation": null,
-  "open_question_ids": [
-    "CAMP-Q01",
-    "CAMP-Q02",
-    "CAMP-Q03",
-    "CAMP-Q05",
-    "CAMP-Q06"
-  ],
-  "new_question_ids": [
-    "CAMP-Q01",
-    "CAMP-Q02",
-    "CAMP-Q03",
-    "CAMP-Q05",
-    "CAMP-Q06"
-  ],
-  "status": "presented",
-  "next_role": "interviewer",
-  "next_step": "После ответа сверить объём и условия, обновить спецификацию и передать разрешённую часть.",
+  "owner_answers": {
+    "CAMP-Q01": "A",
+    "CAMP-Q02": "B",
+    "CAMP-Q03": "B",
+    "CAMP-Q05": "B",
+    "CAMP-Q06": "A"
+  },
+  "interpretation": "Q02 B с уточнением о роли игроков. Q05 B при отсутствии конкретного момента в правилах. Проверено PT3, Rules p.15. См. agent-work/specs/HX-BL-096-CAMP-R3.md",
+  "open_question_ids": [],
+  "new_question_ids": [],
+  "status": "answered",
+  "next_role": "product_designer",
+  "next_step": "Обновить концепцию R2 по CAMP-R3. Показать выбор игрока за своих героев, сводку мастера и списание при старте. Передать интервьюеру без повтора закрытых вопросов.",
   "automation_health": {
     "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "checked_at": "2026-12-14T21:36:44Z",
@@ -162,5 +156,7 @@
   },
   "deferred": [
     "CAMP-Q04 относится к опознанию предмета, не к базовому лагерю."
-  ]
+  ],
+  "answered_at": "2026-12-15T09:05:41Z",
+  "owner_message": "CAMP-Q01 A\nCAMP-Q02 B почему мастер это должен отслеживать, а не игроки?\nCAMP-Q03 B\nCAMP-Q05 B, если в правилах точно не написано\nCAMP-Q06 A"
 }
