@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T00:27:54Z",
+  "updated_at": "2026-12-15T00:30:11Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -16139,7 +16139,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-14T07:18:09Z",
+      "updated_at": "2026-12-15T00:30:11Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -16173,7 +16173,7 @@
         "B01.5/BIO-05 · На 20 заранее выбранных картах по 12 регионов принять не менее 18 с разбором высот и соседств. Ниже порога доля принятых / 18."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Зафиксировать 20 карт по 12 регионов. Принять минимум 18 с разбором соседств и высот по адресам спорных регионов. Редкая пара сама по себе допустима.",
+      "next_step": "Открыть сохранённый набор seed 1–20 со спорными координатами и провести визуальный разбор переходов, включая различие освоенных и диких регионов. При повторяемом сбое выяснить, когда ограничение соседства ослаблялось.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -16185,6 +16185,26 @@
             "gain": 1.3125
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T002812Z-business_analyst-HX-BL-194-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T002812Z-business_analyst-HX-BL-194.json",
+      "spec_ref": "agent-work/specs/HX-BL-194-twenty-biome-maps-baseline-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_environment",
+        "ref": "agent-work/handoffs/20261215T002812Z-business_analyst-HX-BL-194-business_analyst.json",
+        "condition": "Независимый просмотр эталонной серии по критерию правдоподобия. Для оценки нужны авторские ограничения и разбор рельефа вокруг каждого спорного контакта."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-194-twenty-biome-maps-baseline-F1.0.md",
+          "agent-work/evidence/HX-BL-194/20261215T002812Z-business_analyst-HX-BL-194/baseline.json",
+          "agent-work/results/20261215T002812Z-business_analyst-HX-BL-194.json"
+        ]
       }
     },
     {
