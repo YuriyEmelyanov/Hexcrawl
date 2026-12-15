@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-15T01:08:34Z",
   "start_remaining_ms": 2171591,
   "generation": 4296,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-15T01:09:16Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "После подтверждённого выпуска HX-BL-094 проверить поиск по месту, дню и участнику и восстановление архива на его точной версии. В сверке модели отметить явный отказ от B11.1/4 со ссылкой на решение владельца.",
+  "summary": "Три проверки текущего main подтвердили восстановление архива маршрута без смешения разных кампаний. Автоматический поиск по дню, месту и участнику уже входит в HX-BL-094. Ручная запись из B11.1/4 противоречит прямому решению владельца.",
+  "condition_to_continue": "Подтверждённый выпуск текущей автоматической истории HX-BL-094 и чистая сверка B11.1. Отдельная реализация ручной записи не предусмотрена.",
+  "result_ref": "agent-work/results/20261215T010834Z-business_analyst-HX-BL-214.json",
+  "handoff_ref": "agent-work/handoffs/20261215T010834Z-business_analyst-HX-BL-214-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-214-campaign-history-without-manual-entry-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-214/20261215T010834Z-business_analyst-HX-BL-214/baseline.json",
+    "agent-work/specs/HX-BL-214-campaign-history-without-manual-entry-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
