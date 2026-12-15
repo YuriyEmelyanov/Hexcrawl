@@ -25265,7 +25265,7 @@
     "result_ref": "agent-work/results/20261206T203209Z-business_analyst-HX-BL-086.json",
     "draft_ref": "agent-work/specs/HX-BL-086-reserve-draft.md"
   },
-  "latest_dispatch_result_ref": "agent-work/results/20261215T004445Z-dispatch.json",
+  "latest_dispatch_result_ref": "agent-work/results/20261215T020438Z-dispatch.json",
   "latest_dispatch_started_at": "2026-12-15T00:44:45.591179Z",
   "dispatch_next_regular": {
     "task_id": "HX-BL-086",
@@ -25388,7 +25388,7 @@
     "release_authorized": false
   },
   "latest_PR542_score": "agent-work/results/20261207-reviewer-HX063-PR542-release.json",
-  "latest_dispatch_completed_at": "2026-12-15T01:26:43Z",
+  "latest_dispatch_completed_at": "2026-12-15T02:42:34Z",
   "latest_dispatch_stop_reason": "next_product_designer_time_gate",
   "latest_dispatch_next": {
     "task_id": "HX-BL-219",
@@ -25882,428 +25882,281 @@
   },
   "latest_completed_dispatch": {
     "schema_version": 1,
-    "run_id": "20261215T004445Z-dispatch",
+    "run_id": "20261215T020438Z-dispatch",
+    "launch_started_at": "2026-12-15T02:04:38.563929Z",
+    "deadline": "2026-12-15T03:04:38.563Z",
     "status": "completed",
-    "launch_started_at": "2026-12-15T00:44:45.591179Z",
-    "completed_at": "2026-12-15T01:26:43Z",
-    "deadline": "2026-12-15T01:44:45.591Z",
-    "dispatch_ref": "agent-work/team/dispatch.md",
-    "dispatch_blob_sha": "175ef9da5e568d1f22eb87f68e201cdfe87415b2",
-    "product_cycle_ref": "agent-work/team/product-cycle.md",
-    "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
-    "product_priority": {
-      "mode": "epic_first",
-      "active_epic_id": "HX-BL-080",
-      "active_task_id": null,
-      "decision_ref": "agent-work/decisions/owner-2026-12-13-crows-queue-priority.json",
-      "updated_at": "2026-12-13T07:43:41Z"
-    },
-    "stop_reason": "next_product_designer_time_gate",
     "stages": [
       {
-        "task_id": "HX-BL-203",
-        "role": "business_analyst",
-        "run_id": "20261215T004620Z-business_analyst-HX-BL-203",
-        "result_ref": "agent-work/results/20261215T004620Z-business_analyst-HX-BL-203.json",
-        "handoff_ref": "agent-work/handoffs/20261215T004620Z-business_analyst-HX-BL-203-business_analyst.json",
-        "summary": "Движение Crows при встречном течении и открытой переправе получает один штраф, даже если действуют оба фактора. Лодка сделала двухгексовый маршрут достижимым. Полное сравнение риска и времени двух планов требует отдельной процедуры.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:47:23Z",
-        "start_remaining_ms": 3505591
-      },
-      {
-        "task_id": "HX-BL-204",
-        "role": "business_analyst",
-        "run_id": "20261215T004731Z-business_analyst-HX-BL-204",
-        "result_ref": "agent-work/results/20261215T004731Z-business_analyst-HX-BL-204.json",
-        "handoff_ref": "agent-work/handoffs/20261215T004731Z-business_analyst-HX-BL-204-business_analyst.json",
-        "summary": "Карточка существа хранит авторский мотив, препятствие и реакцию как текст. Закрытая карточка и секция отсутствуют у гостя. Набор отдельных полей и автоматическое создание обитателя не подтвердились.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:48:36Z",
-        "start_remaining_ms": 3434591
-      },
-      {
-        "task_id": "HX-BL-205",
-        "role": "business_analyst",
-        "run_id": "20261215T004844Z-business_analyst-HX-BL-205",
-        "result_ref": "agent-work/results/20261215T004844Z-business_analyst-HX-BL-205.json",
-        "handoff_ref": "agent-work/handoffs/20261215T004844Z-business_analyst-HX-BL-205-business_analyst.json",
-        "summary": "Разобраны существующие режимы обнаружения места и скрытие полей от гостя. Они позволяют дозировать сведения, но в исходном пути нет готовой последовательности «признак → выбор → сохранённый результат».",
-        "status": "completed",
-        "released_at": "2026-12-15T00:49:44Z",
-        "start_remaining_ms": 3361591
-      },
-      {
-        "task_id": "HX-BL-206",
-        "role": "business_analyst",
-        "run_id": "20261215T004955Z-business_analyst-HX-BL-206",
-        "result_ref": "agent-work/results/20261215T004955Z-business_analyst-HX-BL-206.json",
-        "handoff_ref": "agent-work/handoffs/20261215T004955Z-business_analyst-HX-BL-206-business_analyst.json",
-        "summary": "Связь места со справочником переживает переименование карточки по ID и восстановление. Мастер может убрать ссылку, сохранив цель. Связанный слух с обратной зацепкой отсутствует в проверенном типе.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:50:47Z",
-        "start_remaining_ms": 3290591
-      },
-      {
-        "task_id": "HX-BL-207",
-        "role": "business_analyst",
-        "run_id": "20261215T005054Z-business_analyst-HX-BL-207",
-        "result_ref": "agent-work/results/20261215T005054Z-business_analyst-HX-BL-207.json",
-        "handoff_ref": "agent-work/handoffs/20261215T005054Z-business_analyst-HX-BL-207-business_analyst.json",
-        "summary": "Справочник сохраняет результаты, но при импорте не удерживает условия строки и признак одноразовости. Один и тот же исход повторился после сохранения и смены погоды при новом ID запроса.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:51:49Z",
-        "start_remaining_ms": 3231591
-      },
-      {
-        "task_id": "HX-BL-208",
-        "role": "business_analyst",
-        "run_id": "20261215T005156Z-business_analyst-HX-BL-208",
-        "result_ref": "agent-work/results/20261215T005156Z-business_analyst-HX-BL-208.json",
-        "handoff_ref": "agent-work/handoffs/20261215T005156Z-business_analyst-HX-BL-208-business_analyst.json",
-        "summary": "Один пакет со связанной таблицей и карточкой переживает восстановление без дубля. Повторный явный импорт того же файла создаёт две копии с раздельными ссылками. Автовыбор готового комплекта по профилю и региону требует отдельного правила.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:52:46Z",
-        "start_remaining_ms": 3169591
-      },
-      {
-        "task_id": "HX-BL-209",
-        "role": "business_analyst",
-        "run_id": "20261215T005253Z-business_analyst-HX-BL-209",
-        "result_ref": "agent-work/results/20261215T005253Z-business_analyst-HX-BL-209.json",
-        "handoff_ref": "agent-work/handoffs/20261215T005253Z-business_analyst-HX-BL-209-business_analyst.json",
-        "summary": "Два гостя с одинаковой подписью чата сохранили разные назначения героев. Подтверждённое переименование чата пережило вход, имя для выдачи прав по-прежнему назначается системой.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:54:41Z",
-        "start_remaining_ms": 3112591
-      },
-      {
-        "task_id": "HX-BL-210",
-        "role": "business_analyst",
-        "run_id": "20261215T005448Z-business_analyst-HX-BL-210",
-        "result_ref": "agent-work/results/20261215T005448Z-business_analyst-HX-BL-210.json",
-        "handoff_ref": "agent-work/handoffs/20261215T005448Z-business_analyst-HX-BL-210-business_analyst.json",
-        "summary": "Два открытых гостевых окна без перезагрузки увидели четыре хода и оба переключения видимости. Прежняя клетка исчезла, вернулась в режиме памяти и снова скрылась. Задача закрыта без доработки.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:57:15Z",
-        "start_remaining_ms": 2997591
-      },
-      {
-        "task_id": "HX-BL-211",
-        "role": "business_analyst",
-        "run_id": "20261215T005722Z-business_analyst-HX-BL-211",
-        "result_ref": "agent-work/results/20261215T005722Z-business_analyst-HX-BL-211.json",
-        "handoff_ref": "agent-work/handoffs/20261215T005722Z-business_analyst-HX-BL-211-business_analyst.json",
-        "summary": "Две независимые карточки можно раскрывать выборочно, третья область остаётся закрыта. Автоматическое включение стороны при контакте и её игровое состояние не входят в этот механизм.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:58:17Z",
-        "start_remaining_ms": 2843591
-      },
-      {
-        "task_id": "HX-BL-212",
-        "role": "business_analyst",
-        "run_id": "20261215T005824Z-business_analyst-HX-BL-212",
-        "result_ref": "agent-work/results/20261215T005824Z-business_analyst-HX-BL-212.json",
-        "handoff_ref": "agent-work/handoffs/20261215T005824Z-business_analyst-HX-BL-212-business_analyst.json",
-        "summary": "Два теста подтвердили предварительный просмотр воды и черновик дороги с отменой и однократной записью. Два независимо сохраняемых предложения и отдельный переброс одного из них требуют новой процедуры.",
-        "status": "completed",
-        "released_at": "2026-12-15T00:59:15Z",
-        "start_remaining_ms": 2781591
-      },
-      {
-        "task_id": "HX-BL-213",
-        "role": "business_analyst",
-        "run_id": "20261215T005922Z-business_analyst-HX-BL-213",
-        "result_ref": "agent-work/results/20261215T005922Z-business_analyst-HX-BL-213.json",
-        "handoff_ref": "agent-work/handoffs/20261215T005922Z-business_analyst-HX-BL-213-business_analyst.json",
-        "summary": "Две проверки текущего main подтвердили атомарное изменение видимости и перенос игровых ресурсов. Единого события захвата, которое обновляет все пять связанных состояний, текущий путь не подтверждает.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:02:03Z",
-        "start_remaining_ms": 2723591
-      },
-      {
-        "task_id": "HX-BL-213",
+        "task_id": "HX-BL-219",
         "role": "product_designer",
-        "run_id": "20261215T010231Z-product_designer-HX-BL-213",
-        "result_ref": "agent-work/results/20261215T010231Z-product_designer-HX-BL-213.json",
-        "handoff_ref": "agent-work/handoffs/20261215T010231Z-product_designer-HX-BL-213-product_designer.json",
-        "summary": "Сравнены три концепции для захвата переправы. Выбрана карточка на карте с показом всех пяти последствий. Прототип проверен на 1363 × 936 и 390 × 844, включая отказ и Esc.",
+        "stage": "concept",
+        "run_id": "20261215T020625Z-product_designer-HX-BL-219",
+        "result_ref": "agent-work/results/20261215T020625Z-product_designer-HX-BL-219.json",
+        "handoff_ref": "agent-work/handoffs/20261215T020625Z-product_designer-HX-BL-219-product_designer.json",
+        "summary": "Сравнены три схемы. Предложено показывать конфликт до записи только при подтверждённом совпадении источника. На ПК и телефоне проверены отмена и доступность обычного импорта копии.",
         "status": "completed",
-        "released_at": "2026-12-15T01:07:10Z",
-        "start_remaining_ms": 2534591
-      },
-      {
-        "task_id": "HX-BL-213",
-        "role": "interviewer",
-        "run_id": "20261215T010724Z-interviewer-HX-BL-213",
-        "result_ref": "agent-work/results/20261215T010724Z-interviewer-HX-BL-213.json",
-        "handoff_ref": "agent-work/handoffs/20261215T010724Z-interviewer-HX-BL-213-interviewer.json",
-        "summary": "Сверены пять требований захвата и сохранены правила доступа. Постановка B3 разрешала анализ. Для реализации ограниченного сценария F1.1 осталось разрешение владельца FORD-Q01.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:08:19Z",
-        "start_remaining_ms": 2241591
-      },
-      {
-        "task_id": "HX-BL-214",
-        "role": "business_analyst",
-        "run_id": "20261215T010834Z-business_analyst-HX-BL-214",
-        "result_ref": "agent-work/results/20261215T010834Z-business_analyst-HX-BL-214.json",
-        "handoff_ref": "agent-work/handoffs/20261215T010834Z-business_analyst-HX-BL-214-business_analyst.json",
-        "summary": "Три проверки текущего main подтвердили восстановление архива маршрута без смешения разных кампаний. Автоматический поиск по дню, месту и участнику уже входит в HX-BL-094. Ручная запись из B11.1/4 противоречит прямому решению владельца.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:09:26Z",
-        "start_remaining_ms": 2171591
-      },
-      {
-        "task_id": "HX-BL-215",
-        "role": "business_analyst",
-        "run_id": "20261215T010940Z-business_analyst-HX-BL-215",
-        "result_ref": "agent-work/results/20261215T010940Z-business_analyst-HX-BL-215.json",
-        "handoff_ref": "agent-work/handoffs/20261215T010940Z-business_analyst-HX-BL-215-business_analyst.json",
-        "summary": "На текущем main место хранит частные поля, а перенесённый предмет переживает восстановление. Это разные операции. В проверенном пути возвращение в место не даёт единого состояния угрозы, двери, находки, NPC и соседей.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:10:27Z",
-        "start_remaining_ms": 2105591
-      },
-      {
-        "task_id": "HX-BL-215",
-        "role": "product_designer",
-        "run_id": "20261215T011045Z-product_designer-HX-BL-215",
-        "result_ref": "agent-work/results/20261215T011045Z-product_designer-HX-BL-215.json",
-        "handoff_ref": "agent-work/handoffs/20261215T011045Z-product_designer-HX-BL-215-product_designer.json",
-        "summary": "Сравнены три способа показать состояние места. В выбранной карточке на ПК и телефоне сразу видны угроза, дверь и находка; сведения о NPC и соседе раскрываются по запросу.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:12:26Z",
-        "start_remaining_ms": 2040591
-      },
-      {
-        "task_id": "HX-BL-215",
-        "role": "interviewer",
-        "run_id": "20261215T011301Z-interviewer-HX-BL-215",
-        "result_ref": "agent-work/results/20261215T011301Z-interviewer-HX-BL-215.json",
-        "handoff_ref": "agent-work/handoffs/20261215T011301Z-interviewer-HX-BL-215-interviewer.json",
-        "summary": "Сверены пять состояний повторного визита, подготовленные реакции и ограничения гостевых прав. Для реализации F1.1 требуется отдельное решение по MILL-Q01.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:13:16Z",
-        "start_remaining_ms": 1904591
-      },
-      {
-        "task_id": "HX-BL-216",
-        "role": "business_analyst",
-        "run_id": "20261215T011335Z-business_analyst-HX-BL-216",
-        "result_ref": "agent-work/results/20261215T011335Z-business_analyst-HX-BL-216.json",
-        "handoff_ref": "agent-work/handoffs/20261215T011335Z-business_analyst-HX-BL-216-business_analyst.json",
-        "summary": "Четыре проверки подтвердили отбор разрешённых событий и объектов для гостя. В текущем main нет сквозной сводки с незавершёнными делами и карточкой места. Для неё нужен источник автоматических событий из HX-BL-094.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:14:19Z",
-        "start_remaining_ms": 1870591
-      },
-      {
-        "task_id": "HX-BL-217",
-        "role": "business_analyst",
-        "run_id": "20261215T011439Z-business_analyst-HX-BL-217",
-        "result_ref": "agent-work/results/20261215T011439Z-business_analyst-HX-BL-217.json",
-        "handoff_ref": "agent-work/handoffs/20261215T011439Z-business_analyst-HX-BL-217-business_analyst.json",
-        "summary": "Две проверки геометрии и три проверки справочника подтвердили корректный полный импорт и перенос выбранных ссылок. Слияние выбранного региона в непустую карту и перенос произвольной точки с зависимостями остаются отдельными проверками.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:15:34Z",
-        "start_remaining_ms": 1806591
-      },
-      {
-        "task_id": "HX-BL-217",
-        "role": "product_designer",
-        "run_id": "20261215T011551Z-product_designer-HX-BL-217",
-        "result_ref": "agent-work/results/20261215T011551Z-product_designer-HX-BL-217.json",
-        "handoff_ref": "agent-work/handoffs/20261215T011551Z-product_designer-HX-BL-217-product_designer.json",
-        "summary": "Сравнены три схемы. Предложен перенос по целевому якорю с предпросмотром занятых гексов и связей. Макет проверен на 1363, 390 и 320 px.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:17:37Z",
-        "start_remaining_ms": 1734591
-      },
-      {
-        "task_id": "HX-BL-217",
-        "role": "interviewer",
-        "run_id": "20261215T011812Z-interviewer-HX-BL-217",
-        "result_ref": "agent-work/results/20261215T011812Z-interviewer-HX-BL-217.json",
-        "handoff_ref": "agent-work/handoffs/20261215T011812Z-interviewer-HX-BL-217-interviewer.json",
-        "summary": "Сверены перенос связей, отсутствие переноса прав и защита целевой карты. Неопределённым остался смысл сохранения адреса при занятой области: сохранить абсолютные координаты либо разрешить перенос по якорю.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:18:28Z",
-        "start_remaining_ms": 1593591
-      },
-      {
-        "task_id": "HX-BL-218",
-        "role": "business_analyst",
-        "run_id": "20261215T011848Z-business_analyst-HX-BL-218",
-        "result_ref": "agent-work/results/20261215T011848Z-business_analyst-HX-BL-218.json",
-        "handoff_ref": "agent-work/handoffs/20261215T011848Z-business_analyst-HX-BL-218-business_analyst.json",
-        "summary": "Действующий гость уже скачивает PNG: на проверенной карте 412 × 984, семь клеток совпали с гостевым представлением, семь пунктов легенды построены автоматически. Выбор рамки, отключение пунктов легенды и точность сетки на десяти гексах остаются открыты.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:20:55Z",
-        "start_remaining_ms": 1557591
-      },
-      {
-        "task_id": "HX-BL-218",
-        "role": "product_designer",
-        "run_id": "20261215T012110Z-product_designer-HX-BL-218",
-        "result_ref": "agent-work/results/20261215T012110Z-product_designer-HX-BL-218.json",
-        "handoff_ref": "agent-work/handoffs/20261215T012110Z-product_designer-HX-BL-218-product_designer.json",
-        "summary": "Сравнены три схемы экспорта. Выбраны необязательные параметры с рамкой, легендой и калибровкой; обычный PNG остаётся доступен, отмена проверена в браузере.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:23:02Z",
-        "start_remaining_ms": 1415591
-      },
-      {
-        "task_id": "HX-BL-218",
-        "role": "interviewer",
-        "run_id": "20261215T012337Z-interviewer-HX-BL-218",
-        "result_ref": "agent-work/results/20261215T012337Z-interviewer-HX-BL-218.json",
-        "handoff_ref": "agent-work/handoffs/20261215T012337Z-interviewer-HX-BL-218-interviewer.json",
-        "summary": "Сверены прежнее умолчание, права на гостевой PNG и проверка десяти гексов. Реализация необязательных параметров в F1.1 ждёт разрешения.",
-        "status": "completed",
-        "released_at": "2026-12-15T01:23:53Z",
-        "start_remaining_ms": 1268591
+        "released_at": "2026-12-15T02:08:49Z",
+        "start_remaining_ms": 3493563,
+        "stage_outcome": "completed"
       },
       {
         "task_id": "HX-BL-219",
-        "role": "business_analyst",
-        "run_id": "20261215T012411Z-business_analyst-HX-BL-219",
-        "result_ref": "agent-work/results/20261215T012411Z-business_analyst-HX-BL-219.json",
-        "handoff_ref": "agent-work/handoffs/20261215T012411Z-business_analyst-HX-BL-219-business_analyst.json",
-        "summary": "На текущем main импорт обновлённого набора сохранил локальную правку в исходной таблице, но создал вторую таблицу. Повтор того же файла создал третью. Неразрешённая ссылка живёт в строке, отчёта до записи нет.",
+        "role": "interviewer",
+        "stage": "alignment",
+        "run_id": "20261215T020919Z-interviewer-HX-BL-219",
+        "result_ref": "agent-work/results/20261215T020919Z-interviewer-HX-BL-219.json",
+        "handoff_ref": "agent-work/handoffs/20261215T020919Z-interviewer-HX-BL-219-interviewer.json",
+        "summary": "Сверены конфликт строки, пропущенная ссылка и защита старого файла. Обновление по стабильному ID F1.1 ждёт разрешения на реализацию.",
         "status": "completed",
-        "released_at": "2026-12-15T01:25:18Z",
-        "start_remaining_ms": 1234591
+        "released_at": "2026-12-15T02:09:38Z",
+        "start_remaining_ms": 3319563,
+        "stage_outcome": "waiting_owner"
+      },
+      {
+        "task_id": "HX-BL-221",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T020953Z-business_analyst-HX-BL-221",
+        "result_ref": "agent-work/results/20261215T020953Z-business_analyst-HX-BL-221.json",
+        "handoff_ref": "agent-work/handoffs/20261215T020953Z-business_analyst-HX-BL-221-business_analyst.json",
+        "summary": "Две браузерные проверки подтвердили генерацию и повторное открытие карты без потери клеток и вход игрока с ограниченным обзором. Свойство «Поверхность» в обоих окнах появляется только после прокрутки.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:11:30Z",
+        "start_remaining_ms": 3285563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-222",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T021142Z-business_analyst-HX-BL-222",
+        "result_ref": "agent-work/results/20261215T021142Z-business_analyst-HX-BL-222.json",
+        "handoff_ref": "agent-work/handoffs/20261215T021142Z-business_analyst-HX-BL-222-business_analyst.json",
+        "summary": "Передача жестом не сработала в четырёх случаях с видимыми источником и целью на ПК и телефоне RU/EN. Форма перенесла единицу за три действия, у игрока остатки 0 и 1.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:13:28Z",
+        "start_remaining_ms": 3176563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-222",
+        "role": "product_designer",
+        "stage": "concept",
+        "run_id": "20261215T021341Z-product_designer-HX-BL-222",
+        "result_ref": "agent-work/results/20261215T021341Z-product_designer-HX-BL-222.json",
+        "handoff_ref": "agent-work/handoffs/20261215T021341Z-product_designer-HX-BL-222-product_designer.json",
+        "summary": "Сравнены три схемы. Макет использует действующую кнопку передачи для жеста и обычной формы без второй ручки. На ПК и телефоне проверены подсветка, отмена и доступность формы.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:15:40Z",
+        "start_remaining_ms": 3057563,
+        "stage_outcome": "completed"
+      },
+      {
+        "task_id": "HX-BL-222",
+        "role": "interviewer",
+        "stage": "alignment",
+        "run_id": "20261215T021553Z-interviewer-HX-BL-222",
+        "result_ref": "agent-work/results/20261215T021553Z-interviewer-HX-BL-222.json",
+        "handoff_ref": "agent-work/handoffs/20261215T021553Z-interviewer-HX-BL-222-interviewer.json",
+        "summary": "На варианте с существующей кнопкой сверены одна единица, защита от случайного переноса, клавиатура и права. Разрешение, выпущенное для #556, относится к другому пакету. Реализация HX-BL-222 ждёт отдельного решения.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:16:33Z",
+        "start_remaining_ms": 2925563,
+        "stage_outcome": "waiting_owner"
+      },
+      {
+        "task_id": "HX-BL-223",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T021645Z-business_analyst-HX-BL-223",
+        "result_ref": "agent-work/results/20261215T021645Z-business_analyst-HX-BL-223.json",
+        "handoff_ref": "agent-work/handoffs/20261215T021645Z-business_analyst-HX-BL-223-business_analyst.json",
+        "summary": "Сняли четыре кадра отряда с POI и без него, центр совпал с клеткой до 0,002 px. По данным определены слияние, выход из озера и два моста; понимание за пять секунд требует участников.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:18:26Z",
+        "start_remaining_ms": 2873563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-224",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T021850Z-business_analyst-HX-BL-224",
+        "result_ref": "agent-work/results/20261215T021850Z-business_analyst-HX-BL-224.json",
+        "handoff_ref": "agent-work/handoffs/20261215T021850Z-business_analyst-HX-BL-224-business_analyst.json",
+        "summary": "На обоих экранах нейтральный часовой эффект оказался первым, угроза на 48 часов — последней. В форме есть название, длительность и единица времени. Явной отметки опасности нет.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:20:10Z",
+        "start_remaining_ms": 2748563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-224",
+        "role": "product_designer",
+        "stage": "concept",
+        "run_id": "20261215T022023Z-product_designer-HX-BL-224",
+        "result_ref": "agent-work/results/20261215T022023Z-product_designer-HX-BL-224.json",
+        "handoff_ref": "agent-work/handoffs/20261215T022023Z-product_designer-HX-BL-224-product_designer.json",
+        "summary": "Сравнены три схемы. Метка угрозы помещена в строку действующего эффекта. На ПК и телефоне четыре срока и их порядок сохранились.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:21:24Z",
+        "start_remaining_ms": 2655563,
+        "stage_outcome": "completed"
+      },
+      {
+        "task_id": "HX-BL-224",
+        "role": "interviewer",
+        "stage": "alignment",
+        "run_id": "20261215T022144Z-interviewer-HX-BL-224",
+        "result_ref": "agent-work/results/20261215T022144Z-interviewer-HX-BL-224.json",
+        "handoff_ref": "agent-work/handoffs/20261215T022144Z-interviewer-HX-BL-224-interviewer.json",
+        "summary": "Сверены нейтральное умолчание, права на раскрытие, возврат срока и границы текущего виджета. Для реализации метки нужно отдельное разрешение.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:22:01Z",
+        "start_remaining_ms": 2574563,
+        "stage_outcome": "waiting_owner"
+      },
+      {
+        "task_id": "HX-BL-225",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T022213Z-business_analyst-HX-BL-225",
+        "result_ref": "agent-work/results/20261215T022213Z-business_analyst-HX-BL-225.json",
+        "handoff_ref": "agent-work/handoffs/20261215T022213Z-business_analyst-HX-BL-225-business_analyst.json",
+        "summary": "Сняли точные текущие кадры и подготовили 60 анонимных слотов, 300 пар показов. В обеих ширинах сворачивание расширяет поверхность карты с 66,7% до всего окна без изменения размера гекса.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:23:50Z",
+        "start_remaining_ms": 2545563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-226",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T022411Z-business_analyst-HX-BL-226",
+        "result_ref": "agent-work/results/20261215T022411Z-business_analyst-HX-BL-226.json",
+        "handoff_ref": "agent-work/handoffs/20261215T022411Z-business_analyst-HX-BL-226-business_analyst.json",
+        "summary": "На текущем main после уменьшения окна поле и кнопка остались доступны в RU и EN; оба сообщения получены игроком. Настоящая экранная клавиатура в этой среде недоступна.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:25:24Z",
+        "start_remaining_ms": 2427563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-227",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T022540Z-business_analyst-HX-BL-227",
+        "result_ref": "agent-work/results/20261215T022540Z-business_analyst-HX-BL-227.json",
+        "handoff_ref": "agent-work/handoffs/20261215T022540Z-business_analyst-HX-BL-227-business_analyst.json",
+        "summary": "Эмуляция визуального окна при 2,0 дала 195 CSS px, но сохранила раскладку 390. В таком окне открытие справочника касанием не подтверждено; настоящий режим 200% на ПК остаётся открытым.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:28:29Z",
+        "start_remaining_ms": 2338563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-228",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T022842Z-business_analyst-HX-BL-228",
+        "result_ref": "agent-work/results/20261215T022842Z-business_analyst-HX-BL-228.json",
+        "handoff_ref": "agent-work/handoffs/20261215T022842Z-business_analyst-HX-BL-228-business_analyst.json",
+        "summary": "Выдача, списание и следующий ход прошли на ПК и телефоне RU/EN. Мастер и игрок увидели общие и личные остатки 0/0 и гекс 0/0. Ввод названия не повторялся.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:30:05Z",
+        "start_remaining_ms": 2156563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-229",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T023019Z-business_analyst-HX-BL-229",
+        "result_ref": "agent-work/results/20261215T023019Z-business_analyst-HX-BL-229.json",
+        "handoff_ref": "agent-work/handoffs/20261215T023019Z-business_analyst-HX-BL-229-business_analyst.json",
+        "summary": "На ПК и телефоне закрытый текст оказался видим мастеру сразу рядом с внешним видом. Игрок после выдачи тела получил только открытое описание. Нынешняя внутренняя карточка мастера не подходит для безопасного показа.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:32:02Z",
+        "start_remaining_ms": 2059563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-229",
+        "role": "product_designer",
+        "stage": "concept",
+        "run_id": "20261215T023212Z-product_designer-HX-BL-229",
+        "result_ref": "agent-work/results/20261215T023212Z-product_designer-HX-BL-229.json",
+        "handoff_ref": "agent-work/handoffs/20261215T023212Z-product_designer-HX-BL-229-product_designer.json",
+        "summary": "Сравнены три схемы. Выбран экран чтения в текущей вкладке с явным входом в заметки мастера. На двух размерах секрет отсутствует в DOM чтения, гостевые права не меняются.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:33:47Z",
+        "start_remaining_ms": 1946563,
+        "stage_outcome": "completed"
+      },
+      {
+        "task_id": "HX-BL-229",
+        "role": "interviewer",
+        "stage": "alignment",
+        "run_id": "20261215T023409Z-interviewer-HX-BL-229",
+        "result_ref": "agent-work/results/20261215T023409Z-interviewer-HX-BL-229.json",
+        "handoff_ref": "agent-work/handoffs/20261215T023409Z-interviewer-HX-BL-229-interviewer.json",
+        "summary": "Сверены игровое чтение, авторские заметки и прежняя выдача. Для реализации F1.1 нужно отдельное решение EXTERIOR-READ-Q01.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:34:27Z",
+        "start_remaining_ms": 1829563,
+        "stage_outcome": "waiting_owner"
+      },
+      {
+        "task_id": "HX-BL-231",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T023443Z-business_analyst-HX-BL-231",
+        "result_ref": "agent-work/results/20261215T023443Z-business_analyst-HX-BL-231.json",
+        "handoff_ref": "agent-work/handoffs/20261215T023443Z-business_analyst-HX-BL-231-business_analyst.json",
+        "summary": "Classic → Crows → JSON → Classic сохранил своё имя, пустое описание, 52 гекса, 5 дорог, 4 реки, 2 моста и четыре признака среды. В новом Crows JSON шаг 6, тайника нет у гостя. Переход по мосту в пустом Crows-отряде не подтвердился.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:38:09Z",
+        "start_remaining_ms": 1795563,
+        "stage_outcome": "analysis_complete"
+      },
+      {
+        "task_id": "HX-BL-232",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "run_id": "20261215T023821Z-business_analyst-HX-BL-232",
+        "result_ref": "agent-work/results/20261215T023821Z-business_analyst-HX-BL-232.json",
+        "handoff_ref": "agent-work/handoffs/20261215T023821Z-business_analyst-HX-BL-232-business_analyst.json",
+        "summary": "Три модульные проверки и два браузерных режима подтвердили устойчивость записи при переносе места, независимые права на чтение и отсутствие закрытых полей в гостевом файле. Географическая связь тайника и автоматическое раскрытие по разведке остаются открыты.",
+        "status": "completed",
+        "released_at": "2026-12-15T02:42:27Z",
+        "start_remaining_ms": 1577563,
+        "stage_outcome": "analysis_complete"
       }
     ],
     "queue": {
       "ready_routes": [],
       "selected": [
-        {
-          "task_id": "HX-BL-203",
-          "role": "business_analyst",
-          "run_id": "20261215T004620Z-business_analyst-HX-BL-203"
-        },
-        {
-          "task_id": "HX-BL-204",
-          "role": "business_analyst",
-          "run_id": "20261215T004731Z-business_analyst-HX-BL-204"
-        },
-        {
-          "task_id": "HX-BL-205",
-          "role": "business_analyst",
-          "run_id": "20261215T004844Z-business_analyst-HX-BL-205"
-        },
-        {
-          "task_id": "HX-BL-206",
-          "role": "business_analyst",
-          "run_id": "20261215T004955Z-business_analyst-HX-BL-206"
-        },
-        {
-          "task_id": "HX-BL-207",
-          "role": "business_analyst",
-          "run_id": "20261215T005054Z-business_analyst-HX-BL-207"
-        },
-        {
-          "task_id": "HX-BL-208",
-          "role": "business_analyst",
-          "run_id": "20261215T005156Z-business_analyst-HX-BL-208"
-        },
-        {
-          "task_id": "HX-BL-209",
-          "role": "business_analyst",
-          "run_id": "20261215T005253Z-business_analyst-HX-BL-209"
-        },
-        {
-          "task_id": "HX-BL-210",
-          "role": "business_analyst",
-          "run_id": "20261215T005448Z-business_analyst-HX-BL-210"
-        },
-        {
-          "task_id": "HX-BL-211",
-          "role": "business_analyst",
-          "run_id": "20261215T005722Z-business_analyst-HX-BL-211"
-        },
-        {
-          "task_id": "HX-BL-212",
-          "role": "business_analyst",
-          "run_id": "20261215T005824Z-business_analyst-HX-BL-212"
-        },
-        {
-          "task_id": "HX-BL-213",
-          "role": "business_analyst",
-          "run_id": "20261215T005922Z-business_analyst-HX-BL-213"
-        },
-        {
-          "task_id": "HX-BL-213",
-          "role": "product_designer",
-          "run_id": "20261215T010231Z-product_designer-HX-BL-213"
-        },
-        {
-          "task_id": "HX-BL-213",
-          "role": "interviewer",
-          "run_id": "20261215T010724Z-interviewer-HX-BL-213"
-        },
-        {
-          "task_id": "HX-BL-214",
-          "role": "business_analyst",
-          "run_id": "20261215T010834Z-business_analyst-HX-BL-214"
-        },
-        {
-          "task_id": "HX-BL-215",
-          "role": "business_analyst",
-          "run_id": "20261215T010940Z-business_analyst-HX-BL-215"
-        },
-        {
-          "task_id": "HX-BL-215",
-          "role": "product_designer",
-          "run_id": "20261215T011045Z-product_designer-HX-BL-215"
-        },
-        {
-          "task_id": "HX-BL-215",
-          "role": "interviewer",
-          "run_id": "20261215T011301Z-interviewer-HX-BL-215"
-        },
-        {
-          "task_id": "HX-BL-216",
-          "role": "business_analyst",
-          "run_id": "20261215T011335Z-business_analyst-HX-BL-216"
-        },
-        {
-          "task_id": "HX-BL-217",
-          "role": "business_analyst",
-          "run_id": "20261215T011439Z-business_analyst-HX-BL-217"
-        },
-        {
-          "task_id": "HX-BL-217",
-          "role": "product_designer",
-          "run_id": "20261215T011551Z-product_designer-HX-BL-217"
-        },
-        {
-          "task_id": "HX-BL-217",
-          "role": "interviewer",
-          "run_id": "20261215T011812Z-interviewer-HX-BL-217"
-        },
-        {
-          "task_id": "HX-BL-218",
-          "role": "business_analyst",
-          "run_id": "20261215T011848Z-business_analyst-HX-BL-218"
-        },
-        {
-          "task_id": "HX-BL-218",
-          "role": "product_designer",
-          "run_id": "20261215T012110Z-product_designer-HX-BL-218"
-        },
-        {
-          "task_id": "HX-BL-218",
-          "role": "interviewer",
-          "run_id": "20261215T012337Z-interviewer-HX-BL-218"
-        },
-        {
-          "task_id": "HX-BL-219",
-          "role": "business_analyst",
-          "run_id": "20261215T012411Z-business_analyst-HX-BL-219"
-        }
+        "HX-BL-219",
+        "HX-BL-219",
+        "HX-BL-221",
+        "HX-BL-222",
+        "HX-BL-222",
+        "HX-BL-222",
+        "HX-BL-223",
+        "HX-BL-224",
+        "HX-BL-224",
+        "HX-BL-224",
+        "HX-BL-225",
+        "HX-BL-226",
+        "HX-BL-227",
+        "HX-BL-228",
+        "HX-BL-229",
+        "HX-BL-229",
+        "HX-BL-229",
+        "HX-BL-231",
+        "HX-BL-232"
       ],
       "skipped": [
         {
@@ -26469,83 +26322,21 @@
           "priority": null,
           "reason": "programmer_slot_occupied",
           "condition": "20261214T222719Z-programmer-HX-BL-088"
-        },
-        {
-          "task_id": "HX-BL-219",
-          "role": "product_designer",
-          "stage": "concept",
-          "reason": "insufficient_time",
-          "strictly_more_than_ms": 1200000,
-          "observed_at": "2026-12-15T01:25:29Z",
-          "remaining_ms": 1156591,
-          "condition": "Следующий запуск при достаточном остатке времени и прежней готовности очереди."
         }
       ],
       "next": {
-        "task_id": "HX-BL-219",
-        "role": "product_designer",
-        "stage": "concept",
+        "task_id": "HX-BL-233",
+        "role": "business_analyst",
+        "stage": "analysis",
         "priority": null
-      },
-      "lock_revision": 4319,
-      "approvals_blob": "1e89afbc8675b66e7232aba01d7b70ce73d2827d",
-      "reason_outside_epic": "У эпика Crows нет доступного этапа. Слот закреплён за HX-BL-088, HX-BL-096 ждёт ответы, остальные незавершённые карточки ждут опубликованные зависимости."
+      }
     },
-    "ci_routing": {
-      "prior_audit_ref": "agent-work/results/20261215T000015Z-dispatch.json",
-      "pr555": {
-        "head": "c1475e4a609d360726bed69de9ef6b4587dc3531",
-        "stage": "implementation",
-        "condition": "Действующий владелец подтверждает прекращение работы или сохраняет результат и передачу. Зафиксированного закрытия нет.",
-        "action": "После закрытия claim продолжить согласованную реализацию Crows и запустить Check по новому точному SHA в существующем черновике, когда реализация готова."
-      },
-      "pr559": {
-        "head": "267e67b3cf73b3dc07d1081fba3c3b83cb69008c",
-        "check": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49404472620",
-        "action": "По освобождении слота завершить действующую передачу F1.0 в этом же черновике. Не считать старый Check достаточным для выкладки."
-      },
-      "pr557and558": "Актуальные передачи ждут свободного программиста, используются существующие черновики.",
-      "HX_BL_162": "Готова передача на реализацию, для Check нужен готовый код и свободный слот. До этого черновик не требуется.",
-      "reserve": "Перед резервом проверены существующие маршруты. Штатные этапы оставались доступны до порога."
-    },
-    "automation_health": {
-      "start": {
-        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-        "schedule_status": "active",
-        "is_enabled": true,
-        "observed_at": "launch entry"
-      },
-      "end": {
-        "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-        "is_enabled": true,
-        "schedule_status": "active",
-        "run": {
-          "id": "f5173010-20ac-8320-a438-f7020cf8a848",
-          "recorded_status": "failed",
-          "scheduled_for": "2026-12-15T00:00:00Z",
-          "started_at": "2026-12-15T00:44:45.591179Z",
-          "completed_at": "2026-12-15T01:14:49.911722Z",
-          "chat_ref": null
-        }
-      },
-      "checked_at": "2026-12-15T01:26:43Z",
-      "pause_reason": null,
-      "platform_note": "Планировщик отметил запуск failed до закрытия аналитики и концепций. В GitHub сохранено 25 завершённых этапов без активных записей текущего запуска. Причина статуса планировщика не установлена."
-    },
-    "stand": {
-      "pr": 556,
-      "version": 79,
-      "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
-      "status": "accepted_and_released",
-      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "owner_acceptance_pending": false,
-      "pause_triggered": false
-    },
+    "completed_at": "2026-12-15T02:42:34Z",
+    "stop_reason": "interrupted_then_reconciled",
     "all_own_claims_released": true,
-    "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
     "public_release": false,
-    "next": "При подтверждённом закрытии текущего владения HX-BL-088 начать с готового этапа Crows. Если слот прежний, первый штатный этап — концепция HX-BL-219; условия владельца по HX-BL-213, 215, 217 и 218 зафиксированы.",
-    "result_ref": "agent-work/results/20261215T004445Z-dispatch.json"
+    "next": "Сверка восстановленного результата и продолжение штатной очереди в следующем запуске.",
+    "result_ref": "agent-work/results/20261215T020438Z-dispatch.json"
   },
   "latest_PR540_scoped_review": {
     "head_sha": "19f867dd00c17bccc8686b1fbd5b214086e2fa95",
