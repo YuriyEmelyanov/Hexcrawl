@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T06:59:44Z",
+  "updated_at": "2026-12-15T07:02:42Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12284,7 +12284,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T22:12:13Z",
+      "updated_at": "2026-12-15T07:02:42Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-160",
@@ -12297,7 +12297,7 @@
       ],
       "implementation_authorized": true,
       "next_role": "programmer",
-      "next_step": "В #558 на актуальном main довести полный LAYOUT-AC01–06 и адаптацию поля отправки по F2.0. Сохранить измерения и самокритику, включая нативную клавиатуру, затем запустить Check для нового SHA.",
+      "next_step": "После успешного Check проверить настоящую экранную клавиатуру при обоих поведениях ОС и закончить маршрут F2.0 с масштабом, движением и JSON.",
       "requirements": [
         "HX-BL-107 · Архитектура интерфейса генератора",
         "HX-BL-108 · Архитектура интерфейса VTT",
@@ -12417,13 +12417,14 @@
       ],
       "open_question_ids": [],
       "ready_for_development": true,
-      "execution_state": "reanalysis_requested",
-      "latest_result_ref": "agent-work/results/20261214T221207Z-interviewer-HX-BL-160.json",
-      "last_result_ref": "agent-work/results/20261214T221207Z-interviewer-HX-BL-160.json",
-      "next_handoff_ref": "agent-work/handoffs/20261214T221207Z-interviewer-HX-BL-160-programmer.json",
+      "execution_state": "implementation",
+      "latest_result_ref": "agent-work/results/20261215T065439Z-programmer-HX-BL-160.json",
+      "last_result_ref": "agent-work/results/20261215T065439Z-programmer-HX-BL-160.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T065439Z-programmer-HX-BL-160-programmer.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261214T221207Z-interviewer-HX-BL-160-programmer.json"
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261215T065439Z-programmer-HX-BL-160-programmer.json",
+        "condition": "Check #49484158721 завершился. Для полной передачи нужен успешный Check этой точной версии и проверка настоящей экранной клавиатуры и оставшихся сценариев F2.0."
       },
       "pr": 558,
       "pull_request": 558,
@@ -12463,16 +12464,28 @@
           "agent-work/results/20261214T220957Z-product_designer-HX-BL-160.json",
           "agent-work/specs/HX-BL-160-layout-F2.0.md",
           "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
-          "agent-work/results/20261214T221207Z-interviewer-HX-BL-160.json"
+          "agent-work/results/20261214T221207Z-interviewer-HX-BL-160.json",
+          "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/self-check.md",
+          "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/desktop-300.png",
+          "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/desktop-320.png",
+          "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/desktop-340.png",
+          "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-layout-resize.png",
+          "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-visual-offset.png",
+          "agent-work/results/20261215T065439Z-programmer-HX-BL-160.json"
         ],
         "prior_material_only": true,
-        "last_stage": "alignment"
+        "last_stage": "implementation"
       },
-      "head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+      "head_sha": "f017d28dcf003d3f0967832fd520b77835e78165",
       "spec_ref": "agent-work/specs/HX-BL-160-layout-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-160-layout-F2.0.md",
       "spec_version": "F2.0",
-      "final_spec_version": "F2.0"
+      "final_spec_version": "F2.0",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "tree_sha": "85b1b97e3fed09175eab9ca0efcbf55cfe54f945",
+      "check_run_id": 49484158721,
+      "check_status": "in_progress",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49484158721"
     },
     {
       "source": {
