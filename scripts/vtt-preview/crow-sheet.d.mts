@@ -1,8 +1,12 @@
 import type {InventoryRow} from './inventory-ui.mjs';
 import type {Crow} from '../../src/crowsHero';
 
+export type CrowVillage = {id:string; name:string; q:number; r:number};
+
 export function createCrowSheet(host: HTMLElement, ru: boolean): {
-  load(crow: Crow | undefined, rows: InventoryRow[]): void;
+  load(crow: Crow | undefined, rows: InventoryRow[], villageName?: string): void;
+  setVillageName(name?: string): void;
+  setVillages(choices: CrowVillage[], open?: (village: CrowVillage) => void): void;
   setStock(rows: InventoryRow[]): void;
   setDisabled(disabled: boolean): void;
   read(): Crow | undefined;

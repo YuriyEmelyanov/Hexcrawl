@@ -4,9 +4,9 @@ import {
   confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
   initialiseRoomWidgets, isEditId, isEditRecovery, isRoomMapVersion, maxRoomActionBytes, needsPointDescriptions,
   nextRoom, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
-  roomView, serialiseRoom, travelFrameView, withNotesRoomId
+  roomHeroView, roomView, serialiseRoom, travelFrameView, withNotesRoomId
 } from '../vtt-preview/room-model.mjs';
-import {assignedHeroView, findHeroPlayer} from '../vtt-preview/hero-access.mjs';
+import {findHeroPlayer} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
 import {chatRetentionMs, createChatRelay, isChatClient} from './chat-relay.mjs';
@@ -486,7 +486,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const checkingHeroes = !key && mode === 'heroes';
     const heroAccessToken = !key ? request.headers.get('x-vtt-hero-access') : undefined;
     const view = async room => {
-      if (checkingHeroes) return assignedHeroView(room, heroAccessToken, digestMap, true);
+      if (checkingHeroes) return roomHeroView(room, heroAccessToken, digestMap, true);
       if (key && mode !== 'player') return masterView(room);
       const player = await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
       return playerView(room, player?.id);

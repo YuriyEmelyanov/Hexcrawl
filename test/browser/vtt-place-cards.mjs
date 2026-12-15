@@ -53,7 +53,7 @@ async function checkCrowHero(master,guest,other,mode) {
   await guest.getByText(/^Лист Crows/).click();
   await guest.getByLabel('Вещь в слоте 1',{exact:true}).selectOption({label:'Рацион'});
   await guest.getByLabel('Слот 1',{exact:true}).selectOption({label:'Голод'});
-  await guest.getByText(/^Лист Crows.*Скорость 4$/).waitFor();
+  await guest.getByText(/Скорость 4 \(раны −1\)/).waitFor();
   await guest.getByLabel('Скорость',{exact:true}).fill('0');
   await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).check();
   await guest.getByLabel('Слот 1',{exact:true}).selectOption({label:'Голод'});

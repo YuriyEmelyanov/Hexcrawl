@@ -12833,6 +12833,7 @@ export function App() {
       referenceCard?: {id: string; title: string}})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    heroVillages?: import('../scripts/vtt-preview/crow-sheet.mjs').CrowVillage[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
     routeKnownThrough?: number; routeLineageId?: string;
     heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[]; roster?: RosterView; expedition?:Journey;
@@ -16559,6 +16560,25 @@ export function App() {
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
         accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
+        villages={vttView.heroVillages}
+        openVillage={village => {
+          const point = vttView.pois?.find(point => point.noteId === village.id);
+          if (!point?.visibilityKey) return;
+          setVttRouteMode(false);
+          setVttRelocation(undefined);
+          setVttSelectionMode(true);
+          setVttSelection([point.visibilityKey]);
+          setVttTab('hexcrawl');
+          requestAnimationFrame(() => {
+            const viewport = mapViewportRef.current;
+            const hex = mapSvgRef.current?.querySelector(`polygon[data-hex-key="${village.q},${village.r}"]`);
+            if (!viewport || !hex) return;
+            const bounds = viewport.getBoundingClientRect();
+            const target = hex.getBoundingClientRect();
+            panMapTo(viewport.scrollLeft + target.x + target.width / 2 - bounds.x - bounds.width / 2,
+              viewport.scrollTop + target.y + target.height / 2 - bounds.y - bounds.height / 2);
+          });
+        }}
         inventory={staticVtt ? {rows:vttView.inventory ?? [], revision:vttView.revision,
           links:(vttView.referenceLibrary?.cards ?? []).filter(card => card.type === 'item')} : undefined}
         inventoryAction={({kind, ...action}) => sendVttAction(kind, action)}

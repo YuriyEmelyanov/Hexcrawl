@@ -1,7 +1,7 @@
 import {openParty} from './Party';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
-import {createCrowSheet} from '../scripts/vtt-preview/crow-sheet.mjs';
+import {createCrowSheet, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
   type HeroCard, type HeroCardAction} from './vttHeroCards';
 
@@ -30,9 +30,10 @@ type InventoryProps = {
 };
 
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, inventoryAction, crows, journey}:
+  sharedControl, inventory, inventoryAction, crows, journey, villages, openVillage}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
-  {action: SharedProps['action'] & ManagementProps['action']; crows: boolean}) {
+  {action: SharedProps['action'] & ManagementProps['action']; crows: boolean;
+    villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void}) {
   const ru = language === 'ru';
   const [draft, setDraft] = useState<Omit<HeroCard, 'revision'> & {revision?: number}>();
   const [inventoryHero, selectInventoryHero] = useState<string>();
@@ -61,6 +62,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
   }, [inventory, crows, draftId, crow, ru]);
+  useEffect(() => {
+    crowSheet.current?.setVillages(villages ?? [],openVillage);
+  }, [villages, openVillage, crows, draftId, crow, ru]);
   useEffect(() => {
     if (!crows || draft?.revision === undefined || draftEdited.current) return;
     const updated = cards.find(card => card.id === draft.id);

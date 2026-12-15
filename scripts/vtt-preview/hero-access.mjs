@@ -56,10 +56,16 @@ export async function findHeroPlayer(access = emptyAccess, token, digestToken) {
   return access.players.find(player => player.digest === digest);
 }
 
-export async function assignedHeroView(room, token, digestToken, sharedControl = false) {
+export async function assignedHeroView(room, token, digestToken, sharedControl = false, villagesForPlayer) {
   const access = room.heroAccess ?? emptyAccess;
   const player = await findHeroPlayer(access, token, digestToken);
-  const cards = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)) : [];
+  const villages = player && villagesForPlayer?.(player.id);
+  const cards = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)).map(card => {
+    if (!card.crow?.villageId) return card;
+    const {villageId, village, ...crow} = card.crow;
+    const villageName = villages?.get(villageId);
+    return {...card, crow, ...(villageName && {villageName})};
+  }) : [];
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;
   const crows = room.state.mapMode === 'crows';

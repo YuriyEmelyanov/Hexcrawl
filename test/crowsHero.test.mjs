@@ -4,7 +4,7 @@ import {rollCrow,readCrow} from '../src/crowsHero.ts';
 import {crowRestBlocked} from '../scripts/vtt-preview/crow-wearables.mjs';
 import {startPreview} from '../scripts/vtt-preview/server.mjs';
 import {backgrounds} from '../src/crowsPT3.ts';
-import {nextRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {nextRoom, roomHeroView, roomView} from '../scripts/vtt-preview/room-model.mjs';
 import {readStoredHeroCards,heroCardBundle} from '../src/vttHeroCards.ts';
 import {readStoredInventory,applyInventoryAction,retainCrowEquipment} from '../scripts/vtt-preview/inventory.mjs';
 import {readReferenceLibrary} from '../scripts/vtt-static/reference-library.mjs';
@@ -79,6 +79,57 @@ test('one committed creation, empty balance survives restoration and replay',asy
   assert.equal(heroCardBundle(heroCards).cards[0].crow,undefined);
 });
 
+test('a shared village stays linked by identity and its name follows current player visibility', async () => {
+  const heroIds = [crypto.randomUUID(),crypto.randomUUID()];
+  const id = crypto.randomUUID();
+  const otherVillage = crypto.randomUUID();
+  const player = {id:crypto.randomUUID(),name:'Mira',digest:'a'.repeat(64)};
+  const player2 = {id:crypto.randomUUID(),name:'Ren',digest:'b'.repeat(64)};
+  const position = {q:0,r:0};
+  const locator = 'poi:1:0,0';
+  const visibilityKey = 'poi:' + locator + ':village';
+  const point = {...position,icon:'/village.svg',fill:'#112233',visibilityKey,noteId:id,
+    authorFields:{name:'Burrows',description:'Private village notes'}};
+  const map = {crowsSettlements:{byPoi:{[locator]:{home:true}}}};
+  const original = {
+    state:{mapMode:'crows',revision:0,position}, authorSave:{map}, pois:new Map([['0,0',[point]]]),
+    cells:new Map([['0,0',{...position,height:0}]]), marks:[],routes:[],history:['0,0'],
+    heroAccess:{players:[player,player2],assignments:{[heroIds[0]]:player.id,[heroIds[1]]:player2.id}},
+    heroCards:heroIds.map((id,i) => ({id,revision:0,name:'Crow ' + (i + 1),description:'',
+      crow:{version:1,edition:'PT3',village:'Paper village',npc:'Briar'}}))
+  };
+  const guest = (room, who = player) => roomHeroView(room,'c'.repeat(64),async () => who.digest,true);
+  const masterEdit = (room, card, villageId) => nextRoom(room,{
+    kind:'edit-hero',id:card.id,cardRevision:card.revision,revision:room.state.revision,
+    card:{...card,crow:{...card.crow,villageId}}
+  },true,{sharedHeroControl:true});
+  assert.equal(await masterEdit(original,original.heroCards[0],otherVillage),null);
+  assert.equal((await guest(original)).cards[0].crow.village,'Paper village');
+  let room = await masterEdit(original,original.heroCards[0],id);
+  room = await masterEdit(room,room.heroCards[1],id);
+  assert.deepEqual(room.heroCards.map(card => card.crow.villageId),[id,id]);
+  assert.equal(roomView(room,true).heroVillages[0].name,'Burrows');
+  let projected = await guest(room);
+  assert.doesNotMatch(JSON.stringify(projected),new RegExp(id + '|Burrows|Paper village|Private village notes'));
+  assert.equal(projected.cards[0].crow.npc,'Briar');
+  const edited = await nextRoom(room,{kind:'edit-assigned-hero',id:heroIds[0],cardRevision:1,
+    card:{...projected.cards[0],crow:{...projected.cards[0].crow,mind:2}}
+  },false,{sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async () => player.digest});
+  assert.equal(edited.heroCards[0].crow.villageId,id);
+  assert.equal(edited.heroCards[0].crow.village,'Paper village');
+  const disclosed = {...edited,visibilityOverrides:{[visibilityKey]:'show'},personalPointFields:{[id]:{name:[player.id]}}};
+  assert.equal((await guest(disclosed)).cards[0].villageName,'Burrows');
+  assert.equal((await guest(disclosed,player2)).cards[0].villageName,undefined);
+  const renamed = {...disclosed,heroCards:readStoredHeroCards(structuredClone(edited.heroCards)),
+    pois:new Map([['0,0',[{...point,authorFields:{name:'New Burrows'}}]]])};
+  projected = await guest(renamed);
+  assert.equal(projected.cards[0].villageName,'New Burrows');
+  assert.equal(projected.cards[0].crow.villageId,undefined);
+  const replaced = {...renamed,pois:new Map([['0,0',[{...point,noteId:otherVillage}]]])};
+  assert.equal((await guest(replaced)).cards[0].villageName,undefined);
+  assert.equal(replaced.heroCards[1].crow.npc,'Briar');
+});
+
 test('backpack placement uses owned live stock and is cleared atomically on depletion', async () => {
   const id=crypto.randomUUID();
   const apply=(room,action)=>nextRoom(room,action,true,{sharedHeroControl:true});
@@ -151,14 +202,22 @@ test('the split preview serves the Crows sheet and its browser-ready wearable ru
       const sheet=await fetch(new URL('/crow-sheet.mjs',origin));
       assert.equal(sheet.status,200);
       const source=await sheet.text();
-      const dependency=source.match(/from '([^']+)'/)?.[1];
-      assert.ok(dependency,'the sheet loads shared wearable rules');
-      const rules=await fetch(new URL(dependency,sheet.url));
-      assert.equal(rules.status,200);
-      assert.match(rules.headers.get('content-type'),/^text\/javascript\b/);
-      const browserRules=await import('data:text/javascript;base64,'+Buffer.from(await rules.text()).toString('base64'));
-      assert.equal(browserRules.crowRestBlocked({wornItems:{ring:4}}),true);
-      assert.equal(browserRules.crowRestBlocked({wornItems:{ring:3}}),false);
+      for (const [dependency, verify] of [
+        ['./crow-wearables.mjs', rules => {
+          assert.equal(rules.crowRestBlocked({wornItems:{ring:4}}),true);
+          assert.equal(rules.crowRestBlocked({wornItems:{ring:3}}),false);
+        }],
+        ['./crow-walking.mjs', rules => {
+          assert.equal(rules.crowWalking({speed:0}).speed,0);
+          assert.equal(rules.crowWalking({}).speed,null);
+        }]
+      ]) {
+        assert.ok(source.includes(dependency));
+        const rules=await fetch(new URL(dependency,sheet.url));
+        assert.equal(rules.status,200);
+        assert.match(rules.headers.get('content-type'),/^text\/javascript\b/);
+        verify(await import('data:text/javascript;base64,'+Buffer.from(await rules.text()).toString('base64')));
+      }
     }
   } finally {
     await preview.close();

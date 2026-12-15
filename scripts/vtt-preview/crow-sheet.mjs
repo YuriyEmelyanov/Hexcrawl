@@ -21,6 +21,19 @@ const conditions = [
 export function createCrowSheet(host, ru) {
   const box = document.createElement('details');
   const summary = document.createElement('summary');
+  const resources = document.createElement('p');
+  resources.setAttribute('aria-live', 'polite');
+  const villageStatus = document.createElement('p');
+  const villageControls = document.createElement('div');
+  const villageLink = document.createElement('label');
+  const village = document.createElement('select');
+  const openVillage = document.createElement('button');
+  openVillage.type = 'button';
+  openVillage.className = 'secondary';
+  openVillage.textContent = ru ? 'Показать на карте' : 'Show on map';
+  openVillage.hidden = villageControls.hidden = true;
+  villageLink.append(ru ? 'Деревня на карте' : 'Village on the map', village);
+  villageControls.append(villageLink,openVillage);
   const source = document.createElement('a');
   const inputs = new Map();
   const backpack = new Map();
@@ -34,6 +47,11 @@ export function createCrowSheet(host, ru) {
   source.rel = 'noreferrer';
   source.textContent = ru ? 'Crows PT3 · бета-тест · MCDM' : 'Crows PT3 · beta test · MCDM';
   box.append(summary);
+  const attributes = document.createElement('div');
+  attributes.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.35rem .5rem';
+  const background = document.createElement('div');
+  const relationships = document.createElement('div');
+  box.append(attributes, background, relationships);
   for (const [key,labelRu,labelEn,min] of fields) {
     const label = document.createElement('label');
     const input = document.createElement('input');
@@ -45,9 +63,12 @@ export function createCrowSheet(host, ru) {
       input.step = '1';
     } else input.maxLength = 500;
     label.append(input);
-    box.append(label);
+    if (typeof min === 'number') attributes.append(label);
+    else if (['village','npc','relationship','benefit'].includes(key)) relationships.append(label);
+    else background.append(label);
     inputs.set(key,input);
   }
+  relationships.prepend(villageControls);
   const states = document.createElement('fieldset');
   const statesTitle = document.createElement('legend');
   statesTitle.textContent = ru ? 'Состояния' : 'Conditions';
@@ -105,7 +126,7 @@ export function createCrowSheet(host, ru) {
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
   box.append(states,wounds,equipment);
-  host.replaceChildren(box, restStatus, source);
+  host.replaceChildren(resources, villageStatus, box, restStatus, source);
   let profile;
 
   function renderEquipment() {
@@ -162,9 +183,18 @@ export function createCrowSheet(host, ru) {
       current['slotEntry' + slot] = item.value;
       current['wound' + slot] = Number(inputs.get('wound' + slot).value);
     }
-    const {speed} = crowWalking(current);
-    summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background,
-      speed === null ? '' : (ru ? 'Скорость ' : 'Speed ') + speed].filter(Boolean).join(' · ');
+    const {speed, injuredSlots} = crowWalking(current);
+    summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background].filter(Boolean).join(' · ');
+    const meter = (key, max, caption) => {
+      const value = inputs.get(key).value;
+      const limit = inputs.get(max).value;
+      return value || limit ? caption + ' ' + (value || '—') + (limit ? '/' + limit : '') : '';
+    };
+    const movement = speed === null ? (ru ? 'Скорость не задана' : 'Speed unset')
+      : (ru ? 'Скорость ' : 'Speed ') + speed + (injuredSlots.length
+        ? (ru ? ' (раны −' : ' (wounds −') + injuredSlots.length + ')' : '');
+    resources.textContent = [meter('stamina','maxStamina',ru ? 'Выносливость' : 'Stamina'),
+      meter('effort','maxEffort',ru ? 'Усилие' : 'Effort'), movement].filter(Boolean).join(' · ');
     const count = crowWornCount({wornItems:worn});
     const blocked = crowRestBlocked({wornItems:worn});
     restStatus.textContent = count
@@ -175,11 +205,16 @@ export function createCrowSheet(host, ru) {
   }
   const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card}) =>
     ({id,name,quantity,category:card?.crowsEquipment}));
+  function setVillageName(name) {
+    villageStatus.textContent = name ? (ru ? 'Деревня: ' : 'Village: ') + name : '';
+    villageStatus.hidden = !name;
+  }
   box.addEventListener('input',refreshSummary);
   return {
-    load(crow, rows) {
+    load(crow, rows, villageName) {
       stock = readStock(rows);
       profile = crow;
+      setVillageName(villageName);
       worn = {...crow?.wornItems};
       armorEntry = crow?.armorEntry ?? '';
       box.open = false;
@@ -191,6 +226,24 @@ export function createCrowSheet(host, ru) {
       }
       renderStock();
     },
+    setVillageName,
+    setVillages(choices, open) {
+      const selected = village.options.length ? village.value : profile?.villageId ?? '';
+      const missing = selected && !choices.some(item => item.id === selected);
+      village.replaceChildren(new Option(ru ? 'Без связи с картой' : 'No map link', ''),
+        ...choices.map(({id,name,q,r}) => new Option(`${name} · ${q}, ${r}`, id)));
+      if (missing) village.append(new Option(ru ? 'Деревня недоступна на карте' : 'Village unavailable on map', selected));
+      village.value = selected;
+      villageControls.hidden = !choices.length && !selected;
+      const currentChoice = () => choices.find(choice => choice.id === village.value);
+      const refreshLink = () => {openVillage.hidden = !open || !currentChoice();};
+      village.onchange = refreshLink;
+      refreshLink();
+      openVillage.onclick = () => {
+        const choice = currentChoice();
+        if (choice) open?.(choice);
+      };
+    },
     setStock(rows) {
       const next = readStock(rows);
       if (JSON.stringify(stock) === JSON.stringify(next)) return;
@@ -200,6 +253,8 @@ export function createCrowSheet(host, ru) {
     setDisabled(next) {
       disabled = next;
       armor.disabled = disabled;
+      village.disabled = disabled;
+      openVillage.disabled = disabled;
       for (const input of inputs.values()) input.disabled = disabled;
       for (const select of backpack.values()) select.disabled = disabled;
       for (const input of wearableList.querySelectorAll('input')) input.disabled = disabled || Number(input.max) === 0;
@@ -222,6 +277,10 @@ export function createCrowSheet(host, ru) {
       else delete updated.wornItems;
       if (armorEntry) updated.armorEntry = armorEntry;
       else delete updated.armorEntry;
+      if (!villageControls.hidden) {
+        if (village.value) updated.villageId = village.value;
+        else delete updated.villageId;
+      }
       return Object.keys(updated).length > 2 || profile ? updated : undefined;
     }
   };

@@ -1,7 +1,7 @@
 import {backgrounds} from './crowsPT3.ts';
 
 type WornItems = Record<string, number>;
-export type Crow = {version:1; edition:'PT3'; rolls?:number[]; wornItems?:WornItems; armorEntry?:string;
+export type Crow = {version:1; edition:'PT3'; rolls?:number[]; wornItems?:WornItems; armorEntry?:string; villageId?:string;
   [key:string]:string | number | number[] | WornItems | undefined};
 const stats = ['mind','strength','agility'];
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes'];
@@ -31,6 +31,11 @@ export function readCrow(value:unknown): Crow | null {
     if (k === 'armorEntry' || crowSlotEntry.test(k)) {
       if (typeof v !== 'string' || !stockId.test(v)) return null;
       out[k] = v;
+      continue;
+    }
+    if (k === 'villageId') {
+      if (typeof v !== 'string' || !(stockId.test(v) || /^legacy:poi:[\w.,:-]{1,180}$/.test(v))) return null;
+      out.villageId = v;
       continue;
     }
     if (textKeys.includes(k)) {

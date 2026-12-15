@@ -4,8 +4,7 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
-import {assignedHeroView} from './hero-access.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomHeroView, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
 
@@ -324,7 +323,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     const checkingHeroes = role === 'player' && url.searchParams.get('view') === 'heroes';
     const heroAccessToken = checkingHeroes ? req.headers['x-vtt-hero-access'] : undefined;
     if (req.method === 'GET') {
-      if (checkingHeroes) return json(res, 200, await assignedHeroView(room, heroAccessToken, digestMap));
+      if (checkingHeroes) return json(res, 200, await roomHeroView(room, heroAccessToken, digestMap));
       const replay = role === 'player' && guestTravelReplay(room, req.headers['x-vtt-travel-after']);
       if (replay) {
         const {routeId, frames} = replay;
@@ -370,7 +369,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       } catch {
         return json(res, 503, {error: 'Room could not be saved'});
       }
-      const view = checkingHeroes ? await assignedHeroView(next, heroAccessToken, digestMap)
+      const view = checkingHeroes ? await roomHeroView(next, heroAccessToken, digestMap)
         : roomView(next, current.role === 'master', linkOrigin);
       return json(res, 200, {ok:true, view});
     });

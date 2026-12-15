@@ -224,8 +224,9 @@ export function setupHeroAccess(path, headers, fragment, {
       if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
         loadedCard = currentCard;
         loadedNewCardId = newCardId;
-        crowSheet.load(currentCard?.crow,inventoryRows.filter(row => row.holder === currentCard?.id));
+        crowSheet.load(currentCard?.crow,inventoryRows.filter(row => row.holder === currentCard?.id),currentCard?.villageName);
       }
+      crowSheet.setVillageName(cards.find(card => card.id === currentCard?.id)?.villageName);
       crowSheet.setDisabled(busy);
     }
     renderSharing();
