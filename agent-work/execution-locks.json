@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4378,
+  "revision": 4379,
   "state": "active",
   "owners": [
     {
@@ -38,26 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-096",
-      "role": "business_analyst",
-      "stage": "reserve",
-      "run_id": "20261215T025601Z-business_analyst-HX-BL-096-reserve",
-      "claim_ref": "agent-work/claims/20261215T025601Z-business_analyst-HX-BL-096-reserve.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T02:37:18.940044Z",
-      "acquired_at": "2026-12-15T02:56:01Z",
-      "heartbeat_at": "2026-12-15T02:56:01Z",
-      "start_remaining_ms": 2477940,
-      "generation": 4378,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261214T215132Z-interviewer-HX-BL-096-interviewer.json",
-      "reserve_step": "Отделить защиту от погоды у тента, локальное укрытие и постоянный дом"
     }
   ],
   "history": [
@@ -12799,6 +12779,39 @@
       "release_authorized": false,
       "stage_outcome": "reserve_complete",
       "released_at": "2026-12-15T02:55:15Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-096",
+      "role": "business_analyst",
+      "stage": "reserve",
+      "run_id": "20261215T025601Z-business_analyst-HX-BL-096-reserve",
+      "claim_ref": "agent-work/claims/20261215T025601Z-business_analyst-HX-BL-096-reserve.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T02:37:18.940044Z",
+      "acquired_at": "2026-12-15T02:56:01Z",
+      "heartbeat_at": "2026-12-15T02:56:01Z",
+      "start_remaining_ms": 2477940,
+      "generation": 4378,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261214T215132Z-interviewer-HX-BL-096-interviewer.json",
+      "reserve_step": "Отделить защиту от погоды у тента, локальное укрытие и постоянный дом",
+      "completed_at": "2026-12-15T02:56:05Z",
+      "result_ref": "agent-work/results/20261215T025601Z-business_analyst-HX-BL-096-reserve.json",
+      "draft_ref": "agent-work/specs/HX-BL-096-reserve-draft.md",
+      "handoff_ref": null,
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-096/20261215T025601Z-business_analyst-HX-BL-096-reserve/baseline.json",
+        "agent-work/specs/HX-BL-096-reserve-draft.md"
+      ],
+      "summary": "Дополнены сценарии вместимости тента, раздельной защиты от погоды и миазмы, локального дома и прерванной попытки.",
+      "condition_to_continue": "Полевой сценарий переиспользуется после ответа на действующие CAMP-Q, без автоматизации неподтверждённого правила защиты.",
+      "release_authorized": false,
+      "stage_outcome": "reserve_complete",
+      "released_at": "2026-12-15T02:56:13Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -12820,14 +12833,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T02:56:01Z",
+  "updated_at": "2026-12-15T02:56:13Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T025601Z-business_analyst-HX-BL-096-reserve"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4378,
+  "generation": 4379,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
