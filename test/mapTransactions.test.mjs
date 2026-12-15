@@ -543,7 +543,7 @@ test('regeneration is immediate and checkpoint replacement losses can be undone 
   assert.equal(app().undoHistory.length,stacks[0].length+1);
   assertUndoRedo(h,before,after);
 });
-test('restoring a region checkpoint automatically removes lakes conflicting with the restored paths',async()=>{
+test('restoring a trail from a region checkpoint keeps both existing lakes and their counter',async()=>{
   const {h,alerts}=setup();
   const source=JSON.parse(fs.readFileSync(new URL('./fixtures/e6-water-editor.json',import.meta.url)));
   const trail={id:1,regionId:1,segments:[{from:{q:0,r:-1},to:{q:1,r:-1},kind:'trail'}]};
@@ -567,7 +567,8 @@ test('restoring a region checkpoint automatically removes lakes conflicting with
   const after=stable(h.render());
   assert.equal(after.map.regions.length,1);
   assert.deepEqual(after.map.roads,[trail]);
-  assert.deepEqual(after.map.physicalGrid.smallLakes,{nextId:3,lakes:[before.map.physicalGrid.smallLakes.lakes[1]]});
+  assert.equal(before.map.physicalGrid.smallLakes.lakes.length,2);
+  assert.deepEqual(after.map.physicalGrid.smallLakes,before.map.physicalGrid.smallLakes);
   assert.equal(h.render().undoHistory.length,stacks[0].length+1);
   assertUndoRedo(h,before,after);
   await load(h,after);

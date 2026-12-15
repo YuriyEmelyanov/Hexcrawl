@@ -30,7 +30,8 @@ const savedMap = {
   ui: { selectedHex: centerHex, isMapRotated: false, mapScale: 2 }
 };
 
-const server = spawn(process.execPath, [fileURLToPath(new URL('../../node_modules/vite/bin/vite.js', import.meta.url)), 'preview', '--host', '127.0.0.1', '--port', '4174', '--strictPort'], {
+const draft = process.env.HEXCRAWL_ONE_MILE_DRAFT === '1';
+const server = spawn(process.execPath, [fileURLToPath(new URL('../../node_modules/vite/bin/vite.js', import.meta.url)), 'preview', ...(draft ? ['--outDir','dist-one-mile-draft'] : []), '--host', '127.0.0.1', '--port', '4174', '--strictPort'], {
   cwd: new URL('../../', import.meta.url), stdio: ['ignore', 'pipe', 'inherit']
 });
 let browser;
@@ -142,7 +143,10 @@ try {
     await page.setViewportSize({ width, height: 844 });
     await page.locator('.controls--display').scrollIntoViewIfNeeded();
     assert.ok(await page.locator('.controls--display').evaluate(node => node.scrollWidth <= node.clientWidth), `Controls overflow at ${width}px`);
-    for (const toggle of [page.locator('.hex-coordinate-toggle'),page.locator('.fine-step')]) {
+    const controls = [page.locator('.hex-coordinate-toggle')];
+    assert.equal(await page.locator('.fine-step').count(), draft ? 1 : 0);
+    if (draft) controls.push(page.locator('.fine-step'));
+    for (const toggle of controls) {
       const box = await toggle.boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= width, `Toggle outside viewport at ${width}px`);
     }
@@ -183,7 +187,6 @@ try {
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   if (process.env.POI_QA_SCREENSHOT) await page.locator('.controls--display').screenshot({ path: process.env.POI_QA_SCREENSHOT });
   const riverMap = JSON.parse(await fs.readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url)));
-  const draft=process.env.HEXCRAWL_ONE_MILE_DRAFT==='1';
   const fineMap = page.locator(draft?'[data-fine-world]':'svg[data-render-phase="ready"]');
   const waterfall = fineMap.locator('image[href="/waterfall-color.svg"]');
   for (const state of ['on','off']) {

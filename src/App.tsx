@@ -78,7 +78,7 @@ import {prepareGeometryPlan,rebindGeometryRegionOwners,validateGeometryRefinemen
 import {prepareGeometryRefinementBoundary,geometryBoundaryHasValidClosure} from './geometryRefinementBoundary';
 import {composeScopedDetailState} from './geometryRefinementState';
 import {projectGeometryRefinementEdit,projectSplitGeometryRefinement,type GeometryScopeRemovalIntent} from './geometryRefinementScope';
-import {oneMileEnabled,detachOneMile} from './drafts/oneMile';
+import {oneMileEnabled,detachOneMile,type OneMileArchive} from './drafts/oneMile';
 import {parseDetail1StateV11,validateDetail1Document,detailAuthoredState,type Detail1State} from './detailModel';
 import {buildDetailGeographyPreview,reconcileDetailGeography,validateDetailGeographyFootprints,detailSourcePixelToWorld,detailCrossingPoint,DetailRouteOutsideFootprint,type DetailRouteReplacement} from './detailGeography';
 import {projectOneMile,oneMileCandidates,oneMileSourceOverlaps,chooseOneMileAnchor,parseFineCellEdits,prepareFineCellEdit,prepareFineCellLoss,type OneMileSource} from './oneMile';
@@ -424,11 +424,10 @@ function isVttMasterSave(value: unknown): value is VttMasterSave {
       typeof value.snapshot.backupSeal === 'string' && /^[0-9a-f]{64}$/.test(value.snapshot.backupSeal)));
 }
 
-type HexcrawlSaveData = {
+type HexcrawlSaveData = OneMileArchive & {
   schema: 'hexcrawl-map';
   version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 15 | 16;
   generation?: GenerationState;
-  oneMileDraft?: Detail1State;
   referenceTables?: ReferenceTablesFile;
   savedAt: string;
   map: {
@@ -3543,8 +3542,7 @@ type GenerationCheckpoint = MapSnapshot & {
 
 type OneMileView = Pick<Detail1State, 'selectedCell' | 'selectedWorldPoint'>;
 // Exact rollback state: unlike user undo, error recovery never recalculates names or roads.
-type DocumentSnapshot = {
-  oneMileDraft?: Detail1State;
+type DocumentSnapshot = OneMileArchive & {
   referenceTables?: ReferenceTablesFile;
   requiresFineAdaptation?:boolean;
   map: MapSnapshot; generationHistory: GenerationCheckpoint[]; selectedHex: AxialHex | null;
@@ -10552,9 +10550,9 @@ export function App() {
 
   const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,vttPoiDescriptionsById:vttPoiDescriptionsById.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
-  const archivedGrid=useRef<Detail1State>();
+  const archivedGrid=useRef<OneMileArchive>({});
   const importedReferenceTables = useRef<ReferenceTablesFile>();
-  const captureDocument = (): DocumentSnapshot => ({ oneMileDraft:archivedGrid.current,referenceTables:importedReferenceTables.current,
+  const captureDocument = (): DocumentSnapshot => ({ ...archivedGrid.current,referenceTables:importedReferenceTables.current,
     requiresFineAdaptation:fineLegacyRef.current,map: captureMap(), generationHistory: history, selectedHex,
     // Camera coordinates belong to the accepted document, not its detached
     // automatic display. Import/Undo convert them to the resulting view below.
@@ -10627,7 +10625,7 @@ export function App() {
     generationHistory: [...doc.generationHistory]
   });
   const applyPreparedDocument = (doc: DocumentSnapshot) => {
-    archivedGrid.current=doc.oneMileDraft;
+    archivedGrid.current={oneMileDraft:doc.oneMileDraft,oneMileDraftHistory:doc.oneMileDraftHistory};
     importedReferenceTables.current = doc.referenceTables;
     fineGenerationTargetRef.current=null;
     setSmallLakeDraft(null);
@@ -11525,7 +11523,7 @@ export function App() {
       : false;
     const before: DocumentSnapshot = {...captureDocument(), oneMileView};
     const newGeneration = createGenerationState(newWorldSeed());
-    const after: DocumentSnapshot = { ...before, oneMileDraft:undefined,referenceTables:undefined, map: { seas:[],nextSeaId:1,editorNames:{},riverFeatures:emptyRiverFeatures(),nextRiverId:1,tags:emptyTags(), gmNotesByHexKey: {}, generation: newGeneration, kingdoms: [], obstacles: [], regions: [], candidateHexes: [],
+    const after: DocumentSnapshot = { ...before, oneMileDraft:undefined,oneMileDraftHistory:undefined,referenceTables:undefined, map: { seas:[],nextSeaId:1,editorNames:{},riverFeatures:emptyRiverFeatures(),nextRiverId:1,tags:emptyTags(), gmNotesByHexKey: {}, generation: newGeneration, kingdoms: [], obstacles: [], regions: [], candidateHexes: [],
       rivers: [], roads: [], crossings: [], hexTerrainByKey: new Map(), waterPoiByKey: new Map(), biomeOverrideByHexKey: new Map(),
       toponyms: {}, toponymSeed: toponymSeedFor(newGeneration.masterSeed), nextLakeId: 1, nextRoadId: 1, nextObstacleId: 1 },
       requiresFineAdaptation:false,generationHistory: [], selectedHex: START_HEX, isMapRotated: false, generationMode:nextMode??before.generationMode,knaveEnabled:false,crowsEnabled:false,oneMileView:false };
@@ -12776,6 +12774,7 @@ export function App() {
   };
   const createSaveData = (doc=captureDocument()): HexcrawlSaveData => ({
     schema: HEXCRAWL_SAVE_SCHEMA,
+    ...(doc.oneMileDraftHistory && {oneMileDraftHistory:structuredClone(doc.oneMileDraftHistory)}),
     ...(doc.oneMileDraft && {oneMileDraft:structuredClone(doc.oneMileDraft)}),
     ...(doc.referenceTables && {referenceTables:doc.referenceTables}),
     generation: cloneGenerationState(doc.map.generation),
@@ -14048,7 +14047,7 @@ export function App() {
     const seaData=imported.version>=9?{seas:imported.map.seas!,nextSeaId:imported.map.nextSeaId!}:migrateSeas(terrain);
     const selection=imported.ui.selectedHex;
     const after:DocumentSnapshot={
-      oneMileDraft:imported.oneMileDraft,referenceTables:imported.referenceTables,
+      oneMileDraft:imported.oneMileDraft,oneMileDraftHistory:imported.oneMileDraftHistory,referenceTables:imported.referenceTables,
       map:{physicalGrid:imported.map.physicalGrid,world:imported.map.world,crowsSettlements:imported.map.crowsSettlements,crowsEnvironmentByHex:imported.map.crowsEnvironmentByHex,
         vttPoiSourceIds:imported.map.vttPoiSourceIds,
         vttPoiDescriptionsById:imported.map.vttPoiDescriptionsById,

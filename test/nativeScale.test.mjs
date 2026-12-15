@@ -51,3 +51,35 @@ test('legacy lake cannot block a road, and survives detached through history and
   assert.deepEqual(app().createSaveData().oneMileDraft,old.map.physicalGrid);
   assert.equal(app().roads.length,1);
 });
+
+test('two draft round trips retain the original archive and each later grid exactly once',async()=>{
+  const base=JSON.parse(fs.readFileSync(new URL('./fixtures/e6-water-editor.json',import.meta.url)));
+  const draft=session(createOneMileDraftHarness);
+  const normal=session();
+  let save=base;
+  const grids=[];
+  for (const viewStep of [6,1,6]) {
+    await draft.load(save);
+    const edit=draft.app;
+    assert.ok(edit().switchFineStep(1));
+    edit().pickFine({q:3,r:-12},false,edit().getDocumentRevision());
+    edit().startSmallLake();edit().commitSmallLake();
+    const mixed=edit().createSaveData();
+    assert.equal(mixed.map.physicalGrid.smallLakes.lakes.length,1);
+    mixed.map.physicalGrid.viewStep=viewStep;
+    grids.push(structuredClone(mixed.map.physicalGrid));
+    await normal.load(mixed);
+    save=normal.app().createSaveData();
+    assert.equal(save.map.physicalGrid,undefined);
+    assert.deepEqual(save.oneMileDraft,grids[0]);
+    assert.deepEqual(save.oneMileDraftHistory??[],grids.slice(1));
+    await normal.load(save);
+    assert.deepEqual(normal.app().createSaveData().oneMileDraftHistory,save.oneMileDraftHistory);
+  }
+  normal.app().resetMap();
+  assert.equal(normal.app().createSaveData().oneMileDraftHistory,undefined);
+  normal.app().undoMap();
+  assert.deepEqual(normal.app().createSaveData().oneMileDraftHistory,grids.slice(1));
+  normal.app().redoMap();
+  assert.equal(normal.app().createSaveData().oneMileDraft,undefined);
+});
