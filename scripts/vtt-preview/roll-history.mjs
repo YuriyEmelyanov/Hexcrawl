@@ -53,9 +53,10 @@ export function rollHistoryPage(history, before, master, audience, limit = 30, w
   let pastCursor = before === null;
   for (let index = (history?.length ?? 0) - 1; index >= 0; index--) {
     const row = history[index];
-    const sameDevice = audience?.author && row.author === audience.author;
-    const samePlayer = audience?.verifiedAuthor && row.verifiedAuthor === audience.verifiedAuthor;
-    if (!master && row.visibility !== 'public' && !sameDevice && !samePlayer) continue;
+    const ownRoll = row.verifiedAuthor
+      ? row.verifiedAuthor === audience?.verifiedAuthor
+      : audience?.author && row.author === audience.author;
+    if (!master && row.visibility !== 'public' && !ownRoll) continue;
     if (!pastCursor) {
       pastCursor = row.id === before;
       continue;

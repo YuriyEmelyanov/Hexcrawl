@@ -503,6 +503,7 @@ test('campaign rolls preserve faces over expiry and recovery without saving pros
   assert.deepEqual(forMaster.map(row => row.id),[gm.eventId,shared.eventId,open.eventId]);
   assert.deepEqual((await archive(request,sender)).map(row => row.id),[shared.eventId,open.eventId]);
   assert.deepEqual((await archive(request,other)).map(row => row.id),[open.eventId]);
+  assert.deepEqual((await archive(request,{...other,chatClient:sender.chatClient})).map(row => row.id),[open.eventId]);
   const backup = await (await request('/open?backup=1',master)).json();
   const backupText = JSON.stringify(backup);
   assert.doesNotMatch(backupText,new RegExp('Surrounding prose|' + sender.chatClient));

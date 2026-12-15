@@ -37,12 +37,29 @@ try {
   assert.ok(invite);
   const english = new URL(invite);
   english.searchParams.set('lang','en');
+  await guest.goto(origin);
+  const host = new URLSearchParams(new URL(invite).hash.slice(1)).get('host');
+  await guest.evaluate(async scope => {
+    const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(scope));
+    const cacheKey = 'hexcrawl-chat:' + Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    const message = {kind:'message',role:'player',at:Date.now()};
+    localStorage.setItem(cacheKey,JSON.stringify({events:[
+      {...message,sequence:1,text:'earlier public message'},
+      {...message,sequence:2,text:'earlier protected message',visibility:'gm'}
+    ]}));
+  },host);
   await Promise.all([guest.goto(invite),other.goto(english.href)]);
   assert.equal(await other.locator('html').getAttribute('lang'),'en');
+  for (const page of [guest,other]) {
+    await tab(page,'characters');
+    await page.locator('#hero-player-name').waitFor();
+  }
   for(const page of [guest,other,master]) await tab(page,'chat');
   const chat=guest.locator('.vtt-chat');
   await chat.locator('[data-profile]').waitFor();
   await other.locator('.vtt-chat [data-profile]').waitFor();
+  await chat.locator('li').getByText('earlier public message').waitFor();
+  assert.doesNotMatch(await chat.locator('ol').innerText(),/earlier protected message/);
   await chat.locator('[name=message]').fill('public-before');
   await chat.locator('[data-message] button').click();
   for (const page of [master,other]) await page.getByText('public-before',{exact:false}).first().waitFor();
@@ -247,7 +264,7 @@ try {
   assert.match(await masterDraw.innerText(),new RegExp('1d6: '+face));
   assert.equal(await masterDraw.count(),1);
   if(process.env.HISTORY_EVIDENCE) {
-    await masterDraw.scrollIntoViewIfNeeded();
+    await masterDraw.evaluate(row => row.scrollIntoView({block:'nearest'}));
     await master.screenshot({path:process.env.HISTORY_EVIDENCE+'/reference-private-desktop.jpg',quality:84});
   }
   await history.click();
@@ -261,6 +278,47 @@ try {
   assert.equal(await guestDraw.count(),1);
   await capture('reference-public-320');
   console.log('A genuine reference draw is private in chat history, then appears once with original faces after publication.');
+
+  const personalLink = async page => {
+    await tab(page,'characters');
+    const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#hero-access-export').click()]);
+    const {token} = JSON.parse(await readFile(await download.path()));
+    const url = new URL(invite);
+    const params = new URLSearchParams(url.hash.slice(1));
+    params.set('hero-access',token);
+    url.hash = params.toString();
+    return url.href;
+  };
+  const [first,second] = await Promise.all([personalLink(guest),personalLink(other)]);
+  const [originalPlayer,secondPlayer] = await Promise.all([guest,other].map(async page =>
+    (await page.locator('#hero-player-name').innerText()).match(/\d+$/)[0]));
+  assert.notEqual(originalPlayer,secondPlayer);
+  const switched = await guest.context().newPage();
+  await switched.goto(second);
+  await tab(switched,'characters');
+  await switched.locator('#hero-player-name').filter({hasText:new RegExp(secondPlayer+'$')}).waitFor();
+  await tab(switched,'chat');
+  const switchedChat = switched.locator('.vtt-chat');
+  const switchedLog = switchedChat.locator(':scope > ol');
+  await switchedChat.locator('[data-game-history]').click();
+  await switchedLog.getByText('2d6+23',{exact:false}).waitFor();
+  assert.doesNotMatch(await switchedLog.innerText(),/2d6\+37|1d17\+43/);
+  assert.equal(await switchedChat.locator('option[value=private]:enabled').count(),0);
+  if(process.env.HISTORY_EVIDENCE) await switched.screenshot({path:process.env.HISTORY_EVIDENCE+'/second-identity.jpg',quality:84});
+
+  await switched.goto(first);
+  await tab(switched,'characters');
+  await switched.locator('#hero-player-name').filter({hasText:new RegExp(originalPlayer+'$')}).waitFor();
+  await tab(switched,'chat');
+  await switchedChat.locator('[data-game-history]').click();
+  await switchedLog.getByText('1d17+43',{exact:false}).waitFor();
+  assert.equal(await switchedChat.locator('[name=message]').inputValue(),'route draft');
+  await switchedChat.getByLabel('Тип событий').selectOption('private');
+  await switchedChat.locator('[data-earlier]').waitFor();
+  for(let i=0;i<3;i++) await switchedChat.locator('[data-earlier]').click();
+  await switchedLog.getByText('2d6+37',{exact:false}).waitFor();
+  if(process.env.HISTORY_EVIDENCE) await switched.screenshot({path:process.env.HISTORY_EVIDENCE+'/original-identity.jpg',quality:84});
+  console.log('Personal-link switch A → B → A on the same browser isolates both private audiences and keeps the original draft.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.httpServer.close(resolve));

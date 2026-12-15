@@ -112,15 +112,29 @@ function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
   return [...history, ...localRolls.slice(nextLocal)].slice(-150);
 }
 
-export async function chatClientIdentity(scope: string): Promise<ClientIdentity> {
+async function chatCacheKey(scope: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scope));
-  const key = 'hexcrawl-chat:' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+  return 'hexcrawl-chat:' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+}
+
+export async function chatClientIdentity(scope: string, previousRoomScope?: string): Promise<ClientIdentity> {
+  const key = await chatCacheKey(scope);
   let client: string = crypto.randomUUID();
   try {
     const stored = localStorage.getItem(key + ':client');
     if (stored && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(stored)) client = stored;
     localStorage.setItem(key + ':client', client);
   } catch { /* The current tab can still use its identity. */ }
+  if (previousRoomScope) {
+    try {
+      if (!localStorage.getItem(key)) {
+        const previous = JSON.parse(localStorage.getItem(await chatCacheKey(previousRoomScope)) ?? 'null') as ChatCache | null;
+        const events = previous?.events.filter(event => (event.kind === 'message' || event.kind === 'roll') &&
+          event.sequence > 0 && (event.visibility === undefined || event.visibility === 'public'));
+        if (events?.length && !localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({events}));
+      }
+    } catch { /* An unavailable old cache does not prevent connecting. */ }
+  }
   return {key, client};
 }
 
