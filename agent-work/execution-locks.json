@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4340,
+  "revision": 4341,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-225",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261215T022213Z-business_analyst-HX-BL-225",
-      "claim_ref": "agent-work/claims/20261215T022213Z-business_analyst-HX-BL-225.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T02:04:38.563929Z",
-      "acquired_at": "2026-12-15T02:22:13Z",
-      "heartbeat_at": "2026-12-15T02:22:13Z",
-      "start_remaining_ms": 2545563,
-      "generation": 4340,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": null
     }
   ],
   "history": [
@@ -12092,6 +12073,54 @@
       "release_authorized": false,
       "stage_outcome": "waiting_owner",
       "released_at": "2026-12-15T02:22:01Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-225",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261215T022213Z-business_analyst-HX-BL-225",
+      "claim_ref": "agent-work/claims/20261215T022213Z-business_analyst-HX-BL-225.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T02:04:38.563929Z",
+      "acquired_at": "2026-12-15T02:22:13Z",
+      "heartbeat_at": "2026-12-15T02:22:13Z",
+      "start_remaining_ms": 2545563,
+      "generation": 4340,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": null,
+      "completed_at": "2026-12-15T02:23:43Z",
+      "next_stage": "analysis",
+      "next_role": "business_analyst",
+      "next_step": "Привести прежний HexCrawl и Hexer 3.8.0 к той же сцене и площади. Для недоступной опоры применить правило Owlbear или оставить её без оценки до набора.",
+      "summary": "Сняли точные текущие кадры и подготовили 60 анонимных слотов, 300 пар показов. В обеих ширинах сворачивание расширяет поверхность карты с 66,7% до всего окна без изменения размера гекса.",
+      "condition_to_continue": "Обе опоры подтверждены эквивалентными снимками, включая три признака опасной переправы, и отдельно разрешены приглашения.",
+      "result_ref": "agent-work/results/20261215T022213Z-business_analyst-HX-BL-225.json",
+      "handoff_ref": "agent-work/handoffs/20261215T022213Z-business_analyst-HX-BL-225-business_analyst.json",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-225-blind-first-impression-experiment-F1.0.md",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/baseline.json",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/README.md",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-desktop-editor.jpg",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-phone-editor.jpg",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-desktop-player.jpg",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-phone-player.jpg",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-desktop-collapsed.jpg",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-phone-collapsed.jpg",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-actual.json",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-stimuli.mjs",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-balance.py",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-slots.csv",
+        "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-private-key.csv"
+      ],
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "stage_outcome": "analysis_complete",
+      "released_at": "2026-12-15T02:23:50Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -12113,14 +12142,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T02:22:13Z",
+  "updated_at": "2026-12-15T02:23:50Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T022213Z-business_analyst-HX-BL-225"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4340,
+  "generation": 4341,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
