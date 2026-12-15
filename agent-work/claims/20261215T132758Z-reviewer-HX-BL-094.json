@@ -15,9 +15,32 @@
   "acquired_at": "2026-12-15T13:27:58.084704732Z",
   "heartbeat_at": "2026-12-15T13:27:58.084704732Z",
   "generation": 4540,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
   "start_remaining_nanoseconds": "5388665227268",
-  "input_ref": "agent-work/handoffs/20261215T125916Z-programmer-HX-BL-094-reviewer.json"
+  "input_ref": "agent-work/handoffs/20261215T125916Z-programmer-HX-BL-094-reviewer.json",
+  "pr": 559,
+  "check_id": 49546843659,
+  "next_role": "programmer",
+  "next_step": "Синхронизировать очищение поля с сохранённым поисковым запросом, вернуть общие события без второго действия, не позволять устаревшему ответу вернуть старый фильтр. Повторить на RU/EN и телефоне с клавиатурой.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T132758Z-reviewer-HX-BL-094/review.md",
+    "agent-work/evidence/HX-BL-094/20261215T132758Z-reviewer-HX-BL-094/review.log",
+    "agent-work/evidence/HX-BL-094/20261215T132758Z-reviewer-HX-BL-094/escape-stale-empty.png"
+  ],
+  "completed_at": "2026-12-15T13:34:30.479951985Z",
+  "released_at": "2026-12-15T13:34:30.479951985Z",
+  "outcome": "Независимая техническая проверка вернула этап: Escape и нативный крестик очищают видимый запрос, но пустая выдача остаётся от прошлого запроса. Локализация, права, черновик, маршрут, дата и участник прошли остальные проверки.",
+  "result_ref": "agent-work/results/20261215T132758Z-reviewer-HX-BL-094.json",
+  "handoff_ref": "agent-work/handoffs/20261215T132758Z-reviewer-HX-BL-094-programmer.json",
+  "condition_to_continue": "Очистка должна сбрасывать применённый фильтр при Escape, удалении текста и действующей кнопке. После исправления успешный Check и обе независимые приёмки точной версии.",
+  "independent_review": {
+    "verdict": "rework",
+    "agent": "tech559_e9d6",
+    "check_id": 49546843659,
+    "report_ref": "agent-work/evidence/HX-BL-094/20261215T132758Z-reviewer-HX-BL-094/review.md"
+  },
+  "feature_complete": false
 }
