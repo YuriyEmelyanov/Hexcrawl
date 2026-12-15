@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-15T00:35:40Z",
   "start_remaining_ms": 1475826,
   "generation": 4262,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-15T00:36:33Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Согласовать, какие объекты внутри области можно закрепить, что делать при невозможной геометрии, и как снять защиту. Переиспользовать проверенную текущую модель сохранения внешних правок.",
+  "summary": "Четыре действующих теста подтвердили сохранение внешних правок. При перебросе имя перемещённой точки сохраняется вне области замены и исчезает в её пределах. Отдельная защита по ID и слою не подтверждена.",
+  "condition_to_continue": "Подтверждена защита хотя бы одного типа объекта и политика конфликта его геометрии с новым окружением. Тогда передать дизайнеру.",
+  "result_ref": "agent-work/results/20261215T003540Z-business_analyst-HX-BL-199.json",
+  "handoff_ref": "agent-work/handoffs/20261215T003540Z-business_analyst-HX-BL-199-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-199-reroll-object-retention-baseline-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-199/20261215T003540Z-business_analyst-HX-BL-199/baseline.json",
+    "agent-work/specs/HX-BL-199-reroll-object-retention-baseline-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
