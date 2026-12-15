@@ -13036,6 +13036,24 @@ export function App() {
   };
   const vttMapIdentity = (save: ReturnType<typeof createSaveData>) =>
     JSON.stringify([save.ui.generationMode, !!save.ui.knaveEnabled, !!save.ui.crowsEnabled, vttNativeSave(save).map]);
+  // Legacy rooms bind their revision to the exact map, including the grid.
+  // Undo detachment only for a matching room. New games and actual edits
+  // keep the native map and its archive, even if an old grid is available.
+  const saveForVttRoom = (...identities: (string | undefined)[]): HexcrawlSaveData => {
+    const base = vttNativeSave(createSaveData());
+    if (oneMileEnabled || !base.oneMileDraft || !identities.some(Boolean) ||
+        identities.includes(vttMapIdentity(base))) return base;
+
+    const history = base.oneMileDraftHistory;
+    const grid = history?.length ? history[history.length - 1] : base.oneMileDraft;
+    if (!grid || grid.viewStep !== 6) return base;
+    const legacy: HexcrawlSaveData = {...base, version:grid.version === 4 ? 16 : 15,
+      map:{physicalGrid:grid, ...base.map}};
+    if (!history?.length) delete legacy.oneMileDraft;
+    if (history && history.length > 1) legacy.oneMileDraftHistory = history.slice(0, -1);
+    else delete legacy.oneMileDraftHistory;
+    return identities.includes(vttMapIdentity(legacy)) ? legacy : base;
+  };
   const vttMapVersion = async (save: HexcrawlSaveData) => {
     const {generationMode, crowsEnabled, knaveEnabled, isMapRotated} = save.ui;
     const mode = generationMode === 'mythic' ? 'mythic' : crowsEnabled ? 'crows' : knaveEnabled ? 'knave' : 'classic';
@@ -13307,7 +13325,7 @@ export function App() {
 
   const returnToVtt = async () => {
     if (!vttPreview || !vttKey || !renderDetails || vttCommand.current || mutationBlocked()) return;
-    const save = vttNativeSave(createSaveData());
+    const save = saveForVttRoom(vttCachedRoom.current?.identity);
     const identity = vttMapIdentity(save);
     const revision = documentRevision.current;
     const isCurrent = () => activeVttKey.current === vttKey && documentRevision.current === revision;
@@ -13391,13 +13409,13 @@ export function App() {
     };
     setVttLaunchStatus('pending');
     try {
-      let save = vttNativeSave(createSaveData());
+      const cached = vttCachedRoom.current;
+      const staged = vttStagedRoom.current;
+      let save = newGame ? vttNativeSave(createSaveData()) : saveForVttRoom(cached?.identity, staged?.identity);
       let replacement: ReturnType<typeof prepareSavedDocument> | undefined;
       const identity = vttMapIdentity(save);
-      const cached = vttCachedRoom.current;
       let masterKey = !newGame && cached?.identity === identity ? cached.masterKey : undefined;
       let pendingUntil: number | undefined;
-      const staged = vttStagedRoom.current;
       const retry = vttRecoveryTarget.current;
       const pinned = !newGame && retry?.sourceIdentity === identity ? retry : undefined;
       const profileRecovery = !newGame && staged?.identity === identity &&
@@ -13621,19 +13639,7 @@ export function App() {
     if (!vttPreview || documentBusy() || importInFlight.current) return;
     const room = vttCachedRoom.current;
     if (!room) return;
-    const {referenceTables: _portableTables, ...base} = vttNativeSave(createSaveData());
-    let save: HexcrawlSaveData = base;
-    if (!oneMileEnabled && base.oneMileDraft && room.identity !== vttMapIdentity(base)) {
-      // A legacy room binds its backup to the exact map, including the grid.
-      // Reverse detachOneMile only for this download, never for the editor.
-      const history = base.oneMileDraftHistory;
-      const grid = history?.length ? history[history.length - 1] : base.oneMileDraft;
-      save = {...base, version:grid.version === 4 ? 16 : 15,
-        map:{physicalGrid:grid, ...base.map}};
-      if (!history?.length) delete save.oneMileDraft;
-      if (history && history.length > 1) save.oneMileDraftHistory = history.slice(0, -1);
-      else delete save.oneMileDraftHistory;
-    }
+    const {referenceTables: _portableTables, ...save} = saveForVttRoom(room.identity);
     if (room.identity !== vttMapIdentity(save)) {
       setVttExportFailed(true);
       return;

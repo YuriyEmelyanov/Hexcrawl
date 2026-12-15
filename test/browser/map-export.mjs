@@ -17,8 +17,7 @@ try {
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
     page.on('pageerror', console.error);
-    await page.goto(server.resolvedUrls.local[0]);
-    if (locale === 'ru') await page.locator('.language-toggle').click();
+    await page.goto(server.resolvedUrls.local[0] + '?lang=' + locale);
     await page.locator('.controls--transfer > button:not([disabled])').waitFor();
     await page.locator('.controls--transfer input[type=file]').setInputFiles({
       name:'map.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(data))
@@ -115,6 +114,43 @@ try {
     const reopened=await open(backup);
     await reopened.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});
     await reopened.context().close();
+
+    // Both re-entry paths must keep the original room without an implicit edit.
+    const play = editor.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+    const newGame = editor.getByRole('button',{name:/^(Новая игра|New game)$/});
+    for (const reload of [false,true]) {
+      if (reload) {
+        await editor.reload();
+        await newGame.waitFor();
+      }
+      if (await exports.evaluate(menu=>menu.open)) await exports.locator('summary').click();
+      await play.click();
+      await editor.locator('[data-vtt-party],[data-vtt-start]').first().waitFor({state:'attached'});
+      assert.equal(await editor.locator('[data-vtt-start]').count(),0,'resume must skip start selection');
+      await editor.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});
+      await editor.locator('[data-vtt-map-edit]').click();
+      await exports.locator('summary').click();
+      const resumed=await download(exports.locator('[data-export="game"]'));
+      assert.equal(resumed.vttMaster.masterKey,backup.vttMaster.masterKey);
+      assert.equal(resumed.vttMaster.snapshot.revision,backup.vttMaster.snapshot.revision);
+      assert.deepEqual(resumed.vttMaster.snapshot.recovery.routeHistory,backup.vttMaster.snapshot.recovery.routeHistory);
+      assert.ok(JSON.stringify(resumed.vttMaster.snapshot).includes(title));
+      assert.deepEqual(resumed.map,backup.map);
+      assert.deepEqual(resumed.oneMileDraftHistory,backup.oneMileDraftHistory);
+    }
+
+    // An explicit new game must start on the detached native map.
+    await exports.locator('summary').click();
+    await newGame.click();
+    await chooseVttStart(editor);
+    await editor.locator('[data-vtt-map-edit]').click();
+    await exports.locator('summary').click();
+    const fresh=await download(exports.locator('[data-export="game"]'));
+    assert.notEqual(fresh.vttMaster.masterKey,backup.vttMaster.masterKey);
+    assert.equal(fresh.version,10);
+    assert.ok(!fresh.map.physicalGrid);
+    assert.deepEqual(fresh.oneMileDraft,detached.oneMileDraft);
+    assert.deepEqual(fresh.oneMileDraftHistory,detached.oneMileDraftHistory);
     await editor.context().close();
     console.log('Legacy game round trip passed',old.version);
   }
