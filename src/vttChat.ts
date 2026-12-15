@@ -315,7 +315,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let oldest:PrivateRollEntry | undefined;
   let reading = false;
   let historyVersion: number | undefined;
-  let movementCursor: string | null = null;
+  let historyCursor: string | null = null;
   let readGeneration = 0;
   let hasPrivateRolls = false;
   const historyButton = document.createElement('button');
@@ -331,6 +331,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   historyKind.setAttribute('aria-label', label('Тип событий', 'Event type'));
   historyKind.hidden = true;
   historyKind.add(new Option(label('Перемещения', 'Movement'), 'movement'));
+  historyKind.add(new Option(label('Броски в чате', 'Chat rolls'), 'roll'));
   const privateOption = new Option(label('Личные броски', 'Private rolls'), 'private');
   historyKind.add(privateOption);
   log.before(historyButton,historyKind,earlier);
@@ -358,8 +359,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   function updateHistoryControls() {
     historyButton.hidden = !hasPrivateRolls && historyVersion === undefined;
     historyKind.options[0].disabled = historyVersion === undefined;
-    privateOption.disabled = !hasPrivateRolls;
-    historyKind.hidden = !reading || !hasPrivateRolls || historyVersion === undefined;
+    historyKind.options[1].disabled = historyVersion === undefined;
+    privateOption.hidden = privateOption.disabled = !hasPrivateRolls;
+    historyKind.hidden = !reading || historyVersion === undefined;
   }
   function showRows(rows: HTMLLIElement[], more: boolean, previousHeight: number) {
     if (!rows.length && !log.children.length) {
@@ -376,7 +378,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const kind = historyKind.value;
     if (reset) {
       oldest = undefined;
-      movementCursor = null;
+      historyCursor = null;
       log.replaceChildren();
     }
     earlier.disabled = historyButton.disabled = true;
@@ -392,18 +394,19 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
           return row;
         }),more,previousHeight);
       } else {
-        const target = new URL('/state?view=movement-history',origin);
-        if (movementCursor) target.searchParams.set('after',movementCursor);
+        const target = new URL(kind === 'roll' ? '/state?view=roll-history' : '/state?view=movement-history',origin);
+        if (historyCursor) target.searchParams.set('after',historyCursor);
         const response = await request(target);
         if (!response.ok) throw Error();
-        const page = await response.json() as {rows:{id:string; at:number|null; steps:Step[]}[]; before:string|null};
+        const page = await response.json() as {rows:({steps:Step[]} | {rolls:DiceRoll[]; visibility:string})[]; before:string|null};
         if (!active || generation !== readGeneration) return;
-        movementCursor = page.before;
+        historyCursor = page.before;
         showRows(page.rows.reverse().map(event=>{
           const row = document.createElement('li');
-          row.textContent = event.steps.map(stepText).join(' / ');
+          row.textContent = 'steps' in event ? event.steps.map(stepText).join(' / ')
+            : event.rolls.map(rollText).join(' · ') + (event.visibility === 'gm' ? ' · ' + label('Закрытый','Private') : '');
           return row;
-        }),Boolean(movementCursor),previousHeight);
+        }),Boolean(historyCursor),previousHeight);
       }
     } catch {
       if (generation !== readGeneration) return;
@@ -478,6 +481,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const response = await request(target);
       if (response.status === 404) {
         canQueue = canReplay = false;
+        if (reading && historyKind.value !== 'private') closeHistory();
+        historyVersion = undefined;
+        updateHistoryControls();
         outbox.clear();
         scheduleExpiry();
         render();

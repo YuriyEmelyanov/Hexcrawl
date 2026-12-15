@@ -470,6 +470,62 @@ test('guest replay acknowledgement and authorized feeds use the same opaque even
   assert.deepEqual(view.events.map(event => event.eventId), [expectedId]);
 });
 
+test('campaign rolls preserve faces over expiry and recovery without saving prose or granting by name', async () => {
+  let time = 600_000;
+  const faces = [2,4,3,5,4,4];
+  const store = memoryRoomStore();
+  const request = service(store,createChatRelay({now:() => time,random:() => faces.shift(),periodic:false}));
+  const {key} = await openRoom(request);
+  const master = {key,chatClient:crypto.randomUUID()};
+  const invite = (await (await request('/state',master)).json()).playerPath;
+  const sender = {invite,chatClient:crypto.randomUUID()};
+  const other = {invite,chatClient:crypto.randomUUID()};
+  const post = (who,body) => request('/state?view=chat',{...who,method:'POST',
+    body:{requestId:crypto.randomUUID(),...body}});
+  const archive = async (target,who) => (await (await target('/state?view=roll-history',who)).json()).rows;
+  for (const who of [sender,other]) {
+    assert.equal((await post(who,{kind:'profile',name:'Same name',color:'#9fcbff'})).status,200);
+  }
+  const draft = {kind:'message',text:'Surrounding prose 2d6',requestId:crypto.randomUUID()};
+  const open = await (await post(sender,draft)).json();
+  assert.deepEqual(await (await post(sender,draft)).json(),open);
+  const shared = await (await post(sender,{kind:'gm-roll',formula:'2d6'})).json();
+  const gm = await (await post(master,{kind:'gm-roll',formula:'2d6'})).json();
+  const forMaster = await archive(request,master);
+  assert.deepEqual(forMaster.map(row => row.rolls[0].groups[0].faces),[[5,5],[4,6],[3,5]]);
+  assert.deepEqual(forMaster.map(row => row.rolls[0].total),[10,10,8]);
+  assert.deepEqual(forMaster.map(row => row.id),[gm.eventId,shared.eventId,open.eventId]);
+  assert.deepEqual((await archive(request,sender)).map(row => row.id),[shared.eventId,open.eventId]);
+  assert.deepEqual((await archive(request,other)).map(row => row.id),[open.eventId]);
+  const backup = await (await request('/open?backup=1',master)).json();
+  const backupText = JSON.stringify(backup);
+  assert.doesNotMatch(backupText,new RegExp('Surrounding prose|Same name|' + sender.chatClient));
+  assert.deepEqual(backup.recovery.rollHistory.map(row => row.id),[open.eventId,shared.eventId,gm.eventId]);
+  time += 31 * 86400_000;
+  assert.deepEqual((await (await request('/state?view=chat',sender)).json()).events,[]);
+  assert.deepEqual(await archive(request,master),forMaster);
+  const recovered = service(memoryRoomStore());
+  const response = await recovered('/open?recover=1',{method:'POST',key,body:{save,snapshot:backup,deferActivation:true}});
+  assert.equal(response.status,200);
+  const restoredKey = (await response.json()).masterPath.slice('/master#'.length);
+  assert.equal((await recovered('/activate',{method:'POST',key:restoredKey})).status,204);
+  const restored = {key:restoredKey};
+  assert.deepEqual(await archive(recovered,restored),forMaster);
+  const restoredInvite = (await (await recovered('/state',restored)).json()).playerPath;
+  assert.deepEqual((await archive(recovered,{...other,invite:restoredInvite})).map(row => row.id),[open.eventId]);
+  // A failed persistence attempt does not discard the earlier archive.
+  const update = store.update;
+  store.update = () => false;
+  const pending = {kind:'roll',formula:'1d6',requestId:crypto.randomUUID()};
+  faces.push(1);
+  assert.equal((await post(sender,pending)).status,503);
+  assert.deepEqual(await archive(request,master),forMaster);
+  store.update = update;
+  const retried = await (await post(sender,pending)).json();
+  assert.equal(retried.roll.total,2);
+  assert.deepEqual((await archive(request,master)).map(row => row.id),[retried.eventId,...forMaster.map(row => row.id)]);
+});
+
 test('shared-link players create and share one private sheet with recoverable access', async () => {
   const store = memoryRoomStore();
   const request = service(store);

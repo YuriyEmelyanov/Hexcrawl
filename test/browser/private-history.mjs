@@ -54,6 +54,13 @@ try {
     await page.getByText('public-after',{exact:false}).first().waitFor();
     assert.doesNotMatch(await page.locator('.vtt-chat').innerText(),/secret-note|2d6\+37/);
   }
+  await chat.locator('[name=message]').fill('Shared archive 2d6+23');
+  await chat.locator('[data-message] button').click();
+  await other.locator('.vtt-chat li').filter({hasText:'Shared archive'}).waitFor();
+  await chat.locator('[name=visibility]').selectOption('gm');
+  await chat.locator('[name=message]').fill('GM archive 1d17+43');
+  await chat.locator('[data-message] button').click();
+  await master.locator('.vtt-chat li').filter({hasText:'GM archive'}).waitFor();
   await chat.locator('[name=visibility]').selectOption('self');
   await chat.locator('[data-message]').evaluate(form=>{
     for(let i=0;i<150;i++){
@@ -110,15 +117,21 @@ try {
     const box = page.locator('.vtt-chat');
     await box.locator('[data-game-history]').click();
     const kind = box.getByLabel(/^(Тип событий|Event type)$/);
-    if (await kind.isVisible()) await kind.selectOption('movement');
+    await kind.selectOption('movement');
     await box.locator('li').filter({hasText:movement}).waitFor();
     assert.equal(await box.locator('li').filter({hasText:movement}).count(),1);
     if(process.env.HISTORY_EVIDENCE && page === master){
       await page.screenshot({path:process.env.HISTORY_EVIDENCE+'/movement-desktop.jpg',quality:84});
     }
+    if(process.env.HISTORY_EVIDENCE && page === guest) await capture('movement-mobile');
+    await kind.selectOption('roll');
+    await box.locator('li').filter({hasText:'2d6+23'}).waitFor();
+    assert.doesNotMatch(await box.locator('ol').innerText(),/Shared archive|GM archive|secret-note|2d6\+37/);
+    if (page === other) assert.equal(await box.locator('li').filter({hasText:'1d17+43'}).count(),0);
+    else await box.locator('li').filter({hasText:'1d17+43'}).waitFor();
   }
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
-  await capture('movement-mobile');
+  await capture('rolls-mobile');
   await history.click();
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   console.log('Shared movement history works from the same chat archive on all three devices.');

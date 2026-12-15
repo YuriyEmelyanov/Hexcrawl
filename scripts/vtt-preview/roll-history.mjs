@@ -1,0 +1,62 @@
+import {parseChatDice, rollChatDice} from '../../src/vttDice.ts';
+
+const digestPattern = /^[a-f0-9]{64}$/;
+
+function readRoll(value) {
+  const dice = parseChatDice(value?.formula);
+  if (!dice || !Array.isArray(value.groups) || value.groups.length !== dice.groups.length) return null;
+  const faces = [];
+  for (const [i, group] of dice.groups.entries()) {
+    const stored = value.groups[i];
+    if (stored?.sign !== group.sign || stored.sides !== group.sides ||
+        !Array.isArray(stored.faces) || stored.faces.length !== group.count) return null;
+    const [min,max] = group.sides === 'F' ? [-1,1] : [1,group.sides];
+    if (!stored.faces.every(face => Number.isInteger(face) && face >= min && face <= max)) return null;
+    faces.push(...stored.faces.map(face => face - min));
+  }
+  // Reconstruct from the recorded faces. No random source is called.
+  let face = 0;
+  const reconstructed = rollChatDice(dice, () => faces[face++]);
+  return reconstructed.total === value.total ? reconstructed : null;
+}
+
+export function readRollHistory(value) {
+  if (!Array.isArray(value)) return null;
+  const ids = new Set();
+  const rows = [];
+  for (const row of value) {
+    if (!digestPattern.test(row?.id) || ids.has(row.id) || !Number.isSafeInteger(row.at) || row.at < 0 ||
+        !['public','gm'].includes(row.visibility) ||
+        (row.author !== undefined && (row.visibility !== 'gm' || !digestPattern.test(row.author))) ||
+        !Array.isArray(row.rolls) || !row.rolls.length) return null;
+    const rolls = row.rolls.map(readRoll);
+    if (rolls.some(roll => !roll)) return null;
+    ids.add(row.id);
+    rows.push({id:row.id,at:row.at,visibility:row.visibility,...(row.author && {author:row.author}),rolls});
+  }
+  return rows;
+}
+
+export function archivedRoll(event, id, author) {
+  const rolls = event.kind === 'roll' ? [event] : event.rolls;
+  if (!rolls?.length) return;
+  const visibility = event.visibility === 'gm' ? 'gm' : 'public';
+  return readRollHistory([{id, at:event.at, visibility,
+    ...(visibility === 'gm' && author && {author}), rolls}])?.[0];
+}
+
+export function rollHistoryPage(history, before, master, author, limit = 30) {
+  const rows = [];
+  let pastCursor = before === null;
+  for (let index = (history?.length ?? 0) - 1; index >= 0; index--) {
+    const row = history[index];
+    if (!master && row.visibility !== 'public' && (!author || row.author !== author)) continue;
+    if (!pastCursor) {
+      pastCursor = row.id === before;
+      continue;
+    }
+    if (rows.length === limit) return {rows,before:rows.at(-1).id};
+    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility});
+  }
+  return {rows,before:null};
+}

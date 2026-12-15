@@ -11,6 +11,7 @@ import {applyInventoryAction, inventoryRows, isInventoryAction, readStoredInvent
 import {applyRosterAction, isRosterAction, readStoredRoster, rosterView} from './roster.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
   readConfirmedRouteJournal, readConfirmedRoutePrefix} from './confirmed-route.mjs';
+import {readRollHistory} from './roll-history.mjs';
 import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
@@ -536,6 +537,7 @@ export async function confirmedMasterBackup(room, digestMap) {
           lineageId:room.routeLineageId ?? await digestMap(['vtt-route-lineage', room.masterKey])},
         partial:room.routeHistoryPartial === true
       },
+      ...(room.rollHistory?.length && {rollHistory:room.rollHistory}),
       ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}),
       ...(room.inventory && {inventory:room.inventory}),
       ...(room.expedition && {expedition:room.expedition}), ...(room.roster && {roster:room.roster}),
@@ -618,7 +620,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
   return hydratePointDescriptions(restoreRoom({
     cells, pois, routes, marks, masterLines, crossingArtworkVersion, ...heroState, referenceLibrary:recoveredReferenceLibrary(recovery),
     inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster,
-    ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
+    ...recoveredRouteHistory(recovery), rollHistory:recovery.rollHistory, routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
     mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
     visibilityMode:confirmed.visibilityMode,
@@ -763,7 +765,9 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory,
     weather:confirmed.weather ?? room.weather, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
     expedition:policy === 'keep-newer' ? room.expedition : recovery.expedition, roster:policy === 'keep-newer' ? room.roster : recovery.roster,
-    ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
+    ...recoveredRouteHistory(recovery),
+    rollHistory:policy === 'keep-newer' ? room.rollHistory ?? recovery.rollHistory : recovery.rollHistory,
+    routeLineageId:crypto.randomUUID(),
     referenceLibrary:policy === 'keep-newer' ? room.referenceLibrary ?? recoveredReferenceLibrary(recovery)
       : recoveredReferenceLibrary(recovery) ?? room.referenceLibrary,
     visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
@@ -1263,6 +1267,8 @@ export function restoreRoom(snapshot, poiPaths) {
   const routeJournal = snapshot.routeJournal === undefined ? undefined :
     readConfirmedRouteJournal(snapshot.routeJournal, {lineageId:routeLineageId, revision:state.revision});
   if (snapshot.routeJournal !== undefined && !routeJournal) throw new Error('Invalid saved VTT route journal');
+  const rollHistory = snapshot.rollHistory === undefined ? undefined : readRollHistory(snapshot.rollHistory);
+  if (rollHistory === null) throw new Error('Invalid saved VTT roll history');
   const calendar = readVttCalendar(snapshot.calendar);
   if (snapshot.calendar !== undefined && !calendar) throw new Error('Invalid saved VTT calendar');
   const storedEffects = readVttTimedEffects(snapshot.timedEffects);
@@ -1276,6 +1282,7 @@ export function restoreRoom(snapshot, poiPaths) {
     ...(Object.keys(placeDescriptionEdits).length && {placeDescriptionEdits}), ...(Object.keys(placeReferences).length && {placeReferences}),
     ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(routeJournal && {routeJournal}), ...(routeLineageId && {routeLineageId}),
+    ...(rollHistory?.length && {rollHistory}),
     ...(snapshot.routeHistoryPartial === true && {routeHistoryPartial:true}),
     ...(timedEffects && {timedEffects}),
     ...(snapshot.weather && {weather:snapshot.weather}),
