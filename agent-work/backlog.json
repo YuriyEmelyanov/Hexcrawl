@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T11:23:10Z",
+  "updated_at": "2026-12-15T11:24:23Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10396,7 +10396,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T11:05:33Z",
+      "updated_at": "2026-12-15T11:24:23Z",
       "requirements": [
         "Место и укрытие, перевод времени, расход припасов и сохранение результата.",
         "Запуск любой ролью без ручных отметок еды. До подтверждения показать мастеру план бросков с возможностью отключения и выбора аудитории, без бросков и исходов. После подтверждения отмечать начало и конец в чате. Случайные события между ними. Броски автоматически в чат мастера или мастера и игроков в момент выполнения. Эффекты отдыха и финальные проверки только после завершения."
@@ -10406,8 +10406,8 @@
         "При создании, изменении и отмене заявки ноль бросков и никаких результатов у обеих ролей. После подтверждения мастером проверить однократное применение, включая повторную доставку. Без второго подтверждения и ручных отметок игроков.",
         "Проверить с мастером и двумя игроками. Передать Азуву рацион и назначить дозор при открытой заявке. Проверить обновление без повторного запуска. Отключить одну проверку, затем все. Для отключённых проверок нет вызовов и записей бросков. Для оставшихся проверить обе аудитории, порядок чата, отсутствие дублей и утечек. При нападении со срывом через два часа нет отметки завершения, восстановления и финальных проверок. В успешной ночёвке эффекты появляются только после завершения."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Сверить фактическую реализацию 24936a6 и контракты 095/097. Зафиксировать фазы и владельца вычислений, рабочий порядок без циклической зависимости и критерии реального сценария. Вернуть обновлённый маршрут дизайну и интервьюеру.",
+      "next_role": "product_designer",
+      "next_step": "Сохранить концепцию одной процедуры на опубликованном отряде с состояниями «план → событие → продолжить/прервать → итог», правилами выдачи и ссылкой на новый вопрос. Не менять код или зависимости по старой передаче.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10425,8 +10425,8 @@
       "reserve_source_version": "R2",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:47:40Z",
-      "latest_result_ref": "agent-work/results/20261215T110052Z-programmer-HX-BL-096.json",
-      "last_result_ref": "agent-work/results/20261215T110052Z-programmer-HX-BL-096.json",
+      "latest_result_ref": "agent-work/results/20261215T112334Z-business_analyst-HX-BL-096.json",
+      "last_result_ref": "agent-work/results/20261215T112334Z-business_analyst-HX-BL-096.json",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -10475,17 +10475,17 @@
         "profile": "Условия восстановления через 097",
         "verify": "Провизию вне отряда не списывать без переноса."
       },
-      "execution_state": "analysis",
+      "execution_state": "concept",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261215T110052Z-programmer-HX-BL-096-business_analyst.json",
-        "condition": "Уточнить цепочку 095/096/097 по R4 и F1.1. Не ждать релиза 097 в 096, не объявлять сценарий без проверок полной приёмкой и не продолжать код без новой передачи."
+        "ref": "agent-work/handoffs/20261215T112334Z-business_analyst-HX-BL-096-product_designer.json",
+        "condition": "Контур R4 согласован, способ выпуска 096/097 требует CAMP-INT-Q01. Сверить общий интерфейс фаз на действующей карте и передать интервьюеру выбранный маршрут выпуска."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T110052Z-programmer-HX-BL-096-business_analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T112334Z-business_analyst-HX-BL-096-product_designer.json",
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "concept",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-096-reanalysis.json",
@@ -10532,10 +10532,12 @@
           "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/checkpoint.md",
           "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/proposal-320.jpg",
           "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/chat-320.jpg",
-          "agent-work/results/20261215T110052Z-programmer-HX-BL-096.json"
+          "agent-work/results/20261215T110052Z-programmer-HX-BL-096.json",
+          "agent-work/specs/HX-BL-096-CAMP-integration-R5-draft.md",
+          "agent-work/results/20261215T112334Z-business_analyst-HX-BL-096.json"
         ],
         "prior_material_only": true,
-        "last_stage": "implementation"
+        "last_stage": "analysis"
       },
       "open_question_ids": [],
       "ui_preview_refs": [
@@ -10550,9 +10552,7 @@
       "interview_ref": "agent-work/interviews/HX-BL-096/CAMP/round-001.json",
       "owner_update_ref": "agent-work/specs/HX-BL-096-097-auto-rest-R4.md",
       "evidence_refs": [
-        "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/checkpoint.md",
-        "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/proposal-320.jpg",
-        "agent-work/evidence/HX-BL-096/20261215T110052Z-programmer-HX-BL-096/chat-320.jpg"
+        "agent-work/specs/HX-BL-096-CAMP-integration-R5-draft.md"
       ],
       "score_assessment": {
         "status": "partial_runtime_only",
