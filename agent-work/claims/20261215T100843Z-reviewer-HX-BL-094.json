@@ -15,9 +15,39 @@
   "acquired_at": "2026-12-15T10:08:43Z",
   "heartbeat_at": "2026-12-15T10:08:43Z",
   "generation": 4490,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
   "start_remaining_ms": 2924740,
-  "input_ref": "agent-work/handoffs/20261215T092823Z-programmer-HX-BL-094-reviewer.json"
+  "input_ref": "agent-work/handoffs/20261215T092823Z-programmer-HX-BL-094-reviewer.json",
+  "pr": 559,
+  "check_run_id": 49508382195,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49508382195",
+  "next_role": "programmer",
+  "next_step": "Добавить результат броска таблицы справочника в объединённую историю с текущей видимостью и существующим приватным восстановлением. Доказать, что закрытый результат не выдаётся, публикация меняет видимость прежней записи, случайность не вызывается повторно.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T100843Z-reviewer-HX-BL-094/technical-review.md",
+    "agent-work/evidence/HX-BL-094/20261215T100843Z-reviewer-HX-BL-094/multi-route-320.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T100843Z-reviewer-HX-BL-094/place-filter-320.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T100843Z-reviewer-HX-BL-094/movement-desktop.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T100843Z-reviewer-HX-BL-094/reference-result.png",
+    "agent-work/evidence/HX-BL-094/20261215T100843Z-reviewer-HX-BL-094/reference-missing.png"
+  ],
+  "completed_at": "2026-12-15T10:12:06Z",
+  "released_at": "2026-12-15T10:12:06Z",
+  "outcome": "independent_technical_blocked_reference_roll_missing",
+  "result_ref": "agent-work/results/20261215T100843Z-reviewer-HX-BL-094.json",
+  "handoff_ref": "agent-work/handoffs/20261215T100843Z-reviewer-HX-BL-094-programmer.json",
+  "condition_to_continue": "История чата один раз показывает результат фактической проверки справочника и грани/формулу, если они были, с текущим правом, без дублей после публикации, восстановления и повторного запроса.",
+  "tests": {
+    "ci": "success",
+    "independent_browser": "route and draft pass; actual GM private reference roll absent from history"
+  },
+  "independent_review": {
+    "status": "blocked",
+    "reviewer": "review_559_2bac",
+    "head_sha": "2baca6a2032820020e2f8cf910f6f13d3ba4e2a1"
+  }
 }
