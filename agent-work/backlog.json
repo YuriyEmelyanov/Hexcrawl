@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T00:39:34Z",
+  "updated_at": "2026-12-15T00:40:23Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -17137,7 +17137,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-14T07:18:09Z",
+      "updated_at": "2026-12-15T00:40:23Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -17236,7 +17236,7 @@
         "B04.3/5 · Контроль фракции меняет цену переправы"
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Вычислять разрешённые переходы до хода. Открыть путь по льду, закрыть штормом, выключить портал. Устаревший выбор отклонять без списания.",
+      "next_step": "Согласовать, какие признаки управляют доступом перехода и что видят игроки до подтверждения. Проверять отдельно доступность каждого ребра, итог маршрута и отсутствие расходов после отказа.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -17253,6 +17253,26 @@
             "gain": 6
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T003951Z-business_analyst-HX-BL-202-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T003951Z-business_analyst-HX-BL-202.json",
+      "spec_ref": "agent-work/specs/HX-BL-202-conditional-map-transitions-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T003951Z-business_analyst-HX-BL-202-business_analyst.json",
+        "condition": "Решение владельца по первому набору условий льда, шторма и порталов. Затем концепция для отображения причин и независимые проверки после реализации."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-202-conditional-map-transitions-F1.0.md",
+          "agent-work/evidence/HX-BL-202/20261215T003951Z-business_analyst-HX-BL-202/baseline.json",
+          "agent-work/results/20261215T003951Z-business_analyst-HX-BL-202.json"
+        ]
       }
     },
     {
