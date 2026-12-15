@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T01:01:53Z",
+  "updated_at": "2026-12-15T01:07:02Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -18503,7 +18503,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T01:01:53Z",
+      "updated_at": "2026-12-15T01:07:02Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -18560,8 +18560,8 @@
         "B10.5/4 · Порождает местный слух",
         "B10.5/5 · Даёт реакцию заинтересованной фракции"
       ],
-      "next_role": "product_designer",
-      "next_step": "Спроектировать подтверждение захвата переправы с предварительно видимым набором из пяти последствий, сохранением после отказа и проверкой прав двух ролей. Варианты реакции и раскрытия слуха передать интервьюеру после сравнения.",
+      "next_role": "interviewer",
+      "next_step": "Сверить утверждённые границы B10.5, правила доступа к новому слуху и реакции соперника и модель подтверждения. Передать программисту только при закрытых существенных вопросах и явном основании старта.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -18574,24 +18574,33 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T005922Z-business_analyst-HX-BL-213-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261215T005922Z-business_analyst-HX-BL-213.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T010231Z-product_designer-HX-BL-213-product_designer.json",
+      "latest_result_ref": "agent-work/results/20261215T010231Z-product_designer-HX-BL-213.json",
       "spec_ref": "agent-work/specs/HX-BL-213-ford-control-and-linked-effects-F1.0.md",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261215T005922Z-business_analyst-HX-BL-213-business_analyst.json",
-        "condition": "Сценарий и границы B10.5 зафиксированы. Для концепции доступны данные переправы и пяти последствий; дальнейшая реализация требует новой передачи."
+        "ref": "agent-work/handoffs/20261215T010231Z-product_designer-HX-BL-213-product_designer.json",
+        "condition": "Концепция, кадры двух размеров и критерии пяти наблюдений приложены; интервьюер готов к сверке."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "concept",
-        "last_stage": "analysis",
+        "stage": "alignment",
+        "last_stage": "concept",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-213-ford-control-and-linked-effects-F1.0.md",
           "agent-work/evidence/HX-BL-213/20261215T005922Z-business_analyst-HX-BL-213/baseline.json",
-          "agent-work/results/20261215T005922Z-business_analyst-HX-BL-213.json"
+          "agent-work/results/20261215T005922Z-business_analyst-HX-BL-213.json",
+          "agent-work/evidence/HX-BL-213/20261215T010231Z-product_designer-HX-BL-213/concept.md",
+          "agent-work/evidence/HX-BL-213/20261215T010231Z-product_designer-HX-BL-213/ford-desktop-before.jpg",
+          "agent-work/evidence/HX-BL-213/20261215T010231Z-product_designer-HX-BL-213/ford-desktop.jpg",
+          "agent-work/evidence/HX-BL-213/20261215T010231Z-product_designer-HX-BL-213/ford-phone-before.jpg",
+          "agent-work/evidence/HX-BL-213/20261215T010231Z-product_designer-HX-BL-213/ford-phone.jpg",
+          "agent-work/evidence/HX-BL-213/20261215T010231Z-product_designer-HX-BL-213/ford-concept.mjs",
+          "agent-work/evidence/HX-BL-213/20261215T010231Z-product_designer-HX-BL-213/show-ford.mjs",
+          "agent-work/evidence/HX-BL-213/20261215T010231Z-product_designer-HX-BL-213/ford-geometry.json",
+          "agent-work/results/20261215T010231Z-product_designer-HX-BL-213.json"
         ]
       }
     },
