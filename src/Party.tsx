@@ -8,7 +8,7 @@ import {pace,movementLabel,palette,kinds,type Journey,type Asset,type Kind,type 
 import './party.css'
 type Action=Record<string,unknown>
 type Send=(a:Action)=>Promise<boolean|undefined>
-type Props={j:Journey,ru:boolean,disabled:boolean,send:Send,create?:(name:string)=>Promise<boolean|undefined>}
+type Props={j:Journey,ru:boolean,disabled:boolean,send:Send,create?:(name:string)=>Promise<boolean|undefined>,showWidget?:boolean}
 const icons={
 hero:'M15 5a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 1 1 4.8 0M11 8l-5 3-2 5 2 1 2-4 2-1-1 5-5 5h4l4-4 1-3 3 3 1 5h3l-1-7-4-4 1-2 2 3 5 1v-3l-4-1-3-3Z',
 horse:'M2 9l2-3 1 2 9 1 3-6 2 1 1-2 1 4 3 4-2 2-4-2-1 5 3 7h-3l-3-6-2 6h-2l1-7H8l-3 7H2l3-9-1-3-3 6H0Z',
@@ -43,7 +43,7 @@ export function PartySettings({j,ru,disabled,send}:Props){
  </fieldset>
 }
 function Figure({h}:{h:Hero}){return <span className="jr-figure" style={{color:h.color}}><Icon kind="hero"/><span>{h.name}</span></span>}
-export function Party({j,ru,disabled,send,create}:Props){
+export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  const t=(r:string,en:string)=>ru?r:en
  const [page,set]=useState<string|null>(null),[from,setFrom]=useState(''),[msg,say]=useState(''),[undo,revert]=useState<Action|null>(null)
  const [manual,override]=useState(false),[kind,type]=useState<Kind>('horse'),[pick,choose]=useState(''),[confirm,ask]=useState(false)
@@ -104,9 +104,11 @@ export function Party({j,ru,disabled,send,create}:Props){
  const action=(op:string,data:Action={})=>({op,...data})
  const input=(key:string,label:string,value:number,min=0,max=10000,step=1)=><label>{label}<input type="number" min={min} max={max} step={step} required name={key} defaultValue={value}/></label>
  return <>
- {j.visible&&<button type="button" className="jr-widget" data-party-widget onClick={()=>go(!s.active.length&&!manualSpeed&&!manualDay?'members':'party')} aria-label={details} title={details}>
+ {showWidget&&j.visible&&<button type="button" className="jr-widget" data-party-widget onClick={()=>go(!s.active.length&&!manualSpeed&&!manualDay?'members':'party')} aria-label={details} title={details}>
  {s.active.length===0&&!manualSpeed&&!manualDay?<span className="jr-empty"><Icon kind="hero"/>{empty}</span>:<>
- <span className="jr-reading" data-motion={j.day?speedLabel:undefined}>{!manualSpeed&&s.active.length>0&&<TravelSign j={j}/>}{manualSpeed&&<span aria-hidden="true">✎ </span>}{speedLabel}</span>
+ <span className="jr-reading" data-motion={j.day?speedLabel:undefined} data-pace-unknown={s.unknownPace||undefined}>
+ {!manualSpeed&&s.active.length>0&&<TravelSign j={j}/>}{manualSpeed&&<span aria-hidden="true">✎ </span>}{speedLabel}
+ </span>
  {s.day?<DayWidget j={j} ru={ru}/>:j.steps>0&&s.mins>0?<span>{s.arrival?(s.days?'+'+s.days+' ':'')+'→ '+s.arrival:duration(s.mins,ru)}</span>:null}
  {s.active.length?company:<span>{empty}</span>}
 

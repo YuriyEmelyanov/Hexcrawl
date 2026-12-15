@@ -28,7 +28,7 @@ function Trail({j,ru}:Props){
 
 export function DayWidget({j,ru}:Props){
  const result=pace(j),d=result.day!
- if(result.unknownPace&&!d.ready)return <span className="jr-daily">{ru?'Уточнить скорость':'Set walking speed'}</span>
+ if(result.unknownPace&&!d.ready)return null
  const daily=hexes(d.total,ru)+(ru?'/день':'/day')
  return <span className={'jr-daily'+(d.excess?' cr-alert':'')}>
  {j.day!.manualRange!==null&&'✎ '}

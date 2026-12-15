@@ -23,7 +23,31 @@ const sectionTitle = 'Тайник за колесом';
 const sectionText = 'Содержимое отдельного закрытого раздела';
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
 
-async function checkCrowHero(master,guest,other,mode) {
+async function prepareCrowHero(master) {
+  await tab(master,'characters');
+  const masterInput = master.locator('[data-vtt-section="heroes"] form input').first();
+  await master.getByRole('button',{name:/^(Сгенерировать героя|Generate hero)$/}).press('Enter');
+  await master.getByRole('link',{name:/^Crows PT3/}).waitFor();
+  await master.waitForFunction(() => document.activeElement === document.querySelector('[data-vtt-section="heroes"] form input'));
+  const name = await masterInput.inputValue();
+  assert.ok(name, 'one action generates and opens the GM hero');
+  assert.equal(await master.locator('[data-party-widget]').count(),0);
+  const expedition = master.getByRole('button',{name:/^(Вылазка · транспорт и питомцы|Expedition · transport and pets)/});
+  await expedition.click();
+  const dialog = master.getByRole('dialog',{name:/^(Отряд|Party)$/});
+  await dialog.getByText(name,{exact:true}).waitFor();
+  await dialog.getByRole('heading',{name:/^(Транспорт, питомцы и багаж|Transport, pets and baggage)$/}).waitFor();
+  if (process.env.CROWS_HERO_EVIDENCE) {
+    await mkdir(process.env.CROWS_HERO_EVIDENCE,{recursive:true});
+    await master.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'expedition-before-start.jpg'),quality:80});
+  }
+  await dialog.getByRole('button',{name:/^(Закрыть|Close)$/}).click();
+  assert.equal(await master.locator('[data-vtt-party]').count(),0);
+  await tab(master,'hexcrawl');
+  return name;
+}
+
+async function checkCrowHero(master,guest,other,mode,masterName) {
   await tab(master,'characters');
   const generateHero = page => page.getByRole('button',{name:/^(Сгенерировать героя|Generate hero)$/});
   const crowSource = page => page.getByRole('link',{name:/^Crows PT3/});
@@ -33,12 +57,6 @@ async function checkCrowHero(master,guest,other,mode) {
     assert.equal(await guest.locator('#player-heroes summary').count(),1);
     return;
   }
-  const masterInput = master.locator('[data-vtt-section="heroes"] form input').first();
-  await generateHero(master).press('Enter');
-  await crowSource(master).waitFor();
-  await master.waitForFunction(() => document.activeElement === document.querySelector('[data-vtt-section="heroes"] form input'));
-  const masterName = await masterInput.inputValue();
-  assert.ok(masterName, 'one action generates and opens the GM hero');
   assert.equal(await guest.locator('#assigned-heroes').getByRole('button',{name:masterName,exact:true}).count(),0);
   const dropped = loopback.dropNextResponse(({view,body}) =>
     view === 'heroes' && Boolean(body) && JSON.parse(body).generateCrow === true);
@@ -172,6 +190,22 @@ async function checkCrowHero(master,guest,other,mode) {
   await guest.getByText(/^Лист Crows/).click();
   assert.equal(await guest.getByLabel('Разум',{exact:true}).inputValue(),'1');
   assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'');
+  for (const width of [320,390]) {
+    await guest.setViewportSize({width,height:844});
+    const pace = guest.locator('.jr-reading[data-pace-unknown]').filter({hasText:'Уточнить скорость'});
+    await pace.waitFor();
+    assert.equal(await guest.locator('[data-party-widget] .jr-daily').count(),0);
+    assert.ok(await pace.evaluate(status => {
+      const bounds = status.closest('[data-party-widget]').getBoundingClientRect();
+      const label = [...status.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      return [...range.getClientRects()].every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
+    }), 'the full unknown speed label fits the party widget at ' + width + ' px');
+    if (process.env.CROWS_HERO_EVIDENCE) {
+      await guest.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'pace-unknown-'+width+'.jpg'),quality:80});
+    }
+  }
   await guest.getByLabel('Разум',{exact:true}).fill('2');
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
   await guest.getByText(/^Лист Crows/).click();
@@ -462,6 +496,7 @@ try {
       await master.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
       const entry = master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
       await entry.click();
+      const heroBeforeStart = mode === 'crows' ? await prepareCrowHero(master) : undefined;
       await chooseVttStart(master);
       await tab(master,'hexcrawl');
       await selectPoint(master,'2,0');
@@ -479,7 +514,7 @@ try {
       await other.goto(russianInvite.href);
       await tab(other,'characters');
       await other.locator('#hero-player-name').waitFor();
-      await checkCrowHero(master,guest,other,mode);
+      await checkCrowHero(master,guest,other,mode,heroBeforeStart);
       if (mode === 'crows') {
         await Promise.all([guest.waitForURL(/\?lang=en/),guest.getByRole('link',{name:'English',exact:true}).click()]);
         await guest.locator('#hero-player-name').waitFor();
