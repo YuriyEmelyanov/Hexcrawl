@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T08:23:57Z",
+  "updated_at": "2026-12-15T08:28:00Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T08:23:57Z",
+      "updated_at": "2026-12-15T08:28:00Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "programmer",
-      "next_step": "Исправить HERO-08 в существующем #555. Перенести клавиатурный фокус в имя при создании и открытии листа Crows у мастера и гостя. Не открывать экранную клавиатуру от касания и не красть фокус при уходе из вкладки. Повторить проверку с клавиатурой и касанием на новом SHA.",
+      "next_role": "reviewer",
+      "next_step": "После зелёного Check повторить независимую техническую приёмку HERO-08 на eada61f, включая генерацию, выбор, касание и держателя лошади после полного восстановления; передать то же дерево на продуктовую приёмку.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261215T081553Z-reviewer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261215T081553Z-reviewer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261215T082426Z-programmer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261215T082426Z-programmer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9052,13 +9052,13 @@
         "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
         "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg"
       ],
-      "execution_state": "implementation",
+      "execution_state": "technical_review",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T081553Z-reviewer-HX-BL-088-programmer.json",
-        "condition": "Зелёный Check и повторная независимая техническая приёмка новой точной сборки подтверждают путь клавиатуры; независимо повторить также держателя лошади после полного восстановления."
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261215T082426Z-programmer-HX-BL-088-reviewer.json",
+        "condition": "Check #49497500059 успешно завершился для eada61fbfe0f967bcef2ae5675fe36c2973408bb и актуальной базы."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T081553Z-reviewer-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T082426Z-programmer-HX-BL-088-reviewer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9143,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9179,63 +9179,42 @@
           "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/q06-travel.log",
           "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/place-browser.log",
           "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/focused.log",
-          "agent-work/results/20261215T081553Z-reviewer-HX-BL-088.json"
+          "agent-work/results/20261215T081553Z-reviewer-HX-BL-088.json",
+          "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/self-check.md",
+          "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/14-master-focus.jpg",
+          "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/15-guest-focus.jpg",
+          "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/16-guest-card-keyboard.jpg",
+          "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/keyboard-create-320.jpg",
+          "agent-work/results/20261215T082426Z-programmer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "technical_review"
+        "last_stage": "implementation"
       },
-      "head_sha": "9117426f9392f30535722bdb0ff224e2419e38f2",
+      "head_sha": "eada61fbfe0f967bcef2ae5675fe36c2973408bb",
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "spec_version": "F2.0",
       "final_spec_version": "F2.0",
-      "tree_sha": "9f188ba1303338c28ce802d3dcd64a360e77d15c",
+      "tree_sha": "7c410e623c8e2215d56ee38fa09cc6a6fdfc7b75",
       "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482115692",
-      "check_run_id": 49482115692,
+      "check_status": "in_progress",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49497500059",
+      "check_run_id": 49497500059,
       "evidence_refs": [
-        "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/review.md",
-        "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/score-assessment.json",
-        "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/15-guest-focus.png",
-        "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/16-guest-card-keyboard.png",
-        "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/focus.log",
-        "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/q06-travel.log",
-        "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/place-browser.log",
-        "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/focused.log"
+        "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/self-check.md",
+        "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/14-master-focus.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/15-guest-focus.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/16-guest-card-keyboard.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T082426Z-programmer-HX-BL-088/keyboard-create-320.jpg"
       ],
       "score_assessment": {
         "model_version": "1.3-rc8",
-        "task_id": "HX-BL-088",
-        "head_sha": "9117426f9392f30535722bdb0ff224e2419e38f2",
-        "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-        "tree_sha": "9f188ba1303338c28ce802d3dcd64a360e77d15c",
-        "status": "not_awarded_failed_HERO_08",
-        "awarded_delta": 0,
-        "assessment_method": "Exact UI, CI, room-service tests, canonical PDF; pending focus remediation and independent acceptance.",
-        "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/review.md",
-        "scope_mapping_model": "2.0-A3-B3-C3-D3",
-        "criteria": {
-          "B09.1": {
-            "before": 1.8,
-            "after_confirmed": 1.8,
-            "potential": 3,
-            "awarded_delta": 0
-          },
-          "B09.3": {
-            "before": 0,
-            "after_confirmed": 0,
-            "potential": 3,
-            "awarded_delta": 0
-          }
-        },
-        "other_criteria": {
-          "S04": "evidence only",
-          "D01": "other tasks"
-        },
-        "ref": "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/score-assessment.json"
+        "candidate_sha": "eada61fbfe0f967bcef2ae5675fe36c2973408bb",
+        "status": "pending_independent_review",
+        "prior_assessment_ref": "agent-work/evidence/HX-BL-088/20261215T081553Z-reviewer-HX-BL-088/score-assessment.json",
+        "awarded_delta": 0
       }
     },
     {
