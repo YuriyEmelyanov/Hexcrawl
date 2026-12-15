@@ -15,9 +15,40 @@
   "acquired_at": "2026-12-15T09:21:49Z",
   "heartbeat_at": "2026-12-15T09:21:49Z",
   "generation": 4474,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": true,
   "start_remaining_ms": 2388189,
-  "input_ref": "agent-work/handoffs/20261215T091130Z-product_designer-HX-BL-088-programmer.json"
+  "input_ref": "agent-work/handoffs/20261215T091130Z-product_designer-HX-BL-088-programmer.json",
+  "head_sha": "da9d76ef2d6ad00f17edda4c97c3a4de67a24b1c",
+  "tree_sha": "8938395a78d4f03d0a2ce9f4c3730020e605875b",
+  "pr": 555,
+  "check_run_id": 49507549845,
+  "check_status": "in_progress",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49507549845",
+  "release_authorized": false,
+  "next_role": "reviewer",
+  "next_step": "Дождаться успешного Check точного da9d76e и независимо проверить перенос, повторное открытие, штраф скорости, назначение и регрессии F2.0. Затем передать ту же версию на новую слепую продуктовую приёмку.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T092149Z-programmer-HX-BL-088/slot-move.md",
+    "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/product-review.json"
+  ],
+  "completed_at": "2026-12-15T09:25:58Z",
+  "released_at": "2026-12-15T09:25:58Z",
+  "outcome": "single_slot_repaired_waiting_ci",
+  "stage_outcome": "single_slot_repaired_waiting_ci",
+  "result_ref": "agent-work/results/20261215T092149Z-programmer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261215T092149Z-programmer-HX-BL-088-reviewer.json",
+  "tests": {
+    "focused_node": "25 passed",
+    "build": "passed",
+    "browser": "Crows and Classic, passed",
+    "before": "regression reproduced"
+  },
+  "condition_to_continue": "Зелёный Check нового SHA и актуальной базы, затем две независимые приёмки одного дерева. Приёмки прежней версии к этой сборке не относятся.",
+  "feature_complete": true,
+  "score_assessment": {
+    "status": "pending_independent_recheck",
+    "previous_blocked_result": "agent-work/results/20261215T091130Z-product_designer-HX-BL-088.json"
+  }
 }
