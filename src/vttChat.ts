@@ -451,11 +451,29 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         historyCursor = page.before;
         showRows(page.rows.reverse().map(event=>{
           const row = document.createElement('li');
-          const content = 'steps' in event ? event.steps.map(stepText).join(' / ')
-            : event.rolls.map(rollText).join(' · ') + (event.visibility === 'gm' ? ' · ' + label('Закрытый','Private') : '');
           const names = [...new Set(event.places.flatMap(place => place.names))].join(', ');
           const who = event.actor ? actor(event.actor) : '';
-          row.textContent = [event.date,who,content,names].filter(Boolean).join(' · ');
+          if ('steps' in event && event.steps.length > 1) {
+            const start = event.steps[0].from;
+            const finish = event.steps[event.steps.length - 1].to;
+            const route = `(${start.q}, ${start.r}) → (${finish.q}, ${finish.r})`;
+            const details = document.createElement('details');
+            details.className = 'vtt-chat-route';
+            const summary = document.createElement('summary');
+            summary.textContent = [event.date,who,route,names].filter(Boolean).join(' · ');
+            const steps = document.createElement('ol');
+            for (const step of event.steps) {
+              const item = document.createElement('li');
+              item.textContent = stepText(step);
+              steps.append(item);
+            }
+            details.append(summary,steps);
+            row.append(details);
+          } else {
+            const content = 'steps' in event ? event.steps.map(stepText).join('')
+              : event.rolls.map(rollText).join(' · ') + (event.visibility === 'gm' ? ' · ' + label('Закрытый','Private') : '');
+            row.textContent = [event.date,who,content,names].filter(Boolean).join(' · ');
+          }
           return row;
         }),Boolean(historyCursor),previousHeight);
       }

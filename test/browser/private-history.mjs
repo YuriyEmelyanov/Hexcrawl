@@ -181,6 +181,48 @@ try {
   const [file] = await Promise.all([other.waitForEvent('download'),other.locator('#export-player-archive').click()]);
   assert.doesNotMatch(await readFile(await file.path(),'utf8'),/rollHistory|routeJournal|1d17\+43|secret-note|2d6\+37/);
   console.log('Combined and filtered history works on all three devices; sending returns to chat; guest export excludes archives.');
+
+  await tab(master,'hexcrawl');
+  await clickVttNeighbor(master,5);
+  await master.locator('[data-vtt-confirm]:enabled').click();
+  await master.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
+  await clickVttNeighbor(master,2);
+  await master.locator('[data-vtt-confirm]:enabled').waitFor();
+  await master.locator('polygon.hex[data-hex-key="0,-1"]:not(.candidate)').click();
+  await master.locator('[data-vtt-confirm]:enabled').click();
+  await master.locator('[data-vtt-party="0,-1"]').waitFor({state:'attached'});
+  await guest.setViewportSize({width:320,height:640});
+  for (const page of [master,guest,other]) {
+    const box = page.locator('.vtt-chat');
+    await tab(page,'chat');
+    const toggle = box.locator('[data-game-history]');
+    if (/^(В чат|Back to chat)$/.test(await toggle.innerText())) await toggle.click();
+    await box.locator('[name=message]').fill('route draft');
+    await toggle.click();
+    const route = box.locator(':scope > ol > li > details').filter({hasText:'(0, 1) → (0, -1)'});
+    const summary = route.locator('summary');
+    await summary.waitFor();
+    assert.equal(await route.count(),1);
+    const steps = route.locator('ol > li');
+    assert.equal(await steps.count(),2);
+    assert.equal(await steps.first().isVisible(),false);
+    assert.doesNotMatch(await summary.innerText(),/\(0, 1\) → \(0, 0\)/);
+    if (page === guest) await summary.tap();
+    else await summary.press('Enter');
+    await steps.first().waitFor();
+    const lines = await steps.allInnerTexts();
+    assert.match(lines[0],/\(0, 1\) → \(0, 0\)/);
+    assert.match(lines[1],/\(0, 0\) → \(0, -1\)/);
+    if (page === guest) {
+      assert.equal(await box.evaluate(el=>el.scrollWidth <= el.clientWidth),true);
+      await capture('multi-route-320');
+      await summary.tap();
+    } else await summary.press('Space');
+    assert.equal(await steps.first().isVisible(),false);
+    await toggle.click();
+    assert.equal(await box.locator('[name=message]').inputValue(),'route draft');
+  }
+  console.log('One two-step route opens and closes with keyboard or touch, preserving the draft in RU and EN.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.httpServer.close(resolve));
