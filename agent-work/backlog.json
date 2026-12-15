@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T00:37:57Z",
+  "updated_at": "2026-12-15T00:39:34Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -17039,7 +17039,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-14T07:18:09Z",
+      "updated_at": "2026-12-15T00:39:34Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -17091,7 +17091,7 @@
         "B04.1/5 · Запрет рек действует на всём выбранном участке"
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Добавить общие ограничения архипелага, климата, озёр и рек. При одинаковых seed сравнить компоненты суши, состав биомов и воду после трёх расширений.",
+      "next_step": "Согласовать первый профиль архипелага, диапазоны островов и климатические ограничения, затем передать дизайнеру настройки и сценарии расходов воды и суши.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -17103,6 +17103,26 @@
             "gain": 4.8
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T003814Z-business_analyst-HX-BL-201-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T003814Z-business_analyst-HX-BL-201.json",
+      "spec_ref": "agent-work/specs/HX-BL-201-archipelago-environment-baseline-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T003814Z-business_analyst-HX-BL-201-business_analyst.json",
+        "condition": "Есть согласованный набор ограничений профиля и допустимых отклонений. Текущая воспроизводимость по seed подтверждена."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-201-archipelago-environment-baseline-F1.0.md",
+          "agent-work/evidence/HX-BL-201/20261215T003814Z-business_analyst-HX-BL-201/baseline.json",
+          "agent-work/results/20261215T003814Z-business_analyst-HX-BL-201.json"
+        ]
       }
     },
     {
