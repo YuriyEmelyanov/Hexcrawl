@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4456,
+  "revision": 4457,
   "state": "active",
   "owners": [
     {
@@ -19,28 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-160",
-      "role": "programmer",
-      "stage": "implementation",
-      "run_id": "20261215T065439Z-programmer-HX-BL-160",
-      "claim_ref": "agent-work/claims/20261215T065439Z-programmer-HX-BL-160.json",
-      "branch": "feature/hx-bl-160-compact-layout",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "expected_head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
-      "launch_started_at": "2026-12-15T06:32:31.976049Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
-      "start_remaining_ms": 2272976,
-      "acquired_at": "2026-12-15T06:54:39Z",
-      "heartbeat_at": "2026-12-15T06:54:39Z",
-      "generation": 4456,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "input_ref": "agent-work/handoffs/20261214T221207Z-interviewer-HX-BL-160-programmer.json"
     }
   ],
   "history": [
@@ -14142,6 +14120,59 @@
         "comparison": "10 viewport/language pairs",
         "CI": "in_progress"
       }
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-160",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261215T065439Z-programmer-HX-BL-160",
+      "claim_ref": "agent-work/claims/20261215T065439Z-programmer-HX-BL-160.json",
+      "branch": "feature/hx-bl-160-compact-layout",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "expected_head_sha": "81c91022f466d0891949e120f595c3de7ba9f770",
+      "launch_started_at": "2026-12-15T06:32:31.976049Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
+      "start_remaining_ms": 2272976,
+      "acquired_at": "2026-12-15T06:54:39Z",
+      "heartbeat_at": "2026-12-15T06:54:39Z",
+      "generation": 4456,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": true,
+      "input_ref": "agent-work/handoffs/20261214T221207Z-interviewer-HX-BL-160-programmer.json",
+      "head_sha": "f017d28dcf003d3f0967832fd520b77835e78165",
+      "tree_sha": "85b1b97e3fed09175eab9ca0efcbf55cfe54f945",
+      "pr": 558,
+      "check_run_id": 49484158721,
+      "check_status": "in_progress",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49484158721",
+      "release_authorized": false,
+      "next_role": "programmer",
+      "next_step": "После успешного Check проверить настоящую экранную клавиатуру при обоих поведениях ОС и закончить маршрут F2.0 с масштабом, движением и JSON.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/self-check.md",
+        "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/desktop-300.png",
+        "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/desktop-320.png",
+        "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/desktop-340.png",
+        "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-layout-resize.png",
+        "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-visual-offset.png"
+      ],
+      "stage_outcome": "layout_checkpoint_waiting_ci",
+      "feature_complete": false,
+      "completed_at": "2026-12-15T07:02:42Z",
+      "released_at": "2026-12-15T07:02:42Z",
+      "result_ref": "agent-work/results/20261215T065439Z-programmer-HX-BL-160.json",
+      "handoff_ref": "agent-work/handoffs/20261215T065439Z-programmer-HX-BL-160-programmer.json",
+      "condition_to_continue": "Check #49484158721 завершился. Для полной передачи нужен успешный Check этой точной версии и проверка настоящей экранной клавиатуры и оставшихся сценариев F2.0.",
+      "tests": {
+        "typecheck": "pass",
+        "build": "pass",
+        "browser": "workspace-panel passes",
+        "native_keyboard": "pending",
+        "CI": "in_progress"
+      }
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -14163,11 +14194,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T06:54:39Z",
-  "programmer_slot": "20261215T065439Z-programmer-HX-BL-160",
+  "updated_at": "2026-12-15T07:02:42Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261215T065439Z-programmer-HX-BL-160"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4456,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
