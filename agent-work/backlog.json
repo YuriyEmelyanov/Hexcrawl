@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T11:50:08Z",
+  "updated_at": "2026-12-15T11:58:21Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10076,7 +10076,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T11:23:10Z",
+      "updated_at": "2026-12-15T11:58:21Z",
       "requirements": [
         "Игровые действия автоматически попадают в историю чата. Отдельного журнала сцен, формы записи и ручного подтверждения записи нет. Фильтры меняют только отображение.",
         "Учитывать события приложения, включая подтверждённые перемещения, броски и проверки. Сохранять формулу, грани и итог. Не придумывать сюжетные последствия. Не дублировать уже выведенные события.",
@@ -10090,8 +10090,8 @@
         "Проверить перезагрузку, срок более 30 дней, восстановление из полного файла до момента снимка в чистом профиле и отсутствие истории в обычной карте.",
         "Проверить доступ к истории в чате на ПК и телефоне, RU/EN, не нарушив ввод сообщений и показ маршрута."
       ],
-      "next_role": "reviewer",
-      "next_step": "Сохранить проверенный отчёт восстановления из мастера, новой личной ссылки и тёзки. Сравнить исходную формулу, грани и число строк. Проверить соседний путь справочника и маршрута.",
+      "next_role": "programmer",
+      "next_step": "Разделить локальную ленту и архив по подтверждённому игроку, сохранить перезагрузку и черновик у того же игрока. Совместные закрытые броски выдавать подтверждённому автору и мастеру, сохранив защищённое восстановление. Повторить смену персональной ссылки A→B→A, отзыв доступа, маршрут и справочник.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -10109,8 +10109,8 @@
       "reserve_source_version": "R2",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:44:41Z",
-      "latest_result_ref": "agent-work/results/20261215T111902Z-programmer-HX-BL-094.json",
-      "last_result_ref": "agent-work/results/20261215T111902Z-programmer-HX-BL-094.json",
+      "latest_result_ref": "agent-work/results/20261215T115031Z-reviewer-HX-BL-094.json",
+      "last_result_ref": "agent-work/results/20261215T115031Z-reviewer-HX-BL-094.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-094-SCENE-D2.md",
       "draft_spec_version": "D2",
       "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
@@ -10123,12 +10123,12 @@
         "agent-work/evidence/HX-BL-094/concept-R2/default941363.jpg",
         "agent-work/evidence/HX-BL-094/concept-R2/default94390.jpg"
       ],
-      "execution_state": "technical_review",
-      "next_handoff_ref": "agent-work/handoffs/20261215T111902Z-programmer-HX-BL-094-reviewer.json",
+      "execution_state": "implementation",
+      "next_handoff_ref": "agent-work/handoffs/20261215T115031Z-reviewer-HX-BL-094-programmer.json",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261215T111902Z-programmer-HX-BL-094-reviewer.json",
-        "condition": "Дождаться успешного Check точного head 1539ca2. После отдельной технической проверки штатного восстановления и защищённых аудиторий провести независимую продуктовую приёмку того же SHA."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215T115031Z-reviewer-HX-BL-094-programmer.json",
+        "condition": "Новый технический блокер по F1.0 Q06: два подтверждённых человека в одном браузере и комнате должны иметь раздельные закрытые броски. Полный сценарий восстановления по Q04 на этом SHA прошёл."
       },
       "model_2": {
         "gain": 0,
@@ -10170,7 +10170,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
@@ -10235,10 +10235,21 @@
           "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/guest-audience-before.png",
           "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/restored-verified-guest.png",
           "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/new-profile-same-name.png",
-          "agent-work/results/20261215T111902Z-programmer-HX-BL-094.json"
+          "agent-work/results/20261215T111902Z-programmer-HX-BL-094.json",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/recover-audience.log",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/history-browser.log",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/retention.log",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/restored-verified-guest.png",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/revoked-personal-link.png",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/reference-public-320.jpg",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/identity-switch-repeat.log",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/local-private-after-switch.png",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/gm-roll-after-switch.png",
+          "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/review.md",
+          "agent-work/results/20261215T115031Z-reviewer-HX-BL-094.json"
         ],
         "prior_material_only": false,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
@@ -10257,12 +10268,16 @@
       "tree_sha": "fca6222f3cbfa9a6a1e8d3fc88e3eb1743bcf9b4",
       "check_run_id": 49516449787,
       "evidence_refs": [
-        "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/self-review.md",
-        "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/recover-audience.log",
-        "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/history.log",
-        "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/guest-audience-before.png",
-        "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/restored-verified-guest.png",
-        "agent-work/evidence/HX-BL-094/20261215T111902Z-programmer-HX-BL-094/new-profile-same-name.png"
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/recover-audience.log",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/history-browser.log",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/retention.log",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/restored-verified-guest.png",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/revoked-personal-link.png",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/reference-public-320.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/identity-switch-repeat.log",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/local-private-after-switch.png",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/gm-roll-after-switch.png",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/review.md"
       ],
       "score_assessment": {
         "status": "pending_independent_recheck",
