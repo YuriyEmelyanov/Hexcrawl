@@ -478,7 +478,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const library = room.referenceLibrary ?? emptyReferenceLibrary();
       let applied;
       try {
-        applied = applyReferenceAction(library, action, {now:()=>chat.now()});
+        const historyContext = action.kind === 'reference-roll'
+          ? captureHistoryContext(room,{role:'master'},[room.state.position].filter(Boolean))
+          : undefined;
+        applied = applyReferenceAction(library, action, {now:()=>chat.now(),historyContext});
       } catch (error) {
         if (!(error instanceof ReferenceLibraryError)) throw error;
         return answer(error.code === 'card-version' || error.code === 'table-version' ? 409 : 400,
@@ -531,6 +534,25 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       if (kind !== 'movement') {
         const rolls = rollHistoryPage(room.rollHistory,null,Boolean(key),author,Infinity,true).rows;
         for (const row of rolls) rows.push({...row,kind:'roll'});
+        const library = room.referenceLibrary;
+        for (const result of library?.results ?? []) {
+          const published = result.visibility === 'public' && Boolean(result.publication);
+          if (!key && !published) continue;
+          const table = library.tables.find(table => table.id === result.tableId && table.version === result.tableVersion);
+          const sides = result.history?.sides ?? table?.sides;
+          const text = key ? result.text : referencePublicationText(library,result);
+          const fallback = result.rowId === null ? 'missing-row'
+            : text === 'Карточка недоступна' && result.rowText !== text ? 'card-unavailable' : undefined;
+          rows.push({
+            id:result.id, kind:'roll', at:result.history?.at ?? result.publication?.receivedAt ?? null,
+            visibility:published ? 'public' : 'gm', context:result.history?.context ?? {actor:{role:'master'}},
+            reference:{
+              faces:result.faces,
+              formula:sides?.length ? sides.map(sides => '1d' + sides).join('+') : '',
+              ...(fallback ? {fallback} : {text})
+            }
+          });
+        }
       }
       const projected = rows.map(({context,...row}) => ({...row,
         ...projectHistoryContext(room,context,Boolean(key),identity?.id,canSee)}));

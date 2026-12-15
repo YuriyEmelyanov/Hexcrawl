@@ -8,7 +8,9 @@ type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
 type HistoryEvent = {kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
-  places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]} | {rolls:DiceRoll[]; visibility:string});
+  places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]}
+    | {rolls:DiceRoll[]; visibility:string}
+    | {reference:{formula:string; faces:number[]; text?:string; fallback?:'missing-row'|'card-unavailable'}; visibility:string});
 type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
@@ -470,8 +472,18 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
             details.append(summary,steps);
             row.append(details);
           } else {
-            const content = 'steps' in event ? event.steps.map(stepText).join('')
-              : event.rolls.map(rollText).join(' · ') + (event.visibility === 'gm' ? ' · ' + label('Закрытый','Private') : '');
+            let content;
+            if ('steps' in event) content = event.steps.map(stepText).join('');
+            else {
+              if ('reference' in event) {
+                const {formula,faces,text,fallback} = event.reference;
+                const draw = faces.length ? (formula ? formula + ': ' : '') + faces.join(', ') : '';
+                const result = text ?? (fallback === 'missing-row' ? label('Нет строки','No matching row')
+                  : label('Карточка недоступна','Card unavailable'));
+                content = [label('Таблица','Table'),draw,result].filter(Boolean).join(' · ');
+              } else content = event.rolls.map(rollText).join(' · ');
+              if (event.visibility === 'gm') content += ' · ' + label('Закрытый','Private');
+            }
             row.textContent = [event.date,who,content,names].filter(Boolean).join(' · ');
           }
           return row;

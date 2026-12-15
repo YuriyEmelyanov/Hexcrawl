@@ -625,6 +625,17 @@ test('reference rolls persist in the master room and project only permitted resu
   assert.equal(result.text, card.title);
   assert.equal(result.tableVersion, 1);
   assert.deepEqual((await chat(guestA)).events, []);
+  const history = async (user, current = request) =>
+    (await current('/state?view=game-history&kind=roll',user)).json();
+  const [privateRoll] = (await history(master)).rows;
+  assert.equal(privateRoll.id,resultId);
+  assert.equal(privateRoll.at,time);
+  assert.equal(privateRoll.visibility,'gm');
+  assert.deepEqual(privateRoll.reference,{formula:'1d6',faces:result.faces,text:card.title});
+  assert.deepEqual((await history(guestA)).rows,[]);
+  time += 5_000;
+  const repeated = await act({kind:'reference-roll', tableId:table.id, requestId:resultId});
+  assert.deepEqual(repeated.referenceLibrary.results,[result]);
   const afterReload = service(store, relay);
   const restored = await (await afterReload('/state', master)).json();
   assert.deepEqual(restored.referenceLibrary.results[0], result);
@@ -638,6 +649,10 @@ test('reference rolls persist in the master room and project only permitted resu
   const visible = await chat(guestA);
   assert.deepEqual(visible.events.map(event => [event.text, event.faces]), [[card.title, result.faces]]);
   assert.ok(visible.events.every(event => event.referenceResultId === undefined));
+  const [sharedRoll] = (await history(guestA)).rows;
+  assert.deepEqual(sharedRoll,{...privateRoll,date:privateRoll.date.slice(0,5),visibility:'public'});
+  assert.equal((await history(master)).rows.length,1);
+  assert.equal((await history(guestA)).rows.length,1);
 
   await act({kind:'reference-save-card', card});
   assert.deepEqual((await chat(guestA, visible.cursor)).events, []);
@@ -645,6 +660,9 @@ test('reference rolls persist in the master room and project only permitted resu
   assert.deepEqual(fresh.events.map(event => [event.referenceLabel, event.faces]), [['card-unavailable', result.faces]]);
   assert.ok(!JSON.stringify(fresh).includes(card.title) && !JSON.stringify(fresh).includes(card.id) &&
     !JSON.stringify(fresh).includes(card.text));
+  const revokedHistory = await history(guestB);
+  assert.deepEqual(revokedHistory.rows[0].reference,{formula:'1d6',faces:result.faces,fallback:'card-unavailable'});
+  assert.doesNotMatch(JSON.stringify(revokedHistory),/Хранитель моста|У этого существа есть секрет/);
   time += 120_000;
   await act({kind:'reference-publish', resultId}, revision);
   assert.deepEqual((await chat({...guestB, chatClient:crypto.randomUUID()})).events, []);
@@ -732,6 +750,9 @@ test('reference publication retries pending delivery only, and private copies re
   assert.equal((await destination('/activate', {key:newKey, method:'POST'})).status, 204);
   const restoredMaster = await (await destination('/state', {key:newKey})).json();
   assert.deepEqual(restoredMaster.referenceLibrary.results, backup.recovery.referenceLibrary.results);
+  const recoveredHistory = await (await destination('/state?view=game-history&kind=roll',{key:newKey})).json();
+  assert.equal(recoveredHistory.rows[0].id,resultId);
+  assert.deepEqual(recoveredHistory.rows[0].reference,{formula:'',faces:[],text:'Брод открыт'});
   assert.deepEqual((await (await destination('/state?view=chat', {key:newKey, chatClient:crypto.randomUUID()})).json()).events, []);
   assert.equal((await destination('/state?view=reference', {key:newKey, method:'POST', body:{kind:'reference-publish', resultId}})).status, 200);
   assert.deepEqual((await (await destination('/state?view=chat', {key:newKey, chatClient:crypto.randomUUID()})).json()).events, []);

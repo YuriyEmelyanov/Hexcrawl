@@ -223,6 +223,44 @@ try {
     assert.equal(await box.locator('[name=message]').inputValue(),'route draft');
   }
   console.log('One two-step route opens and closes with keyboard or touch, preserving the draft in RU and EN.');
+
+  await tab(master,'reference');
+  const reference = master.locator('#vtt-panel-reference');
+  await reference.locator('[data-vtt-reference-new-table]').click();
+  const table = reference.locator('[data-vtt-reference-table-form]');
+  const drawText = 'Результат проверки у мельницы';
+  await table.getByLabel(/^(Название|Title)$/).fill('Проверка у мельницы');
+  await table.getByLabel(/^(Конец диапазона|Range end)$/).fill('6');
+  await table.getByLabel(/^(Текст|Text)$/).fill(drawText);
+  await table.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
+  await reference.locator('[data-vtt-reference-roll]').click();
+  const result = reference.locator('[data-vtt-reference-result]');
+  await result.getByText(/^(Только мастер|GM only)$/).waitFor();
+  const face = (await result.innerText()).match(/([1-6]) · Результат проверки у мельницы/)?.[1];
+  assert.ok(face);
+  await tab(master,'chat');
+  const masterChat = master.locator('.vtt-chat');
+  await masterChat.locator('[data-game-history]').click();
+  await masterChat.getByLabel(/^(Тип событий|Event type)$/).selectOption('roll');
+  const masterDraw = masterChat.locator(':scope > ol > li').filter({hasText:drawText});
+  await masterDraw.waitFor();
+  assert.match(await masterDraw.innerText(),new RegExp('1d6: '+face));
+  assert.equal(await masterDraw.count(),1);
+  if(process.env.HISTORY_EVIDENCE) {
+    await masterDraw.scrollIntoViewIfNeeded();
+    await master.screenshot({path:process.env.HISTORY_EVIDENCE+'/reference-private-desktop.jpg',quality:84});
+  }
+  await history.click();
+  const guestDraw = chat.locator(':scope > ol > li').filter({hasText:drawText});
+  await chat.locator(':scope > ol > li').first().waitFor();
+  assert.equal(await guestDraw.count(),0);
+  await tab(master,'reference');
+  await reference.locator('[data-vtt-reference-publish]').click();
+  await guestDraw.waitFor();
+  assert.match(await guestDraw.innerText(),new RegExp('1d6: '+face));
+  assert.equal(await guestDraw.count(),1);
+  await capture('reference-public-320');
+  console.log('A genuine reference draw is private in chat history, then appears once with original faces after publication.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.httpServer.close(resolve));
