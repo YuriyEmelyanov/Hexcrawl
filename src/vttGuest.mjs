@@ -209,7 +209,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const workspace = createPlayerTabs();
   let openInventorySource;
   const inventoryPins = mountInventoryPins(document.querySelector('.vtt-map-widgets'),
-    document.getElementById('widget-settings'),`${host}:${invite}`,language,(hero,entry)=>{
+    document.getElementById('vtt-panel-settings'),`${host}:${invite}`,language,(hero,entry)=>{
       workspace.showCharacters();
       openInventorySource?.(hero,entry);
     });

@@ -54,11 +54,14 @@ export function setupHeroAccess(path, headers, fragment, {
   inventoryPins?.onOpenSource((holder, entry) => {
     const card = authorized && cards.find(hero=>hero.id === holder);
     if (!card || !inventoryRows.some(row=>row.holder === holder && row.id === entry)) return;
-    newCardId = undefined;
-    currentCard = card;
-    name.value = card.name;
-    description.value = card.description;
-    renderCards();
+    if (newCardId || (currentCard && currentCard.id !== holder &&
+        (name.value !== currentCard.name || description.value !== currentCard.description))) return;
+    if (currentCard?.id !== holder) {
+      currentCard = card;
+      name.value = card.name;
+      description.value = card.description;
+      renderCards();
+    }
     const row = inventoryHost.querySelector(`[data-inventory-holder="${CSS.escape(holder)}"] [data-inventory-entry="${CSS.escape(entry)}"]`);
     if (row) { row.tabIndex = -1; row.focus(); }
   });

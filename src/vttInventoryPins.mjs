@@ -28,12 +28,15 @@ export function mountInventoryPins(host, settings, room, language, openSource) {
     const state = JSON.stringify(projected);
     if (state === last) return;
     last = state;
+    const active = document.activeElement;
+    const activePin = active?.dataset.pinFocus;
     visible.hidden = !projected.some(({pin})=>!pin.hidden);
     group.hidden = projected.length === 0;
     visible.replaceChildren(...projected.filter(({pin})=>!pin.hidden).map(({pin,name,heroName,quantity})=>{
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'secondary vtt-inventory-pin';
+      button.dataset.pinFocus = `open:${pin.hero}:${pin.entry}`;
       button.textContent = `${name} · ${quantity}`;
       button.setAttribute('aria-label',`${heroName}: ${name} · ${quantity}`);
       button.onclick = ()=>openSource(pin.hero,pin.entry);
@@ -43,11 +46,16 @@ export function mountInventoryPins(host, settings, room, language, openSource) {
       const label = document.createElement('label');
       const box = document.createElement('input');
       box.type = 'checkbox';
+      box.dataset.pinFocus = `show:${pin.hero}:${pin.entry}`;
       box.checked = !pin.hidden;
       box.onchange = ()=>{ pin.hidden = !box.checked; write(); render(); };
       label.append(box,`${heroName}: ${name}`);
       return label;
     }));
+    if (activePin && !active.isConnected) {
+      const selector = `[data-pin-focus="${CSS.escape(activePin)}"]`;
+      (visible.querySelector(selector) ?? options.querySelector(selector))?.focus({preventScroll:true});
+    }
   }
   return {
     update(player, cards, inventory) {
