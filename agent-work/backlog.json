@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:38:01Z",
+  "updated_at": "2026-12-15T02:42:18Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20652,7 +20652,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:42:18Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -20688,7 +20688,7 @@
         "D01.1/5b · Подготовить связанный тайник с уликой. Переместить место, проверить адрес тайника и доступность улики отдельно от секрета"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию с входами, ожидаемыми исходами, зависимостями реализации и разбором открытых решений. Выборочно ставить POI, вести устойчивые связи источника, цели, обитателей и сведений. Разделить ложь, известную улику и секрет. Обработать перенос и удаление цели без ошибочной переадресации.",
+      "next_step": "Сверить точное завершение HX-BL-095 и HX-BL-098, затем отделить связь места с тайником и источником улики от уже выпущенных ссылок на справочник.",
       "model_2": {
         "gain": 0.25,
         "criteria": {
@@ -20708,6 +20708,25 @@
         "common": "Улики, тайники, достоверность и устойчивые ссылки",
         "profile": "Локальные ограничения источника",
         "verify": "Не переносить радиус тайника на все схроны."
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T023821Z-business_analyst-HX-BL-232-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T023821Z-business_analyst-HX-BL-232.json",
+      "spec_ref": "agent-work/specs/HX-BL-232-crows-places-clues-and-cache-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_dependency",
+        "condition": "Готовы материалы сквозной разведки HX-BL-095 и входа в место HX-BL-098. Использовать существующие ID и права вместо новой схемы карточек.",
+        "ref": "agent-work/handoffs/20261215T023821Z-business_analyst-HX-BL-232-business_analyst.json"
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/evidence/HX-BL-232/20261215T023821Z-business_analyst-HX-BL-232/baseline.json",
+          "agent-work/specs/HX-BL-232-crows-places-clues-and-cache-F1.0.md"
+        ]
       }
     },
     {
