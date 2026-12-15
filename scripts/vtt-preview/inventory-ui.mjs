@@ -161,6 +161,13 @@ export function createInventoryPanel(host, submit) {
         button(t.spend, () => choose('inventory-spend', holder, row), disabled || !row.quantity)
       );
       if (model.links) controls.append(button(t.link, () => choose('inventory-link', holder, row), disabled));
+      if (model.pin && holder !== 'shared' && holder === model.hero?.id) {
+        const label = model.language === 'en' ? 'Pin to map' : 'Закрепить на карте';
+        const pin = button('📌',()=>model.pin(holder,row.id),disabled);
+        pin.title = label;
+        pin.setAttribute('aria-label',`${label}: ${row.name}`);
+        controls.append(pin);
+      }
       item.append(controls);
       if (draft?.holder === holder && draft.entryId === row.id) item.append(formFor(t, row, destinations, disabled));
       panel.append(item);

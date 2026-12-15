@@ -1,3 +1,4 @@
+import {mountInventoryPins} from './vttInventoryPins.mjs';
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
 import {setupHeroAccess} from '../scripts/vtt-preview/hero-player-ui.mjs';
@@ -161,6 +162,7 @@ function createPlayerTabs() {
   return {
     chat:controls.querySelector('#vtt-panel-chat'),
     compendium:controls.querySelector('#vtt-panel-reference'),
+    showCharacters() { select('characters'); setCollapsed(false); },
     onPlayer(id) {
       applyPreferences(layout.setScope(id ? 'player:' + id : 'guest'));
     }
@@ -205,6 +207,12 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const chatHost = document.createElement('div');
   chatHost.className = 'vtt-chat-host';
   const workspace = createPlayerTabs();
+  let openInventorySource;
+  const inventoryPins = mountInventoryPins(document.querySelector('.vtt-map-widgets'),
+    document.getElementById('widget-settings'),`${host}:${invite}`,language,(hero,entry)=>{
+      workspace.showCharacters();
+      openInventorySource?.(hero,entry);
+    });
   const updateCompendium = mountCompendium(workspace.compendium, document.documentElement.lang === 'en' ? 'en' : 'ru');
   updateCompendium();
   workspace.chat.append(chatHost);
@@ -246,7 +254,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
-    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,mountRoster}, catalog,
+    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,mountRoster,inventoryPins:{...inventoryPins,onOpenSource:open=>{openInventorySource=open;}}}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',
