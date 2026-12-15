@@ -1,5 +1,5 @@
 import {directions} from './room.mjs';
-import {readHistoryContext} from './game-history.mjs';
+import {historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 
 const isId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 export const isRouteLineage = value => isId(value) || typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -15,6 +15,13 @@ export function appendConfirmedRoute(journal, lineageId, revision, steps, guestS
   const active = current.active ?? {id:crypto.randomUUID(), turns:[]};
   return {...current, revisionLimits:{...current.revisionLimits, [lineageId]:revision},
     active:{...active, turns:[...active.turns, turn]}};
+}
+
+export function routeHistoryForBackup(journal) {
+  if (!journal) return null;
+  const stripProfiles = expedition => ({...expedition, turns:expedition.turns.map(historyEntryForBackup)});
+  return {...journal, archive:journal.archive.map(stripProfiles),
+    active:journal.active ? stripProfiles(journal.active) : null};
 }
 
 export function finishRouteExpedition(journal, expeditionId) {

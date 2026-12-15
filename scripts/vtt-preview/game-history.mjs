@@ -20,6 +20,15 @@ export function readHistoryContext(value) {
   return {...(calendar && calendar.mode !== 'off' && {calendar}), ...(actor && {actor}),...(places.length && {places})};
 }
 
+// Player numbering travels with the event. Chat profile names are local
+// presentation data, even in a master-only recovery file.
+export function historyEntryForBackup(entry) {
+  const actor = entry.context?.actor;
+  if (!actor) return entry;
+  const {role, number} = actor;
+  return {...entry, context:{...entry.context, actor:{role, ...(number !== undefined && {number})}}};
+}
+
 export function dateOfHistory(calendar, master, current) {
   if (!calendar || calendar.mode === 'off' || !projectVttCalendar(calendar)?.day) return '';
   const allowed = master ? {day:calendar.date.day,month:calendar.date.month,year:calendar.date.year} : projectVttCalendar(calendar);

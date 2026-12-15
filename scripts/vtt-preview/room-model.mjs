@@ -1,4 +1,4 @@
-import {dateOfHistory, readHistoryContext} from './game-history.mjs';
+import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 import {expeditionView,readExpedition,changeExpedition} from './expedition.mjs';
 import {pace} from '../../src/expedition.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
@@ -11,7 +11,7 @@ import {travelStepMs} from './room-playback.mjs';
 import {applyInventoryAction, inventoryRows, isInventoryAction, readStoredInventory} from './inventory.mjs';
 import {applyRosterAction, isRosterAction, readStoredRoster, rosterView} from './roster.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
-  readConfirmedRouteJournal, readConfirmedRoutePrefix} from './confirmed-route.mjs';
+  readConfirmedRouteJournal, readConfirmedRoutePrefix, routeHistoryForBackup} from './confirmed-route.mjs';
 import {readRollHistory} from './roll-history.mjs';
 import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
@@ -567,12 +567,12 @@ export async function confirmedMasterBackup(room, digestMap) {
         crossingArtworkVersion: room.crossingArtworkVersion},
       detachedRecords: room.detachedMasterRecords ?? [],
       routeHistory: {
-        journal:room.routeJournal ?? null,
+        journal:routeHistoryForBackup(room.routeJournal),
         boundary:{revision:room.state.revision, position:room.state.position,
           lineageId:room.routeLineageId ?? await digestMap(['vtt-route-lineage', room.masterKey])},
         partial:room.routeHistoryPartial === true
       },
-      ...(room.rollHistory?.length && {rollHistory:room.rollHistory}),
+      ...(room.rollHistory?.length && {rollHistory:room.rollHistory.map(historyEntryForBackup)}),
       ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}),
       ...(room.inventory && {inventory:room.inventory}),
       ...(room.expedition && {expedition:room.expedition}), ...(room.roster && {roster:room.roster}),

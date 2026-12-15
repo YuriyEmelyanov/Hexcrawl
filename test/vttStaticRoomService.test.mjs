@@ -1056,12 +1056,18 @@ test('game history orders actions, filters projected fields and loses historical
   await action({kind:'set-calendar',calendar:{...calendar,parts:[]}});
   assert.equal((await read(guest,{field:'date',query:'15.12'})).rows.length,0);
   const backup = await (await request('/open?backup=1',master)).json();
+  assert.doesNotMatch(JSON.stringify(backup),/Следопыт|#9fcbff/);
+  assert.equal(backup.recovery.rollHistory[0].context.actor.number,1);
+  assert.equal(backup.recovery.routeHistory.journal.active.turns[0].context.actor.number,1);
+  assert.equal((await read(master,{field:'actor',query:'следопыт'})).rows.length,3,'export preserves current-room actor search');
   const recovered = service(memoryRoomStore(),undefined,new Set([icon]));
   const response = await recovered('/open?recover=1',{method:'POST',key,body:{save,snapshot:backup,deferActivation:true}});
   assert.equal(response.status,200);
   const restoredKey = (await response.json()).masterPath.slice('/master#'.length);
   assert.equal((await recovered('/activate',{method:'POST',key:restoredKey})).status,204);
   assert.deepEqual((await read({key:restoredKey},{},recovered)).rows.map(row => row.id),[last.eventId,turn,first.eventId]);
+  assert.equal((await read({key:restoredKey},{field:'actor',query:'игрок 1'},recovered)).rows.length,3);
+  assert.equal((await read({key:restoredKey},{field:'actor',query:'следопыт'},recovered)).rows.length,0);
   const stored = JSON.stringify(store.master(key).snapshot);
   assert.doesNotMatch(stored,new RegExp(guest.chatClient));
 });
