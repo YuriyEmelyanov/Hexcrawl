@@ -150,6 +150,7 @@ export function createCrowSheet(host, ru) {
   armorLabel.append(armor);
   armor.addEventListener('change', () => {armorEntry = armor.value;});
   const wearableList = document.createElement('div');
+  const wearableControls = new Map();
   const restStatus = document.createElement('p');
   restStatus.dataset.crowRestStatus = '';
   restStatus.setAttribute('role','status');
@@ -172,27 +173,47 @@ export function createCrowSheet(host, ru) {
       const amount = Math.min(row.quantity - Number(packed.has(row.id)),worn[row.id] ?? 0);
       return amount > 0 ? [[row.id,amount]] : [];
     }));
-    wearableList.replaceChildren(...wearables.map(row => {
+    const active = wearableList.contains(document.activeElement) ? document.activeElement : null;
+    const visible = new Set(wearables.map(row=>row.id));
+    for (const [id,control] of wearableControls) {
+      if (visible.has(id)) continue;
+      control.label.remove();
+      wearableControls.delete(id);
+    }
+    for (const [index,row] of wearables.entries()) {
       const available = row.quantity - Number(packed.has(row.id));
       const limit = row.category ? available : Math.min(available,profile?.wornItems?.[row.id] ?? 0);
-      const label = document.createElement('label');
-      const count = document.createElement('input');
-      count.type = 'number';
-      count.min = '0';
+      let control = wearableControls.get(row.id);
+      if (!control) {
+        const label = document.createElement('label');
+        const caption = document.createTextNode('');
+        const count = document.createElement('input');
+        count.type = 'number';
+        count.min = '0';
+        count.step = '1';
+        count.addEventListener('input', () => {
+          if (!count.validity.valid) return;
+          const amount = count.valueAsNumber;
+          if (amount > 0) worn[row.id] = amount;
+          else delete worn[row.id];
+          refreshSummary();
+        });
+        label.append(caption,count);
+        control = {label,caption,count};
+        wearableControls.set(row.id,control);
+      }
+      const {label,caption,count} = control;
+      caption.data = (ru ? 'Надето: ' : 'Worn: ') + row.name;
       count.max = String(limit);
-      count.step = '1';
-      count.value = String(worn[row.id] ?? 0);
+      const value = String(worn[row.id] ?? 0);
+      if (count.value !== value) count.value = value;
       count.disabled = disabled || limit === 0;
-      count.addEventListener('input', () => {
-        if (!count.validity.valid) return;
-        const amount = count.valueAsNumber;
-        if (amount > 0) worn[row.id] = amount;
-        else delete worn[row.id];
-        refreshSummary();
-      });
-      label.append((ru ? 'Надето: ' : 'Worn: ') + row.name,count);
-      return label;
-    }));
+      const at = wearableList.children[index] ?? null;
+      if (at !== label) wearableList.insertBefore(label,at);
+    }
+    if (active?.isConnected && !active.disabled && document.activeElement !== active) {
+      active.focus({preventScroll:true});
+    }
     equipment.hidden = !armors.length && !wearables.length;
     refreshSummary();
   }

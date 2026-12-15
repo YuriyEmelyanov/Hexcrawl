@@ -280,11 +280,23 @@ async function checkCrowHero(master,guest,other,mode) {
     await masterRest.scrollIntoViewIfNeeded();
     await master.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-desktop.jpg',quality:68});
   }
+  const masterWorn = masterHeroPanel.getByRole('spinbutton',{name:new RegExp('^(Надето: |Worn: )'+ringName)});
+  if (!await masterWorn.isVisible()) await masterHeroPanel.getByText(/^(Лист Crows|Crows sheet)/).click();
+  assert.equal(await masterWorn.inputValue(),'4');
+  await masterWorn.focus();
   await worn.fill('3');
   await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
   await guest.getByText(/^Лист Crows/).click();
   await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
+  await masterRest.getByText(/3\/3/).waitFor();
+  assert.equal(await masterWorn.inputValue(),'3');
+  assert.equal(await masterWorn.evaluate(node=>document.activeElement===node),true);
+  await masterWorn.press('ArrowDown');
+  assert.equal(await masterWorn.inputValue(),'2');
+  if (process.env.CROWS_HERO_EVIDENCE) {
+    await master.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'wearable-focus-after-remote-save.jpg'),quality:80});
+  }
   await tab(master,'reference');
   if (await itemDetail.isVisible()) await itemDetail.getByRole('button',{name:/^(Назад|Back)$/}).click();
   if (await newCard.isVisible()) await cardList.click();
