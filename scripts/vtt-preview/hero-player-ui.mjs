@@ -75,7 +75,7 @@ export function setupHeroAccess(path, headers, fragment, {
   const inventoryHost = document.createElement('div');
   const crowProfile = document.createElement('div');
   crowProfile.hidden = true;
-  form.append(crowProfile);
+  form.insertBefore(crowProfile,description.closest('label'));
   let crowSheet;
   let loadedCard;
   let loadedNewCardId;
@@ -186,6 +186,7 @@ export function setupHeroAccess(path, headers, fragment, {
     identity.textContent = player ? tr('Вы: ', 'You: ') + player.name : '';
     createButton.hidden = !selfRegistration || !authorized || Boolean(newCardId);
     createButton.disabled = busy;
+    createButton.textContent = crows ? tr('Внести с листа', 'Enter from sheet') : tr('Создать героя','Create hero');
     generateButton.hidden = createButton.hidden || !crows;
     generateButton.disabled = busy;
     generateButton.textContent = pendingCrowId && !busy

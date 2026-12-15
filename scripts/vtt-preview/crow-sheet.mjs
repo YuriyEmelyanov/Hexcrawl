@@ -23,6 +23,11 @@ export function createCrowSheet(host, ru) {
   const summary = document.createElement('summary');
   const resources = document.createElement('p');
   resources.setAttribute('aria-live', 'polite');
+  const reason = document.createElement('button');
+  reason.type = 'button';
+  reason.className = 'direct-value';
+  reason.textContent = ru ? 'Почему снизилась скорость?' : 'Why did speed drop?';
+  reason.hidden = true;
   const villageStatus = document.createElement('p');
   const villageControls = document.createElement('div');
   const villageLink = document.createElement('label');
@@ -126,7 +131,7 @@ export function createCrowSheet(host, ru) {
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
   box.append(states,wounds,equipment);
-  host.replaceChildren(resources, villageStatus, box, restStatus, source);
+  host.replaceChildren(resources, reason, villageStatus, restStatus, box, source);
   let profile;
 
   function renderEquipment() {
@@ -193,6 +198,13 @@ export function createCrowSheet(host, ru) {
     const movement = speed === null ? (ru ? 'Скорость не задана' : 'Speed unset')
       : (ru ? 'Скорость ' : 'Speed ') + speed + (injuredSlots.length
         ? (ru ? ' (раны −' : ' (wounds −') + injuredSlots.length + ')' : '');
+    reason.hidden = speed === null || !injuredSlots.length;
+    reason.onclick = () => {
+      box.open = true;
+      const field = inputs.get('wound' + injuredSlots[0]);
+      if (field.disabled) field.parentElement.scrollIntoView({block:'nearest'});
+      else field.focus();
+    };
     resources.textContent = [meter('stamina','maxStamina',ru ? 'Выносливость' : 'Stamina'),
       meter('effort','maxEffort',ru ? 'Усилие' : 'Effort'), movement].filter(Boolean).join(' · ');
     const count = crowWornCount({wornItems:worn});

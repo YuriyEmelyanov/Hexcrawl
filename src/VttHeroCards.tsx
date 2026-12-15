@@ -127,7 +127,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         draftEdited.current = false;
         setDraft({id:crypto.randomUUID(), name:'', description:''});
         setFailed(false);
-      }}>{ru ? 'Добавить героя' : 'Add hero'}</button>
+      }}>{crows ? (ru ? 'Внести с листа' : 'Enter from sheet') : (ru ? 'Добавить героя' : 'Add hero')}</button>
       {crows && <button type="button" disabled={disabled || generating} onClick={() => void generate()}>
         {generationFailed ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать героя' : 'Generate hero')}
       </button>}
@@ -152,11 +152,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         <input required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
           onChange={event => setDraft({...draft, name:event.currentTarget.value})}/>
       </label>
+      {crows && <div ref={crowHost}/>}
       <label>{ru ? 'Описание' : 'Description'}
         <textarea rows={3} maxLength={heroCardDescriptionLength} value={draft.description} disabled={disabled}
           onChange={event => setDraft({...draft, description:event.currentTarget.value})}/>
       </label>
-      {crows && <div ref={crowHost}/>}
       <div className="controls">
         <button type="submit" disabled={disabled || !draft.name.trim()}>{ru ? 'Сохранить героя' : 'Save hero'}</button>
         <button type="button" className="secondary" disabled={disabled}

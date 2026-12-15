@@ -302,8 +302,8 @@ function crowVillages(room) {
 }
 
 export function roomHeroView(room, token, digestToken, sharedControl = false) {
-  return assignedHeroView(room, token, digestToken, sharedControl, playerId => {
-    const ids = new Set(crowVillages(room).map(noteIdOf));
+  return assignedHeroView(room, token, digestToken, sharedControl, (playerId, linked) => {
+    const ids = new Set(crowVillages(room).map(noteIdOf).filter(id => linked.has(id)));
     if (!ids.size) return new Map();
     return new Map(roomView(room, false, undefined, playerId).pois.flatMap(point =>
       ids.has(point.noteId) && point.fields?.name ? [[point.noteId,point.fields.name]] : []));
