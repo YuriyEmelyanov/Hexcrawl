@@ -41,14 +41,27 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const [generationFailed, setGenerationFailed] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [generatedId, setGeneratedId] = useState<string>();
+  const [heroQuery, setHeroQuery] = useState('');
+  const searchable = crows && cards.length > 4;
+  const visibleCards = searchable
+    ? cards.filter(card => card.name.toLocaleLowerCase().includes(heroQuery.trim().toLocaleLowerCase()))
+    : cards;
   const pendingCrow = useRef<string>();
   const crowHost = useRef<HTMLDivElement>(null);
   const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
   const draftEdited = useRef(false);
+  const parkedDrafts = useRef(new Map<string, NonNullable<typeof draft>>());
+  const paperDraft = useRef<typeof draft>();
   const draftId = draft?.id;
   const crow = draft?.crow;
   const inventoryRows = useRef(inventory?.rows);
   inventoryRows.current = inventory?.rows;
+  const parkDraft = () => {
+    if (!crows || !draft || !draftEdited.current) return;
+    const saved = {...draft, crow:crowSheet.current?.read()};
+    if (draft.revision === undefined) paperDraft.current = saved;
+    else parkedDrafts.current.set(draft.id,saved);
+  };
   useEffect(() => {
     if (!crows || !draftId || !crowHost.current) return;
     const sheet = createCrowSheet(crowHost.current, ru);
@@ -97,6 +110,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   }, [cards, generatedId]);
   const generate = async () => {
     if (disabled || generating) return;
+    parkDraft();
     const id = pendingCrow.current ?? crypto.randomUUID();
     pendingCrow.current = id;
     setGenerating(true);
@@ -114,18 +128,28 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   };
   return <details className="vtt-panel-section" data-vtt-section="heroes" open={sharedControl || undefined}>
     <summary>{ru ? 'Герои' : 'Heroes'}</summary>
+    {searchable && <input type="search" aria-label={ru ? 'Найти героя' : 'Find hero'}
+      placeholder={ru ? 'Найти героя' : 'Find hero'} value={heroQuery}
+      onChange={event => setHeroQuery(event.currentTarget.value)}/>}
     <div className="controls">
-      {cards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}
+      {visibleCards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}
         aria-pressed={draft?.id === card.id || (Boolean(inventory) && inventoryHero === card.id)}
         onClick={() => {
-          draftEdited.current = false;
+          if (crows && draft?.id !== card.id) parkDraft();
+          const parked = crows && draft?.id !== card.id ? parkedDrafts.current.get(card.id) : undefined;
+          parkedDrafts.current.delete(card.id);
+          draftEdited.current = Boolean(parked);
           selectInventoryHero(card.id);
-          setDraft(card);
+          setDraft(parked ?? card);
           setFailed(false);
         }}>{card.name}</button>)}
       <button type="button" disabled={disabled} onClick={() => {
-        draftEdited.current = false;
-        setDraft({id:crypto.randomUUID(), name:'', description:''});
+        if (crows && draft?.revision === undefined && draft) return;
+        parkDraft();
+        const parked = paperDraft.current;
+        paperDraft.current = undefined;
+        draftEdited.current = Boolean(parked);
+        setDraft(parked ?? {id:crypto.randomUUID(), name:'', description:''});
         setFailed(false);
       }}>{crows ? (ru ? 'Внести с листа' : 'Enter from sheet') : (ru ? 'Добавить героя' : 'Add hero')}</button>
       {crows && <button type="button" disabled={disabled || generating} onClick={() => void generate()}>
@@ -144,6 +168,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         {id:draft.id, card:{...card, ...(profile && {crow:profile})}, cardRevision:draft.revision});
       setFailed(!saved);
       if (saved) {
+        parkedDrafts.current.delete(draft.id);
         selectInventoryHero(draft.id);
         setDraft(undefined);
       }
@@ -160,7 +185,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       <div className="controls">
         <button type="submit" disabled={disabled || !draft.name.trim()}>{ru ? 'Сохранить героя' : 'Save hero'}</button>
         <button type="button" className="secondary" disabled={disabled}
-          onClick={() => {setDraft(undefined); setFailed(false);}}>{ru ? 'Отмена' : 'Cancel'}</button>
+          onClick={() => {
+            parkedDrafts.current.delete(draft.id);
+            setDraft(undefined);
+            setFailed(false);
+          }}>{ru ? 'Отмена' : 'Cancel'}</button>
       </div>
       {failed && <small role="alert">{ru ? 'Не удалось сохранить героя. Сверьте карточку и подключение.'
         : 'Unable to save the hero. Check the card and connection.'}</small>}

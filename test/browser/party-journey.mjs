@@ -65,6 +65,13 @@ try{
  await D.getByLabel('Ива в путь').click()
  await val('Замедлены')
  await btn('Закрыть')
+ await p.setViewportSize({width:320,height:550})
+ await p.locator('[data-vtt-tab="characters"]').click()
+ const heroes=p.locator('[data-vtt-section="heroes"]')
+ await heroes.getByRole('searchbox',{name:'Найти героя'}).fill('ИВ')
+ await heroes.getByRole('button',{name:'Ива',exact:true}).click()
+ await heroes.getByText(/Скорость 3 \(раны −2\)/).waitFor()
+ if(await heroes.getByRole('button',{name:'Мира',exact:true}).count())throw Error('Hero search did not filter the caravan')
  console.log('bridge OK')
 }catch(e){console.log(e.message.slice(0,600),e.stack.split('\n').at(-1));process.exitCode=1}
 finally{await browser.close();await server.close()}

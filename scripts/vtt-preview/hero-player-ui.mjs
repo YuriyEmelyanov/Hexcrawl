@@ -39,6 +39,13 @@ export function setupHeroAccess(path, headers, fragment, {
   generateButton.type = 'button';
   generateButton.hidden = true;
   createButton.after(generateButton);
+  const heroSearch = document.createElement('input');
+  heroSearch.type = 'search';
+  heroSearch.placeholder = tr('Найти героя', 'Find hero');
+  heroSearch.setAttribute('aria-label',heroSearch.placeholder);
+  heroSearch.hidden = true;
+  cardsList.before(heroSearch);
+  heroSearch.addEventListener('input',renderCards);
   const saveButton = get('save-assigned-hero');
   const cancelButton = get('cancel-assigned-hero');
   const controllers = get('assigned-hero-controllers');
@@ -79,6 +86,17 @@ export function setupHeroAccess(path, headers, fragment, {
   let crowSheet;
   let loadedCard;
   let loadedNewCardId;
+  const parkedDrafts = new Map();
+  let paperDraft;
+  let draftEdited = false;
+  form.addEventListener('input', () => {draftEdited = true;});
+  function parkDraft() {
+    if (!crows || !draftEdited) return;
+    const saved = {...currentCard,id:currentCard?.id ?? newCardId,
+      name:name.value,description:description.value,crow:crowSheet?.read()};
+    if (newCardId) paperDraft = saved;
+    else if (currentCard) parkedDrafts.set(currentCard.id,saved);
+  }
   form.after(inventoryHost);
   const inventory = createInventoryPanel(inventoryHost, action =>
     submitAction(action, applyProjection, '', ''));
@@ -191,7 +209,10 @@ export function setupHeroAccess(path, headers, fragment, {
     generateButton.disabled = busy;
     generateButton.textContent = pendingCrowId && !busy
       ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать героя' : 'Generate hero');
-    cardsList.replaceChildren(...cards.map(card => {
+    heroSearch.hidden = !crows || cards.length <= 4;
+    if (heroSearch.hidden) heroSearch.value = '';
+    const query = heroSearch.value.trim().toLocaleLowerCase();
+    cardsList.replaceChildren(...cards.filter(card => card.name.toLocaleLowerCase().includes(query)).map(card => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'secondary';
@@ -199,11 +220,15 @@ export function setupHeroAccess(path, headers, fragment, {
       button.disabled = busy;
       button.setAttribute('aria-pressed', String(currentCard?.id === card.id));
       button.addEventListener('click', () => {
+        if (card.id !== currentCard?.id) parkDraft();
+        const parked = card.id !== currentCard?.id && parkedDrafts.get(card.id);
+        parkedDrafts.delete(card.id);
+        draftEdited = Boolean(parked);
         newCardId = undefined;
-        currentCard = card;
+        currentCard = parked || card;
         loadedCard = undefined;
-        name.value = card.name;
-        description.value = card.description;
+        name.value = currentCard.name;
+        description.value = currentCard.description;
         notify('');
         renderCards();
       });
@@ -225,7 +250,8 @@ export function setupHeroAccess(path, headers, fragment, {
       if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
         loadedCard = currentCard;
         loadedNewCardId = newCardId;
-        crowSheet.load(currentCard?.crow,inventoryRows.filter(row => row.holder === currentCard?.id),currentCard?.villageName);
+        const profile = currentCard?.crow ?? (paperDraft?.id === newCardId ? paperDraft?.crow : undefined);
+        crowSheet.load(profile,inventoryRows.filter(row => row.holder === currentCard?.id),currentCard?.villageName);
       }
       crowSheet.setVillageName(cards.find(card => card.id === currentCard?.id)?.villageName);
       crowSheet.setDisabled(busy);
@@ -270,6 +296,9 @@ export function setupHeroAccess(path, headers, fragment, {
       currentCard = undefined;
       newCardId = undefined;
       pendingCrowId = undefined;
+      parkedDrafts.clear();
+      paperDraft = undefined;
+      draftEdited = false;
       renderCards();
       notify(tr('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.', 'Hero access is invalid. Open a new personal link or an access JSON file.'));
       return;
@@ -281,9 +310,15 @@ export function setupHeroAccess(path, headers, fragment, {
       currentCard = undefined;
       newCardId = undefined;
       pendingCrowId = undefined;
+      parkedDrafts.clear();
+      paperDraft = undefined;
+      draftEdited = false;
     }
+    const allowedIds = new Set(data.cards.map(card => card.id));
+    for (const id of parkedDrafts.keys()) if (!allowedIds.has(id)) parkedDrafts.delete(id);
     if (currentCard && !data.cards.some(card => card.id === currentCard.id)) {
       currentCard = undefined;
+      draftEdited = false;
       notify(tr('Назначение этой карточки изменилось.', 'Access to this card has changed.'));
     }
     const nextPlayers = data.players ?? [];
@@ -448,9 +483,12 @@ export function setupHeroAccess(path, headers, fragment, {
 
   createButton.addEventListener('click', () => {
     if (!authorized || busy || newCardId) return;
-    newCardId = crypto.randomUUID();
+    parkDraft();
+    newCardId = paperDraft?.id ?? crypto.randomUUID();
     currentCard = undefined;
-    name.value = description.value = '';
+    name.value = paperDraft?.name ?? '';
+    description.value = paperDraft?.description ?? '';
+    draftEdited = Boolean(paperDraft);
     notify('');
     renderCards();
     name.focus();
@@ -458,6 +496,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   generateButton.addEventListener('click', () => {
     if (!crows || !selfRegistration || !authorized || busy || newCardId) return;
+    parkDraft();
     const id = pendingCrowId ?? crypto.randomUUID();
     pendingCrowId = id;
     notify('');
@@ -467,6 +506,7 @@ export function setupHeroAccess(path, headers, fragment, {
       const generated = data.cards.find(entry => entry.id === id);
       if (generated) {
         pendingCrowId = undefined;
+        draftEdited = false;
         currentCard = generated;
         name.value = generated.name;
         description.value = generated.description;
@@ -478,6 +518,8 @@ export function setupHeroAccess(path, headers, fragment, {
 
   cancelButton.addEventListener('click', () => {
     newCardId = undefined;
+    paperDraft = undefined;
+    draftEdited = false;
     notify('');
     renderCards();
     createButton.focus();
@@ -549,6 +591,9 @@ export function setupHeroAccess(path, headers, fragment, {
       : {kind:'edit-assigned-hero', id:currentCard.id, cardRevision:currentCard.revision, card};
     void submitAction(action, data => {
       newCardId = undefined;
+      if (creating) paperDraft = undefined;
+      parkedDrafts.delete(action.id);
+      draftEdited = false;
       currentCard = creating ? data.cards.find(entry => entry.id === action.id) : undefined;
       if (currentCard) {
         name.value = currentCard.name;

@@ -101,6 +101,13 @@ async function checkCrowHero(master,guest,other,mode) {
   await guest.getByText(/^Лист Crows/).click();
   assert.equal(await guest.getByLabel('Разум',{exact:true}).inputValue(),'1');
   assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'');
+  await guest.getByLabel('Разум',{exact:true}).fill('2');
+  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
+  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'0');
+  await guest.locator('#assigned-heroes').getByRole('button',{name:'Перенесённый герой',exact:true}).click();
+  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await guest.getByLabel('Разум',{exact:true}).inputValue(),'2');
   await guest.reload();
   await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
@@ -173,6 +180,9 @@ async function checkCrowHero(master,guest,other,mode) {
   await ring.getByRole('button',{name:/^(Связать с карточкой|Link item card)$/}).click();
   await linkForm.getByRole('combobox').selectOption({label:itemTitle});
   await linkForm.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
+  // Open the saved revision after the master linked the village.
+  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
+  await guest.getByText(/^Лист Crows/).click();
   const worn = guest.getByRole('spinbutton',{name:'Надето: '+ringName,exact:true});
   await worn.fill('3');
   const rest = guest.locator('[data-crow-rest-status]');
@@ -384,6 +394,10 @@ try {
       await tab(other,'characters');
       await other.locator('#hero-player-name').waitFor();
       await checkCrowHero(master,guest,other,mode);
+      if (mode === 'crows') {
+        await Promise.all([guest.waitForURL(/\?lang=en/),guest.getByRole('link',{name:'English',exact:true}).click()]);
+        await guest.locator('#hero-player-name').waitFor();
+      }
       await tab(master,'reference');
       await master.getByText(/^(Карточки|Cards)$/).click();
       await master.locator('[data-vtt-reference-new-card]').click();
