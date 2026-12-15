@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "launch_started_at": "2026-12-15T04:57:10.089391Z",
+  "deadline": "2026-12-15T05:57:10.089Z",
+  "status": "in_progress",
+  "dispatch_blob_sha": "175ef9da5e568d1f22eb87f68e201cdfe87415b2",
+  "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "entry": {
+      "is_enabled": true,
+      "observed_at": "2026-12-15T04:58:08Z"
+    }
+  },
+  "queue": {
+    "ready_routes": [],
+    "other_ready": [],
+    "selected": null,
+    "skipped": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "owned",
+        "condition": "agent-work/claims/20261214T222719Z-programmer-HX-BL-088.json",
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-092",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot",
+        "condition": "20261214T222719Z-programmer-HX-BL-088",
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-095",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-096",
+        "role": "interviewer",
+        "stage": "alignment",
+        "priority": null,
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06",
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-097",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-094"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-099",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-100",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-101",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-102",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-103",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-102"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-104",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-159",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot",
+        "condition": "20261214T222719Z-programmer-HX-BL-088",
+        "onEpic": false
+      },
+      {
+        "task_id": "HX-BL-160",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot",
+        "condition": "20261214T222719Z-programmer-HX-BL-088",
+        "onEpic": false
+      },
+      {
+        "task_id": "HX-BL-162",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot",
+        "condition": "20261214T222719Z-programmer-HX-BL-088",
+        "onEpic": false
+      }
+    ]
+  },
+  "ci_routing": {
+    "prior": "agent-work/results/20261215T040147Z-dispatch.json",
+    "observations": [
+      [
+        555,
+        "c1475e4a609d360726bed69de9ef6b4587dc3531",
+        "855be0249ccd3ee8dac2ec02a751e285287736a5",
+        true,
+        "open"
+      ],
+      [
+        557,
+        "ad03885a83d8169ffe0699b405895db49ffe89d2",
+        "855be0249ccd3ee8dac2ec02a751e285287736a5",
+        true,
+        "open"
+      ],
+      [
+        558,
+        "81c91022f466d0891949e120f595c3de7ba9f770",
+        "855be0249ccd3ee8dac2ec02a751e285287736a5",
+        true,
+        "open"
+      ],
+      [
+        559,
+        "267e67b3cf73b3dc07d1081fba3c3b83cb69008c",
+        "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+        true,
+        "open"
+      ]
+    ],
+    "head_unchanged": true,
+    "next": {
+      "task_id": "HX-BL-088",
+      "pr": 555,
+      "role": "programmer",
+      "condition": "Получить подтверждение завершения прежнего исполнения или передачу его владельца. Сверить сохранённые изменения со спецификацией F2.0, устранить ошибку скорости и запустить Check для нового SHA в существующем черновике."
+    },
+    "claims": [
+      [
+        "2026-12-04-203102-islands",
+        "active"
+      ],
+      null,
+      [
+        "20261214T222719Z-programmer-HX-BL-088",
+        "active"
+      ],
+      null
+    ]
+  },
+  "stages": []
+}
