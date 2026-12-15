@@ -1,0 +1,18 @@
+{
+  "task_id": "HX-BL-213",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "tests": {
+      "passed": 2,
+      "cases": [
+        "a mixed visibility update applies atomically and only exposes selected artwork",
+        "campaign inventories transfer immediately, protect hero balances and restore a private copy"
+      ]
+    },
+    "observed": "Проверены существующие операции по доступу и инвентарю по отдельности. Полный сценарий не засчитан.",
+    "criterion": "B10.5/1–5"
+  },
+  "summary": "Две проверки текущего main подтвердили атомарное изменение видимости и перенос игровых ресурсов. Единого события захвата, которое обновляет все пять связанных состояний, текущий путь не подтверждает.",
+  "condition_to_continue": "Сценарий и границы B10.5 зафиксированы. Для концепции доступны данные переправы и пяти последствий; дальнейшая реализация требует новой передачи.",
+  "score_delta": 0
+}
