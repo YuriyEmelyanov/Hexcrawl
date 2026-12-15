@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "launch_started_at": "2026-12-15T04:01:47.829208Z",
+  "deadline": "2026-12-15T05:01:47.829Z",
+  "status": "in_progress",
+  "dispatch_blob_sha": "175ef9da5e568d1f22eb87f68e201cdfe87415b2",
+  "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
+  "automation_health": {
+    "entry": {
+      "is_enabled": true,
+      "observed_at": "2026-12-15T04:02:46Z"
+    }
+  },
+  "queue": {
+    "ready_routes": [],
+    "selected": null,
+    "skipped": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "owned",
+        "condition": "agent-work/claims/20261214T222719Z-programmer-HX-BL-088.json",
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-092",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot",
+        "condition": "20261214T222719Z-programmer-HX-BL-088",
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-095",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-096",
+        "role": "interviewer",
+        "stage": "alignment",
+        "priority": null,
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06",
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-097",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-094"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-099",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-100",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-101",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-102",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-088"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-103",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-102"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-104",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "dependency",
+        "condition": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ],
+        "onEpic": true
+      },
+      {
+        "task_id": "HX-BL-159",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot",
+        "condition": "20261214T222719Z-programmer-HX-BL-088",
+        "onEpic": false
+      },
+      {
+        "task_id": "HX-BL-160",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot",
+        "condition": "20261214T222719Z-programmer-HX-BL-088",
+        "onEpic": false
+      },
+      {
+        "task_id": "HX-BL-162",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot",
+        "condition": "20261214T222719Z-programmer-HX-BL-088",
+        "onEpic": false
+      }
+    ]
+  },
+  "stages": []
+}
