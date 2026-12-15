@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T08:30:45Z",
+  "updated_at": "2026-12-15T08:37:07Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12673,7 +12673,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-14T22:17:02Z",
+      "updated_at": "2026-12-15T08:37:07Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-162",
@@ -12686,7 +12686,7 @@
       ],
       "implementation_authorized": true,
       "next_role": "programmer",
-      "next_step": "Реализовать WIDGET-AC01–06 одним PR на актуальном main. Начать с работающего пути закрепления рационов, обновления 1→0 и отзыва. Довести раскладку и перенос штатных виджетов, сохранить самокритику и открыть один черновой PR для Check готовой реализации.",
+      "next_step": "Довести F1.0 на a39ee11 в существующей ветке. Перенос штатных и закреплённых виджетов мышью, касанием и клавиатурой, ограничения и пересечения, переменный размер, матрица и JSON. Затем открыть единственный черновой PR для Check.",
       "requirements": [
         "HX-BL-140 · Перемещение виджетов",
         "HX-BL-141 · Запоминание положения виджетов",
@@ -12796,13 +12796,14 @@
         "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/proposal-390.png"
       ],
       "open_question_ids": [],
-      "next_handoff_ref": "agent-work/handoffs/20261214T221656Z-interviewer-HX-BL-162-programmer.json",
-      "latest_result_ref": "agent-work/results/20261214T221656Z-interviewer-HX-BL-162.json",
-      "last_result_ref": "agent-work/results/20261214T221656Z-interviewer-HX-BL-162.json",
-      "execution_state": "reanalysis_requested",
+      "next_handoff_ref": "agent-work/handoffs/20261215T083142Z-programmer-HX-BL-162-programmer.json",
+      "latest_result_ref": "agent-work/results/20261215T083142Z-programmer-HX-BL-162.json",
+      "last_result_ref": "agent-work/results/20261215T083142Z-programmer-HX-BL-162.json",
+      "execution_state": "implementation",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261214T221656Z-interviewer-HX-BL-162-programmer.json"
+        "ref": "agent-work/handoffs/20261215T083142Z-programmer-HX-BL-162-programmer.json",
+        "condition": "Свободный слот и актуальная база. Первый сквозной сценарий сохранён. Для Check ещё нужно довести остальной согласованный F1.0; дублирующий PR не открывать."
       },
       "current_interview_ref": "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
@@ -12859,15 +12860,24 @@
           "agent-work/specs/HX-BL-162-widgets-F1.0.md",
           "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
           "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
-          "agent-work/results/20261214T221656Z-interviewer-HX-BL-162.json"
+          "agent-work/results/20261214T221656Z-interviewer-HX-BL-162.json",
+          "agent-work/evidence/HX-BL-162/20261215T083142Z-programmer-HX-BL-162/live-pin.md",
+          "agent-work/results/20261215T083142Z-programmer-HX-BL-162.json"
         ],
         "prior_material_only": true,
-        "last_stage": "alignment"
+        "last_stage": "implementation"
       },
       "spec_ref": "agent-work/specs/HX-BL-162-widgets-F1.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-162-widgets-F1.0.md",
       "spec_version": "F1.0",
-      "final_spec_version": "F1.0"
+      "final_spec_version": "F1.0",
+      "head_sha": "a39ee11b5220d9f2fffb00f298374e833eba1b13",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "tree_sha": "1130c572f2fa8f77aeaa00a19ced363212ae7bf1",
+      "branch": "feature/hx-bl-162-pinned-widgets",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-162/20261215T083142Z-programmer-HX-BL-162/live-pin.md"
+      ]
     },
     {
       "source": {
