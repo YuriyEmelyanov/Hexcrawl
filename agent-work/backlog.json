@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:43:39Z",
+  "updated_at": "2026-12-15T02:44:38Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20858,7 +20858,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:44:38Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -20886,7 +20886,7 @@
         "CROWS-PT3-L1-024 · Региональные входы в подземелья — все примеры из coverage.json"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию с входами, ожидаемыми исходами, зависимостями реализации и разбором открытых решений. Разделить картинку и перенос связанных объектов. Поддержать выбор из четырёх деревень и восьми ориентиров, собственные услуги, входы, условия доступа и связь с локальными сценами.",
+      "next_step": "После решения REGION-TRANSFER-Q01 взять перенос области в HX-BL-217 и на входах HX-BL-098 проверить связи выбранного Crows-региона. Пакет сценариев взять из актуальной передачи HX-BL-104.",
       "model_2": {
         "gain": 0.321428571429,
         "criteria": {
@@ -20907,6 +20907,25 @@
         "common": "Выбор объектов, входы и связь сцен",
         "profile": "Деревни и входы Cornath",
         "verify": "Копировать только выбранные места и разрешённые данные."
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T024405Z-business_analyst-HX-BL-234-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T024405Z-business_analyst-HX-BL-234.json",
+      "spec_ref": "agent-work/specs/HX-BL-234-crows-region-selection-and-dungeon-entries-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_dependency",
+        "condition": "Есть адресное правило HX-BL-217 и подготов­ленные входы в сцены HX-BL-098/HX-BL-104. Выбор объектов должен быть воспроизводим на непустой целевой карте.",
+        "ref": "agent-work/handoffs/20261215T024405Z-business_analyst-HX-BL-234-business_analyst.json"
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/evidence/HX-BL-234/20261215T024405Z-business_analyst-HX-BL-234/baseline.json",
+          "agent-work/specs/HX-BL-234-crows-region-selection-and-dungeon-entries-F1.0.md"
+        ]
       }
     },
     {
