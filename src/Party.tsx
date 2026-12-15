@@ -92,8 +92,10 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  const manualDay=j.day&&j.day.manualRange!==null
  const empty=j.heroes.length?t('Все на базе','At base'):t('Собрать отряд','Form party')
  const namesLabel=s.active.length?roster:empty
- const progress=j.day?.spent?t('Пройдено ','Travelled ')+j.day.spent+t(' · осталось ',' · left ')+s.day!.left:''
- const details=[t('Отряд','Party'),namesLabel,speedLabel,(manualSpeed||manualDay)&&t('Вручную','Manual'),s.day&&hexes(s.day.total,ru)+t('/день','/day'),progress,
+ const dailyRange=s.day?.ready?hexes(s.day.total,ru)+t('/день','/day'):''
+ const remaining=s.day?.ready?t(' · осталось ',' · left ')+s.day.left:''
+ const progress=j.day?.spent?t('Пройдено ','Travelled ')+j.day.spent+remaining:''
+ const details=[t('Отряд','Party'),namesLabel,speedLabel,(manualSpeed||manualDay)&&t('Вручную','Manual'),dailyRange,progress,
    pool.length&&t('Мест ','Seats ')+s.seats+'/'+s.active.length].filter(Boolean).join(' · ')
  const company=<Company heroes={s.active} gear={pool} ru={ru}/>
  const counted=s.active.length>5||pool.length>5

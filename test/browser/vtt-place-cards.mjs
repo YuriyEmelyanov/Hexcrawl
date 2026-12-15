@@ -194,7 +194,12 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await guest.setViewportSize({width,height:844});
     const pace = guest.locator('.jr-reading[data-pace-unknown]').filter({hasText:'Уточнить скорость'});
     await pace.waitFor();
-    assert.equal(await guest.locator('[data-party-widget] .jr-daily').count(),0);
+    const widget = guest.getByRole('button',{name:/Уточнить скорость/}).and(guest.locator('[data-party-widget]'));
+    assert.equal(await widget.locator('.jr-daily').count(),0);
+    const accessibleName = await widget.getAttribute('aria-label');
+    assert.match(accessibleName,/Уточнить скорость/);
+    assert.doesNotMatch(accessibleName,/0 гексов\/день/);
+    assert.equal(await widget.getAttribute('title'),accessibleName);
     assert.ok(await pace.evaluate(status => {
       const bounds = status.closest('[data-party-widget]').getBoundingClientRect();
       const label = [...status.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
