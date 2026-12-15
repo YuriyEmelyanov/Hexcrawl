@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4358,
+  "revision": 4359,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-233",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261215T024245Z-business_analyst-HX-BL-233",
-      "claim_ref": "agent-work/claims/20261215T024245Z-business_analyst-HX-BL-233.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T02:37:18.940044Z",
-      "acquired_at": "2026-12-15T02:42:45Z",
-      "heartbeat_at": "2026-12-15T02:42:45Z",
-      "start_remaining_ms": 3273940,
-      "generation": 4358,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": null
     }
   ],
   "history": [
@@ -12452,6 +12433,41 @@
       "release_authorized": false,
       "released_at": "2026-12-15T02:42:27Z",
       "stage_outcome": "analysis_complete"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-233",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261215T024245Z-business_analyst-HX-BL-233",
+      "claim_ref": "agent-work/claims/20261215T024245Z-business_analyst-HX-BL-233.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T02:37:18.940044Z",
+      "acquired_at": "2026-12-15T02:42:45Z",
+      "heartbeat_at": "2026-12-15T02:42:45Z",
+      "start_remaining_ms": 3273940,
+      "generation": 4358,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": null,
+      "completed_at": "2026-12-15T02:43:39Z",
+      "summary": "Подтверждены 6 стартовых строений, процветание от −10 до 10, допустимый уровень 6 у книжной лавки, две домашние записи в схеме и радиусы маяка 5/6. Смена активной базы и жизненный цикл услуг ещё не наблюдались.",
+      "next_role": "business_analyst",
+      "next_stage": "analysis",
+      "next_step": "На материалах HX-BL-103 провести одну смену базы с сохранением обеих деревень и очереди улучшений. Затем отделить правила цикла из HX-BL-097 и листа HX-BL-088 от UI карты.",
+      "condition_to_continue": "Доступен рабочий сквозной сценарий HX-BL-103 с деревнями A/B и решениями о границе цикла. Это условие продолжения для игрового пути, текущая валидация базы уже подтвердилась.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-233/20261215T024245Z-business_analyst-HX-BL-233/baseline.json",
+        "agent-work/specs/HX-BL-233-crows-village-network-and-home-cycle-F1.0.md"
+      ],
+      "result_ref": "agent-work/results/20261215T024245Z-business_analyst-HX-BL-233.json",
+      "handoff_ref": "agent-work/handoffs/20261215T024245Z-business_analyst-HX-BL-233-business_analyst.json",
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "released_at": "2026-12-15T02:43:48Z",
+      "stage_outcome": "analysis_complete"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -12473,14 +12489,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T02:42:45Z",
+  "updated_at": "2026-12-15T02:43:48Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T024245Z-business_analyst-HX-BL-233"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4358,
+  "generation": 4359,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
