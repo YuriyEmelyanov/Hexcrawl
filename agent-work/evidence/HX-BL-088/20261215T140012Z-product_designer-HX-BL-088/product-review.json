@@ -1,0 +1,161 @@
+{
+  "task_id": "HX-BL-088",
+  "head_sha": "faf8cea6ed41ec46fc4f77e9ff6f688569c6cad1",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "tree_sha": "aaed26c4d67b0e7f5b6ec37ff324520de3b61953",
+  "technical_review_ref": "agent-work/evidence/HX-BL-088/20261215T132151Z-reviewer-HX-BL-088/review.md",
+  "independent_reviewer": "Независимый агент продуктовой проверки, слепой проход до чтения требований",
+  "blind_task": "Подготовить двух героев к вылазке, один без героя, у второго с бумаги только имя и Разум. Сравнить эффект переноса вещи при ране, проверить после подключения запасы и лошадь, переименовать общую деревню, дойти до первого хода и повторить важный путь на телефоне.",
+  "first_attempt_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/first-attempt.md",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "name": "Слепой путь мастер + два гостя, 1363 × 900",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/first-attempt.md"
+    },
+    {
+      "name": "Частичный лист и ручной лимит 1",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/override.log"
+    },
+    {
+      "name": "Рана и нож, 5 → 5 → 4 → 5",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/slot-moved.jpg"
+    },
+    {
+      "name": "Воронье у обоих после смены имени",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/renamed.jpg"
+    },
+    {
+      "name": "RU/EN 320/390, транспорт до выхода и неизвестная скорость",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/follow-up.md"
+    },
+    {
+      "name": "Тот же Игрок 2 при 320 px после переподключения",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/mobile-existing-player.jpg"
+    },
+    {
+      "name": "База и head от чистой Crows-комнаты",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/follow-up.log"
+    }
+  ],
+  "desktop_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/desktop.jpg",
+  "mobile_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/mobile-existing-player.jpg",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 17,
+      "observation": "Два героя получили карточки и первый переход состоялся. Ручной лимит даёт способ продолжить с бумажным листом, где скорость неизвестна.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": "На первом проходе пауза для уточнения скорости привела к экспериментальному вводу 5, доступный штатный путь мастер не обнаружил."
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 11,
+      "observation": "Генерация и запись с листа читаются в панели персонажей. Причина ограничения доступна в отряде.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/override-panel.jpg",
+      "loss_reason": "Кнопка «Уточнить скорость» обещает уточнение. Штатный ручной лимит открыт из неё второй одноимённой строкой и виден только внутри перехода."
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 10,
+      "observation": "Генерация и выдача выполняются одним действием. Перенос ножа в новый слот сам освобождает исходный.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/follow-up.md",
+      "loss_reason": "Ручной лимит на 1 требует четырёх действий от карты. После генерации редактор оставляет конкурирующие «Сохранить героя» и «Отмена» рядом с уже выданными вещами."
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 7,
+      "observation": "У раненого героя видны 5 → 5 → 4 → 5. У неизвестной скорости при 320 px есть читаемая подпись и нет числовой дальности в виджете.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/override-transition.jpg",
+      "loss_reason": "Внутри окна перехода до ручной правки уже показано «Скорость 0 → 0 гексов», «0 миль» и «По составу —». Эти детали делают неизвестную скорость похожей на реальную нулевую."
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 7,
+      "observation": "Карта остаётся видимой. Имена, ресурсы и связь транспорта с героем прочитываются по заголовкам.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/generated-head.jpg",
+      "loss_reason": "Сразу после выдачи редактор и повторяющиеся линейные команды инвентаря конкурируют с подтверждением готовности героя."
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 9,
+      "observation": "Оба героя сохраняют ссылку на переименованную деревню, после переподключения зерно общее, лошадь в панели Вельды.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/renamed.jpg",
+      "loss_reason": "От причины блокировки на карте нет прямого перехода к конкретному пешему герою с пустым полем."
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 7,
+      "observation": "При 320 и 390 px RU/EN лошадь до старта и виджет неизвестной скорости доступны. Свой герой открывается в действующей гостевой личности при 320 px.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/prestart-en-320.jpg",
+      "loss_reason": "На 320 px видимая часть листа заканчивается у поля имени и статуса, рабочие детали требуют прокрутки. Нативная клавиатура и физический поворот не проверены."
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 4,
+      "observation": "Переподключение сохранило роли. Пустая скорость блокирует автоматическую оценку, ручной режим доступен.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/override.log",
+      "loss_reason": "Состояние неизвестности в редакторе частично представлено числовым нулём и требует разбираться в различии между ручным лимитом и базовой скоростью."
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 4,
+      "observation": "Раны воздействуют через вещь в слоте, деревня связана с обеими карточками, транспорт показан в отклике отряда.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/slot-moved.jpg",
+      "loss_reason": "Уникальная связь со слотом скрыта в длинном числовом редакторе. Сам эффект хорошо виден только после раскрытия листа."
+    }
+  ],
+  "total": 76,
+  "critical_defects": [],
+  "limitations": [
+    "Проверил независимый агент в Chromium, без живого мастера, нативной клавиатуры, физического поворота и переноса текущей личности в новый браузер.",
+    "Автоматизированные длительности не эквивалентны человеческому времени. Базовый полный сценарий отсутствует, сравнение доступно для подготовки карточки.",
+    "В слепом проходе тестово введена скорость 5, потому что ручной лимит не был обнаружен. Преднамеренная блокировка автоматического расчёта без скорости соответствует F2.0 Q06.",
+    "Часовой пояс файлов в первом отчёте не подтверждён как UTC. Длительности взяты отдельно.",
+    "Повторное измерение 5 → 5 → 4 → 5 подтверждает видимый лист, полный пошаговый расчёт маршрута, посадку/высадку и чистый архив не повторял, техническая приёмка отдельна."
+  ],
+  "before_after": {
+    "time_seconds": {
+      "baseline_named_card_automated": 0.14,
+      "head_generated_automated": 0.128,
+      "head_blind_to_first_confirm_click": 168.557,
+      "baseline_complete_scenario": null
+    },
+    "actions": {
+      "baseline_named_card": 3,
+      "head_generated_card": 1,
+      "baseline_complete_scenario": null,
+      "head_through_rename_and_verify": 91
+    },
+    "errors": {
+      "baseline_focused_automation": 0,
+      "head_focused_automation": 0,
+      "head_sighted_script_locator_timeouts_or_ambiguity": 11
+    },
+    "first_try_success": {
+      "baseline_complete_scenario": false,
+      "baseline_named_card": true,
+      "head_generated_card": true,
+      "head_blind_through_first_confirm_without_workaround": false
+    },
+    "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T140012Z-product_designer-HX-BL-088/follow-up.md"
+  },
+  "issues_before_owner": [
+    "При неизвестной скорости штатный ручной путь читается только после раскрытия виджета. Первый проход прервался поиском вымышленного исходного значения.",
+    "Пустая автоматическая скорость выглядит как 0 в предпросмотре перехода.",
+    "После мгновенной генерации открытый редактор выглядит как обязательное сохранение."
+  ],
+  "owner_returns": null,
+  "verdict": "rework",
+  "next_role": "programmer",
+  "next_step": "В состоянии заблокированного автоматического маршрута дайте видимую команду «Задать переход вручную», открывающую существующее поле лимита. До ввода числа показывайте «Скорость неизвестна» в предпросмотре. Повторить с именем и Разумом без скорости на 1363/390/320 в RU/EN: мастер понимает причину на карте, задаёт лимит 1 без изменения листа и подтверждает первый ход. Настоящий ноль сохраняет числовую подпись."
+}
