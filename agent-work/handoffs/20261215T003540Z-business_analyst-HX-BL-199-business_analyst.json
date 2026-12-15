@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-199",
+  "role": "business_analyst",
+  "stage": "analysis",
+  "run_id": "20261215T003540Z-business_analyst-HX-BL-199",
+  "claim_ref": "agent-work/claims/20261215T003540Z-business_analyst-HX-BL-199.json",
+  "branch": "agent-operations",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "launch_started_at": "2026-12-15T00:00:15.826199Z",
+  "acquired_at": "2026-12-15T00:35:40Z",
+  "heartbeat_at": "2026-12-15T00:35:40Z",
+  "start_remaining_ms": 1475826,
+  "generation": 4262,
+  "status": "analysis_complete_baseline_partial",
+  "execution_running": false,
+  "programmer_slot": false,
+  "input_ref": null,
+  "completed_at": "2026-12-15T00:36:33Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Согласовать, какие объекты внутри области можно закрепить, что делать при невозможной геометрии, и как снять защиту. Переиспользовать проверенную текущую модель сохранения внешних правок.",
+  "summary": "Четыре действующих теста подтвердили сохранение внешних правок. При перебросе имя перемещённой точки сохраняется вне области замены и исчезает в её пределах. Отдельная защита по ID и слою не подтверждена.",
+  "condition_to_continue": "Подтверждена защита хотя бы одного типа объекта и политика конфликта его геометрии с новым окружением. Тогда передать дизайнеру.",
+  "result_ref": "agent-work/results/20261215T003540Z-business_analyst-HX-BL-199.json",
+  "handoff_ref": "agent-work/handoffs/20261215T003540Z-business_analyst-HX-BL-199-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-199-reroll-object-retention-baseline-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-199/20261215T003540Z-business_analyst-HX-BL-199/baseline.json",
+    "agent-work/specs/HX-BL-199-reroll-object-retention-baseline-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "from_role": "business_analyst",
+  "to_role": "business_analyst",
+  "expected_observation": "Согласовать, какие объекты внутри области можно закрепить, что делать при невозможной геометрии, и как снять защиту. Переиспользовать проверенную текущую модель сохранения внешних правок.",
+  "inputs": [
+    "agent-work/evidence/HX-BL-199/20261215T003540Z-business_analyst-HX-BL-199/baseline.json",
+    "agent-work/specs/HX-BL-199-reroll-object-retention-baseline-F1.0.md",
+    "agent-work/decisions/owner-2026-12-14-model-A3.json"
+  ]
+}
