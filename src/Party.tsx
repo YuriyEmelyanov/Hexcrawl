@@ -71,7 +71,11 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
   if(disabled)return
   if(await send(a)){
    go(next);revert(back||null);say(note)
-   if(next===null)requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('[data-vtt-confirm]:enabled')?.focus())
+   if(next===null)requestAnimationFrame(()=>{
+    const confirmMove=document.querySelector<HTMLButtonElement>('[data-vtt-confirm]:enabled')
+    const target=confirmMove??document.querySelector<HTMLButtonElement>('[data-party-manual-range]')
+    target?.focus()
+   })
   }
   else say(t('Изменение не сохранено. Проверьте доступ и состояние отряда.','Change not saved. Check access and party state.'))
  }

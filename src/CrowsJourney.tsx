@@ -37,17 +37,18 @@ export function DayWidget({j,ru}:Props){
 }
 export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
  const result=pace(j),d=result.day!
+ const manualRangeButton=(text:string)=>j.master&&setManualRange&&
+  <button type="button" className="secondary" data-party-manual-range onClick={setManualRange}>{text}</button>
  if(result.unknownPace&&!d.ready)return <div className="journey-trip cr-trip cr-trip-unknown">
   <span>{ru?'Уточнить скорость пеших героев':'Set speed for heroes on foot'}</span>
-  {j.master&&setManualRange&&<button type="button" className="secondary" data-party-manual-range onClick={setManualRange}>
-   {ru?'Задать переход вручную':'Set range manually'}
-  </button>}
+  {manualRangeButton(ru?'Задать переход вручную':'Set range manually')}
  </div>
  const spill=j.master&&d.excess?j.steps-reachablePrefix(j,result.calculated):d.excess
  const t=(r:string,en:string)=>ru?r:en
  return <div className={'journey-trip cr-trip'+(d.excess?' cr-alert':'')}>
  {hexes(j.steps,ru)} · {miles(j.steps*5,ru)} · {d.excess?t('сверх плана ','over by ')+spill:t('останется ','left ')+d.remaining}
- {d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}</div>
+ {d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}
+ {d.excess>0&&j.clock&&j.day!.manualRange!==null&&manualRangeButton(t('Изменить дневной лимит','Change daily limit'))}</div>
 }
 export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
  const s=pace(j),d=s.day!,day=j.day!
@@ -119,7 +120,8 @@ export function DayEditor({j,ru,busy,act,rangeFirst=false}:Panel&{rangeFirst?:bo
  const speedKnown=draft.base!==null||s.calculated!==null
  const manualRange=adjust('manualRange',t('Гексов на день','Hexes today'),0,100,speedKnown?d.normal:null)
  const apply=<button className="jr-submit" disabled={busy||(rangeFirst&&!d.ready)}
-  onClick={()=>act({op:'day',...draft,...(clock!==j.clock&&{clock})})}>{t('Применить','Apply')}</button>
+  onClick={()=>act(rangeFirst?{op:'day',manualRange:draft.manualRange}
+    :{op:'day',...draft,...(clock!==j.clock&&{clock})})}>{t('Применить','Apply')}</button>
  return <section className="cr-editor">
  <div className="cr-line">
   <b>{speedKnown?t('Скорость ','Speed ')+d.base:t('Скорость неизвестна','Walking speed unknown')}

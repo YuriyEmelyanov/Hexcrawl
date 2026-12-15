@@ -43,6 +43,14 @@ export function createCrowSheet(host, ru) {
   speedReason.id = 'crow-speed-' + crypto.randomUUID();
   speedReason.dataset.crowSpeedReason = '';
   reason.setAttribute('aria-controls',speedReason.id);
+  const speedFieldLink = document.createElement('button');
+  speedFieldLink.type = 'button';
+  speedFieldLink.className = 'direct-value';
+  speedFieldLink.textContent = ru ? 'К полю скорости' : 'Go to speed field';
+  speedFieldLink.onclick = () => {
+    box.open = true;
+    inputs.get('speed').focus();
+  };
   const villageStatus = document.createElement('p');
   const villageControls = document.createElement('div');
   const villageLink = document.createElement('label');
@@ -64,6 +72,8 @@ export function createCrowSheet(host, ru) {
   let worn = {};
   let armorEntry = '';
   let disabled = false;
+  let villageSelection = '';
+  let visibleVillageName;
   source.href = 'https://www.patreon.com/mcdm/posts/crows-public-3-172281213';
   source.target = '_blank';
   source.rel = 'noreferrer';
@@ -90,6 +100,9 @@ export function createCrowSheet(host, ru) {
     else background.append(label);
     inputs.set(key,input);
   }
+  const writtenVillage = inputs.get('village');
+  const writtenVillageLabel = writtenVillage.parentElement;
+  const writtenVillageCaption = writtenVillageLabel.firstChild;
   relationships.prepend(villageControls);
   const states = document.createElement('fieldset');
   const statesTitle = document.createElement('legend');
@@ -156,7 +169,7 @@ export function createCrowSheet(host, ru) {
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
   box.append(states,wounds,equipment);
-  host.replaceChildren(resources, reason, speedReason, villageStatus, restStatus, box, source);
+  host.replaceChildren(resources, reason, speedFieldLink, speedReason, villageStatus, restStatus, box, source);
   let profile;
 
   function renderEquipment() {
@@ -244,6 +257,7 @@ export function createCrowSheet(host, ru) {
       : (ru ? 'Скорость ' : 'Speed ') + speed + (injuredSlots.length
         ? (ru ? ' (раны −' : ' (wounds −') + injuredSlots.length + ')' : '');
     reason.hidden = speed === null || !injuredSlots.length;
+    speedFieldLink.hidden = speed !== null;
     if (reason.hidden) speedReason.hidden = true;
     speedReason.textContent = injuredSlots.length ? (ru ? 'Раненые слоты с вещами: ' : 'Wounded slots carrying items: ')
       + injuredSlots.join(', ') : '';
@@ -269,16 +283,25 @@ export function createCrowSheet(host, ru) {
   }
   const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card}) =>
     ({id,name,quantity,category:card?.crowsEquipment}));
+  function refreshWrittenVillage() {
+    const linked = Boolean(villageSelection || visibleVillageName);
+    writtenVillageLabel.hidden = linked && !writtenVillage.value;
+    writtenVillageCaption.textContent = linked
+      ? (ru ? 'Запись из листа' : 'Written note')
+      : (ru ? 'Деревня' : 'Village');
+  }
   function setVillageName(name) {
+    visibleVillageName = name;
     villageStatus.textContent = name ? (ru ? 'Деревня: ' : 'Village: ') + name : '';
     villageStatus.hidden = !name;
+    refreshWrittenVillage();
   }
   box.addEventListener('input',refreshSummary);
   return {
     load(crow, rows, villageName, preserveView = false) {
       stock = readStock(rows);
       profile = crow;
-      setVillageName(villageName);
+      villageSelection = crow?.villageId ?? '';
       worn = {...crow?.wornItems};
       armorEntry = crow?.armorEntry ?? '';
       if (!preserveView) {
@@ -291,11 +314,12 @@ export function createCrowSheet(host, ru) {
         if (input.type === 'checkbox') input.checked = value === 1;
         else input.value = value ?? (input.tagName === 'SELECT' ? '0' : '');
       }
+      setVillageName(villageName);
       renderStock();
     },
     setVillageName,
     setVillages(choices, open) {
-      const selected = village.options.length ? village.value : profile?.villageId ?? '';
+      const selected = villageSelection;
       const missing = selected && !choices.some(item => item.id === selected);
       village.replaceChildren(new Option(ru ? 'Без связи с картой' : 'No map link', ''),
         ...choices.map(({id,name,q,r}) => new Option(`${name} · ${q}, ${r}`, id)));
@@ -304,7 +328,11 @@ export function createCrowSheet(host, ru) {
       villageControls.hidden = !choices.length && !selected;
       const currentChoice = () => choices.find(choice => choice.id === village.value);
       const refreshLink = () => {openVillage.hidden = !open || !currentChoice();};
-      village.onchange = refreshLink;
+      village.onchange = () => {
+        villageSelection = village.value;
+        refreshLink();
+        refreshWrittenVillage();
+      };
       refreshLink();
       openVillage.onclick = () => {
         const choice = currentChoice();
@@ -319,6 +347,7 @@ export function createCrowSheet(host, ru) {
     },
     setDisabled(next) {
       disabled = next;
+      speedFieldLink.disabled = disabled;
       armor.disabled = disabled;
       village.disabled = disabled;
       openVillage.disabled = disabled;
