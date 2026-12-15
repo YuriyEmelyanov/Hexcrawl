@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T06:44:35Z",
+  "updated_at": "2026-12-15T06:47:26Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T06:42:32Z",
+      "updated_at": "2026-12-15T06:47:26Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "programmer",
-      "next_step": "Исправить обработку фрагментов в браузерном тестовом WebSocket-транспорте. Воспроизвести потерю ответа на нескольких логических фреймах, прогнать сценарий листа Crows и новый Check в #555.",
+      "next_role": "reviewer",
+      "next_step": "После успешного Check точной сборки 9117426 начать независимую техническую приёмку F2.0, включая потерю фрагментированного ответа без повторной выдачи. Если новый CI упадёт, изучить фактическую причину перед повтором.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261215T060146Z-programmer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261215T060146Z-programmer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261215T064511Z-programmer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261215T064511Z-programmer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9052,13 +9052,13 @@
         "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
         "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg"
       ],
-      "execution_state": "implementation",
+      "execution_state": "technical_review",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T064232Z-dispatch-HX-BL-088-programmer.json",
-        "condition": "На Playwright GitHub упал разбор завершающего фрагмента RTC-пакета без накопленных предыдущих частей. Воспроизвести и исправить фрагментацию тестового транспорта до независимой приёмки."
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261215T064511Z-programmer-HX-BL-088-reviewer.json",
+        "condition": "Check 49482115692 на 9117426 завершён успешно. При другом head/base/tree сверить объединённый пакет заново."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T064232Z-dispatch-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T064511Z-programmer-HX-BL-088-reviewer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9143,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9168,23 +9168,25 @@
           "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/first-hero-mobile.jpg",
           "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-desktop.jpg",
           "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-mobile.jpg",
-          "agent-work/results/20261215T060146Z-programmer-HX-BL-088.json"
+          "agent-work/results/20261215T060146Z-programmer-HX-BL-088.json",
+          "agent-work/evidence/HX-BL-088/20261215T064511Z-programmer-HX-BL-088/fragmented-browser.md",
+          "agent-work/results/20261215T064511Z-programmer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "technical_review"
+        "last_stage": "implementation"
       },
-      "head_sha": "ee1f5d1c4c506f85124224968621b64512ce6561",
+      "head_sha": "9117426f9392f30535722bdb0ff224e2419e38f2",
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "spec_version": "F2.0",
       "final_spec_version": "F2.0",
-      "tree_sha": "1ae2e128447205c47dcda20548ad8ddec124d6ee",
+      "tree_sha": "9f188ba1303338c28ce802d3dcd64a360e77d15c",
       "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "check_status": "failure",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49478600647",
-      "check_run_id": 49478600647
+      "check_status": "in_progress",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482115692",
+      "check_run_id": 49482115692
     },
     {
       "task_id": "HX-BL-089",
