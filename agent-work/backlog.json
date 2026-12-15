@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T01:14:08Z",
+  "updated_at": "2026-12-15T01:15:24Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -18966,7 +18966,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-14T07:18:09Z",
+      "updated_at": "2026-12-15T01:15:24Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -19005,8 +19005,8 @@
         "B12.3/4 · Перенести регион в другой мир",
         "B12.3/5 · Перенести объект с выбранными зависимостями"
       ],
-      "next_role": "business_analyst",
-      "next_step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Показать зависимости, отдельно выбрать регион и объект. При конфликте ID создать соответствия, сохранить адреса и не переносить доступ.",
+      "next_role": "product_designer",
+      "next_step": "Подготовить концепцию переноса выбранной области и объекта. Сравнить отказ при занятой области, размещение по якорю и выборочную стыковку. Явно различить коллизии координат, ID и названия.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -19018,6 +19018,26 @@
             "gain": 1.2
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T011439Z-business_analyst-HX-BL-217-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T011439Z-business_analyst-HX-BL-217.json",
+      "spec_ref": "agent-work/specs/HX-BL-217-selected-region-transfer-boundaries-F1.0.md",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215T011439Z-business_analyst-HX-BL-217-business_analyst.json",
+        "condition": "Контрольные случаи и права описаны. Для запуска разработки потребуется чистовая передача и разрешение."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "concept",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-217-selected-region-transfer-boundaries-F1.0.md",
+          "agent-work/evidence/HX-BL-217/20261215T011439Z-business_analyst-HX-BL-217/baseline.json",
+          "agent-work/results/20261215T011439Z-business_analyst-HX-BL-217.json"
+        ]
       }
     },
     {
