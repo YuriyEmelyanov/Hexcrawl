@@ -176,6 +176,17 @@ try {
   await query.fill('несуществующее-мecто');
   await find.click();
   await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
+  await query.press('Escape');
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  assert.equal(await query.inputValue(),'');
+  await query.fill('несуществующее-мecто');
+  await query.press('Enter');
+  await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
+  await query.fill('');
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  await query.fill('несуществующее-мecто');
+  await query.press('Enter');
+  await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
   await chat.getByRole('button',{name:/^(Сбросить|Clear)$/}).click();
   await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
   await field.selectOption('actor');

@@ -458,7 +458,23 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     clear.hidden = !activeQuery;
     void showPage(true);
   });
-  clear.onclick = () => {clearSearch();query.focus();void showPage(true);};
+  function resetSearch() {
+    clearSearch();
+    void showPage(true);
+  }
+  clear.onclick = () => {
+    resetSearch();
+    query.focus();
+  };
+  query.addEventListener('input', () => {
+    if (activeQuery && !query.value.trim()) resetSearch();
+  });
+  query.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !activeQuery || event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    resetSearch();
+  });
   field.onchange = () => {
     clearSearch();
     query.placeholder = field.value === 'date' ? label('ДД.ММ или ДД.ММ.ГГГГ','DD.MM or DD.MM.YYYY')
