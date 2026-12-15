@@ -13621,7 +13621,19 @@ export function App() {
     if (!vttPreview || documentBusy() || importInFlight.current) return;
     const room = vttCachedRoom.current;
     if (!room) return;
-    const {referenceTables: _portableTables, ...save} = vttNativeSave(createSaveData());
+    const {referenceTables: _portableTables, ...base} = vttNativeSave(createSaveData());
+    let save: HexcrawlSaveData = base;
+    if (!oneMileEnabled && base.oneMileDraft && room.identity !== vttMapIdentity(base)) {
+      // A legacy room binds its backup to the exact map, including the grid.
+      // Reverse detachOneMile only for this download, never for the editor.
+      const history = base.oneMileDraftHistory;
+      const grid = history?.length ? history[history.length - 1] : base.oneMileDraft;
+      save = {...base, version:grid.version === 4 ? 16 : 15,
+        map:{physicalGrid:grid, ...base.map}};
+      if (!history?.length) delete save.oneMileDraft;
+      if (history && history.length > 1) save.oneMileDraftHistory = history.slice(0, -1);
+      else delete save.oneMileDraftHistory;
+    }
     if (room.identity !== vttMapIdentity(save)) {
       setVttExportFailed(true);
       return;

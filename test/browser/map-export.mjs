@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {createOneMileDraftHarness,prepareLegacyRefinedSave} from '../helpers/generation-harness.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -42,7 +44,7 @@ try {
   await page.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(page);
   const download = async button => {
-    const [file] = await Promise.all([page.waitForEvent('download'),button.click()]);
+    const [file] = await Promise.all([button.page().waitForEvent('download'),button.click()]);
     return JSON.parse(await readFile(await file.path()));
   };
   await clickVttNeighbor(page,2);
@@ -69,6 +71,53 @@ try {
   assert.ok(await map.locator('[data-export="game"]').isDisabled());
   const restored = await open(full);
   await restored.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});
+  // Recreate old signed backups from a real game and the draft serializer.
+  const h=createOneMileDraftHarness(42);
+  h.render();
+  h.setWindow({alert:message=>assert.fail(message),matchMedia:()=>({matches:false})});
+  h.injectFunction('readTextFile',async file=>file.text);
+  await h.render().handleImportJson({target:{files:[{text:JSON.stringify(plain)}],value:'map'}});
+  assert.ok(h.render().applyOneMilePreview(h.render().previewOneMile()));
+  const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const v15=h.render().createSaveData();
+  const v16=prepareLegacyRefinedSave(h);
+  assert.deepEqual([v15.version,v16.version],[15,16]);
+  for(const old of [v15,v16]) {
+    const grid=old.map.physicalGrid;
+    grid.viewStep=6;
+    const legacy={...structuredClone(full),version:old.version,map:{physicalGrid:grid,...full.map}};
+    if(old.version===16) {
+      legacy.oneMileDraft=v15.map.physicalGrid;
+      legacy.oneMileDraftHistory=[{...v15.map.physicalGrid,viewStep:1}];
+    }
+    const {masterKey,snapshot}=legacy.vttMaster;
+    snapshot.recovery.mapDigest=digest([snapshot.mapMode,legacy.map]);
+    snapshot.mapVersion=snapshot.recovery.mapDigest+':'+Number(snapshot.rotated);
+    delete snapshot.backupSeal;
+    snapshot.backupSeal=digest(['vtt-master-backup-v1',masterKey,snapshot]);
+    const editor=await open(legacy);
+    await editor.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});
+    await editor.locator('[data-vtt-map-edit]').click();
+    const exports=editor.locator('details.export-menu');
+    await exports.locator('summary').click();
+    const detached=await download(exports.locator('[data-export="map"]'));
+    assert.equal(detached.version,10);
+    assert.deepEqual(detached.oneMileDraft,legacy.oneMileDraft ?? grid);
+    if(legacy.oneMileDraftHistory) assert.deepEqual(detached.oneMileDraftHistory,[...legacy.oneMileDraftHistory,grid]);
+    assert.ok(!detached.map.physicalGrid && !detached.vttMaster);
+    const backup=await download(exports.locator('[data-export="game"]'));
+    assert.deepEqual(backup.map,legacy.map);
+    assert.deepEqual(backup.oneMileDraft,legacy.oneMileDraft);
+    assert.deepEqual(backup.oneMileDraftHistory,legacy.oneMileDraftHistory);
+    assert.deepEqual(backup.vttMaster.snapshot.position,{q:0,r:0});
+    assert.ok(JSON.stringify(backup.vttMaster.snapshot).includes(title));
+    assert.equal(backup.vttMaster.snapshot.recovery.mapDigest,digest([snapshot.mapMode,backup.map]));
+    const reopened=await open(backup);
+    await reopened.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});
+    await reopened.context().close();
+    await editor.context().close();
+    console.log('Legacy game round trip passed',old.version);
+  }
   console.log('Map and game downloads and isolated imports passed');
 } finally {
   await browser.close();

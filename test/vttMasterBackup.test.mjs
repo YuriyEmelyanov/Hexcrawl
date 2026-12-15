@@ -405,3 +405,12 @@ for (const mode of ['classic', 'crows']) {
     }
   });
 }
+
+test('the master document preserves detached grids without exposing them to players', () => {
+  const save = makeSave(initial, {}, '');
+  save.oneMileDraft = {version:3, fineCellEdits:{'0,0':{note:'private grid note'}}};
+  save.oneMileDraftHistory = [{version:4}];
+  const room = keyedRoom(save, '');
+  assert.deepEqual(room.authorSave, save);
+  assert.ok(!JSON.stringify(roomView(room, false)).includes('private grid note'));
+});
