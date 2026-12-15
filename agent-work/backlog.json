@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T09:25:58Z",
+  "updated_at": "2026-12-15T09:26:37Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10331,15 +10331,17 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T09:05:41Z",
+      "updated_at": "2026-12-15T09:26:37Z",
       "requirements": [
-        "Место и укрытие, перевод времени, расход припасов и сохранение результата."
+        "Место и укрытие, перевод времени, расход припасов и сохранение результата.",
+        "Спроектировать «Отдых» по R4. Мастер или игрок запускает, мастер видит полный автоматический расчёт и подтверждает одним действием. Убрать ручные отметки еды. Показать обычную ночь и прерывание на телефоне и ПК."
       ],
       "acceptance_outline": [
-        "Разбить лагерь, списать припасы и возобновить сессию с сохранённым итогом."
+        "Разбить лагерь, списать припасы и возобновить сессию с сохранённым итогом.",
+        "Запуск любой ролью и одно подтверждение мастера. Ноль обязательных отметок игроков. Сверить прогноз и фактические изменения по agent-work/specs/HX-BL-096-097-auto-rest-R4.md"
       ],
       "next_role": "product_designer",
-      "next_step": "Обновить концепцию R2 по CAMP-R3. Показать выбор игрока за своих героев, сводку мастера и списание при старте. Передать интервьюеру без повтора закрытых вопросов.",
+      "next_step": "Спроектировать «Отдых» по R4. Мастер или игрок запускает, мастер видит полный автоматический расчёт и подтверждает одним действием. Убрать ручные отметки еды. Показать обычную ночь и прерывание на телефоне и ПК.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10411,7 +10413,7 @@
       "execution_gate": {
         "status": "ready",
         "ref": "agent-work/handoffs/20261215-HX-BL-096-camp-answers-designer.json",
-        "condition": "Ответы получены. Переработка концепции по CAMP-Q02 и CAMP-Q05."
+        "condition": "Уточнение владельца R4 заменяет ручной учёт питания. Переработать концепцию."
       },
       "next_handoff_ref": "agent-work/handoffs/20261215-HX-BL-096-camp-answers-designer.json",
       "product_cycle": {
@@ -10431,7 +10433,8 @@
           "agent-work/interviews/HX-BL-096/CAMP/round-001.json",
           "agent-work/interviews/HX-BL-096/CAMP/decisions.json",
           "agent-work/specs/HX-BL-096-CAMP-R3.md",
-          "agent-work/handoffs/20261215-HX-BL-096-camp-answers-designer.json"
+          "agent-work/handoffs/20261215-HX-BL-096-camp-answers-designer.json",
+          "agent-work/specs/HX-BL-096-097-auto-rest-R4.md"
         ],
         "prior_material_only": true,
         "last_stage": "alignment"
@@ -10446,7 +10449,8 @@
       "ui_preview_status": "revision_required",
       "ui_preview_pending": true,
       "current_interview_ref": "agent-work/interviews/HX-BL-096/CAMP/round-001.json",
-      "interview_ref": "agent-work/interviews/HX-BL-096/CAMP/round-001.json"
+      "interview_ref": "agent-work/interviews/HX-BL-096/CAMP/round-001.json",
+      "owner_update_ref": "agent-work/specs/HX-BL-096-097-auto-rest-R4.md"
     },
     {
       "task_id": "HX-BL-097",
@@ -10472,15 +10476,17 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-15T09:26:37Z",
       "requirements": [
-        "Условия укрытия, восстановление и последствия миазмы на действующих листах и состоянии вылазки."
+        "Условия укрытия, восстановление и последствия миазмы на действующих листах и состоянии вылазки.",
+        "Рассчитать и применить последствия Crows внутри единой процедуры R4, включая встречи, голод, восстановление и Миазму. Без второго подтверждения."
       ],
       "acceptance_outline": [
-        "Сравнить отдых в разных условиях и проверить эффект на следующий день."
+        "Сравнить отдых в разных условиях и проверить эффект на следующий день.",
+        "Запуск любой ролью и одно подтверждение мастера. Ноль обязательных отметок игроков. Сверить прогноз и фактические изменения по agent-work/specs/HX-BL-096-097-auto-rest-R4.md"
       ],
       "next_role": "business_analyst",
-      "next_step": "Проверь, как отдых и миазма меняют состояние героя. Исключи повторный ввод последствий.",
+      "next_step": "Рассчитать и применить последствия Crows внутри единой процедуры R4, включая встречи, голод, восстановление и Миазму. Без второго подтверждения.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10554,10 +10560,12 @@
         "stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
-          "agent-work/handoffs/20261215-HX-BL-097-reanalysis.json"
+          "agent-work/handoffs/20261215-HX-BL-097-reanalysis.json",
+          "agent-work/specs/HX-BL-096-097-auto-rest-R4.md"
         ],
         "prior_material_only": true
-      }
+      },
+      "owner_update_ref": "agent-work/specs/HX-BL-096-097-auto-rest-R4.md"
     },
     {
       "task_id": "HX-BL-098",
