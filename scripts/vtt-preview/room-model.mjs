@@ -1189,9 +1189,9 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     updated.calendar=after;
     if(room.timedEffects)updated.timedEffects=syncVttEffects(room.timedEffects,after);
   }
-  const {master:steps} = describeMovement(room, updated, false);
+  const {master:steps,guest:guestSteps} = describeMovement(room, updated, true);
   const routeLineageId = room.routeLineageId ?? crypto.randomUUID();
-  const accepted = {...updated, routeLineageId, routeJournal:appendConfirmedRoute(room.routeJournal, routeLineageId, state.revision, steps)};
+  const accepted = {...updated, routeLineageId, routeJournal:appendConfirmedRoute(room.routeJournal, routeLineageId, state.revision, steps, guestSteps)};
   const startedAt = Date.now();
   const priorTravel = activeTravel(room);
   const priorMemory = room.travelMemory;

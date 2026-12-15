@@ -4,6 +4,7 @@ import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
+import {clickVttNeighbor} from './vtt-movement.mjs';
 
 const server = await preview({
   ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
@@ -85,7 +86,10 @@ try {
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   for(const page of [master,other]){
     assert.doesNotMatch(await page.locator('.vtt-chat').innerText(),/secret-note|2d6\+37/);
-    assert.equal(await page.locator('[data-game-history]:visible').count(),0);
+    await page.locator('[data-game-history]').click();
+    await page.locator('.vtt-chat ol').getByText(/^(История пуста|No history yet)$/).waitFor();
+    assert.equal(await page.locator('.vtt-chat select').filter({has:page.locator('option[value=private]:enabled')}).count(),0);
+    await page.locator('[data-game-history]').click();
   }
   await history.click();
   assert.equal(await chat.locator('li').count(),150);
@@ -96,6 +100,28 @@ try {
   await capture('narrow');
   assert.equal(await chat.evaluate(el=>el.scrollWidth <= el.clientWidth),true);
   console.log('Private history restored, draft retained, text excluded, other guest and GM isolated.');
+  await history.click();
+  await tab(master,'hexcrawl');
+  await clickVttNeighbor(master,2);
+  await master.locator('[data-vtt-confirm]').click();
+  await tab(master,'chat');
+  const movement = /\(0, 1\) → \(0, 0\)/;
+  for (const page of [master,guest,other]) {
+    const box = page.locator('.vtt-chat');
+    await box.locator('[data-game-history]').click();
+    const kind = box.getByLabel(/^(Тип событий|Event type)$/);
+    if (await kind.isVisible()) await kind.selectOption('movement');
+    await box.locator('li').filter({hasText:movement}).waitFor();
+    assert.equal(await box.locator('li').filter({hasText:movement}).count(),1);
+    if(process.env.HISTORY_EVIDENCE && page === master){
+      await page.screenshot({path:process.env.HISTORY_EVIDENCE+'/movement-desktop.jpg',quality:84});
+    }
+  }
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  await capture('movement-mobile');
+  await history.click();
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  console.log('Shared movement history works from the same chat archive on all three devices.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.httpServer.close(resolve));

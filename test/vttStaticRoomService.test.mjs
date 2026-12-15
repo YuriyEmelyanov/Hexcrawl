@@ -247,11 +247,16 @@ test('a private route backup restores the same archived steps and starts new tur
   const recoveredJournal = await (await recovered('/state?view=route-archive&expedition=' + old.routeJournal.active.id,
     {key:recoveredKey})).json();
   assert.deepEqual(recoveredJournal.turns, old.routeJournal.active.turns);
+  const movement = async (target, options) => (await (await target('/state?view=movement-history',options)).json()).rows;
+  assert.deepEqual(await movement(recovered,{key:recoveredKey}),await movement(request,{key}));
+  assert.equal((await movement(recovered,{invite:active.playerPath})).length,1);
   const send = body => recovered('/state', {method:'POST', key:recoveredKey, body});
   await send({kind:'propose', direction:2});
   const moved = await (await send({kind:'confirm', revision:1})).json();
   assert.equal(moved.view.lastRouteTurn.order, 2);
   assert.notEqual(moved.view.lastRouteTurn.id, old.routeJournal.active.turns[0].id);
+  assert.deepEqual((await movement(recovered,{key:recoveredKey})).map(row => row.id),
+    [moved.view.lastRouteTurn.id,old.routeJournal.active.turns[0].id]);
   const {routeHistory: __, ...recovery} = original.recovery;
   const legacy = {...original, recovery};
   const legacyReply = await service(memoryRoomStore())('/open?recover=1', {method:'POST', key, body:{
@@ -302,6 +307,12 @@ test('a guest replay and a fresh chat omit a hex hidden before confirming the ro
   assert.deepEqual(guestChat.events[0].steps, []);
   const masterChat = await (await request('/state?view=chat', master)).json();
   assert.deepEqual(masterChat.events[0].steps[0].to, {q:0,r:0});
+  const readHistory = async identity => (await (await request('/state?view=movement-history',identity)).json()).rows;
+  assert.deepEqual(await readHistory(guest),[]);
+  assert.equal((await readHistory(master))[0].id, masterChat.events[0].eventId);
+  // Disclosing the hex later cannot backfill a step that was hidden at confirmation.
+  await post({kind:'set-object-visibility', revision:3, visibility:'show', targets:['hex:0,0']});
+  assert.deepEqual(await readHistory(guest),[]);
 });
 
 test('local VTT imports a valid legacy master backup and keeps the existing room on failure', async () => {

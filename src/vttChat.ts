@@ -314,6 +314,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let archive:ReturnType<typeof privateHistory> | undefined;
   let oldest:PrivateRollEntry | undefined;
   let reading = false;
+  let historyVersion: number | undefined;
+  let movementCursor: string | null = null;
+  let readGeneration = 0;
+  let hasPrivateRolls = false;
   const historyButton = document.createElement('button');
   historyButton.type = 'button';
   historyButton.dataset.gameHistory = '';
@@ -323,7 +327,13 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   earlier.dataset.earlier = '';
   earlier.textContent = label('Раньше','Earlier');
   earlier.hidden = true;
-  if (!master) log.before(historyButton,earlier);
+  const historyKind = document.createElement('select');
+  historyKind.setAttribute('aria-label', label('Тип событий', 'Event type'));
+  historyKind.hidden = true;
+  historyKind.add(new Option(label('Перемещения', 'Movement'), 'movement'));
+  const privateOption = new Option(label('Личные броски', 'Private rolls'), 'private');
+  historyKind.add(privateOption);
+  log.before(historyButton,historyKind,earlier);
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
@@ -336,51 +346,94 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     log.style.maxHeight = 'min(28vh, 12rem, ' + height + 'px)';
     if (!reading) log.scrollTop = log.scrollHeight;
   });
-  if (!master && sidebar) {
+  if (sidebar) {
     for (const element of [sidebar, panel, message, status, historyButton]) fit.observe(element);
   }
-  const historyLabel = label('Личные броски','Private rolls');
+  const historyLabel = label('История','History');
   historyButton.textContent = historyLabel;
   function failedArchive() {
     storageFailed = true;
     statusUpdate();
   }
-  async function showPage() {
-    if (!archive || earlier.disabled) return;
+  function updateHistoryControls() {
+    historyButton.hidden = !hasPrivateRolls && historyVersion === undefined;
+    historyKind.options[0].disabled = historyVersion === undefined;
+    privateOption.disabled = !hasPrivateRolls;
+    historyKind.hidden = !reading || !hasPrivateRolls || historyVersion === undefined;
+  }
+  function showRows(rows: HTMLLIElement[], more: boolean, previousHeight: number) {
+    if (!rows.length && !log.children.length) {
+      const empty = document.createElement('li');
+      empty.textContent = label('История пуста','No history yet');
+      log.append(empty);
+    } else log.prepend(...rows);
+    log.scrollTop = log.scrollHeight - previousHeight;
+    if (!more && document.activeElement === earlier) historyButton.focus();
+    earlier.hidden = !more;
+  }
+  async function showPage(reset = false) {
+    const generation = reset ? ++readGeneration : readGeneration;
+    const kind = historyKind.value;
+    if (reset) {
+      oldest = undefined;
+      movementCursor = null;
+      log.replaceChildren();
+    }
     earlier.disabled = historyButton.disabled = true;
     try {
-      const {rows,more} = await archive.page(oldest);
-      if (!active) return;
-      const previousHeight = oldest ? log.scrollHeight - log.scrollTop : 0;
-      if (!oldest) log.replaceChildren();
-      oldest = rows[0];
-      log.prepend(...rows.map(entry=>{
-        const row = document.createElement('li');
-        row.textContent = entry.rolls.map(rollText).join(' · ');
-        return row;
-      }));
-      log.scrollTop = log.scrollHeight - previousHeight;
-      if (!more && document.activeElement === earlier) historyButton.focus();
-      earlier.hidden = !more;
+      const previousHeight = !reset ? log.scrollHeight - log.scrollTop : 0;
+      if (kind === 'private' && archive) {
+        const {rows,more} = await archive.page(oldest);
+        if (!active || generation !== readGeneration) return;
+        oldest = rows[0] ?? oldest;
+        showRows(rows.map(entry=>{
+          const row = document.createElement('li');
+          row.textContent = entry.rolls.map(rollText).join(' · ');
+          return row;
+        }),more,previousHeight);
+      } else {
+        const target = new URL('/state?view=movement-history',origin);
+        if (movementCursor) target.searchParams.set('after',movementCursor);
+        const response = await request(target);
+        if (!response.ok) throw Error();
+        const page = await response.json() as {rows:{id:string; at:number|null; steps:Step[]}[]; before:string|null};
+        if (!active || generation !== readGeneration) return;
+        movementCursor = page.before;
+        showRows(page.rows.reverse().map(event=>{
+          const row = document.createElement('li');
+          row.textContent = event.steps.map(stepText).join(' / ');
+          return row;
+        }),Boolean(movementCursor),previousHeight);
+      }
     } catch {
+      if (generation !== readGeneration) return;
       closeHistory();
-      failedArchive();
-    } finally { earlier.disabled = historyButton.disabled = false; }
+      if (kind === 'private') failedArchive();
+      else {notice = label('История недоступна','History unavailable');statusUpdate();}
+    } finally {
+      if (generation === readGeneration) earlier.disabled = historyButton.disabled = false;
+    }
   }
   function closeHistory() {
+    readGeneration++;
     reading = false;
     oldest = undefined;
     earlier.hidden = true;
+    earlier.disabled = historyButton.disabled = false;
+    updateHistoryControls();
     historyButton.textContent = historyLabel;
     render();
   }
   historyButton.onclick = ()=>{
     if (reading) return closeHistory();
     reading = true;
+    historyKind.value = hasPrivateRolls ? 'private' : 'movement';
     historyButton.textContent = label('В чат','Back to chat');
-    void showPage();
+    updateHistoryControls();
+    void showPage(true);
   };
   earlier.onclick = ()=>void showPage();
+  historyKind.onchange = ()=>void showPage(true);
   function render() {
     if (reading) return;
     const confirmedIds = new Set(cache.events.flatMap(event => !event.localId && event.eventId ? [event.eventId] : []));
@@ -431,9 +484,14 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }
       if (!response.ok) throw Error();
       const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile;
-        proposalAuthor?:ChatProfile; guestChatClock?:number};
+        proposalAuthor?:ChatProfile; guestChatClock?:number; movementHistoryRevision?:number};
       if (!active) return;
       connected = true;
+      if (Number.isSafeInteger(next.movementHistoryRevision) && next.movementHistoryRevision !== historyVersion) {
+        historyVersion = next.movementHistoryRevision;
+        updateHistoryControls();
+        if (reading && historyKind.value === 'movement') void showPage(true);
+      }
       const masterClock = next.guestChatClock;
       canReplay = !master && Number.isSafeInteger(masterClock);
       canQueue ||= canReplay;
@@ -587,7 +645,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const rolls = payload.rolls ?? (payload.formula && payload.groups && payload.total !== undefined
       ? [{formula:payload.formula, groups:payload.groups, total:payload.total}] : []);
     if (archive && rolls.length) {
-      void archive.append(localId,at,rolls).then(()=>{ historyButton.hidden = false; },failedArchive);
+      void archive.append(localId,at,rolls).then(()=>{ hasPrivateRolls = true; updateHistoryControls(); },failedArchive);
     }
     cache.events.push({...payload, visibility:'self', role:master ? 'master' : 'player',
       author:signedProfile, at, sequence:0, localId});
@@ -676,7 +734,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       archive = privateHistory(key + ':' + client);
       const local = archive;
       void local.recover().then(()=>local.page()).then(({rows})=>{
-        if (rows.length) historyButton.hidden = false;
+        if (rows.length) {hasPrivateRolls = true; updateHistoryControls();}
       },failedArchive);
     }
     try {

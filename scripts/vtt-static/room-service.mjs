@@ -7,7 +7,7 @@ import {
 } from '../vtt-preview/room-model.mjs';
 import {assignedHeroView, findHeroPlayer} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
-import {routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
+import {movementHistoryPage, routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
 import {chatRetentionMs, createChatRelay, isChatClient} from './chat-relay.mjs';
 import {nextPlaybackRevision} from '../vtt-preview/room.mjs';
 import {applyReferenceAction, emptyReferenceLibrary, isReferenceAction, markReferencePublicationDelivered, referencePublicationText,
@@ -288,7 +288,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         });
       }
       if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
-      return answer(200, {...result, profile, proposalAuthor, ...(role === 'player' && {guestChatClock:chat.now()})});
+      return answer(200, {...result, profile, proposalAuthor, movementHistoryRevision:room.state.revision,
+        ...(role === 'player' && {guestChatClock:chat.now()})});
     }
 
     let action;
@@ -471,6 +472,18 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const mode = url.searchParams.get('view');
     if (mode === 'chat') return roomChat(request, url, lookup, key, playerPath);
     if (mode === 'reference') return referenceState(request, key);
+    if (mode === 'movement-history') {
+      if (request.method !== 'GET') return missing();
+      const before = url.searchParams.get('after');
+      if (before !== null && !isChatClient(before)) return answer(400, {error:'Invalid history cursor'});
+      const room = await stored(await lookup());
+      if (!room) return missing(!key && await isInviteRevoked(playerPath));
+      const canSee = key ? undefined : ({q,r}) => {
+        const hex = `${q},${r}`;
+        return room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
+      };
+      return answer(200, movementHistoryPage(room.routeJournal, before, canSee));
+    }
     if (mode === 'route-archive') {
       if (!key || request.method !== 'GET') return missing();
       const offset = Number(url.searchParams.get('offset') ?? 0);

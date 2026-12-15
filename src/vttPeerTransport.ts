@@ -239,7 +239,8 @@ class Packets {
 
 function guestRequest(invite: string, value: Partial<RequestPacket> | null, signal: AbortSignal): Request | null {
   if (!value || (value.method !== 'GET' && value.method !== 'POST') ||
-    (value.view !== '' && value.view !== 'player' && value.view !== 'heroes' && value.view !== 'chat') ||
+    (value.view !== '' && value.view !== 'player' && value.view !== 'heroes' && value.view !== 'chat' && value.view !== 'movement-history') ||
+    (value.view === 'movement-history' && value.method !== 'GET') ||
     (value.method === 'POST' && (typeof value.body !== 'string' || encoder.encode(value.body).length > requestSize))) return null;
   const url = new URL('/state', window.location.origin);
   if (value.view) url.searchParams.set('view', value.view);
@@ -250,8 +251,10 @@ function guestRequest(invite: string, value: Partial<RequestPacket> | null, sign
     typeof value.heroAccess === 'string' && publicKeyPattern.test(value.heroAccess)) {
     headers.set('x-vtt-hero-access', value.heroAccess);
   }
-  if (value.view === 'chat') {
+  if (value.view === 'chat' || value.view === 'movement-history') {
     if (typeof value.chatAfter === 'string' && value.chatAfter.length <= 128) url.searchParams.set('after', value.chatAfter);
+  }
+  if (value.view === 'chat') {
     if (typeof value.chatClient === 'string' && /^[\da-f-]{36}$/i.test(value.chatClient)) {
       headers.set('x-vtt-chat-client', value.chatClient);
     }
