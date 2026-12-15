@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4310,
+  "revision": 4311,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-217",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261215T011812Z-interviewer-HX-BL-217",
-      "claim_ref": "agent-work/claims/20261215T011812Z-interviewer-HX-BL-217.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T00:44:45.591179Z",
-      "acquired_at": "2026-12-15T01:18:12Z",
-      "heartbeat_at": "2026-12-15T01:18:12Z",
-      "start_remaining_ms": 1593591,
-      "generation": 4310,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261215T011551Z-product_designer-HX-BL-217-product_designer.json"
     }
   ],
   "history": [
@@ -11499,6 +11480,44 @@
       "release_authorized": false,
       "stage_outcome": "completed",
       "released_at": "2026-12-15T01:17:37Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-217",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261215T011812Z-interviewer-HX-BL-217",
+      "claim_ref": "agent-work/claims/20261215T011812Z-interviewer-HX-BL-217.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T00:44:45.591179Z",
+      "acquired_at": "2026-12-15T01:18:12Z",
+      "heartbeat_at": "2026-12-15T01:18:12Z",
+      "start_remaining_ms": 1593591,
+      "generation": 4310,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261215T011551Z-product_designer-HX-BL-217-product_designer.json",
+      "completed_at": "2026-12-15T01:18:19Z",
+      "next_stage": "alignment",
+      "next_role": "interviewer",
+      "next_step": "После выбора REGION-TRANSFER-Q01 и разрешения реализации актуализировать F1.1 и передать согласованный объём программисту.",
+      "summary": "Сверены перенос связей, отсутствие переноса прав и защита целевой карты. Неопределённым остался смысл сохранения адреса при занятой области: сохранить абсолютные координаты либо разрешить перенос по якорю.",
+      "condition_to_continue": "Выбор владельца по REGION-TRANSFER-Q01 и разрешение на реализацию конкретного варианта.",
+      "result_ref": "agent-work/results/20261215T011812Z-interviewer-HX-BL-217.json",
+      "handoff_ref": "agent-work/handoffs/20261215T011812Z-interviewer-HX-BL-217-interviewer.json",
+      "evidence_refs": [
+        "agent-work/interviews/HX-BL-217/20261215T011812Z-interviewer-HX-BL-217/round-001.json",
+        "agent-work/specs/HX-BL-217-selected-region-transfer-F1.1.md"
+      ],
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "interview_ref": "agent-work/interviews/HX-BL-217/20261215T011812Z-interviewer-HX-BL-217/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-217-selected-region-transfer-F1.1.md",
+      "stage_outcome": "waiting_owner",
+      "released_at": "2026-12-15T01:18:28Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11520,14 +11539,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T01:18:12Z",
+  "updated_at": "2026-12-15T01:18:28Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T011812Z-interviewer-HX-BL-217"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4310,
+  "generation": 4311,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
