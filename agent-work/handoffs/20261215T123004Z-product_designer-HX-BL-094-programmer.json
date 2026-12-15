@@ -1,0 +1,37 @@
+{
+  "task_id": "HX-BL-094",
+  "branch": "feature/hx-bl-094-game-history",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "4e4ad713a44a4bb485393eee657e8271deba3931",
+  "tree_sha": "254fc6a7194db2d1bc29028cafdc8fece02ff238",
+  "pr": 559,
+  "check_id": 49535690417,
+  "next_role": "programmer",
+  "next_step": "Доработать фильтр места и пустое/загружаемое состояние в текущей концепции. Вывести только разрешённые локализованные имена для подсказок, поддержать поиск имени на языке гостя и дать ясный путь сброса или поиска по дате. В повторной точной проверке на RU/EN и 320 px открытое имя должно находиться в релевантных событиях, скрытое не всплывать в подсказках и результатах. Во время загрузки должны быть понятны состояние и способ вернуться в чат, черновик остаётся доступен.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/product-review.json",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/first-attempt.md",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/mobile-loaded.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/follow-up.md",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/mobile-landscape.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/baseline.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/desktop.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/mobile.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/name-public-en.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/name-revoked.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/participant-route.jpg"
+  ],
+  "stage": "implementation",
+  "from_role": "product_designer",
+  "to_role": "programmer",
+  "result_ref": "agent-work/results/20261215T123004Z-product_designer-HX-BL-094.json",
+  "input_ref": "agent-work/handoffs/20261215T122350Z-reviewer-HX-BL-094-product_designer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
+  "implementation_authorized": true,
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215T123004Z-product_designer-HX-BL-094-programmer.json",
+    "condition": "Доработка поиска по действующей F1.0; после нового head повторить Check и обе независимые приёмки. Стенд только после обеих приёмок точного кандидата."
+  }
+}
