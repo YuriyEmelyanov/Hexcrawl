@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "completed",
   "launch_started_at": "2026-12-15T09:01:37.189015Z",
   "automation_run_id": "386810b9-0288-8320-86f4-cc288ad590e8",
   "dispatch_blob_sha": "91160d8498dfbaa2e458d12f64ae0b192eb87a1f",
@@ -81,18 +81,197 @@
     }
   ],
   "queue": {
+    "evaluated_at": "2026-12-15T09:38:59Z",
+    "priority_epic": "HX-BL-080",
     "ready_routes": [
       {
-        "task_id": "HX-BL-094",
-        "role": "programmer"
-      },
-      {
-        "task_id": "HX-BL-088",
-        "role": "reviewer"
+        "task_id": "HX-BL-096",
+        "role": "programmer",
+        "stage": "implementation",
+        "decision_ref": "agent-work/handoffs/20261215T093703Z-interviewer-HX-BL-096-programmer.json"
       }
     ],
-    "selected": "HX-BL-094"
+    "selected": {
+      "task_id": "HX-BL-096",
+      "role": "programmer",
+      "stage": "implementation",
+      "decision_ref": "agent-work/handoffs/20261215T093703Z-interviewer-HX-BL-096-programmer.json"
+    },
+    "skipped": [
+      {
+        "task_id": "HX-BL-088",
+        "reason": "waiting_ci",
+        "blocked_by": [],
+        "condition": "Зелёный Check нового SHA и актуальной базы, затем две независимые приёмки одного дерева. Приёмки прежней версии к этой сборке не относятся.",
+        "pr": 555,
+        "check_id": 49507549845
+      },
+      {
+        "task_id": "HX-BL-092",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-094",
+        "reason": "waiting_ci",
+        "blocked_by": [],
+        "condition": "Успешный Check точной ветки и базы, обе обязательные независимые приёмки на одном SHA.",
+        "pr": 559,
+        "check_id": 49508382195
+      },
+      {
+        "task_id": "HX-BL-095",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-097",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-098",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-099",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-100",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-101",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-102",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-103",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-102"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-104",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      }
+    ],
+    "closed_epic_tasks": [
+      "HX-BL-079",
+      "HX-BL-085",
+      "HX-BL-086",
+      "HX-BL-087",
+      "HX-BL-089",
+      "HX-BL-090",
+      "HX-BL-091",
+      "HX-BL-093"
+    ],
+    "remaining_ms": 1358189,
+    "threshold_ms": 1800000,
+    "reserve_taken": false
   },
   "active_checkpoint": null,
-  "updated_at": "2026-12-15T09:38:28Z"
+  "updated_at": "2026-12-15T09:39:22Z",
+  "completed_at": "2026-12-15T09:39:22Z",
+  "stop_reason": "queued_insufficient_time",
+  "owner_questions": [],
+  "core_claims_released": true,
+  "programmer_slot": null,
+  "old_handoff_circular_wait": {
+    "status": "resolved_where_eligible",
+    "pr_numbers": [
+      555,
+      559
+    ],
+    "action": "Reused authorized existing drafts and triggered new exact CI after observed code fixes. Existing incomplete implementations or analysis without a fresh handoff remain outside this action."
+  },
+  "checks": [
+    {
+      "pr": 555,
+      "head_sha": "da9d76ef2d6ad00f17edda4c97c3a4de67a24b1c",
+      "id": 49507549845,
+      "status": "in_progress"
+    },
+    {
+      "pr": 559,
+      "head_sha": "2baca6a2032820020e2f8cf910f6f13d3ba4e2a1",
+      "id": 49508382195,
+      "status": "in_progress"
+    }
+  ],
+  "results_summary": [
+    "#559: private backup no longer exports transient chat profile data. Independent technical review on the prior head found missing route disclosure. Source fixed, browser before/after checked, CI running on final head.",
+    "#555: earlier exact head passed technical review but failed blind product review on duplicate inventory across wounded slots. Fixed single-slot and speed explanation, latest Check running.",
+    "HX-BL-096: compared three mock paths on released v79, selected one Rest command in party widget. Interview alignment and owner-scoped F1.0 handed to programmer."
+  ],
+  "obstacles": [
+    "#555 and #559 require successful Check and both independent acceptances for their current versions.",
+    "The selected programmer step for HX-BL-096 had 22m38s remaining; strictly more than 30m required."
+  ],
+  "next_step": "Run the owner-priority queue again. Start HX-BL-096 implementation if still highest-ready and within programmer threshold. For #555/#559 after Check, require technical and product independent review on one exact build. No new stand or public release.",
+  "private_stand": {
+    "pr": 556,
+    "version": 79,
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+    "deployment_status": "succeeded",
+    "owner_acceptance_pending": false
+  },
+  "stand_owner_acceptance_pending": false,
+  "automation_enabled": true
 }
