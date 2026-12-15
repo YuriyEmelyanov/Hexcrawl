@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T11:29:13Z",
+  "updated_at": "2026-12-15T11:35:26Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T11:11:44Z",
+      "updated_at": "2026-12-15T11:35:26Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "reviewer",
-      "next_step": "Независимо проверить открытый HERO-08 на входящих правках гостя, слоты и счётчики, узкий экран, права и восстановление, затем передать на продуктовую приёмку.",
+      "next_role": "product_designer",
+      "next_step": "Дать независимому рецензенту только исходное состояние, игровую задачу HERO-08 и сборку. Сохранить первое прохождение, затем проверить F2.0 и заполнить девять пунктов продуктовой приёмки.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261215T110933Z-programmer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261215T110933Z-programmer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261215T112949Z-reviewer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261215T112949Z-reviewer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9052,13 +9052,13 @@
         "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
         "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg"
       ],
-      "execution_state": "technical_review",
+      "execution_state": "product_review",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261215T110933Z-programmer-HX-BL-088-reviewer.json",
-        "condition": "Успешный Check точного нового head. Независимая техническая проверка переключателей инвентаря и фокуса, затем независимая продуктовая приёмка той же версии."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215T112949Z-reviewer-HX-BL-088-product_designer.json",
+        "condition": "Точная сборка 861c852 технически принята после Check. Нужна слепая независимая продуктовая приёмка этого же head/base/tree по F2.0."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T110933Z-programmer-HX-BL-088-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T112949Z-reviewer-HX-BL-088-product_designer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9143,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "technical_review",
+        "stage": "product_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9235,10 +9235,16 @@
           "agent-work/results/20261215T110559Z-reviewer-HX-BL-088.json",
           "agent-work/evidence/HX-BL-088/20261215T110933Z-programmer-HX-BL-088/self-check.md",
           "agent-work/evidence/HX-BL-088/20261215T110933Z-programmer-HX-BL-088/wearable-focus-after-remote-save.jpg",
-          "agent-work/results/20261215T110933Z-programmer-HX-BL-088.json"
+          "agent-work/results/20261215T110933Z-programmer-HX-BL-088.json",
+          "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/review.md",
+          "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/identity.txt",
+          "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/draft.log",
+          "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/gm-wearable-after-guest-save.jpg",
+          "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/long-item-320.jpg",
+          "agent-work/results/20261215T112949Z-reviewer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "861c85214cf661ef24388f0fe46d0cd7e0c9edc5",
       "ui_preview_status": "proposal_presented",
@@ -9253,15 +9259,19 @@
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49526474326",
       "check_run_id": 49526474326,
       "evidence_refs": [
-        "agent-work/evidence/HX-BL-088/20261215T110933Z-programmer-HX-BL-088/self-check.md",
-        "agent-work/evidence/HX-BL-088/20261215T110933Z-programmer-HX-BL-088/wearable-focus-after-remote-save.jpg",
-        "agent-work/evidence/HX-BL-088/20261215T110559Z-reviewer-HX-BL-088/gm-wearable-after-guest-save.jpg"
+        "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/review.md",
+        "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/identity.txt",
+        "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/draft.log",
+        "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/gm-wearable-after-guest-save.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/long-item-320.jpg"
       ],
       "score_assessment": {
         "status": "pending_independent_recheck",
         "head_sha": "861c85214cf661ef24388f0fe46d0cd7e0c9edc5",
         "awarded_delta": 0
-      }
+      },
+      "check_id": 49526474326,
+      "technical_review_ref": "agent-work/evidence/HX-BL-088/20261215T112949Z-reviewer-HX-BL-088/review.md"
     },
     {
       "task_id": "HX-BL-089",
