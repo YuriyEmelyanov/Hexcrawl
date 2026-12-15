@@ -7,12 +7,12 @@
   "branch": "feature/hx-bl-094-game-history",
   "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49481671700",
   "check_run_id": 49481671700,
-  "check_status": "queued",
+  "check_status": "success",
   "feature_complete": false,
   "checkpoint": true,
   "release_authorized": false,
   "next_role": "programmer",
-  "next_step": "После Check cf15154 закончить единый порядок выдачи, фильтры по игровым датам, участникам и местам и показ исторических названий с текущими правами. Проверить перенос этих полей и точный новый пакет. При падении CI сначала отработать конкретный сбой.",
+  "next_step": "Довести F1.0 в #559: общий порядок истории, фильтры по игровым датам, участникам и местам и исторические названия с текущими правами. Проверить перенос этих полей, затем открыть независимую техническую приёмку успешной точной сборки.",
   "evidence_refs": [
     "agent-work/evidence/HX-BL-094/20261215T063326Z-programmer-HX-BL-094/self-check.md",
     "agent-work/evidence/HX-BL-094/20261215T063326Z-programmer-HX-BL-094/current.jpg",
@@ -26,9 +26,11 @@
   "result_ref": "agent-work/results/20261215T063326Z-programmer-HX-BL-094.json",
   "input_ref": "agent-work/handoffs/20261214T215835Z-programmer-HX-BL-094-programmer.json",
   "execution_gate": {
-    "status": "waiting_ci",
+    "status": "ready",
     "ref": "agent-work/handoffs/20261215T063326Z-programmer-HX-BL-094-programmer.json",
-    "condition": "Check 49481671700 завершился. При успехе продолжить оставшиеся критерии F1.0; при сбое изучить конкретный лог. Независимую приёмку открывать только на полной реализации."
+    "condition": "Check 49481671700 на cf15154 прошёл. Реализация оставшихся критериев F1.0 согласована."
   },
-  "completed_at": "2026-12-15T06:44:35Z"
+  "completed_at": "2026-12-15T06:44:35Z",
+  "updated_at": "2026-12-15T06:59:44Z",
+  "check_conclusion": "success"
 }
