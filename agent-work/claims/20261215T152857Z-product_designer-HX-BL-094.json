@@ -15,9 +15,72 @@
   "acquired_at": "2026-12-15T15:28:57.340656593Z",
   "heartbeat_at": "2026-12-15T15:28:57.340656593Z",
   "generation": 4554,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
   "start_remaining_nanoseconds": "5496414806407",
-  "input_ref": "agent-work/handoffs/20261215T135412Z-reviewer-HX-BL-094-product_designer.json"
+  "input_ref": "agent-work/handoffs/20261215T135412Z-reviewer-HX-BL-094-product_designer.json",
+  "pr": 559,
+  "check_id": 49552771141,
+  "next_role": "programmer",
+  "next_step": "Доработать мобильную компоновку #559 в существующем черновике. На 320×680, 390×844, 844×390 подтвердить доступность первого результата, поиска, черновика, отправки и возврата; проверить обычную отправку и права. Повторить Check и обе независимые приёмки на новой версии.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/product-review.md",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/product-review.json",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/blind-observations.md",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/desktop-start.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/desktop-history.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/desktop-sent.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/desktop-full-history.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/desktop-typo.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/mobile-start.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/mobile-history.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/mobile-sent.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/mobile-full-history.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/follow-390-landscape.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/follow-mobile.log"
+  ],
+  "completed_at": "2026-12-15T15:38:59.006969445Z",
+  "released_at": "2026-12-15T15:38:59.006969445Z",
+  "outcome": "Независимая продуктовая приёмка #559 дала 83/100. Прошли поиск события, отправка сохранённого черновика, дата и тип, переименование и отзыв доступа для двух гостей. В режиме истории после поворота поле и отправка оказались ниже экрана; на 320 px черновик почти не читается. Возврат на реализацию.",
+  "result_ref": "agent-work/results/20261215T152857Z-product_designer-HX-BL-094.json",
+  "handoff_ref": "agent-work/handoffs/20261215T152857Z-product_designer-HX-BL-094-programmer.json",
+  "condition_to_continue": "Существующая F1.0 разрешена. Исправить читаемость черновика на 320 px и удержать поле с отправкой видимыми при открытой истории на 844×390 без поиска и прокрутки; не терять черновик, аудиторию и текущую позицию. Сохранить привязку истории к дате и проверить обозначение навигации без расширения объёма.",
+  "tests": {
+    "technical_check": "success",
+    "independent_product": "83/100 rework",
+    "validation": "rework",
+    "baseline": {
+      "time_seconds": {
+        "before_match_find": 0.091,
+        "before_match_send": 1.122,
+        "after_match_find": 0.081,
+        "after_match_send": 1.172,
+        "after_blind_find": 4.481,
+        "after_blind_frame": 18.966
+      },
+      "actions": {
+        "before_find": 2,
+        "before_send": 6,
+        "after_find": 2,
+        "after_send": 6
+      },
+      "errors": {
+        "before_reproduced_wrong_first_choice": 1,
+        "after_blind_wrong_first_choice": 1
+      },
+      "first_try_success": {
+        "before_blind": null,
+        "after_first_action": false,
+        "after_completed_without_prompt": true
+      }
+    }
+  },
+  "independent_review": {
+    "verdict": "rework",
+    "report_ref": "agent-work/evidence/HX-BL-094/20261215T152857Z-product_designer-HX-BL-094/product-review.json",
+    "head_sha": "d3821e1145ad6e33ba29487dbfbdc3d88e23130c"
+  },
+  "feature_complete": false
 }
