@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "run_id": "20261215T000015Z-dispatch",
+  "status": "in_progress",
+  "launch_started_at": "2026-12-15T00:00:15.826199Z",
+  "deadline": "2026-12-15T01:00:15.826Z",
+  "dispatch_ref": "agent-work/team/dispatch.md",
+  "dispatch_blob_sha": "175ef9da5e568d1f22eb87f68e201cdfe87415b2",
+  "product_cycle_ref": "agent-work/team/product-cycle.md",
+  "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
+  "stages": [
+    {
+      "task_id": "HX-BL-187",
+      "role": "business_analyst",
+      "run_id": "20261215T000141Z-business_analyst-HX-BL-187",
+      "result_ref": "agent-work/results/20261215T000141Z-business_analyst-HX-BL-187.json",
+      "handoff_ref": "agent-work/handoffs/20261215T000141Z-business_analyst-HX-BL-187-business_analyst.json",
+      "summary": "600 входов: Mythic и Crows 200/200 каждый. На 1 миле 166/200, 14 отказов переключения и 20 продолжения, все атомарны. Браузер подтвердил seed 2 и 54.",
+      "status": "completed",
+      "released_at": "2026-12-15T00:10:06Z",
+      "start_remaining_ms": 3514826
+    },
+    {
+      "task_id": "HX-BL-188",
+      "role": "business_analyst",
+      "run_id": "20261215T001015Z-business_analyst-HX-BL-188",
+      "result_ref": "agent-work/results/20261215T001015Z-business_analyst-HX-BL-188.json",
+      "handoff_ref": "agent-work/handoffs/20261215T001015Z-business_analyst-HX-BL-188-business_analyst.json",
+      "summary": "Две гостевые вкладки прошли 8 действий с реальным минутным интервалом. После открытия файла сохранилась квитанция расхода, следующий ход подтвердился. Подготовлен план 240 действий на четыре часа.",
+      "status": "completed",
+      "released_at": "2026-12-15T00:18:38Z",
+      "start_remaining_ms": 3000826
+    }
+  ],
+  "active_stage": [
+    "agent-work/claims/20261215T001852Z-business_analyst-HX-BL-189.json"
+  ],
+  "queue": {
+    "ready_routes": [],
+    "skipped": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "owned",
+        "condition": "20261214T222719Z-programmer-HX-BL-088"
+      },
+      {
+        "task_id": "HX-BL-092",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot_occupied",
+        "condition": "20261214T222719Z-programmer-HX-BL-088"
+      },
+      {
+        "task_id": "HX-BL-095",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-096",
+        "role": "interviewer",
+        "stage": "alignment",
+        "priority": null,
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по CAMP-Q01, CAMP-Q02, CAMP-Q03, CAMP-Q05, CAMP-Q06"
+      },
+      {
+        "task_id": "HX-BL-097",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ]
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-099",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ]
+      },
+      {
+        "task_id": "HX-BL-100",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ]
+      },
+      {
+        "task_id": "HX-BL-101",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ]
+      },
+      {
+        "task_id": "HX-BL-102",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-103",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-102"
+        ]
+      },
+      {
+        "task_id": "HX-BL-104",
+        "role": "business_analyst",
+        "stage": "analysis",
+        "priority": null,
+        "reason": "unpublished_dependencies",
+        "condition": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ]
+      },
+      {
+        "task_id": "HX-BL-159",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot_occupied",
+        "condition": "20261214T222719Z-programmer-HX-BL-088"
+      },
+      {
+        "task_id": "HX-BL-160",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot_occupied",
+        "condition": "20261214T222719Z-programmer-HX-BL-088"
+      },
+      {
+        "task_id": "HX-BL-162",
+        "role": "programmer",
+        "stage": "implementation",
+        "priority": null,
+        "reason": "programmer_slot_occupied",
+        "condition": "20261214T222719Z-programmer-HX-BL-088"
+      }
+    ],
+    "next": {
+      "task_id": "HX-BL-190",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "priority": null
+    }
+  },
+  "recorded_at": "2026-12-15T00:20:01Z"
+}
