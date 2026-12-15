@@ -15,9 +15,48 @@
   "acquired_at": "2026-12-15T16:19:28.171884848Z",
   "heartbeat_at": "2026-12-15T16:19:28.171884848Z",
   "generation": 4564,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
   "start_remaining_nanoseconds": "2465583578152",
-  "input_ref": "agent-work/handoffs/20261215T153924Z-programmer-HX-BL-094-reviewer.json"
+  "input_ref": "agent-work/handoffs/20261215T153924Z-programmer-HX-BL-094-reviewer.json",
+  "pr": 559,
+  "check_id": 49579991893,
+  "next_role": "product_designer",
+  "next_step": "Дать свежему критику точную сборку и нейтральное задание про событие прошлого похода и черновик. Проверить 320/390/844, видимость поля, правильную аудиторию, размеры карты и отсутствие лишней прокрутки. После первичного прохода раскрыть F1.0, R2 и доказательства.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/review.md",
+    "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/t559-en-844.png",
+    "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/t559-ru-320.png",
+    "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/t559-payload.log",
+    "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/t559-en.log",
+    "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/t559-ru.log",
+    "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/t559-private-history.log",
+    "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/t559-service.log"
+  ],
+  "completed_at": "2026-12-15T16:24:27.092677663Z",
+  "released_at": "2026-12-15T16:24:27.092677663Z",
+  "outcome": "Независимая техническая приёмка #559 успешна. История, фильтр, первая запись, сообщение и отправка доступны на 320×680, 390×844 и 844×390 без фокуса и прокрутки. Поиск, черновик и права проверены. Отмечены увеличение панели на активной вкладке и унаследованная русская дата на карте EN.",
+  "result_ref": "agent-work/results/20261215T161928Z-reviewer-HX-BL-094.json",
+  "handoff_ref": "agent-work/handoffs/20261215T161928Z-reviewer-HX-BL-094-product_designer.json",
+  "condition_to_continue": "Независимая продуктовая приёмка 0757be83 на той же базе и дереве одним свежим критиком со слепым проходом и повтором на телефоне. Стенд только при 85/100 и без критических дефектов.",
+  "tests": {
+    "check": "success",
+    "check_jobs": [
+      "check",
+      "browser",
+      "world-random"
+    ],
+    "browser": "PASS independent RU/EN widths 320, 390, 844, date, archive, draft, release and role",
+    "service": "31/31 PASS",
+    "private_history": "PASS 151, privacy and replay"
+  },
+  "independent_review": {
+    "verdict": "pass",
+    "agent": "tech559_0757",
+    "report_ref": "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/review.md",
+    "check_id": 49579991893
+  },
+  "feature_complete": false
 }
