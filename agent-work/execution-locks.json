@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4496,
+  "revision": 4497,
   "state": "active",
   "owners": [
     {
@@ -19,27 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-096",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261215T102012Z-interviewer-HX-BL-096",
-      "claim_ref": "agent-work/claims/20261215T102012Z-interviewer-HX-BL-096.json",
-      "branch": "feature/hx-bl-096-camp-rest",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T09:57:27.740259Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "127f03e1-74e4-8330-b101-475be9014571",
-      "acquired_at": "2026-12-15T10:20:12Z",
-      "heartbeat_at": "2026-12-15T10:20:12Z",
-      "generation": 4496,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "start_remaining_ms": 2235740,
-      "input_ref": "agent-work/handoffs/20261215T101605Z-product_designer-HX-BL-096-interviewer.json"
     }
   ],
   "history": [
@@ -15206,6 +15185,47 @@
         "human": false
       },
       "feature_complete": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-096",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261215T102012Z-interviewer-HX-BL-096",
+      "claim_ref": "agent-work/claims/20261215T102012Z-interviewer-HX-BL-096.json",
+      "branch": "feature/hx-bl-096-camp-rest",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T09:57:27.740259Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "127f03e1-74e4-8330-b101-475be9014571",
+      "acquired_at": "2026-12-15T10:20:12Z",
+      "heartbeat_at": "2026-12-15T10:20:12Z",
+      "generation": 4496,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "start_remaining_ms": 2235740,
+      "input_ref": "agent-work/handoffs/20261215T101605Z-product_designer-HX-BL-096-interviewer.json",
+      "next_role": "programmer",
+      "next_step": "Реализовать первый реальный сквозной отдых по CAMP-F1.1 на текущей main, затем полный контракт прав, фазовых бросков и восстановления. Проверить обычную ночь, отключение, прерывание, повтор и согласованные интеграции. Сохранить самокритику и открыть только один draft при готовности к Check.",
+      "release_authorized": false,
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-096-CAMP-F1.1.md",
+        "agent-work/specs/HX-BL-096-camp-checks-concept-R4.md",
+        "agent-work/evidence/HX-BL-096/20261215T102012Z-interviewer-HX-BL-096/alignment.json",
+        "agent-work/interviews/HX-BL-096/CAMP/decisions.json"
+      ],
+      "completed_at": "2026-12-15T10:20:57Z",
+      "released_at": "2026-12-15T10:20:57Z",
+      "outcome": "camp_F11_rolls_chat_alignment_ready",
+      "result_ref": "agent-work/results/20261215T102012Z-interviewer-HX-BL-096.json",
+      "handoff_ref": "agent-work/handoffs/20261215T102012Z-interviewer-HX-BL-096-programmer.json",
+      "condition_to_continue": "Новая чистовая передача F1.1. У владельца нет открытых вопросов. Свободный слот и более 30 минут. Окончательный Check и обе независимые приёмки точной сборки.",
+      "tests": {
+        "alignment": "existing owner decisions R4 and CAMP, prior requirements retained, A06/A07 added",
+        "new_owner_questions": 0
+      },
+      "feature_complete": false
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -15227,11 +15247,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T10:20:12Z",
+  "updated_at": "2026-12-15T10:20:57Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261215T102012Z-interviewer-HX-BL-096"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4456,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
