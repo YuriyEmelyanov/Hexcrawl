@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:34:20Z",
+  "updated_at": "2026-12-15T02:38:01Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20555,7 +20555,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:38:01Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -20594,7 +20594,7 @@
         "D01.1/2b · Проверить равнину, снежные горы, полупустыню, болотный лес, лесистый холм у воды. Ожидаемые сочетания из CROWS-04"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию с входами, ожидаемыми исходами, зависимостями реализации и разбором открытых решений. Сохранить карту при смене Classic и Crows. Разделить климат и местность, сохранить мост и дорогу на реке, отделить знания игрока от данных мастера.",
+      "next_step": "После доступности полного этапа HX-BL-092 повторить два сравнимых хода с готовым отрядом, по мосту и без моста. В игровом контексте отдельно проверить автоматическое распознавание берега, не менять подтверждённый переход между профилями.",
       "model_2": {
         "gain": 0.214285714286,
         "criteria": {
@@ -20617,7 +20617,28 @@
         "common": "Климат, мосты, сведения, сохранение",
         "profile": "Адаптации географии",
         "verify": "Смена режима не удаляет объекты."
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T023443Z-business_analyst-HX-BL-231-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T023443Z-business_analyst-HX-BL-231.json",
+      "execution_gate": {
+        "status": "waiting_dependency",
+        "ref": "agent-work/handoffs/20261215T023443Z-business_analyst-HX-BL-231-business_analyst.json",
+        "condition": "Готов согласованный проход Crows HX-BL-092 на двух соседних клетках с назначенным героем и подтверждённым расчётом. На текущей сборке мост остаётся в файле; неполученный ход пустого отряда не засчитывать."
+      },
+      "product_cycle": {
+        "category": "product",
+        "version": 1,
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-231-crows-world-environment-and-crossing-F1.0.md",
+          "agent-work/evidence/HX-BL-231/20261215T023443Z-business_analyst-HX-BL-231/baseline.json",
+          "agent-work/evidence/HX-BL-231/20261215T023443Z-business_analyst-HX-BL-231/crows-world-preflight.mjs",
+          "agent-work/results/20261215T023443Z-business_analyst-HX-BL-231.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-231-crows-world-environment-and-crossing-F1.0.md"
     },
     {
       "task_id": "HX-BL-232",
