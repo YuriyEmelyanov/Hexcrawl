@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-15T00:39:51Z",
   "start_remaining_ms": 1224826,
   "generation": 4268,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-15T00:40:23Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Согласовать, какие признаки управляют доступом перехода и что видят игроки до подтверждения. Проверять отдельно доступность каждого ребра, итог маршрута и отсутствие расходов после отказа.",
+  "summary": "Три контрольных теста подтвердили отказ устаревшего маршрута и количественное влияние грозы на дневной ход Crows. Открытие льда, закрытие конкретного пути штормом и выключение портала требуют отдельного правила.",
+  "condition_to_continue": "Решение владельца по первому набору условий льда, шторма и порталов. Затем концепция для отображения причин и независимые проверки после реализации.",
+  "result_ref": "agent-work/results/20261215T003951Z-business_analyst-HX-BL-202.json",
+  "handoff_ref": "agent-work/handoffs/20261215T003951Z-business_analyst-HX-BL-202-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-202-conditional-map-transitions-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-202/20261215T003951Z-business_analyst-HX-BL-202/baseline.json",
+    "agent-work/specs/HX-BL-202-conditional-map-transitions-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
