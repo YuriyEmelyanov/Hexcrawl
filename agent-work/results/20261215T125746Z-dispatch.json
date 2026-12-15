@@ -66,6 +66,16 @@
       "status": "completed",
       "outcome": "Слепая продуктовая приёмка 76/100 при пороге 85. Генерация, частичный лист, перенос вещи, повторный вход, лошадь и деревня работают. В состоянии неизвестной скорости предпросмотр показывает нулевой расчёт, а ручной лимит находится за четырьмя действиями.",
       "result_ref": "agent-work/results/20261215T140012Z-product_designer-HX-BL-088.json"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "pr": 555,
+      "head_sha": "f5e7c2feee6fc3c0c07e189f937a23052357ed27",
+      "released_at": "2026-12-15T14:35:38.132236335Z",
+      "status": "completed",
+      "outcome": "Ручная дальность открывается прямо из заблокированного маршрута. Предпросмотр различает неизвестную скорость и явный ноль. Check GitHub и целевые браузерные прогоны пройдены, локальные ограничения явно сохранены.",
+      "result_ref": "agent-work/results/20261215T141148Z-programmer-HX-BL-088.json"
     }
   ],
   "checkpoints": [
@@ -161,22 +171,7 @@
       "next_step": "Сохранить результат восстановления тестов и освободить программиста. Пересчитать #555 и продуктовую приёмку #559."
     }
   ],
-  "active_checkpoint": {
-    "period": 6,
-    "scheduled_at": "2026-12-15T14:27:46.749932Z",
-    "saved_at": "2026-12-15T14:27:48.426973068Z",
-    "task_id": "HX-BL-088",
-    "claim_ref": "agent-work/claims/20261215T141148Z-programmer-HX-BL-088.json",
-    "stage_status": "active",
-    "progress": "Ручной лимит #555 сохранён в f5e7c2f. На 1363/390/320 в RU/EN подтверждены прямая команда, неизвестная скорость, явный ноль и первый ход без правки героя. Соседние браузерные сценарии прошли; пара локальных файлов генерации остановилась, идёт последовательная проверка с меньшим лимитом памяти. CI 49560718021 отслеживается.",
-    "saved_changes": [
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-self-review.md",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/adjacent-browser.txt",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/f5e7c2feee6fc3c0c07e189f937a23052357ed27",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49560718021"
-    ],
-    "next_step": "Сохранить результат восстановления тестов и освободить программиста. Пересчитать #555 и продуктовую приёмку #559."
-  },
+  "active_checkpoint": null,
   "automation_health": {
     "verified_enabled": true,
     "checked_at": "2026-12-15T12:59:16.000Z"
@@ -200,5 +195,5 @@
       }
     ]
   },
-  "updated_at": "2026-12-15T14:27:48.426973068Z"
+  "updated_at": "2026-12-15T14:35:38.132236335Z"
 }
