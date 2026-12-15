@@ -7,17 +7,48 @@
   "claim_ref": "agent-work/claims/20261215T150822Z-programmer-HX-BL-088.json",
   "branch": "feature/hx-bl-088-crows-hero",
   "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-  "head_sha": "f5e7c2feee6fc3c0c07e189f937a23052357ed27",
-  "tree_sha": "3faad6c9ea0c0129272e195a08e56e8cb68033d9",
+  "head_sha": "2f8589284299c4b86b67c714f0595e2ce5627221",
+  "tree_sha": "b9126d1dfe6f2f030c94e4c4200be93217bcc497",
   "launch_started_at": "2026-12-15T15:00:33.755463Z",
   "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
   "automation_run_id": "6ddcf3ff-e468-8330-9894-44b60f5f1c0b",
   "acquired_at": "2026-12-15T15:08:22.295323685Z",
   "heartbeat_at": "2026-12-15T15:08:22.295323685Z",
   "generation": 4552,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": true,
   "start_remaining_nanoseconds": "6731460139315",
-  "input_ref": "agent-work/handoffs/20261215T143559Z-reviewer-HX-BL-088-programmer.json"
+  "input_ref": "agent-work/handoffs/20261215T143559Z-reviewer-HX-BL-088-programmer.json",
+  "pr": 555,
+  "check_id": 49572453201,
+  "next_role": "reviewer",
+  "next_step": "Сверить итог того же Check, повторить сценарии Back/X/Escape, отмену черновика, ручные лимиты 0 и 1, фокус и права. При ошибке Check передать конкретный сбой программисту.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/self-review.md",
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/before-ru.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/after-ru.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/after-en.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/route.log"
+  ],
+  "completed_at": "2026-12-15T15:28:22.625077007Z",
+  "released_at": "2026-12-15T15:28:22.625077007Z",
+  "outcome": "Исправлена отмена прямой настройки дальности с сохранением контекста маршрута. Точная сборка и браузерные проверки автора успешны. Независимая приёмка ожидает Check.",
+  "result_ref": "agent-work/results/20261215T150822Z-programmer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261215T150822Z-programmer-HX-BL-088-reviewer.json",
+  "condition_to_continue": "Успешный Check 49572453201 для точных head/base/tree #555, затем независимая техническая приёмка с повтором маршрута и отмены настройки.",
+  "tests": {
+    "baseline": "PASS",
+    "exact_production_build": "PASS",
+    "author_chromium": "PASS RU/EN widths 1363/390/320",
+    "full_local": "running at handoff",
+    "check": {
+      "id": 49572453201,
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "independent_review": "pending",
+  "feature_complete": false
 }
