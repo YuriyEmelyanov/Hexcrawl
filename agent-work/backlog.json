@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T01:12:17Z",
+  "updated_at": "2026-12-15T01:13:08Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -18722,7 +18722,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T01:12:17Z",
+      "updated_at": "2026-12-15T01:13:08Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -18783,7 +18783,7 @@
         "B11.2/5 · Соседнее место реагирует на произошедшее"
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить сохранение событий места, доступ к текущим фактам и ограничения NPC. Отделить право на реализацию ограниченного сценария от ранее согласованного анализа B3.",
+      "next_step": "После разрешения MILL-Q01 сверить F1.1 и передать ограниченный сценарий программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -18796,19 +18796,19 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T011045Z-product_designer-HX-BL-215-product_designer.json",
-      "latest_result_ref": "agent-work/results/20261215T011045Z-product_designer-HX-BL-215.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T011301Z-interviewer-HX-BL-215-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261215T011301Z-interviewer-HX-BL-215.json",
       "spec_ref": "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T011045Z-product_designer-HX-BL-215-product_designer.json",
-        "condition": "Дизайнер приложил наглядный сценарий, узкий экран, метрики и условия прав; интервьюер готов к сверке."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T011301Z-interviewer-HX-BL-215-interviewer.json",
+        "condition": "Разрешение владельца на реализацию HX-BL-215 по F1.1 (MILL-Q01)."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "alignment",
-        "last_stage": "concept",
+        "last_stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
@@ -18822,9 +18822,14 @@
           "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-geometry.json",
           "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/mill-concept.mjs",
           "agent-work/evidence/HX-BL-215/20261215T011045Z-product_designer-HX-BL-215/show-mill.mjs",
-          "agent-work/results/20261215T011045Z-product_designer-HX-BL-215.json"
+          "agent-work/results/20261215T011045Z-product_designer-HX-BL-215.json",
+          "agent-work/interviews/HX-BL-215/20261215T011301Z-interviewer-HX-BL-215/round-001.json",
+          "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.1.md",
+          "agent-work/results/20261215T011301Z-interviewer-HX-BL-215.json"
         ]
-      }
+      },
+      "interview_ref": "agent-work/interviews/HX-BL-215/20261215T011301Z-interviewer-HX-BL-215/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.1.md"
     },
     {
       "task_id": "HX-BL-216",
