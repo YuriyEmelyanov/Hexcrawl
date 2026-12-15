@@ -5,6 +5,7 @@ import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
+import {clickVttNeighbor} from './vtt-movement.mjs';
 
 const server = await preview({
   ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
@@ -22,6 +23,121 @@ const toggle = page => page.locator('.side-panel-toggle');
 const root = page => page.locator('[data-workspace-panel]');
 const width = async page => (await page.locator('.side-panel').boundingBox()).width;
 const height = async page => (await map(page).boundingBox()).height;
+
+async function verifyCompactEditor(page) {
+  const toolbar = page.locator('#side-panel-controls');
+  const coast = toolbar.locator('.gen-coast-field select');
+  const fields = await toolbar.locator('.gen-params').boundingBox();
+  assert.ok((await coast.boundingBox()).width > fields.width - 32,'Coast selector needs a full row');
+  const commands = toolbar.locator('.controls--region-management button');
+  for (const command of await commands.all()) {
+    const fits = await command.evaluate(button => {
+      const probe = document.createElement('span');
+      probe.textContent = button.textContent.trim();
+      probe.style.cssText = 'position:fixed;inline-size:max-content;visibility:hidden';
+      button.append(probe);
+      const longestWord = Math.max(...probe.textContent.split(/\s+/).map(word => {
+        probe.textContent = word;
+        return probe.getBoundingClientRect().width;
+      }));
+      probe.remove();
+      const style = getComputedStyle(button);
+      return longestWord <= button.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    });
+    assert.ok(fits,'Editor command must fit an unbroken word');
+  }
+  await toolbar.locator('.export-menu summary').click();
+  const menu = await toolbar.locator('.export-menu__items').boundingBox();
+  const panel = await page.locator('.side-panel').boundingBox();
+  assert.ok(menu.x >= panel.x && menu.x + menu.width <= panel.x + panel.width,
+    'The open export menu must fit the panel');
+  await toolbar.locator('.export-menu summary').click();
+  await screenshot(page,'editor-compact-controls');
+}
+
+async function verifyChatKeyboard(page, master) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({width:844,height:390});
+  // The keyboard interaction must start on the confirmed room, not on the
+  // placeholder rendered immediately after the guest reloads.
+  await page.waitForFunction(() => document.querySelector('#position')?.textContent === '0,1');
+  await tab(page,'hexcrawl');
+  await clickVttNeighbor(page,2);
+  await tab(master,'hexcrawl');
+  const confirm = master.locator('[data-vtt-confirm]:enabled');
+  await confirm.waitFor();
+  await tab(page,'chat');
+  const compose = page.locator('.vtt-chat input[name=message]');
+  const send = page.locator('.vtt-chat [data-message] button');
+  const log = page.locator('.vtt-chat > ol');
+  const before = await height(page);
+  const position = await page.locator('#position').textContent();
+  const scale = await page.locator('#map').evaluate(svg=>svg.getScreenCTM().a);
+  const pref = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) =>
+    key.startsWith('hexcrawl:workspace-panel:v1:'))));
+  const audience = page.locator('.vtt-chat [data-message] select');
+  await audience.selectOption('self');
+  await page.locator('.vtt-chat [data-message]').evaluate(form => {
+    for (let i=0;i<30;i++) {
+      form.elements.message.value='1d6';
+      form.elements.message.dispatchEvent(new Event('input',{bubbles:true}));
+      form.requestSubmit();
+    }
+  });
+  assert.ok(await log.locator('li').count() >= 30);
+  await log.evaluate(list => {list.scrollTop = 34;});
+  await audience.selectOption('public');
+  await compose.fill('Проверка 1d6');
+  async function checkBounds(top,bottom) {
+    const coords = [];
+    for (const element of [compose,send]) {
+      const box = await element.boundingBox();
+      assert.ok(box.y >= top && box.y + box.height <= bottom,'Composer must fit in the visual viewport');
+      coords.push([box.y,box.y + box.height]);
+    }
+    return coords;
+  }
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport,'height',{configurable:true,value:234});
+    Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:37});
+    visualViewport.dispatchEvent(new Event('scroll'));
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),'');
+  assert.ok(await height(page) < before);
+  const shifted = await checkBounds(37,271);
+  assert.equal(await log.evaluate(list => list.scrollTop),34);
+  assert.equal(await compose.inputValue(),'Проверка 1d6');
+  await screenshot(page,'guest-chat-visual-offset');
+  await page.evaluate(() => {
+    Reflect.deleteProperty(visualViewport,'height');
+    Reflect.deleteProperty(visualViewport,'offsetTop');
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),null);
+  assert.equal(await height(page),before);
+  await page.setViewportSize({width:844,height:234});
+  await page.waitForFunction(()=>document.querySelector('[data-workspace-panel]').hasAttribute('data-workspace-chat-keyboard'));
+  const layout = await checkBounds(0,234);
+  assert.equal(await compose.inputValue(),'Проверка 1d6');
+  await send.click();
+  await log.getByText('Проверка', {exact:false}).first().waitFor();
+  await screenshot(page,'guest-chat-layout-resize');
+  await page.setViewportSize({width:844,height:390});
+  assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),null);
+  assert.equal(await height(page),before);
+  assert.equal(await page.locator('#position').textContent(),position);
+  await page.waitForFunction(expected=>Math.abs(document.querySelector('#map').getScreenCTM().a-expected)<.02,scale);
+  assert.equal(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) =>
+    key.startsWith('hexcrawl:workspace-panel:v1:')))),pref);
+  console.log('Keyboard viewport bounds:', JSON.stringify({shifted: {bounds:[37,271],controls:shifted},
+    layout:{bounds:[0,234],controls:layout}}));
+  await page.setViewportSize(viewport);
+  await confirm.click();
+  await page.waitForFunction(() => document.querySelector('#position')?.textContent === '0,0');
+  await confirm.waitFor({state:'hidden'});
+  console.log('Room ready before keyboard exercise; submitted chat and preserved the camera, then confirmed one guest move.');
+}
 
 async function assertSelectedInMap(page, coordinate) {
   await page.waitForFunction(key => {
@@ -203,6 +319,8 @@ try {
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   const editorWidth = await width(master);
+  assert.equal(editorWidth,320);
+  await verifyCompactEditor(master);
   const editorScale = await map(master).locator('.map-stage > svg').first().evaluate(svg => svg.style.transform);
   await screenshot(master,'drag-start');
   await dragPanel(master,'right',true);
@@ -294,6 +412,7 @@ try {
   await grip(guest).tap();
   await guest.waitForFunction(h => Math.abs(document.querySelector('.map-viewport').getBoundingClientRect().height - h) < 2, before);
   await screenshot(guest,'guest-restored');
+  await verifyChatKeyboard(guest,master);
   for (const page of [guest,master,other]) assert.equal(await page.locator('.workspace-panel-settings').count(),0);
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {

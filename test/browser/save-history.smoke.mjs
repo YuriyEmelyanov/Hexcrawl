@@ -177,13 +177,37 @@ try {
  assert.equal(await namesSection.evaluate(el=>el.parentElement.lastElementChild===el),true,'find object follows info and notes');
  // Owner correction01.11: mode toggle must preserve existing information-row geometry.
  const rowGeometry=()=>info.evaluate(el=>{const top=el.getBoundingClientRect().top;return [...el.children].filter(x=>x.matches('p,.direct-line')).map(x=>{const r=x.getBoundingClientRect();return {top:r.top-top,height:r.height};});});
- for(const width of [1500,390]) {
+ for(const width of [1500,390,320]) {
   await page.setViewportSize({width,height:1100});
   const before=await rowGeometry();await ensureEdit();const after=await rowGeometry();
   assert.deepEqual(after,before,'edit/view row spacing must match at '+width);
+  const discovery = info.locator('[data-poi-discovery] select').first();
+  const metrics = await discovery.evaluate(select => {
+   const label = select.closest('label');
+   const originalFamily = label.style.fontFamily;
+   const canvas = document.createElement('canvas').getContext('2d');
+   const measure = () => {
+    const style = getComputedStyle(select);
+    canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const available = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 20;
+    const required = Math.max(...[...select.options].map(option => canvas.measureText(option.textContent).width));
+    return {font:style.fontFamily,available,required};
+   };
+   const defaultFont = measure();
+   label.style.fontFamily = '"DejaVu Sans", system-ui, sans-serif';
+   try {
+    return [defaultFont,measure()];
+   } finally {
+    label.style.fontFamily = originalFamily;
+   }
+  });
+  for (const {font,available,required} of metrics) {
+   assert.ok(required <= available,`discovery labels at ${width}px, ${font}: ${required}px needed, ${available}px available`);
+  }
   assert.equal(await info.locator('[data-name-reroll]').count(),0,'legacy kingdom owners cannot reroll names through Classic controls');
   await button('Готово').click();
  }
+ await page.setViewportSize({width:390,height:1100});
  await ensureEdit();assert.equal(await info.locator('.direct-mode').count(),1);
  assert.equal(await info.locator('.direct-value').count()>0,true);
  // Inline text follows the owner's compact row layout; standalone mode control stays44px.
@@ -337,7 +361,14 @@ try {
  await page.setViewportSize({width:390,height:844});await notes.scrollIntoViewIfNeeded();
  await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/narrow-en.png',root))});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=390),true);
- await page.setViewportSize({width:1500,height:1100});await button('Переключить на русский').click();await openNotes();
+ await page.setViewportSize({width:1500,height:1100});
+ // The header can auto-collapse while the notes are exercised at both sizes.
+ const collapsedHeader=page.locator('.header-links-toggle[aria-expanded="false"]');
+ const switchToRussian=button('Переключить на русский');
+ await switchToRussian.or(collapsedHeader).first().waitFor();
+ if (await collapsedHeader.isVisible()) await collapsedHeader.click();
+ await switchToRussian.click();
+ await openNotes();
  await page.evaluate(()=>window.__delayRead=true);
  await page.locator('input[type=file]').setInputFiles({name:'notes.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(savedNotes))});
  await page.waitForFunction(()=>window.__releaseRead!==undefined);
