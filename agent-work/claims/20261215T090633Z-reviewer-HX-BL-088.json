@@ -15,9 +15,73 @@
   "acquired_at": "2026-12-15T09:06:33Z",
   "heartbeat_at": "2026-12-15T09:06:33Z",
   "generation": 4470,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
   "start_remaining_ms": 3304189,
-  "input_ref": "agent-work/handoffs/20261215T082426Z-programmer-HX-BL-088-reviewer.json"
+  "input_ref": "agent-work/handoffs/20261215T082426Z-programmer-HX-BL-088-reviewer.json",
+  "head_sha": "eada61fbfe0f967bcef2ae5675fe36c2973408bb",
+  "tree_sha": "7c410e623c8e2215d56ee38fa09cc6a6fdfc7b75",
+  "pr": 555,
+  "check_run_id": 49497500059,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49497500059",
+  "release_authorized": false,
+  "next_role": "product_designer",
+  "next_step": "Дать независимому продуктовому проверяющему точную сборку eada61f и слепое задание из F2.0. Сохранить наблюдения до показа авторских материалов, затем выставить полную шкалу по девяти критериям.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/technical-review.md",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/score-assessment.json",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/focus.log",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/horse.log",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/pt3.log",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/master-keyboard.png",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/guest-keyboard-delayed.png",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/guest-touch.png",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/guest-horse-holder.png",
+    "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/restored-horse-holder.png"
+  ],
+  "completed_at": "2026-12-15T09:10:56Z",
+  "released_at": "2026-12-15T09:10:56Z",
+  "outcome": "independent_technical_acceptance_passed",
+  "stage_outcome": "independent_technical_acceptance_passed",
+  "result_ref": "agent-work/results/20261215T090633Z-reviewer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261215T090633Z-reviewer-HX-BL-088-product_designer.json",
+  "tests": {
+    "CI": "success",
+    "HERO_07": "browser recovery with horse holder and zero rations",
+    "HERO_08": "keyboard, touch, response delay and tab switch"
+  },
+  "condition_to_continue": "Подтверждена независимая продуктовая приёмка на том же head/base/tree с порогом не ниже 85 и без критических дефектов.",
+  "feature_complete": true,
+  "independent_review": {
+    "verdict": "pass",
+    "exact_tree": "7c410e623c8e2215d56ee38fa09cc6a6fdfc7b75",
+    "report": "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/technical-review.md"
+  },
+  "score_assessment": {
+    "model_version": "1.3-rc8",
+    "scope_mapping_model": "2.0-A3-B3-C3-D3",
+    "task_id": "HX-BL-088",
+    "head_sha": "eada61fbfe0f967bcef2ae5675fe36c2973408bb",
+    "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+    "tree_sha": "7c410e623c8e2215d56ee38fa09cc6a6fdfc7b75",
+    "status": "technical_candidate_only",
+    "awarded_delta": 0,
+    "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/technical-review.md",
+    "method": "Successful exact merged Check, Chromium independent stages across input modes and recovery, canonical PT3 catalog comparison.",
+    "criteria": {
+      "B09.1": {
+        "before": 1.8,
+        "candidate": 3,
+        "candidate_delta": 1.2
+      },
+      "B09.3": {
+        "before": 0,
+        "candidate": 3,
+        "candidate_delta": 3
+      }
+    },
+    "ref": "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/score-assessment.json"
+  }
 }
