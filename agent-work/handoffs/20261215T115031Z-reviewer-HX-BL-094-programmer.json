@@ -1,0 +1,38 @@
+{
+  "task_id": "HX-BL-094",
+  "branch": "feature/hx-bl-094-game-history",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "1539ca2d0373446deecaa19bf21653d0185e2b4a",
+  "tree_sha": "fca6222f3cbfa9a6a1e8d3fc88e3eb1743bcf9b4",
+  "pr": 559,
+  "check_id": 49528401164,
+  "next_role": "programmer",
+  "next_step": "Разделить локальную ленту и архив по подтверждённому игроку, сохранить перезагрузку и черновик у того же игрока. Совместные закрытые броски выдавать подтверждённому автору и мастеру, сохранив защищённое восстановление. Повторить смену персональной ссылки A→B→A, отзыв доступа, маршрут и справочник.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/recover-audience.log",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/history-browser.log",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/retention.log",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/restored-verified-guest.png",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/revoked-personal-link.png",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/reference-public-320.jpg",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/identity-switch-repeat.log",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/local-private-after-switch.png",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/gm-roll-after-switch.png",
+    "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/review.md"
+  ],
+  "stage": "implementation",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "result_ref": "agent-work/results/20261215T115031Z-reviewer-HX-BL-094.json",
+  "input_ref": "agent-work/handoffs/20261215T111902Z-programmer-HX-BL-094-reviewer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
+  "owner_scope_ref": "agent-work/decisions/owner-2026-12-14-auto-history.json",
+  "implementation_authorized": true,
+  "interview_ref": "agent-work/interviews/HX-BL-094/SCENE/decisions.json",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215T115031Z-reviewer-HX-BL-094-programmer.json",
+    "condition": "Новый технический блокер по F1.0 Q06: два подтверждённых человека в одном браузере и комнате должны иметь раздельные закрытые броски. Полный сценарий восстановления по Q04 на этом SHA прошёл."
+  }
+}
