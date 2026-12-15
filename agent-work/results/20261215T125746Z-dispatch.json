@@ -6,7 +6,18 @@
   "checkpoint_interval_minutes": 15,
   "dispatch_blob_sha": "91160d8498dfbaa2e458d12f64ae0b192eb87a1f",
   "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
-  "completed_stages": [],
+  "completed_stages": [
+    {
+      "task_id": "HX-BL-094",
+      "role": "programmer",
+      "pr": 559,
+      "head_sha": "e9d6c986b14515b377ba01f631240432a4124344",
+      "released_at": "2026-12-15T13:21:22.030880780Z",
+      "status": "completed",
+      "outcome": "Локализованы разрешённые названия мест, подсказки и поиск по обоим языкам. Возврат в чат доступен во время загрузки. Локальные Check и браузерные проверки точной версии пройдены, CI отслеживается на существующем draft #559.",
+      "result_ref": "agent-work/results/20261215T125916Z-programmer-HX-BL-094.json"
+    }
+  ],
   "checkpoints": [
     {
       "period": 1,
@@ -24,21 +35,7 @@
       "next_step": "Сохранить полный локальный результат, освободить программиста, пересчитать #555 и #559 для независимых проверок."
     }
   ],
-  "active_checkpoint": {
-    "period": 1,
-    "scheduled_at": "2026-12-15T13:12:46.749932Z",
-    "saved_at": "2026-12-15T13:12:56.060809611Z",
-    "task_id": "HX-BL-094",
-    "claim_ref": "agent-work/claims/20261215T125916Z-programmer-HX-BL-094.json",
-    "stage_status": "active",
-    "progress": "Доработка поиска PR #559 сохранена в e9d6c986, подтверждены мобильные проходы и отзыв прав. GitHub Check 49546843659 активен. Свой npm run check продолжается; этап открыт.",
-    "saved_changes": [
-      "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/self-review.md",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/e9d6c986b14515b377ba01f631240432a4124344",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49546843659"
-    ],
-    "next_step": "Сохранить полный локальный результат, освободить программиста, пересчитать #555 и #559 для независимых проверок."
-  },
+  "active_checkpoint": null,
   "automation_health": {
     "verified_enabled": true,
     "checked_at": "2026-12-15T12:59:16.000Z"
@@ -62,5 +59,5 @@
       }
     ]
   },
-  "updated_at": "2026-12-15T13:12:56.060809611Z"
+  "updated_at": "2026-12-15T13:21:22.030880780Z"
 }
