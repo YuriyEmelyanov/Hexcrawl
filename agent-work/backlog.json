@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T12:36:24Z",
+  "updated_at": "2026-12-15T13:21:22.030880780Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10086,7 +10086,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T12:36:24Z",
+      "updated_at": "2026-12-15T13:21:22.030880780Z",
       "requirements": [
         "Игровые действия автоматически попадают в историю чата. Отдельного журнала сцен, формы записи и ручного подтверждения записи нет. Фильтры меняют только отображение.",
         "Учитывать события приложения, включая подтверждённые перемещения, броски и проверки. Сохранять формулу, грани и итог. Не придумывать сюжетные последствия. Не дублировать уже выведенные события.",
@@ -10100,8 +10100,8 @@
         "Проверить перезагрузку, срок более 30 дней, восстановление из полного файла до момента снимка в чистом профиле и отсутствие истории в обычной карте.",
         "Проверить доступ к истории в чате на ПК и телефоне, RU/EN, не нарушив ввод сообщений и показ маршрута."
       ],
-      "next_role": "programmer",
-      "next_step": "Доработать фильтр места и пустое/загружаемое состояние в текущей концепции. Вывести только разрешённые локализованные имена для подсказок, поддержать поиск имени на языке гостя и дать ясный путь сброса или поиска по дате. В повторной точной проверке на RU/EN и 320 px открытое имя должно находиться в релевантных событиях, скрытое не всплывать в подсказках и результатах. Во время загрузки должны быть понятны состояние и способ вернуться в чат, черновик остаётся доступен.",
+      "next_role": "reviewer",
+      "next_step": "Независимо проверить разрешённые RU/EN имена, поиск и очистку, ожидание и доступный возврат в чат, черновик, маршрут, закрытые броски и отзыв доступа на точном SHA.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -10119,8 +10119,8 @@
       "reserve_source_version": "R2",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:44:41Z",
-      "latest_result_ref": "agent-work/results/20261215T123004Z-product_designer-HX-BL-094.json",
-      "last_result_ref": "agent-work/results/20261215T123004Z-product_designer-HX-BL-094.json",
+      "latest_result_ref": "agent-work/results/20261215T125916Z-programmer-HX-BL-094.json",
+      "last_result_ref": "agent-work/results/20261215T125916Z-programmer-HX-BL-094.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-094-SCENE-D2.md",
       "draft_spec_version": "D2",
       "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
@@ -10133,12 +10133,12 @@
         "agent-work/evidence/HX-BL-094/concept-R2/default941363.jpg",
         "agent-work/evidence/HX-BL-094/concept-R2/default94390.jpg"
       ],
-      "execution_state": "implementation",
-      "next_handoff_ref": "agent-work/handoffs/20261215T123004Z-product_designer-HX-BL-094-programmer.json",
+      "execution_state": "technical_review",
+      "next_handoff_ref": "agent-work/handoffs/20261215T125916Z-programmer-HX-BL-094-reviewer.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T123004Z-product_designer-HX-BL-094-programmer.json",
-        "condition": "Доработка поиска по действующей F1.0; после нового head повторить Check и обе независимые приёмки. Стенд только после обеих приёмок точного кандидата."
+        "status": "waiting_ci",
+        "ref": "agent-work/handoffs/20261215T125916Z-programmer-HX-BL-094-reviewer.json",
+        "condition": "Успешный Check 49546843659 на e9d6c986b14515b377ba01f631240432a4124344. Затем независимые техническая и продуктовая проверки этой версии."
       },
       "model_2": {
         "gain": 0,
@@ -10180,7 +10180,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
@@ -10284,10 +10284,21 @@
           "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/name-public-en.jpg",
           "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/name-revoked.jpg",
           "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/participant-route.jpg",
-          "agent-work/results/20261215T123004Z-product_designer-HX-BL-094.json"
+          "agent-work/results/20261215T123004Z-product_designer-HX-BL-094.json",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/self-review.md",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/before-ru-320.jpg",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/found-ru-320.jpg",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/empty-ru-320.jpg",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/loading-ru-320.jpg",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/revoked-ru-320.jpg",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/found-en-1363.jpg",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/observe.log",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/private-history.log",
+          "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/check-summary.txt",
+          "agent-work/results/20261215T125916Z-programmer-HX-BL-094.json"
         ],
         "prior_material_only": false,
-        "last_stage": "product_review"
+        "last_stage": "implementation"
       },
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
@@ -10297,54 +10308,38 @@
       "pr": 559,
       "branch": "feature/hx-bl-094-game-history",
       "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "head_sha": "4e4ad713a44a4bb485393eee657e8271deba3931",
+      "head_sha": "e9d6c986b14515b377ba01f631240432a4124344",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49516449787",
       "check_status": "in_progress",
       "check_head_sha": "267e67b3cf73b3dc07d1081fba3c3b83cb69008c",
       "implementation_complete": false,
       "checkpoint_ref": "agent-work/results/HX-BL-094-267e67b.md",
-      "tree_sha": "254fc6a7194db2d1bc29028cafdc8fece02ff238",
+      "tree_sha": "0cd3752b12cecd5b6c75e2a623b7b53b15bf47d5",
       "check_run_id": 49516449787,
       "evidence_refs": [
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/product-review.json",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/first-attempt.md",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/mobile-loaded.jpg",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/follow-up.md",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/mobile-landscape.jpg",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/baseline.jpg",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/desktop.jpg",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/mobile.jpg",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/name-public-en.jpg",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/name-revoked.jpg",
-        "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/participant-route.jpg"
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/self-review.md",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/before-ru-320.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/found-ru-320.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/empty-ru-320.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/loading-ru-320.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/revoked-ru-320.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/found-en-1363.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/observe.log",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/private-history.log",
+        "agent-work/evidence/HX-BL-094/20261215T125916Z-programmer-HX-BL-094/check-summary.txt"
       ],
       "score_assessment": {
-        "status": "preliminary_accepted_exact_sha",
-        "model_version": "1.3-rc8",
-        "head_sha": "4e4ad713a44a4bb485393eee657e8271deba3931",
-        "before": 0,
-        "after": 0,
-        "delta": 0,
-        "awarded_delta": 0,
-        "ref": "agent-work/evidence/HX-BL-094/20261215T122350Z-reviewer-HX-BL-094/score-assessment.md",
-        "related_criteria": [
-          "B11.1",
-          "D01.3",
-          "D01.5"
-        ]
+        "status": "pending_independent_recheck",
+        "head_sha": "e9d6c986b14515b377ba01f631240432a4124344",
+        "awarded_delta": 0
       },
-      "check_id": 49535690417,
+      "check_id": 49546843659,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49535690417",
       "technical_review_ref": null,
       "product_review_ref": null,
       "product_review": {
-        "verdict": "rework",
-        "score": 78,
-        "head_sha": "4e4ad713a44a4bb485393eee657e8271deba3931",
-        "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-        "tree_sha": "254fc6a7194db2d1bc29028cafdc8fece02ff238",
-        "report_ref": "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/product-review.json",
-        "technical_review_ref": "agent-work/evidence/HX-BL-094/20261215T122350Z-reviewer-HX-BL-094/review.md"
+        "status": "pending_fresh_review",
+        "head_sha": "e9d6c986b14515b377ba01f631240432a4124344"
       }
     },
     {
