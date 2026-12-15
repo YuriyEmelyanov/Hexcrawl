@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-15T14:35:59.755227680Z",
+  "updated_at": "2026-12-15T14:42:40.959716655Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -26906,7 +26906,8 @@
     }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
-  "team_cycle_claim": {
+  "team_cycle_claim": null,
+  "latest_team_stage": {
     "schema_version": 1,
     "task_id": "HX-BL-088",
     "role": "reviewer",
@@ -26923,72 +26924,38 @@
     "acquired_at": "2026-12-15T14:35:59.755227680Z",
     "heartbeat_at": "2026-12-15T14:35:59.755227680Z",
     "generation": 4550,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "start_remaining_nanoseconds": "1306994704320",
-    "input_ref": "agent-work/handoffs/20261215T141148Z-programmer-HX-BL-088-reviewer.json"
-  },
-  "latest_team_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-088",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261215T141148Z-programmer-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261215T141148Z-programmer-HX-BL-088.json",
-    "branch": "feature/hx-bl-088-crows-hero",
-    "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-    "head_sha": "f5e7c2feee6fc3c0c07e189f937a23052357ed27",
-    "tree_sha": "3faad6c9ea0c0129272e195a08e56e8cb68033d9",
-    "launch_started_at": "2026-12-15T12:57:46.749932Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "ea1fda4b-ee50-8330-8cdf-2b4bee3d33b9",
-    "acquired_at": "2026-12-15T14:11:48.206926181Z",
-    "heartbeat_at": "2026-12-15T14:11:48.206926181Z",
-    "generation": 4548,
     "status": "completed",
     "execution_running": false,
-    "programmer_slot": true,
-    "start_remaining_nanoseconds": "2758543005819",
-    "input_ref": "agent-work/handoffs/20261215T140012Z-product_designer-HX-BL-088-programmer.json",
+    "programmer_slot": false,
+    "start_remaining_nanoseconds": "1306994704320",
+    "input_ref": "agent-work/handoffs/20261215T141148Z-programmer-HX-BL-088-reviewer.json",
     "pr": 555,
     "check_id": 49560718021,
-    "next_role": "reviewer",
-    "next_step": "Независимо проверить прямую ручную дальность из ожидающего маршрута, неизвестное значение против явного нуля, возврат к подтверждению и неполный лист без перезаписи скорости на 1363/390/320 в RU/EN.",
+    "next_role": "programmer",
+    "next_step": "Исправить «Назад» прямого редактора, чтобы возврат был сразу к ожидающему маршруту и фокусу, а временный лимит не сохранялся. Из штатных настроек отряда сохранить возврат к обзору. Проверить RU/EN на 320 px.",
     "release_authorized": false,
     "evidence_refs": [
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-self-review.md",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-before-desktop.jpg",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-ru-1363.jpg",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-ru-320.jpg",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-en-390.jpg",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-ready-ru.jpg",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-observe.log",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/adjacent-browser.txt",
-      "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/check-summary.txt"
+      "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/review.md",
+      "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/browser.log",
+      "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/ru-320-unknown.jpg",
+      "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/en-320-ready.jpg",
+      "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/journey.log",
+      "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/hero-unit.log"
     ],
-    "completed_at": "2026-12-15T14:35:38.132236335Z",
-    "released_at": "2026-12-15T14:35:38.132236335Z",
-    "outcome": "Ручная дальность открывается прямо из заблокированного маршрута. Предпросмотр различает неизвестную скорость и явный ноль. Check GitHub и целевые браузерные прогоны пройдены, локальные ограничения явно сохранены.",
-    "result_ref": "agent-work/results/20261215T141148Z-programmer-HX-BL-088.json",
-    "handoff_ref": "agent-work/handoffs/20261215T141148Z-programmer-HX-BL-088-reviewer.json",
-    "condition_to_continue": "Независимая техническая и затем продуктовая приёмки точного f5e7c2f на актуальной базе.",
-    "tests": {
-      "local_full": "interrupted_world_files",
-      "local_isolated": {
-        "worldAcceptance": "21/21",
-        "worldContinuation": "SIGKILL; duplicate capped run stopped once CI passed"
-      },
-      "build": "pass",
-      "browser": "pass",
-      "check": {
-        "id": 49560718021,
-        "status": "completed",
-        "conclusion": "success"
-      }
+    "completed_at": "2026-12-15T14:42:40.959716655Z",
+    "released_at": "2026-12-15T14:42:40.959716655Z",
+    "outcome": "Подтверждён новый ручной маршрут, явный ноль и неполный лист в RU/EN 1363/390/320. Техническая приёмка вернула «Назад»: прямой вход с карты возвращается в обзор отряда и требует дополнительного закрытия. X/Escape возвращают без записи.",
+    "result_ref": "agent-work/results/20261215T143559Z-reviewer-HX-BL-088.json",
+    "handoff_ref": "agent-work/handoffs/20261215T143559Z-reviewer-HX-BL-088-programmer.json",
+    "condition_to_continue": "На прямом пути из маршрута «Назад» возвращает к прежнему предложению без мутации, с фокусом на команду ручного лимита. Обычный путь отряда сохраняется. Затем Check и обе независимые приёмки точного SHA.",
+    "independent_review": {
+      "verdict": "rework",
+      "agent": "tech555_f5e7",
+      "check_id": 49560718021,
+      "report_ref": "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/review.md"
     },
-    "feature_complete": true,
-    "release_commit_sha": "a9b4be36c9278c6de3f42c73ff188979d3978304"
+    "feature_complete": false,
+    "release_commit_sha": "b6bd08a930f37e4fd214dfd8d374b3a719330dc6"
   },
   "latest_team_dispatch": {
     "result_ref": "agent-work/results/20261215T105914Z-dispatch.json",
