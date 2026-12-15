@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T16:30:11.869469469Z",
+  "updated_at": "2026-12-15T17:10:21.985Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10186,8 +10186,8 @@
         "Проверить перезагрузку, срок более 30 дней, восстановление из полного файла до момента снимка в чистом профиле и отсутствие истории в обычной карте.",
         "Проверить доступ к истории в чате на ПК и телефоне, RU/EN, не нарушив ввод сообщений и показ маршрута."
       ],
-      "next_role": "programmer",
-      "next_step": "Сверить HEAD/base/tree с main, только приватный стенд владельца, проверить итоговую версию и поставить команду на паузу после подтверждения.",
+      "next_role": "owner",
+      "next_step": "Личная приёмка владельцем #559 v80. Открыть карту, перейти в Чат → История, найти прошлую запись по мельнице или дате. На телефоне оставить черновик, повернуть экран и отправить сообщение выбранной аудитории.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -10205,8 +10205,8 @@
       "reserve_source_version": "R2",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:44:41Z",
-      "latest_result_ref": "agent-work/results/20261215T162450Z-product_designer-HX-BL-094.json",
-      "last_result_ref": "agent-work/results/20261215T162450Z-product_designer-HX-BL-094.json",
+      "latest_result_ref": "agent-work/results/20261215T170610Z-programmer-HX-BL-094.json",
+      "last_result_ref": "agent-work/results/20261215T170610Z-programmer-HX-BL-094.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-094-SCENE-D2.md",
       "draft_spec_version": "D2",
       "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
@@ -10219,12 +10219,12 @@
         "agent-work/evidence/HX-BL-094/concept-R2/default941363.jpg",
         "agent-work/evidence/HX-BL-094/concept-R2/default94390.jpg"
       ],
-      "execution_state": "private_stand",
-      "next_handoff_ref": "agent-work/handoffs/20261215T162450Z-product_designer-HX-BL-094-programmer.json",
+      "execution_state": "owner_review",
+      "next_handoff_ref": "agent-work/handoffs/20261215T170610Z-programmer-HX-BL-094-owner.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T162450Z-product_designer-HX-BL-094-programmer.json",
-        "condition": "Точная сборка 0757be83 c успешным Check и обеими независимыми приёмками. При свободном приватном стенде и достаточном времени сверить main, дерево, артефакт и права до выкладки."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T170610Z-programmer-HX-BL-094-owner.json",
+        "condition": "Личная приёмка и отдельное явное решение владельца для выпуска именно head 0757be83."
       },
       "model_2": {
         "gain": 0,
@@ -10266,7 +10266,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "private_stand",
+        "stage": "owner_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
@@ -10449,10 +10449,12 @@
           "agent-work/evidence/HX-BL-094/20261215T162450Z-product_designer-HX-BL-094/phone-sent.png",
           "agent-work/evidence/HX-BL-094/20261215T162450Z-product_designer-HX-BL-094/history-0757-dist.sha256",
           "agent-work/evidence/HX-BL-094/20261215T162450Z-product_designer-HX-BL-094/phone-portrait.png",
-          "agent-work/results/20261215T162450Z-product_designer-HX-BL-094.json"
+          "agent-work/results/20261215T162450Z-product_designer-HX-BL-094.json",
+          "agent-work/evidence/HX-BL-094/20261215T170610Z-programmer-HX-BL-094/proof.json",
+          "agent-work/results/20261215T170610Z-programmer-HX-BL-094.json"
         ],
         "prior_material_only": false,
-        "last_stage": "product_review"
+        "last_stage": "private_stand"
       },
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
@@ -10512,7 +10514,8 @@
         "tree_sha": "edd3866daf51fc1c17f1c7d9f51714b4557efab4",
         "report_ref": "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/review.md",
         "check_id": 49579991893
-      }
+      },
+      "private_stand_ref": "agent-work/evidence/HX-BL-094/20261215T170610Z-programmer-HX-BL-094/proof.json"
     },
     {
       "task_id": "HX-BL-095",
