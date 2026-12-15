@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:21:54Z",
+  "updated_at": "2026-12-15T02:23:43Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20043,7 +20043,7 @@
         "C04.5 · На экранах с одинаковой площадью карты спросить, где меньше отвлекающего. При проигрыше убрать второстепенные команды из первого плана и повторить сравнение."
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить протокол, критерии остановки и спецификацию только подтверждённых изменений. Показать равные по наполнению кадры без брендов. Спросить, какой приятнее. При проигрыше проверить палитру и типографику на том же материале.",
+      "next_step": "Привести прежний HexCrawl и Hexer 3.8.0 к той же сцене и площади. Для недоступной опоры применить правило Owlbear или оставить её без оценки до набора.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -20053,7 +20053,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T09:09:58Z",
+      "updated_at": "2026-12-15T02:23:43Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -20089,7 +20089,39 @@
             "provisional": 1
           }
         }
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T022213Z-business_analyst-HX-BL-225-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T022213Z-business_analyst-HX-BL-225.json",
+      "execution_gate": {
+        "status": "waiting_field",
+        "ref": "agent-work/handoffs/20261215T022213Z-business_analyst-HX-BL-225-business_analyst.json",
+        "condition": "Обе опоры подтверждены эквивалентными снимками, включая три признака опасной переправы, и отдельно разрешены приглашения."
+      },
+      "product_cycle": {
+        "category": "interface",
+        "version": 1,
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-225-blind-first-impression-experiment-F1.0.md",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/baseline.json",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/README.md",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-desktop-editor.jpg",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-phone-editor.jpg",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-desktop-player.jpg",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-phone-player.jpg",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-desktop-collapsed.jpg",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-phone-collapsed.jpg",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-actual.json",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-stimuli.mjs",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-balance.py",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-slots.csv",
+          "agent-work/evidence/HX-BL-225/20261215T022213Z-business_analyst-HX-BL-225/c04-private-key.csv",
+          "agent-work/results/20261215T022213Z-business_analyst-HX-BL-225.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-225-blind-first-impression-experiment-F1.0.md"
     },
     {
       "task_id": "HX-BL-226",
