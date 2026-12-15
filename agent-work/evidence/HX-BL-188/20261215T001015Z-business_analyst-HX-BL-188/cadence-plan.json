@@ -1,0 +1,4452 @@
+{
+  "schema_version": 1,
+  "goal": "Local analytical oracle for 240 minute marks. Device and network evidence acquired separately.",
+  "seed": 42,
+  "start": {
+    "position": {
+      "q": 0,
+      "r": 1
+    },
+    "calendarMinutes": 480,
+    "personalBalance": 2
+  },
+  "expected": {
+    "numberOfActions": 240,
+    "scheduledDurationMs": 14400000,
+    "publicMarkers": 90,
+    "minimumActionIntervalMs": 60000,
+    "participantRoles": [
+      "master",
+      "guestA",
+      "guestB"
+    ],
+    "terminal": {
+      "position": {
+        "q": 0,
+        "r": 1
+      },
+      "aPersonalBalance": 2,
+      "minutes": 930,
+      "eachGuestPublicMarkerOnce": "long-240"
+    }
+  },
+  "steps": [
+    {
+      "id": "long-001",
+      "minute": 1,
+      "offsetMs": 60000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 480
+      }
+    },
+    {
+      "id": "long-002",
+      "minute": 2,
+      "offsetMs": 120000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-002]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 480,
+        "eachGuestPublicMarkerOnce": "long-002"
+      }
+    },
+    {
+      "id": "long-003",
+      "minute": 3,
+      "offsetMs": 180000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 480
+      }
+    },
+    {
+      "id": "long-004",
+      "minute": 4,
+      "offsetMs": 240000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 480
+      }
+    },
+    {
+      "id": "long-005",
+      "minute": 5,
+      "offsetMs": 300000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 495,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 495
+      }
+    },
+    {
+      "id": "long-006",
+      "minute": 6,
+      "offsetMs": 360000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-006]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 495,
+        "eachGuestPublicMarkerOnce": "long-006"
+      }
+    },
+    {
+      "id": "long-007",
+      "minute": 7,
+      "offsetMs": 420000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 495
+      }
+    },
+    {
+      "id": "long-008",
+      "minute": 8,
+      "offsetMs": 480000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-008]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 495,
+        "eachGuestPublicMarkerOnce": "long-008"
+      }
+    },
+    {
+      "id": "long-009",
+      "minute": 9,
+      "offsetMs": 540000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 495
+      }
+    },
+    {
+      "id": "long-010",
+      "minute": 10,
+      "offsetMs": 600000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-010]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 495,
+        "eachGuestPublicMarkerOnce": "long-010"
+      }
+    },
+    {
+      "id": "long-011",
+      "minute": 11,
+      "offsetMs": 660000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 495
+      }
+    },
+    {
+      "id": "long-012",
+      "minute": 12,
+      "offsetMs": 720000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 495
+      }
+    },
+    {
+      "id": "long-013",
+      "minute": 13,
+      "offsetMs": 780000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 510,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 510
+      }
+    },
+    {
+      "id": "long-014",
+      "minute": 14,
+      "offsetMs": 840000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-014]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 510,
+        "eachGuestPublicMarkerOnce": "long-014"
+      }
+    },
+    {
+      "id": "long-015",
+      "minute": 15,
+      "offsetMs": 900000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 510
+      }
+    },
+    {
+      "id": "long-016",
+      "minute": 16,
+      "offsetMs": 960000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-016]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 510,
+        "eachGuestPublicMarkerOnce": "long-016"
+      }
+    },
+    {
+      "id": "long-017",
+      "minute": 17,
+      "offsetMs": 1020000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 510
+      }
+    },
+    {
+      "id": "long-018",
+      "minute": 18,
+      "offsetMs": 1080000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-018]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 510,
+        "eachGuestPublicMarkerOnce": "long-018"
+      }
+    },
+    {
+      "id": "long-019",
+      "minute": 19,
+      "offsetMs": 1140000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 510
+      }
+    },
+    {
+      "id": "long-020",
+      "minute": 20,
+      "offsetMs": 1200000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 510
+      }
+    },
+    {
+      "id": "long-021",
+      "minute": 21,
+      "offsetMs": 1260000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 525,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 525
+      }
+    },
+    {
+      "id": "long-022",
+      "minute": 22,
+      "offsetMs": 1320000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-022]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 525,
+        "eachGuestPublicMarkerOnce": "long-022"
+      }
+    },
+    {
+      "id": "long-023",
+      "minute": 23,
+      "offsetMs": 1380000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 525
+      }
+    },
+    {
+      "id": "long-024",
+      "minute": 24,
+      "offsetMs": 1440000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-024]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 525,
+        "eachGuestPublicMarkerOnce": "long-024"
+      }
+    },
+    {
+      "id": "long-025",
+      "minute": 25,
+      "offsetMs": 1500000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 525
+      }
+    },
+    {
+      "id": "long-026",
+      "minute": 26,
+      "offsetMs": 1560000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-026]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 525,
+        "eachGuestPublicMarkerOnce": "long-026"
+      }
+    },
+    {
+      "id": "long-027",
+      "minute": 27,
+      "offsetMs": 1620000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 525
+      }
+    },
+    {
+      "id": "long-028",
+      "minute": 28,
+      "offsetMs": 1680000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 525
+      }
+    },
+    {
+      "id": "long-029",
+      "minute": 29,
+      "offsetMs": 1740000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 540,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 540
+      }
+    },
+    {
+      "id": "long-030",
+      "minute": 30,
+      "offsetMs": 1800000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-030]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 540,
+        "eachGuestPublicMarkerOnce": "long-030"
+      }
+    },
+    {
+      "id": "long-031",
+      "minute": 31,
+      "offsetMs": 1860000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 540
+      }
+    },
+    {
+      "id": "long-032",
+      "minute": 32,
+      "offsetMs": 1920000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-032]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 540,
+        "eachGuestPublicMarkerOnce": "long-032"
+      }
+    },
+    {
+      "id": "long-033",
+      "minute": 33,
+      "offsetMs": 1980000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 540
+      }
+    },
+    {
+      "id": "long-034",
+      "minute": 34,
+      "offsetMs": 2040000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-034]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 540,
+        "eachGuestPublicMarkerOnce": "long-034"
+      }
+    },
+    {
+      "id": "long-035",
+      "minute": 35,
+      "offsetMs": 2100000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 540
+      }
+    },
+    {
+      "id": "long-036",
+      "minute": 36,
+      "offsetMs": 2160000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 540
+      }
+    },
+    {
+      "id": "long-037",
+      "minute": 37,
+      "offsetMs": 2220000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 555,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 555
+      }
+    },
+    {
+      "id": "long-038",
+      "minute": 38,
+      "offsetMs": 2280000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-038]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 555,
+        "eachGuestPublicMarkerOnce": "long-038"
+      }
+    },
+    {
+      "id": "long-039",
+      "minute": 39,
+      "offsetMs": 2340000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 555
+      }
+    },
+    {
+      "id": "long-040",
+      "minute": 40,
+      "offsetMs": 2400000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-040]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 555,
+        "eachGuestPublicMarkerOnce": "long-040"
+      }
+    },
+    {
+      "id": "long-041",
+      "minute": 41,
+      "offsetMs": 2460000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 555
+      }
+    },
+    {
+      "id": "long-042",
+      "minute": 42,
+      "offsetMs": 2520000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-042]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 555,
+        "eachGuestPublicMarkerOnce": "long-042"
+      }
+    },
+    {
+      "id": "long-043",
+      "minute": 43,
+      "offsetMs": 2580000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 555
+      }
+    },
+    {
+      "id": "long-044",
+      "minute": 44,
+      "offsetMs": 2640000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 555
+      }
+    },
+    {
+      "id": "long-045",
+      "minute": 45,
+      "offsetMs": 2700000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 570,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 570
+      }
+    },
+    {
+      "id": "long-046",
+      "minute": 46,
+      "offsetMs": 2760000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-046]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 570,
+        "eachGuestPublicMarkerOnce": "long-046"
+      }
+    },
+    {
+      "id": "long-047",
+      "minute": 47,
+      "offsetMs": 2820000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 570
+      }
+    },
+    {
+      "id": "long-048",
+      "minute": 48,
+      "offsetMs": 2880000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-048]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 570,
+        "eachGuestPublicMarkerOnce": "long-048"
+      }
+    },
+    {
+      "id": "long-049",
+      "minute": 49,
+      "offsetMs": 2940000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 570
+      }
+    },
+    {
+      "id": "long-050",
+      "minute": 50,
+      "offsetMs": 3000000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-050]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 570,
+        "eachGuestPublicMarkerOnce": "long-050"
+      }
+    },
+    {
+      "id": "long-051",
+      "minute": 51,
+      "offsetMs": 3060000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 570
+      }
+    },
+    {
+      "id": "long-052",
+      "minute": 52,
+      "offsetMs": 3120000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 570
+      }
+    },
+    {
+      "id": "long-053",
+      "minute": 53,
+      "offsetMs": 3180000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 585,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 585
+      }
+    },
+    {
+      "id": "long-054",
+      "minute": 54,
+      "offsetMs": 3240000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-054]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 585,
+        "eachGuestPublicMarkerOnce": "long-054"
+      }
+    },
+    {
+      "id": "long-055",
+      "minute": 55,
+      "offsetMs": 3300000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 585
+      }
+    },
+    {
+      "id": "long-056",
+      "minute": 56,
+      "offsetMs": 3360000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-056]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 585,
+        "eachGuestPublicMarkerOnce": "long-056"
+      }
+    },
+    {
+      "id": "long-057",
+      "minute": 57,
+      "offsetMs": 3420000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 585
+      }
+    },
+    {
+      "id": "long-058",
+      "minute": 58,
+      "offsetMs": 3480000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-058]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 585,
+        "eachGuestPublicMarkerOnce": "long-058"
+      }
+    },
+    {
+      "id": "long-059",
+      "minute": 59,
+      "offsetMs": 3540000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 585
+      }
+    },
+    {
+      "id": "long-060",
+      "minute": 60,
+      "offsetMs": 3600000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 585
+      }
+    },
+    {
+      "id": "long-061",
+      "minute": 61,
+      "offsetMs": 3660000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 600,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 600
+      }
+    },
+    {
+      "id": "long-062",
+      "minute": 62,
+      "offsetMs": 3720000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-062]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 600,
+        "eachGuestPublicMarkerOnce": "long-062"
+      }
+    },
+    {
+      "id": "long-063",
+      "minute": 63,
+      "offsetMs": 3780000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 600
+      }
+    },
+    {
+      "id": "long-064",
+      "minute": 64,
+      "offsetMs": 3840000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-064]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 600,
+        "eachGuestPublicMarkerOnce": "long-064"
+      }
+    },
+    {
+      "id": "long-065",
+      "minute": 65,
+      "offsetMs": 3900000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 600
+      }
+    },
+    {
+      "id": "long-066",
+      "minute": 66,
+      "offsetMs": 3960000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-066]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 600,
+        "eachGuestPublicMarkerOnce": "long-066"
+      }
+    },
+    {
+      "id": "long-067",
+      "minute": 67,
+      "offsetMs": 4020000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 600
+      }
+    },
+    {
+      "id": "long-068",
+      "minute": 68,
+      "offsetMs": 4080000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 600
+      }
+    },
+    {
+      "id": "long-069",
+      "minute": 69,
+      "offsetMs": 4140000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 615,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 615
+      }
+    },
+    {
+      "id": "long-070",
+      "minute": 70,
+      "offsetMs": 4200000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-070]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 615,
+        "eachGuestPublicMarkerOnce": "long-070"
+      }
+    },
+    {
+      "id": "long-071",
+      "minute": 71,
+      "offsetMs": 4260000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 615
+      }
+    },
+    {
+      "id": "long-072",
+      "minute": 72,
+      "offsetMs": 4320000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-072]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 615,
+        "eachGuestPublicMarkerOnce": "long-072"
+      }
+    },
+    {
+      "id": "long-073",
+      "minute": 73,
+      "offsetMs": 4380000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 615
+      }
+    },
+    {
+      "id": "long-074",
+      "minute": 74,
+      "offsetMs": 4440000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-074]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 615,
+        "eachGuestPublicMarkerOnce": "long-074"
+      }
+    },
+    {
+      "id": "long-075",
+      "minute": 75,
+      "offsetMs": 4500000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 615
+      }
+    },
+    {
+      "id": "long-076",
+      "minute": 76,
+      "offsetMs": 4560000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 615
+      }
+    },
+    {
+      "id": "long-077",
+      "minute": 77,
+      "offsetMs": 4620000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 630,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 630
+      }
+    },
+    {
+      "id": "long-078",
+      "minute": 78,
+      "offsetMs": 4680000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-078]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 630,
+        "eachGuestPublicMarkerOnce": "long-078"
+      }
+    },
+    {
+      "id": "long-079",
+      "minute": 79,
+      "offsetMs": 4740000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 630
+      }
+    },
+    {
+      "id": "long-080",
+      "minute": 80,
+      "offsetMs": 4800000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-080]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 630,
+        "eachGuestPublicMarkerOnce": "long-080"
+      }
+    },
+    {
+      "id": "long-081",
+      "minute": 81,
+      "offsetMs": 4860000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 630
+      }
+    },
+    {
+      "id": "long-082",
+      "minute": 82,
+      "offsetMs": 4920000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-082]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 630,
+        "eachGuestPublicMarkerOnce": "long-082"
+      }
+    },
+    {
+      "id": "long-083",
+      "minute": 83,
+      "offsetMs": 4980000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 630
+      }
+    },
+    {
+      "id": "long-084",
+      "minute": 84,
+      "offsetMs": 5040000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 630
+      }
+    },
+    {
+      "id": "long-085",
+      "minute": 85,
+      "offsetMs": 5100000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 645,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 645
+      }
+    },
+    {
+      "id": "long-086",
+      "minute": 86,
+      "offsetMs": 5160000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-086]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 645,
+        "eachGuestPublicMarkerOnce": "long-086"
+      }
+    },
+    {
+      "id": "long-087",
+      "minute": 87,
+      "offsetMs": 5220000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 645
+      }
+    },
+    {
+      "id": "long-088",
+      "minute": 88,
+      "offsetMs": 5280000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-088]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 645,
+        "eachGuestPublicMarkerOnce": "long-088"
+      }
+    },
+    {
+      "id": "long-089",
+      "minute": 89,
+      "offsetMs": 5340000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 645
+      }
+    },
+    {
+      "id": "long-090",
+      "minute": 90,
+      "offsetMs": 5400000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-090]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 645,
+        "eachGuestPublicMarkerOnce": "long-090"
+      }
+    },
+    {
+      "id": "long-091",
+      "minute": 91,
+      "offsetMs": 5460000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 645
+      }
+    },
+    {
+      "id": "long-092",
+      "minute": 92,
+      "offsetMs": 5520000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 645
+      }
+    },
+    {
+      "id": "long-093",
+      "minute": 93,
+      "offsetMs": 5580000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 660,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 660
+      }
+    },
+    {
+      "id": "long-094",
+      "minute": 94,
+      "offsetMs": 5640000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-094]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 660,
+        "eachGuestPublicMarkerOnce": "long-094"
+      }
+    },
+    {
+      "id": "long-095",
+      "minute": 95,
+      "offsetMs": 5700000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 660
+      }
+    },
+    {
+      "id": "long-096",
+      "minute": 96,
+      "offsetMs": 5760000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-096]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 660,
+        "eachGuestPublicMarkerOnce": "long-096"
+      }
+    },
+    {
+      "id": "long-097",
+      "minute": 97,
+      "offsetMs": 5820000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 660
+      }
+    },
+    {
+      "id": "long-098",
+      "minute": 98,
+      "offsetMs": 5880000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-098]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 660,
+        "eachGuestPublicMarkerOnce": "long-098"
+      }
+    },
+    {
+      "id": "long-099",
+      "minute": 99,
+      "offsetMs": 5940000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 660
+      }
+    },
+    {
+      "id": "long-100",
+      "minute": 100,
+      "offsetMs": 6000000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 660
+      }
+    },
+    {
+      "id": "long-101",
+      "minute": 101,
+      "offsetMs": 6060000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 675,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 675
+      }
+    },
+    {
+      "id": "long-102",
+      "minute": 102,
+      "offsetMs": 6120000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-102]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 675,
+        "eachGuestPublicMarkerOnce": "long-102"
+      }
+    },
+    {
+      "id": "long-103",
+      "minute": 103,
+      "offsetMs": 6180000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 675
+      }
+    },
+    {
+      "id": "long-104",
+      "minute": 104,
+      "offsetMs": 6240000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-104]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 675,
+        "eachGuestPublicMarkerOnce": "long-104"
+      }
+    },
+    {
+      "id": "long-105",
+      "minute": 105,
+      "offsetMs": 6300000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 675
+      }
+    },
+    {
+      "id": "long-106",
+      "minute": 106,
+      "offsetMs": 6360000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-106]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 675,
+        "eachGuestPublicMarkerOnce": "long-106"
+      }
+    },
+    {
+      "id": "long-107",
+      "minute": 107,
+      "offsetMs": 6420000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 675
+      }
+    },
+    {
+      "id": "long-108",
+      "minute": 108,
+      "offsetMs": 6480000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 675
+      }
+    },
+    {
+      "id": "long-109",
+      "minute": 109,
+      "offsetMs": 6540000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 690,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 690
+      }
+    },
+    {
+      "id": "long-110",
+      "minute": 110,
+      "offsetMs": 6600000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-110]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 690,
+        "eachGuestPublicMarkerOnce": "long-110"
+      }
+    },
+    {
+      "id": "long-111",
+      "minute": 111,
+      "offsetMs": 6660000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 690
+      }
+    },
+    {
+      "id": "long-112",
+      "minute": 112,
+      "offsetMs": 6720000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-112]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 690,
+        "eachGuestPublicMarkerOnce": "long-112"
+      }
+    },
+    {
+      "id": "long-113",
+      "minute": 113,
+      "offsetMs": 6780000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 690
+      }
+    },
+    {
+      "id": "long-114",
+      "minute": 114,
+      "offsetMs": 6840000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-114]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 690,
+        "eachGuestPublicMarkerOnce": "long-114"
+      }
+    },
+    {
+      "id": "long-115",
+      "minute": 115,
+      "offsetMs": 6900000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 690
+      }
+    },
+    {
+      "id": "long-116",
+      "minute": 116,
+      "offsetMs": 6960000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 690
+      }
+    },
+    {
+      "id": "long-117",
+      "minute": 117,
+      "offsetMs": 7020000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 705,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 705
+      }
+    },
+    {
+      "id": "long-118",
+      "minute": 118,
+      "offsetMs": 7080000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-118]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 705,
+        "eachGuestPublicMarkerOnce": "long-118"
+      }
+    },
+    {
+      "id": "long-119",
+      "minute": 119,
+      "offsetMs": 7140000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 705
+      }
+    },
+    {
+      "id": "long-120",
+      "minute": 120,
+      "offsetMs": 7200000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-120]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 705,
+        "eachGuestPublicMarkerOnce": "long-120"
+      }
+    },
+    {
+      "id": "long-121",
+      "minute": 121,
+      "offsetMs": 7260000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 705
+      }
+    },
+    {
+      "id": "long-122",
+      "minute": 122,
+      "offsetMs": 7320000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-122]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 705,
+        "eachGuestPublicMarkerOnce": "long-122"
+      }
+    },
+    {
+      "id": "long-123",
+      "minute": 123,
+      "offsetMs": 7380000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 705
+      }
+    },
+    {
+      "id": "long-124",
+      "minute": 124,
+      "offsetMs": 7440000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 705
+      }
+    },
+    {
+      "id": "long-125",
+      "minute": 125,
+      "offsetMs": 7500000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 720,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 720
+      }
+    },
+    {
+      "id": "long-126",
+      "minute": 126,
+      "offsetMs": 7560000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-126]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 720,
+        "eachGuestPublicMarkerOnce": "long-126"
+      }
+    },
+    {
+      "id": "long-127",
+      "minute": 127,
+      "offsetMs": 7620000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 720
+      }
+    },
+    {
+      "id": "long-128",
+      "minute": 128,
+      "offsetMs": 7680000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-128]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 720,
+        "eachGuestPublicMarkerOnce": "long-128"
+      }
+    },
+    {
+      "id": "long-129",
+      "minute": 129,
+      "offsetMs": 7740000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 720
+      }
+    },
+    {
+      "id": "long-130",
+      "minute": 130,
+      "offsetMs": 7800000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-130]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 720,
+        "eachGuestPublicMarkerOnce": "long-130"
+      }
+    },
+    {
+      "id": "long-131",
+      "minute": 131,
+      "offsetMs": 7860000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 720
+      }
+    },
+    {
+      "id": "long-132",
+      "minute": 132,
+      "offsetMs": 7920000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 720
+      }
+    },
+    {
+      "id": "long-133",
+      "minute": 133,
+      "offsetMs": 7980000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 735,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 735
+      }
+    },
+    {
+      "id": "long-134",
+      "minute": 134,
+      "offsetMs": 8040000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-134]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 735,
+        "eachGuestPublicMarkerOnce": "long-134"
+      }
+    },
+    {
+      "id": "long-135",
+      "minute": 135,
+      "offsetMs": 8100000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 735
+      }
+    },
+    {
+      "id": "long-136",
+      "minute": 136,
+      "offsetMs": 8160000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-136]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 735,
+        "eachGuestPublicMarkerOnce": "long-136"
+      }
+    },
+    {
+      "id": "long-137",
+      "minute": 137,
+      "offsetMs": 8220000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 735
+      }
+    },
+    {
+      "id": "long-138",
+      "minute": 138,
+      "offsetMs": 8280000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-138]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 735,
+        "eachGuestPublicMarkerOnce": "long-138"
+      }
+    },
+    {
+      "id": "long-139",
+      "minute": 139,
+      "offsetMs": 8340000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 735
+      }
+    },
+    {
+      "id": "long-140",
+      "minute": 140,
+      "offsetMs": 8400000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 735
+      }
+    },
+    {
+      "id": "long-141",
+      "minute": 141,
+      "offsetMs": 8460000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 750,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 750
+      }
+    },
+    {
+      "id": "long-142",
+      "minute": 142,
+      "offsetMs": 8520000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-142]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 750,
+        "eachGuestPublicMarkerOnce": "long-142"
+      }
+    },
+    {
+      "id": "long-143",
+      "minute": 143,
+      "offsetMs": 8580000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 750
+      }
+    },
+    {
+      "id": "long-144",
+      "minute": 144,
+      "offsetMs": 8640000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-144]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 750,
+        "eachGuestPublicMarkerOnce": "long-144"
+      }
+    },
+    {
+      "id": "long-145",
+      "minute": 145,
+      "offsetMs": 8700000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 750
+      }
+    },
+    {
+      "id": "long-146",
+      "minute": 146,
+      "offsetMs": 8760000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-146]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 750,
+        "eachGuestPublicMarkerOnce": "long-146"
+      }
+    },
+    {
+      "id": "long-147",
+      "minute": 147,
+      "offsetMs": 8820000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 750
+      }
+    },
+    {
+      "id": "long-148",
+      "minute": 148,
+      "offsetMs": 8880000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 750
+      }
+    },
+    {
+      "id": "long-149",
+      "minute": 149,
+      "offsetMs": 8940000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 765,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 765
+      }
+    },
+    {
+      "id": "long-150",
+      "minute": 150,
+      "offsetMs": 9000000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-150]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 765,
+        "eachGuestPublicMarkerOnce": "long-150"
+      }
+    },
+    {
+      "id": "long-151",
+      "minute": 151,
+      "offsetMs": 9060000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 765
+      }
+    },
+    {
+      "id": "long-152",
+      "minute": 152,
+      "offsetMs": 9120000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-152]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 765,
+        "eachGuestPublicMarkerOnce": "long-152"
+      }
+    },
+    {
+      "id": "long-153",
+      "minute": 153,
+      "offsetMs": 9180000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 765
+      }
+    },
+    {
+      "id": "long-154",
+      "minute": 154,
+      "offsetMs": 9240000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-154]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 765,
+        "eachGuestPublicMarkerOnce": "long-154"
+      }
+    },
+    {
+      "id": "long-155",
+      "minute": 155,
+      "offsetMs": 9300000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 765
+      }
+    },
+    {
+      "id": "long-156",
+      "minute": 156,
+      "offsetMs": 9360000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 765
+      }
+    },
+    {
+      "id": "long-157",
+      "minute": 157,
+      "offsetMs": 9420000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 780,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 780
+      }
+    },
+    {
+      "id": "long-158",
+      "minute": 158,
+      "offsetMs": 9480000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-158]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 780,
+        "eachGuestPublicMarkerOnce": "long-158"
+      }
+    },
+    {
+      "id": "long-159",
+      "minute": 159,
+      "offsetMs": 9540000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 780
+      }
+    },
+    {
+      "id": "long-160",
+      "minute": 160,
+      "offsetMs": 9600000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-160]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 780,
+        "eachGuestPublicMarkerOnce": "long-160"
+      }
+    },
+    {
+      "id": "long-161",
+      "minute": 161,
+      "offsetMs": 9660000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 780
+      }
+    },
+    {
+      "id": "long-162",
+      "minute": 162,
+      "offsetMs": 9720000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-162]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 780,
+        "eachGuestPublicMarkerOnce": "long-162"
+      }
+    },
+    {
+      "id": "long-163",
+      "minute": 163,
+      "offsetMs": 9780000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 780
+      }
+    },
+    {
+      "id": "long-164",
+      "minute": 164,
+      "offsetMs": 9840000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 780
+      }
+    },
+    {
+      "id": "long-165",
+      "minute": 165,
+      "offsetMs": 9900000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 795,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 795
+      }
+    },
+    {
+      "id": "long-166",
+      "minute": 166,
+      "offsetMs": 9960000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-166]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 795,
+        "eachGuestPublicMarkerOnce": "long-166"
+      }
+    },
+    {
+      "id": "long-167",
+      "minute": 167,
+      "offsetMs": 10020000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 795
+      }
+    },
+    {
+      "id": "long-168",
+      "minute": 168,
+      "offsetMs": 10080000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-168]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 795,
+        "eachGuestPublicMarkerOnce": "long-168"
+      }
+    },
+    {
+      "id": "long-169",
+      "minute": 169,
+      "offsetMs": 10140000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 795
+      }
+    },
+    {
+      "id": "long-170",
+      "minute": 170,
+      "offsetMs": 10200000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-170]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 795,
+        "eachGuestPublicMarkerOnce": "long-170"
+      }
+    },
+    {
+      "id": "long-171",
+      "minute": 171,
+      "offsetMs": 10260000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 795
+      }
+    },
+    {
+      "id": "long-172",
+      "minute": 172,
+      "offsetMs": 10320000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 795
+      }
+    },
+    {
+      "id": "long-173",
+      "minute": 173,
+      "offsetMs": 10380000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 810,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 810
+      }
+    },
+    {
+      "id": "long-174",
+      "minute": 174,
+      "offsetMs": 10440000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-174]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 810,
+        "eachGuestPublicMarkerOnce": "long-174"
+      }
+    },
+    {
+      "id": "long-175",
+      "minute": 175,
+      "offsetMs": 10500000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 810
+      }
+    },
+    {
+      "id": "long-176",
+      "minute": 176,
+      "offsetMs": 10560000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-176]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 810,
+        "eachGuestPublicMarkerOnce": "long-176"
+      }
+    },
+    {
+      "id": "long-177",
+      "minute": 177,
+      "offsetMs": 10620000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 810
+      }
+    },
+    {
+      "id": "long-178",
+      "minute": 178,
+      "offsetMs": 10680000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-178]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 810,
+        "eachGuestPublicMarkerOnce": "long-178"
+      }
+    },
+    {
+      "id": "long-179",
+      "minute": 179,
+      "offsetMs": 10740000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 810
+      }
+    },
+    {
+      "id": "long-180",
+      "minute": 180,
+      "offsetMs": 10800000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 810
+      }
+    },
+    {
+      "id": "long-181",
+      "minute": 181,
+      "offsetMs": 10860000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 825,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 825
+      }
+    },
+    {
+      "id": "long-182",
+      "minute": 182,
+      "offsetMs": 10920000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-182]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 825,
+        "eachGuestPublicMarkerOnce": "long-182"
+      }
+    },
+    {
+      "id": "long-183",
+      "minute": 183,
+      "offsetMs": 10980000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 825
+      }
+    },
+    {
+      "id": "long-184",
+      "minute": 184,
+      "offsetMs": 11040000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-184]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 825,
+        "eachGuestPublicMarkerOnce": "long-184"
+      }
+    },
+    {
+      "id": "long-185",
+      "minute": 185,
+      "offsetMs": 11100000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 825
+      }
+    },
+    {
+      "id": "long-186",
+      "minute": 186,
+      "offsetMs": 11160000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-186]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 825,
+        "eachGuestPublicMarkerOnce": "long-186"
+      }
+    },
+    {
+      "id": "long-187",
+      "minute": 187,
+      "offsetMs": 11220000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 825
+      }
+    },
+    {
+      "id": "long-188",
+      "minute": 188,
+      "offsetMs": 11280000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 825
+      }
+    },
+    {
+      "id": "long-189",
+      "minute": 189,
+      "offsetMs": 11340000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 840,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 840
+      }
+    },
+    {
+      "id": "long-190",
+      "minute": 190,
+      "offsetMs": 11400000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-190]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 840,
+        "eachGuestPublicMarkerOnce": "long-190"
+      }
+    },
+    {
+      "id": "long-191",
+      "minute": 191,
+      "offsetMs": 11460000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 840
+      }
+    },
+    {
+      "id": "long-192",
+      "minute": 192,
+      "offsetMs": 11520000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-192]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 840,
+        "eachGuestPublicMarkerOnce": "long-192"
+      }
+    },
+    {
+      "id": "long-193",
+      "minute": 193,
+      "offsetMs": 11580000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 840
+      }
+    },
+    {
+      "id": "long-194",
+      "minute": 194,
+      "offsetMs": 11640000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-194]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 840,
+        "eachGuestPublicMarkerOnce": "long-194"
+      }
+    },
+    {
+      "id": "long-195",
+      "minute": 195,
+      "offsetMs": 11700000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 840
+      }
+    },
+    {
+      "id": "long-196",
+      "minute": 196,
+      "offsetMs": 11760000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 840
+      }
+    },
+    {
+      "id": "long-197",
+      "minute": 197,
+      "offsetMs": 11820000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 855,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 855
+      }
+    },
+    {
+      "id": "long-198",
+      "minute": 198,
+      "offsetMs": 11880000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-198]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 855,
+        "eachGuestPublicMarkerOnce": "long-198"
+      }
+    },
+    {
+      "id": "long-199",
+      "minute": 199,
+      "offsetMs": 11940000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 855
+      }
+    },
+    {
+      "id": "long-200",
+      "minute": 200,
+      "offsetMs": 12000000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-200]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 855,
+        "eachGuestPublicMarkerOnce": "long-200"
+      }
+    },
+    {
+      "id": "long-201",
+      "minute": 201,
+      "offsetMs": 12060000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 855
+      }
+    },
+    {
+      "id": "long-202",
+      "minute": 202,
+      "offsetMs": 12120000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-202]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 855,
+        "eachGuestPublicMarkerOnce": "long-202"
+      }
+    },
+    {
+      "id": "long-203",
+      "minute": 203,
+      "offsetMs": 12180000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 855
+      }
+    },
+    {
+      "id": "long-204",
+      "minute": 204,
+      "offsetMs": 12240000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 855
+      }
+    },
+    {
+      "id": "long-205",
+      "minute": 205,
+      "offsetMs": 12300000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 870,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 870
+      }
+    },
+    {
+      "id": "long-206",
+      "minute": 206,
+      "offsetMs": 12360000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-206]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 870,
+        "eachGuestPublicMarkerOnce": "long-206"
+      }
+    },
+    {
+      "id": "long-207",
+      "minute": 207,
+      "offsetMs": 12420000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 870
+      }
+    },
+    {
+      "id": "long-208",
+      "minute": 208,
+      "offsetMs": 12480000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-208]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 870,
+        "eachGuestPublicMarkerOnce": "long-208"
+      }
+    },
+    {
+      "id": "long-209",
+      "minute": 209,
+      "offsetMs": 12540000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 870
+      }
+    },
+    {
+      "id": "long-210",
+      "minute": 210,
+      "offsetMs": 12600000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-210]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 870,
+        "eachGuestPublicMarkerOnce": "long-210"
+      }
+    },
+    {
+      "id": "long-211",
+      "minute": 211,
+      "offsetMs": 12660000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 870
+      }
+    },
+    {
+      "id": "long-212",
+      "minute": 212,
+      "offsetMs": 12720000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 870
+      }
+    },
+    {
+      "id": "long-213",
+      "minute": 213,
+      "offsetMs": 12780000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 885,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 885
+      }
+    },
+    {
+      "id": "long-214",
+      "minute": 214,
+      "offsetMs": 12840000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-214]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 885,
+        "eachGuestPublicMarkerOnce": "long-214"
+      }
+    },
+    {
+      "id": "long-215",
+      "minute": 215,
+      "offsetMs": 12900000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 885
+      }
+    },
+    {
+      "id": "long-216",
+      "minute": 216,
+      "offsetMs": 12960000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-216]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 885,
+        "eachGuestPublicMarkerOnce": "long-216"
+      }
+    },
+    {
+      "id": "long-217",
+      "minute": 217,
+      "offsetMs": 13020000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 885
+      }
+    },
+    {
+      "id": "long-218",
+      "minute": 218,
+      "offsetMs": 13080000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-218]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 885,
+        "eachGuestPublicMarkerOnce": "long-218"
+      }
+    },
+    {
+      "id": "long-219",
+      "minute": 219,
+      "offsetMs": 13140000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 885
+      }
+    },
+    {
+      "id": "long-220",
+      "minute": 220,
+      "offsetMs": 13200000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 885
+      }
+    },
+    {
+      "id": "long-221",
+      "minute": 221,
+      "offsetMs": 13260000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 900,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 900
+      }
+    },
+    {
+      "id": "long-222",
+      "minute": 222,
+      "offsetMs": 13320000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-222]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 900,
+        "eachGuestPublicMarkerOnce": "long-222"
+      }
+    },
+    {
+      "id": "long-223",
+      "minute": 223,
+      "offsetMs": 13380000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 900
+      }
+    },
+    {
+      "id": "long-224",
+      "minute": 224,
+      "offsetMs": 13440000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-224]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 900,
+        "eachGuestPublicMarkerOnce": "long-224"
+      }
+    },
+    {
+      "id": "long-225",
+      "minute": 225,
+      "offsetMs": 13500000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 900
+      }
+    },
+    {
+      "id": "long-226",
+      "minute": 226,
+      "offsetMs": 13560000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-226]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 900,
+        "eachGuestPublicMarkerOnce": "long-226"
+      }
+    },
+    {
+      "id": "long-227",
+      "minute": 227,
+      "offsetMs": 13620000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 900
+      }
+    },
+    {
+      "id": "long-228",
+      "minute": 228,
+      "offsetMs": 13680000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 900
+      }
+    },
+    {
+      "id": "long-229",
+      "minute": 229,
+      "offsetMs": 13740000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 915,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 915
+      }
+    },
+    {
+      "id": "long-230",
+      "minute": 230,
+      "offsetMs": 13800000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-230]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 915,
+        "eachGuestPublicMarkerOnce": "long-230"
+      }
+    },
+    {
+      "id": "long-231",
+      "minute": 231,
+      "offsetMs": 13860000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 915
+      }
+    },
+    {
+      "id": "long-232",
+      "minute": 232,
+      "offsetMs": 13920000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-232]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 915,
+        "eachGuestPublicMarkerOnce": "long-232"
+      }
+    },
+    {
+      "id": "long-233",
+      "minute": 233,
+      "offsetMs": 13980000,
+      "action": {
+        "kind": "move",
+        "direction": 2,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 915
+      }
+    },
+    {
+      "id": "long-234",
+      "minute": 234,
+      "offsetMs": 14040000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-234]",
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 2,
+        "minutes": 915,
+        "eachGuestPublicMarkerOnce": "long-234"
+      }
+    },
+    {
+      "id": "long-235",
+      "minute": 235,
+      "offsetMs": 14100000,
+      "action": {
+        "kind": "spend-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 0
+        },
+        "aPersonalBalance": 1,
+        "minutes": 915
+      }
+    },
+    {
+      "id": "long-236",
+      "minute": 236,
+      "offsetMs": 14160000,
+      "action": {
+        "kind": "move",
+        "direction": 5,
+        "actor": "guestB"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 915
+      }
+    },
+    {
+      "id": "long-237",
+      "minute": 237,
+      "offsetMs": 14220000,
+      "action": {
+        "kind": "set-calendar",
+        "minutes": 930,
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 930
+      }
+    },
+    {
+      "id": "long-238",
+      "minute": 238,
+      "offsetMs": 14280000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-238]",
+        "actor": "master"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 1,
+        "minutes": 930,
+        "eachGuestPublicMarkerOnce": "long-238"
+      }
+    },
+    {
+      "id": "long-239",
+      "minute": 239,
+      "offsetMs": 14340000,
+      "action": {
+        "kind": "replenish-personal",
+        "quantity": 1,
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 930
+      }
+    },
+    {
+      "id": "long-240",
+      "minute": 240,
+      "offsetMs": 14400000,
+      "action": {
+        "kind": "chat",
+        "text": "[long-240]",
+        "actor": "guestA"
+      },
+      "expect": {
+        "position": {
+          "q": 0,
+          "r": 1
+        },
+        "aPersonalBalance": 2,
+        "minutes": 930,
+        "eachGuestPublicMarkerOnce": "long-240"
+      }
+    }
+  ],
+  "instructions": {
+    "inventory": "Use one item label, aggregate quantities across all held stacks including zeros, choose the oldest positive stack for a spend, record exact entryId and receipt ID. Each replenish creates one new stack.",
+    "calendar": "Enable time before t0; 8:00 displayed at the start; each step changes the same field only.",
+    "heartbeat": "Emit per-peer transport and render health every second. If a probe misses more than 30s during a planned action, classify lost/paused separately; quiet time between planned actions does not imply failure.",
+    "chat": "Per-role participant projection must contain public marker once; master export should not be used as evidence for volatile chat.",
+    "roomRecovery": "Compare persistent state/receipt IDs after reopening the export; compare volatile chat within the live session."
+  }
+}
