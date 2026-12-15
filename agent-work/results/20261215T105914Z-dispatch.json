@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "completed",
   "launch_started_at": "2026-12-15T10:59:14.903688Z",
   "automation_run_id": "6add03db-0b54-8330-95ad-3b57ebd62c83",
   "admission_window_minutes": 120,
@@ -288,14 +288,145 @@
   ],
   "queue": {
     "ready_routes": [
-      "HX-BL-096",
-      "HX-BL-088",
-      "HX-BL-094"
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer",
+        "stage": "implementation",
+        "decision_ref": "agent-work/handoffs/20261215T123004Z-product_designer-HX-BL-094-programmer.json",
+        "pr": 559,
+        "head_sha": "4e4ad713a44a4bb485393eee657e8271deba3931"
+      },
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "stage": "technical_review",
+        "decision_ref": "agent-work/handoffs/20261215T121253Z-programmer-HX-BL-088-reviewer.json",
+        "pr": 555,
+        "head_sha": "faf8cea6ed41ec46fc4f77e9ff6f688569c6cad1"
+      }
     ],
-    "selected": "HX-BL-096"
+    "selected": {
+      "task_id": "HX-BL-094",
+      "role": "programmer",
+      "stage": "implementation",
+      "decision_ref": "agent-work/handoffs/20261215T123004Z-product_designer-HX-BL-094-programmer.json",
+      "pr": 559,
+      "head_sha": "4e4ad713a44a4bb485393eee657e8271deba3931"
+    },
+    "priority_epic": "HX-BL-080",
+    "skipped": [
+      {
+        "task_id": "HX-BL-092",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-095",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-096",
+        "reason": "waiting_owner",
+        "blocked_by": [],
+        "condition": "Нужен ответ владельца CAMP-INT-Q01 о релизной границе 096/097 и готовность зависимостей для новой передачи. Решения R4 остаются в силе."
+      },
+      {
+        "task_id": "HX-BL-097",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-098",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-099",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-100",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-094"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-101",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-094",
+          "HX-BL-098",
+          "HX-BL-100"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-102",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-088"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-103",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-102"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-104",
+        "reason": "waiting_dependencies",
+        "blocked_by": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ],
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      }
+    ],
+    "checked_at": "2026-12-15T12:36:40.266057619Z",
+    "exact_remaining_nanoseconds": "1354637630381",
+    "threshold_seconds": 1800,
+    "time_gate_result": "leave_selected_stage_queued",
+    "outside_checked_at": "2026-12-15T12:16:45Z",
+    "analyst_reserve": "Не применялся: есть готовый штатный этап."
   },
   "active_checkpoint": null,
-  "updated_at": "2026-12-15T12:29:40.065881303Z",
+  "updated_at": "2026-12-15T12:37:27.802601941Z",
   "verification_updates": [
     {
       "head_sha": "1539ca2d0373446deecaa19bf21653d0185e2b4a",
@@ -314,6 +445,15 @@
       "suite": "npm run check under CPU affinity limit",
       "observed_at": "2026-12-15T11:53:11.700544125Z",
       "reason": "Local duplicate suite stopped to free resources for independent Chromium review after renderer crashes. Local type check, production build and exact Classic/Crows browser pass retained. Full GitHub Check 49533024782 was already active."
+    },
+    {
+      "head_sha": "4e4ad713a44a4bb485393eee657e8271deba3931",
+      "result": "pass_isolated",
+      "suite": "test/worldAcceptance.test.mjs",
+      "tests": 21,
+      "failed": 0,
+      "observed_at": "2026-12-15T12:37:27.802601941Z",
+      "reason": "Параллельный локальный прогон остановил этот файл без диагноза, изолированный повтор прошёл. В GitHub Check полный CI успешен."
     }
   ],
   "outside_priority_checks": [
@@ -464,5 +604,142 @@
         }
       ]
     }
-  ]
+  ],
+  "completed_at": "2026-12-15T12:37:27.802601941Z",
+  "stop_reason": "queued_insufficient_time",
+  "current_run_locks_released": true,
+  "checks": {
+    "HX-BL-088": {
+      "id": 49537501477,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 891,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49537501477/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49537501477/logs",
+      "workflow_id": 363737317
+    },
+    "HX-BL-094": {
+      "id": 49535690417,
+      "name": "Check",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 890,
+      "jobs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49535690417/jobs",
+      "logs_url": "https://api.github.com/repos/YuriyEmelyanov/Hexcrawl/actions/runs/49535690417/logs",
+      "workflow_id": 363737317
+    }
+  },
+  "results_summary": [
+    {
+      "id": "HX-BL-094",
+      "pr": 559,
+      "result": "Check и независимая техническая приёмка точного SHA пройдены. Продуктовая проверка 78/100, возврат на доработку поиска открытого места в RU/EN и состояния загрузки.",
+      "technical_review_ref": "agent-work/evidence/HX-BL-094/20261215T122350Z-reviewer-HX-BL-094/review.md",
+      "product_review_ref": "agent-work/evidence/HX-BL-094/20261215T123004Z-product_designer-HX-BL-094/product-review.json",
+      "head_sha": "4e4ad713a44a4bb485393eee657e8271deba3931"
+    },
+    {
+      "id": "HX-BL-088",
+      "pr": 555,
+      "result": "Исправлены фокус, вход в транспорт до старта, узкая компоновка и замена ложного нуля корректным состоянием неизвестного запаса хода. Check точного нового SHA успешен; требуется независимая повторная проверка.",
+      "head_sha": "faf8cea6ed41ec46fc4f77e9ff6f688569c6cad1"
+    },
+    {
+      "id": "HX-BL-096",
+      "result": "Промежуточный код сохранён. Устранение цикла зависимостей 095/096/097 требует выбора A/B владельцем; передача в разработку приостановлена."
+    },
+    {
+      "id": "HX-BL-162",
+      "result": "Перенос закреплённых припасов реализован и проверен на мыши, клавиатуре и касании; промежуточный код сохранён без draft PR, штатные виджеты остаются.",
+      "head_sha": "f47262f63df18f2cb56fddbfac0c1c0b1a144ba9"
+    }
+  ],
+  "obstacles": [
+    {
+      "task_id": "HX-BL-094",
+      "condition": "78 < 85; выбранной роли осталось не более 30 минут. Продолжить новую передачу в следующий запуск.",
+      "action": "Улучшить поиск по разрешённому локализованному имени и понятный возврат из загрузки; Check и обе независимые приёмки нового SHA."
+    },
+    {
+      "task_id": "HX-BL-088",
+      "condition": "Нужна новая техническая и продуктовая независимая приёмка faf8cea; этап остаётся в очереди до следующего запуска по порогу выбранного более приоритетного этапа."
+    },
+    {
+      "task_id": "HX-BL-096",
+      "condition": "Ответ CAMP-INT-Q01."
+    },
+    {
+      "issue": "Техническая ошибка записи доказательств в GitHub восстановлена без переписывания истории.",
+      "recovery_commit": "b221d4ea12cbea6fea5b6cb1a3c43a0dd6d8a0db",
+      "verification": "Точное предыдущее дерево и четыре файла восстановлены, владелец неизменен, последующие записи проверяют дерево до обновления ветки."
+    }
+  ],
+  "owner_questions": [
+    {
+      "question_id": "CAMP-INT-Q01",
+      "task_id": "HX-BL-096",
+      "summary": "A (рекомендуется): один полный выпуск Crows 096/097 после самостоятельного выпуска встреч 095. B: сначала автоматический лагерь Classic, затем полная процедура Crows после 097.",
+      "ref": "agent-work/interviews/HX-BL-096/CAMP/round-002.json"
+    }
+  ],
+  "next_step": "Доработать фильтр места и пустое/загружаемое состояние в текущей концепции. Вывести только разрешённые локализованные имена для подсказок, поддержать поиск имени на языке гостя и дать ясный путь сброса или поиска по дате. В повторной точной проверке на RU/EN и 320 px открытое имя должно находиться в релевантных событиях, скрытое не всплывать в подсказках и результатах. Во время загрузки должны быть понятны состояние и способ вернуться в чат, черновик остаётся доступен.",
+  "next_handoff_ref": "agent-work/handoffs/20261215T123004Z-product_designer-HX-BL-094-programmer.json",
+  "private_stand": {
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "version": 79,
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_ad54bde558c88191a742bb66a8240d33",
+    "deployment_id": "appgdep_6b2050fb621081919b9d120b39398b19",
+    "site_source_sha": "92dffb28a225e4e040539a7ad75b96686111b27d",
+    "artifact_hash": "sha256:310777c46e0b448aab024736cf3cfe3603d6bbd1756f675acd73287b73497d8c",
+    "access": "owner_private",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-14T20:26:56Z",
+    "pr": 556,
+    "task_ids": [
+      "HX-BL-089"
+    ],
+    "base_sha": "855be0249ccd3ee8dac2ec02a751e285287736a5",
+    "head_sha": "2cd739af26bb2d5283f8d81e1e123e323bbef15d",
+    "tree_sha": "5dfb2a4aea8dcdb1cab92d3cfcbf64c8a8191580",
+    "merge_sha": "d0679c1887b30fefa21ca1dcad705208added0fd",
+    "independently_accepted": true,
+    "deployment_verified": true,
+    "owner_acceptance_pending": false,
+    "status": "succeeded",
+    "independent_review_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/review.md",
+    "owner_feedback_ref": "agent-work/decisions/owner-2026-12-14-PR556-party-v79.json",
+    "party": {
+      "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site/?lang=ru&trip=caravan",
+      "review_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/review.md",
+      "independently_accepted": true,
+      "integrated": true,
+      "status": "published",
+      "small_party_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site/?lang=ru&trip=crossing"
+    },
+    "release_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+    "release_authorized": false,
+    "id": "appgdep_6b2050fb621081919b9d120b39398b19",
+    "updated_this_run": false,
+    "pause_triggered": false
+  },
+  "automation_health": {
+    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "checked_at": "2026-12-15T12:36:51.214610975Z",
+    "enabled": true,
+    "schedule_status": "active",
+    "platform_run_status": "failed",
+    "reason": "Условие паузы не выполнено. При записи отчёта планировщик пометил доставку failed, результаты запуска и освобождение проверены в GitHub."
+  },
+  "publication": {
+    "new_draft_prs": [],
+    "used_existing_prs": [
+      555,
+      559
+    ],
+    "private_stand_updated": false,
+    "main_changed": false,
+    "public_release": false
+  }
 }
