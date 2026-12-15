@@ -3,7 +3,7 @@ import {createCrowSheet} from './crow-sheet.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
-  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer
+  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, mountRoster
 }) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
@@ -64,6 +64,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let assignments = {};
   let inventoryRows = [];
   let inventoryRecipients = [];
+  let rosterView, expedition;
   let currentCard;
   let newCardId;
   let pendingCrowId;
@@ -81,6 +82,7 @@ export function setupHeroAccess(path, headers, fragment, {
   form.after(inventoryHost);
   const inventory = createInventoryPanel(inventoryHost, action =>
     submitAction(action, applyProjection, '', ''));
+  const roster = mountRoster?.(action => submitAction({...action,revision}, applyProjection, '', ''));
 
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
@@ -88,6 +90,7 @@ export function setupHeroAccess(path, headers, fragment, {
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
       recipients:inventoryRecipients, rows:inventoryRows});
+    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,disabled:busy,current:currentCard?.id} : undefined);
   }
 
   function readCache(key = cacheKey) {
@@ -261,6 +264,7 @@ export function setupHeroAccess(path, headers, fragment, {
       assignments = {};
       inventoryRows = [];
       inventoryRecipients = [];
+      rosterView = expedition = undefined;
       currentCard = undefined;
       newCardId = undefined;
       pendingCrowId = undefined;
@@ -294,6 +298,7 @@ export function setupHeroAccess(path, headers, fragment, {
     assignments = nextAssignments;
     inventoryRows = data.inventory ?? [];
     inventoryRecipients = data.inventoryRecipients ?? [];
+    rosterView = data.roster; expedition=data.expedition;
     if (changed) renderCards();
     else renderInventory();
   }
@@ -481,11 +486,12 @@ export function setupHeroAccess(path, headers, fragment, {
     const access = token;
     const attempt = ++generation;
     const inventoryAction = action.kind.startsWith('inventory-');
+    const rosterAction = action.kind.startsWith('roster-');
     busy = true;
     renderCards();
     try {
       const data = await request(access, action).catch(error => {
-        if (!inventoryAction && action.generateCrow !== true) throw error;
+        if (!inventoryAction && !rosterAction && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.

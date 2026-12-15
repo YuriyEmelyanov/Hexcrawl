@@ -1,3 +1,4 @@
+import {crowWalking} from './crow-walking.mjs';
 import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
 
 const fields = [
@@ -156,11 +157,14 @@ export function createCrowSheet(host, ru) {
   }
   function refreshSummary() {
     const background = inputs.get('background').value;
-    const speed = inputs.get('speed').value;
-    const penalty = [...backpack].filter(([slot,item]) => item.value && inputs.get('wound' + slot).value !== '0').length;
-    const effectiveSpeed = speed === '' ? '' : Math.max(0,Number(speed)-penalty);
+    const current = {speed:inputs.get('speed').valueAsNumber};
+    for (const [slot,item] of backpack) {
+      current['slotEntry' + slot] = item.value;
+      current['wound' + slot] = Number(inputs.get('wound' + slot).value);
+    }
+    const {speed} = crowWalking(current);
     summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background,
-      speed && (ru ? 'Скорость ' : 'Speed ') + effectiveSpeed].filter(Boolean).join(' · ');
+      speed === null ? '' : (ru ? 'Скорость ' : 'Speed ') + speed].filter(Boolean).join(' · ');
     const count = crowWornCount({wornItems:worn});
     const blocked = crowRestBlocked({wornItems:worn});
     restStatus.textContent = count

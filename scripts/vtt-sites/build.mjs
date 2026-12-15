@@ -20,6 +20,8 @@ for (const [from, to] of [
   ['scripts/vtt-preview/index.html', 'vtt-room.page'],
   ['scripts/vtt-preview/hero-player-ui.mjs', 'hero-player-ui.mjs'],
   ['scripts/vtt-preview/crow-sheet.mjs', 'crow-sheet.mjs'],
+  ['scripts/vtt-preview/crow-walking.mjs', 'crow-walking.mjs'],
+  ['scripts/vtt-preview/crow-wearables.mjs', 'crow-wearables.mjs'],
   ['scripts/vtt-preview/inventory-ui.mjs', 'inventory-ui.mjs'],
   ['scripts/vtt-preview/ui.mjs', 'ui.mjs'],
   ['scripts/vtt-preview/room-view.mjs', 'room-view.mjs'],

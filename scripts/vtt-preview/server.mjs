@@ -46,6 +46,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   const assets = new Map(await Promise.all([
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
     ['/crow-sheet.mjs', 'text/javascript; charset=utf-8', './crow-sheet.mjs'],
+    ['/crow-walking.mjs', 'text/javascript; charset=utf-8', './crow-walking.mjs'],
     ['/crow-wearables.mjs', 'text/javascript; charset=utf-8', './crow-wearables.mjs'],
     ['/inventory-ui.mjs', 'text/javascript; charset=utf-8', './inventory-ui.mjs'],
     ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],

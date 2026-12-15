@@ -1,6 +1,8 @@
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
 import {setupHeroAccess} from '../scripts/vtt-preview/hero-player-ui.mjs';
+import {createRosterPanel} from './vttRosterPanel.mjs';
+import {mountPartyGuest} from './Party.tsx';
 import './styles.css';
 import '../scripts/vtt-preview/style.css';
 import {bindVttEffectResize} from './vttEffectResize.ts';
@@ -208,6 +210,27 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const updateCompendium = mountCompendium(workspace.compendium, document.documentElement.lang === 'en' ? 'en' : 'ru');
   updateCompendium();
   workspace.chat.append(chatHost);
+  const movement = document.getElementById('movement');
+  const movementControls = document.createElement('div');
+  movementControls.className = 'controls';
+  const rosterToggleHost = document.createElement('span');
+  rosterToggleHost.style.display = 'contents';
+  const rosterHost = document.createElement('div');
+  movement.before(movementControls);
+  movementControls.append(movement,rosterToggleHost);
+  movementControls.after(rosterHost);
+  const mountRoster = send => {
+    const party=mountPartyGuest(rosterToggleHost,send,language);
+    const cargo=createRosterPanel(movementControls,rosterHost,send,language);
+    return {
+      update(data){
+        party.update(data);
+        const roster=data?.roster;
+        cargo.update(roster && (roster.vehicles.length || roster.pets?.length || roster.members.length) ? data : undefined);
+      },
+      dispose(){party.dispose();cargo.dispose();}
+    };
+  };
   const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, language, false, request,
     () => guest.connected);
 
@@ -225,7 +248,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
-    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer}, catalog,
+    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,mountRoster}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',
