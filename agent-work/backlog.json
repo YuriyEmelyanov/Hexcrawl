@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:18:18Z",
+  "updated_at": "2026-12-15T02:20:02Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -19903,8 +19903,8 @@
       "acceptance_outline": [
         "C03.5 · Различить опасность и длительность текстом и знаком. Поставить короткий нейтральный эффект перед долгой угрозой. За 5 с указать угрозу среди четырёх состояний."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Подготовить протокол, критерии остановки и спецификацию только подтверждённых изменений. Различить опасность и длительность текстом и знаком. Поставить короткий нейтральный эффект перед долгой угрозой. За 5 с указать угрозу среди четырёх состояний.",
+      "next_role": "product_designer",
+      "next_step": "Спроектировать различимую отметку опасности отдельно от обратного отсчёта. Переиспользовать строку существующего виджета, сравнить на 4 состояниях и не менять правила календаря.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -19914,7 +19914,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T09:09:58Z",
+      "updated_at": "2026-12-15T02:20:02Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -19927,7 +19927,32 @@
             "provisional": 1
           }
         }
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T021850Z-business_analyst-HX-BL-224-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T021850Z-business_analyst-HX-BL-224.json",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215T021850Z-business_analyst-HX-BL-224-business_analyst.json",
+        "condition": "Подтверждён разрыв C03.5. Выбор концепции можно сделать до согласования полевых приглашений."
+      },
+      "product_cycle": {
+        "category": "interface",
+        "version": 1,
+        "stage": "concept",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-224-effect-hazard-and-duration-F1.0.md",
+          "agent-work/evidence/HX-BL-224/20261215T021850Z-business_analyst-HX-BL-224/baseline.json",
+          "agent-work/evidence/HX-BL-224/20261215T021850Z-business_analyst-HX-BL-224/README.md",
+          "agent-work/evidence/HX-BL-224/20261215T021850Z-business_analyst-HX-BL-224/c035-preflight.mjs",
+          "agent-work/evidence/HX-BL-224/20261215T021850Z-business_analyst-HX-BL-224/c035-actual.json",
+          "agent-work/evidence/HX-BL-224/20261215T021850Z-business_analyst-HX-BL-224/c035-desktop.jpg",
+          "agent-work/evidence/HX-BL-224/20261215T021850Z-business_analyst-HX-BL-224/c035-phone.jpg",
+          "agent-work/results/20261215T021850Z-business_analyst-HX-BL-224.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-224-effect-hazard-and-duration-F1.0.md"
     },
     {
       "task_id": "HX-BL-225",
