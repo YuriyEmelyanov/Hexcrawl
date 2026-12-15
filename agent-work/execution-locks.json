@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4420,
+  "revision": 4421,
   "state": "active",
   "owners": [
     {
@@ -38,26 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-196",
-      "role": "business_analyst",
-      "stage": "reserve",
-      "reserve_step": "Пограничная клетка и тождество адресов в разных масштабах",
-      "run_id": "20261215T040758Z-business_analyst-HX-BL-196-reserve",
-      "claim_ref": "agent-work/claims/20261215T040758Z-business_analyst-HX-BL-196-reserve.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T04:01:47.829208Z",
-      "start_remaining_ms": 3229829,
-      "acquired_at": "2026-12-15T04:07:58Z",
-      "heartbeat_at": "2026-12-15T04:07:58Z",
-      "generation": 4420,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261215T003151Z-business_analyst-HX-BL-196-business_analyst.json"
     }
   ],
   "history": [
@@ -13492,6 +13472,39 @@
       "release_authorized": false,
       "stage_outcome": "reserve_complete",
       "released_at": "2026-12-15T04:07:37Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-196",
+      "role": "business_analyst",
+      "stage": "reserve",
+      "reserve_step": "Пограничная клетка и тождество адресов в разных масштабах",
+      "run_id": "20261215T040758Z-business_analyst-HX-BL-196-reserve",
+      "claim_ref": "agent-work/claims/20261215T040758Z-business_analyst-HX-BL-196-reserve.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T04:01:47.829208Z",
+      "start_remaining_ms": 3229829,
+      "acquired_at": "2026-12-15T04:07:58Z",
+      "heartbeat_at": "2026-12-15T04:07:58Z",
+      "generation": 4420,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261215T003151Z-business_analyst-HX-BL-196-business_analyst.json",
+      "completed_at": "2026-12-15T04:08:38Z",
+      "result_ref": "agent-work/results/20261215T040758Z-business_analyst-HX-BL-196-reserve.json",
+      "draft_ref": "agent-work/specs/HX-BL-196-reserve-draft.md",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-196/20261215T040758Z-business_analyst-HX-BL-196-reserve/baseline.json",
+        "agent-work/specs/HX-BL-196-reserve-draft.md"
+      ],
+      "handoff_ref": null,
+      "summary": "Подтвердил шесть граничных случаев: детальная клетка делится 50/50 между соседями, поэтому адрес объекта и геометрическое попадание нужно проверять отдельно.",
+      "condition_to_continue": "Согласовать показ локального описания на крупном плане и диапазон масштабов. В штатной концепции применить SCALE-BND-01/02 на карте с двумя одноимёнными ориентирами.",
+      "release_authorized": false,
+      "stage_outcome": "reserve_complete",
+      "released_at": "2026-12-15T04:08:38Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -13513,14 +13526,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T04:07:58Z",
+  "updated_at": "2026-12-15T04:08:38Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T040758Z-business_analyst-HX-BL-196-reserve"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4420,
+  "generation": 4421,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
