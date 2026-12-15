@@ -32,12 +32,14 @@ export function createCrowSheet(host, ru) {
   const villageControls = document.createElement('div');
   const villageLink = document.createElement('label');
   const village = document.createElement('select');
+  const villageLabel = ru ? 'Деревня на карте' : 'Village on the map';
+  village.setAttribute('aria-label',villageLabel);
   const openVillage = document.createElement('button');
   openVillage.type = 'button';
   openVillage.className = 'secondary';
   openVillage.textContent = ru ? 'Показать на карте' : 'Show on map';
   openVillage.hidden = villageControls.hidden = true;
-  villageLink.append(ru ? 'Деревня на карте' : 'Village on the map', village);
+  villageLink.append(villageLabel, village);
   villageControls.append(villageLink,openVillage);
   const source = document.createElement('a');
   const inputs = new Map();
