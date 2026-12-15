@@ -20,7 +20,7 @@ const amount = (holder, name, value) => item(holder, name).locator('.vtt-invento
 const send = form => form.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
 
 async function openPage(viewport) {
-  const context = await browser.newContext({viewport, acceptDownloads:true});
+  const context = await browser.newContext({viewport,acceptDownloads:true,hasTouch:true});
   await loopback.attach(context);
   return context.newPage();
 }
@@ -86,6 +86,21 @@ try {
   await option.check();
   await widget.filter({hasText:'1'}).waitFor();
   await tab(first,'hexcrawl');
+  const grip = first.getByRole('button',{name:'Переместить виджет: Мира: Походный рацион'});
+  const positionOfParty = await first.locator('#map').getAttribute('viewBox');
+  const initial = await widget.boundingBox();
+  const handle = await grip.boundingBox();
+  await first.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);
+  await first.mouse.down();
+  await first.mouse.move(handle.x-180,handle.y+20,{steps:5});
+  await first.mouse.up();
+  await first.waitForFunction(x=>document.querySelector('.vtt-inventory-pin').getBoundingClientRect().x < x-100,initial.x);
+  const afterDrag = await widget.boundingBox();
+  await grip.press('ArrowRight');
+  await first.waitForFunction(x=>document.querySelector('.vtt-inventory-pin').getBoundingClientRect().x > x,afterDrag.x);
+  const afterKeyboard = await widget.boundingBox();
+  assert.equal(await first.locator('#map').getAttribute('viewBox'),positionOfParty);
+  if(process.env.PINS_EVIDENCE) await first.screenshot({path:process.env.PINS_EVIDENCE+'/pinned-desktop.jpg',quality:80});
   await widget.click();
   await first.locator('[data-vtt-tab="characters"][aria-selected="true"]').waitFor();
   await item(personal(first),ration).getByRole('button',{name:/^(Списать|Spend)$/}).click();
@@ -93,8 +108,25 @@ try {
   await widget.filter({hasText:'0'}).waitFor();
   await first.reload();
   await widget.filter({hasText:'0'}).waitFor();
+  assert.ok(Math.abs((await widget.boundingBox()).x-afterKeyboard.x) < 2);
   await first.setViewportSize(mobile);
   assert.equal(await first.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+  const smallHandle = await grip.boundingBox();
+  const touch = await first.context().newCDPSession(first);
+  const point = {x:smallHandle.x+smallHandle.width/2,y:smallHandle.y+smallHandle.height/2};
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x-100,y:point.y+55}]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await touch.detach();
+  await first.waitForFunction(()=>{
+    const stored = Object.entries(localStorage).find(([key])=>key.startsWith('hexcrawl:inventory-pins:v1:'));
+    return stored && JSON.parse(stored[1])[0]?.positions?.narrow;
+  });
+  const narrow = await widget.boundingBox();
+  assert.ok(narrow.x>=0 && narrow.x+narrow.width<=mobile.width);
+  if(process.env.PINS_EVIDENCE) await first.screenshot({path:process.env.PINS_EVIDENCE+'/pinned-phone.jpg',quality:80});
+  await first.setViewportSize(desktop);
+  await first.waitForFunction(x=>Math.abs(document.querySelector('.vtt-inventory-pin').getBoundingClientRect().x-x)<2,afterKeyboard.x);
   const label = (await first.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
   const assignments = heroes.locator('details').filter({has:master.locator('summary',{hasText:/^(Назначения игрокам|Player assignments)$/})});
   await assignments.locator('summary').click();
@@ -104,7 +136,7 @@ try {
   assert.equal(await first.locator('#vtt-panel-settings').getByText(/Мира: Походный рацион/).count(),0);
   const saved = await first.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith('hexcrawl:inventory-pins:v1:')));
   assert.doesNotMatch(JSON.stringify(saved),/Мира|Походный рацион|quantity/);
-  console.log('Live inventory pin: one instance, updates 1→0, returns to source, reloads at 0, isolates second guest and clears on revocation.');
+  console.log('Live inventory pin: mouse, keyboard and touch movement; wide and narrow placement survive resize, one instance, updates 1→0, returns to source, isolates second guest and clears on revocation.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.httpServer.close(resolve));
