@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4452,
+  "revision": 4453,
   "state": "active",
   "owners": [
     {
@@ -19,28 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-088",
-      "role": "programmer",
-      "stage": "implementation",
-      "run_id": "20261215T064511Z-programmer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261215T064511Z-programmer-HX-BL-088.json",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "expected_head_sha": "ee1f5d1c4c506f85124224968621b64512ce6561",
-      "launch_started_at": "2026-12-15T06:32:31.976049Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
-      "start_remaining_ms": 2840976,
-      "acquired_at": "2026-12-15T06:45:11Z",
-      "heartbeat_at": "2026-12-15T06:45:11Z",
-      "generation": 4452,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "input_ref": "agent-work/handoffs/20261215T064232Z-dispatch-HX-BL-088-programmer.json"
     }
   ],
   "history": [
@@ -14031,6 +14009,61 @@
         "build": "success",
         "full": "running"
       }
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261215T064511Z-programmer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261215T064511Z-programmer-HX-BL-088.json",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "expected_head_sha": "ee1f5d1c4c506f85124224968621b64512ce6561",
+      "launch_started_at": "2026-12-15T06:32:31.976049Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
+      "start_remaining_ms": 2840976,
+      "acquired_at": "2026-12-15T06:45:11Z",
+      "heartbeat_at": "2026-12-15T06:45:11Z",
+      "generation": 4452,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": true,
+      "input_ref": "agent-work/handoffs/20261215T064232Z-dispatch-HX-BL-088-programmer.json",
+      "pr": 555,
+      "head_sha": "9117426f9392f30535722bdb0ff224e2419e38f2",
+      "tree_sha": "9f188ba1303338c28ce802d3dcd64a360e77d15c",
+      "check_run_id": 49482115692,
+      "check_status": "in_progress",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482115692",
+      "previous_check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49478600647/job/152316371727",
+      "next_role": "reviewer",
+      "next_step": "После успешного Check точной сборки 9117426 начать независимую техническую приёмку F2.0, включая потерю фрагментированного ответа без повторной выдачи. Если новый CI упадёт, изучить фактическую причину перед повтором.",
+      "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-088/20261215T064511Z-programmer-HX-BL-088/fragmented-browser.md",
+        "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/self-check.md",
+        "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/test-change-summary.json",
+        "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/comparison-baseline.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/comparison-candidate.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/first-hero-desktop.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/first-hero-mobile.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-desktop.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-mobile.jpg"
+      ],
+      "release_authorized": false,
+      "stage_outcome": "fixture_repaired_waiting_check",
+      "completed_at": "2026-12-15T06:47:26Z",
+      "released_at": "2026-12-15T06:47:26Z",
+      "result_ref": "agent-work/results/20261215T064511Z-programmer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261215T064511Z-programmer-HX-BL-088-reviewer.json",
+      "condition_to_continue": "Check 49482115692 на 9117426 завершён успешно. При другом head/base/tree сверить объединённый пакет заново.",
+      "tests": {
+        "previous_fixture": "deterministic failure with forced fragmentation",
+        "fixed_browser": "Classic and Crows pass",
+        "new_Check": "in_progress"
+      }
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -14052,11 +14085,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T06:45:11Z",
-  "programmer_slot": "20261215T064511Z-programmer-HX-BL-088",
+  "updated_at": "2026-12-15T06:47:26Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261215T064511Z-programmer-HX-BL-088"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4452,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
