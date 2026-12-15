@@ -249,10 +249,11 @@ export function setupHeroAccess(path, headers, fragment, {
     } else {
       if (!crowSheet) crowSheet = createCrowSheet(crowProfile, ru);
       if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
+        const sameCard = Boolean(currentCard && loadedCard?.id === currentCard.id);
         loadedCard = currentCard;
         loadedNewCardId = newCardId;
         const profile = currentCard?.crow ?? (paperDraft?.id === newCardId ? paperDraft?.crow : undefined);
-        crowSheet.load(profile,inventoryRows.filter(row => row.holder === currentCard?.id),currentCard?.villageName);
+        crowSheet.load(profile,inventoryRows.filter(row => row.holder === currentCard?.id),currentCard?.villageName,sameCard);
       }
       crowSheet.setVillageName(cards.find(card => card.id === currentCard?.id)?.villageName);
       crowSheet.setDisabled(busy);

@@ -72,10 +72,12 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   };
   useEffect(() => {
     if (!crows || !draftId || !crowHost.current) return;
-    const sheet = createCrowSheet(crowHost.current, ru);
-    sheet.load(crow,inventoryRows.current?.filter(row => row.holder === draftId) ?? []);
-    crowSheet.current = sheet;
+    crowSheet.current = createCrowSheet(crowHost.current, ru);
     return () => {crowSheet.current = undefined;};
+  }, [crows, draftId, ru]);
+  useEffect(() => {
+    if (!draftId) return;
+    crowSheet.current?.load(crow,inventoryRows.current?.filter(row => row.holder === draftId) ?? [],undefined,true);
   }, [crows, draftId, crow, ru]);
   useEffect(() => {
     crowSheet.current?.setDisabled(disabled);

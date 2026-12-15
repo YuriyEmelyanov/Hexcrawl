@@ -817,6 +817,10 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
   width: 100%;
 }
 
+/* Native selects size to their longest option unless the whole slot can shrink. */
+.vtt-crow-sheet :is(fieldset, label, select) { min-width: 0; }
+.vtt-crow-sheet select { max-width: 100%; }
+
 .vtt-hero-card__selection {
   display: flex;
   align-items: center;

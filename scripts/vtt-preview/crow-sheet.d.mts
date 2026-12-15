@@ -6,7 +6,7 @@ export type CrowVillage = {id:string; name:string; q:number; r:number};
 export function focusCrowName(name: HTMLInputElement, trigger: HTMLButtonElement): void;
 
 export function createCrowSheet(host: HTMLElement, ru: boolean): {
-  load(crow: Crow | undefined, rows: InventoryRow[], villageName?: string): void;
+  load(crow: Crow | undefined, rows: InventoryRow[], villageName?: string, preserveView?: boolean): void;
   setVillageName(name?: string): void;
   setVillages(choices: CrowVillage[], open?: (village: CrowVillage) => void): void;
   setStock(rows: InventoryRow[]): void;

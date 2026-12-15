@@ -28,6 +28,7 @@ export function focusCrowName(name, trigger) {
 
 export function createCrowSheet(host, ru) {
   const box = document.createElement('details');
+  box.className = 'vtt-crow-sheet';
   const summary = document.createElement('summary');
   const resources = document.createElement('p');
   resources.setAttribute('aria-live', 'polite');
@@ -253,14 +254,16 @@ export function createCrowSheet(host, ru) {
   }
   box.addEventListener('input',refreshSummary);
   return {
-    load(crow, rows, villageName) {
+    load(crow, rows, villageName, preserveView = false) {
       stock = readStock(rows);
       profile = crow;
       setVillageName(villageName);
       worn = {...crow?.wornItems};
       armorEntry = crow?.armorEntry ?? '';
-      box.open = false;
-      speedReason.hidden = true;
+      if (!preserveView) {
+        box.open = false;
+        speedReason.hidden = true;
+      }
       selections = new Map([...backpack.keys()].map(slot => [slot,crow?.['slotEntry' + slot] ?? '']));
       for (const [key,input] of inputs) {
         const value = crow?.[key];
