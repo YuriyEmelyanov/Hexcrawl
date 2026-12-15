@@ -268,5 +268,154 @@
       "observed_at": "2026-12-15T11:53:11.700544125Z",
       "reason": "Local duplicate suite stopped to free resources for independent Chromium review after renderer crashes. Local type check, production build and exact Classic/Crows browser pass retained. Full GitHub Check 49533024782 was already active."
     }
+  ],
+  "outside_priority_checks": [
+    {
+      "at": "2026-12-15T12:16:42.191930318Z",
+      "inside_skipped": [
+        {
+          "task_id": "HX-BL-088",
+          "reason": "waiting_ci",
+          "blocked_by": [],
+          "condition": "Успешный Check 49537501477 на faf8cea. После него независимые техническая и продуктовая проверки этой версии.",
+          "pr": 555,
+          "check_id": 49537501477
+        },
+        {
+          "task_id": "HX-BL-092",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-088"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-094",
+          "reason": "waiting_ci",
+          "blocked_by": [],
+          "condition": "Дождаться успешного Check 49535690417 на 4e4ad71. Затем техническая и продуктовая независимые приёмки точной версии.",
+          "pr": 559,
+          "check_id": 49535690417
+        },
+        {
+          "task_id": "HX-BL-095",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-088",
+            "HX-BL-092",
+            "HX-BL-094"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-096",
+          "reason": "waiting_owner",
+          "blocked_by": [],
+          "condition": "Нужен ответ владельца CAMP-INT-Q01 о релизной границе 096/097 и готовность зависимостей для новой передачи. Решения R4 остаются в силе."
+        },
+        {
+          "task_id": "HX-BL-097",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-088",
+            "HX-BL-092",
+            "HX-BL-096"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-098",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-094"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-099",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-088",
+            "HX-BL-092",
+            "HX-BL-094",
+            "HX-BL-098"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-100",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-088",
+            "HX-BL-094"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-101",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-088",
+            "HX-BL-092",
+            "HX-BL-094",
+            "HX-BL-098",
+            "HX-BL-100"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-102",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-088"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-103",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-102"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        },
+        {
+          "task_id": "HX-BL-104",
+          "reason": "waiting_dependencies",
+          "blocked_by": [
+            "HX-BL-095",
+            "HX-BL-097",
+            "HX-BL-099",
+            "HX-BL-101",
+            "HX-BL-103"
+          ],
+          "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+        }
+      ],
+      "selected": {
+        "task_id": "HX-BL-162",
+        "role": "programmer",
+        "stage": "implementation",
+        "head_sha": "a39ee11b5220d9f2fffb00f298374e833eba1b13",
+        "decision_ref": "agent-work/handoffs/20261215T083142Z-programmer-HX-BL-162-programmer.json"
+      },
+      "ready": [
+        {
+          "task_id": "HX-BL-162",
+          "role": "programmer",
+          "stage": "implementation",
+          "head_sha": "a39ee11b5220d9f2fffb00f298374e833eba1b13",
+          "decision_ref": "agent-work/handoffs/20261215T083142Z-programmer-HX-BL-162-programmer.json"
+        },
+        {
+          "task_id": "HX-BL-159",
+          "role": "reviewer",
+          "stage": "technical_review",
+          "pr": 557,
+          "head_sha": "19e41a5cf7f12d28558a888789c696637fb370f8",
+          "decision_ref": "agent-work/handoffs/20261215T064835Z-programmer-HX-BL-159-reviewer.json"
+        }
+      ]
+    }
   ]
 }
