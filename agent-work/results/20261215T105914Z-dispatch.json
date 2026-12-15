@@ -141,6 +141,16 @@
       "status": "completed",
       "outcome": "Переход к транспорту до старта, нормальный старт Classic/Crows, форма и фокус прошли. В виджете при неизвестной скорости доступное имя и подсказка выдают нулевой дневной ход, что противоречит состоянию листа.",
       "result_ref": "agent-work/results/20261215T120833Z-reviewer-HX-BL-088.json"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "pr": 555,
+      "head_sha": "faf8cea6ed41ec46fc4f77e9ff6f688569c6cad1",
+      "released_at": "2026-12-15T12:15:55Z",
+      "status": "completed",
+      "outcome": "При неизвестной скорости доступная подпись и title больше не сообщают «0 гексов/день». Заданный вручную ноль и рассчитанный итог при скорости 0 по-прежнему читаются. Новый Check запущен в #555.",
+      "result_ref": "agent-work/results/20261215T121253Z-programmer-HX-BL-088.json"
     }
   ],
   "checkpoints": [
@@ -237,23 +247,7 @@
     ],
     "selected": "HX-BL-096"
   },
-  "active_checkpoint": {
-    "period": 5,
-    "scheduled_at": "2026-12-15T12:14:14.903688Z",
-    "saved_at": "2026-12-15T12:14:24.492811555Z",
-    "task_id": "HX-BL-088",
-    "role": "programmer",
-    "claim_ref": "agent-work/claims/20261215T121253Z-programmer-HX-BL-088.json",
-    "stage_status": "active",
-    "progress": "HX-BL-096: сохранён этап согласования с одним выбором владельца. PR #559 4e4ad71: получен положительный локальный результат смены ролей и восстановления, Check 49535690417 идёт. PR #555: отдельная приёмка подтвердила обычный старт и текущие правки, выявила ложный ноль в доступной подписи; исправление прошло штатный Chromium с подтверждённым нулём и ручной дальностью. Ветка обновлена на faf8cea6ed41ec46fc4f77e9ff6f688569c6cad1.",
-    "saved_changes": [
-      "agent-work/results/20261215T115850Z-programmer-HX-BL-094.json",
-      "agent-work/results/20261215T120729Z-interviewer-HX-BL-096.json",
-      "agent-work/results/20261215T120833Z-reviewer-HX-BL-088.json",
-      "faf8cea6ed41ec46fc4f77e9ff6f688569c6cad1"
-    ],
-    "next_step": "Сохранить исправление и результаты #555 в действующем PR, сверить Check, освободить задачу и проверить всю очередь."
-  },
+  "active_checkpoint": null,
   "updated_at": "2026-12-15T12:14:24.492811555Z",
   "verification_updates": [
     {
