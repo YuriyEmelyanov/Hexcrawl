@@ -1,0 +1,52 @@
+{
+  "task_id": "HX-BL-213",
+  "stage_id": "20261215T010724Z-interviewer-HX-BL-213",
+  "round_id": "001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-213-ford-control-and-linked-effects-F1.1.md",
+  "draft_spec_version": "F1.1",
+  "trigger": "Сверка продуктовой концепции по B10.5",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/decisions/owner-2026-12-15-product-cycle.json"
+  ],
+  "questions": [
+    {
+      "question_id": "FORD-Q01",
+      "topic": "Согласование реализации ограниченного сценария B10.5",
+      "requirement_refs": [
+        "B10.5/1",
+        "B10.5/2",
+        "B10.5/3",
+        "B10.5/4",
+        "B10.5/5"
+      ],
+      "situation": "Ведущий согласует захват одной переправы и перед подтверждением видит пять последствий",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Разрешить реализацию строго по F1.1 с сохранением существующего контроля раскрытия и без новых правил автоматической генерации"
+        },
+        {
+          "id": "B",
+          "effect": "Оставить как проверенную концепцию; сохранить сценарий для будущей работы"
+        }
+      ],
+      "recommendation": "A при готовности запускать B10.5. Это даёт единый проверяемый игровой проход и сохраняет контроль раскрытия у мастера.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": "Поручение B3 касается анализа и модели; разрешения на реализацию конкретного сценария не найдено. Для F1.1 сохранены прежние правила раскрытия и один факт захвата.",
+  "open_question_ids": [
+    "FORD-Q01"
+  ],
+  "new_question_ids": [
+    "FORD-Q01"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "Получив разрешение на F1.1, сверить актуальное решение и передать программисту."
+}
