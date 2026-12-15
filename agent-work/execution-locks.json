@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4450,
+  "revision": 4451,
   "state": "active",
   "owners": [
     {
@@ -19,28 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-094",
-      "role": "programmer",
-      "stage": "implementation",
-      "run_id": "20261215T063326Z-programmer-HX-BL-094",
-      "claim_ref": "agent-work/claims/20261215T063326Z-programmer-HX-BL-094.json",
-      "branch": "feature/hx-bl-094-game-history",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "expected_head_sha": "267e67b3cf73b3dc07d1081fba3c3b83cb69008c",
-      "launch_started_at": "2026-12-15T06:32:31.976049Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
-      "start_remaining_ms": 3545976,
-      "acquired_at": "2026-12-15T06:33:26Z",
-      "heartbeat_at": "2026-12-15T06:33:26Z",
-      "generation": 4450,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "input_ref": "agent-work/handoffs/20261214T215835Z-programmer-HX-BL-094-programmer.json"
     }
   ],
   "history": [
@@ -13978,6 +13956,59 @@
         "agent-work/evidence/HX-BL-088/20261215T060146Z-programmer-HX-BL-088/wearables-mobile.jpg"
       ],
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49478600647"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-094",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261215T063326Z-programmer-HX-BL-094",
+      "claim_ref": "agent-work/claims/20261215T063326Z-programmer-HX-BL-094.json",
+      "branch": "feature/hx-bl-094-game-history",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "expected_head_sha": "267e67b3cf73b3dc07d1081fba3c3b83cb69008c",
+      "launch_started_at": "2026-12-15T06:32:31.976049Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "ba86507b-7d5c-8320-8ece-f85a0394377e",
+      "start_remaining_ms": 3545976,
+      "acquired_at": "2026-12-15T06:33:26Z",
+      "heartbeat_at": "2026-12-15T06:33:26Z",
+      "generation": 4450,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": true,
+      "input_ref": "agent-work/handoffs/20261214T215835Z-programmer-HX-BL-094-programmer.json",
+      "head_sha": "cf15154170aa41261fcf413540ec3a3d10af891a",
+      "tree_sha": "3caf9033f5a4ddabe4e1b63e131242b3b8ed7715",
+      "pr": 559,
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49481671700",
+      "check_run_id": 49481671700,
+      "check_status": "queued",
+      "feature_complete": false,
+      "checkpoint": true,
+      "release_authorized": false,
+      "next_role": "programmer",
+      "next_step": "После Check cf15154 закончить единый порядок выдачи, фильтры по игровым датам, участникам и местам и показ исторических названий с текущими правами. Проверить перенос этих полей и точный новый пакет. При падении CI сначала отработать конкретный сбой.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-094/20261215T063326Z-programmer-HX-BL-094/self-check.md",
+        "agent-work/evidence/HX-BL-094/20261215T063326Z-programmer-HX-BL-094/current.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T063326Z-programmer-HX-BL-094/movement-desktop.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T063326Z-programmer-HX-BL-094/movement-mobile.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T063326Z-programmer-HX-BL-094/rolls-mobile.jpg"
+      ],
+      "stage_outcome": "playable_checkpoint",
+      "result_ref": "agent-work/results/20261215T063326Z-programmer-HX-BL-094.json",
+      "handoff_ref": "agent-work/handoffs/20261215T063326Z-programmer-HX-BL-094-programmer.json",
+      "completed_at": "2026-12-15T06:44:35Z",
+      "released_at": "2026-12-15T06:44:35Z",
+      "condition_to_continue": "Check 49481671700 завершился. При успехе продолжить оставшиеся критерии F1.0; при сбое изучить конкретный лог. Независимую приёмку открывать только на полной реализации.",
+      "tests": {
+        "targeted_node": 30,
+        "browser": "private-history success",
+        "typecheck": "success",
+        "build": "success",
+        "full": "running"
+      }
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -13999,11 +14030,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T06:33:26Z",
-  "programmer_slot": "20261215T063326Z-programmer-HX-BL-094",
+  "updated_at": "2026-12-15T06:44:35Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261215T063326Z-programmer-HX-BL-094"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4450,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
