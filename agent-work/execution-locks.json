@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4362,
+  "revision": 4363,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-235",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261215T024502Z-business_analyst-HX-BL-235",
-      "claim_ref": "agent-work/claims/20261215T024502Z-business_analyst-HX-BL-235.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T02:37:18.940044Z",
-      "acquired_at": "2026-12-15T02:45:02Z",
-      "heartbeat_at": "2026-12-15T02:45:02Z",
-      "start_remaining_ms": 3136940,
-      "generation": 4362,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": null
     }
   ],
   "history": [
@@ -12522,6 +12503,41 @@
       "release_authorized": false,
       "released_at": "2026-12-15T02:44:48Z",
       "stage_outcome": "analysis_complete"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-235",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261215T024502Z-business_analyst-HX-BL-235",
+      "claim_ref": "agent-work/claims/20261215T024502Z-business_analyst-HX-BL-235.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T02:37:18.940044Z",
+      "acquired_at": "2026-12-15T02:45:02Z",
+      "heartbeat_at": "2026-12-15T02:45:02Z",
+      "start_remaining_ms": 3136940,
+      "generation": 4362,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": null,
+      "completed_at": "2026-12-15T02:45:46Z",
+      "summary": "Семь специальных случаев сопоставлены с источниками PT3. Две проверки подтвердили восстановление часов и эффектов. Граница Godswound и срок спор остаются решениями ведущего, автоматические эффекты не подтверждены.",
+      "next_role": "business_analyst",
+      "next_stage": "analysis",
+      "next_step": "После передачи HX-BL-098/099 провести семь пограничных сценариев на локальных сценах. Для двух неоднозначных источников записывать решение ведущего отдельно и не вычислять по умолчанию.",
+      "condition_to_continue": "Есть сквозной локальный сценарий и версия редакции для каждого из семи случаев. Непроанализированные ветви D1–55 остаются в реестре источников и требуют отдельного прохода.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-235/20261215T024502Z-business_analyst-HX-BL-235/baseline.json",
+        "agent-work/specs/HX-BL-235-crows-dungeon-exceptions-and-time-F1.0.md"
+      ],
+      "result_ref": "agent-work/results/20261215T024502Z-business_analyst-HX-BL-235.json",
+      "handoff_ref": "agent-work/handoffs/20261215T024502Z-business_analyst-HX-BL-235-business_analyst.json",
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "released_at": "2026-12-15T02:45:57Z",
+      "stage_outcome": "analysis_complete"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -12543,14 +12559,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T02:45:02Z",
+  "updated_at": "2026-12-15T02:45:57Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T024502Z-business_analyst-HX-BL-235"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4362,
+  "generation": 4363,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
