@@ -64,6 +64,7 @@ try {
 
   async function assertSizeField(language = 'ru') {
     const field = page.locator('.fine-step');
+    if(process.env.HEXCRAWL_ONE_MILE_DRAFT!=='1')return assert.equal(await field.count(),0);
     await field.scrollIntoViewIfNeeded();
     const select = field.getByRole('combobox', { name:language === 'ru' ? 'Размер гекса' : 'Hex size', exact:true });
     assert.deepEqual(await select.locator('option').allTextContents(), language === 'ru' ? ['1 миля', '5–6 миль'] : ['1 mile', '5–6 miles']);
@@ -148,6 +149,7 @@ try {
     await languageButton.click();
   }
   await page.screenshot({ path:fileURLToPath(new URL('terrain-v2-hx060-classic-6-mile-narrow.png', output)) });
+  if(process.env.HEXCRAWL_ONE_MILE_DRAFT==='1'){
   const fine = map.locator('[data-fine-world]');
   const scale = page.locator('[data-fine-step]');
   await page.setViewportSize({ width:1440, height:1000 });
@@ -301,6 +303,7 @@ try {
   assert.deepEqual(recoveryErrors, []);
   await recovery.close();
   console.log('HX-BL-060 engraving recovery · mountains · retained JSON and history · restored exact PNG');
+  }
 } finally {
   await browser?.close();
   server.kill();
