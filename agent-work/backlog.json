@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:08:42Z",
+  "updated_at": "2026-12-15T02:09:30Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -19182,7 +19182,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T02:08:42Z",
+      "updated_at": "2026-12-15T02:09:30Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -19224,7 +19224,7 @@
         "B12.5/5 · Обновить набор без потери местных правок"
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить старые наборы без ID источника, отсутствующие зависимости и разрешение на реализацию ограниченного обновления.",
+      "next_step": "После разрешения REF-UPDATE-Q01 сверить F1.1 и передать программисту утверждённый объём.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -19237,19 +19237,19 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T020625Z-product_designer-HX-BL-219-product_designer.json",
-      "latest_result_ref": "agent-work/results/20261215T020625Z-product_designer-HX-BL-219.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T020919Z-interviewer-HX-BL-219-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261215T020919Z-interviewer-HX-BL-219.json",
       "spec_ref": "agent-work/specs/HX-BL-219-reference-package-update-conflict-preview-F1.0.md",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T020625Z-product_designer-HX-BL-219-product_designer.json",
-        "condition": "Макеты и три размера сохранены; входы B12.5/4–5 готовы к сверке."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T020919Z-interviewer-HX-BL-219-interviewer.json",
+        "condition": "Разрешение владельца на реализацию HX-BL-219 по F1.1."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "alignment",
-        "last_stage": "concept",
+        "last_stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-219-reference-package-update-conflict-preview-F1.0.md",
@@ -19264,9 +19264,14 @@
           "agent-work/evidence/HX-BL-219/20261215T020625Z-product_designer-HX-BL-219/geometry.json",
           "agent-work/evidence/HX-BL-219/20261215T020625Z-product_designer-HX-BL-219/reference-update.mjs",
           "agent-work/evidence/HX-BL-219/20261215T020625Z-product_designer-HX-BL-219/show-reference.mjs",
-          "agent-work/results/20261215T020625Z-product_designer-HX-BL-219.json"
+          "agent-work/results/20261215T020625Z-product_designer-HX-BL-219.json",
+          "agent-work/specs/HX-BL-219-reference-package-update-F1.1.md",
+          "agent-work/interviews/HX-BL-219/20261215T020919Z-interviewer-HX-BL-219/round-001.json",
+          "agent-work/results/20261215T020919Z-interviewer-HX-BL-219.json"
         ]
-      }
+      },
+      "interview_ref": "agent-work/interviews/HX-BL-219/20261215T020919Z-interviewer-HX-BL-219/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-219-reference-package-update-F1.1.md"
     },
     {
       "task_id": "HX-BL-220",
