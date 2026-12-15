@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T14:35:38.132236335Z",
+  "updated_at": "2026-12-15T14:42:40.959716655Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T14:35:38.132236335Z",
+      "updated_at": "2026-12-15T14:42:40.959716655Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "reviewer",
-      "next_step": "Независимо проверить прямую ручную дальность из ожидающего маршрута, неизвестное значение против явного нуля, возврат к подтверждению и неполный лист без перезаписи скорости на 1363/390/320 в RU/EN.",
+      "next_role": "programmer",
+      "next_step": "Исправить «Назад» прямого редактора, чтобы возврат был сразу к ожидающему маршруту и фокусу, а временный лимит не сохранялся. Из штатных настроек отряда сохранить возврат к обзору. Проверить RU/EN на 320 px.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261215T141148Z-programmer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261215T141148Z-programmer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261215T143559Z-reviewer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261215T143559Z-reviewer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9052,13 +9052,13 @@
         "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
         "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg"
       ],
-      "execution_state": "technical_review",
+      "execution_state": "implementation",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261215T141148Z-programmer-HX-BL-088-reviewer.json",
-        "condition": "Независимая техническая и затем продуктовая приёмки точного f5e7c2f на актуальной базе."
+        "ref": "agent-work/handoffs/20261215T143559Z-reviewer-HX-BL-088-programmer.json",
+        "condition": "На прямом пути из маршрута «Назад» возвращает к прежнему предложению без мутации, с фокусом на команду ручного лимита. Обычный путь отряда сохраняется. Затем Check и обе независимые приёмки точного SHA."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T141148Z-programmer-HX-BL-088-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T143559Z-reviewer-HX-BL-088-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9143,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9304,10 +9304,17 @@
           "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-observe.log",
           "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/adjacent-browser.txt",
           "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/check-summary.txt",
-          "agent-work/results/20261215T141148Z-programmer-HX-BL-088.json"
+          "agent-work/results/20261215T141148Z-programmer-HX-BL-088.json",
+          "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/review.md",
+          "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/browser.log",
+          "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/ru-320-unknown.jpg",
+          "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/en-320-ready.jpg",
+          "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/journey.log",
+          "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/hero-unit.log",
+          "agent-work/results/20261215T143559Z-reviewer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "f5e7c2feee6fc3c0c07e189f937a23052357ed27",
       "ui_preview_status": "proposal_presented",
@@ -9322,18 +9329,15 @@
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49526474326",
       "check_run_id": 49526474326,
       "evidence_refs": [
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-self-review.md",
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-before-desktop.jpg",
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-ru-1363.jpg",
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-ru-320.jpg",
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-en-390.jpg",
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-ready-ru.jpg",
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-observe.log",
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/adjacent-browser.txt",
-        "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/check-summary.txt"
+        "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/review.md",
+        "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/browser.log",
+        "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/ru-320-unknown.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/en-320-ready.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/journey.log",
+        "agent-work/evidence/HX-BL-088/20261215T143559Z-reviewer-HX-BL-088/hero-unit.log"
       ],
       "score_assessment": {
-        "status": "pending_independent_recheck",
+        "status": "withheld_pending_back_navigation_fix",
         "head_sha": "f5e7c2feee6fc3c0c07e189f937a23052357ed27",
         "awarded_delta": 0
       },
