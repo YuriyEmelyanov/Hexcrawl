@@ -1,0 +1,36 @@
+{
+  "task_id": "HX-BL-088",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "b77df16c3135af09dd6290f000ec620333eef5f5",
+  "tree_sha": "04a060d52781b0c592ae04f13c4f181b9cdcc982",
+  "pr": 555,
+  "check_id": 49533024782,
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49533024782",
+  "prior_product_score": 81,
+  "product_score": null,
+  "technical_review_ref": null,
+  "product_review_ref": null,
+  "next_role": "reviewer",
+  "next_step": "С обычной карты Crows создать героя и открыть транспорт в его листе до подтверждения первого гекса. Проверить затем старт карты, неполный лист, отсутствие обрезки причины скорости, фокус счётчика инвентаря и сохранённые права. Передать дизайнеру после успешной технической приёмки.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T114509Z-programmer-HX-BL-088/self-review.md",
+    "agent-work/evidence/HX-BL-088/20261215T114509Z-programmer-HX-BL-088/expedition-before-start.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T114509Z-programmer-HX-BL-088/pace-unknown-320.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T114509Z-programmer-HX-BL-088/pace-unknown-390.jpg"
+  ],
+  "stage": "technical_review",
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "result_ref": "agent-work/results/20261215T114509Z-programmer-HX-BL-088.json",
+  "input_ref": "agent-work/handoffs/20261215T113550Z-product_designer-HX-BL-088-programmer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+  "owner_scope_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
+  "implementation_authorized": true,
+  "execution_gate": {
+    "status": "waiting_ci",
+    "ref": "agent-work/handoffs/20261215T114509Z-programmer-HX-BL-088-reviewer.json",
+    "condition": "Успешный Check 49533024782 на b77df16. Независимо повторить новый сценарий до старта, ширины 320/390, а затем провести свежий слепой продуктовый проход той же версии."
+  }
+}
