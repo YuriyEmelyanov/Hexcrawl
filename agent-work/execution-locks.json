@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4266,
+  "revision": 4267,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-201",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261215T003814Z-business_analyst-HX-BL-201",
-      "claim_ref": "agent-work/claims/20261215T003814Z-business_analyst-HX-BL-201.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T00:00:15.826199Z",
-      "acquired_at": "2026-12-15T00:38:14Z",
-      "heartbeat_at": "2026-12-15T00:38:14Z",
-      "start_remaining_ms": 1321826,
-      "generation": 4266,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": null
     }
   ],
   "history": [
@@ -10684,6 +10665,42 @@
       "release_authorized": false,
       "stage_outcome": "analysis_complete_baseline_partial",
       "released_at": "2026-12-15T00:38:07Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-201",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261215T003814Z-business_analyst-HX-BL-201",
+      "claim_ref": "agent-work/claims/20261215T003814Z-business_analyst-HX-BL-201.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T00:00:15.826199Z",
+      "acquired_at": "2026-12-15T00:38:14Z",
+      "heartbeat_at": "2026-12-15T00:38:14Z",
+      "start_remaining_ms": 1321826,
+      "generation": 4266,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": null,
+      "completed_at": "2026-12-15T00:39:34Z",
+      "next_stage": "analysis",
+      "next_role": "business_analyst",
+      "next_step": "Согласовать первый профиль архипелага, диапазоны островов и климатические ограничения, затем передать дизайнеру настройки и сценарии расходов воды и суши.",
+      "summary": "Две последовательности по три расширения дали одинаковые документы. Два острова сохранились при росте материка 44→54→60 гексов. Общий профиль климата, водоёмов и островов в этом пути отсутствует.",
+      "condition_to_continue": "Есть согласованный набор ограничений профиля и допустимых отклонений. Текущая воспроизводимость по seed подтверждена.",
+      "result_ref": "agent-work/results/20261215T003814Z-business_analyst-HX-BL-201.json",
+      "handoff_ref": "agent-work/handoffs/20261215T003814Z-business_analyst-HX-BL-201-business_analyst.json",
+      "spec_ref": "agent-work/specs/HX-BL-201-archipelago-environment-baseline-F1.0.md",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-201/20261215T003814Z-business_analyst-HX-BL-201/baseline.json",
+        "agent-work/specs/HX-BL-201-archipelago-environment-baseline-F1.0.md"
+      ],
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "stage_outcome": "analysis_complete_baseline_partial",
+      "released_at": "2026-12-15T00:39:44Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -10705,14 +10722,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T00:38:14Z",
+  "updated_at": "2026-12-15T00:39:44Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T003814Z-business_analyst-HX-BL-201"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4266,
+  "generation": 4267,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
