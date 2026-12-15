@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T01:09:16Z",
+  "updated_at": "2026-12-15T01:10:15Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -18722,7 +18722,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-14T07:18:09Z",
+      "updated_at": "2026-12-15T01:10:15Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -18782,8 +18782,8 @@
         "B11.2/4 · Изменённый NPC узнаёт отряд",
         "B11.2/5 · Соседнее место реагирует на произошедшее"
       ],
-      "next_role": "business_analyst",
-      "next_step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Устранить угрозу, открыть дверь и забрать предмет. Уйти, сохранить, вернуться. Проверить три изменения, узнавание героя и реакцию соседей.",
+      "next_role": "product_designer",
+      "next_step": "Спроектировать сквозное возвращение к одной мельнице. Сравнить карточку состояния места, наблюдаемые эффекты на карте и компактную историю без повторного ввода. Проверить восстановление и права.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -18795,6 +18795,26 @@
             "gain": 5
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T010940Z-business_analyst-HX-BL-215-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T010940Z-business_analyst-HX-BL-215.json",
+      "spec_ref": "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215T010940Z-business_analyst-HX-BL-215-business_analyst.json",
+        "condition": "Анализ завершён, критерии B11.2 и тестовые исходные состояния переданы дизайнеру. Программисту потребуется отдельная чистовая передача."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "concept",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
+          "agent-work/evidence/HX-BL-215/20261215T010940Z-business_analyst-HX-BL-215/baseline.json",
+          "agent-work/results/20261215T010940Z-business_analyst-HX-BL-215.json"
+        ]
       }
     },
     {
