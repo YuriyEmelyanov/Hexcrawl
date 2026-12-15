@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:15:33Z",
+  "updated_at": "2026-12-15T02:16:26Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -19669,7 +19669,7 @@
         "C02.4 · Дать перенести единицу личного запаса в общий одним жестом на ПК и телефоне. Сверить остатки у игрока. Оставить доступную форму и отмену за пределами цели."
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить основание разработки C02.4, одну единицу при видимой цели и неизменность прав и альтернативного пути.",
+      "next_step": "После разрешения INVENTORY-TRANSFER-Q01 сверить F1.1 и передать утверждённый объём программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -19679,7 +19679,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-15T02:15:33Z",
+      "updated_at": "2026-12-15T02:16:26Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -19696,18 +19696,18 @@
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Расширить перенос одним жестом на лист и доступные личные и общие схроны. Сохранить альтернативу для касания и клавиатуры."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T021341Z-product_designer-HX-BL-222-product_designer.json",
-      "latest_result_ref": "agent-work/results/20261215T021341Z-product_designer-HX-BL-222.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T021553Z-interviewer-HX-BL-222-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261215T021553Z-interviewer-HX-BL-222.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T021341Z-product_designer-HX-BL-222-product_designer.json",
-        "condition": "Макет и два размера сохранены; границы измеренной проблемы готовы к сверке."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T021553Z-interviewer-HX-BL-222-interviewer.json",
+        "condition": "Разрешение владельца на реализацию HX-BL-222 по F1.1 (INVENTORY-TRANSFER-Q01)."
       },
       "product_cycle": {
         "category": "interface",
         "version": 1,
         "stage": "alignment",
-        "last_stage": "concept",
+        "last_stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-222-one-gesture-shared-inventory-F1.0.md",
@@ -19724,10 +19724,15 @@
           "agent-work/evidence/HX-BL-222/20261215T021341Z-product_designer-HX-BL-222/grip-geometry.json",
           "agent-work/evidence/HX-BL-222/20261215T021341Z-product_designer-HX-BL-222/grip-concept.mjs",
           "agent-work/evidence/HX-BL-222/20261215T021341Z-product_designer-HX-BL-222/show-grip.mjs",
-          "agent-work/results/20261215T021341Z-product_designer-HX-BL-222.json"
+          "agent-work/results/20261215T021341Z-product_designer-HX-BL-222.json",
+          "agent-work/specs/HX-BL-222-one-gesture-shared-inventory-F1.1.md",
+          "agent-work/interviews/HX-BL-222/20261215T021553Z-interviewer-HX-BL-222/round-001.json",
+          "agent-work/results/20261215T021553Z-interviewer-HX-BL-222.json"
         ]
       },
-      "spec_ref": "agent-work/specs/HX-BL-222-one-gesture-shared-inventory-F1.0.md"
+      "spec_ref": "agent-work/specs/HX-BL-222-one-gesture-shared-inventory-F1.0.md",
+      "interview_ref": "agent-work/interviews/HX-BL-222/20261215T021553Z-interviewer-HX-BL-222/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-222-one-gesture-shared-inventory-F1.1.md"
     },
     {
       "task_id": "HX-BL-223",
