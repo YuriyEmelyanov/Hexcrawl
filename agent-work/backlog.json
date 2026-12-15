@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:28:22Z",
+  "updated_at": "2026-12-15T02:29:57Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20321,7 +20321,7 @@
         "C06.3 · Дать мастеру 120 с на весь цикл. Проверить числа и следующий переход. При задержке добавить действие из строки запаса с сохранением героя и маршрута."
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить протокол, критерии остановки и спецификацию только подтверждённых изменений. Дать мастеру 120 с на весь цикл. Проверить числа и следующий переход. При задержке добавить действие из строки запаса с сохранением героя и маршрута.",
+      "next_step": "После разрешения приглашений измерить весь сценарий C06.3 на новых мастерах, затем по первой наблюдаемой задержке сверить HX-BL-087, HX-BL-092 и HX-BL-222.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -20331,7 +20331,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:29:57Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -20348,7 +20348,28 @@
       "party_integration": {
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Проверить расход и продолжение пути без обязательного ввода скорости и ручной рассадки."
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T022842Z-business_analyst-HX-BL-228-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T022842Z-business_analyst-HX-BL-228.json",
+      "execution_gate": {
+        "status": "waiting_field",
+        "ref": "agent-work/handoffs/20261215T022842Z-business_analyst-HX-BL-228-business_analyst.json",
+        "condition": "Согласован набор новых мастеров и зафиксированы начальные карта, инвентарь, роль и версия. Автоматический прогон доступен как контроль."
+      },
+      "product_cycle": {
+        "category": "interface",
+        "version": 1,
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-228-ration-cycle-and-next-move-F1.0.md",
+          "agent-work/evidence/HX-BL-228/20261215T022842Z-business_analyst-HX-BL-228/baseline.json",
+          "agent-work/evidence/HX-BL-228/20261215T022842Z-business_analyst-HX-BL-228/c063-preflight.mjs",
+          "agent-work/results/20261215T022842Z-business_analyst-HX-BL-228.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-228-ration-cycle-and-next-move-F1.0.md"
     },
     {
       "task_id": "HX-BL-229",
