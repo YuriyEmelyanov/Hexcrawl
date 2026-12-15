@@ -6,7 +6,18 @@
   "checkpoint_interval_minutes": 15,
   "dispatch_blob_sha": "91160d8498dfbaa2e458d12f64ae0b192eb87a1f",
   "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
-  "completed_stages": [],
+  "completed_stages": [
+    {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "pr": 555,
+      "head_sha": "2f8589284299c4b86b67c714f0595e2ce5627221",
+      "released_at": "2026-12-15T15:28:22.625077007Z",
+      "status": "completed",
+      "outcome": "Исправлена отмена прямой настройки дальности с сохранением контекста маршрута. Точная сборка и браузерные проверки автора успешны. Независимая приёмка ожидает Check.",
+      "result_ref": "agent-work/results/20261215T150822Z-programmer-HX-BL-088.json"
+    }
+  ],
   "checkpoints": [
     {
       "period": 1,
@@ -50,20 +61,6 @@
       "condition": "Сверить точные принятые проверки в текущей работе по PR #560; карточки или передачи в рабочем реестре запуска нет, Check ещё выполняется."
     }
   },
-  "updated_at": "2026-12-15T15:15:54.170215631Z",
-  "active_checkpoint": {
-    "period": 1,
-    "scheduled_at": "2026-12-15T15:15:33.755463Z",
-    "saved_at": "2026-12-15T15:15:54.170215631Z",
-    "task_id": "HX-BL-088",
-    "claim_ref": "agent-work/claims/20261215T150822Z-programmer-HX-BL-088.json",
-    "stage_status": "active",
-    "progress": "PR #555 2f858928 сохраняет прямой возврат на маршрут, фокус и отказ от временного значения. Сборка и точный браузерный сценарий RU/EN прошли. Сохранены кадры до и после. Полные проверки продолжаются.",
-    "saved_changes": [
-      "agent-work/evidence/HX-BL-088/20261215T150822Z-programmer-HX-BL-088/self-review.md",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/2f8589284299c4b86b67c714f0595e2ce5627221",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49572453201"
-    ],
-    "next_step": "Сохранить итог полного прогoна, освободить программиста и заново выбрать готовую приёмку #555 либо #559."
-  }
+  "updated_at": "2026-12-15T15:28:22.625077007Z",
+  "active_checkpoint": null
 }
