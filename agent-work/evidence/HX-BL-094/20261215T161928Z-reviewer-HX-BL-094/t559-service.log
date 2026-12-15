@@ -1,0 +1,39 @@
+✔ start calendar rolls a valid day and a whole hour, then validates active date and minute fields (3.23127ms)
+✔ the master places the party and the calendar atomically, with only the active value projected to guests (9.822739ms)
+✔ private calendar metadata survives map changes and restores only from a valid master backup (7.870522ms)
+✔ calendar wheels clamp month ends and wrap hours and minutes (15.455421ms)
+✔ only the master can change or hide a running calendar, and it can be restored after reload (1.332803ms)
+✔ calendar advancement carries whole intervals through year zero, leap days and month boundaries (0.511957ms)
+✔ rewinding a hidden clock restores active effects and keeps private effects private (3.597091ms)
+✔ master backups round-trip timed effects and older map backups preserve live effects (4.732847ms)
+✔ display controls cannot initialize absent clocks or dates (0.577042ms)
+✔ date-only mode keeps the previous clock for daily advances and re-enabling time (1.611951ms)
+✔ editing an effect keeps its identity, starting point, sharing and completed status (3.445549ms)
+✔ indefinite effects survive time advances, restore and sharing, and can receive a deadline (1.158878ms)
+✔ PLACE-AC02/07: a personal place grant follows verified access and a new link after recovery (128.119215ms)
+✔ local VTT stages, persists and resumes a room while keeping the master map private (959.483993ms)
+✔ ending an expedition preserves its turns and only a confirmed move opens the next one (19.746017ms)
+✔ a private route backup restores the same archived steps and starts new turn identities (49.401603ms)
+✔ a guest replay and a fresh chat omit a hex hidden before confirming the route (13.401201ms)
+✔ local VTT imports a valid legacy master backup and keeps the existing room on failure (13.14489ms)
+✔ local VTT records confirmed travel once, projects visible geography, and clears the transient feed (26.609388ms)
+✔ local VTT returns a tray roll result to its requester and keeps its private feed restricted (20.21258ms)
+✔ guest replay acknowledgement and authorized feeds use the same opaque event identity (25.936378ms)
+✔ campaign rolls preserve faces over expiry and recovery without saving prose or granting by name (58.487ms)
+✔ shared-link players create and share one private sheet with recoverable access (53.251702ms)
+✔ reference rolls persist in the master room and project only permitted result labels to chat (56.975059ms)
+✔ REF-REV-02: a stale card draft conflicts even when it uses the latest room revision (20.873621ms)
+✔ reference publication retries pending delivery only, and private copies restore without chat (23.223718ms)
+✔ map table definitions initialize a new local room without its original cards or history (5.3838ms)
+✔ a guest registration does not reject a portable reference import based on the previous room revision (8.410307ms)
+✔ campaign inventories transfer immediately, protect hero balances and restore a private copy (64.516531ms)
+✔ Party across maps: forecast, equipment, player scope, midnight, undo and recovery (521.542035ms)
+✔ game history orders actions, filters projected fields and loses historical names when permission is revoked (82.424905ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2599.236557
