@@ -1,0 +1,18 @@
+{
+  "task_id": "HX-BL-214",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "tests": {
+      "passed": 3,
+      "suite": "test/vttRouteRecovery.test.mjs"
+    },
+    "main_recovery": "Обновляет только совместимую историю; архив и порядок не подменяются другой кампанией",
+    "active_related_pr": 559,
+    "related_head": "267e67b3cf73",
+    "owner": "agent-work/decisions/owner-2026-12-14-auto-history.json",
+    "scope_conflict": "B11.1/4 manual event entry"
+  },
+  "summary": "Три проверки текущего main подтвердили восстановление архива маршрута без смешения разных кампаний. Автоматический поиск по дню, месту и участнику уже входит в HX-BL-094. Ручная запись из B11.1/4 противоречит прямому решению владельца.",
+  "condition_to_continue": "Подтверждённый выпуск текущей автоматической истории HX-BL-094 и чистая сверка B11.1. Отдельная реализация ручной записи не предусмотрена.",
+  "score_delta": 0
+}
