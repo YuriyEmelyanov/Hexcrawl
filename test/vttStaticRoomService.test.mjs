@@ -478,18 +478,24 @@ test('campaign rolls preserve faces over expiry and recovery without saving pros
   const {key} = await openRoom(request);
   const master = {key,chatClient:crypto.randomUUID()};
   const invite = (await (await request('/state',master)).json()).playerPath;
-  const sender = {invite,chatClient:crypto.randomUUID()};
-  const other = {invite,chatClient:crypto.randomUUID()};
+  const sender = {invite,chatClient:crypto.randomUUID(),heroToken:'a'.repeat(64)};
+  const other = {invite,chatClient:crypto.randomUUID(),heroToken:'b'.repeat(64)};
   const post = (who,body) => request('/state?view=chat',{...who,method:'POST',
     body:{requestId:crypto.randomUUID(),...body}});
-  const archive = async (target,who) => (await (await target('/state?view=roll-history',who)).json()).rows;
+  const archive = async (target,who,view = 'roll-history') =>
+    (await (await target('/state?view=' + view,who)).json()).rows;
+  const registered = await request('/state?view=heroes',{...sender,method:'POST',body:{kind:'register-hero-player'}});
+  assert.equal(registered.status,200);
+  const {view:{player}} = await registered.json();
   for (const who of [sender,other]) {
     assert.equal((await post(who,{kind:'profile',name:'Same name',color:'#9fcbff'})).status,200);
   }
   const draft = {kind:'message',text:'Surrounding prose 2d6',requestId:crypto.randomUUID()};
   const open = await (await post(sender,draft)).json();
   assert.deepEqual(await (await post(sender,draft)).json(),open);
+  time += 1;
   const shared = await (await post(sender,{kind:'gm-roll',formula:'2d6'})).json();
+  time += 1;
   const gm = await (await post(master,{kind:'gm-roll',formula:'2d6'})).json();
   const forMaster = await archive(request,master);
   assert.deepEqual(forMaster.map(row => row.rolls[0].groups[0].faces),[[5,5],[4,6],[3,5]]);
@@ -513,6 +519,27 @@ test('campaign rolls preserve faces over expiry and recovery without saving pros
   assert.deepEqual(await archive(recovered,restored),forMaster);
   const restoredInvite = (await (await recovered('/state',restored)).json()).playerPath;
   assert.deepEqual((await archive(recovered,{...other,invite:restoredInvite})).map(row => row.id),[open.eventId]);
+  const restoredSender = {invite:restoredInvite,chatClient:crypto.randomUUID(),heroToken:'c'.repeat(64)};
+  for (const view of ['roll-history','game-history']) {
+    assert.deepEqual((await archive(recovered,restoredSender,view)).map(row => row.id),[open.eventId]);
+  }
+  const restoredState = await (await recovered('/state',restored)).json();
+  const reissue = await recovered('/state',{...restored,method:'POST',body:{kind:'set-hero-access',id:player.id,
+    digest:digest(restoredSender.heroToken),revision:restoredState.revision,accessRevision:restoredState.heroAccessRevision}});
+  assert.equal(reissue.status,200);
+  for (const view of ['roll-history','game-history']) {
+    const restoredRolls = await archive(recovered,restoredSender,view);
+    assert.deepEqual(restoredRolls.map(row => row.id),[shared.eventId,open.eventId]);
+    assert.deepEqual(restoredRolls[0].rolls[0].groups[0].faces,[4,6]);
+    assert.doesNotMatch(JSON.stringify(restoredRolls),new RegExp(player.id+'|verifiedAuthor|'+restoredSender.heroToken));
+    const namesake = {...other,invite:restoredInvite};
+    assert.deepEqual((await archive(recovered,namesake,view)).map(row => row.id),[open.eventId]);
+  }
+  const updatedState = await (await recovered('/state',restored)).json();
+  const revoke = await recovered('/state',{...restored,method:'POST',body:{kind:'set-hero-access',id:player.id,
+    digest:null,revision:updatedState.revision,accessRevision:updatedState.heroAccessRevision}});
+  assert.equal(revoke.status,200);
+  assert.deepEqual((await archive(recovered,restoredSender,'game-history')).map(row => row.id),[open.eventId]);
   // A failed persistence attempt does not discard the earlier archive.
   const update = store.update;
   store.update = () => false;

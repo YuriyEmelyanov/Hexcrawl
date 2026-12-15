@@ -333,9 +333,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     if (!accepted) return answer(400, {error:'Invalid chat action'});
     shareChatSnapshot(roomKey);
     if (recordsRoll) {
-      const author = role === 'player' && accepted.visibility === 'gm'
-        ? await digestMap(['roll-history-author',client.toLowerCase()]) : undefined;
-      const result = archivedRoll(accepted,eventId,author,
+      const audience = role === 'player' && accepted.visibility === 'gm'
+        ? await rollHistoryAudience(client, await findHeroPlayer(room.heroAccess,request.headers.get('x-vtt-hero-access'),digestMap))
+        : undefined;
+      const result = archivedRoll(accepted,eventId,audience,
         captureHistoryContext(room,accepted.author ?? {role}, [room.state.position].filter(Boolean)));
       if (!result || !await persistChatRoll(roomKey,result,key ? undefined : playerPath)) {
         return answer(503, {error:'Roll history was not saved'});
@@ -343,6 +344,14 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     }
     const roll = accepted.kind === 'roll' && {formula:accepted.formula, groups:accepted.groups, total:accepted.total};
     return answer(200, {ok:true, ...(eventId && {eventId}), ...(roll && {roll})});
+  }
+
+  async function rollHistoryAudience(client, player) {
+    // The device identity is preserved for existing rows. A verified player
+    // can regain access after restore without retaining their old credential.
+    const author = await digestMap(['roll-history-author',client.toLowerCase()]);
+    const verifiedAuthor = player && await digestMap(['roll-history-player',player.id]);
+    return {author, ...(verifiedAuthor && {verifiedAuthor})};
   }
 
   async function persistChatRoll(roomKey, result, playerPath) {
@@ -521,7 +530,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const room = await stored(await lookup());
       if (!room) return missing(!key && await isInviteRevoked(playerPath));
       const identity = key ? undefined : await findHeroPlayer(room.heroAccess,request.headers.get('x-vtt-hero-access'),digestMap);
-      const author = key ? undefined : await digestMap(['roll-history-author',client.toLowerCase()]);
+      const audience = key ? undefined : await rollHistoryAudience(client,identity);
       const canSee = ({q,r}) => {
         const hex = `${q},${r}`;
         return room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
@@ -532,7 +541,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         for (const row of movement) rows.push({...row,kind:'movement'});
       }
       if (kind !== 'movement') {
-        const rolls = rollHistoryPage(room.rollHistory,null,Boolean(key),author,Infinity,true).rows;
+        const rolls = rollHistoryPage(room.rollHistory,null,Boolean(key),audience,Infinity,true).rows;
         for (const row of rolls) rows.push({...row,kind:'roll'});
         const library = room.referenceLibrary;
         for (const result of library?.results ?? []) {
@@ -579,8 +588,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       }
       const room = await stored(await lookup());
       if (!room) return missing(!key && await isInviteRevoked(playerPath));
-      const author = key ? undefined : await digestMap(['roll-history-author',client.toLowerCase()]);
-      return answer(200, rollHistoryPage(room.rollHistory,before,Boolean(key),author));
+      const identity = key ? undefined : await findHeroPlayer(room.heroAccess,request.headers.get('x-vtt-hero-access'),digestMap);
+      const audience = key ? undefined : await rollHistoryAudience(client,identity);
+      return answer(200, rollHistoryPage(room.rollHistory,before,Boolean(key),audience));
     }
     if (mode === 'route-archive') {
       if (!key || request.method !== 'GET') return missing();

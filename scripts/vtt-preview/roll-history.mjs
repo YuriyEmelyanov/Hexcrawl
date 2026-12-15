@@ -29,29 +29,33 @@ export function readRollHistory(value) {
     if (!digestPattern.test(row?.id) || ids.has(row.id) || !Number.isSafeInteger(row.at) || row.at < 0 ||
         !['public','gm'].includes(row.visibility) ||
         (row.author !== undefined && (row.visibility !== 'gm' || !digestPattern.test(row.author))) ||
+        (row.verifiedAuthor !== undefined && (!row.author || !digestPattern.test(row.verifiedAuthor))) ||
         !Array.isArray(row.rolls) || !row.rolls.length) return null;
     const rolls = row.rolls.map(readRoll);
     if (rolls.some(roll => !roll)) return null;
     ids.add(row.id);
-    rows.push({id:row.id,at:row.at,visibility:row.visibility,...(row.author && {author:row.author}),...(row.context && {context:readHistoryContext(row.context)}),rolls});
+    rows.push({id:row.id,at:row.at,visibility:row.visibility,
+      ...(row.author && {author:row.author}), ...(row.verifiedAuthor && {verifiedAuthor:row.verifiedAuthor}),
+      ...(row.context && {context:readHistoryContext(row.context)}),rolls});
   }
   return rows;
 }
 
-export function archivedRoll(event, id, author, context) {
+export function archivedRoll(event, id, audience, context) {
   const rolls = event.kind === 'roll' ? [event] : event.rolls;
   if (!rolls?.length) return;
   const visibility = event.visibility === 'gm' ? 'gm' : 'public';
-  return readRollHistory([{id, at:event.at, visibility,
-    ...(visibility === 'gm' && author && {author}), context, rolls}])?.[0];
+  return readRollHistory([{id, at:event.at, visibility, ...audience, context, rolls}])?.[0];
 }
 
-export function rollHistoryPage(history, before, master, author, limit = 30, withContext = false) {
+export function rollHistoryPage(history, before, master, audience, limit = 30, withContext = false) {
   const rows = [];
   let pastCursor = before === null;
   for (let index = (history?.length ?? 0) - 1; index >= 0; index--) {
     const row = history[index];
-    if (!master && row.visibility !== 'public' && (!author || row.author !== author)) continue;
+    const sameDevice = audience?.author && row.author === audience.author;
+    const samePlayer = audience?.verifiedAuthor && row.verifiedAuthor === audience.verifiedAuthor;
+    if (!master && row.visibility !== 'public' && !sameDevice && !samePlayer) continue;
     if (!pastCursor) {
       pastCursor = row.id === before;
       continue;

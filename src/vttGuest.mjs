@@ -201,7 +201,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
         if (identity) options = {...options, body: JSON.stringify({...body, chatClient: identity.client})};
       }
     }
-    if (url.searchParams.get('view') === 'game-history') {
+    const view = url.searchParams.get('view');
+    if (view === 'game-history' || view === 'roll-history' || (view === 'chat' && options?.method === 'POST')) {
       const access = personalAccess?.();
       if (access) options = {...options,headers:{...options?.headers,'x-vtt-hero-access':access}};
     }
