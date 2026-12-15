@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-15T00:51:56Z",
   "start_remaining_ms": 3169591,
   "generation": 4280,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-15T00:52:35Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Определить ID набора, допустимость повторного подключения, обновление версии и различие между установкой и импортом копии. Использовать текущую перенумерацию ссылок.",
+  "summary": "Один пакет со связанной таблицей и карточкой переживает восстановление без дубля. Повторный явный импорт того же файла создаёт две копии с раздельными ссылками. Автовыбор готового комплекта по профилю и региону требует отдельного правила.",
+  "condition_to_continue": "Подтверждена постановка готовых комплектов для конкретного режима и регионов и политика повторной установки.",
+  "result_ref": "agent-work/results/20261215T005156Z-business_analyst-HX-BL-208.json",
+  "handoff_ref": "agent-work/handoffs/20261215T005156Z-business_analyst-HX-BL-208-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-208-profile-content-pack-baseline-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-208/20261215T005156Z-business_analyst-HX-BL-208/baseline.json",
+    "agent-work/specs/HX-BL-208-profile-content-pack-baseline-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
