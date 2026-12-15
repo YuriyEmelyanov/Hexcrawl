@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:47:00Z",
+  "updated_at": "2026-12-15T02:48:20Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -21136,7 +21136,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:48:20Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -21181,7 +21181,7 @@
         "D01.2/5b · Сменить среду и роль разведчика. На фиксированном исходе проверить допустимость встречи и выданную улику"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию с входами, ожидаемыми исходами, зависимостями реализации и разбором открытых решений. Проверить ветви состава, перегруза, темпа, водного пути, ориентирования, раскрытия и встречи. Доработать только пробелы между согласованными процедурами.",
+      "next_step": "На принятых HX-BL-092 и HX-BL-095 пройти фиксированные броски ориентирования и встреч, включая скрытую истинную позицию и один расход хода. Использовать текущие движок и склад.",
       "model_2": {
         "gain": 1.96,
         "criteria": {
@@ -21201,6 +21201,25 @@
       "party_integration": {
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Проверять общую вместимость при автоматическом расчёте. Не требовать конкретных пассажиров."
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T024727Z-business_analyst-HX-BL-237-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T024727Z-business_analyst-HX-BL-237.json",
+      "spec_ref": "agent-work/specs/HX-BL-237-crows-travel-connected-branches-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_dependency",
+        "condition": "Готова точная сборка HX-BL-092/HX-BL-095 с входом от состава и записью подтверждённой встречи. Проверенные формулы повторно не реализовывать.",
+        "ref": "agent-work/handoffs/20261215T024727Z-business_analyst-HX-BL-237-business_analyst.json"
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/evidence/HX-BL-237/20261215T024727Z-business_analyst-HX-BL-237/baseline.json",
+          "agent-work/specs/HX-BL-237-crows-travel-connected-branches-F1.0.md"
+        ]
       }
     },
     {
