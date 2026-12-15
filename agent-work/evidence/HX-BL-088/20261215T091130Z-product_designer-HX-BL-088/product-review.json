@@ -1,0 +1,139 @@
+{
+  "task_id": "HX-BL-088",
+  "head_sha": "eada61fbfe0f967bcef2ae5675fe36c2973408bb",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "tree_sha": "7c410e623c8e2215d56ee38fa09cc6a6fdfc7b75",
+  "technical_review_ref": "agent-work/results/20261215T090633Z-reviewer-HX-BL-088.json",
+  "independent_reviewer": "blind product reviewer",
+  "blind_task": "В Crows подготовить двух героев к вылазке, проверить перенос вещи, припасы и лошадь после переподключения, затем переименовать общую деревню.",
+  "first_attempt_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/first-attempt.md",
+  "observed_by_human": false,
+  "scenarios": [
+    "Готовый герой, частичный бумажный лист, назначение игрокам",
+    "Рана, перенос предмета, сохранение и повторное открытие",
+    "Лошадь и припасы после обновления гостя",
+    "Переименование общей деревни и закрытая подпись гостя"
+  ],
+  "desktop_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/04-generated.png",
+  "mobile_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/20-mobile-320-keyboard.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 16,
+      "observation": "Готовый герой и частичный лист подготовлены, принадлежность после входа и карточки деревни проверены.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/14-double-knife-persisted.png",
+      "loss_reason": "Полный поход не проверен, один предмет в двух раненых слотах искажает скорость."
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 11,
+      "observation": "Два пути создания подписаны. Первый герой назначен за четыре действия от открытых персонажей.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/04-generated.png",
+      "loss_reason": "Разум находится в закрываемом листе, назначения ниже списка припасов."
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 9,
+      "observation": "Генерация за одно действие. Два листа с назначениями, лошадью и рационами заняли 30 действий ведущего.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/09-wound-relocated.png",
+      "loss_reason": "Перекладывание ножа требует очистить старый слот. Переименование уводит в редактор карты."
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 5,
+      "observation": "Скорость 5→4→5 откликается на предмет и рану, величина штрафа показана.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/21-speed-explanation.png",
+      "loss_reason": "Проверяющий не увидел текстового объяснения по нажатии; сохранённое дублирование искажает значение."
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 7,
+      "observation": "Верх листа показывает имя и ресурсы, два способа старта рядом.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/05-mobile-first.png",
+      "loss_reason": "Длинный список однотипных действий отделяет героя от назначения и конкурирует за внимание."
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 8,
+      "observation": "Переименование места обновило оба листа с прежним ID, закрытое имя не открылось гостю.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/18-rename-yara.png",
+      "loss_reason": "Для имени требуется переключить режим, обновление из полного экспорта после переименования ещё не проверено."
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 7,
+      "observation": "Гостевая правка сохранилась, на 320 px нет переполнения, Tab из Разум пришёл в Сила.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/20-mobile-320-keyboard.png",
+      "loss_reason": "В EN есть русские статусы. Физический телефон, поворот и полная клавиатурная матрица не входили в проход."
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 3,
+      "observation": "После переподключения распределение сохранилось, частичный лист выдержал гостевую правку.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/10-rejoin-public.png",
+      "loss_reason": "Принята физически невозможная раскладка, с двойным штрафом после сохранения."
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 5,
+      "observation": "Родная деревня, вылазка, раны и снаряжение связаны с листом и живым гексом.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/07-horse.png",
+      "loss_reason": null
+    }
+  ],
+  "total": 71,
+  "critical_defects": [
+    {
+      "id": "HERO-05",
+      "severity": "critical_game_result",
+      "observed": "Одна единица Knife после Save hero и повторного входа указана в двух раненых слотах; скорость 5→3.",
+      "expected": "Один идентификатор записи занимает один слот. Перенос в другой слот автоматически освобождает исходный, допускается один штраф за этот предмет.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261215T091130Z-product_designer-HX-BL-088/14-double-knife-persisted.png"
+    }
+  ],
+  "limitations": [
+    "Агентный Chromium с локальным транспортом, физический телефон не использовался.",
+    "Два мобильных таба с разными полномочиями в одном браузерном контексте. В независимой технической проверке использовались отдельные чистые контексты.",
+    "После живого переименования не повторялось восстановление из полного JSON."
+  ],
+  "before_after": {
+    "time_seconds": {
+      "base_full": null,
+      "candidate_first_hero": 19.1,
+      "candidate_two_heroes_with_supplies": 92.4
+    },
+    "actions": {
+      "base_to_plain_form": 2,
+      "base_full": null,
+      "candidate_first_hero": 4,
+      "candidate_two_heroes_with_supplies": 30
+    },
+    "errors": {
+      "base": "Нельзя указать Разум.",
+      "candidate": "Один нож сохранён в двух слотах."
+    },
+    "first_try_success": {
+      "base_full": false,
+      "candidate_preparation": true,
+      "candidate_correct_walking": false
+    }
+  },
+  "issues_before_owner": [
+    "Один предмет занимает два слота и удваивает штраф.",
+    "Назначение ниже всего инвентаря.",
+    "Кнопка причины скорости не дала проверяющему видимого объяснения."
+  ],
+  "owner_returns": 0,
+  "verdict": "blocked",
+  "next_role": "programmer",
+  "next_step": "Сделать слот предмета единственным на уровне листа и сохранения, проверить один штраф и перенос одним действием. Убрать помехи с видимостью причины и доступом к назначениям в рамках F2.0. Повторить обе независимые приёмки на новой версии."
+}
