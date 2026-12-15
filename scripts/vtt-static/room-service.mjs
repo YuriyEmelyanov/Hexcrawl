@@ -264,6 +264,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const after = url.searchParams.get('after');
       if (after && after.length > 128) return answer(400, {error:'Invalid chat cursor'});
       const version = chat.version(roomKey);
+      if (room.campRest?.phase==='completed') chat.campRest(roomKey,room.campRest.id,room.campRest.at);
       const profile = chat.profile(roomKey, role, client);
       if (!profile) return answer(409, {error:'Chat profile unavailable'});
       const proposal = proposalAuthors.get(roomKey);

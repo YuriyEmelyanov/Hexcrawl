@@ -235,6 +235,19 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     return event;
   }
 
+  function campRest(room, id, at) {
+    const current = now();
+    if (!isChatClient(id) || !Number.isSafeInteger(at) || at > current || current - at >= chatRetentionMs) return false;
+    const buffer = bufferFor(room);
+    sweepBuffer(buffer,current);
+    const key = 'camp-rest:' + id;
+    if (buffer.receipts.has(key)) return false;
+    append(buffer,{kind:'camp-rest',role:'system',phase:'started',eventId:id+':start'},at);
+    const completed = append(buffer,{kind:'camp-rest',role:'system',phase:'completed',eventId:id+':finish'},at);
+    buffer.receipts.set(key,{at,sequence:completed.sequence});
+    return true;
+  }
+
   function clear(room) {
     buffers.delete(room);
     sweep();
@@ -268,5 +281,5 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     cleanup = undefined;
   }
 
-  return {now, view, accept, profile, movement, referencePublication, version, snapshot, restore, clear, dispose};
+  return {now, view, accept, profile, movement, campRest, referencePublication, version, snapshot, restore, clear, dispose};
 }

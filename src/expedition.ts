@@ -7,7 +7,16 @@ export type Stash={id:string,name:string,owner:string}
 export type Profile={id:string,away:boolean,wounds?:number,pace:number,load:number,limit:number,color:string}
 export type Hero=Profile & {name:string,editable:boolean,gear:number,publicWalk?:number}
 export type Settings={manual:number,clock:boolean,visible:boolean,km:number}
-export type Journey=Settings & {metric?:boolean,routeDelta?:number,calendarActive?:boolean,heroes:Hero[],assets:Asset[],stores:Stash[],master:boolean,day?:Day,weather?:string,steps:number,time?:string,segments:{terrain:string,factor:number,road?:boolean,exposed?:boolean,bridge?:boolean}[]}
+export type CampRestView = {
+  phase:'idle'|'proposed'|'completed'|'cancelled';
+  id?:string;
+  position?:{q:number; r:number};
+  calendarMode?:'date-time'|'date'|'off';
+  time?:string;
+  rations?:{name:string; planned:boolean}[];
+  result?:{time:string; spent:number; missing:string[]};
+};
+export type Journey=Settings & {campRest?:CampRestView; metric?:boolean,routeDelta?:number,calendarActive?:boolean,heroes:Hero[],assets:Asset[],stores:Stash[],master:boolean,day?:Day,weather?:string,steps:number,time?:string,segments:{terrain:string,factor:number,road?:boolean,exposed?:boolean,bridge?:boolean}[]}
 export const defaults:Settings={manual:0,clock:false,visible:true,km:9.656064}
 export function movementLabel(j:Journey,ru:boolean){
  const s=pace(j)

@@ -1,3 +1,4 @@
+import {campRestView} from './camp-rest.mjs';
 import {dawn,routeEffects} from '../../src/crowsDay.ts';
 import {getRiverEdgeKey,getSharedHexEdgeVertexKeys,normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
 import {routePositions} from './room.mjs';
@@ -73,7 +74,7 @@ export function expeditionView(room,controlled){
  return {metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,
  ...(crows&&{day:e.day??dawn,weather:room.weather?.enabled?room.weather.current:null}),
  steps:room.state.proposedRoute?.length||(room.state.proposal!=null?1:0),
- ...(master&&room.calendar?.mode==='date-time'&&{time:room.calendar.time})};
+ campRest:campRestView(room,master), ...(master&&room.calendar?.mode==='date-time'&&{time:room.calendar.time})};
 }
 export function readExpedition(e,cards){
  if(e===undefined)return;

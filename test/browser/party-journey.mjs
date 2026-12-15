@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs'
-const server=await preview({preview:{host:'127.0.0.1',port:0}})
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}})
 const origin=server.resolvedUrls.local[0]
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true})
 const context=await browser.newContext({viewport:{width:1363,height:936}})
@@ -66,5 +68,39 @@ try{
  await val('Замедлены')
  await btn('Закрыть')
  console.log('bridge OK')
+
+ await p.setViewportSize({width:320,height:640})
+ const camp = p.getByRole('dialog',{name:'Отдых',exact:true})
+ const date = p.locator('.vtt-map-widgets [data-vtt-calendar]')
+ const before = await date.innerText()
+ const position = await p.locator('[data-vtt-party]').getAttribute('data-vtt-party')
+ await p.locator('.camp-rest-open').press('Enter')
+ const confirm = camp.getByRole('button',{name:'Подтвердить отдых',exact:true})
+ await confirm.waitFor()
+ assert.equal(await confirm.isDisabled(),true)
+ assert.equal(await date.innerText(),before)
+ await camp.getByLabel('Отключить броски этой стоянки',{exact:true}).check()
+ if(process.env.CAMP_EVIDENCE){
+  await mkdir(process.env.CAMP_EVIDENCE,{recursive:true})
+  await p.screenshot({path:process.env.CAMP_EVIDENCE+'/proposal-320.jpg',quality:80})
+ }
+ await confirm.press('Enter')
+ await camp.getByText('Отдых завершён',{exact:false}).waitFor()
+ assert.notEqual(await date.innerText(),before)
+ assert.equal(await p.locator('[data-vtt-party]').getAttribute('data-vtt-party'),position)
+ await camp.getByRole('button',{name:'К карте',exact:true}).click()
+ await p.locator('[role=tab][data-vtt-tab="chat"]').click()
+ const rows = p.locator('.vtt-chat > ol > li').filter({hasText:/Отдых (начат|завершён)/})
+ await rows.nth(1).waitFor()
+ assert.equal(await rows.count(),2)
+ assert.match(await rows.nth(0).innerText(),/Отдых начат/)
+ assert.match(await rows.nth(1).innerText(),/Отдых завершён/)
+ if(process.env.CAMP_EVIDENCE)await p.screenshot({path:process.env.CAMP_EVIDENCE+'/chat-320.jpg',quality:80})
+ await p.reload()
+ await w.waitFor()
+ await p.locator('[role=tab][data-vtt-tab="chat"]').click()
+ await rows.nth(1).waitFor()
+ assert.equal(await rows.count(),2)
+ console.log('Camp on a real map: no clock change before GM confirmation, one 6 h advance and two chat phases survive reload.')
 }catch(e){console.log(e.message.slice(0,600),e.stack.split('\n').at(-1));process.exitCode=1}
 finally{await browser.close();await server.close()}

@@ -10,6 +10,7 @@ type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
   count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]; rolls?:InlineRoll[];
+  phase?:'started'|'completed';
   referenceLabel?:'no-row'|'card-unavailable'};
 type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string;
   delivery?:'queued'|'accepted'|'unknown'};
@@ -325,6 +326,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       row.append(author, ': ');
       if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' : rollText(event));
       else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
+      else if (event.kind === 'camp-rest') row.append(event.phase === 'started'
+        ? label('Отдых начат','Rest started') : label('Отдых завершён','Rest completed'));
       else if (event.kind === 'reference') {
         const value = event.faces?.join(' → ');
         const text = event.text ?? (event.referenceLabel === 'no-row' ? label('Нет строки','No matching row')

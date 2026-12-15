@@ -931,3 +931,67 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  assert.deepEqual(loaded.expedition,(await read()).expedition);
  }
 });
+
+test('camp request is read-only until one GM confirmation applies clock and personal food',async()=>{
+  const store = memoryRoomStore();
+  const api = service(store);
+  const crowsSave = {...save,ui:{...save.ui,crowsEnabled:true}};
+  const {key} = await openRoom(api,{...openInput,save:crowsSave});
+  const read = () => api('/state',{key}).then(response=>response.json());
+  const invite = (await read()).playerPath;
+  const guest = {invite,heroToken:'c'.repeat(64),chatClient:crypto.randomUUID()};
+  const other = {invite,heroToken:'d'.repeat(64),chatClient:crypto.randomUUID()};
+  const readGuest = user => api('/state?view=heroes',user).then(response=>response.json());
+  const masterChat = {key,chatClient:crypto.randomUUID()};
+  const chat = user => api('/state?view=chat',user).then(response=>response.json());
+  const masterAction = async (action, status=200) => {
+    const response = await api('/state',{key,method:'POST',body:{revision:(await read()).revision,...action}});
+    assert.equal(response.status,status,JSON.stringify(action));
+    return response.json();
+  };
+  const guestAction = async (user,action,status=200) => {
+    const response = await api('/state?view=heroes',{...user,method:'POST',body:action});
+    assert.equal(response.status,status,JSON.stringify(action));
+    return response.json();
+  };
+  const hero = crypto.randomUUID();
+  await guestAction(guest,{kind:'register-hero-player'});
+  await guestAction(other,{kind:'register-hero-player'});
+  await masterAction({kind:'create-hero',id:hero,card:{name:'Азув',description:'Закрытая заметка'}});
+  const supply = crypto.randomUUID();
+  const shared = crypto.randomUUID();
+  await masterAction({kind:'inventory-add',requestId:supply,holder:hero,name:'Рацион',quantity:1});
+  await masterAction({kind:'inventory-add',requestId:shared,holder:'shared',name:'Рацион',quantity:5});
+  await masterAction({kind:'set-calendar',calendar:{mode:'date-time',date:{year:93,month:12,day:15},time:'21:00',parts:['date','time']}});
+  await masterAction({kind:'propose',direction:2});
+  const before = await read();
+  const id = crypto.randomUUID();
+  const camp = (campOp,extra={})=>({kind:'expedition',op:'camp-rest',campOp,id,...extra});
+  await guestAction(guest,camp('propose'));
+  await guestAction(other,camp('propose',{id:crypto.randomUUID()}));
+  const pending = await read();
+  assert.equal(pending.expedition.campRest.id,id);
+  assert.deepEqual(pending.expedition.campRest.rations,[{name:'Азув',planned:true}]);
+  assert.deepEqual(pending.inventory,before.inventory);
+  assert.deepEqual(pending.calendar,before.calendar);
+  assert.deepEqual((await readGuest(other)).expedition.campRest,{phase:'proposed'});
+  assert.deepEqual((await chat(masterChat)).events,[]);
+  await guestAction(guest,camp('confirm',{withoutChecks:true,nextDate:false}),409);
+  await masterAction(camp('confirm',{withoutChecks:false,nextDate:false}),409);
+  const closed = camp('confirm',{withoutChecks:true,nextDate:false,revision:pending.revision});
+  await masterAction(closed);
+  await masterAction(closed);
+  const done = await read();
+  assert.equal(done.calendar.time,'03:00');
+  assert.equal(done.calendar.date.day,16);
+  assert.equal(done.proposal,before.proposal);
+  assert.deepEqual(done.position,before.position);
+  assert.equal(done.inventory.find(entry=>entry.id===supply).quantity,0);
+  assert.equal(done.inventory.find(entry=>entry.id===shared).quantity,5);
+  assert.deepEqual(done.expedition.campRest.result,{time:'03:00',spent:1,missing:[]});
+  assert.deepEqual((await chat(masterChat)).events.map(event=>event.phase),['started','completed']);
+  assert.deepEqual((await chat(other)).events.map(event=>event.phase),['started','completed']);
+  const backup = await api('/open?backup=1',{key}).then(response=>response.json());
+  assert.equal(backup.recovery.campRest.id,id);
+  assert.equal(JSON.stringify(await readGuest(other)).includes('Закрытая заметка'),false);
+});

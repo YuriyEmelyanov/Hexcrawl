@@ -1,3 +1,4 @@
+import {changeCampRest, readCampRest} from './camp-rest.mjs';
 import {expeditionView,readExpedition,changeExpedition} from './expedition.mjs';
 import {pace} from '../../src/expedition.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
@@ -537,6 +538,7 @@ export async function confirmedMasterBackup(room, digestMap) {
         partial:room.routeHistoryPartial === true
       },
       ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}),
+      ...(room.campRest?.phase==='completed' && {campRest:room.campRest}),
       ...(room.inventory && {inventory:room.inventory}),
       ...(room.expedition && {expedition:room.expedition}), ...(room.roster && {roster:room.roster}),
       heroes: {
@@ -617,7 +619,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
   // The opening path allocates new room and invitation keys before storing this room.
   return hydratePointDescriptions(restoreRoom({
     cells, pois, routes, marks, masterLines, crossingArtworkVersion, ...heroState, referenceLibrary:recoveredReferenceLibrary(recovery),
-    inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster,
+    campRest:recovery.campRest, inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster,
     ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
     mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
@@ -763,6 +765,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory,
     weather:confirmed.weather ?? room.weather, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
     expedition:policy === 'keep-newer' ? room.expedition : recovery.expedition, roster:policy === 'keep-newer' ? room.roster : recovery.roster,
+    campRest:policy === 'keep-newer' ? room.campRest : recovery.campRest,
     ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
     referenceLibrary:policy === 'keep-newer' ? room.referenceLibrary ?? recoveredReferenceLibrary(recovery)
       : recoveredReferenceLibrary(recovery) ?? room.referenceLibrary,
@@ -966,6 +969,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if(!master&&!player)return null;
     const controlled=master?undefined:(room.heroCards??[]).filter(h=>controlsHero(room.heroAccess,h.id,player.id));
+    if(action.op==='camp-rest')return changeCampRest(room,{...action,op:action.campOp},master);
     if(action.op==='move'&&room.inventory?.entries.some(row=>row.id===action.asset)){
       const view=expeditionView(room,controlled);
       const allowed=id=>view.heroes.some(h=>h.editable&&h.id===id)||view.stores.some(s=>s.id===id);
@@ -1254,6 +1258,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const heroCards = snapshot.heroCards === undefined ? [] : readStoredHeroCards(snapshot.heroCards);
   if (!heroCards) throw new Error('Invalid saved VTT hero cards');
   const expedition=readExpedition(snapshot.expedition,heroCards);
+  const campRest=readCampRest(snapshot.campRest);
   const inventory = readStoredInventory(snapshot.inventory, [...heroCards,...(expedition?.stores??[])]);
   const roster = state.mapMode === 'crows' ? readStoredRoster(snapshot.roster, heroCards) : undefined;
   const heroAccess = readStoredHeroAccess(snapshot.heroAccess, heroCards);
@@ -1274,7 +1279,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const placeReferences = retainPlaceReferences(pois, snapshot.placeReferences);
   const room = {state, cells, history, notesRoomId, fieldPermissions, ...(Object.keys(personalPointFields).length && {personalPointFields}),
     ...(Object.keys(placeDescriptionEdits).length && {placeDescriptionEdits}), ...(Object.keys(placeReferences).length && {placeReferences}),
-    ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
+    ...(campRest && {campRest}), ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(routeJournal && {routeJournal}), ...(routeLineageId && {routeLineageId}),
     ...(snapshot.routeHistoryPartial === true && {routeHistoryPartial:true}),
     ...(timedEffects && {timedEffects}),

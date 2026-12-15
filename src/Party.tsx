@@ -1,3 +1,4 @@
+import {CampRest} from './CampRest';
 import {Company,TravelSign,Crest} from './PartyMarks'
 import {DayPanel,DayEditor,DayWidget,DayTrip,hexes,miles} from './CrowsJourney'
 import {terrainNames} from './rendering/terrainNames';
@@ -104,14 +105,14 @@ export function Party({j,ru,disabled,send,create}:Props){
  const action=(op:string,data:Action={})=>({op,...data})
  const input=(key:string,label:string,value:number,min=0,max=10000,step=1)=><label>{label}<input type="number" min={min} max={max} step={step} required name={key} defaultValue={value}/></label>
  return <>
- {j.visible&&<button type="button" className="jr-widget" data-party-widget onClick={()=>go(!s.active.length&&!manualSpeed&&!manualDay?'members':'party')} aria-label={details} title={details}>
+ {j.visible&&<CampRest journey={j} ru={ru} disabled={disabled} send={send}><button type="button" className="jr-widget" data-party-widget onClick={()=>go(!s.active.length&&!manualSpeed&&!manualDay?'members':'party')} aria-label={details} title={details}>
  {s.active.length===0&&!manualSpeed&&!manualDay?<span className="jr-empty"><Icon kind="hero"/>{empty}</span>:<>
  <span className="jr-reading" data-motion={j.day?speedLabel:undefined}>{!manualSpeed&&s.active.length>0&&<TravelSign j={j}/>}{manualSpeed&&<span aria-hidden="true">✎ </span>}{speedLabel}</span>
  {s.day?<DayWidget j={j} ru={ru}/>:j.steps>0&&s.mins>0?<span>{s.arrival?(s.days?'+'+s.days+' ':'')+'→ '+s.arrival:duration(s.mins,ru)}</span>:null}
  {s.active.length?company:<span>{empty}</span>}
 
  <span className="jr-access">{namesLabel} {progress} {manualDay&&t('Вручную','Manual')}</span>
- </>}</button>}
+ </>}</button></CampRest>}
  {createPortal(<dialog className="jr-dialog" ref={dialog} lang={ru?'ru':'en'} onCancel={()=>go(null)} onClick={e=>{if(e.target===dialog.current)go(null)}} aria-label={t('Отряд','Party')}>
  <div key={(page||'')+pick} className="jr-body">
  <header>{(page!=='party'||sel)&&<button aria-label={t('Назад','Back')} onClick={()=>go(sel?from:page==='add'?from:hero||stash||page==='create'||page==='store'?'members':'party')}>←</button>}<h3>{sel?.name||hero?.name||stash?.name||({party:t('Отряд','Party'),members:t('Состав','Members'),settings:j.day?t('Дневной переход','Daily travel'):t('Скорость и время','Speed and time'),create:t('Новый герой','New hero'),store:t('Новый схрон','New stash'),add:t('Взять с собой','Add to sheet')}[page||'']||'')}</h3><button aria-label={t('Закрыть','Close')} onClick={()=>go(null)}>×</button></header>
