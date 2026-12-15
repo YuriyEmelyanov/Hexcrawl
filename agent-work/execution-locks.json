@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4530,
+  "revision": 4531,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-162",
-      "role": "programmer",
-      "stage": "implementation",
-      "run_id": "20261215T121645Z-programmer-HX-BL-162",
-      "claim_ref": "agent-work/claims/20261215T121645Z-programmer-HX-BL-162.json",
-      "branch": "feature/hx-bl-162-pinned-widgets",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "head_sha": "a39ee11b5220d9f2fffb00f298374e833eba1b13",
-      "tree_sha": "1130c572f2fa8f77aeaa00a19ced363212ae7bf1",
-      "launch_started_at": "2026-12-15T10:59:14.903688Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "6add03db-0b54-8330-95ad-3b57ebd62c83",
-      "acquired_at": "2026-12-15T12:16:45Z",
-      "heartbeat_at": "2026-12-15T12:16:45Z",
-      "generation": 4530,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "start_remaining_ms": 2549826.333668,
-      "input_ref": "agent-work/handoffs/20261215T083142Z-programmer-HX-BL-162-programmer.json"
     }
   ],
   "history": [
@@ -16026,6 +16003,50 @@
         "ci": "in_progress"
       },
       "feature_complete": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-162",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261215T121645Z-programmer-HX-BL-162",
+      "claim_ref": "agent-work/claims/20261215T121645Z-programmer-HX-BL-162.json",
+      "branch": "feature/hx-bl-162-pinned-widgets",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "head_sha": "f47262f63df18f2cb56fddbfac0c1c0b1a144ba9",
+      "tree_sha": "92550c02a752fd385d8fe131cebc2dbec653be58",
+      "launch_started_at": "2026-12-15T10:59:14.903688Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "6add03db-0b54-8330-95ad-3b57ebd62c83",
+      "acquired_at": "2026-12-15T12:16:45Z",
+      "heartbeat_at": "2026-12-15T12:16:45Z",
+      "generation": 4530,
+      "status": "checkpointed",
+      "execution_running": false,
+      "programmer_slot": true,
+      "start_remaining_ms": 2549826.333668,
+      "input_ref": "agent-work/handoffs/20261215T083142Z-programmer-HX-BL-162-programmer.json",
+      "next_role": "programmer",
+      "next_step": "Добавить перенос штатных даты, погоды и эффектов с сохранением изменения размера эффектов. Пройти полную матрицу расположения, видимости и JSON по F1.0, затем открыть один draft PR для Check.",
+      "release_authorized": false,
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-162/20261215T121645Z-programmer-HX-BL-162/checkpoint.md",
+        "agent-work/evidence/HX-BL-162/20261215T121645Z-programmer-HX-BL-162/pinned-desktop.jpg",
+        "agent-work/evidence/HX-BL-162/20261215T121645Z-programmer-HX-BL-162/pinned-phone.jpg"
+      ],
+      "completed_at": "2026-12-15T12:23:25Z",
+      "released_at": "2026-12-15T12:23:25Z",
+      "outcome": "Промежуточный этап: закреплённые припасы перемещаются мышью, клавиатурой и касанием; отдельные локальные позиции узкой и широкой карты. Подтверждены изменение остатка, разграничение игроков, удаление при отзыве и возврат к источнику.",
+      "result_ref": "agent-work/results/20261215T121645Z-programmer-HX-BL-162.json",
+      "handoff_ref": "agent-work/handoffs/20261215T121645Z-programmer-HX-BL-162-programmer.json",
+      "condition_to_continue": "Действующая передача F1.0; продолжить с сохранённого SHA; один draft PR только после полной реализации матрицы.",
+      "tests": {
+        "build": "pass",
+        "tsc": "pass",
+        "diff_check": "pass",
+        "browser_inventory_pins": "pass"
+      },
+      "feature_complete": false
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -16047,11 +16068,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T12:16:45Z",
-  "programmer_slot": "20261215T121645Z-programmer-HX-BL-162",
+  "updated_at": "2026-12-15T12:23:25Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261215T121645Z-programmer-HX-BL-162"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4456,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
