@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T01:17:29Z",
+  "updated_at": "2026-12-15T01:18:19Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -18966,7 +18966,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T01:17:29Z",
+      "updated_at": "2026-12-15T01:18:19Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -19006,7 +19006,7 @@
         "B12.3/5 · Перенести объект с выбранными зависимостями"
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить выбор нового якоря, смысл сохранения адресов и поведение чужих дорог, затем подтвердить или вынести спорный объём на согласование владельцу.",
+      "next_step": "После выбора REGION-TRANSFER-Q01 и разрешения реализации актуализировать F1.1 и передать согласованный объём программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -19019,19 +19019,19 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T011551Z-product_designer-HX-BL-217-product_designer.json",
-      "latest_result_ref": "agent-work/results/20261215T011551Z-product_designer-HX-BL-217.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T011812Z-interviewer-HX-BL-217-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261215T011812Z-interviewer-HX-BL-217.json",
       "spec_ref": "agent-work/specs/HX-BL-217-selected-region-transfer-boundaries-F1.0.md",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T011551Z-product_designer-HX-BL-217-product_designer.json",
-        "condition": "Сценарии, макеты трёх размеров и ограничения переноса сохранены; сверка готова."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T011812Z-interviewer-HX-BL-217-interviewer.json",
+        "condition": "Выбор владельца по REGION-TRANSFER-Q01 и разрешение на реализацию конкретного варианта."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "alignment",
-        "last_stage": "concept",
+        "last_stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-217-selected-region-transfer-boundaries-F1.0.md",
@@ -19046,9 +19046,14 @@
           "agent-work/evidence/HX-BL-217/20261215T011551Z-product_designer-HX-BL-217/transfer-geometry.json",
           "agent-work/evidence/HX-BL-217/20261215T011551Z-product_designer-HX-BL-217/transfer-concept.mjs",
           "agent-work/evidence/HX-BL-217/20261215T011551Z-product_designer-HX-BL-217/show-transfer.mjs",
-          "agent-work/results/20261215T011551Z-product_designer-HX-BL-217.json"
+          "agent-work/results/20261215T011551Z-product_designer-HX-BL-217.json",
+          "agent-work/interviews/HX-BL-217/20261215T011812Z-interviewer-HX-BL-217/round-001.json",
+          "agent-work/specs/HX-BL-217-selected-region-transfer-F1.1.md",
+          "agent-work/results/20261215T011812Z-interviewer-HX-BL-217.json"
         ]
-      }
+      },
+      "interview_ref": "agent-work/interviews/HX-BL-217/20261215T011812Z-interviewer-HX-BL-217/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-217-selected-region-transfer-F1.1.md"
     },
     {
       "task_id": "HX-BL-218",
