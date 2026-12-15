@@ -356,7 +356,8 @@ try {
     const masterContext = await browser.newContext({viewport:{width:980,height:850}, acceptDownloads:true});
     const guestContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true});
     const otherContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true});
-    await Promise.all([loopback.attach(masterContext),loopback.attach(guestContext),loopback.attach(otherContext)]);
+    await Promise.all([loopback.attach(masterContext,{fragmentPackets:mode === 'crows'}),
+      loopback.attach(guestContext),loopback.attach(otherContext)]);
     try {
       const master = await masterContext.newPage();
       const guest = await guestContext.newPage();
