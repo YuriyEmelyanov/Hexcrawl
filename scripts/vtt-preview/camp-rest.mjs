@@ -1,3 +1,4 @@
+import {campCheckIds} from '../../src/campRestPlan.ts';
 import {advanceVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects} from '../../src/vttTimedEffects.ts';
 import {nextPlaybackRevision} from './room.mjs';
@@ -13,46 +14,85 @@ function samePosition(a,b) {
   return a?.q === b?.q && a?.r === b?.r;
 }
 
+function defaultCampPlan() {
+  return {shelter:'unknown',watchers:[],watchHours:2,checks:{
+    encounter:{enabled:true,audience:'gm'},
+    miasma:{enabled:true,audience:'gm'}
+  }};
+}
+
+function readCampPlan(value) {
+  if (!['unknown','sheltered','exposed'].includes(value?.shelter) ||
+      !Array.isArray(value.watchers) || value.watchers.length > 1000 ||
+      !value.watchers.every(id=>requestIdPattern.test(id)) || new Set(value.watchers).size!==value.watchers.length ||
+      !Number.isSafeInteger(value.watchHours) || value.watchHours<1 || value.watchHours>24) return null;
+  const checks = {};
+  for (const id of campCheckIds) {
+    const config = value.checks?.[id];
+    if (typeof config?.enabled !== 'boolean' || !['gm','all'].includes(config.audience)) return null;
+    checks[id] = {enabled:config.enabled,audience:config.audience};
+  }
+  return {shelter:value.shelter,watchers:[...value.watchers],watchHours:value.watchHours,checks};
+}
+
 export function readCampRest(value) {
   if (value === undefined) return;
   if (!requestIdPattern.test(value?.id) || !validPosition(value.position) ||
       !['proposed','completed','cancelled'].includes(value.phase)) throw Error('Invalid saved camp rest');
   const {id,phase} = value;
+  const plan = value.plan === undefined ? defaultCampPlan() : readCampPlan(value.plan);
+  if (!plan) throw Error('Invalid saved camp plan');
   const position = {q:value.position.q,r:value.position.r};
-  if (phase !== 'completed') return {id,phase,position};
+  if (phase !== 'completed') return {id,phase,position,plan};
   if (typeof value.time !== 'string' || value.time.length > 35 || !Number.isSafeInteger(value.at) || value.at < 0 ||
       !Array.isArray(value.provisions) || value.provisions.length > 1000 ||
       !value.provisions.every(row => requestIdPattern.test(row?.hero) && typeof row.ate === 'boolean')) {
     throw Error('Invalid saved camp rest result');
   }
-  return {id,phase,position,at:value.at,time:value.time,provisions:value.provisions.map(({hero,ate})=>({hero,ate}))};
+  return {id,phase,position,plan,at:value.at,time:value.time,provisions:value.provisions.map(({hero,ate})=>({hero,ate}))};
+}
+
+function activeHeroes(room) {
+  const away = new Set((room.expedition?.profiles ?? []).filter(hero=>hero.away).map(hero=>hero.id));
+  return (room.heroCards ?? []).filter(hero=>!away.has(hero.id));
 }
 
 function plannedProvisions(room) {
   if (room.state.mapMode !== 'crows') return [];
-  const away = new Set((room.expedition?.profiles ?? []).filter(hero=>hero.away).map(hero=>hero.id));
   const inventory = room.inventory?.entries ?? [];
-  return (room.heroCards ?? []).filter(hero=>!away.has(hero.id)).map(hero=>{
+  return activeHeroes(room).map(hero=>{
     const ration = inventory.find(item=>item.holder===hero.id && item.quantity>0 &&
       personalRationNames.has(item.name.trim().toLowerCase()));
     return {hero:hero.id, name:hero.name, entryId:ration?.id};
   });
 }
 
-export function campRestView(room, master) {
+export function campRestView(room, controlled) {
   if (!room.state.position) return;
   const camp = room.campRest;
   const current = camp?.phase==='proposed' && !samePosition(room.state.position,camp.position)
     ? undefined : camp;
-  if (!master) return {phase:current?.phase ?? 'idle'};
+  const phase = current?.phase ?? 'idle';
+  const provisions = plannedProvisions(room);
+  const own = controlled && new Set(controlled.map(hero=>hero.id));
+  const rations = (own ? provisions.filter(row=>own.has(row.hero)) : provisions)
+    .map(({name,entryId})=>({name,planned:Boolean(entryId)}));
+  if (own) {
+    return {phase,...(phase==='proposed' && rations.length>0 && {rations})};
+  }
+
+  const participants = activeHeroes(room).map(({id,name})=>({id,name}));
+  const active = new Set(participants.map(hero=>hero.id));
+  const plan = current?.plan;
   const calendarMode = room.calendar?.mode ?? 'off';
   return {
-    phase:current?.phase ?? 'idle',
+    phase,
     id:current?.id,
     position:room.state.position,
     calendarMode,
     ...(calendarMode==='date-time' && {time:room.calendar.time}),
-    rations:plannedProvisions(room).map(({name,entryId})=>({name,planned:Boolean(entryId)})),
+    rations,
+    ...(phase==='proposed' && plan && {participants, plan:{...plan,watchers:plan.watchers.filter(id=>active.has(id))}}),
     ...(current?.phase==='completed' && {result:{
       time:current.time,
       spent:current.provisions.filter(hero=>hero.ate).length,
@@ -68,7 +108,7 @@ export function changeCampRest(room, action, master) {
   if (!validPosition(position) || !requestIdPattern.test(action.id)) return null;
   if (action.op === 'propose') {
     if (camp?.id === action.id || camp?.phase==='proposed' && samePosition(position,camp.position)) return room;
-    return {...room,campRest:{id:action.id,position,phase:'proposed'},state:nextPlaybackRevision(room.state)};
+    return {...room,campRest:{id:action.id,position,phase:'proposed',plan:defaultCampPlan()},state:nextPlaybackRevision(room.state)};
   }
   if (!master || camp?.id !== action.id) return null;
   if (action.op==='cancel' && camp.phase==='cancelled' || action.op==='confirm' && camp.phase==='completed') return room;
@@ -77,9 +117,18 @@ export function changeCampRest(room, action, master) {
     return {...room,campRest:{...camp,phase:'cancelled'},state:nextPlaybackRevision(room.state)};
   }
 
-  // This branch checkpoint supports the explicitly disabled-check path. It
-  // must not report a successful night when unresolved rules were requested.
-  if (action.op!=='confirm' || action.withoutChecks!==true || typeof action.nextDate!=='boolean') return null;
+  if (action.op==='plan') {
+    const plan = readCampPlan(action.plan);
+    if (!plan) return null;
+    const active = new Set(activeHeroes(room).map(hero=>hero.id));
+    if (plan.watchers.some(id=>!active.has(id))) return null;
+    return {...room,campRest:{...camp,plan},state:nextPlaybackRevision(room.state)};
+  }
+
+  // This implementation permits the no-check path until the rule modules
+  // can provide committed encounter and recovery results.
+  if (action.op!=='confirm' || typeof action.nextDate!=='boolean' ||
+      (room.state.mapMode==='crows' && campCheckIds.some(id=>camp.plan?.checks[id].enabled))) return null;
   const hours = room.state.mapMode==='crows' ? 6 : action.hours;
   if (!Number.isSafeInteger(hours) || hours<1 || hours>24) return null;
   const calendar = room.calendar;

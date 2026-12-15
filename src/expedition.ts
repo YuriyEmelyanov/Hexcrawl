@@ -1,3 +1,4 @@
+import type {CampPlan} from './campRestPlan';
 import {travelDay,type Day} from './crowsDay.ts'
 export const palette=['#ff947b','#5ce5c0','#c8abff','#ffd06a','#86caff','#ff9fc6','#d5ec82','#e3c4a4']
 export const kinds=['horse','pet','cart','boat','pack'] as const
@@ -14,6 +15,8 @@ export type CampRestView = {
   calendarMode?:'date-time'|'date'|'off';
   time?:string;
   rations?:{name:string; planned:boolean}[];
+  participants?:{id:string; name:string}[];
+  plan?:CampPlan;
   result?:{time:string; spent:number; missing:string[]};
 };
 export type Journey=Settings & {campRest?:CampRestView; metric?:boolean,routeDelta?:number,calendarActive?:boolean,heroes:Hero[],assets:Asset[],stores:Stash[],master:boolean,day?:Day,weather?:string,steps:number,time?:string,segments:{terrain:string,factor:number,road?:boolean,exposed?:boolean,bridge?:boolean}[]}

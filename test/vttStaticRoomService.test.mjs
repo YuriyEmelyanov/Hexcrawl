@@ -977,8 +977,17 @@ test('camp request is read-only until one GM confirmation applies clock and pers
   assert.deepEqual((await readGuest(other)).expedition.campRest,{phase:'proposed'});
   assert.deepEqual((await chat(masterChat)).events,[]);
   await guestAction(guest,camp('confirm',{withoutChecks:true,nextDate:false}),409);
-  await masterAction(camp('confirm',{withoutChecks:false,nextDate:false}),409);
-  const closed = camp('confirm',{withoutChecks:true,nextDate:false,revision:pending.revision});
+  await masterAction(camp('confirm',{nextDate:false}),409);
+  const plan = {...pending.expedition.campRest.plan,shelter:'sheltered',watchers:[hero],watchHours:3,
+    checks:{encounter:{enabled:false,audience:'all'},miasma:{enabled:false,audience:'gm'}}};
+  await guestAction(other,camp('plan',{revision:pending.revision,plan}),409);
+  await masterAction(camp('plan',{plan}));
+  const updated = await read();
+  assert.deepEqual(updated.expedition.campRest.plan,plan);
+  assert.deepEqual((await readGuest(other)).expedition.campRest,{phase:'proposed'});
+  assert.deepEqual(updated.inventory,before.inventory);
+  assert.deepEqual((await chat(masterChat)).events,[]);
+  const closed = camp('confirm',{nextDate:false,revision:updated.revision});
   await masterAction(closed);
   await masterAction(closed);
   const done = await read();
