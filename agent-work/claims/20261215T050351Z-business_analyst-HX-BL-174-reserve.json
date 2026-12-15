@@ -13,8 +13,20 @@
   "acquired_at": "2026-12-15T05:03:51Z",
   "heartbeat_at": "2026-12-15T05:03:51Z",
   "generation": 4438,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": "agent-work/handoffs/20261214T223431Z-business_analyst-HX-BL-174-business_analyst.json"
+  "input_ref": "agent-work/handoffs/20261214T223431Z-business_analyst-HX-BL-174-business_analyst.json",
+  "completed_at": "2026-12-15T05:06:40Z",
+  "result_ref": "agent-work/results/20261215T050351Z-business_analyst-HX-BL-174-reserve.json",
+  "draft_ref": "agent-work/specs/HX-BL-174-reserve-draft.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-174/20261215T050351Z-business_analyst-HX-BL-174-reserve/baseline.json",
+    "agent-work/specs/HX-BL-174-reserve-draft.md"
+  ],
+  "handoff_ref": null,
+  "summary": "Импорт 10 000 гексов меняет ревизию после успешной валидации. Полный путь в тестовом драйвере исчерпал heap после обработчика, поэтому отдельно выделены вычисления представления и дальнейший браузерный замер.",
+  "condition_to_continue": "Профилировать первый рендер на поддерживаемом браузере с трассировкой процесса. Проверить полный реэкспорт и пять профилей до изменения оценки.",
+  "release_authorized": false,
+  "stage_outcome": "reserve_complete"
 }
