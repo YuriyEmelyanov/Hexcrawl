@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:33:40Z",
+  "updated_at": "2026-12-15T02:34:20Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20404,7 +20404,7 @@
         "C06.4 · Сделать чтение только внешнего вида у мастера. За 30 с назвать ориентир руин. На протяжении опыта контролировать отсутствие секрета в видимой области."
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить точки входа в безопасное чтение и авторский вид, не смешивать их с выдачей игроку. Зафиксировать разрешение ограниченной реализации.",
+      "next_step": "После разрешения EXTERIOR-READ-Q01 сверить F1.1 и передать утверждённый объём программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -20414,7 +20414,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-15T02:33:40Z",
+      "updated_at": "2026-12-15T02:34:20Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -20428,18 +20428,18 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T023212Z-product_designer-HX-BL-229-product_designer.json",
-      "latest_result_ref": "agent-work/results/20261215T023212Z-product_designer-HX-BL-229.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T023409Z-interviewer-HX-BL-229-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261215T023409Z-interviewer-HX-BL-229.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T023212Z-product_designer-HX-BL-229-product_designer.json",
-        "condition": "Макеты и доводы по C06.4/failed и полевому сценарию сохранены."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T023409Z-interviewer-HX-BL-229-interviewer.json",
+        "condition": "Разрешение владельца на реализацию HX-BL-229 по F1.1 (EXTERIOR-READ-Q01)."
       },
       "product_cycle": {
         "category": "interface",
         "version": 1,
         "stage": "alignment",
-        "last_stage": "concept",
+        "last_stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md",
@@ -20458,10 +20458,15 @@
           "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-geometry.json",
           "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-concept.mjs",
           "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/show-exterior.mjs",
-          "agent-work/results/20261215T023212Z-product_designer-HX-BL-229.json"
+          "agent-work/results/20261215T023212Z-product_designer-HX-BL-229.json",
+          "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.1.md",
+          "agent-work/interviews/HX-BL-229/20261215T023409Z-interviewer-HX-BL-229/round-001.json",
+          "agent-work/results/20261215T023409Z-interviewer-HX-BL-229.json"
         ]
       },
-      "spec_ref": "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md"
+      "spec_ref": "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md",
+      "interview_ref": "agent-work/interviews/HX-BL-229/20261215T023409Z-interviewer-HX-BL-229/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.1.md"
     },
     {
       "task_id": "HX-BL-230",
