@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T09:36:34Z",
+  "updated_at": "2026-12-15T09:38:28Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -10334,14 +10334,14 @@
         "HX-BL-090",
         "HX-BL-093"
       ],
-      "status": "Согласована",
+      "status": "спецификация",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T09:36:34Z",
+      "updated_at": "2026-12-15T09:38:28Z",
       "requirements": [
         "Место и укрытие, перевод времени, расход припасов и сохранение результата.",
         "Запуск любой ролью без ручных отметок еды. До подтверждения показать мастеру план бросков с возможностью отключения и выбора аудитории, без бросков и исходов. После подтверждения отмечать начало и конец в чате. Случайные события между ними. Броски автоматически в чат мастера или мастера и игроков в момент выполнения. Эффекты отдыха и финальные проверки только после завершения."
@@ -10351,10 +10351,10 @@
         "При создании, изменении и отмене заявки ноль бросков и никаких результатов у обеих ролей. После подтверждения мастером проверить однократное применение, включая повторную доставку. Без второго подтверждения и ручных отметок игроков.",
         "Проверить с мастером и двумя игроками. Передать Азуву рацион и назначить дозор при открытой заявке. Проверить обновление без повторного запуска. Отключить одну проверку, затем все. Для отключённых проверок нет вызовов и записей бросков. Для оставшихся проверить обе аудитории, порядок чата, отсутствие дублей и утечек. При нападении со срывом через два часа нет отметки завершения, восстановления и финальных проверок. В успешной ночёвке эффекты появляются только после завершения."
       ],
-      "next_role": "interviewer",
-      "next_step": "Сверить новую концепцию отдыха с ответами CAMP и R4, включая роли и отсутствие бросков до подтверждения. При отсутствии новой продуктовой развилки подготовить чистовую передачу со сквозными критериями.",
-      "ready_for_development": false,
-      "implementation_authorized": false,
+      "next_role": "programmer",
+      "next_step": "Реализовать первый сквозной отдых на текущей main по CAMP-F1.0. Сначала заявка и подтверждённое изменение времени и ресурса с возвратом к карте, затем прерывание, восстановление и матрица. После готовности запустить Check для единственного чернового PR.",
+      "ready_for_development": true,
+      "implementation_authorized": true,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-096-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004714Z-business_analyst-HX-BL-096.json",
@@ -10370,8 +10370,8 @@
       "reserve_source_version": "R2",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:47:40Z",
-      "latest_result_ref": "agent-work/results/20261215T093124Z-product_designer-HX-BL-096.json",
-      "last_result_ref": "agent-work/results/20261215T093124Z-product_designer-HX-BL-096.json",
+      "latest_result_ref": "agent-work/results/20261215T093703Z-interviewer-HX-BL-096.json",
+      "last_result_ref": "agent-work/results/20261215T093703Z-interviewer-HX-BL-096.json",
       "model_B_followup": [
         {
           "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
@@ -10420,17 +10420,17 @@
         "profile": "Условия восстановления через 097",
         "verify": "Провизию вне отряда не списывать без переноса."
       },
-      "execution_state": "alignment",
+      "execution_state": "implementation",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261215T093124Z-product_designer-HX-BL-096-interviewer.json",
-        "condition": "Интервьюер проверяет выбор размещения и наследование правила R4, затем готовит чистовую передачу. До неё реализацию не начинать."
+        "ref": "agent-work/handoffs/20261215T093703Z-interviewer-HX-BL-096-programmer.json",
+        "condition": "Свободный слот и более 30 минут. Объём одобрен владельцем в HX-BL-080 и R4, новая передача F1.0. Для стенда нужны Check и обе независимые приёмки."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T093124Z-product_designer-HX-BL-096-interviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T093703Z-interviewer-HX-BL-096-programmer.json",
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "alignment",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-096-reanalysis.json",
@@ -10454,10 +10454,13 @@
           "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/narrow-plan.jpg",
           "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/guest-request.jpg",
           "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/mobile-outcomes.jpg",
-          "agent-work/results/20261215T093124Z-product_designer-HX-BL-096.json"
+          "agent-work/results/20261215T093124Z-product_designer-HX-BL-096.json",
+          "agent-work/specs/HX-BL-096-CAMP-F1.0.md",
+          "agent-work/evidence/HX-BL-096/20261215T093703Z-interviewer-HX-BL-096/alignment.json",
+          "agent-work/results/20261215T093703Z-interviewer-HX-BL-096.json"
         ],
         "prior_material_only": true,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
       "open_question_ids": [],
       "ui_preview_refs": [
@@ -10474,20 +10477,22 @@
       "interview_ref": "agent-work/interviews/HX-BL-096/CAMP/round-001.json",
       "owner_update_ref": "agent-work/specs/HX-BL-096-097-auto-rest-R4.md",
       "evidence_refs": [
+        "agent-work/specs/HX-BL-096-CAMP-F1.0.md",
         "agent-work/specs/HX-BL-096-concept-R4.md",
-        "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/measurements.json",
-        "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/desktop-entry.jpg",
-        "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/mobile-entry.jpg",
-        "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/desktop-plan.jpg",
-        "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/narrow-plan.jpg",
-        "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/guest-request.jpg",
-        "agent-work/evidence/HX-BL-096/20261215T093124Z-product_designer-HX-BL-096/mobile-outcomes.jpg"
+        "agent-work/evidence/HX-BL-096/20261215T093703Z-interviewer-HX-BL-096/alignment.json",
+        "agent-work/interviews/HX-BL-096/CAMP/decisions.json"
       ],
       "score_assessment": {
-        "status": "concept_only",
+        "status": "specification_only",
         "criterion": "B08.5",
         "delta_awarded": 0
-      }
+      },
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "branch": "feature/hx-bl-096-camp-rest",
+      "final_spec_ref": "agent-work/specs/HX-BL-096-CAMP-F1.0.md",
+      "spec_ref": "agent-work/specs/HX-BL-096-CAMP-F1.0.md",
+      "spec_version": "F1.0",
+      "final_spec_version": "F1.0"
     },
     {
       "task_id": "HX-BL-097",
