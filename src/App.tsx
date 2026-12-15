@@ -10550,7 +10550,7 @@ export function App() {
 
   const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,vttPoiDescriptionsById:vttPoiDescriptionsById.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
-  const archivedGrid=useRef<OneMileArchive>({});
+  const archivedGrid=useRef<OneMileArchive>({oneMileDraft:undefined,oneMileDraftHistory:undefined});
   const importedReferenceTables = useRef<ReferenceTablesFile>();
   const captureDocument = (): DocumentSnapshot => ({ ...archivedGrid.current,referenceTables:importedReferenceTables.current,
     requiresFineAdaptation:fineLegacyRef.current,map: captureMap(), generationHistory: history, selectedHex,
