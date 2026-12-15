@@ -139,6 +139,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       setGenerating(false);
     }
   };
+  const assignmentPanel = <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
+      players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
+      action={(kind, options) => action(kind, {...options, accessRevision})}/>;
   return <details className="vtt-panel-section" data-vtt-section="heroes" open={sharedControl || undefined}>
     <summary>{ru ? 'Герои' : 'Heroes'}</summary>
     {searchable && <input type="search" aria-label={ru ? 'Найти героя' : 'Find hero'}
@@ -212,10 +215,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         : 'Unable to save the hero. Check the card and connection.'}</small>}
     </form>}
     {sharedControl && inventoryHero && journey && <button className="secondary" type="button" onClick={()=>openParty(inventoryHero)}>{ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'}{journey.assets.filter(a=>a.holder===inventoryHero&&a.kind!=='pack').map(a=><span key={a.id}> · {a.name}</span>)}</button>}
+    {crows && assignmentPanel}
     <div ref={inventoryHost}/>
-    <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
-      players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
-      action={(kind, options) => action(kind, {...options, accessRevision})}/>
+    {!crows && assignmentPanel}
   </details>;
 }
 

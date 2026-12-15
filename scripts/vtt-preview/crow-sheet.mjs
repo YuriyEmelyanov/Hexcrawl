@@ -36,6 +36,12 @@ export function createCrowSheet(host, ru) {
   reason.className = 'direct-value';
   reason.textContent = ru ? 'Почему снизилась скорость?' : 'Why did speed drop?';
   reason.hidden = true;
+  reason.setAttribute('aria-expanded','false');
+  const speedReason = document.createElement('p');
+  speedReason.hidden = true;
+  speedReason.id = 'crow-speed-' + crypto.randomUUID();
+  speedReason.dataset.crowSpeedReason = '';
+  reason.setAttribute('aria-controls',speedReason.id);
   const villageStatus = document.createElement('p');
   const villageControls = document.createElement('div');
   const villageLink = document.createElement('label');
@@ -114,6 +120,13 @@ export function createCrowSheet(host, ru) {
     const name = (ru ? 'Вещь в слоте ' : 'Item in slot ') + slot;
     item.setAttribute('aria-label',name);
     item.addEventListener('change', () => {
+      if (item.value) {
+        for (const [previous, entry] of selections) {
+          if (previous === slot || entry !== item.value) continue;
+          selections.set(previous,'');
+          backpack.get(previous).value = '';
+        }
+      }
       selections.set(slot,item.value);
       renderEquipment();
       refreshSummary();
@@ -141,7 +154,7 @@ export function createCrowSheet(host, ru) {
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
   box.append(states,wounds,equipment);
-  host.replaceChildren(resources, reason, villageStatus, restStatus, box, source);
+  host.replaceChildren(resources, reason, speedReason, villageStatus, restStatus, box, source);
   let profile;
 
   function renderEquipment() {
@@ -209,7 +222,14 @@ export function createCrowSheet(host, ru) {
       : (ru ? 'Скорость ' : 'Speed ') + speed + (injuredSlots.length
         ? (ru ? ' (раны −' : ' (wounds −') + injuredSlots.length + ')' : '');
     reason.hidden = speed === null || !injuredSlots.length;
+    if (reason.hidden) speedReason.hidden = true;
+    speedReason.textContent = injuredSlots.length ? (ru ? 'Раненые слоты с вещами: ' : 'Wounded slots carrying items: ')
+      + injuredSlots.join(', ') : '';
+    reason.setAttribute('aria-expanded',String(!speedReason.hidden));
     reason.onclick = () => {
+      speedReason.hidden = !speedReason.hidden;
+      reason.setAttribute('aria-expanded',String(!speedReason.hidden));
+      if (speedReason.hidden) return;
       box.open = true;
       const field = inputs.get('wound' + injuredSlots[0]);
       if (field.disabled) field.parentElement.scrollIntoView({block:'nearest'});
@@ -240,6 +260,7 @@ export function createCrowSheet(host, ru) {
       worn = {...crow?.wornItems};
       armorEntry = crow?.armorEntry ?? '';
       box.open = false;
+      speedReason.hidden = true;
       selections = new Map([...backpack.keys()].map(slot => [slot,crow?.['slotEntry' + slot] ?? '']));
       for (const [key,input] of inputs) {
         const value = crow?.[key];

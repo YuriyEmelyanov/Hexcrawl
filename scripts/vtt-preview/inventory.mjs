@@ -1,5 +1,4 @@
 import {canReadReferencePart} from '../vtt-static/reference-library.mjs';
-import {crowSlotEntry} from '../../src/crowsHero.ts';
 
 const idPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const isId = value => typeof value === 'string' && idPattern.test(value);
@@ -93,9 +92,13 @@ export function normalizeCrowEquipment(crow, heroId, inventory, library) {
     .map(entry => [entry.id, entry]));
   const next = {...crow};
   const packed = new Set();
-  for (const [field,id] of Object.entries(crow)) {
-    if (!crowSlotEntry.test(field)) continue;
-    if (stock.has(id)) packed.add(id);
+  // An entry represents one packed stack. Old duplicated placements keep
+  // the lowest occupied slot, without deleting the wounds or the stock.
+  for (let slot = 1; slot <= 10; slot++) {
+    const field = 'slotEntry' + slot;
+    const id = crow[field];
+    if (id === undefined) continue;
+    if (stock.has(id) && !packed.has(id)) packed.add(id);
     else delete next[field];
   }
   const worn = Object.entries(crow.wornItems ?? {}).flatMap(([id,quantity]) => {

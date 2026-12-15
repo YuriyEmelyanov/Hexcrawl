@@ -72,6 +72,33 @@ async function checkCrowHero(master,guest,other,mode) {
   await guest.getByText(/^Лист Crows/).click();
   await guest.getByRole('button',{name:'Почему снизилась скорость?'}).click();
   assert.equal(await guest.getByLabel('Слот 1',{exact:true}).evaluate(node => document.activeElement === node),true);
+  await guest.locator('[data-crow-speed-reason]').getByText(/Раненые слоты с вещами: 1/).waitFor();
+  const firstSlot = guest.getByLabel('Вещь в слоте 1',{exact:true});
+  const secondSlot = guest.getByLabel('Вещь в слоте 2',{exact:true});
+  const entry = await firstSlot.inputValue();
+  await guest.getByLabel('Слот 2',{exact:true}).selectOption({label:'Обычная'});
+  await secondSlot.selectOption(entry);
+  assert.equal(await firstSlot.inputValue(),'');
+  await guest.getByText(/Скорость 4 \(раны −1\)/).waitFor();
+  await guest.getByRole('button',{name:'Сохранить героя',exact:true}).click();
+  await guest.locator('#assigned-heroes').getByRole('button',{name:guestName,exact:true}).click();
+  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await firstSlot.inputValue(),'');
+  assert.equal(await secondSlot.inputValue(),entry);
+  await guest.getByText(/Скорость 4 \(раны −1\)/).waitFor();
+  const masterHeroPanel = master.locator('[data-vtt-section="heroes"]');
+  await masterHeroPanel.getByRole('button',{name:guestName,exact:true}).click();
+  assert.ok(await masterHeroPanel.evaluate(panel => {
+    const assignments = [...panel.querySelectorAll('summary')].find(node => /Назначения игрокам|Player assignments/.test(node.textContent));
+    const inventory = panel.querySelector('[data-inventory-holder]');
+    return assignments && inventory && assignments.compareDocumentPosition(inventory) & Node.DOCUMENT_POSITION_FOLLOWING;
+  }));
+  await masterHeroPanel.getByText(/^(Лист Crows|Crows sheet)/).click();
+  assert.equal(await masterHeroPanel.getByLabel(/^(Вещь в слоте 1|Item in slot 1)$/).inputValue(),'');
+  assert.equal(await masterHeroPanel.getByLabel(/^(Вещь в слоте 2|Item in slot 2)$/).inputValue(),entry);
+  await guest.getByLabel('Слот 2',{exact:true}).selectOption({label:'Без раны'});
+  await guest.getByText(/Скорость 5$/).waitFor();
+
   await guest.getByLabel('Скорость',{exact:true}).fill('0');
   await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).check();
   await guest.getByLabel('Слот 1',{exact:true}).selectOption({label:'Голод'});
@@ -126,6 +153,8 @@ async function checkCrowHero(master,guest,other,mode) {
   await guest.getByText(/^Лист Crows/).click();
   assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
   assert.equal(await guest.getByLabel('Слот 1',{exact:true}).inputValue(),'2');
+  assert.equal(await guest.getByLabel('Вещь в слоте 1',{exact:true}).inputValue(),'');
+  assert.equal(await guest.getByLabel('Вещь в слоте 2',{exact:true}).inputValue(),entry);
   const personal = page => page.locator('[data-inventory-holder]:not([data-inventory-holder="shared"])');
   const ration = page => personal(page).locator('[data-inventory-entry]').filter({hasText:/Рацион|Ration/});
   await ration(guest).locator('.vtt-inventory__quantity').getByText('6',{exact:true}).waitFor();

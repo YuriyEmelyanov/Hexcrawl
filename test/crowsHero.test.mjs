@@ -1,3 +1,4 @@
+import {crowWalking} from '../scripts/vtt-preview/crow-walking.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {rollCrow,readCrow} from '../src/crowsHero.ts';
@@ -6,7 +7,7 @@ import {startPreview} from '../scripts/vtt-preview/server.mjs';
 import {backgrounds} from '../src/crowsPT3.ts';
 import {nextRoom, roomHeroView, roomView} from '../scripts/vtt-preview/room-model.mjs';
 import {readStoredHeroCards,heroCardBundle} from '../src/vttHeroCards.ts';
-import {readStoredInventory,applyInventoryAction,retainCrowEquipment} from '../scripts/vtt-preview/inventory.mjs';
+import {canChangeCrowEquipment, normalizeCrowEquipment, readStoredInventory,applyInventoryAction,retainCrowEquipment} from '../scripts/vtt-preview/inventory.mjs';
 import {readReferenceLibrary} from '../scripts/vtt-static/reference-library.mjs';
 import {assignedHeroView} from '../scripts/vtt-preview/hero-access.mjs';
 
@@ -222,4 +223,22 @@ test('the split preview serves the Crows sheet and its browser-ready wearable ru
   } finally {
     await preview.close();
   }
+});
+
+
+test('one inventory entry cannot occupy two slots or impose two wound penalties', () => {
+  const holder = '6bdd69fb-bae0-4bdb-a254-9ba9d3402540';
+  const id = '871fd509-0afc-4e15-8a25-1ac52630e443';
+  const inventory = {entries:[{holder,id,name:'Knife',quantity:1}]};
+  const invalid = {version:1,edition:'PT3',speed:5,wound1:1,wound2:1,slotEntry2:id,slotEntry1:id};
+  assert.equal(canChangeCrowEquipment(invalid,{},holder,inventory),false);
+  const recovered = normalizeCrowEquipment(invalid,holder,inventory);
+  assert.equal(recovered.slotEntry1,id);
+  assert.equal(recovered.slotEntry2,undefined);
+  assert.equal(recovered.wound2,1);
+  assert.deepEqual(crowWalking(invalid),{base:5,injuredSlots:[1],speed:4});
+  const moved = {...recovered,slotEntry1:undefined,slotEntry2:id,wound2:0};
+  delete moved.slotEntry1;
+  assert.equal(canChangeCrowEquipment(moved,recovered,holder,inventory),true);
+  assert.equal(crowWalking(moved).speed,5);
 });
