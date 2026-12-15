@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:23:43Z",
+  "updated_at": "2026-12-15T02:25:17Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20155,7 +20155,7 @@
         "C05.2 · На телефоне RU и EN открыть экранную клавиатуру. Убедиться, что поле и отправка одновременно доступны и сообщение появилось. При перекрытии учитывать видимую высоту окна."
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить протокол, критерии остановки и спецификацию только подтверждённых изменений. На телефоне RU и EN открыть экранную клавиатуру. Убедиться, что поле и отправка одновременно доступны и сообщение появилось. При перекрытии учитывать видимую высоту окна.",
+      "next_step": "На физическом телефоне или системном эмуляторе подтвердить появление клавиатуры, одновременную доступность поля и отправки и доставку. Связать наблюдение с точной сборкой #558 при его приёмке.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -20165,7 +20165,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T09:09:58Z",
+      "updated_at": "2026-12-15T02:25:17Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -20177,7 +20177,32 @@
             "gain": 2.5
           }
         }
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T022411Z-business_analyst-HX-BL-226-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T022411Z-business_analyst-HX-BL-226.json",
+      "execution_gate": {
+        "status": "waiting_test_environment",
+        "ref": "agent-work/handoffs/20261215T022411Z-business_analyst-HX-BL-226-business_analyst.json",
+        "condition": "Доступен физический телефон или системный эмулятор с настоящей клавиатурой и сборка для точного теста. Headless-повтор в прежней среде не закрывает критерий."
+      },
+      "product_cycle": {
+        "category": "interface",
+        "version": 1,
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-226-native-keyboard-chat-retest-F1.0.md",
+          "agent-work/evidence/HX-BL-226/20261215T022411Z-business_analyst-HX-BL-226/baseline.json",
+          "agent-work/evidence/HX-BL-226/20261215T022411Z-business_analyst-HX-BL-226/README.md",
+          "agent-work/evidence/HX-BL-226/20261215T022411Z-business_analyst-HX-BL-226/c052-actual.json",
+          "agent-work/evidence/HX-BL-226/20261215T022411Z-business_analyst-HX-BL-226/c052-preflight.mjs",
+          "agent-work/evidence/HX-BL-226/20261215T022411Z-business_analyst-HX-BL-226/c052-ru.jpg",
+          "agent-work/evidence/HX-BL-226/20261215T022411Z-business_analyst-HX-BL-226/c052-en.jpg",
+          "agent-work/results/20261215T022411Z-business_analyst-HX-BL-226.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-226-native-keyboard-chat-retest-F1.0.md"
     },
     {
       "task_id": "HX-BL-227",
