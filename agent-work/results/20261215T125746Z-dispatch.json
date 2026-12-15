@@ -36,6 +36,16 @@
       "status": "completed",
       "outcome": "Независимая техническая проверка вернула этап: Escape и нативный крестик очищают видимый запрос, но пустая выдача остаётся от прошлого запроса. Локализация, права, черновик, маршрут, дата и участник прошли остальные проверки.",
       "result_ref": "agent-work/results/20261215T132758Z-reviewer-HX-BL-094.json"
+    },
+    {
+      "task_id": "HX-BL-094",
+      "role": "programmer",
+      "pr": 559,
+      "head_sha": "d3821e1145ad6e33ba29487dbfbdc3d88e23130c",
+      "released_at": "2026-12-15T13:53:31.675704313Z",
+      "status": "completed",
+      "outcome": "Очистка текста и применённого фильтра синхронизированы; проверены Escape, удаление текста, сброс и зависшее чтение. Локально 631/631 и браузерные проверки точной версии успешны.",
+      "result_ref": "agent-work/results/20261215T133451Z-programmer-HX-BL-094.json"
     }
   ],
   "checkpoints": [
@@ -85,22 +95,7 @@
       "next_step": "Сохранить полный результат, освободить программиста, заново выбрать #559 или слепой проход #555."
     }
   ],
-  "active_checkpoint": {
-    "period": 3,
-    "scheduled_at": "2026-12-15T13:42:46.749932Z",
-    "saved_at": "2026-12-15T13:42:50.721062119Z",
-    "task_id": "HX-BL-094",
-    "claim_ref": "agent-work/claims/20261215T133451Z-programmer-HX-BL-094.json",
-    "stage_status": "active",
-    "progress": "Техническая приёмка e9d6c986 воспроизвела сброс только текста. Исправление d3821e11 сохранено в draft #559, повтор точной сборки восстановил выдачу по Escape и удалению текста. Локальный полный Check и GitHub Check 49552771141 идут.",
-    "saved_changes": [
-      "agent-work/results/20261215T132758Z-reviewer-HX-BL-094.json",
-      "agent-work/evidence/HX-BL-094/20261215T133451Z-programmer-HX-BL-094/reset-self-review.md",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/d3821e1145ad6e33ba29487dbfbdc3d88e23130c",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49552771141"
-    ],
-    "next_step": "Сохранить полный результат, освободить программиста, заново выбрать #559 или слепой проход #555."
-  },
+  "active_checkpoint": null,
   "automation_health": {
     "verified_enabled": true,
     "checked_at": "2026-12-15T12:59:16.000Z"
@@ -124,5 +119,5 @@
       }
     ]
   },
-  "updated_at": "2026-12-15T13:42:50.721062119Z"
+  "updated_at": "2026-12-15T13:53:31.675704313Z"
 }
