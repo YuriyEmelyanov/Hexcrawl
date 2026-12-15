@@ -555,5 +555,17 @@
       "next": "Согласованная реализация, один черновик после готовности к Check. Условия — код и свободный слот."
     },
     "no_cycle_found": true
+  },
+  "programmer_diagnostic": {
+    "task_id": "HX-BL-088",
+    "claim_ref": "agent-work/claims/20261214T222719Z-programmer-HX-BL-088.json",
+    "claim_launch": "2026-12-14T21:58:53Z",
+    "same_launch_terminal_receipt_confirmed": false,
+    "latest_matching_scheduled_occurrence_visible_started_at": "2026-12-14T22:30:42.351776Z",
+    "local_checkpoint_sha": "36708b054d128cbc5630a5e57a9d0e0ad2c86c67",
+    "local_uncommitted": true,
+    "pr_head_sha": "c1475e4a609d360726bed69de9ef6b4587dc3531",
+    "observed_local_test_failure": "test/vttStaticRoomService.test.mjs:865 Party across maps expected 5, got 0",
+    "resolution": "Retain ownership until evidence establishes termination of recorded run or the owner hands it off. Resume from the preserved local checkpoint, verify the travel-source regression, produce exact SHA for CI in existing PR 555. Do not repeat unsuccessful Check against old head."
   }
 }
