@@ -15,9 +15,37 @@
   "acquired_at": "2026-12-15T09:59:53Z",
   "heartbeat_at": "2026-12-15T09:59:53Z",
   "generation": 4486,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
   "start_remaining_ms": 3454740,
-  "input_ref": "agent-work/handoffs/20261215T092149Z-programmer-HX-BL-088-reviewer.json"
+  "input_ref": "agent-work/handoffs/20261215T092149Z-programmer-HX-BL-088-reviewer.json",
+  "pr": 555,
+  "check_run_id": 49507549845,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49507549845",
+  "next_role": "programmer",
+  "next_step": "Сохранить раскрытие и фокус чистого листа того же героя под входящей ревизией. Ограничить селекты в узких колонках CSS, добавить устойчивые регрессионные прогоны, использовать текущий draft #555.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T095953Z-reviewer-HX-BL-088/technical-review.md",
+    "agent-work/evidence/HX-BL-088/20261215T095953Z-reviewer-HX-BL-088/knife-assignment-near-inventory.png",
+    "agent-work/evidence/HX-BL-088/20261215T095953Z-reviewer-HX-BL-088/one-knife-one-penalty-320.png"
+  ],
+  "completed_at": "2026-12-15T10:04:06Z",
+  "released_at": "2026-12-15T10:04:06Z",
+  "outcome": "independent_technical_blocked_live_sheet_context",
+  "result_ref": "agent-work/results/20261215T095953Z-reviewer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261215T095953Z-reviewer-HX-BL-088-programmer.json",
+  "condition_to_continue": "На новом Check доказать входящее обновление без потери действующего листа и вместимость длинных наименований на 320 px. Затем повторить независимые приёмки.",
+  "tests": {
+    "browser": "one Knife, one penalty and privacy passed; GM open sheet collapses on incoming save; 320 px overflow observed",
+    "node": "30 passed",
+    "ci": "success"
+  },
+  "independent_review": {
+    "status": "blocked",
+    "reviewer": "review_555_da9",
+    "head_sha": "da9d76ef2d6ad00f17edda4c97c3a4de67a24b1c"
+  }
 }
