@@ -15,9 +15,37 @@
   "acquired_at": "2026-12-15T09:28:23Z",
   "heartbeat_at": "2026-12-15T09:28:23Z",
   "generation": 4478,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": true,
   "start_remaining_ms": 1994189,
-  "input_ref": "agent-work/handoffs/20261215T092626Z-reviewer-HX-BL-094-programmer.json"
+  "input_ref": "agent-work/handoffs/20261215T092626Z-reviewer-HX-BL-094-programmer.json",
+  "head_sha": "2baca6a2032820020e2f8cf910f6f13d3ba4e2a1",
+  "tree_sha": "18fd0fb862912baeb5d0d455c33be002b98a1404",
+  "pr": 559,
+  "check_run_id": 49508382195,
+  "check_status": "in_progress",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49508382195",
+  "release_authorized": false,
+  "next_role": "reviewer",
+  "next_step": "Дождаться Check 2baca6a. Провести независимую техническую приёмку полного F1.0, включая раскрытие маршрута. После технической приёмки передать ту же версию на независимую продуктовую.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T092823Z-programmer-HX-BL-094/self-check.md",
+    "agent-work/evidence/HX-BL-094/20261215T092823Z-programmer-HX-BL-094/independent-blocker.md",
+    "agent-work/evidence/HX-BL-094/20261215T092823Z-programmer-HX-BL-094/before-independent-two-step-history.png",
+    "agent-work/evidence/HX-BL-094/20261215T092823Z-programmer-HX-BL-094/multi-route-320.jpg"
+  ],
+  "completed_at": "2026-12-15T09:30:56Z",
+  "released_at": "2026-12-15T09:30:56Z",
+  "outcome": "route_disclosure_repaired_waiting_ci",
+  "stage_outcome": "route_disclosure_repaired_waiting_ci",
+  "result_ref": "agent-work/results/20261215T092823Z-programmer-HX-BL-094.json",
+  "handoff_ref": "agent-work/handoffs/20261215T092823Z-programmer-HX-BL-094-reviewer.json",
+  "tests": {
+    "typescript": "passed",
+    "build": "passed",
+    "browser": "before: absent; after: full private-history and keyboard/touch scenario pass"
+  },
+  "condition_to_continue": "Успешный Check точной ветки и базы, обе обязательные независимые приёмки на одном SHA.",
+  "feature_complete": true
 }
