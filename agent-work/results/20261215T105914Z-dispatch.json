@@ -165,7 +165,7 @@
     "selected": "HX-BL-096"
   },
   "active_checkpoint": null,
-  "updated_at": "2026-12-15T11:44:21.135834986Z",
+  "updated_at": "2026-12-15T11:53:11.700544125Z",
   "verification_updates": [
     {
       "head_sha": "1539ca2d0373446deecaa19bf21653d0185e2b4a",
@@ -177,6 +177,13 @@
       "skipped": 0,
       "production_build": "passed",
       "observed_at": "2026-12-15T11:37:44.396141063Z"
+    },
+    {
+      "head_sha": "b77df16c3135af09dd6290f000ec620333eef5f5",
+      "result": "partial_local",
+      "suite": "npm run check under CPU affinity limit",
+      "observed_at": "2026-12-15T11:53:11.700544125Z",
+      "reason": "Local duplicate suite stopped to free resources for independent Chromium review after renderer crashes. Local type check, production build and exact Classic/Crows browser pass retained. Full GitHub Check 49533024782 was already active."
     }
   ]
 }
