@@ -565,11 +565,11 @@ try{
  assert.equal(await saveLake.isEnabled(),true);
  await page.locator('[data-small-lake-editor]').getByRole('button',{name:'Cancel',exact:true}).click();
 
- // R05: move the footprint onto the path with a structurally valid shore.
+ // R05: move the footprint onto the bridge with a structurally valid shore.
  // The geometry refusal must leave the open map and both timelines intact.
  const invalidLake=structuredClone(shoreAccepted);
  const conflictingLake=invalidLake.map.physicalGrid.smallLakes.lakes[0];
- conflictingLake.cells=[{q:0,r:0}];
+ conflictingLake.cells=[{q:0,r:3}];
  conflictingLake.shoreCells=[];
  await lakeCell('10,-9').scrollIntoViewIfNeeded();
  await lakeCell('10,-9').press('Enter');
@@ -586,7 +586,7 @@ try{
   await loadWorld(Buffer.from(JSON.stringify(invalidLake)));
   assert.equal(alerts.length,alertsBefore+1);
   importRefusal=alerts.pop();
-  assert.match(importRefusal,/map\.physicalGrid\.smallLakes\.lakes\[0\]\.cells: The small lake crosses road or trail #1\.\)\. Your current map is intact\./);
+  assert.match(importRefusal,/map\.physicalGrid\.smallLakes\.lakes\[0\]\.cells: The small lake crosses an existing crossing\.\)\. Your current map is intact\./);
   assert.deepEqual(await snap(),original,`conflicting import preserves the open document at scale ${scale}`);
   assert.equal(await step.inputValue(),scale);
   assert.equal(await button('Redo').isEnabled(),true);

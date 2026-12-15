@@ -1887,6 +1887,11 @@ function smallLakeProtectionForMap(map:OneMileDocumentMap,state:Detail1State):Sm
  };
 }
 
+// A path may be drawn over an existing lake. New lakes still avoid paths.
+function retainedLakeProtection(protection:SmallLakeProtection):SmallLakeProtection{
+ return {...protection,roads:[]};
+}
+
 /** Prepare the fine lake layer against the finished terrain, paths and POIs. */
 function prepareGeneratedSmallLakes(before:MapSnapshot,map:MapSnapshot,generated:readonly Region[]){
  const origin=map.physicalGrid?.grid.origin??{x:0,y:0};
@@ -1927,8 +1932,9 @@ function prepareGeneratedSmallLakes(before:MapSnapshot,map:MapSnapshot,generated
 
  // Retain each lake whose accepted terrain and protected features still permit it.
  const existing=support?.layer.lakes??[];
+ const retainedProtection=retainedLakeProtection(protection);
  const retained=existing.filter(lake=>{
-  const {conflict}=prepareSmallLakeShore(lake,origin,protection);
+  const {conflict}=prepareSmallLakeShore(lake,origin,retainedProtection);
   if(conflict)losses.push(lake);
   return !conflict;
  });
@@ -15546,7 +15552,7 @@ export function App() {
         throw new SaveValidationError(path,automaticSceneFailureMessage(error,language));
     }
     const geometry=scene??state;
-    const protection=smallLakeProtectionForMap(map,geometry);
+    const protection=retainedLakeProtection(smallLakeProtectionForMap(map,geometry));
     for(const [index,lake] of lakes.entries()){
       const {conflict}=prepareSmallLakeShore(lake,geometry.grid.origin,protection);
       if(conflict)throw new SaveValidationError(`${path}.lakes[${index}].cells`,smallLakeConflictText(conflict));
