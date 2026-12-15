@@ -364,12 +364,13 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const sidebar = host.closest<HTMLElement>('.side-panel');
   const fit = new ResizeObserver(()=>{
     if (!sidebar || !panel.clientHeight || historyButton.hidden) return;
+    const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
     const available = sidebar.getBoundingClientRect().bottom
       - (log.getBoundingClientRect().top + sidebar.scrollTop)
       - (message.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom);
     const height = Math.max(42,Math.floor(available - 12));
     log.style.maxHeight = 'min(28vh, 12rem, ' + height + 'px)';
-    if (!reading) log.scrollTop = log.scrollHeight;
+    if (!reading && atBottom) log.scrollTop = log.scrollHeight;
   });
   if (sidebar) {
     for (const element of [sidebar, panel, message, status, historyButton, filters]) fit.observe(element);

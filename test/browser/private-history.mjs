@@ -46,6 +46,7 @@ try {
   await chat.locator('[name=message]').fill('public-before');
   await chat.locator('[data-message] button').click();
   for (const page of [master,other]) await page.getByText('public-before',{exact:false}).first().waitFor();
+  const speaker = await master.locator('.vtt-chat li').filter({hasText:'public-before'}).locator('strong').innerText();
   await chat.locator('[name=visibility]').selectOption('self');
   await chat.locator('[name=message]').fill('secret-note 2d6+37');
   await chat.locator('[data-message] button').click();
@@ -85,6 +86,9 @@ try {
   await capture('current');
   const history=chat.locator('[data-game-history]');
   await history.waitFor();
+  await chat.locator('ol').evaluate(log=>{log.scrollTop=51;});
+  const liveScroll = await chat.locator('ol').evaluate(log=>log.scrollTop);
+  assert.ok(liveScroll > 0);
   await history.click();
   await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
   for(let i=0;i<3;i++) await chat.locator('[data-earlier]').click();
@@ -104,6 +108,8 @@ try {
   }
   await history.click();
   assert.equal(await chat.locator('li').count(),150);
+  await guest.waitForTimeout(100);
+  assert.equal(await chat.locator('ol').evaluate(log=>log.scrollTop),liveScroll);
   await guest.setViewportSize({width:320,height:640});
   await history.click();
   await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
@@ -156,7 +162,7 @@ try {
   await chat.getByRole('button',{name:/^(Сбросить|Clear)$/}).click();
   await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
   await field.selectOption('actor');
-  await query.fill('Игрок 1');
+  await query.fill(speaker);
   await find.click();
   await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
   assert.equal(await chat.locator('li').filter({hasText:movement}).count(),0);
