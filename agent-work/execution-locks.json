@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4290,
+  "revision": 4291,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-213",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261215T005922Z-business_analyst-HX-BL-213",
-      "claim_ref": "agent-work/claims/20261215T005922Z-business_analyst-HX-BL-213.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T00:44:45.591179Z",
-      "acquired_at": "2026-12-15T00:59:22Z",
-      "heartbeat_at": "2026-12-15T00:59:22Z",
-      "start_remaining_ms": 2723591,
-      "generation": 4290,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": null
     }
   ],
   "history": [
@@ -11116,6 +11097,42 @@
       "release_authorized": false,
       "stage_outcome": "analysis_complete_baseline_partial",
       "released_at": "2026-12-15T00:59:15Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-213",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261215T005922Z-business_analyst-HX-BL-213",
+      "claim_ref": "agent-work/claims/20261215T005922Z-business_analyst-HX-BL-213.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T00:44:45.591179Z",
+      "acquired_at": "2026-12-15T00:59:22Z",
+      "heartbeat_at": "2026-12-15T00:59:22Z",
+      "start_remaining_ms": 2723591,
+      "generation": 4290,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": null,
+      "completed_at": "2026-12-15T01:01:53Z",
+      "next_stage": "concept",
+      "next_role": "product_designer",
+      "next_step": "Спроектировать подтверждение захвата переправы с предварительно видимым набором из пяти последствий, сохранением после отказа и проверкой прав двух ролей. Варианты реакции и раскрытия слуха передать интервьюеру после сравнения.",
+      "summary": "Две проверки текущего main подтвердили атомарное изменение видимости и перенос игровых ресурсов. Единого события захвата, которое обновляет все пять связанных состояний, текущий путь не подтверждает.",
+      "condition_to_continue": "Сценарий и границы B10.5 зафиксированы. Для концепции доступны данные переправы и пяти последствий; дальнейшая реализация требует новой передачи.",
+      "result_ref": "agent-work/results/20261215T005922Z-business_analyst-HX-BL-213.json",
+      "handoff_ref": "agent-work/handoffs/20261215T005922Z-business_analyst-HX-BL-213-business_analyst.json",
+      "spec_ref": "agent-work/specs/HX-BL-213-ford-control-and-linked-effects-F1.0.md",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-213/20261215T005922Z-business_analyst-HX-BL-213/baseline.json",
+        "agent-work/specs/HX-BL-213-ford-control-and-linked-effects-F1.0.md"
+      ],
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "stage_outcome": "analysis_complete_baseline_partial",
+      "released_at": "2026-12-15T01:02:03Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11137,14 +11154,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T00:59:22Z",
+  "updated_at": "2026-12-15T01:02:03Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T005922Z-business_analyst-HX-BL-213"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4290,
+  "generation": 4291,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
