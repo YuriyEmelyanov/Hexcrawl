@@ -1,0 +1,23 @@
+{
+  "task_id": "HX-BL-208",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "firstLoad": {
+      "tables": 1,
+      "cards": 1
+    },
+    "serialRestore": {
+      "tables": 1,
+      "cards": 1
+    },
+    "sameFileImportedAgain": {
+      "tables": 2,
+      "cards": 2
+    },
+    "linkTargetsOwnCopy": true,
+    "privateCardRetained": true
+  },
+  "summary": "Один пакет со связанной таблицей и карточкой переживает восстановление без дубля. Повторный явный импорт того же файла создаёт две копии с раздельными ссылками. Автовыбор готового комплекта по профилю и региону требует отдельного правила.",
+  "condition_to_continue": "Подтверждена постановка готовых комплектов для конкретного режима и регионов и политика повторной установки.",
+  "score_delta": 0
+}
