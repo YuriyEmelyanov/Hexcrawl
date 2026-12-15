@@ -1,0 +1,183 @@
+diff --git a/scripts/vtt-preview/crow-sheet.mjs b/scripts/vtt-preview/crow-sheet.mjs
+index 39aaba3..4721ba4 100644
+--- a/scripts/vtt-preview/crow-sheet.mjs
++++ b/scripts/vtt-preview/crow-sheet.mjs
+@@ -43,6 +43,14 @@ export function createCrowSheet(host, ru) {
+   speedReason.id = 'crow-speed-' + crypto.randomUUID();
+   speedReason.dataset.crowSpeedReason = '';
+   reason.setAttribute('aria-controls',speedReason.id);
++  const speedFieldLink = document.createElement('button');
++  speedFieldLink.type = 'button';
++  speedFieldLink.className = 'direct-value';
++  speedFieldLink.textContent = ru ? 'К полю скорости' : 'Go to speed field';
++  speedFieldLink.onclick = () => {
++    box.open = true;
++    inputs.get('speed').focus();
++  };
+   const villageStatus = document.createElement('p');
+   const villageControls = document.createElement('div');
+   const villageLink = document.createElement('label');
+@@ -64,6 +72,8 @@ export function createCrowSheet(host, ru) {
+   let worn = {};
+   let armorEntry = '';
+   let disabled = false;
++  let villageSelection = '';
++  let visibleVillageName;
+   source.href = 'https://www.patreon.com/mcdm/posts/crows-public-3-172281213';
+   source.target = '_blank';
+   source.rel = 'noreferrer';
+@@ -90,6 +100,9 @@ export function createCrowSheet(host, ru) {
+     else background.append(label);
+     inputs.set(key,input);
+   }
++  const writtenVillage = inputs.get('village');
++  const writtenVillageLabel = writtenVillage.parentElement;
++  const writtenVillageCaption = writtenVillageLabel.firstChild;
+   relationships.prepend(villageControls);
+   const states = document.createElement('fieldset');
+   const statesTitle = document.createElement('legend');
+@@ -156,7 +169,7 @@ export function createCrowSheet(host, ru) {
+   restStatus.setAttribute('role','status');
+   equipment.append(equipmentTitle,armorLabel,wearableList);
+   box.append(states,wounds,equipment);
+-  host.replaceChildren(resources, reason, speedReason, villageStatus, restStatus, box, source);
++  host.replaceChildren(resources, reason, speedFieldLink, speedReason, villageStatus, restStatus, box, source);
+   let profile;
+ 
+   function renderEquipment() {
+@@ -244,6 +257,7 @@ export function createCrowSheet(host, ru) {
+       : (ru ? 'Скорость ' : 'Speed ') + speed + (injuredSlots.length
+         ? (ru ? ' (раны −' : ' (wounds −') + injuredSlots.length + ')' : '');
+     reason.hidden = speed === null || !injuredSlots.length;
++    speedFieldLink.hidden = speed !== null;
+     if (reason.hidden) speedReason.hidden = true;
+     speedReason.textContent = injuredSlots.length ? (ru ? 'Раненые слоты с вещами: ' : 'Wounded slots carrying items: ')
+       + injuredSlots.join(', ') : '';
+@@ -269,16 +283,25 @@ export function createCrowSheet(host, ru) {
+   }
+   const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card}) =>
+     ({id,name,quantity,category:card?.crowsEquipment}));
++  function refreshWrittenVillage() {
++    const linked = Boolean(villageSelection || visibleVillageName);
++    writtenVillageLabel.hidden = linked && !writtenVillage.value;
++    writtenVillageCaption.textContent = linked
++      ? (ru ? 'Запись из листа' : 'Written note')
++      : (ru ? 'Деревня' : 'Village');
++  }
+   function setVillageName(name) {
++    visibleVillageName = name;
+     villageStatus.textContent = name ? (ru ? 'Деревня: ' : 'Village: ') + name : '';
+     villageStatus.hidden = !name;
++    refreshWrittenVillage();
+   }
+   box.addEventListener('input',refreshSummary);
+   return {
+     load(crow, rows, villageName, preserveView = false) {
+       stock = readStock(rows);
+       profile = crow;
+-      setVillageName(villageName);
++      villageSelection = crow?.villageId ?? '';
+       worn = {...crow?.wornItems};
+       armorEntry = crow?.armorEntry ?? '';
+       if (!preserveView) {
+@@ -291,11 +314,12 @@ export function createCrowSheet(host, ru) {
+         if (input.type === 'checkbox') input.checked = value === 1;
+         else input.value = value ?? (input.tagName === 'SELECT' ? '0' : '');
+       }
++      setVillageName(villageName);
+       renderStock();
+     },
+     setVillageName,
+     setVillages(choices, open) {
+-      const selected = village.options.length ? village.value : profile?.villageId ?? '';
++      const selected = villageSelection;
+       const missing = selected && !choices.some(item => item.id === selected);
+       village.replaceChildren(new Option(ru ? 'Без связи с картой' : 'No map link', ''),
+         ...choices.map(({id,name,q,r}) => new Option(`${name} · ${q}, ${r}`, id)));
+@@ -304,7 +328,11 @@ export function createCrowSheet(host, ru) {
+       villageControls.hidden = !choices.length && !selected;
+       const currentChoice = () => choices.find(choice => choice.id === village.value);
+       const refreshLink = () => {openVillage.hidden = !open || !currentChoice();};
+-      village.onchange = refreshLink;
++      village.onchange = () => {
++        villageSelection = village.value;
++        refreshLink();
++        refreshWrittenVillage();
++      };
+       refreshLink();
+       openVillage.onclick = () => {
+         const choice = currentChoice();
+@@ -319,6 +347,7 @@ export function createCrowSheet(host, ru) {
+     },
+     setDisabled(next) {
+       disabled = next;
++      speedFieldLink.disabled = disabled;
+       armor.disabled = disabled;
+       village.disabled = disabled;
+       openVillage.disabled = disabled;
+diff --git a/src/CrowsJourney.tsx b/src/CrowsJourney.tsx
+index acf865e..f9904d3 100644
+--- a/src/CrowsJourney.tsx
++++ b/src/CrowsJourney.tsx
+@@ -37,17 +37,18 @@ export function DayWidget({j,ru}:Props){
+ }
+ export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
+  const result=pace(j),d=result.day!
++ const manualRangeButton=(text:string)=>j.master&&setManualRange&&
++  <button type="button" className="secondary" data-party-manual-range onClick={setManualRange}>{text}</button>
+  if(result.unknownPace&&!d.ready)return <div className="journey-trip cr-trip cr-trip-unknown">
+   <span>{ru?'Уточнить скорость пеших героев':'Set speed for heroes on foot'}</span>
+-  {j.master&&setManualRange&&<button type="button" className="secondary" data-party-manual-range onClick={setManualRange}>
+-   {ru?'Задать переход вручную':'Set range manually'}
+-  </button>}
++  {manualRangeButton(ru?'Задать переход вручную':'Set range manually')}
+  </div>
+  const spill=j.master&&d.excess?j.steps-reachablePrefix(j,result.calculated):d.excess
+  const t=(r:string,en:string)=>ru?r:en
+  return <div className={'journey-trip cr-trip'+(d.excess?' cr-alert':'')}>
+  {hexes(j.steps,ru)} · {miles(j.steps*5,ru)} · {d.excess?t('сверх плана ','over by ')+spill:t('останется ','left ')+d.remaining}
+- {d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}</div>
++ {d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}
++ {d.excess>0&&j.clock&&j.day!.manualRange!==null&&manualRangeButton(t('Изменить дневной лимит','Change daily limit'))}</div>
+ }
+ export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
+  const s=pace(j),d=s.day!,day=j.day!
+@@ -119,7 +120,8 @@ export function DayEditor({j,ru,busy,act,rangeFirst=false}:Panel&{rangeFirst?:bo
+  const speedKnown=draft.base!==null||s.calculated!==null
+  const manualRange=adjust('manualRange',t('Гексов на день','Hexes today'),0,100,speedKnown?d.normal:null)
+  const apply=<button className="jr-submit" disabled={busy||(rangeFirst&&!d.ready)}
+-  onClick={()=>act({op:'day',...draft,...(clock!==j.clock&&{clock})})}>{t('Применить','Apply')}</button>
++  onClick={()=>act(rangeFirst?{op:'day',manualRange:draft.manualRange}
++    :{op:'day',...draft,...(clock!==j.clock&&{clock})})}>{t('Применить','Apply')}</button>
+  return <section className="cr-editor">
+  <div className="cr-line">
+   <b>{speedKnown?t('Скорость ','Speed ')+d.base:t('Скорость неизвестна','Walking speed unknown')}
+diff --git a/src/Party.tsx b/src/Party.tsx
+index 5ba09fb..cbe9af4 100644
+--- a/src/Party.tsx
++++ b/src/Party.tsx
+@@ -71,7 +71,11 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
+   if(disabled)return
+   if(await send(a)){
+    go(next);revert(back||null);say(note)
+-   if(next===null)requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('[data-vtt-confirm]:enabled')?.focus())
++   if(next===null)requestAnimationFrame(()=>{
++    const confirmMove=document.querySelector<HTMLButtonElement>('[data-vtt-confirm]:enabled')
++    const target=confirmMove??document.querySelector<HTMLButtonElement>('[data-party-manual-range]')
++    target?.focus()
++   })
+   }
+   else say(t('Изменение не сохранено. Проверьте доступ и состояние отряда.','Change not saved. Check access and party state.'))
+  }
+diff --git a/src/crows-journey.css b/src/crows-journey.css
+index 2543e54..6eba58f 100644
+--- a/src/crows-journey.css
++++ b/src/crows-journey.css
+@@ -27,6 +27,7 @@
+ .jr-dialog .cr-dial button{width:38px;height:40px;font-size:21px;background:#ffffff0b}
+ .jr-dialog .cr-dial button:disabled{opacity:.35}
+ .cr-editor .cr-line{position:sticky;top:58px;background:var(--ink-surface);padding:8px 0;z-index:1}
++.cr-editor .cr-line>span{flex:none;white-space:nowrap}
+ @media(max-width:420px){.jr-dialog .cr-modes button{font-size:12px}.jr-dialog .cr-modes small{font-size:10px}.cr-heading strong{font-size:19px}.cr-heading span{font-size:12px}.cr-line{font-size:12px}.jr-dialog .cr-dial button{width:32px}}
+ 
+ .cr-info summary{cursor:pointer;font-size:13px;color:#cbd9cf;min-height:26px;padding-top:4px}
