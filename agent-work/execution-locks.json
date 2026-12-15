@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4524,
+  "revision": 4525,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-096",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261215T120729Z-interviewer-HX-BL-096",
-      "claim_ref": "agent-work/claims/20261215T120729Z-interviewer-HX-BL-096.json",
-      "branch": "feature/hx-bl-096-camp-rest",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "head_sha": "24936a61b9000bd4b7b3c87fde592f97284c1d46",
-      "tree_sha": "c229a2e5fe9ef46258a46444564c06454b4d9fa8",
-      "launch_started_at": "2026-12-15T10:59:14.903688Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "6add03db-0b54-8330-95ad-3b57ebd62c83",
-      "acquired_at": "2026-12-15T12:07:29Z",
-      "heartbeat_at": "2026-12-15T12:07:29Z",
-      "generation": 4524,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "start_remaining_ms": 3105466.6721191406,
-      "input_ref": "agent-work/handoffs/20261215T112450Z-product_designer-HX-BL-096-interviewer.json"
     }
   ],
   "history": [
@@ -15889,6 +15866,45 @@
         "ci": "in_progress"
       },
       "feature_complete": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-096",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261215T120729Z-interviewer-HX-BL-096",
+      "claim_ref": "agent-work/claims/20261215T120729Z-interviewer-HX-BL-096.json",
+      "branch": "feature/hx-bl-096-camp-rest",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "head_sha": "24936a61b9000bd4b7b3c87fde592f97284c1d46",
+      "tree_sha": "c229a2e5fe9ef46258a46444564c06454b4d9fa8",
+      "launch_started_at": "2026-12-15T10:59:14.903688Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "6add03db-0b54-8330-95ad-3b57ebd62c83",
+      "acquired_at": "2026-12-15T12:07:29Z",
+      "heartbeat_at": "2026-12-15T12:07:29Z",
+      "generation": 4524,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "start_remaining_ms": 3105466.6721191406,
+      "input_ref": "agent-work/handoffs/20261215T112450Z-product_designer-HX-BL-096-interviewer.json",
+      "next_role": "interviewer",
+      "next_step": "Получить явный ответ CAMP-INT-Q01. Уточнить границы, затем продолжить сверку только с доступными опубликованными зависимостями. Передачи в реализацию нет.",
+      "release_authorized": false,
+      "evidence_refs": [
+        "agent-work/interviews/HX-BL-096/CAMP/round-002.json",
+        "agent-work/specs/HX-BL-096-CAMP-pause-R5-concept.md",
+        "agent-work/evidence/HX-BL-096/20261215T112450Z-product_designer-HX-BL-096/pause-1363.jpg",
+        "agent-work/evidence/HX-BL-096/20261215T112450Z-product_designer-HX-BL-096/pause-320.jpg"
+      ],
+      "completed_at": "2026-12-15T12:08:00Z",
+      "released_at": "2026-12-15T12:08:00Z",
+      "outcome": "Согласованные правила лагеря сохранены. Передача остановлена на одном новом выборе схемы выпуска, который снимает круг ожидания 096/097. Зафиксированы варианты, рекомендация и макеты на карте.",
+      "result_ref": "agent-work/results/20261215T120729Z-interviewer-HX-BL-096.json",
+      "handoff_ref": "agent-work/handoffs/20261215T120729Z-interviewer-HX-BL-096-interviewer.json",
+      "condition_to_continue": "Нужен ответ владельца CAMP-INT-Q01 о релизной границе 096/097 и готовность зависимостей для новой передачи. Решения R4 остаются в силе.",
+      "feature_complete": false
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -15910,11 +15926,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T12:07:29Z",
+  "updated_at": "2026-12-15T12:08:00Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261215T120729Z-interviewer-HX-BL-096"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4456,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
