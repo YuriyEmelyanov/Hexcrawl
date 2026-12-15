@@ -1,0 +1,39 @@
+{
+  "status": "running",
+  "launch_started_at": "2026-12-15T12:57:46.749932Z",
+  "automation_run_id": "ea1fda4b-ee50-8330-8cdf-2b4bee3d33b9",
+  "admission_window_minutes": 120,
+  "checkpoint_interval_minutes": 15,
+  "dispatch_blob_sha": "91160d8498dfbaa2e458d12f64ae0b192eb87a1f",
+  "product_cycle_blob_sha": "3f31ce0d7d7b91b2c82563c448545a65b63ca472",
+  "completed_stages": [],
+  "checkpoints": [],
+  "active_checkpoint": {
+    "task_id": "HX-BL-094",
+    "claim_ref": "agent-work/claims/20261215T125916Z-programmer-HX-BL-094.json",
+    "next_step": "Доработать фильтр места и пустое/загружаемое состояние в текущей концепции. Вывести только разрешённые локализованные имена для подсказок, поддержать поиск имени на языке гостя и дать ясный путь сброса или поиска по дате. В повторной точной проверке на RU/EN и 320 px открытое имя должно находиться в релевантных событиях, скрытое не всплывать в подсказках и результатах. Во время загрузки должны быть понятны состояние и способ вернуться в чат, черновик остаётся доступен."
+  },
+  "automation_health": {
+    "verified_enabled": true,
+    "checked_at": "2026-12-15T12:59:16.000Z"
+  },
+  "queue": {
+    "priority_epic": "HX-BL-080",
+    "selected": {
+      "task_id": "HX-BL-094",
+      "next_role": "programmer"
+    },
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-094",
+        "role": "programmer"
+      },
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "pr": 555,
+        "check_id": 49537501477
+      }
+    ]
+  }
+}
