@@ -1,8 +1,9 @@
+import {historyPage} from '../vtt-preview/game-history.mjs';
 import {
-  activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, chatMovement, confirmedMasterBackup, confirmedMasterView,
+  activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, captureHistoryContext, chatMovement, confirmedMasterBackup, confirmedMasterView,
   confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
   initialiseRoomWidgets, isEditId, isEditRecovery, isRoomMapVersion, maxRoomActionBytes, needsPointDescriptions,
-  nextRoom, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
+  nextRoom, projectHistoryContext, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
   roomView, serialiseRoom, travelFrameView, withNotesRoomId
 } from '../vtt-preview/room-model.mjs';
 import {assignedHeroView, findHeroPlayer} from '../vtt-preview/hero-access.mjs';
@@ -334,7 +335,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     if (recordsRoll) {
       const author = role === 'player' && accepted.visibility === 'gm'
         ? await digestMap(['roll-history-author',client.toLowerCase()]) : undefined;
-      const result = archivedRoll(accepted,eventId,author);
+      const result = archivedRoll(accepted,eventId,author,
+        captureHistoryContext(room,accepted.author ?? {role}, [room.state.position].filter(Boolean)));
       if (!result || !await persistChatRoll(roomKey,result,key ? undefined : playerPath)) {
         return answer(503, {error:'Roll history was not saved'});
       }
@@ -502,6 +504,38 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const mode = url.searchParams.get('view');
     if (mode === 'chat') return roomChat(request, url, lookup, key, playerPath);
     if (mode === 'reference') return referenceState(request, key);
+    if (mode === 'game-history') {
+      if (request.method !== 'GET') return missing();
+      const client = request.headers.get('x-vtt-chat-client');
+      const before = url.searchParams.get('after');
+      const kind = url.searchParams.get('kind') ?? 'all';
+      const field = url.searchParams.get('field') ?? 'place';
+      const query = url.searchParams.get('query') ?? '';
+      if ((!key && !isChatClient(client)) || (before !== null && !isChatClient(before) && !/^[a-f0-9]{64}$/.test(before)) ||
+          !['all','roll','movement'].includes(kind) || !['date','place','actor'].includes(field) || query.length > 120) {
+        return answer(400, {error:'Invalid history request'});
+      }
+      const room = await stored(await lookup());
+      if (!room) return missing(!key && await isInviteRevoked(playerPath));
+      const identity = key ? undefined : await findHeroPlayer(room.heroAccess,request.headers.get('x-vtt-hero-access'),digestMap);
+      const author = key ? undefined : await digestMap(['roll-history-author',client.toLowerCase()]);
+      const canSee = ({q,r}) => {
+        const hex = `${q},${r}`;
+        return room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
+      };
+      const rows = [];
+      if (kind !== 'roll') {
+        const movement = movementHistoryPage(room.routeJournal,null,key ? undefined : canSee,Infinity,true).rows;
+        for (const row of movement) rows.push({...row,kind:'movement'});
+      }
+      if (kind !== 'movement') {
+        const rolls = rollHistoryPage(room.rollHistory,null,Boolean(key),author,Infinity,true).rows;
+        for (const row of rolls) rows.push({...row,kind:'roll'});
+      }
+      const projected = rows.map(({context,...row}) => ({...row,
+        ...projectHistoryContext(room,context,Boolean(key),identity?.id,canSee)}));
+      return answer(200, historyPage(projected,before,kind,field,query));
+    }
     if (mode === 'movement-history') {
       if (request.method !== 'GET') return missing();
       const before = url.searchParams.get('after');
@@ -561,8 +595,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         const replay = guestTravelReplay(room, after);
         return replay ? playTravel(playerPath, replay, heroAccessToken) : answer(200, await view(room));
       }
+      const proposal = action.kind === 'confirm' ? proposalAuthors.get(room.masterKey) : undefined;
       const next = await nextRoom(room, action, Boolean(key), {
-        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true
+        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true,
+        historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });
       if (!next) return answer(409, {error:'Action not applied'});
       if (next === room) return answer(200, {ok:true, view:await view(next)});

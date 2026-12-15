@@ -191,6 +191,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   guest = new VttP2pGuest(invite, host);
   const roomPath = '/play/' + invite;
   const chatIdentity = chatClientIdentity(host);
+  let personalAccess;
   const request = async (path, options) => {
     const url = new URL(path, location.origin);
     if (url.pathname === '/state' && !url.search && options?.method === 'POST' && typeof options.body === 'string') {
@@ -199,6 +200,10 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
         const identity = await chatIdentity.catch(() => undefined);
         if (identity) options = {...options, body: JSON.stringify({...body, chatClient: identity.client})};
       }
+    }
+    if (url.searchParams.get('view') === 'game-history') {
+      const access = personalAccess?.();
+      if (access) options = {...options,headers:{...options?.headers,'x-vtt-hero-access':access}};
     }
     return guest.request(new Request(url, options));
   };
@@ -239,7 +244,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     }
   });
 
-  setupRoomView({
+  personalAccess = setupRoomView({
     setupHeroAccess, bindVttEffectResize,
     canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
     visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,

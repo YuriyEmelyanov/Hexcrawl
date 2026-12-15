@@ -7,6 +7,8 @@ import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttCh
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
+type HistoryEvent = {kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
+  places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]} | {rolls:DiceRoll[]; visibility:string});
 type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
@@ -318,6 +320,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let historyCursor: string | null = null;
   let readGeneration = 0;
   let hasPrivateRolls = false;
+  let liveScroll = 0;
   const historyButton = document.createElement('button');
   historyButton.type = 'button';
   historyButton.dataset.gameHistory = '';
@@ -330,11 +333,32 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const historyKind = document.createElement('select');
   historyKind.setAttribute('aria-label', label('Тип событий', 'Event type'));
   historyKind.hidden = true;
+  historyKind.add(new Option(label('Все общие события', 'All shared events'), 'all'));
   historyKind.add(new Option(label('Перемещения', 'Movement'), 'movement'));
   historyKind.add(new Option(label('Броски в чате', 'Chat rolls'), 'roll'));
   const privateOption = new Option(label('Личные броски', 'Private rolls'), 'private');
   historyKind.add(privateOption);
-  log.before(historyButton,historyKind,earlier);
+  const filters = document.createElement('form');
+  filters.dataset.historyFilters = '';
+  filters.hidden = true;
+  const field = document.createElement('select');
+  field.setAttribute('aria-label', label('Искать по', 'Search by'));
+  field.add(new Option(label('Место','Place'),'place'));
+  field.add(new Option(label('Игровая дата','Game date'),'date'));
+  field.add(new Option(label('Участник','Participant'),'actor'));
+  const query = document.createElement('input');
+  query.setAttribute('aria-label', label('Поиск в истории','Search history'));
+  query.type = 'search';
+  query.maxLength = 120;
+  query.placeholder = label('Название или координаты', 'Name or coordinates');
+  const search = document.createElement('button');
+  search.textContent = label('Найти','Find');
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.textContent = label('Сбросить','Clear');
+  clear.hidden = true;
+  filters.append(field,query,search,clear);
+  log.before(historyButton,historyKind,filters,earlier);
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
@@ -348,7 +372,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (!reading) log.scrollTop = log.scrollHeight;
   });
   if (sidebar) {
-    for (const element of [sidebar, panel, message, status, historyButton]) fit.observe(element);
+    for (const element of [sidebar, panel, message, status, historyButton, filters]) fit.observe(element);
   }
   const historyLabel = label('История','History');
   historyButton.textContent = historyLabel;
@@ -358,21 +382,39 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }
   function updateHistoryControls() {
     historyButton.hidden = !hasPrivateRolls && historyVersion === undefined;
-    historyKind.options[0].disabled = historyVersion === undefined;
-    historyKind.options[1].disabled = historyVersion === undefined;
+    for (const option of historyKind.options) if (option !== privateOption) option.disabled = historyVersion === undefined;
     privateOption.hidden = privateOption.disabled = !hasPrivateRolls;
     historyKind.hidden = !reading || historyVersion === undefined;
+    filters.hidden = !reading || historyKind.value === 'private';
   }
   function showRows(rows: HTMLLIElement[], more: boolean, previousHeight: number) {
     if (!rows.length && !log.children.length) {
       const empty = document.createElement('li');
-      empty.textContent = label('История пуста','No history yet');
+      empty.textContent = activeQuery && historyKind.value !== 'private'
+        ? label('Совпадений нет','No matches') : label('История пуста','No history yet');
       log.append(empty);
     } else log.prepend(...rows);
     log.scrollTop = log.scrollHeight - previousHeight;
     if (!more && document.activeElement === earlier) historyButton.focus();
     earlier.hidden = !more;
   }
+  let activeQuery = '';
+  function clearSearch() {
+    query.value = activeQuery = '';
+    clear.hidden = true;
+  }
+  submit(filters, () => {
+    activeQuery = query.value.trim();
+    clear.hidden = !activeQuery;
+    void showPage(true);
+  });
+  clear.onclick = () => {clearSearch();query.focus();void showPage(true);};
+  field.onchange = () => {
+    clearSearch();
+    query.placeholder = field.value === 'date' ? label('ДД.ММ или ДД.ММ.ГГГГ','DD.MM or DD.MM.YYYY')
+      : field.value === 'actor' ? label('Имя участника','Participant name') : label('Название или координаты','Name or coordinates');
+    void showPage(true);
+  };
   async function showPage(reset = false) {
     const generation = reset ? ++readGeneration : readGeneration;
     const kind = historyKind.value;
@@ -394,17 +436,25 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
           return row;
         }),more,previousHeight);
       } else {
-        const target = new URL(kind === 'roll' ? '/state?view=roll-history' : '/state?view=movement-history',origin);
+        const target = new URL('/state?view=game-history',origin);
+        target.searchParams.set('kind',kind);
+        if (activeQuery) {
+          target.searchParams.set('field',field.value);
+          target.searchParams.set('query',activeQuery);
+        }
         if (historyCursor) target.searchParams.set('after',historyCursor);
         const response = await request(target);
         if (!response.ok) throw Error();
-        const page = await response.json() as {rows:({steps:Step[]} | {rolls:DiceRoll[]; visibility:string})[]; before:string|null};
+        const page = await response.json() as {rows:HistoryEvent[]; before:string|null};
         if (!active || generation !== readGeneration) return;
         historyCursor = page.before;
         showRows(page.rows.reverse().map(event=>{
           const row = document.createElement('li');
-          row.textContent = 'steps' in event ? event.steps.map(stepText).join(' / ')
+          const content = 'steps' in event ? event.steps.map(stepText).join(' / ')
             : event.rolls.map(rollText).join(' · ') + (event.visibility === 'gm' ? ' · ' + label('Закрытый','Private') : '');
+          const names = [...new Set(event.places.flatMap(place => place.names))].join(', ');
+          const who = event.actor ? actor(event.actor) : '';
+          row.textContent = [event.date,who,content,names].filter(Boolean).join(' · ');
           return row;
         }),Boolean(historyCursor),previousHeight);
       }
@@ -426,17 +476,20 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     updateHistoryControls();
     historyButton.textContent = historyLabel;
     render();
+    log.scrollTop = liveScroll;
   }
   historyButton.onclick = ()=>{
     if (reading) return closeHistory();
+    liveScroll = log.scrollTop;
     reading = true;
-    historyKind.value = hasPrivateRolls ? 'private' : 'movement';
+    clearSearch();
+    historyKind.value = historyVersion === undefined ? 'private' : 'all';
     historyButton.textContent = label('В чат','Back to chat');
     updateHistoryControls();
     void showPage(true);
   };
   earlier.onclick = ()=>void showPage();
-  historyKind.onchange = ()=>void showPage(true);
+  historyKind.onchange = ()=>{updateHistoryControls();void showPage(true);};
   function render() {
     if (reading) return;
     const confirmedIds = new Set(cache.events.flatMap(event => !event.localId && event.eventId ? [event.eventId] : []));
@@ -496,7 +549,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       if (Number.isSafeInteger(next.movementHistoryRevision) && next.movementHistoryRevision !== historyVersion) {
         historyVersion = next.movementHistoryRevision;
         updateHistoryControls();
-        if (reading && historyKind.value === 'movement') void showPage(true);
+        if (reading && historyKind.value !== 'private') void showPage(true);
       }
       const masterClock = next.guestChatClock;
       canReplay = !master && Number.isSafeInteger(masterClock);
@@ -611,6 +664,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const entry:QueuedChat|false|undefined = canQueue && deferred && {action:deferred.action, requestId:crypto.randomUUID(),
       at:Date.now(), startedAt:performance.now(), delivered:deferred.delivered};
     if (busy || (!canSend() && !entry)) return;
+    if (reading && payload !== null && 'kind' in payload && payload.kind !== 'profile') closeHistory();
     busy = true;
     notice = '';
     statusUpdate();
@@ -647,6 +701,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }
 
   function saveLocalRoll(payload: Pick<ChatEvent,'kind'|'text'|'rolls'|'formula'|'groups'|'total'>) {
+    if (reading) closeHistory();
     const at = Date.now(), localId = crypto.randomUUID();
     const rolls = payload.rolls ?? (payload.formula && payload.groups && payload.total !== undefined
       ? [{formula:payload.formula, groups:payload.groups, total:payload.total}] : []);

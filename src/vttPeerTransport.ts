@@ -21,7 +21,7 @@ const decoder = new TextDecoder();
 type Signal = {kind: 'offer' | 'answer'; attempt: string; sdp: string};
 type InviteSecret = {topic: string; key: CryptoKey};
 type RequestPacket = {view: string; method: string; body: string | null; travelAfter: string | null; heroAccess: string | null;
-  chatAfter: string | null; chatClient: string | null};
+  chatAfter: string | null; chatClient: string | null; historyKind: string | null; historyField: string | null; historyQuery: string | null};
 type GuestHandler = (request: Request) => Promise<Response>;
 
 const digest = (label: string, value: string) => crypto.subtle.digest('SHA-256', encoder.encode(`${label}\n${value}`));
@@ -238,7 +238,7 @@ class Packets {
 }
 
 function guestRequest(invite: string, value: Partial<RequestPacket> | null, signal: AbortSignal): Request | null {
-  const historyView = value?.view === 'movement-history' || value?.view === 'roll-history';
+  const historyView = value?.view === 'movement-history' || value?.view === 'roll-history' || value?.view === 'game-history';
   if (!value || (value.method !== 'GET' && value.method !== 'POST') ||
     (value.view !== '' && value.view !== 'player' && value.view !== 'heroes' && value.view !== 'chat' && !historyView) ||
     (historyView && value.method !== 'GET') ||
@@ -255,7 +255,12 @@ function guestRequest(invite: string, value: Partial<RequestPacket> | null, sign
   if (value.view === 'chat' || historyView) {
     if (typeof value.chatAfter === 'string' && value.chatAfter.length <= 128) url.searchParams.set('after', value.chatAfter);
   }
-  if (value.view === 'chat' || value.view === 'roll-history') {
+  if (value.view === 'game-history') {
+    if (typeof value.historyKind === 'string' && value.historyKind.length <= 8) url.searchParams.set('kind',value.historyKind);
+    if (typeof value.historyField === 'string' && value.historyField.length <= 5) url.searchParams.set('field',value.historyField);
+    if (typeof value.historyQuery === 'string' && value.historyQuery.length <= 120) url.searchParams.set('query',value.historyQuery);
+  }
+  if (value.view === 'chat' || value.view === 'roll-history' || value.view === 'game-history') {
     if (typeof value.chatClient === 'string' && /^[\da-f-]{36}$/i.test(value.chatClient)) {
       headers.set('x-vtt-chat-client', value.chatClient);
     }
@@ -552,7 +557,8 @@ export class VttP2pGuest {
     if (request.signal.aborted) throw new Error('VTT request cancelled');
     const fields = {view: url.searchParams.get('view') ?? '', method: request.method, body,
       travelAfter: request.headers.get('x-vtt-travel-after'), heroAccess: request.headers.get('x-vtt-hero-access'),
-      chatAfter:url.searchParams.get('after'), chatClient:request.headers.get('x-vtt-chat-client')};
+      chatAfter:url.searchParams.get('after'), chatClient:request.headers.get('x-vtt-chat-client'),
+      historyKind:url.searchParams.get('kind'),historyField:url.searchParams.get('field'),historyQuery:url.searchParams.get('query')};
     const channel = this.channel?.ready ? this.channel : await this.open();
     if (this.revoked) return availableResponse(404, true);
     return channel.request(request, fields);

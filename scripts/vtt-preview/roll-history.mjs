@@ -1,3 +1,4 @@
+import {readHistoryContext} from './game-history.mjs';
 import {parseChatDice, rollChatDice} from '../../src/vttDice.ts';
 
 const digestPattern = /^[a-f0-9]{64}$/;
@@ -32,20 +33,20 @@ export function readRollHistory(value) {
     const rolls = row.rolls.map(readRoll);
     if (rolls.some(roll => !roll)) return null;
     ids.add(row.id);
-    rows.push({id:row.id,at:row.at,visibility:row.visibility,...(row.author && {author:row.author}),rolls});
+    rows.push({id:row.id,at:row.at,visibility:row.visibility,...(row.author && {author:row.author}),...(row.context && {context:readHistoryContext(row.context)}),rolls});
   }
   return rows;
 }
 
-export function archivedRoll(event, id, author) {
+export function archivedRoll(event, id, author, context) {
   const rolls = event.kind === 'roll' ? [event] : event.rolls;
   if (!rolls?.length) return;
   const visibility = event.visibility === 'gm' ? 'gm' : 'public';
   return readRollHistory([{id, at:event.at, visibility,
-    ...(visibility === 'gm' && author && {author}), rolls}])?.[0];
+    ...(visibility === 'gm' && author && {author}), context, rolls}])?.[0];
 }
 
-export function rollHistoryPage(history, before, master, author, limit = 30) {
+export function rollHistoryPage(history, before, master, author, limit = 30, withContext = false) {
   const rows = [];
   let pastCursor = before === null;
   for (let index = (history?.length ?? 0) - 1; index >= 0; index--) {
@@ -56,7 +57,7 @@ export function rollHistoryPage(history, before, master, author, limit = 30) {
       continue;
     }
     if (rows.length === limit) return {rows,before:rows.at(-1).id};
-    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility});
+    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility,...(withContext && row.context && {context:row.context})});
   }
   return {rows,before:null};
 }

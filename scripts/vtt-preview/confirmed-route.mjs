@@ -1,15 +1,16 @@
 import {directions} from './room.mjs';
+import {readHistoryContext} from './game-history.mjs';
 
 const isId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 export const isRouteLineage = value => isId(value) || typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const isPosition = value => Number.isSafeInteger(value?.q) && Number.isSafeInteger(value?.r);
 const samePosition = (a, b) => a.q === b.q && a.r === b.r;
 
-export function appendConfirmedRoute(journal, lineageId, revision, steps, guestSteps) {
+export function appendConfirmedRoute(journal, lineageId, revision, steps, guestSteps, context) {
   const current = journal ?? {version:1, campaignId:crypto.randomUUID(), archive:[], active:null, revisionLimits:{}};
   const prior = (current.active ?? current.archive.at(-1))?.turns.at(-1);
   const turn = {id:crypto.randomUUID(), order:(prior?.order ?? 0) + 1, lineageId, revision, steps,
-    at:Date.now(), visibleSteps:steps.flatMap((step,index) =>
+    at:Date.now(), ...(context && {context}), visibleSteps:steps.flatMap((step,index) =>
       guestSteps?.some(visible => samePosition(step.from,visible.from) && samePosition(step.to,visible.to)) ? [index] : [])};
   const active = current.active ?? {id:crypto.randomUUID(), turns:[]};
   return {...current, revisionLimits:{...current.revisionLimits, [lineageId]:revision},
@@ -59,14 +60,14 @@ export function routeArchivePage(journal, expeditionId, offset, limit = 10) {
 
 // Use the last returned event as the cursor. Skipped guest-only positions
 // must not affect a public count or appear as gaps in an exposed sequence.
-export function movementHistoryPage(journal, before, canSee, limit = 30) {
+export function movementHistoryPage(journal, before, canSee, limit = 30, withContext = false) {
   const rows = [];
   let pastCursor = before === null;
   const groups = journal?.archive ?? [];
   for (let group = groups.length; group >= 0; group--) {
     const turns = (group === groups.length ? journal?.active : groups[group])?.turns ?? [];
     for (let i = turns.length - 1; i >= 0; i--) {
-      const {id,at,steps,visibleSteps} = turns[i];
+      const {id,at,steps,visibleSteps,context} = turns[i];
       if (!pastCursor) {
         pastCursor = id === before;
         continue;
@@ -78,7 +79,7 @@ export function movementHistoryPage(journal, before, canSee, limit = 30) {
       }) : steps;
       if (!projected.length) continue;
       if (rows.length === limit) return {rows, before:rows.at(-1).id};
-      rows.push({id,at:at ?? null,steps:projected});
+      rows.push({id,at:at ?? null,steps:projected,...(withContext && context && {context})});
     }
   }
   return {rows,before:null};
@@ -132,7 +133,7 @@ export function readConfirmedRoutePrefix(value, boundary) {
           !turn.steps.every((step, index) => isStep(step, turn.steps[index - 1]))) break;
       order++;
       revisionLimits[turn.lineageId] = turn.revision;
-      turns.push(turn);
+      turns.push({...turn,...(turn.context !== undefined && {context:readHistoryContext(turn.context)})});
     }
     return turns.length ? {id:expedition.id, turns} : null;
   };

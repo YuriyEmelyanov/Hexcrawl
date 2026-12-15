@@ -35,7 +35,10 @@ try {
   await tab(master,'settings');
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
   assert.ok(invite);
-  await Promise.all([guest.goto(invite),other.goto(invite)]);
+  const english = new URL(invite);
+  english.searchParams.set('lang','en');
+  await Promise.all([guest.goto(invite),other.goto(english.href)]);
+  assert.equal(await other.locator('html').getAttribute('lang'),'en');
   for(const page of [guest,other,master]) await tab(page,'chat');
   const chat=guest.locator('.vtt-chat');
   await chat.locator('[data-profile]').waitFor();
@@ -83,6 +86,7 @@ try {
   const history=chat.locator('[data-game-history]');
   await history.waitFor();
   await history.click();
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
   for(let i=0;i<3;i++) await chat.locator('[data-earlier]').click();
   await chat.locator('li').nth(150).waitFor({state:'attached'});
   assert.equal(await chat.locator('li').count(),151);
@@ -94,7 +98,7 @@ try {
   for(const page of [master,other]){
     assert.doesNotMatch(await page.locator('.vtt-chat').innerText(),/secret-note|2d6\+37/);
     await page.locator('[data-game-history]').click();
-    await page.locator('.vtt-chat ol').getByText(/^(История пуста|No history yet)$/).waitFor();
+    await page.locator('.vtt-chat ol').getByText('2d6+23',{exact:false}).waitFor();
     assert.equal(await page.locator('.vtt-chat select').filter({has:page.locator('option[value=private]:enabled')}).count(),0);
     await page.locator('[data-game-history]').click();
   }
@@ -102,6 +106,7 @@ try {
   assert.equal(await chat.locator('li').count(),150);
   await guest.setViewportSize({width:320,height:640});
   await history.click();
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
   await chat.locator('li').nth(50).waitFor({state:'detached'});
   await guest.waitForFunction(()=>document.querySelector('.vtt-chat [data-message]').getBoundingClientRect().bottom<=innerHeight);
   await capture('narrow');
@@ -117,8 +122,12 @@ try {
     const box = page.locator('.vtt-chat');
     await box.locator('[data-game-history]').click();
     const kind = box.getByLabel(/^(Тип событий|Event type)$/);
+    const moved = box.locator('li').filter({hasText:movement});
+    await moved.waitFor();
+    await box.locator('li').filter({hasText:'2d6+23'}).waitFor();
+    assert.match(await box.locator('li').last().innerText(),movement);
     await kind.selectOption('movement');
-    await box.locator('li').filter({hasText:movement}).waitFor();
+    await moved.waitFor();
     assert.equal(await box.locator('li').filter({hasText:movement}).count(),1);
     if(process.env.HISTORY_EVIDENCE && page === master){
       await page.screenshot({path:process.env.HISTORY_EVIDENCE+'/movement-desktop.jpg',quality:84});
@@ -132,9 +141,40 @@ try {
   }
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   await capture('rolls-mobile');
-  await history.click();
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('all');
+  const field = chat.getByLabel(/^(Искать по|Search by)$/);
+  const query = chat.getByLabel(/^(Поиск в истории|Search history)$/);
+  const find = chat.getByRole('button',{name:/^(Найти|Find)$/});
+  await query.fill('0,0');
+  await query.press('Enter');
+  await chat.locator('li').filter({hasText:movement}).waitFor();
+  assert.equal(await chat.locator('li').count(),1);
+  await capture('place-filter-320');
+  await query.fill('несуществующее-мecто');
+  await find.click();
+  await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
+  await chat.getByRole('button',{name:/^(Сбросить|Clear)$/}).click();
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  await field.selectOption('actor');
+  await query.fill('Игрок 1');
+  await find.click();
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  assert.equal(await chat.locator('li').filter({hasText:movement}).count(),0);
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
-  console.log('Shared movement history works from the same chat archive on all three devices.');
+  await guest.setViewportSize({width:640,height:360});
+  assert.equal(await chat.evaluate(el=>el.scrollWidth <= el.clientWidth),true);
+  await guest.setViewportSize({width:390,height:844});
+  await chat.locator('[name=visibility]').selectOption('public');
+  await chat.locator('[name=message]').fill('back from filter');
+  await chat.locator('[data-message] button').click();
+  await chat.locator('li').filter({hasText:'back from filter'}).waitFor();
+  assert.match(await history.innerText(),/^(История|History)$/);
+  await tab(other,'settings');
+  const details = other.locator('#player-archive-actions');
+  if (!await details.evaluate(node=>node.open)) await details.locator(':scope > summary').click();
+  const [file] = await Promise.all([other.waitForEvent('download'),other.locator('#export-player-archive').click()]);
+  assert.doesNotMatch(await readFile(await file.path(),'utf8'),/rollHistory|routeJournal|1d17\+43|secret-note|2d6\+37/);
+  console.log('Combined and filtered history works on all three devices; sending returns to chat; guest export excludes archives.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.httpServer.close(resolve));

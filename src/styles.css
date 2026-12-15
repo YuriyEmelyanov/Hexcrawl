@@ -863,6 +863,10 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-chat > :is([data-game-history], [data-earlier]) { min-height:32px; margin-right:.25rem; }
 .vtt-chat form { display:flex; flex-wrap:wrap; gap:.3rem; margin:.35rem 0; }
 .vtt-chat form[hidden] { display:none; }
+.vtt-chat [data-history-filters] { margin:.18rem 0; align-items:center; }
+.vtt-chat [data-history-filters] select { max-width:42%; }
+.vtt-chat [data-history-filters] input { min-width:5rem; }
+.vtt-chat [data-history-filters] button { flex-shrink:0; }
 .vtt-chat input { flex:1; min-width:0; }
 .vtt-chat input, .vtt-chat select, [data-vtt-dice-host] select {
   color:var(--ink-text); background:var(--ink-field); border:1px solid var(--ink-border); border-radius:.3rem; padding:.25rem .4rem;

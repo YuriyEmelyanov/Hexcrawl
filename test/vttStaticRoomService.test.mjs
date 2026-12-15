@@ -499,7 +499,7 @@ test('campaign rolls preserve faces over expiry and recovery without saving pros
   assert.deepEqual((await archive(request,other)).map(row => row.id),[open.eventId]);
   const backup = await (await request('/open?backup=1',master)).json();
   const backupText = JSON.stringify(backup);
-  assert.doesNotMatch(backupText,new RegExp('Surrounding prose|Same name|' + sender.chatClient));
+  assert.doesNotMatch(backupText,new RegExp('Surrounding prose|' + sender.chatClient));
   assert.deepEqual(backup.recovery.rollHistory.map(row => row.id),[open.eventId,shared.eventId,gm.eventId]);
   time += 31 * 86400_000;
   assert.deepEqual((await (await request('/state?view=chat',sender)).json()).events,[]);
@@ -997,4 +997,71 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  const loaded=await other('/state',{key:newKey}).then(r=>r.json());
  assert.deepEqual(loaded.expedition,(await read()).expedition);
  }
+});
+
+test('game history orders actions, filters projected fields and loses historical names when permission is revoked', async () => {
+  const icon = '/mill.svg';
+  const visibilityKey = 'poi:poi:1:0,1:mill';
+  const makeInput = name => ({...openInput,pois:[{...position,icon,visibilityKey,discovery:'passage',fill:'#112233',authorFields:{name}}]});
+  const store = memoryRoomStore();
+  const request = service(store,undefined,new Set([icon]));
+  const input = makeInput('Старая мельница');
+  const {key} = await openRoom(request,input);
+  const master = {key,chatClient:crypto.randomUUID()};
+  const state = async () => (await (await request('/state',master)).json());
+  const invite = (await state()).playerPath;
+  const guest = {invite,chatClient:crypto.randomUUID(),heroToken:'c'.repeat(64)};
+  const lateGuest = {invite,chatClient:crypto.randomUUID(),heroToken:'d'.repeat(64)};
+  const send = async (path,who,body) => {
+    const response = await request(path,{...who, method:'POST',body});
+    assert.equal(response.status,200,JSON.stringify(body));
+    return response.json();
+  };
+  const action = async body => send('/state',master,{revision:(await state()).revision,...body});
+  const calendar = {mode:'date',date:{year:93,month:12,day:15},parts:['date']};
+  await action({kind:'set-calendar',calendar});
+  const {view:{player}} = await send('/state?view=heroes',guest,{kind:'register-hero-player'});
+  await send('/state?view=chat',guest,{kind:'profile',name:'Следопыт',color:'#9fcbff',requestId:crypto.randomUUID()});
+  const noteId = (await state()).pois[0].noteId;
+  const grant = {kind:'set-poi-fields',noteId,fields:['name'],playerId:player.id};
+  await action({...grant,open:true});
+  const first = await send('/state?view=chat',guest,{kind:'roll',formula:'1d6',requestId:crypto.randomUUID()});
+  await send('/state',guest,{kind:'propose',direction:2,revision:(await state()).revision,chatClient:guest.chatClient});
+  const turn = (await action({kind:'confirm'})).view.lastRouteTurn.id;
+  await new Promise(resolve => setTimeout(resolve,5));
+  const last = await send('/state?view=chat',guest,{kind:'gm-roll',formula:'1d17',requestId:crypto.randomUUID()});
+  const read = async (who, parameters = {}, target = request) => {
+    const response = await target('/state?'+ new URLSearchParams({view:'game-history',...parameters}),who);
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  const shared = await read(guest);
+  assert.deepEqual(shared.rows.map(row => row.id),[last.eventId,turn,first.eventId]);
+  assert.equal((await read(master,{field:'date',query:'15.12.0093'})).rows.length,3);
+  assert.equal((await read(guest,{field:'date',query:'0093'})).rows.length,0);
+  assert.equal((await read(guest,{field:'actor',query:'следопыт'})).rows.length,3);
+  assert.deepEqual((await read(guest,{field:'place',query:'мельница'})).rows.map(row => row.id),[turn,first.eventId]);
+  const late = await read(lateGuest);
+  assert.deepEqual(late.rows.map(row => row.id),[turn,first.eventId]);
+  assert.doesNotMatch(JSON.stringify(late),/мельница|0093/);
+  const room = await state();
+  const renamed = await send('/open',master,{...makeInput('Мельница у брода'),resume:true,editRevision:room.revision,
+    editBase:room.mapVersion,editId:crypto.randomUUID()});
+  assert.equal(renamed.view.pois[0].fields.name,'Мельница у брода');
+  assert.match(JSON.stringify(await read(guest,{field:'place',query:'старая'})),/Старая мельница/);
+  await action({...grant,open:false});
+  assert.deepEqual((await read(guest,{field:'place',query:'мельница'})).rows,[]);
+  assert.doesNotMatch(JSON.stringify(await read(guest)),/мельница/i);
+  assert.match(JSON.stringify(await read(master,{field:'place',query:'старая'})),/Старая мельница/);
+  await action({kind:'set-calendar',calendar:{...calendar,parts:[]}});
+  assert.equal((await read(guest,{field:'date',query:'15.12'})).rows.length,0);
+  const backup = await (await request('/open?backup=1',master)).json();
+  const recovered = service(memoryRoomStore(),undefined,new Set([icon]));
+  const response = await recovered('/open?recover=1',{method:'POST',key,body:{save,snapshot:backup,deferActivation:true}});
+  assert.equal(response.status,200);
+  const restoredKey = (await response.json()).masterPath.slice('/master#'.length);
+  assert.equal((await recovered('/activate',{method:'POST',key:restoredKey})).status,204);
+  assert.deepEqual((await read({key:restoredKey},{},recovered)).rows.map(row => row.id),[last.eventId,turn,first.eventId]);
+  const stored = JSON.stringify(store.master(key).snapshot);
+  assert.doesNotMatch(stored,new RegExp(guest.chatClient));
 });

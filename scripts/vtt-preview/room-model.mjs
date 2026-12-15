@@ -1,3 +1,4 @@
+import {dateOfHistory, readHistoryContext} from './game-history.mjs';
 import {expeditionView,readExpedition,changeExpedition} from './expedition.mjs';
 import {pace} from '../../src/expedition.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
@@ -275,18 +276,52 @@ function pointArtwork(point) {
   return {q, r, icon, fill, ...(label && {label}), ...(visibilityKey && {visibilityKey}), ...(noteId && {noteId})};
 }
 
+function canReadPointField(open, personal, field, playerId) {
+  return open?.includes(field) || Boolean(playerId && personal?.[field]?.includes(playerId));
+}
+
 function projectPoint(point, source, room, {master = false, playerId} = {}) {
   const noteId = source ? noteIdOf(source) : point.noteId;
   const open = (noteId && room.fieldPermissions?.[noteId]) || [];
   const personal = noteId && room.personalPointFields?.[noteId];
   const fields = Object.fromEntries(Object.entries(pointAuthorFields(source,room.placeDescriptionEdits))
-    .filter(([field]) => master || open.includes(field) || (playerId && personal?.[field]?.includes(playerId))));
+    .filter(([field]) => master || canReadPointField(open, personal, field, playerId)));
   // The reference library currently grants guests a chat label, not a right
   // to read the card. Place disclosure cannot widen that separate policy.
   const card = master && noteId && room.referenceLibrary?.cards.find(entry => entry.id === room.placeReferences?.[noteId]);
   return {...point, ...(noteId && {noteId}), ...(Object.keys(fields).length && {fields}),
     ...(master && open.length && {openFields: open}), ...(master && personal && {personalFields:personal}),
     ...(card && {referenceCard:{id:card.id,title:card.title}})};
+}
+
+export function captureHistoryContext(room, actor, positions, seenByGuests = positions) {
+  const seen = new Set(seenByGuests.map(key));
+  const places = [...new Map(positions.filter(Boolean).map(position => [key(position),position])).values()].map(({q,r}) => {
+    const position = {q,r};
+    const names = (room.pois.get(key(position)) ?? []).flatMap(point => {
+      const id = noteIdOf(point);
+      const name = pointAuthorFields(point,room.placeDescriptionEdits).name;
+      return id && name ? [{id,name}] : [];
+    });
+    return {...position,guest:seen.has(key(position)) && !hiddenTravelHex(room,position),names};
+  });
+  return readHistoryContext({actor,calendar:room.calendar,places});
+}
+
+export function projectHistoryContext(room, context, master, playerId, canSee) {
+  const date = dateOfHistory(context?.calendar,master,room.calendar);
+  const places = (context?.places ?? []).flatMap(({q,r,guest,names}) => {
+    if (!master && (!guest || !canSee({q,r}))) return [];
+    const sources = room.pois.get(key({q,r})) ?? [];
+    const visible = names.filter(({id}) => {
+      if (master) return true;
+      const point = sources.find(item => noteIdOf(item) === id);
+      return point && room.visibilityOverrides?.[point.visibilityKey] !== 'hide' &&
+        canReadPointField(room.fieldPermissions?.[id],room.personalPointFields?.[id],'name',playerId);
+    }).map(({name}) => name);
+    return [{q,r,names:visible}];
+  });
+  return {date,places,actor:context?.actor};
 }
 
 function localArtwork(room, position) {
@@ -964,7 +999,7 @@ function saveHeroAccess(room, access, heroCards = room.heroCards) {
   return {...room, heroCards, heroAccess:{...access, revision:revision + 1}, state:nextPlaybackRevision(room.state)};
 }
 
-export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false}) {
+export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor}) {
   if(action.kind==='expedition'){
     if(!sharedHeroControl)return null;
     const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
@@ -1195,7 +1230,9 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
   }
   const {master:steps,guest:guestSteps} = describeMovement(room, updated, true);
   const routeLineageId = room.routeLineageId ?? crypto.randomUUID();
-  const accepted = {...updated, routeLineageId, routeJournal:appendConfirmedRoute(room.routeJournal, routeLineageId, state.revision, steps, guestSteps)};
+  const accepted = {...updated, routeLineageId, routeJournal:appendConfirmedRoute(room.routeJournal, routeLineageId, state.revision, steps, guestSteps,
+    captureHistoryContext(updated, historyActor ?? {role:'system'}, [room.state.position,...positions],
+      guestSteps.flatMap(({from,to}) => [from,to])))};
   const startedAt = Date.now();
   const priorTravel = activeTravel(room);
   const priorMemory = room.travelMemory;
