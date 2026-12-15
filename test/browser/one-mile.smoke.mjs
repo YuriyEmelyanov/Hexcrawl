@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import os from 'node:os';
-import {createGenerationHarness,prepareLegacyRefinedSave} from '../helpers/generation-harness.mjs';
+import {createOneMileDraftHarness as createGenerationHarness,prepareLegacyRefinedSave} from '../helpers/generation-harness.mjs';
 import {withRequiredRiverSite,requiredRiverOwner} from '../helpers/river-required-variant.mjs';
 import {createDetailGrid,detailCellCenter} from '../../src/detailGrid.ts';
 import {assertScaleOnly,checkGeometryRefinement} from './geometry-refinement-evidence.mjs';
@@ -48,7 +48,7 @@ requiredHarness.render().applyDocument(requiredDocument);
 const requiredFixture=structuredClone(requiredHarness.render().createSaveData());requiredHarness.geometry.assertHexcrawlSaveData(requiredFixture);
 assert.equal(requiredHarness.render().switchFineStep(1),true,requiredHarness.render().automaticFineError);
 const requiredMove=requiredHarness.render().fineDisplay.geometryRefinement.pois.pois.find(p=>p.footprint.legacyRef===requiredRiverOwner);assert.ok(requiredMove?.contact);
-const server=spawn(process.execPath,[fileURLToPath(new URL('node_modules/vite/bin/vite.js',root)),'preview','--host','127.0.0.1','--port','4195','--strictPort'],{cwd:root,stdio:['ignore','pipe','inherit']});
+const server=spawn(process.execPath,[fileURLToPath(new URL('node_modules/vite/bin/vite.js',root)),'preview','--outDir','dist-one-mile-draft','--host','127.0.0.1','--port','4195','--strictPort'],{cwd:root,stdio:['ignore','pipe','inherit']});
 let browser,page,baselineServer,baselineDir;const errors=[],alerts=[];
 const manifest={source_head_sha:null,checkout_sha:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),checkout_tree:execFileSync('git',['rev-parse','HEAD^{tree}'],{cwd:root,encoding:'utf8'}).trim(),fixture:'road-entry-zigzags.json',screenshots:[],cases:[]};
 if(process.env.GITHUB_EVENT_PATH){const event=JSON.parse(await fs.readFile(process.env.GITHUB_EVENT_PATH));manifest.source_head_sha=event.pull_request?.head.sha??process.env.GITHUB_SHA;}
@@ -216,7 +216,7 @@ try{
  baselineDir=await fs.mkdtemp(os.tmpdir()+'/one-mile-six-');const base=baselineDir+'/source';
  execFileSync('git',['worktree','add','--detach',base,baselineSha],{cwd:root,stdio:'inherit'});await fs.symlink(fileURLToPath(new URL('node_modules',root)),base+'/node_modules','dir');
  execFileSync(process.execPath,[base+'/node_modules/vite/bin/vite.js','build'],{cwd:base,stdio:'inherit'});
- baselineServer=spawn(process.execPath,[base+'/node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4196','--strictPort'],{cwd:base,stdio:['ignore','pipe','inherit']});
+ baselineServer=spawn(process.execPath,[base+'/node_modules/vite/bin/vite.js','preview','--outDir','dist-one-mile-draft','--host','127.0.0.1','--port','4196','--strictPort'],{cwd:base,stdio:['ignore','pipe','inherit']});
  await new Promise((resolve,reject)=>{let text='';const timer=setTimeout(()=>reject(Error(text)),15000);baselineServer.stdout.on('data',b=>{text+=b;if(text.includes('4196')){clearTimeout(timer);resolve();}});baselineServer.on('error',reject);});
  // Give both builds the same initial camera, interaction history and browser cache.
  const openComparisonPage=async port=>{

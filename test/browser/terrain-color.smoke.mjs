@@ -266,8 +266,9 @@ try {
     return {layers, biomeIds: images.map(image => image.dataset.engraving)};
   };
   const scale = page.locator('[data-fine-step]');
-  for (const miles of ['6', '1']) {
-    if (await scale.inputValue() !== miles) await scale.selectOption(miles);
+  const draft=process.env.HEXCRAWL_ONE_MILE_DRAFT==='1';
+  for (const miles of draft?['6','1']:['6']) {
+    if (draft && await scale.inputValue() !== miles) await scale.selectOption(miles);
     if (miles === '1') await page.locator('[data-fine-world]').waitFor({timeout:60000});
     for (const orientation of ['initial', 'rotated']) {
       if (orientation === 'rotated') await page.locator('.rotate-map-button').click();
@@ -297,7 +298,7 @@ try {
     }
     await page.locator('.rotate-map-button').click();
   }
-  await scale.selectOption('6');
+  if(draft)await scale.selectOption('6');
   await page.locator('[data-fine-world]').waitFor({state:'detached'});
   const roundTrip = JSON.parse(await download('JSON'));
   assert.deepEqual(roundTrip.map, mixedStart.map);

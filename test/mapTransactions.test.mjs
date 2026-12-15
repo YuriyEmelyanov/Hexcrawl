@@ -3,7 +3,7 @@ import {adjacentSeaGrowthFixture,seaFixture} from './helpers/sea-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createGenerationHarness,prepareLegacyRefinedSave} from './helpers/generation-harness.mjs';
+import {createOneMileDraftHarness as createGenerationHarness,prepareLegacyRefinedSave} from './helpers/generation-harness.mjs';
 import {detailAuthoredState} from '../src/detailModel.ts';
 import {composeScopedDetailState} from '../src/geometryRefinementState.ts';
 import {prepareGeometryPlan} from '../src/geometryPlan.ts';
