@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4558,
+  "revision": 4559,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-088",
-      "role": "reviewer",
-      "stage": "technical_review",
-      "run_id": "20261215T154733Z-reviewer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261215T154733Z-reviewer-HX-BL-088.json",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "head_sha": "2f8589284299c4b86b67c714f0595e2ce5627221",
-      "tree_sha": "b9126d1dfe6f2f030c94e4c4200be93217bcc497",
-      "launch_started_at": "2026-12-15T15:00:33.755463Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "6ddcf3ff-e468-8330-9894-44b60f5f1c0b",
-      "acquired_at": "2026-12-15T15:47:33.522313393Z",
-      "heartbeat_at": "2026-12-15T15:47:33.522313393Z",
-      "generation": 4558,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "start_remaining_nanoseconds": "4380233149607",
-      "input_ref": "agent-work/handoffs/20261215T150822Z-programmer-HX-BL-088-reviewer.json"
     }
   ],
   "history": [
@@ -16799,6 +16776,84 @@
       },
       "independent_review": "pending",
       "feature_complete": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "reviewer",
+      "stage": "technical_review",
+      "run_id": "20261215T154733Z-reviewer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261215T154733Z-reviewer-HX-BL-088.json",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "head_sha": "2f8589284299c4b86b67c714f0595e2ce5627221",
+      "tree_sha": "b9126d1dfe6f2f030c94e4c4200be93217bcc497",
+      "launch_started_at": "2026-12-15T15:00:33.755463Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "6ddcf3ff-e468-8330-9894-44b60f5f1c0b",
+      "acquired_at": "2026-12-15T15:47:33.522313393Z",
+      "heartbeat_at": "2026-12-15T15:47:33.522313393Z",
+      "generation": 4558,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "start_remaining_nanoseconds": "4380233149607",
+      "input_ref": "agent-work/handoffs/20261215T150822Z-programmer-HX-BL-088-reviewer.json",
+      "pr": 555,
+      "check_id": 49572453201,
+      "next_role": "product_designer",
+      "next_step": "Дать независимому агенту сборку и задание F2.0 без названий кнопок. После наблюдений проверить HERO-01–08, новое управление ручным лимитом, права, и на 320 px читаемость вторичной подписи расстояния.",
+      "release_authorized": false,
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-088/20261215T154733Z-reviewer-HX-BL-088/review.md",
+        "agent-work/evidence/HX-BL-088/20261215T154733Z-reviewer-HX-BL-088/browser.log",
+        "agent-work/evidence/HX-BL-088/20261215T154733Z-reviewer-HX-BL-088/baseline.log"
+      ],
+      "completed_at": "2026-12-15T15:57:12.740073857Z",
+      "released_at": "2026-12-15T15:57:12.740073857Z",
+      "outcome": "Независимая техническая приёмка #555 успешна. Back, X и Escape возвращают к ожидающему маршруту и фокусу, ручные лимиты 0 и 1 работают, права и обычный возврат из настроек сохранены. На RU 320 вторичная подпись расстояния разбивается на три строки.",
+      "result_ref": "agent-work/results/20261215T154733Z-reviewer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261215T154733Z-reviewer-HX-BL-088-product_designer.json",
+      "condition_to_continue": "Независимая продуктовая приёмка 2f858928 на той же базе и дереве с отдельным слепым проходом. Показ после 85/100 и без критических дефектов.",
+      "tests": {
+        "check": "success",
+        "check_jobs": [
+          {
+            "name": "check",
+            "id": 152641380678,
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "browser",
+            "id": 152641381174,
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "world-random",
+            "id": 152641381218,
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "name": "engraved-map-comparison",
+            "id": 152641383932,
+            "conclusion": "skipped",
+            "status": "completed"
+          }
+        ],
+        "local_full": "637/637 PASS and build",
+        "independent_browser": "PASS RU/EN from original workspace; text evidence reconstructed after volume reconnect",
+        "author_party_regression": "PASS bridge, movement, forecast"
+      },
+      "independent_review": {
+        "verdict": "pass",
+        "agent": "tech555_2f85",
+        "report_ref": "agent-work/evidence/HX-BL-088/20261215T154733Z-reviewer-HX-BL-088/review.md",
+        "check_id": 49572453201
+      },
+      "feature_complete": false
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -16820,11 +16875,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T15:47:33.522313393Z",
+  "updated_at": "2026-12-15T15:57:12.740073857Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261215T154733Z-reviewer-HX-BL-088"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4456,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
