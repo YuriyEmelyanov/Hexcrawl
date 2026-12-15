@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4338,
+  "revision": 4339,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-224",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261215T022144Z-interviewer-HX-BL-224",
-      "claim_ref": "agent-work/claims/20261215T022144Z-interviewer-HX-BL-224.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T02:04:38.563929Z",
-      "acquired_at": "2026-12-15T02:21:44Z",
-      "heartbeat_at": "2026-12-15T02:21:44Z",
-      "start_remaining_ms": 2574563,
-      "generation": 4338,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261215T022023Z-product_designer-HX-BL-224-product_designer.json"
     }
   ],
   "history": [
@@ -12056,6 +12037,42 @@
       "release_authorized": false,
       "stage_outcome": "completed",
       "released_at": "2026-12-15T02:21:24Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-224",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261215T022144Z-interviewer-HX-BL-224",
+      "claim_ref": "agent-work/claims/20261215T022144Z-interviewer-HX-BL-224.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T02:04:38.563929Z",
+      "acquired_at": "2026-12-15T02:21:44Z",
+      "heartbeat_at": "2026-12-15T02:21:44Z",
+      "start_remaining_ms": 2574563,
+      "generation": 4338,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261215T022023Z-product_designer-HX-BL-224-product_designer.json",
+      "completed_at": "2026-12-15T02:21:54Z",
+      "next_stage": "alignment",
+      "next_role": "interviewer",
+      "next_step": "После разрешения EFFECT-THREAT-Q01 сверить F1.1 и передать утверждённый объём программисту.",
+      "summary": "Сверены нейтральное умолчание, права на раскрытие, возврат срока и границы текущего виджета. Для реализации метки нужно отдельное разрешение.",
+      "condition_to_continue": "Разрешение владельца на реализацию HX-BL-224 по F1.1 (EFFECT-THREAT-Q01).",
+      "result_ref": "agent-work/results/20261215T022144Z-interviewer-HX-BL-224.json",
+      "handoff_ref": "agent-work/handoffs/20261215T022144Z-interviewer-HX-BL-224-interviewer.json",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-224-effect-hazard-and-duration-F1.1.md",
+        "agent-work/interviews/HX-BL-224/20261215T022144Z-interviewer-HX-BL-224/round-001.json"
+      ],
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "stage_outcome": "waiting_owner",
+      "released_at": "2026-12-15T02:22:01Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -12077,14 +12094,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T02:21:44Z",
+  "updated_at": "2026-12-15T02:22:01Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T022144Z-interviewer-HX-BL-224"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4338,
+  "generation": 4339,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
