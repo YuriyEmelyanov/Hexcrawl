@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-15T00:24:23Z",
   "start_remaining_ms": 2152826,
   "generation": 4248,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-15T00:26:43Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Уточнить объём для морского старта и отличия от уже работающего побережья. При согласовании передать дизайнеру отдельный первый ход в море и начало из готового берега, сохранив контроль пролива и повторного импорта.",
+  "summary": "На ранее созданном берегу подтверждены чисто морской ход (+53 морских клетки) и отдельный ход с двумя островами. Закрытие пролива на 61 клетке создаёт озеро после явного выбора. Морской старт на пустой карте отсутствует.",
+  "condition_to_continue": "Решение владельца на изменение первого хода и требование к переходу закрытого пролива в озеро. Текущие проверенные сценарии сохраняются.",
+  "result_ref": "agent-work/results/20261215T002423Z-business_analyst-HX-BL-192.json",
+  "handoff_ref": "agent-work/handoffs/20261215T002423Z-business_analyst-HX-BL-192-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-192-marine-start-and-strait-baseline-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-192/20261215T002423Z-business_analyst-HX-BL-192/baseline.json",
+    "agent-work/specs/HX-BL-192-marine-start-and-strait-baseline-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
