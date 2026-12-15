@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-15T00:57:22Z",
   "start_remaining_ms": 2843591,
   "generation": 4286,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-15T00:58:06Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Согласовать первое событие контакта, переключение активности мастером и границу региона влияния. Затем сравнить концепции без дублирования карточек места.",
+  "summary": "Две независимые карточки можно раскрывать выборочно, третья область остаётся закрыта. Автоматическое включение стороны при контакте и её игровое состояние не входят в этот механизм.",
+  "condition_to_continue": "Подтверждена постановка активности стороны, правила первого контакта и сохранение результата между сессиями.",
+  "result_ref": "agent-work/results/20261215T005722Z-business_analyst-HX-BL-211.json",
+  "handoff_ref": "agent-work/handoffs/20261215T005722Z-business_analyst-HX-BL-211-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-211-two-active-factions-at-ford-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-211/20261215T005722Z-business_analyst-HX-BL-211/baseline.json",
+    "agent-work/specs/HX-BL-211-two-active-factions-at-ford-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
