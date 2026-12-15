@@ -7,17 +7,54 @@
   "claim_ref": "agent-work/claims/20261215T141148Z-programmer-HX-BL-088.json",
   "branch": "feature/hx-bl-088-crows-hero",
   "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-  "head_sha": "faf8cea6ed41ec46fc4f77e9ff6f688569c6cad1",
-  "tree_sha": "aaed26c4d67b0e7f5b6ec37ff324520de3b61953",
+  "head_sha": "f5e7c2feee6fc3c0c07e189f937a23052357ed27",
+  "tree_sha": "3faad6c9ea0c0129272e195a08e56e8cb68033d9",
   "launch_started_at": "2026-12-15T12:57:46.749932Z",
   "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
   "automation_run_id": "ea1fda4b-ee50-8330-8cdf-2b4bee3d33b9",
   "acquired_at": "2026-12-15T14:11:48.206926181Z",
   "heartbeat_at": "2026-12-15T14:11:48.206926181Z",
   "generation": 4548,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": true,
   "start_remaining_nanoseconds": "2758543005819",
-  "input_ref": "agent-work/handoffs/20261215T140012Z-product_designer-HX-BL-088-programmer.json"
+  "input_ref": "agent-work/handoffs/20261215T140012Z-product_designer-HX-BL-088-programmer.json",
+  "pr": 555,
+  "check_id": 49560718021,
+  "next_role": "reviewer",
+  "next_step": "Независимо проверить прямую ручную дальность из ожидающего маршрута, неизвестное значение против явного нуля, возврат к подтверждению и неполный лист без перезаписи скорости на 1363/390/320 в RU/EN.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-self-review.md",
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-before-desktop.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-ru-1363.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-ru-320.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-range-en-390.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-ready-ru.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/hero-observe.log",
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/adjacent-browser.txt",
+    "agent-work/evidence/HX-BL-088/20261215T141148Z-programmer-HX-BL-088/check-summary.txt"
+  ],
+  "completed_at": "2026-12-15T14:35:38.132236335Z",
+  "released_at": "2026-12-15T14:35:38.132236335Z",
+  "outcome": "Ручная дальность открывается прямо из заблокированного маршрута. Предпросмотр различает неизвестную скорость и явный ноль. Check GitHub и целевые браузерные прогоны пройдены, локальные ограничения явно сохранены.",
+  "result_ref": "agent-work/results/20261215T141148Z-programmer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261215T141148Z-programmer-HX-BL-088-reviewer.json",
+  "condition_to_continue": "Независимая техническая и затем продуктовая приёмки точного f5e7c2f на актуальной базе.",
+  "tests": {
+    "local_full": "interrupted_world_files",
+    "local_isolated": {
+      "worldAcceptance": "21/21",
+      "worldContinuation": "SIGKILL; duplicate capped run stopped once CI passed"
+    },
+    "build": "pass",
+    "browser": "pass",
+    "check": {
+      "id": 49560718021,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  },
+  "feature_complete": true
 }
