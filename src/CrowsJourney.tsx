@@ -39,7 +39,7 @@ export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
  const result=pace(j),d=result.day!
  if(result.unknownPace&&!d.ready)return <div className="journey-trip cr-trip cr-trip-unknown">
   <span>{ru?'Уточнить скорость пеших героев':'Set speed for heroes on foot'}</span>
-  {j.master&&setManualRange&&<button type="button" className="secondary" onClick={setManualRange}>
+  {j.master&&setManualRange&&<button type="button" className="secondary" data-party-manual-range onClick={setManualRange}>
    {ru?'Задать переход вручную':'Set range manually'}
   </button>}
  </div>

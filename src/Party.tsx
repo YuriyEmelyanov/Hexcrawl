@@ -54,6 +54,17 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  const held=(id:string)=>j.assets.filter(a=>a.holder===id)
  const title=(id:string)=>[...j.heroes,...j.stores].find(a=>a.id===id)?.name||''
  const go=(id:string|null)=>{if(id!=='members')search('');set(id);say('');choose('');ask(false);override(!!j.manual);revert(null)}
+ const dismiss=()=>{
+  if(page==='range'){
+   dialog.current?.close()
+   requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('[data-party-manual-range]')?.focus())
+  }
+  go(null)
+ }
+ const goBack=()=>{
+  if(page==='range')return dismiss()
+  go(sel||page==='add'?from:hero||stash||page==='create'||page==='store'?'members':'party')
+ }
  useEffect(()=>{const open=(e:Event)=>go((e as CustomEvent).detail||'party');window.addEventListener('journey-open',open);return()=>window.removeEventListener('journey-open',open)},[j.manual])
  useEffect(()=>{if(page!==null){dialog.current?.showModal();dialog.current?.scrollTo(0,0)}else dialog.current?.close()},[page,pick])
  async function apply(a:Action,next:string|null='party',back?:Action,note=''){
@@ -120,9 +131,9 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
 
  <span className="jr-access">{namesLabel} {progress} {manualDay&&t('Вручную','Manual')}</span>
  </>}</button>}
- {createPortal(<dialog className="jr-dialog" ref={dialog} lang={ru?'ru':'en'} onCancel={()=>go(null)} onClick={e=>{if(e.target===dialog.current)go(null)}} aria-label={t('Отряд','Party')}>
+ {createPortal(<dialog className="jr-dialog" ref={dialog} lang={ru?'ru':'en'} onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===dialog.current)dismiss()}} aria-label={t('Отряд','Party')}>
  <div key={(page||'')+pick} className="jr-body">
- <header>{(page!=='party'||sel)&&<button aria-label={t('Назад','Back')} onClick={()=>go(sel?from:page==='add'?from:hero||stash||page==='create'||page==='store'?'members':'party')}>←</button>}<h3>{sel?.name||hero?.name||stash?.name||({party:t('Отряд','Party'),members:t('Состав','Members'),range:t('Дневной переход','Daily travel'),settings:j.day?t('Дневной переход','Daily travel'):t('Скорость и время','Speed and time'),create:t('Новый герой','New hero'),store:t('Новый схрон','New stash'),add:t('Взять с собой','Add to sheet')}[page||'']||'')}</h3><button aria-label={t('Закрыть','Close')} onClick={()=>go(null)}>×</button></header>
+ <header>{(page!=='party'||sel)&&<button aria-label={t('Назад','Back')} onClick={goBack}>←</button>}<h3>{sel?.name||hero?.name||stash?.name||({party:t('Отряд','Party'),members:t('Состав','Members'),range:t('Дневной переход','Daily travel'),settings:j.day?t('Дневной переход','Daily travel'):t('Скорость и время','Speed and time'),create:t('Новый герой','New hero'),store:t('Новый схрон','New stash'),add:t('Взять с собой','Add to sheet')}[page||'']||'')}</h3><button aria-label={t('Закрыть','Close')} onClick={dismiss}>×</button></header>
  {msg&&<div className="jr-note" role="status">{msg}{undo&&<button onClick={()=>apply(undo,page||'party')}>{t('Отменить','Undo')}</button>}</div>}
  {sel?<><p>{title(sel.holder)} · {names[sel.kind]}</p><h4>{t('Куда переместить','Move to')}</h4>{findHero}
  {Array.from(new Set(j.heroes.filter(h=>matching(h)&&h.editable&&h.id!==sel.holder).map(h=>h.away?t('На базе','At base'):preview(j,moved(sel,h.id))))).map(outcome=><section key={outcome}><p className="jr-outcome">{outcome}</p><div className="jr-line">{j.heroes.filter(h=>matching(h)&&h.editable&&h.id!==sel.holder&&(h.away?t('На базе','At base'):preview(j,moved(sel,h.id)))===outcome).map(h=><button key={h.id} className={many?"jr-destination jr-long":"jr-destination"} disabled={disabled} onClick={()=>apply(action('move',{asset:sel.id,holder:h.id}),'party',action('move',{asset:sel.id,holder:sel.holder}),sel.name+' → '+h.name)}><Figure h={h}/></button>)}</div></section>)}
