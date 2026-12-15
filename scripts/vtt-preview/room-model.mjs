@@ -294,6 +294,16 @@ function projectPoint(point, source, room, {master = false, playerId} = {}) {
     ...(card && {referenceCard:{id:card.id,title:card.title}})};
 }
 
+function localizedPlaceName(room, point, snapshotName) {
+  const locator = pointSourceLocator(point?.visibilityKey);
+  if (!locator) return undefined;
+  const map = room.authorSave?.map;
+  const pair = map?.editorNames?.[locator] ?? (locator.startsWith('poi:')
+    ? map?.toponyms?.names?.['settlement:' + locator.slice(4)] : undefined);
+  if (!pair?.ru || !pair.en || (pair.ru !== snapshotName && pair.en !== snapshotName)) return undefined;
+  return {ru:pair.ru,en:pair.en};
+}
+
 export function captureHistoryContext(room, actor, positions, seenByGuests = positions) {
   const seen = new Set(seenByGuests.map(key));
   const places = [...new Map(positions.filter(Boolean).map(position => [key(position),position])).values()].map(({q,r}) => {
@@ -301,25 +311,28 @@ export function captureHistoryContext(room, actor, positions, seenByGuests = pos
     const names = (room.pois.get(key(position)) ?? []).flatMap(point => {
       const id = noteIdOf(point);
       const name = pointAuthorFields(point,room.placeDescriptionEdits).name;
-      return id && name ? [{id,name}] : [];
+      return id && name ? [{id,name,localized:localizedPlaceName(room,point,name)}] : [];
     });
     return {...position,guest:seen.has(key(position)) && !hiddenTravelHex(room,position),names};
   });
   return readHistoryContext({actor,calendar:room.calendar,places});
 }
 
-export function projectHistoryContext(room, context, master, playerId, canSee) {
+export function projectHistoryContext(room, context, master, playerId, canSee, language) {
   const date = dateOfHistory(context?.calendar,master,room.calendar);
   const places = (context?.places ?? []).flatMap(({q,r,guest,names}) => {
     if (!master && (!guest || !canSee({q,r}))) return [];
     const sources = room.pois.get(key({q,r})) ?? [];
-    const visible = names.filter(({id}) => {
-      if (master) return true;
+    const visible = names.flatMap(({id,name,localized}) => {
       const point = sources.find(item => noteIdOf(item) === id);
-      return point && room.visibilityOverrides?.[point.visibilityKey] !== 'hide' &&
-        canReadPointField(room.fieldPermissions?.[id],room.personalPointFields?.[id],'name',playerId);
-    }).map(({name}) => name);
-    return [{q,r,names:visible}];
+      if (!master && (!point || room.visibilityOverrides?.[point.visibilityKey] === 'hide' ||
+        !canReadPointField(room.fieldPermissions?.[id],room.personalPointFields?.[id],'name',playerId))) return [];
+      // Old backups only carry one name. Use today's translations only when
+      // the original name still matches, so a rename never rewrites history.
+      const translations = localized ?? (language && localizedPlaceName(room,point,name));
+      return [{display:translations?.[language] ?? name,aliases:translations ? [translations.ru,translations.en] : []}];
+    });
+    return [{q,r,names:visible.map(item => item.display),aliases:visible.flatMap(item => item.aliases)}];
   });
   return {date,places,actor:context?.actor};
 }

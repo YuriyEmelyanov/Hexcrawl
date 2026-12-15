@@ -184,6 +184,14 @@ try {
   await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
   assert.equal(await chat.locator('li').filter({hasText:movement}).count(),0);
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  await history.click();
+  loopback.dropNextResponse(request => request.view === 'game-history');
+  await history.click();
+  await chat.getByRole('status').filter({hasText:/Загружаем историю|Loading history/}).waitFor();
+  assert.equal(await history.isEnabled(),true,'return to chat stays available while history loads');
+  await history.click();
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  assert.equal(await chat.locator('ol[aria-busy]').count(),0);
   await guest.setViewportSize({width:640,height:360});
   assert.equal(await chat.evaluate(el=>el.scrollWidth <= el.clientWidth),true);
   await guest.setViewportSize({width:390,height:844});

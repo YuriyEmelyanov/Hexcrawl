@@ -1051,10 +1051,14 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
 test('game history orders actions, filters projected fields and loses historical names when permission is revoked', async () => {
   const icon = '/mill.svg';
   const visibilityKey = 'poi:poi:1:0,1:mill';
-  const makeInput = name => ({...openInput,pois:[{...position,icon,visibilityKey,discovery:'passage',fill:'#112233',authorFields:{name}}]});
+  const makeInput = (name, localized) => ({
+    ...openInput,
+    ...(localized && {save:{...save,map:{...save.map,editorNames:{...save.map.editorNames,'poi:1:0,1':localized}}}}),
+    pois:[{...position,icon,visibilityKey,discovery:'passage',fill:'#112233',authorFields:{name}}]
+  });
   const store = memoryRoomStore();
   const request = service(store,undefined,new Set([icon]));
-  const input = makeInput('Старая мельница');
+  const input = makeInput('Old Mill',{ru:'Старая мельница',en:'Old Mill'});
   const {key} = await openRoom(request,input);
   const master = {key,chatClient:crypto.randomUUID()};
   const state = async () => (await (await request('/state',master)).json());
@@ -1089,19 +1093,30 @@ test('game history orders actions, filters projected fields and loses historical
   assert.equal((await read(master,{field:'date',query:'15.12.0093'})).rows.length,3);
   assert.equal((await read(guest,{field:'date',query:'0093'})).rows.length,0);
   assert.equal((await read(guest,{field:'actor',query:'следопыт'})).rows.length,3);
-  assert.deepEqual((await read(guest,{field:'place',query:'мельница'})).rows.map(row => row.id),[turn,first.eventId]);
-  const late = await read(lateGuest);
+  const russian = await read(guest,{lang:'ru',field:'place',query:'мельница'});
+  assert.deepEqual(russian.rows.map(row => row.id),[turn,first.eventId]);
+  assert.deepEqual(russian.placeSuggestions,['Старая мельница']);
+  assert.doesNotMatch(JSON.stringify(russian),/Old Mill|aliases/);
+  assert.deepEqual((await read(guest,{lang:'ru',field:'place',query:'Old Mill'})).rows.map(row => row.id),[turn,first.eventId]);
+  const english = await read(guest,{lang:'en',field:'place',query:'mill'});
+  assert.deepEqual(english.rows.map(row => row.id),[turn,first.eventId]);
+  assert.deepEqual(english.placeSuggestions,['Old Mill']);
+  const late = await read(lateGuest,{lang:'ru'});
   assert.deepEqual(late.rows.map(row => row.id),[turn,first.eventId]);
-  assert.doesNotMatch(JSON.stringify(late),/мельница|0093/);
+  assert.doesNotMatch(JSON.stringify(late),/мельница|Old Mill|0093/i);
+  assert.deepEqual(late.placeSuggestions,[]);
   const room = await state();
-  const renamed = await send('/open',master,{...makeInput('Мельница у брода'),resume:true,editRevision:room.revision,
+  const updatedInput = makeInput('Мельница у брода',{ru:'Мельница у брода',en:'Ford Mill'});
+  const renamed = await send('/open',master,{...updatedInput,resume:true,editRevision:room.revision,
     editBase:room.mapVersion,editId:crypto.randomUUID()});
   assert.equal(renamed.view.pois[0].fields.name,'Мельница у брода');
-  assert.match(JSON.stringify(await read(guest,{field:'place',query:'старая'})),/Старая мельница/);
+  assert.match(JSON.stringify(await read(guest,{lang:'ru',field:'place',query:'старая'})),/Старая мельница/);
+  assert.deepEqual((await read(guest,{lang:'en',field:'place',query:'Ford Mill'})).rows,[]);
   await action({...grant,open:false});
-  assert.deepEqual((await read(guest,{field:'place',query:'мельница'})).rows,[]);
-  assert.doesNotMatch(JSON.stringify(await read(guest)),/мельница/i);
-  assert.match(JSON.stringify(await read(master,{field:'place',query:'старая'})),/Старая мельница/);
+  assert.deepEqual((await read(guest,{lang:'ru',field:'place',query:'мельница'})).rows,[]);
+  assert.doesNotMatch(JSON.stringify(await read(guest,{lang:'ru'})),/мельница|Old Mill/i);
+  assert.deepEqual((await read(guest,{lang:'en'})).placeSuggestions,[]);
+  assert.match(JSON.stringify(await read(master,{lang:'ru',field:'place',query:'старая'})),/Старая мельница/);
   await action({kind:'set-calendar',calendar:{...calendar,parts:[]}});
   assert.equal((await read(guest,{field:'date',query:'15.12'})).rows.length,0);
   const backup = await (await request('/open?backup=1',master)).json();
@@ -1110,7 +1125,7 @@ test('game history orders actions, filters projected fields and loses historical
   assert.equal(backup.recovery.routeHistory.journal.active.turns[0].context.actor.number,1);
   assert.equal((await read(master,{field:'actor',query:'следопыт'})).rows.length,3,'export preserves current-room actor search');
   const recovered = service(memoryRoomStore(),undefined,new Set([icon]));
-  const response = await recovered('/open?recover=1',{method:'POST',key,body:{save,snapshot:backup,deferActivation:true}});
+  const response = await recovered('/open?recover=1',{method:'POST',key,body:{save:updatedInput.save,snapshot:backup,deferActivation:true}});
   assert.equal(response.status,200);
   const restoredKey = (await response.json()).masterPath.slice('/master#'.length);
   assert.equal((await recovered('/activate',{method:'POST',key:restoredKey})).status,204);

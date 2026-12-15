@@ -21,7 +21,8 @@ const decoder = new TextDecoder();
 type Signal = {kind: 'offer' | 'answer'; attempt: string; sdp: string};
 type InviteSecret = {topic: string; key: CryptoKey};
 type RequestPacket = {view: string; method: string; body: string | null; travelAfter: string | null; heroAccess: string | null;
-  chatAfter: string | null; chatClient: string | null; historyKind: string | null; historyField: string | null; historyQuery: string | null};
+  chatAfter: string | null; chatClient: string | null; historyKind: string | null; historyField: string | null; historyQuery: string | null;
+  historyLanguage: string | null};
 type GuestHandler = (request: Request) => Promise<Response>;
 
 const digest = (label: string, value: string) => crypto.subtle.digest('SHA-256', encoder.encode(`${label}\n${value}`));
@@ -259,6 +260,7 @@ function guestRequest(invite: string, value: Partial<RequestPacket> | null, sign
     if (typeof value.historyKind === 'string' && value.historyKind.length <= 8) url.searchParams.set('kind',value.historyKind);
     if (typeof value.historyField === 'string' && value.historyField.length <= 5) url.searchParams.set('field',value.historyField);
     if (typeof value.historyQuery === 'string' && value.historyQuery.length <= 120) url.searchParams.set('query',value.historyQuery);
+    if (value.historyLanguage === 'ru' || value.historyLanguage === 'en') url.searchParams.set('lang',value.historyLanguage);
   }
   if (value.view === 'chat' || value.view === 'roll-history' || value.view === 'game-history') {
     if (typeof value.chatClient === 'string' && /^[\da-f-]{36}$/i.test(value.chatClient)) {
@@ -558,7 +560,8 @@ export class VttP2pGuest {
     const fields = {view: url.searchParams.get('view') ?? '', method: request.method, body,
       travelAfter: request.headers.get('x-vtt-travel-after'), heroAccess: request.headers.get('x-vtt-hero-access'),
       chatAfter:url.searchParams.get('after'), chatClient:request.headers.get('x-vtt-chat-client'),
-      historyKind:url.searchParams.get('kind'),historyField:url.searchParams.get('field'),historyQuery:url.searchParams.get('query')};
+      historyKind:url.searchParams.get('kind'),historyField:url.searchParams.get('field'),historyQuery:url.searchParams.get('query'),
+      historyLanguage:url.searchParams.get('lang')};
     const channel = this.channel?.ready ? this.channel : await this.open();
     if (this.revoked) return availableResponse(404, true);
     return channel.request(request, fields);

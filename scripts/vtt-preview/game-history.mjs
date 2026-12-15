@@ -14,7 +14,11 @@ export function readHistoryContext(value) {
     if (!Number.isSafeInteger(place?.q) || !Number.isSafeInteger(place.r)) return [];
     const names = (Array.isArray(place.names) ? place.names : []).slice(0,20)
       .filter(item => typeof item?.id === 'string' && pointId.test(item.id) && text(item.name,160))
-      .map(({id,name}) => ({id,name}));
+      .map(({id,name,localized}) => {
+        const ru = text(localized?.ru,160);
+        const en = text(localized?.en,160);
+        return {id,name,...(ru && en && {localized:{ru,en}})};
+      });
     return [{q:place.q,r:place.r,guest:place.guest === true,names}];
   });
   return {...(calendar && calendar.mode !== 'off' && {calendar}), ...(actor && {actor}),...(places.length && {places})};
@@ -52,11 +56,26 @@ export function historyPage(rows, before, kind, field, query, limit = 30) {
     if (!pattern) return true;
     if (field === 'date') return Boolean(row.date && contains(row.date));
     if (field === 'actor') return Boolean(row.actor && (row.actor.name ? contains(row.actor.name) : actorLabels(row.actor).some(contains)));
-    return row.places.some(place => coord(place).includes(pattern.replace(/\s/g,'')) || place.names.some(contains));
+    return row.places.some(place => coord(place).includes(pattern.replace(/\s/g,'')) || place.names.some(contains) ||
+      place.aliases?.some(contains));
   });
   matching.sort((a,b) => (b.at ?? -1) - (a.at ?? -1) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
   const cursor = before === null ? -1 : matching.findIndex(row => row.id === before);
   if (before !== null && cursor < 0) return {rows:[],before:null};
   const page = matching.slice(cursor + 1,cursor + 1 + limit);
-  return {rows:page,before:cursor + 1 + limit < matching.length ? page.at(-1).id : null};
+  return {rows:page.map(row => ({...row,places:row.places.map(({aliases: _aliases, ...place}) => place)})),
+    before:cursor + 1 + limit < matching.length ? page.at(-1).id : null};
+}
+
+export function historyPlaceSuggestions(rows) {
+  const places = new Set();
+  for (const row of rows) {
+    for (const place of row.places) {
+      for (const name of place.names) {
+        places.add(name);
+        if (places.size === 5) return [...places];
+      }
+    }
+  }
+  return [...places];
 }

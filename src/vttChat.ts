@@ -367,14 +367,24 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   query.type = 'search';
   query.maxLength = 120;
   query.placeholder = label('Название или координаты', 'Name or coordinates');
+  const placeOptions = document.createElement('datalist');
+  placeOptions.id = 'vtt-history-places-' + crypto.randomUUID();
   const search = document.createElement('button');
   search.textContent = label('Найти','Find');
   const clear = document.createElement('button');
   clear.type = 'button';
-  clear.textContent = label('Сбросить','Clear');
+  clear.dataset.historyClear = '';
+  clear.title = label('Сбросить','Clear');
+  clear.setAttribute('aria-label',clear.title);
+  const clearText = document.createElement('span');
+  clearText.textContent = clear.title;
+  clear.append(clearText);
   clear.hidden = true;
-  filters.append(field,query,search,clear);
-  log.before(historyButton,historyKind,filters,earlier);
+  filters.append(field,query,search,clear,placeOptions);
+  const historyStatus = document.createElement('div');
+  historyStatus.className = 'vtt-history-status';
+  historyStatus.setAttribute('role','status');
+  log.before(historyButton,historyKind,filters,earlier,historyStatus);
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
@@ -389,7 +399,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (!reading && atBottom) log.scrollTop = log.scrollHeight;
   });
   if (sidebar) {
-    for (const element of [sidebar, panel, message, status, historyButton, filters]) fit.observe(element);
+    for (const element of [sidebar, panel, message, status, historyButton, filters, historyStatus]) fit.observe(element);
   }
   const historyLabel = label('История','History');
   historyButton.textContent = historyLabel;
@@ -405,17 +415,40 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     filters.hidden = !reading || historyKind.value === 'private';
   }
   function showRows(rows: HTMLLIElement[], more: boolean, previousHeight: number) {
+    historyStatus.replaceChildren();
     if (!rows.length && !log.children.length) {
-      const empty = document.createElement('li');
-      empty.textContent = activeQuery && historyKind.value !== 'private'
-        ? label('Совпадений нет','No matches') : label('История пуста','No history yet');
-      log.append(empty);
+      if (activeQuery && historyKind.value !== 'private') {
+        const empty = document.createElement('span');
+        empty.textContent = label('Совпадений нет','No matches');
+        const hint = document.createElement('small');
+        hint.textContent = field.value === 'place'
+          ? label('Проверьте название или поищите по дате.', 'Check the name or search by date.')
+          : label('Уточните запрос или сбросьте фильтр.', 'Refine your search or clear the filter.');
+        historyStatus.append(empty,hint);
+        const suggestions = [...placeOptions.options].slice(0,3);
+        for (const option of suggestions) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = option.value;
+          button.onclick = () => {
+            query.value = option.value;
+            filters.requestSubmit();
+            query.focus();
+          };
+          historyStatus.append(button);
+        }
+      } else historyStatus.textContent = label('История пуста','No history yet');
     } else log.prepend(...rows);
     log.scrollTop = log.scrollHeight - previousHeight;
     if (!more && document.activeElement === earlier) historyButton.focus();
     earlier.hidden = !more;
   }
   let activeQuery = '';
+  function showPlaceOptions(names: string[]) {
+    placeOptions.replaceChildren(...names.map(name => new Option(name,name)));
+    if (names.length && field.value === 'place') query.setAttribute('list',placeOptions.id);
+    else query.removeAttribute('list');
+  }
   function clearSearch() {
     query.value = activeQuery = '';
     clear.hidden = true;
@@ -439,8 +472,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       oldest = undefined;
       historyCursor = null;
       log.replaceChildren();
+      showPlaceOptions([]);
+      earlier.hidden = true;
     }
-    earlier.disabled = historyButton.disabled = true;
+    earlier.disabled = true;
+    log.setAttribute('aria-busy','true');
+    historyStatus.textContent = label('Загружаем историю…','Loading history…');
     try {
       const previousHeight = !reset ? log.scrollHeight - log.scrollTop : 0;
       if (kind === 'private' && archive) {
@@ -455,15 +492,17 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       } else {
         const target = new URL('/state?view=game-history',origin);
         target.searchParams.set('kind',kind);
+        target.searchParams.set('lang',ru ? 'ru' : 'en');
+        target.searchParams.set('field',field.value);
         if (activeQuery) {
-          target.searchParams.set('field',field.value);
           target.searchParams.set('query',activeQuery);
         }
         if (historyCursor) target.searchParams.set('after',historyCursor);
         const response = await request(target);
         if (!response.ok) throw Error();
-        const page = await response.json() as {rows:HistoryEvent[]; before:string|null};
+        const page = await response.json() as {rows:HistoryEvent[]; before:string|null; placeSuggestions?:string[]};
         if (!active || generation !== readGeneration) return;
+        if (reset) showPlaceOptions(page.placeSuggestions ?? []);
         historyCursor = page.before;
         showRows(page.rows.reverse().map(event=>{
           const row = document.createElement('li');
@@ -509,7 +548,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       if (kind === 'private') failedArchive();
       else {notice = label('История недоступна','History unavailable');statusUpdate();}
     } finally {
-      if (generation === readGeneration) earlier.disabled = historyButton.disabled = false;
+      if (generation === readGeneration) {
+        earlier.disabled = false;
+        log.removeAttribute('aria-busy');
+      }
     }
   }
   function closeHistory() {
@@ -517,7 +559,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     reading = false;
     oldest = undefined;
     earlier.hidden = true;
-    earlier.disabled = historyButton.disabled = false;
+    earlier.disabled = false;
+    log.removeAttribute('aria-busy');
+    historyStatus.replaceChildren();
+    showPlaceOptions([]);
     updateHistoryControls();
     historyButton.textContent = historyLabel;
     render();

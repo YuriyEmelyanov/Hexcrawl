@@ -1,4 +1,4 @@
-import {historyPage} from '../vtt-preview/game-history.mjs';
+import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
 import {
   activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, captureHistoryContext, chatMovement, confirmedMasterBackup, confirmedMasterView,
   confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
@@ -523,6 +523,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const kind = url.searchParams.get('kind') ?? 'all';
       const field = url.searchParams.get('field') ?? 'place';
       const query = url.searchParams.get('query') ?? '';
+      const requestedLanguage = url.searchParams.get('lang');
+      const language = requestedLanguage === 'ru' || requestedLanguage === 'en' ? requestedLanguage : undefined;
       if ((!key && !isChatClient(client)) || (before !== null && !isChatClient(before) && !/^[a-f0-9]{64}$/.test(before)) ||
           !['all','roll','movement'].includes(kind) || !['date','place','actor'].includes(field) || query.length > 120) {
         return answer(400, {error:'Invalid history request'});
@@ -564,8 +566,13 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         }
       }
       const projected = rows.map(({context,...row}) => ({...row,
-        ...projectHistoryContext(room,context,Boolean(key),identity?.id,canSee)}));
-      return answer(200, historyPage(projected,before,kind,field,query));
+        ...projectHistoryContext(room,context,Boolean(key),identity?.id,canSee,language)}));
+      const page = historyPage(projected,before,kind,field,query);
+      if (language && before === null && field === 'place') {
+        const recent = query.trim() ? historyPage(projected,null,kind,field,'').rows : page.rows;
+        return answer(200, {...page,placeSuggestions:historyPlaceSuggestions(recent)});
+      }
+      return answer(200,page);
     }
     if (mode === 'movement-history') {
       if (request.method !== 'GET') return missing();
