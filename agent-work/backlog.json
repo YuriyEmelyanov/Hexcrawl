@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:29:57Z",
+  "updated_at": "2026-12-15T02:31:55Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20403,8 +20403,8 @@
       "acceptance_outline": [
         "C06.4 · Сделать чтение только внешнего вида у мастера. За 30 с назвать ориентир руин. На протяжении опыта контролировать отсутствие секрета в видимой области."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Подготовить протокол, критерии остановки и спецификацию только подтверждённых изменений. Сделать чтение только внешнего вида у мастера. За 30 с назвать ориентир руин. На протяжении опыта контролировать отсутствие секрета в видимой области.",
+      "next_role": "product_designer",
+      "next_step": "Спроектировать безопасное чтение внешнего вида из места, сохранив полный авторский экран и управление выдачей отдельно.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -20414,7 +20414,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T09:09:58Z",
+      "updated_at": "2026-12-15T02:31:55Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -20427,7 +20427,32 @@
             "provisional": 1
           }
         }
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T023019Z-business_analyst-HX-BL-229-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T023019Z-business_analyst-HX-BL-229.json",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215T023019Z-business_analyst-HX-BL-229-business_analyst.json",
+        "condition": "Подтверждена проблема первого открытия карточки и корректность гостевых прав. Сравнить пути на настоящей карте."
+      },
+      "product_cycle": {
+        "category": "interface",
+        "version": 1,
+        "stage": "concept",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md",
+          "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/baseline.json",
+          "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/README.md",
+          "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-actual.json",
+          "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-preflight.mjs",
+          "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-desktop.jpg",
+          "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-phone.jpg",
+          "agent-work/results/20261215T023019Z-business_analyst-HX-BL-229.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md"
     },
     {
       "task_id": "HX-BL-230",
