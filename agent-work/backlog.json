@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T00:52:35Z",
+  "updated_at": "2026-12-15T00:54:30Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -18045,7 +18045,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-14T07:18:09Z",
+      "updated_at": "2026-12-15T00:54:30Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -18081,7 +18081,7 @@
         "B07.1/3 · Игрок регистрирует собственное имя"
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить со связанными задачами, подготовить сценарий и спецификацию только оставшейся части. Дать игроку выбрать и изменить имя профиля без потери героев. Различать одноимённых участников при выдаче прав и повторном входе.",
+      "next_step": "Подготовить концепцию редактирования имени участника с сохранением ID и назначения героев. Отдельно решить, одна ли подпись у чата и выдачи прав.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -18093,6 +18093,26 @@
             "gain": 0.8
           }
         }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T005253Z-business_analyst-HX-BL-209-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T005253Z-business_analyst-HX-BL-209.json",
+      "spec_ref": "agent-work/specs/HX-BL-209-player-name-reentry-and-rights-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T005253Z-business_analyst-HX-BL-209-business_analyst.json",
+        "condition": "Подтверждена постановка единого или раздельного имени и способ различать одноимённых участников в списке выдачи прав."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "interface",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-209-player-name-reentry-and-rights-F1.0.md",
+          "agent-work/evidence/HX-BL-209/20261215T005253Z-business_analyst-HX-BL-209/baseline.json",
+          "agent-work/results/20261215T005253Z-business_analyst-HX-BL-209.json"
+        ]
       }
     },
     {
