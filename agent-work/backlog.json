@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T01:22:54Z",
+  "updated_at": "2026-12-15T01:23:44Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -19067,7 +19067,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T01:22:54Z",
+      "updated_at": "2026-12-15T01:23:44Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -19122,7 +19122,7 @@
         "B12.4/5 · Получить пригодный для внешней VTT масштаб сетки"
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить сохранение быстрого гостевого PNG, право на фильтрацию рамки и объём калибровки. При согласовании передать ограниченную реализацию.",
+      "next_step": "После разрешения GUEST-PNG-Q01 сверить F1.1 и передать ограниченную реализацию программисту.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -19135,19 +19135,19 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T012110Z-product_designer-HX-BL-218-product_designer.json",
-      "latest_result_ref": "agent-work/results/20261215T012110Z-product_designer-HX-BL-218.json",
+      "next_handoff_ref": "agent-work/handoffs/20261215T012337Z-interviewer-HX-BL-218-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261215T012337Z-interviewer-HX-BL-218.json",
       "spec_ref": "agent-work/specs/HX-BL-218-guest-png-frame-legend-and-grid-F1.0.md",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261215T012110Z-product_designer-HX-BL-218-product_designer.json",
-        "condition": "Гостевая проекция уже проверена. Кадры и проверка отмены доступны; точное совмещение сетки входит в приёмку реализации."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261215T012337Z-interviewer-HX-BL-218-interviewer.json",
+        "condition": "Разрешение владельца на реализацию HX-BL-218 по F1.1 (GUEST-PNG-Q01)."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "alignment",
-        "last_stage": "concept",
+        "last_stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-218-guest-png-frame-legend-and-grid-F1.0.md",
@@ -19161,9 +19161,14 @@
           "agent-work/evidence/HX-BL-218/20261215T012110Z-product_designer-HX-BL-218/png-geometry.json",
           "agent-work/evidence/HX-BL-218/20261215T012110Z-product_designer-HX-BL-218/png-concept.mjs",
           "agent-work/evidence/HX-BL-218/20261215T012110Z-product_designer-HX-BL-218/show-png.mjs",
-          "agent-work/results/20261215T012110Z-product_designer-HX-BL-218.json"
+          "agent-work/results/20261215T012110Z-product_designer-HX-BL-218.json",
+          "agent-work/interviews/HX-BL-218/20261215T012337Z-interviewer-HX-BL-218/round-001.json",
+          "agent-work/specs/HX-BL-218-guest-png-frame-F1.1.md",
+          "agent-work/results/20261215T012337Z-interviewer-HX-BL-218.json"
         ]
-      }
+      },
+      "interview_ref": "agent-work/interviews/HX-BL-218/20261215T012337Z-interviewer-HX-BL-218/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-218-guest-png-frame-F1.1.md"
     },
     {
       "task_id": "HX-BL-219",
