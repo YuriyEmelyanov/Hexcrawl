@@ -1,3 +1,4 @@
+import {openParty} from './Party';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
@@ -22,12 +23,13 @@ type ManagementProps = {
 };
 
 type InventoryProps = {
+  journey?:import('./expedition').Journey;
   inventory?: Pick<InventoryModel, 'rows' | 'revision' | 'links'>;
   inventoryAction: (action: InventoryAction) => Promise<boolean | undefined>;
 };
 
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, inventoryAction}:
+  sharedControl, inventory, inventoryAction, journey}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
   {action: SharedProps['action'] & ManagementProps['action']}) {
   const ru = language === 'ru';
@@ -87,6 +89,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       {failed && <small role="alert">{ru ? 'Не удалось сохранить героя. Сверьте карточку и подключение.'
         : 'Unable to save the hero. Check the card and connection.'}</small>}
     </form>}
+    {sharedControl && inventoryHero && journey && <button className="secondary" type="button" onClick={()=>openParty(inventoryHero)}>{ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'}{journey.assets.filter(a=>a.holder===inventoryHero&&a.kind!=='pack').map(a=><span key={a.id}> · {a.name}</span>)}</button>}
     <div ref={inventoryHost}/>
     <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
       players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}

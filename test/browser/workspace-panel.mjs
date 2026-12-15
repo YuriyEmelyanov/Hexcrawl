@@ -60,27 +60,67 @@ async function verifyChatKeyboard(page) {
   await tab(page,'chat');
   const compose = page.locator('.vtt-chat input[name=message]');
   const send = page.locator('.vtt-chat [data-message] button');
+  const log = page.locator('.vtt-chat > ol');
   const before = await height(page);
+  const position = await page.locator('#position').textContent();
+  const pref = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) =>
+    key.startsWith('hexcrawl:workspace-panel:v1:'))));
+  const audience = page.locator('.vtt-chat [data-message] select');
+  await audience.selectOption('self');
+  await page.locator('.vtt-chat [data-message]').evaluate(form => {
+    for (let i=0;i<30;i++) {
+      form.elements.message.value='1d6';
+      form.elements.message.dispatchEvent(new Event('input',{bubbles:true}));
+      form.requestSubmit();
+    }
+  });
+  assert.ok(await log.locator('li').count() >= 30);
+  await log.evaluate(list => {list.scrollTop = 34;});
+  await audience.selectOption('public');
   await compose.fill('Проверка 1d6');
+  async function checkBounds(top,bottom) {
+    const coords = [];
+    for (const element of [compose,send]) {
+      const box = await element.boundingBox();
+      assert.ok(box.y >= top && box.y + box.height <= bottom,'Composer must fit in the visual viewport');
+      coords.push([box.y,box.y + box.height]);
+    }
+    return coords;
+  }
   await page.evaluate(() => {
     Object.defineProperty(visualViewport,'height',{configurable:true,value:234});
+    Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:37});
+    visualViewport.dispatchEvent(new Event('scroll'));
     visualViewport.dispatchEvent(new Event('resize'));
   });
   assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),'');
   assert.ok(await height(page) < before);
-  for (const element of [compose,send]) {
-    const box = await element.boundingBox();
-    assert.ok(box.y >= 0 && box.y + box.height <= 234,'Composer must fit above the keyboard');
-  }
+  const shifted = await checkBounds(37,271);
+  assert.equal(await log.evaluate(list => list.scrollTop),34);
   assert.equal(await compose.inputValue(),'Проверка 1d6');
-  await screenshot(page,'guest-chat-keyboard');
-  await compose.fill('');
+  await screenshot(page,'guest-chat-visual-offset');
   await page.evaluate(() => {
     Reflect.deleteProperty(visualViewport,'height');
+    Reflect.deleteProperty(visualViewport,'offsetTop');
     visualViewport.dispatchEvent(new Event('resize'));
   });
   assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),null);
   assert.equal(await height(page),before);
+  await page.setViewportSize({width:844,height:234});
+  await page.waitForFunction(()=>document.querySelector('[data-workspace-panel]').hasAttribute('data-workspace-chat-keyboard'));
+  const layout = await checkBounds(0,234);
+  assert.equal(await compose.inputValue(),'Проверка 1d6');
+  await send.click();
+  await log.getByText('Проверка', {exact:false}).first().waitFor();
+  await screenshot(page,'guest-chat-layout-resize');
+  await page.setViewportSize({width:844,height:390});
+  assert.equal(await root(page).getAttribute('data-workspace-chat-keyboard'),null);
+  assert.equal(await height(page),before);
+  assert.equal(await page.locator('#position').textContent(),position);
+  assert.equal(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) =>
+    key.startsWith('hexcrawl:workspace-panel:v1:')))),pref);
+  console.log('Keyboard viewport bounds:', JSON.stringify({shifted: {bounds:[37,271],controls:shifted},
+    layout:{bounds:[0,234],controls:layout}}));
   await page.setViewportSize(viewport);
 }
 

@@ -311,6 +311,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     row.append(text.slice(start));
   }
   function render() {
+    const previousTop = log.scrollTop;
+    const following = log.scrollHeight - previousTop - log.clientHeight <= 4;
+    const logTop = log.getBoundingClientRect().top;
+    const anchor = following ? undefined : Array.from(log.children).find(row =>
+      row.getBoundingClientRect().bottom > logTop) as HTMLElement | undefined;
+    const anchorOffset = anchor ? anchor.getBoundingClientRect().top - logTop : 0;
     const confirmedIds = new Set(cache.events.flatMap(event => !event.localId && event.eventId ? [event.eventId] : []));
     const visibleIds = new Set<string>();
     const rows = cache.events.flatMap(event => {
@@ -319,6 +325,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         visibleIds.add(event.eventId);
       }
       const row = document.createElement('li');
+      row.dataset.chatScrollKey = event.eventId ?? event.localId ?? (event.stream ?? '') + ':' + event.sequence;
       const author = document.createElement('strong');
       author.textContent = actor(event.author,event.role);
       if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
@@ -342,7 +349,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       return row;
     });
     log.replaceChildren(...rows);
-    log.scrollTop = log.scrollHeight;
+    if (following) log.scrollTop = log.scrollHeight;
+    else {
+      const restored = rows.find(row => row.dataset.chatScrollKey === anchor?.dataset.chatScrollKey);
+      log.scrollTop = restored ? log.scrollTop + restored.getBoundingClientRect().top - logTop - anchorOffset : previousTop;
+    }
   }
   async function poll() {
     if (!active) return;

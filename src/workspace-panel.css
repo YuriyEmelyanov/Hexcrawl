@@ -71,14 +71,20 @@
 @media (max-width:900px) {
   [data-workspace-panel].map-card { height:100dvh; }
   [data-workspace-chat-keyboard].map-card:not(.is-panel-collapsed) {
-    --workspace-map-height:clamp(2.75rem, calc(var(--workspace-chat-viewport) * .28), 7rem);
-    height:var(--workspace-chat-viewport);
+    --workspace-chat-map-peek:clamp(2.75rem, calc(var(--workspace-chat-viewport) * .28), 7rem);
+    --workspace-map-height:calc(var(--workspace-chat-top) + var(--workspace-chat-map-peek));
+    height:calc(var(--workspace-chat-top) + var(--workspace-chat-viewport));
     min-height:0;
   }
   [data-workspace-chat-keyboard] .vtt-chat > ol {
-    max-height:clamp(0px, calc(var(--workspace-chat-viewport) - var(--workspace-map-height) - 7rem), 6rem);
+    max-height:clamp(0px, calc(var(--workspace-chat-viewport) - var(--workspace-chat-map-peek) - 7rem), 6rem);
     margin-block:.25rem;
   }
+  [data-workspace-panel] .vtt-chat input[name=message] { font-size:1rem; }
+  [data-workspace-chat-keyboard] .vtt-chat [data-message] {
+    display:grid; grid-template-columns:minmax(0,1fr) max-content;
+  }
+  [data-workspace-chat-keyboard] .vtt-chat [data-message] select { grid-column:1 / -1; width:max-content; }
   [data-workspace-panel] > .map-viewport {
     flex-basis:var(--workspace-map-height); height:var(--workspace-map-height); min-height:0;
     transition:none;

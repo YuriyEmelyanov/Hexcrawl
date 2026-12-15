@@ -241,24 +241,85 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     const restore = mapAnchor(root);
     apply();
     restore();
+    fitChatToViewport();
   },{signal});
   const visualViewport = window.visualViewport;
-  let previousChatHeight: number | undefined;
-  const fitChatToViewport = () => {
-    if (signal.aborted) return;
+  let viewportWidth = window.innerWidth;
+  let restingHeight = window.innerHeight;
+  let previousChatSize = '';
+  let restoreChatLayout: (() => void) | undefined;
+  let sendPointer: number | undefined;
+  function fitChatToViewport() {
+    if (signal.aborted || sendPointer !== undefined) return;
     const editor = document.activeElement;
-    const focusInChat = editor instanceof HTMLInputElement && root.contains(editor) && editor.matches('.vtt-chat input');
-    const height = focusInChat && mobile.matches && visualViewport?.scale === 1 &&
-      window.innerHeight - visualViewport.height > 80 ? Math.round(visualViewport.height) : undefined;
-    if (height === previousChatHeight) return;
-    const restore = mapAnchor(root);
-    previousChatHeight = height;
-    if (height === undefined) root.style.removeProperty('--workspace-chat-viewport');
-    else root.style.setProperty('--workspace-chat-viewport',height + 'px');
-    root.toggleAttribute('data-workspace-chat-keyboard',height !== undefined);
-    restore();
-  };
+    const form = root.querySelector<HTMLElement>('.vtt-chat [data-message]');
+    const focusInChat = !!editor && form?.contains(editor);
+    const viewportHeight = window.innerHeight;
+    if (viewportWidth !== window.innerWidth || !focusInChat) {
+      viewportWidth = window.innerWidth;
+      restingHeight = viewportHeight;
+    }
+    const visibleHeight = Math.round(visualViewport?.height ?? viewportHeight);
+    const visibleTop = visualViewport?.offsetTop ?? 0;
+    const keyboard = focusInChat && mobile.matches && (visualViewport?.scale ?? 1) === 1 &&
+      Math.max(restingHeight,viewportHeight) - visibleHeight > 80;
+    const offset = Math.max(0,Math.round(visibleTop - root.getBoundingClientRect().top));
+    const size = keyboard ? offset + ':' + visibleHeight : '';
+    if (size === previousChatSize) return;
+    const sidebar = root.querySelector<HTMLElement>('.side-panel');
+    const history = root.querySelector<HTMLElement>('.vtt-chat > ol');
+    const historyTop = history?.scrollTop ?? 0;
+    const isFollowing = history ? history.scrollHeight - historyTop - history.clientHeight <= 4 : false;
+    const restoreAnchor = mapAnchor(root);
+    if (keyboard) {
+      if (!previousChatSize) {
+        const sidebarTop = sidebar?.scrollTop ?? 0;
+        restoreChatLayout = () => {
+          restoreAnchor();
+          if (sidebar) sidebar.scrollTop = sidebarTop;
+        };
+      }
+      root.style.setProperty('--workspace-chat-viewport',visibleHeight + 'px');
+      root.style.setProperty('--workspace-chat-top',offset + 'px');
+      root.setAttribute('data-workspace-chat-keyboard','');
+      restoreAnchor();
+      if (sidebar && form) {
+        const bottom = Math.min(visibleTop + visibleHeight,sidebar.getBoundingClientRect().bottom);
+        const overshoot = form.getBoundingClientRect().bottom - bottom;
+        if (overshoot > 0) sidebar.scrollTop += overshoot + 4;
+      }
+    } else {
+      clearChatLayout();
+      restoreChatLayout?.();
+      restoreChatLayout = undefined;
+      restingHeight = viewportHeight;
+    }
+    if (history) history.scrollTop = isFollowing ? history.scrollHeight : historyTop;
+    previousChatSize = size;
+  }
+  function clearChatLayout() {
+    root.removeAttribute('data-workspace-chat-keyboard');
+    root.style.removeProperty('--workspace-chat-viewport');
+    root.style.removeProperty('--workspace-chat-top');
+  }
   visualViewport?.addEventListener('resize', fitChatToViewport, {signal});
+  visualViewport?.addEventListener('scroll', fitChatToViewport, {signal});
+  root.addEventListener('pointerdown', event => {
+    if (previousChatSize && event.target instanceof Element && event.target.closest('.vtt-chat [data-message] button')) {
+      // Some mobile browsers blur the input on pointerdown. Keep the button
+      // in place until the click has reached the composer.
+      sendPointer = event.pointerId;
+    }
+  },{signal,capture:true});
+  const finishSendPointer = (event: PointerEvent) => {
+    if (event.pointerId !== sendPointer) return;
+    requestAnimationFrame(() => {
+      sendPointer = undefined;
+      fitChatToViewport();
+    });
+  };
+  window.addEventListener('pointerup',finishSendPointer,{signal});
+  window.addEventListener('pointercancel',finishSendPointer,{signal});
   root.addEventListener('focusin', fitChatToViewport, {signal});
   root.addEventListener('focusout', () => queueMicrotask(fitChatToViewport), {signal});
   apply();
@@ -279,8 +340,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     disconnect() {
       cancelDrag();
       listeners.abort();
-      root.removeAttribute('data-workspace-chat-keyboard');
-      root.style.removeProperty('--workspace-chat-viewport');
+      clearChatLayout();
       if (frame) cancelAnimationFrame(frame);
     }
   };

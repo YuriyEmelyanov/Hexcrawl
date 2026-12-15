@@ -1,0 +1,125 @@
+import {Ridge,TravelSign} from './PartyMarks'
+import {useState} from 'react'
+import {pace,movementLabel,type Journey} from './expedition'
+import {travelDay,reachablePrefix,type Day} from './crowsDay'
+import {terrainNames} from './rendering/terrainNames'
+import {VTT_WEATHER} from './vttWeather'
+import './crows-journey.css'
+
+type Props={j:Journey,ru:boolean}
+type Panel=Props & {busy:boolean,act:(a:Record<string,unknown>)=>void}
+const modes=[1,2,3] as const
+const label=(n:number,ru:boolean)=>(ru?['Медленно','Обычно','Быстро']:['Slow','Normal','Fast'])[n-1]
+const signed=(n:number)=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0'
+const plural=(n:number,forms:string[])=>forms[n%100>=11&&n%100<=14?2:n%10===1?0:[2,3,4].includes(n%10)?1:2]
+export const hexes=(n:number,ru:boolean)=>n+' '+(ru?plural(n,['гекс','гекса','гексов']):n===1?'hex':'hexes')
+export const miles=(n:number,ru:boolean)=>n+' '+(ru?plural(n,['миля','мили','миль']):'mi')
+
+function Trail({j,ru}:Props){
+ const result=pace(j),{total,excess}=result.day!,spent=j.day!.spent
+ const beyond=excess&&j.master?j.steps-reachablePrefix(j,result.auto):excess
+ const end=beyond?spent+j.steps-beyond:total
+ const count=Math.max(1,Math.min(10,Math.max(total,spent+j.steps)))
+ return <span className="cr-trail" aria-label={(ru?'Пройдено ':'Travelled ')+spent+' / '+total}>
+ {Array.from({length:count},(_,i)=><i key={i} className={i<spent?'done':i>=end?'beyond':i<spent+j.steps?'planned':''}/>)}
+ {total>10&&<small>…</small>}{beyond>0&&<em>+{beyond}</em>}
+ </span>
+}
+
+export function DayWidget({j,ru}:Props){
+ const d=pace(j).day!
+ const daily=hexes(d.total,ru)+(ru?'/день':'/day')
+ return <span className={'jr-daily'+(d.excess?' cr-alert':'')}>
+ {j.day!.manualRange!==null&&'✎ '}
+ {j.day!.spent?<>{ru?'Ост. ':'Left '}{d.left}/{d.total}<span className="jr-access">{daily}</span></>:daily}
+ </span>
+}
+export function DayTrip({j,ru}:Props){
+ const result=pace(j),d=result.day!
+ const spill=j.master&&d.excess?j.steps-reachablePrefix(j,result.auto):d.excess
+ const t=(r:string,en:string)=>ru?r:en
+ return <div className={'journey-trip cr-trip'+(d.excess?' cr-alert':'')}>
+ {hexes(j.steps,ru)} · {miles(j.steps*5,ru)} · {d.excess?t('сверх плана ','over by ')+spill:t('останется ','left ')+d.remaining}
+ {d.excess>0&&j.clock&&<small>{j.master?t('Пунктир выходит за дневной переход.','Dashed line exceeds today’s range.'):t('Дневной лимит превышен','Daily limit exceeded')}</small>}</div>
+}
+export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
+ const s=pace(j),d=s.day!,day=j.day!
+ const t=(r:string,en:string)=>ru?r:en
+ const h=s.walking[0]
+ const source=day.base!==null||!h?'':s.mounted?t('мест хватает','all seated'):s.slow<h.walk?t('транспорт','transport'):h.name+(h.over?t(' · раны',' · wounds'):'')
+ const terrain=Array.from(new Set(j.segments.map(x=>x.terrain).filter(Boolean))).map(id=>terrainNames[id as keyof typeof terrainNames]?.[ru?'ru':'en']||({lake:t('Озеро','Lake'),sea:t('Море','Sea')}[id]||id))
+ const weather=VTT_WEATHER[j.weather as keyof typeof VTT_WEATHER]
+ const effects=[
+  t('темп ','pace ')+d.mode,
+  t('Скорость (Speed) ','Speed ')+d.base+' → '+signed(d.change),
+  j.routeDelta!==undefined&&t('маршрут ','route ')+signed(j.routeDelta),
+  j.master&&d.road&&t('дорога +1','road +1'),
+  j.master&&d.bridge&&t('мост без штрафа','bridge, no penalty'),
+  j.master&&d.crossed&&t('переправа −1','crossing −1'),
+  j.master&&day.current===1&&t('по течению +1','downstream +1'),
+  j.master&&day.current===-1&&!d.crossed&&t('против течения −1','upstream −1'),
+  !!d.weather&&weather?.[ru?'ru':'en']+' '+signed(d.weather),
+  !!day.guide&&t('проводник ','guide ')+signed(day.guide),
+  !!day.terrain&&t('местность ','terrain ')+signed(day.terrain)
+ ].filter(Boolean).join(' · ')
+ return <section className="cr-panel">
+ <button className="cr-heading" disabled={!j.master} onClick={edit} aria-label={t('Настроить переход','Travel settings')}>
+ <span className="cr-base">{day.base===null?<TravelSign j={j}/>:<span>✎ </span>}<b>{movementLabel(j,ru)}</b>{source&&' · '+source}{j.master?' ›':''}</span>
+ <Ridge/></button>
+ {!j.master&&<div>{label(day.mode,ru)} · {hexes(d.total,ru)}</div>}
+ {day.manualRange!==null&&j.master&&<small>{hexes(d.total,ru)} · {t('Выбор темпа вернёт авторасчёт','Choose a pace to resume automatic range')}</small>}
+ {j.master&&<div className="cr-modes">{modes.map(n=>{
+ const option=travelDay(j,s.auto,n)
+ return <button key={n} aria-pressed={day.mode===n} title={t('Порог встреч в пути и на отдыхе','Encounter number for travel and rest')} disabled={busy} onClick={()=>act({op:'day',mode:n,manualRange:null})}>
+ {label(n,ru)}<small>{hexes(day.manualRange===null?option.total:option.normal,ru)}</small></button>
+ })}</div>}
+ <details className="cr-info"><summary>
+ <Trail j={j} ru={ru}/>
+ <span>{d.excess?t('Сверх плана +','Over by ')+(j.master?j.steps-reachablePrefix(j,s.auto):d.excess):j.steps?t('Останется ','Left ')+hexes(d.remaining,ru):t('Осталось ','Left ')+hexes(d.left,ru)} · {day.manualRange!==null?t('Вручную','Manual'):'EN '+d.en}</span>
+ </summary>
+ <div>{hexes(d.total,ru)} · {miles(d.miles,ru)} · {t('Пройдено ','Travelled ')}{day.spent}</div>
+ {j.steps>0&&<DayTrip j={j} ru={ru}/>}
+ {day.manualRange!==null&&<p>{t('Дистанция задана мастером. По правилам ','GM override. Calculated ')}{hexes(d.normal,ru)}</p>}
+ {d.ready&&<small className="cr-sum">{effects}</small>}
+ {terrain.length>0&&<small>{terrain.join(' → ')}</small>}
+ {s.walking.filter(h=>h.over>0).map(h=><small key={h.id}>{h.name} · {t('пешком','walking')} {h.pace} − {h.over} = {h.walk}{s.mounted&&t(' · сейчас едет',' · riding now')}</small>)}
+ <small>{t('EN — порог встреч в пути и на отдыхе. Медленный темп даёт преимущество на проверки ролей, быстрый — помеху.','EN is the encounter number for travel and rest. Slow gives an edge on travel role tests, fast gives a bane.')}</small>
+ <small>{t('Дорога даёт +1 за весь день по дороге. Мост снимает штраф за переправу. Поправку местности задаёт мастер.','Road +1 requires a whole day on roads. Bridges remove crossing penalties. The GM sets terrain modifiers.')}</small>
+ <small>{t('Золотые гексы — план, зелёные — пройденный путь. Цвет транспорта показывает владельца. Места общие.','Gold marks planned steps, green marks completed steps. Mount colors show ownership. Seats are shared.')}</small>
+ </details>
+
+ </section>
+}
+
+export function DayEditor({j,ru,busy,act}:Panel){
+ const [draft,set]=useState(j.day!)
+ const [clock,setClock]=useState(j.clock)
+ const t=(r:string,en:string)=>ru?r:en
+ const s=pace({...j,day:draft}),d=s.day!
+ const update=(patch:Partial<Day>)=>set({...draft,...patch})
+ function adjust(key:'base'|'manualRange'|'guide'|'terrain',name:string,min:number,max:number,calc:number){
+  const n=draft[key]??calc
+  return <div className="cr-dial">
+   <span>{name}{(key==='base'||key==='manualRange')&&<small>{draft[key]===null?t('Авто','Auto'):t('Вручную','Manual')}</small>}</span>
+   <button aria-label={name+' −'} disabled={n<=min} onClick={()=>update({[key]:n-1})}>−</button>
+   <b>{min<0?signed(n):n}</b>
+   <button aria-label={name+' +'} disabled={n>=max} onClick={()=>update({[key]:n+1})}>+</button>
+   <button title={t('Вернуть расчёт','Reset')} aria-label={name+t(' · сброс',' · reset')} disabled={draft[key]===null||(min<0&&!n)} onClick={()=>update({[key]:min<0?0:null})}>↺</button>
+  </div>
+ }
+ return <section className="cr-editor">
+ <div className="cr-line"><b>{t('Скорость ','Speed ')}{d.base} → {hexes(d.total,ru)}</b><span>{miles(d.miles,ru)}</span></div>
+ {adjust('base',t('Базовая скорость','Base speed'),0,100,s.auto)}
+ <small>{t('По составу ','From party ')}{s.auto} · {t('поправка за скорость ','speed adjustment ')}{signed(d.change)}</small>
+ {adjust('guide',t('Проводник','Guide'),-1,2,0)}
+ {adjust('terrain',t('Местность','Terrain'),-10,10,0)}
+ <small>{t('Поправки на день в гексах. Дорога даёт +1, пока весь путь за день проходит по ней.','Daily adjustments in hexes. Road +1 only for a full day on roads.')}</small>
+ <h4>{t('Река и течение','River travel')}</h4>
+ <div className="cr-modes">{([-1,0,1] as const).map(n=><button key={n} aria-pressed={draft.current===n} onClick={()=>update({current:n})}>{(ru?['Против','По суше','По течению']:['Upstream','Land','Downstream'])[n+1]}</button>)}</div>
+ <label><input type="checkbox" checked={draft.boat} onChange={()=>update({boat:!draft.boat})}/>{t('Переправляемся на судне','Cross by boat')}</label>
+ {adjust('manualRange',t('Гексов на день','Hexes today'),0,100,d.normal)}
+ <small>{t('Вручную заменяет итог. ↺ возвращает расчёт.','Manual replaces the total. ↺ restores calculation.')}</small>
+ <label><input type="checkbox" checked={clock} onChange={()=>setClock(!clock)}/>{t('Дневной лимит и календарь','Daily limit and calendar')}</label>
+ <button className="jr-submit" disabled={busy} onClick={()=>act({op:'day',...draft,...(clock!==j.clock&&{clock})})}>{t('Применить','Apply')}</button>
+ </section>
+}
