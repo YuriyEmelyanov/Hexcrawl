@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:09:30Z",
+  "updated_at": "2026-12-15T02:11:23Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -19562,7 +19562,7 @@
         "C01.5 · Сопоставить новую, базовую и ранее открытую запись с клиентом игрока. При расхождении обозначить аудиторию у каждой. Мастер за 60 с называет все три без изменения доступа."
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить протокол, критерии остановки и спецификацию только подтверждённых изменений. Дать новичку только адрес и цель. За 120 с получить файл и независимо открыть нужный регион. При провале выделить первую точку роста и прямую команду выгрузки.",
+      "next_step": "После разрешения приглашений провести C01 по протоколу. Передать воспроизводимый дефект видимости свойств в HX-BL-166 при анализе его объёма.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -19572,7 +19572,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T09:09:58Z",
+      "updated_at": "2026-12-15T02:11:23Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -19609,7 +19609,32 @@
             "provisional": 1
           }
         }
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T020953Z-business_analyst-HX-BL-221-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T020953Z-business_analyst-HX-BL-221.json",
+      "execution_gate": {
+        "status": "waiting_field",
+        "ref": "agent-work/handoffs/20261215T020953Z-business_analyst-HX-BL-221-business_analyst.json",
+        "condition": "Согласован набор реальных новых участников. Маршрут первой карточки и границы HX-BL-166 зафиксированы."
+      },
+      "product_cycle": {
+        "category": "interface",
+        "version": 1,
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-221-first-session-field-protocol-F1.0.md",
+          "agent-work/evidence/HX-BL-221/20261215T020953Z-business_analyst-HX-BL-221/baseline.json",
+          "agent-work/evidence/HX-BL-221/20261215T020953Z-business_analyst-HX-BL-221/README.md",
+          "agent-work/evidence/HX-BL-221/20261215T020953Z-business_analyst-HX-BL-221/c01-preflight.mjs",
+          "agent-work/evidence/HX-BL-221/20261215T020953Z-business_analyst-HX-BL-221/c01-actual.json",
+          "agent-work/evidence/HX-BL-221/20261215T020953Z-business_analyst-HX-BL-221/c01-desktop-first.jpg",
+          "agent-work/evidence/HX-BL-221/20261215T020953Z-business_analyst-HX-BL-221/c01-phone-first.jpg",
+          "agent-work/results/20261215T020953Z-business_analyst-HX-BL-221.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-221-first-session-field-protocol-F1.0.md"
     },
     {
       "task_id": "HX-BL-222",
