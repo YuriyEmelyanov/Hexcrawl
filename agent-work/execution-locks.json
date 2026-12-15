@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4520,
+  "revision": 4521,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-094",
-      "role": "reviewer",
-      "stage": "technical_review",
-      "run_id": "20261215T115031Z-reviewer-HX-BL-094",
-      "claim_ref": "agent-work/claims/20261215T115031Z-reviewer-HX-BL-094.json",
-      "branch": "feature/hx-bl-094-game-history",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "head_sha": "1539ca2d0373446deecaa19bf21653d0185e2b4a",
-      "tree_sha": "fca6222f3cbfa9a6a1e8d3fc88e3eb1743bcf9b4",
-      "launch_started_at": "2026-12-15T10:59:14.903688Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "6add03db-0b54-8330-95ad-3b57ebd62c83",
-      "acquired_at": "2026-12-15T11:50:31Z",
-      "heartbeat_at": "2026-12-15T11:50:31Z",
-      "generation": 4520,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "start_remaining_ms": 4122950.659423828,
-      "input_ref": "agent-work/handoffs/20261215T111902Z-programmer-HX-BL-094-reviewer.json"
     }
   ],
   "history": [
@@ -15780,6 +15757,60 @@
         "ci": "in_progress"
       },
       "feature_complete": false
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-094",
+      "role": "reviewer",
+      "stage": "technical_review",
+      "run_id": "20261215T115031Z-reviewer-HX-BL-094",
+      "claim_ref": "agent-work/claims/20261215T115031Z-reviewer-HX-BL-094.json",
+      "branch": "feature/hx-bl-094-game-history",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "head_sha": "1539ca2d0373446deecaa19bf21653d0185e2b4a",
+      "tree_sha": "fca6222f3cbfa9a6a1e8d3fc88e3eb1743bcf9b4",
+      "launch_started_at": "2026-12-15T10:59:14.903688Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "6add03db-0b54-8330-95ad-3b57ebd62c83",
+      "acquired_at": "2026-12-15T11:50:31Z",
+      "heartbeat_at": "2026-12-15T11:50:31Z",
+      "generation": 4520,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "start_remaining_ms": 4122950.659423828,
+      "input_ref": "agent-work/handoffs/20261215T111902Z-programmer-HX-BL-094-reviewer.json",
+      "pr": 559,
+      "check_id": 49528401164,
+      "next_role": "programmer",
+      "next_step": "Разделить локальную ленту и архив по подтверждённому игроку, сохранить перезагрузку и черновик у того же игрока. Совместные закрытые броски выдавать подтверждённому автору и мастеру, сохранив защищённое восстановление. Повторить смену персональной ссылки A→B→A, отзыв доступа, маршрут и справочник.",
+      "release_authorized": false,
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/recover-audience.log",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/history-browser.log",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/retention.log",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/restored-verified-guest.png",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/revoked-personal-link.png",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/reference-public-320.jpg",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/identity-switch-repeat.log",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/local-private-after-switch.png",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/gm-roll-after-switch.png",
+        "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/review.md"
+      ],
+      "completed_at": "2026-12-15T11:58:21Z",
+      "released_at": "2026-12-15T11:58:21Z",
+      "outcome": "Независимо подтверждено восстановление 2d19+31 по новой персональной ссылке и отзыв доступа, хранение 151 события через 31 день. Обнаружен новый блокер: B в том же браузере после подтверждённой смены личности видит локальный и совместный закрытые броски A.",
+      "result_ref": "agent-work/results/20261215T115031Z-reviewer-HX-BL-094.json",
+      "handoff_ref": "agent-work/handoffs/20261215T115031Z-reviewer-HX-BL-094-programmer.json",
+      "condition_to_continue": "Новый технический блокер по F1.0 Q06: два подтверждённых человека в одном браузере и комнате должны иметь раздельные закрытые броски. Полный сценарий восстановления по Q04 на этом SHA прошёл.",
+      "independent_review": {
+        "verdict": "blocked",
+        "agent": "tech559_1539",
+        "check_id": 49528401164,
+        "report_ref": "agent-work/evidence/HX-BL-094/20261215T115031Z-reviewer-HX-BL-094/review.md",
+        "score_delta": 0
+      },
+      "feature_complete": false
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -15801,11 +15832,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T11:50:31Z",
+  "updated_at": "2026-12-15T11:58:21Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261215T115031Z-reviewer-HX-BL-094"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4456,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
