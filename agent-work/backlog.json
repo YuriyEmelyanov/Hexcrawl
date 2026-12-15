@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T06:53:41Z",
+  "updated_at": "2026-12-15T06:59:44Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9966,7 +9966,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T06:44:35Z",
+      "updated_at": "2026-12-15T06:59:44Z",
       "requirements": [
         "Игровые действия автоматически попадают в историю чата. Отдельного журнала сцен, формы записи и ручного подтверждения записи нет. Фильтры меняют только отображение.",
         "Учитывать события приложения, включая подтверждённые перемещения, броски и проверки. Сохранять формулу, грани и итог. Не придумывать сюжетные последствия. Не дублировать уже выведенные события.",
@@ -9981,7 +9981,7 @@
         "Проверить доступ к истории в чате на ПК и телефоне, RU/EN, не нарушив ввод сообщений и показ маршрута."
       ],
       "next_role": "programmer",
-      "next_step": "После Check cf15154 закончить единый порядок выдачи, фильтры по игровым датам, участникам и местам и показ исторических названий с текущими правами. Проверить перенос этих полей и точный новый пакет. При падении CI сначала отработать конкретный сбой.",
+      "next_step": "Довести F1.0 в #559: общий порядок истории, фильтры по игровым датам, участникам и местам и исторические названия с текущими правами. Проверить перенос этих полей, затем открыть независимую техническую приёмку успешной точной сборки.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -10016,9 +10016,9 @@
       "execution_state": "implementation",
       "next_handoff_ref": "agent-work/handoffs/20261215T063326Z-programmer-HX-BL-094-programmer.json",
       "execution_gate": {
-        "status": "waiting_ci",
+        "status": "ready",
         "ref": "agent-work/handoffs/20261215T063326Z-programmer-HX-BL-094-programmer.json",
-        "condition": "Check 49481671700 завершился. При успехе продолжить оставшиеся критерии F1.0; при сбое изучить конкретный лог. Независимую приёмку открывать только на полной реализации."
+        "condition": "Check 49481671700 на cf15154 прошёл. Реализация оставшихся критериев F1.0 согласована."
       },
       "model_2": {
         "gain": 0,
@@ -10099,7 +10099,7 @@
       "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
       "head_sha": "cf15154170aa41261fcf413540ec3a3d10af891a",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49481671700",
-      "check_status": "queued",
+      "check_status": "success",
       "check_head_sha": "267e67b3cf73b3dc07d1081fba3c3b83cb69008c",
       "implementation_complete": false,
       "checkpoint_ref": "agent-work/results/HX-BL-094-267e67b.md",
