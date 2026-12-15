@@ -12,8 +12,24 @@
   "heartbeat_at": "2026-12-15T00:26:59Z",
   "start_remaining_ms": 1996826,
   "generation": 4250,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": null
+  "input_ref": null,
+  "completed_at": "2026-12-15T00:27:54Z",
+  "next_stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Подготовить согласование показа относительного профиля дна и исходных данных для него. Сохранить уже действующие запреты роста вверх и соединение заданных русел. При подтверждении передать дизайнеру.",
+  "summary": "Classic соединил два заданных русла без создания озера и сохранил старые рёбра. Проверка отклоняет новые восходящие стыки регионов. Отдельных отметок дна в исходных данных и просмотре нет.",
+  "condition_to_continue": "Согласован источник отметок дна: относительный профиль сегментов либо явно заданные высоты. До согласования исходные модели регионов и реки не менялись.",
+  "result_ref": "agent-work/results/20261215T002659Z-business_analyst-HX-BL-193.json",
+  "handoff_ref": "agent-work/handoffs/20261215T002659Z-business_analyst-HX-BL-193-business_analyst.json",
+  "spec_ref": "agent-work/specs/HX-BL-193-classic-river-valley-and-join-F1.0.md",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-193/20261215T002659Z-business_analyst-HX-BL-193/baseline.json",
+    "agent-work/specs/HX-BL-193-classic-river-valley-and-join-F1.0.md"
+  ],
+  "implementation_authorized": false,
+  "release_authorized": false,
+  "stage_outcome": "analysis_complete_baseline_partial"
 }
