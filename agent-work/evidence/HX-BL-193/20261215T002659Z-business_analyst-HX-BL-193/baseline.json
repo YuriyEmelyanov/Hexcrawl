@@ -1,0 +1,26 @@
+{
+  "task_id": "HX-BL-193",
+  "head_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "measurements": {
+    "mode": "classic",
+    "joinedContiguousExistingReaches": true,
+    "newLakeCount": 0,
+    "oldEdgesRetained": true,
+    "validatedExport": true,
+    "deleteRestoresInput": true,
+    "validatorTests": [
+      "directed region heights reject new uphill contact",
+      "unchanged legacy exception remains valid",
+      "confluence checks every incoming contact"
+    ],
+    "display": "The region-edit rejection names rivers, regions, and relative terrain levels; dedicated river-bed elevations are absent in inspected source",
+    "checks": [
+      "test/riverEndpoints.test.mjs RIV-015/017 adapted to Classic",
+      "test/manualRivers.test.mjs E7 directed heights",
+      "src/App.tsx regionCommandError"
+    ]
+  },
+  "summary": "Classic соединил два заданных русла без создания озера и сохранил старые рёбра. Проверка отклоняет новые восходящие стыки регионов. Отдельных отметок дна в исходных данных и просмотре нет.",
+  "condition_to_continue": "Согласован источник отметок дна: относительный профиль сегментов либо явно заданные высоты. До согласования исходные модели регионов и реки не менялись.",
+  "score_delta": 0
+}
