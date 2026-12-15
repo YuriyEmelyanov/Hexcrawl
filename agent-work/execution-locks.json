@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4316,
+  "revision": 4317,
   "state": "active",
   "owners": [
     {
@@ -38,25 +38,6 @@
       "execution_running": true,
       "programmer_slot": true,
       "input_ref": "agent-work/handoffs/20261214T220011Z-interviewer-HX-BL-088-programmer.json"
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-218",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261215T012337Z-interviewer-HX-BL-218",
-      "claim_ref": "agent-work/claims/20261215T012337Z-interviewer-HX-BL-218.json",
-      "branch": "agent-operations",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "launch_started_at": "2026-12-15T00:44:45.591179Z",
-      "acquired_at": "2026-12-15T01:23:37Z",
-      "heartbeat_at": "2026-12-15T01:23:37Z",
-      "start_remaining_ms": 1268591,
-      "generation": 4316,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261215T012110Z-product_designer-HX-BL-218-product_designer.json"
     }
   ],
   "history": [
@@ -11616,6 +11597,44 @@
       "release_authorized": false,
       "stage_outcome": "completed",
       "released_at": "2026-12-15T01:23:02Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-218",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261215T012337Z-interviewer-HX-BL-218",
+      "claim_ref": "agent-work/claims/20261215T012337Z-interviewer-HX-BL-218.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T00:44:45.591179Z",
+      "acquired_at": "2026-12-15T01:23:37Z",
+      "heartbeat_at": "2026-12-15T01:23:37Z",
+      "start_remaining_ms": 1268591,
+      "generation": 4316,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261215T012110Z-product_designer-HX-BL-218-product_designer.json",
+      "completed_at": "2026-12-15T01:23:44Z",
+      "next_stage": "alignment",
+      "next_role": "interviewer",
+      "next_step": "После разрешения GUEST-PNG-Q01 сверить F1.1 и передать ограниченную реализацию программисту.",
+      "summary": "Сверены прежнее умолчание, права на гостевой PNG и проверка десяти гексов. Реализация необязательных параметров в F1.1 ждёт разрешения.",
+      "condition_to_continue": "Разрешение владельца на реализацию HX-BL-218 по F1.1 (GUEST-PNG-Q01).",
+      "result_ref": "agent-work/results/20261215T012337Z-interviewer-HX-BL-218.json",
+      "handoff_ref": "agent-work/handoffs/20261215T012337Z-interviewer-HX-BL-218-interviewer.json",
+      "evidence_refs": [
+        "agent-work/interviews/HX-BL-218/20261215T012337Z-interviewer-HX-BL-218/round-001.json",
+        "agent-work/specs/HX-BL-218-guest-png-frame-F1.1.md"
+      ],
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "interview_ref": "agent-work/interviews/HX-BL-218/20261215T012337Z-interviewer-HX-BL-218/round-001.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-218-guest-png-frame-F1.1.md",
+      "stage_outcome": "waiting_owner",
+      "released_at": "2026-12-15T01:23:53Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -11637,14 +11656,13 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-15T01:23:37Z",
+  "updated_at": "2026-12-15T01:23:53Z",
   "programmer_slot": "20261214T222719Z-programmer-HX-BL-088",
   "active_owners": [
     "2026-12-04-203102-islands",
-    "20261214T222719Z-programmer-HX-BL-088",
-    "20261215T012337Z-interviewer-HX-BL-218"
+    "20261214T222719Z-programmer-HX-BL-088"
   ],
-  "generation": 4316,
+  "generation": 4317,
   "last_slot_reconciliation_ref": "agent-work/results/2026-12-03-reconcile-programmer-slot-060210.json",
   "claims": []
 }
