@@ -421,6 +421,38 @@
       "condition_to_continue": "После разрешения REF-UPDATE-Q01 включить проверки истории и версий в штатную передачу. Режим обновления в текущем продукте не подтверждён.",
       "release_authorized": false,
       "released_at": "2026-12-15T04:15:15Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-228",
+      "role": "business_analyst",
+      "stage": "reserve",
+      "reserve_step": "Различимость двух одноимённых получателей пайка в реальном интерфейсе",
+      "run_id": "20261215T041601Z-business_analyst-HX-BL-228-reserve",
+      "claim_ref": "agent-work/claims/20261215T041601Z-business_analyst-HX-BL-228-reserve.json",
+      "branch": "agent-operations",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "launch_started_at": "2026-12-15T04:01:47.829208Z",
+      "start_remaining_ms": 2746829,
+      "acquired_at": "2026-12-15T04:16:01Z",
+      "heartbeat_at": "2026-12-15T04:16:01Z",
+      "generation": 4430,
+      "status": "reserve_complete",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261215T022842Z-business_analyst-HX-BL-228-business_analyst.json",
+      "completed_at": "2026-12-15T04:17:06Z",
+      "result_ref": "agent-work/results/20261215T041601Z-business_analyst-HX-BL-228-reserve.json",
+      "draft_ref": "agent-work/specs/HX-BL-228-reserve-draft.md",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-228/20261215T041601Z-business_analyst-HX-BL-228-reserve/baseline.json",
+        "agent-work/specs/HX-BL-228-reserve-draft.md"
+      ],
+      "handoff_ref": null,
+      "summary": "В широком и узком окне мастер видит двух получателей с одинаковой подписью Mira. Адресная выдача дала пайок нужному гостю, различение двух вариантов из списка не подтверждено.",
+      "condition_to_continue": "Добавить сценарий тёзок в полевую приёмку и проверить отличимые допустимые подписи в штатной работе по HX-BL-222.",
+      "release_authorized": false,
+      "released_at": "2026-12-15T04:17:06Z"
     }
   ],
   "ci_routing": {
