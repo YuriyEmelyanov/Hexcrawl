@@ -16425,7 +16425,8 @@ export function App() {
           clearVttSelection();
         }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button>
         {!vttAsPlayer && vttView?.expedition && <button type="button" className="secondary" data-party-open onClick={()=>openParty()}>{language==='ru'?'Отряд':'Party'} · {vttView.expedition.heroes.filter(h=>!h.away).length}</button>}</div>
-      {!vttAsPlayer && vttView?.expedition && vttView.proposal!=null && <Trip j={vttView.expedition} ru={language==='ru'}/>}
+      {!vttAsPlayer && vttView?.expedition && vttView.proposal!=null && <Trip j={vttView.expedition} ru={language==='ru'}
+        setManualRange={()=>openParty('range')}/>}
       {cutoff<vttRoute.length && plan && <div className="controls" data-today-options>
         {cutoff>0&&<button className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('propose-route',{route:vttRoute.slice(0,cutoff)})}>
           {language==='ru'?'Оставить ':'Keep first '}{hexes(cutoff,language==='ru')}</button>}

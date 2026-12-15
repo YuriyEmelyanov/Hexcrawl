@@ -35,9 +35,14 @@ export function DayWidget({j,ru}:Props){
  {j.day!.spent?<>{ru?'Ост. ':'Left '}{d.left}/{d.total}<span className="jr-access">{daily}</span></>:daily}
  </span>
 }
-export function DayTrip({j,ru}:Props){
+export function DayTrip({j,ru,setManualRange}:Props&{setManualRange?:()=>void}){
  const result=pace(j),d=result.day!
- if(result.unknownPace&&!d.ready)return <div className="journey-trip cr-trip">{ru?'Уточнить скорость пеших героев':'Set speed for heroes on foot'}</div>
+ if(result.unknownPace&&!d.ready)return <div className="journey-trip cr-trip cr-trip-unknown">
+  <span>{ru?'Уточнить скорость пеших героев':'Set speed for heroes on foot'}</span>
+  {j.master&&setManualRange&&<button type="button" className="secondary" onClick={setManualRange}>
+   {ru?'Задать переход вручную':'Set range manually'}
+  </button>}
+ </div>
  const spill=j.master&&d.excess?j.steps-reachablePrefix(j,result.calculated):d.excess
  const t=(r:string,en:string)=>ru?r:en
  return <div className={'journey-trip cr-trip'+(d.excess?' cr-alert':'')}>
@@ -94,35 +99,46 @@ export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
  </section>
 }
 
-export function DayEditor({j,ru,busy,act}:Panel){
+export function DayEditor({j,ru,busy,act,rangeFirst=false}:Panel&{rangeFirst?:boolean}){
  const [draft,set]=useState(j.day!)
  const [clock,setClock]=useState(j.clock)
  const t=(r:string,en:string)=>ru?r:en
  const s=pace({...j,day:draft}),d=s.day!
  const update=(patch:Partial<Day>)=>set({...draft,...patch})
- function adjust(key:'base'|'manualRange'|'guide'|'terrain',name:string,min:number,max:number,calc:number){
-  const n=draft[key]??calc
+ function adjust(key:'base'|'manualRange'|'guide'|'terrain',name:string,min:number,max:number,calc:number|null){
+  const value=draft[key]??calc
+  const n=value??0
   return <div className="cr-dial">
    <span>{name}{(key==='base'||key==='manualRange')&&<small>{draft[key]===null?t('Авто','Auto'):t('Вручную','Manual')}</small>}</span>
    <button aria-label={name+' −'} disabled={n<=min} onClick={()=>update({[key]:n-1})}>−</button>
-   <b>{min<0?signed(n):n}</b>
+   <b>{value===null?'—':min<0?signed(n):n}</b>
    <button aria-label={name+' +'} disabled={n>=max} onClick={()=>update({[key]:n+1})}>+</button>
    <button title={t('Вернуть расчёт','Reset')} aria-label={name+t(' · сброс',' · reset')} disabled={draft[key]===null||(min<0&&!n)} onClick={()=>update({[key]:min<0?0:null})}>↺</button>
   </div>
  }
+ const speedKnown=draft.base!==null||s.calculated!==null
+ const manualRange=adjust('manualRange',t('Гексов на день','Hexes today'),0,100,speedKnown?d.normal:null)
+ const apply=<button className="jr-submit" disabled={busy||(rangeFirst&&!d.ready)}
+  onClick={()=>act({op:'day',...draft,...(clock!==j.clock&&{clock})})}>{t('Применить','Apply')}</button>
  return <section className="cr-editor">
- <div className="cr-line"><b>{t('Скорость ','Speed ')}{d.base} → {hexes(d.total,ru)}</b><span>{miles(d.miles,ru)}</span></div>
- {adjust('base',t('Базовая скорость','Base speed'),0,100,s.auto)}
- <small>{t('По составу ','From party ')}{s.calculated??'—'} · {t('поправка за скорость ','speed adjustment ')}{signed(d.change)}</small>
+ <div className="cr-line">
+  <b>{speedKnown?t('Скорость ','Speed ')+d.base:t('Скорость неизвестна','Walking speed unknown')}
+   {d.ready&&' → '+hexes(d.total,ru)}</b>
+  {d.ready&&<span>{miles(d.miles,ru)}</span>}
+ </div>
+ {rangeFirst?<>{manualRange}{apply}</>:<>
+ {adjust('base',t('Базовая скорость','Base speed'),0,100,s.calculated)}
+ <small>{t('По составу ','From party ')}{s.calculated??'—'}{speedKnown&&' · '+t('поправка за скорость ','speed adjustment ')+signed(d.change)}</small>
  {adjust('guide',t('Проводник','Guide'),-1,2,0)}
  {adjust('terrain',t('Местность','Terrain'),-10,10,0)}
  <small>{t('Поправки на день в гексах. Дорога даёт +1, пока весь путь за день проходит по ней.','Daily adjustments in hexes. Road +1 only for a full day on roads.')}</small>
  <h4>{t('Река и течение','River travel')}</h4>
  <div className="cr-modes">{([-1,0,1] as const).map(n=><button key={n} aria-pressed={draft.current===n} onClick={()=>update({current:n})}>{(ru?['Против','По суше','По течению']:['Upstream','Land','Downstream'])[n+1]}</button>)}</div>
  <label><input type="checkbox" checked={draft.boat} onChange={()=>update({boat:!draft.boat})}/>{t('Переправляемся на судне','Cross by boat')}</label>
- {adjust('manualRange',t('Гексов на день','Hexes today'),0,100,d.normal)}
+ {manualRange}
  <small>{t('Вручную заменяет итог. ↺ возвращает расчёт.','Manual replaces the total. ↺ restores calculation.')}</small>
  <label><input type="checkbox" checked={clock} onChange={()=>setClock(!clock)}/>{t('Дневной лимит и календарь','Daily limit and calendar')}</label>
- <button className="jr-submit" disabled={busy} onClick={()=>act({op:'day',...draft,...(clock!==j.clock&&{clock})})}>{t('Применить','Apply')}</button>
+ {apply}
+ </>}
  </section>
 }
