@@ -3,6 +3,7 @@ import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDi
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
 import {createVttDiceTray} from './vttDiceTray.ts';
 import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttChatEvent.ts';
+import {compactVttCalendarDisplay, type VttCalendarDisplay} from './vttCalendar.ts';
 
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
@@ -341,6 +342,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   historyButton.type = 'button';
   historyButton.dataset.gameHistory = '';
   historyButton.hidden = true;
+  const historyHeader = document.createElement('div');
+  historyHeader.className = 'vtt-history-header';
+  historyHeader.hidden = true;
+  const historyDate = document.createElement('span');
+  historyDate.hidden = true;
   const earlier = document.createElement('button');
   earlier.type = 'button';
   earlier.dataset.earlier = '';
@@ -384,7 +390,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const historyStatus = document.createElement('div');
   historyStatus.className = 'vtt-history-status';
   historyStatus.setAttribute('role','status');
-  log.before(historyButton,historyKind,filters,earlier,historyStatus);
+  historyHeader.append(historyDate,historyButton,historyKind);
+  log.before(historyHeader,filters,earlier,historyStatus);
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
@@ -394,12 +401,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const available = sidebar.getBoundingClientRect().bottom
       - (log.getBoundingClientRect().top + sidebar.scrollTop)
       - (message.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom);
-    const height = Math.max(42,Math.floor(available - 12));
-    log.style.maxHeight = 'min(28vh, 12rem, ' + height + 'px)';
+    const height = Math.max(36,Math.floor(available - 10));
+    log.style.maxHeight = 'min(28dvh, 12rem, ' + height + 'px)';
     if (!reading && atBottom) log.scrollTop = log.scrollHeight;
   });
   if (sidebar) {
-    for (const element of [sidebar, panel, message, status, historyButton, filters, historyStatus]) fit.observe(element);
+    for (const element of [sidebar, panel, message, status, historyHeader, filters, historyStatus]) fit.observe(element);
   }
   const historyLabel = label('История','History');
   historyButton.textContent = historyLabel;
@@ -408,7 +415,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     statusUpdate();
   }
   function updateHistoryControls() {
-    historyButton.hidden = !hasPrivateRolls && historyVersion === undefined;
+    historyHeader.hidden = historyButton.hidden = !hasPrivateRolls && historyVersion === undefined;
     for (const option of historyKind.options) if (option !== privateOption) option.disabled = historyVersion === undefined;
     privateOption.hidden = privateOption.disabled = !hasPrivateRolls;
     historyKind.hidden = !reading || historyVersion === undefined;
@@ -439,7 +446,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         }
       } else historyStatus.textContent = label('История пуста','No history yet');
     } else log.prepend(...rows);
-    log.scrollTop = log.scrollHeight - previousHeight;
+    log.scrollTop = !previousHeight && rows.length <= 2 ? 0 : log.scrollHeight - previousHeight;
     if (!more && document.activeElement === earlier) historyButton.focus();
     earlier.hidden = !more;
   }
@@ -649,9 +656,15 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }
       if (!response.ok) throw Error();
       const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile;
-        proposalAuthor?:ChatProfile; guestChatClock?:number; movementHistoryRevision?:number};
+        proposalAuthor?:ChatProfile; guestChatClock?:number; movementHistoryRevision?:number;
+        calendarDisplay?:VttCalendarDisplay};
       if (!active) return;
       connected = true;
+      const currentDate = compactVttCalendarDisplay(next.calendarDisplay, language)?.date ?? '';
+      if (historyDate.textContent !== currentDate) {
+        historyDate.textContent = currentDate;
+        historyDate.hidden = !currentDate;
+      }
       if (Number.isSafeInteger(next.movementHistoryRevision) && next.movementHistoryRevision !== historyVersion) {
         historyVersion = next.movementHistoryRevision;
         updateHistoryControls();

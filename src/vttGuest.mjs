@@ -132,6 +132,12 @@ function createPlayerTabs() {
     tab.setAttribute('aria-label', VTT_TAB_LABELS[language][key]);
     tab.title = VTT_TAB_LABELS[language][key];
     tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
+    if (key === 'chat') {
+      const label = document.createElement('span');
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = VTT_TAB_LABELS[language].chat;
+      tab.append(label);
+    }
     tab.setAttribute('role', 'tab');
     panel.id = 'vtt-panel-' + key;
     panel.className = 'vtt-tab-panel';

@@ -17,6 +17,7 @@ import {applyReferenceAction, emptyReferenceLibrary, isReferenceAction, markRefe
 import {createLocalVttRoomStore} from './room-store.mjs';
 import {guestChatEventId, isGuestChatReplayAge} from '../../src/vttChatEvent.ts';
 import {parseInlineChatDice} from '../../src/vttDice.ts';
+import {projectVttCalendar} from '../../src/vttCalendar.ts';
 
 const playerPathPattern = /^\/play\/[\w-]{22}$/;
 const maxWriteAttempts = 3;
@@ -292,6 +293,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       }
       if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
       return answer(200, {...result, profile, proposalAuthor, movementHistoryRevision:room.state.revision,
+        calendarDisplay:projectVttCalendar(room.calendar),
         ...(role === 'player' && {guestChatClock:chat.now()})});
     }
 
