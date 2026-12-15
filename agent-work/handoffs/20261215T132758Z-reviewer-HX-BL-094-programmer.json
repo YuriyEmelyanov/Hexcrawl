@@ -1,0 +1,29 @@
+{
+  "task_id": "HX-BL-094",
+  "branch": "feature/hx-bl-094-game-history",
+  "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+  "head_sha": "e9d6c986b14515b377ba01f631240432a4124344",
+  "tree_sha": "0cd3752b12cecd5b6c75e2a623b7b53b15bf47d5",
+  "pr": 559,
+  "check_id": 49546843659,
+  "next_role": "programmer",
+  "next_step": "Синхронизировать очищение поля с сохранённым поисковым запросом, вернуть общие события без второго действия, не позволять устаревшему ответу вернуть старый фильтр. Повторить на RU/EN и телефоне с клавиатурой.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-094/20261215T132758Z-reviewer-HX-BL-094/review.md",
+    "agent-work/evidence/HX-BL-094/20261215T132758Z-reviewer-HX-BL-094/review.log",
+    "agent-work/evidence/HX-BL-094/20261215T132758Z-reviewer-HX-BL-094/escape-stale-empty.png"
+  ],
+  "stage": "implementation",
+  "from_role": "reviewer",
+  "to_role": "programmer",
+  "result_ref": "agent-work/results/20261215T132758Z-reviewer-HX-BL-094.json",
+  "input_ref": "agent-work/handoffs/20261215T125916Z-programmer-HX-BL-094-reviewer.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
+  "implementation_authorized": true,
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261215T132758Z-reviewer-HX-BL-094-programmer.json",
+    "condition": "Очистка должна сбрасывать применённый фильтр при Escape, удалении текста и действующей кнопке. После исправления успешный Check и обе независимые приёмки точной версии."
+  }
+}
