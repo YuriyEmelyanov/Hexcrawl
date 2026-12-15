@@ -15,9 +15,38 @@
   "acquired_at": "2026-12-15T11:05:59Z",
   "heartbeat_at": "2026-12-15T11:05:59Z",
   "generation": 4502,
-  "status": "active",
-  "execution_running": true,
+  "status": "completed",
+  "execution_running": false,
   "programmer_slot": false,
   "start_remaining_ms": 6795903,
-  "input_ref": "agent-work/handoffs/20261215T100431Z-programmer-HX-BL-088-reviewer.json"
+  "input_ref": "agent-work/handoffs/20261215T100431Z-programmer-HX-BL-088-reviewer.json",
+  "pr": 555,
+  "check_run_id": 49515137497,
+  "check_status": "success",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49515137497",
+  "next_role": "programmer",
+  "next_step": "Сохранить DOM счётчиков носимого снаряжения по ID при входящей правке. Проверить 4→3 у мастера с клавиатуры и соседние поля, затем повторно запустить Check существующего #555.",
+  "release_authorized": false,
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261215T110559Z-reviewer-HX-BL-088/technical-review.md",
+    "agent-work/evidence/HX-BL-088/20261215T110559Z-reviewer-HX-BL-088/gm-sheet-after-remote-save.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T110559Z-reviewer-HX-BL-088/long-item-320.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T110559Z-reviewer-HX-BL-088/keyboard-create-320.jpg",
+    "agent-work/evidence/HX-BL-088/20261215T110559Z-reviewer-HX-BL-088/gm-wearable-after-guest-save.jpg"
+  ],
+  "completed_at": "2026-12-15T11:09:11Z",
+  "released_at": "2026-12-15T11:09:11Z",
+  "outcome": "independent_technical_blocked_wearable_focus",
+  "result_ref": "agent-work/results/20261215T110559Z-reviewer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261215T110559Z-reviewer-HX-BL-088-programmer.json",
+  "condition_to_continue": "Стабильный фокус счётчика для той же строки на новом Check, затем две независимые приёмки текущей сборки.",
+  "tests": {
+    "browser": "visible slot update and 320 px pass, wearable focus defect reproduced",
+    "node": "3 direct service cases pass"
+  },
+  "independent_review": {
+    "status": "blocked",
+    "reviewer": "tech555_8c6",
+    "head_sha": "8c6bd51973bdf1a70114b9463f1018e8929cfaa3"
+  }
 }
