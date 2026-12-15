@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:16:26Z",
+  "updated_at": "2026-12-15T02:18:18Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -19799,7 +19799,7 @@
         "C03.4 · На 5 с показать рядом две записи со сменой сторон. Попросить указать открытую. При ошибках вынести одинаково расположенную метку к названию."
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить протокол, критерии остановки и спецификацию только подтверждённых изменений. Показать на 5 с кадры с POI и без него. Получить правильное первое указание. При промахах усилить контур на светлом фоне и отделить от выделения клетки.",
+      "next_step": "Подготовить крупные парные кадры слияния и входа, две карточки аудитории с инверсией. При согласовании приглашений провести первый ответ за пять секунд.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -19809,7 +19809,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T09:09:58Z",
+      "updated_at": "2026-12-15T02:18:18Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -19840,7 +19840,36 @@
             "provisional": 2
           }
         }
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T021645Z-business_analyst-HX-BL-223-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T021645Z-business_analyst-HX-BL-223.json",
+      "execution_gate": {
+        "status": "waiting_field",
+        "ref": "agent-work/handoffs/20261215T021645Z-business_analyst-HX-BL-223-business_analyst.json",
+        "condition": "Сопоставимые кадры для C03.2–4 собраны, владелец разрешил приглашения для C03."
+      },
+      "product_cycle": {
+        "category": "interface",
+        "version": 1,
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-223-five-second-map-readability-F1.0.md",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/baseline.json",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/README.md",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/c03-actual.json",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/c03-preflight.mjs",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/c03-desktop-poi.jpg",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/c03-desktop-no-poi.jpg",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/c03-phone-poi.jpg",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/c03-phone-no-poi.jpg",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/c03-desktop-rivers.jpg",
+          "agent-work/evidence/HX-BL-223/20261215T021645Z-business_analyst-HX-BL-223/c03-phone-rivers.jpg",
+          "agent-work/results/20261215T021645Z-business_analyst-HX-BL-223.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-223-five-second-map-readability-F1.0.md"
     },
     {
       "task_id": "HX-BL-224",
