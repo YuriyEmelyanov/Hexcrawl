@@ -33,15 +33,23 @@ async function checkCrowHero(master,guest,other,mode) {
     assert.equal(await guest.locator('#player-heroes summary').count(),1);
     return;
   }
-  await generateHero(master).click();
+  const masterInput = master.locator('[data-vtt-section="heroes"] form input').first();
+  await generateHero(master).press('Enter');
   await crowSource(master).waitFor();
-  const masterName = await master.locator('[data-vtt-section="heroes"] form input').first().inputValue();
+  await master.waitForFunction(() => document.activeElement === document.querySelector('[data-vtt-section="heroes"] form input'));
+  const masterName = await masterInput.inputValue();
   assert.ok(masterName, 'one action generates and opens the GM hero');
   assert.equal(await guest.locator('#assigned-heroes').getByRole('button',{name:masterName,exact:true}).count(),0);
   const dropped = loopback.dropNextResponse(({view,body}) =>
     view === 'heroes' && Boolean(body) && JSON.parse(body).generateCrow === true);
-  await generateHero(guest).click();
+  await guest.setViewportSize({width:320,height:844});
+  await generateHero(guest).press('Enter');
   await crowSource(guest).waitFor();
+  await guest.waitForFunction(() => document.activeElement?.id === 'assigned-hero-name');
+  if (process.env.CROWS_HERO_EVIDENCE) {
+    await mkdir(process.env.CROWS_HERO_EVIDENCE,{recursive:true});
+    await guest.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'keyboard-create-320.jpg'),quality:80});
+  }
   const guestName = await guest.locator('#assigned-hero-name').inputValue();
   assert.ok(guestName && guestName !== masterName);
   assert.equal(dropped.status,200,'the host saved the hero before losing the response');
@@ -69,8 +77,12 @@ async function checkCrowHero(master,guest,other,mode) {
   await guest.getByLabel('Слот 1',{exact:true}).selectOption({label:'Голод'});
   await guest.locator('#assigned-hero-name').fill(backupName);
   await guest.locator('#save-assigned-hero').click();
-  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
+  const savedHeroButton = guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true});
+  await savedHeroButton.press('Enter');
   await crowSource(guest).waitFor();
+  await guest.waitForFunction(() => document.activeElement?.id === 'assigned-hero-name');
+  await savedHeroButton.tap();
+  assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name');
   await guest.getByText(/^Лист Crows/).click();
   assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'0');
   assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
@@ -354,7 +366,7 @@ async function renamePlace(master, entry, name) {
 try {
   for (const mode of ['classic','crows']) {
     const masterContext = await browser.newContext({viewport:{width:980,height:850}, acceptDownloads:true});
-    const guestContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true});
+    const guestContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true, hasTouch:true});
     const otherContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true});
     await Promise.all([loopback.attach(masterContext,{fragmentPackets:mode === 'crows'}),
       loopback.attach(guestContext),loopback.attach(otherContext)]);

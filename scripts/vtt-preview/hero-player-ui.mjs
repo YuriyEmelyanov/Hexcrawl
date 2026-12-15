@@ -1,5 +1,5 @@
 import {createInventoryPanel} from './inventory-ui.mjs';
-import {createCrowSheet} from './crow-sheet.mjs';
+import {createCrowSheet, focusCrowName} from './crow-sheet.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
@@ -219,7 +219,7 @@ export function setupHeroAccess(path, headers, fragment, {
       button.textContent = card.name;
       button.disabled = busy;
       button.setAttribute('aria-pressed', String(currentCard?.id === card.id));
-      button.addEventListener('click', () => {
+      button.addEventListener('click', event => {
         if (card.id !== currentCard?.id) parkDraft();
         const parked = card.id !== currentCard?.id && parkedDrafts.get(card.id);
         parkedDrafts.delete(card.id);
@@ -231,6 +231,7 @@ export function setupHeroAccess(path, headers, fragment, {
         description.value = currentCard.description;
         notify('');
         renderCards();
+        if (crows && event.detail === 0) focusCrowName(name,button);
       });
       return button;
     }));
@@ -494,7 +495,7 @@ export function setupHeroAccess(path, headers, fragment, {
     name.focus();
   });
 
-  generateButton.addEventListener('click', () => {
+  generateButton.addEventListener('click', event => {
     if (!crows || !selfRegistration || !authorized || busy || newCardId) return;
     parkDraft();
     const id = pendingCrowId ?? crypto.randomUUID();
@@ -502,6 +503,7 @@ export function setupHeroAccess(path, headers, fragment, {
     notify('');
     const unconfirmed = ru ? 'Сохранение героя не подтверждено. Повторите попытку.'
       : 'Hero creation is unconfirmed. Try again.';
+    const keyboard = event.detail === 0;
     void submitAction({kind:'create-player-hero', id, generateCrow:true, ru}, data => {
       const generated = data.cards.find(entry => entry.id === id);
       if (generated) {
@@ -513,7 +515,9 @@ export function setupHeroAccess(path, headers, fragment, {
         notify('');
       } else notify(unconfirmed);
       applyProjection(data);
-    }, unconfirmed, unconfirmed);
+    }, unconfirmed, unconfirmed).then(saved => {
+      if (saved && keyboard && currentCard?.id === id) focusCrowName(name,generateButton);
+    });
   });
 
   cancelButton.addEventListener('click', () => {

@@ -3,6 +3,8 @@ import type {Crow} from '../../src/crowsHero';
 
 export type CrowVillage = {id:string; name:string; q:number; r:number};
 
+export function focusCrowName(name: HTMLInputElement, trigger: HTMLButtonElement): void;
+
 export function createCrowSheet(host: HTMLElement, ru: boolean): {
   load(crow: Crow | undefined, rows: InventoryRow[], villageName?: string): void;
   setVillageName(name?: string): void;

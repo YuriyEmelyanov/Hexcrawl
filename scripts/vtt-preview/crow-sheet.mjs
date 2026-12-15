@@ -18,6 +18,14 @@ const conditions = [
   ['Vulnerable','Уязвим'], ['Unconscious','Без сознания'], ['Weakened','Ослаблен']
 ];
 
+// A keyboard command can replace or disable its trigger before the form opens.
+export function focusCrowName(name, trigger) {
+  const active = name.ownerDocument.activeElement;
+  if ((active === trigger || active === name.ownerDocument.body) && !name.disabled && name.getClientRects().length) {
+    name.focus();
+  }
+}
+
 export function createCrowSheet(host, ru) {
   const box = document.createElement('details');
   const summary = document.createElement('summary');

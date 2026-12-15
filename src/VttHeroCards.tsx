@@ -1,7 +1,7 @@
 import {openParty} from './Party';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
-import {createCrowSheet, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
+import {createCrowSheet, focusCrowName, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
   type HeroCard, type HeroCardAction} from './vttHeroCards';
 
@@ -47,6 +47,8 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     ? cards.filter(card => card.name.toLocaleLowerCase().includes(heroQuery.trim().toLocaleLowerCase()))
     : cards;
   const pendingCrow = useRef<string>();
+  const heroNameInput = useRef<HTMLInputElement>(null);
+  const focusOnOpen = useRef<{id:string; trigger:HTMLButtonElement}>();
   const crowHost = useRef<HTMLDivElement>(null);
   const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
   const draftEdited = useRef(false);
@@ -54,6 +56,12 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const paperDraft = useRef<typeof draft>();
   const draftId = draft?.id;
   const crow = draft?.crow;
+  useEffect(() => {
+    const pending = focusOnOpen.current;
+    if (!pending || pending.id !== draftId || disabled || !heroNameInput.current) return;
+    focusOnOpen.current = undefined;
+    focusCrowName(heroNameInput.current,pending.trigger);
+  }, [draftId, disabled]);
   const inventoryRows = useRef(inventory?.rows);
   inventoryRows.current = inventory?.rows;
   const parkDraft = () => {
@@ -108,19 +116,24 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       setGeneratedId(undefined);
     }
   }, [cards, generatedId]);
-  const generate = async () => {
+  const generate = async (trigger: HTMLButtonElement, keyboard: boolean) => {
     if (disabled || generating) return;
     parkDraft();
     const id = pendingCrow.current ?? crypto.randomUUID();
     pendingCrow.current = id;
+    focusOnOpen.current = keyboard ? {id,trigger} : undefined;
     setGenerating(true);
     setGenerationFailed(false);
     try {
       if (await action('create-hero', {id, generateCrow:true, ru})) {
         pendingCrow.current = undefined;
         setGeneratedId(id);
-      } else setGenerationFailed(true);
+      } else {
+        if (focusOnOpen.current?.id === id) focusOnOpen.current = undefined;
+        setGenerationFailed(true);
+      }
     } catch {
+      if (focusOnOpen.current?.id === id) focusOnOpen.current = undefined;
       setGenerationFailed(true);
     } finally {
       setGenerating(false);
@@ -134,7 +147,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     <div className="controls">
       {visibleCards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}
         aria-pressed={draft?.id === card.id || (Boolean(inventory) && inventoryHero === card.id)}
-        onClick={() => {
+        onClick={event => {
+          if (crows && event.detail === 0) {
+            if (draft?.id === card.id && heroNameInput.current) focusCrowName(heroNameInput.current,event.currentTarget);
+            else focusOnOpen.current = {id:card.id,trigger:event.currentTarget};
+          } else focusOnOpen.current = undefined;
           if (crows && draft?.id !== card.id) parkDraft();
           const parked = crows && draft?.id !== card.id ? parkedDrafts.current.get(card.id) : undefined;
           parkedDrafts.current.delete(card.id);
@@ -152,7 +169,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         setDraft(parked ?? {id:crypto.randomUUID(), name:'', description:''});
         setFailed(false);
       }}>{crows ? (ru ? 'Внести с листа' : 'Enter from sheet') : (ru ? 'Добавить героя' : 'Add hero')}</button>
-      {crows && <button type="button" disabled={disabled || generating} onClick={() => void generate()}>
+      {crows && <button type="button" disabled={disabled || generating} onClick={event => void generate(event.currentTarget,event.detail === 0)}>
         {generationFailed ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать героя' : 'Generate hero')}
       </button>}
     </div>
@@ -174,7 +191,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       }
     }}>
       <label>{ru ? 'Имя' : 'Name'}
-        <input required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
+        <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
           onChange={event => setDraft({...draft, name:event.currentTarget.value})}/>
       </label>
       {crows && <div ref={crowHost}/>}
