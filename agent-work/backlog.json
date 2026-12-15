@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:11:23Z",
+  "updated_at": "2026-12-15T02:13:21Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -19668,8 +19668,8 @@
       "acceptance_outline": [
         "C02.4 · Дать перенести единицу личного запаса в общий одним жестом на ПК и телефоне. Сверить остатки у игрока. Оставить доступную форму и отмену за пределами цели."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Подготовить протокол, критерии остановки и спецификацию только подтверждённых изменений. Дать перенести единицу личного запаса в общий одним жестом на ПК и телефоне. Сверить остатки у игрока. Оставить доступную форму и отмену за пределами цели.",
+      "next_role": "product_designer",
+      "next_step": "Спроектировать передачу одной единицы в общие запасы при видимых источнике и цели. Сравнить перенос, прямую команду и выбор цели, сохранив форму и клавиатуру.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -19679,7 +19679,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:13:21Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -19695,7 +19695,30 @@
       "party_integration": {
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Расширить перенос одним жестом на лист и доступные личные и общие схроны. Сохранить альтернативу для касания и клавиатуры."
-      }
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T021142Z-business_analyst-HX-BL-222-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T021142Z-business_analyst-HX-BL-222.json",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261215T021142Z-business_analyst-HX-BL-222-business_analyst.json",
+        "condition": "Подтверждена дополнительная цена трёх действий и границы C02.4. Готово сравнение интерфейсных путей."
+      },
+      "product_cycle": {
+        "category": "interface",
+        "version": 1,
+        "stage": "concept",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-222-one-gesture-shared-inventory-F1.0.md",
+          "agent-work/evidence/HX-BL-222/20261215T021142Z-business_analyst-HX-BL-222/baseline.json",
+          "agent-work/evidence/HX-BL-222/20261215T021142Z-business_analyst-HX-BL-222/README.md",
+          "agent-work/evidence/HX-BL-222/20261215T021142Z-business_analyst-HX-BL-222/inventory-gesture.json",
+          "agent-work/evidence/HX-BL-222/20261215T021142Z-business_analyst-HX-BL-222/inventory-gesture.mjs",
+          "agent-work/results/20261215T021142Z-business_analyst-HX-BL-222.json"
+        ]
+      },
+      "spec_ref": "agent-work/specs/HX-BL-222-one-gesture-shared-inventory-F1.0.md"
     },
     {
       "task_id": "HX-BL-223",
