@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T02:42:18Z",
+  "updated_at": "2026-12-15T02:43:39Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -20741,7 +20741,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-15T02:43:39Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -20803,7 +20803,7 @@
         "D01.1/4b · В деревне маяк V при процветании 9 и 10 даёт радиус 5 и 6. Два маяка в деревне не суммируются"
       ],
       "next_role": "business_analyst",
-      "next_step": "Подготовить спецификацию с входами, ожидаемыми исходами, зависимостями реализации и разбором открытых решений. Поддержать несколько баз, контакты, жильё, услуги, управляющих, улучшения, временные изменения, события и сведения гильдии. Сохранять старую деревню при основании новой на руинах.",
+      "next_step": "На материалах HX-BL-103 провести одну смену базы с сохранением обеих деревень и очереди улучшений. Затем отделить правила цикла из HX-BL-097 и листа HX-BL-088 от UI карты.",
       "model_2": {
         "gain": 0.178571428571,
         "criteria": {
@@ -20825,6 +20825,25 @@
         "common": "Несколько баз, хранение и услуги",
         "profile": "Радиусы маяка, гильдии, улучшения",
         "verify": "Смена базы не перемещает имущество."
+      },
+      "next_handoff_ref": "agent-work/handoffs/20261215T024245Z-business_analyst-HX-BL-233-business_analyst.json",
+      "latest_result_ref": "agent-work/results/20261215T024245Z-business_analyst-HX-BL-233.json",
+      "spec_ref": "agent-work/specs/HX-BL-233-crows-village-network-and-home-cycle-F1.0.md",
+      "execution_gate": {
+        "status": "waiting_dependency",
+        "condition": "Доступен рабочий сквозной сценарий HX-BL-103 с деревнями A/B и решениями о границе цикла. Это условие продолжения для игрового пути, текущая валидация базы уже подтвердилась.",
+        "ref": "agent-work/handoffs/20261215T024245Z-business_analyst-HX-BL-233-business_analyst.json"
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "last_stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/evidence/HX-BL-233/20261215T024245Z-business_analyst-HX-BL-233/baseline.json",
+          "agent-work/specs/HX-BL-233-crows-village-network-and-home-cycle-F1.0.md"
+        ]
       }
     },
     {
