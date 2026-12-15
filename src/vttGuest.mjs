@@ -1,6 +1,8 @@
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
 import {setupHeroAccess} from '../scripts/vtt-preview/hero-player-ui.mjs';
+import {createRosterPanel} from './vttRosterPanel.mjs';
+import {mountPartyGuest} from './Party.tsx';
 import './styles.css';
 import '../scripts/vtt-preview/style.css';
 import {bindVttEffectResize} from './vttEffectResize.ts';
@@ -36,6 +38,7 @@ function makePanelIcon(pathData) {
 }
 
 function createPlayerTabs() {
+  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
   const room = document.querySelector('.vtt-room-card');
   const sidebar = room.querySelector('.side-panel');
   const controls = sidebar.querySelector('.vtt-game-controls');
@@ -56,7 +59,6 @@ function createPlayerTabs() {
   mobileArrow.className = 'side-panel-toggle__mobile';
   mobileArrow.setAttribute('aria-hidden', 'true');
   collapse.append(desktopArrow, mobileArrow);
-  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
   const labels = workspacePanelLabels[language];
   const toolbarLabels = VTT_TOOLBAR_LABELS[language];
   const grip = document.createElement('div');
@@ -170,6 +172,8 @@ function createPlayerTabs() {
 }
 
 const fragment = new URLSearchParams(location.hash.slice(1));
+const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
+document.documentElement.lang = language;
 const invite = fragment.get('room');
 const host = fragment.get('host');
 const loading = document.getElementById('vtt-loading');
@@ -208,7 +212,28 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const updateCompendium = mountCompendium(workspace.compendium, document.documentElement.lang === 'en' ? 'en' : 'ru');
   updateCompendium();
   workspace.chat.append(chatHost);
-  const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, 'ru', false, request,
+  const movement = document.getElementById('movement');
+  const movementControls = document.createElement('div');
+  movementControls.className = 'controls';
+  const rosterToggleHost = document.createElement('span');
+  rosterToggleHost.style.display = 'contents';
+  const rosterHost = document.createElement('div');
+  movement.before(movementControls);
+  movementControls.append(movement,rosterToggleHost);
+  movementControls.after(rosterHost);
+  const mountRoster = send => {
+    const party=mountPartyGuest(rosterToggleHost,send,language);
+    const cargo=createRosterPanel(movementControls,rosterHost,send,language);
+    return {
+      update(data){
+        party.update(data);
+        const roster=data?.roster;
+        cargo.update(roster && (roster.vehicles.length || roster.pets?.length || roster.members.length) ? data : undefined);
+      },
+      dispose(){party.dispose();cargo.dispose();}
+    };
+  };
+  const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, language, false, request,
     () => guest.connected);
 
   window.addEventListener('pagehide', event => {
@@ -225,7 +250,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
-    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer}, catalog,
+    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,mountRoster}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

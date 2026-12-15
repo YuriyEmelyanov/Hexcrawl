@@ -198,12 +198,15 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   };
   const toggleDice = () => setDiceOpen(Boolean(diceHost?.hidden));
   diceToggle?.addEventListener('click', toggleDice);
-  diceHost?.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
+  const closeDiceOnEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !diceHost || diceHost.hidden) return;
+    event.preventDefault();
     event.stopPropagation();
     setDiceOpen(false);
-    diceToggle?.focus();
-  }, {signal:abort.signal});
+    diceToggle?.focus({preventScroll:true});
+  };
+  diceHost?.addEventListener('keydown', closeDiceOnEscape, {signal:abort.signal});
+  diceToggle?.addEventListener('keydown', closeDiceOnEscape, {signal:abort.signal});
 
   const url = new URL('/state?view=chat', origin);
   const request = (target: URL, payload?: object, requestId: string | undefined = payload ? crypto.randomUUID() : undefined) => roomRequest(target, {

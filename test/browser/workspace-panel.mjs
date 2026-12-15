@@ -77,10 +77,41 @@ async function verifyToolbar(page, language) {
   await expand.press('Enter');
   assert.equal(await collapse.getAttribute('aria-expanded'),'true');
   const dice = page.getByRole('button',{name:russian ? 'Кубики' : 'Dice',exact:true});
+  const picked = () => page.evaluate(() => document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party') ??
+    document.querySelector('#position')?.value);
+  const coordinate = await picked();
+  await list.getByRole('tab',{name:names[1],exact:true}).click();
   await dice.press('Enter');
   assert.equal(await dice.getAttribute('aria-expanded'),'true');
-  await dice.press('Space');
+  assert.equal(await list.getByRole('tab',{selected:true}).getAttribute('data-vtt-tab'),'chat');
+  const input = page.locator('.vtt-chat [name=message]');
+  await input.fill('draft');
+  await input.press('Escape');
+  assert.equal(await input.inputValue(),'draft');
+  assert.equal(await dice.getAttribute('aria-expanded'),'true');
+  const tray = page.locator('[data-vtt-dice-host] select[name=visibility]');
+  await tray.press('Escape');
   assert.equal(await dice.getAttribute('aria-expanded'),'false');
+  assert.equal(await dice.evaluate(element => element === document.activeElement),true);
+  await dice.press('Space');
+  const state = await page.locator('.vtt-panel-header').evaluate(header => {
+    const selected = header.querySelector('[aria-selected=true]');
+    const dice = header.querySelector('[data-vtt-dice-toggle]');
+    const focused = document.activeElement;
+    return {selected:getComputedStyle(selected).backgroundColor,tray:getComputedStyle(dice).backgroundColor,
+      corner:getComputedStyle(dice,'::after').borderTopWidth,focus:getComputedStyle(focused).outlineStyle};
+  });
+  assert.notEqual(state.selected,state.tray);
+  assert.equal(state.corner,'2px');
+  assert.equal(state.focus,'dashed');
+  await dice.press('Escape');
+  assert.equal(await dice.getAttribute('aria-expanded'),'false');
+  await input.fill('');
+  await list.getByRole('tab',{name:names[1],exact:true}).press('ArrowRight');
+  const characters = list.getByRole('tab',{name:names[2],exact:true});
+  assert.equal(await characters.getAttribute('aria-selected'),'true');
+  assert.equal(await characters.evaluate(element => element === document.activeElement),true);
+  assert.equal(await picked(),coordinate);
 }
 
 async function dragPanel(page, side, cancel = false, header = false) {

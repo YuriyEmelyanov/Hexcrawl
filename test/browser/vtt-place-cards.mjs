@@ -45,9 +45,11 @@ async function exportGuest(guest) {
 async function checkCompendium(master, guest, other, card, linkedId, mode) {
   const panels = [guest,other].map(page => page.locator('#vtt-panel-reference'));
   for (const [index,page] of [guest,other].entries()) {
+    const english = mode === 'crows' && index === 0;
+    assert.equal(await page.locator('html').getAttribute('lang'), english ? 'en' : 'ru');
     await tab(page,'reference');
-    await panels[index].getByText('Перемещение отряда',{exact:true}).click();
-    await panels[index].getByText(/Игрок предлагает направление/).waitFor();
+    await panels[index].getByText(english ? 'Party movement' : 'Перемещение отряда',{exact:true}).click();
+    await panels[index].getByText(english ? /A player proposes a direction/ : /Игрок предлагает направление/).waitFor();
     assert.equal(await panels[index].getByText(cardTitle,{exact:true}).count(),0);
     assert.equal(await panels[index].getByText(sectionTitle,{exact:true}).count(),0);
   }
@@ -143,7 +145,10 @@ try {
       await tab(guest,'characters');
       await guest.locator('#hero-player-name').waitFor();
       const recipient = (await guest.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
-      await other.goto(invite);
+      const russianInvite = new URL(invite);
+      if (mode === 'crows') assert.equal(russianInvite.searchParams.get('lang'),'en');
+      russianInvite.searchParams.delete('lang');
+      await other.goto(russianInvite.href);
       await tab(other,'characters');
       await other.locator('#hero-player-name').waitFor();
       await tab(master,'reference');
