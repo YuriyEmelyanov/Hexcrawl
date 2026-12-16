@@ -132,6 +132,12 @@ function createPlayerTabs() {
     tab.setAttribute('aria-label', VTT_TAB_LABELS[language][key]);
     tab.title = VTT_TAB_LABELS[language][key];
     tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
+    if (key === 'chat') {
+      const label = document.createElement('span');
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = VTT_TAB_LABELS[language].chat;
+      tab.append(label);
+    }
     tab.setAttribute('role', 'tab');
     panel.id = 'vtt-panel-' + key;
     panel.className = 'vtt-tab-panel';
@@ -190,15 +196,20 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   loading.replaceWith(...Array.from(template.body.children).filter(element => element.tagName !== 'SCRIPT'));
   guest = new VttP2pGuest(invite, host);
   const roomPath = '/play/' + invite;
-  const chatIdentity = chatClientIdentity(host);
+  let chatIdentity, chatAccess, stopChat, chatScope;
+  let chatSelection = 0;
   const request = async (path, options) => {
     const url = new URL(path, location.origin);
     if (url.pathname === '/state' && !url.search && options?.method === 'POST' && typeof options.body === 'string') {
       const body = JSON.parse(options.body);
       if (body.kind === 'propose' || body.kind === 'propose-route') {
-        const identity = await chatIdentity.catch(() => undefined);
+        const identity = await chatIdentity?.catch(() => undefined);
         if (identity) options = {...options, body: JSON.stringify({...body, chatClient: identity.client})};
       }
+    }
+    const view = url.searchParams.get('view');
+    if (view === 'game-history' || view === 'roll-history' || (view === 'chat' && options?.method === 'POST')) {
+      if (chatAccess) options = {...options,headers:{...options?.headers,'x-vtt-hero-access':chatAccess}};
     }
     return guest.request(new Request(url, options));
   };
@@ -229,12 +240,43 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
       dispose(){party.dispose();cargo.dispose();}
     };
   };
-  const disposeChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, language, false, request,
-    () => guest.connected);
+  const mountChat = scope => {
+    if (chatScope === scope) return;
+    stopChat?.();
+    chatScope = scope;
+    chatIdentity = chatClientIdentity(scope,host);
+    stopChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, language, false, request,
+      () => guest.connected);
+  };
+  const setChatAccess = (access, verifiedPlayer) => {
+    if (chatSelection && access === chatAccess && !verifiedPlayer) return;
+    const selection = ++chatSelection;
+    if (access !== chatAccess) {
+      stopChat?.();
+      stopChat = chatScope = chatIdentity = undefined;
+      chatAccess = access;
+    }
+    if (!access) {mountChat(host + ':guest');return;}
+    void crypto.subtle.digest('SHA-256',new TextEncoder().encode(access)).then(digest => {
+      if (selection !== chatSelection) return;
+      const fingerprint = Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+      const bindingKey = 'hexcrawl-chat-player:' + host + ':' + fingerprint;
+      let player = verifiedPlayer;
+      try {
+        if (player) localStorage.setItem(bindingKey,player);
+        else player = localStorage.getItem(bindingKey);
+      } catch { /* The verified player can still use their chat in this tab. */ }
+      mountChat(host + (player ? ':player:' + player : ':access:' + fingerprint));
+    }).catch(() => {
+      if (selection === chatSelection) mountChat(host + ':tab:' + crypto.randomUUID());
+    });
+  };
+  setChatAccess(undefined);
 
   window.addEventListener('pagehide', event => {
     if (!event.persisted) {
-      disposeChat();
+      chatSelection++;
+      stopChat?.();
       guest.close();
     }
   });
@@ -246,7 +288,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
-    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,mountRoster}, catalog,
+    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,
+      onChatAccess:setChatAccess,mountRoster}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

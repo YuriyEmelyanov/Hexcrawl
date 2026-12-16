@@ -16716,6 +16716,7 @@ export function App() {
                 aria-label={VTT_TAB_LABELS[language][tab]} title={VTT_TAB_LABELS[language][tab]}
                 onClick={() => {setVttTab(tab); setIsSidePanelCollapsed(false);}}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_TAB_ICON_PATHS[tab]}/></svg>
+                {tab === 'chat' && <span aria-hidden="true">{VTT_TAB_LABELS[language].chat}</span>}
               </button>)}
             </div>
             <button type="button" data-vtt-dice-toggle aria-expanded="false" aria-controls="vtt-dice-panel"

@@ -1,0 +1,344 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
+import {chooseVttStart} from './vtt-start.mjs';
+import {clickVttNeighbor} from './vtt-movement.mjs';
+
+const server = await preview({
+  ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
+  preview:{host:'127.0.0.1',port:0}
+});
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const loopback = createVttLoopbackFixture();
+const origin = server.resolvedUrls.local[0];
+const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url),'utf8'));
+fixture.ui.selectedHex = {q:0,r:1};
+const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
+async function openPage(viewport, hasTouch = false) {
+  const context = await browser.newContext({viewport,hasTouch});
+  await loopback.attach(context);
+  return context.newPage();
+}
+try {
+  const [master, guest, other] = await Promise.all([
+    openPage({width:1363,height:936}),openPage({width:390,height:844},true),openPage({width:1100,height:800})
+  ]);
+  for (const page of [master,guest,other]) page.setDefaultTimeout(15000);
+  await master.goto(origin);
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify(fixture))});
+  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await chooseVttStart(master);
+  await tab(master,'settings');
+  const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+  assert.ok(invite);
+  const english = new URL(invite);
+  english.searchParams.set('lang','en');
+  await guest.goto(origin);
+  const host = new URLSearchParams(new URL(invite).hash.slice(1)).get('host');
+  await guest.evaluate(async scope => {
+    const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(scope));
+    const cacheKey = 'hexcrawl-chat:' + Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    const message = {kind:'message',role:'player',at:Date.now()};
+    localStorage.setItem(cacheKey,JSON.stringify({events:[
+      {...message,sequence:1,text:'earlier public message'},
+      {...message,sequence:2,text:'earlier protected message',visibility:'gm'}
+    ]}));
+  },host);
+  await Promise.all([guest.goto(invite),other.goto(english.href)]);
+  assert.equal(await other.locator('html').getAttribute('lang'),'en');
+  for (const page of [guest,other]) {
+    await tab(page,'characters');
+    await page.locator('#hero-player-name').waitFor();
+  }
+  for(const page of [guest,other,master]) await tab(page,'chat');
+  const chat=guest.locator('.vtt-chat');
+  await chat.locator('[data-profile]').waitFor();
+  await other.locator('.vtt-chat [data-profile]').waitFor();
+  await chat.locator('li').getByText('earlier public message').waitFor();
+  assert.doesNotMatch(await chat.locator('ol').innerText(),/earlier protected message/);
+  await chat.locator('[name=message]').fill('public-before');
+  await chat.locator('[data-message] button').click();
+  for (const page of [master,other]) await page.getByText('public-before',{exact:false}).first().waitFor();
+  const speaker = await master.locator('.vtt-chat li').filter({hasText:'public-before'}).locator('strong').innerText();
+  await chat.locator('[name=visibility]').selectOption('self');
+  await chat.locator('[name=message]').fill('secret-note 2d6+37');
+  await chat.locator('[data-message] button').click();
+  await chat.locator('li').filter({hasText:'secret-note'}).waitFor();
+  await chat.locator('[name=visibility]').selectOption('public');
+  await chat.locator('[name=message]').fill('public-after');
+  await chat.locator('[data-message] button').click();
+  for (const page of [master,other]) {
+    await page.getByText('public-after',{exact:false}).first().waitFor();
+    assert.doesNotMatch(await page.locator('.vtt-chat').innerText(),/secret-note|2d6\+37/);
+  }
+  await chat.locator('[name=message]').fill('Shared archive 2d6+23');
+  await chat.locator('[data-message] button').click();
+  await other.locator('.vtt-chat li').filter({hasText:'Shared archive'}).waitFor();
+  await chat.locator('[name=visibility]').selectOption('gm');
+  await chat.locator('[name=message]').fill('GM archive 1d17+43');
+  await chat.locator('[data-message] button').click();
+  await master.locator('.vtt-chat li').filter({hasText:'GM archive'}).waitFor();
+  await chat.locator('[name=visibility]').selectOption('self');
+  await chat.locator('[data-message]').evaluate(form=>{
+    for(let i=0;i<150;i++){
+      form.elements.message.value='1d6';
+      form.elements.message.dispatchEvent(new Event('input',{bubbles:true}));
+      form.requestSubmit();
+    }
+  });
+  assert.equal(await chat.locator('li').count(),150);
+  await chat.locator('[name=message]').fill('unsent');
+  await guest.reload();
+  await tab(guest,'chat');
+  await chat.locator('li').first().waitFor();
+  assert.doesNotMatch(await chat.locator('ol').innerText(),/secret-note|2d6\+37/);
+  console.log('151 local rolls, first evicted from live feed after reload');
+  const capture = async name=>{
+    if(process.env.HISTORY_EVIDENCE) await guest.screenshot({path:process.env.HISTORY_EVIDENCE+'/'+name+'.jpg',quality:84});
+  };
+  await capture('current');
+  const history=chat.locator('[data-game-history]');
+  await history.waitFor();
+  await chat.locator('ol').evaluate(log=>{log.scrollTop=51;});
+  const liveScroll = await chat.locator('ol').evaluate(log=>log.scrollTop);
+  assert.ok(liveScroll > 0);
+  await history.click();
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
+  for(let i=0;i<3;i++) await chat.locator('[data-earlier]').click();
+  await chat.locator('li').nth(150).waitFor({state:'attached'});
+  assert.equal(await chat.locator('li').count(),151);
+  await chat.locator('li').first().scrollIntoViewIfNeeded();
+  await capture('previous');
+  assert.match(await chat.locator('li').first().innerText(),/2d6\+37/);
+  assert.doesNotMatch(await chat.locator('ol').innerText(),/secret-note/);
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  for(const page of [master,other]){
+    assert.doesNotMatch(await page.locator('.vtt-chat').innerText(),/secret-note|2d6\+37/);
+    await page.locator('[data-game-history]').click();
+    await page.locator('.vtt-chat ol').getByText('2d6+23',{exact:false}).waitFor();
+    assert.equal(await page.locator('.vtt-chat select').filter({has:page.locator('option[value=private]:enabled')}).count(),0);
+    await page.locator('[data-game-history]').click();
+  }
+  await history.click();
+  assert.equal(await chat.locator('li').count(),150);
+  await guest.waitForTimeout(100);
+  assert.equal(await chat.locator('ol').evaluate(log=>log.scrollTop),liveScroll);
+  await guest.setViewportSize({width:320,height:640});
+  await history.click();
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
+  await chat.locator('li').nth(50).waitFor({state:'detached'});
+  await guest.waitForFunction(()=>document.querySelector('.vtt-chat [data-message]').getBoundingClientRect().bottom<=innerHeight);
+  await capture('narrow');
+  assert.equal(await chat.evaluate(el=>el.scrollWidth <= el.clientWidth),true);
+  console.log('Private history restored, draft retained, text excluded, other guest and GM isolated.');
+  await history.click();
+  await tab(master,'hexcrawl');
+  await clickVttNeighbor(master,2);
+  await master.locator('[data-vtt-confirm]').click();
+  await tab(master,'chat');
+  const movement = /\(0, 1\) → \(0, 0\)/;
+  for (const page of [master,guest,other]) {
+    const box = page.locator('.vtt-chat');
+    await box.locator('[data-game-history]').click();
+    const kind = box.getByLabel(/^(Тип событий|Event type)$/);
+    const moved = box.locator('li').filter({hasText:movement});
+    await moved.waitFor();
+    await box.locator('li').filter({hasText:'2d6+23'}).waitFor();
+    assert.match(await box.locator('li').last().innerText(),movement);
+    await kind.selectOption('movement');
+    await moved.waitFor();
+    assert.equal(await box.locator('li').filter({hasText:movement}).count(),1);
+    if(process.env.HISTORY_EVIDENCE && page === master){
+      await page.screenshot({path:process.env.HISTORY_EVIDENCE+'/movement-desktop.jpg',quality:84});
+    }
+    if(process.env.HISTORY_EVIDENCE && page === guest) await capture('movement-mobile');
+    await kind.selectOption('roll');
+    await box.locator('li').filter({hasText:'2d6+23'}).waitFor();
+    assert.doesNotMatch(await box.locator('ol').innerText(),/Shared archive|GM archive|secret-note|2d6\+37/);
+    if (page === other) assert.equal(await box.locator('li').filter({hasText:'1d17+43'}).count(),0);
+    else await box.locator('li').filter({hasText:'1d17+43'}).waitFor();
+  }
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  await capture('rolls-mobile');
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('all');
+  const field = chat.getByLabel(/^(Искать по|Search by)$/);
+  const query = chat.getByLabel(/^(Поиск в истории|Search history)$/);
+  const find = chat.getByRole('button',{name:/^(Найти|Find)$/});
+  await query.fill('0,0');
+  await query.press('Enter');
+  await chat.locator('li').filter({hasText:movement}).waitFor();
+  assert.equal(await chat.locator('li').count(),1);
+  await capture('place-filter-320');
+  await query.fill('несуществующее-мecто');
+  await find.click();
+  await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
+  await query.press('Escape');
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  assert.equal(await query.inputValue(),'');
+  await query.fill('несуществующее-мecто');
+  await query.press('Enter');
+  await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
+  await query.fill('');
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  await query.fill('несуществующее-мecто');
+  await query.press('Enter');
+  await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
+  await chat.getByRole('button',{name:/^(Сбросить|Clear)$/}).click();
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  await field.selectOption('actor');
+  await query.fill(speaker);
+  await find.click();
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  assert.equal(await chat.locator('li').filter({hasText:movement}).count(),0);
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  await history.click();
+  loopback.dropNextResponse(request => request.view === 'game-history');
+  await history.click();
+  await chat.getByRole('status').filter({hasText:/Загружаем историю|Loading history/}).waitFor();
+  assert.equal(await history.isEnabled(),true,'return to chat stays available while history loads');
+  await history.click();
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  assert.equal(await chat.locator('ol[aria-busy]').count(),0);
+  await guest.setViewportSize({width:640,height:360});
+  assert.equal(await chat.evaluate(el=>el.scrollWidth <= el.clientWidth),true);
+  await guest.setViewportSize({width:390,height:844});
+  await chat.locator('[name=visibility]').selectOption('public');
+  await chat.locator('[name=message]').fill('back from filter');
+  await chat.locator('[data-message] button').click();
+  await chat.locator('li').filter({hasText:'back from filter'}).waitFor();
+  assert.match(await history.innerText(),/^(История|History)$/);
+  await tab(other,'settings');
+  const details = other.locator('#player-archive-actions');
+  if (!await details.evaluate(node=>node.open)) await details.locator(':scope > summary').click();
+  const [file] = await Promise.all([other.waitForEvent('download'),other.locator('#export-player-archive').click()]);
+  assert.doesNotMatch(await readFile(await file.path(),'utf8'),/rollHistory|routeJournal|1d17\+43|secret-note|2d6\+37/);
+  console.log('Combined and filtered history works on all three devices; sending returns to chat; guest export excludes archives.');
+
+  await tab(master,'hexcrawl');
+  await clickVttNeighbor(master,5);
+  await master.locator('[data-vtt-confirm]:enabled').click();
+  await master.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
+  await clickVttNeighbor(master,2);
+  await master.locator('[data-vtt-confirm]:enabled').waitFor();
+  await master.locator('polygon.hex[data-hex-key="0,-1"]:not(.candidate)').click();
+  await master.locator('[data-vtt-confirm]:enabled').click();
+  await master.locator('[data-vtt-party="0,-1"]').waitFor({state:'attached'});
+  await guest.setViewportSize({width:320,height:640});
+  for (const page of [master,guest,other]) {
+    const box = page.locator('.vtt-chat');
+    await tab(page,'chat');
+    const toggle = box.locator('[data-game-history]');
+    if (/^(В чат|Back to chat)$/.test(await toggle.innerText())) await toggle.click();
+    await box.locator('[name=message]').fill('route draft');
+    await toggle.click();
+    const route = box.locator(':scope > ol > li > details').filter({hasText:'(0, 1) → (0, -1)'});
+    const summary = route.locator('summary');
+    await summary.waitFor();
+    assert.equal(await route.count(),1);
+    const steps = route.locator('ol > li');
+    assert.equal(await steps.count(),2);
+    assert.equal(await steps.first().isVisible(),false);
+    assert.doesNotMatch(await summary.innerText(),/\(0, 1\) → \(0, 0\)/);
+    if (page === guest) await summary.tap();
+    else await summary.press('Enter');
+    await steps.first().waitFor();
+    const lines = await steps.allInnerTexts();
+    assert.match(lines[0],/\(0, 1\) → \(0, 0\)/);
+    assert.match(lines[1],/\(0, 0\) → \(0, -1\)/);
+    if (page === guest) {
+      assert.equal(await box.evaluate(el=>el.scrollWidth <= el.clientWidth),true);
+      await capture('multi-route-320');
+      await summary.tap();
+    } else await summary.press('Space');
+    assert.equal(await steps.first().isVisible(),false);
+    await toggle.click();
+    assert.equal(await box.locator('[name=message]').inputValue(),'route draft');
+  }
+  console.log('One two-step route opens and closes with keyboard or touch, preserving the draft in RU and EN.');
+
+  await tab(master,'reference');
+  const reference = master.locator('#vtt-panel-reference');
+  await reference.locator('[data-vtt-reference-new-table]').click();
+  const table = reference.locator('[data-vtt-reference-table-form]');
+  const drawText = 'Результат проверки у мельницы';
+  await table.getByLabel(/^(Название|Title)$/).fill('Проверка у мельницы');
+  await table.getByLabel(/^(Конец диапазона|Range end)$/).fill('6');
+  await table.getByLabel(/^(Текст|Text)$/).fill(drawText);
+  await table.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
+  await reference.locator('[data-vtt-reference-roll]').click();
+  const result = reference.locator('[data-vtt-reference-result]');
+  await result.getByText(/^(Только мастер|GM only)$/).waitFor();
+  const face = (await result.innerText()).match(/([1-6]) · Результат проверки у мельницы/)?.[1];
+  assert.ok(face);
+  await tab(master,'chat');
+  const masterChat = master.locator('.vtt-chat');
+  await masterChat.locator('[data-game-history]').click();
+  await masterChat.getByLabel(/^(Тип событий|Event type)$/).selectOption('roll');
+  const masterDraw = masterChat.locator(':scope > ol > li').filter({hasText:drawText});
+  await masterDraw.waitFor();
+  assert.match(await masterDraw.innerText(),new RegExp('1d6: '+face));
+  assert.equal(await masterDraw.count(),1);
+  if(process.env.HISTORY_EVIDENCE) {
+    await masterDraw.evaluate(row => row.scrollIntoView({block:'nearest'}));
+    await master.screenshot({path:process.env.HISTORY_EVIDENCE+'/reference-private-desktop.jpg',quality:84});
+  }
+  await history.click();
+  const guestDraw = chat.locator(':scope > ol > li').filter({hasText:drawText});
+  await chat.locator(':scope > ol > li').first().waitFor();
+  assert.equal(await guestDraw.count(),0);
+  await tab(master,'reference');
+  await reference.locator('[data-vtt-reference-publish]').click();
+  await guestDraw.waitFor();
+  assert.match(await guestDraw.innerText(),new RegExp('1d6: '+face));
+  assert.equal(await guestDraw.count(),1);
+  await capture('reference-public-320');
+  console.log('A genuine reference draw is private in chat history, then appears once with original faces after publication.');
+
+  const personalLink = async page => {
+    await tab(page,'characters');
+    const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#hero-access-export').click()]);
+    const {token} = JSON.parse(await readFile(await download.path()));
+    const url = new URL(invite);
+    const params = new URLSearchParams(url.hash.slice(1));
+    params.set('hero-access',token);
+    url.hash = params.toString();
+    return url.href;
+  };
+  const [first,second] = await Promise.all([personalLink(guest),personalLink(other)]);
+  const [originalPlayer,secondPlayer] = await Promise.all([guest,other].map(async page =>
+    (await page.locator('#hero-player-name').innerText()).match(/\d+$/)[0]));
+  assert.notEqual(originalPlayer,secondPlayer);
+  const switched = await guest.context().newPage();
+  await switched.goto(second);
+  await tab(switched,'characters');
+  await switched.locator('#hero-player-name').filter({hasText:new RegExp(secondPlayer+'$')}).waitFor();
+  await tab(switched,'chat');
+  const switchedChat = switched.locator('.vtt-chat');
+  const switchedLog = switchedChat.locator(':scope > ol');
+  await switchedChat.locator('[data-game-history]').click();
+  await switchedLog.getByText('2d6+23',{exact:false}).waitFor();
+  assert.doesNotMatch(await switchedLog.innerText(),/2d6\+37|1d17\+43/);
+  assert.equal(await switchedChat.locator('option[value=private]:enabled').count(),0);
+  if(process.env.HISTORY_EVIDENCE) await switched.screenshot({path:process.env.HISTORY_EVIDENCE+'/second-identity.jpg',quality:84});
+
+  await switched.goto(first);
+  await tab(switched,'characters');
+  await switched.locator('#hero-player-name').filter({hasText:new RegExp(originalPlayer+'$')}).waitFor();
+  await tab(switched,'chat');
+  await switchedChat.locator('[data-game-history]').click();
+  await switchedLog.getByText('1d17+43',{exact:false}).waitFor();
+  assert.equal(await switchedChat.locator('[name=message]').inputValue(),'route draft');
+  await switchedChat.getByLabel('Тип событий').selectOption('private');
+  await switchedChat.locator('[data-earlier]').waitFor();
+  for(let i=0;i<3;i++) await switchedChat.locator('[data-earlier]').click();
+  await switchedLog.getByText('2d6+37',{exact:false}).waitFor();
+  if(process.env.HISTORY_EVIDENCE) await switched.screenshot({path:process.env.HISTORY_EVIDENCE+'/original-identity.jpg',quality:84});
+  console.log('Personal-link switch A → B → A on the same browser isolates both private audiences and keeps the original draft.');
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.httpServer.close(resolve));
+}
