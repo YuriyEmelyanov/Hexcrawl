@@ -9,7 +9,7 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {HEX_SIZE, getHexPolygonPoints, toPixel} from '../../src/rendering/baseHexArtwork.ts';
 import {startEditorPreview} from '../../scripts/vtt-preview/editor.mjs';
-import {createOneMileDraftHarness as createGenerationHarness} from '../helpers/generation-harness.mjs';
+import {createOneMileDraftHarness} from '../helpers/generation-harness.mjs';
 
 const scenarios = [
   {mode: 'classic', label: 'Classic'},
@@ -552,13 +552,19 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       if (process.env.VTT_EVIDENCE_DIR) {
         await newcomer.screenshot({path: join(process.env.VTT_EVIDENCE_DIR, 'classic-player-new-link.jpg'), quality: 78});
       }
-      await editor.locator('[data-fine-step]').selectOption('1');
-      await editor.locator('[data-fine-world]').waitFor({state: 'attached'});
-      assert.equal(await launch.count(), 0, 'one-mile editor view cannot open a game');
+      const draft = process.env.HEXCRAWL_ONE_MILE_DRAFT === '1';
+      const step = editor.locator('[data-fine-step]');
+      if (draft) {
+        await step.selectOption('1');
+        await editor.locator('[data-fine-world]').waitFor({state: 'attached'});
+        assert.equal(await launch.count(), 0, 'one-mile editor view cannot open a game');
+      } else {
+        assert.equal(await step.count(), 0, 'native editor has no one-mile switch');
+      }
 
       // Generate the accepted pre-existing save shape through the real editor
       // adapter, then open it through the actual browser file input.
-      const savedEditor = createGenerationHarness(42);
+      const savedEditor = createOneMileDraftHarness(42);
       savedEditor.render().addFallbackTractToMap({q: 0, r: 0});
       const adapter = savedEditor.render();
       assert.ok(adapter.applyOneMilePreview(adapter.previewOneMile()));
@@ -568,13 +574,30 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       legacyFine.ui.mapScale = 6;
       await editor.locator('input[type=file]').setInputFiles({name: 'saved-one-mile.json',
         mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(legacyFine))});
-      await editor.waitForFunction(() => {
-        const select = document.querySelector('[data-fine-step]');
-        return select?.value === '1' && !select.disabled;
-      });
-      assert.equal(await launch.count(), 0);
-      await editor.locator('[data-fine-step]').selectOption('6');
+      if (draft) {
+        await editor.waitForFunction(() => {
+          const select = document.querySelector('[data-fine-step]');
+          return select?.value === '1' && !select.disabled;
+        });
+        assert.equal(await launch.count(), 0);
+        await step.selectOption('6');
+      }
       await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
+      if (!draft) {
+        assert.equal(await step.count(), 0);
+        assert.equal(await editor.locator('[data-fine-world]').count(), 0);
+        const menu = editor.locator('details.export-menu');
+        await menu.locator('summary').click();
+        const [file] = await Promise.all([
+          editor.waitForEvent('download'), menu.locator('[data-export="map"]').click()
+        ]);
+        const native = JSON.parse(await readFile(await file.path(), 'utf8'));
+        assert.equal(native.version, 10);
+        assert.equal(native.ui.mapScale, 1);
+        assert.equal(native.map.physicalGrid, undefined);
+        assert.deepEqual(native.oneMileDraft, legacyFine.map.physicalGrid);
+        await menu.locator('summary').click();
+      }
       const pendingEditorCheck = route => route.request().method() === 'HEAD'
         ? route.fulfill({status: 503, headers: {'access-control-allow-origin': editorUrl}})
         : route.continue();
@@ -600,7 +623,8 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
       await editor.getByRole('alert').filter({hasText:/Не удалось проверить комнату|Unable to check the room/}).waitFor();
       await editor.locator('svg[data-render-phase="ready"]').waitFor();
-      assert.equal(await editor.locator('[data-fine-step]').inputValue(), '6');
+      if (draft) assert.equal(await step.inputValue(), '6');
+      else assert.equal(await step.count(), 0);
       assert.equal(await cameraZoom(), nativeZoom, 'restoring a legacy map preserves the current native camera');
       // Close the original tab without letting it verify the room. The
       // same browser must still find this game from a new editor tab.
