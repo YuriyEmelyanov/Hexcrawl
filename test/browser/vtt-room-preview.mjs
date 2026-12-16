@@ -9,7 +9,7 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {HEX_SIZE, getHexPolygonPoints, toPixel} from '../../src/rendering/baseHexArtwork.ts';
 import {startEditorPreview} from '../../scripts/vtt-preview/editor.mjs';
-import {createGenerationHarness} from '../helpers/generation-harness.mjs';
+import {createOneMileDraftHarness as createGenerationHarness} from '../helpers/generation-harness.mjs';
 
 const scenarios = [
   {mode: 'classic', label: 'Classic'},

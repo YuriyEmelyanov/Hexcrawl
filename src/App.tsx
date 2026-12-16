@@ -78,6 +78,7 @@ import {prepareGeometryPlan,rebindGeometryRegionOwners,validateGeometryRefinemen
 import {prepareGeometryRefinementBoundary,geometryBoundaryHasValidClosure} from './geometryRefinementBoundary';
 import {composeScopedDetailState} from './geometryRefinementState';
 import {projectGeometryRefinementEdit,projectSplitGeometryRefinement,type GeometryScopeRemovalIntent} from './geometryRefinementScope';
+import {oneMileEnabled,detachOneMile,type OneMileArchive} from './drafts/oneMile';
 import {parseDetail1StateV11,validateDetail1Document,detailAuthoredState,type Detail1State} from './detailModel';
 import {buildDetailGeographyPreview,reconcileDetailGeography,validateDetailGeographyFootprints,detailSourcePixelToWorld,detailCrossingPoint,DetailRouteOutsideFootprint,type DetailRouteReplacement} from './detailGeography';
 import {projectOneMile,oneMileCandidates,oneMileSourceOverlaps,chooseOneMileAnchor,parseFineCellEdits,prepareFineCellEdit,prepareFineCellLoss,type OneMileSource} from './oneMile';
@@ -423,7 +424,7 @@ function isVttMasterSave(value: unknown): value is VttMasterSave {
       typeof value.snapshot.backupSeal === 'string' && /^[0-9a-f]{64}$/.test(value.snapshot.backupSeal)));
 }
 
-type HexcrawlSaveData = {
+type HexcrawlSaveData = OneMileArchive & {
   schema: 'hexcrawl-map';
   version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 15 | 16;
   generation?: GenerationState;
@@ -802,7 +803,7 @@ function assertHexcrawlSaveData(value: unknown): asserts value is ValidatedHexcr
     if (!isRecord(data.map.poiDiscovery) || Array.isArray(data.map.poiDiscovery) || Object.entries(data.map.poiDiscovery).some(([key, mode]) =>
       !live.has(key) || !['passage','exploration','interaction'].includes(mode))) throw new SaveValidationError('map.poiDiscovery','invalid mode or missing place');
   }
-  try{validateImportedOneMile(data);}catch(error){throw new SaveValidationError('map.physicalGrid',error instanceof Error?error.message:'invalid physical grid');}
+  if(oneMileEnabled)try{validateImportedOneMile(data);}catch(error){throw new SaveValidationError('map.physicalGrid',error instanceof Error?error.message:'invalid physical grid');}
   try{validateKnaveLayer(data.map.knave,knaveMapContext({regions:data.map.regions,hexTerrainByKey:new Map(Object.entries(data.map.terrainByHexKey)),waterPoiByKey:new Map(Object.entries(data.map.waterPoiByHexKey??{}))}),data.version,data.ui.generationMode??'classic');}catch{throw new SaveValidationError('map.knave','invalid profile or annotations');}
   if(data.version>=8)try{assertEditorNames({...data.map,seas:data.version>=9?data.map.seas:[],obstacles:(data.map.obstacles??[]) as EditableObstacle[],hexTerrainByKey:new Map(Object.entries(data.map.terrainByHexKey)),waterPoiByKey:new Map(Object.entries(data.map.waterPoiByHexKey??{})),riverFeatures:data.map.riverFeatures??emptyRiverFeatures(),editorNames:data.map.editorNames===undefined?{}:data.map.editorNames});}catch{throw new SaveValidationError('map.editorNames','invalid or dangling authored object name');}
   if(data.version>=7)try{validateMapRiverFeatures(data.map.riverFeatures,data.map.rivers,data.map.regions,new Map(Object.entries(data.map.terrainByHexKey)),data.map.crossings);}catch{throw new SaveValidationError('map.riverFeatures','invalid or ineligible river feature');}
@@ -1887,6 +1888,11 @@ function smallLakeProtectionForMap(map:OneMileDocumentMap,state:Detail1State):Sm
  };
 }
 
+// A path may be drawn over an existing lake. New lakes still avoid paths.
+function retainedLakeProtection(protection:SmallLakeProtection):SmallLakeProtection{
+ return {...protection,roads:[]};
+}
+
 /** Prepare the fine lake layer against the finished terrain, paths and POIs. */
 function prepareGeneratedSmallLakes(before:MapSnapshot,map:MapSnapshot,generated:readonly Region[]){
  const origin=map.physicalGrid?.grid.origin??{x:0,y:0};
@@ -1927,8 +1933,9 @@ function prepareGeneratedSmallLakes(before:MapSnapshot,map:MapSnapshot,generated
 
  // Retain each lake whose accepted terrain and protected features still permit it.
  const existing=support?.layer.lakes??[];
+ const retainedProtection=retainedLakeProtection(protection);
  const retained=existing.filter(lake=>{
-  const {conflict}=prepareSmallLakeShore(lake,origin,protection);
+  const {conflict}=prepareSmallLakeShore(lake,origin,retainedProtection);
   if(conflict)losses.push(lake);
   return !conflict;
  });
@@ -3535,7 +3542,7 @@ type GenerationCheckpoint = MapSnapshot & {
 
 type OneMileView = Pick<Detail1State, 'selectedCell' | 'selectedWorldPoint'>;
 // Exact rollback state: unlike user undo, error recovery never recalculates names or roads.
-type DocumentSnapshot = {
+type DocumentSnapshot = OneMileArchive & {
   referenceTables?: ReferenceTablesFile;
   requiresFineAdaptation?:boolean;
   map: MapSnapshot; generationHistory: GenerationCheckpoint[]; selectedHex: AxialHex | null;
@@ -10543,8 +10550,9 @@ export function App() {
 
   const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,vttPoiDescriptionsById:vttPoiDescriptionsById.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
+  const archivedGrid=useRef<OneMileArchive>({oneMileDraft:undefined,oneMileDraftHistory:undefined});
   const importedReferenceTables = useRef<ReferenceTablesFile>();
-  const captureDocument = (): DocumentSnapshot => ({ referenceTables:importedReferenceTables.current,
+  const captureDocument = (): DocumentSnapshot => ({ ...archivedGrid.current,referenceTables:importedReferenceTables.current,
     requiresFineAdaptation:fineLegacyRef.current,map: captureMap(), generationHistory: history, selectedHex,
     // Camera coordinates belong to the accepted document, not its detached
     // automatic display. Import/Undo convert them to the resulting view below.
@@ -10584,7 +10592,7 @@ export function App() {
     const showOneMile = oneMileView === undefined
       ? automaticFineSceneRef.current?.viewStep === 1 || map.physicalGrid?.viewStep === 1
       : oneMileView !== false;
-    if(showOneMile){
+    if(oneMileEnabled&&showOneMile){
       try{nextScene=preparedAutomaticSceneRef.current?.map===map?preparedAutomaticSceneRef.current.state:prepareAutomaticOneMileScene(map);}
       catch(error){nextScene=map.physicalGrid?{...map.physicalGrid,viewStep:6}:null;setAutomaticFineError(automaticSceneFailureMessage(error,language,true));console.error('One-mile scene preparation failed',error);}
     }
@@ -10617,6 +10625,7 @@ export function App() {
     generationHistory: [...doc.generationHistory]
   });
   const applyPreparedDocument = (doc: DocumentSnapshot) => {
+    archivedGrid.current={oneMileDraft:doc.oneMileDraft,oneMileDraftHistory:doc.oneMileDraftHistory};
     importedReferenceTables.current = doc.referenceTables;
     fineGenerationTargetRef.current=null;
     setSmallLakeDraft(null);
@@ -10667,6 +10676,7 @@ export function App() {
   };
   // Preview is UI-only: no migration from import, no identity/RNG/history write.
   const previewOneMile = () => {
+    if(!oneMileEnabled)return null;
     if(mutationBlocked()||physicalGridRef.current)return null;
     try{
     const map=captureMap();checkedRiverMap(map);
@@ -11131,7 +11141,7 @@ export function App() {
       map=prepareSourceTransition(checkpoint.physicalGrid?.geometryRefinement?checkpoint:captureMap(),map);
     }else if(map.physicalGrid){const state=reconcileDetailGeography(map,detailMapRiverGeometry(map,map.physicalGrid.grid.origin));map={...map,physicalGrid:state};}
     let preparedScene:Detail1State|undefined;
-    if((lakeRegions.length||map.physicalGrid?.smallLakes?.lakes.length)&&(!kingdomJob||backup)){
+    if(oneMileEnabled&&(lakeRegions.length||map.physicalGrid?.smallLakes?.lakes.length)&&(!kingdomJob||backup)){
       const prepared=prepareGeneratedSmallLakes(backup?.map??checkpoint,map,lakeRegions);
       map=prepared.map;
       preparedScene=prepared.scene??undefined;
@@ -11513,7 +11523,7 @@ export function App() {
       : false;
     const before: DocumentSnapshot = {...captureDocument(), oneMileView};
     const newGeneration = createGenerationState(newWorldSeed());
-    const after: DocumentSnapshot = { ...before, referenceTables:undefined, map: { seas:[],nextSeaId:1,editorNames:{},riverFeatures:emptyRiverFeatures(),nextRiverId:1,tags:emptyTags(), gmNotesByHexKey: {}, generation: newGeneration, kingdoms: [], obstacles: [], regions: [], candidateHexes: [],
+    const after: DocumentSnapshot = { ...before, oneMileDraft:undefined,oneMileDraftHistory:undefined,referenceTables:undefined, map: { seas:[],nextSeaId:1,editorNames:{},riverFeatures:emptyRiverFeatures(),nextRiverId:1,tags:emptyTags(), gmNotesByHexKey: {}, generation: newGeneration, kingdoms: [], obstacles: [], regions: [], candidateHexes: [],
       rivers: [], roads: [], crossings: [], hexTerrainByKey: new Map(), waterPoiByKey: new Map(), biomeOverrideByHexKey: new Map(),
       toponyms: {}, toponymSeed: toponymSeedFor(newGeneration.masterSeed), nextLakeId: 1, nextRoadId: 1, nextObstacleId: 1 },
       requiresFineAdaptation:false,generationHistory: [], selectedHex: START_HEX, isMapRotated: false, generationMode:nextMode??before.generationMode,knaveEnabled:false,crowsEnabled:false,oneMileView:false };
@@ -12764,6 +12774,8 @@ export function App() {
   };
   const createSaveData = (doc=captureDocument()): HexcrawlSaveData => ({
     schema: HEXCRAWL_SAVE_SCHEMA,
+    ...(doc.oneMileDraftHistory && {oneMileDraftHistory:structuredClone(doc.oneMileDraftHistory)}),
+    ...(doc.oneMileDraft && {oneMileDraft:structuredClone(doc.oneMileDraft)}),
     ...(doc.referenceTables && {referenceTables:doc.referenceTables}),
     generation: cloneGenerationState(doc.map.generation),
     version: doc.map.physicalGrid?.version===4?16:doc.map.physicalGrid?15:HEXCRAWL_SAVE_VERSION,
@@ -13024,6 +13036,24 @@ export function App() {
   };
   const vttMapIdentity = (save: ReturnType<typeof createSaveData>) =>
     JSON.stringify([save.ui.generationMode, !!save.ui.knaveEnabled, !!save.ui.crowsEnabled, vttNativeSave(save).map]);
+  // Legacy rooms bind their revision to the exact map, including the grid.
+  // Undo detachment only for a matching room. New games and actual edits
+  // keep the native map and its archive, even if an old grid is available.
+  const saveForVttRoom = (...identities: (string | undefined)[]): HexcrawlSaveData => {
+    const base = vttNativeSave(createSaveData());
+    if (oneMileEnabled || !base.oneMileDraft || !identities.some(Boolean) ||
+        identities.includes(vttMapIdentity(base))) return base;
+
+    const history = base.oneMileDraftHistory;
+    const grid = history?.length ? history[history.length - 1] : base.oneMileDraft;
+    if (!grid || grid.viewStep !== 6) return base;
+    const legacy: HexcrawlSaveData = {...base, version:grid.version === 4 ? 16 : 15,
+      map:{physicalGrid:grid, ...base.map}};
+    if (!history?.length) delete legacy.oneMileDraft;
+    if (history && history.length > 1) legacy.oneMileDraftHistory = history.slice(0, -1);
+    else delete legacy.oneMileDraftHistory;
+    return identities.includes(vttMapIdentity(legacy)) ? legacy : base;
+  };
   const vttMapVersion = async (save: HexcrawlSaveData) => {
     const {generationMode, crowsEnabled, knaveEnabled, isMapRotated} = save.ui;
     const mode = generationMode === 'mythic' ? 'mythic' : crowsEnabled ? 'crows' : knaveEnabled ? 'knave' : 'classic';
@@ -13295,7 +13325,7 @@ export function App() {
 
   const returnToVtt = async () => {
     if (!vttPreview || !vttKey || !renderDetails || vttCommand.current || mutationBlocked()) return;
-    const save = vttNativeSave(createSaveData());
+    const save = saveForVttRoom(vttCachedRoom.current?.identity);
     const identity = vttMapIdentity(save);
     const revision = documentRevision.current;
     const isCurrent = () => activeVttKey.current === vttKey && documentRevision.current === revision;
@@ -13379,13 +13409,13 @@ export function App() {
     };
     setVttLaunchStatus('pending');
     try {
-      let save = vttNativeSave(createSaveData());
+      const cached = vttCachedRoom.current;
+      const staged = vttStagedRoom.current;
+      let save = newGame ? vttNativeSave(createSaveData()) : saveForVttRoom(cached?.identity, staged?.identity);
       let replacement: ReturnType<typeof prepareSavedDocument> | undefined;
       const identity = vttMapIdentity(save);
-      const cached = vttCachedRoom.current;
       let masterKey = !newGame && cached?.identity === identity ? cached.masterKey : undefined;
       let pendingUntil: number | undefined;
-      const staged = vttStagedRoom.current;
       const retry = vttRecoveryTarget.current;
       const pinned = !newGame && retry?.sourceIdentity === identity ? retry : undefined;
       const profileRecovery = !newGame && staged?.identity === identity &&
@@ -13609,7 +13639,7 @@ export function App() {
     if (!vttPreview || documentBusy() || importInFlight.current) return;
     const room = vttCachedRoom.current;
     if (!room) return;
-    const {referenceTables: _portableTables, ...save} = vttNativeSave(createSaveData());
+    const {referenceTables: _portableTables, ...save} = saveForVttRoom(room.identity);
     if (room.identity !== vttMapIdentity(save)) {
       setVttExportFailed(true);
       return;
@@ -13993,6 +14023,7 @@ export function App() {
   };
   const prepareSavedDocument = (parsed: ValidatedHexcrawlSaveData) => {
     const detached=structuredClone(parsed);
+    if(!oneMileEnabled)detachOneMile(detached);
     const imported=splitImportedRegions(detached);
     if (imported!==detached) assertHexcrawlSaveData(imported);
     const terrain=new Map(Object.entries(imported.map.terrainByHexKey));
@@ -14034,7 +14065,7 @@ export function App() {
     const seaData=imported.version>=9?{seas:imported.map.seas!,nextSeaId:imported.map.nextSeaId!}:migrateSeas(terrain);
     const selection=imported.ui.selectedHex;
     const after:DocumentSnapshot={
-      referenceTables:imported.referenceTables,
+      oneMileDraft:imported.oneMileDraft,oneMileDraftHistory:imported.oneMileDraftHistory,referenceTables:imported.referenceTables,
       map:{physicalGrid:imported.map.physicalGrid,world:imported.map.world,crowsSettlements:imported.map.crowsSettlements,crowsEnvironmentByHex:imported.map.crowsEnvironmentByHex,
         vttPoiSourceIds:imported.map.vttPoiSourceIds,
         vttPoiDescriptionsById:imported.map.vttPoiDescriptionsById,
@@ -15459,6 +15490,7 @@ export function App() {
     documentRevision.current++;updateAutomaticFineScene({...next,...(state?.selectedCell?{selectedCell:state.selectedCell}:{}),...(state?.selectedWorldPoint?{selectedWorldPoint:state.selectedWorldPoint}:{})});setFineHover(null);setEditMode(false);closeEditors();updateMapScale(scale);return true;
   };
   const switchFineStep=(step:1|6)=>{
+    if(!oneMileEnabled)return false;
     if(smallLakeDraft)return false;
     if(step===6&&automaticFineJob.current){cancelAutomaticFinePreparation();return true;}
     if(mutationBlocked()||fineComposing.current)return false;
@@ -15546,7 +15578,7 @@ export function App() {
         throw new SaveValidationError(path,automaticSceneFailureMessage(error,language));
     }
     const geometry=scene??state;
-    const protection=smallLakeProtectionForMap(map,geometry);
+    const protection=retainedLakeProtection(smallLakeProtectionForMap(map,geometry));
     for(const [index,lake] of lakes.entries()){
       const {conflict}=prepareSmallLakeShore(lake,geometry.grid.origin,protection);
       if(conflict)throw new SaveValidationError(`${path}.lakes[${index}].cells`,smallLakeConflictText(conflict));
@@ -16926,7 +16958,7 @@ export function App() {
                 <span aria-hidden="true">#</span>
                 <span>{t.hexCoordinatesMode}</span>
               </button>
-              <label className="fine-step">
+              {oneMileEnabled&&<label className="fine-step">
                 <select
                   data-fine-step
                   aria-labelledby="fine-step-label"
@@ -16938,7 +16970,7 @@ export function App() {
                   <option value={6}>{language==='ru'?'5–6 миль':'5–6 miles'}</option>
                 </select>
                 <span id="fine-step-label">{language==='ru'?'Размер гекса':'Hex size'}</span>
-              </label>
+              </label>}
             </div>
             {visibleEngravingFailures.length > 0 && <div className="control-block" data-engraving-failure>
               <span role="alert" className="direct-error">

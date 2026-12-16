@@ -8,7 +8,7 @@ import {createGenerationState} from '../src/worldRandom.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createGenerationHarness } from './helpers/generation-harness.mjs';
+import { createOneMileDraftHarness as createGenerationHarness } from './helpers/generation-harness.mjs';
 import { assertGeneratedIds } from '../src/saveValidation.ts';
 import { buildManualRiverNetwork } from '../src/manualRiverGeometry.ts';
 import { editTag, emptyTags, rollTag } from '../src/tags/engine.ts';

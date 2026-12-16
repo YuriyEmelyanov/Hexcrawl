@@ -526,8 +526,9 @@ export function confirmedRoomSnapshot(room) {
 
 // Full backup is opt-in on the authenticated master endpoint. Keep
 // credentials and the in-flight move out of the recoverable state.
-function canonicalMasterMap({schema, version, generation, map, counters, ui}) {
-  return {schema, version, ...(generation !== undefined && {generation}), map, counters, ui};
+function canonicalMasterMap({schema, version, generation, map, counters, ui, oneMileDraft, oneMileDraftHistory}) {
+  return {schema, version, ...(generation !== undefined && {generation}), map, counters, ui,
+    ...(oneMileDraft && {oneMileDraft}), ...(oneMileDraftHistory && {oneMileDraftHistory})};
 }
 
 // The master document is already stored and exported. Refer to its exact text
