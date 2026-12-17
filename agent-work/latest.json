@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T20:00:21.177Z",
+  "updated_at": "2026-12-17T20:04:31.874Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25345,32 +25345,7 @@
   "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
   "dispatch_next": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась.",
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-159",
-    "role": "reviewer",
-    "stage": "technical_review",
-    "run_id": "20261217T200048Z-reviewer-HX-BL-159",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "811108bae544f9e8da0bc2a839321b5060e7813f",
-    "pr": 557,
-    "launch_started_at": "2026-12-17T19:54:56.536976Z",
-    "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
-    "start_remaining_ms": 6848475.976,
-    "acquired_at": "2026-12-17T20:00:48.061Z",
-    "heartbeat_at": "2026-12-17T20:00:48.061Z",
-    "generation": 4789,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "claim_ref": "agent-work/claims/20261217T200048Z-reviewer-HX-BL-159.json",
-    "input_ref": "agent-work/handoffs/20261217T194251Z-programmer-HX-BL-159-reviewer.json",
-    "tree_sha": "231898061d2535a38275b7d09e4452d734e98200",
-    "check_id": 50142264752,
-    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50142264752",
-    "merge_sha": "b829e9e27fdc8bba0e6eb18563a86a5f605ccbe7"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -27263,11 +27238,11 @@
     "materials_commit": "d23a42f0b90ff070d60f06e025f29e8129757faf"
   },
   "latest_HX_BL_159_manual": {
-    "result_ref": "agent-work/results/20261217T194251Z-programmer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261217T194251Z-programmer-HX-BL-159-reviewer.json",
-    "summary": "CTRL-AC01. Общий справочник типов для редактора и гостя. Локализация только на копии представления. Самопроверка в четыре прохода — имя кнопки без дубля в AX, заголовок и фокус заметки во всех четырёх RU/EN, раскрытие и отзыв имён Classic/Crows, приватная история с двумя гостями и сохранением черновика. Найден и исправлен импорт Node. npm run check 636/636. Дерево merge совпадает. Системная клавиатура и независимые приёмки открыты.",
+    "result_ref": "agent-work/results/20261217T200048Z-reviewer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261217T200048Z-reviewer-HX-BL-159-reviewer.json",
+    "summary": "Независимый проход 811108b, Check успешен. Проверены подписи точки в четырёх RU/EN, доступы двух гостей, фокус Save, разделитель 288–368 px и 40 проверок пересечений. На 844×390 карта в чате 250 → 136,5 px. В EN остались русские тексты заметки и создания героя. Нет системной IME, полное покрытие каталога и замеры живого участника не подтверждены. Приёмка открыта.",
     "next_role": "reviewer",
-    "next_step": "После успеха Check 50142264752 на 811108b с базой 9c415b9 провести независимую техническую проверку CTRL-AC01–05, включая настоящую IME. До обеих приёмок стенд закрыт."
+    "next_step": "Проверяющему на Android с системной клавиатурой по HX-BL-245 R1 пройти IME-01–03 на 811108b, сверив базу, закрыть остаток каталога RU/EN и замеры. При успехе передать независимому дизайнеру с парой снимков 844×390. До обеих приёмок стенд закрыт."
   },
   "latest_HX_BL_245": {
     "result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
