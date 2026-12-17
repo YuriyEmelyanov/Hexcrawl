@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-245",
+  "stage": "analysis",
+  "from_role": "strategist",
+  "to_role": "business_analyst",
+  "next_role": "business_analyst",
+  "next_step": "Проверить доступные способы запустить системный эмулятор с настоящей экранной клавиатурой или использовать доступный тестовый телефон. Для доступного варианта описать воспроизводимый запуск, получение доказательств и минимальную проверку ввода. При недоступности зафиксировать проверенные ограничения и конкретный способ их устранения.",
+  "inputs": [
+    "agent-work/decisions/owner-2026-12-17-acceptance-infrastructure.json",
+    "agent-work/handoffs/20261217T181635Z-programmer-HX-BL-159-reviewer.json",
+    "agent-work/handoffs/20261215T082838Z-programmer-HX-BL-160-programmer.json",
+    "agent-work/handoffs/20261217T130907Z-programmer-HX-BL-162-programmer.json",
+    "agent-work/handoffs/20261215T022411Z-business_analyst-HX-BL-226-business_analyst.json"
+  ],
+  "expected_observation": [
+    "Доступен повторяемый запуск на физическом телефоне или системном эмуляторе. Указаны ОС, браузер, способ подключения и версия тестовой сборки.",
+    "На тестовых данных видны открытая системная клавиатура, поле и кнопка отправки. Подтверждены ввод, доставка второму клиенту, закрытие клавиатуры и возврат к работе. Сохранены шаги и доказательства с SHA.",
+    "Независимый проверяющий воспроизводит процедуру. Сужение viewport и headless без настоящей клавиатуры сами по себе недостаточны. Для каждого PR требуется своя приёмка точной версии."
+  ],
+  "condition_to_continue": "Анализ среды доступен сразу. Существующие блокировки приёмки не препятствуют исследованию способов их устранения.",
+  "result_ref": "agent-work/results/20261217T185202Z-strategist-HX-BL-245.json",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T16:45:14.093Z",
+  "updated_at": "2026-12-17T18:52:56.976Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -23388,6 +23388,56 @@
         "STOCK-Q01",
         "STOCK-Q02"
       ]
+    },
+    {
+      "task_id": "HX-BL-245",
+      "title": "Обеспечить проверку интерфейса с открытой системной клавиатурой телефона",
+      "type": "task",
+      "queue_class": "acceptance_infrastructure",
+      "priority": 1,
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-17-acceptance-infrastructure.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-17-acceptance-infrastructure.json",
+      "approved_at": "2026-12-17T18:52:56.976Z",
+      "status": "Согласована",
+      "requirements": [
+        "Устранить общее препятствие приёмки мобильного ввода для PR #557, #558, #562 и HX-BL-226. Использовать доступную тестовую среду без изменения пользовательского пути. Не считать настройку среды приёмкой этих задач."
+      ],
+      "acceptance_outline": [
+        "Доступен повторяемый запуск на физическом телефоне или системном эмуляторе. Указаны ОС, браузер, способ подключения и версия тестовой сборки.",
+        "На тестовых данных видны открытая системная клавиатура, поле и кнопка отправки. Подтверждены ввод, доставка второму клиенту, закрытие клавиатуры и возврат к работе. Сохранены шаги и доказательства с SHA.",
+        "Независимый проверяющий воспроизводит процедуру. Сужение viewport и headless без настоящей клавиатуры сами по себе недостаточны. Для каждого PR требуется своя приёмка точной версии."
+      ],
+      "related_task_ids": [
+        "HX-BL-159",
+        "HX-BL-160",
+        "HX-BL-162",
+        "HX-BL-226"
+      ],
+      "depends_on": [],
+      "score_neutral_reason": "Среда приёмки без изменения продукта.",
+      "product_cycle": {
+        "version": 1,
+        "category": "technical",
+        "stage": "analysis",
+        "evidence_refs": [
+          "agent-work/decisions/owner-2026-12-17-acceptance-infrastructure.json"
+        ]
+      },
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "updated_at": "2026-12-17T18:52:56.976Z",
+      "next_role": "business_analyst",
+      "next_step": "Проверить доступные способы запустить системный эмулятор с настоящей экранной клавиатурой или использовать доступный тестовый телефон. Для доступного варианта описать воспроизводимый запуск, получение доказательств и минимальную проверку ввода. При недоступности зафиксировать проверенные ограничения и конкретный способ их устранения.",
+      "next_handoff_ref": "agent-work/handoffs/20261217T185202Z-strategist-HX-BL-245-business_analyst.json",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217T185202Z-strategist-HX-BL-245-business_analyst.json",
+        "condition": "Анализ среды доступен сразу. Существующие блокировки приёмки не препятствуют исследованию способов их устранения."
+      }
     }
   ],
   "retired_pr_packages": {
