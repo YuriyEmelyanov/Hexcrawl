@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4588,
+  "revision": 4589,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-162",
-      "role": "programmer",
-      "stage": "implementation",
-      "run_id": "20261217T112446Z-programmer-HX-BL-162",
-      "claim_ref": "agent-work/claims/20261217T112446Z-programmer-HX-BL-162.json",
-      "branch": "feature/hx-bl-162-pinned-widgets",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "head_sha": "f47262f63df18f2cb56fddbfac0c1c0b1a144ba9",
-      "tree_sha": "92550c02a752fd385d8fe131cebc2dbec653be58",
-      "launch_started_at": "2026-12-17T11:01:23.383316Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "38e9108e-fa54-8320-856a-cb2b0285fa88",
-      "acquired_at": "2026-12-17T11:24:46.824Z",
-      "heartbeat_at": "2026-12-17T11:24:46.824Z",
-      "generation": 4588,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "input_ref": "agent-work/handoffs/20261215T121645Z-programmer-HX-BL-162-programmer.json",
-      "start_remaining_ms": 2196559
     }
   ],
   "history": [
@@ -17498,6 +17475,48 @@
       "release_authorized": false,
       "outcome": "Вопросы LOCAL-Q01–Q05 переданы владельцу вместе с рекомендацией для первого выпуска. Допуск реализации запрошен отдельно.",
       "released_at": "2026-12-17T11:23:32.492Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-162",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261217T112446Z-programmer-HX-BL-162",
+      "claim_ref": "agent-work/claims/20261217T112446Z-programmer-HX-BL-162.json",
+      "branch": "feature/hx-bl-162-pinned-widgets",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "e0d9f008055797fe63eddfdd301ab380a8e99605",
+      "tree_sha": "d7f1671848637f49c1e53f0cfeecc86cb0f58bc3",
+      "launch_started_at": "2026-12-17T11:01:23.383316Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "38e9108e-fa54-8320-856a-cb2b0285fa88",
+      "acquired_at": "2026-12-17T11:24:46.824Z",
+      "heartbeat_at": "2026-12-17T11:24:46.824Z",
+      "generation": 4588,
+      "status": "checkpointed",
+      "execution_running": false,
+      "programmer_slot": true,
+      "input_ref": "agent-work/handoffs/20261215T121645Z-programmer-HX-BL-162-programmer.json",
+      "start_remaining_ms": 2196559,
+      "completed_at": "2026-12-17T11:38:00.524Z",
+      "pr": 562,
+      "result_ref": "agent-work/results/20261217T112446Z-programmer-HX-BL-162.json",
+      "handoff_ref": "agent-work/handoffs/20261217T112446Z-programmer-HX-BL-162-programmer.json",
+      "next_role": "programmer",
+      "next_step": "Сверить итог Check 50043884764 на e0d9f00, завершить авторскую матрицу WIDGET-AC01–06 (эффекты, поворот, JSON, права и нативная клавиатура), затем передать точный пакет на техническую и продуктовую приёмки.",
+      "condition_to_continue": "Успешный Check точного коммита и недостающий авторский прогон; при сбое тот же запуск изучает программист, републикация исключена.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-162/20261217T112446Z-programmer-HX-BL-162/checkpoint.md",
+        "agent-work/evidence/HX-BL-162/20261217T112446Z-programmer-HX-BL-162/standard-master.jpg",
+        "agent-work/evidence/HX-BL-162/20261217T112446Z-programmer-HX-BL-162/standard-mobile.jpg",
+        "agent-work/evidence/HX-BL-162/20261217T112446Z-programmer-HX-BL-162/standard-regression.log",
+        "agent-work/evidence/HX-BL-162/20261217T112446Z-programmer-HX-BL-162/standard-browser.log",
+        "agent-work/evidence/HX-BL-162/20261217T112446Z-programmer-HX-BL-162/integration-history.log",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50043884764"
+      ],
+      "release_authorized": false,
+      "outcome": "Актуальный main объединён с переносимыми виджетами, дата, погода и эффекты сохранены в черновике #562. Запущен Check точного исправленного коммита, авторская матрица ещё открыта.",
+      "released_at": "2026-12-17T11:38:00.524Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -17519,35 +17538,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T11:24:46.824Z",
-  "programmer_slot": {
-    "schema_version": 1,
-    "task_id": "HX-BL-162",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T112446Z-programmer-HX-BL-162",
-    "claim_ref": "agent-work/claims/20261217T112446Z-programmer-HX-BL-162.json",
-    "branch": "feature/hx-bl-162-pinned-widgets",
-    "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-    "head_sha": "f47262f63df18f2cb56fddbfac0c1c0b1a144ba9",
-    "tree_sha": "92550c02a752fd385d8fe131cebc2dbec653be58",
-    "launch_started_at": "2026-12-17T11:01:23.383316Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "38e9108e-fa54-8320-856a-cb2b0285fa88",
-    "acquired_at": "2026-12-17T11:24:46.824Z",
-    "heartbeat_at": "2026-12-17T11:24:46.824Z",
-    "generation": 4588,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261215T121645Z-programmer-HX-BL-162-programmer.json",
-    "start_remaining_ms": 2196559
-  },
+  "updated_at": "2026-12-17T11:38:00.524Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T112446Z-programmer-HX-BL-162"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4586,
+  "generation": 4588,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
