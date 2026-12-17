@@ -51,6 +51,10 @@ try {
   await Promise.all([guest.goto(invite),other.goto(english.href)]);
   assert.equal(await other.locator('html').getAttribute('lang'),'en');
   for (const page of [guest,other]) {
+    const marker = page.locator('[data-poi="0,1"][role=button]');
+    await marker.waitFor();
+    assert.ok(await marker.getAttribute('aria-label'));
+    assert.equal(await marker.locator('image').getAttribute('aria-hidden'), 'true');
     await tab(page,'characters');
     await page.locator('#hero-player-name').waitFor();
   }
@@ -60,9 +64,18 @@ try {
   await other.locator('.vtt-chat [data-profile]').waitFor();
   await chat.locator('li').getByText('earlier public message').waitFor();
   assert.doesNotMatch(await chat.locator('ol').innerText(),/earlier protected message/);
+  await guest.setViewportSize({width:320,height:640});
   await chat.locator('[name=message]').fill('public-before');
+  await guest.setViewportSize({width:320,height:334});
+  await guest.waitForFunction(() => {
+    const form = document.querySelector('.vtt-chat [data-message]');
+    const rect = form.getBoundingClientRect();
+    return rect.top >= form.closest('.side-panel').getBoundingClientRect().top && rect.bottom <= innerHeight;
+  });
+  assert.equal(await chat.locator('[name=message]').inputValue(),'public-before');
   await chat.locator('[data-message] button').click();
   for (const page of [master,other]) await page.getByText('public-before',{exact:false}).first().waitFor();
+  await guest.setViewportSize({width:390,height:844});
   const speaker = await master.locator('.vtt-chat li').filter({hasText:'public-before'}).locator('strong').innerText();
   await chat.locator('[name=visibility]').selectOption('self');
   await chat.locator('[name=message]').fill('secret-note 2d6+37');

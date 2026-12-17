@@ -146,7 +146,8 @@ export function createRoomArtwork(
         ...(rotated ? {transform: `rotate(-90 ${x} ${y})`} : {})});
       group.append(shape('circle', {cx: x, cy: y, r: radius, fill, stroke: '#f4ecd5', 'stroke-opacity': .75}));
       group.append(shape('image', {href: icon, x: x - size / 2, y: y - size / 2,
-        width: size, height: size, role: 'img', 'aria-label': label ?? 'Точка интереса'}));
+        width: size, height: size,
+        ...(interactive && noteId ? {'aria-hidden': 'true'} : {role: 'img', 'aria-label': label ?? 'Точка интереса'})}));
       layer.append(group);
     }
     return layer;

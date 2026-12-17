@@ -238,7 +238,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     ]));
     const readIcons = page => page.locator('[data-poi] > image').evaluateAll(icons => icons.map(icon => [
       icon.parentElement.dataset.poi, icon.getAttribute('href'), icon.previousElementSibling.getAttribute('fill'),
-      icon.getAttribute('aria-label')
+      icon.parentElement.getAttribute('aria-label') ?? icon.getAttribute('aria-label')
     ]));
     assert.ok(editorIcons.length > 1, 'the imported map has several real points of interest');
     const masterPoints = new Map((await snapshotMaster()).pois.map(point =>
@@ -954,7 +954,7 @@ async function verifyPairedPois(browser) {
         Number(image.getAttribute('y')) + height / 2).matrixTransform(image.getScreenCTM());
       const circle = image.previousElementSibling;
       return {
-        marker: [image.getAttribute('href'), image.getAttribute('aria-label')],
+        marker: [image.getAttribute('href'), image.parentElement.getAttribute('aria-label') ?? image.getAttribute('aria-label')],
         fill: circle.getAttribute('fill'),
         geometry: [width, height, Number(circle.getAttribute('r'))],
         centered: Math.hypot(markerCenter.x - hexCenter.x, markerCenter.y - hexCenter.y) < 0.1,

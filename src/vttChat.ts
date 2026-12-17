@@ -382,6 +382,20 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
+  // Scroll only the panel, never the map or the page, when the keyboard
+  // reduces the space available to the focused composer.
+  function revealComposer() {
+    if (!sidebar || document.activeElement !== input || !message.clientHeight) return;
+    const bounds = sidebar.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const bottom = Math.min(bounds.bottom, viewport ? viewport.offsetTop + viewport.height : innerHeight);
+    const rect = message.getBoundingClientRect();
+    if (rect.bottom > bottom && rect.height <= bottom - bounds.top) {
+      sidebar.scrollTop += Math.ceil(rect.bottom - bottom);
+    }
+  }
+  input.addEventListener('focus', revealComposer);
+  window.visualViewport?.addEventListener('resize', revealComposer);
   const fit = new ResizeObserver(()=>{
     if (!sidebar || !panel.clientHeight || historyHeader.hidden) return;
     const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
@@ -391,6 +405,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const height = Math.max(36,Math.floor(available - 10));
     log.style.maxHeight = 'min(28dvh, 12rem, ' + height + 'px)';
     if (!reading && atBottom) log.scrollTop = log.scrollHeight;
+    revealComposer();
   });
   if (sidebar) {
     for (const element of [sidebar, panel, message, status, historyHeader, historyStatus, profile]) fit.observe(element);
@@ -996,6 +1011,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     active = false;
     clearTimeout(searchTimer);
     fit.disconnect();
+    input.removeEventListener('focus', revealComposer);
+    window.visualViewport?.removeEventListener('resize', revealComposer);
     archive?.close();
     abort.abort();
     clearTimeout(timer);
