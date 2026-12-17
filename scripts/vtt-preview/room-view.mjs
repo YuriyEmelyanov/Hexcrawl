@@ -8,6 +8,7 @@ export function setupRoomView({
   roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus, updateCompendium
 }) {
   const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
+  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
 
   const modeLabels = {
     classic: 'Classic',
@@ -25,7 +26,7 @@ export function setupRoomView({
   const weatherSummary = get('weather-summary');
   const weatherValue = get('weather-value');
   const weatherRoll = get('weather-roll');
-  for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id].ru, id));
+  for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id][language], id));
   const progress = get('progress');
   const confirm = get('confirm');
   const cancel = get('cancel');
@@ -132,7 +133,6 @@ export function setupRoomView({
   const noteList = get('note-list');
   const exportArchive = get('export-player-archive');
   const exportPng = get('export-player-png');
-  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
   if (language === 'en') exportPng.textContent = 'Export PNG';
   const archiveStatus = get('player-archive-message');
   const archiveDialog = get('player-archive-dialog');
@@ -549,8 +549,9 @@ export function setupRoomView({
       icon.textContent = condition.icon;
       display.append(icon);
     }
-    if (!condition || format !== 'icon') display.append(condition?.ru ?? 'Погода');
-    display.setAttribute('aria-label', condition?.ru ?? 'Погода');
+    const weatherName = condition?.[language] ?? (language === 'ru' ? 'Погода' : 'Weather');
+    if (!condition || format !== 'icon') display.append(weatherName);
+    display.setAttribute('aria-label', weatherName);
     weather.hidden = master || !condition;
     weatherEditor.hidden = !master || !next.weather?.enabled;
     weatherControls.hidden = !master;
@@ -994,4 +995,5 @@ export function setupRoomView({
   }
   if (joiningStatus) progress.textContent = joiningStatus.waiting;
   void followRoom();
+  return personalAccess;
 }

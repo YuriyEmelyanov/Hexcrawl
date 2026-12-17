@@ -7,7 +7,7 @@ import {renderRefinedArtwork,renderRefinedLakeWater,refinementLakeShapes} from '
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createGenerationHarness,prepareLegacyRefinedSave} from './helpers/generation-harness.mjs';
+import {createOneMileDraftHarness as createGenerationHarness,prepareLegacyRefinedSave} from './helpers/generation-harness.mjs';
 import {prepareGeometryPlan,parseGeometryRefinement,validateGeometryRefinementSource} from '../src/geometryPlan.ts';
 import {parseDetail1StateV11,detailAuthoredState,validateDetail1Document} from '../src/detailModel.ts';
 import {composeScopedDetailState} from '../src/geometryRefinementState.ts';

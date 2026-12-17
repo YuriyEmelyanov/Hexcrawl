@@ -1,11 +1,15 @@
+import {privateHistory, type PrivateRollEntry} from './vttPrivateHistory.ts';
 import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
 import {createVttDiceTray} from './vttDiceTray.ts';
 import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttChatEvent.ts';
-
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
+type HistoryEvent = {kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
+  places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]}
+    | {rolls:DiceRoll[]; visibility:string}
+    | {reference:{formula:string; faces:number[]; text?:string; fallback?:'missing-row'|'card-unavailable'}; visibility:string});
 type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
@@ -107,21 +111,35 @@ function mergeChatHistory(events: CachedChatEvent[], order: string[]) {
   return [...history, ...localRolls.slice(nextLocal)].slice(-150);
 }
 
-export async function chatClientIdentity(scope: string): Promise<ClientIdentity> {
+async function chatCacheKey(scope: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scope));
-  const key = 'hexcrawl-chat:' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+  return 'hexcrawl-chat:' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+}
+
+export async function chatClientIdentity(scope: string, previousRoomScope?: string): Promise<ClientIdentity> {
+  const key = await chatCacheKey(scope);
   let client: string = crypto.randomUUID();
   try {
     const stored = localStorage.getItem(key + ':client');
     if (stored && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(stored)) client = stored;
     localStorage.setItem(key + ':client', client);
   } catch { /* The current tab can still use its identity. */ }
+  if (previousRoomScope) {
+    try {
+      if (!localStorage.getItem(key)) {
+        const previous = JSON.parse(localStorage.getItem(await chatCacheKey(previousRoomScope)) ?? 'null') as ChatCache | null;
+        const events = previous?.events.filter(event => (event.kind === 'message' || event.kind === 'roll') &&
+          event.sequence > 0 && (event.visibility === undefined || event.visibility === 'public'));
+        if (events?.length && !localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({events}));
+      }
+    } catch { /* An unavailable old cache does not prevent connecting. */ }
+  }
   return {key, client};
 }
 
 export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
   identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest,
-  transportReady?: () => boolean) {
+  transportReady?: () => boolean, initialDiceOpen = false) {
   const ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
@@ -197,6 +215,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     diceToggle.setAttribute('aria-expanded', String(open));
   };
   const toggleDice = () => setDiceOpen(Boolean(diceHost?.hidden));
+  setDiceOpen(initialDiceOpen);
   diceToggle?.addEventListener('click', toggleDice);
   const closeDiceOnEscape = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || !diceHost || diceHost.hidden) return;
@@ -313,7 +332,326 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     }
     row.append(text.slice(start));
   }
+  let archive:ReturnType<typeof privateHistory> | undefined;
+  let oldest:PrivateRollEntry | undefined;
+  let reading = false;
+  let historyVersion: number | undefined;
+  let historyCursor: string | null = null;
+  let readGeneration = 0;
+  let hasPrivateRolls = false;
+  let liveScroll = 0;
+  const historyButton = document.createElement('button');
+  historyButton.type = 'button';
+  historyButton.dataset.gameHistory = '';
+  historyButton.hidden = true;
+  const historyHeader = document.createElement('div');
+  historyHeader.className = 'vtt-history-header';
+  historyHeader.hidden = true;
+  let lastScrollTop = 0;
+  let hasEarlier = true;
+  let livePrefix = 0;
+  let liveUntil: number | undefined;
+  let pendingFeed = false;
+  let searchFocused = false;
+  log.tabIndex = 0;
+  const historyKind = document.createElement('select');
+  historyKind.setAttribute('aria-label', label('Тип событий', 'Event type'));
+  historyKind.hidden = true;
+  historyKind.add(new Option(label('Все события', 'All events'), 'all'));
+  historyKind.add(new Option(label('Перемещения', 'Movement'), 'movement'));
+  historyKind.add(new Option(label('Броски в чате', 'Chat rolls'), 'roll'));
+  const privateOption = new Option(label('Личные броски', 'Private rolls'), 'private');
+  historyKind.add(privateOption);
+  const query = document.createElement('input');
+  query.type = 'search';
+  query.maxLength = 120;
+  query.placeholder = label('Поиск в чате','Search chat');
+  query.setAttribute('aria-label',query.placeholder);
+  query.autocomplete = 'off';
+  query.enterKeyHint = 'search';
+  const scope = document.createElement('label');
+  scope.className = 'vtt-history-scope';
+  scope.append(historyKind);
+  const historyStatus = document.createElement('div');
+  historyStatus.className = 'vtt-history-status';
+  historyStatus.setAttribute('role','status');
+  historyHeader.append(query,scope,historyButton);
+  log.before(historyHeader,historyStatus);
+  // Fit the list to the user's resized panel. Keep the composer in view
+  // even when a reconnect notice or archive navigation occupies a row.
+  const sidebar = host.closest<HTMLElement>('.side-panel');
+  const fit = new ResizeObserver(()=>{
+    if (!sidebar || !panel.clientHeight || historyHeader.hidden) return;
+    const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
+    const available = sidebar.getBoundingClientRect().bottom
+      - (log.getBoundingClientRect().top + sidebar.scrollTop)
+      - (message.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom);
+    const height = Math.max(36,Math.floor(available - 10));
+    log.style.maxHeight = 'min(28dvh, 12rem, ' + height + 'px)';
+    if (!reading && atBottom) log.scrollTop = log.scrollHeight;
+  });
+  if (sidebar) {
+    for (const element of [sidebar, panel, message, status, historyHeader, historyStatus, profile]) fit.observe(element);
+  }
+  historyButton.title = label('В чат','Back to chat');
+  historyButton.setAttribute('aria-label',historyButton.title);
+  historyButton.textContent = '×';
+  function failedArchive() {
+    storageFailed = true;
+    statusUpdate();
+  }
+  function updateHistoryControls() {
+    historyHeader.hidden = !hasPrivateRolls && historyVersion === undefined;
+    for (const option of historyKind.options) if (option !== privateOption) option.disabled = historyVersion === undefined;
+    privateOption.hidden = privateOption.disabled = !hasPrivateRolls;
+    const searching = reading || searchFocused;
+    historyButton.hidden = !searching;
+    historyKind.hidden = !searching || historyVersion === undefined;
+    scope.hidden = historyKind.hidden;
+    scope.title = historyKind.selectedOptions[0]?.text ?? '';
+    scope.classList.toggle('is-filtered',historyKind.value !== 'all');
+    scope.dataset.caption = historyKind.value === 'private' ? label('Личные','Private') :
+      historyKind.value === 'movement' ? label('Путь','Route') : label('Броски','Rolls');
+    panel.classList.toggle('is-reading',reading);
+
+  }
+  function showRows(rows: HTMLLIElement[], more: boolean, previousHeight: number) {
+    historyStatus.replaceChildren();
+    if (reading && !rows.length && !log.children.length) {
+      historyStatus.textContent = activeQuery ? label('Совпадений нет','No matches') : label('История пуста','No history yet');
+    } else log.prepend(...rows);
+    log.scrollTop = !previousHeight && rows.length <= 2 ? 0 : log.scrollHeight - previousHeight;
+    lastScrollTop = log.scrollTop;
+    hasEarlier = more;
+  }
+  let activeQuery = '';
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  function startReading() {
+    if (reading) return;
+    liveScroll = log.scrollTop;
+    if (livePrefix) {
+      const firstLive = log.children[livePrefix];
+      const firstRow = log.firstElementChild;
+      liveScroll = firstLive && firstRow
+        ? Math.max(0,liveScroll - (firstLive.getBoundingClientRect().top - firstRow.getBoundingClientRect().top))
+        : 0;
+    }
+    livePrefix = 0;
+    reading = true;
+    historyKind.value = historyVersion === undefined ? 'private' : 'all';
+    updateHistoryControls();
+  }
+  historyHeader.addEventListener('focusin',()=>{
+    searchFocused = true;
+    updateHistoryControls();
+  });
+  historyHeader.addEventListener('focusout',event=>{
+    if (event.relatedTarget instanceof Node && historyHeader.contains(event.relatedTarget)) return;
+    searchFocused = false;
+    updateHistoryControls();
+  });
+  function searchNow() {
+    clearTimeout(searchTimer);
+    activeQuery = query.value.trim();
+    startReading();
+    void showPage(true);
+  }
+  query.addEventListener('input', event => {
+    clearTimeout(searchTimer);
+    ++readGeneration;
+    if ((event as InputEvent).isComposing) return;
+    if (!query.value.trim()) return closeHistory();
+    startReading();
+    hasEarlier = false;
+    historyStatus.replaceChildren();
+    log.replaceChildren();
+    log.setAttribute('aria-busy','true');
+    searchTimer = setTimeout(searchNow,180);
+  });
+  query.addEventListener('keydown', event => {
+    if (event.isComposing || !['Escape','Enter'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      closeHistory();
+      query.blur();
+    } else {
+      searchNow();
+      query.blur();
+    }
+  });
+  async function showPage(reset = false) {
+    const generation = reset ? ++readGeneration : readGeneration;
+    const kind = reading ? historyKind.value : 'all';
+    if (reset) {
+      oldest = undefined;
+      historyCursor = null;
+      log.replaceChildren();
+      hasEarlier = false;
+    }
+
+    log.setAttribute('aria-busy','true');
+    if (reset) historyStatus.textContent = label('Загружаем историю…','Loading history…');
+    try {
+      // Read the anchor after the request so continued scrolling is respected.
+      const distance = () => reset ? 0 : log.scrollHeight - log.scrollTop;
+      if (kind === 'private' && archive) {
+        const pattern = activeQuery.toLowerCase();
+        const {rows,more} = await archive.page(oldest,entry =>
+          !pattern || entry.rolls.some(roll=>rollText(roll).toLowerCase().includes(pattern)));
+        if (!active || generation !== readGeneration) return;
+        oldest = rows[0] ?? oldest;
+        showRows(rows.map(entry=>{
+          const row = document.createElement('li');
+          row.textContent = entry.rolls.map(rollText).join(' · ');
+          return row;
+        }),more,distance());
+      } else {
+        const target = new URL('/state?view=game-history',origin);
+        target.searchParams.set('kind',kind);
+        target.searchParams.set('lang',ru ? 'ru' : 'en');
+        target.searchParams.set('field','any');
+        if (activeQuery) {
+          target.searchParams.set('query',activeQuery);
+        }
+        if (!reading) {
+          if (Number.isSafeInteger(liveUntil)) target.searchParams.set('until',String(liveUntil));
+        }
+        if (historyCursor) target.searchParams.set('after',historyCursor);
+        const response = await request(target);
+        if (!response.ok) throw Error();
+        const page = await response.json() as {rows:HistoryEvent[]; before:string|null};
+        if (!active || generation !== readGeneration) return;
+        historyCursor = page.before;
+        const results = page.rows.reverse().map(event=>{
+          const row = document.createElement('li');
+          const names = [...new Set(event.places.flatMap(place => place.names))].join(', ');
+          const who = event.actor ? actor(event.actor) : '';
+          if ('steps' in event && event.steps.length > 1) {
+            const start = event.steps[0].from;
+            const finish = event.steps[event.steps.length - 1].to;
+            const route = `(${start.q}, ${start.r}) → (${finish.q}, ${finish.r})`;
+            const details = document.createElement('details');
+            details.className = 'vtt-chat-route';
+            const summary = document.createElement('summary');
+            summary.textContent = [event.date,who,route,names].filter(Boolean).join(' · ');
+            const steps = document.createElement('ol');
+            for (const step of event.steps) {
+              const item = document.createElement('li');
+              item.textContent = stepText(step);
+              steps.append(item);
+            }
+            details.append(summary,steps);
+            row.append(details);
+          } else {
+            let content;
+            if ('steps' in event) content = event.steps.map(stepText).join('');
+            else {
+              if ('reference' in event) {
+                const {formula,faces,text,fallback} = event.reference;
+                const draw = faces.length ? (formula ? formula + ': ' : '') + faces.join(', ') : '';
+                const result = text ?? (fallback === 'missing-row' ? label('Нет строки','No matching row')
+                  : label('Карточка недоступна','Card unavailable'));
+                content = [label('Таблица','Table'),draw,result].filter(Boolean).join(' · ');
+              } else content = event.rolls.map(rollText).join(' · ');
+              if (event.visibility === 'gm') content += ' · ' + label('Закрытый','Private');
+            }
+            row.textContent = [event.date,who,content,names].filter(Boolean).join(' · ');
+          }
+          return row;
+        });
+        // Prose lives only in this identity's rolling chat. Never copy it into the archive.
+        if (reset && kind === 'all' && activeQuery) {
+          const pattern = activeQuery.normalize('NFC').toLowerCase();
+          for (const event of cache.events) {
+            if (event.kind !== 'message' || !event.text) continue;
+            const author = actor(event.author,event.role);
+            // Shared inline rolls already have a durable, audience-filtered result.
+            if (event.rolls?.length && event.visibility !== 'self' &&
+                event.rolls.some(roll=>roll.formula.toLowerCase().includes(pattern))) continue;
+            if (!event.text.normalize('NFC').toLowerCase().includes(pattern) &&
+                (event.rolls?.length || !author.normalize('NFC').toLowerCase().includes(pattern))) continue;
+            const row = document.createElement('li');
+            row.append(author, ': ');
+            appendMessage(row,event);
+            const audience = audienceText(event);
+            if (audience) row.append(' · ' + audience);
+            results.push(row);
+          }
+        }
+        if (!reading) livePrefix += results.length;
+        showRows(results,Boolean(historyCursor),distance());
+      }
+    } catch {
+      if (generation !== readGeneration) return;
+      historyStatus.textContent = label('История недоступна','History unavailable');
+      if (kind === 'private') failedArchive();
+    } finally {
+      if (generation === readGeneration) {
+        log.removeAttribute('aria-busy');
+      }
+    }
+  }
+  function closeHistory() {
+    clearTimeout(searchTimer);
+    query.value = activeQuery = '';
+    searchFocused = false;
+    historyKind.value = 'all';
+    if (!reading) return updateHistoryControls();
+    readGeneration++;
+    reading = false;
+    oldest = undefined;
+    hasEarlier = true;
+    historyCursor = null;
+    log.removeAttribute('aria-busy');
+    historyStatus.replaceChildren();
+    updateHistoryControls();
+    render();
+    log.scrollTop = liveScroll;
+    lastScrollTop = log.scrollTop;
+  }
+  historyButton.onclick = closeHistory;
+  // Wheel, touch and keyboard also work when the current page is too short to scroll.
+  function loadEarlier() {
+    if (!active || !hasEarlier || log.scrollTop > 1 || log.hasAttribute('aria-busy') ||
+        (!reading && historyVersion === undefined)) return;
+    void showPage();
+  }
+  log.addEventListener('scroll',()=>{
+    const upward = log.scrollTop < lastScrollTop;
+    lastScrollTop = log.scrollTop;
+    if (!reading && pendingFeed && log.scrollHeight - log.clientHeight - log.scrollTop <= 2) {
+      render();
+    } else if (upward) loadEarlier();
+  });
+  log.addEventListener('wheel',event=>{ if (event.deltaY < 0) loadEarlier(); },{passive:true});
+  log.addEventListener('keydown',event=>{
+    if (['ArrowUp','PageUp','Home'].includes(event.key)) loadEarlier();
+  });
+  let touchStart = 0;
+  log.addEventListener('touchstart',event=>{ touchStart = event.touches[0].clientY; },{passive:true});
+  log.addEventListener('touchmove',event=>{
+    if (event.touches[0].clientY > touchStart + 10) loadEarlier();
+  },{passive:true});
+  historyKind.onchange = ()=>{
+    const selected = historyKind.value;
+    startReading();
+    historyKind.value = selected;
+    clearTimeout(searchTimer);
+    activeQuery = query.value.trim();
+    updateHistoryControls();
+    void showPage(true);
+  };
   function render() {
+    if (reading) return;
+    ++readGeneration;
+    pendingFeed = false;
+    liveUntil = cache.events[0]?.at;
+    historyCursor = null;
+    livePrefix = 0;
+    hasEarlier = true;
+    log.removeAttribute('aria-busy');
+    historyStatus.replaceChildren();
     const confirmedIds = new Set(cache.events.flatMap(event => !event.localId && event.eventId ? [event.eventId] : []));
     const visibleIds = new Set<string>();
     const rows = cache.events.flatMap(event => {
@@ -346,6 +684,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     });
     log.replaceChildren(...rows);
     log.scrollTop = log.scrollHeight;
+    lastScrollTop = log.scrollTop;
   }
   async function poll() {
     if (!active) return;
@@ -356,15 +695,24 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const response = await request(target);
       if (response.status === 404) {
         canQueue = canReplay = false;
+        if (reading && historyKind.value !== 'private') closeHistory();
+        historyVersion = undefined;
+        updateHistoryControls();
         outbox.clear();
         scheduleExpiry();
         render();
       }
       if (!response.ok) throw Error();
       const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile;
-        proposalAuthor?:ChatProfile; guestChatClock?:number};
+        proposalAuthor?:ChatProfile; guestChatClock?:number; movementHistoryRevision?:number};
       if (!active) return;
       connected = true;
+      if (Number.isSafeInteger(next.movementHistoryRevision) && next.movementHistoryRevision !== historyVersion) {
+        historyVersion = next.movementHistoryRevision;
+        updateHistoryControls();
+        if (reading && historyKind.value !== 'private') void showPage(true);
+        if (!reading && (livePrefix || log.hasAttribute('aria-busy'))) render();
+      }
       const masterClock = next.guestChatClock;
       canReplay = !master && Number.isSafeInteger(masterClock);
       canQueue ||= canReplay;
@@ -378,7 +726,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         cache.streams = observedStreams(cache).slice(-150);
         availableEvents = save();
         scheduleExpiry();
-        render();
+        // Keep the visible page and its time boundary stable during incoming
+        // chat. Permission revisions above always invalidate the old rows.
+        if (!reading && (livePrefix || log.hasAttribute('aria-busy')) &&
+            log.scrollHeight - log.clientHeight - log.scrollTop > 2) pendingFeed = true;
+        else render();
       }
       gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, availableEvents);
       if (!master && next.profile) {
@@ -478,6 +830,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const entry:QueuedChat|false|undefined = canQueue && deferred && {action:deferred.action, requestId:crypto.randomUUID(),
       at:Date.now(), startedAt:performance.now(), delivered:deferred.delivered};
     if (busy || (!canSend() && !entry)) return;
+    if (payload !== null && 'kind' in payload && payload.kind !== 'profile') {
+      if (reading) closeHistory();
+      if (livePrefix || pendingFeed) render();
+    }
     busy = true;
     notice = '';
     statusUpdate();
@@ -514,8 +870,15 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }
 
   function saveLocalRoll(payload: Pick<ChatEvent,'kind'|'text'|'rolls'|'formula'|'groups'|'total'>) {
+    if (reading) closeHistory();
+    const at = Date.now(), localId = crypto.randomUUID();
+    const rolls = payload.rolls ?? (payload.formula && payload.groups && payload.total !== undefined
+      ? [{formula:payload.formula, groups:payload.groups, total:payload.total}] : []);
+    if (archive && rolls.length) {
+      void archive.append(localId,at,rolls).then(()=>{ hasPrivateRolls = true; updateHistoryControls(); },failedArchive);
+    }
     cache.events.push({...payload, visibility:'self', role:master ? 'master' : 'player',
-      author:signedProfile, at:Date.now(), sequence:0, localId:crypto.randomUUID()});
+      author:signedProfile, at, sequence:0, localId});
     save();
     render();
     notice = '';
@@ -597,6 +960,13 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   void identity.then(({key: identityKey, client: identityClient})=>{
     if (!active) return;
     key = identityKey; client = identityClient;
+    if (!master) {
+      archive = privateHistory(key + ':' + client);
+      const local = archive;
+      void local.recover().then(()=>local.page()).then(({rows})=>{
+        if (rows.length) {hasPrivateRolls = true; updateHistoryControls();}
+      },failedArchive);
+    }
     try {
       const raw = localStorage.getItem(key);
       const stored = raw ? JSON.parse(raw) : null;
@@ -622,6 +992,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }).catch(()=>{notice = label('Чат недоступен','Chat unavailable');statusUpdate();});
   return () => {
     active = false;
+    clearTimeout(searchTimer);
+    fit.disconnect();
+    archive?.close();
     abort.abort();
     clearTimeout(timer);
     clearTimeout(expiryTimer);

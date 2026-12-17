@@ -70,6 +70,12 @@
 
 @media (max-width:900px) {
   [data-workspace-panel].map-card { height:100dvh; }
+  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) {
+    --workspace-height:clamp(min(18rem, 65dvh), var(--workspace-panel-height, 100dvh / 3), 65dvh);
+  }
+  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) > .side-panel .map-toolbar {
+    padding-block:.45rem;
+  }
   [data-workspace-panel] > .map-viewport {
     flex-basis:var(--workspace-map-height); height:var(--workspace-map-height); min-height:0;
     transition:none;
