@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T11:22:15.964Z",
+  "updated_at": "2026-12-17T11:23:32.492Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -11051,7 +11051,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-17T11:22:15.964Z",
+      "updated_at": "2026-12-17T11:23:32.492Z",
       "requirements": [
         "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
       ],
@@ -11059,7 +11059,7 @@
         "Открыть сцену, расставить токены, сохранить, восстановить и вернуться на карту."
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить и согласовать LOCAL-Q01–Q05, включая сценарий без POI и отдельный допуск реализации локальной сцены.",
+      "next_step": "После ответа владельца зафиксировать варианты LOCAL-Q01–Q05, сценарий без POI и допуск объёма, затем оформить чистовую спецификацию.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -11076,8 +11076,8 @@
       "reserve_draft_version": "R12",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
-      "latest_result_ref": "agent-work/results/20261217T111746Z-product_designer-HX-BL-098.json",
-      "last_result_ref": "agent-work/results/20261217T111746Z-product_designer-HX-BL-098.json",
+      "latest_result_ref": "agent-work/results/20261217T112237Z-interviewer-HX-BL-098.json",
+      "last_result_ref": "agent-work/results/20261217T112237Z-interviewer-HX-BL-098.json",
       "reserve_updated_at": "2026-12-12T00:50:12Z",
       "model_B_followup": [
         {
@@ -11118,11 +11118,11 @@
       },
       "execution_state": "alignment",
       "execution_gate": {
-        "status": "ready_for_alignment",
-        "ref": "agent-work/handoffs/20261217T111746Z-product_designer-HX-BL-098-interviewer.json",
-        "condition": "Сверить и согласовать LOCAL-Q01–Q05, включая сценарий без POI и отдельный допуск реализации локальной сцены."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261217T112237Z-interviewer-HX-BL-098-interviewer.json",
+        "condition": "Ответ владельца по LOCAL-Q01–Q05 и подтверждение границ реализации. До ответа карточка ждёт владельца."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T111746Z-product_designer-HX-BL-098-interviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T112237Z-interviewer-HX-BL-098-interviewer.json",
       "product_cycle": {
         "version": 1,
         "category": "product",
@@ -11145,13 +11145,25 @@
           "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/390-main-chat-return.jpg",
           "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/route-final.log",
           "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/concept.mjs",
-          "agent-work/results/20261217T111746Z-product_designer-HX-BL-098.json"
+          "agent-work/results/20261217T111746Z-product_designer-HX-BL-098.json",
+          "agent-work/interviews/HX-BL-098/LOCAL/round-001.json",
+          "agent-work/interviews/HX-BL-098/LOCAL/decisions.json",
+          "agent-work/results/20261217T112237Z-interviewer-HX-BL-098.json"
         ],
         "prior_material_only": true,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
       "analysis_ref": "agent-work/specs/HX-BL-098-analysis-v1.md",
-      "concept_ref": "agent-work/specs/HX-BL-098-concept-v1.md"
+      "concept_ref": "agent-work/specs/HX-BL-098-concept-v1.md",
+      "current_interview_ref": "agent-work/interviews/HX-BL-098/LOCAL/round-001.json",
+      "interview_ref": "agent-work/interviews/HX-BL-098/LOCAL/round-001.json",
+      "open_question_ids": [
+        "LOCAL-Q01",
+        "LOCAL-Q02",
+        "LOCAL-Q03",
+        "LOCAL-Q04",
+        "LOCAL-Q05"
+      ]
     },
     {
       "task_id": "HX-BL-099",
