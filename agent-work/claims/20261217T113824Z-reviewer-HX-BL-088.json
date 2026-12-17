@@ -15,9 +15,24 @@
   "acquired_at": "2026-12-17T11:38:24.575Z",
   "heartbeat_at": "2026-12-17T11:38:24.575Z",
   "generation": 4590,
-  "status": "active",
-  "execution_running": true,
+  "status": "check_failed",
+  "execution_running": false,
   "programmer_slot": false,
   "input_ref": "agent-work/handoffs/20261217T110957Z-programmer-HX-BL-088-reviewer.json",
-  "start_remaining_ms": 1378808
+  "start_remaining_ms": 1378808,
+  "completed_at": "2026-12-17T11:39:01.209Z",
+  "pr": 555,
+  "result_ref": "agent-work/results/20261217T113824Z-reviewer-HX-BL-088.json",
+  "handoff_ref": "agent-work/handoffs/20261217T113824Z-reviewer-HX-BL-088-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Разобрать синхронизацию выдачи 0,0 на 2170c67. Явно дождаться результата текущего запроса, проверить одну строку и черновик. Если результат после завершения поиска по-прежнему пуст, исправить поиск. Затем точный Check и обе независимые приёмки.",
+  "condition_to_continue": "Новый вход для Check — подтверждённое исправление причины или подтверждённое изменение среды; тот же SHA без изменений не повторять.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261217T113824Z-reviewer-HX-BL-088/triage.md",
+    "agent-work/evidence/HX-BL-088/20261217T113824Z-reviewer-HX-BL-088/browser-failure.log",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50040205252/job/154260286173"
+  ],
+  "release_authorized": false,
+  "outcome": "Лист героя прошёл локальные и CI браузерные сценарии. Общий Check #555 остановился в private-history.mjs:218 при поиске 0,0 с 0 строк вместо 1.",
+  "released_at": "2026-12-17T11:39:01.209Z"
 }
