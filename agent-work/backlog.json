@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T11:17:25.387Z",
+  "updated_at": "2026-12-17T11:22:15.964Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -11051,15 +11051,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-17T10:02:14.012762Z",
+      "updated_at": "2026-12-17T11:22:15.964Z",
       "requirements": [
         "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
       ],
       "acceptance_outline": [
         "Открыть сцену, расставить токены, сохранить, восстановить и вернуться на карту."
       ],
-      "next_role": "product_designer",
-      "next_step": "Сравнить вход через место и через отряд на актуальном main на ПК и телефоне. Проверить проход без подсказок и границу видимости. Передать варианты LOCAL-Q01–05 интервьюеру.",
+      "next_role": "interviewer",
+      "next_step": "Сверить и согласовать LOCAL-Q01–Q05, включая сценарий без POI и отдельный допуск реализации локальной сцены.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -11076,8 +11076,8 @@
       "reserve_draft_version": "R12",
       "reserve_source_version": "R3",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
-      "latest_result_ref": "agent-work/results/20261217T100047Z-business_analyst-HX-BL-098.json",
-      "last_result_ref": "agent-work/results/20261217T100047Z-business_analyst-HX-BL-098.json",
+      "latest_result_ref": "agent-work/results/20261217T111746Z-product_designer-HX-BL-098.json",
+      "last_result_ref": "agent-work/results/20261217T111746Z-product_designer-HX-BL-098.json",
       "reserve_updated_at": "2026-12-12T00:50:12Z",
       "model_B_followup": [
         {
@@ -11116,26 +11116,42 @@
         "profile": "Порядок боя через 101",
         "verify": "Переход к сцене и назад не меняет состав."
       },
-      "execution_state": "concept",
+      "execution_state": "alignment",
       "execution_gate": {
-        "status": "ready_for_concept",
-        "ref": "agent-work/handoffs/20261217T100047Z-business_analyst-HX-BL-098-product_designer.json",
-        "condition": "Сравнить вход через место и через отряд на актуальном main на ПК и телефоне. Проверить проход без подсказок и границу видимости. Передать варианты LOCAL-Q01–05 интервьюеру."
+        "status": "ready_for_alignment",
+        "ref": "agent-work/handoffs/20261217T111746Z-product_designer-HX-BL-098-interviewer.json",
+        "condition": "Сверить и согласовать LOCAL-Q01–Q05, включая сценарий без POI и отдельный допуск реализации локальной сцены."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T100047Z-business_analyst-HX-BL-098-product_designer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T111746Z-product_designer-HX-BL-098-interviewer.json",
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "concept",
+        "stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-098-reanalysis.json",
-          "agent-work/specs/HX-BL-098-analysis-v1.md"
+          "agent-work/specs/HX-BL-098-analysis-v1.md",
+          "agent-work/specs/HX-BL-098-concept-v1.md",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/1363-main-idle.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/1363-main-party.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/1363-main-place.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/1363-mock-active.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/1363-mock-returned.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/390-main-idle.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/390-main-place.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/390-mock-active.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/390-mock-guest.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/390-mock-returned.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/390-main-chat-return.jpg",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/route-final.log",
+          "agent-work/evidence/HX-BL-098/20261217T111746Z-product_designer-HX-BL-098/concept.mjs",
+          "agent-work/results/20261217T111746Z-product_designer-HX-BL-098.json"
         ],
         "prior_material_only": true,
-        "last_stage": "analysis"
+        "last_stage": "concept"
       },
-      "analysis_ref": "agent-work/specs/HX-BL-098-analysis-v1.md"
+      "analysis_ref": "agent-work/specs/HX-BL-098-analysis-v1.md",
+      "concept_ref": "agent-work/specs/HX-BL-098-concept-v1.md"
     },
     {
       "task_id": "HX-BL-099",
