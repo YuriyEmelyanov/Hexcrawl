@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T22:30:20.786Z",
+  "updated_at": "2026-12-17T22:32:23.615Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T22:30:20.786Z",
+      "updated_at": "2026-12-17T22:32:23.615Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "Сверить актуальный main, Check и заключения, перенести только проверенный dist на приватный стенд, передать владельцу.",
+      "next_role": "owner",
+      "next_step": "Владельцу проверить чат → кубики → Escape → персонажи → Enter, затем размер панели на телефоне. https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site Отдельное решение для слияния и выпуска.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12926,16 +12926,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "private_stand",
+      "execution_state": "owner_review",
       "execution_gate": {
-        "status": "ready",
-        "condition": "Сверить актуальный main, Check и заключения, перенести только проверенный dist на приватный стенд, передать владельцу.",
-        "ref": "agent-work/handoffs/20261217T222539Z-product_designer-HX-BL-159-programmer.json"
+        "status": "waiting_owner",
+        "condition": "Владельцу проверить чат → кубики → Escape → персонажи → Enter, затем размер панели на телефоне. https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site Отдельное решение для слияния и выпуска.",
+        "ref": "agent-work/handoffs/20261217T223038Z-programmer-HX-BL-159-owner.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T222539Z-product_designer-HX-BL-159-programmer.json",
-      "last_result_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T223038Z-programmer-HX-BL-159-owner.json",
+      "last_result_ref": "agent-work/results/20261217T223038Z-programmer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T223038Z-programmer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "private_stand",
+        "stage": "owner_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13383,10 +13383,13 @@
           "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/comparison.md",
           "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/compare.mjs",
           "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/old.log",
-          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/new.log"
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/new.log",
+          "agent-work/handoffs/20261217T222539Z-product_designer-HX-BL-159-programmer.json",
+          "agent-work/results/20261217T223038Z-programmer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261217T223038Z-programmer-HX-BL-159/stand.json"
         ],
         "prior_material_only": true,
-        "last_stage": "product_review"
+        "last_stage": "private_stand"
       },
       "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
       "open_question_ids": [],
@@ -13426,13 +13429,45 @@
           ]
         },
         "sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
-        "method": "Независимый проход critic32b, v3 accepted 93/100. На ПК и телефоне открыты обсуждение, инструмент, затем назначенный герой. Escape и Enter сохраняют контекст. Неловкость — рамка на выбранном герое малозаметна. Минимум панели оставляет две строки чата и прокрутку. Мобильное устройство эмулировано в Chromium.",
+        "method": "PR #557, 32b1557. На общем приватном стенде версия 84. Проверены 201 файл, Check успешен, технически принято, оценка 93/100. Исправлены отправка, высота, фокус и первая стрелка. Команда на паузе.",
         "limitations": "Отдельные баллы до учёта выпуска не начислены."
       },
       "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
       "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json",
-      "product_review_score": 93
+      "product_review_score": 93,
+      "private_stand": {
+        "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+        "tree_sha": "d82472418e08249fa545c82a087aa558f5ac7d2f",
+        "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+        "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
+        "check_id": 50169443656,
+        "check_status": "success",
+        "pr": 557,
+        "task_id": "HX-BL-159",
+        "task_ids": [
+          "HX-BL-159"
+        ],
+        "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+        "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+        "deployment_id": "appgdep_6b2462d95bf88191a149aca9d898a97b",
+        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_566e1ae4267881919b763c45fa32738f",
+        "version": 84,
+        "site_source_sha": "d394f7166ffb73dba487ca62fb72e7ab302b27eb",
+        "artifact_hash": "sha256:ac85205d14faa34f0731b801e8ae8b1e1ab0e7a7c8c87392978573a2c4cb833e",
+        "manifest_sha256": "41af3b115d00ac585c3748309f3e7d60d9ea57649e9a782f5c1b35eb54a13e43",
+        "access": "owner_private",
+        "deployment_status": "succeeded",
+        "source_verified_at": "2026-12-17T22:32:22.926Z",
+        "technical_review_ref": "agent-work/results/20261217T222239Z-reviewer-HX-BL-159.json",
+        "product_review_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
+        "product_review_score": 93,
+        "result_ref": "agent-work/results/20261217T223038Z-programmer-HX-BL-159.json",
+        "stand_owner_acceptance_pending": true,
+        "release_authorized": false,
+        "status": "waiting_owner"
+      },
+      "stand_owner_acceptance_pending": true
     },
     {
       "source": {
