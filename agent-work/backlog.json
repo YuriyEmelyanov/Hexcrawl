@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T21:24:30.873Z",
+  "updated_at": "2026-12-17T21:40:33.275Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T21:24:30.873Z",
+      "updated_at": "2026-12-17T21:40:33.275Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "Исправить доступность отправки при visualViewport.resize и scroll, повторить касанием RU/EN с кубиками и без и при возврате. Сохранить личные размеры.",
+      "next_role": "reviewer",
+      "next_step": "На e15a401 повторить CTRL-AC01–05, включая повторную отправку при сдвиге видимой области и отзыв доступа.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12926,16 +12926,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "implementation",
+      "execution_state": "technical_review",
       "execution_gate": {
         "status": "ready",
-        "condition": "Исправить доступность отправки при visualViewport.resize и scroll, повторить касанием RU/EN с кубиками и без и при возврате. Сохранить личные размеры.",
-        "ref": "agent-work/handoffs/20261217T212144Z-reviewer-HX-BL-159-programmer.json"
+        "condition": "На e15a401 повторить CTRL-AC01–05, включая повторную отправку при сдвиге видимой области и отзыв доступа.",
+        "ref": "agent-work/handoffs/20261217T212449Z-programmer-HX-BL-159-reviewer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T212144Z-reviewer-HX-BL-159-programmer.json",
-      "last_result_ref": "agent-work/results/20261217T212144Z-reviewer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T212144Z-reviewer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T212449Z-programmer-HX-BL-159-reviewer.json",
+      "last_result_ref": "agent-work/results/20261217T212449Z-programmer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T212449Z-programmer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13188,21 +13188,21 @@
         "prior_material_only": true,
         "last_stage": "implementation"
       },
-      "head_sha": "811108bae544f9e8da0bc2a839321b5060e7813f",
+      "head_sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
       "open_question_ids": [],
       "spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
       "spec_version": "F2.0",
       "final_spec_version": "F2.0",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "tree_sha": "231898061d2535a38275b7d09e4452d734e98200",
-      "check_run_id": 50142264752,
+      "tree_sha": "846db87cff7f4cfb46cbb80c2931776a5bc7db39",
+      "check_run_id": 50161581802,
       "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50142264752",
-      "check_id": 50142264752,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50142264752",
-      "technical_review_ref": "agent-work/results/20261217T200048Z-reviewer-HX-BL-159.json",
-      "technical_review": "returned",
+      "check_id": 50161581802,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50161581802",
+      "technical_review_ref": null,
+      "technical_review": null,
       "product_review_ref": null,
       "product_review": null,
       "score_assessment": {
@@ -13225,11 +13225,11 @@
             1
           ]
         },
-        "sha": "811108bae544f9e8da0bc2a839321b5060e7813f",
-        "method": "CTRL-AC05. При переносе нижней границы visualViewport на 560 в EN на 320×640 поле видно, Send на 561.69–588.69, прокрутка исчерпана. RU при нижней границе 530 аналогично. Изменение layout прошло 8/8.",
+        "sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
+        "method": "Самокритика. 1. Карта → чат → бросок → герой без новых полос. 2. Повторный ввод при сдвиге окна оставлял отправку за краем. Исправлено в e15a401, регрессия проверяет касание без автопрокрутки. 3. С кубиками и без, RU/EN, уменьшение окна, сдвиг, поворот, длинный черновик, доставка ровно один раз 12/12. 4. Возврат, поиск и изоляция истории A → B → A проверены. Мобильная имитация Chromium по решению владельца. Node 24, 636/636, сборка и Check успешны. verdict.md описывает дефект предыдущей версии.",
         "limitations": "Отдельные баллы до учёта выпуска не начислены."
       },
-      "merge_sha": "b829e9e27fdc8bba0e6eb18563a86a5f605ccbe7",
+      "merge_sha": "c22fe32cc1f5fbedb8d37f9bb5f050cbf42cfc0e",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
       "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json"
     },

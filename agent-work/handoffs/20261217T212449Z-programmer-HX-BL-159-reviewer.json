@@ -1,0 +1,89 @@
+{
+  "head_sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "check_id": 50161581802,
+  "check_status": "success",
+  "merge_sha": "c22fe32cc1f5fbedb8d37f9bb5f050cbf42cfc0e",
+  "tree_sha": "846db87cff7f4cfb46cbb80c2931776a5bc7db39",
+  "task_id": "HX-BL-159",
+  "branch": "feature/hx-bl-159-consistent-controls",
+  "pr": 557,
+  "run_id": "20261217T212449Z-programmer-HX-BL-159",
+  "stage": "technical_review",
+  "role": "programmer",
+  "claim_ref": "agent-work/claims/20261217T212449Z-programmer-HX-BL-159.json",
+  "launch_started_at": "2026-12-17T21:21:10.684Z",
+  "start_remaining_ms": 6980980,
+  "acquired_at": "2026-12-17T21:24:49.704Z",
+  "heartbeat_at": "2026-12-17T21:24:49.704Z",
+  "generation": 4799,
+  "status": "implementation_complete",
+  "execution_running": false,
+  "programmer_slot": true,
+  "input_ref": "agent-work/handoffs/20261217T212144Z-reviewer-HX-BL-159-programmer.json",
+  "row": {
+    "technical_review": null,
+    "technical_review_ref": null,
+    "product_review": null,
+    "product_review_ref": null
+  },
+  "result_ref": "agent-work/results/20261217T212449Z-programmer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T212449Z-programmer-HX-BL-159-reviewer.json",
+  "summary": "Самокритика. 1. Карта → чат → бросок → герой без новых полос. 2. Повторный ввод при сдвиге окна оставлял отправку за краем. Исправлено в e15a401, регрессия проверяет касание без автопрокрутки. 3. С кубиками и без, RU/EN, уменьшение окна, сдвиг, поворот, длинный черновик, доставка ровно один раз 12/12. 4. Возврат, поиск и изоляция истории A → B → A проверены. Мобильная имитация Chromium по решению владельца. Node 24, 636/636, сборка и Check успешны. verdict.md описывает дефект предыдущей версии.",
+  "next_step": "На e15a401 повторить CTRL-AC01–05, включая повторную отправку при сдвиге видимой области и отзыв доступа.",
+  "next_role": "reviewer",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/en0visualreduced.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/ru1landscapereduced.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/input.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/input.log",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/viewprivate2.log",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/verdict.md",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/manifest.sha256",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/summary.log"
+  ],
+  "completed_at": "2026-12-17T21:40:33.275Z",
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50161581802",
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
+    ],
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
+    "method": "Самокритика. 1. Карта → чат → бросок → герой без новых полос. 2. Повторный ввод при сдвиге окна оставлял отправку за краем. Исправлено в e15a401, регрессия проверяет касание без автопрокрутки. 3. С кубиками и без, RU/EN, уменьшение окна, сдвиг, поворот, длинный черновик, доставка ровно один раз 12/12. 4. Возврат, поиск и изоляция истории A → B → A проверены. Мобильная имитация Chromium по решению владельца. Node 24, 636/636, сборка и Check успешны. verdict.md описывает дефект предыдущей версии.",
+    "limitations": "Отдельные баллы до учёта выпуска не начислены."
+  },
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "inputs": [
+    "agent-work/results/20261217T212449Z-programmer-HX-BL-159.json",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/en0visualreduced.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/ru1landscapereduced.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/input.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/input.log",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/viewprivate2.log",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/verdict.md",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/manifest.sha256",
+    "agent-work/evidence/HX-BL-159/20261217T212449Z-programmer-HX-BL-159/summary.log"
+  ],
+  "source_result_ref": "agent-work/results/20261217T212449Z-programmer-HX-BL-159.json",
+  "expected_observation": "На e15a401 повторить CTRL-AC01–05, включая повторную отправку при сдвиге видимой области и отзыв доступа."
+}
