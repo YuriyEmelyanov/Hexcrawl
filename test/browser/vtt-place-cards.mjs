@@ -253,6 +253,9 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   assert.equal(await guestMind.inputValue(),'1');
   await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-hero-form').waitFor({state:'hidden'});
+  await guestHero.click();
+  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await guestMind.inputValue(),'1');
   await masterSheet.getByRole('button',{name:backupName,exact:true}).click();
   await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
   assert.equal(await village.inputValue(),toLink);
