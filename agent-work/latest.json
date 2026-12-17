@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T20:00:01.819Z",
+  "updated_at": "2026-12-17T20:00:21.177Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -27117,12 +27117,12 @@
     "release_authorized": false
   },
   "latest_team_dispatch": {
-    "launch_started_at": "2026-12-17T18:59:24.379309Z",
-    "completed_at": "2026-12-17T19:22:02.290Z",
-    "result_ref": "agent-work/results/20261217T185924Z-dispatch.json",
+    "launch_started_at": "2026-12-17T19:20:54.590298Z",
+    "completed_at": "2026-12-17T20:00:18.014Z",
+    "result_ref": "agent-work/results/20261217T192054Z-dispatch.json",
     "status": "completed_with_handoff",
-    "summary": "PR #557 2f78dc9. Исправлены доступное имя и видимость отправки. HX-BL-245 R1. Независимая проверка вернула размер панели.",
-    "next_step": "Программисту исправить несоответствие высоты и значений разделителя, проверить End и стрелки."
+    "summary": "Исправлены границы панели, фокус заметки и подписи переходов. Независимый проверяющий вернул смешанные языки гостя и мастера. Исправлено в 811108b, получатель — следующий запуск 19:54:56 UTC.",
+    "next_step": "После успеха Check 50142264752 на 811108b с базой 9c415b9 провести независимую техническую проверку CTRL-AC01–05, включая настоящую IME. До обеих приёмок стенд закрыт."
   },
   "slot_recovery": {
     "at": "2026-12-15T05:27:36Z",
@@ -27133,24 +27133,49 @@
   },
   "recent_team_dispatches": [
     {
-      "result_ref": "agent-work/results/20261217T180356Z-dispatch.json",
-      "launch_started_at": "2026-12-17T18:03:56.001338Z",
-      "completed_at": "2026-12-17T18:24:50.207Z"
+      "result_ref": "agent-work/results/20261215T080350Z-dispatch.json",
+      "launch_started_at": "2026-12-15T08:03:50.351314Z",
+      "completed_at": "2026-12-15T08:38:33Z"
     },
     {
-      "result_ref": "agent-work/results/20261217T172854Z-dispatch.json",
-      "launch_started_at": "2026-12-17T17:28:54.887828Z",
-      "completed_at": "2026-12-17T18:05:15.206Z"
+      "result_ref": "agent-work/results/20261215T090137Z-dispatch.json",
+      "launch_started_at": "2026-12-15T09:01:37.189015Z",
+      "completed_at": "2026-12-15T09:39:22Z"
     },
     {
-      "result_ref": "agent-work/results/20261217T165628Z-dispatch.json",
-      "launch_started_at": "2026-12-17T16:56:28.445146Z",
-      "completed_at": "2026-12-17T17:30:19.647Z"
+      "result_ref": "agent-work/results/20261215T095727Z-dispatch.json",
+      "launch_started_at": "2026-12-15T09:57:27.740259Z",
+      "completed_at": "2026-12-15T10:29:00Z"
     },
     {
-      "launch_started_at": "2026-12-17T15:02:46.273642Z",
-      "completed_at": "2026-12-17T16:45:53.525Z",
-      "result_ref": "agent-work/results/20261217T150246Z-dispatch.json"
+      "result_ref": "agent-work/results/20261215T105914Z-dispatch.json",
+      "launch_started_at": "2026-12-15T10:59:14.903688Z",
+      "completed_at": "2026-12-15T12:37:27.802601941Z"
+    },
+    {
+      "result_ref": "agent-work/results/20261215T125746Z-dispatch.json",
+      "launch_started_at": "2026-12-15T12:57:46.749932Z",
+      "completed_at": "2026-12-15T14:43:45.083850824Z"
+    },
+    {
+      "result_ref": "agent-work/results/20261215T150033Z-dispatch.json",
+      "launch_started_at": "2026-12-15T15:00:33.755463Z",
+      "completed_at": "2026-12-15T16:31:52.395021027Z"
+    },
+    {
+      "result_ref": "agent-work/results/20261215T170330Z-dispatch.json",
+      "launch_started_at": "2026-12-15T17:03:30.385573Z",
+      "completed_at": "2026-12-15T17:11:18.625Z"
+    },
+    {
+      "result_ref": "agent-work/results/20261217T093931Z-dispatch.json",
+      "launch_started_at": "2026-12-17T09:39:31Z",
+      "completed_at": "2026-12-17T10:23:59.351444Z"
+    },
+    {
+      "result_ref": "agent-work/results/20261217T110123Z-dispatch.json",
+      "launch_started_at": "2026-12-17T11:01:23.383316Z",
+      "completed_at": "2026-12-17T11:39:48.561Z"
     },
     {
       "result_ref": "agent-work/results/20261217T130358Z-dispatch.json",
@@ -27160,54 +27185,34 @@
       "result_commit_sha": "414d69009f282c4ea303277d43b7bd68457dc85e"
     },
     {
-      "result_ref": "agent-work/results/20261217T110123Z-dispatch.json",
-      "launch_started_at": "2026-12-17T11:01:23.383316Z",
-      "completed_at": "2026-12-17T11:39:48.561Z"
+      "launch_started_at": "2026-12-17T15:02:46.273642Z",
+      "completed_at": "2026-12-17T16:45:53.525Z",
+      "result_ref": "agent-work/results/20261217T150246Z-dispatch.json"
     },
     {
-      "result_ref": "agent-work/results/20261217T093931Z-dispatch.json",
-      "launch_started_at": "2026-12-17T09:39:31Z",
-      "completed_at": "2026-12-17T10:23:59.351444Z"
+      "result_ref": "agent-work/results/20261217T165628Z-dispatch.json",
+      "launch_started_at": "2026-12-17T16:56:28.445146Z",
+      "completed_at": "2026-12-17T17:30:19.647Z"
     },
     {
-      "result_ref": "agent-work/results/20261215T170330Z-dispatch.json",
-      "launch_started_at": "2026-12-15T17:03:30.385573Z",
-      "completed_at": "2026-12-15T17:11:18.625Z"
+      "result_ref": "agent-work/results/20261217T172854Z-dispatch.json",
+      "launch_started_at": "2026-12-17T17:28:54.887828Z",
+      "completed_at": "2026-12-17T18:05:15.206Z"
     },
     {
-      "result_ref": "agent-work/results/20261215T150033Z-dispatch.json",
-      "launch_started_at": "2026-12-15T15:00:33.755463Z",
-      "completed_at": "2026-12-15T16:31:52.395021027Z"
-    },
-    {
-      "result_ref": "agent-work/results/20261215T125746Z-dispatch.json",
-      "launch_started_at": "2026-12-15T12:57:46.749932Z",
-      "completed_at": "2026-12-15T14:43:45.083850824Z"
-    },
-    {
-      "result_ref": "agent-work/results/20261215T105914Z-dispatch.json",
-      "launch_started_at": "2026-12-15T10:59:14.903688Z",
-      "completed_at": "2026-12-15T12:37:27.802601941Z"
-    },
-    {
-      "result_ref": "agent-work/results/20261215T095727Z-dispatch.json",
-      "launch_started_at": "2026-12-15T09:57:27.740259Z",
-      "completed_at": "2026-12-15T10:29:00Z"
-    },
-    {
-      "result_ref": "agent-work/results/20261215T090137Z-dispatch.json",
-      "launch_started_at": "2026-12-15T09:01:37.189015Z",
-      "completed_at": "2026-12-15T09:39:22Z"
-    },
-    {
-      "result_ref": "agent-work/results/20261215T080350Z-dispatch.json",
-      "launch_started_at": "2026-12-15T08:03:50.351314Z",
-      "completed_at": "2026-12-15T08:38:33Z"
+      "result_ref": "agent-work/results/20261217T180356Z-dispatch.json",
+      "launch_started_at": "2026-12-17T18:03:56.001338Z",
+      "completed_at": "2026-12-17T18:24:50.207Z"
     },
     {
       "launch_started_at": "2026-12-17T18:59:24.379309Z",
       "completed_at": "2026-12-17T19:22:02.290Z",
       "result_ref": "agent-work/results/20261217T185924Z-dispatch.json"
+    },
+    {
+      "launch_started_at": "2026-12-17T19:20:54.590298Z",
+      "completed_at": "2026-12-17T20:00:18.014Z",
+      "result_ref": "agent-work/results/20261217T192054Z-dispatch.json"
     }
   ],
   "latest_HX_BL_094_release": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
