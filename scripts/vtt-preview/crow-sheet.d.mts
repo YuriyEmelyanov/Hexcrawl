@@ -7,7 +7,7 @@ export function focusCrowName(name: HTMLInputElement, trigger: HTMLButtonElement
 
 export function createCrowSheet(host: HTMLElement, ru: boolean): {
   load(crow: Crow | undefined, rows: InventoryRow[], villageName?: string, preserveView?: boolean): void;
-  setVillageName(name?: string): void;
+  setVillageName(name?: string, readOnly?: boolean): void;
   setVillages(choices: CrowVillage[], open?: (village: CrowVillage) => void): void;
   setStock(rows: InventoryRow[]): void;
   setDisabled(disabled: boolean): void;

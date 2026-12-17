@@ -113,6 +113,12 @@ test('a shared village stays linked by identity and its name follows current pla
   let projected = await guest(room);
   assert.doesNotMatch(JSON.stringify(projected),new RegExp(id + '|Burrows|Paper village|Private village notes'));
   assert.equal(projected.cards[0].crow.npc,'Briar');
+  assert.equal((await guest(original)).cards[0].readOnlyFields,undefined);
+  assert.deepEqual(projected.cards[0].readOnlyFields,['village']);
+  assert.equal(await nextRoom(room,{kind:'edit-assigned-hero',id:heroIds[0],cardRevision:1,
+    card:{...projected.cards[0],crow:{...projected.cards[0].crow,mind:1,village:'Quiet Ford'}}
+  },false,{sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async () => player.digest}),null);
+  assert.equal(room.heroCards[0].crow.village,'Paper village');
   const edited = await nextRoom(room,{kind:'edit-assigned-hero',id:heroIds[0],cardRevision:1,
     card:{...projected.cards[0],crow:{...projected.cards[0].crow,mind:2}}
   },false,{sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async () => player.digest});

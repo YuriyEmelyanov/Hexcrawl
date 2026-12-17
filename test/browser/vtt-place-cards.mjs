@@ -296,6 +296,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
   const worn = guest.getByRole('spinbutton',{name:'Надето: '+ringName,exact:true});
   if (!await guest.getByLabel('Скорость',{exact:true}).isVisible()) await guest.getByText(/^Лист Crows/).click();
+  await guest.getByLabel('Деревня',{exact:true}).waitFor({state:'hidden'});
   await worn.fill('3');
   const rest = guest.locator('[data-crow-rest-status]');
   await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();

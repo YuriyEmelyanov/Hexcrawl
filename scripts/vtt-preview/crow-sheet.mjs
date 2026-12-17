@@ -285,12 +285,14 @@ export function createCrowSheet(host, ru) {
     ({id,name,quantity,category:card?.crowsEquipment}));
   function refreshWrittenVillage() {
     const linked = Boolean(villageSelection || visibleVillageName);
-    writtenVillageLabel.hidden = linked && !writtenVillage.value;
+    // Keep a pending draft visible for copying if permissions change mid-edit.
+    writtenVillageLabel.hidden = (linked || writtenVillage.readOnly) && !writtenVillage.value;
     writtenVillageCaption.textContent = linked
       ? (ru ? 'Запись из листа' : 'Written note')
       : (ru ? 'Деревня' : 'Village');
   }
-  function setVillageName(name) {
+  function setVillageName(name, readOnly = false) {
+    writtenVillage.readOnly = readOnly;
     visibleVillageName = name;
     villageStatus.textContent = name ? (ru ? 'Деревня: ' : 'Village: ') + name : '';
     villageStatus.hidden = !name;

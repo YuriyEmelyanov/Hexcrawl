@@ -1162,11 +1162,13 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     if (action.card?.crow?.villageId !== undefined) return null;
     const previous = room.heroCards?.find(card => card.id === action.id)?.crow;
+    // Older clients may still submit text for a field they cannot edit.
+    // Reject the whole edit so they keep their draft instead of reporting a partial save.
+    if (previous?.villageId && action.card?.crow?.village !== undefined) return null;
     const card = action.card?.crow && previous?.villageId ? {...action.card, crow:{
       ...action.card.crow, villageId:previous.villageId,
       ...(previous.village === undefined ? {} : {village:previous.village})
     }} : action.card;
-    if (previous?.villageId && previous.village === undefined && card?.crow) delete card.crow.village;
     const cards = applyHeroCardAction(room.heroCards ?? [], {...action, card, kind:'edit-hero'});
     if (!cards) return null;
     return cards === room.heroCards ? room : {...room, heroCards:cards, state:nextPlaybackRevision(room.state)};

@@ -66,7 +66,7 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
     if (!card.crow?.villageId) return card;
     const {villageId, village, ...crow} = card.crow;
     const villageName = villages?.get(villageId);
-    return {...card, crow, ...(villageName && {villageName})};
+    return {...card, crow, readOnlyFields:['village'], ...(villageName && {villageName})};
   });
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;

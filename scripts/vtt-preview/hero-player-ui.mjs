@@ -255,7 +255,8 @@ export function setupHeroAccess(path, headers, fragment, {
         const profile = currentCard?.crow ?? (paperDraft?.id === newCardId ? paperDraft?.crow : undefined);
         crowSheet.load(profile,inventoryRows.filter(row => row.holder === currentCard?.id),currentCard?.villageName,sameCard);
       }
-      crowSheet.setVillageName(cards.find(card => card.id === currentCard?.id)?.villageName);
+      const liveCard = cards.find(card => card.id === currentCard?.id);
+      crowSheet.setVillageName(liveCard?.villageName, liveCard?.readOnlyFields?.includes('village'));
       crowSheet.setDisabled(busy);
     }
     renderSharing();
