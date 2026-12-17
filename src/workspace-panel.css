@@ -74,10 +74,14 @@
   [data-workspace-panel] > .workspace-panel-grip::after { inset:42% 4px; }
 }
 
+@media (max-width:900px) and (orientation:portrait) {
+  [data-workspace-panel] { --chat-default:max(18rem, 100dvh / 3); }
+}
 @media (max-width:900px) {
   [data-workspace-panel].map-card { height:100dvh; }
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) {
-    --workspace-panel-min:18rem;
+    /* Leave the full grip range available, even in short landscape windows. */
+    --workspace-height:clamp(min(var(--workspace-panel-min), var(--workspace-panel-max)), var(--workspace-panel-height, var(--chat-default, 100dvh / 3)), var(--workspace-panel-max));
     --workspace-map-height:calc(100dvh - var(--chat-covered, 0px) - min(var(--workspace-height), var(--chat-visible, 100dvh) * .65));
   }
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) > .side-panel {

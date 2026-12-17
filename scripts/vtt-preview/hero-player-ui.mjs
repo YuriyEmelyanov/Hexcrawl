@@ -158,7 +158,9 @@ export function setupHeroAccess(path, headers, fragment, {
         name.value = card.name;
         description.value = card.description;
         notify('');
+        const restoreFocus = document.activeElement === button;
         renderCards();
+        if (restoreFocus) cardsList.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
       });
       return button;
     }));

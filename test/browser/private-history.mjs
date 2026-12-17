@@ -79,6 +79,12 @@ try {
     assert.equal(Number(await divider.getAttribute('aria-valuenow')), actual);
     return actual;
   }
+  await guest.setViewportSize({width:844,height:390});
+  await guest.waitForFunction(() => document.querySelector('.workspace-panel-grip').getAttribute('aria-valuemax') === '254');
+  assert.equal(await panelSize('Home'),140);
+  assert.equal(await panelSize('End'),254);
+  await guest.setViewportSize({width:320,height:640});
+  await guest.waitForFunction(() => document.querySelector('.workspace-panel-grip').getAttribute('aria-valuemax') > 254);
   const maximum = await panelSize('End');
   assert.equal(maximum,Number(await divider.getAttribute('aria-valuemax')));
   assert.equal(await panelSize('ArrowDown'), maximum - 16);
