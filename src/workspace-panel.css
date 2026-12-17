@@ -78,6 +78,10 @@
   [data-workspace-panel].map-card { height:100dvh; }
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) {
     --workspace-panel-min:18rem;
+    --workspace-map-height:calc(100dvh - var(--chat-covered, 0px) - min(var(--workspace-height), var(--chat-visible, 100dvh) * .65));
+  }
+  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) > .side-panel {
+    margin-bottom:var(--chat-covered, 0px);
   }
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) > .side-panel .map-toolbar {
     padding-block:.45rem;

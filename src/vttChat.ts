@@ -382,6 +382,23 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
+  const workspace = sidebar?.closest<HTMLElement>('[data-workspace-panel]');
+  // A mobile keyboard may pan the visual viewport without resizing the page.
+  // Reserve the covered area until the viewport recovers, including the
+  // pointerdown-to-click interval when focus moves to Send.
+  function fitViewport() {
+    const view = window.visualViewport;
+    if (!workspace || !view) return;
+    const covered = workspace.getBoundingClientRect().bottom - view.offsetTop - view.height;
+    if (view.scale === 1 && covered > 1 && panel.clientHeight) {
+      workspace.style.setProperty('--chat-covered', Math.ceil(covered) + 'px');
+      workspace.style.setProperty('--chat-visible', Math.floor(view.height) + 'px');
+    } else {
+      workspace.style.removeProperty('--chat-covered');
+      workspace.style.removeProperty('--chat-visible');
+    }
+    revealComposer();
+  }
   // Scroll only the panel, never the map or the page, when the keyboard
   // reduces the space available to the focused composer.
   function revealComposer() {
@@ -394,8 +411,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       sidebar.scrollTop += Math.ceil(rect.bottom - bottom);
     }
   }
-  input.addEventListener('focus', revealComposer);
-  window.visualViewport?.addEventListener('resize', revealComposer);
+  input.addEventListener('focus', fitViewport);
+  window.visualViewport?.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('scroll', fitViewport);
   const fit = new ResizeObserver(()=>{
     if (!sidebar || !panel.clientHeight || historyHeader.hidden) return;
     const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
@@ -1011,8 +1029,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     active = false;
     clearTimeout(searchTimer);
     fit.disconnect();
-    input.removeEventListener('focus', revealComposer);
-    window.visualViewport?.removeEventListener('resize', revealComposer);
+    input.removeEventListener('focus', fitViewport);
+    window.visualViewport?.removeEventListener('resize', fitViewport);
+    window.visualViewport?.removeEventListener('scroll', fitViewport);
+    workspace?.style.removeProperty('--chat-covered');
+    workspace?.style.removeProperty('--chat-visible');
     archive?.close();
     abort.abort();
     clearTimeout(timer);

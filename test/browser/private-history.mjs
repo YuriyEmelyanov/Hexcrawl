@@ -94,8 +94,37 @@ try {
     return rect.top >= form.closest('.side-panel').getBoundingClientRect().top && rect.bottom <= innerHeight;
   });
   assert.equal(await chat.locator('[name=message]').inputValue(),'public-before');
-  await chat.locator('[data-message] button').click();
+  // Send with a panned visual viewport and unchanged layout. A locator
+  // click would scroll off-screen controls into view and hide this regression.
+  await guest.setViewportSize({width:320,height:640});
+  await chat.locator('[name=message]').focus();
+  await guest.evaluate(() => {
+    Object.defineProperties(visualViewport,{
+      height:{configurable:true,value:320},
+      offsetTop:{configurable:true,value:210}
+    });
+    visualViewport.dispatchEvent(new Event('resize'));
+    visualViewport.dispatchEvent(new Event('scroll'));
+  });
+  const send = await guest.waitForFunction(() => {
+    const view = visualViewport;
+    for (const el of document.querySelectorAll('.vtt-chat [data-message] :is(input,button)')) {
+      const r = el.getBoundingClientRect();
+      const x = r.x + r.width / 2, y = r.y + r.height / 2;
+      if (r.top < view.offsetTop || r.bottom > view.offsetTop + view.height ||
+          !el.contains(document.elementFromPoint(x,y))) return false;
+      if (el.tagName === 'BUTTON') return {x,y};
+    }
+    return false;
+  });
+  const {x,y} = await send.jsonValue();
+  await guest.touchscreen.tap(x,y);
   for (const page of [master,other]) await page.getByText('public-before',{exact:false}).first().waitFor();
+  await guest.evaluate(() => {
+    delete visualViewport.height;
+    delete visualViewport.offsetTop;
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
   await guest.setViewportSize({width:390,height:844});
   const speaker = await master.locator('.vtt-chat li').filter({hasText:'public-before'}).locator('strong').innerText();
   await chat.locator('[name=visibility]').selectOption('self');
