@@ -1,0 +1,36 @@
+before-effects-drag { x: 824.8125, y: 65.59375, width: 139.1875, height: 40 } { x: 824.8125, y: 69.59375, width: 32, height: 32 } {
+  hit: '<button type="button" class="vtt-standard-widget-grip" aria-label="Move widget: Effects">⠿</button>',
+  width: 980,
+  height: 800
+}
+pointermove true 840.8125 85.59375
+pointerdown true 840.8125 85.59375
+pointermove true 814.5625 95.59375
+pointermove true 788.3125 105.59375
+pointermove true 762.0625 115.59375
+pointermove true 735.8125 125.59375
+pointermove true 709.5625 135.59375
+pointermove true 683.3125 145.59375
+pointermove true 657.0625 155.59375
+pointermove true 630.8125 165.59375
+pointerup true 630.8125 165.59375
+lostpointercapture true 630.8125 165.59375
+after-effects-drag { x: 614.8125, y: 145.59375, width: 139.1875, height: 40 }  {"effects":{"hidden":false,"wide":{"x":288.15625,"y":145.59375}}}
+Standard widgets: keyboard date, isolated player layout, hide/return, reload, mouse move and resize of effects.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-inventory-holder]:not([data-inventory-holder="shared"])').locator('[data-inventory-entry]').filter({ hasText: 'Походный рацион' }).locator('.vtt-inventory__quantity').getByText('1', { exact: true }) to be visible[22m
+
+    at amount (/workspace/scratch/e6d903f8d785/hx-dec17-162/test/browser/.dec17-standard-widgets.mjs:19:43)
+    at /workspace/scratch/e6d903f8d785/hx-dec17-162/test/browser/.dec17-standard-widgets.mjs:136:9 {
+  log: [
+    `  - waiting for locator('[data-inventory-holder]:not([data-inventory-holder="shared"])').locator('[data-inventory-entry]').filter({ hasText: 'Походный рацион' }).locator('.vtt-inventory__quantity').getByText('1', { exact: true }) to be visible`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.24.0
