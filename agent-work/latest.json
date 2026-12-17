@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T19:22:05.436Z",
+  "updated_at": "2026-12-17T19:38:31.117Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25345,28 +25345,7 @@
   "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
   "dispatch_next": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась.",
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-159",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T192221Z-programmer-HX-BL-159",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "2f78dc9f143004aa47238d6700187941864e9687",
-    "pr": 557,
-    "launch_started_at": "2026-12-17T19:20:54.590298Z",
-    "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
-    "start_remaining_ms": 7112983.298095703,
-    "acquired_at": "2026-12-17T19:22:21.607Z",
-    "heartbeat_at": "2026-12-17T19:22:21.607Z",
-    "generation": 4781,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "claim_ref": "agent-work/claims/20261217T192221Z-programmer-HX-BL-159.json",
-    "input_ref": "agent-work/handoffs/20261217T191647Z-reviewer-HX-BL-159-programmer.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -27254,11 +27233,11 @@
     "materials_commit": "d23a42f0b90ff070d60f06e025f29e8129757faf"
   },
   "latest_HX_BL_159_manual": {
-    "result_ref": "agent-work/results/20261217T191647Z-reviewer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261217T191647Z-reviewer-HX-BL-159-programmer.json",
-    "summary": "CTRL-AC03/05. RU/EN игрок, 320×640, Чат → разделитель → End → три ArrowDown. AX 416→400→384→368, фактическая высота каждый раз 368. На b6cbe664 и 9c415b9 менялась сразу. Home даёт 140 при факте 288. Предыдущие возвраты по имени POI, отправке чата и Save подтверждены. Отзыв прав на героя работает. Системная клавиатура не проверена.",
-    "next_role": "programmer",
-    "next_step": "Согласовать фактические границы размера с grip и клавишами, включая чат, виджеты и перетаскивание. Проверить Enter у POI из чата и подпись моста EN. Повторить проверку точной версии."
+    "result_ref": "agent-work/results/20261217T192221Z-programmer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261217T192221Z-programmer-HX-BL-159-reviewer.json",
+    "summary": "CTRL-AC03/05. Устранена пауза первых трёх нажатий. Размеры берутся из действующих CSS-границ: 288–368 на 320×640, сразу 352 после ↓, Home 288 и ↑ 304, перетаскивание 328. В RU/EN при открытии точки из чата появляется личная заметка с фокусом, черновик сохраняется. Локализованы переправы. Важнее сохранить видимыми виджеты и карту, чем обещать недостижимый размер. Добавлены проверки через реальные действия. Панель, история, 636/636, сборка и Check 50137778422 прошли. Системная клавиатура открыта как ограничение.",
+    "next_role": "reviewer",
+    "next_step": "На b9afdf1 / 9c415b9 / 25f7f02 независимо проверить CTRL-AC01–05, включая прежние возвраты, размеры, права и системную клавиатуру. После полной технической приёмки нужна независимая продуктовая на том же дереве."
   },
   "latest_HX_BL_245": {
     "result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
