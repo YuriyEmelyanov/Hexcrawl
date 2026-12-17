@@ -1,13 +1,19 @@
 {
   "launch_started_at": "2026-12-17T17:28:54.887828Z",
   "automation_run_id": "42944af8-9520-8320-9297-79cd4c337323",
-  "status": "running",
+  "status": "completed_with_handoff",
   "automation_health": {
     "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "entry": {
       "at": "2026-12-17T17:29:08Z",
       "is_enabled": true
-    }
+    },
+    "exit": {
+      "at": "2026-12-17T18:05:14.830Z",
+      "is_enabled": true
+    },
+    "restored": false,
+    "pause_reason": null
   },
   "prior_dispatch_ref": "agent-work/results/20261217T165628Z-dispatch.json",
   "queue": {
@@ -770,5 +776,17 @@
       "summary": "В отдельной диагностической сборке Vite --sourcemap hidden исходный и диагностический editor-BNAGJIaF.js побайтно одинаковы. Проверены координаты src/App.tsx:14248 и следующей строки. Профиль CPU ещё не получен.",
       "next_step": "Снять CDP CPU и layout на full.json после applySavedDocument в b6cbe664. Сопоставить стек через проверенную hidden source map. Не повторять обычный замер RSS."
     }
-  ]
+  ],
+  "summary": "18 этапов. Два технических возврата #557, исправлены язык календаря гостя, возврат фокуса и статус хода. Учтён A03.3 в черновике, 13 дополнений к резерву. HX-BL-174 передана открытой при новом запуске.",
+  "checks": "7a18d34 Check 50116189150 успешен, приёмка вернула по фокусу. 2596214 workspace-panel прошёл, Check 50120262170 идёт. У #558 и #562 Check уже запускался и прошёл, требуется реальная мобильная проверка.",
+  "questions": [],
+  "obstacles": [
+    "Нет двух приёмок новой версии #557. Требуется профиль HX-BL-174."
+  ],
+  "next_step": "Снять CPU и layout HX-BL-174. При успехе текущего Check #557 независимо проверить CTRL-AC01–05.",
+  "stand": {
+    "version": 83,
+    "pending": false
+  },
+  "completed_at": "2026-12-17T18:05:15.206Z"
 }
