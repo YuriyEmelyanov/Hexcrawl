@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T13:09:07.239Z",
+  "updated_at": "2026-12-17T13:15:02.452Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -27000,29 +27000,7 @@
     }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
-  "team_cycle_claim": {
-    "schema_version": 1,
-    "task_id": "HX-BL-162",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T130907Z-programmer-HX-BL-162",
-    "claim_ref": "agent-work/claims/20261217T130907Z-programmer-HX-BL-162.json",
-    "branch": "feature/hx-bl-162-pinned-widgets",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "e0d9f008055797fe63eddfdd301ab380a8e99605",
-    "tree_sha": "d7f1671848637f49c1e53f0cfeecc86cb0f58bc3",
-    "launch_started_at": "2026-12-17T13:03:58.381233Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
-    "acquired_at": "2026-12-17T13:09:07.239Z",
-    "heartbeat_at": "2026-12-17T13:09:07.239Z",
-    "generation": 4594,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T112446Z-programmer-HX-BL-162-programmer.json",
-    "start_remaining_ms": 3291141
-  },
+  "team_cycle_claim": null,
   "latest_team_stage": {
     "schema_version": 1,
     "run_id": "20261215T170610Z-programmer-HX-BL-094",
@@ -27167,15 +27145,15 @@
   "latest_HX_BL_094_release": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
   "stand_owner_acceptance_pending": false,
   "team_cycle_result": {
-    "task_id": "HX-BL-088",
+    "task_id": "HX-BL-162",
     "role": "programmer",
     "stage": "implementation",
-    "status": "completed_waiting_ci",
-    "result_ref": "agent-work/results/20261217T130529Z-programmer-HX-BL-088.json",
-    "handoff_ref": "agent-work/handoffs/20261217T130529Z-programmer-HX-BL-088-reviewer.json",
-    "result_sha": "1106f410cac065ff6026bf84fe688c540bddcb9e",
-    "summary": "Устранена гонка в браузерном тесте поиска истории. Полный сценарий private-history прошёл локально, Check запущен на новом SHA.",
-    "released_at": "2026-12-17T13:08:32.748Z",
-    "remaining_at_stage_start_ms": 3509033
+    "status": "checkpointed",
+    "result_ref": "agent-work/results/20261217T130907Z-programmer-HX-BL-162.json",
+    "handoff_ref": "agent-work/handoffs/20261217T130907Z-programmer-HX-BL-162-programmer.json",
+    "result_sha": "131628bc3624e7de715124be5100690f77fad1e9",
+    "summary": "Исправлены ширина гостевых виджетов и зеркальный край изменения размера эффектов. Локальные проверки окна и припасов прошли. Точный CI и нативный экран ещё открыты.",
+    "released_at": "2026-12-17T13:15:02.452Z",
+    "remaining_at_stage_start_ms": 3291141
   }
 }
