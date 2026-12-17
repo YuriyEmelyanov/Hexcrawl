@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-215",
+  "stage_id": "REVISIT",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-215-places-analysis-20261217T161844.md",
+  "draft_spec_version": "R2",
+  "trigger": "Старый MILL-Q01 касался одной мельницы и заменён пересмотром. Открыты условия реакции и восстановления. Разработку не начинать.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/specs/HX-BL-215-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "REVISIT-Q01",
+      "topic": "Знания соседей",
+      "question": "Когда меняется реакция поста?",
+      "reason": "Пост без свидетелей не может знать о событиях автоматически.",
+      "options": [
+        {
+          "id": "A",
+          "text": "При подтверждённой доставке вести или прямом наблюдении."
+        },
+        {
+          "id": "B",
+          "text": "По истечении заданного мастером срока распространения вести."
+        }
+      ],
+      "recommendation": "A, связывает реакцию с реальным источником.",
+      "requirement_refs": [
+        "B11.2/4",
+        "B11.2/5"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "REVISIT-Q02",
+      "topic": "Разные сохранения",
+      "question": "Как открыть раннюю копию, когда в кэше уже вывезены две заслонки?",
+      "reason": "Смешение остатков продублирует добычу.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Открыть отдельно с указанием даты и сохранить текущую игру."
+        },
+        {
+          "id": "B",
+          "text": "Спросить, какое из двух состояний сделать активным до открытия."
+        }
+      ],
+      "recommendation": "A, можно свериться с исходным видом без смены активной игры.",
+      "requirement_refs": [
+        "B11.2/1",
+        "B11.2/2",
+        "B11.2/3"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "REVISIT-Q01",
+    "REVISIT-Q02"
+  ],
+  "new_question_ids": [
+    "REVISIT-Q01",
+    "REVISIT-Q02"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по REVISIT-Q01, REVISIT-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-215/20261217T162021Z-product_designer-HX-BL-215/p215-1363-mill.svg",
+    "agent-work/evidence/HX-BL-215/20261217T162021Z-product_designer-HX-BL-215/p215-390-post.svg",
+    "agent-work/evidence/HX-BL-215/20261217T162021Z-product_designer-HX-BL-215/p215-320-kiln.svg",
+    "agent-work/evidence/HX-BL-215/20261217T162021Z-product_designer-HX-BL-215/p215-390-old.svg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T16:21:18.942Z"
+}
