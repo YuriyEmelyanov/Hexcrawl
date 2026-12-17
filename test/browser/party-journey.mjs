@@ -4,7 +4,7 @@ import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs'
 const server=await preview({preview:{host:'127.0.0.1',port:0}})
 const origin=server.resolvedUrls.local[0]
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true})
-const context=await browser.newContext({viewport:{width:1363,height:936}})
+const context=await browser.newContext({hasTouch:true,viewport:{width:1363,height:936}})
 await createVttLoopbackFixture().attach(context)
 const p=await context.newPage()
 const D=p.locator('.jr-dialog'),w=p.locator('[data-party-widget]')
@@ -31,6 +31,27 @@ try{
    if(marker.y+marker.height>tabs.y)throw Error('Marker under panel '+JSON.stringify([width,marker,tabs]))
   }
  }
+ // A full party must leave the entire tab row reachable after rotation.
+ await p.locator('[data-vtt-tab="chat"]').click()
+ for(const [width,height] of [[320,568],[568,320],[320,568]]){
+  await p.setViewportSize({width,height})
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+  for(const button of await p.locator('.vtt-panel-header button').all()){
+   if(!await button.isVisible())continue
+   if(!await button.evaluate(el=>{
+    const b=el.getBoundingClientRect()
+    return [0.1,0.5,0.9].every(y=>el.contains(document.elementFromPoint(b.x+b.width/2,b.y+y*b.height)))
+   }))throw Error('Covered button '+await button.getAttribute('aria-label')+' at '+width)
+  }
+  const dice=p.locator('[data-vtt-dice-toggle]')
+  await dice.tap()
+  if(await dice.getAttribute('aria-expanded')!=='true')throw Error('Dice tap lost at '+width)
+  await dice.tap()
+  await p.locator('[data-vtt-tab="settings"]').tap()
+  await p.locator('[data-vtt-tab="settings"][aria-selected="true"]').waitFor()
+  await p.locator('[data-vtt-tab="chat"]').tap()
+ }
+ await p.setViewportSize({width:1363,height:936})
  await w.click();
  await D.locator('.cr-info summary').click()
  await D.getByText(/Скорость .*Speed.* 3 → −1/).waitFor()
