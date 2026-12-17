@@ -232,6 +232,31 @@ async function verifyEffectsResize(page) {
   }
 }
 
+async function verifyLandscapeDice(page) {
+  await tab(page,'chat');
+  const toggle = page.locator('[data-vtt-dice-toggle]');
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  const tray = page.locator('[data-vtt-dice-host]');
+  for (const [width,height] of [[640,320],[844,390]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    for (const sides of [12,20]) {
+      const die = tray.locator('[data-die="'+sides+'"]');
+      const box = await die.boundingBox();
+      assert.ok(await die.evaluate(el => {
+        const b = el.getBoundingClientRect();
+        return [0.1,0.5,0.9].every(x => [0.15,0.5,0.85].every(y =>
+          el.contains(document.elementFromPoint(b.x+x*b.width,b.y+y*b.height))));
+      }), 'Widget covers d'+sides+' at '+width);
+      await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+      assert.ok((await tray.locator('.vtt-dice-tray__actions output').textContent()).includes('d'+sides));
+      assert.equal(await page.locator('.vtt-weather-control[open]').count(),0);
+    }
+    await screenshot(page,'dice-landscape-'+width+'-'+await page.locator('html').getAttribute('lang'));
+  }
+  await toggle.press('Escape');
+}
+
 async function verifyNoOverlap(page) {
   return page.evaluate(() => {
     const controls = [...document.querySelectorAll('.workspace-map-overlay :is(.social-link,.language-toggle,.header-links-toggle,.vtt-preview-entry button,.vtt-calendar-widget)')]
@@ -422,6 +447,8 @@ try {
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {
     if (await master.locator('html').getAttribute('lang') !== lang) await master.locator('.language-toggle').click();
+    await verifyLandscapeDice(master);
+    await tab(master,'settings');
     for (const [w,h] of [[320,640],[360,800],[390,844],[412,915],[430,932]]) {
       await master.setViewportSize({width:w,height:h});
       const links = master.locator('.header-links-toggle');
