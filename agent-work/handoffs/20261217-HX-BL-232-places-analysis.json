@@ -1,0 +1,59 @@
+{
+  "task_id": "HX-BL-232",
+  "title": "Связать места, улики, тайники и сведения NPC",
+  "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "После готовности материалов HX-BL-095 и HX-BL-098 сверить связи с HX-BL-206 и HX-BL-242, проверить отсутствие утечки в гостевой выгрузке.",
+  "execution_gate": {
+    "status": "waiting_dependency",
+    "condition": "Готовы материалы сквозной разведки HX-BL-095 и входа в место HX-BL-098. Использовать существующие ID и права вместо новой схемы карточек.",
+    "ref": "agent-work/handoffs/20261217-HX-BL-232-places-analysis.json",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "prior_operations_sha": "03c0c3f74eb0f2561cd1e6a8938e539bf5a65f30",
+  "previous": {
+    "status": "Согласована",
+    "next_role": "business_analyst",
+    "next_step": "Сверить точное завершение HX-BL-095 и HX-BL-098, затем отделить связь места с тайником и источником улики от уже выпущенных ссылок на справочник.",
+    "next_handoff_ref": "agent-work/handoffs/20261215T023821Z-business_analyst-HX-BL-232-business_analyst.json",
+    "latest_result_ref": "agent-work/results/20261215T023821Z-business_analyst-HX-BL-232.json",
+    "spec_ref": "agent-work/specs/HX-BL-232-crows-places-clues-and-cache-F1.0.md",
+    "execution_gate": {
+      "status": "waiting_dependency",
+      "condition": "Готовы материалы сквозной разведки HX-BL-095 и входа в место HX-BL-098. Использовать существующие ID и права вместо новой схемы карточек.",
+      "ref": "agent-work/handoffs/20261215T023821Z-business_analyst-HX-BL-232-business_analyst.json"
+    },
+    "product_cycle": {
+      "version": 1,
+      "category": "product",
+      "stage": "analysis",
+      "last_stage": "analysis",
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-232/20261215T023821Z-business_analyst-HX-BL-232/baseline.json",
+        "agent-work/specs/HX-BL-232-crows-places-clues-and-cache-F1.0.md"
+      ]
+    }
+  },
+  "inputs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/backlog.json",
+    "agent-work/evidence/HX-BL-232/20261215T023821Z-business_analyst-HX-BL-232/baseline.json",
+    "agent-work/specs/HX-BL-232-crows-places-clues-and-cache-F1.0.md"
+  ],
+  "expected_observation": [
+    "Одна лесопилка у реки без остальных семи мест. Для её тайника проверить расстояния 2 и 3, при нарушении показать несоответствие. Не распространять предел на другие связи. После переноса, разведки и восстановления адрес верен, игрок видит только выданное.",
+    "CROWS-PT3-L1-007 · Выбранные POI и их содержание — все примеры из coverage.json",
+    "CROWS-PT3-L1-008 · Обитатели подземелья — все примеры из coverage.json",
+    "CROWS-PT3-L1-009 · Карта и связанный тайник — все примеры из coverage.json",
+    "CROWS-PT3-L1-010 · Сведения и ложь NPC — все примеры из coverage.json",
+    "D01.1/5a · Создать известное место и скрытое, разведка обнаруживает только существующую цель по R26",
+    "D01.1/5b · Подготовить связанный тайник с уликой. Переместить место, проверить адрес тайника и доступность улики отдельно от секрета",
+    "Пройти от пряжки Марты через книгу и посредника до следов у работорговцев. Проверить разрыв ссылки после удаления, перемещение вещи, две разные осведомлённости игроков и восстановление JSON. Сохранить отдельные проверки PT3 для лесопилки."
+  ],
+  "continuation": "Воспроизвести на актуальном main, сохранить результат анализа и обновить ссылки в реестре. Старые согласования реализации не действуют для нового объёма. Сохранить открытые вопросы для сверки. Следующий этап по product-cycle.md.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

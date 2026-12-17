@@ -1,0 +1,91 @@
+{
+  "task_id": "HX-BL-229",
+  "title": "Дать мастеру прочитать внешний вид без появления секрета",
+  "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Пересмотреть EXTERIOR-READ-Q01 и F1.1 вместе с HX-BL-242. Развести безопасное чтение, авторскую работу и выдачу игрокам.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261217-HX-BL-229-places-analysis.json",
+    "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "prior_operations_sha": "03c0c3f74eb0f2561cd1e6a8938e539bf5a65f30",
+  "previous": {
+    "next_role": "interviewer",
+    "next_step": "После разрешения EXTERIOR-READ-Q01 сверить F1.1 и передать утверждённый объём программисту.",
+    "status": "Согласована",
+    "next_handoff_ref": "agent-work/handoffs/20261215T023409Z-interviewer-HX-BL-229-interviewer.json",
+    "latest_result_ref": "agent-work/results/20261215T023409Z-interviewer-HX-BL-229.json",
+    "execution_gate": {
+      "status": "waiting_owner",
+      "ref": "agent-work/handoffs/20261215T023409Z-interviewer-HX-BL-229-interviewer.json",
+      "condition": "Разрешение владельца на реализацию HX-BL-229 по F1.1 (EXTERIOR-READ-Q01)."
+    },
+    "product_cycle": {
+      "category": "interface",
+      "version": 1,
+      "stage": "alignment",
+      "last_stage": "alignment",
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md",
+        "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/baseline.json",
+        "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/README.md",
+        "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-actual.json",
+        "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-preflight.mjs",
+        "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-desktop.jpg",
+        "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-phone.jpg",
+        "agent-work/results/20261215T023019Z-business_analyst-HX-BL-229.json",
+        "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/README.md",
+        "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-desktop-before.jpg",
+        "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-desktop.jpg",
+        "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-phone-before.jpg",
+        "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-phone.jpg",
+        "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-geometry.json",
+        "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-concept.mjs",
+        "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/show-exterior.mjs",
+        "agent-work/results/20261215T023212Z-product_designer-HX-BL-229.json",
+        "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.1.md",
+        "agent-work/interviews/HX-BL-229/20261215T023409Z-interviewer-HX-BL-229/round-001.json",
+        "agent-work/results/20261215T023409Z-interviewer-HX-BL-229.json"
+      ]
+    },
+    "spec_ref": "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md",
+    "interview_ref": "agent-work/interviews/HX-BL-229/20261215T023409Z-interviewer-HX-BL-229/round-001.json",
+    "draft_spec_ref": "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.1.md"
+  },
+  "inputs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/backlog.json",
+    "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md",
+    "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/baseline.json",
+    "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/README.md",
+    "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-actual.json",
+    "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-preflight.mjs",
+    "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-desktop.jpg",
+    "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/c064-phone.jpg",
+    "agent-work/results/20261215T023019Z-business_analyst-HX-BL-229.json",
+    "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/README.md",
+    "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-desktop-before.jpg",
+    "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-desktop.jpg",
+    "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-phone-before.jpg",
+    "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-phone.jpg",
+    "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-geometry.json",
+    "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/exterior-concept.mjs",
+    "agent-work/evidence/HX-BL-229/20261215T023212Z-product_designer-HX-BL-229/show-exterior.mjs",
+    "agent-work/results/20261215T023212Z-product_designer-HX-BL-229.json",
+    "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.1.md",
+    "agent-work/interviews/HX-BL-229/20261215T023409Z-interviewer-HX-BL-229/round-001.json",
+    "agent-work/results/20261215T023409Z-interviewer-HX-BL-229.json"
+  ],
+  "expected_observation": [
+    "C06.4 · Сделать чтение только внешнего вида у мастера. За 30 с назвать ориентир руин. На протяжении опыта контролировать отсутствие секрета в видимой области.",
+    "Сохранить C06.4 и 30 секунд на ориентир. Дополнительно на торге скрыть имя посредника и цену, при смене места и повторном входе не показывать прежний секрет даже на кадр. Проверить старый неразмеченный текст и телефон."
+  ],
+  "continuation": "Воспроизвести на актуальном main, сохранить результат анализа и обновить ссылки в реестре. Старые согласования реализации не действуют для нового объёма. Сохранить открытые вопросы для сверки. Следующий этап по product-cycle.md.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-15T17:10:21.985Z",
+  "updated_at": "2026-12-17T06:15:48Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -16130,7 +16130,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-14T07:18:09Z",
+      "updated_at": "2026-12-17T06:15:48Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "feature_ids": [
@@ -16161,7 +16161,10 @@
         "HX-BL-216",
         "HX-BL-217",
         "HX-BL-218",
-        "HX-BL-219"
+        "HX-BL-219",
+        "HX-BL-242",
+        "HX-BL-243",
+        "HX-BL-244"
       ],
       "related_task_ids": [
         "HX-BL-089",
@@ -16991,7 +16994,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T00:34:14Z",
+      "updated_at": "2026-12-17T06:15:48Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -16999,7 +17002,9 @@
         "B05.1"
       ],
       "related_task_ids": [
-        "HX-BL-093"
+        "HX-BL-093",
+        "HX-BL-242",
+        "HX-BL-243"
       ],
       "depends_on": [],
       "baseline": {
@@ -17054,7 +17059,8 @@
       "requirements": [
         "Начать игру за пустым столом. Дать первое событие с двумя действиями и исходами даже при отсутствии POI. Попросить мастера разрешить ход без дополнительного ввода.",
         "Описать место с порога. Дать короткий видимый признак состояния и скрытую деталь, согласованные с биомом. Раскрывать вторую только после осмотра.",
-        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии."
+        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии.",
+        "Показывать с подхода только доступную восприятию картину. Дать масштаб, ориентир, взаимное положение значимых объектов, признаки происходящего сейчас. Осмотр конкретного объекта раскрывает новую деталь. Не подсказывать решение, эмоции и скрытые причины. Авторский текст сохранять при генерации."
       ],
       "acceptance_outline": [
         "B03.1/4 · Нулевая подготовка стартовой ситуации с выбором",
@@ -17062,10 +17068,11 @@
         "B05.1/2 · Есть видимая деталь для осмотра",
         "B05.1/3 · Есть признак текущего состояния",
         "B05.1/4 · Деталь согласована с окружающим биомом",
-        "B05.1/5 · После действия открывается второе описание"
+        "B05.1/5 · После действия открывается второе описание",
+        "Старая углежогня. По первому описанию показать склад, печи и путь к лесу. Сопение локализуется у печи, содержимое тайника остаётся скрытым до осмотра. При пустом гексе сохранить исходный сценарий первого события."
       ],
       "next_role": "business_analyst",
-      "next_step": "Собрать исходные правила появления событий, осмотра и раскрытия для выбранного режима, сверить прямой аналог и затем согласовать роль первого события. После анализа передать дизайнеру.",
+      "next_step": "Сверить источник видимых данных с HX-BL-242, проверить два состояния одного подхода и прежние вопросы о старте.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -17083,26 +17090,28 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T003317Z-business_analyst-HX-BL-197-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261215T003317Z-business_analyst-HX-BL-197.json",
-      "spec_ref": "agent-work/specs/HX-BL-197-first-table-event-and-signs-F1.0.md",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-197-places-analysis.json",
       "execution_gate": {
-        "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261215T003317Z-business_analyst-HX-BL-197-business_analyst.json",
-        "condition": "Подтверждена постановка первого события: игровой режим, момент появления, участие мастера и источник скрытой детали. Исходный браузерный сценарий готов."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-197-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "analysis",
-        "last_stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-197-places-analysis.json",
           "agent-work/specs/HX-BL-197-first-table-event-and-signs-F1.0.md",
           "agent-work/evidence/HX-BL-197/20261215T003317Z-business_analyst-HX-BL-197/baseline.json",
           "agent-work/results/20261215T003317Z-business_analyst-HX-BL-197.json"
-        ]
-      }
+        ],
+        "prior_material_only": true
+      },
+      "execution_state": "reanalysis_requested",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
     },
     {
       "task_id": "HX-BL-198",
@@ -17991,14 +18000,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T00:48:23Z",
+      "updated_at": "2026-12-17T06:15:48Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
         "B05.2"
       ],
       "related_task_ids": [
-        "HX-BL-093"
+        "HX-BL-093",
+        "HX-BL-243"
       ],
       "depends_on": [],
       "baseline": {
@@ -18041,17 +18051,19 @@
       ],
       "requirements": [
         "Разыграть встреченного жителя. Создать обитателя с целью, занятием, помехой, связью и реакцией на предложение. Проверить разговор с ним без импровизации мотива.",
-        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии."
+        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии.",
+        "Для обитателя указать наблюдаемое действие, место, цель, реакцию на вмешательство и причину сменить поведение. У зверя достаточно повадок и условий реакции. Не заполнять неприменимые разделы."
       ],
       "acceptance_outline": [
         "B05.2/1 · У обитателя есть цель",
         "B05.2/2 · Есть действие прямо сейчас",
         "B05.2/3 · Есть препятствие",
         "B05.2/4 · Задана реакция на предложение помощи",
-        "B05.2/5 · Есть связь с другим действующим лицом"
+        "B05.2/5 · Есть связь с другим действующим лицом",
+        "На Вольном торге в день торгов Марта уходит к реке для разговора, между торгами присутствует только сторож. У печи проверить реакцию медведицы на перекрытие пути детёнышей и на отход отряда."
       ],
       "next_role": "business_analyst",
-      "next_step": "Согласовать минимальный сценарий создания обитателя у места и когда фиксировать реакцию. Для концепции переиспользовать текущий справочник и правила выдачи секций.",
+      "next_step": "Проверить живую сцену и пустующее место, разделить авторский мотив, доступный признак и решение мастера.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -18064,26 +18076,28 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T004731Z-business_analyst-HX-BL-204-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261215T004731Z-business_analyst-HX-BL-204.json",
-      "spec_ref": "agent-work/specs/HX-BL-204-inhabitant-motive-reaction-baseline-F1.0.md",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-204-places-analysis.json",
       "execution_gate": {
-        "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261215T004731Z-business_analyst-HX-BL-204-business_analyst.json",
-        "condition": "Подтверждена постановка источника NPC, обязательных полей и границы автоматической реакции."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-204-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "analysis",
-        "last_stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-204-places-analysis.json",
           "agent-work/specs/HX-BL-204-inhabitant-motive-reaction-baseline-F1.0.md",
           "agent-work/evidence/HX-BL-204/20261215T004731Z-business_analyst-HX-BL-204/baseline.json",
           "agent-work/results/20261215T004731Z-business_analyst-HX-BL-204.json"
-        ]
-      }
+        ],
+        "prior_material_only": true
+      },
+      "execution_state": "reanalysis_requested",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
     },
     {
       "task_id": "HX-BL-205",
@@ -18097,7 +18111,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T00:49:32Z",
+      "updated_at": "2026-12-17T06:15:48Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -18105,7 +18119,8 @@
         "B05.4"
       ],
       "related_task_ids": [
-        "HX-BL-093"
+        "HX-BL-093",
+        "HX-BL-243"
       ],
       "depends_on": [],
       "baseline": {
@@ -18180,7 +18195,8 @@
       "requirements": [
         "Дать честное предупреждение. Генерировать признак до риска, уточнение при расследовании и безопасный обход. Проиграть обход и игнорирование, сверить ущерб.",
         "Разрешить выбор партии. Предложить два доступных действия, назвать ставку и описать разные результаты и ход событий при отказе. Сохранить выбранный результат.",
-        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии."
+        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии.",
+        "Связать опасность с местностью. Показать признак до риска, условия срабатывания и последствия изменения позиции. Учитывать сезон и естественное поведение. Действия игроков не ограничивать меню."
       ],
       "acceptance_outline": [
         "B05.3/1 · Есть конкретная угроза",
@@ -18192,10 +18208,11 @@
         "B05.4/2 · Есть понятная ставка",
         "B05.4/3 · Результаты ветвей различны",
         "B05.4/4 · Мастер может разрешить обе ветви по материалу места",
-        "B05.4/5 · Отказ вмешиваться тоже определён"
+        "B05.4/5 · Отказ вмешиваться тоже определён",
+        "Чёрная мать. С высоты различимы кладки и пещера на разных берегах. По трещине распознать подмытый край, найти галечный спуск. Проверить отвлечение матери, уход без вмешательства и возвращение после вылупления."
       ],
       "next_role": "business_analyst",
-      "next_step": "Согласовать первый тип игровой угрозы, формат обязательного признака и что записывать при отказе. После согласования построить сквозной сценарий с безопасным обходом.",
+      "next_step": "Воспроизвести сцену на схеме. Разделить видимый риск, скрытые причины и последствия, которые определяет мастер.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -18213,26 +18230,28 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T004844Z-business_analyst-HX-BL-205-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261215T004844Z-business_analyst-HX-BL-205.json",
-      "spec_ref": "agent-work/specs/HX-BL-205-scene-warning-choice-consequence-F1.0.md",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-205-places-analysis.json",
       "execution_gate": {
-        "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261215T004844Z-business_analyst-HX-BL-205-business_analyst.json",
-        "condition": "Подтверждена постановка, где и когда предупреждение видно игроку и какая часть результата фиксируется в игре."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-205-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "analysis",
-        "last_stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-205-places-analysis.json",
           "agent-work/specs/HX-BL-205-scene-warning-choice-consequence-F1.0.md",
           "agent-work/evidence/HX-BL-205/20261215T004844Z-business_analyst-HX-BL-205/baseline.json",
           "agent-work/results/20261215T004844Z-business_analyst-HX-BL-205.json"
-        ]
-      }
+        ],
+        "prior_material_only": true
+      },
+      "execution_state": "reanalysis_requested",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
     },
     {
       "task_id": "HX-BL-206",
@@ -18246,14 +18265,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T00:50:36Z",
+      "updated_at": "2026-12-17T06:15:48Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
         "B05.5"
       ],
       "related_task_ids": [
-        "HX-BL-093"
+        "HX-BL-093",
+        "HX-BL-243"
       ],
       "depends_on": [],
       "baseline": {
@@ -18296,17 +18316,19 @@
       ],
       "requirements": [
         "Связать места в приключение. Генерировать слух со ссылкой на реальную цель и обратную зацепку. После изменения цели обновить обе записи без висячей ссылки.",
-        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии."
+        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии.",
+        "У слуха есть рассказчик, основание его осведомлённости, степень достоверности и проверяемый след в мире. Не раскрывать истину и координаты игроку без решения мастера. Не требовать искусственной связи для каждого предмета."
       ],
       "acceptance_outline": [
         "B05.5/1 · Слух указывает на существующий объект",
         "B05.5/2 · В соседнем регионе есть другой источник",
         "B05.5/3 · Задан факт, с которым сверяется слух",
         "B05.5/4 · Есть игровая причина перейти к другому месту",
-        "B05.5/5 · Изменение объекта отражено в связанной зацепке"
+        "B05.5/5 · Изменение объекта отражено в связанной зацепке",
+        "На торге пряжка находится у Марты, в городе остался оттиск. По книге можно выйти на посредника. Проверить ложный слух, отказ выдать имя и перенос цели. Оттиск не становится второй пряжкой."
       ],
       "next_role": "business_analyst",
-      "next_step": "Согласовать модель факта и варианты слуха, обратную зацепку между местами и поведение после удаления цели. Использовать текущие стабильные ID и правила раскрытия.",
+      "next_step": "Свести с HX-BL-232 общую модель связей и отделить генерацию слухов от хранения прав и фактов.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -18319,26 +18341,28 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T004955Z-business_analyst-HX-BL-206-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261215T004955Z-business_analyst-HX-BL-206.json",
-      "spec_ref": "agent-work/specs/HX-BL-206-rumor-target-and-return-link-F1.0.md",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-206-places-analysis.json",
       "execution_gate": {
-        "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261215T004955Z-business_analyst-HX-BL-206-business_analyst.json",
-        "condition": "Подтверждена постановка связи слуха с реальным игровым местом и способ обработки замены или удаления цели."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-206-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "analysis",
-        "last_stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-206-places-analysis.json",
           "agent-work/specs/HX-BL-206-rumor-target-and-return-link-F1.0.md",
           "agent-work/evidence/HX-BL-206/20261215T004955Z-business_analyst-HX-BL-206/baseline.json",
           "agent-work/results/20261215T004955Z-business_analyst-HX-BL-206.json"
-        ]
-      }
+        ],
+        "prior_material_only": true
+      },
+      "execution_state": "reanalysis_requested",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
     },
     {
       "task_id": "HX-BL-207",
@@ -19279,7 +19303,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T01:13:08Z",
+      "updated_at": "2026-12-17T06:15:48Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -19287,7 +19311,9 @@
       ],
       "related_task_ids": [
         "HX-BL-093",
-        "HX-BL-098"
+        "HX-BL-098",
+        "HX-BL-242",
+        "HX-BL-244"
       ],
       "depends_on": [],
       "baseline": {
@@ -19330,17 +19356,19 @@
       ],
       "requirements": [
         "Вернуться в изменившееся место. Устранить угрозу, открыть дверь и забрать предмет. Уйти, сохранить, вернуться. Проверить три изменения, узнавание героя и реакцию соседей.",
-        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии."
+        "Начать с воспроизведения на текущем main. Если возможность уже есть, сохранить проверку и закрыть без переделки. Сохранить принятые сценарии.",
+        "При возвращении различать постоянное устройство, сделанные изменения и временное состояние. Хранить результат действий и момент изменения. Не создавать повторно добычу при загрузке, повторном входе и переходе между представлениями."
       ],
       "acceptance_outline": [
         "B11.2/1 · Исчезнувшая угроза не возвращается",
         "B11.2/2 · Открытая дверь остаётся открытой",
         "B11.2/3 · Забранная вещь отсутствует на месте",
         "B11.2/4 · Изменённый NPC узнаёт отряд",
-        "B11.2/5 · Соседнее место реагирует на произошедшее"
+        "B11.2/5 · Соседнее место реагирует на произошедшее",
+        "Сохранить прежнюю проверку мельницы. Дополнительно вскрыть тайник углежогни, вынести две заслонки, уйти и восстановить игру. Осталась одна, тайник пуст. Смена сезона сама по себе их не вернула."
       ],
-      "next_role": "interviewer",
-      "next_step": "После разрешения MILL-Q01 сверить F1.1 и передать ограниченный сценарий программисту.",
+      "next_role": "business_analyst",
+      "next_step": "Сверить MILL-Q01 с обновлённым объёмом. Описать передачу изменений HX-BL-244 без второго учёта запасов.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -19353,21 +19381,20 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T011301Z-interviewer-HX-BL-215-interviewer.json",
-      "latest_result_ref": "agent-work/results/20261215T011301Z-interviewer-HX-BL-215.json",
-      "spec_ref": "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-215-places-analysis.json",
       "execution_gate": {
-        "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261215T011301Z-interviewer-HX-BL-215-interviewer.json",
-        "condition": "Разрешение владельца на реализацию HX-BL-215 по F1.1 (MILL-Q01)."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-215-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "alignment",
-        "last_stage": "alignment",
+        "stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-215-places-analysis.json",
           "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.0.md",
           "agent-work/evidence/HX-BL-215/20261215T010940Z-business_analyst-HX-BL-215/baseline.json",
           "agent-work/results/20261215T010940Z-business_analyst-HX-BL-215.json",
@@ -19383,10 +19410,11 @@
           "agent-work/interviews/HX-BL-215/20261215T011301Z-interviewer-HX-BL-215/round-001.json",
           "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.1.md",
           "agent-work/results/20261215T011301Z-interviewer-HX-BL-215.json"
-        ]
+        ],
+        "prior_material_only": true
       },
-      "interview_ref": "agent-work/interviews/HX-BL-215/20261215T011301Z-interviewer-HX-BL-215/round-001.json",
-      "draft_spec_ref": "agent-work/specs/HX-BL-215-revisiting-a-changed-place-F1.1.md"
+      "execution_state": "reanalysis_requested",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
     },
     {
       "task_id": "HX-BL-216",
@@ -20934,7 +20962,9 @@
       "title": "Дать мастеру прочитать внешний вид без появления секрета",
       "epic_id": "HX-BL-220",
       "related_task_ids": [
-        "HX-BL-093"
+        "HX-BL-093",
+        "HX-BL-242",
+        "HX-BL-243"
       ],
       "depends_on": [],
       "model_C_followup": [
@@ -20955,13 +20985,15 @@
         ]
       },
       "requirements": [
-        "Воспроизвести на текущем main. Отделить измерение от изменения продукта. Не дублировать связанные задачи. Для полевых задач взять по 15 новых участников на устройство и вариант, фиксировать ошибки, неудачи и время по протоколу C. Для C04 соблюдать баланс и две опоры. Приглашения отдельно согласовать."
+        "Воспроизвести на текущем main. Отделить измерение от изменения продукта. Не дублировать связанные задачи. Для полевых задач взять по 15 новых участников на устройство и вариант, фиксировать ошибки, неудачи и время по протоколу C. Для C04 соблюдать баланс и две опоры. Приглашения отдельно согласовать.",
+        "При открытии с карты дать мастеру прочитать внешний вид и текущие явные изменения с сохранением контекста гекса. Никаких заголовков, счётчиков или фрагментов секрета до явного входа. Возврат к чтению безопасен. Локальное чтение не выдаёт сведения гостям."
       ],
       "acceptance_outline": [
-        "C06.4 · Сделать чтение только внешнего вида у мастера. За 30 с назвать ориентир руин. На протяжении опыта контролировать отсутствие секрета в видимой области."
+        "C06.4 · Сделать чтение только внешнего вида у мастера. За 30 с назвать ориентир руин. На протяжении опыта контролировать отсутствие секрета в видимой области.",
+        "Сохранить C06.4 и 30 секунд на ориентир. Дополнительно на торге скрыть имя посредника и цену, при смене места и повторном входе не показывать прежний секрет даже на кадр. Проверить старый неразмеченный текст и телефон."
       ],
-      "next_role": "interviewer",
-      "next_step": "После разрешения EXTERIOR-READ-Q01 сверить F1.1 и передать утверждённый объём программисту.",
+      "next_role": "business_analyst",
+      "next_step": "Пересмотреть EXTERIOR-READ-Q01 и F1.1 вместе с HX-BL-242. Развести безопасное чтение, авторскую работу и выдачу игрокам.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -20971,7 +21003,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-15T02:34:20Z",
+      "updated_at": "2026-12-17T06:15:48Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -20985,20 +21017,20 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T023409Z-interviewer-HX-BL-229-interviewer.json",
-      "latest_result_ref": "agent-work/results/20261215T023409Z-interviewer-HX-BL-229.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-229-places-analysis.json",
       "execution_gate": {
-        "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261215T023409Z-interviewer-HX-BL-229-interviewer.json",
-        "condition": "Разрешение владельца на реализацию HX-BL-229 по F1.1 (EXTERIOR-READ-Q01)."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-229-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
       },
       "product_cycle": {
-        "category": "interface",
         "version": 1,
-        "stage": "alignment",
-        "last_stage": "alignment",
+        "category": "interface",
+        "stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-229-places-analysis.json",
           "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md",
           "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/baseline.json",
           "agent-work/evidence/HX-BL-229/20261215T023019Z-business_analyst-HX-BL-229/README.md",
@@ -21019,11 +21051,11 @@
           "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.1.md",
           "agent-work/interviews/HX-BL-229/20261215T023409Z-interviewer-HX-BL-229/round-001.json",
           "agent-work/results/20261215T023409Z-interviewer-HX-BL-229.json"
-        ]
+        ],
+        "prior_material_only": true
       },
-      "spec_ref": "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.0.md",
-      "interview_ref": "agent-work/interviews/HX-BL-229/20261215T023409Z-interviewer-HX-BL-229/round-001.json",
-      "draft_spec_ref": "agent-work/specs/HX-BL-229-read-scene-exterior-alone-F1.1.md"
+      "execution_state": "reanalysis_requested",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
     },
     {
       "task_id": "HX-BL-230",
@@ -21209,7 +21241,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-15T02:42:18Z",
+      "updated_at": "2026-12-17T06:15:48Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -21220,7 +21252,9 @@
         "HX-BL-094",
         "HX-BL-095",
         "HX-BL-098",
-        "HX-BL-104"
+        "HX-BL-104",
+        "HX-BL-242",
+        "HX-BL-244"
       ],
       "depends_on": [],
       "coverage_ids": [
@@ -21233,7 +21267,8 @@
       ],
       "requirements": [
         "Выборочно ставить POI, вести устойчивые связи источника, цели, обитателей и сведений. Разделить ложь, известную улику и секрет. Обработать перенос и удаление цели без ошибочной переадресации.",
-        "Сначала сверить действующие спецификации и результаты связанных задач. Переиспользовать принятое. Устранить каждый подтверждённый разрыв, приложить регрессионные проверки. Сохранить ручные решения мастера там, где их допускает правило."
+        "Сначала сверить действующие спецификации и результаты связанных задач. Переиспользовать принятое. Устранить каждый подтверждённый разрыв, приложить регрессионные проверки. Сохранить ручные решения мастера там, где их допускает правило.",
+        "Связать места, их объекты, обитателей и сведения через устойчивые идентификаторы. Для Корната различать владельца, местонахождение вещи, свидетельство и выданную игроку версию. Не заводить вторую систему карточек."
       ],
       "acceptance_outline": [
         "Одна лесопилка у реки без остальных семи мест. Для её тайника проверить расстояния 2 и 3, при нарушении показать несоответствие. Не распространять предел на другие связи. После переноса, разведки и восстановления адрес верен, игрок видит только выданное.",
@@ -21242,10 +21277,11 @@
         "CROWS-PT3-L1-009 · Карта и связанный тайник — все примеры из coverage.json",
         "CROWS-PT3-L1-010 · Сведения и ложь NPC — все примеры из coverage.json",
         "D01.1/5a · Создать известное место и скрытое, разведка обнаруживает только существующую цель по R26",
-        "D01.1/5b · Подготовить связанный тайник с уликой. Переместить место, проверить адрес тайника и доступность улики отдельно от секрета"
+        "D01.1/5b · Подготовить связанный тайник с уликой. Переместить место, проверить адрес тайника и доступность улики отдельно от секрета",
+        "Пройти от пряжки Марты через книгу и посредника до следов у работорговцев. Проверить разрыв ссылки после удаления, перемещение вещи, две разные осведомлённости игроков и восстановление JSON. Сохранить отдельные проверки PT3 для лесопилки."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сверить точное завершение HX-BL-095 и HX-BL-098, затем отделить связь места с тайником и источником улики от уже выпущенных ссылок на справочник.",
+      "next_step": "После готовности материалов HX-BL-095 и HX-BL-098 сверить связи с HX-BL-206 и HX-BL-242, проверить отсутствие утечки в гостевой выгрузке.",
       "model_2": {
         "gain": 0.25,
         "criteria": {
@@ -21266,25 +21302,27 @@
         "profile": "Локальные ограничения источника",
         "verify": "Не переносить радиус тайника на все схроны."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T023821Z-business_analyst-HX-BL-232-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261215T023821Z-business_analyst-HX-BL-232.json",
-      "spec_ref": "agent-work/specs/HX-BL-232-crows-places-clues-and-cache-F1.0.md",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-232-places-analysis.json",
       "execution_gate": {
         "status": "waiting_dependency",
         "condition": "Готовы материалы сквозной разведки HX-BL-095 и входа в место HX-BL-098. Использовать существующие ID и права вместо новой схемы карточек.",
-        "ref": "agent-work/handoffs/20261215T023821Z-business_analyst-HX-BL-232-business_analyst.json"
+        "ref": "agent-work/handoffs/20261217-HX-BL-232-places-analysis.json",
+        "next_role_after_gate": "business_analyst"
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "analysis",
-        "last_stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-232-places-analysis.json",
           "agent-work/evidence/HX-BL-232/20261215T023821Z-business_analyst-HX-BL-232/baseline.json",
           "agent-work/specs/HX-BL-232-crows-places-clues-and-cache-F1.0.md"
-        ]
-      }
+        ],
+        "prior_material_only": true
+      },
+      "execution_state": "reanalysis_requested",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
     },
     {
       "task_id": "HX-BL-233",
@@ -22304,6 +22342,176 @@
         "ref": "agent-work/specs/HX-BL-089-party-R2/README.md",
         "requirement": "Учитывать замену условий D01 по матрице coverage.json. Повторить вход после редактора без смены языка."
       }
+    },
+    {
+      "task_id": "HX-BL-242",
+      "title": "Карточка места для подготовки и ведения игры с карты",
+      "type": "feature",
+      "epic_id": "HX-BL-191",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+      "approved_at": "2026-12-17T06:15:48Z",
+      "status": "Согласована",
+      "requirements": [
+        "Дать мастеру создать, открыть и редактировать полноценное место непосредственно из POI. Сохранить доступ из справочника и контекст карты. Проверить, как расширить существующие разделы и привязки HX-BL-093. Не требовать выбора типа предмета, существа или правила.",
+        "Различать вид с подхода, исследуемые объекты, состояние, авторские сведения и раскрытые фрагменты. Вложение объекта объединяет осмотр, действие, результат, находку и цену. Состав и порядок зависят от места. Дать быстро перейти к параметрам, связанным записям и запасам без постоянной второй панели.",
+        "Существующие gmNotesByHexKey, изменения в комнате и связи с карточками сохранить. До явной разметки текст мастера закрыт. Предусмотреть обратимый перенос, конфликты версий, отмену, перенос POI и сохранение в карте и игре. Не угадывать публичность из заголовков."
+      ],
+      "acceptance_outline": [
+        "Из карты открыть углежогню, найти сведения о второй печи, изменить их и вернуться на тот же гекс. Проверить независимость двух мест с одинаковыми именами и привязки при переезде.",
+        "Импорт старой карты, повторное сохранение и восстановление без потери текста, связей, прав и состояния. Два игрока получают разное раскрытие. Проверить отзыв, переподключение, поиск, экспорт и отсутствие закрытых данных у гостя.",
+        "На ПК и телефоне сравнить число действий и ошибки с текущим путём. Сохранить рабочий сценарий без справочника и проверку HX-BL-229."
+      ],
+      "related_task_ids": [
+        "HX-BL-093",
+        "HX-BL-197",
+        "HX-BL-215",
+        "HX-BL-229",
+        "HX-BL-232",
+        "HX-BL-243",
+        "HX-BL-244"
+      ],
+      "depends_on": [],
+      "score_neutral_reason": "Отдельных баллов не добавляет. Пересечения с B05, B11, C06 и D01 проверять в исходных задачах.",
+      "product_cycle": {
+        "version": 1,
+        "category": "interface",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-242-places-analysis.json"
+        ],
+        "prior_material_only": false
+      },
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "updated_at": "2026-12-17T06:15:48Z",
+      "next_role": "business_analyst",
+      "next_step": "Воспроизвести на main карточку точки и привязку справочника. Сопоставить тип места и расширение существующей карточки. Показать путь мастера от карты до конкретного объекта.",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-242-places-analysis.json",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-242-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
+    },
+    {
+      "task_id": "HX-BL-243",
+      "title": "Проверить качество описаний мест на трёх игровых сценах",
+      "type": "feature",
+      "epic_id": "HX-BL-191",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+      "approved_at": "2026-12-17T06:15:48Z",
+      "status": "Согласована",
+      "requirements": [
+        "Подготовить редактируемые примеры углежогни, Чёрной матери и Вольного торга для ручной подготовки и генерации. До текста проработать план, масштаб, подходы, видимость и занятия обитателей. Для сложного места использовать схему, для простого достаточно ясного описания.",
+        "Дать детали в порядке обнаружения. Краткая картина с порога, затем сведения у предмета исследования и последствия действий. Оставить справочные расчёты отдельно. Не повторять абзацы, не навязывать всем типам одинаковые рубрики, не объяснять игрокам назначение каждой детали.",
+        "Проверить правдоподобие производства, поведения животных и торговли. Отмечать, какие свойства заданы автором. Сохранять существующие факты, цены и причинные связи. Не включать в текст локаций методику и редакторские пояснения."
+      ],
+      "acceptance_outline": [
+        "Незнакомый с замыслом ведущий получает только готовую запись. За 20 секунд пробует начать сцену без раскрытия секрета. Записать время, неверные выводы и места, где пришлось додумывать. Это проверка содержания отдельно от C06.4.",
+        "По углежогне восстановить взаимное расположение печей, склада, леса и прохода медвежат. По заводи показать два подхода, линию видимости и перемещение матери. Сравнить набросок с авторской схемой.",
+        "Отыграть торги и визит между торгами. Назвать продавца, доступные лоты, способ расчёта и место приватного разговора. Проверить неожиданное действие, повторный визит и правку по выявленным пробелам."
+      ],
+      "related_task_ids": [
+        "HX-BL-197",
+        "HX-BL-204",
+        "HX-BL-205",
+        "HX-BL-206",
+        "HX-BL-229",
+        "HX-BL-242"
+      ],
+      "depends_on": [],
+      "score_neutral_reason": "Отдельных баллов не добавляет. Пересечения с B05, B11, C06 и D01 проверять в исходных задачах.",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-243-places-analysis.json"
+        ],
+        "prior_material_only": false
+      },
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "updated_at": "2026-12-17T06:15:48Z",
+      "next_role": "business_analyst",
+      "next_step": "Собрать три исходных фрагмента, схемы и контрольные вопросы. Начать с углежогни. Сопоставить с Cairn 2e, The Hole in the Oak, Willowby Hall и игровыми примерами Crows.",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-243-places-analysis.json",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-243-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
+    },
+    {
+      "task_id": "HX-BL-244",
+      "title": "Запасы места, сезонность и стоимость находок",
+      "type": "feature",
+      "epic_id": "HX-BL-191",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+      "approved_at": "2026-12-17T06:15:48Z",
+      "status": "Согласована",
+      "requirements": [
+        "Учитывать количество, единицу, цену, состояние, владельца и местонахождение. Отделить разовую добычу, природный запас, поставки и производство. Суммы показывать мастеру отдельно от первого описания. Предметы и материалы определяются историей места, без подгонки под уровень или доход группы.",
+        "Учитывать календарь, период, предел, расход сырья и прекращение пополнения. Различать стартовый остаток, фактическое движение, потенциальную награду, переработку и оценку недвижимости. Не складывать целое с частями, тушу с живым зверем или будущий доход с запасами.",
+        "Согласовать ручную правку и ход времени с историей и инвентарём. Не превращать рыночную оценку в автоматическую продажу, выдачу опыта или начисление награды."
+      ],
+      "acceptance_outline": [
+        "Перенос склянки из топи в артель уменьшает один остаток и увеличивает другой на единицу. Без новой добычи повторный вход и восстановление JSON не меняют сумму. Проверить отмену, перевод часов назад и повторное прохождение даты.",
+        "Конец весны, Корнат. В 6 гнёздах по 36 целых яиц и 4 скорлупы с плёнкой. 216×40 + 24×3 = 8 712 зм. После вылупления и порчи плёнки вклад кладки нулевой. После гибели матери следующей кладки нет. Это пример кампании, не глобальное правило.",
+        "После разбора установки оценить только оставшиеся компоненты. Проверить закупку и расход угля, истощение жилы, отсутствие автопополнения тайника и неизменность цен при смене уровня отряда."
+      ],
+      "related_task_ids": [
+        "HX-BL-087",
+        "HX-BL-215",
+        "HX-BL-232",
+        "HX-BL-242"
+      ],
+      "depends_on": [],
+      "score_neutral_reason": "Отдельных баллов не добавляет. Пересечения с B05, B11, C06 и D01 проверять в исходных задачах.",
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "analysis",
+        "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+        "evidence_refs": [
+          "agent-work/handoffs/20261217-HX-BL-244-places-analysis.json"
+        ],
+        "prior_material_only": false
+      },
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": false,
+      "updated_at": "2026-12-17T06:15:48Z",
+      "next_role": "business_analyst",
+      "next_step": "Отделить расчёт доступного запаса от производства и торговли. Воспроизвести перенос и смену сезона на данных Корната, проверить границы HX-BL-087 и HX-BL-215.",
+      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-244-places-analysis.json",
+      "execution_gate": {
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217-HX-BL-244-places-analysis.json",
+        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+        "next_role_after_gate": "business_analyst"
+      },
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
     }
   ],
   "retired_pr_packages": {

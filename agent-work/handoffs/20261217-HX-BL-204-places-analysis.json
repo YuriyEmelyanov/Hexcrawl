@@ -1,0 +1,59 @@
+{
+  "task_id": "HX-BL-204",
+  "title": "B05.2 · Генерировать обитателя с мотивом и реакцией",
+  "decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+  "stage": "analysis",
+  "next_role": "business_analyst",
+  "next_step": "Проверить живую сцену и пустующее место, разделить авторский мотив, доступный признак и решение мастера.",
+  "execution_gate": {
+    "status": "ready",
+    "ref": "agent-work/handoffs/20261217-HX-BL-204-places-analysis.json",
+    "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
+    "next_role_after_gate": "business_analyst"
+  },
+  "base_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "prior_operations_sha": "03c0c3f74eb0f2561cd1e6a8938e539bf5a65f30",
+  "previous": {
+    "status": "Согласована",
+    "next_role": "business_analyst",
+    "next_step": "Согласовать минимальный сценарий создания обитателя у места и когда фиксировать реакцию. Для концепции переиспользовать текущий справочник и правила выдачи секций.",
+    "next_handoff_ref": "agent-work/handoffs/20261215T004731Z-business_analyst-HX-BL-204-business_analyst.json",
+    "latest_result_ref": "agent-work/results/20261215T004731Z-business_analyst-HX-BL-204.json",
+    "spec_ref": "agent-work/specs/HX-BL-204-inhabitant-motive-reaction-baseline-F1.0.md",
+    "execution_gate": {
+      "status": "waiting_owner",
+      "ref": "agent-work/handoffs/20261215T004731Z-business_analyst-HX-BL-204-business_analyst.json",
+      "condition": "Подтверждена постановка источника NPC, обязательных полей и границы автоматической реакции."
+    },
+    "product_cycle": {
+      "version": 1,
+      "category": "product",
+      "stage": "analysis",
+      "last_stage": "analysis",
+      "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-204-inhabitant-motive-reaction-baseline-F1.0.md",
+        "agent-work/evidence/HX-BL-204/20261215T004731Z-business_analyst-HX-BL-204/baseline.json",
+        "agent-work/results/20261215T004731Z-business_analyst-HX-BL-204.json"
+      ]
+    }
+  },
+  "inputs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/backlog.json",
+    "agent-work/specs/HX-BL-204-inhabitant-motive-reaction-baseline-F1.0.md",
+    "agent-work/evidence/HX-BL-204/20261215T004731Z-business_analyst-HX-BL-204/baseline.json",
+    "agent-work/results/20261215T004731Z-business_analyst-HX-BL-204.json"
+  ],
+  "expected_observation": [
+    "B05.2/1 · У обитателя есть цель",
+    "B05.2/2 · Есть действие прямо сейчас",
+    "B05.2/3 · Есть препятствие",
+    "B05.2/4 · Задана реакция на предложение помощи",
+    "B05.2/5 · Есть связь с другим действующим лицом",
+    "На Вольном торге в день торгов Марта уходит к реке для разговора, между торгами присутствует только сторож. У печи проверить реакцию медведицы на перекрытие пути детёнышей и на отход отряда."
+  ],
+  "continuation": "Воспроизвести на актуальном main, сохранить результат анализа и обновить ссылки в реестре. Старые согласования реализации не действуют для нового объёма. Сохранить открытые вопросы для сверки. Следующий этап по product-cycle.md.",
+  "implementation_authorized": false,
+  "release_authorized": false
+}
