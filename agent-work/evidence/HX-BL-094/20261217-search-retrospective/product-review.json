@@ -1,0 +1,181 @@
+{
+  "task_id": "HX-BL-094",
+  "head_sha": "1e1084cad725483f4c5c0c768826481582de6ee6",
+  "base_sha": "f7532d82c495d30f22de7004c097d25742a83419",
+  "tree_sha": "5a023067e28e10c4bf7ee9de7361d38a613029f8",
+  "technical_review_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49906671047",
+  "independent_reviewer": null,
+  "blind_task": null,
+  "first_attempt_ref": null,
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "goal": "Куда вышли из 0,1",
+      "start_hidden": true,
+      "actual": [
+        "История",
+        "фокус",
+        "0,1",
+        "Найти"
+      ],
+      "baseline": [
+        "фокус",
+        "0,1",
+        "Найти"
+      ],
+      "evidence_ref": "run.txt"
+    },
+    {
+      "goal": "Общий бросок Игрока 3",
+      "start_hidden": true,
+      "actual": [
+        "История",
+        "список",
+        "участник",
+        "фокус",
+        "Игрок 3",
+        "Найти"
+      ],
+      "baseline": [
+        "фокус",
+        "Игрок 3",
+        "Найти"
+      ],
+      "evidence_ref": "run.txt"
+    }
+  ],
+  "desktop_ref": "run.txt",
+  "mobile_ref": "search-portrait.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 20,
+      "observation": "Нашли переход в 0,0 и общий бросок на 31",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 0,
+      "observation": "Вход «История» не обозначает поиск. Для имени требуется знать тип поля",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": "Вход «История» не обозначает поиск. Для имени требуется знать тип поля",
+      "checks": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 0,
+      "observation": "Оба маршрута длиннее базы",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": "Оба маршрута длиннее базы",
+      "checks": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 10,
+      "observation": "Узнаваемые строки, видны параметры и пустая выдача",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 0,
+      "observation": "Только Чат подписан. В портрете список занимает 37 CSS-пикселей, управление сверху 131",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": "Только Чат подписан. В портрете список занимает 37 CSS-пикселей, управление сверху 131",
+      "checks": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 10,
+      "observation": "Черновик сохранился, возврат за одно действие",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 10,
+      "observation": "Касания работают, горизонтального переполнения нет, после поворота запрос и ответ помещаются",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 3,
+      "observation": "После пустой выдачи можно продолжить. Смена поля стирает имя",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": "После пустой выдачи можно продолжить. Смена поля стирает имя",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 5,
+      "observation": "Направление движения и сведения о переправе у ведущего доступны без открытия карты",
+      "evidence_ref": "report.md + run.txt",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    }
+  ],
+  "total": 58,
+  "critical_defects": [],
+  "limitations": [
+    "Эмуляция без системной клавиатуры",
+    "Расчётная база",
+    "Повторный проход с известным интерфейсом"
+  ],
+  "before_after": {
+    "time_seconds": null,
+    "actions": null,
+    "errors": null,
+    "first_try_success": null
+  },
+  "issues_before_owner": [],
+  "owner_returns": null,
+  "verdict": "concept",
+  "next_role": "product_designer",
+  "next_step": "Сравнить с единым полем поиска",
+  "version": 2,
+  "mode": "retrospective",
+  "keyboard_ref": null,
+  "comparison_ref": "report.md"
+}
