@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T16:23:40.617Z",
+  "updated_at": "2026-12-17T16:24:31.201Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -21472,8 +21472,8 @@
         "C06.4 · Сделать чтение только внешнего вида у мастера. За 30 с назвать ориентир руин. На протяжении опыта контролировать отсутствие секрета в видимой области.",
         "Сохранить C06.4 и 30 секунд на ориентир. Дополнительно на торге скрыть имя посредника и цену, при смене места и повторном входе не показывать прежний секрет даже на кадр. Проверить старый неразмеченный текст и телефон."
       ],
-      "next_role": "product_designer",
-      "next_step": "Сравнить безопасное чтение с явным редактированием внутри 242. Включить пустой и неразмеченный текст.",
+      "next_role": "interviewer",
+      "next_step": "Определить способ подготовки открытого отрывка в старом файле.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -21483,7 +21483,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-17T16:23:40.617Z",
+      "updated_at": "2026-12-17T16:24:31.201Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -21497,16 +21497,16 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T162147Z-business_analyst-HX-BL-229-product_designer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T162358Z-product_designer-HX-BL-229-interviewer.json",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261217T162147Z-business_analyst-HX-BL-229-product_designer.json",
-        "condition": "Сравнить безопасное чтение с явным редактированием внутри 242. Включить пустой и неразмеченный текст."
+        "ref": "agent-work/handoffs/20261217T162358Z-product_designer-HX-BL-229-interviewer.json",
+        "condition": "Определить способ подготовки открытого отрывка в старом файле."
       },
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "concept",
+        "stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261217-HX-BL-229-places-analysis.json",
@@ -21536,18 +21536,27 @@
           "agent-work/decisions/owner-2026-12-17-places.json",
           "agent-work/evidence/HX-BL-229/20261217T162147Z-business_analyst-HX-BL-229/reading-320-trade.jpg.svg",
           "agent-work/evidence/HX-BL-229/20261217T162147Z-business_analyst-HX-BL-229/reading-1363-ruins.jpg.svg",
-          "agent-work/results/20261217T162147Z-business_analyst-HX-BL-229.json"
+          "agent-work/results/20261217T162147Z-business_analyst-HX-BL-229.json",
+          "agent-work/specs/HX-BL-229-concept-R2.md",
+          "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-1363-ruins.svg",
+          "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-390-trade.svg",
+          "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-320-legacy.svg",
+          "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-390-editor.svg",
+          "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229.log",
+          "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/hc15-mock229.mjs",
+          "agent-work/results/20261217T162358Z-product_designer-HX-BL-229.json"
         ],
         "prior_material_only": true,
-        "last_stage": "analysis"
+        "last_stage": "concept"
       },
-      "execution_state": "concept",
+      "execution_state": "alignment",
       "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
-      "latest_result_ref": "agent-work/results/20261217T162147Z-business_analyst-HX-BL-229.json",
-      "last_result_ref": "agent-work/results/20261217T162147Z-business_analyst-HX-BL-229.json",
+      "latest_result_ref": "agent-work/results/20261217T162358Z-product_designer-HX-BL-229.json",
+      "last_result_ref": "agent-work/results/20261217T162358Z-product_designer-HX-BL-229.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-229-places-analysis-20261217T162147.md",
       "draft_spec_version": "R2",
-      "ui_preview_pending": true
+      "ui_preview_pending": false,
+      "ui_preview_refs": []
     },
     {
       "task_id": "HX-BL-230",
