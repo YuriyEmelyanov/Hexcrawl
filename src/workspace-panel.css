@@ -1,6 +1,12 @@
+/* Registered lengths expose the same resolved px bounds to keyboard and pointer input. */
+@property --workspace-panel-min { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --workspace-panel-max { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
 [data-workspace-panel] {
   --workspace-width:clamp(248px, var(--workspace-panel-width, max(320px, 100vw / 3)), 52vw);
-  --workspace-height:clamp(min(140px, 45dvh), var(--workspace-panel-height, 100dvh / 3), 65dvh);
+  --workspace-panel-min:min(140px, 45dvh);
+  --workspace-panel-max:65dvh;
+  --workspace-height:clamp(min(var(--workspace-panel-min), var(--workspace-panel-max)), var(--workspace-panel-height, 100dvh / 3), var(--workspace-panel-max));
   --workspace-map-height:calc(100dvh - var(--workspace-height));
 }
 
@@ -71,7 +77,7 @@
 @media (max-width:900px) {
   [data-workspace-panel].map-card { height:100dvh; }
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) {
-    --workspace-height:clamp(min(18rem, 65dvh), var(--workspace-panel-height, 100dvh / 3), 65dvh);
+    --workspace-panel-min:18rem;
   }
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) > .side-panel .map-toolbar {
     padding-block:.45rem;
@@ -148,7 +154,7 @@
    Leave the middle of the map available for the party marker. */
 @media (max-width:900px) and (max-height:60rem) and (orientation:portrait) {
   [data-workspace-panel]:has(.vtt-map-widgets):has(.vtt-panel-header) {
-    --workspace-map-height:max(min(17rem, 65dvh), 100dvh - var(--workspace-height));
+    --workspace-panel-max:min(65dvh, 100dvh - min(17rem, 65dvh));
   }
   .workspace-map-overlay .vtt-map-widgets {
     display:grid;
@@ -169,7 +175,7 @@
 /* A cache status is another row above the widgets. */
 @media (max-width:900px) and (orientation:portrait) {
   [data-workspace-panel]:has(.vtt-map-widgets):has(.vtt-panel-header):has(.vtt-preview-entry > [role=status]) {
-    --workspace-map-height:max(min(20.5rem, 65dvh), 100dvh - var(--workspace-height));
+    --workspace-panel-max:min(65dvh, 100dvh - min(20.5rem, 65dvh));
   }
 }
 @media (min-width:480px) and (max-width:679px) and (max-height:45rem) and (orientation:landscape) {

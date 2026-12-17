@@ -299,7 +299,11 @@ export function setupRoomView({
     }
     get('note-status').hidden = true;
     refreshPersonalNotes({loadText: true});
-    if (!notesCard.hidden) noteInput.focus({preventScroll: true});
+    if (!notesCard.hidden) {
+      heroAccess.showPoint?.();
+      noteInput.focus({preventScroll: true});
+      noteInput.scrollIntoView({block:'nearest'});
+    }
   }
 
   function writePersonalNote(text) {

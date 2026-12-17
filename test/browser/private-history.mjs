@@ -55,6 +55,11 @@ try {
     await marker.waitFor();
     assert.ok(await marker.getAttribute('aria-label'));
     assert.equal(await marker.locator('image').getAttribute('aria-hidden'), 'true');
+    await tab(page,'chat');
+    await marker.press('Enter');
+    await page.locator('#personal-note:focus').waitFor();
+    assert.equal(await page.locator('[data-mark-kind=bridge]').first().getAttribute('aria-label'),
+      page === other ? 'Bridge' : 'Мост');
     await tab(page,'characters');
     await page.locator('#hero-player-name').waitFor();
   }
@@ -65,6 +70,20 @@ try {
   await chat.locator('li').getByText('earlier public message').waitFor();
   assert.doesNotMatch(await chat.locator('ol').innerText(),/earlier protected message/);
   await guest.setViewportSize({width:320,height:640});
+  const divider = guest.locator('.workspace-panel-grip');
+  async function panelSize(key) {
+    await divider.press(key);
+    const actual = await guest.locator('.side-panel').evaluate(panel => panel.clientHeight);
+    assert.equal(Number(await divider.getAttribute('aria-valuenow')), actual);
+    return actual;
+  }
+  const maximum = await panelSize('End');
+  assert.equal(maximum,Number(await divider.getAttribute('aria-valuemax')));
+  assert.equal(await panelSize('ArrowDown'), maximum - 16);
+  const minimum = await panelSize('Home');
+  assert.equal(minimum,Number(await divider.getAttribute('aria-valuemin')));
+  assert.equal(await panelSize('ArrowUp'), minimum + 16);
+  await divider.dblclick();
   await chat.locator('[name=message]').fill('public-before');
   await guest.setViewportSize({width:320,height:334});
   await guest.waitForFunction(() => {

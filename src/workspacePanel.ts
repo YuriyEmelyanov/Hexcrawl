@@ -77,10 +77,17 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
   const measure = () => {
     const vertical = mobile.matches;
     const space = vertical ? root.clientHeight : root.clientWidth;
-    return vertical ? {
-      vertical, defaultSize:space / 3,
-      min:Math.min(140, space * .45),max:space * .65
-    } : {
+    if (vertical) {
+      const css = getComputedStyle(root);
+      const pixels = (name: string) => {
+        const value = css.getPropertyValue(name).trim();
+        return value.endsWith('px') ? parseFloat(value) : undefined;
+      };
+      const max = pixels('--workspace-panel-max') || space * .65;
+      const min = pixels('--workspace-panel-min') || Math.min(140, space * .45);
+      return {vertical, defaultSize:space / 3, min:Math.min(min,max), max};
+    }
+    return {
       vertical, defaultSize:Math.max(320, space / 3),min:248,max:space * .52
     };
   };
@@ -252,6 +259,11 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     apply();
     restore();
   },{signal});
+  // A tab switch can change the minimum without resizing the window.
+  const panel = root.querySelector<HTMLElement>(':scope > .side-panel');
+  const observer = new ResizeObserver(() => { if (mobile.matches) apply(); });
+  if (panel) observer.observe(panel);
+  handle.addEventListener('focus',apply,{signal});
   apply();
   return {
     setScope(next: string) {
@@ -267,6 +279,6 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     },
     setCollapsed(collapsed: boolean) { preferences = {...preferences,collapsed}; save(); },
     anchor: () => mapAnchor(root),
-    disconnect() { cancelDrag(); listeners.abort(); if (frame) cancelAnimationFrame(frame); }
+    disconnect() { observer.disconnect(); cancelDrag(); listeners.abort(); if (frame) cancelAnimationFrame(frame); }
   };
 }
