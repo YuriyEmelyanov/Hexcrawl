@@ -15,9 +15,26 @@
   "acquired_at": "2026-12-17T15:12:04.276Z",
   "heartbeat_at": "2026-12-17T15:12:04.276Z",
   "generation": 4606,
-  "status": "active",
-  "execution_running": true,
+  "status": "changes_requested",
+  "execution_running": false,
   "programmer_slot": false,
   "input_ref": "agent-work/handoffs/20261217T132134Z-programmer-HX-BL-159-reviewer.json",
-  "start_remaining_ms": 6641997.642
+  "start_remaining_ms": 6641997.642,
+  "completed_at": "2026-12-17T15:14:12.839Z",
+  "pr": 557,
+  "result_ref": "agent-work/results/20261217T151204Z-reviewer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T151204Z-reviewer-HX-BL-159-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Сохранить получателя броска в пределах той же комнаты при переключении RU/EN в обе стороны. Проверить обе формы и фактическую доставку закрытого броска в двух гостевых контекстах, без переноса в другую комнату. Обновить #557 и провести новые Check и приёмки. При смене языка удержать набор 1d6. После Enter на Бросить не терять фокус и обеспечить Escape с возвратом к кнопке.",
+  "condition_to_continue": "Разработка согласована по F2.0, корректировать только подтверждённую регрессию. Повторная приёмка после нового SHA и успешного Check.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/private-before.png",
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/master-language-with-open-dice.png",
+    "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/probe.mjs",
+    "agent-work/specs/HX-BL-159-controls-F2.0.md",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50063442552"
+  ],
+  "release_authorized": false,
+  "outcome": "CTRL-AC04 не пройден. У мастера при смене языка обе настройки видимости меняются с gm на public при сохранённом тексте Hidden 1d17 и открытых кубиках.",
+  "released_at": "2026-12-17T15:14:12.839Z"
 }
