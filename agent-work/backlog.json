@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T15:52:34.309Z",
+  "updated_at": "2026-12-17T15:54:48.101Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -18340,7 +18340,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-17T06:15:48Z",
+      "updated_at": "2026-12-17T15:54:48.101Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -18402,8 +18402,8 @@
         "B05.2/5 · Есть связь с другим действующим лицом",
         "На Вольном торге в день торгов Марта уходит к реке для разговора, между торгами присутствует только сторож. У печи проверить реакцию медведицы на перекрытие пути детёнышей и на отход отряда."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Проверить живую сцену и пустующее место, разделить авторский мотив, доступный признак и решение мастера.",
+      "next_role": "product_designer",
+      "next_step": "Сравнить три способа разыграть активный торг, отсутствие и зверя из места. Показать обычный и узкий экран, не раскрывать мотив при входе.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -18416,28 +18416,38 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-204-places-analysis.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T155256Z-business_analyst-HX-BL-204-product_designer.json",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261217-HX-BL-204-places-analysis.json",
-        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
-        "next_role_after_gate": "business_analyst"
+        "ref": "agent-work/handoffs/20261217T155256Z-business_analyst-HX-BL-204-product_designer.json",
+        "condition": "Сравнить три способа разыграть активный торг, отсутствие и зверя из места. Показать обычный и узкий экран, не раскрывать мотив при входе."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "concept",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261217-HX-BL-204-places-analysis.json",
           "agent-work/specs/HX-BL-204-inhabitant-motive-reaction-baseline-F1.0.md",
           "agent-work/evidence/HX-BL-204/20261215T004731Z-business_analyst-HX-BL-204/baseline.json",
-          "agent-work/results/20261215T004731Z-business_analyst-HX-BL-204.json"
+          "agent-work/results/20261215T004731Z-business_analyst-HX-BL-204.json",
+          "agent-work/specs/HX-BL-204-places-analysis-20261217T155256.md",
+          "agent-work/evidence/HX-BL-204/20261217T155256Z-business_analyst-HX-BL-204/baseline.mjs",
+          "agent-work/evidence/HX-BL-204/20261217T155256Z-business_analyst-HX-BL-204/baseline.jsonl",
+          "agent-work/decisions/owner-2026-12-17-places.json",
+          "agent-work/results/20261217T155256Z-business_analyst-HX-BL-204.json"
         ],
-        "prior_material_only": true
+        "prior_material_only": true,
+        "last_stage": "analysis"
       },
-      "execution_state": "reanalysis_requested",
-      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
+      "execution_state": "concept",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+      "latest_result_ref": "agent-work/results/20261217T155256Z-business_analyst-HX-BL-204.json",
+      "last_result_ref": "agent-work/results/20261217T155256Z-business_analyst-HX-BL-204.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-204-places-analysis-20261217T155256.md",
+      "draft_spec_version": "R2",
+      "ui_preview_pending": true
     },
     {
       "task_id": "HX-BL-205",
