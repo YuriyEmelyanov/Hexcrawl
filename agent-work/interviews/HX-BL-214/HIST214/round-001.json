@@ -1,0 +1,53 @@
+{
+  "task_id": "HX-BL-214",
+  "stage_id": "HIST214",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-214-concept-C2.md",
+  "version": "C2",
+  "trigger": "Сверка с опубликованной историей #561",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/decisions/owner-2026-12-14-auto-history.json"
+  ],
+  "questions": [
+    {
+      "question_id": "HIST214-Q01",
+      "topic": "Точность адреса и разрешение реализации",
+      "requirement_refs": [
+        "B11.1/5"
+      ],
+      "question": "Разрешить точное сравнение координат событий в поиске чата?",
+      "why": "(0,1) находит и (10,1). В рамках анализа раздела B права разработки нет.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Разрешить точный поиск по полной паре с пробелами и скобками или без. Названия и текст по-прежнему искать по фрагменту. Не различает одноимённые объекты одного гекса."
+        },
+        {
+          "id": "B",
+          "effect": "Оставить текущий поиск по фрагменту, вручную различать адреса. Разработку не начинать."
+        }
+      ],
+      "recommendation": "A. Убирает ошибку без новых действий и без изменения архива.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "HIST214-Q01"
+  ],
+  "new_question_ids": [
+    "HIST214-Q01"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "Сохранить ответ владельца и проверить границы разрешения.",
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "entry_enabled": true
+  }
+}
