@@ -243,7 +243,7 @@ export function setupHeroAccess(path, headers, fragment, {
         originalCard = parked ? parked.original : card;
         currentCard = recovered ? {...card,name:recovered.name,description:recovered.description,crow:recovered.crow}
           : parked?.draft || card;
-        loadedCard = undefined;
+        if (!recovered) loadedCard = undefined;
         name.value = currentCard.name;
         description.value = currentCard.description;
         notify(recovered ? tr('Остальные правки остались в форме. Проверьте их и сохраните героя.',
@@ -632,7 +632,8 @@ export function setupHeroAccess(path, headers, fragment, {
       if (creating) paperDraft = undefined;
       parkedDrafts.delete(action.id);
       draftEdited = false;
-      originalCard = currentCard = creating ? data.cards.find(entry => entry.id === action.id) : undefined;
+      originalCard = currentCard = creating || data.crows
+        ? data.cards.find(entry => entry.id === action.id) : undefined;
       if (currentCard) {
         name.value = currentCard.name;
         description.value = currentCard.description;

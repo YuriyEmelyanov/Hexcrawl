@@ -192,7 +192,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       if (saved) {
         parkedDrafts.current.delete(draft.id);
         selectInventoryHero(draft.id);
-        setDraft(undefined);
+        draftEdited.current = false;
+        // Reconcile the saved revision even if the cards update arrived before the acknowledgement.
+        setDraft(crows && draft.revision !== undefined ? {...draft} : undefined);
       }
     }}>
       <label>{ru ? 'Имя' : 'Name'}

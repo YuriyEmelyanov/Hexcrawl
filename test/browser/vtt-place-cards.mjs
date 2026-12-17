@@ -123,10 +123,15 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await secondSlot.selectOption(entry);
   assert.equal(await firstSlot.inputValue(),'');
   await guest.getByText(/Скорость 4 \(раны −1\)/).waitFor();
+  async function expectSavedSheet() {
+    await guest.locator('#save-assigned-hero:enabled').waitFor();
+    assert.equal(await guest.locator('#assigned-heroes [aria-pressed=true]').textContent(),
+      await guest.locator('#assigned-hero-name').inputValue());
+    assert.equal(await guest.locator('#assigned-hero-form details').first().evaluate(node => node.open),true);
+  }
   await masterSecondSlot.focus();
   await guest.getByRole('button',{name:'Сохранить героя',exact:true}).click();
-  await guest.locator('#assigned-heroes').getByRole('button',{name:guestName,exact:true}).click();
-  await guest.getByText(/^Лист Crows/).click();
+  await expectSavedSheet();
   assert.equal(await firstSlot.inputValue(),'');
   assert.equal(await secondSlot.inputValue(),entry);
   await guest.getByText(/Скорость 4 \(раны −1\)/).waitFor();
@@ -175,7 +180,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   assert.equal(await guest.getByRole('checkbox',{name:'Weakened',exact:true}).isChecked(),true);
   await guest.getByLabel('Notes',{exact:true}).fill('Tested in the English sheet');
   await guest.getByRole('button',{name:'Save hero',exact:true}).click();
-  await guest.locator('#assigned-hero-form').waitFor({state:'hidden'});
+  await expectSavedSheet();
   await Promise.all([guest.waitForURL(/\?lang=ru/),guest.getByRole('link',{name:'Русский',exact:true}).click()]);
   await guest.locator('#hero-player-name').filter({hasText:/^Вы:/}).waitFor({state:'attached'});
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
@@ -252,12 +257,9 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await guestVillage.waitFor({state:'hidden'});
   assert.equal(await guestMind.inputValue(),'1');
   await guest.locator('#save-assigned-hero').click();
-  await guest.locator('#assigned-hero-form').waitFor({state:'hidden'});
-  await guestHero.click();
-  await guest.getByText(/^Лист Crows/).click();
+  await expectSavedSheet();
   assert.equal(await guestMind.inputValue(),'1');
-  await masterSheet.getByRole('button',{name:backupName,exact:true}).click();
-  await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
+  assert.equal(await village.isVisible(),true);
   assert.equal(await village.inputValue(),toLink);
   await masterSheet.getByRole('button',{name:/^(Показать на карте|Show on map)$/}).click();
   await master.locator('[data-vtt-tab="hexcrawl"][aria-selected="true"]').waitFor();
@@ -325,12 +327,10 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await rest.scrollIntoViewIfNeeded();
     await guest.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-mobile.jpg',quality:68});
   }
-  await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
   const masterRest = master.locator('[data-crow-rest-status]');
   await masterRest.waitFor({state:'hidden'});
   await guest.locator('#save-assigned-hero').click();
-  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
-  await guest.getByText(/^Лист Crows/).click();
+  await expectSavedSheet();
   assert.equal(await worn.inputValue(),'4');
   await masterRest.getByText(/4\/3/).waitFor();
   if (process.env.CROWS_HERO_EVIDENCE) {
@@ -344,8 +344,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await masterWorn.focus();
   await worn.fill('3');
   await guest.locator('#save-assigned-hero').click();
-  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
-  await guest.getByText(/^Лист Crows/).click();
+  await expectSavedSheet();
   await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
   await masterRest.getByText(/3\/3/).waitFor();
   assert.equal(await masterWorn.inputValue(),'3');
