@@ -18,7 +18,8 @@ function assertRiverTermini(save) {
 }
 
 // Run against the production build, not instrumented source.
-const server = spawn(process.execPath, [fileURLToPath(new URL('../../node_modules/vite/bin/vite.js', import.meta.url)), 'preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
+const draft = process.env.HEXCRAWL_ONE_MILE_DRAFT === '1';
+const server = spawn(process.execPath, [fileURLToPath(new URL('../../node_modules/vite/bin/vite.js', import.meta.url)), 'preview', ...(draft ? ['--outDir','dist-one-mile-draft'] : []), '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
   cwd: new URL('../../', import.meta.url), stdio: ['ignore', 'pipe', 'inherit']
 });
 let browser;
@@ -123,8 +124,7 @@ try {
   for (const mode of ['coast', 'auto', 'mainland']) {
     if (current) await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
     if(mode==='mainland'){
-      // This expansion removes an automatic lake on the earlier map. Deleting
-      // the region must restore the full original lake layer and ID counter.
+      // Fixed expansion that also exercises lake loss in the experimental build.
       const seedField=page.getByRole('textbox',{name:'Seed мира',exact:true});
       await seedField.fill('1257875020');
       await seedField.press('Tab');
@@ -206,10 +206,19 @@ try {
   await addRegion();
   assert.equal(await page.getByRole('alert').count(), 0);
   const beforeRegenFailure = await snapshot();
-  const earlierLakes=beforeFailure.map.physicalGrid.smallLakes.lakes;
-  const expandedLakes=beforeRegenFailure.map.physicalGrid.smallLakes.lakes;
-  assert.ok(earlierLakes.some(lake=>!expandedLakes.some(current=>current.id===lake.id)),
-    'the generated region invalidates a previously accepted lake');
+  if (draft) {
+    const earlierLakes=beforeFailure.map.physicalGrid.smallLakes.lakes;
+    const expandedLakes=beforeRegenFailure.map.physicalGrid.smallLakes.lakes;
+    assert.ok(earlierLakes.some(lake=>!expandedLakes.some(current=>current.id===lake.id)),
+      'the generated region invalidates a previously accepted lake');
+  } else {
+    for (const save of [beforeFailure, beforeRegenFailure]) {
+      assert.equal(save.version, 10);
+      assert.equal(save.map.physicalGrid, undefined);
+      assert.equal(save.oneMileDraft, undefined);
+      assert.equal(save.oneMileDraftHistory, undefined);
+    }
+  }
   await injectFailure();
   await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   await page.getByRole('alert').waitFor();

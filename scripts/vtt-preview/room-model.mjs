@@ -1,3 +1,4 @@
+import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 import {expeditionView,readExpedition,changeExpedition} from './expedition.mjs';
 import {pace} from '../../src/expedition.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
@@ -10,7 +11,8 @@ import {travelStepMs} from './room-playback.mjs';
 import {applyInventoryAction, inventoryRows, isInventoryAction, readStoredInventory} from './inventory.mjs';
 import {applyRosterAction, isRosterAction, readStoredRoster, rosterView} from './roster.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
-  readConfirmedRouteJournal, readConfirmedRoutePrefix} from './confirmed-route.mjs';
+  readConfirmedRouteJournal, readConfirmedRoutePrefix, routeHistoryForBackup} from './confirmed-route.mjs';
+import {readRollHistory} from './roll-history.mjs';
 import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
@@ -274,18 +276,65 @@ function pointArtwork(point) {
   return {q, r, icon, fill, ...(label && {label}), ...(visibilityKey && {visibilityKey}), ...(noteId && {noteId})};
 }
 
+function canReadPointField(open, personal, field, playerId) {
+  return open?.includes(field) || Boolean(playerId && personal?.[field]?.includes(playerId));
+}
+
 function projectPoint(point, source, room, {master = false, playerId} = {}) {
   const noteId = source ? noteIdOf(source) : point.noteId;
   const open = (noteId && room.fieldPermissions?.[noteId]) || [];
   const personal = noteId && room.personalPointFields?.[noteId];
   const fields = Object.fromEntries(Object.entries(pointAuthorFields(source,room.placeDescriptionEdits))
-    .filter(([field]) => master || open.includes(field) || (playerId && personal?.[field]?.includes(playerId))));
+    .filter(([field]) => master || canReadPointField(open, personal, field, playerId)));
   // The reference library currently grants guests a chat label, not a right
   // to read the card. Place disclosure cannot widen that separate policy.
   const card = master && noteId && room.referenceLibrary?.cards.find(entry => entry.id === room.placeReferences?.[noteId]);
   return {...point, ...(noteId && {noteId}), ...(Object.keys(fields).length && {fields}),
     ...(master && open.length && {openFields: open}), ...(master && personal && {personalFields:personal}),
     ...(card && {referenceCard:{id:card.id,title:card.title}})};
+}
+
+function localizedPlaceName(room, point, snapshotName) {
+  const locator = pointSourceLocator(point?.visibilityKey);
+  if (!locator) return undefined;
+  const map = room.authorSave?.map;
+  const pair = map?.editorNames?.[locator] ?? (locator.startsWith('poi:')
+    ? map?.toponyms?.names?.['settlement:' + locator.slice(4)] : undefined);
+  if (!pair?.ru || !pair.en || (pair.ru !== snapshotName && pair.en !== snapshotName)) return undefined;
+  return {ru:pair.ru,en:pair.en};
+}
+
+export function captureHistoryContext(room, actor, positions, seenByGuests = positions) {
+  const seen = new Set(seenByGuests.map(key));
+  const places = [...new Map(positions.filter(Boolean).map(position => [key(position),position])).values()].map(({q,r}) => {
+    const position = {q,r};
+    const names = (room.pois.get(key(position)) ?? []).flatMap(point => {
+      const id = noteIdOf(point);
+      const name = pointAuthorFields(point,room.placeDescriptionEdits).name;
+      return id && name ? [{id,name,localized:localizedPlaceName(room,point,name)}] : [];
+    });
+    return {...position,guest:seen.has(key(position)) && !hiddenTravelHex(room,position),names};
+  });
+  return readHistoryContext({actor,calendar:room.calendar,places});
+}
+
+export function projectHistoryContext(room, context, master, playerId, canSee, language) {
+  const date = dateOfHistory(context?.calendar,master,room.calendar);
+  const places = (context?.places ?? []).flatMap(({q,r,guest,names}) => {
+    if (!master && (!guest || !canSee({q,r}))) return [];
+    const sources = room.pois.get(key({q,r})) ?? [];
+    const visible = names.flatMap(({id,name,localized}) => {
+      const point = sources.find(item => noteIdOf(item) === id);
+      if (!master && (!point || room.visibilityOverrides?.[point.visibilityKey] === 'hide' ||
+        !canReadPointField(room.fieldPermissions?.[id],room.personalPointFields?.[id],'name',playerId))) return [];
+      // Old backups only carry one name. Use today's translations only when
+      // the original name still matches, so a rename never rewrites history.
+      const translations = localized ?? (language && localizedPlaceName(room,point,name));
+      return [{display:translations?.[language] ?? name,aliases:translations ? [translations.ru,translations.en] : []}];
+    });
+    return [{q,r,names:visible.map(item => item.display),aliases:visible.flatMap(item => item.aliases)}];
+  });
+  return {date,places,actor:context?.actor};
 }
 
 function localArtwork(room, position) {
@@ -477,8 +526,9 @@ export function confirmedRoomSnapshot(room) {
 
 // Full backup is opt-in on the authenticated master endpoint. Keep
 // credentials and the in-flight move out of the recoverable state.
-function canonicalMasterMap({schema, version, generation, map, counters, ui}) {
-  return {schema, version, ...(generation !== undefined && {generation}), map, counters, ui};
+function canonicalMasterMap({schema, version, generation, map, counters, ui, oneMileDraft, oneMileDraftHistory}) {
+  return {schema, version, ...(generation !== undefined && {generation}), map, counters, ui,
+    ...(oneMileDraft && {oneMileDraft}), ...(oneMileDraftHistory && {oneMileDraftHistory})};
 }
 
 // The master document is already stored and exported. Refer to its exact text
@@ -531,11 +581,12 @@ export async function confirmedMasterBackup(room, digestMap) {
         crossingArtworkVersion: room.crossingArtworkVersion},
       detachedRecords: room.detachedMasterRecords ?? [],
       routeHistory: {
-        journal:room.routeJournal ?? null,
+        journal:routeHistoryForBackup(room.routeJournal),
         boundary:{revision:room.state.revision, position:room.state.position,
           lineageId:room.routeLineageId ?? await digestMap(['vtt-route-lineage', room.masterKey])},
         partial:room.routeHistoryPartial === true
       },
+      ...(room.rollHistory?.length && {rollHistory:room.rollHistory.map(historyEntryForBackup)}),
       ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}),
       ...(room.inventory && {inventory:room.inventory}),
       ...(room.expedition && {expedition:room.expedition}), ...(room.roster && {roster:room.roster}),
@@ -618,7 +669,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
   return hydratePointDescriptions(restoreRoom({
     cells, pois, routes, marks, masterLines, crossingArtworkVersion, ...heroState, referenceLibrary:recoveredReferenceLibrary(recovery),
     inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster,
-    ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
+    ...recoveredRouteHistory(recovery), rollHistory:recovery.rollHistory, routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
     mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
     visibilityMode:confirmed.visibilityMode,
@@ -763,7 +814,9 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory,
     weather:confirmed.weather ?? room.weather, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
     expedition:policy === 'keep-newer' ? room.expedition : recovery.expedition, roster:policy === 'keep-newer' ? room.roster : recovery.roster,
-    ...recoveredRouteHistory(recovery), routeLineageId:crypto.randomUUID(),
+    ...recoveredRouteHistory(recovery),
+    rollHistory:policy === 'keep-newer' ? room.rollHistory ?? recovery.rollHistory : recovery.rollHistory,
+    routeLineageId:crypto.randomUUID(),
     referenceLibrary:policy === 'keep-newer' ? room.referenceLibrary ?? recoveredReferenceLibrary(recovery)
       : recoveredReferenceLibrary(recovery) ?? room.referenceLibrary,
     visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
@@ -960,7 +1013,7 @@ function saveHeroAccess(room, access, heroCards = room.heroCards) {
   return {...room, heroCards, heroAccess:{...access, revision:revision + 1}, state:nextPlaybackRevision(room.state)};
 }
 
-export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false}) {
+export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor}) {
   if(action.kind==='expedition'){
     if(!sharedHeroControl)return null;
     const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
@@ -1189,9 +1242,11 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     updated.calendar=after;
     if(room.timedEffects)updated.timedEffects=syncVttEffects(room.timedEffects,after);
   }
-  const {master:steps} = describeMovement(room, updated, false);
+  const {master:steps,guest:guestSteps} = describeMovement(room, updated, true);
   const routeLineageId = room.routeLineageId ?? crypto.randomUUID();
-  const accepted = {...updated, routeLineageId, routeJournal:appendConfirmedRoute(room.routeJournal, routeLineageId, state.revision, steps)};
+  const accepted = {...updated, routeLineageId, routeJournal:appendConfirmedRoute(room.routeJournal, routeLineageId, state.revision, steps, guestSteps,
+    captureHistoryContext(updated, historyActor ?? {role:'system'}, [room.state.position,...positions],
+      guestSteps.flatMap(({from,to}) => [from,to])))};
   const startedAt = Date.now();
   const priorTravel = activeTravel(room);
   const priorMemory = room.travelMemory;
@@ -1263,6 +1318,8 @@ export function restoreRoom(snapshot, poiPaths) {
   const routeJournal = snapshot.routeJournal === undefined ? undefined :
     readConfirmedRouteJournal(snapshot.routeJournal, {lineageId:routeLineageId, revision:state.revision});
   if (snapshot.routeJournal !== undefined && !routeJournal) throw new Error('Invalid saved VTT route journal');
+  const rollHistory = snapshot.rollHistory === undefined ? undefined : readRollHistory(snapshot.rollHistory);
+  if (rollHistory === null) throw new Error('Invalid saved VTT roll history');
   const calendar = readVttCalendar(snapshot.calendar);
   if (snapshot.calendar !== undefined && !calendar) throw new Error('Invalid saved VTT calendar');
   const storedEffects = readVttTimedEffects(snapshot.timedEffects);
@@ -1276,6 +1333,7 @@ export function restoreRoom(snapshot, poiPaths) {
     ...(Object.keys(placeDescriptionEdits).length && {placeDescriptionEdits}), ...(Object.keys(placeReferences).length && {placeReferences}),
     ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(routeJournal && {routeJournal}), ...(routeLineageId && {routeLineageId}),
+    ...(rollHistory?.length && {rollHistory}),
     ...(snapshot.routeHistoryPartial === true && {routeHistoryPartial:true}),
     ...(timedEffects && {timedEffects}),
     ...(snapshot.weather && {weather:snapshot.weather}),

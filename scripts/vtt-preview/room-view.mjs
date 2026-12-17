@@ -994,4 +994,5 @@ export function setupRoomView({
   }
   if (joiningStatus) progress.textContent = joiningStatus.waiting;
   void followRoom();
+  return personalAccess;
 }

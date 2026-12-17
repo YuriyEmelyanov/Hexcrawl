@@ -63,6 +63,21 @@ try {
   await createHero(first,'Мира');
   await createHero(second,'Рен');
 
+  const date = first.locator('[data-map-widget="calendar"]');
+  const dateGrip = date.locator('.vtt-standard-widget-grip');
+  const otherDate = second.locator('[data-map-widget="calendar"]');
+  await otherDate.waitFor();
+  await dateGrip.press('ArrowLeft');
+  await first.locator('[data-map-widget="calendar"][data-widget-placed]').waitFor();
+  assert.equal(await otherDate.getAttribute('data-widget-placed'),null);
+  await tab(first,'settings');
+  const showDate = first.getByRole('checkbox',{name:/^(Дата и время|Date and time)$/});
+  await showDate.uncheck();
+  await date.waitFor({state:'hidden'});
+  await showDate.check();
+  await first.locator('[data-map-widget="calendar"][data-widget-placed]').waitFor();
+  await tab(first,'characters');
+
   const ration = 'Походный рацион';
   await tab(master,'characters');
   const heroes = master.locator('[data-vtt-section="heroes"]');

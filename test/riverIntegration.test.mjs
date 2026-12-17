@@ -28,11 +28,7 @@ test('D74 manual delta previews a new crossing and commits it with one undoable 
     // Legacy saves can represent the same trail segment in both directions.
     const repeated = kind==='trail'?[{...crossingSegment,from:crossingSegment.to,to:crossingSegment.from}]:[];
     const roads = [{...road,segments:[...road.segments,crossingSegment,...repeated]},...rest];
-    // This edge crosses the short arm on the coarse map. The generated fine
-    // lake covers that crossing and belongs to a separate rejection case.
-    const physicalGrid = control.map.physicalGrid;
-    const withoutSmallLakes = {...physicalGrid,smallLakes:{...physicalGrid.smallLakes,lakes:[]}};
-    harness.render().applyDocument({...control,map:{...control.map,roads,physicalGrid:withoutSmallLakes}});
+    harness.render().applyDocument({...control,map:{...control.map,roads}});
     harness.render().setEditMode(true);
     const before = stable();
     harness.geometry.assertHexcrawlSaveData(before);

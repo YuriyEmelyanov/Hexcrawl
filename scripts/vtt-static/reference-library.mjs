@@ -1,4 +1,5 @@
 import {parseChatDice, rollChatDice} from '../../src/vttDice.ts';
+import {readHistoryContext} from '../vtt-preview/game-history.mjs';
 
 export const REFERENCE_TABLE_FILE_SCHEMA = 'hexcrawl-reference-tables';
 const cardTypes = new Set(['item', 'creature', 'rule']);
@@ -204,6 +205,14 @@ function readPublication(value) {
   return {eventId: value.eventId, receivedAt: value.receivedAt, delivered: value.delivered, text: value.text};
 }
 
+function readReferenceHistory(value, faces) {
+  if (value === undefined) return undefined;
+  assert(record(value) && revisionOf(value.at) && Array.isArray(value.sides) &&
+    value.sides.length === faces.length && value.sides.every((sides,index) => dieOf(sides) &&
+      faces[index] <= sides), 'invalid-result', 'Invalid reference roll history');
+  return {at:value.at, sides:[...value.sides], context:readHistoryContext(value.context)};
+}
+
 function readResult(value, cards, tables) {
   assert(record(value) && idOf(value.id) && idOf(value.tableId) && revisionOf(value.tableVersion) &&
     methods.has(value.method) && Array.isArray(value.faces) && value.faces.length ===
@@ -214,6 +223,7 @@ function readResult(value, cards, tables) {
     (value.fallback === undefined || value.fallback === 'missing-row' || value.fallback === 'card-unavailable') &&
     visibilityValues.has(value.visibility), 'invalid-result', 'Invalid reference roll');
   const publication = readPublication(value.publication);
+  const history = readReferenceHistory(value.history,value.faces);
   assert((value.visibility === 'public') === Boolean(publication),
     'invalid-publication', 'Publication and visibility do not match');
   const tableLink = readTableLink(value.tableLink);
@@ -222,7 +232,7 @@ function readResult(value, cards, tables) {
     method: value.method, faces: [...value.faces], rowId: value.rowId, text: value.text,
     ...(value.cardId && {cardId: value.cardId}), ...(value.rowText && {rowText: value.rowText}),
     ...(value.fallback && {fallback: value.fallback}), ...(tableLink && {tableLink}),
-    visibility: value.visibility, ...(publication && {publication})};
+    visibility: value.visibility, ...(publication && {publication}), ...(history && {history})};
 }
 
 export function readReferenceLibrary(value) {
@@ -442,7 +452,7 @@ function bindTable(library, source, targetId) {
 }
 
 export function applyReferenceAction(input, action, {random, randomUnit = randomUnitValue,
-    makeId = uuid, now = Date.now} = {}) {
+    makeId = uuid, now = Date.now, historyContext} = {}) {
   const library = input ?? emptyReferenceLibrary();
   assert(isReferenceAction(action), 'invalid-action', 'Invalid reference library action');
   switch (action.kind) {
@@ -481,6 +491,9 @@ export function applyReferenceAction(input, action, {random, randomUnit = random
       const table = findId(library.tables, action.tableId);
       assert(table, 'missing-table', 'Table is unavailable');
       const result = resultFromDraw(library, table, tableRoll(table, random, randomUnit), action.requestId);
+      if (historyContext) {
+        result.history = readReferenceHistory({at:now(),sides:table.sides ?? [],context:historyContext},result.faces);
+      }
       const next = {...library, results:[...library.results, result]};
       const visibility = action.visibility ?? (table.public ? 'public' : 'master');
       return visibility === 'public' ? publishResult(next, result, makeId, now) : {library:next, result};

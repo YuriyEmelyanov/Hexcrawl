@@ -1,4 +1,4 @@
-import {placeMapWidget,visibleWidgetArea} from './vttWidgetPosition.mjs';
+import {bindWidgetGrip,placeMapWidget,visibleWidgetArea,widgetScreen,widgetViewport} from './vttWidgetPosition.mjs';
 
 // Persist the link and local placement, never the projected item value.
 export function mountInventoryPins(host, settings, room, language, openSource) {
@@ -18,13 +18,6 @@ export function mountInventoryPins(host, settings, room, language, openSource) {
   host.append(visible);
   let storageKey, pins = [], rows = [], heroes = [];
   let last = '', items = [], frame = 0;
-  const screen = () => matchMedia('(max-width:900px)').matches ? 'narrow' : 'wide';
-  const currentViewport = () => {
-    const view = window.visualViewport;
-    if (!view) return {left:0,top:0,right:innerWidth,bottom:innerHeight};
-    return {left:view.offsetLeft,top:view.offsetTop,
-      right:view.offsetLeft+view.width,bottom:view.offsetTop+view.height};
-  };
   const controls = () => [...host.children,...host.querySelectorAll('.vtt-effect-popover, .vtt-calendar-editor'),
     ...document.querySelectorAll('.vtt-panel-header')]
     .filter(element=>element!==visible && !element.hidden)
@@ -34,8 +27,8 @@ export function mountInventoryPins(host, settings, room, language, openSource) {
     frame = 0;
     if (!map || !items.length) return;
     const bounds = map.getBoundingClientRect();
-    const area = visibleWidgetArea(bounds,currentViewport());
-    const positionOf = item => item.drag ?? item.pin.positions?.[screen()] ?? item.pin.positions?.wide;
+    const area = visibleWidgetArea(bounds,widgetViewport());
+    const positionOf = item => item.drag ?? item.pin.positions?.[widgetScreen()] ?? item.pin.positions?.wide;
     const obstacles = [...controls(),...items.filter(item=>!positionOf(item)).map(item=>item.element.getBoundingClientRect())];
     for (const item of items.filter(positionOf)) {
       const position = positionOf(item);
@@ -73,49 +66,18 @@ export function mountInventoryPins(host, settings, room, language, openSource) {
     handle.dataset.pinFocus = `move:${item.pin.hero}:${item.pin.entry}`;
     handle.textContent = '⠿';
     handle.setAttribute('aria-label',(ru?'Переместить виджет: ':'Move widget: ')+name);
-    let pointer;
-    const commit = position => {
-      item.pin.positions = {...item.pin.positions,[screen()]:position};
-      item.drag = undefined;
-      write();
-      scheduleLayout();
-    };
-    const positionAt = (x,y) => {
-      const rect = map.getBoundingClientRect();
-      return {x:x-rect.left,y:y-rect.top};
-    };
-    handle.addEventListener('pointerdown',event=>{
-      if (!map || event.button!==0) return;
-      const rect = item.element.getBoundingClientRect();
-      pointer = {id:event.pointerId,x:event.clientX-rect.left,y:event.clientY-rect.top};
-      handle.setPointerCapture(event.pointerId);
-      event.stopPropagation();
-    });
-    handle.addEventListener('pointermove',event=>{
-      if (pointer?.id!==event.pointerId) return;
-      item.drag = positionAt(event.clientX-pointer.x,event.clientY-pointer.y);
-      scheduleLayout();
-    });
-    handle.addEventListener('pointerup',event=>{
-      if (pointer?.id!==event.pointerId) return;
-      if (item.drag) commit(item.drag);
-      pointer = undefined;
-    });
-    handle.addEventListener('pointercancel',()=>{
-      pointer = item.drag = undefined;
-      if (!item.pin.positions?.[screen()] && !item.pin.positions?.wide) {
+    if (map) bindWidgetGrip(handle,item.element,map,position=>{
+      item.drag = position;
+      if (!position && !item.pin.positions?.[widgetScreen()] && !item.pin.positions?.wide) {
         item.element.classList.remove('vtt-inventory-pin-placed');
         item.element.style.visibility = '';
       }
       scheduleLayout();
-    });
-    handle.addEventListener('keydown',event=>{
-      const direction = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[event.key];
-      if (!map || !direction) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const rect = item.element.getBoundingClientRect();
-      commit(positionAt(rect.left+direction[0]*12,rect.top+direction[1]*12));
+    },position=>{
+      item.pin.positions = {...item.pin.positions,[widgetScreen()]:position};
+      item.drag = undefined;
+      write();
+      scheduleLayout();
     });
     return handle;
   }

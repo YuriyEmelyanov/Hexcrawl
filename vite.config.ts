@@ -7,6 +7,7 @@ const staticVtt = vttPreviewUrl === undefined;
 export default defineConfig({
   base: '/',
   define: {
+    __ONE_MILE_DRAFT__: JSON.stringify(process.env.HEXCRAWL_ONE_MILE_DRAFT === "1"),
     __HEXCRAWL_STATIC_VTT__: JSON.stringify(staticVtt),
     __HEXCRAWL_VTT_PREVIEW_URL__: staticVtt || vttPreviewUrl === '/'
       ? 'window.location.origin'
