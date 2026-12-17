@@ -166,3 +166,20 @@
     inset-inline:0 auto;
   }
 }
+/* A cache status is another row above the widgets. */
+@media (max-width:900px) and (orientation:portrait) {
+  [data-workspace-panel]:has(.vtt-map-widgets):has(.vtt-panel-header):has(.vtt-preview-entry > [role=status]) {
+    --workspace-map-height:max(min(20.5rem, 65dvh), 100dvh - var(--workspace-height));
+  }
+}
+@media (min-width:480px) and (max-width:679px) and (max-height:45rem) and (orientation:landscape) {
+  .workspace-map-overlay:has(.vtt-map-widgets):not(:has(.vtt-effect-widget)) .vtt-preview-entry > [role=status] {
+    position:absolute;
+    inset:3rem auto auto 0;
+    box-sizing:border-box;
+    max-width:calc(100% - 20.5rem);
+    padding:.25rem;
+    font-size:.875rem;
+    pointer-events:none;
+  }
+}

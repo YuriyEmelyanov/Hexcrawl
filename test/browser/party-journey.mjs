@@ -11,26 +11,7 @@ const D=p.locator('.jr-dialog'),w=p.locator('[data-party-widget]')
 const btn=name=>D.getByRole('button',{name,exact:true}).click()
 const fill=(n,v)=>D.locator('[name='+n+']').fill(String(v))
 p.setDefaultTimeout(10500)
-try{
- await p.goto(origin+'?lang=ru&trip=crossing')
- const val=async txt=>w.filter({hasText:txt}).waitFor()
- await val('Ива');console.log('started',await w.innerText());
- await val('Замедлены');await val('2 гекса/день')
- if((await w.innerText()).includes('База'))throw Error('Unexplained speed in widget')
- for(const [width,height] of [[320,568],[480,320],[568,320],[599,320],[640,320],[780,431],[844,390],[375,667],[390,844],[1363,936]]){
-  await p.setViewportSize({width,height})
-  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-  const bounds=await w.boundingBox()
-  const date=await p.locator('.vtt-map-widgets .vtt-calendar-widget').first().boundingBox()
-  if(bounds.width!==date.width||bounds.height>86||bounds.height<44)throw Error('Party size '+JSON.stringify(bounds))
-  if(!await w.evaluate(n=>n.scrollWidth===n.clientWidth))throw Error('Party overflow')
-  if(await w.locator('[data-lane=party] svg').count()!==4||await w.locator('[data-lane=gear] svg').count()!==3)throw Error('Missing party markers')
-  if(width<=900){
-   const marker=await p.locator('[data-vtt-party]').first().boundingBox()
-   const tabs=await p.locator('.vtt-panel-header').first().boundingBox()
-   if(marker.y+marker.height>tabs.y)throw Error('Marker under panel '+JSON.stringify([width,marker,tabs]))
-  }
- }
+async function verifyPartyTabs(){
  // A full party must leave the entire tab row reachable after rotation.
  await p.locator('[data-vtt-tab="chat"]').click()
  for(const [width,height] of [[320,568],[568,320],[320,568]]){
@@ -52,6 +33,28 @@ try{
   await p.locator('[data-vtt-tab="chat"]').tap()
  }
  await p.setViewportSize({width:1363,height:936})
+}
+try{
+ await p.goto(origin+'?lang=ru&trip=crossing')
+ const val=async txt=>w.filter({hasText:txt}).waitFor()
+ await val('Ива');console.log('started',await w.innerText());
+ await val('Замедлены');await val('2 гекса/день')
+ if((await w.innerText()).includes('База'))throw Error('Unexplained speed in widget')
+ for(const [width,height] of [[320,568],[480,320],[568,320],[599,320],[640,320],[780,431],[844,390],[375,667],[390,844],[1363,936]]){
+  await p.setViewportSize({width,height})
+  await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  const bounds=await w.boundingBox()
+  const date=await p.locator('.vtt-map-widgets .vtt-calendar-widget').first().boundingBox()
+  if(bounds.width!==date.width||bounds.height>86||bounds.height<44)throw Error('Party size '+JSON.stringify(bounds))
+  if(!await w.evaluate(n=>n.scrollWidth===n.clientWidth))throw Error('Party overflow')
+  if(await w.locator('[data-lane=party] svg').count()!==4||await w.locator('[data-lane=gear] svg').count()!==3)throw Error('Missing party markers')
+  if(width<=900){
+   const marker=await p.locator('[data-vtt-party]').first().boundingBox()
+   const tabs=await p.locator('.vtt-panel-header').first().boundingBox()
+   if(marker.y+marker.height>tabs.y)throw Error('Marker under panel '+JSON.stringify([width,marker,tabs]))
+  }
+ }
+ await verifyPartyTabs()
  await w.click();
  await D.locator('.cr-info summary').click()
  await D.getByText(/Скорость .*Speed.* 3 → −1/).waitFor()
@@ -70,6 +73,7 @@ try{
  await p.locator('[data-vtt-confirm]').click();await p.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});await val('Пройдено 1')
 
  await p.reload();await val('Пройдено 1');await val('осталось 4')
+ await verifyPartyTabs()
  await w.click();await btn('Завершить день');await btn('Да, начать следующий день');await val('4 гекса/день')
  await btn('Закрыть');console.log('end',await p.locator('.vtt-map-widgets').innerText())
  await p.goto(origin+'?lang=ru&trip=caravan')
