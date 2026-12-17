@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T16:24:31.201Z",
+  "updated_at": "2026-12-17T16:24:58.182Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -21473,7 +21473,7 @@
         "Сохранить C06.4 и 30 секунд на ориентир. Дополнительно на торге скрыть имя посредника и цену, при смене места и повторном входе не показывать прежний секрет даже на кадр. Проверить старый неразмеченный текст и телефон."
       ],
       "next_role": "interviewer",
-      "next_step": "Определить способ подготовки открытого отрывка в старом файле.",
+      "next_step": "После ответа владельца по READING-Q01 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -21483,7 +21483,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-17T16:24:31.201Z",
+      "updated_at": "2026-12-17T16:24:58.182Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -21497,11 +21497,11 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T162358Z-product_designer-HX-BL-229-interviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T162448Z-interviewer-HX-BL-229-interviewer.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261217T162358Z-product_designer-HX-BL-229-interviewer.json",
-        "condition": "Определить способ подготовки открытого отрывка в старом файле."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261217T162448Z-interviewer-HX-BL-229-interviewer.json",
+        "condition": "После ответа владельца по READING-Q01 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку."
       },
       "product_cycle": {
         "version": 1,
@@ -21544,19 +21544,27 @@
           "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-390-editor.svg",
           "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229.log",
           "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/hc15-mock229.mjs",
-          "agent-work/results/20261217T162358Z-product_designer-HX-BL-229.json"
+          "agent-work/results/20261217T162358Z-product_designer-HX-BL-229.json",
+          "agent-work/interviews/HX-BL-229/READING/round-001.json",
+          "agent-work/decisions/owner-2026-12-14-model-C3.json",
+          "agent-work/results/20261217T162448Z-interviewer-HX-BL-229.json"
         ],
         "prior_material_only": true,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
       "execution_state": "alignment",
       "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
-      "latest_result_ref": "agent-work/results/20261217T162358Z-product_designer-HX-BL-229.json",
-      "last_result_ref": "agent-work/results/20261217T162358Z-product_designer-HX-BL-229.json",
+      "latest_result_ref": "agent-work/results/20261217T162448Z-interviewer-HX-BL-229.json",
+      "last_result_ref": "agent-work/results/20261217T162448Z-interviewer-HX-BL-229.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-229-places-analysis-20261217T162147.md",
       "draft_spec_version": "R2",
       "ui_preview_pending": false,
-      "ui_preview_refs": []
+      "ui_preview_refs": [],
+      "current_interview_ref": "agent-work/interviews/HX-BL-229/READING/round-001.json",
+      "interview_ref": "agent-work/interviews/HX-BL-229/READING/round-001.json",
+      "open_question_ids": [
+        "READING-Q01"
+      ]
     },
     {
       "task_id": "HX-BL-230",
