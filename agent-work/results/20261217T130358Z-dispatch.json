@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "completed",
   "launch_started_at": "2026-12-17T13:03:58.381233Z",
   "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
   "dispatch_sha": "91160d8498dfbaa2e458d12f64ae0b192eb87a1f",
@@ -79,9 +79,20 @@
   ],
   "first_observed_at": "2026-12-17 13:04:21 UTC",
   "budget_minutes": 60,
-  "updated_at": "2026-12-17T13:39:16.536Z",
+  "updated_at": "2026-12-17T13:40:47.437Z",
   "queue": {
-    "ready_routes": [],
+    "ready_routes": [
+      {
+        "task_id": "HX-BL-088",
+        "pr": 555,
+        "role": "programmer",
+        "stage": "implementation",
+        "reason": "Продуктовая приёмка нашла два лишних действия после сохранения правки героя Crows.",
+        "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
+        "handoff_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
+        "condition": "Действующая реализация согласована. Исправление проверяемо на том же сценарии c подтверждённым сохранением, сменой героя и отзывом доступа. Перед новым этапом требуется строго больше 30 минут. Стенд только после последующего точного Check и двух независимых приёмок."
+      }
+    ],
     "priority_snapshot": [
       {
         "task_id": "HX-BL-088",
@@ -156,6 +167,178 @@
         "reason": "waiting_dependencies"
       }
     ],
-    "selected_outside_epic": "HX-BL-162"
-  }
+    "selected_outside_epic": "HX-BL-162",
+    "selected": {
+      "task_id": "HX-BL-088",
+      "pr": 555,
+      "role": "programmer",
+      "stage": "implementation",
+      "reason": "Продуктовая приёмка нашла два лишних действия после сохранения правки героя Crows.",
+      "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
+      "handoff_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
+      "condition": "Действующая реализация согласована. Исправление проверяемо на том же сценарии c подтверждённым сохранением, сменой героя и отзывом доступа. Перед новым этапом требуется строго больше 30 минут. Стенд только после последующего точного Check и двух независимых приёмок."
+    },
+    "skipped": [
+      {
+        "task_id": "HX-BL-092",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-095",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-096",
+        "role": "interviewer",
+        "reason": "waiting_owner",
+        "condition": "Нужен ответ владельца CAMP-INT-Q01 о релизной границе 096/097 и готовность зависимостей для новой передачи. Решения R4 остаются в силе."
+      },
+      {
+        "task_id": "HX-BL-097",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "interviewer",
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по LOCAL-Q01–Q05 и подтверждение границ реализации. До ответа карточка ждёт владельца."
+      },
+      {
+        "task_id": "HX-BL-099",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-100",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-101",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-102",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-103",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      },
+      {
+        "task_id": "HX-BL-104",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе."
+      }
+    ],
+    "as_of": "2026-12-17T13:40:47.437Z",
+    "remaining_ms": 1390944.233
+  },
+  "completed_at": "2026-12-17T13:40:47.437Z",
+  "stop_reason": "selected_programmer_below_strict_threshold",
+  "budget_rule": "Обычное 60-минутное окно. HC120 завершён 2026-12-16T11:00:00Z.",
+  "ci": [
+    {
+      "task_id": "HX-BL-088",
+      "pr": 555,
+      "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
+      "id": 50060102511,
+      "status": "completed",
+      "conclusion": "success",
+      "acceptance": {
+        "technical": "accepted",
+        "product": "changes_requested"
+      }
+    },
+    {
+      "task_id": "HX-BL-159",
+      "pr": 557,
+      "head_sha": "94c2d3b4d4c6dad834197935c1e66daa51560a23",
+      "id": 50063442552,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "task_id": "HX-BL-162",
+      "pr": 562,
+      "head_sha": "b056e14cfbffbb6bd67d83f532bf8199057ddd11",
+      "id": 50060925832,
+      "status": "completed",
+      "conclusion": "success",
+      "author_native_keyboard": "pending"
+    }
+  ],
+  "blockers": [
+    {
+      "task_id": "HX-BL-088",
+      "reason": "programmer_threshold",
+      "checked_at": "2026-12-17T13:40:47.437Z",
+      "remaining_ms": 1390944.233,
+      "required_strictly_more_than_ms": 1800000,
+      "continuation": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json"
+    },
+    {
+      "task_id": "HX-BL-162",
+      "reason": "Нативная клавиатура недоступна для недостающего авторского прогона. Desktop-эмуляция не заменяет проверку."
+    },
+    {
+      "task_id": "HX-BL-159",
+      "reason": "Check прошёл, нужна новая независимая техническая приёмка."
+    }
+  ],
+  "owner_questions": [],
+  "next_step": "В существующем #555 исправить сброс выбранного героя и раскрытого раздела после успешного редактирования листа Crows. Дать продолжить правки в том же контексте с подтверждённой сервером версией. После нового Check повторить обе независимые приёмки на новой сборке.",
+  "next_handoff_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
+  "stand": {
+    "observed_at": "2026-12-17T13:40:47.437Z",
+    "version": 83,
+    "access_mode": "custom",
+    "status": "active",
+    "waiting_owner_acceptance": false,
+    "deployed_this_run": false,
+    "schedule_paused_by_this_run": false,
+    "condition": "Нет нового принятого PR на подтверждённой версии стенда, ожидающего владельца."
+  },
+  "supplemental_evidence": [
+    {
+      "task_id": "HX-BL-088",
+      "sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
+      "note": "Отдельно после сохранения слепого прохода подтверждены обе связи деревни в интерфейсе ведущего после переименования. В просмотренной гостевой форме имя скрыто.",
+      "commit": "253c0815cc1a2124610333dfb56ba7e82b860328",
+      "refs": [
+        "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/follow-up-village.md",
+        "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/38-host-linked-after-rename-Gart.png",
+        "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/38-host-linked-after-rename-Mara.png",
+        "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/37-reloaded-linked-Gart.png"
+      ]
+    }
+  ],
+  "draft_check_reconciliation": {
+    "existing_drafts_reused": [
+      555,
+      557,
+      562
+    ],
+    "new_drafts": [],
+    "next_condition": "Для актуальных передач работа идёт на существующих PR. Новых случаев ожидания приёмки до запуска Check не выявлено среди отобранных кандидатов.",
+    "reserve_started": false
+  },
+  "released_claims_verified": true,
+  "main_merged": false,
+  "public_release": false
 }
