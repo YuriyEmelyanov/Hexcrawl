@@ -158,7 +158,7 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     }
     const switchEffects = settings.getByRole('checkbox', {name:/^(Эффекты|Effects)$/});
     assert.equal(await switchEffects.isChecked(),false);
-    await effects.waitFor({state:'detached'});
+    await effects.waitFor({state:'hidden'});
     await switchEffects.check();
     const effectToggle = effects.getByRole('button', {name:/^(Эффекты|Effects)$/});
     assert.equal((await effectToggle.boundingBox()).width, initialWidths[0]);
@@ -181,10 +181,11 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
     assert.deepEqual(await widgetWidths(),initialWidths);
     for (let attempt = 0; attempt < 3; attempt++) {
       await switchEffects.uncheck();
-      assert.equal(await effects.count(), 0, 'unchecking removes the effects widget');
+      await effects.waitFor({state:'hidden'});
       assert.equal(await calendarCard.count(), 1);
       await switchEffects.check();
-      assert.equal(await effects.count(), 1, 'checking mounts one effects widget');
+      await effects.waitFor();
+      assert.equal(await effects.count(), 1, 'showing effects leaves a single widget');
       assert.equal(await effectPopover.count(), 0, 'the reopened widget starts closed');
       await effectToggle.click();
       assert.equal(await effectPopover.locator('li').count(), 20, 'hiding the widget preserves effects');

@@ -91,7 +91,16 @@ export function mountStandardMapWidgets(host, map, language, settings, defaultHi
     const mapBounds = map.getBoundingClientRect();
     const area = visibleWidgetArea(mapBounds,widgetViewport());
     const screen = widgetScreen();
-    for (const {element,kind} of items.values()) element.toggleAttribute('data-widget-hidden',hidden(kind));
+    for (const {element,kind} of items.values()) {
+      const hide = hidden(kind);
+      element.toggleAttribute('data-widget-hidden',hide);
+      if (hide && kind === 'effects') {
+        const details = element.querySelector('details.vtt-effect-widget[open]');
+        if (details) details.open = false;
+        // Close the editor without remounting its widget or resizing it.
+        element.querySelector('button.vtt-effect-trigger[aria-expanded="true"]')?.click();
+      }
+    }
     for (const {box,kind} of toggles) box.checked = !hidden(kind);
     const position = item => item.drag ?? saved[item.kind]?.[screen] ?? saved[item.kind]?.wide;
     const rects = elements => Array.from(elements,element=>element.getBoundingClientRect()).filter(rect=>rect.width && rect.height);

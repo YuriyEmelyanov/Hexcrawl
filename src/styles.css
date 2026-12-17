@@ -713,7 +713,8 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 .vtt-map-widgets > :is(.vtt-calendar-control, .vtt-calendar-widget, .vtt-weather-control, .vtt-weather-widget) {
   inline-size:var(--vtt-widget-width);
 }
-[data-map-widget] { display:flex; align-items:center; gap:.2rem; inline-size:min(8.7rem,100%); }
+[data-map-widget] { display:flex; align-items:center; gap:.2rem; inline-size:var(--vtt-widget-width); }
+[data-map-widget][data-widget-ready] { inline-size:min(8.7rem,100%); }
 .vtt-map-widgets [data-map-widget] > :not(.vtt-standard-widget-grip) {
   flex:1; min-inline-size:0; inline-size:auto;
 }
@@ -724,6 +725,9 @@ button:disabled,select:disabled { opacity:.55; cursor:wait; }
 [data-widget-ready] > .vtt-standard-widget-grip {
   display:block; order:-2; flex:0 0 2rem; min-inline-size:2rem; min-block-size:2rem; padding:0 .2rem;
   pointer-events:auto; touch-action:none; cursor:grab;
+}
+@media (min-width:901px) {
+  [data-panel-side="right"] [data-map-widget]:not([data-widget-placed]) > .vtt-standard-widget-grip { order:1; }
 }
 .vtt-standard-widget-grip:active { cursor:grabbing; }
 [data-map-widget][data-widget-placed] { position:fixed; z-index:12; }
