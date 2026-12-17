@@ -1,3 +1,4 @@
+import { CENTRAL_POI_DETAILS, POI_DETAILS, WATER_POI_DETAILS } from './poiDetails';
 import {Party,PartySettings,openParty,Trip,hexes} from './Party';
 import {reachablePrefix,travelDay} from './crowsDay';
 import {pace as partyPace,type Journey} from './expedition';
@@ -293,56 +294,7 @@ type ChooseBiomeResult = {
 const SQRT3 = Math.sqrt(3);
 const SHOW_BIOME_EMOJI = true;
 const REGION_CENTER_EMOJI = '★';
-const CENTRAL_POI_DETAILS: Record<CentralPoiKind, { emoji: string; label: Record<Language, string> }> = {
-  ...MYTHIC_POI,
-  natural_place:{emoji:'◆',label:{ru:'Природное место',en:'Natural site'}},
-  structure:{emoji:'▣',label:{ru:'Постройка',en:'Structure'}},
-  dungeon:{emoji:'🕳️',label:{ru:'Подземелье',en:'Dungeon'}},
-  capital: { emoji: '👑', label: { ru: 'Столица', en: 'Capital' } },
-  city: { emoji: '🏰', label: { ru: 'Город', en: 'City' } },
-  town: { emoji: '🏘️', label: { ru: 'Городок', en: 'Town' } },
-  village: { emoji: '🛖', label: { ru: 'Деревня', en: 'Village' } },
-  lair: { emoji: '🐾', label: { ru: 'Логово', en: 'Lair' } },
-  ruins: { emoji: '🏚️', label: { ru: 'Руины', en: 'Ruins' } },
-  cursed_place: { emoji: '☠️', label: { ru: 'Проклятое место', en: 'Cursed place' } },
-  holy_place: { emoji: '✨', label: { ru: 'Святое место', en: 'Holy place' } }
-};
-const POI_DETAILS: Record<PoiKind, { emoji: string; label: Record<Language, string> }> = {
-  ...CENTRAL_POI_DETAILS,
-  dungeon: { emoji: '🕳️', label: { ru: 'Подземелье', en: 'Dungeon' } },
-  camp: { emoji: '⛺', label: { ru: 'Лагерь', en: 'Camp' } },
-  castle: { emoji: '🏯', label: { ru: 'Замок', en: 'Castle' } },
-  pasture: { emoji: '🐑', label: { ru: 'Пастбище', en: 'Pasture' } },
-  cave: { emoji: '🪨', label: { ru: 'Пещера', en: 'Cave' } },
-  graveyard: { emoji: '🪦', label: { ru: 'Кладбище', en: 'Graveyard' } },
-  fort: { emoji: '🛡️', label: { ru: 'Форт', en: 'Fort' } },
-  hut: { emoji: '🏚️', label: { ru: 'Хижина', en: 'Hut' } },
-  mine: { emoji: '⛏️', label: { ru: 'Рудник', en: 'Mine' } },
-  obelisk: { emoji: '🗿', label: { ru: 'Обелиск', en: 'Obelisk' } },
-  tavern: { emoji: '🍺', label: { ru: 'Таверна', en: 'Tavern' } },
-  tower: { emoji: '🗼', label: { ru: 'Башня', en: 'Tower' } },
-  portal: { emoji: '🌀', label: { ru: 'Портал', en: 'Portal' } },
-  mill: { emoji: '🌾', label: { ru: 'Мельница', en: 'Mill' } },
-  monastery: { emoji: '⛪', label: { ru: 'Монастырь', en: 'Monastery' } },
-  farm: { emoji: '🚜', label: { ru: 'Ферма', en: 'Farm' } },
-  statue: { emoji: '🗽', label: { ru: 'Статуя', en: 'Statue' } },
-  stronghold: { emoji: '🏰', label: { ru: 'Крепость', en: 'Stronghold' } },
-  brewery: { emoji: '🍻', label: { ru: 'Пивоварня', en: 'Brewery' } },
-  distillery: { emoji: '🥃', label: { ru: 'Винокурня', en: 'Distillery' } },
-  sawmill: { emoji: '🪚', label: { ru: 'Лесопилка', en: 'Sawmill' } },
-  stone_quarry: { emoji: '⛏️', label: { ru: 'Каменоломня', en: 'Stone quarry' } },
-  apiary: { emoji: '🐝', label: { ru: 'Пасека', en: 'Apiary' } },
-  quarry: { emoji: '🚧', label: { ru: 'Карьер', en: 'Quarry' } }
-};
 const WILD_CENTRAL_POI_KINDS: CentralPoiKind[] = ['lair', 'ruins', 'cursed_place', 'holy_place'];
-const WATER_POI_DETAILS: Record<WaterPoiKind, { emoji: string; label: Record<Language, string> }> = {
-  whirlpool: { emoji: '🌀', label: { ru: 'Водоворот', en: 'Whirlpool' } },
-  underwater_ruins: { emoji: '🏛️', label: { ru: 'Подводные руины', en: 'Underwater ruins' } },
-  lair: { emoji: '🐉', label: { ru: 'Логово', en: 'Lair' } },
-  rocks: { emoji: '🪨', label: { ru: 'Скалы', en: 'Rocks' } },
-  underwater_cave: { emoji: '🕳️', label: { ru: 'Подводная пещера', en: 'Underwater cave' } },
-  shipwreck: { emoji: '⛵', label: { ru: 'Кораблекрушение', en: 'Shipwreck' } }
-};
 const POI_EMOJI = '◆';
 const WATER_COLOR = 'var(--water-color)';
 // Море (прибрежные воды) — заметно темнее озёр и рек (BR-006).

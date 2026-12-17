@@ -53,11 +53,13 @@ try {
   for (const page of [guest,other]) {
     const marker = page.locator('[data-poi="0,1"][role=button]');
     await marker.waitFor();
-    assert.ok(await marker.getAttribute('aria-label'));
+    const typeLabel = page === other ? 'Monastery' : 'Монастырь';
+    assert.equal(await marker.getAttribute('aria-label'),typeLabel);
     assert.equal(await marker.locator('image').getAttribute('aria-hidden'), 'true');
     await tab(page,'chat');
     await marker.press('Enter');
     await page.locator('#personal-note:focus').waitFor();
+    assert.equal(await page.locator('#point-title').textContent(),typeLabel);
     assert.equal(await page.locator('[data-mark-kind=bridge]').first().getAttribute('aria-label'),
       page === other ? 'Bridge' : 'Мост');
     await tab(page,'characters');

@@ -1,3 +1,4 @@
+import {localPoiType} from './poiDetails.ts';
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
 import {setupHeroAccess} from '../scripts/vtt-preview/hero-player-ui.mjs';
@@ -283,6 +284,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   });
 
   setupRoomView({
+    poiTypeLabel: label => localPoiType(label, language),
     setupHeroAccess, bindVttEffectResize,
     canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
     visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,

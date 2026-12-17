@@ -1,5 +1,5 @@
 export function setupRoomView({
-  setupHeroAccess, bindVttEffectResize,
+  setupHeroAccess, bindVttEffectResize, poiTypeLabel = label => label,
   canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
   visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,
   createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
@@ -77,7 +77,12 @@ export function setupRoomView({
   const rotateLink = get('rotate-link');
   const closeAccess = get('close-access');
   const key = ({q, r}) => `${q},${r}`;
-  const drawRoomMap = createRoomArtwork(geometry, terrainTextures, id => Object.hasOwn(catalog, id) ? catalog[id] : undefined);
+  const renderMap = createRoomArtwork(geometry, terrainTextures, id => Object.hasOwn(catalog, id) ? catalog[id] : undefined);
+  const pointName = point => point?.fields?.name ?? poiTypeLabel(point?.label);
+  // Localise the display copy only. Archives and host state stay unchanged.
+  const drawRoomMap = (snapshot, options) => renderMap(snapshot.pois?.length ? {
+    ...snapshot, pois: snapshot.pois.map(point => ({...point, label:poiTypeLabel(point.label)}))
+  } : snapshot, options);
   const onboard = location.hash.slice(1);
   const params = new URLSearchParams(location.search);
   const announceLiveResume = master && onboard && params.get('restored') === 'latest';
@@ -242,7 +247,7 @@ export function setupRoomView({
       archiveDialog.querySelector('[data-player-archive-fields]').replaceChildren(...archive.map.pois
         .filter(point => point.fields).map(point => {
           const item = document.createElement('li');
-          item.textContent = [point.fields.name ?? point.label, point.fields.description].filter(Boolean).join(' · ');
+          item.textContent = [pointName(point), point.fields.description].filter(Boolean).join(' · ');
           return item;
         }));
       archiveDialog.querySelector('[data-player-archive-notes]').replaceChildren(...archive.notes.map(({text}) => {
@@ -269,7 +274,7 @@ export function setupRoomView({
       failed = true;
     }
     notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote);
-    get('point-title').textContent = selected?.fields?.name ?? selected?.label ?? 'Личная заметка';
+    get('point-title').textContent = pointName(selected) ?? (language === 'en' ? 'Personal note' : 'Личная заметка');
     const description = selected?.fields?.description;
     get('point-description').textContent = description ?? '';
     get('point-description').hidden = !description;
@@ -283,7 +288,7 @@ export function setupRoomView({
       const point = visible.get(id);
       button.type = 'button';
       button.className = 'secondary';
-      button.textContent = `${point?.fields?.name ?? point?.label ?? 'Личная заметка'} · ${text.slice(0, 48)}`;
+      button.textContent = `${pointName(point) ?? (language === 'en' ? 'Personal note' : 'Личная заметка')} · ${text.slice(0, 48)}`;
       button.addEventListener('click', () => openPersonalNote(id));
       item.append(button);
       return item;
