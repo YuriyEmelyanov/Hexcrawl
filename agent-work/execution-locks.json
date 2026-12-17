@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4784,
+  "revision": 4785,
   "state": "active",
   "owners": [
     {
@@ -19,32 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-159",
-      "role": "reviewer",
-      "stage": "technical_review",
-      "run_id": "20261217T193845Z-reviewer-HX-BL-159",
-      "branch": "feature/hx-bl-159-consistent-controls",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "head_sha": "b9afdf10c87edf18c6cf93402200a793a1c099b8",
-      "pr": 557,
-      "launch_started_at": "2026-12-17T19:20:54.590298Z",
-      "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
-      "start_remaining_ms": 6128849.298,
-      "acquired_at": "2026-12-17T19:38:45.741Z",
-      "heartbeat_at": "2026-12-17T19:38:45.741Z",
-      "generation": 4784,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "claim_ref": "agent-work/claims/20261217T193845Z-reviewer-HX-BL-159.json",
-      "input_ref": "agent-work/handoffs/20261217T192221Z-programmer-HX-BL-159-reviewer.json",
-      "tree_sha": "25f7f0275a8be594d031b673abafc393b025fd49",
-      "check_id": 50137778422,
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50137778422",
-      "merge_sha": "446caa44458d8523a3a2b9a85e988a92671c131e"
     }
   ],
   "history": [
@@ -20871,6 +20845,38 @@
       "next_role": "reviewer",
       "next_step": "На b9afdf1 / 9c415b9 / 25f7f02 независимо проверить CTRL-AC01–05, включая прежние возвраты, размеры, права и системную клавиатуру. После полной технической приёмки нужна независимая продуктовая на том же дереве.",
       "outcome": "implementation_complete"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-159",
+      "role": "reviewer",
+      "stage": "technical_review",
+      "run_id": "20261217T193845Z-reviewer-HX-BL-159",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "b9afdf10c87edf18c6cf93402200a793a1c099b8",
+      "pr": 557,
+      "launch_started_at": "2026-12-17T19:20:54.590298Z",
+      "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
+      "start_remaining_ms": 6128849.298,
+      "acquired_at": "2026-12-17T19:38:45.741Z",
+      "heartbeat_at": "2026-12-17T19:38:45.741Z",
+      "generation": 4784,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "claim_ref": "agent-work/claims/20261217T193845Z-reviewer-HX-BL-159.json",
+      "input_ref": "agent-work/handoffs/20261217T192221Z-programmer-HX-BL-159-reviewer.json",
+      "tree_sha": "25f7f0275a8be594d031b673abafc393b025fd49",
+      "check_id": 50137778422,
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50137778422",
+      "merge_sha": "446caa44458d8523a3a2b9a85e988a92671c131e",
+      "completed_at": "2026-12-17T19:42:19.727Z",
+      "released_at": "2026-12-17T19:42:30.577Z",
+      "result_ref": "agent-work/results/20261217T193845Z-reviewer-HX-BL-159.json",
+      "next_role": "programmer",
+      "next_step": "Локализовать только стандартный тип открытой точки на языке гостя при обоих сочетаниях RU/EN. Сохранить выданные имена без перевода и закрытые поля без раскрытия. Сверить AX и заголовок заметки, затем новый Check.",
+      "outcome": "returned"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -20892,11 +20898,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T19:38:45.741Z",
+  "updated_at": "2026-12-17T19:42:30.577Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T193845Z-reviewer-HX-BL-159"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4694,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
