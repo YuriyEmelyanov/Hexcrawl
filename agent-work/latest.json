@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T22:03:22.734Z",
+  "updated_at": "2026-12-17T22:06:48.669Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25345,30 +25345,7 @@
   "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
   "dispatch_next": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась.",
-  "team_active_stage": {
-    "head_sha": "f2920415b9d25e77f38d02386257755f1c90fb1f",
-    "tree_sha": "51c32637aeea46dd6063e9dfb45874319718377c",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "merge_sha": "3b761be878aaf86dc5ae8d1aaf42e378247156fd",
-    "check_id": 50166039854,
-    "check_status": "success",
-    "task_id": "HX-BL-159",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "pr": 557,
-    "run_id": "20261217T220322Z-reviewer-HX-BL-159",
-    "stage": "technical_review",
-    "role": "reviewer",
-    "claim_ref": "agent-work/claims/20261217T220322Z-reviewer-HX-BL-159.json",
-    "launch_started_at": "2026-12-17T21:21:10.684Z",
-    "start_remaining_ms": 4667950,
-    "acquired_at": "2026-12-17T22:03:22.734Z",
-    "heartbeat_at": "2026-12-17T22:03:22.734Z",
-    "generation": 4809,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "input_ref": "agent-work/handoffs/20261217T214848Z-programmer-HX-BL-159-reviewer.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -27271,11 +27248,11 @@
     "materials_commit": "d23a42f0b90ff070d60f06e025f29e8129757faf"
   },
   "latest_HX_BL_159_manual": {
-    "result_ref": "agent-work/results/20261217T214848Z-programmer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261217T214848Z-programmer-HX-BL-159-reviewer.json",
-    "summary": "Самокритика f292041. 1. В чате Home/End при 844×390 снова дают 140 и 254, девять сообщений сохранены при повороте. 2. Enter на герое сохраняет фокус, следующий Tab переходит к созданию. 3. Проверены две ориентации, сдвиг окна, RU/EN, по одной доставке 12/12. 4. История A → B → A, панель и 40 проверок перекрытий прошли. Chromium, эмуляция touch, Node24 636/636 и tsc, Check успешен. review.json — возврат по предыдущей сборке.",
-    "next_role": "reviewer",
-    "next_step": "Повторить CTRL-AC01–05 на f292041, проверить диапазон, доступность отправки и фокус после Enter."
+    "result_ref": "agent-work/results/20261217T220322Z-reviewer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json",
+    "summary": "CTRL-AC03/05. На 320×640 без настройки высоты ArrowUp уменьшает чат 288 → 229 при AX 213. Отправки 46/46, права, Enter, диапазон 844 прошли.",
+    "next_role": "programmer",
+    "next_step": "Согласовать начальную высоту панели с разделителем. Первое нажатие вверх увеличивает высоту на 16, вниз возвращает её. Проверить обе локали и повторить приёмки."
   },
   "latest_HX_BL_245": {
     "result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
