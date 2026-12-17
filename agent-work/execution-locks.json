@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4596,
+  "revision": 4597,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-159",
-      "role": "reviewer",
-      "stage": "technical_review",
-      "run_id": "20261217T131556Z-reviewer-HX-BL-159",
-      "claim_ref": "agent-work/claims/20261217T131556Z-reviewer-HX-BL-159.json",
-      "branch": "feature/hx-bl-159-consistent-controls",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "head_sha": "19e41a5cf7f12d28558a888789c696637fb370f8",
-      "tree_sha": "77b4ccb247a56ce1fc282041d66c7fded13bd11b",
-      "launch_started_at": "2026-12-17T13:03:58.381233Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
-      "acquired_at": "2026-12-17T13:15:56.306Z",
-      "heartbeat_at": "2026-12-17T13:15:56.306Z",
-      "generation": 4596,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261215T064835Z-programmer-HX-BL-159-reviewer.json",
-      "start_remaining_ms": 2882075
     }
   ],
   "history": [
@@ -17657,6 +17634,48 @@
       "release_authorized": false,
       "outcome": "Исправлены ширина гостевых виджетов и зеркальный край изменения размера эффектов. Локальные проверки окна и припасов прошли. Точный CI и нативный экран ещё открыты.",
       "released_at": "2026-12-17T13:15:02.452Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-159",
+      "role": "reviewer",
+      "stage": "technical_review",
+      "run_id": "20261217T131556Z-reviewer-HX-BL-159",
+      "claim_ref": "agent-work/claims/20261217T131556Z-reviewer-HX-BL-159.json",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+      "head_sha": "19e41a5cf7f12d28558a888789c696637fb370f8",
+      "tree_sha": "77b4ccb247a56ce1fc282041d66c7fded13bd11b",
+      "launch_started_at": "2026-12-17T13:03:58.381233Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
+      "acquired_at": "2026-12-17T13:15:56.306Z",
+      "heartbeat_at": "2026-12-17T13:15:56.306Z",
+      "generation": 4596,
+      "status": "changes_requested",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261215T064835Z-programmer-HX-BL-159-reviewer.json",
+      "start_remaining_ms": 2882075,
+      "completed_at": "2026-12-17T13:21:03.091Z",
+      "pr": 557,
+      "result_ref": "agent-work/results/20261217T131556Z-reviewer-HX-BL-159.json",
+      "handoff_ref": "agent-work/handoffs/20261217T131556Z-reviewer-HX-BL-159-programmer.json",
+      "next_role": "programmer",
+      "next_step": "Продолжить согласованную F2.0 в #557. Объединить актуальный main, локализовать имя карты, панели и состояния погоды у гостя, синхронизировать язык документа мастера и сохранять открытые кубики при смене языка. Дополнить каталог повторов и проверить CTRL-AC01–05.",
+      "condition_to_continue": "Новый точный head на актуальной базе с успешным Check. Проверить перенос языка, сохранение вкладки, черновика, гекса, кубиков и независимость прав. Затем повторная независимая техническая и продуктовая приёмки.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/technical-review.md",
+        "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/rights.log",
+        "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/independent-path.log",
+        "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/workspace-panel.log",
+        "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/master-after-language-change.png",
+        "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/guest-en-selected-chat-open-dice.png",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482880613"
+      ],
+      "release_authorized": false,
+      "outcome": "Независимая проверка #557 выявила русские доступные имена у английского гостя и закрытие кубиков у мастера при смене языка. Клавиатурный маршрут, права и 1d6 прошли.",
+      "released_at": "2026-12-17T13:21:03.091Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -17678,13 +17697,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T13:15:56.306Z",
+  "updated_at": "2026-12-17T13:21:03.091Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T131556Z-reviewer-HX-BL-159"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4594,
+  "generation": 4596,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
