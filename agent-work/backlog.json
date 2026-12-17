@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T22:06:34.650Z",
+  "updated_at": "2026-12-17T22:22:21.222Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T22:06:34.650Z",
+      "updated_at": "2026-12-17T22:22:21.222Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "Согласовать начальную высоту панели с разделителем. Первое нажатие вверх увеличивает высоту на 16, вниз возвращает её. Проверить обе локали и повторить приёмки.",
+      "next_role": "reviewer",
+      "next_step": "На 32b1557 повторить CTRL-AC01–05, включая первое нажатие стрелки и повторные сценарии ввода, прав и изменения высоты.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12926,16 +12926,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "implementation",
+      "execution_state": "technical_review",
       "execution_gate": {
         "status": "ready",
-        "condition": "Согласовать начальную высоту панели с разделителем. Первое нажатие вверх увеличивает высоту на 16, вниз возвращает её. Проверить обе локали и повторить приёмки.",
-        "ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json"
+        "condition": "На 32b1557 повторить CTRL-AC01–05, включая первое нажатие стрелки и повторные сценарии ввода, прав и изменения высоты.",
+        "ref": "agent-work/handoffs/20261217T220652Z-programmer-HX-BL-159-reviewer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json",
-      "last_result_ref": "agent-work/results/20261217T220322Z-reviewer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T220322Z-reviewer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T220652Z-programmer-HX-BL-159-reviewer.json",
+      "last_result_ref": "agent-work/results/20261217T220652Z-programmer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T220652Z-programmer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13275,26 +13275,45 @@
           "agent-work/evidence/HX-BL-159/20261217T220322Z-reviewer-HX-BL-159/base-firstarrow.log",
           "agent-work/evidence/HX-BL-159/20261217T220322Z-reviewer-HX-BL-159/drag.log",
           "agent-work/evidence/HX-BL-159/20261217T220322Z-reviewer-HX-BL-159/check.log",
-          "agent-work/evidence/HX-BL-159/20261217T220322Z-reviewer-HX-BL-159/summary.log"
+          "agent-work/evidence/HX-BL-159/20261217T220322Z-reviewer-HX-BL-159/summary.log",
+          "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json",
+          "agent-work/results/20261217T220652Z-programmer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/finalhome844.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/newru-init.png",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/newru-0ArrowUp.png",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/newru-1ArrowDown.png",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/input.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/input.log",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/manifest.sha256",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/check.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/check.log",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/long.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/long.log",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/private.log",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/workspace.log",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/firstarrow.log",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/firstarrow.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/summary.log",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50169443656"
         ],
         "prior_material_only": true,
-        "last_stage": "technical_review"
+        "last_stage": "implementation"
       },
-      "head_sha": "f2920415b9d25e77f38d02386257755f1c90fb1f",
+      "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
       "open_question_ids": [],
       "spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
       "spec_version": "F2.0",
       "final_spec_version": "F2.0",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "tree_sha": "51c32637aeea46dd6063e9dfb45874319718377c",
-      "check_run_id": 50166039854,
+      "tree_sha": "d82472418e08249fa545c82a087aa558f5ac7d2f",
+      "check_run_id": 50169443656,
       "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50142264752",
-      "check_id": 50166039854,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50166039854",
+      "check_id": 50169443656,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50169443656",
       "technical_review_ref": null,
-      "technical_review": "rework",
+      "technical_review": null,
       "product_review_ref": null,
       "product_review": null,
       "score_assessment": {
@@ -13317,11 +13336,11 @@
             1
           ]
         },
-        "sha": "f2920415b9d25e77f38d02386257755f1c90fb1f",
-        "method": "CTRL-AC03/05. На 320×640 без настройки высоты ArrowUp уменьшает чат 288 → 229 при AX 213. Отправки 46/46, права, Enter, диапазон 844 прошли.",
+        "sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+        "method": "Самокритика 32b1557. 1. В RU/EN без настроек первое нажатие ↑ меняет высоту чата 288 → 304, ↓ возвращает к 288. Клавиатура и разметка используют общий размер. 2. Повторный вход и поворот 844×390 сохраняют девять сообщений и диапазон 140–254. 3. Enter сохраняет фокус героя, Tab идёт дальше. 4. Сдвиг окна и поворот, 12/12 доставок, приватная история A → B → A и 40 проверок перекрытий прошли. Эмуляция Chromium. Check успешен, tsc и Node24 636/636.",
         "limitations": "Отдельные баллы до учёта выпуска не начислены."
       },
-      "merge_sha": "3b761be878aaf86dc5ae8d1aaf42e378247156fd",
+      "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
       "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json"
     },

@@ -4,7 +4,7 @@
   "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
   "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
   "check_id": 50169443656,
-  "check_status": "in_progress",
+  "check_status": "success",
   "task_id": "HX-BL-159",
   "branch": "feature/hx-bl-159-consistent-controls",
   "pr": 557,
@@ -15,21 +15,68 @@
   "launch_started_at": "2026-12-17T21:21:10.684Z",
   "start_remaining_ms": 4458087,
   "acquired_at": "2026-12-17T22:06:52.597Z",
-  "heartbeat_at": "2026-12-17T22:20:58.061Z",
+  "heartbeat_at": "2026-12-17T22:06:52.597Z",
   "generation": 4812,
-  "status": "active",
-  "execution_running": true,
+  "status": "implementation_complete",
+  "execution_running": false,
   "programmer_slot": true,
   "input_ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json",
-  "checkpoint": {
-    "at": "2026-12-17T22:20:58.061Z",
-    "progress": "32b1557. Источник высоты общий, RU/EN 288 → 304 → 288, Enter и 12 отправок прошли, сборка проверена по манифесту, 636/636 и tsc успешны. В Check прошли check и world-random.",
-    "refs": [
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/32b15573b6a961c0ee9a890a9700968a91e80c42",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50169443656",
-      "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/3cc0ccc31c31b3f907a6e2463d516c2c3de6fd02"
+  "row": {
+    "technical_review": null,
+    "technical_review_ref": null,
+    "product_review": null,
+    "product_review_ref": null
+  },
+  "result_ref": "agent-work/results/20261217T220652Z-programmer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T220652Z-programmer-HX-BL-159-reviewer.json",
+  "summary": "Самокритика 32b1557. 1. В RU/EN без настроек первое нажатие ↑ меняет высоту чата 288 → 304, ↓ возвращает к 288. Клавиатура и разметка используют общий размер. 2. Повторный вход и поворот 844×390 сохраняют девять сообщений и диапазон 140–254. 3. Enter сохраняет фокус героя, Tab идёт дальше. 4. Сдвиг окна и поворот, 12/12 доставок, приватная история A → B → A и 40 проверок перекрытий прошли. Эмуляция Chromium. Check успешен, tsc и Node24 636/636.",
+  "next_step": "На 32b1557 повторить CTRL-AC01–05, включая первое нажатие стрелки и повторные сценарии ввода, прав и изменения высоты.",
+  "next_role": "reviewer",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/finalhome844.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/newru-init.png",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/newru-0ArrowUp.png",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/newru-1ArrowDown.png",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/input.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/input.log",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/manifest.sha256",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/check.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/check.log",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/long.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/long.log",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/private.log",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/workspace.log",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/firstarrow.log",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/firstarrow.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T220652Z-programmer-HX-BL-159/summary.log"
+  ],
+  "completed_at": "2026-12-17T22:22:21.222Z",
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50169443656",
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
     ],
-    "next_step": "Получить итог browser из Check 50169443656, после успеха повторить независимую техническую проверку и слепой продуктовый проход."
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+    "method": "Самокритика 32b1557. 1. В RU/EN без настроек первое нажатие ↑ меняет высоту чата 288 → 304, ↓ возвращает к 288. Клавиатура и разметка используют общий размер. 2. Повторный вход и поворот 844×390 сохраняют девять сообщений и диапазон 140–254. 3. Enter сохраняет фокус героя, Tab идёт дальше. 4. Сдвиг окна и поворот, 12/12 доставок, приватная история A → B → A и 40 проверок перекрытий прошли. Эмуляция Chromium. Check успешен, tsc и Node24 636/636.",
+    "limitations": "Отдельные баллы до учёта выпуска не начислены."
   }
 }
