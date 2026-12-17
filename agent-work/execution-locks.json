@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4669,
+  "revision": 4670,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-159",
-      "role": "programmer",
-      "stage": "implementation",
-      "run_id": "20261217T162612Z-programmer-HX-BL-159",
-      "claim_ref": "agent-work/claims/20261217T162612Z-programmer-HX-BL-159.json",
-      "branch": "feature/hx-bl-159-consistent-controls",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "head_sha": "b78049021bde57dffbb2f745d6ec341ebe804cf1",
-      "tree_sha": "80701ce4b9f7a5b489d6dd57a91c66b79acda587",
-      "launch_started_at": "2026-12-17T15:02:46.273642Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-      "acquired_at": "2026-12-17T16:26:12.897Z",
-      "heartbeat_at": "2026-12-17T16:26:12.897Z",
-      "generation": 4669,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "input_ref": "agent-work/handoffs/20261217T162549Z-reviewer-HX-BL-159-programmer.json",
-      "start_remaining_ms": 2193376.642
     }
   ],
   "history": [
@@ -19139,6 +19116,52 @@
       "release_authorized": false,
       "outcome": "Check 50097964923, browser упал в party-journey.mjs:25 на виджете отряда 71.5×96.53125. workspace-panel, check и world-random прошли. Независимая приёмка не начата.",
       "released_at": "2026-12-17T16:25:55.868Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-159",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261217T162612Z-programmer-HX-BL-159",
+      "claim_ref": "agent-work/claims/20261217T162612Z-programmer-HX-BL-159.json",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "01a653167b8a8e7cbef4622014c95a349fb12d1e",
+      "tree_sha": "51d4227aa906508a3288282fbeff16978244fea3",
+      "launch_started_at": "2026-12-17T15:02:46.273642Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+      "acquired_at": "2026-12-17T16:26:12.897Z",
+      "heartbeat_at": "2026-12-17T16:26:12.897Z",
+      "generation": 4669,
+      "status": "implemented",
+      "execution_running": false,
+      "programmer_slot": true,
+      "input_ref": "agent-work/handoffs/20261217T162549Z-reviewer-HX-BL-159-programmer.json",
+      "start_remaining_ms": 2193376.642,
+      "completed_at": "2026-12-17T16:28:42.474Z",
+      "pr": 557,
+      "result_ref": "agent-work/results/20261217T162612Z-programmer-HX-BL-159.json",
+      "handoff_ref": "agent-work/handoffs/20261217T162612Z-programmer-HX-BL-159-reviewer.json",
+      "next_role": "reviewer",
+      "next_step": "При зелёном Check проверить интеграционное дерево, пройти независимую проверку CTRL-AC01–05, проверить чат, приватность, касания, короткую и высокую панели и обе ориентации. Затем независимая продуктовая приёмка на том же пакете.",
+      "condition_to_continue": "Check 50101285697 success на 01a6531 с неизменными base и деревом и независимым проверяющим.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/party-320.jpg.svg",
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/party-480.jpg.svg",
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/party-check.log",
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/fixd-party2.log",
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/extrad.log",
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/hc15-party.mjs",
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/fixd2.log",
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/dice-landscape-599-ru.png.svg",
+        "agent-work/evidence/HX-BL-159/20261217T162612Z-programmer-HX-BL-159/dice-landscape-780-en.png.svg",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50097964923/job/154461612653",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50101285697"
+      ],
+      "release_authorized": false,
+      "outcome": "В #557 ограничил перестройку ряда виджетов альбомным экраном. Восстановлены 104×81.77 на 320×568, расширен тест party-journey. Новый Check 50101285697.",
+      "released_at": "2026-12-17T16:28:42.474Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -19160,35 +19183,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T16:26:12.897Z",
-  "programmer_slot": {
-    "schema_version": 1,
-    "task_id": "HX-BL-159",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T162612Z-programmer-HX-BL-159",
-    "claim_ref": "agent-work/claims/20261217T162612Z-programmer-HX-BL-159.json",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "b78049021bde57dffbb2f745d6ec341ebe804cf1",
-    "tree_sha": "80701ce4b9f7a5b489d6dd57a91c66b79acda587",
-    "launch_started_at": "2026-12-17T15:02:46.273642Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-    "acquired_at": "2026-12-17T16:26:12.897Z",
-    "heartbeat_at": "2026-12-17T16:26:12.897Z",
-    "generation": 4669,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T162549Z-reviewer-HX-BL-159-programmer.json",
-    "start_remaining_ms": 2193376.642
-  },
+  "updated_at": "2026-12-17T16:28:42.474Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T162612Z-programmer-HX-BL-159"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4667,
+  "generation": 4669,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
