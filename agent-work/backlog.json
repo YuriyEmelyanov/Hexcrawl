@@ -20062,8 +20062,8 @@
         "B11.5/4 · Перейти из сводки к месту",
         "B11.5/5 · Выдать игрокам выбранный фрагмент сводки"
       ],
-      "next_role": "business_analyst",
-      "next_step": "После появления точной принятой версии автоматической истории проверить пригодность её событий, затем передать дизайнеру проекцию сводки в существующем чате с выбором фрагментов.",
+      "next_role": "product_designer",
+      "next_step": "Сравнить три пути подготовки по событиям с одинаковой видимостью, дать безопасный предпросмотр, пустое состояние и отказ при отзыве на ПК и телефоне.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_C_followup": [
@@ -20092,26 +20092,33 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T011335Z-business_analyst-HX-BL-216-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261215T011335Z-business_analyst-HX-BL-216.json",
-      "spec_ref": "agent-work/specs/HX-BL-216-session-recap-with-safe-selection-F1.0.md",
+      "next_handoff_ref": "agent-work/handoffs/20261217T171725Z-business_analyst-HX-BL-216-product_designer.json",
+      "latest_result_ref": "agent-work/results/20261217T171725Z-business_analyst-HX-BL-216.json",
+      "spec_ref": "agent-work/specs/HX-BL-216-analysis-R2.md",
       "execution_gate": {
-        "status": "waiting_dependency",
-        "ref": "agent-work/handoffs/20261215T011335Z-business_analyst-HX-BL-216-business_analyst.json",
-        "condition": "Подтверждена версия HX-BL-094 с автоматическими событиями и правами для гостя. Отметить источники незакрытых дел и решений фракций; непредставленные события не считать фактами."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217T171725Z-business_analyst-HX-BL-216-product_designer.json",
+        "condition": "Реальные поля и ограничения #561 зафиксированы. Для интервью требуется концепция и различение недоступных источников."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "concept",
         "last_stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-216-session-recap-with-safe-selection-F1.0.md",
           "agent-work/evidence/HX-BL-216/20261215T011335Z-business_analyst-HX-BL-216/baseline.json",
-          "agent-work/results/20261215T011335Z-business_analyst-HX-BL-216.json"
+          "agent-work/results/20261215T011335Z-business_analyst-HX-BL-216.json",
+          "agent-work/specs/HX-BL-216-analysis-R2.md",
+          "agent-work/evidence/HX-BL-216/20261217T171725Z-business_analyst-HX-BL-216/hc17-216.mjs",
+          "agent-work/evidence/HX-BL-216/20261217T171725Z-business_analyst-HX-BL-216/hc17-216.log",
+          "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
+          "agent-work/results/20261217T171725Z-business_analyst-HX-BL-216.json"
         ]
-      }
+      },
+      "execution_state": "concept",
+      "last_result_ref": "agent-work/results/20261217T171725Z-business_analyst-HX-BL-216.json"
     },
     {
       "task_id": "HX-BL-217",
