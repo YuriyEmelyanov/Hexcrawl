@@ -343,8 +343,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const historyHeader = document.createElement('div');
   historyHeader.className = 'vtt-history-header';
   historyHeader.hidden = true;
+  let lastScrollTop = 0;
   let hasEarlier = true;
   let livePrefix = 0;
+  let liveUntil: number | undefined;
+  let pendingFeed = false;
   let searchFocused = false;
   log.tabIndex = 0;
   const historyKind = document.createElement('select');
@@ -414,6 +417,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       historyStatus.textContent = activeQuery ? label('Совпадений нет','No matches') : label('История пуста','No history yet');
     } else log.prepend(...rows);
     log.scrollTop = !previousHeight && rows.length <= 2 ? 0 : log.scrollHeight - previousHeight;
+    lastScrollTop = log.scrollTop;
     hasEarlier = more;
   }
   let activeQuery = '';
@@ -507,8 +511,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
           target.searchParams.set('query',activeQuery);
         }
         if (!reading) {
-          const first = cache.events[0]?.at;
-          if (Number.isSafeInteger(first)) target.searchParams.set('until',String(first));
+          if (Number.isSafeInteger(liveUntil)) target.searchParams.set('until',String(liveUntil));
         }
         if (historyCursor) target.searchParams.set('after',historyCursor);
         const response = await request(target);
@@ -601,6 +604,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     updateHistoryControls();
     render();
     log.scrollTop = liveScroll;
+    lastScrollTop = log.scrollTop;
   }
   historyButton.onclick = closeHistory;
   // Wheel, touch and keyboard also work when the current page is too short to scroll.
@@ -609,7 +613,13 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         (!reading && historyVersion === undefined)) return;
     void showPage();
   }
-  log.addEventListener('scroll',loadEarlier);
+  log.addEventListener('scroll',()=>{
+    const upward = log.scrollTop < lastScrollTop;
+    lastScrollTop = log.scrollTop;
+    if (!reading && pendingFeed && log.scrollHeight - log.clientHeight - log.scrollTop <= 2) {
+      render();
+    } else if (upward) loadEarlier();
+  });
   log.addEventListener('wheel',event=>{ if (event.deltaY < 0) loadEarlier(); },{passive:true});
   log.addEventListener('keydown',event=>{
     if (['ArrowUp','PageUp','Home'].includes(event.key)) loadEarlier();
@@ -631,6 +641,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   function render() {
     if (reading) return;
     ++readGeneration;
+    pendingFeed = false;
+    liveUntil = cache.events[0]?.at;
     historyCursor = null;
     livePrefix = 0;
     hasEarlier = true;
@@ -668,6 +680,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     });
     log.replaceChildren(...rows);
     log.scrollTop = log.scrollHeight;
+    lastScrollTop = log.scrollTop;
   }
   async function poll() {
     if (!active) return;
@@ -709,7 +722,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         cache.streams = observedStreams(cache).slice(-150);
         availableEvents = save();
         scheduleExpiry();
-        render();
+        // Keep the visible page and its time boundary stable during incoming
+        // chat. Permission revisions above always invalidate the old rows.
+        if (!reading && (livePrefix || log.hasAttribute('aria-busy')) &&
+            log.scrollHeight - log.clientHeight - log.scrollTop > 2) pendingFeed = true;
+        else render();
       }
       gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, availableEvents);
       if (!master && next.profile) {
@@ -809,7 +826,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const entry:QueuedChat|false|undefined = canQueue && deferred && {action:deferred.action, requestId:crypto.randomUUID(),
       at:Date.now(), startedAt:performance.now(), delivered:deferred.delivered};
     if (busy || (!canSend() && !entry)) return;
-    if (reading && payload !== null && 'kind' in payload && payload.kind !== 'profile') closeHistory();
+    if (payload !== null && 'kind' in payload && payload.kind !== 'profile') {
+      if (reading) closeHistory();
+      if (livePrefix || pendingFeed) render();
+    }
     busy = true;
     notice = '';
     statusUpdate();

@@ -678,6 +678,9 @@ test('reference rolls persist in the master room and project only permitted resu
   assert.deepEqual(visible.events.map(event => [event.text, event.faces]), [[card.title, result.faces]]);
   assert.ok(visible.events.every(event => event.referenceResultId === undefined));
   const [sharedRoll] = (await history(guestA)).rows;
+  const olderRolls = async until => (await (await request('/state?view=game-history&kind=roll&until='+until,guestA)).json()).rows;
+  assert.deepEqual(await olderRolls(visible.events[0].at),[],'published after the draw, still in live chat');
+  assert.deepEqual(await olderRolls(visible.events[0].at+1),[sharedRoll]);
   assert.deepEqual(sharedRoll,{...privateRoll,date:privateRoll.date.slice(0,5),visibility:'public'});
   assert.equal((await history(master)).rows.length,1);
   assert.equal((await history(guestA)).rows.length,1);

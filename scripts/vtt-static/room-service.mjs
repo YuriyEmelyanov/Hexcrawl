@@ -525,6 +525,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const kind = url.searchParams.get('kind') ?? 'all';
       const field = url.searchParams.get('field') ?? 'place';
       const query = url.searchParams.get('query') ?? '';
+      const until = url.searchParams.get('until');
+      if (until !== null && !/^\d{1,16}$/.test(until)) return answer(400, {error:'Invalid history boundary'});
       const requestedLanguage = url.searchParams.get('lang');
       const language = requestedLanguage === 'ru' || requestedLanguage === 'en' ? requestedLanguage : undefined;
       if ((!key && !isChatClient(client)) || (before !== null && !isChatClient(before) && !/^[a-f0-9]{64}$/.test(before)) ||
@@ -551,6 +553,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         for (const result of library?.results ?? []) {
           const published = result.visibility === 'public' && Boolean(result.publication);
           if (!key && !published) continue;
+          // The live feed receives the publication, possibly much later than the draw.
+          // Keep the original draw time for ordering and explicit searches.
+          if (until !== null && published && result.publication.receivedAt >= Number(until)) continue;
           const table = library.tables.find(table => table.id === result.tableId && table.version === result.tableVersion);
           const sides = result.history?.sides ?? table?.sides;
           const text = key ? result.text : referencePublicationText(library,result);
@@ -570,7 +575,6 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const projected = rows.map(({context,...row}) => ({...row,
         ...projectHistoryContext(room,context,Boolean(key),identity?.id,canSee,language)}));
       // A scrolled live feed already contains events from this instant onward.
-      const until = url.searchParams.get('until');
       const older = until === null ? projected : projected.filter(row=>row.at == null || row.at < Number(until));
       const page = historyPage(older,before,kind,field,query);
       if (language && before === null && field === 'place') {

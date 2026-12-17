@@ -156,6 +156,19 @@ try {
   assert.equal(await history.isVisible(),false);
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   await capture('scrolled-live');
+  const anchored = await chat.locator('ol').evaluate(el=>el.scrollTop);
+  await other.locator('.vtt-chat [name=message]').fill('incoming during scroll');
+  await other.locator('.vtt-chat [data-message] button').click();
+  await guest.waitForFunction(()=>Object.keys(localStorage).some(key=>key.startsWith('hexcrawl-chat:') &&
+    localStorage.getItem(key).includes('incoming during scroll')));
+  assert.equal(await chat.locator('ol').evaluate(el=>el.scrollTop),anchored);
+  assert.equal(await chat.locator('li').filter({hasText:'2d6+23'}).count(),1);
+  await chat.locator('ol').evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await chat.locator('li').filter({hasText:'incoming during scroll'}).waitFor();
+  // No archive row may duplicate a recent event on the player's transport.
+  await other.locator('.vtt-chat > ol').evaluate(el=>el.dispatchEvent(new WheelEvent('wheel',{deltaY:-100})));
+  await other.locator('.vtt-chat > ol[aria-busy]').waitFor({state:'detached'});
+  assert.equal(await other.locator('.vtt-chat li').filter({hasText:'2d6+23'}).count(),1);
   await guest.setViewportSize({width:320,height:640});
   await openHistory(chat);
   await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
@@ -231,7 +244,7 @@ try {
   assert.equal(await chat.locator('li').filter({hasText:movement}).count(),0);
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   await history.click();
-  loopback.dropNextResponse(request => request.view === 'game-history');
+  loopback.dropNextResponse(request => request.view === 'game-history' && request.historyUntil == null);
   await openHistory(chat);
   await chat.getByRole('status').filter({hasText:/Загружаем историю|Loading history/}).waitFor();
   assert.equal(await history.isEnabled(),true,'return to chat stays available while history loads');
