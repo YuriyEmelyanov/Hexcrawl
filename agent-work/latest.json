@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T22:06:52.597Z",
+  "updated_at": "2026-12-17T22:22:36.001Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25345,30 +25345,7 @@
   "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
   "dispatch_next": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась.",
-  "team_active_stage": {
-    "head_sha": "f2920415b9d25e77f38d02386257755f1c90fb1f",
-    "tree_sha": "51c32637aeea46dd6063e9dfb45874319718377c",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "merge_sha": "3b761be878aaf86dc5ae8d1aaf42e378247156fd",
-    "check_id": 50166039854,
-    "check_status": "success",
-    "task_id": "HX-BL-159",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "pr": 557,
-    "run_id": "20261217T220652Z-programmer-HX-BL-159",
-    "stage": "implementation",
-    "role": "programmer",
-    "claim_ref": "agent-work/claims/20261217T220652Z-programmer-HX-BL-159.json",
-    "launch_started_at": "2026-12-17T21:21:10.684Z",
-    "start_remaining_ms": 4458087,
-    "acquired_at": "2026-12-17T22:06:52.597Z",
-    "heartbeat_at": "2026-12-17T22:06:52.597Z",
-    "generation": 4812,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -27271,11 +27248,11 @@
     "materials_commit": "d23a42f0b90ff070d60f06e025f29e8129757faf"
   },
   "latest_HX_BL_159_manual": {
-    "result_ref": "agent-work/results/20261217T220322Z-reviewer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json",
-    "summary": "CTRL-AC03/05. На 320×640 без настройки высоты ArrowUp уменьшает чат 288 → 229 при AX 213. Отправки 46/46, права, Enter, диапазон 844 прошли.",
-    "next_role": "programmer",
-    "next_step": "Согласовать начальную высоту панели с разделителем. Первое нажатие вверх увеличивает высоту на 16, вниз возвращает её. Проверить обе локали и повторить приёмки."
+    "result_ref": "agent-work/results/20261217T220652Z-programmer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261217T220652Z-programmer-HX-BL-159-reviewer.json",
+    "summary": "Самокритика 32b1557. 1. В RU/EN без настроек первое нажатие ↑ меняет высоту чата 288 → 304, ↓ возвращает к 288. Клавиатура и разметка используют общий размер. 2. Повторный вход и поворот 844×390 сохраняют девять сообщений и диапазон 140–254. 3. Enter сохраняет фокус героя, Tab идёт дальше. 4. Сдвиг окна и поворот, 12/12 доставок, приватная история A → B → A и 40 проверок перекрытий прошли. Эмуляция Chromium. Check успешен, tsc и Node24 636/636.",
+    "next_role": "reviewer",
+    "next_step": "На 32b1557 повторить CTRL-AC01–05, включая первое нажатие стрелки и повторные сценарии ввода, прав и изменения высоты."
   },
   "latest_HX_BL_245": {
     "result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
