@@ -15542,8 +15542,8 @@
       "acceptance_outline": [
         "A03.3/5 · При закрытии реальной вкладки во время записи после запуска читается целый снимок"
       ],
-      "next_role": "business_analyst",
-      "next_step": "Запустить сценарий на независимом профиле с фиксацией момента подтверждения и полного сравнения снимка и квитанции. Отдельно зафиксировать поведение браузерного процесса, если нужно закрытие всего процесса.",
+      "next_role": "reviewer",
+      "next_step": "Сверить доказательства A03.3/5 с подтверждённым выпуском #561, учесть результат в черновой модели A3 без изменения официального рейтинга. Код не требуется.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -15556,27 +15556,35 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261214T224811Z-business_analyst-HX-BL-179-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261214T224811Z-business_analyst-HX-BL-179.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T172614Z-business_analyst-HX-BL-179-reviewer.json",
+      "latest_result_ref": "agent-work/results/20261217T172614Z-business_analyst-HX-BL-179.json",
       "spec_ref": "agent-work/specs/HX-BL-179-native-idb-tab-interruption-F1.0.md",
       "specification": "agent-work/specs/HX-BL-179-native-idb-tab-interruption-F1.0.md",
       "execution_gate": {
-        "status": "waiting_environment",
-        "ref": "agent-work/handoffs/20261214T224811Z-business_analyst-HX-BL-179-business_analyst.json",
-        "condition": "Независимый повтор на неизменной сборке с нативным IndexedDB либо результат такой проверки. Замер одной вкладки Chromium завершён."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217T172614Z-business_analyst-HX-BL-179-reviewer.json",
+        "condition": "Подтверждена проверка обеих версий в новом профиле, выпуск 9c415b9 учтён. Для закрытия проверить полноту свидетельств."
       },
       "product_cycle": {
         "version": 1,
         "category": "technical",
-        "stage": "analysis",
+        "stage": "release_accounting",
         "last_stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-179-native-idb-tab-interruption-F1.0.md",
           "agent-work/evidence/HX-BL-179/20261214T224811Z-business_analyst-HX-BL-179/baseline.json",
-          "agent-work/results/20261214T224811Z-business_analyst-HX-BL-179.json"
+          "agent-work/results/20261214T224811Z-business_analyst-HX-BL-179.json",
+          "agent-work/specs/HX-BL-179-repeat-R2.md",
+          "agent-work/evidence/HX-BL-179/20261217T172614Z-business_analyst-HX-BL-179/hc17-idb.mjs",
+          "agent-work/evidence/HX-BL-179/20261217T172614Z-business_analyst-HX-BL-179/hc17-179c.log",
+          "agent-work/evidence/HX-BL-179/20261217T172614Z-business_analyst-HX-BL-179/hc17-179main.log",
+          "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
+          "agent-work/results/20261217T172614Z-business_analyst-HX-BL-179.json"
         ]
-      }
+      },
+      "execution_state": "release_accounting",
+      "last_result_ref": "agent-work/results/20261217T172614Z-business_analyst-HX-BL-179.json"
     },
     {
       "task_id": "HX-BL-180",
