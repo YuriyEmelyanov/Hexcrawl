@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4622,
+  "revision": 4623,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-088",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261217T154248Z-interviewer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261217T154248Z-interviewer-HX-BL-088.json",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
-      "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
-      "launch_started_at": "2026-12-17T15:02:46.273642Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-      "acquired_at": "2026-12-17T15:42:48.424Z",
-      "heartbeat_at": "2026-12-17T15:42:48.424Z",
-      "generation": 4622,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261217T154035Z-product_designer-HX-BL-088-interviewer.json",
-      "start_remaining_ms": 4797849.642
     }
   ],
   "history": [
@@ -18222,6 +18199,53 @@
       "release_authorized": false,
       "outcome": "R3 сравнивает три пути. Предложено сберечь независимые поля на месте и запросить выбор только при одновременной правке одного значения.",
       "released_at": "2026-12-17T15:42:24.285Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261217T154248Z-interviewer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261217T154248Z-interviewer-HX-BL-088.json",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
+      "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
+      "launch_started_at": "2026-12-17T15:02:46.273642Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+      "acquired_at": "2026-12-17T15:42:48.424Z",
+      "heartbeat_at": "2026-12-17T15:42:48.424Z",
+      "generation": 4622,
+      "status": "alignment_waiting_owner",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261217T154035Z-product_designer-HX-BL-088-interviewer.json",
+      "start_remaining_ms": 4797849.642,
+      "completed_at": "2026-12-17T15:43:32.579Z",
+      "pr": 555,
+      "result_ref": "agent-work/results/20261217T154248Z-interviewer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261217T154248Z-interviewer-HX-BL-088-interviewer.json",
+      "next_role": "interviewer",
+      "next_step": "После ответа владельца по CROW-HERO-Q07 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+      "condition_to_continue": "После ответа владельца по CROW-HERO-Q07 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+      "evidence_refs": [
+        "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
+        "agent-work/specs/HX-BL-088-concurrent-edit-concept-R3.md",
+        "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-1363-compatible.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-1363-conflict.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-390-compatible.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-390-conflict.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-320-compatible.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-320-conflict.jpg",
+        "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json",
+        "agent-work/decisions/owner-2026-12-14-hero-scene.json",
+        "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
+        "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/report.json"
+      ],
+      "release_authorized": false,
+      "outcome": "Q01–06 сохранены. Для R3 остаётся правило одновременного изменения одного поля. Язык и видимость адресатов не расширяют права. Ожидается Q07.",
+      "released_at": "2026-12-17T15:43:32.579Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -18243,13 +18267,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T15:42:48.424Z",
+  "updated_at": "2026-12-17T15:43:32.579Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T154248Z-interviewer-HX-BL-088"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4620,
+  "generation": 4622,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
