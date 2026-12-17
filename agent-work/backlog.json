@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T15:42:24.285Z",
+  "updated_at": "2026-12-17T15:43:32.579Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,7 +9015,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-17T15:42:24.285Z",
+      "updated_at": "2026-12-17T15:43:32.579Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
@@ -9023,7 +9023,7 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
       "next_role": "interviewer",
-      "next_step": "Сверить новые решения R3 о конфликте и компактности с владельцем. Не повторять согласованные Q01–06. До новой передачи реализация закрыта.",
+      "next_step": "После ответа владельца по CROW-HERO-Q07 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9041,13 +9041,15 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261217T154035Z-product_designer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261217T154035Z-product_designer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261217T154248Z-interviewer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261217T154248Z-interviewer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
-      "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
-      "interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
-      "open_question_ids": [],
+      "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
+      "interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
+      "open_question_ids": [
+        "CROW-HERO-Q07"
+      ],
       "ui_preview_refs": [
         "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-1363-compatible.jpg",
         "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-1363-conflict.jpg",
@@ -9058,11 +9060,11 @@
       ],
       "execution_state": "alignment",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261217T154035Z-product_designer-HX-BL-088-interviewer.json",
-        "condition": "Сверить новые решения R3 о конфликте и компактности с владельцем. Не повторять согласованные Q01–06. До новой передачи реализация закрыта."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261217T154248Z-interviewer-HX-BL-088-interviewer.json",
+        "condition": "После ответа владельца по CROW-HERO-Q07 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T154035Z-product_designer-HX-BL-088-interviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T154248Z-interviewer-HX-BL-088-interviewer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-1363-compatible.jpg",
@@ -9488,10 +9490,14 @@
           "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-320-conflict.jpg",
           "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3.log",
           "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/hc15-r3.mjs",
-          "agent-work/results/20261217T154035Z-product_designer-HX-BL-088.json"
+          "agent-work/results/20261217T154035Z-product_designer-HX-BL-088.json",
+          "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
+          "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json",
+          "agent-work/decisions/owner-2026-12-14-hero-scene.json",
+          "agent-work/results/20261217T154248Z-interviewer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
       "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
       "ui_preview_status": "proposal_presented",
