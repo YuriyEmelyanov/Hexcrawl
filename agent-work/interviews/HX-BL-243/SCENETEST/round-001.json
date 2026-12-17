@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-243",
+  "stage_id": "SCENETEST",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-243-places-analysis-20261217T163151.md",
+  "draft_spec_version": "R2",
+  "trigger": "Сохранены три авторских фрагмента, макеты и ключи. Без независимых ведущих замер за 20 секунд остаётся открытым.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/specs/HX-BL-243-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "SCENETEST-Q01",
+      "topic": "Организация первой пробы",
+      "question": "Кому предоставить три подготовленных записи для реального теста 20 секунд?",
+      "reason": "Автору известны ответы, а автоматический прогон не измеряет время ведущего.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Провести закрытую пробу с незнакомыми со сценами ведущими по отдельному согласованию участников."
+        },
+        {
+          "id": "B",
+          "text": "Ограничиться редакторской проверкой и отложить измерение времени."
+        }
+      ],
+      "recommendation": "A, получить реальные ошибки чтения. Без согласования никого не приглашать.",
+      "requirement_refs": [
+        "HX-BL-243/1",
+        "HX-BL-243/2",
+        "HX-BL-243/3"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "SCENETEST-Q01"
+  ],
+  "new_question_ids": [
+    "SCENETEST-Q01"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по SCENETEST-Q01 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-243/20261217T163501Z-product_designer-HX-BL-243/p243-1363-kiln.svg",
+    "agent-work/evidence/HX-BL-243/20261217T163501Z-product_designer-HX-BL-243/p243-390-bank.svg",
+    "agent-work/evidence/HX-BL-243/20261217T163501Z-product_designer-HX-BL-243/p243-320-market.svg",
+    "agent-work/evidence/HX-BL-243/20261217T163501Z-product_designer-HX-BL-243/p243-390-closed.svg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T16:36:00.576Z"
+}
