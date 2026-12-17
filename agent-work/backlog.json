@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T06:15:48Z",
+  "updated_at": "2026-12-17T11:09:32.584Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -1913,7 +1913,7 @@
                 "pixelIdentical": false,
                 "raster": {
                   "maxDelta": 210,
-                  "changedFraction": 7.626561472715319e-05
+                  "changedFraction": 0.00007626561472715319
                 },
                 "scope": "diagnostic including unrelated controls"
               }
@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-17T10:23:00.396458Z",
+      "updated_at": "2026-12-17T11:09:32.584Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "reviewer",
-      "next_step": "Повторить независимую техническую приёмку HERO-06/04 и регрессии на 0513db4. Скрытая деревня, смена доступа при открытом листе, черновик, RU/EN, связь и запись мастера, отзыв прав, восстановление. Затем отдельная продуктовая приёмка.",
+      "next_role": "programmer",
+      "next_step": "Исправить восстановление совместимого черновика после смены права на деревню. Повторить безопасный повторный выбор и сохранение Разума без ввода заново, сохранность закрытой записи, отзыв и реальный конфликт другого поля. Действующий PR #555, без расширения F2.0.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261217T100714Z-programmer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261217T100714Z-programmer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261217T110243Z-reviewer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261217T110243Z-reviewer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9052,13 +9052,13 @@
         "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
         "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg"
       ],
-      "execution_state": "technical_review",
+      "execution_state": "implementation",
       "execution_gate": {
-        "status": "ready_for_technical_review",
-        "ref": "agent-work/handoffs/20261217T100714Z-programmer-HX-BL-088-reviewer.json",
-        "condition": "Повторить независимую техническую приёмку HERO-06/04 и регрессии на 0513db4. Скрытая деревня, смена доступа при открытом листе, черновик, RU/EN, связь и запись мастера, отзыв прав, восстановление. Затем отдельная продуктовая приёмка."
+        "status": "ready_for_programmer",
+        "ref": "agent-work/handoffs/20261217T110243Z-reviewer-HX-BL-088-programmer.json",
+        "condition": "Исправить восстановление совместимого черновика после смены права на деревню. Повторить безопасный повторный выбор и сохранение Разума без ввода заново, сохранность закрытой записи, отзыв и реальный конфликт другого поля. Действующий PR #555, без расширения F2.0."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T100714Z-programmer-HX-BL-088-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T110243Z-reviewer-HX-BL-088-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9143,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9345,10 +9345,17 @@
           "agent-work/results/20261215T161218Z-programmer-HX-BL-088.json",
           "agent-work/results/20261217T094406Z-programmer-HX-BL-088.json",
           "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json",
-          "agent-work/results/20261217T100714Z-programmer-HX-BL-088.json"
+          "agent-work/results/20261217T100714Z-programmer-HX-BL-088.json",
+          "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/findings.md",
+          "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/village-final.log",
+          "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/village-review.mjs",
+          "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/adjacent.log",
+          "agent-work/evidence/HX-BL-088/20261217T110243Z-reviewer-HX-BL-088/ru-390-conflict.png",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50028213986",
+          "agent-work/results/20261217T110243Z-reviewer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
       "ui_preview_status": "proposal_presented",
