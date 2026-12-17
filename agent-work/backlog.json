@@ -20063,7 +20063,7 @@
         "B11.5/5 · Выдать игрокам выбранный фрагмент сводки"
       ],
       "next_role": "interviewer",
-      "next_step": "Согласовать диапазон от события вместо неизвестной сессии, общий безопасный текст группы и пределы первого этапа без неподтверждённых дел и фракций.",
+      "next_step": "После ответа RECAP216-Q01 зафиксировать границы, сверить спецификацию и отдельное право разработки.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_C_followup": [
@@ -20092,19 +20092,19 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T171854Z-product_designer-HX-BL-216-interviewer.json",
-      "latest_result_ref": "agent-work/results/20261217T171854Z-product_designer-HX-BL-216.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T172113Z-interviewer-HX-BL-216-interviewer.json",
+      "latest_result_ref": "agent-work/results/20261217T172113Z-interviewer-HX-BL-216.json",
       "spec_ref": "agent-work/specs/HX-BL-216-analysis-R2.md",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261217T171854Z-product_designer-HX-BL-216-interviewer.json",
-        "condition": "Есть C2 с макетом телефона и ПК, включая потерю доступа. Требуется сверка решения и права реализации."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261217T172113Z-interviewer-HX-BL-216-interviewer.json",
+        "condition": "Ответ владельца RECAP216-Q01. Без него код не начинать."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
         "stage": "alignment",
-        "last_stage": "concept",
+        "last_stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-216-session-recap-with-safe-selection-F1.0.md",
@@ -20130,12 +20130,16 @@
           "agent-work/evidence/HX-BL-216/20261217T171854Z-product_designer-HX-BL-216/hc17-216-1363-blocked.jpg.svg",
           "agent-work/evidence/HX-BL-216/20261217T171854Z-product_designer-HX-BL-216/hc17-216-1363-empty.jpg.svg",
           "agent-work/evidence/HX-BL-216/20261217T171854Z-product_designer-HX-BL-216/hc17-216-1363-returned.jpg.svg",
-          "agent-work/results/20261217T171854Z-product_designer-HX-BL-216.json"
+          "agent-work/results/20261217T171854Z-product_designer-HX-BL-216.json",
+          "agent-work/interviews/HX-BL-216/RECAP216/decisions.json",
+          "agent-work/interviews/HX-BL-216/RECAP216/round-001.json",
+          "agent-work/results/20261217T172113Z-interviewer-HX-BL-216.json"
         ]
       },
       "execution_state": "alignment",
-      "last_result_ref": "agent-work/results/20261217T171854Z-product_designer-HX-BL-216.json",
-      "concept_ref": "agent-work/specs/HX-BL-216-concept-C2.md"
+      "last_result_ref": "agent-work/results/20261217T172113Z-interviewer-HX-BL-216.json",
+      "concept_ref": "agent-work/specs/HX-BL-216-concept-C2.md",
+      "interview_ref": "agent-work/interviews/HX-BL-216/RECAP216/round-001.json"
     },
     {
       "task_id": "HX-BL-217",
