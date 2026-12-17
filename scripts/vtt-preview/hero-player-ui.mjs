@@ -73,6 +73,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let inventoryRecipients = [];
   let rosterView, expedition;
   let currentCard;
+  let originalCard;
   let newCardId;
   let pendingCrowId;
   let busy = false;
@@ -90,12 +91,23 @@ export function setupHeroAccess(path, headers, fragment, {
   let paperDraft;
   let draftEdited = false;
   form.addEventListener('input', () => {draftEdited = true;});
+  function readDraft() {
+    return {...currentCard,id:currentCard?.id ?? newCardId,
+      name:name.value,description:description.value,crow:crowSheet?.read()};
+  }
   function parkDraft() {
     if (!crows || !draftEdited) return;
-    const saved = {...currentCard,id:currentCard?.id ?? newCardId,
-      name:name.value,description:description.value,crow:crowSheet?.read()};
+    const saved = readDraft();
     if (newCardId) paperDraft = saved;
-    else if (currentCard) parkedDrafts.set(currentCard.id,saved);
+    else if (currentCard) parkedDrafts.set(currentCard.id,{draft:saved, original:originalCard});
+  }
+  function canRecoverVillageDraft(card) {
+    if (!draftEdited || !card || originalCard?.id !== card.id ||
+        originalCard.readOnlyFields?.includes('village') || !card.readOnlyFields?.includes('village')) return false;
+    // Rebase only a village-only change. Other remote edits still require conflict review.
+    const {village, ...otherFields} = originalCard.crow ?? {version:1,edition:'PT3'};
+    return originalCard.name === card.name && originalCard.description === card.description &&
+      JSON.stringify(otherFields) === JSON.stringify(card.crow ?? {});
   }
   form.after(inventoryHost);
   const inventory = createInventoryPanel(inventoryHost, action =>
@@ -220,16 +232,22 @@ export function setupHeroAccess(path, headers, fragment, {
       button.disabled = busy;
       button.setAttribute('aria-pressed', String(currentCard?.id === card.id));
       button.addEventListener('click', event => {
-        if (card.id !== currentCard?.id) parkDraft();
-        const parked = card.id !== currentCard?.id && parkedDrafts.get(card.id);
+        const sameCard = card.id === currentCard?.id;
+        if (!sameCard) parkDraft();
+        const parked = !sameCard && parkedDrafts.get(card.id);
+        const recovered = sameCard && canRecoverVillageDraft(card) && readDraft();
+        if (recovered?.crow) delete recovered.crow.village;
         parkedDrafts.delete(card.id);
-        draftEdited = Boolean(parked);
+        draftEdited = Boolean(parked || recovered);
         newCardId = undefined;
-        currentCard = parked || card;
+        originalCard = parked ? parked.original : card;
+        currentCard = recovered ? {...card,name:recovered.name,description:recovered.description,crow:recovered.crow}
+          : parked?.draft || card;
         loadedCard = undefined;
         name.value = currentCard.name;
         description.value = currentCard.description;
-        notify('');
+        notify(recovered ? tr('Остальные правки остались в форме. Проверьте их и сохраните героя.',
+          'Your other changes are still in the form. Review them and save the hero.') : '');
         renderCards();
         if (crows && event.detail === 0) focusCrowName(name,button);
       });
@@ -519,7 +537,7 @@ export function setupHeroAccess(path, headers, fragment, {
       if (generated) {
         pendingCrowId = undefined;
         draftEdited = false;
-        currentCard = generated;
+        originalCard = currentCard = generated;
         name.value = generated.name;
         description.value = generated.description;
         notify('');
@@ -585,7 +603,13 @@ export function setupHeroAccess(path, headers, fragment, {
           apply(fresh);
           return true;
         }
-        else applyProjection(fresh);
+        else {
+          applyProjection(fresh);
+          if (action.kind === 'edit-assigned-hero' && canRecoverVillageDraft(cards.find(card => card.id === action.id))) {
+            notify(tr('Карточка изменилась. Деревня теперь связана с картой. Скопируйте свой текст, если он нужен. Выберите героя снова, чтобы оставить остальные правки.',
+              'The card changed. The village is now linked to the map. Copy your text if needed. Select the hero again to keep your other changes.'));
+          }
+        }
       }
     } catch {
       if (attempt === generation) notify(unavailable);
@@ -608,7 +632,7 @@ export function setupHeroAccess(path, headers, fragment, {
       if (creating) paperDraft = undefined;
       parkedDrafts.delete(action.id);
       draftEdited = false;
-      currentCard = creating ? data.cards.find(entry => entry.id === action.id) : undefined;
+      originalCard = currentCard = creating ? data.cards.find(entry => entry.id === action.id) : undefined;
       if (currentCard) {
         name.value = currentCard.name;
         description.value = currentCard.description;

@@ -236,11 +236,27 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   if (!await village.isVisible()) await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
   const toLink = await village.locator('option').filter({hasText:/ · 2, 0$/}).getAttribute('value');
   assert.ok(toLink,'the imported pre-existing village has a stable map identity');
+  const guestVillage = guest.getByLabel('Деревня',{exact:true});
+  const guestMind = guest.getByLabel('Разум',{exact:true});
+  await guestVillage.fill('Тихий брод');
+  await guestMind.fill('1');
   await village.selectOption(toLink);
   await masterSheet.getByRole('button',{name:/^(Сохранить героя|Save hero)$/}).click();
+  await guest.waitForFunction(() => [...document.querySelectorAll('#assigned-hero-form input')]
+    .some(input => input.readOnly && input.value === 'Тихий брод'));
+  await guest.locator('#save-assigned-hero').click();
+  await guest.locator('#hero-player-status').filter({hasText:'Деревня теперь связана с картой.'}).waitFor();
+  assert.equal(await guestVillage.inputValue(),'Тихий брод');
+  const guestHero = guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true});
+  await guestHero.click();
+  await guestVillage.waitFor({state:'hidden'});
+  assert.equal(await guestMind.inputValue(),'1');
+  await guest.locator('#save-assigned-hero').click();
+  await guest.locator('#assigned-hero-form').waitFor({state:'hidden'});
   await masterSheet.getByRole('button',{name:backupName,exact:true}).click();
   await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
   assert.equal(await village.inputValue(),toLink);
+  assert.equal(await masterSheet.getByLabel(/^(Разум|Mind)$/).inputValue(),'1');
   await masterSheet.getByRole('button',{name:/^(Показать на карте|Show on map)$/}).click();
   await master.locator('[data-vtt-tab="hexcrawl"][aria-selected="true"]').waitFor();
   const itemName = 'Рацион из справочника Crows';
