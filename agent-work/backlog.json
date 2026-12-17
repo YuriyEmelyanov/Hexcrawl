@@ -15558,7 +15558,7 @@
       "title": "A03.3 · Проверить целостность игры при закрытии вкладки во время записи",
       "type": "feature",
       "epic_id": "HX-BL-168",
-      "status": "Согласована",
+      "status": "Выполнена",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-14-model-A3.json"
@@ -15590,8 +15590,8 @@
       "acceptance_outline": [
         "A03.3/5 · При закрытии реальной вкладки во время записи после запуска читается целый снимок"
       ],
-      "next_role": "reviewer",
-      "next_step": "Сверить доказательства A03.3/5 с подтверждённым выпуском #561, учесть результат в черновой модели A3 без изменения официального рейтинга. Код не требуется.",
+      "next_role": null,
+      "next_step": null,
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -15604,20 +15604,20 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T172614Z-business_analyst-HX-BL-179-reviewer.json",
-      "latest_result_ref": "agent-work/results/20261217T172614Z-business_analyst-HX-BL-179.json",
+      "next_handoff_ref": null,
+      "latest_result_ref": "agent-work/results/20261217T174008Z-reviewer-HX-BL-179.json",
       "spec_ref": "agent-work/specs/HX-BL-179-native-idb-tab-interruption-F1.0.md",
       "specification": "agent-work/specs/HX-BL-179-native-idb-tab-interruption-F1.0.md",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261217T172614Z-business_analyst-HX-BL-179-reviewer.json",
-        "condition": "Подтверждена проверка обеих версий в новом профиле, выпуск 9c415b9 учтён. Для закрытия проверить полноту свидетельств."
+        "status": "completed",
+        "ref": null,
+        "condition": "Целостность при закрытии вкладки подтверждена. Возобновить при регрессии."
       },
       "product_cycle": {
         "version": 1,
         "category": "technical",
-        "stage": "release_accounting",
-        "last_stage": "analysis",
+        "stage": "completed",
+        "last_stage": "release_accounting",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-179-native-idb-tab-interruption-F1.0.md",
@@ -15628,11 +15628,18 @@
           "agent-work/evidence/HX-BL-179/20261217T172614Z-business_analyst-HX-BL-179/hc17-179c.log",
           "agent-work/evidence/HX-BL-179/20261217T172614Z-business_analyst-HX-BL-179/hc17-179main.log",
           "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
-          "agent-work/results/20261217T172614Z-business_analyst-HX-BL-179.json"
+          "agent-work/results/20261217T172614Z-business_analyst-HX-BL-179.json",
+          "agent-work/strategy/score-2.0-draft/A/updates/HX-BL-179-9c415b9.json",
+          "agent-work/evidence/HX-BL-179/20261217T174008Z-reviewer-HX-BL-179/hc17-179review.log",
+          "agent-work/decisions/owner-2026-12-14-model-A3.json",
+          "agent-work/results/20261217T174008Z-reviewer-HX-BL-179.json"
         ]
       },
-      "execution_state": "release_accounting",
-      "last_result_ref": "agent-work/results/20261217T172614Z-business_analyst-HX-BL-179.json"
+      "execution_state": "completed",
+      "last_result_ref": "agent-work/results/20261217T174008Z-reviewer-HX-BL-179.json",
+      "release_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "score_update_status": "completed",
+      "score_update_ref": "agent-work/strategy/score-2.0-draft/A/updates/HX-BL-179-9c415b9.json"
     },
     {
       "task_id": "HX-BL-180",
