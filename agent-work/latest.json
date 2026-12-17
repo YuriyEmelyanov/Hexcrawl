@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T17:34:30.186Z",
+  "updated_at": "2026-12-17T17:39:53.619Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -27000,29 +27000,7 @@
     }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
-  "team_cycle_claim": {
-    "schema_version": 1,
-    "task_id": "HX-BL-159",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T173430Z-programmer-HX-BL-159",
-    "claim_ref": "agent-work/claims/20261217T173430Z-programmer-HX-BL-159.json",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "7be310f5d8a1634220e77e8a2cedc26d02f0e893",
-    "tree_sha": "b4478ae0bbeb8ae9470bb235ad586b6b18999735",
-    "launch_started_at": "2026-12-17T17:28:54.887828Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "42944af8-9520-8320-9297-79cd4c337323",
-    "acquired_at": "2026-12-17T17:34:30.186Z",
-    "heartbeat_at": "2026-12-17T17:34:30.186Z",
-    "generation": 4718,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T172938Z-reviewer-HX-BL-159-programmer.json",
-    "start_remaining_ms": 6864701.828
-  },
+  "team_cycle_claim": null,
   "latest_team_stage": {
     "schema_version": 1,
     "run_id": "20261215T170610Z-programmer-HX-BL-094",
@@ -27195,14 +27173,14 @@
   "stand_owner_acceptance_pending": false,
   "team_cycle_result": {
     "task_id": "HX-BL-159",
-    "role": "reviewer",
-    "stage": "technical_review",
-    "started_at": "2026-12-17T17:29:38.448Z",
-    "start_remaining_ms": 7156439.828,
-    "result_ref": "agent-work/results/20261217T172938Z-reviewer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261217T172938Z-reviewer-HX-BL-159-programmer.json",
-    "status": "returned",
-    "summary": "CTRL-AC01. У гостя EN в календаре 29 сент. и пустое доступное имя вместо Date и Sep 29. Три воспроизведения, также на main. AC02–05 не завершены.",
-    "next_step": "В обеих ветках calendar-summary применить язык гостя и доступное имя только по разрешённым частям, проверить двух гостей RU/EN, отсутствие скрытых данных и соседние виджеты. Тот же PR #557."
+    "role": "programmer",
+    "stage": "implementation",
+    "started_at": "2026-12-17T17:34:30.186Z",
+    "start_remaining_ms": 6864701.828,
+    "result_ref": "agent-work/results/20261217T173430Z-programmer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261217T173430Z-programmer-HX-BL-159-reviewer.json",
+    "status": "implemented_pending_check",
+    "summary": "В #557 календарь гостя использует язык гостя. Озвучиваются только видимые поля. Переведены подписи эффектов. Тест панели дополнен проверками RU/EN.",
+    "next_step": "После Check 50116189150 проверить head/base/tree и независимо принять технически F2.0 на merge 76f970b, включая RU/EN, перезагрузку, касания, клавиатуру и видимость даты. Затем слепая продуктовая приёмка. При ошибке вернуть программисту с логом."
   }
 }
