@@ -1,12 +1,14 @@
 /* Registered lengths expose the same resolved px bounds to keyboard and pointer input. */
 @property --workspace-panel-min { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --workspace-panel-default { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --workspace-panel-max { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
 [data-workspace-panel] {
   --workspace-width:clamp(248px, var(--workspace-panel-width, max(320px, 100vw / 3)), 52vw);
   --workspace-panel-min:min(140px, 45dvh);
   --workspace-panel-max:65dvh;
-  --workspace-height:clamp(min(var(--workspace-panel-min), var(--workspace-panel-max)), var(--workspace-panel-height, 100dvh / 3), var(--workspace-panel-max));
+  --workspace-panel-default:calc(100dvh / 3);
+  --workspace-height:clamp(min(var(--workspace-panel-min), var(--workspace-panel-max)), var(--workspace-panel-height, var(--workspace-panel-default)), var(--workspace-panel-max));
   --workspace-map-height:calc(100dvh - var(--workspace-height));
 }
 
@@ -75,13 +77,14 @@
 }
 
 @media (max-width:900px) and (orientation:portrait) {
-  [data-workspace-panel] { --chat-default:max(18rem, 100dvh / 3); }
+  /* Prefer a visible composer, but leave the full grip range available. */
+  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) {
+    --workspace-panel-default:max(18rem, 100dvh / 3);
+  }
 }
 @media (max-width:900px) {
   [data-workspace-panel].map-card { height:100dvh; }
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) {
-    /* Leave the full grip range available, even in short landscape windows. */
-    --workspace-height:clamp(min(var(--workspace-panel-min), var(--workspace-panel-max)), var(--workspace-panel-height, var(--chat-default, 100dvh / 3)), var(--workspace-panel-max));
     --workspace-map-height:calc(100dvh - var(--chat-covered, 0px) - min(var(--workspace-height), var(--chat-visible, 100dvh) * .65));
   }
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) > .side-panel {

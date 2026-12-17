@@ -85,7 +85,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
       };
       const max = pixels('--workspace-panel-max') || space * .65;
       const min = pixels('--workspace-panel-min') || Math.min(140, space * .45);
-      return {vertical, defaultSize:space / 3, min:Math.min(min,max), max};
+      return {vertical, defaultSize:pixels('--workspace-panel-default') || space / 3, min:Math.min(min,max), max};
     }
     return {
       vertical, defaultSize:Math.max(320, space / 3),min:248,max:space * .52
