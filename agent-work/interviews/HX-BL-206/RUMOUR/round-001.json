@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-206",
+  "stage_id": "RUMOUR",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-206-places-analysis-20261217T161412.md",
+  "draft_spec_version": "R2",
+  "trigger": "Согласовать сохранение дословной версии и границы обновления при переносе.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/specs/HX-BL-206-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "RUMOUR-Q01",
+      "topic": "Услышанное",
+      "question": "Как хранить прежние слова привратника, когда описание торга меняется?",
+      "reason": "Действующая выдача меняется вместе с местом.",
+      "options": [
+        {
+          "id": "A",
+          "text": "По решению мастера дать игроку отдельную копию только сказанных слов без ссылки на скрытое."
+        },
+        {
+          "id": "B",
+          "text": "Оставить запоминание и личные заметки игрокам."
+        }
+      ],
+      "recommendation": "A, если важна точность формулировки. Выданное уже нельзя забрать отзывом текущего описания.",
+      "requirement_refs": [
+        "B05.5/3",
+        "B05.5/5"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "RUMOUR-Q02",
+      "topic": "После переноса",
+      "question": "Как обновлять встречную подсказку при смене места?",
+      "reason": "Точный адрес может сделать сюжетный вывод за группу.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Обновить цель по ID, пометить авторский текст мастеру для проверки."
+        },
+        {
+          "id": "B",
+          "text": "Также автоматически переписать ещё не выданный сгенерированный текст."
+        }
+      ],
+      "recommendation": "A, чтобы не исправлять намеренную ложь или намёк.",
+      "requirement_refs": [
+        "B05.5/1",
+        "B05.5/5"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "RUMOUR-Q01",
+    "RUMOUR-Q02"
+  ],
+  "new_question_ids": [
+    "RUMOUR-Q01",
+    "RUMOUR-Q02"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по RUMOUR-Q01, RUMOUR-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-206/20261217T161649Z-product_designer-HX-BL-206/p206-1363-rumour.svg",
+    "agent-work/evidence/HX-BL-206/20261217T161649Z-product_designer-HX-BL-206/p206-390-truth.svg",
+    "agent-work/evidence/HX-BL-206/20261217T161649Z-product_designer-HX-BL-206/p206-320-book.svg",
+    "agent-work/evidence/HX-BL-206/20261217T161649Z-product_designer-HX-BL-206/p206-390-gone.svg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T16:18:19.298Z"
+}
