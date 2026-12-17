@@ -10166,14 +10166,14 @@
         "HX-BL-090",
         "HX-BL-093"
       ],
-      "status": "спецификация",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T16:30:11.869469469Z",
+      "updated_at": "2026-12-17T09:59:50.629952Z",
       "requirements": [
         "Игровые действия автоматически попадают в историю чата. Отдельного журнала сцен, формы записи и ручного подтверждения записи нет. Фильтры меняют только отображение.",
         "Учитывать события приложения, включая подтверждённые перемещения, броски и проверки. Сохранять формулу, грани и итог. Не придумывать сюжетные последствия. Не дублировать уже выведенные события.",
@@ -10187,10 +10187,10 @@
         "Проверить перезагрузку, срок более 30 дней, восстановление из полного файла до момента снимка в чистом профиле и отсутствие истории в обычной карте.",
         "Проверить доступ к истории в чате на ПК и телефоне, RU/EN, не нарушив ввод сообщений и показ маршрута."
       ],
-      "next_role": "owner",
-      "next_step": "Личная приёмка владельцем #559 v80. Открыть карту, перейти в Чат → История, найти прошлую запись по мельнице или дате. На телефоне оставить черновик, повернуть экран и отправить сообщение выбранной аудитории.",
-      "ready_for_development": true,
-      "implementation_authorized": true,
+      "next_role": null,
+      "next_step": null,
+      "ready_for_development": false,
+      "implementation_authorized": false,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-094-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004414Z-business_analyst-HX-BL-094.json",
@@ -10206,8 +10206,8 @@
       "reserve_source_version": "R2",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-093-place-cards-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:44:41Z",
-      "latest_result_ref": "agent-work/results/20261215T170610Z-programmer-HX-BL-094.json",
-      "last_result_ref": "agent-work/results/20261215T170610Z-programmer-HX-BL-094.json",
+      "latest_result_ref": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
+      "last_result_ref": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-094-SCENE-D2.md",
       "draft_spec_version": "D2",
       "acceptance_ref": "agent-work/specs/HX-BL-094-SCENE-F1.0.md",
@@ -10220,12 +10220,11 @@
         "agent-work/evidence/HX-BL-094/concept-R2/default941363.jpg",
         "agent-work/evidence/HX-BL-094/concept-R2/default94390.jpg"
       ],
-      "execution_state": "owner_review",
-      "next_handoff_ref": "agent-work/handoffs/20261215T170610Z-programmer-HX-BL-094-owner.json",
+      "execution_state": "published",
+      "next_handoff_ref": null,
       "execution_gate": {
-        "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261215T170610Z-programmer-HX-BL-094-owner.json",
-        "condition": "Личная приёмка и отдельное явное решение владельца для выпуска именно head 0757be83."
+        "status": "published",
+        "ref": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json"
       },
       "model_2": {
         "gain": 0,
@@ -10267,7 +10266,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "owner_review",
+        "stage": "published",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-094-reanalysis.json",
@@ -10452,7 +10451,8 @@
           "agent-work/evidence/HX-BL-094/20261215T162450Z-product_designer-HX-BL-094/phone-portrait.png",
           "agent-work/results/20261215T162450Z-product_designer-HX-BL-094.json",
           "agent-work/evidence/HX-BL-094/20261215T170610Z-programmer-HX-BL-094/proof.json",
-          "agent-work/results/20261215T170610Z-programmer-HX-BL-094.json"
+          "agent-work/results/20261215T170610Z-programmer-HX-BL-094.json",
+          "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json"
         ],
         "prior_material_only": false,
         "last_stage": "private_stand"
@@ -10488,11 +10488,34 @@
         "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/review.md"
       ],
       "score_assessment": {
-        "model": "1.3-rc8",
-        "head_sha": "0757be83ecf8ff31642d390cef44fbc907712347",
-        "status": "pending_published_accounting",
-        "awarded_delta": 0,
-        "evidence": "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/review.md"
+        "schema_version": 1,
+        "task_id": "HX-BL-094",
+        "pr": 561,
+        "release_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+        "accepted_sha": "68acced2bc303012e3bdf6afa8e2685091ff782a",
+        "release_tree_sha": "714b5310383b21c0b59207e22ef28e4db8802c22",
+        "level": "L2",
+        "model_version": "1.3-rc8",
+        "score_update_status": "completed",
+        "assessment_status": "verified_release_no_new_numeric_grade",
+        "confirmed_increment": 0,
+        "level_totals": {
+          "L1": {
+            "before": 236.8245900781324,
+            "after": 236.8245900781324,
+            "delta": 0
+          },
+          "L2": {
+            "before": null,
+            "after": null,
+            "delta": null
+          }
+        },
+        "method": "Проверены совпадение дерева PR и main, Check 49999406822, Pages 50005509022, поиск, восстановление, разделение приватной истории и RU/EN.",
+        "limitations": "Частичные сценарии не задают оценку всего L2. B11.1, D01.3, D01.5 и пилотная оценка UX не дают дополнительных баллов 1.3-rc8. Нативное меню мобильного устройства проверено ограниченно.",
+        "assessment_ref": "agent-work/evidence/HX-BL-094/20261217-PR561-68acced/report.md",
+        "publication_evidence_ref": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
+        "verified_at": "2026-12-17T09:59:50.629952Z"
       },
       "check_id": 49579991893,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49535690417",
@@ -10516,7 +10539,16 @@
         "report_ref": "agent-work/evidence/HX-BL-094/20261215T161928Z-reviewer-HX-BL-094/review.md",
         "check_id": 49579991893
       },
-      "private_stand_ref": "agent-work/evidence/HX-BL-094/20261215T170610Z-programmer-HX-BL-094/proof.json"
+      "private_stand_ref": "agent-work/evidence/HX-BL-094/20261215T170610Z-programmer-HX-BL-094/proof.json",
+      "published": true,
+      "publication_verified": true,
+      "release_pr": 561,
+      "release_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "merge_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "release_tree_sha": "714b5310383b21c0b59207e22ef28e4db8802c22",
+      "release_result_ref": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
+      "score_update_status": "completed",
+      "score_update_ref": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json"
     },
     {
       "task_id": "HX-BL-095",
