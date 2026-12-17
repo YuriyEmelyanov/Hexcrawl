@@ -17,7 +17,7 @@ try{
  await val('Ива');console.log('started',await w.innerText());
  await val('Замедлены');await val('2 гекса/день')
  if((await w.innerText()).includes('База'))throw Error('Unexplained speed in widget')
- for(const [width,height] of [[320,568],[844,390],[375,667],[390,844],[1363,936]]){
+ for(const [width,height] of [[320,568],[480,320],[568,320],[599,320],[640,320],[780,431],[844,390],[375,667],[390,844],[1363,936]]){
   await p.setViewportSize({width,height})
   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
   const bounds=await w.boundingBox()
