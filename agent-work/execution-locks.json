@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4570,
+  "revision": 4571,
   "state": "active",
   "owners": [
     {
@@ -19,32 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "run_id": "20261217T094406Z-programmer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261217T094406Z-programmer-HX-BL-088.json",
-      "task_id": "HX-BL-088",
-      "role": "programmer",
-      "stage": "implementation",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "pr": 555,
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "head_sha": "4bb5b58275f0c136bc552e434fea66a9279ce2b2",
-      "launch_started_at": "2026-12-17T09:39:31Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": null,
-      "acquired_at": "2026-12-17T09:44:06.734281Z",
-      "heartbeat_at": "2026-12-17T09:44:06.734281Z",
-      "generation": 4570,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "scope": "PR555 Check 49587243049 failed at vtt-roster.mjs:33. Integrate main and verify. No release.",
-      "reconciled_results": [
-        "2026-11-22T2204-programmer-HX062",
-        "2026-11-30-manual-programmer-HX078-F11"
-      ]
     }
   ],
   "history": [
@@ -17196,6 +17170,45 @@
       ],
       "outcome": "PR 559 v80 deployed privately and awaits owner",
       "release_authorized": false
+    },
+    {
+      "schema_version": 1,
+      "run_id": "20261217T094406Z-programmer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261217T094406Z-programmer-HX-BL-088.json",
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "implementation",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "pr": 555,
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "8f0f5d4b4d76d58ce2021c45e0c09730248e65df",
+      "launch_started_at": "2026-12-17T09:39:31Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": null,
+      "acquired_at": "2026-12-17T09:44:06.734281Z",
+      "heartbeat_at": "2026-12-17T09:44:06.734281Z",
+      "generation": 4570,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": true,
+      "scope": "PR555 Check 49587243049 failed at vtt-roster.mjs:33. Integrate main and verify. No release.",
+      "reconciled_results": [
+        "2026-11-22T2204-programmer-HX062",
+        "2026-11-30-manual-programmer-HX078-F11"
+      ],
+      "tree_sha": "b33686df22da77504dab8cba11dbf3f2a325ddb0",
+      "check_id": 50024163093,
+      "check_run_id": 50024163093,
+      "check_status": "in_progress",
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50024163093",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50024163093",
+      "next_role": "reviewer",
+      "next_step": "Проверить итог Check 50024163093 на PR #555, head 8f0f5d4, base 9c415b9. При ошибке передать лог программисту. При успехе независимо проверить героя, исправление нуля, фокус, права деревни и историю после смены доступа. Затем отдельная продуктовая приёмка на том же пакете.",
+      "release_authorized": false,
+      "completed_at": "2026-12-17T09:57:39.837618Z",
+      "result_ref": "agent-work/results/20261217T094406Z-programmer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261217T094406Z-programmer-HX-BL-088-reviewer.json",
+      "released_at": "2026-12-17T09:58:01.963587Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -17217,36 +17230,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T09:44:06.734281Z",
-  "programmer_slot": {
-    "schema_version": 1,
-    "run_id": "20261217T094406Z-programmer-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261217T094406Z-programmer-HX-BL-088.json",
-    "task_id": "HX-BL-088",
-    "role": "programmer",
-    "stage": "implementation",
-    "branch": "feature/hx-bl-088-crows-hero",
-    "pr": 555,
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "4bb5b58275f0c136bc552e434fea66a9279ce2b2",
-    "launch_started_at": "2026-12-17T09:39:31Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": null,
-    "acquired_at": "2026-12-17T09:44:06.734281Z",
-    "heartbeat_at": "2026-12-17T09:44:06.734281Z",
-    "generation": 4570,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "scope": "PR555 Check 49587243049 failed at vtt-roster.mjs:33. Integrate main and verify. No release.",
-    "reconciled_results": [
-      "2026-11-22T2204-programmer-HX062",
-      "2026-11-30-manual-programmer-HX078-F11"
-    ]
-  },
+  "updated_at": "2026-12-17T09:58:01.963587Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T094406Z-programmer-HX-BL-088"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4570,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
