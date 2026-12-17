@@ -85,6 +85,7 @@ async function verifyToolbar(page, language) {
   assert.equal(await dice.getAttribute('aria-expanded'),'true');
   assert.equal(await list.getByRole('tab',{selected:true}).getAttribute('data-vtt-tab'),'chat');
   const input = page.locator('.vtt-chat [name=message]');
+  const previousDraft = await input.inputValue();
   await input.fill('draft');
   await input.press('Escape');
   assert.equal(await input.inputValue(),'draft');
@@ -106,7 +107,7 @@ async function verifyToolbar(page, language) {
   assert.equal(state.focus,'dashed');
   await dice.press('Escape');
   assert.equal(await dice.getAttribute('aria-expanded'),'false');
-  await input.fill('');
+  await input.fill(previousDraft);
   await list.getByRole('tab',{name:names[1],exact:true}).press('ArrowRight');
   const characters = list.getByRole('tab',{name:names[2],exact:true});
   assert.equal(await characters.getAttribute('aria-selected'),'true');
@@ -320,19 +321,29 @@ try {
   await tab(master,'chat');
   const draft = master.locator('.vtt-chat [name=message]');
   await master.locator('.vtt-chat [data-message] button:enabled').waitFor();
-  await draft.fill('Draft across languages');
+  await draft.fill('Secret check 1d17');
   await master.locator('[data-vtt-dice-toggle]').click();
   await master.locator('[data-vtt-dice-host] select[name=visibility]').waitFor();
+  const audience = master.locator('[data-vtt-dice-host] select[name=visibility]');
+  const checkPrivate = async () => {
+    assert.equal(await audience.inputValue(),'gm');
+    assert.equal(await master.locator('.vtt-chat select[name=visibility]').inputValue(),'gm');
+    assert.equal(await master.locator('.vtt-dice-tray__actions output').textContent(),'1d6');
+  };
+  await audience.selectOption('gm');
+  await master.locator('[data-die="6"]').click();
   const otherLanguage = masterLanguage === 'ru' ? 'en' : 'ru';
   await master.locator('.language-toggle').click();
   await master.locator('html[lang="'+otherLanguage+'"]').waitFor({state:'attached'});
   await master.locator('[data-vtt-dice-toggle][aria-expanded=true]').waitFor();
-  await master.waitForFunction(() => document.querySelector('.vtt-chat [name=message]')?.value === 'Draft across languages');
+  await master.waitForFunction(() => document.querySelector('.vtt-chat [name=message]')?.value === 'Secret check 1d17');
   assert.equal(await master.locator('[role=tab][aria-selected=true]').getAttribute('data-vtt-tab'),'chat');
+  await checkPrivate();
   await screenshot(master,'master-language-with-open-dice');
   await master.locator('[data-vtt-dice-toggle]').press('Escape');
   await verifyToolbar(master,otherLanguage);
   await master.locator('.language-toggle').click();
+  await checkPrivate();
   await tab(master,'settings');
   await verifyDateWithRightPanel(master);
   await verifyEffectsResize(master);
@@ -346,6 +357,25 @@ try {
   await guest.locator('#weather:not([hidden])').waitFor();
   assert.match(await guest.locator('#weather').getAttribute('aria-label'),/^[A-Z]/);
   await verifyToolbar(other,'ru');
+  for (const page of [guest,other,master]) {
+    await tab(page,'chat');
+    await page.locator('.vtt-chat [data-message] button:enabled').waitFor();
+  }
+  const rows = page => page.locator('.vtt-chat ol > li');
+  await master.locator('.vtt-chat [data-message] button').click();
+  await rows(master).filter({hasText:'Secret check'}).first().waitFor();
+  await master.locator('[data-vtt-dice-toggle]').click();
+  const roll = master.locator('[data-vtt-dice-submit]');
+  await roll.press('Enter');
+  await master.waitForFunction(() => document.activeElement?.matches('[data-vtt-dice-submit]:enabled'));
+  await master.keyboard.press('Escape');
+  assert.equal(await master.locator('[data-vtt-dice-toggle]:focus').getAttribute('aria-expanded'),'false');
+  await draft.fill('Public marker');
+  await master.locator('.vtt-chat [data-message] button').click();
+  for (const page of [guest,other]) {
+    await rows(page).filter({hasText:'Public marker'}).first().waitFor();
+    assert.equal(await rows(page).filter({hasText:'Secret check'}).count(),0);
+  }
   for (const page of [guest,other]) {
     await tab(page,'characters');
     await page.locator('#hero-player-name').waitFor();

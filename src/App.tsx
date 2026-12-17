@@ -55,7 +55,7 @@ import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMap
 import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
 import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
 import {preferCachedRouteRecovery} from './vttRouteRecovery';
-import {chatClientIdentity, mountVttChat} from './vttChat';
+import {chatClientIdentity, mountVttChat, type ChatDiceView} from './vttChat';
 import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS, VTT_TOOLBAR_LABELS, type VttTab} from './vttTabs';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
@@ -12881,7 +12881,7 @@ export function App() {
   }, [vttKey, activePlayerPath]);
   useEffect(() => vttKey ? retainVttChat(vttKey) : undefined, [vttKey]);
   const vttChatHost = useRef<HTMLDivElement>(null);
-  const vttDiceView = useRef<{key:string; open:boolean}>();
+  const vttDiceView = useRef<{key:string; view:ChatDiceView}>();
   const vttChatOrigin = vttPreview?.url;
   useEffect(() => {
     const host = vttChatHost.current;
@@ -12889,13 +12889,11 @@ export function App() {
       vttDiceView.current = undefined;
       return;
     }
-    const toggle = host.closest('[data-vtt-panel-root]')?.querySelector('[data-vtt-dice-toggle]');
     const previous = vttDiceView.current;
     const unmount = mountVttChat(host, vttChatOrigin, {authorization:'Bearer ' + vttKey},
-      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey && previous.open);
+      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey ? previous.view : undefined);
     return () => {
-      vttDiceView.current = {key:vttKey,open:toggle?.getAttribute('aria-expanded') === 'true'};
-      unmount();
+      vttDiceView.current = {key:vttKey,view:unmount()};
     };
   }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;

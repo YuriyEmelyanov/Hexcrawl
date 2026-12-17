@@ -1,7 +1,7 @@
 import {privateHistory, type PrivateRollEntry} from './vttPrivateHistory.ts';
 import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
-import {createVttDiceTray} from './vttDiceTray.ts';
+import {createVttDiceTray, type DiceSelection} from './vttDiceTray.ts';
 import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttChatEvent.ts';
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
@@ -137,9 +137,10 @@ export async function chatClientIdentity(scope: string, previousRoomScope?: stri
   return {key, client};
 }
 
+export type ChatDiceView = {open: boolean; audience: string; selection?: DiceSelection};
 export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
   identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest,
-  transportReady?: () => boolean, initialDiceOpen = false) {
+  transportReady?: () => boolean, initialDice?: ChatDiceView) {
   const ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
@@ -202,9 +203,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const diceVisibility = document.createElement('select');
   diceVisibility.name = 'visibility';
   setupVisibility(diceVisibility);
+  if (initialDice) visibility.value = diceVisibility.value = initialDice.audience;
   const diceResult = document.createElement('output');
   diceResult.dataset.vttDiceResult = '';
-  const diceTray = diceHost && createVttDiceTray({language, onRoll: value => submitDice(value, undefined, true)});
+  const diceTray = diceHost && createVttDiceTray({language, selection: initialDice?.selection, onRoll: value => submitDice(value, undefined, true)});
   if (diceTray) {
     diceTray.querySelector('[data-vtt-dice-controls]')?.append(diceVisibility);
     diceHost?.append(diceTray, diceResult);
@@ -215,7 +217,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     diceToggle.setAttribute('aria-expanded', String(open));
   };
   const toggleDice = () => setDiceOpen(Boolean(diceHost?.hidden));
-  setDiceOpen(initialDiceOpen);
+  setDiceOpen(initialDice?.open ?? false);
   diceToggle?.addEventListener('click', toggleDice);
   const closeDiceOnEscape = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || !diceHost || diceHost.hidden) return;
@@ -1000,9 +1002,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     clearTimeout(expiryTimer);
     outbox.clear();
     diceToggle?.removeEventListener('click', toggleDice);
+    const view = {open: diceToggle?.getAttribute('aria-expanded') === 'true',
+      audience: visibility.value, selection: diceTray?.snapshot()};
     setDiceOpen(false);
     diceTray?.remove();
     diceResult.remove();
     panel.remove();
+    return view;
   };
 }
