@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-159",
+  "run_id": "20261217T175254Z-reviewer-HX-BL-159",
+  "claim_ref": "agent-work/claims/20261217T175254Z-reviewer-HX-BL-159.json",
+  "branch": "feature/hx-bl-159-consistent-controls",
+  "head_sha": "7a18d34963c0d79f8f8b53284e8490c75b90d958",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "bf1d560c07c0607c81773736dc8da9ad59f0b205",
+  "pr": 557,
+  "at": "2026-12-17T17:55:47.412Z",
+  "next_role": "programmer",
+  "next_step": "Вернуть фокус на исходную кнопку после Escape внутри календаря, проверить соседние окна, добавить тест с фокусом внутри, повторить Check и обе независимые приёмки на новой сборке #557.",
+  "condition_to_continue": "Проверить исправление на том же PR, получить новый Check и обе независимые приёмки на одной версии.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/check.json",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/calendarOpen.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/calendarEscape.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/hc17-dual.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/main-final.log",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/candidate-final.log",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/candidateen390.jpg.svg",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/setup.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/repro.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/focus.json",
+    "agent-work/evidence/HX-BL-159/20261217T175254Z-reviewer-HX-BL-159/verdict.md"
+  ],
+  "release_authorized": false,
+  "launch_started_at": "2026-12-17T17:28:54.887828Z",
+  "automation_run_id": "42944af8-9520-8320-9297-79cd4c337323",
+  "started_at": "2026-12-17T17:52:54.122Z",
+  "start_remaining_ms": 5760765.828,
+  "role": "reviewer",
+  "stage": "technical_review",
+  "status": "returned",
+  "summary": "CTRL-AC03 RETURN. На merge 76f970b мастер EN 1363×936, Settings → Date → Enter → Tab на Day − → Escape. Окно закрывается, фокус на BODY вместо Date. Независимый повтор подтвердил. Локально 636/636 и CI 50116189150 успешны. В сравнении гостя RU и EN на 640×320 устранено перекрытие d100, карта выросла со 112 до 160 px по высоте. Остаток AC не принят.",
+  "source_handoff_ref": "agent-work/handoffs/20261217T173430Z-programmer-HX-BL-159-reviewer.json",
+  "next_handoff_ref": "agent-work/handoffs/20261217T175254Z-reviewer-HX-BL-159-programmer.json",
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
+    ],
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "7a18d34963c0d79f8f8b53284e8490c75b90d958",
+    "method": "Независимый проход браузера, см. evidence_refs. Приёмка остановлена после блокирующего замечания. Общие критерии без отдельного начисления."
+  },
+  "verdict": "RETURN",
+  "independent": true
+}
