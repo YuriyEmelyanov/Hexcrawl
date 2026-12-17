@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4813,
+  "revision": 4814,
   "state": "active",
   "owners": [
     {
@@ -19,30 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "head_sha": "f2920415b9d25e77f38d02386257755f1c90fb1f",
-      "tree_sha": "51c32637aeea46dd6063e9dfb45874319718377c",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "merge_sha": "3b761be878aaf86dc5ae8d1aaf42e378247156fd",
-      "check_id": 50166039854,
-      "check_status": "success",
-      "task_id": "HX-BL-159",
-      "branch": "feature/hx-bl-159-consistent-controls",
-      "pr": 557,
-      "run_id": "20261217T220652Z-programmer-HX-BL-159",
-      "stage": "implementation",
-      "role": "programmer",
-      "claim_ref": "agent-work/claims/20261217T220652Z-programmer-HX-BL-159.json",
-      "launch_started_at": "2026-12-17T21:21:10.684Z",
-      "start_remaining_ms": 4458087,
-      "acquired_at": "2026-12-17T22:06:52.597Z",
-      "heartbeat_at": "2026-12-17T22:20:58.061Z",
-      "generation": 4812,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "input_ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json"
     }
   ],
   "history": [
@@ -21245,6 +21221,36 @@
       "next_role": "programmer",
       "next_step": "Согласовать начальную высоту панели с разделителем. Первое нажатие вверх увеличивает высоту на 16, вниз возвращает её. Проверить обе локали и повторить приёмки.",
       "outcome": "rework"
+    },
+    {
+      "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+      "tree_sha": "d82472418e08249fa545c82a087aa558f5ac7d2f",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
+      "check_id": 50169443656,
+      "check_status": "success",
+      "task_id": "HX-BL-159",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "pr": 557,
+      "run_id": "20261217T220652Z-programmer-HX-BL-159",
+      "stage": "implementation",
+      "role": "programmer",
+      "claim_ref": "agent-work/claims/20261217T220652Z-programmer-HX-BL-159.json",
+      "launch_started_at": "2026-12-17T21:21:10.684Z",
+      "start_remaining_ms": 4458087,
+      "acquired_at": "2026-12-17T22:06:52.597Z",
+      "heartbeat_at": "2026-12-17T22:06:52.597Z",
+      "generation": 4812,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": true,
+      "input_ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json",
+      "completed_at": "2026-12-17T22:22:21.222Z",
+      "released_at": "2026-12-17T22:22:31.954Z",
+      "result_ref": "agent-work/results/20261217T220652Z-programmer-HX-BL-159.json",
+      "next_role": "reviewer",
+      "next_step": "На 32b1557 повторить CTRL-AC01–05, включая первое нажатие стрелки и повторные сценарии ввода, прав и изменения высоты.",
+      "outcome": "implementation_complete"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -21266,34 +21272,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T22:20:58.061Z",
-  "programmer_slot": {
-    "head_sha": "f2920415b9d25e77f38d02386257755f1c90fb1f",
-    "tree_sha": "51c32637aeea46dd6063e9dfb45874319718377c",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "merge_sha": "3b761be878aaf86dc5ae8d1aaf42e378247156fd",
-    "check_id": 50166039854,
-    "check_status": "success",
-    "task_id": "HX-BL-159",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "pr": 557,
-    "run_id": "20261217T220652Z-programmer-HX-BL-159",
-    "stage": "implementation",
-    "role": "programmer",
-    "claim_ref": "agent-work/claims/20261217T220652Z-programmer-HX-BL-159.json",
-    "launch_started_at": "2026-12-17T21:21:10.684Z",
-    "start_remaining_ms": 4458087,
-    "acquired_at": "2026-12-17T22:06:52.597Z",
-    "heartbeat_at": "2026-12-17T22:20:58.061Z",
-    "generation": 4812,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T220322Z-reviewer-HX-BL-159-programmer.json"
-  },
+  "updated_at": "2026-12-17T22:22:31.954Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T220652Z-programmer-HX-BL-159"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4694,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
