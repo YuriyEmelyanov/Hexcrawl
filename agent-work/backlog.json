@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T13:32:05.324Z",
+  "updated_at": "2026-12-17T13:39:16.536Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-17T13:32:05.324Z",
+      "updated_at": "2026-12-17T13:39:16.536Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "product_designer",
-      "next_step": "Провести независимую продуктовую приёмку F2.0 на том же head, включая слепое задание, сопоставление маршрутов, контроль элементов и нативную клавиатуру.",
+      "next_role": "programmer",
+      "next_step": "В существующем #555 исправить сброс выбранного героя и раскрытого раздела после успешного редактирования листа Crows. Дать продолжить правки в том же контексте с подтверждённой сервером версией. После нового Check повторить обе независимые приёмки на новой сборке.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261217T133234Z-product_designer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261217T133234Z-product_designer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9052,13 +9052,13 @@
         "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
         "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg"
       ],
-      "execution_state": "product_review",
+      "execution_state": "implementation",
       "execution_gate": {
-        "status": "ready_for_product_review",
-        "ref": "agent-work/handoffs/20261217T132703Z-reviewer-HX-BL-088-product_designer.json",
-        "condition": "Тот же head, действующая техническая приёмка и все обязательные наблюдения продуктовой приёмки v3."
+        "status": "ready_for_development",
+        "ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
+        "condition": "Действующая реализация согласована. Исправление проверяемо на том же сценарии c подтверждённым сохранением, сменой героя и отзывом доступа. Перед новым этапом требуется строго больше 30 минут. Стенд только после последующего точного Check и двух независимых приёмок."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T132703Z-reviewer-HX-BL-088-product_designer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9143,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "product_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9376,10 +9376,37 @@
           "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ci-job-154328352233-excerpt.log",
           "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ci-job-154328353093-excerpt.log",
           "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/en-1363-rerun.log",
-          "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json"
+          "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/product-review-v3.json",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/save-context-comparison.md",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/32-mobile-portrait-open-sheet.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/33-mobile-landscape-open-sheet.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/28-renamed-map.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/03-player-characters.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/04-generate-first.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/07-paper-sheet.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/09-wound-before-save.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/10-after-save.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/11-wounded-slot-item-action.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/12-rope-slot-two.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/08-paper-created.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/19-reconnect-gart.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/20-reconnect-mara.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/21-reconnected-horse-gart.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/22-reconnected-mara-expedition.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/24-host-home-village.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/25-gart-village-before.png",
+          "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/26-mara-village-before.png",
+          "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/findings.md",
+          "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/en-1363-preview.log",
+          "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/preview-build.log",
+          "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/en-390-preview.log",
+          "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ru-1363-preview.log",
+          "agent-work/results/20261217T133234Z-product_designer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "technical_review"
+        "last_stage": "product_review"
       },
       "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
       "ui_preview_status": "proposal_presented",
@@ -9408,8 +9435,33 @@
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-fix-place.log"
       ],
       "score_assessment": {
-        "status": "pending_independent_recheck",
-        "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
+        "status": "technical_accepted_product_changes_requested",
+        "model_version": "1.3-rc8",
+        "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
+        "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
+        "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+        "technical_review_ref": "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json",
+        "product_review_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/product-review-v3.json",
+        "criteria": [
+          {
+            "id": "B09.1",
+            "baseline": 1.8,
+            "max": 3
+          },
+          {
+            "id": "B09.3",
+            "baseline": 0,
+            "max": 3
+          },
+          {
+            "id": "S04-C03",
+            "awarded_delta": 0
+          },
+          {
+            "id": "S04-C04",
+            "awarded_delta": 0
+          }
+        ],
         "awarded_delta": 0
       },
       "check_id": 50060102511,
