@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T16:38:33.016Z",
+  "updated_at": "2026-12-17T16:38:59.315Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -23089,31 +23089,39 @@
           "agent-work/evidence/HX-BL-244/20261217T163757Z-product_designer-HX-BL-244/p244-390-shaft.svg",
           "agent-work/evidence/HX-BL-244/20261217T163757Z-product_designer-HX-BL-244/p244.log",
           "agent-work/evidence/HX-BL-244/20261217T163757Z-product_designer-HX-BL-244/hc15-mock244.mjs",
-          "agent-work/results/20261217T163757Z-product_designer-HX-BL-244.json"
+          "agent-work/results/20261217T163757Z-product_designer-HX-BL-244.json",
+          "agent-work/interviews/HX-BL-244/STOCK/round-001.json",
+          "agent-work/results/20261217T163849Z-interviewer-HX-BL-244.json"
         ],
         "prior_material_only": false,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-17T16:38:33.016Z",
+      "updated_at": "2026-12-17T16:38:59.315Z",
       "next_role": "interviewer",
-      "next_step": "Уточнить перерасчёт прошлых движений и начало поставок.",
-      "next_handoff_ref": "agent-work/handoffs/20261217T163757Z-product_designer-HX-BL-244-interviewer.json",
+      "next_step": "После ответа владельца по STOCK-Q01, STOCK-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+      "next_handoff_ref": "agent-work/handoffs/20261217T163849Z-interviewer-HX-BL-244-interviewer.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261217T163757Z-product_designer-HX-BL-244-interviewer.json",
-        "condition": "Уточнить перерасчёт прошлых движений и начало поставок."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261217T163849Z-interviewer-HX-BL-244-interviewer.json",
+        "condition": "После ответа владельца по STOCK-Q01, STOCK-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку."
       },
       "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
       "execution_state": "alignment",
-      "latest_result_ref": "agent-work/results/20261217T163757Z-product_designer-HX-BL-244.json",
-      "last_result_ref": "agent-work/results/20261217T163757Z-product_designer-HX-BL-244.json",
+      "latest_result_ref": "agent-work/results/20261217T163849Z-interviewer-HX-BL-244.json",
+      "last_result_ref": "agent-work/results/20261217T163849Z-interviewer-HX-BL-244.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-244-places-analysis-20261217T163620.md",
       "draft_spec_version": "R2",
       "ui_preview_pending": false,
-      "ui_preview_refs": []
+      "ui_preview_refs": [],
+      "current_interview_ref": "agent-work/interviews/HX-BL-244/STOCK/round-001.json",
+      "interview_ref": "agent-work/interviews/HX-BL-244/STOCK/round-001.json",
+      "open_question_ids": [
+        "STOCK-Q01",
+        "STOCK-Q02"
+      ]
     }
   ],
   "retired_pr_packages": {
