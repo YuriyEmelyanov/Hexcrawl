@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-159",
+  "role": "programmer",
+  "stage": "technical_review",
+  "run_id": "20261217T192221Z-programmer-HX-BL-159",
+  "branch": "feature/hx-bl-159-consistent-controls",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "head_sha": "b9afdf10c87edf18c6cf93402200a793a1c099b8",
+  "pr": 557,
+  "launch_started_at": "2026-12-17T19:20:54.590298Z",
+  "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
+  "start_remaining_ms": 7112983.298095703,
+  "acquired_at": "2026-12-17T19:22:21.607Z",
+  "heartbeat_at": "2026-12-17T19:22:21.607Z",
+  "generation": 4781,
+  "status": "implementation_complete",
+  "execution_running": false,
+  "programmer_slot": true,
+  "claim_ref": "agent-work/claims/20261217T192221Z-programmer-HX-BL-159.json",
+  "input_ref": "agent-work/handoffs/20261217T191647Z-reviewer-HX-BL-159-programmer.json",
+  "tree_sha": "25f7f0275a8be594d031b673abafc393b025fd49",
+  "check_id": 50137778422,
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50137778422",
+  "merge_sha": "446caa44458d8523a3a2b9a85e988a92671c131e",
+  "result_ref": "agent-work/results/20261217T192221Z-programmer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T192221Z-programmer-HX-BL-159-reviewer.json",
+  "summary": "CTRL-AC03/05. Устранена пауза первых трёх нажатий. Размеры берутся из действующих CSS-границ: 288–368 на 320×640, сразу 352 после ↓, Home 288 и ↑ 304, перетаскивание 328. В RU/EN при открытии точки из чата появляется личная заметка с фокусом, черновик сохраняется. Локализованы переправы. Важнее сохранить видимыми виджеты и карту, чем обещать недостижимый размер. Добавлены проверки через реальные действия. Панель, история, 636/636, сборка и Check 50137778422 прошли. Системная клавиатура открыта как ограничение.",
+  "next_step": "На b9afdf1 / 9c415b9 / 25f7f02 независимо проверить CTRL-AC01–05, включая прежние возвраты, размеры, права и системную клавиатуру. После полной технической приёмки нужна независимая продуктовая на том же дереве.",
+  "next_role": "reviewer",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/newru-0End.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/newru-3ArrowDown.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/verifiedru-0End.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/verifiedru-1ArrowDown.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/verifieden-drag.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/measurements.log",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/probe.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/next-private.log",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/next-panel.log",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/verdict.md"
+  ],
+  "condition_to_continue": "На b9afdf1 / 9c415b9 / 25f7f02 независимо проверить CTRL-AC01–05, включая прежние возвраты, размеры, права и системную клавиатуру. После полной технической приёмки нужна независимая продуктовая на том же дереве.",
+  "completed_at": "2026-12-17T19:38:13.045Z",
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+  "check_status": "success",
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
+    ],
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "b9afdf10c87edf18c6cf93402200a793a1c099b8",
+    "method": "CTRL-AC03/05. Устранена пауза первых трёх нажатий. Размеры берутся из действующих CSS-границ: 288–368 на 320×640, сразу 352 после ↓, Home 288 и ↑ 304, перетаскивание 328. В RU/EN при открытии точки из чата появляется личная заметка с фокусом, черновик сохраняется. Локализованы переправы. Важнее сохранить видимыми виджеты и карту, чем обещать недостижимый размер. Добавлены проверки через реальные действия. Панель, история, 636/636, сборка и Check 50137778422 прошли. Системная клавиатура открыта как ограничение.",
+    "limitations": "Приёмка не завершена. Отдельного начисления нет."
+  },
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "inputs": [
+    "agent-work/results/20261217T192221Z-programmer-HX-BL-159.json",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/newru-0End.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/newru-3ArrowDown.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/verifiedru-0End.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/verifiedru-1ArrowDown.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/verifieden-drag.png",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/measurements.log",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/probe.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/next-private.log",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/next-panel.log",
+    "agent-work/evidence/HX-BL-159/20261217T192221Z-programmer-HX-BL-159/verdict.md"
+  ],
+  "source_result_ref": "agent-work/results/20261217T192221Z-programmer-HX-BL-159.json",
+  "expected_observation": "На b9afdf1 / 9c415b9 / 25f7f02 независимо проверить CTRL-AC01–05, включая прежние возвраты, размеры, права и системную клавиатуру. После полной технической приёмки нужна независимая продуктовая на том же дереве."
+}
