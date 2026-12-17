@@ -191,6 +191,22 @@ async function verifyDateWithRightPanel(page) {
   await screenshot(page,'master-right-date');
   await page.keyboard.press('Escape');
   await form.waitFor({state:'hidden'});
+  assert.ok(await trigger.evaluate(el => document.activeElement === el));
+  await trigger.press('Enter');
+  await page.keyboard.press('Tab');
+  assert.ok(await form.evaluate(el => el.contains(document.activeElement)));
+  await page.keyboard.press('Escape');
+  await form.waitFor({state:'hidden'});
+  assert.ok(await trigger.evaluate(el => document.activeElement === el));
+
+  const weather = page.locator('.vtt-weather-control summary');
+  await weather.press('Enter');
+  await page.keyboard.press('Tab');
+  const select = page.locator('[data-vtt-weather-value]');
+  assert.ok(await select.evaluate(el => document.activeElement === el));
+  await page.keyboard.press('Escape');
+  await select.waitFor({state:'hidden'});
+  assert.ok(await weather.evaluate(el => document.activeElement === el));
 }
 
 async function verifyEffectsResize(page) {
@@ -229,6 +245,7 @@ async function verifyEffectsResize(page) {
     await screenshot(page,`master-${side}-effects`);
     await handle.press('Escape');
     await popover.waitFor({state:'hidden'});
+    assert.equal(await page.locator('.vtt-effect-trigger:focus').count(),1);
   }
 }
 

@@ -868,9 +868,11 @@ export function setupRoomView({
     for (const input of weatherParts) input.disabled = widgetSettingsDisabled;
     weatherRoll.disabled = weatherValue.disabled = widgetSettingsDisabled || !view?.weather?.enabled;
     const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
-    const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';
-    progress.textContent = commandError || (pendingActions ? 'Отправка…'
-      : waitingForTravel ? 'Дождитесь завершения перемещения' : turnStatus);
+    const turnStatus = view?.proposal == null
+      ? (language === 'ru' ? 'Ход не предложен' : 'No move proposed')
+      : (language === 'ru' ? 'Ход предложен' : 'Move proposed');
+    progress.textContent = commandError || (pendingActions ? (language === 'ru' ? 'Отправка…' : 'Sending…')
+      : waitingForTravel ? (language === 'ru' ? 'Дождитесь завершения перемещения' : 'Wait for movement to finish') : turnStatus);
   }
 
   async function action(kind, details = {}) {
