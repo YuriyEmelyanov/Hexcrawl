@@ -4,7 +4,7 @@
   "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
   "budget_minutes": 120,
   "dispatch_sha": "e043185ef25fb2b477e400f2a973604cabc98275",
-  "status": "running",
+  "status": "completed",
   "completed_stages": [
     {
       "task_id": "HX-BL-088",
@@ -817,7 +817,126 @@
       ]
     }
   ],
-  "updated_at": "2026-12-17T16:45:14.093Z",
+  "updated_at": "2026-12-17T16:45:53.525Z",
   "decisions_ref": "agent-work/results/20261217T150246Z-dispatch-decisions.md",
-  "remaining_ms": 1029127.642
+  "remaining_ms": 1029127.642,
+  "completed_at": "2026-12-17T16:45:53.525Z",
+  "summary": "Две ветки обновлены, обе с зелёным Check. #555 техническая проверка пройдена в проверенном объёме, продуктовая 59/100, концепция R3. #557 исправлены приватность, фокус и альбомные пересечения, технический возврат по CTRL-AC03/05. Анализ, макеты и подготовка сверки по 197, 204–206, 215, 229, 242–244. Резерв 092 и 095. Публикаций нет.",
+  "checks": {
+    "pr555": {
+      "head": "a8b5d5a911bf824526ee70cbda634d370519981b",
+      "check": 50084694640,
+      "technical": "passed",
+      "product": "59/100, return for redesign"
+    },
+    "pr557": {
+      "head": "01a653167b8a8e7cbef4622014c95a349fb12d1e",
+      "base": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "tree": "51d4227aa906508a3288282fbeff16978244fea3",
+      "check": [
+        50101285697,
+        "completed",
+        "success"
+      ],
+      "local": "party-journey, workspace-panel, additional geometry passed"
+    }
+  },
+  "owner_questions": [
+    [
+      "HX-BL-088",
+      [
+        "CROW-HERO-Q07"
+      ],
+      "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json"
+    ],
+    [
+      "HX-BL-197",
+      [
+        "APPROACH-Q01",
+        "APPROACH-Q02",
+        "APPROACH-Q03",
+        "APPROACH-Q04"
+      ],
+      "agent-work/interviews/HX-BL-197/APPROACH/round-001.json"
+    ],
+    [
+      "HX-BL-204",
+      [
+        "INHABITANT-Q01",
+        "INHABITANT-Q02"
+      ],
+      "agent-work/interviews/HX-BL-204/INHABITANT/round-001.json"
+    ],
+    [
+      "HX-BL-205",
+      [
+        "WARNING-Q01",
+        "WARNING-Q02"
+      ],
+      "agent-work/interviews/HX-BL-205/WARNING/round-001.json"
+    ],
+    [
+      "HX-BL-206",
+      [
+        "RUMOUR-Q01",
+        "RUMOUR-Q02"
+      ],
+      "agent-work/interviews/HX-BL-206/RUMOUR/round-001.json"
+    ],
+    [
+      "HX-BL-215",
+      [
+        "REVISIT-Q01",
+        "REVISIT-Q02"
+      ],
+      "agent-work/interviews/HX-BL-215/REVISIT/round-001.json"
+    ],
+    [
+      "HX-BL-229",
+      [
+        "READING-Q01"
+      ],
+      "agent-work/interviews/HX-BL-229/READING/round-001.json"
+    ],
+    [
+      "HX-BL-242",
+      [
+        "PLACE-Q01",
+        "PLACE-Q02"
+      ],
+      "agent-work/interviews/HX-BL-242/PLACE/round-001.json"
+    ],
+    [
+      "HX-BL-243",
+      [
+        "SCENETEST-Q01"
+      ],
+      "agent-work/interviews/HX-BL-243/SCENETEST/round-001.json"
+    ],
+    [
+      "HX-BL-244",
+      [
+        "STOCK-Q01",
+        "STOCK-Q02"
+      ],
+      "agent-work/interviews/HX-BL-244/STOCK/round-001.json"
+    ]
+  ],
+  "blockers": [
+    "#557 320×568, календарь и погода перекрывают Кубики и Настройки, независимо подтверждено. Продуктовая приёмка не начата.",
+    "#555 потеря независимой заметки при конфликте, требуется CROW-HERO-Q07 и новая передача.",
+    "160/162 — нет новой среды для проверки нативной клавиатуры.",
+    "243 — живой замер с ведущими не проводился."
+  ],
+  "stand": {
+    "checked_at": "2026-12-17T16:45:40.285Z",
+    "active": [
+      "2026-12-04-203102-islands"
+    ],
+    "stand_owner_acceptance_pending": false,
+    "live_sha": "da1a5031fa51942277229cd66a25e19cd2b643f2",
+    "automation_enabled": true
+  },
+  "stop_reason": "После завершения технической проверки менее 20 минут. Свои задачи освобождены, нет PR на стенде в ожидании владельца.",
+  "next_step": "HX-BL-159 — программист при доступном бюджете исправляет портретную раскладку, повторяет Check и передаёт точный пакет на техническую и продуктовую приёмки."
 }
