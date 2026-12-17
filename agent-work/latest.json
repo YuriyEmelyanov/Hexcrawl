@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T17:56:15.009Z",
+  "updated_at": "2026-12-17T17:59:39.386Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -27039,29 +27039,7 @@
     }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
-  "team_cycle_claim": {
-    "schema_version": 1,
-    "task_id": "HX-BL-159",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T175615Z-programmer-HX-BL-159",
-    "claim_ref": "agent-work/claims/20261217T175615Z-programmer-HX-BL-159.json",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "7a18d34963c0d79f8f8b53284e8490c75b90d958",
-    "tree_sha": "bf1d560c07c0607c81773736dc8da9ad59f0b205",
-    "launch_started_at": "2026-12-17T17:28:54.887828Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "42944af8-9520-8320-9297-79cd4c337323",
-    "acquired_at": "2026-12-17T17:56:15.009Z",
-    "heartbeat_at": "2026-12-17T17:56:15.009Z",
-    "generation": 4744,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T175254Z-reviewer-HX-BL-159-programmer.json",
-    "start_remaining_ms": 5559878.828
-  },
+  "team_cycle_claim": null,
   "latest_team_stage": {
     "schema_version": 1,
     "run_id": "20261215T170610Z-programmer-HX-BL-094",
@@ -27234,14 +27212,14 @@
   "stand_owner_acceptance_pending": false,
   "team_cycle_result": {
     "task_id": "HX-BL-159",
-    "role": "reviewer",
-    "stage": "technical_review",
-    "started_at": "2026-12-17T17:52:54.122Z",
-    "start_remaining_ms": 5760765.828,
-    "result_ref": "agent-work/results/20261217T175254Z-reviewer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261217T175254Z-reviewer-HX-BL-159-programmer.json",
-    "status": "returned",
-    "summary": "CTRL-AC03 RETURN. На merge 76f970b мастер EN 1363×936, Settings → Date → Enter → Tab на Day − → Escape. Окно закрывается, фокус на BODY вместо Date. Независимый повтор подтвердил. Локально 636/636 и CI 50116189150 успешны. В сравнении гостя RU и EN на 640×320 устранено перекрытие d100, карта выросла со 112 до 160 px по высоте. Остаток AC не принят.",
-    "next_step": "Вернуть фокус на исходную кнопку после Escape внутри календаря, проверить соседние окна, добавить тест с фокусом внутри, повторить Check и обе независимые приёмки на новой сборке #557."
+    "role": "programmer",
+    "stage": "implementation",
+    "started_at": "2026-12-17T17:56:15.009Z",
+    "start_remaining_ms": 5559878.828,
+    "result_ref": "agent-work/results/20261217T175615Z-programmer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261217T175615Z-programmer-HX-BL-159-reviewer.json",
+    "status": "implemented_pending_check",
+    "summary": "CTRL-AC03. Календарь возвращает фокус на исходную часть даты, погода закрывается Escape с возвратом в summary. Добавлены проверки календаря, погоды и эффектов. Переведён статус перемещения гостя EN.",
+    "next_step": "После Check 50120262170 сверить пакет #557 на 2596214 / 9c415b9 / f31ab2a, независимая техническая проверка CTRL-AC01–05 включая Enter → Tab → Escape, затем слепая продуктовая. Если ошибка, передать лог программисту."
   }
 }
