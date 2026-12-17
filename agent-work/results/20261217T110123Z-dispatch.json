@@ -1,5 +1,5 @@
 {
-  "status": "running",
+  "status": "completed",
   "launch_started_at": "2026-12-17T11:01:23.383316Z",
   "automation_run_id": "38e9108e-fa54-8320-856a-cb2b0285fa88",
   "dispatch_sha": "91160d8498dfbaa2e458d12f64ae0b192eb87a1f",
@@ -81,15 +81,16 @@
   "budget_minutes": 60,
   "updated_at": "2026-12-17T11:39:01.209Z",
   "queue": {
-    "ready_routes": [],
-    "skipped": [
+    "ready_routes": [
       {
         "task_id": "HX-BL-088",
-        "role": "reviewer",
-        "reason": "waiting_check",
-        "condition": "Check exact 2170c67009cb316eb3b4e139c44c91f6d458a1f2 success; если упадёт, сохранить лог и передать подтверждённый сбой программисту.",
-        "unpublished": []
-      },
+        "role": "programmer",
+        "stage": "implementation",
+        "handoff_ref": "agent-work/handoffs/20261217T113824Z-reviewer-HX-BL-088-programmer.json",
+        "step": "Разобрать синхронизацию выдачи 0,0 на 2170c67. Явно дождаться результата текущего запроса, проверить одну строку и черновик. Если результат после завершения поиска по-прежнему пуст, исправить поиск. Затем точный Check и обе независимые приёмки."
+      }
+    ],
+    "skipped": [
       {
         "task_id": "HX-BL-092",
         "role": "business_analyst",
@@ -199,6 +200,94 @@
       }
     ],
     "decision_at": "2026-12-17T11:24:43.242Z",
-    "selected_outside_epic": "HX-BL-162 implementation"
-  }
+    "selected_outside_epic": "HX-BL-162 implementation",
+    "selected": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "stage": "technical_review",
+        "status": "changes_requested",
+        "result_ref": "agent-work/results/20261217T110243Z-reviewer-HX-BL-088.json"
+      },
+      {
+        "task_id": "HX-BL-088",
+        "role": "programmer",
+        "stage": "implementation",
+        "status": "completed_waiting_ci",
+        "result_ref": "agent-work/results/20261217T110957Z-programmer-HX-BL-088.json"
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "product_designer",
+        "stage": "concept",
+        "status": "completed",
+        "result_ref": "agent-work/results/20261217T111746Z-product_designer-HX-BL-098.json"
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "interviewer",
+        "stage": "alignment",
+        "status": "waiting_owner",
+        "result_ref": "agent-work/results/20261217T112237Z-interviewer-HX-BL-098.json"
+      },
+      {
+        "task_id": "HX-BL-162",
+        "role": "programmer",
+        "stage": "implementation",
+        "status": "checkpointed",
+        "result_ref": "agent-work/results/20261217T112446Z-programmer-HX-BL-162.json"
+      },
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "stage": "check_failure_triage",
+        "status": "check_failed",
+        "result_ref": "agent-work/results/20261217T113824Z-reviewer-HX-BL-088.json"
+      }
+    ],
+    "checked_at": "2026-12-17T11:39:48.561Z"
+  },
+  "completed_at": "2026-12-17T11:39:48.561Z",
+  "all_own_claims_released": true,
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "automation_enabled": true,
+  "stand_owner_acceptance_pending": false,
+  "remaining_at_queue_check_ms": 1311769,
+  "minimum_required_exclusive_ms": 1800000,
+  "stop_reason": "remaining_time_below_programmer_threshold",
+  "next_step": "Разобрать синхронизацию выдачи 0,0 на 2170c67. Явно дождаться результата текущего запроса, проверить одну строку и черновик. Если результат после завершения поиска по-прежнему пуст, исправить поиск. Затем точный Check и обе независимые приёмки.",
+  "next_handoff_ref": "agent-work/handoffs/20261217T113824Z-reviewer-HX-BL-088-programmer.json",
+  "questions": [
+    "HX-BL-098 LOCAL-Q01–Q05, сцена без POI и согласование реализации"
+  ],
+  "interview_ref": "agent-work/interviews/HX-BL-098/LOCAL/round-001.json",
+  "blockers": [
+    "#555 Check 50040205252, браузерный поиск 0,0 дал 0 строк вместо 1. Повтор прежней проверки без изменения условия исключён.",
+    "#562 Check 50043884764 выполняется, авторская матрица F1.0 и две независимые приёмки впереди."
+  ],
+  "check": {
+    "pr555": {
+      "head_sha": "2170c67009cb316eb3b4e139c44c91f6d458a1f2",
+      "id": 50040205252,
+      "conclusion": "failure",
+      "local_tests": 644,
+      "local_tests_failed": 0
+    },
+    "pr562": {
+      "head_sha": "e0d9f008055797fe63eddfdd301ab380a8e99605",
+      "id": 50043884764,
+      "status": "in_progress",
+      "conclusion": null
+    }
+  },
+  "stand": {
+    "version": 83,
+    "access": "custom",
+    "owner_acceptance_pending": false,
+    "publication_in_this_run": false,
+    "observed_previous_index_version": 80,
+    "reported_pending_record_is_superseded_by_pr561": true
+  },
+  "reserve_used": false,
+  "public_release": false
 }
