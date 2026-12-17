@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4600,
+  "revision": 4601,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-088",
-      "role": "reviewer",
-      "stage": "technical_review",
-      "run_id": "20261217T132703Z-reviewer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261217T132703Z-reviewer-HX-BL-088.json",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
-      "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
-      "launch_started_at": "2026-12-17T13:03:58.381233Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
-      "acquired_at": "2026-12-17T13:27:03.948Z",
-      "heartbeat_at": "2026-12-17T13:27:03.948Z",
-      "generation": 4600,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261217T130529Z-programmer-HX-BL-088-reviewer.json",
-      "start_remaining_ms": 2214433.233
     }
   ],
   "history": [
@@ -17739,6 +17716,48 @@
       "release_authorized": false,
       "outcome": "Исправлены язык доступных имён и состояние кубиков, добавлен каталог команд. На актуальном main прошли локальные проверки, точный Check запущен.",
       "released_at": "2026-12-17T13:26:29.798Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "reviewer",
+      "stage": "technical_review",
+      "run_id": "20261217T132703Z-reviewer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261217T132703Z-reviewer-HX-BL-088.json",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
+      "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
+      "launch_started_at": "2026-12-17T13:03:58.381233Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
+      "acquired_at": "2026-12-17T13:27:03.948Z",
+      "heartbeat_at": "2026-12-17T13:27:03.948Z",
+      "generation": 4600,
+      "status": "accepted",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261217T130529Z-programmer-HX-BL-088-reviewer.json",
+      "start_remaining_ms": 2214433.233,
+      "completed_at": "2026-12-17T13:32:05.324Z",
+      "pr": 555,
+      "result_ref": "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261217T132703Z-reviewer-HX-BL-088-product_designer.json",
+      "next_role": "product_designer",
+      "next_step": "Провести независимую продуктовую приёмку F2.0 на том же head, включая слепое задание, сопоставление маршрутов, контроль элементов и нативную клавиатуру.",
+      "condition_to_continue": "Тот же head, действующая техническая приёмка и все обязательные наблюдения продуктовой приёмки v3.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/village-review.mjs",
+        "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/village-dev.log",
+        "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ru-390-conflict.png",
+        "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ru-390-recovered.png",
+        "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ci-job-154328352233-excerpt.log",
+        "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ci-job-154328353093-excerpt.log",
+        "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/en-1363-rerun.log"
+      ],
+      "release_authorized": false,
+      "outcome": "Независимая техническая приёмка точного head #555 пройдена. Точный Check зелёный, русскоязычный сценарий при ширине 390 px пройден полностью. Отдельный английский десктопный прогон в локальной среде прервался из-за сбоя процесса Chromium.",
+      "released_at": "2026-12-17T13:32:05.324Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -17760,13 +17779,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T13:27:03.948Z",
+  "updated_at": "2026-12-17T13:32:05.324Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T132703Z-reviewer-HX-BL-088"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4598,
+  "generation": 4600,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
