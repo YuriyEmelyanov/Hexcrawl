@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4665,
+  "revision": 4666,
   "state": "active",
   "owners": [
     {
@@ -19,25 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-229",
-      "role": "interviewer",
-      "stage": "alignment",
-      "run_id": "20261217T162448Z-interviewer-HX-BL-229",
-      "claim_ref": "agent-work/claims/20261217T162448Z-interviewer-HX-BL-229.json",
-      "launch_started_at": "2026-12-17T15:02:46.273642Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-      "acquired_at": "2026-12-17T16:24:48.436Z",
-      "heartbeat_at": "2026-12-17T16:24:48.436Z",
-      "generation": 4665,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261217T162358Z-product_designer-HX-BL-229-interviewer.json",
-      "start_remaining_ms": 2277837.642
     }
   ],
   "history": [
@@ -19057,6 +19038,47 @@
       "release_authorized": false,
       "outcome": "Предложено локальное чтение с явным частным входом. Отдельно показан старый текст без разметки.",
       "released_at": "2026-12-17T16:24:31.201Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-229",
+      "role": "interviewer",
+      "stage": "alignment",
+      "run_id": "20261217T162448Z-interviewer-HX-BL-229",
+      "claim_ref": "agent-work/claims/20261217T162448Z-interviewer-HX-BL-229.json",
+      "launch_started_at": "2026-12-17T15:02:46.273642Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+      "acquired_at": "2026-12-17T16:24:48.436Z",
+      "heartbeat_at": "2026-12-17T16:24:48.436Z",
+      "generation": 4665,
+      "status": "alignment_waiting_owner",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261217T162358Z-product_designer-HX-BL-229-interviewer.json",
+      "start_remaining_ms": 2277837.642,
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "completed_at": "2026-12-17T16:24:58.182Z",
+      "pr": null,
+      "result_ref": "agent-work/results/20261217T162448Z-interviewer-HX-BL-229.json",
+      "handoff_ref": "agent-work/handoffs/20261217T162448Z-interviewer-HX-BL-229-interviewer.json",
+      "next_role": "interviewer",
+      "next_step": "После ответа владельца по READING-Q01 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+      "condition_to_continue": "После ответа владельца по READING-Q01 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+      "evidence_refs": [
+        "agent-work/interviews/HX-BL-229/READING/round-001.json",
+        "agent-work/specs/HX-BL-229-places-analysis-20261217T162147.md",
+        "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-1363-ruins.svg",
+        "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-390-trade.svg",
+        "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-320-legacy.svg",
+        "agent-work/evidence/HX-BL-229/20261217T162358Z-product_designer-HX-BL-229/p229-390-editor.svg",
+        "agent-work/decisions/owner-2026-12-17-places.json",
+        "agent-work/decisions/owner-2026-12-14-model-C3.json",
+        "agent-work/specs/HX-BL-229-concept-R2.md"
+      ],
+      "release_authorized": false,
+      "outcome": "Старый EXTERIOR-READ-Q01 ограничивался руинами. Требуется выбрать подготовку старого текста без автоматического раскрытия.",
+      "released_at": "2026-12-17T16:24:58.182Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -19078,13 +19100,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T16:24:48.436Z",
+  "updated_at": "2026-12-17T16:24:58.182Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T162448Z-interviewer-HX-BL-229"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4663,
+  "generation": 4665,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
