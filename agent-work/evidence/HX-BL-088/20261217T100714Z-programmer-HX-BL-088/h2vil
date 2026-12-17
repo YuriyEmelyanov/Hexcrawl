@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import {mkdir, readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {regionFixture} from './test/helpers/region-fixture.mjs';
+import {createVttLoopbackFixture} from './test/browser/vtt-loopback-fixture.mjs';
+import {chooseVttStart} from './test/browser/vtt-start.mjs';
+
+const server = await preview({
+  ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
+  preview:{host:'127.0.0.1',port:0}
+});
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const loopback = createVttLoopbackFixture();
+const origin = server.resolvedUrls.local[0];
+const placeText = 'Сведения об открытой мельнице';
+const revisedText = 'У мельницы сохранилось колесо';
+const hexText = 'Закрытая заметка целевого гекса';
+const cardTitle = 'Закрытая запись справочника';
+const cardText = 'Описание только для мастера';
+const sectionTitle = 'Тайник за колесом';
+const sectionText = 'Содержимое отдельного закрытого раздела';
+const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
+
+async function selectPoint(master, coordinate) {
+  const toggle = master.locator('[data-vtt-visibility-select]');
+  await master.locator('[data-vtt-visibility-select]:enabled').waitFor();
+  if (await toggle.getAttribute('aria-pressed') !== 'true') await toggle.click();
+  const glyph = master.locator(`[data-engraved-poi="${coordinate}"] circle`).first();
+  await glyph.waitFor();
+  const bounds = await glyph.boundingBox();
+  await master.mouse.click(bounds.x + bounds.width/2,bounds.y + bounds.height/2);
+  await master.locator('[data-vtt-point-fields]').waitFor();
+}
+
+try {
+  for (const mode of ['crows']) {
+    const masterContext = await browser.newContext({viewport:{width:980,height:850}, acceptDownloads:true});
+    const guestContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true, hasTouch:true});
+    const otherContext = await browser.newContext({viewport:{width:390,height:850}, acceptDownloads:true});
+    await Promise.all([loopback.attach(masterContext,{fragmentPackets:mode === 'crows'}),
+      loopback.attach(guestContext),loopback.attach(otherContext)]);
+    try {
+      const master = await masterContext.newPage();
+      const guest = await guestContext.newPage();
+      const other = await otherContext.newPage();
+      master.setDefaultTimeout(12000);
+      guest.setDefaultTimeout(12000);
+      other.setDefaultTimeout(12000);
+      const fixture = regionFixture();
+      fixture.ui.crowsEnabled = mode === 'crows';
+      fixture.map.regions[0].pointOfInterestKinds['2,0'] = mode === 'classic' ? 'mill' : 'village';
+      fixture.map.gmNotesByHexKey = {'2,0':placeText,'3,0':hexText};
+      fixture.map.vttPoiSourceIds = {'poi:1:2,0':'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
+      await master.goto(origin);
+      await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await master.locator('input[type=file]').first().setInputFiles({name:'mill.json',mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify(fixture))});
+      await master.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
+      const entry = master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+      await entry.click();
+      const heroBeforeStart = mode === 'crows' ? null : undefined;
+      await chooseVttStart(master);
+      await tab(master,'hexcrawl');
+      await selectPoint(master,'2,0');
+      await master.locator('[data-vtt-visibility-show]').click();
+      await master.locator('[data-vtt-point-fields]').waitFor({state:'hidden'});
+      await tab(master,'settings');
+      const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+      const russianInvite = new URL(invite);
+      russianInvite.searchParams.delete('lang');
+      await guest.goto(russianInvite.href);
+      await tab(guest,'characters');
+      await guest.locator('#hero-player-name').waitFor();
+      const recipient = (await guest.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
+      await other.goto(russianInvite.href);
+      await tab(other,'characters');
+      await other.locator('#hero-player-name').waitFor();
+await guest.locator('#create-assigned-hero').click()
+await guest.locator('#assigned-hero-name').fill('Review hero')
+await guest.getByText(/^Лист Crows/).click()
+await guest.getByLabel('Деревня',{exact:true}).fill('Тихий брод')
+await guest.getByLabel('Разум',{exact:true}).fill('2')
+await guest.locator('#save-assigned-hero').click()
+const backupName='Review hero'
+await tab(master,'characters')
+  const masterSheet = master.locator('[data-vtt-section="heroes"]');
+  await masterSheet.getByRole('button',{name:backupName,exact:true}).click();
+  const village = masterSheet.getByLabel(/^(Деревня на карте|Village on the map)$/);
+  if (!await village.isVisible()) await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
+  const toLink = await village.locator('option').filter({hasText:/ · 2, 0$/}).getAttribute('value');
+  assert.ok(toLink,'the imported pre-existing village has a stable map identity');
+  await village.selectOption(toLink);
+  await masterSheet.getByRole('button',{name:/^(Сохранить героя|Save hero)$/}).click();
+  await masterSheet.getByRole('button',{name:backupName,exact:true}).click();
+  await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
+  assert.equal(await village.inputValue(),toLink);
+await guest.reload()
+const hero=guest.locator('#assigned-heroes button').filter({hasText:backupName})
+const open=async()=>{await tab(guest,'characters'); await hero.click(); await guest.getByText(/^Лист Crows/).click()}
+await open()
+const paper=guest.getByLabel('Деревня',{exact:true})
+assert.equal(await paper.isVisible(),false)
+await guest.getByLabel('Разум',{exact:true}).fill('1')
+assert.equal(await paper.isVisible(),false)
+await guest.screenshot({path:'/tmp/fix555-village-before.png'})
+await guest.locator('#save-assigned-hero').click()
+await guest.locator('#assigned-hero-form').waitFor({state:'hidden'})
+await guest.reload()
+await open()
+assert.equal(await paper.isVisible(),false)
+assert.equal(await guest.getByLabel('Разум',{exact:true}).inputValue(),'1')
+await guest.screenshot({path:'/tmp/fix555-village-after.png'})
+await masterSheet.getByRole('button',{name:backupName,exact:true}).click();
+if (!await village.isVisible()) await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
+assert.equal(await village.inputValue(),toLink)
+assert.equal(await masterSheet.getByLabel(/^(Запись из листа|Written note)$/).inputValue(),'Тихий брод')
+console.log('PASS guest free village, hidden village, mind saved, master note and ID unchanged')
+    } finally {
+      await Promise.all([masterContext.close(),guestContext.close(),otherContext.close()]);
+    }
+  }
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.httpServer.close(resolve));
+}
