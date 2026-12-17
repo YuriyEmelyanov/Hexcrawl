@@ -3,8 +3,6 @@ import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDi
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
 import {createVttDiceTray} from './vttDiceTray.ts';
 import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttChatEvent.ts';
-import {compactVttCalendarDisplay, type VttCalendarDisplay} from './vttCalendar.ts';
-
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
@@ -345,13 +343,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const historyHeader = document.createElement('div');
   historyHeader.className = 'vtt-history-header';
   historyHeader.hidden = true;
-  const historyDate = document.createElement('span');
-  historyDate.hidden = true;
-  const earlier = document.createElement('button');
-  earlier.type = 'button';
-  earlier.dataset.earlier = '';
-  earlier.textContent = label('Раньше','Earlier');
-  earlier.hidden = true;
+  let hasEarlier = true;
+  let livePrefix = 0;
+  let searchFocused = false;
+  log.tabIndex = 0;
   const historyKind = document.createElement('select');
   historyKind.setAttribute('aria-label', label('Тип событий', 'Event type'));
   historyKind.hidden = true;
@@ -370,19 +365,16 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const scope = document.createElement('label');
   scope.className = 'vtt-history-scope';
   scope.append(historyKind);
-  earlier.title = earlier.textContent;
-  earlier.setAttribute('aria-label',earlier.title);
-  earlier.textContent = '↑';
   const historyStatus = document.createElement('div');
   historyStatus.className = 'vtt-history-status';
   historyStatus.setAttribute('role','status');
-  historyHeader.append(query,historyDate,earlier,scope,historyButton);
+  historyHeader.append(query,scope,historyButton);
   log.before(historyHeader,historyStatus);
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
   const fit = new ResizeObserver(()=>{
-    if (!sidebar || !panel.clientHeight || historyButton.hidden) return;
+    if (!sidebar || !panel.clientHeight || historyHeader.hidden) return;
     const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
     const available = sidebar.getBoundingClientRect().bottom
       - (log.getBoundingClientRect().top + sidebar.scrollTop)
@@ -394,53 +386,65 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   if (sidebar) {
     for (const element of [sidebar, panel, message, status, historyHeader, historyStatus, profile]) fit.observe(element);
   }
-  const historyLabel = label('История','History');
-  function setHistoryButton() {
-    historyButton.title = reading ? label('В чат','Back to chat') : historyLabel;
-    historyButton.setAttribute('aria-label',historyButton.title);
-    historyButton.setAttribute('aria-expanded',String(reading));
-    historyButton.textContent = reading ? '×' : '◷';
-  }
-  setHistoryButton();
+  historyButton.title = label('В чат','Back to chat');
+  historyButton.setAttribute('aria-label',historyButton.title);
+  historyButton.textContent = '×';
   function failedArchive() {
     storageFailed = true;
     statusUpdate();
   }
   function updateHistoryControls() {
-    historyHeader.hidden = historyButton.hidden = !hasPrivateRolls && historyVersion === undefined;
+    historyHeader.hidden = !hasPrivateRolls && historyVersion === undefined;
     for (const option of historyKind.options) if (option !== privateOption) option.disabled = historyVersion === undefined;
     privateOption.hidden = privateOption.disabled = !hasPrivateRolls;
-    historyKind.hidden = !reading || historyVersion === undefined;
+    const searching = reading || searchFocused;
+    historyButton.hidden = !searching;
+    historyKind.hidden = !searching || historyVersion === undefined;
     scope.hidden = historyKind.hidden;
     scope.title = historyKind.selectedOptions[0]?.text ?? '';
     scope.classList.toggle('is-filtered',historyKind.value !== 'all');
     scope.dataset.caption = historyKind.value === 'private' ? label('Личные','Private') :
       historyKind.value === 'movement' ? label('Путь','Route') : label('Броски','Rolls');
     panel.classList.toggle('is-reading',reading);
-    setHistoryButton();
+
   }
   function showRows(rows: HTMLLIElement[], more: boolean, previousHeight: number) {
     historyStatus.replaceChildren();
-    if (!rows.length && !log.children.length) {
+    if (reading && !rows.length && !log.children.length) {
       historyStatus.textContent = activeQuery ? label('Совпадений нет','No matches') : label('История пуста','No history yet');
     } else log.prepend(...rows);
     log.scrollTop = !previousHeight && rows.length <= 2 ? 0 : log.scrollHeight - previousHeight;
-    if (!more && document.activeElement === earlier) historyButton.focus();
-    earlier.hidden = !more;
+    hasEarlier = more;
   }
   let activeQuery = '';
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
   function startReading() {
     if (reading) return;
     liveScroll = log.scrollTop;
+    if (livePrefix) {
+      const firstLive = log.children[livePrefix];
+      const firstRow = log.firstElementChild;
+      liveScroll = firstLive && firstRow
+        ? Math.max(0,liveScroll - (firstLive.getBoundingClientRect().top - firstRow.getBoundingClientRect().top))
+        : 0;
+    }
+    livePrefix = 0;
     reading = true;
     historyKind.value = historyVersion === undefined ? 'private' : 'all';
     updateHistoryControls();
   }
+  historyHeader.addEventListener('focusin',()=>{
+    searchFocused = true;
+    updateHistoryControls();
+  });
+  historyHeader.addEventListener('focusout',event=>{
+    if (event.relatedTarget instanceof Node && historyHeader.contains(event.relatedTarget)) return;
+    searchFocused = false;
+    updateHistoryControls();
+  });
   function searchNow() {
     clearTimeout(searchTimer);
     activeQuery = query.value.trim();
-    if (!activeQuery) return closeHistory();
     startReading();
     void showPage(true);
   }
@@ -450,7 +454,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if ((event as InputEvent).isComposing) return;
     if (!query.value.trim()) return closeHistory();
     startReading();
-    earlier.hidden = true;
+    hasEarlier = false;
     historyStatus.replaceChildren();
     log.replaceChildren();
     log.setAttribute('aria-busy','true');
@@ -460,26 +464,29 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (event.isComposing || !['Escape','Enter'].includes(event.key)) return;
     event.preventDefault();
     event.stopPropagation();
-    if (event.key === 'Escape') closeHistory();
-    else {
+    if (event.key === 'Escape') {
+      closeHistory();
+      query.blur();
+    } else {
       searchNow();
       query.blur();
     }
   });
   async function showPage(reset = false) {
     const generation = reset ? ++readGeneration : readGeneration;
-    const kind = historyKind.value;
+    const kind = reading ? historyKind.value : 'all';
     if (reset) {
       oldest = undefined;
       historyCursor = null;
       log.replaceChildren();
-      earlier.hidden = true;
+      hasEarlier = false;
     }
-    earlier.disabled = true;
+
     log.setAttribute('aria-busy','true');
-    historyStatus.textContent = label('Загружаем историю…','Loading history…');
+    if (reset) historyStatus.textContent = label('Загружаем историю…','Loading history…');
     try {
-      const previousHeight = !reset ? log.scrollHeight - log.scrollTop : 0;
+      // Read the anchor after the request so continued scrolling is respected.
+      const distance = () => reset ? 0 : log.scrollHeight - log.scrollTop;
       if (kind === 'private' && archive) {
         const pattern = activeQuery.toLowerCase();
         const {rows,more} = await archive.page(oldest,entry =>
@@ -490,7 +497,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
           const row = document.createElement('li');
           row.textContent = entry.rolls.map(rollText).join(' · ');
           return row;
-        }),more,previousHeight);
+        }),more,distance());
       } else {
         const target = new URL('/state?view=game-history',origin);
         target.searchParams.set('kind',kind);
@@ -498,6 +505,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         target.searchParams.set('field','any');
         if (activeQuery) {
           target.searchParams.set('query',activeQuery);
+        }
+        if (!reading) {
+          const first = cache.events[0]?.at;
+          if (Number.isSafeInteger(first)) target.searchParams.set('until',String(first));
         }
         if (historyCursor) target.searchParams.set('after',historyCursor);
         const response = await request(target);
@@ -561,7 +572,8 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
             results.push(row);
           }
         }
-        showRows(results,Boolean(historyCursor),previousHeight);
+        if (!reading) livePrefix += results.length;
+        showRows(results,Boolean(historyCursor),distance());
       }
     } catch {
       if (generation !== readGeneration) return;
@@ -569,7 +581,6 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       if (kind === 'private') failedArchive();
     } finally {
       if (generation === readGeneration) {
-        earlier.disabled = false;
         log.removeAttribute('aria-busy');
       }
     }
@@ -577,25 +588,41 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   function closeHistory() {
     clearTimeout(searchTimer);
     query.value = activeQuery = '';
-    if (!reading) return;
+    searchFocused = false;
+    historyKind.value = 'all';
+    if (!reading) return updateHistoryControls();
     readGeneration++;
     reading = false;
     oldest = undefined;
-    earlier.hidden = true;
-    earlier.disabled = false;
+    hasEarlier = true;
+    historyCursor = null;
     log.removeAttribute('aria-busy');
     historyStatus.replaceChildren();
     updateHistoryControls();
     render();
     log.scrollTop = liveScroll;
   }
-  historyButton.onclick = ()=>{
-    if (reading) return closeHistory();
-    startReading();
-    void showPage(true);
-  };
-  earlier.onclick = ()=>void showPage();
+  historyButton.onclick = closeHistory;
+  // Wheel, touch and keyboard also work when the current page is too short to scroll.
+  function loadEarlier() {
+    if (!active || !hasEarlier || log.scrollTop > 1 || log.hasAttribute('aria-busy') ||
+        (!reading && historyVersion === undefined)) return;
+    void showPage();
+  }
+  log.addEventListener('scroll',loadEarlier);
+  log.addEventListener('wheel',event=>{ if (event.deltaY < 0) loadEarlier(); },{passive:true});
+  log.addEventListener('keydown',event=>{
+    if (['ArrowUp','PageUp','Home'].includes(event.key)) loadEarlier();
+  });
+  let touchStart = 0;
+  log.addEventListener('touchstart',event=>{ touchStart = event.touches[0].clientY; },{passive:true});
+  log.addEventListener('touchmove',event=>{
+    if (event.touches[0].clientY > touchStart + 10) loadEarlier();
+  },{passive:true});
   historyKind.onchange = ()=>{
+    const selected = historyKind.value;
+    startReading();
+    historyKind.value = selected;
     clearTimeout(searchTimer);
     activeQuery = query.value.trim();
     updateHistoryControls();
@@ -603,6 +630,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   };
   function render() {
     if (reading) return;
+    ++readGeneration;
+    historyCursor = null;
+    livePrefix = 0;
+    hasEarlier = true;
+    log.removeAttribute('aria-busy');
+    historyStatus.replaceChildren();
     const confirmedIds = new Set(cache.events.flatMap(event => !event.localId && event.eventId ? [event.eventId] : []));
     const visibleIds = new Set<string>();
     const rows = cache.events.flatMap(event => {
@@ -654,19 +687,14 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }
       if (!response.ok) throw Error();
       const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile;
-        proposalAuthor?:ChatProfile; guestChatClock?:number; movementHistoryRevision?:number;
-        calendarDisplay?:VttCalendarDisplay};
+        proposalAuthor?:ChatProfile; guestChatClock?:number; movementHistoryRevision?:number};
       if (!active) return;
       connected = true;
-      const currentDate = compactVttCalendarDisplay(next.calendarDisplay, language)?.date ?? '';
-      if (historyDate.textContent !== currentDate) {
-        historyDate.textContent = currentDate;
-        historyDate.hidden = !currentDate;
-      }
       if (Number.isSafeInteger(next.movementHistoryRevision) && next.movementHistoryRevision !== historyVersion) {
         historyVersion = next.movementHistoryRevision;
         updateHistoryControls();
         if (reading && historyKind.value !== 'private') void showPage(true);
+        if (!reading && (livePrefix || log.hasAttribute('aria-busy'))) render();
       }
       const masterClock = next.guestChatClock;
       canReplay = !master && Number.isSafeInteger(masterClock);

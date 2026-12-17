@@ -569,7 +569,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       }
       const projected = rows.map(({context,...row}) => ({...row,
         ...projectHistoryContext(room,context,Boolean(key),identity?.id,canSee,language)}));
-      const page = historyPage(projected,before,kind,field,query);
+      // A scrolled live feed already contains events from this instant onward.
+      const until = url.searchParams.get('until');
+      const older = until === null ? projected : projected.filter(row=>row.at == null || row.at < Number(until));
+      const page = historyPage(older,before,kind,field,query);
       if (language && before === null && field === 'place') {
         const recent = query.trim() ? historyPage(projected,null,kind,field,'').rows : page.rows;
         return answer(200, {...page,placeSuggestions:historyPlaceSuggestions(recent)});
