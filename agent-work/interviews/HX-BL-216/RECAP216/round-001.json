@@ -1,0 +1,53 @@
+{
+  "task_id": "HX-BL-216",
+  "stage_id": "RECAP216",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-216-concept-C2.md",
+  "version": "C2",
+  "trigger": "Сверка с опубликованной историей #561",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/decisions/owner-2026-12-14-auto-history.json"
+  ],
+  "questions": [
+    {
+      "question_id": "RECAP216-Q01",
+      "topic": "Объём сводки и разрешение реализации",
+      "requirement_refs": [
+        "B11.5/1–5"
+      ],
+      "question": "Что разрешено сделать до появления источника дел, решений фракций и точной границы игровой встречи?",
+      "why": "Один игровой день может занять две встречи. Архив #561 хранит события с разными правами и не фиксирует границу сессии.",
+      "options": [
+        {
+          "id": "A",
+          "effect": "Разрешить первый этап. Мастер задаёт начало событием, выбирает строки, переходит к гексу, видит общий безопасный текст группы. При изменении доступа отменить отправку. Дела и решения фракций остаются открыты до появления источника."
+        },
+        {
+          "id": "B",
+          "effect": "Отложить сводку до готовности источников, оставить поиск и обычный чат."
+        }
+      ],
+      "recommendation": "A. Используются только подтверждённые события без ручного журнала. Полная B11.5 не закрывается.",
+      "always_allow_free_text": true,
+      "owner_answer": null
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "RECAP216-Q01"
+  ],
+  "new_question_ids": [
+    "RECAP216-Q01"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "Сохранить ответ владельца и проверить границы разрешения.",
+  "automation_health": {
+    "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+    "entry_enabled": true
+  }
+}
