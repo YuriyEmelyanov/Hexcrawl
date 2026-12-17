@@ -17,8 +17,77 @@
   "acquired_at": "2026-12-17T21:43:59.654Z",
   "heartbeat_at": "2026-12-17T21:43:59.654Z",
   "generation": 4804,
-  "status": "active",
-  "execution_running": true,
+  "status": "rework",
+  "execution_running": false,
   "programmer_slot": false,
-  "input_ref": "agent-work/handoffs/20261217T214050Z-reviewer-HX-BL-159-product_designer.json"
+  "input_ref": "agent-work/handoffs/20261217T214050Z-reviewer-HX-BL-159-product_designer.json",
+  "row": {
+    "product_review": "rework"
+  },
+  "result_ref": "agent-work/results/20261217T214359Z-product_designer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T214359Z-product_designer-HX-BL-159-programmer.json",
+  "summary": "Слепой проход. У чата при 844×390 Home и End совпадают, 254 вместо диапазона 140–254 в #556. После Enter кнопка героя теряет фокус также в #556. См. comparison.md.",
+  "next_step": "Восстановить диапазон панели без потери ввода, фокус после Enter на герое. Проверить Home/End и обычные касания. Повторить Check и обе независимые приёмки.",
+  "next_role": "programmer",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d0.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d1.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d2.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d3.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d4.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d5.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d6.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d7.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p1.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p4.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p5.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p6.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p7.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/basehome844.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newhome844.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newland.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/baseland.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newmin.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/first.md",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/comparison.md",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/long.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/check.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/run.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/base.log",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/new.log",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/baselong.log",
+    "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newlong.log"
+  ],
+  "completed_at": "2026-12-17T21:48:30.657Z",
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50161581802",
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
+    ],
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
+    "method": "Слепой проход. У чата при 844×390 Home и End совпадают, 254 вместо диапазона 140–254 в #556. После Enter кнопка героя теряет фокус также в #556. См. comparison.md.",
+    "limitations": "Отдельные баллы до учёта выпуска не начислены."
+  }
 }

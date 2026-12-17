@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T21:43:43.696Z",
+  "updated_at": "2026-12-17T21:48:30.657Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T21:43:43.696Z",
+      "updated_at": "2026-12-17T21:48:30.657Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "product_designer",
-      "next_step": "Независимый первый проход F2, затем сверка с #556, соседних функций и площади карты, методика v3.",
+      "next_role": "programmer",
+      "next_step": "Восстановить диапазон панели без потери ввода, фокус после Enter на герое. Проверить Home/End и обычные касания. Повторить Check и обе независимые приёмки.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12926,16 +12926,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "product_review",
+      "execution_state": "implementation",
       "execution_gate": {
         "status": "ready",
-        "condition": "Независимый первый проход F2, затем сверка с #556, соседних функций и площади карты, методика v3.",
-        "ref": "agent-work/handoffs/20261217T214050Z-reviewer-HX-BL-159-product_designer.json"
+        "condition": "Восстановить диапазон панели без потери ввода, фокус после Enter на герое. Проверить Home/End и обычные касания. Повторить Check и обе независимые приёмки.",
+        "ref": "agent-work/handoffs/20261217T214359Z-product_designer-HX-BL-159-programmer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T214050Z-reviewer-HX-BL-159-product_designer.json",
-      "last_result_ref": "agent-work/results/20261217T214050Z-reviewer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T214050Z-reviewer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T214359Z-product_designer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261217T214359Z-product_designer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T214359Z-product_designer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "product_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13214,10 +13214,42 @@
           "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/shift.mjs",
           "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/summary.log",
           "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/verdict.md",
-          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50161581802"
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50161581802",
+          "agent-work/handoffs/20261217T214050Z-reviewer-HX-BL-159-product_designer.json",
+          "agent-work/results/20261217T214359Z-product_designer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d0.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d1.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d2.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d3.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d4.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d5.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d6.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/d7.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p0.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p1.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p2.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p3.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p4.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p5.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p6.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/p7.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/basehome844.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newhome844.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newland.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/baseland.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newmin.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/first.md",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/comparison.md",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/long.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/check.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/run.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/base.log",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/new.log",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/baselong.log",
+          "agent-work/evidence/HX-BL-159/20261217T214359Z-product_designer-HX-BL-159/newlong.log"
         ],
         "prior_material_only": true,
-        "last_stage": "technical_review"
+        "last_stage": "product_review"
       },
       "head_sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
       "open_question_ids": [],
@@ -13235,7 +13267,7 @@
       "technical_review_ref": "agent-work/results/20261217T214050Z-reviewer-HX-BL-159.json",
       "technical_review": "accepted",
       "product_review_ref": null,
-      "product_review": null,
+      "product_review": "rework",
       "score_assessment": {
         "model": "1.3-rc8",
         "level": "L1",
@@ -13257,7 +13289,7 @@
           ]
         },
         "sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
-        "method": "Независимая техническая приёмка recheck557 на e15a401. CTRL-AC01–05 приняты, 46 отправок без дублей, отзыв прав и маршрут клавиатуры прошли. В альбомной ориентации 844×390 открытый чат оставляет карте 136,5 px против 250 в #556. Проверка мобильного ввода на Chromium по решению владельца.",
+        "method": "Слепой проход. У чата при 844×390 Home и End совпадают, 254 вместо диапазона 140–254 в #556. После Enter кнопка героя теряет фокус также в #556. См. comparison.md.",
         "limitations": "Отдельные баллы до учёта выпуска не начислены."
       },
       "merge_sha": "c22fe32cc1f5fbedb8d37f9bb5f050cbf42cfc0e",
