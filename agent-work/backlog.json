@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T15:22:32.959Z",
+  "updated_at": "2026-12-17T15:24:32.526Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -17186,7 +17186,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-17T15:22:32.959Z",
+      "updated_at": "2026-12-17T15:24:32.526Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -17263,8 +17263,8 @@
         "B05.1/5 · После действия открывается второе описание",
         "Старая углежогня. По первому описанию показать склад, печи и путь к лесу. Сопение локализуется у печи, содержимое тайника остаётся скрытым до осмотра. При пустом гексе сохранить исходный сценарий первого события."
       ],
-      "next_role": "product_designer",
-      "next_step": "Сравнить три подхода для пустого старта и углежогни в двух состояниях на ПК и телефоне. Сохранить свободное движение и запрет чтения необработанных заметок. Передать варианты интервьюеру.",
+      "next_role": "interviewer",
+      "next_step": "Сверить режим, момент старта, действие мастера и источник осмотра по R2. Объединить нерешённое в один раунд.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -17282,16 +17282,16 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T151951Z-business_analyst-HX-BL-197-product_designer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T152256Z-product_designer-HX-BL-197-interviewer.json",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261217T151951Z-business_analyst-HX-BL-197-product_designer.json",
-        "condition": "Материалы R2 готовы для концепции, ответы о режиме, моменте, роли мастера и источнике детали нужны до реализации."
+        "ref": "agent-work/handoffs/20261217T152256Z-product_designer-HX-BL-197-interviewer.json",
+        "condition": "Сверить режим, момент старта, действие мастера и источник осмотра по R2. Объединить нерешённое в один раунд."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "concept",
+        "stage": "alignment",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261217-HX-BL-197-places-analysis.json",
@@ -17302,18 +17302,31 @@
           "agent-work/evidence/HX-BL-197/20261217T151951Z-business_analyst-HX-BL-197/baseline.mjs",
           "agent-work/evidence/HX-BL-197/20261217T151951Z-business_analyst-HX-BL-197/baseline.jsonl",
           "agent-work/decisions/owner-2026-12-17-places.json",
-          "agent-work/results/20261217T151951Z-business_analyst-HX-BL-197.json"
+          "agent-work/results/20261217T151951Z-business_analyst-HX-BL-197.json",
+          "agent-work/specs/HX-BL-197-approach-concept-R2.md",
+          "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-1363.jpg",
+          "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-390.jpg",
+          "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-320-detail.jpg",
+          "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/hc197design.log",
+          "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/hc15-concept.mjs",
+          "agent-work/results/20261217T152256Z-product_designer-HX-BL-197.json"
         ],
         "prior_material_only": true,
-        "last_stage": "analysis"
+        "last_stage": "concept"
       },
-      "execution_state": "concept",
+      "execution_state": "alignment",
       "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
-      "latest_result_ref": "agent-work/results/20261217T151951Z-business_analyst-HX-BL-197.json",
-      "last_result_ref": "agent-work/results/20261217T151951Z-business_analyst-HX-BL-197.json",
+      "latest_result_ref": "agent-work/results/20261217T152256Z-product_designer-HX-BL-197.json",
+      "last_result_ref": "agent-work/results/20261217T152256Z-product_designer-HX-BL-197.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-197-first-approach-R2.md",
       "draft_spec_version": "R2",
-      "ui_preview_pending": true
+      "ui_preview_pending": false,
+      "ui_preview_refs": [
+        "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-1363.jpg",
+        "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-390.jpg",
+        "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-320-detail.jpg"
+      ],
+      "ui_preview_ref": "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-1363.jpg"
     },
     {
       "task_id": "HX-BL-198",
