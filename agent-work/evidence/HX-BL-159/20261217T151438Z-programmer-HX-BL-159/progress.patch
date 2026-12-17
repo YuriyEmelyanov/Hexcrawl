@@ -1,0 +1,225 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 9d61e32..66464ff 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -55,7 +55,7 @@ import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMap
+ import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
+ import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
+ import {preferCachedRouteRecovery} from './vttRouteRecovery';
+-import {chatClientIdentity, mountVttChat} from './vttChat';
++import {chatClientIdentity, mountVttChat, type ChatDiceView} from './vttChat';
+ import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS, VTT_TOOLBAR_LABELS, type VttTab} from './vttTabs';
+ import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
+ import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
+@@ -12881,7 +12881,7 @@ export function App() {
+   }, [vttKey, activePlayerPath]);
+   useEffect(() => vttKey ? retainVttChat(vttKey) : undefined, [vttKey]);
+   const vttChatHost = useRef<HTMLDivElement>(null);
+-  const vttDiceView = useRef<{key:string; open:boolean}>();
++  const vttDiceView = useRef<{key:string; view:ChatDiceView}>();
+   const vttChatOrigin = vttPreview?.url;
+   useEffect(() => {
+     const host = vttChatHost.current;
+@@ -12889,13 +12889,11 @@ export function App() {
+       vttDiceView.current = undefined;
+       return;
+     }
+-    const toggle = host.closest('[data-vtt-panel-root]')?.querySelector('[data-vtt-dice-toggle]');
+     const previous = vttDiceView.current;
+     const unmount = mountVttChat(host, vttChatOrigin, {authorization:'Bearer ' + vttKey},
+-      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey && previous.open);
++      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey ? previous.view : undefined);
+     return () => {
+-      vttDiceView.current = {key:vttKey,open:toggle?.getAttribute('aria-expanded') === 'true'};
+-      unmount();
++      vttDiceView.current = {key:vttKey,view:unmount()};
+     };
+   }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
+   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
+diff --git a/src/vttChat.ts b/src/vttChat.ts
+index a51b3d4..feb00da 100644
+--- a/src/vttChat.ts
++++ b/src/vttChat.ts
+@@ -1,7 +1,7 @@
+ import {privateHistory, type PrivateRollEntry} from './vttPrivateHistory.ts';
+ import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
+   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
+-import {createVttDiceTray} from './vttDiceTray.ts';
++import {createVttDiceTray, type DiceSelection} from './vttDiceTray.ts';
+ import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttChatEvent.ts';
+ type ChatProfile = {role:string; number?:number; name?:string; color?:string};
+ type Point = {q:number; r:number};
+@@ -137,9 +137,10 @@ export async function chatClientIdentity(scope: string, previousRoomScope?: stri
+   return {key, client};
+ }
+ 
++export type ChatDiceView = {open: boolean; audience: string; selection?: DiceSelection};
+ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
+   identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest,
+-  transportReady?: () => boolean, initialDiceOpen = false) {
++  transportReady?: () => boolean, initialDice?: ChatDiceView) {
+   const ru = language === 'ru';
+   const label = (r:string,e:string) => ru?r:e;
+   const panel = document.createElement('details');
+@@ -202,9 +203,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
+   const diceVisibility = document.createElement('select');
+   diceVisibility.name = 'visibility';
+   setupVisibility(diceVisibility);
++  if (initialDice) visibility.value = diceVisibility.value = initialDice.audience;
+   const diceResult = document.createElement('output');
+   diceResult.dataset.vttDiceResult = '';
+-  const diceTray = diceHost && createVttDiceTray({language, onRoll: value => submitDice(value, undefined, true)});
++  const diceTray = diceHost && createVttDiceTray({language, selection: initialDice?.selection, onRoll: value => submitDice(value, undefined, true)});
+   if (diceTray) {
+     diceTray.querySelector('[data-vtt-dice-controls]')?.append(diceVisibility);
+     diceHost?.append(diceTray, diceResult);
+@@ -215,7 +217,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
+     diceToggle.setAttribute('aria-expanded', String(open));
+   };
+   const toggleDice = () => setDiceOpen(Boolean(diceHost?.hidden));
+-  setDiceOpen(initialDiceOpen);
++  setDiceOpen(initialDice?.open ?? false);
+   diceToggle?.addEventListener('click', toggleDice);
+   const closeDiceOnEscape = (event: KeyboardEvent) => {
+     if (event.key !== 'Escape' || !diceHost || diceHost.hidden) return;
+@@ -1000,9 +1002,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
+     clearTimeout(expiryTimer);
+     outbox.clear();
+     diceToggle?.removeEventListener('click', toggleDice);
++    const view = {open: diceToggle?.getAttribute('aria-expanded') === 'true',
++      audience: visibility.value, selection: diceTray?.snapshot()};
+     setDiceOpen(false);
+     diceTray?.remove();
+     diceResult.remove();
+     panel.remove();
++    return view;
+   };
+ }
+diff --git a/src/vttDiceTray.ts b/src/vttDiceTray.ts
+index 59235e6..0010a65 100644
+--- a/src/vttDiceTray.ts
++++ b/src/vttDiceTray.ts
+@@ -4,12 +4,14 @@ const sidesByButton = [4, 6, 8, 10, 12, 20, 100];
+ const maxModifier = 99;
+ type KeepMode = '' | 'kh' | 'kl';
+ 
++export type DiceSelection = {counts: Map<number, number>; modifier: number; keep: string};
+ type TrayOptions = {
++  selection?: DiceSelection;
+   language: string;
+   onRoll: (formula: string) => unknown;
+ };
+ 
+-export type VttDiceTray = HTMLElement & {setRollAvailable: (available: boolean) => void};
++export type VttDiceTray = HTMLElement & {snapshot: () => DiceSelection; setRollAvailable: (available: boolean) => void};
+ 
+ const translations = {
+   ru: {
+@@ -29,10 +31,10 @@ const translations = {
+ };
+ 
+ /** Mount in either VTT role. The host can insert audience controls in [data-vtt-dice-controls]. */
+-export function createVttDiceTray({language, onRoll}: TrayOptions): VttDiceTray {
++export function createVttDiceTray({language, onRoll, selection: initial}: TrayOptions): VttDiceTray {
+   const labels = translations[language === 'ru' ? 'ru' : 'en'];
+-  const counts = new Map<number, number>();
+-  let modifier = 0;
++  const counts = new Map<number, number>(initial?.counts);
++  let modifier = initial?.modifier ?? 0;
+   let available = true;
+   let sending = false;
+ 
+@@ -110,6 +112,10 @@ export function createVttDiceTray({language, onRoll}: TrayOptions): VttDiceTray
+   const roll = button(labels.roll, async () => {
+     const value = parsedFormula();
+     if (!value || sending || !available) return;
++    if (document.activeElement === roll) {
++      tray.tabIndex = -1;
++      tray.focus({preventScroll:true});
++    }
+     sending = true;
+     status.textContent = '';
+     render();
+@@ -120,6 +126,7 @@ export function createVttDiceTray({language, onRoll}: TrayOptions): VttDiceTray
+     } finally {
+       sending = false;
+       render();
++      if (document.activeElement === tray && !roll.disabled) roll.focus({preventScroll:true});
+     }
+   });
+   roll.setAttribute('data-vtt-dice-submit', '');
+@@ -128,10 +135,12 @@ export function createVttDiceTray({language, onRoll}: TrayOptions): VttDiceTray
+   const status = document.createElement('div');
+   status.className = 'vtt-dice-tray__status';
+   status.setAttribute('role', 'status');
++  if (initial) keep.value = initial.keep;
+   tray.append(dice, selection, settings, actions, status);
+   render();
+ 
+   return Object.assign(tray, {
++    snapshot: () => ({counts: new Map(counts), modifier, keep: keep.value}),
+     setRollAvailable(next: boolean) {
+       available = next;
+       render();
+diff --git a/test/browser/workspace-panel.mjs b/test/browser/workspace-panel.mjs
+index 706e130..6ab64db 100644
+--- a/test/browser/workspace-panel.mjs
++++ b/test/browser/workspace-panel.mjs
+@@ -320,19 +320,29 @@ try {
+   await tab(master,'chat');
+   const draft = master.locator('.vtt-chat [name=message]');
+   await master.locator('.vtt-chat [data-message] button:enabled').waitFor();
+-  await draft.fill('Draft across languages');
++  await draft.fill('Secret check 1d17');
+   await master.locator('[data-vtt-dice-toggle]').click();
+   await master.locator('[data-vtt-dice-host] select[name=visibility]').waitFor();
++  const audience = master.locator('[data-vtt-dice-host] select[name=visibility]');
++  const checkPrivate = async () => {
++    assert.equal(await audience.inputValue(),'gm');
++    assert.equal(await master.locator('.vtt-chat select[name=visibility]').inputValue(),'gm');
++    assert.equal(await master.locator('.vtt-dice-tray__actions output').textContent(),'1d6');
++  };
++  await audience.selectOption('gm');
++  await master.locator('[data-die="6"]').click();
+   const otherLanguage = masterLanguage === 'ru' ? 'en' : 'ru';
+   await master.locator('.language-toggle').click();
+   await master.locator('html[lang="'+otherLanguage+'"]').waitFor({state:'attached'});
+   await master.locator('[data-vtt-dice-toggle][aria-expanded=true]').waitFor();
+-  await master.waitForFunction(() => document.querySelector('.vtt-chat [name=message]')?.value === 'Draft across languages');
++  await master.waitForFunction(() => document.querySelector('.vtt-chat [name=message]')?.value === 'Secret check 1d17');
+   assert.equal(await master.locator('[role=tab][aria-selected=true]').getAttribute('data-vtt-tab'),'chat');
++  await checkPrivate();
+   await screenshot(master,'master-language-with-open-dice');
+   await master.locator('[data-vtt-dice-toggle]').press('Escape');
+   await verifyToolbar(master,otherLanguage);
+   await master.locator('.language-toggle').click();
++  await checkPrivate();
+   await tab(master,'settings');
+   await verifyDateWithRightPanel(master);
+   await verifyEffectsResize(master);
+@@ -346,6 +356,25 @@ try {
+   await guest.locator('#weather:not([hidden])').waitFor();
+   assert.match(await guest.locator('#weather').getAttribute('aria-label'),/^[A-Z]/);
+   await verifyToolbar(other,'ru');
++  for (const page of [guest,other,master]) {
++    await tab(page,'chat');
++    await page.locator('.vtt-chat [data-message] button:enabled').waitFor();
++  }
++  const rows = page => page.locator('.vtt-chat ol > li');
++  await master.locator('.vtt-chat [data-message] button').click();
++  await rows(master).filter({hasText:'Secret check'}).first().waitFor();
++  await master.locator('[data-vtt-dice-toggle]').click();
++  const roll = master.locator('[data-vtt-dice-submit]');
++  await roll.press('Enter');
++  await master.waitForFunction(() => document.activeElement?.matches('[data-vtt-dice-submit]:enabled'));
++  await master.keyboard.press('Escape');
++  assert.equal(await master.locator('[data-vtt-dice-toggle]:focus').getAttribute('aria-expanded'),'false');
++  await draft.fill('Public marker');
++  await master.locator('.vtt-chat [data-message] button').click();
++  for (const page of [guest,other]) {
++    await rows(page).filter({hasText:'Public marker'}).first().waitFor();
++    assert.equal(await rows(page).filter({hasText:'Secret check'}).count(),0);
++  }
+   for (const page of [guest,other]) {
+     await tab(page,'characters');
+     await page.locator('#hero-player-name').waitFor();
