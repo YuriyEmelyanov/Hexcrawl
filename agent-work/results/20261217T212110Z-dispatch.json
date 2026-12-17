@@ -3,7 +3,7 @@
   "mode": "manual",
   "task_id": "HX-BL-159",
   "pr": 557,
-  "status": "in_progress",
+  "status": "waiting_owner",
   "checkpoints": [
     {
       "at": "2026-12-17T21:36:10Z",
@@ -100,8 +100,90 @@
       "acquired_at": "2026-12-17T22:06:52.597Z",
       "completed_at": "2026-12-17T22:22:21.222Z",
       "start_remaining_ms": 4458087
+    },
+    {
+      "role": "reviewer",
+      "stage": "technical_review",
+      "outcome": "accepted",
+      "result_ref": "agent-work/results/20261217T222239Z-reviewer-HX-BL-159.json",
+      "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+      "acquired_at": "2026-12-17T22:22:39.580Z",
+      "completed_at": "2026-12-17T22:25:22.876Z",
+      "start_remaining_ms": 3511104
+    },
+    {
+      "role": "product_designer",
+      "stage": "product_review",
+      "outcome": "accepted",
+      "result_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
+      "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+      "acquired_at": "2026-12-17T22:25:39.237Z",
+      "completed_at": "2026-12-17T22:30:20.786Z",
+      "start_remaining_ms": 3331447
+    },
+    {
+      "role": "programmer",
+      "stage": "private_stand",
+      "outcome": "waiting_owner",
+      "result_ref": "agent-work/results/20261217T223038Z-programmer-HX-BL-159.json",
+      "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+      "acquired_at": "2026-12-17T22:30:38.211Z",
+      "completed_at": "2026-12-17T22:32:23.615Z",
+      "start_remaining_ms": 3032473
     }
   ],
-  "current_stage": "agent-work/claims/20261217T222239Z-reviewer-HX-BL-159.json",
-  "next_step": "Техническая и продуктовая проверки 32b1557 перед приватным стендом."
+  "current_stage": null,
+  "next_step": "Владельцу проверить чат → кубики → Escape → персонажи → Enter, затем размер панели на телефоне. https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site Отдельное решение для слияния и выпуска.",
+  "completed_at": "2026-12-17T22:32:40.358Z",
+  "summary": "PR #557, 32b1557. На общем приватном стенде версия 84. Проверены 201 файл, Check успешен, технически принято, оценка 93/100. Исправлены отправка, высота, фокус и первая стрелка. Команда на паузе.",
+  "checks": {
+    "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+    "tree_sha": "d82472418e08249fa545c82a087aa558f5ac7d2f",
+    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+    "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
+    "check_id": 50169443656,
+    "check_status": "success",
+    "local": "636/636, tsc, build, Playwright",
+    "technical_review_ref": "agent-work/results/20261217T222239Z-reviewer-HX-BL-159.json",
+    "product_review_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
+    "product_review_score": 93
+  },
+  "stand": {
+    "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
+    "tree_sha": "d82472418e08249fa545c82a087aa558f5ac7d2f",
+    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+    "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
+    "check_id": 50169443656,
+    "check_status": "success",
+    "pr": 557,
+    "task_id": "HX-BL-159",
+    "task_ids": [
+      "HX-BL-159"
+    ],
+    "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+    "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+    "deployment_id": "appgdep_6b2462d95bf88191a149aca9d898a97b",
+    "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_566e1ae4267881919b763c45fa32738f",
+    "version": 84,
+    "site_source_sha": "d394f7166ffb73dba487ca62fb72e7ab302b27eb",
+    "artifact_hash": "sha256:ac85205d14faa34f0731b801e8ae8b1e1ab0e7a7c8c87392978573a2c4cb833e",
+    "manifest_sha256": "41af3b115d00ac585c3748309f3e7d60d9ea57649e9a782f5c1b35eb54a13e43",
+    "access": "owner_private",
+    "deployment_status": "succeeded",
+    "source_verified_at": "2026-12-17T22:32:22.926Z",
+    "technical_review_ref": "agent-work/results/20261217T222239Z-reviewer-HX-BL-159.json",
+    "product_review_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
+    "product_review_score": 93,
+    "result_ref": "agent-work/results/20261217T223038Z-programmer-HX-BL-159.json",
+    "stand_owner_acceptance_pending": true,
+    "release_authorized": false,
+    "status": "waiting_owner"
+  },
+  "owner_questions": [
+    "Принять ли #557 на приватном стенде или вернуть с замечаниями?"
+  ],
+  "blockers": [
+    "Ожидание личной приёмки. Для main и публичного выпуска требуется отдельное решение."
+  ],
+  "release_authorized": false
 }
