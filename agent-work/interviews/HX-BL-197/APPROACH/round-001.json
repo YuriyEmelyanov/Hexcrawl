@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-197",
+  "stage_id": "APPROACH",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-197-first-approach-R2.md",
+  "draft_spec_version": "R2",
+  "trigger": "Сохранены четыре развилки R2 без разрешения на код. Открытая точка и закрытые заметки остаются разными источниками.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/specs/HX-BL-197-approach-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "APPROACH-Q01",
+      "topic": "Режим",
+      "question": "Когда в пустом гексе нужен повод для первого хода?",
+      "reason": "В Crows уже есть правила пути. Не создавать дополнительный обязательный бросок.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Classic и Crows с учётом правил каждой игры."
+        },
+        {
+          "id": "B",
+          "text": "Только Classic, Crows остаётся без подсказки."
+        }
+      ],
+      "recommendation": "A. Предложение не меняет счётчики.",
+      "requirement_refs": [
+        "B03.1/4"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "APPROACH-Q02",
+      "topic": "Момент",
+      "question": "Показать повод при установке отряда или по запросу?",
+      "reason": "Постоянный текст отнимает место у движения.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Один раз под маршрутом без подтверждения, затем свернуть."
+        },
+        {
+          "id": "B",
+          "text": "Только по запросу, дополнительное действие."
+        }
+      ],
+      "recommendation": "A. Пустой старт доступен без подготовки.",
+      "requirement_refs": [
+        "B03.1/4",
+        "B05.1/1"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "APPROACH-Q03",
+      "topic": "Передача",
+      "question": "Как знакомить игроков с местом?",
+      "reason": "Автоматическое сообщение нельзя безопасно отозвать.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ведущий читает вслух. Никакой автоотправки."
+        },
+        {
+          "id": "B",
+          "text": "Дать явную отправку только видимого фрагмента группе после предпросмотра."
+        }
+      ],
+      "recommendation": "A. Не требует новой команды или записи в истории.",
+      "requirement_refs": [
+        "B05.1/1",
+        "B05.1/3"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "APPROACH-Q04",
+      "topic": "Осмотр",
+      "question": "Если в месте нет авторской детали, откуда берётся результат осмотра?",
+      "reason": "Нельзя считывать секрет из общей заметки или выдавать его по заголовку.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Скрытая часть только из явно размеченного объекта 242. В пустом гексе остаются два исхода первого события."
+        },
+        {
+          "id": "B",
+          "text": "Дополнительно генерировать деталь для ведущего, не записывать поверх авторского текста."
+        }
+      ],
+      "recommendation": "A. Исключает выдуманные факты об авторском месте.",
+      "requirement_refs": [
+        "B05.1/2",
+        "B05.1/4",
+        "B05.1/5"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "APPROACH-Q01",
+    "APPROACH-Q02",
+    "APPROACH-Q03",
+    "APPROACH-Q04"
+  ],
+  "new_question_ids": [
+    "APPROACH-Q01",
+    "APPROACH-Q02",
+    "APPROACH-Q03",
+    "APPROACH-Q04"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по APPROACH-Q01, APPROACH-Q02, APPROACH-Q03, APPROACH-Q04 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-1363.jpg",
+    "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-390.jpg",
+    "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-320-detail.jpg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T15:52:31.563Z"
+}
