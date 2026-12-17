@@ -55,5 +55,126 @@
   ],
   "first_observed_at": "2026-12-17T11:01:45.341Z",
   "budget_minutes": 60,
-  "updated_at": "2026-12-17T11:23:32.492Z"
+  "updated_at": "2026-12-17T11:23:32.492Z",
+  "queue": {
+    "ready_routes": [],
+    "skipped": [
+      {
+        "task_id": "HX-BL-088",
+        "role": "reviewer",
+        "reason": "waiting_check",
+        "condition": "Check exact 2170c67009cb316eb3b4e139c44c91f6d458a1f2 success; если упадёт, сохранить лог и передать подтверждённый сбой программисту.",
+        "unpublished": []
+      },
+      {
+        "task_id": "HX-BL-092",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-095",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-088",
+          "HX-BL-092"
+        ]
+      },
+      {
+        "task_id": "HX-BL-096",
+        "role": "interviewer",
+        "reason": "waiting_owner",
+        "condition": "Нужен ответ владельца CAMP-INT-Q01 о релизной границе 096/097 и готовность зависимостей для новой передачи. Решения R4 остаются в силе.",
+        "unpublished": []
+      },
+      {
+        "task_id": "HX-BL-097",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-096"
+        ]
+      },
+      {
+        "task_id": "HX-BL-098",
+        "role": "interviewer",
+        "reason": "waiting_owner",
+        "condition": "Ответ владельца по LOCAL-Q01–Q05 и подтверждение границ реализации. До ответа карточка ждёт владельца.",
+        "unpublished": []
+      },
+      {
+        "task_id": "HX-BL-099",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-098"
+        ]
+      },
+      {
+        "task_id": "HX-BL-100",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-101",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-088",
+          "HX-BL-092",
+          "HX-BL-098",
+          "HX-BL-100"
+        ]
+      },
+      {
+        "task_id": "HX-BL-102",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-088"
+        ]
+      },
+      {
+        "task_id": "HX-BL-103",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-102"
+        ]
+      },
+      {
+        "task_id": "HX-BL-104",
+        "role": "business_analyst",
+        "reason": "waiting_dependencies",
+        "condition": "Автоматически доступно при публикации прямых зависимостей или статусе «Выполнена» для работы без выпуска. Пересчитывать при выборе.",
+        "unpublished": [
+          "HX-BL-095",
+          "HX-BL-097",
+          "HX-BL-099",
+          "HX-BL-101",
+          "HX-BL-103"
+        ]
+      }
+    ],
+    "decision_at": "2026-12-17T11:24:43.242Z",
+    "selected_outside_epic": "HX-BL-162 implementation"
+  }
 }
