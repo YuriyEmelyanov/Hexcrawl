@@ -247,11 +247,16 @@ test('a private route backup restores the same archived steps and starts new tur
   const recoveredJournal = await (await recovered('/state?view=route-archive&expedition=' + old.routeJournal.active.id,
     {key:recoveredKey})).json();
   assert.deepEqual(recoveredJournal.turns, old.routeJournal.active.turns);
+  const movement = async (target, options) => (await (await target('/state?view=movement-history',options)).json()).rows;
+  assert.deepEqual(await movement(recovered,{key:recoveredKey}),await movement(request,{key}));
+  assert.equal((await movement(recovered,{invite:active.playerPath})).length,1);
   const send = body => recovered('/state', {method:'POST', key:recoveredKey, body});
   await send({kind:'propose', direction:2});
   const moved = await (await send({kind:'confirm', revision:1})).json();
   assert.equal(moved.view.lastRouteTurn.order, 2);
   assert.notEqual(moved.view.lastRouteTurn.id, old.routeJournal.active.turns[0].id);
+  assert.deepEqual((await movement(recovered,{key:recoveredKey})).map(row => row.id),
+    [moved.view.lastRouteTurn.id,old.routeJournal.active.turns[0].id]);
   const {routeHistory: __, ...recovery} = original.recovery;
   const legacy = {...original, recovery};
   const legacyReply = await service(memoryRoomStore())('/open?recover=1', {method:'POST', key, body:{
@@ -302,6 +307,12 @@ test('a guest replay and a fresh chat omit a hex hidden before confirming the ro
   assert.deepEqual(guestChat.events[0].steps, []);
   const masterChat = await (await request('/state?view=chat', master)).json();
   assert.deepEqual(masterChat.events[0].steps[0].to, {q:0,r:0});
+  const readHistory = async identity => (await (await request('/state?view=movement-history',identity)).json()).rows;
+  assert.deepEqual(await readHistory(guest),[]);
+  assert.equal((await readHistory(master))[0].id, masterChat.events[0].eventId);
+  // Disclosing the hex later cannot backfill a step that was hidden at confirmation.
+  await post({kind:'set-object-visibility', revision:3, visibility:'show', targets:['hex:0,0']});
+  assert.deepEqual(await readHistory(guest),[]);
 });
 
 test('local VTT imports a valid legacy master backup and keeps the existing room on failure', async () => {
@@ -459,6 +470,90 @@ test('guest replay acknowledgement and authorized feeds use the same opaque even
   assert.deepEqual(view.events.map(event => event.eventId), [expectedId]);
 });
 
+test('campaign rolls preserve faces over expiry and recovery without saving prose or granting by name', async () => {
+  let time = 600_000;
+  const faces = [2,4,3,5,4,4];
+  const store = memoryRoomStore();
+  const request = service(store,createChatRelay({now:() => time,random:() => faces.shift(),periodic:false}));
+  const {key} = await openRoom(request);
+  const master = {key,chatClient:crypto.randomUUID()};
+  const invite = (await (await request('/state',master)).json()).playerPath;
+  const sender = {invite,chatClient:crypto.randomUUID(),heroToken:'a'.repeat(64)};
+  const other = {invite,chatClient:crypto.randomUUID(),heroToken:'b'.repeat(64)};
+  const post = (who,body) => request('/state?view=chat',{...who,method:'POST',
+    body:{requestId:crypto.randomUUID(),...body}});
+  const archive = async (target,who,view = 'roll-history') =>
+    (await (await target('/state?view=' + view,who)).json()).rows;
+  const registered = await request('/state?view=heroes',{...sender,method:'POST',body:{kind:'register-hero-player'}});
+  assert.equal(registered.status,200);
+  const {view:{player}} = await registered.json();
+  for (const who of [sender,other]) {
+    assert.equal((await post(who,{kind:'profile',name:'Same name',color:'#9fcbff'})).status,200);
+  }
+  const draft = {kind:'message',text:'Surrounding prose 2d6',requestId:crypto.randomUUID()};
+  const open = await (await post(sender,draft)).json();
+  assert.deepEqual(await (await post(sender,draft)).json(),open);
+  time += 1;
+  const shared = await (await post(sender,{kind:'gm-roll',formula:'2d6'})).json();
+  time += 1;
+  const gm = await (await post(master,{kind:'gm-roll',formula:'2d6'})).json();
+  const forMaster = await archive(request,master);
+  assert.deepEqual(forMaster.map(row => row.rolls[0].groups[0].faces),[[5,5],[4,6],[3,5]]);
+  assert.deepEqual(forMaster.map(row => row.rolls[0].total),[10,10,8]);
+  assert.deepEqual(forMaster.map(row => row.id),[gm.eventId,shared.eventId,open.eventId]);
+  assert.deepEqual((await archive(request,sender)).map(row => row.id),[shared.eventId,open.eventId]);
+  assert.deepEqual((await archive(request,other)).map(row => row.id),[open.eventId]);
+  assert.deepEqual((await archive(request,{...other,chatClient:sender.chatClient})).map(row => row.id),[open.eventId]);
+  const backup = await (await request('/open?backup=1',master)).json();
+  const backupText = JSON.stringify(backup);
+  assert.doesNotMatch(backupText,new RegExp('Surrounding prose|' + sender.chatClient));
+  assert.deepEqual(backup.recovery.rollHistory.map(row => row.id),[open.eventId,shared.eventId,gm.eventId]);
+  time += 31 * 86400_000;
+  assert.deepEqual((await (await request('/state?view=chat',sender)).json()).events,[]);
+  assert.deepEqual(await archive(request,master),forMaster);
+  const recovered = service(memoryRoomStore());
+  const response = await recovered('/open?recover=1',{method:'POST',key,body:{save,snapshot:backup,deferActivation:true}});
+  assert.equal(response.status,200);
+  const restoredKey = (await response.json()).masterPath.slice('/master#'.length);
+  assert.equal((await recovered('/activate',{method:'POST',key:restoredKey})).status,204);
+  const restored = {key:restoredKey};
+  assert.deepEqual(await archive(recovered,restored),forMaster);
+  const restoredInvite = (await (await recovered('/state',restored)).json()).playerPath;
+  assert.deepEqual((await archive(recovered,{...other,invite:restoredInvite})).map(row => row.id),[open.eventId]);
+  const restoredSender = {invite:restoredInvite,chatClient:crypto.randomUUID(),heroToken:'c'.repeat(64)};
+  for (const view of ['roll-history','game-history']) {
+    assert.deepEqual((await archive(recovered,restoredSender,view)).map(row => row.id),[open.eventId]);
+  }
+  const restoredState = await (await recovered('/state',restored)).json();
+  const reissue = await recovered('/state',{...restored,method:'POST',body:{kind:'set-hero-access',id:player.id,
+    digest:digest(restoredSender.heroToken),revision:restoredState.revision,accessRevision:restoredState.heroAccessRevision}});
+  assert.equal(reissue.status,200);
+  for (const view of ['roll-history','game-history']) {
+    const restoredRolls = await archive(recovered,restoredSender,view);
+    assert.deepEqual(restoredRolls.map(row => row.id),[shared.eventId,open.eventId]);
+    assert.deepEqual(restoredRolls[0].rolls[0].groups[0].faces,[4,6]);
+    assert.doesNotMatch(JSON.stringify(restoredRolls),new RegExp(player.id+'|verifiedAuthor|'+restoredSender.heroToken));
+    const namesake = {...other,invite:restoredInvite};
+    assert.deepEqual((await archive(recovered,namesake,view)).map(row => row.id),[open.eventId]);
+  }
+  const updatedState = await (await recovered('/state',restored)).json();
+  const revoke = await recovered('/state',{...restored,method:'POST',body:{kind:'set-hero-access',id:player.id,
+    digest:null,revision:updatedState.revision,accessRevision:updatedState.heroAccessRevision}});
+  assert.equal(revoke.status,200);
+  assert.deepEqual((await archive(recovered,restoredSender,'game-history')).map(row => row.id),[open.eventId]);
+  // A failed persistence attempt does not discard the earlier archive.
+  const update = store.update;
+  store.update = () => false;
+  const pending = {kind:'roll',formula:'1d6',requestId:crypto.randomUUID()};
+  faces.push(1);
+  assert.equal((await post(sender,pending)).status,503);
+  assert.deepEqual(await archive(request,master),forMaster);
+  store.update = update;
+  const retried = await (await post(sender,pending)).json();
+  assert.equal(retried.roll.total,2);
+  assert.deepEqual((await archive(request,master)).map(row => row.id),[retried.eventId,...forMaster.map(row => row.id)]);
+});
+
 test('shared-link players create and share one private sheet with recoverable access', async () => {
   const store = memoryRoomStore();
   const request = service(store);
@@ -558,6 +653,17 @@ test('reference rolls persist in the master room and project only permitted resu
   assert.equal(result.text, card.title);
   assert.equal(result.tableVersion, 1);
   assert.deepEqual((await chat(guestA)).events, []);
+  const history = async (user, current = request) =>
+    (await current('/state?view=game-history&kind=roll',user)).json();
+  const [privateRoll] = (await history(master)).rows;
+  assert.equal(privateRoll.id,resultId);
+  assert.equal(privateRoll.at,time);
+  assert.equal(privateRoll.visibility,'gm');
+  assert.deepEqual(privateRoll.reference,{formula:'1d6',faces:result.faces,text:card.title});
+  assert.deepEqual((await history(guestA)).rows,[]);
+  time += 5_000;
+  const repeated = await act({kind:'reference-roll', tableId:table.id, requestId:resultId});
+  assert.deepEqual(repeated.referenceLibrary.results,[result]);
   const afterReload = service(store, relay);
   const restored = await (await afterReload('/state', master)).json();
   assert.deepEqual(restored.referenceLibrary.results[0], result);
@@ -571,6 +677,13 @@ test('reference rolls persist in the master room and project only permitted resu
   const visible = await chat(guestA);
   assert.deepEqual(visible.events.map(event => [event.text, event.faces]), [[card.title, result.faces]]);
   assert.ok(visible.events.every(event => event.referenceResultId === undefined));
+  const [sharedRoll] = (await history(guestA)).rows;
+  const olderRolls = async until => (await (await request('/state?view=game-history&kind=roll&until='+until,guestA)).json()).rows;
+  assert.deepEqual(await olderRolls(visible.events[0].at),[],'published after the draw, still in live chat');
+  assert.deepEqual(await olderRolls(visible.events[0].at+1),[sharedRoll]);
+  assert.deepEqual(sharedRoll,{...privateRoll,date:privateRoll.date.slice(0,5),visibility:'public'});
+  assert.equal((await history(master)).rows.length,1);
+  assert.equal((await history(guestA)).rows.length,1);
 
   await act({kind:'reference-save-card', card});
   assert.deepEqual((await chat(guestA, visible.cursor)).events, []);
@@ -578,6 +691,9 @@ test('reference rolls persist in the master room and project only permitted resu
   assert.deepEqual(fresh.events.map(event => [event.referenceLabel, event.faces]), [['card-unavailable', result.faces]]);
   assert.ok(!JSON.stringify(fresh).includes(card.title) && !JSON.stringify(fresh).includes(card.id) &&
     !JSON.stringify(fresh).includes(card.text));
+  const revokedHistory = await history(guestB);
+  assert.deepEqual(revokedHistory.rows[0].reference,{formula:'1d6',faces:result.faces,fallback:'card-unavailable'});
+  assert.doesNotMatch(JSON.stringify(revokedHistory),/Хранитель моста|У этого существа есть секрет/);
   time += 120_000;
   await act({kind:'reference-publish', resultId}, revision);
   assert.deepEqual((await chat({...guestB, chatClient:crypto.randomUUID()})).events, []);
@@ -665,6 +781,9 @@ test('reference publication retries pending delivery only, and private copies re
   assert.equal((await destination('/activate', {key:newKey, method:'POST'})).status, 204);
   const restoredMaster = await (await destination('/state', {key:newKey})).json();
   assert.deepEqual(restoredMaster.referenceLibrary.results, backup.recovery.referenceLibrary.results);
+  const recoveredHistory = await (await destination('/state?view=game-history&kind=roll',{key:newKey})).json();
+  assert.equal(recoveredHistory.rows[0].id,resultId);
+  assert.deepEqual(recoveredHistory.rows[0].reference,{formula:'',faces:[],text:'Брод открыт'});
   assert.deepEqual((await (await destination('/state?view=chat', {key:newKey, chatClient:crypto.randomUUID()})).json()).events, []);
   assert.equal((await destination('/state?view=reference', {key:newKey, method:'POST', body:{kind:'reference-publish', resultId}})).status, 200);
   assert.deepEqual((await (await destination('/state?view=chat', {key:newKey, chatClient:crypto.randomUUID()})).json()).events, []);
@@ -946,4 +1065,100 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  const loaded=await other('/state',{key:newKey}).then(r=>r.json());
  assert.deepEqual(loaded.expedition,(await read()).expedition);
  }
+});
+
+test('game history orders actions, filters projected fields and loses historical names when permission is revoked', async () => {
+  const icon = '/mill.svg';
+  const visibilityKey = 'poi:poi:1:0,1:mill';
+  const makeInput = (name, localized) => ({
+    ...openInput,
+    ...(localized && {save:{...save,map:{...save.map,editorNames:{...save.map.editorNames,'poi:1:0,1':localized}}}}),
+    pois:[{...position,icon,visibilityKey,discovery:'passage',fill:'#112233',authorFields:{name}}]
+  });
+  const store = memoryRoomStore();
+  const request = service(store,undefined,new Set([icon]));
+  const input = makeInput('Old Mill',{ru:'Старая мельница',en:'Old Mill'});
+  const {key} = await openRoom(request,input);
+  const master = {key,chatClient:crypto.randomUUID()};
+  const state = async () => (await (await request('/state',master)).json());
+  const invite = (await state()).playerPath;
+  const guest = {invite,chatClient:crypto.randomUUID(),heroToken:'c'.repeat(64)};
+  const lateGuest = {invite,chatClient:crypto.randomUUID(),heroToken:'d'.repeat(64)};
+  const send = async (path,who,body) => {
+    const response = await request(path,{...who, method:'POST',body});
+    assert.equal(response.status,200,JSON.stringify(body));
+    return response.json();
+  };
+  const action = async body => send('/state',master,{revision:(await state()).revision,...body});
+  const calendar = {mode:'date',date:{year:93,month:12,day:15},parts:['date']};
+  await action({kind:'set-calendar',calendar});
+  const {view:{player}} = await send('/state?view=heroes',guest,{kind:'register-hero-player'});
+  await send('/state?view=chat',guest,{kind:'profile',name:'Следопыт',color:'#9fcbff',requestId:crypto.randomUUID()});
+  const noteId = (await state()).pois[0].noteId;
+  const grant = {kind:'set-poi-fields',noteId,fields:['name'],playerId:player.id};
+  await action({...grant,open:true});
+  const first = await send('/state?view=chat',guest,{kind:'roll',formula:'1d6',requestId:crypto.randomUUID()});
+  await send('/state',guest,{kind:'propose',direction:2,revision:(await state()).revision,chatClient:guest.chatClient});
+  const turn = (await action({kind:'confirm'})).view.lastRouteTurn.id;
+  await new Promise(resolve => setTimeout(resolve,5));
+  const last = await send('/state?view=chat',guest,{kind:'gm-roll',formula:'1d17',requestId:crypto.randomUUID()});
+  const read = async (who, parameters = {}, target = request) => {
+    const response = await target('/state?'+ new URLSearchParams({view:'game-history',...parameters}),who);
+    assert.equal(response.status,200);
+    return response.json();
+  };
+  const shared = await read(guest);
+  assert.deepEqual(shared.rows.map(row => row.id),[last.eventId,turn,first.eventId]);
+  assert.equal((await read(master,{field:'date',query:'15.12.0093'})).rows.length,3);
+  assert.equal((await read(guest,{field:'date',query:'0093'})).rows.length,0);
+  assert.equal((await read(guest,{field:'actor',query:'следопыт'})).rows.length,3);
+  const search = async (viewer,query) => (await read(viewer,{lang:'ru',field:'any',query})).rows.map(row=>row.id);
+  assert.deepEqual(await search(master,'15.12.0093'),[last.eventId,turn,first.eventId]);
+  assert.deepEqual(await search(guest,'0093'),[]);
+  assert.deepEqual(await search(guest,'СЛЕДОПЫТ'),[last.eventId,turn,first.eventId]);
+  assert.deepEqual(await search(guest,'Old Mill'),[turn,first.eventId]);
+  assert.deepEqual(await search(lateGuest,'Old Mill'),[]);
+  assert.deepEqual(await search(guest,'1d17'),[last.eventId]);
+  assert.deepEqual(await search(lateGuest,'1d17'),[]);
+  const russian = await read(guest,{lang:'ru',field:'place',query:'мельница'});
+  assert.deepEqual(russian.rows.map(row => row.id),[turn,first.eventId]);
+  assert.deepEqual(russian.placeSuggestions,['Старая мельница']);
+  assert.doesNotMatch(JSON.stringify(russian),/Old Mill|aliases/);
+  assert.deepEqual((await read(guest,{lang:'ru',field:'place',query:'Old Mill'})).rows.map(row => row.id),[turn,first.eventId]);
+  const english = await read(guest,{lang:'en',field:'place',query:'mill'});
+  assert.deepEqual(english.rows.map(row => row.id),[turn,first.eventId]);
+  assert.deepEqual(english.placeSuggestions,['Old Mill']);
+  const late = await read(lateGuest,{lang:'ru'});
+  assert.deepEqual(late.rows.map(row => row.id),[turn,first.eventId]);
+  assert.doesNotMatch(JSON.stringify(late),/мельница|Old Mill|0093/i);
+  assert.deepEqual(late.placeSuggestions,[]);
+  const room = await state();
+  const updatedInput = makeInput('Мельница у брода',{ru:'Мельница у брода',en:'Ford Mill'});
+  const renamed = await send('/open',master,{...updatedInput,resume:true,editRevision:room.revision,
+    editBase:room.mapVersion,editId:crypto.randomUUID()});
+  assert.equal(renamed.view.pois[0].fields.name,'Мельница у брода');
+  assert.match(JSON.stringify(await read(guest,{lang:'ru',field:'place',query:'старая'})),/Старая мельница/);
+  assert.deepEqual((await read(guest,{lang:'en',field:'place',query:'Ford Mill'})).rows,[]);
+  await action({...grant,open:false});
+  assert.deepEqual((await read(guest,{lang:'ru',field:'place',query:'мельница'})).rows,[]);
+  assert.doesNotMatch(JSON.stringify(await read(guest,{lang:'ru'})),/мельница|Old Mill/i);
+  assert.deepEqual((await read(guest,{lang:'en'})).placeSuggestions,[]);
+  assert.match(JSON.stringify(await read(master,{lang:'ru',field:'place',query:'старая'})),/Старая мельница/);
+  await action({kind:'set-calendar',calendar:{...calendar,parts:[]}});
+  assert.equal((await read(guest,{field:'date',query:'15.12'})).rows.length,0);
+  const backup = await (await request('/open?backup=1',master)).json();
+  assert.doesNotMatch(JSON.stringify(backup),/Следопыт|#9fcbff/);
+  assert.equal(backup.recovery.rollHistory[0].context.actor.number,1);
+  assert.equal(backup.recovery.routeHistory.journal.active.turns[0].context.actor.number,1);
+  assert.equal((await read(master,{field:'actor',query:'следопыт'})).rows.length,3,'export preserves current-room actor search');
+  const recovered = service(memoryRoomStore(),undefined,new Set([icon]));
+  const response = await recovered('/open?recover=1',{method:'POST',key,body:{save:updatedInput.save,snapshot:backup,deferActivation:true}});
+  assert.equal(response.status,200);
+  const restoredKey = (await response.json()).masterPath.slice('/master#'.length);
+  assert.equal((await recovered('/activate',{method:'POST',key:restoredKey})).status,204);
+  assert.deepEqual((await read({key:restoredKey},{},recovered)).rows.map(row => row.id),[last.eventId,turn,first.eventId]);
+  assert.equal((await read({key:restoredKey},{field:'actor',query:'игрок 1'},recovered)).rows.length,3);
+  assert.equal((await read({key:restoredKey},{field:'actor',query:'следопыт'},recovered)).rows.length,0);
+  const stored = JSON.stringify(store.master(key).snapshot);
+  assert.doesNotMatch(stored,new RegExp(guest.chatClient));
 });

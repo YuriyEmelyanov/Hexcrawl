@@ -26,6 +26,7 @@ async function newPage(viewport) {
   const page=await context.newPage();
   pages.push(page);
   page.setDefaultTimeout(12000);
+  page.setDefaultNavigationTimeout(30000);
   return page;
 }
 

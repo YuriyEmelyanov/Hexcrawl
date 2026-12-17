@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {createGenerationHarness} from './helpers/generation-harness.mjs';
+import {createOneMileDraftHarness as createGenerationHarness} from './helpers/generation-harness.mjs';
 import {refinedRouteBends} from '../src/refinedRouteBends.ts';
 
 function onSegment(point, a, b) {

@@ -3,7 +3,7 @@ import {adjacentSeaGrowthFixture,seaFixture} from './helpers/sea-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createGenerationHarness,prepareLegacyRefinedSave} from './helpers/generation-harness.mjs';
+import {createOneMileDraftHarness as createGenerationHarness,prepareLegacyRefinedSave} from './helpers/generation-harness.mjs';
 import {detailAuthoredState} from '../src/detailModel.ts';
 import {composeScopedDetailState} from '../src/geometryRefinementState.ts';
 import {prepareGeometryPlan} from '../src/geometryPlan.ts';
@@ -470,7 +470,7 @@ test('deleting a real region removes unsupported small lakes and undo restores a
   assert.equal(h.render().undoHistory.length,count+1);
   assertUndoRedo(h,before,after);
 });
-test('a new trail crossing a retained small lake is rejected before save and history',async()=>{
+for(const kind of ['road','trail'])test(`a new ${kind} across an existing small lake survives history and reload`,async()=>{
   const {h,alerts}=setup();
   await load(h,JSON.parse(fs.readFileSync(new URL('./fixtures/e6-water-editor.json',import.meta.url))));
   assert.equal(h.render().switchFineStep(1),true);
@@ -479,16 +479,19 @@ test('a new trail crossing a retained small lake is rejected before save and his
   h.render().startSmallLake();h.render().commitSmallLake();
   assert.equal(h.render().editError,null);
   assert.equal(h.render().switchFineStep(6),true);
-  const before=stable(h.render()),stacks=serial([h.render().undoHistory,h.render().redoHistory]);
+  const before=stable(h.render());
   assert.equal(before.map.physicalGrid.smallLakes.lakes.length,1);
-  const trail={type:'create',path:[{q:0,r:-2},{q:1,r:-2}],kind:'trail'};
-  assert.equal(h.render().editRoadDocument(trail),false);
-  assert.match(h.render().editError,/Берег малого озера пересекает дорогу или тропу №1/);
-  assert.deepEqual(stable(h.render()),before);
-  assert.deepEqual(serial([h.render().undoHistory,h.render().redoHistory]),stacks);
-  await load(h,before);assert.deepEqual(alerts,[]);assert.deepEqual(stable(h.render()),before);
-  h.render().undoMap();assert.deepEqual(stable(h.render()),before);
-  h.render().redoMap();assert.deepEqual(stable(h.render()),before);
+  const path=[{q:0,r:-2},{q:1,r:-2}];
+  assert.equal(h.render().editRoadDocument({type:'create',path,kind}),true,h.render().editError);
+  const after=stable(h.render());
+  assert.equal(after.map.roads.at(-1).segments[0].kind,kind);
+  assert.deepEqual(after.map.physicalGrid.smallLakes,before.map.physicalGrid.smallLakes);
+  assertUndoRedo(h,before,after);
+  await load(h,before);
+  await load(h,after);
+  assert.deepEqual(alerts,[]);
+  assert.deepEqual(stable(h.render()),after);
+  assert.equal(h.render().switchFineStep(1),true);
 });
 test('regeneration is immediate and checkpoint replacement losses can be undone together',async()=>{
   const {h}=setup(42), app=()=>h.render();
@@ -540,7 +543,7 @@ test('regeneration is immediate and checkpoint replacement losses can be undone 
   assert.equal(app().undoHistory.length,stacks[0].length+1);
   assertUndoRedo(h,before,after);
 });
-test('restoring a region checkpoint automatically removes lakes conflicting with the restored paths',async()=>{
+test('restoring a trail from a region checkpoint keeps both existing lakes and their counter',async()=>{
   const {h,alerts}=setup();
   const source=JSON.parse(fs.readFileSync(new URL('./fixtures/e6-water-editor.json',import.meta.url)));
   const trail={id:1,regionId:1,segments:[{from:{q:0,r:-1},to:{q:1,r:-1},kind:'trail'}]};
@@ -564,7 +567,8 @@ test('restoring a region checkpoint automatically removes lakes conflicting with
   const after=stable(h.render());
   assert.equal(after.map.regions.length,1);
   assert.deepEqual(after.map.roads,[trail]);
-  assert.deepEqual(after.map.physicalGrid.smallLakes,{nextId:3,lakes:[before.map.physicalGrid.smallLakes.lakes[1]]});
+  assert.equal(before.map.physicalGrid.smallLakes.lakes.length,2);
+  assert.deepEqual(after.map.physicalGrid.smallLakes,before.map.physicalGrid.smallLakes);
   assert.equal(h.render().undoHistory.length,stacks[0].length+1);
   assertUndoRedo(h,before,after);
   await load(h,after);

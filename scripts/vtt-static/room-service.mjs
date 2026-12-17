@@ -1,20 +1,24 @@
 import {retainCrowEquipment} from '../vtt-preview/inventory.mjs';
+import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
 import {
-  activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, chatMovement, confirmedMasterBackup, confirmedMasterView,
+  activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, captureHistoryContext, chatMovement, confirmedMasterBackup, confirmedMasterView,
   confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
   initialiseRoomWidgets, isEditId, isEditRecovery, isRoomMapVersion, maxRoomActionBytes, needsPointDescriptions,
-  nextRoom, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
+  nextRoom, projectHistoryContext, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
   roomHeroView, roomView, serialiseRoom, travelFrameView, withNotesRoomId
 } from '../vtt-preview/room-model.mjs';
 import {findHeroPlayer} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
-import {routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
+import {movementHistoryPage, routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
+import {archivedRoll, rollHistoryPage} from '../vtt-preview/roll-history.mjs';
 import {chatRetentionMs, createChatRelay, isChatClient} from './chat-relay.mjs';
 import {nextPlaybackRevision} from '../vtt-preview/room.mjs';
 import {applyReferenceAction, emptyReferenceLibrary, isReferenceAction, markReferencePublicationDelivered, referencePublicationText,
   ReferenceLibraryError} from './reference-library.mjs';
 import {createLocalVttRoomStore} from './room-store.mjs';
 import {guestChatEventId, isGuestChatReplayAge} from '../../src/vttChatEvent.ts';
+import {parseInlineChatDice} from '../../src/vttDice.ts';
+import {projectVttCalendar} from '../../src/vttCalendar.ts';
 
 const playerPathPattern = /^\/play\/[\w-]{22}$/;
 const maxWriteAttempts = 3;
@@ -289,7 +293,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         });
       }
       if (version !== chat.version(roomKey)) shareChatSnapshot(roomKey);
-      return answer(200, {...result, profile, proposalAuthor, ...(role === 'player' && {guestChatClock:chat.now()})});
+      return answer(200, {...result, profile, proposalAuthor, movementHistoryRevision:room.state.revision,
+        calendarDisplay:projectVttCalendar(room.calendar),
+        ...(role === 'player' && {guestChatClock:chat.now()})});
     }
 
     let action;
@@ -309,12 +315,18 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     } else if (Object.hasOwn(action, 'queuedAgeMs') || Object.hasOwn(action, 'replayDeadline')) {
       return answer(400, {error:'Invalid chat action'});
     }
+    const directRoll = action.kind === 'roll' || action.kind === 'gm-roll';
+    const recordsRoll = directRoll || ((action.kind === 'message' || action.kind === 'gm-message') &&
+      typeof action.text === 'string' && parseInlineChatDice(action.text.trim()).length > 0);
     let eventId;
     if (role === 'player' && guestChatKinds.has(action.kind)) {
       eventId = await guestChatEventId(client, action.requestId);
       const currentRoom = await store.header(roomKey);
       if (!active(currentRoom) || currentRoom.playerPath !== playerPath) return missing(await isInviteRevoked(playerPath));
     }
+    if (recordsRoll && !eventId) eventId = await digestMap(['master-roll',client.toLowerCase(),action.requestId.toLowerCase()]);
+    const recorded = recordsRoll && room.rollHistory?.find(row => row.id === eventId);
+    if (recorded) return answer(200, {ok:true,eventId,...(directRoll && {roll:recorded.rolls[0]})});
     if (request.signal.aborted || !ownsChat(roomKey)) return answer(503, {error:'Chat unavailable'});
     const profile = chat.profile(roomKey, role, client);
     if (!profile) return answer(409, {error:'Chat profile unavailable'});
@@ -323,8 +335,40 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       : chat.accept(roomKey, role, action, profile, client, {eventId, receivedAt});
     if (!accepted) return answer(400, {error:'Invalid chat action'});
     shareChatSnapshot(roomKey);
+    if (recordsRoll) {
+      const audience = role === 'player' && accepted.visibility === 'gm'
+        ? await rollHistoryAudience(client, await findHeroPlayer(room.heroAccess,request.headers.get('x-vtt-hero-access'),digestMap))
+        : undefined;
+      const result = archivedRoll(accepted,eventId,audience,
+        captureHistoryContext(room,accepted.author ?? {role}, [room.state.position].filter(Boolean)));
+      if (!result || !await persistChatRoll(roomKey,result,key ? undefined : playerPath)) {
+        return answer(503, {error:'Roll history was not saved'});
+      }
+    }
     const roll = accepted.kind === 'roll' && {formula:accepted.formula, groups:accepted.groups, total:accepted.total};
     return answer(200, {ok:true, ...(eventId && {eventId}), ...(roll && {roll})});
+  }
+
+  async function rollHistoryAudience(client, player) {
+    // The device identity is preserved for existing rows. A verified player
+    // can regain access after restore without retaining their old credential.
+    const author = await digestMap(['roll-history-author',client.toLowerCase()]);
+    const verifiedAuthor = player && await digestMap(['roll-history-player',player.id]);
+    return {author, ...(verifiedAuthor && {verifiedAuthor})};
+  }
+
+  async function persistChatRoll(roomKey, result, playerPath) {
+    try {
+      for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
+        const row = await store.master(roomKey);
+        const room = await stored(row);
+        if (!room || (playerPath && room.playerPath !== playerPath)) return false;
+        if (room.rollHistory?.some(entry => entry.id === result.id)) return true;
+        const next = {...room,rollHistory:[...(room.rollHistory ?? []),result]};
+        if (await store.update(row,serialiseRoom(next))) return true;
+      }
+    } catch { /* The chat can still display the accepted outcome. */ }
+    return false;
   }
 
   function recordProposal(roomKey, next, action, master) {
@@ -446,7 +490,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const library = room.referenceLibrary ?? emptyReferenceLibrary();
       let applied;
       try {
-        applied = applyReferenceAction(library, action, {now:()=>chat.now()});
+        const historyContext = action.kind === 'reference-roll'
+          ? captureHistoryContext(room,{role:'master'},[room.state.position].filter(Boolean))
+          : undefined;
+        applied = applyReferenceAction(library, action, {now:()=>chat.now(),historyContext});
       } catch (error) {
         if (!(error instanceof ReferenceLibraryError)) throw error;
         return answer(error.code === 'card-version' || error.code === 'table-version' ? 409 : 400,
@@ -475,6 +522,96 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const mode = url.searchParams.get('view');
     if (mode === 'chat') return roomChat(request, url, lookup, key, playerPath);
     if (mode === 'reference') return referenceState(request, key);
+    if (mode === 'game-history') {
+      if (request.method !== 'GET') return missing();
+      const client = request.headers.get('x-vtt-chat-client');
+      const before = url.searchParams.get('after');
+      const kind = url.searchParams.get('kind') ?? 'all';
+      const field = url.searchParams.get('field') ?? 'place';
+      const query = url.searchParams.get('query') ?? '';
+      const until = url.searchParams.get('until');
+      if (until !== null && !/^\d{1,16}$/.test(until)) return answer(400, {error:'Invalid history boundary'});
+      const requestedLanguage = url.searchParams.get('lang');
+      const language = requestedLanguage === 'ru' || requestedLanguage === 'en' ? requestedLanguage : undefined;
+      if ((!key && !isChatClient(client)) || (before !== null && !isChatClient(before) && !/^[a-f0-9]{64}$/.test(before)) ||
+          !['all','roll','movement'].includes(kind) || !['date','place','actor','any'].includes(field) || query.length > 120) {
+        return answer(400, {error:'Invalid history request'});
+      }
+      const room = await stored(await lookup());
+      if (!room) return missing(!key && await isInviteRevoked(playerPath));
+      const identity = key ? undefined : await findHeroPlayer(room.heroAccess,request.headers.get('x-vtt-hero-access'),digestMap);
+      const audience = key ? undefined : await rollHistoryAudience(client,identity);
+      const canSee = ({q,r}) => {
+        const hex = `${q},${r}`;
+        return room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
+      };
+      const rows = [];
+      if (kind !== 'roll') {
+        const movement = movementHistoryPage(room.routeJournal,null,key ? undefined : canSee,Infinity,true).rows;
+        for (const row of movement) rows.push({...row,kind:'movement'});
+      }
+      if (kind !== 'movement') {
+        const rolls = rollHistoryPage(room.rollHistory,null,Boolean(key),audience,Infinity,true).rows;
+        for (const row of rolls) rows.push({...row,kind:'roll'});
+        const library = room.referenceLibrary;
+        for (const result of library?.results ?? []) {
+          const published = result.visibility === 'public' && Boolean(result.publication);
+          if (!key && !published) continue;
+          // The live feed receives the publication, possibly much later than the draw.
+          // Keep the original draw time for ordering and explicit searches.
+          if (until !== null && published && result.publication.receivedAt >= Number(until)) continue;
+          const table = library.tables.find(table => table.id === result.tableId && table.version === result.tableVersion);
+          const sides = result.history?.sides ?? table?.sides;
+          const text = key ? result.text : referencePublicationText(library,result);
+          const fallback = result.rowId === null ? 'missing-row'
+            : text === 'Карточка недоступна' && result.rowText !== text ? 'card-unavailable' : undefined;
+          rows.push({
+            id:result.id, kind:'roll', at:result.history?.at ?? result.publication?.receivedAt ?? null,
+            visibility:published ? 'public' : 'gm', context:result.history?.context ?? {actor:{role:'master'}},
+            reference:{
+              faces:result.faces,
+              formula:sides?.length ? sides.map(sides => '1d' + sides).join('+') : '',
+              ...(fallback ? {fallback} : {text})
+            }
+          });
+        }
+      }
+      const projected = rows.map(({context,...row}) => ({...row,
+        ...projectHistoryContext(room,context,Boolean(key),identity?.id,canSee,language)}));
+      // A scrolled live feed already contains events from this instant onward.
+      const older = until === null ? projected : projected.filter(row=>row.at == null || row.at < Number(until));
+      const page = historyPage(older,before,kind,field,query);
+      if (language && before === null && field === 'place') {
+        const recent = query.trim() ? historyPage(projected,null,kind,field,'').rows : page.rows;
+        return answer(200, {...page,placeSuggestions:historyPlaceSuggestions(recent)});
+      }
+      return answer(200,page);
+    }
+    if (mode === 'movement-history') {
+      if (request.method !== 'GET') return missing();
+      const before = url.searchParams.get('after');
+      if (before !== null && !isChatClient(before)) return answer(400, {error:'Invalid history cursor'});
+      const room = await stored(await lookup());
+      if (!room) return missing(!key && await isInviteRevoked(playerPath));
+      const canSee = key ? undefined : ({q,r}) => {
+        const hex = `${q},${r}`;
+        return room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
+      };
+      return answer(200, movementHistoryPage(room.routeJournal, before, canSee));
+    }
+    if (mode === 'roll-history') {
+      if (request.method !== 'GET') return missing();
+      const client = request.headers.get('x-vtt-chat-client');
+      const before = url.searchParams.get('after');
+      if ((!key && !isChatClient(client)) || (before !== null && !/^[a-f0-9]{64}$/.test(before))) {
+        return answer(400, {error:'Invalid history request'});
+      }
+      const room = await stored(await lookup());
+      if (!room) return missing(!key && await isInviteRevoked(playerPath));
+      const identity = key ? undefined : await findHeroPlayer(room.heroAccess,request.headers.get('x-vtt-hero-access'),digestMap);
+      const audience = key ? undefined : await rollHistoryAudience(client,identity);
+      return answer(200, rollHistoryPage(room.rollHistory,before,Boolean(key),audience));
+    }
     if (mode === 'route-archive') {
       if (!key || request.method !== 'GET') return missing();
       const offset = Number(url.searchParams.get('offset') ?? 0);
@@ -510,8 +647,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         const replay = guestTravelReplay(room, after);
         return replay ? playTravel(playerPath, replay, heroAccessToken) : answer(200, await view(room));
       }
+      const proposal = action.kind === 'confirm' ? proposalAuthors.get(room.masterKey) : undefined;
       const next = await nextRoom(room, action, Boolean(key), {
-        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true
+        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true,
+        historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });
       if (!next) return answer(409, {error:'Action not applied'});
       if (next === room) return answer(200, {ok:true, view:await view(next)});

@@ -3,7 +3,7 @@ import {createCrowSheet, focusCrowName} from './crow-sheet.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
-  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, mountRoster
+  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster
 }) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
@@ -287,6 +287,7 @@ export function setupHeroAccess(path, headers, fragment, {
       forgetCachedAccess(attempted);
       authorized = false;
       crows = false;
+      onChatAccess?.(undefined);
       cards = [];
       if (player) onPlayer?.(null);
       player = undefined;
@@ -347,6 +348,7 @@ export function setupHeroAccess(path, headers, fragment, {
     pendingCheck = attempt;
     rememberPending(access);
     replacePending = replaceInvalid;
+    onChatAccess?.(access);
     try {
       const data = await request(access);
       if (attempt !== generation) return;
@@ -354,7 +356,10 @@ export function setupHeroAccess(path, headers, fragment, {
       if (!data.authorized) {
         forgetCachedAccess(access);
         if (access === token) applyProjection(data);
-        else notify(tr('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.', 'Hero access is invalid. Open a new personal link or an access JSON file.'));
+        else {
+          onChatAccess?.(authorized ? token : undefined, player?.id);
+          notify(tr('Доступ к героям недействителен. Откройте новую личную ссылку или JSON доступа.', 'Hero access is invalid. Open a new personal link or an access JSON file.'));
+        }
         if (replaceInvalid) {
           clearRegistration(access);
           void startRegistration();
@@ -366,6 +371,7 @@ export function setupHeroAccess(path, headers, fragment, {
       revision = -1;
       notify('');
       applyProjection(data, switchedAccess);
+      onChatAccess?.(access,data.player?.id);
       cacheAccess(access);
       if (registration) clearRegistration(registration);
     } catch {
@@ -378,6 +384,7 @@ export function setupHeroAccess(path, headers, fragment, {
   async function register(access) {
     const attempt = ++generation;
     pendingCheck = attempt;
+    onChatAccess?.(access);
     try {
       const data = await request(access, {kind:'register-hero-player'});
       if (attempt !== generation) return;
@@ -390,6 +397,7 @@ export function setupHeroAccess(path, headers, fragment, {
       revision = -1;
       notify('');
       applyProjection(data, true);
+      onChatAccess?.(access,data.player?.id);
       cacheAccess(access);
       clearRegistration(access);
     } catch {
