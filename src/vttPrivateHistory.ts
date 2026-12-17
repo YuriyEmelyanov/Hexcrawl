@@ -54,7 +54,7 @@ export function privateHistory(scope:string) {
       catch { /* IndexedDB may still have space. */ }
       await commit(entry);
     },
-    page(before?:PrivateRollEntry) {
+    page(before?:PrivateRollEntry, matches?: (entry:PrivateRollEntry)=>boolean) {
       return transaction('readonly',store=>{
         const entries:PrivateRollEntry[] = [];
         const upper = before ? [scope,before.at,before.id] : [scope,[]];
@@ -63,7 +63,7 @@ export function privateHistory(scope:string) {
         request.onsuccess = ()=>{
           const cursor = request.result;
           if (!cursor) return;
-          entries.push(cursor.value);
+          if (!matches || matches(cursor.value)) entries.push(cursor.value);
           if (entries.length <= 50) cursor.continue();
         };
         return ()=>({rows:entries.slice(0,50).reverse(),more:entries.length>50});

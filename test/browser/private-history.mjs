@@ -102,13 +102,36 @@ try {
   };
   await capture('current');
   const history=chat.locator('[data-game-history]');
-  await history.waitFor();
+  const openHistory = async box => {
+    const field = box.getByRole('searchbox');
+    await field.waitFor();
+    await field.press('Enter');
+    await box.locator('[data-game-history]').waitFor();
+  };
+  const pageBack = async box => {
+    const list = box.locator(':scope > ol');
+    const before = await list.locator(':scope > li').count();
+    await list.evaluate(el=>{el.scrollTop=0;});
+    await list.locator(':scope > li').nth(before).waitFor({state:'attached'});
+    assert.ok(await list.evaluate(el=>el.scrollTop>0),'older page preserves visible rows');
+  };
+  await chat.getByRole('searchbox').waitFor();
+  assert.equal(await chat.locator('.vtt-history-header > :visible').count(),1);
+  assert.equal(await chat.locator('[data-earlier]').count(),0);
   await chat.locator('ol').evaluate(log=>{log.scrollTop=51;});
   const liveScroll = await chat.locator('ol').evaluate(log=>log.scrollTop);
   assert.ok(liveScroll > 0);
-  await history.click();
+  await openHistory(chat);
   await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
-  for(let i=0;i<3;i++) await chat.locator('[data-earlier]').click();
+  const localQuery = chat.getByRole('searchbox');
+  await localQuery.fill('2d6+37');
+  await chat.locator('li').filter({hasText:'2d6+37'}).waitFor();
+  assert.equal(await chat.locator('li').count(),1);
+  await history.click();
+  await openHistory(chat);
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
+  await chat.locator('li').nth(49).waitFor();
+  for(let i=0;i<3;i++) await pageBack(chat);
   await chat.locator('li').nth(150).waitFor({state:'attached'});
   assert.equal(await chat.locator('li').count(),151);
   await chat.locator('li').first().scrollIntoViewIfNeeded();
@@ -118,7 +141,7 @@ try {
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   for(const page of [master,other]){
     assert.doesNotMatch(await page.locator('.vtt-chat').innerText(),/secret-note|2d6\+37/);
-    await page.locator('[data-game-history]').click();
+    await openHistory(page.locator('.vtt-chat'));
     await page.locator('.vtt-chat ol').getByText('2d6+23',{exact:false}).waitFor();
     assert.equal(await page.locator('.vtt-chat select').filter({has:page.locator('option[value=private]:enabled')}).count(),0);
     await page.locator('[data-game-history]').click();
@@ -127,8 +150,27 @@ try {
   assert.equal(await chat.locator('li').count(),150);
   await guest.waitForTimeout(100);
   assert.equal(await chat.locator('ol').evaluate(log=>log.scrollTop),liveScroll);
+  // The unfiltered feed must load older shared events without entering search.
+  await pageBack(chat);
+  assert.equal(await chat.locator('li').filter({hasText:'2d6+23'}).count(),1);
+  assert.equal(await history.isVisible(),false);
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
+  await capture('scrolled-live');
+  const anchored = await chat.locator('ol').evaluate(el=>el.scrollTop);
+  await other.locator('.vtt-chat [name=message]').fill('incoming during scroll');
+  await other.locator('.vtt-chat [data-message] button').click();
+  await guest.waitForFunction(()=>Object.keys(localStorage).some(key=>key.startsWith('hexcrawl-chat:') &&
+    localStorage.getItem(key).includes('incoming during scroll')));
+  assert.equal(await chat.locator('ol').evaluate(el=>el.scrollTop),anchored);
+  assert.equal(await chat.locator('li').filter({hasText:'2d6+23'}).count(),1);
+  await chat.locator('ol').evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await chat.locator('li').filter({hasText:'incoming during scroll'}).waitFor();
+  // No archive row may duplicate a recent event on the player's transport.
+  await other.locator('.vtt-chat > ol').evaluate(el=>el.dispatchEvent(new WheelEvent('wheel',{deltaY:-100})));
+  await other.locator('.vtt-chat > ol[aria-busy]').waitFor({state:'detached'});
+  assert.equal(await other.locator('.vtt-chat li').filter({hasText:'2d6+23'}).count(),1);
   await guest.setViewportSize({width:320,height:640});
-  await history.click();
+  await openHistory(chat);
   await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('private');
   await chat.locator('li').nth(50).waitFor({state:'detached'});
   await guest.waitForFunction(()=>document.querySelector('.vtt-chat [data-message]').getBoundingClientRect().bottom<=innerHeight);
@@ -143,7 +185,10 @@ try {
   const movement = /\(0, 1\) → \(0, 0\)/;
   for (const page of [master,guest,other]) {
     const box = page.locator('.vtt-chat');
-    await box.locator('[data-game-history]').click();
+    await openHistory(box);
+    const chatTab = page.locator('[role=tab][data-vtt-tab=chat]');
+    assert.equal(await chatTab.innerText(),'');
+    assert.match(await chatTab.getAttribute('aria-label'),/^(Чат|Chat)$/);
     const kind = box.getByLabel(/^(Тип событий|Event type)$/);
     const moved = box.locator('li').filter({hasText:movement});
     await moved.waitFor();
@@ -165,39 +210,42 @@ try {
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   await capture('rolls-mobile');
   await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('all');
-  const field = chat.getByLabel(/^(Искать по|Search by)$/);
-  const query = chat.getByLabel(/^(Поиск в истории|Search history)$/);
-  const find = chat.getByRole('button',{name:/^(Найти|Find)$/});
+  const query = chat.getByRole('searchbox',{name:/^(Поиск в чате|Search chat)$/});
+  assert.equal(await chat.locator('[data-history-filters]').count(),0);
   await query.fill('0,0');
   await query.press('Enter');
   await chat.locator('li').filter({hasText:movement}).waitFor();
   assert.equal(await chat.locator('li').count(),1);
   await capture('place-filter-320');
   await query.fill('несуществующее-мecто');
-  await find.click();
   await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
   await query.press('Escape');
-  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  assert.equal(await history.isVisible(),false);
   assert.equal(await query.inputValue(),'');
   await query.fill('несуществующее-мecто');
   await query.press('Enter');
   await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
   await query.fill('');
-  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  assert.equal(await history.isVisible(),false);
   await query.fill('несуществующее-мecто');
   await query.press('Enter');
   await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
-  await chat.getByRole('button',{name:/^(Сбросить|Clear)$/}).click();
+  await history.click();
+  assert.equal(await query.inputValue(),'');
+  await query.fill('2d6+23');
   await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
-  await field.selectOption('actor');
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('movement');
+  await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();
+  assert.equal(await query.inputValue(),'2d6+23');
+  await chat.getByLabel(/^(Тип событий|Event type)$/).selectOption('all');
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
   await query.fill(speaker);
-  await find.click();
   await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
   assert.equal(await chat.locator('li').filter({hasText:movement}).count(),0);
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   await history.click();
-  loopback.dropNextResponse(request => request.view === 'game-history');
-  await history.click();
+  loopback.dropNextResponse(request => request.view === 'game-history' && request.historyUntil == null);
+  await openHistory(chat);
   await chat.getByRole('status').filter({hasText:/Загружаем историю|Loading history/}).waitFor();
   assert.equal(await history.isEnabled(),true,'return to chat stays available while history loads');
   await history.click();
@@ -210,7 +258,7 @@ try {
   await chat.locator('[name=message]').fill('back from filter');
   await chat.locator('[data-message] button').click();
   await chat.locator('li').filter({hasText:'back from filter'}).waitFor();
-  assert.match(await history.innerText(),/^(История|History)$/);
+  assert.equal(await history.isVisible(),false);
   await tab(other,'settings');
   const details = other.locator('#player-archive-actions');
   if (!await details.evaluate(node=>node.open)) await details.locator(':scope > summary').click();
@@ -232,9 +280,9 @@ try {
     const box = page.locator('.vtt-chat');
     await tab(page,'chat');
     const toggle = box.locator('[data-game-history]');
-    if (/^(В чат|Back to chat)$/.test(await toggle.innerText())) await toggle.click();
+    if (await toggle.isVisible()) await toggle.click();
     await box.locator('[name=message]').fill('route draft');
-    await toggle.click();
+    await openHistory(box);
     const route = box.locator(':scope > ol > li > details').filter({hasText:'(0, 1) → (0, -1)'});
     const summary = route.locator('summary');
     await summary.waitFor();
@@ -276,7 +324,7 @@ try {
   assert.ok(face);
   await tab(master,'chat');
   const masterChat = master.locator('.vtt-chat');
-  await masterChat.locator('[data-game-history]').click();
+  await openHistory(masterChat);
   await masterChat.getByLabel(/^(Тип событий|Event type)$/).selectOption('roll');
   const masterDraw = masterChat.locator(':scope > ol > li').filter({hasText:drawText});
   await masterDraw.waitFor();
@@ -286,7 +334,7 @@ try {
     await masterDraw.evaluate(row => row.scrollIntoView({block:'nearest'}));
     await master.screenshot({path:process.env.HISTORY_EVIDENCE+'/reference-private-desktop.jpg',quality:84});
   }
-  await history.click();
+  await openHistory(chat);
   const guestDraw = chat.locator(':scope > ol > li').filter({hasText:drawText});
   await chat.locator(':scope > ol > li').first().waitFor();
   assert.equal(await guestDraw.count(),0);
@@ -297,6 +345,34 @@ try {
   assert.equal(await guestDraw.count(),1);
   await capture('reference-public-320');
   console.log('A genuine reference draw is private in chat history, then appears once with original faces after publication.');
+
+  // The target must be beyond the initial 30-row archive page.
+  await history.click();
+  await tab(master,'chat');
+  await masterChat.locator('[data-game-history]').click();
+  await masterChat.locator('[name=visibility]').selectOption('public');
+  for(let i=10;i<42;i++) {
+    await masterChat.locator('[name=message]').fill('1d6+'+i);
+    await masterChat.locator('[data-message] button').click();
+  }
+  await chat.locator('li').filter({hasText:'1d6+41'}).waitFor();
+  await openHistory(chat);
+  await chat.locator('li').filter({hasText:'1d6+41'}).waitFor();
+  assert.equal(await chat.locator('li').filter({hasText:'2d6+23'}).count(),0);
+  assert.ok(await chat.locator('ol').first().evaluate(el=>el.clientHeight > el.parentElement.querySelector('.vtt-history-header').offsetHeight));
+  await pageBack(chat);
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  await history.click();
+  await query.tap();
+  await chat.getByLabel(/^(Тип событий|Event type)$/).waitFor();
+  await query.fill(speaker);
+  await chat.locator('li').filter({hasText:'2d6+23'}).waitFor();
+  await query.fill('BACK from FILTER');
+  await chat.locator('li').filter({hasText:'back from filter'}).waitFor();
+  assert.equal(await chat.locator('li').count(),1);
+  await history.click();
+  assert.equal(await chat.locator('[name=message]').inputValue(),'route draft');
+  console.log('Direct search finds an older roll and recent text without losing the draft.');
 
   const personalLink = async page => {
     await tab(page,'characters');
@@ -319,7 +395,7 @@ try {
   await tab(switched,'chat');
   const switchedChat = switched.locator('.vtt-chat');
   const switchedLog = switchedChat.locator(':scope > ol');
-  await switchedChat.locator('[data-game-history]').click();
+  await switchedChat.getByRole('searchbox').fill('2d6+23');
   await switchedLog.getByText('2d6+23',{exact:false}).waitFor();
   assert.doesNotMatch(await switchedLog.innerText(),/2d6\+37|1d17\+43/);
   assert.equal(await switchedChat.locator('option[value=private]:enabled').count(),0);
@@ -329,12 +405,14 @@ try {
   await tab(switched,'characters');
   await switched.locator('#hero-player-name').filter({hasText:new RegExp(originalPlayer+'$')}).waitFor();
   await tab(switched,'chat');
-  await switchedChat.locator('[data-game-history]').click();
+  await switchedChat.getByRole('searchbox').fill('1d17+43');
   await switchedLog.getByText('1d17+43',{exact:false}).waitFor();
   assert.equal(await switchedChat.locator('[name=message]').inputValue(),'route draft');
+  await switchedChat.locator('[data-game-history]').click();
+  await switchedChat.getByRole('searchbox').tap();
   await switchedChat.getByLabel('Тип событий').selectOption('private');
-  await switchedChat.locator('[data-earlier]').waitFor();
-  for(let i=0;i<3;i++) await switchedChat.locator('[data-earlier]').click();
+  await switchedLog.locator('li').nth(49).waitFor();
+  for(let i=0;i<3;i++) await pageBack(switchedChat);
   await switchedLog.getByText('2d6+37',{exact:false}).waitFor();
   if(process.env.HISTORY_EVIDENCE) await switched.screenshot({path:process.env.HISTORY_EVIDENCE+'/original-identity.jpg',quality:84});
   console.log('Personal-link switch A → B → A on the same browser isolates both private audiences and keeps the original draft.');
