@@ -1,13 +1,19 @@
 {
   "launch_started_at": "2026-12-17T16:56:28.445146Z",
   "automation_run_id": "42944af8-9520-8320-9297-79cd4c337323",
-  "status": "running",
+  "status": "continued_in_next_start",
   "automation_health": {
     "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
     "entry": {
       "at": "2026-12-17T16:58:14Z",
       "is_enabled": true
-    }
+    },
+    "exit": {
+      "at": "2026-12-17T17:29:08Z",
+      "is_enabled": true
+    },
+    "restored": false,
+    "pause_reason": null
   },
   "queue": {
     "ready_routes": [],
@@ -668,5 +674,30 @@
       ],
       "next_step": "Сверить итог Check с 7be310f и передать точный пакет техническому проверяющему при успехе. До этого выбирать доступные этапы по очереди."
     }
-  ]
+  ],
+  "summary": "9 этапов записаны до повторного старта. #557 исправлен, Check успешен. 214 и 216 ждут решения. 174 локализована задержка, 179 проверены оба исхода транзакции.",
+  "checks": {
+    "pr": 557,
+    "head_sha": "7be310f5d8a1634220e77e8a2cedc26d02f0e893",
+    "tree_sha": "b4478ae0bbeb8ae9470bb235ad586b6b18999735",
+    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+    "check_id": 50110030001,
+    "status": "success",
+    "npm_check": "636 passed, 0 failed"
+  },
+  "obstacles": [
+    "A02.1 — за 85 с нет готового редактора",
+    "Нативная клавиатура для 558 и 562"
+  ],
+  "questions": [
+    "HIST214-Q01",
+    "RECAP216-Q01"
+  ],
+  "next_step": "Независимая техническая приёмка #557 в agent-work/results/20261217T172854Z-dispatch.json",
+  "stand": {
+    "version": 83,
+    "owner_pending": false,
+    "changed": false
+  },
+  "completed_at": "2026-12-17T17:30:19.647Z"
 }
