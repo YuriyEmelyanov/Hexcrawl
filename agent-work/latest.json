@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T16:26:12.897Z",
+  "updated_at": "2026-12-17T16:28:42.474Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -27000,29 +27000,7 @@
     }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
-  "team_cycle_claim": {
-    "schema_version": 1,
-    "task_id": "HX-BL-159",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T162612Z-programmer-HX-BL-159",
-    "claim_ref": "agent-work/claims/20261217T162612Z-programmer-HX-BL-159.json",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "b78049021bde57dffbb2f745d6ec341ebe804cf1",
-    "tree_sha": "80701ce4b9f7a5b489d6dd57a91c66b79acda587",
-    "launch_started_at": "2026-12-17T15:02:46.273642Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-    "acquired_at": "2026-12-17T16:26:12.897Z",
-    "heartbeat_at": "2026-12-17T16:26:12.897Z",
-    "generation": 4669,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T162549Z-reviewer-HX-BL-159-programmer.json",
-    "start_remaining_ms": 2193376.642
-  },
+  "team_cycle_claim": null,
   "latest_team_stage": {
     "schema_version": 1,
     "run_id": "20261215T170610Z-programmer-HX-BL-094",
@@ -27171,14 +27149,14 @@
   "stand_owner_acceptance_pending": false,
   "team_cycle_result": {
     "task_id": "HX-BL-159",
-    "role": "reviewer",
-    "stage": "technical_review",
-    "status": "check_failed",
-    "result_ref": "agent-work/results/20261217T162549Z-reviewer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261217T162549Z-reviewer-HX-BL-159-programmer.json",
-    "result_sha": "16f560223e23ce893e9b0277ffcd6371973c3c8f",
-    "summary": "Check 50097964923, browser упал в party-journey.mjs:25 на виджете отряда 71.5×96.53125. workspace-panel, check и world-random прошли. Независимая приёмка не начата.",
-    "released_at": "2026-12-17T16:25:55.868Z",
-    "remaining_at_stage_start_ms": 2216800.642
+    "role": "programmer",
+    "stage": "implementation",
+    "status": "implemented",
+    "result_ref": "agent-work/results/20261217T162612Z-programmer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261217T162612Z-programmer-HX-BL-159-reviewer.json",
+    "result_sha": "ea0280263909674e501887f54265e7b18dc60a1a",
+    "summary": "В #557 ограничил перестройку ряда виджетов альбомным экраном. Восстановлены 104×81.77 на 320×568, расширен тест party-journey. Новый Check 50101285697.",
+    "released_at": "2026-12-17T16:28:42.474Z",
+    "remaining_at_stage_start_ms": 2193376.642
   }
 }
