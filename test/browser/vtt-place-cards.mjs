@@ -259,7 +259,6 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await masterSheet.getByRole('button',{name:backupName,exact:true}).click();
   await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
   assert.equal(await village.inputValue(),toLink);
-  assert.equal(await masterSheet.getByLabel(/^(Разум|Mind)$/).inputValue(),'1');
   await masterSheet.getByRole('button',{name:/^(Показать на карте|Show on map)$/}).click();
   await master.locator('[data-vtt-tab="hexcrawl"][aria-selected="true"]').waitFor();
   const itemName = 'Рацион из справочника Crows';
@@ -374,6 +373,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const backup = JSON.parse(game).vttMaster.snapshot.recovery;
   const savedHero = backup.heroes.cards.find(card => card.name === backupName);
   assert.equal(savedHero.crow.villageId,toLink);
+  assert.equal(savedHero.crow.mind,1);
   assert.equal(savedHero.crow.wound1,2);
   assert.deepEqual(Object.values(savedHero.crow.wornItems),[3]);
   assert.equal(savedHero.crow.rolls.length,5);
