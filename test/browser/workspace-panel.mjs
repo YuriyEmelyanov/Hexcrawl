@@ -199,6 +199,13 @@ async function verifyDateWithRightPanel(page) {
   await form.waitFor({state:'hidden'});
   assert.ok(await trigger.evaluate(el => document.activeElement === el));
 
+  await trigger.press('Enter');
+  await day.getByRole('button').last().press('Space');
+  await form.locator('button[type=submit]').press('Enter');
+  await form.waitFor({state:'hidden'});
+  await page.waitForFunction(() => document.activeElement?.matches('[data-vtt-calendar] button'));
+  assert.ok(await trigger.evaluate(el => document.activeElement === el));
+
   const weather = page.locator('.vtt-weather-control summary');
   await weather.press('Enter');
   await page.keyboard.press('Tab');

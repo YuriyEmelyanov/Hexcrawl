@@ -1,4 +1,4 @@
-import {useEffect, useId, useRef, useState} from 'react';
+import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, stepVttCalendarDraft, vttCalendarDraft, vttCalendarMinute, VTT_CALENDAR_LABELS,
   type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft} from './vttCalendar';
 
@@ -116,11 +116,20 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
   const nextMinute = vttCalendarMinute(nextCalendar);
   const fields: Field[] = editor?.part === 'hour' ? ['hour', 'minute'] : editor?.part === 'year' ? ['year'] : ['day', 'month'];
   const opener = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (editor || !restoreFocus.current || disabled) return;
+    restoreFocus.current = false;
+    // Saving temporarily disables the trigger. Restore only after React enables
+    // it again, and leave focus alone if the user moved to a different tool.
+    if (document.activeElement === document.body) opener.current?.focus({preventScroll:true});
+  }, [editor, disabled]);
   const dismiss = () => {
+    restoreFocus.current = true;
     setEditor(undefined);
-    opener.current?.focus({preventScroll:true});
   };
   const open = (part: 'date' | 'year' | 'hour', trigger: HTMLButtonElement) => {
+    restoreFocus.current = false;
     opener.current = trigger;
     if (editor?.part === part) return dismiss();
     const next = editor?.draft ?? vttCalendarDraft(calendar);
