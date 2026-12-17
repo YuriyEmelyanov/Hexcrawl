@@ -162,10 +162,10 @@ index 59235e6..0010a65 100644
        available = next;
        render();
 diff --git a/test/browser/workspace-panel.mjs b/test/browser/workspace-panel.mjs
-index 706e130..6ab64db 100644
+index 706e130..fd9a658 100644
 --- a/test/browser/workspace-panel.mjs
 +++ b/test/browser/workspace-panel.mjs
-@@ -320,19 +320,29 @@ try {
+@@ -320,19 +320,30 @@ try {
    await tab(master,'chat');
    const draft = master.locator('.vtt-chat [name=message]');
    await master.locator('.vtt-chat [data-message] button:enabled').waitFor();
@@ -192,12 +192,13 @@ index 706e130..6ab64db 100644
    await screenshot(master,'master-language-with-open-dice');
    await master.locator('[data-vtt-dice-toggle]').press('Escape');
    await verifyToolbar(master,otherLanguage);
++  await draft.fill('Secret check 1d17');
    await master.locator('.language-toggle').click();
 +  await checkPrivate();
    await tab(master,'settings');
    await verifyDateWithRightPanel(master);
    await verifyEffectsResize(master);
-@@ -346,6 +356,25 @@ try {
+@@ -346,6 +357,25 @@ try {
    await guest.locator('#weather:not([hidden])').waitFor();
    assert.match(await guest.locator('#weather').getAttribute('aria-label'),/^[A-Z]/);
    await verifyToolbar(other,'ru');
