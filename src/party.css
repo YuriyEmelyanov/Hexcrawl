@@ -64,23 +64,29 @@
 .jr-caches summary{padding:12px 0;cursor:pointer;color:var(--ink-accent-strong)}
 .jr-dialog .jr-gold span small{margin-left:0}
 .jr-dialog .jr-note{background:var(--ink-surface)}
-@media(max-width:599px) and (max-height:430px) and (orientation:landscape){
- .workspace-map-overlay .vtt-map-widgets:has(>.jr-widget):not(:has(.vtt-effect-widget)){
-   display:grid;grid-template-columns:repeat(2,6.5rem);justify-content:end;align-items:start;
- }
- .workspace-map-overlay .vtt-map-widgets>.jr-widget{grid-column:2;grid-row:1 / span 2}
-}
-@media(min-width:600px) and (max-width:900px) and (max-height:430px) and (orientation:landscape){
- /* Keep the map widgets beside the tab strip and above the dice. */
+/* Keep a single widget row above the panel. Reserve space for the tabs
+   underneath when the map cannot fit both groups side by side. */
+@media(max-width:900px) and (max-height:45rem){
  .workspace-map-overlay .vtt-map-widgets{
-   --vtt-widget-width:min(6.5rem, calc((100vw - 21.75rem) / 3));
+   --vtt-widget-width:min(6.5rem, calc((100% - 1.125rem) / 4));
    flex-direction:row-reverse;
    align-items:flex-start;
  }
- .workspace-map-overlay .vtt-map-widgets:has(.vtt-effect-widget){
-   --vtt-widget-width:min(6.5rem, calc((100vw - 22rem) / 4));
- }
  .workspace-map-overlay .vtt-effect-widget{inline-size:var(--vtt-widget-width)}
+ [data-workspace-panel]:has(.vtt-map-widgets):has(.vtt-panel-header){
+   --workspace-map-height:max(min(10rem, 60dvh), 100dvh - var(--workspace-height));
+ }
+}
+@media(min-width:42.5rem) and (max-width:900px) and (max-height:45rem){
+ [data-workspace-panel]:has(.vtt-map-widgets):has(.vtt-panel-header){
+   --workspace-map-height:max(min(8rem, 60dvh), 100dvh - var(--workspace-height));
+ }
+ .workspace-map-overlay .vtt-map-widgets{
+   --vtt-widget-width:min(6.5rem, calc((100% - 21.75rem) / 3));
+ }
+ .workspace-map-overlay .vtt-map-widgets:has(.vtt-effect-widget){
+   --vtt-widget-width:min(6.5rem, calc((100% - 22rem) / 4));
+ }
 }
 .jr-reading,.jr-tally,.jr-tally>span,.jr-company,.jr-dialog .jr-members,.cr-heading .cr-base,.cr-info summary{display:flex;align-items:center}
 .jr-reading{gap:4px}

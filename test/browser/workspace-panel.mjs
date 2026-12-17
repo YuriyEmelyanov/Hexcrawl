@@ -237,10 +237,18 @@ async function verifyLandscapeDice(page) {
   const toggle = page.locator('[data-vtt-dice-toggle]');
   if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
   const tray = page.locator('[data-vtt-dice-host]');
-  for (const [width,height] of [[640,320],[844,390]]) {
+  for (const [width,height] of [[480,320],[568,320],[599,320],[600,320],[640,320],[844,390],[780,431]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    for (const sides of [12,20]) {
+    const neighbours = page.locator('.vtt-map-widgets :is(.vtt-calendar-widget,.vtt-weather-widget,.jr-widget,.vtt-effect-trigger), .vtt-panel-header button');
+    for (const widget of await neighbours.all()) {
+      if (!await widget.isVisible()) continue;
+      assert.ok(await widget.evaluate(el => {
+        const b = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+      }), 'Widget or tab covered at '+width);
+    }
+    for (const sides of [12,20,100]) {
       const die = tray.locator('[data-die="'+sides+'"]');
       const box = await die.boundingBox();
       assert.ok(await die.evaluate(el => {
@@ -248,9 +256,14 @@ async function verifyLandscapeDice(page) {
         return [0.1,0.5,0.9].every(x => [0.15,0.5,0.85].every(y =>
           el.contains(document.elementFromPoint(b.x+x*b.width,b.y+y*b.height))));
       }), 'Widget covers d'+sides+' at '+width);
+      const count = die.locator('.vtt-dice-tray__count');
+      const before = Number(await count.textContent());
       await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+      assert.equal(Number(await count.textContent()),before+1);
       assert.ok((await tray.locator('.vtt-dice-tray__actions output').textContent()).includes('d'+sides));
       assert.equal(await page.locator('.vtt-weather-control[open]').count(),0);
+      await tray.getByText('−d'+sides,{exact:true}).click();
+      assert.equal(Number(await count.textContent()),before);
     }
     await screenshot(page,'dice-landscape-'+width+'-'+await page.locator('html').getAttribute('lang'));
   }
