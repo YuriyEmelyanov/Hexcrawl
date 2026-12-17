@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T11:38:24.575Z",
+  "updated_at": "2026-12-17T11:39:01.209Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -27000,29 +27000,7 @@
     }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
-  "team_cycle_claim": {
-    "schema_version": 1,
-    "task_id": "HX-BL-088",
-    "role": "reviewer",
-    "stage": "check_failure_triage",
-    "run_id": "20261217T113824Z-reviewer-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261217T113824Z-reviewer-HX-BL-088.json",
-    "branch": "feature/hx-bl-088-crows-hero",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "2170c67009cb316eb3b4e139c44c91f6d458a1f2",
-    "tree_sha": "428e4abb991c684127a3306c51ce6ef7f481f5f1",
-    "launch_started_at": "2026-12-17T11:01:23.383316Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "38e9108e-fa54-8320-856a-cb2b0285fa88",
-    "acquired_at": "2026-12-17T11:38:24.575Z",
-    "heartbeat_at": "2026-12-17T11:38:24.575Z",
-    "generation": 4590,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "input_ref": "agent-work/handoffs/20261217T110957Z-programmer-HX-BL-088-reviewer.json",
-    "start_remaining_ms": 1378808
-  },
+  "team_cycle_claim": null,
   "latest_team_stage": {
     "schema_version": 1,
     "run_id": "20261215T170610Z-programmer-HX-BL-094",
@@ -27162,15 +27140,15 @@
   "latest_HX_BL_094_release": "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
   "stand_owner_acceptance_pending": false,
   "team_cycle_result": {
-    "task_id": "HX-BL-162",
-    "role": "programmer",
-    "stage": "implementation",
-    "status": "checkpointed",
-    "result_ref": "agent-work/results/20261217T112446Z-programmer-HX-BL-162.json",
-    "handoff_ref": "agent-work/handoffs/20261217T112446Z-programmer-HX-BL-162-programmer.json",
-    "result_sha": "cc863a7e86fc158d59de4dbe076a98e1b735b1c3",
-    "summary": "Актуальный main объединён с переносимыми виджетами, дата, погода и эффекты сохранены в черновике #562. Запущен Check точного исправленного коммита, авторская матрица ещё открыта.",
-    "released_at": "2026-12-17T11:38:00.524Z",
-    "remaining_at_stage_start_ms": 2196559
+    "task_id": "HX-BL-088",
+    "role": "reviewer",
+    "stage": "check_failure_triage",
+    "status": "check_failed",
+    "result_ref": "agent-work/results/20261217T113824Z-reviewer-HX-BL-088.json",
+    "handoff_ref": "agent-work/handoffs/20261217T113824Z-reviewer-HX-BL-088-programmer.json",
+    "result_sha": "02de07dfd8240a89f13e095326fa0c3e545541f4",
+    "summary": "Лист героя прошёл локальные и CI браузерные сценарии. Общий Check #555 остановился в private-history.mjs:218 при поиске 0,0 с 0 строк вместо 1.",
+    "released_at": "2026-12-17T11:39:01.209Z",
+    "remaining_at_stage_start_ms": 1378808
   }
 }
