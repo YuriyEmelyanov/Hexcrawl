@@ -1,0 +1,234 @@
+{
+  "task_id": "HX-BL-088",
+  "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
+  "technical_review_ref": "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json",
+  "independent_reviewer": "Отдельный критик, начавший с игровой ситуации и без материалов реализации",
+  "blind_task": "Началась игра. У одного игрока нет героя, у второго с бумаги известны имя и Разум. Подготовьте обоих к вылазке. Определите, что изменится, если раненый герой переложит вещь. После переподключения проверьте, кому принадлежат припасы и лошадь. Затем ведущий меняет название родной деревни обоих героев.",
+  "first_attempt_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "goal": "Подготовить двух игроков из пустых листов. Один получает готового героя, второй сохраняет известный Разум.",
+      "start_hidden": true,
+      "actual": [
+        "Игрок 1 открывает вкладку персонажей",
+        "Генерирует героя",
+        "Игрок 2 открывает вкладку персонажей",
+        "Выбирает ручной ввод",
+        "Вводит имя",
+        "Раскрывает лист Crows",
+        "Вводит Разум",
+        "Подтверждает создание"
+      ],
+      "baseline": [],
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md"
+    },
+    {
+      "goal": "После подтверждённого сохранения раны положить верёвку в первый слот того же героя и увидеть причину изменения скорости.",
+      "start_hidden": true,
+      "actual": [
+        "Сохранить рану",
+        "Заново выбрать Gart",
+        "Заново раскрыть Crows sheet",
+        "Открыть список предметов слота",
+        "Выбрать предмет",
+        "Сохранить"
+      ],
+      "baseline": [
+        "Сохранить рану",
+        "Открыть список предметов слота",
+        "Выбрать предмет",
+        "Сохранить"
+      ],
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/save-context-comparison.md"
+    }
+  ],
+  "desktop_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/04-generate-first.png",
+  "mobile_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/32-mobile-portrait-open-sheet.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": null,
+      "observation": "Генерация выдала готового героя, ручной ввод сохранил Разум 2. Проверка связанной деревни в первом проходе неполна.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": null,
+      "checks": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": null,
+      "observation": "Прямые команды генерации и ручного ввода найдены без подсказок. Путь до связанной деревни не подтверждён.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": null,
+      "checks": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": null,
+      "observation": "В сценарии раны зафиксировано два лишних действия после сохранения.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/save-context-comparison.md",
+      "loss_reason": null,
+      "checks": [
+        null,
+        false
+      ]
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": null,
+      "observation": "Лист показал скорость 4 с причиной −1, перенос верёвки восстановил 5.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": null,
+      "checks": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": null,
+      "observation": null,
+      "evidence_ref": null,
+      "loss_reason": null,
+      "checks": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": null,
+      "observation": "Вкладка и карта сохраняются. Возврат к редактированию того же раздела требует двух нажатий.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": null,
+      "checks": [
+        null,
+        false
+      ]
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": null,
+      "observation": "Открытый лист наблюдался в портрете и ландшафте в Chrome. Нативная клавиатура не проверена.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/33-mobile-landscape-open-sheet.png",
+      "loss_reason": null,
+      "checks": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": null,
+      "observation": "Распределение четырёх личных и двух общих рационов и держатель лошади сохранились после переподключения.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": null,
+      "checks": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": null,
+      "observation": "Штраф от вещи в раненом слоте и держатель лошади показаны как самостоятельные игровые сведения.",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/first-attempt.md",
+      "loss_reason": null,
+      "checks": [
+        null,
+        null
+      ]
+    }
+  ],
+  "total": null,
+  "critical_defects": [],
+  "limitations": [
+    "Chrome 390×844 и 844×390 без нативной клавиатуры.",
+    "Подготовка синтетической комнаты выполнялась через тестовый транспорт. Действия в игре выполнялись в UI.",
+    "Свободно введённое имя деревни сохранилось после смены имени на карте. Первое прохождение не доказало привязку обоих героев по ID, полный продуктовый критерий остаётся открытым.",
+    "Полный аудит всех контролов, измерения времени человека и итоговый балл отсутствуют. Снятые кадры фиксируют конкретную помеху."
+  ],
+  "before_after": {
+    "time_seconds": null,
+    "actions": null,
+    "errors": null,
+    "first_try_success": null
+  },
+  "issues_before_owner": [
+    "Восстановление контекста после обычной правки требует выбора того же героя и повторного раскрытия листа."
+  ],
+  "owner_returns": null,
+  "verdict": "changes_requested",
+  "next_role": "programmer",
+  "next_step": "В существующем #555 исправить сброс выбранного героя и раскрытого раздела после успешного редактирования листа Crows. Дать продолжить правки в том же контексте с подтверждённой сервером версией. После нового Check повторить обе независимые приёмки на новой сборке.",
+  "version": 3,
+  "mode": "release",
+  "keyboard_ref": null,
+  "comparison_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/save-context-comparison.md",
+  "control_audit": {
+    "scope": "Панель персонажей гостя и ближайшее состояние отряда. Частичные наблюдения первого прохода, полный перечень и проверка удаления остаются открыты.",
+    "regression_ref": null,
+    "states": {
+      "idle": {
+        "visible": [
+          "вкладка персонажей",
+          "идентификатор игрока",
+          "ручной ввод",
+          "генерация",
+          "общие припасы",
+          "добавление припасов",
+          "запись JSON доступа",
+          "открытие JSON доступа",
+          "виджет отряда"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/03-player-characters.png",
+        "decisions": {}
+      },
+      "active": {
+        "visible": [
+          "выбранный Gart",
+          "имя",
+          "сводка ресурсов и скорости",
+          "раскрытый лист Crows",
+          "поля листа",
+          "виджет отряда"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/09-wound-before-save.png",
+        "decisions": {}
+      },
+      "returned": {
+        "visible": [
+          "вкладка персонажей",
+          "идентификатор игрока",
+          "Gart без выбора",
+          "ручной ввод",
+          "генерация",
+          "общие припасы",
+          "добавление припасов",
+          "запись JSON доступа",
+          "открытие JSON доступа",
+          "виджет отряда"
+        ],
+        "evidence_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/10-after-save.png",
+        "decisions": {}
+      }
+    }
+  }
+}
