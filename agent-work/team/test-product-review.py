@@ -14,6 +14,11 @@ class Review(unittest.TestCase):
                     'desktop_ref mobile_ref keyboard_ref comparison_ref head_sha base_sha tree_sha').split():
             r[key] = key
         r.update(observed_by_human=False, total=100)
+        audit = r['control_audit']
+        audit.update(scope='toolbar',regression_ref='test')
+        for state in audit['states'].values():
+            state.update(visible=['field'],evidence_ref='frame',decisions={
+                'field':dict(need='query',removal_test='no input',evidence_ref='case',verdict='keep')})
         for i, c in enumerate(r['scenarios']):
             c.update(goal=str(i), start_hidden=True, baseline=['enter'], actual=['enter'], evidence_ref='log')
         for o in r['observations']:
@@ -21,6 +26,26 @@ class Review(unittest.TestCase):
 
     def check(self, expected):
         self.assertEqual(verdict(self.r,'head_sha','base_sha','tree_sha'),expected)
+
+    def test_missing_control(self):
+        self.r['control_audit']['states']['idle']['visible'].append('clock')
+        self.check('incomplete')
+
+    def test_return_required(self):
+        del self.r['control_audit']['states']['returned']
+        self.check('incomplete')
+
+    def test_redundant(self):
+        control = self.r['control_audit']['states']['idle']['decisions']['field']
+        control['verdict'] = 'defer'
+        self.check('incomplete')
+        self.r['observations'][4].update(checks=[False,True],points=5,loss_reason='early')
+        self.r['total'] = 95
+        self.check('rework')
+        control['verdict'] = 'remove'
+        self.check('rework')
+        del control['removal_test']
+        self.check('incomplete')
 
     def test_complete(self):
         self.check('exemplar_candidate')

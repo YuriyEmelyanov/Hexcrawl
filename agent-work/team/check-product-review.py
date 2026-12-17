@@ -1,12 +1,38 @@
 """Проверка формальной полноты. Содержание доказательств проверяет независимый критик."""
 import json, sys
 
+def control_audit(audit):
+    def filled(value):
+        return isinstance(value,str) and bool(value.strip())
+    if not isinstance(audit,dict) or not all(filled(audit.get(k)) for k in ('scope','regression_ref')):
+        return 'incomplete'
+    states = audit.get('states')
+    if not isinstance(states,dict) or not {'idle','active','returned'} <= states.keys():
+        return 'incomplete'
+    redundant = False
+    for state in states.values():
+        if not isinstance(state,dict) or not filled(state.get('evidence_ref')):
+            return 'incomplete'
+        seen, decisions = state.get('visible'), state.get('decisions')
+        if not isinstance(seen,list) or not all(map(filled,seen)) or len(set(seen)) != len(seen):
+            return 'incomplete'
+        if not isinstance(decisions,dict) or set(seen) != decisions.keys():
+            return 'incomplete'
+        for item in decisions.values():
+            if not isinstance(item,dict) or item.get('verdict') not in ('keep','remove','defer'):
+                return 'incomplete'
+            if not all(filled(item.get(k)) for k in ('need','removal_test','evidence_ref')):
+                return 'incomplete'
+            redundant |= item['verdict'] != 'keep'
+    return 'rework' if redundant else 'ok'
+
+
 def verdict(report, head, base, tree):
     if not all([head, base, tree]) or [report.get(k) for k in ('head_sha','base_sha','tree_sha')] != [head,base,tree]:
         return 'stale'
     if report.get('critical_defects'):
         return 'blocked'
-    if report.get('version') != 2 or report.get('mode') not in ('release','retrospective'):
+    if report.get('version') != 3 or report.get('mode') not in ('release','retrospective'):
         return 'incomplete'
     retro = report['mode'] == 'retrospective'
     required = ['task_id','technical_review_ref','desktop_ref','mobile_ref','comparison_ref']
@@ -49,9 +75,12 @@ def verdict(report, head, base, tree):
         return 'incomplete'
     if obs[2]['checks'] != [len(c['actual']) <= len(c['baseline']) for c in cases[:2]]:
         return 'incomplete'
+    audit = control_audit(report.get('control_audit'))
+    if audit == 'incomplete' or (audit == 'rework' and obs[4]['checks'][0]):
+        return 'incomplete'
     if total < 70:
         return 'concept'
-    if total < 85 or excess or not obs[7]['checks'][1]:
+    if total < 85 or audit == "rework" or excess or not obs[7]['checks'][1]:
         return 'rework'
     if retro:
         return 'retrospective'
