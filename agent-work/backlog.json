@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T15:19:25.397Z",
+  "updated_at": "2026-12-17T15:22:32.959Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -17186,7 +17186,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-17T06:15:48Z",
+      "updated_at": "2026-12-17T15:22:32.959Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -17263,8 +17263,8 @@
         "B05.1/5 · После действия открывается второе описание",
         "Старая углежогня. По первому описанию показать склад, печи и путь к лесу. Сопение локализуется у печи, содержимое тайника остаётся скрытым до осмотра. При пустом гексе сохранить исходный сценарий первого события."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Сверить источник видимых данных с HX-BL-242, проверить два состояния одного подхода и прежние вопросы о старте.",
+      "next_role": "product_designer",
+      "next_step": "Сравнить три подхода для пустого старта и углежогни в двух состояниях на ПК и телефоне. Сохранить свободное движение и запрет чтения необработанных заметок. Передать варианты интервьюеру.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -17282,28 +17282,38 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217-HX-BL-197-places-analysis.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T151951Z-business_analyst-HX-BL-197-product_designer.json",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261217-HX-BL-197-places-analysis.json",
-        "condition": "Доступен анализ. Сверить обновлённый объём и прежние вопросы до нового согласования.",
-        "next_role_after_gate": "business_analyst"
+        "ref": "agent-work/handoffs/20261217T151951Z-business_analyst-HX-BL-197-product_designer.json",
+        "condition": "Материалы R2 готовы для концепции, ответы о режиме, моменте, роли мастера и источнике детали нужны до реализации."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "concept",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261217-HX-BL-197-places-analysis.json",
           "agent-work/specs/HX-BL-197-first-table-event-and-signs-F1.0.md",
           "agent-work/evidence/HX-BL-197/20261215T003317Z-business_analyst-HX-BL-197/baseline.json",
-          "agent-work/results/20261215T003317Z-business_analyst-HX-BL-197.json"
+          "agent-work/results/20261215T003317Z-business_analyst-HX-BL-197.json",
+          "agent-work/specs/HX-BL-197-first-approach-R2.md",
+          "agent-work/evidence/HX-BL-197/20261217T151951Z-business_analyst-HX-BL-197/baseline.mjs",
+          "agent-work/evidence/HX-BL-197/20261217T151951Z-business_analyst-HX-BL-197/baseline.jsonl",
+          "agent-work/decisions/owner-2026-12-17-places.json",
+          "agent-work/results/20261217T151951Z-business_analyst-HX-BL-197.json"
         ],
-        "prior_material_only": true
+        "prior_material_only": true,
+        "last_stage": "analysis"
       },
-      "execution_state": "reanalysis_requested",
-      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json"
+      "execution_state": "concept",
+      "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
+      "latest_result_ref": "agent-work/results/20261217T151951Z-business_analyst-HX-BL-197.json",
+      "last_result_ref": "agent-work/results/20261217T151951Z-business_analyst-HX-BL-197.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-197-first-approach-R2.md",
+      "draft_spec_version": "R2",
+      "ui_preview_pending": true
     },
     {
       "task_id": "HX-BL-198",
