@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4604,
+  "revision": 4605,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-088",
-      "role": "programmer",
-      "stage": "implementation",
-      "run_id": "20261217T150506Z-programmer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261217T150506Z-programmer-HX-BL-088.json",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
-      "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
-      "launch_started_at": "2026-12-17T15:02:46.273642Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-      "acquired_at": "2026-12-17T15:05:06.858Z",
-      "heartbeat_at": "2026-12-17T15:05:06.858Z",
-      "generation": 4604,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "input_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
-      "start_remaining_ms": 7059415.642
     }
   ],
   "history": [
@@ -17842,6 +17819,49 @@
       "release_authorized": false,
       "outcome": "Независимый продуктовый проход #555 выявил два лишних действия после сохранения правки гостем: повторный выбор героя и раскрытие листа. Генерация, частичный ручной лист, штраф от раны, припасы и держатель лошади проверены. Итоговый балл не выставлен, нативная клавиатура не проверена.",
       "released_at": "2026-12-17T13:39:16.536Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261217T150506Z-programmer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261217T150506Z-programmer-HX-BL-088.json",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
+      "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
+      "launch_started_at": "2026-12-17T15:02:46.273642Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+      "acquired_at": "2026-12-17T15:05:06.858Z",
+      "heartbeat_at": "2026-12-17T15:05:06.858Z",
+      "generation": 4604,
+      "status": "implemented",
+      "execution_running": false,
+      "programmer_slot": true,
+      "input_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
+      "start_remaining_ms": 7059415.642,
+      "completed_at": "2026-12-17T15:11:34.524Z",
+      "pr": 555,
+      "result_ref": "agent-work/results/20261217T150506Z-programmer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261217T150506Z-programmer-HX-BL-088-reviewer.json",
+      "next_role": "reviewer",
+      "next_step": "После успешного Check 50084694640 независимо проверить F2.0 на a8b5d5a, особенно сохранение раздела, вторую правку, конфликт, отзыв доступа и Classic. Далее независимый product_review той же версии.",
+      "condition_to_continue": "Check 50084694640 success при неизменных head/base/tree и отдельный проверяющий.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/first-hero-mobile.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/gm-sheet-after-remote-save.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/wearable-focus-after-remote-save.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/before-390.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/after-390.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/before-1363.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/after-1363.jpg",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50084694640"
+      ],
+      "release_authorized": false,
+      "outcome": "Игрок и мастер сохраняют выбранного героя Crows и открытый лист без двух повторных нажатий. Исправлено восстановление черновика после привязки деревни.",
+      "released_at": "2026-12-17T15:11:34.524Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -17863,35 +17883,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T15:05:06.858Z",
-  "programmer_slot": {
-    "schema_version": 1,
-    "task_id": "HX-BL-088",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T150506Z-programmer-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261217T150506Z-programmer-HX-BL-088.json",
-    "branch": "feature/hx-bl-088-crows-hero",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
-    "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
-    "launch_started_at": "2026-12-17T15:02:46.273642Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-    "acquired_at": "2026-12-17T15:05:06.858Z",
-    "heartbeat_at": "2026-12-17T15:05:06.858Z",
-    "generation": 4604,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
-    "start_remaining_ms": 7059415.642
-  },
+  "updated_at": "2026-12-17T15:11:34.524Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T150506Z-programmer-HX-BL-088"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4602,
+  "generation": 4604,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
