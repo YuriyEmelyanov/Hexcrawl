@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T16:04:35.258Z",
+  "updated_at": "2026-12-17T16:08:04.989Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12857,7 +12857,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T15:51:43.256Z",
+      "updated_at": "2026-12-17T16:08:04.989Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12867,8 +12867,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "reviewer",
-      "next_step": "После успеха Check 50093666397 независимо пройти CTRL-AC01–05 на a152c2e. Включить погоду и эффекты, проверить центр и края d20, d12 на 640×320 и 844×390, возврат в портрет и приватные броски. Затем product_review.",
+      "next_role": "programmer",
+      "next_step": "Устранить пересечение на границах размеров, не скрывать команды. Проверить реальные касания d12/d20/d100 в RU/EN, доступность виджетов и вкладок с эффектами и без. Обновить #557 и пройти Check и две приёмки заново.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12915,16 +12915,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "technical_review",
+      "execution_state": "implementation",
       "execution_gate": {
-        "status": "waiting_check",
-        "ref": "agent-work/handoffs/20261217T154835Z-programmer-HX-BL-159-reviewer.json",
-        "condition": "Тот же пакет a152c2e, Check 50093666397 success, независимый исполнитель."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217T160500Z-reviewer-HX-BL-159-programmer.json",
+        "condition": "Согласованная F2.0, текущая передача на исправление дефекта a152c2e."
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T154835Z-programmer-HX-BL-159-reviewer.json",
-      "last_result_ref": "agent-work/results/20261217T154835Z-programmer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T154835Z-programmer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T160500Z-reviewer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261217T160500Z-reviewer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T160500Z-reviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12954,7 +12954,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13020,10 +13020,23 @@
           "agent-work/evidence/HX-BL-159/20261217T154835Z-programmer-HX-BL-159/hc15-matrix5.log",
           "agent-work/evidence/HX-BL-159/20261217T154835Z-programmer-HX-BL-159/hc15-matrix.mjs",
           "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50093666397",
-          "agent-work/results/20261217T154835Z-programmer-HX-BL-159.json"
+          "agent-work/results/20261217T154835Z-programmer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/hc15-boundary.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/bounds557.log",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/matrix-ru599.png.svg",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/matrix-en780.png.svg",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/hc15-hit599.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/hit599.log",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/d20-hit.png.svg",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/599-20.jpg.svg",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/780-100.jpg.svg",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/568-12.jpg.svg",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/hits.jsonl",
+          "agent-work/evidence/HX-BL-159/20261217T160500Z-reviewer-HX-BL-159/review.md",
+          "agent-work/results/20261217T160500Z-reviewer-HX-BL-159.json"
         ],
         "prior_material_only": true,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "a152c2e67e9349e3bd09a65e784e6b3fe6a80ae2",
       "open_question_ids": [],
@@ -13034,12 +13047,12 @@
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
       "tree_sha": "3f478624811e16829a65e5a8b9c26c5a62352bc7",
       "check_run_id": 50093666397,
-      "check_status": "in_progress",
+      "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50093666397",
       "check_id": 50093666397,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50093666397",
-      "technical_review_ref": null,
-      "technical_review": null,
+      "technical_review_ref": "agent-work/results/20261217T160500Z-reviewer-HX-BL-159.json",
+      "technical_review": "changes_requested",
       "product_review_ref": null,
       "product_review": null
     },
