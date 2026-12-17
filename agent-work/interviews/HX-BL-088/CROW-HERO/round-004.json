@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "stage_id": "CROW-HERO",
+  "round_id": "round-004",
+  "draft_spec_ref": "agent-work/specs/HX-BL-088-concurrent-edit-concept-R3.md",
+  "draft_spec_version": "R3",
+  "trigger": "Q01–06 сохранены. Для R3 остаётся правило одновременного изменения одного поля. Язык и видимость адресатов не расширяют права. Ожидается Q07.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json",
+    "agent-work/decisions/owner-2026-12-14-hero-scene.json",
+    "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
+    "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/report.json"
+  ],
+  "questions": [
+    {
+      "question_id": "CROW-HERO-Q07",
+      "topic": "Одновременная правка одного поля",
+      "question": "Мастер указал Разум 3, а игрок одновременно ввёл 4. Как обработать расхождение?",
+      "reason": "Повторный выбор сейчас стирает заметку. Независимые поля нужно сохранять в любом варианте. При совпадении изменяемого поля выбор определяет право последней правки.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Показать обе величины и дать игроку с действующим правом правки выбрать значение до сохранения. Один дополнительный выбор только при расхождении."
+        },
+        {
+          "id": "B",
+          "text": "Принять значение мастера, показать игроку его отклонённое значение. Переопределение потребует отдельной новой правки."
+        }
+      ],
+      "recommendation": "A сохраняет контроль без тихой перезаписи. При отзыве доступа лист закрывается.",
+      "requirement_refs": [
+        "HERO-04",
+        "HERO-08",
+        "R3"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "CROW-HERO-Q07"
+  ],
+  "new_question_ids": [
+    "CROW-HERO-Q07"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по CROW-HERO-Q07 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-1363-compatible.jpg",
+    "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-1363-conflict.jpg",
+    "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-390-compatible.jpg",
+    "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-390-conflict.jpg",
+    "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-320-compatible.jpg",
+    "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-320-conflict.jpg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T15:43:29.424Z"
+}
