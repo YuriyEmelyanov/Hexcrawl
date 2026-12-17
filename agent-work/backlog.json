@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-17T10:06:11.096410Z",
+      "updated_at": "2026-12-17T10:23:00.396458Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "programmer",
-      "next_step": "Исправить потерю вводимого игроком названия деревни при скрытой привязке без выдачи скрытых данных и перезаписи записи мастера. Повторить с привязкой и без, после отзыва, переподключения и восстановления. Проверить RU/EN.",
+      "next_role": "reviewer",
+      "next_step": "Повторить независимую техническую приёмку HERO-06/04 и регрессии на 0513db4. Скрытая деревня, смена доступа при открытом листе, черновик, RU/EN, связь и запись мастера, отзыв прав, восстановление. Затем отдельная продуктовая приёмка.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261217T100714Z-programmer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261217T100714Z-programmer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9052,13 +9052,13 @@
         "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
         "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg"
       ],
-      "execution_state": "implementation",
+      "execution_state": "technical_review",
       "execution_gate": {
-        "status": "changes_requested",
-        "condition": "Исправить потерю вводимого игроком названия деревни при скрытой привязке без выдачи скрытых данных и перезаписи записи мастера. Повторить с привязкой и без, после отзыва, переподключения и восстановления. Проверить RU/EN.",
-        "ref": "agent-work/handoffs/20261217T100311Z-reviewer-HX-BL-088-programmer.json"
+        "status": "ready_for_technical_review",
+        "ref": "agent-work/handoffs/20261217T100714Z-programmer-HX-BL-088-reviewer.json",
+        "condition": "Повторить независимую техническую приёмку HERO-06/04 и регрессии на 0513db4. Скрытая деревня, смена доступа при открытом листе, черновик, RU/EN, связь и запись мастера, отзыв прав, восстановление. Затем отдельная продуктовая приёмка."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T100311Z-reviewer-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T100714Z-programmer-HX-BL-088-reviewer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9143,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9344,23 +9344,24 @@
           "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-fix-place.log",
           "agent-work/results/20261215T161218Z-programmer-HX-BL-088.json",
           "agent-work/results/20261217T094406Z-programmer-HX-BL-088.json",
-          "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json"
+          "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json",
+          "agent-work/results/20261217T100714Z-programmer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "technical_review"
+        "last_stage": "implementation"
       },
-      "head_sha": "8f0f5d4b4d76d58ce2021c45e0c09730248e65df",
+      "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "spec_version": "F2.0",
       "final_spec_version": "F2.0",
-      "tree_sha": "b33686df22da77504dab8cba11dbf3f2a325ddb0",
+      "tree_sha": "2e600a02f559b869b6bb3ec84373d0dbd812505e",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
       "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50024163093",
-      "check_run_id": 50024163093,
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50028213986",
+      "check_run_id": 50028213986,
       "evidence_refs": [
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-followup-self-review.md",
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-range-fix.mjs",
@@ -9376,43 +9377,24 @@
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-fix-place.log"
       ],
       "score_assessment": {
-        "model": "1.3-rc8",
-        "head_sha": "8f0f5d4b4d76d58ce2021c45e0c09730248e65df",
-        "status": "changes_requested",
+        "status": "pending_independent_recheck",
+        "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
         "awarded_delta": 0
       },
-      "check_id": 50024163093,
+      "check_id": 50028213986,
       "technical_review_ref": "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json",
       "product_review_ref": null,
       "product_score": null,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50024163093",
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50028213986",
       "prior_product_score": 81,
       "product_review": {
-        "status": "pending_fresh_review",
-        "head_sha": "8f0f5d4b4d76d58ce2021c45e0c09730248e65df",
-        "previous_review_ref": "agent-work/evidence/HX-BL-088/20261215T155748Z-product_designer-HX-BL-088/hero-product-review.json"
+        "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
+        "status": "pending_fresh_review"
       },
       "technical_review": {
-        "task_id": "HX-BL-088",
-        "pr": 555,
-        "head_sha": "8f0f5d4b4d76d58ce2021c45e0c09730248e65df",
-        "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-        "tree_sha": "b33686df22da77504dab8cba11dbf3f2a325ddb0",
-        "check_status": "success",
-        "check_id": 50024163093,
-        "verdict": "changes_requested",
-        "finding": "HERO-06/04. RU 390. Гость создаёт героя с Разумом 2. Мастер связывает его с деревней 2,0 без открытия имени. Гость перезагружает страницу и вносит Тихий брод и Разум 1. После сохранения форма закрывается. При повторном входе Разум 1, поле деревни пустое. У мастера сохранён ID, запись пуста. hero-access.mjs скрывает данные, crow-sheet.mjs разрешает ввод, room-model.mjs игнорирует его. Нельзя молча терять ввод. Закрытое название, существующие записи и ID защитить.",
-        "reviewer": "review555",
-        "evidence_root": "agent-work/evidence/HX-BL-088/20261217T100311Z-reviewer-HX-BL-088/",
-        "next_step": "Исправить потерю вводимого игроком названия деревни при скрытой привязке без выдачи скрытых данных и перезаписи записи мастера. Повторить с привязкой и без, после отзыва, переподключения и восстановления. Проверить RU/EN.",
-        "next_role": "programmer",
-        "release_authorized": false,
-        "score_assessment": {
-          "model": "1.3-rc8",
-          "head_sha": "8f0f5d4b4d76d58ce2021c45e0c09730248e65df",
-          "status": "changes_requested",
-          "awarded_delta": 0
-        }
+        "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
+        "verdict": "pending_recheck",
+        "previous_review_ref": "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json"
       }
     },
     {
