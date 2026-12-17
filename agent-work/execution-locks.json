@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4648,
+  "revision": 4649,
   "state": "active",
   "owners": [
     {
@@ -19,25 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-206",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261217T161412Z-business_analyst-HX-BL-206",
-      "claim_ref": "agent-work/claims/20261217T161412Z-business_analyst-HX-BL-206.json",
-      "launch_started_at": "2026-12-17T15:02:46.273642Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-      "acquired_at": "2026-12-17T16:14:12.410Z",
-      "heartbeat_at": "2026-12-17T16:14:12.410Z",
-      "generation": 4648,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261217-HX-BL-206-places-analysis.json",
-      "start_remaining_ms": 2913863.642
     }
   ],
   "history": [
@@ -18738,6 +18719,43 @@
       "release_authorized": false,
       "outcome": "В #557 виджеты размещены над вкладками при недостатке ширины. Исправлен тест контроля нажатий и снятия кости. Запущен Check 50097964923.",
       "released_at": "2026-12-17T16:13:49.880Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-206",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261217T161412Z-business_analyst-HX-BL-206",
+      "claim_ref": "agent-work/claims/20261217T161412Z-business_analyst-HX-BL-206.json",
+      "launch_started_at": "2026-12-17T15:02:46.273642Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+      "acquired_at": "2026-12-17T16:14:12.410Z",
+      "heartbeat_at": "2026-12-17T16:14:12.410Z",
+      "generation": 4648,
+      "status": "analysis_complete",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261217-HX-BL-206-places-analysis.json",
+      "start_remaining_ms": 2913863.642,
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "completed_at": "2026-12-17T16:16:27.007Z",
+      "pr": null,
+      "result_ref": "agent-work/results/20261217T161412Z-business_analyst-HX-BL-206.json",
+      "handoff_ref": "agent-work/handoffs/20261217T161412Z-business_analyst-HX-BL-206-product_designer.json",
+      "next_role": "product_designer",
+      "next_step": "Сравнить выдачу рассказа, правду у мастера и обратный путь по оттиску без копии предмета.",
+      "condition_to_continue": "Сравнить выдачу рассказа, правду у мастера и обратный путь по оттиску без копии предмета.",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-206-places-analysis-20261217T161412.md",
+        "agent-work/evidence/HX-BL-206/20261217T161412Z-business_analyst-HX-BL-206/baseline.mjs",
+        "agent-work/evidence/HX-BL-206/20261217T161412Z-business_analyst-HX-BL-206/baseline.jsonl",
+        "agent-work/specs/HX-BL-206-rumor-target-and-return-link-F1.0.md",
+        "agent-work/decisions/owner-2026-12-17-places.json"
+      ],
+      "release_authorized": false,
+      "outcome": "На main перенесён торг, проверены повторный вход, отзыв и экспорт. Выданное описание изменяется вместе с текущим. Личная запись остаётся.",
+      "released_at": "2026-12-17T16:16:27.007Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -18759,13 +18777,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T16:14:12.410Z",
+  "updated_at": "2026-12-17T16:16:27.007Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T161412Z-business_analyst-HX-BL-206"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4646,
+  "generation": 4648,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
