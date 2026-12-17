@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T13:08:32.748Z",
+  "updated_at": "2026-12-17T13:15:02.452Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -13190,7 +13190,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T11:38:00.524Z",
+      "updated_at": "2026-12-17T13:15:02.452Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-162",
@@ -13203,7 +13203,7 @@
       ],
       "implementation_authorized": true,
       "next_role": "programmer",
-      "next_step": "Сверить итог Check 50043884764 на e0d9f00, завершить авторскую матрицу WIDGET-AC01–06 (эффекты, поворот, JSON, права и нативная клавиатура), затем передать точный пакет на техническую и продуктовую приёмки.",
+      "next_step": "Сверить Check 50060925832 на b056e14 и итог HTTPS-сценария. Закрыть авторский прогон WIDGET-AC01–06, включая нативную клавиатуру. Если CI вновь упадёт, сохранить точную строку и устранить установленную причину.",
       "requirements": [
         "HX-BL-140 · Перемещение виджетов",
         "HX-BL-141 · Запоминание положения виджетов",
@@ -13313,14 +13313,14 @@
         "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/proposal-390.png"
       ],
       "open_question_ids": [],
-      "next_handoff_ref": "agent-work/handoffs/20261217T112446Z-programmer-HX-BL-162-programmer.json",
-      "latest_result_ref": "agent-work/results/20261217T112446Z-programmer-HX-BL-162.json",
-      "last_result_ref": "agent-work/results/20261217T112446Z-programmer-HX-BL-162.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T130907Z-programmer-HX-BL-162-programmer.json",
+      "latest_result_ref": "agent-work/results/20261217T130907Z-programmer-HX-BL-162.json",
+      "last_result_ref": "agent-work/results/20261217T130907Z-programmer-HX-BL-162.json",
       "execution_state": "implementation",
       "execution_gate": {
         "status": "waiting_check_and_author_validation",
-        "ref": "agent-work/handoffs/20261217T112446Z-programmer-HX-BL-162-programmer.json",
-        "condition": "Успешный Check точного коммита и недостающий авторский прогон; при сбое тот же запуск изучает программист, републикация исключена."
+        "ref": "agent-work/handoffs/20261217T130907Z-programmer-HX-BL-162-programmer.json",
+        "condition": "Совпадающий head, успешные проверки и результаты недостающего авторского прогона. До этого пакет остаётся черновиком."
       },
       "current_interview_ref": "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
@@ -13391,7 +13391,14 @@
           "agent-work/evidence/HX-BL-162/20261217T112446Z-programmer-HX-BL-162/standard-browser.log",
           "agent-work/evidence/HX-BL-162/20261217T112446Z-programmer-HX-BL-162/integration-history.log",
           "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50043884764",
-          "agent-work/results/20261217T112446Z-programmer-HX-BL-162.json"
+          "agent-work/results/20261217T112446Z-programmer-HX-BL-162.json",
+          "agent-work/evidence/HX-BL-162/20261217T130907Z-programmer-HX-BL-162/browser.log",
+          "agent-work/evidence/HX-BL-162/20261217T130907Z-programmer-HX-BL-162/self-check.md",
+          "agent-work/evidence/HX-BL-162/20261217T130907Z-programmer-HX-BL-162/master-left-effects.png",
+          "agent-work/evidence/HX-BL-162/20261217T130907Z-programmer-HX-BL-162/master-right-effects.png",
+          "agent-work/evidence/HX-BL-162/20261217T130907Z-programmer-HX-BL-162/pinned-phone.jpg",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50060925832",
+          "agent-work/results/20261217T130907Z-programmer-HX-BL-162.json"
         ],
         "prior_material_only": true,
         "last_stage": "implementation"
@@ -13400,9 +13407,9 @@
       "final_spec_ref": "agent-work/specs/HX-BL-162-widgets-F1.0.md",
       "spec_version": "F1.0",
       "final_spec_version": "F1.0",
-      "head_sha": "e0d9f008055797fe63eddfdd301ab380a8e99605",
+      "head_sha": "b056e14cfbffbb6bd67d83f532bf8199057ddd11",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "tree_sha": "d7f1671848637f49c1e53f0cfeecc86cb0f58bc3",
+      "tree_sha": "9388d14003bdeff02e3e5a84ad349af90d6602f7",
       "branch": "feature/hx-bl-162-pinned-widgets",
       "evidence_refs": [
         "agent-work/evidence/HX-BL-162/20261215T121645Z-programmer-HX-BL-162/checkpoint.md",
@@ -13410,9 +13417,9 @@
         "agent-work/evidence/HX-BL-162/20261215T121645Z-programmer-HX-BL-162/pinned-phone.jpg"
       ],
       "pr": 562,
-      "check_id": 50043884764,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50043884764",
-      "check_status": "queued"
+      "check_id": 50060925832,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50060925832",
+      "check_status": "in_progress"
     },
     {
       "source": {
