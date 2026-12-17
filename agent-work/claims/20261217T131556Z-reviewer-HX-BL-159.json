@@ -15,9 +15,28 @@
   "acquired_at": "2026-12-17T13:15:56.306Z",
   "heartbeat_at": "2026-12-17T13:15:56.306Z",
   "generation": 4596,
-  "status": "active",
-  "execution_running": true,
+  "status": "changes_requested",
+  "execution_running": false,
   "programmer_slot": false,
   "input_ref": "agent-work/handoffs/20261215T064835Z-programmer-HX-BL-159-reviewer.json",
-  "start_remaining_ms": 2882075
+  "start_remaining_ms": 2882075,
+  "completed_at": "2026-12-17T13:21:03.091Z",
+  "pr": 557,
+  "result_ref": "agent-work/results/20261217T131556Z-reviewer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T131556Z-reviewer-HX-BL-159-programmer.json",
+  "next_role": "programmer",
+  "next_step": "Продолжить согласованную F2.0 в #557. Объединить актуальный main, локализовать имя карты, панели и состояния погоды у гостя, синхронизировать язык документа мастера и сохранять открытые кубики при смене языка. Дополнить каталог повторов и проверить CTRL-AC01–05.",
+  "condition_to_continue": "Новый точный head на актуальной базе с успешным Check. Проверить перенос языка, сохранение вкладки, черновика, гекса, кубиков и независимость прав. Затем повторная независимая техническая и продуктовая приёмки.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/technical-review.md",
+    "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/rights.log",
+    "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/independent-path.log",
+    "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/workspace-panel.log",
+    "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/master-after-language-change.png",
+    "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/guest-en-selected-chat-open-dice.png",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482880613"
+  ],
+  "release_authorized": false,
+  "outcome": "Независимая проверка #557 выявила русские доступные имена у английского гостя и закрытие кубиков у мастера при смене языка. Клавиатурный маршрут, права и 1d6 прошли.",
+  "released_at": "2026-12-17T13:21:03.091Z"
 }
