@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T19:04:05.451Z",
+  "updated_at": "2026-12-17T19:06:17.762Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -23425,21 +23425,26 @@
         "category": "technical",
         "stage": "analysis",
         "evidence_refs": [
-          "agent-work/decisions/owner-2026-12-17-acceptance-infrastructure.json"
+          "agent-work/decisions/owner-2026-12-17-acceptance-infrastructure.json",
+          "agent-work/specs/HX-BL-245-system-keyboard-R1.md",
+          "agent-work/evidence/HX-BL-245/20261217T190428Z-business_analyst-HX-BL-245/environment.txt"
         ]
       },
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-17T18:52:56.976Z",
+      "updated_at": "2026-12-17T19:06:17.762Z",
       "next_role": "business_analyst",
-      "next_step": "Проверить доступные способы запустить системный эмулятор с настоящей экранной клавиатурой или использовать доступный тестовый телефон. Для доступного варианта описать воспроизводимый запуск, получение доказательств и минимальную проверку ввода. При недоступности зафиксировать проверенные ограничения и конкретный способ их устранения.",
-      "next_handoff_ref": "agent-work/handoffs/20261217T185202Z-strategist-HX-BL-245-business_analyst.json",
+      "next_step": "При появлении доступного Android с настоящей IME выполнить IME-01–03 по R1. Альтернатива — отдельное разрешение на временный workflow Android в GitHub Actions с проверкой доступности ускорения и браузера. Затем независимый повтор на каждом SHA.",
+      "next_handoff_ref": "agent-work/handoffs/20261217T190428Z-business_analyst-HX-BL-245-business_analyst.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261217T185202Z-strategist-HX-BL-245-business_analyst.json",
-        "condition": "Анализ среды доступен сразу. Существующие блокировки приёмки не препятствуют исследованию способов их устранения."
-      }
+        "status": "waiting_test_environment",
+        "condition": "При появлении доступного Android с настоящей IME выполнить IME-01–03 по R1. Альтернатива — отдельное разрешение на временный workflow Android в GitHub Actions с проверкой доступности ускорения и браузера. Затем независимый повтор на каждом SHA.",
+        "ref": "agent-work/handoffs/20261217T190428Z-business_analyst-HX-BL-245-business_analyst.json"
+      },
+      "latest_result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
+      "last_result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
+      "draft_spec_ref": "agent-work/specs/HX-BL-245-system-keyboard-R1.md"
     }
   ],
   "retired_pr_packages": {
