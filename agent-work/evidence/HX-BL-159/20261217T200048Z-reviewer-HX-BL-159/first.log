@@ -1,0 +1,269 @@
+- main:
+  - button "Collapse panel" [expanded]
+  - tablist "Game panel":
+    - tab "Hexcrawl" [selected]
+    - tab "Chat"
+    - tab "Characters"
+    - tab "Reference library"
+    - tab "Settings"
+  - button "Dice"
+  - separator "Panel size"
+  - complementary "Map controls":
+    - status: Ожидание подключения мастера…
+    - tabpanel "Hexcrawl":
+      - heading "Перемещение" [level=3]
+      - button "Перемещение" [disabled]
+  - img "Hexcrawl map"
+- main:
+  - button "Collapse panel" [expanded]
+  - tablist "Game panel":
+    - tab "Hexcrawl" [selected]
+    - tab "Chat"
+    - tab "Characters"
+    - tab "Reference library"
+    - tab "Settings"
+  - button "Dice"
+  - separator "Panel size"
+  - complementary "Map controls":
+    - status: No move proposed
+    - tabpanel "Hexcrawl":
+      - heading "Перемещение" [level=3]
+      - button "Перемещение"
+      - button "Party"
+  - img "Hexcrawl map":
+    - img "Bridge"
+    - button "Monastery"
+  - status "Date": Apr 27
+  - status "Windy"
+  - button "Party · Form party · 0 mph": Form party
+- main:
+  - button "Collapse panel" [expanded]
+  - tablist "Game panel":
+    - tab "Hexcrawl"
+    - tab "Chat" [selected]
+    - tab "Characters"
+    - tab "Reference library"
+    - tab "Settings"
+  - button "Dice"
+  - separator "Panel size"
+  - complementary "Map controls":
+    - status: No move proposed
+    - tabpanel "Chat":
+      - group:
+        - searchbox "Search chat"
+        - list
+        - textbox "Message":
+          - /placeholder: Message or roll
+        - button "Send"
+        - combobox "Who sees the roll":
+          - option "Everyone" [selected]
+          - option "Only me"
+          - option "GM and me"
+        - textbox "Player name":
+          - /placeholder: Player 2
+        - combobox "Player color":
+          - option "Blue"
+          - option "Gold" [selected]
+          - option "Green"
+          - option "Pink"
+          - option "Purple"
+          - option "Coral"
+        - button "Save name and color"
+  - img "Hexcrawl map":
+    - img "Bridge"
+    - button "Monastery"
+  - status "Date": Apr 27
+  - status "Windy"
+  - button "Party · Form party · 0 mph": Form party
+pse panel" [expanded]
+  - tablist "Game panel":
+    - tab "Hexcrawl"
+    - tab "Chat" [selected]
+    - tab "Characters"
+    - tab "Reference library"
+    - tab "Settings"
+  - button "Dice" [expanded]
+  - separator "Panel size"
+  - complementary "Map controls":
+    - region "Dice":
+      - button "Add d4": d4
+      - button "Add d6": d6
+      - button "Add d8": d8
+      - button "Add d10": d10
+      - button "Add d12": d12
+      - button "Add d20": d20
+      - button "Add d100": d100
+      - combobox "Dice to keep":
+        - option "Sum" [selected]
+        - option "Highest"
+        - option "Lowest"
+      - group "Modifier":
+        - button "Decrease modifier": −
+        - status: "0"
+        - button "Increase modifier": +
+      - combobox "Who sees the roll":
+        - option "Everyone" [selected]
+        - option "Only me"
+        - option "GM and me"
+      - status "Roll formula"
+      - button "Reset" [disabled]: ↺
+      - button "Roll" [disabled]
+    - status: No move proposed
+    - tabpanel "Chat":
+      - group:
+        - searchbox "Search chat"
+        - list
+        - textbox "Message":
+          - /placeholder: Message or roll
+        - button "Send"
+        - combobox "Who sees the roll":
+          - option "Everyone" [selected]
+          - option "Only me"
+          - option "GM and me"
+        - textbox "Player name":
+          - /placeholder: Player 2
+        - combobox "Player color":
+          - option "Blue"
+          - option "Gold" [selected]
+          - option "Green"
+          - option "Pink"
+          - option "Purple"
+          - option "Coral"
+        - button "Save name and color"
+  - img "Hexcrawl map":
+    - img "Bridge"
+    - button "Monastery"
+  - status "Date": Apr 27
+  - status "Windy"
+  - button "Party · Form party · 0 mph": Form party
+- tab "Hexcrawl"
+    - tab "Chat" [selected]
+    - tab "Characters"
+    - tab "Reference library"
+    - tab "Settings"
+  - button "Dice" [expanded]
+  - separator "Panel size"
+  - complementary "Map controls":
+    - region "Dice":
+      - button "Add d4": d4
+      - button "Add d6": d6
+      - button "Add d8": d8
+      - button "Add d10": d10
+      - button "Add d12": d12
+      - button "Add d20 (1)": d20
+      - button "Add d100": d100
+      - button "Remove d20": −d20
+      - combobox "Dice to keep":
+        - option "Sum" [selected]
+        - option "Highest"
+        - option "Lowest"
+      - group "Modifier":
+        - button "Decrease modifier": −
+        - status: "0"
+        - button "Increase modifier": +
+      - combobox "Who sees the roll":
+        - option "Everyone" [selected]
+        - option "Only me"
+        - option "GM and me"
+      - status "Roll formula": 1d20
+      - button "Reset": ↺
+      - button "Roll"
+    - status: "1d20: 13 = 13"
+    - status: No move proposed
+    - tabpanel "Chat":
+      - group:
+        - searchbox "Search chat"
+        - list
+        - textbox "Message":
+          - /placeholder: Message or roll
+        - button "Send"
+        - combobox "Who sees the roll":
+          - option "Everyone" [selected]
+          - option "Only me"
+          - option "GM and me"
+        - textbox "Player name":
+          - /placeholder: Player 2
+        - combobox "Player color":
+          - option "Blue"
+          - option "Gold" [selected]
+          - option "Green"
+          - option "Pink"
+          - option "Purple"
+          - option "Coral"
+        - button "Save name and color"
+  - img "Hexcrawl map":
+    - img "Bridge"
+    - button "Monastery"
+  - status "Date": Apr 27
+  - status "Windy"
+  - button "Party · Form party · 0 mph": Form party
+- main:
+  - button "Collapse panel" [expanded]
+  - tablist "Game panel":
+    - tab "Hexcrawl"
+    - tab "Chat" [selected]
+    - tab "Characters"
+    - tab "Reference library"
+    - tab "Settings"
+  - button "Dice"
+  - separator "Panel size"
+  - complementary "Map controls":
+    - status: No move proposed
+    - tabpanel "Chat":
+      - group:
+        - searchbox "Search chat"
+        - list:
+          - listitem:
+            - strong: Player 2
+            - text: ": 1d20: 13 = 13"
+        - textbox "Message":
+          - /placeholder: Message or roll
+        - button "Send"
+        - combobox "Who sees the roll":
+          - option "Everyone" [selected]
+          - option "Only me"
+          - option "GM and me"
+        - textbox "Player name":
+          - /placeholder: Player 2
+        - combobox "Player color":
+          - option "Blue"
+          - option "Gold" [selected]
+          - option "Green"
+          - option "Pink"
+          - option "Purple"
+          - option "Coral"
+        - button "Save name and color"
+  - img "Hexcrawl map":
+    - img "Bridge"
+    - button "Monastery"
+  - status "Date": Apr 27
+  - status "Windy"
+  - button "Party · Form party · 0 mph": Form party
+- main:
+  - button "Collapse panel" [expanded]
+  - tablist "Game panel":
+    - tab "Hexcrawl"
+    - tab "Chat"
+    - tab "Characters" [selected]
+    - tab "Reference library"
+    - tab "Settings"
+  - button "Dice"
+  - separator "Panel size"
+  - complementary "Map controls":
+    - status: No move proposed
+    - tabpanel "Characters":
+      - group:
+        - paragraph: "Вы: Игрок 1"
+        - button "Создать героя"
+        - strong: Shared supplies
+        - text: Empty
+        - button "Add"
+        - button "Сохранить JSON доступа"
+        - text: Открыть JSON доступа
+        - button "Открыть JSON доступа"
+  - img "Hexcrawl map":
+    - img "Bridge"
+    - button "Monastery"
+  - status "Date": Apr 27
+  - status "Windy"
+  - button "Party · Form party · 0 mph": Form party
