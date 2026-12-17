@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4598,
+  "revision": 4599,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-159",
-      "role": "programmer",
-      "stage": "implementation",
-      "run_id": "20261217T132134Z-programmer-HX-BL-159",
-      "claim_ref": "agent-work/claims/20261217T132134Z-programmer-HX-BL-159.json",
-      "branch": "feature/hx-bl-159-consistent-controls",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "head_sha": "19e41a5cf7f12d28558a888789c696637fb370f8",
-      "tree_sha": "77b4ccb247a56ce1fc282041d66c7fded13bd11b",
-      "launch_started_at": "2026-12-17T13:03:58.381233Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
-      "acquired_at": "2026-12-17T13:21:34.476Z",
-      "heartbeat_at": "2026-12-17T13:21:34.476Z",
-      "generation": 4598,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "input_ref": "agent-work/handoffs/20261217T131556Z-reviewer-HX-BL-159-programmer.json",
-      "start_remaining_ms": 2543905.233
     }
   ],
   "history": [
@@ -17699,6 +17676,46 @@
       "release_authorized": false,
       "outcome": "Независимая проверка #557 выявила русские доступные имена у английского гостя и закрытие кубиков у мастера при смене языка. Клавиатурный маршрут, права и 1d6 прошли.",
       "released_at": "2026-12-17T13:21:03.091Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-159",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261217T132134Z-programmer-HX-BL-159",
+      "claim_ref": "agent-work/claims/20261217T132134Z-programmer-HX-BL-159.json",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "94c2d3b4d4c6dad834197935c1e66daa51560a23",
+      "tree_sha": "8a4dae479f72e81ffb01b72236a0d62debc26dab",
+      "launch_started_at": "2026-12-17T13:03:58.381233Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
+      "acquired_at": "2026-12-17T13:21:34.476Z",
+      "heartbeat_at": "2026-12-17T13:21:34.476Z",
+      "generation": 4598,
+      "status": "completed_waiting_ci",
+      "execution_running": false,
+      "programmer_slot": true,
+      "input_ref": "agent-work/handoffs/20261217T131556Z-reviewer-HX-BL-159-programmer.json",
+      "start_remaining_ms": 2543905.233,
+      "completed_at": "2026-12-17T13:26:29.798Z",
+      "pr": 557,
+      "result_ref": "agent-work/results/20261217T132134Z-programmer-HX-BL-159.json",
+      "handoff_ref": "agent-work/handoffs/20261217T132134Z-programmer-HX-BL-159-reviewer.json",
+      "next_role": "reviewer",
+      "next_step": "После успешного Check 50063442552 независимо проверить CTRL-AC01–05 на 94c2d3b, включая язык EN/RU, права двух гостей, переключение с черновиком и открытыми кубиками. Затем продуктовая приёмка той же сборки.",
+      "condition_to_continue": "Зелёный Check 50063442552 на 94c2d3b4d4c6dad834197935c1e66daa51560a23, независимости приёмки соблюдены; нативная клавиатура остаётся необходимой для продуктовой оценки.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-159/20261217T132134Z-programmer-HX-BL-159/self-check.md",
+        "agent-work/evidence/HX-BL-159/20261217T132134Z-programmer-HX-BL-159/controls-workspace.log",
+        "agent-work/evidence/HX-BL-159/20261217T132134Z-programmer-HX-BL-159/master-language-with-open-dice.png",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/blob/94c2d3b4d4c6dad834197935c1e66daa51560a23/docs/vtt-workspace-controls.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50063442552"
+      ],
+      "release_authorized": false,
+      "outcome": "Исправлены язык доступных имён и состояние кубиков, добавлен каталог команд. На актуальном main прошли локальные проверки, точный Check запущен.",
+      "released_at": "2026-12-17T13:26:29.798Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -17720,35 +17737,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T13:21:34.476Z",
-  "programmer_slot": {
-    "schema_version": 1,
-    "task_id": "HX-BL-159",
-    "role": "programmer",
-    "stage": "implementation",
-    "run_id": "20261217T132134Z-programmer-HX-BL-159",
-    "claim_ref": "agent-work/claims/20261217T132134Z-programmer-HX-BL-159.json",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-    "head_sha": "19e41a5cf7f12d28558a888789c696637fb370f8",
-    "tree_sha": "77b4ccb247a56ce1fc282041d66c7fded13bd11b",
-    "launch_started_at": "2026-12-17T13:03:58.381233Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
-    "acquired_at": "2026-12-17T13:21:34.476Z",
-    "heartbeat_at": "2026-12-17T13:21:34.476Z",
-    "generation": 4598,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261217T131556Z-reviewer-HX-BL-159-programmer.json",
-    "start_remaining_ms": 2543905.233
-  },
+  "updated_at": "2026-12-17T13:26:29.798Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T132134Z-programmer-HX-BL-159"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4596,
+  "generation": 4598,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
