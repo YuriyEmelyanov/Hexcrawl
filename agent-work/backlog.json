@@ -19773,8 +19773,8 @@
         "B11.1/4 · Внести решение мастера вручную",
         "B11.1/5 · Найти запись по месту"
       ],
-      "next_role": "business_analyst",
-      "next_step": "После подтверждённого выпуска HX-BL-094 проверить поиск по месту, дню и участнику и восстановление архива на его точной версии. В сверке модели отметить явный отказ от B11.1/4 со ссылкой на решение владельца.",
+      "next_role": "product_designer",
+      "next_step": "Сравнить три способа различить одноимённые переправы в чате #561, проверить полную координату, соседние совпадения и отзыв доступа, показать ПК и телефон.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
@@ -19787,26 +19787,35 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T010834Z-business_analyst-HX-BL-214-business_analyst.json",
-      "latest_result_ref": "agent-work/results/20261215T010834Z-business_analyst-HX-BL-214.json",
-      "spec_ref": "agent-work/specs/HX-BL-214-campaign-history-without-manual-entry-F1.0.md",
+      "next_handoff_ref": "agent-work/handoffs/20261217T171102Z-business_analyst-HX-BL-214-product_designer.json",
+      "latest_result_ref": "agent-work/results/20261217T171102Z-business_analyst-HX-BL-214.json",
+      "spec_ref": "agent-work/specs/HX-BL-214-analysis-R2.md",
       "execution_gate": {
-        "status": "waiting_dependency",
-        "ref": "agent-work/handoffs/20261215T010834Z-business_analyst-HX-BL-214-business_analyst.json",
-        "condition": "Подтверждённый выпуск текущей автоматической истории HX-BL-094 и чистая сверка B11.1. Отдельная реализация ручной записи не предусмотрена."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217T171102Z-business_analyst-HX-BL-214-product_designer.json",
+        "condition": "Есть воспроизведение ложного совпадения (0,1) с (10,1) и подтверждённый выпуск #561. Для сверки нужны сравнение и макет."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "analysis",
+        "stage": "concept",
         "last_stage": "analysis",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/specs/HX-BL-214-campaign-history-without-manual-entry-F1.0.md",
           "agent-work/evidence/HX-BL-214/20261215T010834Z-business_analyst-HX-BL-214/baseline.json",
-          "agent-work/results/20261215T010834Z-business_analyst-HX-BL-214.json"
+          "agent-work/results/20261215T010834Z-business_analyst-HX-BL-214.json",
+          "agent-work/specs/HX-BL-214-analysis-R2.md",
+          "agent-work/evidence/HX-BL-214/20261217T171102Z-business_analyst-HX-BL-214/hc17-214.mjs",
+          "agent-work/evidence/HX-BL-214/20261217T171102Z-business_analyst-HX-BL-214/hc17-214-probe.log",
+          "agent-work/evidence/HX-BL-214/20261217T171102Z-business_analyst-HX-BL-214/hc17-214-unit.log",
+          "agent-work/evidence/HX-BL-214/20261217T171102Z-business_analyst-HX-BL-214/hc17-214-browser.log",
+          "agent-work/results/20261217T095859Z-reviewer-HX-BL-094.json",
+          "agent-work/results/20261217T171102Z-business_analyst-HX-BL-214.json"
         ]
-      }
+      },
+      "execution_state": "concept",
+      "last_result_ref": "agent-work/results/20261217T171102Z-business_analyst-HX-BL-214.json"
     },
     {
       "task_id": "HX-BL-215",
