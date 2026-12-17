@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T13:32:34.222Z",
+  "updated_at": "2026-12-17T13:39:16.536Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -27000,29 +27000,7 @@
     }
   },
   "latest_team_process_decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
-  "team_cycle_claim": {
-    "schema_version": 1,
-    "task_id": "HX-BL-088",
-    "role": "product_designer",
-    "stage": "product_review",
-    "run_id": "20261217T133234Z-product_designer-HX-BL-088",
-    "claim_ref": "agent-work/claims/20261217T133234Z-product_designer-HX-BL-088.json",
-    "branch": "feature/hx-bl-088-crows-hero",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
-    "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
-    "launch_started_at": "2026-12-17T13:03:58.381233Z",
-    "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-    "automation_run_id": "52c52913-f64c-8320-9fde-099e4e1b6c16",
-    "acquired_at": "2026-12-17T13:32:34.222Z",
-    "heartbeat_at": "2026-12-17T13:32:34.222Z",
-    "generation": 4602,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "input_ref": "agent-work/handoffs/20261217T132703Z-reviewer-HX-BL-088-product_designer.json",
-    "start_remaining_ms": 1884159.233
-  },
+  "team_cycle_claim": null,
   "latest_team_stage": {
     "schema_version": 1,
     "run_id": "20261215T170610Z-programmer-HX-BL-094",
@@ -27168,14 +27146,14 @@
   "stand_owner_acceptance_pending": false,
   "team_cycle_result": {
     "task_id": "HX-BL-088",
-    "role": "reviewer",
-    "stage": "technical_review",
-    "status": "accepted",
-    "result_ref": "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json",
-    "handoff_ref": "agent-work/handoffs/20261217T132703Z-reviewer-HX-BL-088-product_designer.json",
-    "result_sha": "9eec66fbc84254038aa72b4d08c597753b36ec7a",
-    "summary": "Независимая техническая приёмка точного head #555 пройдена. Точный Check зелёный, русскоязычный сценарий при ширине 390 px пройден полностью. Отдельный английский десктопный прогон в локальной среде прервался из-за сбоя процесса Chromium.",
-    "released_at": "2026-12-17T13:32:05.324Z",
-    "remaining_at_stage_start_ms": 2214433.233
+    "role": "product_designer",
+    "stage": "product_review",
+    "status": "changes_requested",
+    "result_ref": "agent-work/results/20261217T133234Z-product_designer-HX-BL-088.json",
+    "handoff_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
+    "result_sha": "2d07af173adbdf06e20448b2f4ceb048ebc1f254",
+    "summary": "Независимый продуктовый проход #555 выявил два лишних действия после сохранения правки гостем: повторный выбор героя и раскрытие листа. Генерация, частичный ручной лист, штраф от раны, припасы и держатель лошади проверены. Итоговый балл не выставлен, нативная клавиатура не проверена.",
+    "released_at": "2026-12-17T13:39:16.536Z",
+    "remaining_at_stage_start_ms": 1884159.233
   }
 }
