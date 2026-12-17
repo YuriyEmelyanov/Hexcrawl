@@ -34,10 +34,13 @@
     "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ru-390-recovered.png",
     "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ci-job-154328352233-excerpt.log",
     "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ci-job-154328353093-excerpt.log",
-    "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/en-1363-rerun.log"
+    "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/en-1363-rerun.log",
+    "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/findings.md",
+    "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/en-1363-preview.log",
+    "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/preview-build.log"
   ],
   "release_authorized": false,
-  "summary": "Независимая техническая приёмка точного head #555 пройдена. Точный Check зелёный, русскоязычный сценарий при ширине 390 px пройден полностью. Отдельный английский десктопный прогон в локальной среде прервался из-за сбоя процесса Chromium.",
+  "summary": "Независимая техническая приёмка точного head #555 пройдена. Точный Check зелёный. Сценарий пройден на RU 390×844 и EN 1363×936, английский повтор на production-сборке.",
   "verdict": "accepted",
   "check": {
     "id": 50060102511,
@@ -45,7 +48,7 @@
     "check_job": 154328353093,
     "browser_job": 154328352233,
     "world_random_job": 154328352659,
-    "test_merge_sha": "6c9dd72"
+    "test_merge_sha": "6c9dd72dcdb60d2da1069a3cc896d88d218c3b99"
   },
   "independence": "Отдельный проверяющий, без участия в реализации или изменении теста.",
   "observed": [
@@ -54,7 +57,7 @@
     "Подтверждён реальный конфликт редактирования Разума мастером и игроком, восстановление из резервной копии и отзыв прав."
   ],
   "limitations": [
-    "Локальный Chrome прервал дополнительную англоязычную проверку. Точный CI включает HTTPS, подключение двух игроков и восстановление."
+    "Первый дополнительный просмотр EN в Vite dev завершился падением локального Chromium. Полный EN 1363×936 на production-сборке прошёл. Восстановление в новой сессии проверено на RU 390."
   ],
   "score_delta": 0
 }
