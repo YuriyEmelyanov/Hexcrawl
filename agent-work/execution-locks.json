@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4637,
+  "revision": 4638,
   "state": "active",
   "owners": [
     {
@@ -19,25 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-205",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261217T155938Z-business_analyst-HX-BL-205",
-      "claim_ref": "agent-work/claims/20261217T155938Z-business_analyst-HX-BL-205.json",
-      "launch_started_at": "2026-12-17T15:02:46.273642Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-      "acquired_at": "2026-12-17T15:59:38.548Z",
-      "heartbeat_at": "2026-12-17T15:59:38.548Z",
-      "generation": 4637,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261217-HX-BL-205-places-analysis.json",
-      "start_remaining_ms": 3787725.642
     }
   ],
   "history": [
@@ -18519,6 +18500,43 @@
       "release_authorized": false,
       "outcome": "Мотив и последствия непосредственно меняют повторную встречу. Требуется выбор владельца.",
       "released_at": "2026-12-17T15:59:09.966Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-205",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261217T155938Z-business_analyst-HX-BL-205",
+      "claim_ref": "agent-work/claims/20261217T155938Z-business_analyst-HX-BL-205.json",
+      "launch_started_at": "2026-12-17T15:02:46.273642Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+      "acquired_at": "2026-12-17T15:59:38.548Z",
+      "heartbeat_at": "2026-12-17T15:59:38.548Z",
+      "generation": 4637,
+      "status": "analysis_complete",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261217-HX-BL-205-places-analysis.json",
+      "start_remaining_ms": 3787725.642,
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "completed_at": "2026-12-17T16:00:47.891Z",
+      "pr": null,
+      "result_ref": "agent-work/results/20261217T155938Z-business_analyst-HX-BL-205.json",
+      "handoff_ref": "agent-work/handoffs/20261217T155938Z-business_analyst-HX-BL-205-product_designer.json",
+      "next_role": "product_designer",
+      "next_step": "Сравнить способы показать опасность до решения и сохранить свободу действий у подмытого берега.",
+      "condition_to_continue": "Сравнить способы показать опасность до решения и сохранить свободу действий у подмытого берега.",
+      "evidence_refs": [
+        "agent-work/specs/HX-BL-205-places-analysis-20261217T155938.md",
+        "agent-work/evidence/HX-BL-205/20261217T155938Z-business_analyst-HX-BL-205/baseline.mjs",
+        "agent-work/evidence/HX-BL-205/20261217T155938Z-business_analyst-HX-BL-205/baseline.jsonl",
+        "agent-work/specs/HX-BL-205-scene-warning-choice-consequence-F1.0.md",
+        "agent-work/decisions/owner-2026-12-17-places.json"
+      ],
+      "release_authorized": false,
+      "outcome": "Разделены наблюдаемый сигнал, расследование и последствия. Проверены три раздельные выдачи, разобран возврат к кладке.",
+      "released_at": "2026-12-17T16:00:47.891Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -18540,13 +18558,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T15:59:38.548Z",
+  "updated_at": "2026-12-17T16:00:47.891Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T155938Z-business_analyst-HX-BL-205"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4635,
+  "generation": 4637,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
