@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T18:52:56.976Z",
+  "updated_at": "2026-12-17T18:59:35.161Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T16:45:14.093Z",
+      "updated_at": "2026-12-17T18:59:35.161Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "reviewer",
-      "next_step": "После Check 50124292093 сверить #557 на 12dc381 / 9c415b9 / cb45cb1. Независимая техническая проверка CTRL-AC01–05, включая Save и Esc, права и экранную клавиатуру. Затем слепая продуктовая. Если ошибка, передать лог программисту.",
+      "next_role": "programmer",
+      "next_step": "Оставить одно имя на интерактивном POI, сохранить имена статичных знаков и Enter. Проверить видимость ввода и отправки при сокращении высоты без перекрытий. Выполнить регрессию и Check.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12928,14 +12928,14 @@
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
       "execution_state": "technical_review",
       "execution_gate": {
-        "status": "waiting_check",
-        "ref": "agent-work/handoffs/20261217T181635Z-programmer-HX-BL-159-reviewer.json",
-        "condition": "Успешный Check 50124292093 и неизменная версия 12dc381 / 9c415b9 / cb45cb1. До двух приёмок стенд закрыт."
+        "status": "ready",
+        "condition": "Оставить одно имя на интерактивном POI, сохранить имена статичных знаков и Enter. Проверить видимость ввода и отправки при сокращении высоты без перекрытий. Выполнить регрессию и Check.",
+        "ref": "agent-work/handoffs/20261217T185624Z-reviewer-HX-BL-159-programmer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T181635Z-programmer-HX-BL-159-reviewer.json",
-      "last_result_ref": "agent-work/results/20261217T181635Z-programmer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T181635Z-programmer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T185624Z-reviewer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261217T185624Z-reviewer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T185624Z-reviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13196,13 +13196,13 @@
       "final_spec_version": "F2.0",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
       "tree_sha": "cb45cb1de4c5b021f469717153257a1bb665a35a",
-      "check_run_id": 50101285697,
-      "check_status": "in_progress",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50101285697",
+      "check_run_id": 50124292093,
+      "check_status": "success",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50124292093",
       "check_id": 50124292093,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50124292093",
-      "technical_review_ref": null,
-      "technical_review": null,
+      "technical_review_ref": "agent-work/results/20261217T185624Z-reviewer-HX-BL-159.json",
+      "technical_review": "returned",
       "product_review_ref": null,
       "product_review": null,
       "score_assessment": {
@@ -13225,8 +13225,9 @@
             1
           ]
         },
-        "sha": "25962142840d0101ff8c01aa5842767742517e26",
-        "method": "Независимый проход браузера, см. evidence_refs. Приёмка остановлена после блокирующего замечания. Общие критерии без отдельного начисления."
+        "sha": "12dc38160458c37e0b56724b7f62c21e96073b76",
+        "method": "CTRL-AC01. Обе гостевые карты показывают в дереве доступности Monastery как кнопку и вложенное одноимённое изображение. Save даты исправлен. При уменьшении высоты до 334 на ширине 320 после ввода отправка вне видимой области до прокрутки, на main видна. Реальная клавиатура остаётся непроверенной.",
+        "limitations": "Без полной приёмки общие критерии не повышать."
       }
     },
     {
