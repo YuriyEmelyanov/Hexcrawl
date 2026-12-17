@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T13:39:16.536Z",
+  "updated_at": "2026-12-17T15:11:34.524Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,15 +9015,15 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-17T13:39:16.536Z",
+      "updated_at": "2026-12-17T15:11:34.524Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре."
       ],
       "acceptance_outline": [
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря."
       ],
-      "next_role": "programmer",
-      "next_step": "В существующем #555 исправить сброс выбранного героя и раскрытого раздела после успешного редактирования листа Crows. Дать продолжить правки в том же контексте с подтверждённой сервером версией. После нового Check повторить обе независимые приёмки на новой сборке.",
+      "next_role": "reviewer",
+      "next_step": "После успешного Check 50084694640 независимо проверить F2.0 на a8b5d5a, особенно сохранение раздела, вторую правку, конфликт, отзыв доступа и Classic. Далее независимый product_review той же версии.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9041,8 +9041,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261217T133234Z-product_designer-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261217T133234Z-product_designer-HX-BL-088.json",
+      "latest_result_ref": "agent-work/results/20261217T150506Z-programmer-HX-BL-088.json",
+      "last_result_ref": "agent-work/results/20261217T150506Z-programmer-HX-BL-088.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-003.json",
@@ -9052,13 +9052,13 @@
         "agent-work/evidence/HX-BL-088/concept-R2/390.jpg",
         "agent-work/evidence/HX-BL-088/concept-R2/1363.jpg"
       ],
-      "execution_state": "implementation",
+      "execution_state": "technical_review",
       "execution_gate": {
-        "status": "ready_for_development",
-        "ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
-        "condition": "Действующая реализация согласована. Исправление проверяемо на том же сценарии c подтверждённым сохранением, сменой героя и отзывом доступа. Перед новым этапом требуется строго больше 30 минут. Стенд только после последующего точного Check и двух независимых приёмок."
+        "status": "waiting_check",
+        "ref": "agent-work/handoffs/20261217T150506Z-programmer-HX-BL-088-reviewer.json",
+        "condition": "Check 50084694640 success при неизменных head/base/tree и отдельный проверяющий."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T133234Z-product_designer-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T150506Z-programmer-HX-BL-088-reviewer.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-15-crows-hero-sheet.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.md",
@@ -9143,7 +9143,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9403,23 +9403,32 @@
           "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/preview-build.log",
           "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/en-390-preview.log",
           "agent-work/evidence/HX-BL-088/20261217T132703Z-reviewer-HX-BL-088/ru-1363-preview.log",
-          "agent-work/results/20261217T133234Z-product_designer-HX-BL-088.json"
+          "agent-work/results/20261217T133234Z-product_designer-HX-BL-088.json",
+          "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/first-hero-mobile.jpg",
+          "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/gm-sheet-after-remote-save.jpg",
+          "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/wearable-focus-after-remote-save.jpg",
+          "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/before-390.jpg",
+          "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/after-390.jpg",
+          "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/before-1363.jpg",
+          "agent-work/evidence/HX-BL-088/20261217T150506Z-programmer-HX-BL-088/after-1363.jpg",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50084694640",
+          "agent-work/results/20261217T150506Z-programmer-HX-BL-088.json"
         ],
         "prior_material_only": false,
-        "last_stage": "product_review"
+        "last_stage": "implementation"
       },
-      "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
+      "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "spec_version": "F2.0",
       "final_spec_version": "F2.0",
-      "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
+      "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
       "check_status": "in_progress",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50028213986",
-      "check_run_id": 50028213986,
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50084694640",
+      "check_run_id": 50084694640,
       "evidence_refs": [
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-followup-self-review.md",
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-range-fix.mjs",
@@ -9464,21 +9473,14 @@
         ],
         "awarded_delta": 0
       },
-      "check_id": 50060102511,
-      "technical_review_ref": "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json",
+      "check_id": 50084694640,
+      "technical_review_ref": null,
       "product_review_ref": null,
       "product_score": null,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50060102511",
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50084694640",
       "prior_product_score": 81,
-      "product_review": {
-        "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
-        "status": "pending_fresh_review"
-      },
-      "technical_review": {
-        "head_sha": "0513db444102c1635db0e431bbd23b525afbcfa5",
-        "verdict": "pending_recheck",
-        "previous_review_ref": "agent-work/results/20261217T100311Z-reviewer-HX-BL-088.json"
-      }
+      "product_review": null,
+      "technical_review": null
     },
     {
       "task_id": "HX-BL-089",
