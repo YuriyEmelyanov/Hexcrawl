@@ -2,7 +2,7 @@ import {createInventoryPanel} from './inventory-ui.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
-  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster
+  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster, inventoryPins
 }) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
@@ -51,11 +51,27 @@ export function setupHeroAccess(path, headers, fragment, {
     submitAction(action, applyProjection, '', ''));
   const roster = mountRoster?.(action => submitAction({...action,revision}, applyProjection, '', ''));
 
+  inventoryPins?.onOpenSource((holder, entry) => {
+    const card = authorized && cards.find(hero=>hero.id === holder);
+    if (!card || !inventoryRows.some(row=>row.holder === holder && row.id === entry)) return;
+    if (newCardId || (currentCard && currentCard.id !== holder &&
+        (name.value !== currentCard.name || description.value !== currentCard.description))) return;
+    if (currentCard?.id !== holder) {
+      currentCard = card;
+      name.value = card.name;
+      description.value = card.description;
+      renderCards();
+    }
+    const row = inventoryHost.querySelector(`[data-inventory-holder="${CSS.escape(holder)}"] [data-inventory-entry="${CSS.escape(entry)}"]`);
+    if (row) { row.tabIndex = -1; row.focus(); }
+  });
+
   function renderInventory() {
+    inventoryPins?.update(authorized ? player?.id : undefined,cards,inventoryRows);
     inventory.update({enabled:selfRegistration && authorized, disabled:busy,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
-      recipients:inventoryRecipients, rows:inventoryRows});
+      recipients:inventoryRecipients, rows:inventoryRows, pin:inventoryPins?.pin});
     roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,disabled:busy,current:currentCard?.id} : undefined);
   }
 
@@ -511,6 +527,7 @@ export function setupHeroAccess(path, headers, fragment, {
           }
         }
       } catch {
+        inventoryPins?.update(undefined,[],[]);
         // Keep the active draft until a server response confirms an access change.
       }
     }

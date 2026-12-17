@@ -16334,7 +16334,24 @@ export function App() {
     dropMarker.current?.classList.remove('place-drop');
     dropMarker.current=undefined;
   };
-  const [showVttEffects, setShowVttEffects] = useState(false);
+  const standardWidgetsHost = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = standardWidgetsHost.current, map = mapViewportRef.current;
+    if (!vttPlay || !host || !map) return;
+    const settings = workspaceRoot.current?.querySelector<HTMLElement>('[data-vtt-section="widgets"]');
+    let active = true;
+    let dispose: (() => void) | undefined;
+    void import('./vttStandardWidgets.mjs').then(({mountStandardMapWidgets}) => {
+      if (!active) return;
+      const widgets = mountStandardMapWidgets(host,map,language,settings,vttAsPlayer ? [] : ['effects']);
+      widgets.useProfile(vttAsPlayer ? 'preview' : 'author');
+      dispose = widgets.dispose;
+    });
+    return () => {
+      active = false;
+      dispose?.();
+    };
+  }, [vttPlay,vttAsPlayer,vttReady,language]);
   const shownVttCalendar = !vttAsPlayer && pendingCalendar && pendingCalendar.key === vttKey
     ? pendingCalendar.calendar : readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
   const calendarLabels = VTT_CALENDAR_LABELS[language];
@@ -16645,10 +16662,6 @@ export function App() {
             {part === 'icon' ? (language === 'ru' ? 'Иконка' : 'Icon') : (language === 'ru' ? 'Текст' : 'Text')}
           </label>)}
         </fieldset>
-        <label><input type="checkbox" checked={showVttEffects}
-          onChange={event => setShowVttEffects(event.currentTarget.checked)}/>
-          {language === 'ru' ? 'Эффекты' : 'Effects'}
-        </label>
       </details>}
       {!vttAsPlayer && vttView && <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
@@ -16836,22 +16849,25 @@ export function App() {
             {!vttPlay && vttMapWarning && <p role="alert">{vttMapWarning}</p>}
             {!vttPlay && vttReloadButton}
           </div>}
-          {vttPlay && <div className="vtt-map-widgets">
+          {vttPlay && <div ref={standardWidgetsHost} className="vtt-map-widgets">
             {!vttAsPlayer && vttReady && vttView?.expedition && vttParty && <Party key={'party-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)} create={name=>sendVttAction('create-hero',{id:crypto.randomUUID(),card:{name,description:''}})}/>}
-            {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
+            {confirmedVtt?.position &&
+              <div data-map-widget="effects"><button type="button" className="vtt-standard-widget-grip">⠿</button>
               <VttEffectWidget key={'effects:' + vttKey} calendar={shownVttCalendar}
                 effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}
-                disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/>}
-            {confirmedVtt && <VttCalendarWidget key={'calendar:' + vttKey} calendar={shownVttCalendar}
+                disabled={!vttConnected || vttCommandBusy} send={vttAsPlayer ? undefined : sendVttAction}/></div>}
+            {confirmedVtt && <div data-map-widget="calendar"><button type="button" className="vtt-standard-widget-grip">⠿</button>
+            <VttCalendarWidget key={'calendar:' + vttKey} calendar={shownVttCalendar}
             display={vttAsPlayer ? playerProjection?.calendarDisplay : undefined} language={language}
             revision={confirmedVtt.revision}
             disabled={!vttConnected || vttCommandBusy}
-            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}/>}
+            save={vttAsPlayer ? undefined : (calendar, revision) => sendVttAction('set-calendar', {calendar, revision})}/></div>}
             {(isVttWeatherId(weatherOnMap) || (!vttAsPlayer && vttWeather?.enabled)) &&
-              <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
+              <div data-map-widget="weather"><button type="button" className="vtt-standard-widget-grip">⠿</button>
+                <VttWeatherWidget weather={isVttWeatherId(weatherOnMap) ? weatherOnMap : undefined}
                 format={(vttAsPlayer ? playerProjection?.weatherFormat : vttWeather?.format) ?? 'both'}
                 language={language} disabled={weatherBusy}
-                edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/>}
+                edit={vttAsPlayer ? undefined : options => sendVttAction('set-weather', options)}/></div>}
 
           </div>}
           </div>
