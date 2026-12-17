@@ -1,0 +1,217 @@
+{
+  "head": "2f78dc9f143004aa47238d6700187941864e9687",
+  "base": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree": "e5faa410531f208b1746f1170d5a60c77919c0c9",
+  "merge": "d0be18f806320069746093b1d33148a205a3b5ba",
+  "check_id": 50133282826,
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50133282826",
+  "jobs": [
+    {
+      "id": 154586034056,
+      "name": "world-random",
+      "result": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Run npm ci",
+          "success"
+        ],
+        [
+          "Run npm run build",
+          "success"
+        ],
+        [
+          "Run npx playwright install --with-deps chromium",
+          "success"
+        ],
+        [
+          "Run npm run test:browser:rng",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    },
+    {
+      "id": 154586034492,
+      "name": "check",
+      "result": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Run npm ci",
+          "success"
+        ],
+        [
+          "Check Classic core dependencies",
+          "success"
+        ],
+        [
+          "Run npm run check",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    },
+    {
+      "id": 154586034608,
+      "name": "browser",
+      "result": "success",
+      "steps": [
+        [
+          "Set up job",
+          "success"
+        ],
+        [
+          "Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Run npm ci",
+          "success"
+        ],
+        [
+          "Run npm run build",
+          "success"
+        ],
+        [
+          "Run npx playwright install --with-deps chromium",
+          "success"
+        ],
+        [
+          "Capture HX-BL-062 Classic and Knave discovery",
+          "skipped"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "skipped"
+        ],
+        [
+          "Compare river 1 and road 1 on the same map",
+          "skipped"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "skipped"
+        ],
+        [
+          "Run npm run test:browser",
+          "success"
+        ],
+        [
+          "Verify static VTT with two players",
+          "success"
+        ],
+        [
+          "Verify VTT production build over HTTPS",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Verify VTT room recovery and supported map modes",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Run actions/upload-artifact@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    },
+    {
+      "id": 154586037008,
+      "name": "engraved-map-comparison",
+      "result": "skipped"
+    }
+  ],
+  "browser_log": [
+    "2026-12-17T19:08:34.9650720Z Inventory browser flow: master and two players, transfer, shared spend with a lost reply and exactly one receipt, private reference and clean-profile recovery.",
+    "2026-12-17T19:08:59.5760233Z PANEL AC01–04: editor, master, two guests, independent preferences, zoom and 40 mobile collision checks.",
+    "2026-12-17T19:09:19.3417498Z PLACE-AC13/17 classic: separate compendium access, revoke and reload, place movement and private guest export.",
+    "2026-12-17T19:09:38.3745234Z PLACE-AC13/17 crows: separate compendium access, revoke and reload, place movement and private guest export.",
+    "2026-12-17T19:10:17.6876932Z Private history restored, draft retained, text excluded, other guest and GM isolated.",
+    "2026-12-17T19:10:20.3506665Z Combined and filtered history works on all three devices; sending returns to chat; guest export excludes archives."
+  ],
+  "local": {
+    "npm_run_check": "success",
+    "tests": 636,
+    "passed": 636,
+    "failed": 0,
+    "skipped": 0,
+    "standalone_retest": "PANEL AC01–04: editor, master, two guests, independent preferences, zoom and 40 mobile collision checks.\n151 local rolls, first evicted from live feed after reload\nPrivate history restored, draft retained, text excluded, other guest and GM isolated.\nCombined and filtered history works on all three devices; sending returns to chat; guest export excludes archives.\nOne two-step route opens and closes with keyboard or touch, preserving the draft in RU and EN.\nA genuine reference draw is private in chat history, then appears once with original faces after publication.\nDirect search finds an older roll and recent text without losing the draft.\nPersonal-link switch A → B → A on the same browser isolates both private audiences and keeps the original draft.\n",
+    "prior_runs": "On the older 12dc381 local test/mapTransactions.test.mjs process failed while tests ran concurrently. Initial two concurrent Chromium suites on 2f78dc9 reported Target crashed. Reruns on the current tree passed sequentially. Native IME still unverified."
+  }
+}
