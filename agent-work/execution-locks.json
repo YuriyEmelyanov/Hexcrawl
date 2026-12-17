@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4777,
+  "revision": 4778,
   "state": "active",
   "owners": [
     {
@@ -19,26 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-245",
-      "role": "business_analyst",
-      "stage": "analysis",
-      "run_id": "20261217T190428Z-business_analyst-HX-BL-245",
-      "branch": "agent-operations",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "launch_started_at": "2026-12-17T18:59:24.379309Z",
-      "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
-      "start_remaining_ms": 6895717.309082031,
-      "acquired_at": "2026-12-17T19:04:28.662Z",
-      "heartbeat_at": "2026-12-17T19:04:28.662Z",
-      "generation": 4777,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "claim_ref": "agent-work/claims/20261217T190428Z-business_analyst-HX-BL-245.json",
-      "input_ref": "agent-work/handoffs/20261217T185202Z-strategist-HX-BL-245-business_analyst.json"
     }
   ],
   "history": [
@@ -20776,6 +20756,32 @@
       "next_role": "reviewer",
       "next_step": "Проверить Check 50133282826 на 2f78dc9/9c415b9/e5faa41. При ошибке передать программисту лог, при успехе выполнить независимо CTRL-AC01–05, включая прежние возвраты, права, длинные значения и настоящую клавиатуру. Затем отдельная продуктовая приёмка того же дерева.",
       "outcome": "fix_submitted_verification_pending"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-245",
+      "role": "business_analyst",
+      "stage": "analysis",
+      "run_id": "20261217T190428Z-business_analyst-HX-BL-245",
+      "branch": "agent-operations",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "launch_started_at": "2026-12-17T18:59:24.379309Z",
+      "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
+      "start_remaining_ms": 6895717.309082031,
+      "acquired_at": "2026-12-17T19:04:28.662Z",
+      "heartbeat_at": "2026-12-17T19:04:28.662Z",
+      "generation": 4777,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "claim_ref": "agent-work/claims/20261217T190428Z-business_analyst-HX-BL-245.json",
+      "input_ref": "agent-work/handoffs/20261217T185202Z-strategist-HX-BL-245-business_analyst.json",
+      "completed_at": "2026-12-17T19:06:09.653Z",
+      "released_at": "2026-12-17T19:06:22.051Z",
+      "result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
+      "next_role": "business_analyst",
+      "next_step": "При появлении доступного Android с настоящей IME выполнить IME-01–03 по R1. Альтернатива — отдельное разрешение на временный workflow Android в GitHub Actions с проверкой доступности ускорения и браузера. Затем независимый повтор на каждом SHA.",
+      "outcome": "waiting_environment"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -20797,11 +20803,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T19:04:28.662Z",
+  "updated_at": "2026-12-17T19:06:22.051Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T190428Z-business_analyst-HX-BL-245"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4694,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
