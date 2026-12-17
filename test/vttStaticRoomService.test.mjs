@@ -1093,6 +1093,14 @@ test('game history orders actions, filters projected fields and loses historical
   assert.equal((await read(master,{field:'date',query:'15.12.0093'})).rows.length,3);
   assert.equal((await read(guest,{field:'date',query:'0093'})).rows.length,0);
   assert.equal((await read(guest,{field:'actor',query:'следопыт'})).rows.length,3);
+  const search = async (viewer,query) => (await read(viewer,{lang:'ru',field:'any',query})).rows.map(row=>row.id);
+  assert.deepEqual(await search(master,'15.12.0093'),[last.eventId,turn,first.eventId]);
+  assert.deepEqual(await search(guest,'0093'),[]);
+  assert.deepEqual(await search(guest,'СЛЕДОПЫТ'),[last.eventId,turn,first.eventId]);
+  assert.deepEqual(await search(guest,'Old Mill'),[turn,first.eventId]);
+  assert.deepEqual(await search(lateGuest,'Old Mill'),[]);
+  assert.deepEqual(await search(guest,'1d17'),[last.eventId]);
+  assert.deepEqual(await search(lateGuest,'1d17'),[]);
   const russian = await read(guest,{lang:'ru',field:'place',query:'мельница'});
   assert.deepEqual(russian.rows.map(row => row.id),[turn,first.eventId]);
   assert.deepEqual(russian.placeSuggestions,['Старая мельница']);

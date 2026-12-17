@@ -528,7 +528,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const requestedLanguage = url.searchParams.get('lang');
       const language = requestedLanguage === 'ru' || requestedLanguage === 'en' ? requestedLanguage : undefined;
       if ((!key && !isChatClient(client)) || (before !== null && !isChatClient(before) && !/^[a-f0-9]{64}$/.test(before)) ||
-          !['all','roll','movement'].includes(kind) || !['date','place','actor'].includes(field) || query.length > 120) {
+          !['all','roll','movement'].includes(kind) || !['date','place','actor','any'].includes(field) || query.length > 120) {
         return answer(400, {error:'Invalid history request'});
       }
       const room = await stored(await lookup());

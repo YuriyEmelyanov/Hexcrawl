@@ -355,43 +355,29 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const historyKind = document.createElement('select');
   historyKind.setAttribute('aria-label', label('Тип событий', 'Event type'));
   historyKind.hidden = true;
-  historyKind.add(new Option(label('Все общие события', 'All shared events'), 'all'));
+  historyKind.add(new Option(label('Все события', 'All events'), 'all'));
   historyKind.add(new Option(label('Перемещения', 'Movement'), 'movement'));
   historyKind.add(new Option(label('Броски в чате', 'Chat rolls'), 'roll'));
   const privateOption = new Option(label('Личные броски', 'Private rolls'), 'private');
   historyKind.add(privateOption);
-  const filters = document.createElement('form');
-  filters.dataset.historyFilters = '';
-  filters.hidden = true;
-  const field = document.createElement('select');
-  field.setAttribute('aria-label', label('Искать по', 'Search by'));
-  field.add(new Option(label('Место','Place'),'place'));
-  field.add(new Option(label('Игровая дата','Game date'),'date'));
-  field.add(new Option(label('Участник','Participant'),'actor'));
   const query = document.createElement('input');
-  query.setAttribute('aria-label', label('Поиск в истории','Search history'));
   query.type = 'search';
   query.maxLength = 120;
-  query.placeholder = label('Название или координаты', 'Name or coordinates');
-  const placeOptions = document.createElement('datalist');
-  placeOptions.id = 'vtt-history-places-' + crypto.randomUUID();
-  const search = document.createElement('button');
-  search.textContent = label('Найти','Find');
-  const clear = document.createElement('button');
-  clear.type = 'button';
-  clear.dataset.historyClear = '';
-  clear.title = label('Сбросить','Clear');
-  clear.setAttribute('aria-label',clear.title);
-  const clearText = document.createElement('span');
-  clearText.textContent = clear.title;
-  clear.append(clearText);
-  clear.hidden = true;
-  filters.append(field,query,search,clear,placeOptions);
+  query.placeholder = label('Поиск в чате','Search chat');
+  query.setAttribute('aria-label',query.placeholder);
+  query.autocomplete = 'off';
+  query.enterKeyHint = 'search';
+  const scope = document.createElement('label');
+  scope.className = 'vtt-history-scope';
+  scope.append(historyKind);
+  earlier.title = earlier.textContent;
+  earlier.setAttribute('aria-label',earlier.title);
+  earlier.textContent = '↑';
   const historyStatus = document.createElement('div');
   historyStatus.className = 'vtt-history-status';
   historyStatus.setAttribute('role','status');
-  historyHeader.append(historyDate,historyButton,historyKind);
-  log.before(historyHeader,filters,earlier,historyStatus);
+  historyHeader.append(query,historyDate,earlier,scope,historyButton);
+  log.before(historyHeader,historyStatus);
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
@@ -406,10 +392,16 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (!reading && atBottom) log.scrollTop = log.scrollHeight;
   });
   if (sidebar) {
-    for (const element of [sidebar, panel, message, status, historyHeader, filters, historyStatus]) fit.observe(element);
+    for (const element of [sidebar, panel, message, status, historyHeader, historyStatus, profile]) fit.observe(element);
   }
   const historyLabel = label('История','History');
-  historyButton.textContent = historyLabel;
+  function setHistoryButton() {
+    historyButton.title = reading ? label('В чат','Back to chat') : historyLabel;
+    historyButton.setAttribute('aria-label',historyButton.title);
+    historyButton.setAttribute('aria-expanded',String(reading));
+    historyButton.textContent = reading ? '×' : '◷';
+  }
+  setHistoryButton();
   function failedArchive() {
     storageFailed = true;
     statusUpdate();
@@ -419,75 +411,61 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     for (const option of historyKind.options) if (option !== privateOption) option.disabled = historyVersion === undefined;
     privateOption.hidden = privateOption.disabled = !hasPrivateRolls;
     historyKind.hidden = !reading || historyVersion === undefined;
-    filters.hidden = !reading || historyKind.value === 'private';
+    scope.hidden = historyKind.hidden;
+    scope.title = historyKind.selectedOptions[0]?.text ?? '';
+    scope.classList.toggle('is-filtered',historyKind.value !== 'all');
+    scope.dataset.caption = historyKind.value === 'private' ? label('Личные','Private') :
+      historyKind.value === 'movement' ? label('Путь','Route') : label('Броски','Rolls');
+    panel.classList.toggle('is-reading',reading);
+    setHistoryButton();
   }
   function showRows(rows: HTMLLIElement[], more: boolean, previousHeight: number) {
     historyStatus.replaceChildren();
     if (!rows.length && !log.children.length) {
-      if (activeQuery && historyKind.value !== 'private') {
-        const empty = document.createElement('span');
-        empty.textContent = label('Совпадений нет','No matches');
-        const hint = document.createElement('small');
-        hint.textContent = field.value === 'place'
-          ? label('Проверьте название или поищите по дате.', 'Check the name or search by date.')
-          : label('Уточните запрос или сбросьте фильтр.', 'Refine your search or clear the filter.');
-        historyStatus.append(empty,hint);
-        const suggestions = [...placeOptions.options].slice(0,3);
-        for (const option of suggestions) {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.textContent = option.value;
-          button.onclick = () => {
-            query.value = option.value;
-            filters.requestSubmit();
-            query.focus();
-          };
-          historyStatus.append(button);
-        }
-      } else historyStatus.textContent = label('История пуста','No history yet');
+      historyStatus.textContent = activeQuery ? label('Совпадений нет','No matches') : label('История пуста','No history yet');
     } else log.prepend(...rows);
     log.scrollTop = !previousHeight && rows.length <= 2 ? 0 : log.scrollHeight - previousHeight;
     if (!more && document.activeElement === earlier) historyButton.focus();
     earlier.hidden = !more;
   }
   let activeQuery = '';
-  function showPlaceOptions(names: string[]) {
-    placeOptions.replaceChildren(...names.map(name => new Option(name,name)));
-    if (names.length && field.value === 'place') query.setAttribute('list',placeOptions.id);
-    else query.removeAttribute('list');
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  function startReading() {
+    if (reading) return;
+    liveScroll = log.scrollTop;
+    reading = true;
+    historyKind.value = historyVersion === undefined ? 'private' : 'all';
+    updateHistoryControls();
   }
-  function clearSearch() {
-    query.value = activeQuery = '';
-    clear.hidden = true;
-  }
-  submit(filters, () => {
+  function searchNow() {
+    clearTimeout(searchTimer);
     activeQuery = query.value.trim();
-    clear.hidden = !activeQuery;
-    void showPage(true);
-  });
-  function resetSearch() {
-    clearSearch();
+    if (!activeQuery) return closeHistory();
+    startReading();
     void showPage(true);
   }
-  clear.onclick = () => {
-    resetSearch();
-    query.focus();
-  };
-  query.addEventListener('input', () => {
-    if (activeQuery && !query.value.trim()) resetSearch();
+  query.addEventListener('input', event => {
+    clearTimeout(searchTimer);
+    ++readGeneration;
+    if ((event as InputEvent).isComposing) return;
+    if (!query.value.trim()) return closeHistory();
+    startReading();
+    earlier.hidden = true;
+    historyStatus.replaceChildren();
+    log.replaceChildren();
+    log.setAttribute('aria-busy','true');
+    searchTimer = setTimeout(searchNow,180);
   });
   query.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !activeQuery || event.isComposing) return;
+    if (event.isComposing || !['Escape','Enter'].includes(event.key)) return;
     event.preventDefault();
     event.stopPropagation();
-    resetSearch();
+    if (event.key === 'Escape') closeHistory();
+    else {
+      searchNow();
+      query.blur();
+    }
   });
-  field.onchange = () => {
-    clearSearch();
-    query.placeholder = field.value === 'date' ? label('ДД.ММ или ДД.ММ.ГГГГ','DD.MM or DD.MM.YYYY')
-      : field.value === 'actor' ? label('Имя участника','Participant name') : label('Название или координаты','Name or coordinates');
-    void showPage(true);
-  };
   async function showPage(reset = false) {
     const generation = reset ? ++readGeneration : readGeneration;
     const kind = historyKind.value;
@@ -495,7 +473,6 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       oldest = undefined;
       historyCursor = null;
       log.replaceChildren();
-      showPlaceOptions([]);
       earlier.hidden = true;
     }
     earlier.disabled = true;
@@ -504,7 +481,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     try {
       const previousHeight = !reset ? log.scrollHeight - log.scrollTop : 0;
       if (kind === 'private' && archive) {
-        const {rows,more} = await archive.page(oldest);
+        const pattern = activeQuery.toLowerCase();
+        const {rows,more} = await archive.page(oldest,entry =>
+          !pattern || entry.rolls.some(roll=>rollText(roll).toLowerCase().includes(pattern)));
         if (!active || generation !== readGeneration) return;
         oldest = rows[0] ?? oldest;
         showRows(rows.map(entry=>{
@@ -516,18 +495,17 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         const target = new URL('/state?view=game-history',origin);
         target.searchParams.set('kind',kind);
         target.searchParams.set('lang',ru ? 'ru' : 'en');
-        target.searchParams.set('field',field.value);
+        target.searchParams.set('field','any');
         if (activeQuery) {
           target.searchParams.set('query',activeQuery);
         }
         if (historyCursor) target.searchParams.set('after',historyCursor);
         const response = await request(target);
         if (!response.ok) throw Error();
-        const page = await response.json() as {rows:HistoryEvent[]; before:string|null; placeSuggestions?:string[]};
+        const page = await response.json() as {rows:HistoryEvent[]; before:string|null};
         if (!active || generation !== readGeneration) return;
-        if (reset) showPlaceOptions(page.placeSuggestions ?? []);
         historyCursor = page.before;
-        showRows(page.rows.reverse().map(event=>{
+        const results = page.rows.reverse().map(event=>{
           const row = document.createElement('li');
           const names = [...new Set(event.places.flatMap(place => place.names))].join(', ');
           const who = event.actor ? actor(event.actor) : '';
@@ -563,13 +541,32 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
             row.textContent = [event.date,who,content,names].filter(Boolean).join(' · ');
           }
           return row;
-        }),Boolean(historyCursor),previousHeight);
+        });
+        // Prose lives only in this identity's rolling chat. Never copy it into the archive.
+        if (reset && kind === 'all' && activeQuery) {
+          const pattern = activeQuery.normalize('NFC').toLowerCase();
+          for (const event of cache.events) {
+            if (event.kind !== 'message' || !event.text) continue;
+            const author = actor(event.author,event.role);
+            // Shared inline rolls already have a durable, audience-filtered result.
+            if (event.rolls?.length && event.visibility !== 'self' &&
+                event.rolls.some(roll=>roll.formula.toLowerCase().includes(pattern))) continue;
+            if (!event.text.normalize('NFC').toLowerCase().includes(pattern) &&
+                (event.rolls?.length || !author.normalize('NFC').toLowerCase().includes(pattern))) continue;
+            const row = document.createElement('li');
+            row.append(author, ': ');
+            appendMessage(row,event);
+            const audience = audienceText(event);
+            if (audience) row.append(' · ' + audience);
+            results.push(row);
+          }
+        }
+        showRows(results,Boolean(historyCursor),previousHeight);
       }
     } catch {
       if (generation !== readGeneration) return;
-      closeHistory();
+      historyStatus.textContent = label('История недоступна','History unavailable');
       if (kind === 'private') failedArchive();
-      else {notice = label('История недоступна','History unavailable');statusUpdate();}
     } finally {
       if (generation === readGeneration) {
         earlier.disabled = false;
@@ -578,6 +575,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     }
   }
   function closeHistory() {
+    clearTimeout(searchTimer);
+    query.value = activeQuery = '';
+    if (!reading) return;
     readGeneration++;
     reading = false;
     oldest = undefined;
@@ -585,24 +585,22 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     earlier.disabled = false;
     log.removeAttribute('aria-busy');
     historyStatus.replaceChildren();
-    showPlaceOptions([]);
     updateHistoryControls();
-    historyButton.textContent = historyLabel;
     render();
     log.scrollTop = liveScroll;
   }
   historyButton.onclick = ()=>{
     if (reading) return closeHistory();
-    liveScroll = log.scrollTop;
-    reading = true;
-    clearSearch();
-    historyKind.value = historyVersion === undefined ? 'private' : 'all';
-    historyButton.textContent = label('В чат','Back to chat');
-    updateHistoryControls();
+    startReading();
     void showPage(true);
   };
   earlier.onclick = ()=>void showPage();
-  historyKind.onchange = ()=>{updateHistoryControls();void showPage(true);};
+  historyKind.onchange = ()=>{
+    clearTimeout(searchTimer);
+    activeQuery = query.value.trim();
+    updateHistoryControls();
+    void showPage(true);
+  };
   function render() {
     if (reading) return;
     const confirmedIds = new Set(cache.events.flatMap(event => !event.localId && event.eventId ? [event.eventId] : []));
@@ -942,6 +940,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   }).catch(()=>{notice = label('Чат недоступен','Chat unavailable');statusUpdate();});
   return () => {
     active = false;
+    clearTimeout(searchTimer);
     fit.disconnect();
     archive?.close();
     abort.abort();

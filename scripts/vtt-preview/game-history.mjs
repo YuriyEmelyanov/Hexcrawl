@@ -54,10 +54,14 @@ export function historyPage(rows, before, kind, field, query, limit = 30) {
   const matching = rows.filter(row => {
     if (kind !== 'all' && row.kind !== kind) return false;
     if (!pattern) return true;
-    if (field === 'date') return Boolean(row.date && contains(row.date));
-    if (field === 'actor') return Boolean(row.actor && (row.actor.name ? contains(row.actor.name) : actorLabels(row.actor).some(contains)));
-    return row.places.some(place => coord(place).includes(pattern.replace(/\s/g,'')) || place.names.some(contains) ||
-      place.aliases?.some(contains));
+    const matches = key => field === 'any' || field === key;
+    if (matches('date') && row.date && contains(row.date)) return true;
+    if (matches('actor') && row.actor && (row.actor.name ? contains(row.actor.name) : actorLabels(row.actor).some(contains))) return true;
+    if (field === 'any' && (row.rolls?.some(roll => contains(roll.formula)) ||
+        row.reference && (contains(row.reference.formula) || row.reference.text && contains(row.reference.text)))) return true;
+    const coordinates = pattern.replace(/\s/g,'').replace(/^\((.*)\)$/,'$1');
+    return matches('place') && row.places.some(place => (coordinates && coord(place).includes(coordinates)) ||
+      place.names.some(contains) || place.aliases?.some(contains));
   });
   matching.sort((a,b) => (b.at ?? -1) - (a.at ?? -1) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
   const cursor = before === null ? -1 : matching.findIndex(row => row.id === before);
