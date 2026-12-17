@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T16:31:02.132Z",
+  "updated_at": "2026-12-17T16:31:30.753Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -22918,31 +22918,39 @@
           "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-390-conflict.svg",
           "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242.log",
           "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/hc15-mock242.mjs",
-          "agent-work/results/20261217T163026Z-product_designer-HX-BL-242.json"
+          "agent-work/results/20261217T163026Z-product_designer-HX-BL-242.json",
+          "agent-work/interviews/HX-BL-242/PLACE/round-001.json",
+          "agent-work/results/20261217T163119Z-interviewer-HX-BL-242.json"
         ],
         "prior_material_only": false,
-        "last_stage": "concept"
+        "last_stage": "alignment"
       },
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-17T16:31:02.132Z",
+      "updated_at": "2026-12-17T16:31:30.753Z",
       "next_role": "interviewer",
-      "next_step": "Определить поведение при удалении последней привязки и повторном выборе карточки.",
-      "next_handoff_ref": "agent-work/handoffs/20261217T163026Z-product_designer-HX-BL-242-interviewer.json",
+      "next_step": "После ответа владельца по PLACE-Q01, PLACE-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+      "next_handoff_ref": "agent-work/handoffs/20261217T163119Z-interviewer-HX-BL-242-interviewer.json",
       "execution_gate": {
-        "status": "ready",
-        "ref": "agent-work/handoffs/20261217T163026Z-product_designer-HX-BL-242-interviewer.json",
-        "condition": "Определить поведение при удалении последней привязки и повторном выборе карточки."
+        "status": "waiting_owner",
+        "ref": "agent-work/handoffs/20261217T163119Z-interviewer-HX-BL-242-interviewer.json",
+        "condition": "После ответа владельца по PLACE-Q01, PLACE-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку."
       },
       "places_decision_ref": "agent-work/decisions/owner-2026-12-17-places.json",
       "execution_state": "alignment",
-      "latest_result_ref": "agent-work/results/20261217T163026Z-product_designer-HX-BL-242.json",
-      "last_result_ref": "agent-work/results/20261217T163026Z-product_designer-HX-BL-242.json",
+      "latest_result_ref": "agent-work/results/20261217T163119Z-interviewer-HX-BL-242.json",
+      "last_result_ref": "agent-work/results/20261217T163119Z-interviewer-HX-BL-242.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-242-places-analysis-20261217T162900.md",
       "draft_spec_version": "R2",
       "ui_preview_pending": false,
-      "ui_preview_refs": []
+      "ui_preview_refs": [],
+      "current_interview_ref": "agent-work/interviews/HX-BL-242/PLACE/round-001.json",
+      "interview_ref": "agent-work/interviews/HX-BL-242/PLACE/round-001.json",
+      "open_question_ids": [
+        "PLACE-Q01",
+        "PLACE-Q02"
+      ]
     },
     {
       "task_id": "HX-BL-243",
