@@ -5,7 +5,6 @@ import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {VttEffectWidget} from './VttTimeControls';
 import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel';
-import {mountStandardMapWidgets} from './vttStandardWidgets.mjs';
 import {readVttTimedEffects, type PublicVttEffect, type VttTimedEffect} from './vttTimedEffects';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
@@ -16340,9 +16339,18 @@ export function App() {
     const host = standardWidgetsHost.current, map = mapViewportRef.current;
     if (!vttPlay || !host || !map) return;
     const settings = workspaceRoot.current?.querySelector<HTMLElement>('[data-vtt-section="widgets"]');
-    const widgets = mountStandardMapWidgets(host,map,language,settings,vttAsPlayer ? [] : ['effects']);
-    widgets.useProfile(vttAsPlayer ? 'preview' : 'author');
-    return () => widgets.dispose();
+    let active = true;
+    let dispose: (() => void) | undefined;
+    void import('./vttStandardWidgets.mjs').then(({mountStandardMapWidgets}) => {
+      if (!active) return;
+      const widgets = mountStandardMapWidgets(host,map,language,settings,vttAsPlayer ? [] : ['effects']);
+      widgets.useProfile(vttAsPlayer ? 'preview' : 'author');
+      dispose = widgets.dispose;
+    });
+    return () => {
+      active = false;
+      dispose?.();
+    };
   }, [vttPlay,vttAsPlayer,vttReady,language]);
   const shownVttCalendar = !vttAsPlayer && pendingCalendar && pendingCalendar.key === vttKey
     ? pendingCalendar.calendar : readVttCalendar(vttAsPlayer ? playerProjection?.calendar : confirmedVtt?.calendar);
