@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T21:40:33.275Z",
+  "updated_at": "2026-12-17T21:43:43.696Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T21:40:33.275Z",
+      "updated_at": "2026-12-17T21:43:43.696Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "reviewer",
-      "next_step": "На e15a401 повторить CTRL-AC01–05, включая повторную отправку при сдвиге видимой области и отзыв доступа.",
+      "next_role": "product_designer",
+      "next_step": "Независимый первый проход F2, затем сверка с #556, соседних функций и площади карты, методика v3.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12926,16 +12926,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "technical_review",
+      "execution_state": "product_review",
       "execution_gate": {
         "status": "ready",
-        "condition": "На e15a401 повторить CTRL-AC01–05, включая повторную отправку при сдвиге видимой области и отзыв доступа.",
-        "ref": "agent-work/handoffs/20261217T212449Z-programmer-HX-BL-159-reviewer.json"
+        "condition": "Независимый первый проход F2, затем сверка с #556, соседних функций и площади карты, методика v3.",
+        "ref": "agent-work/handoffs/20261217T214050Z-reviewer-HX-BL-159-product_designer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T212449Z-programmer-HX-BL-159-reviewer.json",
-      "last_result_ref": "agent-work/results/20261217T212449Z-programmer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T212449Z-programmer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T214050Z-reviewer-HX-BL-159-product_designer.json",
+      "last_result_ref": "agent-work/results/20261217T214050Z-reviewer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T214050Z-reviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "technical_review",
+        "stage": "product_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13183,10 +13183,41 @@
           "agent-work/evidence/HX-BL-159/20261217T181635Z-programmer-HX-BL-159/save2.jpg.svg",
           "agent-work/evidence/HX-BL-159/20261217T181635Z-programmer-HX-BL-159/save3.jpg.svg",
           "agent-work/evidence/HX-BL-159/20261217T181635Z-programmer-HX-BL-159/hc17-save-panel.log",
-          "agent-work/results/20261217T181635Z-programmer-HX-BL-159.json"
+          "agent-work/results/20261217T181635Z-programmer-HX-BL-159.json",
+          "agent-work/handoffs/20261217T212449Z-programmer-HX-BL-159-reviewer.json",
+          "agent-work/results/20261217T214050Z-reviewer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/shift-en1visualreduced.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/ru210-ru1visualreduced.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/newru390.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/newru1363.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/audit.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/audit.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/base-audit.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/base-catalog.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/base-resize.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/catalog.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/catalog.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/dist.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/edge.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/edge.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/focus.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/focus.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/input.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/input.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/resize.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/resize.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/rights.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/rights.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/ru210.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/ru210.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/shift.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/shift.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/summary.log",
+          "agent-work/evidence/HX-BL-159/20261217T214050Z-reviewer-HX-BL-159/verdict.md",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50161581802"
         ],
         "prior_material_only": true,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
       "open_question_ids": [],
@@ -13201,8 +13232,8 @@
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50142264752",
       "check_id": 50161581802,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50161581802",
-      "technical_review_ref": null,
-      "technical_review": null,
+      "technical_review_ref": "agent-work/results/20261217T214050Z-reviewer-HX-BL-159.json",
+      "technical_review": "accepted",
       "product_review_ref": null,
       "product_review": null,
       "score_assessment": {
@@ -13226,7 +13257,7 @@
           ]
         },
         "sha": "e15a4013eadb81d2bbe60bba6dc8996f713b3284",
-        "method": "Самокритика. 1. Карта → чат → бросок → герой без новых полос. 2. Повторный ввод при сдвиге окна оставлял отправку за краем. Исправлено в e15a401, регрессия проверяет касание без автопрокрутки. 3. С кубиками и без, RU/EN, уменьшение окна, сдвиг, поворот, длинный черновик, доставка ровно один раз 12/12. 4. Возврат, поиск и изоляция истории A → B → A проверены. Мобильная имитация Chromium по решению владельца. Node 24, 636/636, сборка и Check успешны. verdict.md описывает дефект предыдущей версии.",
+        "method": "Независимая техническая приёмка recheck557 на e15a401. CTRL-AC01–05 приняты, 46 отправок без дублей, отзыв прав и маршрут клавиатуры прошли. В альбомной ориентации 844×390 открытый чат оставляет карте 136,5 px против 250 в #556. Проверка мобильного ввода на Chromium по решению владельца.",
         "limitations": "Отдельные баллы до учёта выпуска не начислены."
       },
       "merge_sha": "c22fe32cc1f5fbedb8d37f9bb5f050cbf42cfc0e",
