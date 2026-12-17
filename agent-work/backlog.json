@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T19:21:30.060Z",
+  "updated_at": "2026-12-17T19:38:19.104Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T19:21:30.060Z",
+      "updated_at": "2026-12-17T19:38:19.104Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "Согласовать фактические границы размера с grip и клавишами, включая чат, виджеты и перетаскивание. Проверить Enter у POI из чата и подпись моста EN. Повторить проверку точной версии.",
+      "next_role": "reviewer",
+      "next_step": "На b9afdf1 / 9c415b9 / 25f7f02 независимо проверить CTRL-AC01–05, включая прежние возвраты, размеры, права и системную клавиатуру. После полной технической приёмки нужна независимая продуктовая на том же дереве.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12929,13 +12929,13 @@
       "execution_state": "technical_review",
       "execution_gate": {
         "status": "ready",
-        "condition": "Согласовать фактические границы размера с grip и клавишами, включая чат, виджеты и перетаскивание. Проверить Enter у POI из чата и подпись моста EN. Повторить проверку точной версии.",
-        "ref": "agent-work/handoffs/20261217T191647Z-reviewer-HX-BL-159-programmer.json"
+        "condition": "На b9afdf1 / 9c415b9 / 25f7f02 независимо проверить CTRL-AC01–05, включая прежние возвраты, размеры, права и системную клавиатуру. После полной технической приёмки нужна независимая продуктовая на том же дереве.",
+        "ref": "agent-work/handoffs/20261217T192221Z-programmer-HX-BL-159-reviewer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T191647Z-reviewer-HX-BL-159-programmer.json",
-      "last_result_ref": "agent-work/results/20261217T191647Z-reviewer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T191647Z-reviewer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T192221Z-programmer-HX-BL-159-reviewer.json",
+      "last_result_ref": "agent-work/results/20261217T192221Z-programmer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T192221Z-programmer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13188,21 +13188,21 @@
         "prior_material_only": true,
         "last_stage": "implementation"
       },
-      "head_sha": "2f78dc9f143004aa47238d6700187941864e9687",
+      "head_sha": "b9afdf10c87edf18c6cf93402200a793a1c099b8",
       "open_question_ids": [],
       "spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
       "spec_version": "F2.0",
       "final_spec_version": "F2.0",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "tree_sha": "e5faa410531f208b1746f1170d5a60c77919c0c9",
-      "check_run_id": 50133282826,
+      "tree_sha": "25f7f0275a8be594d031b673abafc393b025fd49",
+      "check_run_id": 50137778422,
       "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50133282826",
-      "check_id": 50133282826,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50133282826",
-      "technical_review_ref": "agent-work/results/20261217T191647Z-reviewer-HX-BL-159.json",
-      "technical_review": "returned",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50137778422",
+      "check_id": 50137778422,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50137778422",
+      "technical_review_ref": null,
+      "technical_review": null,
       "product_review_ref": null,
       "product_review": null,
       "score_assessment": {
@@ -13225,11 +13225,11 @@
             1
           ]
         },
-        "sha": "2f78dc9f143004aa47238d6700187941864e9687",
-        "method": "CTRL-AC03/05. RU/EN игрок, 320×640, Чат → разделитель → End → три ArrowDown. AX 416→400→384→368, фактическая высота каждый раз 368. На b6cbe664 и 9c415b9 менялась сразу. Home даёт 140 при факте 288. Предыдущие возвраты по имени POI, отправке чата и Save подтверждены. Отзыв прав на героя работает. Системная клавиатура не проверена.",
-        "limitations": "Без полной приёмки общие критерии не повышать."
+        "sha": "b9afdf10c87edf18c6cf93402200a793a1c099b8",
+        "method": "CTRL-AC03/05. Устранена пауза первых трёх нажатий. Размеры берутся из действующих CSS-границ: 288–368 на 320×640, сразу 352 после ↓, Home 288 и ↑ 304, перетаскивание 328. В RU/EN при открытии точки из чата появляется личная заметка с фокусом, черновик сохраняется. Локализованы переправы. Важнее сохранить видимыми виджеты и карту, чем обещать недостижимый размер. Добавлены проверки через реальные действия. Панель, история, 636/636, сборка и Check 50137778422 прошли. Системная клавиатура открыта как ограничение.",
+        "limitations": "Приёмка не завершена. Отдельного начисления нет."
       },
-      "merge_sha": "d0be18f806320069746093b1d33148a205a3b5ba"
+      "merge_sha": "446caa44458d8523a3a2b9a85e988a92671c131e"
     },
     {
       "source": {
