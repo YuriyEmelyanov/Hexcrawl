@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-242",
+  "stage_id": "PLACE",
+  "round_id": "round-001",
+  "draft_spec_ref": "agent-work/specs/HX-BL-242-places-analysis-20261217T162900.md",
+  "draft_spec_version": "R2",
+  "trigger": "Согласовать судьбу записи после удаления точки и повторный выбор места без дублирования запасов.",
+  "source_owner_decision_refs": [
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/specs/HX-BL-242-concept-R2.md"
+  ],
+  "questions": [
+    {
+      "question_id": "PLACE-Q01",
+      "topic": "Удаление точки",
+      "question": "Что происходит с местом, если мастер удаляет его единственную точку на карте?",
+      "reason": "В нём могут остаться свидетельства и авторский текст.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Хранить непривязанное место в справочнике мастера, прежнюю выдачу через точку прекратить."
+        },
+        {
+          "id": "B",
+          "text": "Переместить место в архив с возможностью восстановления, исключить из обычного поиска."
+        }
+      ],
+      "recommendation": "A, позволяет переместить место и восстановить связь. Новое раскрытие только по явной команде.",
+      "requirement_refs": [
+        "HX-BL-242/1",
+        "HX-BL-242/2"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    },
+    {
+      "question_id": "PLACE-Q02",
+      "topic": "Повторное использование",
+      "question": "Как поступить, если мастер выбирает запись уже существующей углежогни для второй точки?",
+      "reason": "Общие запасы не должны случайно расходоваться сразу в двух местах.",
+      "options": [
+        {
+          "id": "A",
+          "text": "По умолчанию создать независимую копию описания без истории, запасов и выдачи."
+        },
+        {
+          "id": "B",
+          "text": "Привязать как второй подход к тому же месту с общим состоянием после подтверждения."
+        }
+      ],
+      "recommendation": "A, снижает риск перепутать два одинаковых места. Не создавать повторную добычу.",
+      "requirement_refs": [
+        "HX-BL-242/1",
+        "HX-BL-242/2"
+      ],
+      "always_allow_free_text": true,
+      "answer": null,
+      "source": null,
+      "dependent_questions": []
+    }
+  ],
+  "presented_in_chat_at": null,
+  "presented_in_chat_ref": null,
+  "owner_answers": [],
+  "interpretation": null,
+  "open_question_ids": [
+    "PLACE-Q01",
+    "PLACE-Q02"
+  ],
+  "new_question_ids": [
+    "PLACE-Q01",
+    "PLACE-Q02"
+  ],
+  "status": "prepared",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по PLACE-Q01, PLACE-Q02 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "ui_preview_refs": [
+    "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-1363-open.svg",
+    "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-390-master.svg",
+    "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-320-edit.svg",
+    "agent-work/evidence/HX-BL-242/20261217T163026Z-product_designer-HX-BL-242/p242-390-conflict.svg"
+  ],
+  "automation_health": {
+    "checked_at": "2026-12-17T15:02:46.273642Z",
+    "is_enabled": true
+  },
+  "recorded_at": "2026-12-17T16:31:28.143Z"
+}
