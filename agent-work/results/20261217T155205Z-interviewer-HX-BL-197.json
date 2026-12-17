@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-197",
+  "role": "interviewer",
+  "stage": "alignment",
+  "run_id": "20261217T155205Z-interviewer-HX-BL-197",
+  "claim_ref": "agent-work/claims/20261217T155205Z-interviewer-HX-BL-197.json",
+  "launch_started_at": "2026-12-17T15:02:46.273642Z",
+  "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+  "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+  "acquired_at": "2026-12-17T15:52:05.320Z",
+  "heartbeat_at": "2026-12-17T15:52:05.320Z",
+  "generation": 4629,
+  "status": "alignment_waiting_owner",
+  "execution_running": false,
+  "programmer_slot": false,
+  "input_ref": "agent-work/handoffs/20261217T152256Z-product_designer-HX-BL-197-interviewer.json",
+  "start_remaining_ms": 4240953.642,
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "completed_at": "2026-12-17T15:52:34.309Z",
+  "pr": null,
+  "result_ref": "agent-work/results/20261217T155205Z-interviewer-HX-BL-197.json",
+  "handoff_ref": "agent-work/handoffs/20261217T155205Z-interviewer-HX-BL-197-interviewer.json",
+  "next_role": "interviewer",
+  "next_step": "После ответа владельца по APPROACH-Q01, APPROACH-Q02, APPROACH-Q03, APPROACH-Q04 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "condition_to_continue": "После ответа владельца по APPROACH-Q01, APPROACH-Q02, APPROACH-Q03, APPROACH-Q04 сверить итоговую версию, записать связь с проверками и проверить полномочия до передачи в разработку.",
+  "evidence_refs": [
+    "agent-work/interviews/HX-BL-197/APPROACH/round-001.json",
+    "agent-work/specs/HX-BL-197-first-approach-R2.md",
+    "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-1363.jpg",
+    "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-390.jpg",
+    "agent-work/evidence/HX-BL-197/20261217T152256Z-product_designer-HX-BL-197/c197-320-detail.jpg",
+    "agent-work/decisions/owner-2026-12-17-places.json",
+    "agent-work/decisions/owner-2026-12-14-model-B3.json",
+    "agent-work/specs/HX-BL-197-approach-concept-R2.md"
+  ],
+  "release_authorized": false,
+  "summary": "Сохранены четыре развилки R2 без разрешения на код. Открытая точка и закрытые заметки остаются разными источниками.",
+  "open_question_ids": [
+    "APPROACH-Q01",
+    "APPROACH-Q02",
+    "APPROACH-Q03",
+    "APPROACH-Q04"
+  ],
+  "decisions_pending": [
+    {
+      "question_id": "APPROACH-Q01",
+      "topic": "Режим",
+      "question": "Когда в пустом гексе нужен повод для первого хода?",
+      "reason": "В Crows уже есть правила пути. Не создавать дополнительный обязательный бросок.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Classic и Crows с учётом правил каждой игры."
+        },
+        {
+          "id": "B",
+          "text": "Только Classic, Crows остаётся без подсказки."
+        }
+      ],
+      "recommendation": "A. Предложение не меняет счётчики.",
+      "requirement_refs": [
+        "B03.1/4"
+      ]
+    },
+    {
+      "question_id": "APPROACH-Q02",
+      "topic": "Момент",
+      "question": "Показать повод при установке отряда или по запросу?",
+      "reason": "Постоянный текст отнимает место у движения.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Один раз под маршрутом без подтверждения, затем свернуть."
+        },
+        {
+          "id": "B",
+          "text": "Только по запросу, дополнительное действие."
+        }
+      ],
+      "recommendation": "A. Пустой старт доступен без подготовки.",
+      "requirement_refs": [
+        "B03.1/4",
+        "B05.1/1"
+      ]
+    },
+    {
+      "question_id": "APPROACH-Q03",
+      "topic": "Передача",
+      "question": "Как знакомить игроков с местом?",
+      "reason": "Автоматическое сообщение нельзя безопасно отозвать.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ведущий читает вслух. Никакой автоотправки."
+        },
+        {
+          "id": "B",
+          "text": "Дать явную отправку только видимого фрагмента группе после предпросмотра."
+        }
+      ],
+      "recommendation": "A. Не требует новой команды или записи в истории.",
+      "requirement_refs": [
+        "B05.1/1",
+        "B05.1/3"
+      ]
+    },
+    {
+      "question_id": "APPROACH-Q04",
+      "topic": "Осмотр",
+      "question": "Если в месте нет авторской детали, откуда берётся результат осмотра?",
+      "reason": "Нельзя считывать секрет из общей заметки или выдавать его по заголовку.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Скрытая часть только из явно размеченного объекта 242. В пустом гексе остаются два исхода первого события."
+        },
+        {
+          "id": "B",
+          "text": "Дополнительно генерировать деталь для ведущего, не записывать поверх авторского текста."
+        }
+      ],
+      "recommendation": "A. Исключает выдуманные факты об авторском месте.",
+      "requirement_refs": [
+        "B05.1/2",
+        "B05.1/4",
+        "B05.1/5"
+      ]
+    }
+  ]
+}
