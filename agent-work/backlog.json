@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T15:11:34.524Z",
+  "updated_at": "2026-12-17T15:14:12.839Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12765,7 +12765,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T13:26:29.798Z",
+      "updated_at": "2026-12-17T15:14:12.839Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12775,8 +12775,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "reviewer",
-      "next_step": "После успешного Check 50063442552 независимо проверить CTRL-AC01–05 на 94c2d3b, включая язык EN/RU, права двух гостей, переключение с черновиком и открытыми кубиками. Затем продуктовая приёмка той же сборки.",
+      "next_role": "programmer",
+      "next_step": "Сохранить получателя броска в пределах той же комнаты при переключении RU/EN в обе стороны. Проверить обе формы и фактическую доставку закрытого броска в двух гостевых контекстах, без переноса в другую комнату. Обновить #557 и провести новые Check и приёмки. При смене языка удержать набор 1d6. После Enter на Бросить не терять фокус и обеспечить Escape с возвратом к кнопке.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12823,16 +12823,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "technical_review",
+      "execution_state": "implementation",
       "execution_gate": {
-        "status": "waiting_check",
-        "ref": "agent-work/handoffs/20261217T132134Z-programmer-HX-BL-159-reviewer.json",
-        "condition": "Зелёный Check 50063442552 на 94c2d3b4d4c6dad834197935c1e66daa51560a23, независимости приёмки соблюдены; нативная клавиатура остаётся необходимой для продуктовой оценки."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217T151204Z-reviewer-HX-BL-159-programmer.json",
+        "condition": "Разработка согласована по F2.0, корректировать только подтверждённую регрессию. Повторная приёмка после нового SHA и успешного Check."
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T132134Z-programmer-HX-BL-159-reviewer.json",
-      "last_result_ref": "agent-work/results/20261217T132134Z-programmer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T132134Z-programmer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T151204Z-reviewer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261217T151204Z-reviewer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T151204Z-reviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12862,7 +12862,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -12897,10 +12897,14 @@
           "agent-work/evidence/HX-BL-159/20261217T132134Z-programmer-HX-BL-159/master-language-with-open-dice.png",
           "https://github.com/YuriyEmelyanov/Hexcrawl/blob/94c2d3b4d4c6dad834197935c1e66daa51560a23/docs/vtt-workspace-controls.md",
           "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50063442552",
-          "agent-work/results/20261217T132134Z-programmer-HX-BL-159.json"
+          "agent-work/results/20261217T132134Z-programmer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/private-before.png",
+          "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/master-language-with-open-dice.png",
+          "agent-work/evidence/HX-BL-159/20261217T151204Z-reviewer-HX-BL-159/probe.mjs",
+          "agent-work/results/20261217T151204Z-reviewer-HX-BL-159.json"
         ],
         "prior_material_only": true,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "94c2d3b4d4c6dad834197935c1e66daa51560a23",
       "open_question_ids": [],
@@ -12911,10 +12915,12 @@
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
       "tree_sha": "8a4dae479f72e81ffb01b72236a0d62debc26dab",
       "check_run_id": 49482880613,
-      "check_status": "in_progress",
+      "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482880613",
       "check_id": 50063442552,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50063442552"
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50063442552",
+      "technical_review_ref": "agent-work/results/20261217T151204Z-reviewer-HX-BL-159.json",
+      "technical_review": "changes_requested"
     },
     {
       "source": {
