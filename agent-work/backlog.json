@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T18:59:35.161Z",
+  "updated_at": "2026-12-17T19:04:05.451Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T18:59:35.161Z",
+      "updated_at": "2026-12-17T19:04:05.451Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "Оставить одно имя на интерактивном POI, сохранить имена статичных знаков и Enter. Проверить видимость ввода и отправки при сокращении высоты без перекрытий. Выполнить регрессию и Check.",
+      "next_role": "reviewer",
+      "next_step": "Проверить Check 50133282826 на 2f78dc9/9c415b9/e5faa41. При ошибке передать программисту лог, при успехе выполнить независимо CTRL-AC01–05, включая прежние возвраты, права, длинные значения и настоящую клавиатуру. Затем отдельная продуктовая приёмка того же дерева.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12928,14 +12928,14 @@
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
       "execution_state": "technical_review",
       "execution_gate": {
-        "status": "ready",
-        "condition": "Оставить одно имя на интерактивном POI, сохранить имена статичных знаков и Enter. Проверить видимость ввода и отправки при сокращении высоты без перекрытий. Выполнить регрессию и Check.",
-        "ref": "agent-work/handoffs/20261217T185624Z-reviewer-HX-BL-159-programmer.json"
+        "status": "waiting_check",
+        "condition": "Проверить Check 50133282826 на 2f78dc9/9c415b9/e5faa41. При ошибке передать программисту лог, при успехе выполнить независимо CTRL-AC01–05, включая прежние возвраты, права, длинные значения и настоящую клавиатуру. Затем отдельная продуктовая приёмка того же дерева.",
+        "ref": "agent-work/handoffs/20261217T190012Z-programmer-HX-BL-159-reviewer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T185624Z-reviewer-HX-BL-159-programmer.json",
-      "last_result_ref": "agent-work/results/20261217T185624Z-reviewer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T185624Z-reviewer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T190012Z-programmer-HX-BL-159-reviewer.json",
+      "last_result_ref": "agent-work/results/20261217T190012Z-programmer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T190012Z-programmer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13188,21 +13188,21 @@
         "prior_material_only": true,
         "last_stage": "implementation"
       },
-      "head_sha": "12dc38160458c37e0b56724b7f62c21e96073b76",
+      "head_sha": "2f78dc9f143004aa47238d6700187941864e9687",
       "open_question_ids": [],
       "spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
       "spec_version": "F2.0",
       "final_spec_version": "F2.0",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "tree_sha": "cb45cb1de4c5b021f469717153257a1bb665a35a",
-      "check_run_id": 50124292093,
-      "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50124292093",
-      "check_id": 50124292093,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50124292093",
-      "technical_review_ref": "agent-work/results/20261217T185624Z-reviewer-HX-BL-159.json",
-      "technical_review": "returned",
+      "tree_sha": "e5faa410531f208b1746f1170d5a60c77919c0c9",
+      "check_run_id": 50133282826,
+      "check_status": "in_progress",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50133282826",
+      "check_id": 50133282826,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50133282826",
+      "technical_review_ref": null,
+      "technical_review": null,
       "product_review_ref": null,
       "product_review": null,
       "score_assessment": {
@@ -13225,10 +13225,11 @@
             1
           ]
         },
-        "sha": "12dc38160458c37e0b56724b7f62c21e96073b76",
-        "method": "CTRL-AC01. Обе гостевые карты показывают в дереве доступности Monastery как кнопку и вложенное одноимённое изображение. Save даты исправлен. При уменьшении высоты до 334 на ширине 320 после ввода отправка вне видимой области до прокрутки, на main видна. Реальная клавиатура остаётся непроверенной.",
+        "sha": "2f78dc9f143004aa47238d6700187941864e9687",
+        "method": "CTRL-AC01/05. У кнопки заметки один доступный знак, у статичной иконки оставлено имя. CDP RU/EN duplicate=false, Enter открывает заметку. После уменьшения высоты при фокусе прокручивается только панель, поле и отправка видны на 320×334, 390×490, 844×210. Во всех трёх случаях второй гость получил сообщение. Раньше каждый раз приходилось дотягивать панель до Send. Добавлены проверки и обновлены ожидания имён. Локальные tsc и build успешны. Два полных браузерных прогона прерваны Target crashed при параллельной нагрузке. Общий прогон и системная клавиатура не подтверждены.",
         "limitations": "Без полной приёмки общие критерии не повышать."
-      }
+      },
+      "merge_sha": null
     },
     {
       "source": {
