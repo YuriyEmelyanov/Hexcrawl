@@ -669,6 +669,18 @@
       "status": "returned",
       "summary": "CTRL-AC03 RETURN. На merge 76f970b мастер EN 1363×936, Settings → Date → Enter → Tab на Day − → Escape. Окно закрывается, фокус на BODY вместо Date. Независимый повтор подтвердил. Локально 636/636 и CI 50116189150 успешны. В сравнении гостя RU и EN на 640×320 устранено перекрытие d100, карта выросла со 112 до 160 px по высоте. Остаток AC не принят.",
       "next_step": "Вернуть фокус на исходную кнопку после Escape внутри календаря, проверить соседние окна, добавить тест с фокусом внутри, повторить Check и обе независимые приёмки на новой сборке #557."
+    },
+    {
+      "task_id": "HX-BL-159",
+      "role": "programmer",
+      "stage": "implementation",
+      "started_at": "2026-12-17T17:56:15.009Z",
+      "start_remaining_ms": 5559878.828,
+      "result_ref": "agent-work/results/20261217T175615Z-programmer-HX-BL-159.json",
+      "handoff_ref": "agent-work/handoffs/20261217T175615Z-programmer-HX-BL-159-reviewer.json",
+      "status": "implemented_pending_check",
+      "summary": "CTRL-AC03. Календарь возвращает фокус на исходную часть даты, погода закрывается Escape с возвратом в summary. Добавлены проверки календаря, погоды и эффектов. Переведён статус перемещения гостя EN.",
+      "next_step": "После Check 50120262170 сверить пакет #557 на 2596214 / 9c415b9 / f31ab2a, независимая техническая проверка CTRL-AC01–05 включая Enter → Tab → Escape, затем слепая продуктовая. Если ошибка, передать лог программисту."
     }
   ],
   "checkpoints": [
