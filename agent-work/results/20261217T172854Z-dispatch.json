@@ -514,6 +514,18 @@
       "status": "returned",
       "summary": "CTRL-AC01. У гостя EN в календаре 29 сент. и пустое доступное имя вместо Date и Sep 29. Три воспроизведения, также на main. AC02–05 не завершены.",
       "next_step": "В обеих ветках calendar-summary применить язык гостя и доступное имя только по разрешённым частям, проверить двух гостей RU/EN, отсутствие скрытых данных и соседние виджеты. Тот же PR #557."
+    },
+    {
+      "task_id": "HX-BL-159",
+      "role": "programmer",
+      "stage": "implementation",
+      "started_at": "2026-12-17T17:34:30.186Z",
+      "start_remaining_ms": 6864701.828,
+      "result_ref": "agent-work/results/20261217T173430Z-programmer-HX-BL-159.json",
+      "handoff_ref": "agent-work/handoffs/20261217T173430Z-programmer-HX-BL-159-reviewer.json",
+      "status": "implemented_pending_check",
+      "summary": "В #557 календарь гостя использует язык гостя. Озвучиваются только видимые поля. Переведены подписи эффектов. Тест панели дополнен проверками RU/EN.",
+      "next_step": "После Check 50116189150 проверить head/base/tree и независимо принять технически F2.0 на merge 76f970b, включая RU/EN, перезагрузку, касания, клавиатуру и видимость даты. Затем слепая продуктовая приёмка. При ошибке вернуть программисту с логом."
     }
   ],
   "checkpoints": []
