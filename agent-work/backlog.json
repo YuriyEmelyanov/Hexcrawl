@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T20:04:20.133Z",
+  "updated_at": "2026-12-17T21:18:37.371Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T20:04:20.133Z",
+      "updated_at": "2026-12-17T21:18:37.371Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12879,7 +12879,7 @@
       "depends_on": [],
       "implementation_authorized": true,
       "next_role": "reviewer",
-      "next_step": "Проверяющему на Android с системной клавиатурой по HX-BL-245 R1 пройти IME-01–03 на 811108b, сверив базу, закрыть остаток каталога RU/EN и замеры. При успехе передать независимому дизайнеру с парой снимков 844×390. До обеих приёмок стенд закрыт.",
+      "next_step": "Продолжить независимую техническую приёмку #557 на 811108b. Учесть прошлые измерения, проверить отправку касанием при изменении площади чата с кубиками и без, остаток каталога RU/EN и замеры. При успехе передать дизайнеру также сравнение 844×390.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12928,12 +12928,12 @@
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
       "execution_state": "technical_review",
       "execution_gate": {
-        "status": "waiting_test_environment",
-        "condition": "Проверяющему на Android с системной клавиатурой по HX-BL-245 R1 пройти IME-01–03 на 811108b, сверив базу, закрыть остаток каталога RU/EN и замеры. При успехе передать независимому дизайнеру с парой снимков 844×390. До обеих приёмок стенд закрыт.",
-        "ref": "agent-work/handoffs/20261217T200048Z-reviewer-HX-BL-159-reviewer.json"
+        "status": "ready",
+        "condition": "Продолжить независимую техническую приёмку #557 на 811108b. Учесть прошлые измерения, проверить отправку касанием при изменении площади чата с кубиками и без, остаток каталога RU/EN и замеры. При успехе передать дизайнеру также сравнение 844×390.",
+        "ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-159-reviewer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T200048Z-reviewer-HX-BL-159-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-159-reviewer.json",
       "last_result_ref": "agent-work/results/20261217T200048Z-reviewer-HX-BL-159.json",
       "latest_result_ref": "agent-work/results/20261217T200048Z-reviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
@@ -13229,7 +13229,9 @@
         "method": "Независимый проход 811108b, Check успешен. Проверены подписи точки в четырёх RU/EN, доступы двух гостей, фокус Save, разделитель 288–368 px и 40 проверок пересечений. На 844×390 карта в чате 250 → 136,5 px. В EN остались русские тексты заметки и создания героя. Нет системной IME, полное покрытие каталога и замеры живого участника не подтверждены. Приёмка открыта.",
         "limitations": "Приёмка не завершена. Отдельного начисления нет."
       },
-      "merge_sha": "b829e9e27fdc8bba0e6eb18563a86a5f605ccbe7"
+      "merge_sha": "b829e9e27fdc8bba0e6eb18563a86a5f605ccbe7",
+      "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
+      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json"
     },
     {
       "source": {
@@ -13238,7 +13240,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-15T08:30:45Z",
+      "updated_at": "2026-12-17T21:18:37.371Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-160",
@@ -13251,7 +13253,7 @@
       ],
       "implementation_authorized": true,
       "next_role": "programmer",
-      "next_step": "Дождаться Check #49497946417. Для полной передачи F2.0 выполнить обязательный нативный прогон клавиатуры на телефоне при обоих изменениях viewport и закрыть связанный маршрут с JSON. Затем передать точный пакет на техническую и продуктовую приёмки.",
+      "next_step": "В существующем #558 сверить конфликт с актуальным main 9c415b9 и обновить ветку. Проверить объединённое дерево, новый Check, оба режима изменения видимой области в браузере и восстановление JSON. Передать на независимую техническую приёмку.",
       "requirements": [
         "HX-BL-107 · Архитектура интерфейса генератора",
         "HX-BL-108 · Архитектура интерфейса VTT",
@@ -13374,11 +13376,11 @@
       "execution_state": "implementation",
       "latest_result_ref": "agent-work/results/20261215T082838Z-programmer-HX-BL-160.json",
       "last_result_ref": "agent-work/results/20261215T082838Z-programmer-HX-BL-160.json",
-      "next_handoff_ref": "agent-work/handoffs/20261215T082838Z-programmer-HX-BL-160-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-160-programmer.json",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261215T082838Z-programmer-HX-BL-160-programmer.json",
-        "condition": "Check #49497946417 успешен на новом head; доступен телефон для нативного прогона и подтверждены обе формы изменения видимой области."
+        "status": "ready",
+        "condition": "В существующем #558 сверить конфликт с актуальным main 9c415b9 и обновить ветку. Проверить объединённое дерево, новый Check, оба режима изменения видимой области в браузере и восстановление JSON. Передать на независимую техническую приёмку.",
+        "ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-160-programmer.json"
       },
       "pr": 558,
       "pull_request": 558,
@@ -13440,7 +13442,7 @@
       "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
       "tree_sha": "e249c757a207da53c81282b16f6b19b85f2dbe9f",
       "check_run_id": 49497946417,
-      "check_status": "queued",
+      "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49497946417",
       "evidence_refs": [
         "agent-work/evidence/HX-BL-160/20261215T082838Z-programmer-HX-BL-160/room-hydration.md",
@@ -13450,7 +13452,10 @@
         "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/desktop-340.png",
         "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-layout-resize.png",
         "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-visual-offset.png"
-      ]
+      ],
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49497946417",
+      "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
+      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-160.json"
     },
     {
       "source": {
@@ -13586,7 +13591,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T13:15:02.452Z",
+      "updated_at": "2026-12-17T21:18:37.371Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-162",
@@ -13599,7 +13604,7 @@
       ],
       "implementation_authorized": true,
       "next_role": "programmer",
-      "next_step": "Сверить Check 50060925832 на b056e14 и итог HTTPS-сценария. Закрыть авторский прогон WIDGET-AC01–06, включая нативную клавиатуру. Если CI вновь упадёт, сохранить точную строку и устранить установленную причину.",
+      "next_step": "Завершить авторскую проверку WIDGET-AC01–06 и HTTPS для #562 на b056e14. В браузере проверить видимость ручек и команд и возврат раскладки при изменении доступной области. Затем передать на независимую техническую приёмку.",
       "requirements": [
         "HX-BL-140 · Перемещение виджетов",
         "HX-BL-141 · Запоминание положения виджетов",
@@ -13709,14 +13714,14 @@
         "agent-work/evidence/HX-BL-162/20261213T123632Z-business_analyst-HX-BL-162/proposal-390.png"
       ],
       "open_question_ids": [],
-      "next_handoff_ref": "agent-work/handoffs/20261217T130907Z-programmer-HX-BL-162-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-162-programmer.json",
       "latest_result_ref": "agent-work/results/20261217T130907Z-programmer-HX-BL-162.json",
       "last_result_ref": "agent-work/results/20261217T130907Z-programmer-HX-BL-162.json",
       "execution_state": "implementation",
       "execution_gate": {
-        "status": "waiting_check_and_author_validation",
-        "ref": "agent-work/handoffs/20261217T130907Z-programmer-HX-BL-162-programmer.json",
-        "condition": "Совпадающий head, успешные проверки и результаты недостающего авторского прогона. До этого пакет остаётся черновиком."
+        "status": "ready",
+        "condition": "Завершить авторскую проверку WIDGET-AC01–06 и HTTPS для #562 на b056e14. В браузере проверить видимость ручек и команд и возврат раскладки при изменении доступной области. Затем передать на независимую техническую приёмку.",
+        "ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-162-programmer.json"
       },
       "current_interview_ref": "agent-work/interviews/HX-BL-162/WIDGET/round-001.json",
       "latest_owner_feedback_ref": "agent-work/decisions/owner-2026-12-13-crows-pt3-roster-widget.json",
@@ -13815,7 +13820,10 @@
       "pr": 562,
       "check_id": 50060925832,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50060925832",
-      "check_status": "in_progress"
+      "check_status": "success",
+      "check_run_id": 50060925832,
+      "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
+      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-162.json"
     },
     {
       "source": {
@@ -21498,7 +21506,7 @@
         "C05.2 · На телефоне RU и EN открыть экранную клавиатуру. Убедиться, что поле и отправка одновременно доступны и сообщение появилось. При перекрытии учитывать видимую высоту окна."
       ],
       "next_role": "business_analyst",
-      "next_step": "На физическом телефоне или системном эмуляторе подтвердить появление клавиатуры, одновременную доступность поля и отправки и доставку. Связать наблюдение с точной сборкой #558 при его приёмке.",
+      "next_step": "Сопоставить результаты браузерной проверки чата с обновлённым деревом #558, когда оно получено. Использовать доказательства того же SHA без повторения прогона.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "status": "Согласована",
@@ -21508,7 +21516,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-C3.json",
       "approved_at": "2026-12-14T09:09:58Z",
-      "updated_at": "2026-12-15T02:25:17Z",
+      "updated_at": "2026-12-17T21:18:37.371Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/C/acceptance-2026-12-14/acceptance.json",
       "model_2": {
@@ -21521,12 +21529,12 @@
           }
         }
       },
-      "next_handoff_ref": "agent-work/handoffs/20261215T022411Z-business_analyst-HX-BL-226-business_analyst.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-226-business_analyst.json",
       "latest_result_ref": "agent-work/results/20261215T022411Z-business_analyst-HX-BL-226.json",
       "execution_gate": {
-        "status": "waiting_test_environment",
-        "ref": "agent-work/handoffs/20261215T022411Z-business_analyst-HX-BL-226-business_analyst.json",
-        "condition": "Доступен физический телефон или системный эмулятор с настоящей клавиатурой и сборка для точного теста. Headless-повтор в прежней среде не закрывает критерий."
+        "status": "waiting_dependency",
+        "condition": "Сопоставить результаты браузерной проверки чата с обновлённым деревом #558, когда оно получено. Использовать доказательства того же SHA без повторения прогона.",
+        "ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-226-business_analyst.json"
       },
       "product_cycle": {
         "category": "interface",
@@ -21545,7 +21553,9 @@
           "agent-work/results/20261215T022411Z-business_analyst-HX-BL-226.json"
         ]
       },
-      "spec_ref": "agent-work/specs/HX-BL-226-native-keyboard-chat-retest-F1.0.md"
+      "spec_ref": "agent-work/specs/HX-BL-226-native-keyboard-chat-retest-F1.0.md",
+      "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
+      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-226.json"
     },
     {
       "task_id": "HX-BL-227",
@@ -23393,7 +23403,7 @@
     },
     {
       "task_id": "HX-BL-245",
-      "title": "Обеспечить проверку интерфейса с открытой системной клавиатурой телефона",
+      "title": "Дополнительная проверка мобильного ввода на устройстве при наличии",
       "type": "task",
       "queue_class": "acceptance_infrastructure",
       "priority": 1,
@@ -23405,12 +23415,11 @@
       "approved_at": "2026-12-17T18:52:56.976Z",
       "status": "Согласована",
       "requirements": [
-        "Устранить общее препятствие приёмки мобильного ввода для PR #557, #558, #562 и HX-BL-226. Использовать доступную тестовую среду без изменения пользовательского пути. Не считать настройку среды приёмкой этих задач."
+        "Дополнительный прогон на доступном устройстве без изменения пользовательского пути. Не блокировать основные задачи и не переносить заключение между версиями."
       ],
       "acceptance_outline": [
-        "Доступен повторяемый запуск на физическом телефоне или системном эмуляторе. Указаны ОС, браузер, способ подключения и версия тестовой сборки.",
-        "На тестовых данных видны открытая системная клавиатура, поле и кнопка отправки. Подтверждены ввод, доставка второму клиенту, закрытие клавиатуры и возврат к работе. Сохранены шаги и доказательства с SHA.",
-        "Независимый проверяющий воспроизводит процедуру. Сужение viewport и headless без настоящей клавиатуры сами по себе недостаточны. Для каждого PR требуется своя приёмка точной версии."
+        "Стандартный способ проверки описан в agent-work/team/mobile-input.md.",
+        "При наличии устройства дополнительно записать фактическое поведение ОС, версию и ограничения. Отсутствие устройства не блокирует приёмку."
       ],
       "related_task_ids": [
         "HX-BL-159",
@@ -23433,18 +23442,20 @@
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
-      "updated_at": "2026-12-17T19:06:17.762Z",
+      "updated_at": "2026-12-17T21:18:37.371Z",
       "next_role": "business_analyst",
-      "next_step": "При появлении доступного Android с настоящей IME выполнить IME-01–03 по R1. Альтернатива — отдельное разрешение на временный workflow Android в GitHub Actions с проверкой доступности ускорения и браузера. Затем независимый повтор на каждом SHA.",
-      "next_handoff_ref": "agent-work/handoffs/20261217T190428Z-business_analyst-HX-BL-245-business_analyst.json",
+      "next_step": "Дополнительную проверку ОС выполнять при наличии устройства. Основные этапы продолжаются независимо от неё. Не запускать отдельный workflow и не дублировать проверки.",
+      "next_handoff_ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-245-business_analyst.json",
       "execution_gate": {
-        "status": "waiting_test_environment",
-        "condition": "При появлении доступного Android с настоящей IME выполнить IME-01–03 по R1. Альтернатива — отдельное разрешение на временный workflow Android в GitHub Actions с проверкой доступности ускорения и браузера. Затем независимый повтор на каждом SHA.",
-        "ref": "agent-work/handoffs/20261217T190428Z-business_analyst-HX-BL-245-business_analyst.json"
+        "status": "optional",
+        "condition": "Дополнительную проверку ОС выполнять при наличии устройства. Основные этапы продолжаются независимо от неё. Не запускать отдельный workflow и не дублировать проверки.",
+        "ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-245-business_analyst.json"
       },
       "latest_result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
       "last_result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
-      "draft_spec_ref": "agent-work/specs/HX-BL-245-system-keyboard-R1.md"
+      "draft_spec_ref": "agent-work/specs/HX-BL-245-system-keyboard-R1.md",
+      "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
+      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-245.json"
     }
   ],
   "retired_pr_packages": {
