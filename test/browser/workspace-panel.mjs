@@ -394,6 +394,15 @@ try {
   assert.equal(await guest.locator('aside.side-panel').getAttribute('aria-label'),'Map controls');
   await guest.locator('#weather:not([hidden])').waitFor();
   assert.match(await guest.locator('#weather').getAttribute('aria-label'),/^[A-Z]/);
+  for (const [page,label,month,effects] of [[guest,'Date',/[A-Za-z]/,'Effects'],[other,'Дата',/[а-яё]/i,'Эффекты']]) {
+    const calendar = page.locator('#calendar-summary');
+    await calendar.waitFor();
+    assert.equal(await calendar.getAttribute('role'),'status');
+    assert.equal(await calendar.getAttribute('aria-label'),label);
+    assert.match(await calendar.locator('span').first().textContent(),month);
+    assert.equal(await calendar.locator('[data-calendar-year]').textContent(),'');
+    assert.equal(await page.locator('#public-effects').getAttribute('aria-label'),effects);
+  }
   await verifyToolbar(other,'ru');
   for (const page of [guest,other,master]) {
     await tab(page,'chat');

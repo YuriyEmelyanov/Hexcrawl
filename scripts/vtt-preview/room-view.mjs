@@ -38,6 +38,15 @@ export function setupRoomView({
   const calendarSummary = get('calendar-summary');
   const publicEffects = get('public-effects');
   const effectSummary = publicEffects.querySelector('summary');
+  const effectsLabel = language === 'ru' ? 'Эффекты' : 'Effects';
+  if (language === 'en') {
+    publicEffects.setAttribute('aria-label', effectsLabel);
+    publicEffects.querySelector('section').setAttribute('aria-label', effectsLabel);
+    get('close-public-effects').setAttribute('aria-label', 'Close effects');
+    const resize = get('resize-public-effects');
+    resize.title = 'Resize effects window';
+    resize.setAttribute('aria-label', resize.title);
+  }
   const effectList = publicEffects.querySelector('[data-vtt-active-effects]');
   const effectArchive = publicEffects.querySelector('.vtt-effect-archive');
   const archivedEffectList = effectArchive.querySelector('[data-vtt-archived-effects]');
@@ -63,7 +72,7 @@ export function setupRoomView({
     const calendar = toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart);
     if (calendar) void action('set-calendar', {calendar});
   });
-  const calendarLabels = VTT_CALENDAR_LABELS.ru;
+  const calendarLabels = VTT_CALENDAR_LABELS[language];
   const join = get('join');
   const rotateLink = get('rotate-link');
   const closeAccess = get('close-access');
@@ -489,7 +498,9 @@ export function setupRoomView({
     const name = document.createElement('span');
     name.textContent = effect.name;
     const status = document.createElement('small');
-    status.textContent = effect.pending ? 'Ещё не действует' : effect.expired ? 'Истёк' : effect.indefinite ? 'Бессрочно' : 'Действует';
+    status.textContent = language === 'ru'
+      ? effect.pending ? 'Ещё не действует' : effect.expired ? 'Истёк' : effect.indefinite ? 'Бессрочно' : 'Действует'
+      : effect.pending ? 'Not yet active' : effect.expired ? 'Expired' : effect.indefinite ? 'Indefinite' : 'Active';
     const details = document.createElement('div');
     details.className = 'vtt-effect-row';
     details.append(name, status);
@@ -513,26 +524,34 @@ export function setupRoomView({
     map.dataset.visibilityMode = next.visibilityMode ?? 'current';
     position.value = next.position ? key(next.position) : '—';
     const calendar = readVttCalendar(next.calendar);
-    const compactCalendar = next.calendarDisplay ? compactVttCalendarDisplay(next.calendarDisplay, 'ru')
-      : calendar && compactVttCalendar(calendar, 'ru');
+    const compactCalendar = next.calendarDisplay ? compactVttCalendarDisplay(next.calendarDisplay, language)
+      : calendar && compactVttCalendar(calendar, language);
     calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
     calendarSummary.children[1].textContent = compactCalendar?.year ?? '';
     calendarSummary.children[2].textContent = compactCalendar?.time ?? '';
-    calendarSummary.hidden = !compactCalendar;
+    // Never derive an accessible value from an unprojected date.
+    const calendarName = [
+      compactCalendar?.date && (language === 'ru' ? 'Дата' : 'Date'),
+      compactCalendar?.year && calendarLabels.year,
+      compactCalendar?.time && calendarLabels.time
+    ].filter(Boolean).join(', ');
+    if (calendarName) calendarSummary.setAttribute('aria-label', calendarName);
+    else calendarSummary.removeAttribute('aria-label');
+    calendarSummary.hidden = !calendarName;
     const effects = master ? [] : next.timedEffects ?? [];
     publicEffects.hidden = !effects.length;
     if (!effects.length) resetPublicEffects();
     const active = effects.filter(effect => !effect.expired && !effect.pending);
     const archived = effects.filter(effect => effect.expired || effect.pending);
-    effectSummary.children[0].textContent = active[0]?.name ?? 'Эффекты';
+    effectSummary.children[0].textContent = active[0]?.name ?? effectsLabel;
     effectSummary.children[1].hidden = active.length < 2;
     effectSummary.children[1].textContent = '+' + (active.length - 1);
-    publicEffects.querySelector('header strong').textContent = active.length ? 'Эффекты · ' + active.length : 'Эффекты';
+    publicEffects.querySelector('header strong').textContent = active.length ? effectsLabel + ' · ' + active.length : effectsLabel;
     effectList.hidden = !active.length;
     effectList.replaceChildren(...active.map(effectRow));
     effectArchive.hidden = !archived.length;
     if (!archived.length) effectArchive.open = false;
-    effectArchive.querySelector('summary').textContent = 'Архив · ' + archived.length;
+    effectArchive.querySelector('summary').textContent = (language === 'ru' ? 'Архив' : 'Archive') + ' · ' + archived.length;
     archivedEffectList.replaceChildren(...archived.map(effectRow));
     widgetSettings.hidden = !master;
     const visibleParts = visibleVttCalendarParts(calendar);
