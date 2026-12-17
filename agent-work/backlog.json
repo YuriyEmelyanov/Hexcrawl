@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T16:24:58.182Z",
+  "updated_at": "2026-12-17T16:25:55.868Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12857,7 +12857,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T16:13:49.880Z",
+      "updated_at": "2026-12-17T16:25:55.868Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12867,8 +12867,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "reviewer",
-      "next_step": "При зелёном Check проверить интеграционное дерево, пройти независимую проверку CTRL-AC01–05, проверить чат, приватность, касания, короткую и высокую панели и обе ориентации. Затем независимая продуктовая приёмка на том же пакете.",
+      "next_role": "programmer",
+      "next_step": "Восстановить ширину виджета отряда на узком портретном экране и проверить party-journey и workspace-panel на одной сборке, без ослабления проверок. Обновить тот же #557 и проверить Check.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12915,16 +12915,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "technical_review",
+      "execution_state": "implementation",
       "execution_gate": {
-        "status": "waiting_check",
-        "ref": "agent-work/handoffs/20261217T160826Z-programmer-HX-BL-159-reviewer.json",
-        "condition": "Check 50097964923 success на b780490 с неизменными base и деревом и независимым проверяющим."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261217T162549Z-reviewer-HX-BL-159-programmer.json",
+        "condition": "Восстановить ширину виджета отряда на узком портретном экране и проверить party-journey и workspace-panel на одной сборке, без ослабления проверок. Обновить тот же #557 и проверить Check."
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T160826Z-programmer-HX-BL-159-reviewer.json",
-      "last_result_ref": "agent-work/results/20261217T160826Z-programmer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T160826Z-programmer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T162549Z-reviewer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261217T162549Z-reviewer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T162549Z-reviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12954,7 +12954,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13041,10 +13041,12 @@
           "agent-work/evidence/HX-BL-159/20261217T160826Z-programmer-HX-BL-159/extra4.log",
           "agent-work/evidence/HX-BL-159/20261217T160826Z-programmer-HX-BL-159/hc15-extra.mjs",
           "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50097964923",
-          "agent-work/results/20261217T160826Z-programmer-HX-BL-159.json"
+          "agent-work/results/20261217T160826Z-programmer-HX-BL-159.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50097964923/job/154461612653",
+          "agent-work/results/20261217T162549Z-reviewer-HX-BL-159.json"
         ],
         "prior_material_only": true,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "b78049021bde57dffbb2f745d6ec341ebe804cf1",
       "open_question_ids": [],
@@ -13055,7 +13057,7 @@
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
       "tree_sha": "80701ce4b9f7a5b489d6dd57a91c66b79acda587",
       "check_run_id": 50097964923,
-      "check_status": "in_progress",
+      "check_status": "failure",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50097964923",
       "check_id": 50097964923,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50097964923",
