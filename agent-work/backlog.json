@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T13:15:02.452Z",
+  "updated_at": "2026-12-17T13:21:03.091Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12703,7 +12703,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-15T06:53:41Z",
+      "updated_at": "2026-12-17T13:21:03.091Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12713,8 +12713,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "reviewer",
-      "next_step": "После успешного Check точного #557 провести независимую техническую приёмку CTRL-AC01–05. Затем передать на независимую продуктовую приёмку с тем же head/base/tree.",
+      "next_role": "programmer",
+      "next_step": "Продолжить согласованную F2.0 в #557. Объединить актуальный main, локализовать имя карты, панели и состояния погоды у гостя, синхронизировать язык документа мастера и сохранять открытые кубики при смене языка. Дополнить каталог повторов и проверить CTRL-AC01–05.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12761,16 +12761,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "technical_review",
+      "execution_state": "implementation",
       "execution_gate": {
-        "status": "waiting_ci",
-        "ref": "agent-work/handoffs/20261215T064835Z-programmer-HX-BL-159-reviewer.json",
-        "condition": "Check 49482880613 завершился успешно. При сбое зафиксировать конкретный лог и продолжить маршрут по диспетчеру."
+        "status": "ready_for_programmer",
+        "ref": "agent-work/handoffs/20261217T131556Z-reviewer-HX-BL-159-programmer.json",
+        "condition": "Новый точный head на актуальной базе с успешным Check. Проверить перенос языка, сохранение вкладки, черновика, гекса, кубиков и независимость прав. Затем повторная независимая техническая и продуктовая приёмки."
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261215T064835Z-programmer-HX-BL-159-reviewer.json",
-      "last_result_ref": "agent-work/results/20261215T064835Z-programmer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261215T064835Z-programmer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T131556Z-reviewer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261217T131556Z-reviewer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T131556Z-reviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12800,7 +12800,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -12821,10 +12821,18 @@
           "agent-work/evidence/HX-BL-159/20261215T064835Z-programmer-HX-BL-159/before-states-en-390.png",
           "agent-work/evidence/HX-BL-159/20261215T064835Z-programmer-HX-BL-159/after-states-en-390.png",
           "agent-work/evidence/HX-BL-159/20261215T064835Z-programmer-HX-BL-159/after-states-ru-320.png",
-          "agent-work/results/20261215T064835Z-programmer-HX-BL-159.json"
+          "agent-work/results/20261215T064835Z-programmer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/technical-review.md",
+          "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/rights.log",
+          "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/independent-path.log",
+          "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/workspace-panel.log",
+          "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/master-after-language-change.png",
+          "agent-work/evidence/HX-BL-159/20261217T131556Z-reviewer-HX-BL-159/guest-en-selected-chat-open-dice.png",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482880613",
+          "agent-work/results/20261217T131556Z-reviewer-HX-BL-159.json"
         ],
         "prior_material_only": true,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "19e41a5cf7f12d28558a888789c696637fb370f8",
       "open_question_ids": [],
@@ -12835,8 +12843,9 @@
       "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
       "tree_sha": "77b4ccb247a56ce1fc282041d66c7fded13bd11b",
       "check_run_id": 49482880613,
-      "check_status": "in_progress",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482880613"
+      "check_status": "success",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49482880613",
+      "check_id": 49482880613
     },
     {
       "source": {
