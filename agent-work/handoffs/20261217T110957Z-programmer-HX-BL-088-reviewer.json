@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "from_role": "programmer",
+  "to_role": "reviewer",
+  "next_role": "reviewer",
+  "at": "2026-12-17T11:17:25.387Z",
+  "source_result_ref": "agent-work/results/20261217T110957Z-programmer-HX-BL-088.json",
+  "head_sha": "2170c67009cb316eb3b4e139c44c91f6d458a1f2",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "428e4abb991c684127a3306c51ce6ef7f481f5f1",
+  "pr": 555,
+  "condition_to_continue": "Check exact 2170c67009cb316eb3b4e139c44c91f6d458a1f2 success; если упадёт, сохранить лог и передать подтверждённый сбой программисту.",
+  "next_step": "После зелёного Check 50040205252 на 2170c67 независимо проверить восстановление черновика, настоящий конфликт поля и отзыв полномочий. Затем отдельная продуктовая приёмка той же сборки.",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261217T110957Z-programmer-HX-BL-088/self-check.md",
+    "agent-work/evidence/HX-BL-088/20261217T110957Z-programmer-HX-BL-088/ru-390-recovered.png",
+    "agent-work/evidence/HX-BL-088/20261217T110957Z-programmer-HX-BL-088/en-1363-recovered.png",
+    "agent-work/evidence/HX-BL-088/20261217T110957Z-programmer-HX-BL-088/recovery.log",
+    "agent-work/evidence/HX-BL-088/20261217T110957Z-programmer-HX-BL-088/mind-conflict.log",
+    "agent-work/evidence/HX-BL-088/20261217T110957Z-programmer-HX-BL-088/place-exact.log",
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50040205252"
+  ],
+  "release_authorized": false,
+  "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+  "check_id": 50040205252,
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50040205252",
+  "implementation_authorized": true,
+  "reproduction": "Игрок оставляет открытым лист с черновиком деревни и Разумом 1. Мастер связывает скрытую деревню. После отказа игрок по подсказке повторно выбирает героя, сверяет Разум 1, сохраняет без нового ввода. Проверить конфликт того же поля с мастером, закрытый JSON и восстановление."
+}
