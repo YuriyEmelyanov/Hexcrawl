@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T19:04:14.301Z",
+  "updated_at": "2026-12-17T19:06:28.513Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25345,26 +25345,7 @@
   "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
   "dispatch_next": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась.",
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-245",
-    "role": "business_analyst",
-    "stage": "analysis",
-    "run_id": "20261217T190428Z-business_analyst-HX-BL-245",
-    "branch": "agent-operations",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "launch_started_at": "2026-12-17T18:59:24.379309Z",
-    "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
-    "start_remaining_ms": 6895717.309082031,
-    "acquired_at": "2026-12-17T19:04:28.662Z",
-    "heartbeat_at": "2026-12-17T19:04:28.662Z",
-    "generation": 4777,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "claim_ref": "agent-work/claims/20261217T190428Z-business_analyst-HX-BL-245.json",
-    "input_ref": "agent-work/handoffs/20261217T185202Z-strategist-HX-BL-245-business_analyst.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -27265,5 +27246,12 @@
     "summary": "CTRL-AC01/05. У кнопки заметки один доступный знак, у статичной иконки оставлено имя. CDP RU/EN duplicate=false, Enter открывает заметку. После уменьшения высоты при фокусе прокручивается только панель, поле и отправка видны на 320×334, 390×490, 844×210. Во всех трёх случаях второй гость получил сообщение. Раньше каждый раз приходилось дотягивать панель до Send. Добавлены проверки и обновлены ожидания имён. Локальные tsc и build успешны. Два полных браузерных прогона прерваны Target crashed при параллельной нагрузке. Общий прогон и системная клавиатура не подтверждены.",
     "next_role": "reviewer",
     "next_step": "Проверить Check 50133282826 на 2f78dc9/9c415b9/e5faa41. При ошибке передать программисту лог, при успехе выполнить независимо CTRL-AC01–05, включая прежние возвраты, права, длинные значения и настоящую клавиатуру. Затем отдельная продуктовая приёмка того же дерева."
+  },
+  "latest_HX_BL_245": {
+    "result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
+    "handoff_ref": "agent-work/handoffs/20261217T190428Z-business_analyst-HX-BL-245-business_analyst.json",
+    "summary": "Исследована среда и подготовлены IME-01–03. Нет подключённого телефона, Android SDK, AVD, KVM или действующего workflow с системным вводом. Изменение CI не согласовано. Фактический мобильный прогон открыт.",
+    "next_role": "business_analyst",
+    "next_step": "При появлении доступного Android с настоящей IME выполнить IME-01–03 по R1. Альтернатива — отдельное разрешение на временный workflow Android в GitHub Actions с проверкой доступности ускорения и браузера. Затем независимый повтор на каждом SHA."
   }
 }
