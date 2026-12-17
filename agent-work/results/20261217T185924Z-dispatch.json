@@ -487,7 +487,81 @@
       }
     ]
   },
-  "completed_stages": [],
+  "completed_stages": [
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-159",
+      "role": "programmer",
+      "stage": "implementation",
+      "run_id": "20261217T190012Z-programmer-HX-BL-159",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "2f78dc9f143004aa47238d6700187941864e9687",
+      "pr": 557,
+      "launch_started_at": "2026-12-17T18:59:24.379309Z",
+      "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
+      "start_remaining_ms": 7151972.309082031,
+      "acquired_at": "2026-12-17T19:00:12.407Z",
+      "heartbeat_at": "2026-12-17T19:00:12.407Z",
+      "generation": 4775,
+      "status": "fix_submitted_verification_pending",
+      "execution_running": false,
+      "programmer_slot": true,
+      "claim_ref": "agent-work/claims/20261217T190012Z-programmer-HX-BL-159.json",
+      "input_ref": "agent-work/handoffs/20261217T185624Z-reviewer-HX-BL-159-programmer.json",
+      "tree_sha": "e5faa410531f208b1746f1170d5a60c77919c0c9",
+      "completed_at": "2026-12-17T19:03:59.013Z",
+      "result_ref": "agent-work/results/20261217T190012Z-programmer-HX-BL-159.json",
+      "handoff_ref": "agent-work/handoffs/20261217T190012Z-programmer-HX-BL-159-reviewer.json",
+      "summary": "CTRL-AC01/05. У кнопки заметки один доступный знак, у статичной иконки оставлено имя. CDP RU/EN duplicate=false, Enter открывает заметку. После уменьшения высоты при фокусе прокручивается только панель, поле и отправка видны на 320×334, 390×490, 844×210. Во всех трёх случаях второй гость получил сообщение. Раньше каждый раз приходилось дотягивать панель до Send. Добавлены проверки и обновлены ожидания имён. Локальные tsc и build успешны. Два полных браузерных прогона прерваны Target crashed при параллельной нагрузке. Общий прогон и системная клавиатура не подтверждены.",
+      "next_step": "Проверить Check 50133282826 на 2f78dc9/9c415b9/e5faa41. При ошибке передать программисту лог, при успехе выполнить независимо CTRL-AC01–05, включая прежние возвраты, права, длинные значения и настоящую клавиатуру. Затем отдельная продуктовая приёмка того же дерева.",
+      "next_role": "reviewer",
+      "condition_to_continue": "Проверить Check 50133282826 на 2f78dc9/9c415b9/e5faa41. При ошибке передать программисту лог, при успехе выполнить независимо CTRL-AC01–05, включая прежние возвраты, права, длинные значения и настоящую клавиатуру. Затем отдельная продуктовая приёмка того же дерева.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/320.jpg",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/fixed-320.jpg",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/fixed-390.jpg",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/fixed-844.jpg",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/fixed-en-note.jpg",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/fixed-ru-note.jpg",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/after.log",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/after.jsonl",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/check.mjs",
+        "agent-work/evidence/HX-BL-159/20261217T190012Z-programmer-HX-BL-159/fix.mjs"
+      ],
+      "score_assessment": {
+        "model": "1.3-rc8",
+        "level": "L1",
+        "criteria": [
+          "S04-C02",
+          "S04-C05"
+        ],
+        "before": 236.8245900781324,
+        "after": 236.8245900781324,
+        "delta": 0,
+        "model_2": {
+          "C02.2": [
+            0,
+            0
+          ],
+          "C04.5": [
+            1,
+            1
+          ]
+        },
+        "sha": "2f78dc9f143004aa47238d6700187941864e9687",
+        "method": "CTRL-AC01/05. У кнопки заметки один доступный знак, у статичной иконки оставлено имя. CDP RU/EN duplicate=false, Enter открывает заметку. После уменьшения высоты при фокусе прокручивается только панель, поле и отправка видны на 320×334, 390×490, 844×210. Во всех трёх случаях второй гость получил сообщение. Раньше каждый раз приходилось дотягивать панель до Send. Добавлены проверки и обновлены ожидания имён. Локальные tsc и build успешны. Два полных браузерных прогона прерваны Target crashed при параллельной нагрузке. Общий прогон и системная клавиатура не подтверждены.",
+        "limitations": "Без полной приёмки общие критерии не повышать."
+      },
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+      "merge_sha": null,
+      "source_result_ref": "agent-work/results/20261217T190012Z-programmer-HX-BL-159.json",
+      "check_id": 50133282826,
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50133282826"
+    }
+  ],
   "checkpoints": [],
   "automation_health": {
     "entry": {
