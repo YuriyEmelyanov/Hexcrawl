@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-17T19:06:28.513Z",
+  "updated_at": "2026-12-17T19:21:38.683Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25345,31 +25345,7 @@
   "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
   "dispatch_next": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась.",
-  "team_active_stage": {
-    "schema_version": 1,
-    "task_id": "HX-BL-159",
-    "role": "reviewer",
-    "stage": "technical_review",
-    "run_id": "20261217T191647Z-reviewer-HX-BL-159",
-    "branch": "agent-operations",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "2f78dc9f143004aa47238d6700187941864e9687",
-    "pr": 557,
-    "tree_sha": "e5faa410531f208b1746f1170d5a60c77919c0c9",
-    "merge_sha": "d0be18f806320069746093b1d33148a205a3b5ba",
-    "check_id": 50133282826,
-    "launch_started_at": "2026-12-17T18:59:24.379309Z",
-    "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
-    "start_remaining_ms": 6156420.309082031,
-    "acquired_at": "2026-12-17T19:16:47.959Z",
-    "heartbeat_at": "2026-12-17T19:16:47.959Z",
-    "generation": 4779,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "claim_ref": "agent-work/claims/20261217T191647Z-reviewer-HX-BL-159.json",
-    "input_ref": "agent-work/handoffs/20261217T190012Z-programmer-HX-BL-159-reviewer.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -27265,11 +27241,11 @@
     "materials_commit": "d23a42f0b90ff070d60f06e025f29e8129757faf"
   },
   "latest_HX_BL_159_manual": {
-    "result_ref": "agent-work/results/20261217T190012Z-programmer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261217T190012Z-programmer-HX-BL-159-reviewer.json",
-    "summary": "CTRL-AC01/05. У кнопки заметки один доступный знак, у статичной иконки оставлено имя. CDP RU/EN duplicate=false, Enter открывает заметку. После уменьшения высоты при фокусе прокручивается только панель, поле и отправка видны на 320×334, 390×490, 844×210. Во всех трёх случаях второй гость получил сообщение. Раньше каждый раз приходилось дотягивать панель до Send. Добавлены проверки и обновлены ожидания имён. Локальные tsc и build успешны. Два полных браузерных прогона прерваны Target crashed при параллельной нагрузке. Общий прогон и системная клавиатура не подтверждены.",
-    "next_role": "reviewer",
-    "next_step": "Проверить Check 50133282826 на 2f78dc9/9c415b9/e5faa41. При ошибке передать программисту лог, при успехе выполнить независимо CTRL-AC01–05, включая прежние возвраты, права, длинные значения и настоящую клавиатуру. Затем отдельная продуктовая приёмка того же дерева."
+    "result_ref": "agent-work/results/20261217T191647Z-reviewer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261217T191647Z-reviewer-HX-BL-159-programmer.json",
+    "summary": "CTRL-AC03/05. RU/EN игрок, 320×640, Чат → разделитель → End → три ArrowDown. AX 416→400→384→368, фактическая высота каждый раз 368. На b6cbe664 и 9c415b9 менялась сразу. Home даёт 140 при факте 288. Предыдущие возвраты по имени POI, отправке чата и Save подтверждены. Отзыв прав на героя работает. Системная клавиатура не проверена.",
+    "next_role": "programmer",
+    "next_step": "Согласовать фактические границы размера с grip и клавишами, включая чат, виджеты и перетаскивание. Проверить Enter у POI из чата и подпись моста EN. Повторить проверку точной версии."
   },
   "latest_HX_BL_245": {
     "result_ref": "agent-work/results/20261217T190428Z-business_analyst-HX-BL-245.json",
