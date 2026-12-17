@@ -4,7 +4,7 @@
   "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
   "check_id": 50166039854,
   "merge_sha": "3b761be878aaf86dc5ae8d1aaf42e378247156fd",
-  "check_status": "in_progress",
+  "check_status": "success",
   "task_id": "HX-BL-159",
   "branch": "feature/hx-bl-159-consistent-controls",
   "pr": 557,
@@ -15,21 +15,66 @@
   "launch_started_at": "2026-12-17T21:21:10.684Z",
   "start_remaining_ms": 5541993,
   "acquired_at": "2026-12-17T21:48:48.691Z",
-  "heartbeat_at": "2026-12-17T21:50:58.943Z",
+  "heartbeat_at": "2026-12-17T21:48:48.691Z",
   "generation": 4806,
-  "status": "active",
-  "execution_running": true,
+  "status": "implementation_complete",
+  "execution_running": false,
   "programmer_slot": true,
   "input_ref": "agent-work/handoffs/20261217T214359Z-product_designer-HX-BL-159-programmer.json",
-  "checkpoint": {
-    "at": "2026-12-17T21:50:58.943Z",
-    "progress": "После возврата 83/100 исправлены диапазон панели в альбомной ориентации и фокус выбранного героя. Кандидат f292041 и merge имеют одинаковое дерево. Сборка прошла, повторные проверки выполняются.",
-    "refs": [
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/f2920415b9d25e77f38d02386257755f1c90fb1f",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50166039854",
-      "agent-work/handoffs/20261217T214359Z-product_designer-HX-BL-159-programmer.json",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/520a95522d9b2a326b4c04fd517df181b77551da"
+  "row": {
+    "technical_review": null,
+    "technical_review_ref": null,
+    "product_review": null,
+    "product_review_ref": null
+  },
+  "result_ref": "agent-work/results/20261217T214848Z-programmer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261217T214848Z-programmer-HX-BL-159-reviewer.json",
+  "summary": "Самокритика f292041. 1. В чате Home/End при 844×390 снова дают 140 и 254, девять сообщений сохранены при повороте. 2. Enter на герое сохраняет фокус, следующий Tab переходит к созданию. 3. Проверены две ориентации, сдвиг окна, RU/EN, по одной доставке 12/12. 4. История A → B → A, панель и 40 проверок перекрытий прошли. Chromium, эмуляция touch, Node24 636/636 и tsc, Check успешен. review.json — возврат по предыдущей сборке.",
+  "next_step": "Повторить CTRL-AC01–05 на f292041, проверить диапазон, доступность отправки и фокус после Enter.",
+  "next_role": "reviewer",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/finalhome844.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/finalfilled390.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/en1visualreduced.jpg",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/input.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/input2.log",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/manifest.sha256",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/check.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/check2.log",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/long.mjs",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/long2.log",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/private2.log",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/workspace2.log",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/review.json",
+    "agent-work/evidence/HX-BL-159/20261217T214848Z-programmer-HX-BL-159/summary.log"
+  ],
+  "completed_at": "2026-12-17T22:03:04.575Z",
+  "implementation_authorized": true,
+  "release_authorized": false,
+  "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50166039854",
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
     ],
-    "next_step": "Сверить итоговые логи Home/End, Enter, отправки, приватной истории, тестов и Check 50166039854. Передать точную сборку на новые независимые приёмки."
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "f2920415b9d25e77f38d02386257755f1c90fb1f",
+    "method": "Самокритика f292041. 1. В чате Home/End при 844×390 снова дают 140 и 254, девять сообщений сохранены при повороте. 2. Enter на герое сохраняет фокус, следующий Tab переходит к созданию. 3. Проверены две ориентации, сдвиг окна, RU/EN, по одной доставке 12/12. 4. История A → B → A, панель и 40 проверок перекрытий прошли. Chromium, эмуляция touch, Node24 636/636 и tsc, Check успешен. review.json — возврат по предыдущей сборке.",
+    "limitations": "Отдельные баллы до учёта выпуска не начислены."
   }
 }
