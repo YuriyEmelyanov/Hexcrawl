@@ -1,0 +1,31 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> hexcrawl-mvp@0.1.0 build
+> node scripts/verify-engraving-catalog.mjs && vite build
+
+Verified 36 engraving PNGs against the catalog.
+vite v5.4.21 building for production...
+transforming...
+✓ 232 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/vtt-play.html                                      0.72 kB │ gzip:   0.42 kB
+dist/index.html                                         1.43 kB │ gzip:   0.81 kB
+dist/assets/automaticOneMile.worker-B27VBrLB.js       228.76 kB
+dist/assets/player-yPKFQMzP.css                         1.39 kB │ gzip:   0.61 kB
+dist/assets/styles-Ckh_9CXq.css                        85.24 kB │ gzip:  16.97 kB
+dist/assets/bridgeJourney-hLVbqA-I.js                   1.59 kB │ gzip:   1.04 kB
+dist/assets/chat-relay-B-rh-_vV.js                      6.18 kB │ gzip:   2.61 kB
+dist/assets/classic-six-regions-seed42-BaFUvk4h.js     16.03 kB │ gzip:   3.78 kB
+dist/assets/vttPeerTransport-BW3Z-pXK.js               43.51 kB │ gzip:  16.36 kB
+dist/assets/player-B1ClN-qV.js                         50.56 kB │ gzip:  18.39 kB
+dist/assets/room-service-CxTW6tG7.js                  115.19 kB │ gzip:  37.47 kB
+dist/assets/mythMaterialData-CYKefgRu.js              279.70 kB │ gzip: 109.54 kB
+dist/assets/styles-CXLyvF-c.js                        290.43 kB │ gzip: 102.30 kB
+dist/assets/editor-Bq6uY0w8.js                      1,370.26 kB │ gzip: 426.03 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 21.11s
