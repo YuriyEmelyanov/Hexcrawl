@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4789,
+  "revision": 4790,
   "state": "active",
   "owners": [
     {
@@ -19,32 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-159",
-      "role": "reviewer",
-      "stage": "technical_review",
-      "run_id": "20261217T200048Z-reviewer-HX-BL-159",
-      "branch": "feature/hx-bl-159-consistent-controls",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "head_sha": "811108bae544f9e8da0bc2a839321b5060e7813f",
-      "pr": 557,
-      "launch_started_at": "2026-12-17T19:54:56.536976Z",
-      "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
-      "start_remaining_ms": 6848475.976,
-      "acquired_at": "2026-12-17T20:00:48.061Z",
-      "heartbeat_at": "2026-12-17T20:00:48.061Z",
-      "generation": 4789,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "claim_ref": "agent-work/claims/20261217T200048Z-reviewer-HX-BL-159.json",
-      "input_ref": "agent-work/handoffs/20261217T194251Z-programmer-HX-BL-159-reviewer.json",
-      "tree_sha": "231898061d2535a38275b7d09e4452d734e98200",
-      "check_id": 50142264752,
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50142264752",
-      "merge_sha": "b829e9e27fdc8bba0e6eb18563a86a5f605ccbe7"
     }
   ],
   "history": [
@@ -20935,6 +20909,38 @@
       "next_role": "reviewer",
       "next_step": "После успеха Check 50142264752 на 811108b с базой 9c415b9 провести независимую техническую проверку CTRL-AC01–05, включая настоящую IME. До обеих приёмок стенд закрыт.",
       "outcome": "implementation_complete"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-159",
+      "role": "reviewer",
+      "stage": "technical_review",
+      "run_id": "20261217T200048Z-reviewer-HX-BL-159",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "811108bae544f9e8da0bc2a839321b5060e7813f",
+      "pr": 557,
+      "launch_started_at": "2026-12-17T19:54:56.536976Z",
+      "automation_run_id": "75929904-b514-8320-b7ba-5b42882ab0e4",
+      "start_remaining_ms": 6848475.976,
+      "acquired_at": "2026-12-17T20:00:48.061Z",
+      "heartbeat_at": "2026-12-17T20:00:48.061Z",
+      "generation": 4789,
+      "status": "incomplete",
+      "execution_running": false,
+      "programmer_slot": false,
+      "claim_ref": "agent-work/claims/20261217T200048Z-reviewer-HX-BL-159.json",
+      "input_ref": "agent-work/handoffs/20261217T194251Z-programmer-HX-BL-159-reviewer.json",
+      "tree_sha": "231898061d2535a38275b7d09e4452d734e98200",
+      "check_id": 50142264752,
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50142264752",
+      "merge_sha": "b829e9e27fdc8bba0e6eb18563a86a5f605ccbe7",
+      "completed_at": null,
+      "released_at": "2026-12-17T20:04:25.279Z",
+      "result_ref": "agent-work/results/20261217T200048Z-reviewer-HX-BL-159.json",
+      "next_role": "reviewer",
+      "next_step": "Проверяющему на Android с системной клавиатурой по HX-BL-245 R1 пройти IME-01–03 на 811108b, сверив базу, закрыть остаток каталога RU/EN и замеры. При успехе передать независимому дизайнеру с парой снимков 844×390. До обеих приёмок стенд закрыт.",
+      "outcome": "incomplete"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -20956,11 +20962,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T20:00:48.061Z",
+  "updated_at": "2026-12-17T20:04:25.279Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T200048Z-reviewer-HX-BL-159"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4694,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
