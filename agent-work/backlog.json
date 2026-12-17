@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-17T22:25:22.876Z",
+  "updated_at": "2026-12-17T22:30:20.786Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T22:25:22.876Z",
+      "updated_at": "2026-12-17T22:30:20.786Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "product_designer",
-      "next_step": "Слепой проход F2 на 32b1557. Затем сравнить с #556, проверить ручку чата и фокус, заполнить v3.",
+      "next_role": "programmer",
+      "next_step": "Сверить актуальный main, Check и заключения, перенести только проверенный dist на приватный стенд, передать владельцу.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12926,16 +12926,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "product_review",
+      "execution_state": "private_stand",
       "execution_gate": {
         "status": "ready",
-        "condition": "Слепой проход F2 на 32b1557. Затем сравнить с #556, проверить ручку чата и фокус, заполнить v3.",
-        "ref": "agent-work/handoffs/20261217T222239Z-reviewer-HX-BL-159-product_designer.json"
+        "condition": "Сверить актуальный main, Check и заключения, перенести только проверенный dist на приватный стенд, передать владельцу.",
+        "ref": "agent-work/handoffs/20261217T222539Z-product_designer-HX-BL-159-programmer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261217T222239Z-reviewer-HX-BL-159-product_designer.json",
-      "last_result_ref": "agent-work/results/20261217T222239Z-reviewer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261217T222239Z-reviewer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261217T222539Z-product_designer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "product_review",
+        "stage": "private_stand",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13339,10 +13339,54 @@
           "agent-work/evidence/HX-BL-159/20261217T222239Z-reviewer-HX-BL-159/summary.log",
           "agent-work/evidence/HX-BL-159/20261217T222239Z-reviewer-HX-BL-159/turndown.log",
           "agent-work/evidence/HX-BL-159/20261217T222239Z-reviewer-HX-BL-159/turnup.log",
-          "agent-work/evidence/HX-BL-159/20261217T222239Z-reviewer-HX-BL-159/verdict.md"
+          "agent-work/evidence/HX-BL-159/20261217T222239Z-reviewer-HX-BL-159/verdict.md",
+          "agent-work/handoffs/20261217T222239Z-reviewer-HX-BL-159-product_designer.json",
+          "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/chat.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/chatM.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/escape.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/final.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/finalM.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/focus.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/hero.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/heroM.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/next.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/nextM.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/phone.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/ready.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/returnM.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/roll.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/rollM.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/start.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/target.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/targetM.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/back.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/down.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/newDdice.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/newDreturn.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/newDstart.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/newMdice.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/newMreturn.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/newMstart.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/oldDdice.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/oldDreturn.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/oldDstart.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/oldMdice.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/oldMreturn.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/oldMstart.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/restored.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/short.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/turn.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/up.jpg",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/review.json",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/first.md",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/comparison.md",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/compare.mjs",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/old.log",
+          "agent-work/evidence/HX-BL-159/20261217T222539Z-product_designer-HX-BL-159/new.log"
         ],
         "prior_material_only": true,
-        "last_stage": "technical_review"
+        "last_stage": "product_review"
       },
       "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
       "open_question_ids": [],
@@ -13359,8 +13403,8 @@
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50169443656",
       "technical_review_ref": "agent-work/results/20261217T222239Z-reviewer-HX-BL-159.json",
       "technical_review": "accepted",
-      "product_review_ref": null,
-      "product_review": null,
+      "product_review_ref": "agent-work/results/20261217T222539Z-product_designer-HX-BL-159.json",
+      "product_review": "accepted",
       "score_assessment": {
         "model": "1.3-rc8",
         "level": "L1",
@@ -13382,12 +13426,13 @@
           ]
         },
         "sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
-        "method": "Независимая техническая приёмка review32b. CTRL-AC01–05, 17/17 запусков, 46/46 мобильных доставок по одной, 201/201 файлов. Первая стрелка и Enter работают. На 320 px по умолчанию остаётся 352 px карты, размер регулируется. При минимуме и открытых кубиках нужна прокрутка к полю. Эмуляция Chromium.",
+        "method": "Независимый проход critic32b, v3 accepted 93/100. На ПК и телефоне открыты обсуждение, инструмент, затем назначенный герой. Escape и Enter сохраняют контекст. Неловкость — рамка на выбранном герое малозаметна. Минимум панели оставляет две строки чата и прокрутку. Мобильное устройство эмулировано в Chromium.",
         "limitations": "Отдельные баллы до учёта выпуска не начислены."
       },
       "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
-      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json"
+      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json",
+      "product_review_score": 93
     },
     {
       "source": {
