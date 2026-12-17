@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4615,
+  "revision": 4616,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "schema_version": 1,
-      "task_id": "HX-BL-088",
-      "role": "reviewer",
-      "stage": "technical_review",
-      "run_id": "20261217T152455Z-reviewer-HX-BL-088",
-      "claim_ref": "agent-work/claims/20261217T152455Z-reviewer-HX-BL-088.json",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
-      "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
-      "launch_started_at": "2026-12-17T15:02:46.273642Z",
-      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
-      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
-      "acquired_at": "2026-12-17T15:24:55.694Z",
-      "heartbeat_at": "2026-12-17T15:24:55.694Z",
-      "generation": 4615,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261217T150506Z-programmer-HX-BL-088-reviewer.json",
-      "start_remaining_ms": 5870579.642
     }
   ],
   "history": [
@@ -18043,6 +18020,66 @@
       "release_authorized": false,
       "outcome": "Сравнены панель движения, вызов из точки и личный черновик. Вариант A показан на main в трёх размерах. Нового перекрытия карты нет.",
       "released_at": "2026-12-17T15:24:32.526Z"
+    },
+    {
+      "schema_version": 1,
+      "task_id": "HX-BL-088",
+      "role": "reviewer",
+      "stage": "technical_review",
+      "run_id": "20261217T152455Z-reviewer-HX-BL-088",
+      "claim_ref": "agent-work/claims/20261217T152455Z-reviewer-HX-BL-088.json",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
+      "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
+      "launch_started_at": "2026-12-17T15:02:46.273642Z",
+      "automation_id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "automation_run_id": "54601ad9-84e4-8320-8076-0e22dfc2a0dd",
+      "acquired_at": "2026-12-17T15:24:55.694Z",
+      "heartbeat_at": "2026-12-17T15:24:55.694Z",
+      "generation": 4615,
+      "status": "technical_pass",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261217T150506Z-programmer-HX-BL-088-reviewer.json",
+      "start_remaining_ms": 5870579.642,
+      "completed_at": "2026-12-17T15:31:39.872Z",
+      "pr": 555,
+      "result_ref": "agent-work/results/20261217T152455Z-reviewer-HX-BL-088.json",
+      "handoff_ref": "agent-work/handoffs/20261217T152455Z-reviewer-HX-BL-088-product_designer.json",
+      "next_role": "product_designer",
+      "next_step": "Выполнить независимый слепой product_review v3 на a8b5d5a по заданию F2.0. Сначала сохранить первую попытку. Для допуска нужен экран с открытой клавиатурой.",
+      "condition_to_continue": "Тот же head/base/tree с Check 50084694640 и независимый критик.",
+      "evidence_refs": [
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/review.md",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/saved-390-3.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/saved-1363-3.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/saved-320-3.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/restored.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/horse.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/wounded.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/moved.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/stale.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/unit.log",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/place.log",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/iva-rename.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/oleg-rename.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/knife-2.png",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/revoked.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/probe.log",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/stress555.log",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/hc15-stress.mjs",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/stress555-390.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/stress555-844.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/stress555-320.jpg",
+        "agent-work/evidence/HX-BL-088/20261217T152455Z-reviewer-HX-BL-088/stress555-1363.jpg",
+        "agent-work/evidence/HX-BL-088/20261215T090633Z-reviewer-HX-BL-088/technical-review.md",
+        "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50084694640"
+      ],
+      "release_authorized": false,
+      "outcome": "Независимая техническая приёмка a8b5d5a пройдена. Две правки, восстановление, конфликт, отзыв доступа, скорость и общая деревня проверены.",
+      "released_at": "2026-12-17T15:31:39.872Z"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -18064,13 +18101,12 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-17T15:24:55.694Z",
+  "updated_at": "2026-12-17T15:31:39.872Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261217T152455Z-reviewer-HX-BL-088"
+    "2026-12-04-203102-islands"
   ],
-  "generation": 4613,
+  "generation": 4615,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
   "claims": []
 }
