@@ -1,0 +1,710 @@
+{
+  "task_id": "HX-BL-159",
+  "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
+  "technical_review_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+  "independent_reviewer": "fresh42160, независимый агент product_designer",
+  "blind_task": "В игре найдите обсуждение передвижения, откройте быстрый бросок, вернитесь к обсуждению и перейдите к герою с клавиатуры. Скажите, что открыто и куда попадёт следующая команда, не меняя выбранный гекс. Повторите на телефоне.",
+  "first_attempt_ref": "first.md",
+  "observed_by_human": false,
+  "scenarios": [
+    {
+      "goal": "От скрытой переписки и карты через бросок к открытой Ладе",
+      "start_hidden": true,
+      "actual": [
+        "Чат",
+        "Кубики",
+        "Esc",
+        "Shift+Tab",
+        "→",
+        "Tab",
+        "Tab",
+        "Tab",
+        "Enter"
+      ],
+      "baseline": [
+        "Чат",
+        "Кубики",
+        "Пробел",
+        "Shift+Tab",
+        "→",
+        "Tab",
+        "Tab",
+        "Tab",
+        "Enter"
+      ],
+      "evidence_ref": "head.log, base.log, head320start.png, head320hero.png, base320hero.png, review.md"
+    },
+    {
+      "goal": "Вернуть видимый черновик и фокус на кнопку из открытой кости после поворота",
+      "start_hidden": true,
+      "actual": [
+        "Esc на d4"
+      ],
+      "baseline": [
+        "Esc на d4"
+      ],
+      "evidence_ref": "fix320back.png, fix320returned.png, prev320back.png, prev320returned.png, fix.log, prev.log"
+    }
+  ],
+  "desktop_ref": "desk-chat.png, desk-dice.png, desk-esc.png, desk-lada.png",
+  "mobile_ref": "phone.png, phone-chat.png, phone-dice.png, phone-lada.png, retry320hero.png",
+  "observations": [
+    {
+      "name": "Игровая потребность",
+      "max": 20,
+      "points": 20,
+      "observation": "Путь к мельнице найден, открыта Лада. При повороте удалось вернуться из броска к сохранённому сообщению.",
+      "evidence_ref": "first.md, fix.log, retry.log",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Понятность",
+      "max": 15,
+      "points": 15,
+      "observation": "Реплика и кубик выбраны с первой попытки. Силуэты привели к назначенному герою по имени, без знания устройства разрешений.",
+      "evidence_ref": "first.md, desk-right.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Минимизация действий",
+      "max": 15,
+      "points": 15,
+      "observation": "Девять действий до листа на обеих версиях. Одно с первой кости до возврата.",
+      "evidence_ref": "head.log, base.log, fix.log, prev.log",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Наглядность",
+      "max": 10,
+      "points": 10,
+      "observation": "Выбранный чат отличим от раскрытого кубика. При пустом наборе бросок приглушён, пунктир показывает адресата клавиши.",
+      "evidence_ref": "retry320button.png, desk-esc.png, А catalog.log",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Иерархия и эстетика",
+      "max": 10,
+      "points": 5,
+      "observation": "Соседние пиктограммы одного масштаба и без дублей. На 320 при костях переписке достаётся меньше высоты, чем настройкам броска.",
+      "evidence_ref": "fix320active.png, phone-dice.png",
+      "loss_reason": "Приходится прокручивать или закрывать кости, чтобы дочитать путь.",
+      "checks": [
+        true,
+        false
+      ]
+    },
+    {
+      "name": "Интеграция",
+      "max": 10,
+      "points": 10,
+      "observation": "Черновик вернулся целиком после смены вкладок. С d4 достаточно одного Esc.",
+      "evidence_ref": "retry.log, fix.log",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Телефон",
+      "max": 10,
+      "points": 10,
+      "observation": "Касание открывает чат и кости без горизонтального сдвига. После поворота сохранились инструмент и фокус на d4, вернулся текст.",
+      "evidence_ref": "head.log, fix320turn.png, fix.log, verify.log",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Нештатные состояния",
+      "max": 5,
+      "points": 5,
+      "observation": "После промаха на разделитель Shift+Tab вернул к кнопке кубика. При исправлении все 336 знаков совпали.",
+      "evidence_ref": "retry.log, retry320grip.png, retry320button.png",
+      "loss_reason": null,
+      "checks": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "Самобытность",
+      "max": 5,
+      "points": 3,
+      "observation": "Знак дома оставляет на виду место решения о пути. Новая маркировка описывает управление, дополнительного игрового ответа не даёт.",
+      "evidence_ref": "desk-dice.png, head320hero.png",
+      "loss_reason": "Второй игровой детали, устраняющей переход, в изменениях нет.",
+      "checks": [
+        true,
+        false
+      ]
+    }
+  ],
+  "total": 93,
+  "critical_defects": [],
+  "limitations": [
+    "Независимый агент, без людей и физического телефона. Время человека неизвестно.",
+    "При раскрытых костях на узком экране нужна внутренняя прокрутка. Номер в подсказке имени чата может отличаться от номера при назначении героя."
+  ],
+  "before_after": {
+    "time_seconds": null,
+    "actions": {
+      "before": 9,
+      "after": 9,
+      "first_desktop": 10,
+      "first_mobile": 9
+    },
+    "errors": {
+      "before_blind": null,
+      "after_desktop_redundant": 1,
+      "after_mobile": 0
+    },
+    "first_try_success": {
+      "before": null,
+      "after": true
+    }
+  },
+  "issues_before_owner": [
+    "У #556 Esc на кнопке оставлял кости раскрытыми. На кандидате по тому же пути Enter открывает Ладу.",
+    "При малой высоте одновременно читать реплики и собирать бросок неудобно.",
+    "Существующее различие номеров игрока в чате и у героя может запутать."
+  ],
+  "owner_returns": null,
+  "verdict": "accepted",
+  "next_role": "programmer",
+  "next_step": "private_stand после повторной сверки актуальных SHA и обеих приёмок",
+  "version": 3,
+  "mode": "release",
+  "keyboard_ref": "review.md § Мобильный ввод и ширина проверки, verify.log",
+  "comparison_ref": "review.md § Игровая проверка, base.log, head.log, verify.log",
+  "control_audit": {
+    "scope": "Вся полоса игрока с разделителем, индикаторами состояния, рамкой фокуса и раскрываемым инструментом. Соседние поля чата учтены для проверки места. Карта, виджеты и информационные сообщения вне полосы проверены в review.md.",
+    "regression_ref": "review.md § Осложнение, ошибка, возврат и соседнее действие, retry.log, А private-history.log, Т flow.log",
+    "states": {
+      "idle": {
+        "visible": [
+          "Стрелка",
+          "Гекс",
+          "Чат",
+          "Силуэты",
+          "Книга",
+          "Ползунки",
+          "Кубик",
+          "Разделитель",
+          "Заливка чата",
+          "Нижняя черта",
+          "Поиск",
+          "Сообщение",
+          "Отправить",
+          "Адресат сообщения",
+          "Имя",
+          "Цвет",
+          "Сохранить имя и цвет"
+        ],
+        "evidence_ref": "desk-chat.png",
+        "decisions": {
+          "Стрелка": {
+            "need": "Освободить карту",
+            "removal_test": "Без неё нет явного сворачивания",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Гекс": {
+            "need": "Вернуться к маршруту",
+            "removal_test": "Пропадёт прямой путь к движению",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "Открыть переписку",
+            "removal_test": "Исчезнет доступ к сообщению ведущего",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Силуэты": {
+            "need": "Перейти к герою",
+            "removal_test": "Лада недоступна из полосы",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Книга": {
+            "need": "Открыть справочник",
+            "removal_test": "Потребуется искать карточку в другом месте",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Ползунки": {
+            "need": "Настроить игру",
+            "removal_test": "Нет прямого входа к личным параметрам",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Кубик": {
+            "need": "Переключить бросок",
+            "removal_test": "Клавиатурный выход не заменит касание",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "Управлять размером",
+            "removal_test": "Нельзя отдать место переписке вручную",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Заливка чата": {
+            "need": "Быстро найти активный раздел",
+            "removal_test": "Тонкую черту труднее заметить",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Нижняя черта": {
+            "need": "Обозначить выбор формой",
+            "removal_test": "Остаётся зависимость от цвета",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Поиск": {
+            "need": "Найти ранний бросок",
+            "removal_test": "Понадобится листать историю",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Сообщение": {
+            "need": "Набрать ответ",
+            "removal_test": "Текст не ввести",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Отправить": {
+            "need": "Подтвердить ввод касанием",
+            "removal_test": "Остаётся зависимость от клавиатуры",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Адресат сообщения": {
+            "need": "Проверить аудиторию",
+            "removal_test": "Риск отправить всем",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Имя": {
+            "need": "Узнать своё обозначение",
+            "removal_test": "Не видно, под каким именем общаться",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Цвет": {
+            "need": "Различать авторов",
+            "removal_test": "Не выбрать оформление реплик",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          },
+          "Сохранить имя и цвет": {
+            "need": "Подтвердить изменение профиля",
+            "removal_test": "Нет явной фиксации",
+            "evidence_ref": "desk-chat.png",
+            "verdict": "keep"
+          }
+        }
+      },
+      "active": {
+        "visible": [
+          "Стрелка",
+          "Гекс",
+          "Чат",
+          "Силуэты",
+          "Книга",
+          "Ползунки",
+          "Кубик",
+          "Разделитель",
+          "Заливка чата",
+          "Нижняя черта",
+          "Поиск",
+          "Сообщение",
+          "Отправить",
+          "Адресат сообщения",
+          "Имя",
+          "Цвет",
+          "Сохранить имя и цвет",
+          "Пунктир кубика",
+          "Контур кубика",
+          "Уголок",
+          "Сумма",
+          "Минус",
+          "Ноль",
+          "Плюс",
+          "Адресат броска",
+          "Сброс",
+          "Бросить",
+          "d4",
+          "d6",
+          "d8",
+          "d10",
+          "d12",
+          "d20",
+          "d100"
+        ],
+        "evidence_ref": "retry1280button.png",
+        "decisions": {
+          "Стрелка": {
+            "need": "Освободить карту",
+            "removal_test": "Без неё нет явного сворачивания",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Гекс": {
+            "need": "Вернуться к маршруту",
+            "removal_test": "Пропадёт прямой путь к движению",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "Открыть переписку",
+            "removal_test": "Исчезнет доступ к сообщению ведущего",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Силуэты": {
+            "need": "Перейти к герою",
+            "removal_test": "Лада недоступна из полосы",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Книга": {
+            "need": "Открыть справочник",
+            "removal_test": "Потребуется искать карточку в другом месте",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Ползунки": {
+            "need": "Настроить игру",
+            "removal_test": "Нет прямого входа к личным параметрам",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Кубик": {
+            "need": "Переключить бросок",
+            "removal_test": "Клавиатурный выход не заменит касание",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "Управлять размером",
+            "removal_test": "Нельзя отдать место переписке вручную",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Заливка чата": {
+            "need": "Быстро найти активный раздел",
+            "removal_test": "Тонкую черту труднее заметить",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Нижняя черта": {
+            "need": "Обозначить выбор формой",
+            "removal_test": "Остаётся зависимость от цвета",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Поиск": {
+            "need": "Найти ранний бросок",
+            "removal_test": "Понадобится листать историю",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Сообщение": {
+            "need": "Набрать ответ",
+            "removal_test": "Текст не ввести",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Отправить": {
+            "need": "Подтвердить ввод касанием",
+            "removal_test": "Остаётся зависимость от клавиатуры",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Адресат сообщения": {
+            "need": "Проверить аудиторию",
+            "removal_test": "Риск отправить всем",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Имя": {
+            "need": "Узнать своё обозначение",
+            "removal_test": "Не видно, под каким именем общаться",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Цвет": {
+            "need": "Различать авторов",
+            "removal_test": "Не выбрать оформление реплик",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Сохранить имя и цвет": {
+            "need": "Подтвердить изменение профиля",
+            "removal_test": "Нет явной фиксации",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Пунктир кубика": {
+            "need": "Указать адресат клавиши",
+            "removal_test": "Можно принять чат за фокус",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Контур кубика": {
+            "need": "Отделить инструмент от вкладки",
+            "removal_test": "Малый уголок легко пропустить",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Уголок": {
+            "need": "Показать раскрытие поверх фокуса",
+            "removal_test": "Один контур похож на фокус",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Сумма": {
+            "need": "Проверить режим подсчёта",
+            "removal_test": "Непонятно, как сложатся кости",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Минус": {
+            "need": "Снизить поправку",
+            "removal_test": "Нельзя исправить избыток",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Ноль": {
+            "need": "Видеть текущую поправку",
+            "removal_test": "Непрозрачный итог",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Плюс": {
+            "need": "Увеличить поправку",
+            "removal_test": "Нельзя учесть бонус",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Адресат броска": {
+            "need": "Проверить видимость отдельно",
+            "removal_test": "Риск публичного броска",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Сброс": {
+            "need": "Отменить набор",
+            "removal_test": "Теряется видимый путь очистки после выбора",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "Бросить": {
+            "need": "Подтвердить набор",
+            "removal_test": "Не видно, когда возможна отправка",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "d4": {
+            "need": "Добавить d4",
+            "removal_test": "Этот тип потребует ручной записи",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "d6": {
+            "need": "Добавить d6",
+            "removal_test": "Этот тип потребует ручной записи",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "d8": {
+            "need": "Добавить d8",
+            "removal_test": "Этот тип потребует ручной записи",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "d10": {
+            "need": "Добавить d10",
+            "removal_test": "Этот тип потребует ручной записи",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "d12": {
+            "need": "Добавить d12",
+            "removal_test": "Этот тип потребует ручной записи",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "d20": {
+            "need": "Добавить d20",
+            "removal_test": "Этот тип потребует ручной записи",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          },
+          "d100": {
+            "need": "Добавить d100",
+            "removal_test": "Этот тип потребует ручной записи",
+            "evidence_ref": "retry1280button.png",
+            "verdict": "keep"
+          }
+        }
+      },
+      "returned": {
+        "visible": [
+          "Стрелка",
+          "Гекс",
+          "Чат",
+          "Силуэты",
+          "Книга",
+          "Ползунки",
+          "Кубик",
+          "Разделитель",
+          "Заливка чата",
+          "Нижняя черта",
+          "Поиск",
+          "Сообщение",
+          "Отправить",
+          "Адресат сообщения",
+          "Имя",
+          "Цвет",
+          "Сохранить имя и цвет",
+          "Пунктир кубика"
+        ],
+        "evidence_ref": "desk-esc.png",
+        "decisions": {
+          "Стрелка": {
+            "need": "Освободить карту",
+            "removal_test": "Без неё нет явного сворачивания",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Гекс": {
+            "need": "Вернуться к маршруту",
+            "removal_test": "Пропадёт прямой путь к движению",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Чат": {
+            "need": "Открыть переписку",
+            "removal_test": "Исчезнет доступ к сообщению ведущего",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Силуэты": {
+            "need": "Перейти к герою",
+            "removal_test": "Лада недоступна из полосы",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Книга": {
+            "need": "Открыть справочник",
+            "removal_test": "Потребуется искать карточку в другом месте",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Ползунки": {
+            "need": "Настроить игру",
+            "removal_test": "Нет прямого входа к личным параметрам",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Кубик": {
+            "need": "Переключить бросок",
+            "removal_test": "Клавиатурный выход не заменит касание",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Разделитель": {
+            "need": "Управлять размером",
+            "removal_test": "Нельзя отдать место переписке вручную",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Заливка чата": {
+            "need": "Быстро найти активный раздел",
+            "removal_test": "Тонкую черту труднее заметить",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Нижняя черта": {
+            "need": "Обозначить выбор формой",
+            "removal_test": "Остаётся зависимость от цвета",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Поиск": {
+            "need": "Найти ранний бросок",
+            "removal_test": "Понадобится листать историю",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Сообщение": {
+            "need": "Набрать ответ",
+            "removal_test": "Текст не ввести",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Отправить": {
+            "need": "Подтвердить ввод касанием",
+            "removal_test": "Остаётся зависимость от клавиатуры",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Адресат сообщения": {
+            "need": "Проверить аудиторию",
+            "removal_test": "Риск отправить всем",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Имя": {
+            "need": "Узнать своё обозначение",
+            "removal_test": "Не видно, под каким именем общаться",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Цвет": {
+            "need": "Различать авторов",
+            "removal_test": "Не выбрать оформление реплик",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Сохранить имя и цвет": {
+            "need": "Подтвердить изменение профиля",
+            "removal_test": "Нет явной фиксации",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          },
+          "Пунктир кубика": {
+            "need": "Указать адресат клавиши",
+            "removal_test": "Можно принять чат за фокус",
+            "evidence_ref": "desk-esc.png",
+            "verdict": "keep"
+          }
+        }
+      }
+    }
+  }
+}

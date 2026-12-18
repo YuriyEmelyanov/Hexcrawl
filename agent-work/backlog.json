@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-18T06:41:53.030Z",
+  "updated_at": "2026-12-18T06:54:12.341Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-18T06:41:53.030Z",
+      "updated_at": "2026-12-18T06:54:12.341Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "product_designer",
-      "next_step": "Независимый первый проход вслепую, затем сверка исходных 23 ID, аудита команд и оценки v3 на принятом дереве.",
+      "next_role": "programmer",
+      "next_step": "Сверить 42160b0 и актуальный main, Check, обе приёмки и 201 файл. Передать только на закрытый стенд владельца. Оставить расписание на паузе.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12926,16 +12926,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "product_review",
+      "execution_state": "private_stand",
       "execution_gate": {
         "status": "ready",
-        "condition": "Независимый первый проход вслепую, затем сверка исходных 23 ID, аудита команд и оценки v3 на принятом дереве.",
-        "ref": "agent-work/handoffs/20261218T063537Z-reviewer-HX-BL-159-product_designer.json"
+        "condition": "Сверить 42160b0 и актуальный main, Check, обе приёмки и 201 файл. Передать только на закрытый стенд владельца. Оставить расписание на паузе.",
+        "ref": "agent-work/handoffs/20261218T064212Z-product_designer-HX-BL-159-programmer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261218T063537Z-reviewer-HX-BL-159-product_designer.json",
-      "last_result_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261218T064212Z-product_designer-HX-BL-159-programmer.json",
+      "last_result_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "product_review",
+        "stage": "private_stand",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13398,10 +13398,17 @@
           "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/technical.log",
           "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/jobs",
           "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/panel.log",
-          "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/scope.json"
+          "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/scope.json",
+          "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/product-check.log",
+          "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/first.md",
+          "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/review.json",
+          "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/review.md",
+          "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope-check.log",
+          "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope.json"
         ],
         "prior_material_only": true,
-        "last_stage": "technical_review"
+        "last_stage": "product_review"
       },
       "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
       "open_question_ids": [],
@@ -13418,8 +13425,8 @@
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
       "technical_review_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
       "technical_review": "accepted",
-      "product_review_ref": null,
-      "product_review": null,
+      "product_review_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
+      "product_review": "accepted",
       "score_assessment": {
         "model": "1.3-rc8",
         "level": "L1",
@@ -13448,7 +13455,7 @@
       "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
       "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json",
-      "product_review_score": null,
+      "product_review_score": 93,
       "private_stand": {
         "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
         "tree_sha": "d82472418e08249fa545c82a087aa558f5ac7d2f",
@@ -13481,7 +13488,7 @@
         "status": "waiting_owner"
       },
       "stand_owner_acceptance_pending": false,
-      "scope_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/scope.json",
+      "scope_ref": "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope.json",
       "source_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/tree/27a39b6d57568b16e23d3f68fb39e2e53dbc6c78/agent-work/",
       "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338"
     },
