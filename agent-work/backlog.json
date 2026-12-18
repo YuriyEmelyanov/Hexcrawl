@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-18T06:35:19.948Z",
+  "updated_at": "2026-12-18T06:41:53.030Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -12868,7 +12868,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-18T06:35:19.948Z",
+      "updated_at": "2026-12-18T06:41:53.030Z",
       "status": "спецификация",
       "release_authorized": false,
       "task_id": "HX-BL-159",
@@ -12878,8 +12878,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "reviewer",
-      "next_step": "Независимая техническая приёмка всех 23 ID по 42160b0 с учётом прежних замечаний. Сверить отдельный случай shift ru0layout.",
+      "next_role": "product_designer",
+      "next_step": "Независимый первый проход вслепую, затем сверка исходных 23 ID, аудита команд и оценки v3 на принятом дереве.",
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -12926,16 +12926,16 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "technical_review",
+      "execution_state": "product_review",
       "execution_gate": {
         "status": "ready",
-        "condition": "Независимая техническая приёмка всех 23 ID по 42160b0 с учётом прежних замечаний. Сверить отдельный случай shift ru0layout.",
-        "ref": "agent-work/handoffs/20261218T060038Z-programmer-HX-BL-159-reviewer.json"
+        "condition": "Независимый первый проход вслепую, затем сверка исходных 23 ID, аудита команд и оценки v3 на принятом дереве.",
+        "ref": "agent-work/handoffs/20261218T063537Z-reviewer-HX-BL-159-product_designer.json"
       },
       "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261218T060038Z-programmer-HX-BL-159-reviewer.json",
-      "last_result_ref": "agent-work/results/20261218T060038Z-programmer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261218T060038Z-programmer-HX-BL-159.json",
+      "next_handoff_ref": "agent-work/handoffs/20261218T063537Z-reviewer-HX-BL-159-product_designer.json",
+      "last_result_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+      "latest_result_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -12965,7 +12965,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "technical_review",
+        "stage": "product_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13391,10 +13391,17 @@
           "agent-work/specs/HX-BL-159-scope-F2.1.json",
           "agent-work/results/20261218T060038Z-programmer-HX-BL-159.json",
           "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/ci.json",
-          "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/scope.json"
+          "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/scope.json",
+          "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+          "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md",
+          "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/check.log",
+          "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/technical.log",
+          "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/jobs",
+          "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/panel.log",
+          "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/scope.json"
         ],
         "prior_material_only": true,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
       "open_question_ids": [],
@@ -13409,8 +13416,8 @@
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
       "check_id": 50239318471,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
-      "technical_review_ref": null,
-      "technical_review": null,
+      "technical_review_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+      "technical_review": "accepted",
       "product_review_ref": null,
       "product_review": null,
       "score_assessment": {
@@ -13433,11 +13440,12 @@
             1
           ]
         },
-        "sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
-        "method": "PR #557, 32b1557. На общем приватном стенде версия 84. Проверены 201 файл, Check успешен, технически принято, оценка 93/100. Исправлены отправка, высота, фокус и первая стрелка. Команда на паузе.",
-        "limitations": "Отдельные баллы до учёта выпуска не начислены."
+        "sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+        "method": "Сопоставление 23 ID, 201 файлов, клавиатуры, прав и геометрии на одной карте. Независимый агент tech42160.",
+        "limitations": "Отдельные баллы до учёта выпуска не начислены.",
+        "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
       },
-      "merge_sha": "118cbb3c5c9aa7fd3416d47fde14d9e69ad4f8e4",
+      "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
       "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json",
       "product_review_score": null,
@@ -13473,7 +13481,7 @@
         "status": "waiting_owner"
       },
       "stand_owner_acceptance_pending": false,
-      "scope_ref": "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/42160b0/scope.json",
+      "scope_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/scope.json",
       "source_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/tree/27a39b6d57568b16e23d3f68fb39e2e53dbc6c78/agent-work/",
       "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338"
     },

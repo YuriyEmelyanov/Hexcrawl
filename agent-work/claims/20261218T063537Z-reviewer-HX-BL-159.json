@@ -14,49 +14,162 @@
   "launch_started_at": "2026-12-18T05:55:51.561Z",
   "start_remaining_ms": 4814436,
   "acquired_at": "2026-12-18T06:35:37.125Z",
-  "heartbeat_at": "2026-12-18T06:40:47.567Z",
+  "heartbeat_at": "2026-12-18T06:35:37.125Z",
   "generation": 4829,
-  "status": "active",
-  "execution_running": true,
+  "status": "accepted",
+  "execution_running": false,
   "programmer_slot": false,
   "input_ref": "agent-work/handoffs/20261218T060038Z-programmer-HX-BL-159-reviewer.json",
-  "checkpoint": {
-    "at": "2026-12-18T06:40:47.567Z",
-    "progress": "Независимо сверены 201 файл, все 934 определения и 409 пар, отзыв прав и фокус. Сценарии и снимки загружены. Этап открыт до записи вердикта.",
-    "refs": [
-      "agent-work/handoffs/20261218T060038Z-programmer-HX-BL-159-reviewer.json",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/42160b088cd76065d5e1993415b39342e32d72e6",
-      "https://github.com/YuriyEmelyanov/Hexcrawl/commit/20c8f26978826dbd0b5f518608dfbf10fa3f412d"
-    ],
-    "next_step": "Завершить заключение по 23 ID, проверить technical и при успехе передать на слепую продуктовую приёмку.",
-    "open_ids": [
-      "HX-BL-159/requirements/1",
-      "HX-BL-159/requirements/2",
-      "HX-BL-159/acceptance_outline/1",
-      "HX-BL-159/acceptance_outline/2",
-      "HX-BL-110/requirements/1",
-      "HX-BL-110/requirements/2",
-      "HX-BL-110/acceptance_outline/1",
-      "HX-BL-110/acceptance_outline/2",
-      "HX-BL-152/requirements/1",
-      "HX-BL-152/acceptance_outline/1",
-      "shared/1",
-      "shared/2",
-      "shared/3",
-      "shared/4",
-      "shared/5",
-      "shared/6",
-      "shared/7",
-      "shared/8",
-      "CTRL-AC01",
-      "CTRL-AC02",
-      "CTRL-AC03",
-      "CTRL-AC04",
-      "CTRL-AC05"
-    ]
+  "scope_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/scope.json",
+  "source_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/tree/27a39b6d57568b16e23d3f68fb39e2e53dbc6c78/agent-work/",
+  "open_ids": [],
+  "check_status": "success",
+  "scope_validation": "23 rows OK",
+  "independent_review_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md",
+  "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+  "row": {
+    "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+    "technical_review": "accepted",
+    "technical_review_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+    "score_assessment": {
+      "model": "1.3-rc8",
+      "level": "L1",
+      "criteria": [
+        "S04-C02",
+        "S04-C05"
+      ],
+      "before": 236.8245900781324,
+      "after": 236.8245900781324,
+      "delta": 0,
+      "model_2": {
+        "C02.2": [
+          0,
+          0
+        ],
+        "C04.5": [
+          1,
+          1
+        ]
+      },
+      "sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+      "method": "Сопоставление 23 ID, 201 файлов, клавиатуры, прав и геометрии на одной карте. Независимый агент tech42160.",
+      "limitations": "Отдельные баллы до учёта выпуска не начислены.",
+      "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+    }
   },
+  "score_assessment": {
+    "model": "1.3-rc8",
+    "level": "L1",
+    "criteria": [
+      "S04-C02",
+      "S04-C05"
+    ],
+    "before": 236.8245900781324,
+    "after": 236.8245900781324,
+    "delta": 0,
+    "model_2": {
+      "C02.2": [
+        0,
+        0
+      ],
+      "C04.5": [
+        1,
+        1
+      ]
+    },
+    "sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+    "method": "Сопоставление 23 ID, 201 файлов, клавиатуры, прав и геометрии на одной карте. Независимый агент tech42160.",
+    "limitations": "Отдельные баллы до учёта выпуска не начислены.",
+    "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+  },
+  "keyboard_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/input.log",
+  "summary": "Технически принято 23/23. Проверка по точному дереву, снимкам, правам и регрессиям. Отдельные уведомления об ошибках вне подписей команд остались русскими.",
+  "next_role": "product_designer",
+  "next_step": "Независимый первый проход вслепую, затем сверка исходных 23 ID, аудита команд и оценки v3 на принятом дереве.",
+  "completed_at": "2026-12-18T06:41:53.030Z",
+  "result_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+  "handoff_ref": "agent-work/handoffs/20261218T063537Z-reviewer-HX-BL-159-product_designer.json",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md",
+    "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/check.log",
+    "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/technical.log",
+    "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/jobs",
+    "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/panel.log",
+    "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/scope.json"
+  ],
+  "release_authorized": false,
   "checkpoints": [
+    {
+      "at": "2026-12-18T06:10:31.578Z",
+      "progress": "План 23 требований закреплён. Воспроизведены дефекты языка и Escape. Правки локально, этап открыт.",
+      "refs": [
+        "agent-work/handoffs/20261218T055934Z-interviewer-HX-BL-159-programmer.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/aac1b615b9f23d611ec5be13c4afc762f6044b1d",
+        "agent-work/evidence/HX-BL-159/20261218T060038Z-programmer-HX-BL-159/before.txt"
+      ],
+      "next_step": "Проверить две локали, дополнить реестр и передать точное дерево в Check.",
+      "open_ids": [
+        "HX-BL-159/requirements/1",
+        "HX-BL-159/requirements/2",
+        "HX-BL-159/acceptance_outline/1",
+        "HX-BL-159/acceptance_outline/2",
+        "HX-BL-110/requirements/1",
+        "HX-BL-110/requirements/2",
+        "HX-BL-110/acceptance_outline/1",
+        "HX-BL-110/acceptance_outline/2",
+        "HX-BL-152/requirements/1",
+        "HX-BL-152/acceptance_outline/1",
+        "shared/1",
+        "shared/2",
+        "shared/3",
+        "shared/4",
+        "shared/5",
+        "shared/6",
+        "shared/7",
+        "shared/8",
+        "CTRL-AC01",
+        "CTRL-AC02",
+        "CTRL-AC03",
+        "CTRL-AC04",
+        "CTRL-AC05"
+      ]
+    },
+    {
+      "at": "2026-12-18T06:25:39.187Z",
+      "progress": "42160b0. Исправлен лишний Tab на импорте. Реестр 934 определений, 409 пар RU/EN, 28 сравнений, отзыв прав и мобильный ввод. Check идёт. Локальный полный npm check прерван перезапуском окружения.",
+      "refs": [
+        "agent-work/handoffs/20261218T055934Z-interviewer-HX-BL-159-programmer.json",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/42160b088cd76065d5e1993415b39342e32d72e6",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/commit/193f75bc704ed519fabfdb273801576f1a096a53"
+      ],
+      "next_step": "Сверить Check 50239318471, все журналы, передать те же 23 пункта на независимую проверку.",
+      "open_ids": [
+        "HX-BL-159/requirements/1",
+        "HX-BL-159/requirements/2",
+        "HX-BL-159/acceptance_outline/1",
+        "HX-BL-159/acceptance_outline/2",
+        "HX-BL-110/requirements/1",
+        "HX-BL-110/requirements/2",
+        "HX-BL-110/acceptance_outline/1",
+        "HX-BL-110/acceptance_outline/2",
+        "HX-BL-152/requirements/1",
+        "HX-BL-152/acceptance_outline/1",
+        "shared/1",
+        "shared/2",
+        "shared/3",
+        "shared/4",
+        "shared/5",
+        "shared/6",
+        "shared/7",
+        "shared/8",
+        "CTRL-AC01",
+        "CTRL-AC02",
+        "CTRL-AC03",
+        "CTRL-AC04",
+        "CTRL-AC05"
+      ]
+    },
     {
       "at": "2026-12-18T06:40:47.567Z",
       "progress": "Независимо сверены 201 файл, все 934 определения и 409 пар, отзыв прав и фокус. Сценарии и снимки загружены. Этап открыт до записи вердикта.",
