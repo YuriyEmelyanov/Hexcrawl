@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-18T06:42:12.032Z",
+  "updated_at": "2026-12-18T06:54:23.371Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25301,29 +25301,7 @@
   "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
   "dispatch_next": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась.",
-  "team_active_stage": {
-    "task_id": "HX-BL-159",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
-    "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
-    "check_id": 50239318471,
-    "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
-    "run_id": "20261218T064212Z-product_designer-HX-BL-159",
-    "stage": "product_review",
-    "role": "product_designer",
-    "claim_ref": "agent-work/claims/20261218T064212Z-product_designer-HX-BL-159.json",
-    "launch_started_at": "2026-12-18T05:55:51.561Z",
-    "start_remaining_ms": 4419529,
-    "acquired_at": "2026-12-18T06:42:12.032Z",
-    "heartbeat_at": "2026-12-18T06:42:12.032Z",
-    "generation": 4832,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": false,
-    "input_ref": "agent-work/handoffs/20261218T063537Z-reviewer-HX-BL-159-product_designer.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -27223,11 +27201,11 @@
     ]
   },
   "latest_scope_run": {
-    "result_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261218T063537Z-reviewer-HX-BL-159-product_designer.json",
-    "summary": "Технически принято 23/23. Проверка по точному дереву, снимкам, правам и регрессиям. Отдельные уведомления об ошибках вне подписей команд остались русскими.",
-    "next_role": "product_designer",
-    "next_step": "Независимый первый проход вслепую, затем сверка исходных 23 ID, аудита команд и оценки v3 на принятом дереве."
+    "result_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261218T064212Z-product_designer-HX-BL-159-programmer.json",
+    "summary": "Слепой проход fresh42160. Оба размера пройдены. Независимая оценка v3 93/100, все 23 пункта приняты. Ограничения описаны в review.md и profile.md.",
+    "next_role": "programmer",
+    "next_step": "Сверить 42160b0 и актуальный main, Check, обе приёмки и 201 файл. Передать только на закрытый стенд владельца. Оставить расписание на паузе."
   },
   "owner_return_557": "Версия 84 возвращена на доработку. Пауза сохранена."
 }
