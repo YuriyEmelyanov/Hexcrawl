@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4830,
+  "revision": 4831,
   "state": "active",
   "owners": [
     {
@@ -19,29 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "task_id": "HX-BL-159",
-      "branch": "feature/hx-bl-159-consistent-controls",
-      "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
-      "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
-      "check_id": 50239318471,
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
-      "run_id": "20261218T063537Z-reviewer-HX-BL-159",
-      "stage": "technical_review",
-      "role": "reviewer",
-      "claim_ref": "agent-work/claims/20261218T063537Z-reviewer-HX-BL-159.json",
-      "launch_started_at": "2026-12-18T05:55:51.561Z",
-      "start_remaining_ms": 4814436,
-      "acquired_at": "2026-12-18T06:35:37.125Z",
-      "heartbeat_at": "2026-12-18T06:40:47.567Z",
-      "generation": 4829,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": false,
-      "input_ref": "agent-work/handoffs/20261218T060038Z-programmer-HX-BL-159-reviewer.json"
     }
   ],
   "history": [
@@ -21443,6 +21420,35 @@
       "next_role": "reviewer",
       "next_step": "Независимая техническая приёмка всех 23 ID по 42160b0 с учётом прежних замечаний. Сверить отдельный случай shift ru0layout.",
       "outcome": "implementation_complete"
+    },
+    {
+      "task_id": "HX-BL-159",
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
+      "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+      "check_id": 50239318471,
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+      "run_id": "20261218T063537Z-reviewer-HX-BL-159",
+      "stage": "technical_review",
+      "role": "reviewer",
+      "claim_ref": "agent-work/claims/20261218T063537Z-reviewer-HX-BL-159.json",
+      "launch_started_at": "2026-12-18T05:55:51.561Z",
+      "start_remaining_ms": 4814436,
+      "acquired_at": "2026-12-18T06:35:37.125Z",
+      "heartbeat_at": "2026-12-18T06:35:37.125Z",
+      "generation": 4829,
+      "status": "completed",
+      "execution_running": false,
+      "programmer_slot": false,
+      "input_ref": "agent-work/handoffs/20261218T060038Z-programmer-HX-BL-159-reviewer.json",
+      "completed_at": "2026-12-18T06:41:53.030Z",
+      "released_at": "2026-12-18T06:42:02.154Z",
+      "result_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+      "next_role": "product_designer",
+      "next_step": "Независимый первый проход вслепую, затем сверка исходных 23 ID, аудита команд и оценки v3 на принятом дереве.",
+      "outcome": "accepted"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -21464,11 +21470,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-18T06:40:47.567Z",
+  "updated_at": "2026-12-18T06:42:02.154Z",
   "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261218T063537Z-reviewer-HX-BL-159"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4694,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
