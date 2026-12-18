@@ -193,7 +193,7 @@ try {
 
   // An existing hero can be delegated and taken back without changing its
   // last accepted movement or sharing the original player's other hero.
-  const secondName=(await second.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
+  const secondName=(await second.locator('#hero-player-name').textContent()).replace(/^(?:Вы|You): /,'');
   await tab(first,'characters');
   await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
   await first.locator('#assigned-hero-share-player').selectOption({label:secondName});

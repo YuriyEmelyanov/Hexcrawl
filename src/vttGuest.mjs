@@ -1,3 +1,4 @@
+import {setGuestLabels} from './guestLabels.ts';
 import {localPoiType} from './poiDetails.ts';
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
@@ -195,6 +196,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   loading.textContent = 'Ссылка на комнату недействительна. Попросите мастера отправить новую.';
 } else {
   const template = new DOMParser().parseFromString(roomMarkup, 'text/html');
+  setGuestLabels(template,language);
   loading.replaceWith(...Array.from(template.body.children).filter(element => element.tagName !== 'SCRIPT'));
   guest = new VttP2pGuest(invite, host);
   const roomPath = '/play/' + invite;

@@ -286,7 +286,7 @@ async function saveReferenceCardAsFirstGuestJoins(master, guest, invitation) {
   try {
     await guest.goto(invitation);
     await waitPosition(guest, '0,1');
-    await guest.waitForFunction(() => /^Вы: .+/.test(document.querySelector('#hero-player-name')?.textContent ?? ''));
+    await guest.waitForFunction(() => /^(?:Вы|You): .+/.test(document.querySelector('#hero-player-name')?.textContent ?? ''));
     await form.getByRole('button', {name:/^(Сохранить|Save)$/}).press('Enter');
   } finally {
     if (!liveRelays) await master.clock.resume();
@@ -504,7 +504,7 @@ async function openPlayerHeroes(page) {
   const panel = await openTab(page, 'characters');
   const identity = panel.locator('#hero-player-name');
   await identity.waitFor();
-  const name = (await identity.textContent()).replace(/^Вы: /, '');
+  const name = (await identity.textContent()).replace(/^(?:Вы|You): /, '');
   assert.ok(name);
   return name;
 }

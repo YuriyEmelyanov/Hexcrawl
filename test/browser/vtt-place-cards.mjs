@@ -144,7 +144,7 @@ try {
       await guest.goto(invite);
       await tab(guest,'characters');
       await guest.locator('#hero-player-name').waitFor();
-      const recipient = (await guest.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
+      const recipient = (await guest.locator('#hero-player-name').textContent()).replace(/^(?:Вы|You): /,'');
       const russianInvite = new URL(invite);
       if (mode === 'crows') assert.equal(russianInvite.searchParams.get('lang'),'en');
       russianInvite.searchParams.delete('lang');
@@ -166,7 +166,7 @@ try {
       await master.locator('[data-vtt-reference-card]').getByRole('heading',{name:cardTitle}).waitFor();
       // Start in the GM library before any association with a map marker.
       const detail = master.locator('[data-vtt-reference-card]');
-      const second = (await other.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
+      const second = (await other.locator('#hero-player-name').textContent()).replace(/^(?:Вы|You): /,'');
       assert.notEqual(recipient,second);
       for (const page of [guest,other]) await tab(page,'reference');
       const body = detail.locator('[data-vtt-reference-reading]');
@@ -230,6 +230,10 @@ try {
         const menu=master.locator('[data-vtt-point-audience="'+field+'"]');
         await menu.click();
         const reader=master.locator('.place-readers').getByRole('checkbox',{name:recipient,exact:true});
+        await reader.press('Escape');
+        assert.equal(await menu.getAttribute('aria-expanded'),'false');
+        assert.ok(await menu.evaluate(b=>b===document.activeElement),'Escape returns focus to audience');
+        await menu.press('Enter');
         await reader.click();
         // This is a controlled checkbox. The room must acknowledge the change first.
         await master.locator('[data-vtt-point-field="'+field+'"][aria-pressed=true]:enabled').waitFor();

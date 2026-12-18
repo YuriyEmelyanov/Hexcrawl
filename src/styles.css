@@ -241,7 +241,7 @@ svg { display:block; border:0; background:var(--ink-canvas); border-radius:0; tr
 .mode-selector label { display:flex; flex-direction:column; gap:.3rem; color:var(--ink-muted); font-size:.8rem; }
 .mode-selector select { width:100%; min-width:0; background:var(--ink-canvas); color:var(--ink-text); border:1px solid var(--ink-border); border-radius:8px; padding:.45rem .5rem; font-size:.85rem; }
 .kingdom-progress { color:var(--ink-accent); padding:0 .75rem; margin:0; font-size:.85rem; }
-button:disabled,select:disabled { opacity:.55; cursor:wait; }
+button:disabled,select:disabled { opacity:.55; cursor:not-allowed; }
 
 .map-motion-buffer { position:absolute; left:0; top:0; display:none; pointer-events:none; transform-origin:0 0; }
 .map-viewport.has-motion-buffer.is-navigating .map-motion-buffer { display:block; will-change:transform; }
@@ -972,3 +972,26 @@ button[aria-pressed=true] {
 .place-drop circle { stroke:#fff; stroke-width:4; filter:drop-shadow(0 0 4px #000); }
 .place-card svg { background:none; flex:none; }
 .place-link button:first-child { display:flex; align-items:center; gap:.45rem; }
+
+/* State markers do not change the control's hit area or the map viewport. */
+:is(#root,.vtt-room-page,.jr-dialog) button[aria-pressed=true]:not(.place-eye) {
+  text-decoration:underline;
+  text-underline-offset:.18em;
+  box-shadow:inset 0 -3px currentColor;
+}
+:is(#root,.vtt-room-page,.jr-dialog) button[aria-pressed=true]:focus-visible {
+  outline:2px dashed currentColor;
+  outline-offset:-4px;
+}
+:is(.jr-dialog,.vtt-player-archive,.vtt-game-controls) :is(input,select,textarea,summary,button):focus-visible {
+  outline:2px dashed currentColor;
+  outline-offset:-3px;
+}
+:is(.vtt-panel-section,.vtt-hero-card,.jr-dialog) :is(h3,summary,label) {
+  overflow-wrap:anywhere;
+}
+:is(.vtt-game-controls,.jr-dialog) :is(select,input,textarea) {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}

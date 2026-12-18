@@ -4,6 +4,7 @@ export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
   request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster
 }) {
+  const en = document.documentElement.lang === 'en';
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
   const fileInput = get('hero-access-file');
@@ -127,10 +128,10 @@ export function setupHeroAccess(path, headers, fragment, {
     const controlling = selfRegistration && currentCard && player && assignments[currentCard.id];
     const names = controlling ? players.filter(entry => controlling.includes(entry.id)).map(entry => entry.name) : [];
     controllers.hidden = names.length === 0;
-    controllers.textContent = names.length ? 'Управляют: ' + names.join(', ') : '';
+    controllers.textContent = names.length ? (en ? 'Controlled by: ' : 'Управляют: ') + names.join(', ') : '';
     const candidates = controlling ? players.filter(entry => !controlling.includes(entry.id)) : [];
     const selected = sharePlayer.value;
-    sharePlayer.replaceChildren(new Option('Выберите игрока', ''),
+    sharePlayer.replaceChildren(new Option(en ? 'Select player' : 'Выберите игрока', ''),
       ...candidates.map(entry => new Option(entry.name, entry.id)));
     sharePlayer.value = candidates.some(entry => entry.id === selected) ? selected : '';
     shareForm.hidden = candidates.length === 0;
@@ -142,7 +143,7 @@ export function setupHeroAccess(path, headers, fragment, {
     exportButton.hidden = !authorized;
     fileInput.disabled = busy;
     identity.hidden = !player;
-    identity.textContent = player ? 'Вы: ' + player.name : '';
+    identity.textContent = player ? (en ? 'You: ' : 'Вы: ') + player.name : '';
     createButton.hidden = !selfRegistration || !authorized || Boolean(newCardId);
     createButton.disabled = busy;
     cardsList.replaceChildren(...cards.map(card => {
@@ -168,7 +169,7 @@ export function setupHeroAccess(path, headers, fragment, {
     form.hidden = !currentCard && !newCardId;
     if (form.hidden) name.value = description.value = '';
     name.disabled = description.disabled = saveButton.disabled = busy;
-    saveButton.textContent = newCardId ? 'Создать героя' : 'Сохранить героя';
+    saveButton.textContent = newCardId ? (en ? 'Create hero' : 'Создать героя') : (en ? 'Save hero' : 'Сохранить героя');
     cancelButton.hidden = !newCardId;
     cancelButton.disabled = busy;
     renderSharing();
