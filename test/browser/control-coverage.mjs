@@ -47,6 +47,12 @@ for(const lang of ['ru','en']){
  for(const p of [master,guest])p.setDefaultTimeout(7500);
  await master.goto(origin+'?lang='+lang);
  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+ const upload=master.locator('.controls--transfer').getByRole('button',{name:lang==='ru'?'Загрузить JSON':'Load JSON',exact:true});
+ await upload.focus();await master.keyboard.press('Tab');
+ assert.equal(await master.locator('input[type=file]').first().evaluate(e=>e===document.activeElement),false,'Tab must not land on the hidden picker');
+ const [picker]=await Promise.all([master.waitForEvent('filechooser'),upload.press('Enter')]);
+ assert.equal(await picker.element().evaluate(e=>e.hidden),true);
+ await picker.setFiles([]);
  const mode=master.locator('select[aria-label="Mode"],select[aria-label="Режим"]').first();
  assert.equal(await mode.count(),1);
  {
