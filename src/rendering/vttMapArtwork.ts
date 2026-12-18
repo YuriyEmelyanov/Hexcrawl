@@ -107,11 +107,13 @@ export function createRoomArtwork(
   }
 
   function drawMarks(marks: RoomArtwork['marks'], rotated: boolean) {
+    const labels = document.documentElement?.lang === 'en'
+      ? {bridge:'Bridge', ferry:'Ferry', ford:'Ford', waterfall:'Waterfall'} : markLabels;
     const group = shape('g', {'data-route-marks': ''});
     for (const {kind, x, y} of marks) {
-      const mark = shape('g', {'data-mark-kind': kind, role: 'img', 'aria-label': markLabels[kind]});
+      const mark = shape('g', {'data-mark-kind': kind, role: 'img', 'aria-label': labels[kind]});
       const title = shape('title', {});
-      title.textContent = markLabels[kind];
+      title.textContent = labels[kind];
       mark.append(title);
       if (kind === 'waterfall') {
         const image = shape('image', {href: '/waterfall-color.svg', x: x - 8, y: y - 8, width: 16, height: 16});
@@ -146,7 +148,8 @@ export function createRoomArtwork(
         ...(rotated ? {transform: `rotate(-90 ${x} ${y})`} : {})});
       group.append(shape('circle', {cx: x, cy: y, r: radius, fill, stroke: '#f4ecd5', 'stroke-opacity': .75}));
       group.append(shape('image', {href: icon, x: x - size / 2, y: y - size / 2,
-        width: size, height: size, role: 'img', 'aria-label': label ?? 'Точка интереса'}));
+        width: size, height: size,
+        ...(interactive && noteId ? {'aria-hidden': 'true'} : {role: 'img', 'aria-label': label ?? 'Точка интереса'})}));
       layer.append(group);
     }
     return layer;

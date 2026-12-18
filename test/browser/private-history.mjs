@@ -51,6 +51,17 @@ try {
   await Promise.all([guest.goto(invite),other.goto(english.href)]);
   assert.equal(await other.locator('html').getAttribute('lang'),'en');
   for (const page of [guest,other]) {
+    const marker = page.locator('[data-poi="0,1"][role=button]');
+    await marker.waitFor();
+    const typeLabel = page === other ? 'Monastery' : 'Монастырь';
+    assert.equal(await marker.getAttribute('aria-label'),typeLabel);
+    assert.equal(await marker.locator('image').getAttribute('aria-hidden'), 'true');
+    await tab(page,'chat');
+    await marker.press('Enter');
+    await page.locator('#personal-note:focus').waitFor();
+    assert.equal(await page.locator('#point-title').textContent(),typeLabel);
+    assert.equal(await page.locator('[data-mark-kind=bridge]').first().getAttribute('aria-label'),
+      page === other ? 'Bridge' : 'Мост');
     await tab(page,'characters');
     await page.locator('#hero-player-name').waitFor();
   }
@@ -60,9 +71,72 @@ try {
   await other.locator('.vtt-chat [data-profile]').waitFor();
   await chat.locator('li').getByText('earlier public message').waitFor();
   assert.doesNotMatch(await chat.locator('ol').innerText(),/earlier protected message/);
+  await guest.setViewportSize({width:320,height:640});
+  const divider = guest.locator('.workspace-panel-grip');
+  async function panelSize(key) {
+    await divider.press(key);
+    const actual = await guest.locator('.side-panel').evaluate(panel => panel.clientHeight);
+    assert.equal(Number(await divider.getAttribute('aria-valuenow')), actual);
+    return actual;
+  }
+  await divider.focus();
+  const initial = await guest.locator('.side-panel').evaluate(panel => panel.clientHeight);
+  assert.equal(Number(await divider.getAttribute('aria-valuenow')), initial);
+  assert.equal(await panelSize('ArrowUp'), initial + 16);
+  assert.equal(await panelSize('ArrowDown'), initial);
+  await guest.setViewportSize({width:844,height:390});
+  await guest.waitForFunction(() => document.querySelector('.workspace-panel-grip').getAttribute('aria-valuemax') === '254');
+  assert.equal(await panelSize('Home'),140);
+  assert.equal(await panelSize('End'),254);
+  await guest.setViewportSize({width:320,height:640});
+  await guest.waitForFunction(() => document.querySelector('.workspace-panel-grip').getAttribute('aria-valuemax') > 254);
+  const maximum = await panelSize('End');
+  assert.equal(maximum,Number(await divider.getAttribute('aria-valuemax')));
+  assert.equal(await panelSize('ArrowDown'), maximum - 16);
+  const minimum = await panelSize('Home');
+  assert.equal(minimum,Number(await divider.getAttribute('aria-valuemin')));
+  assert.equal(await panelSize('ArrowUp'), minimum + 16);
+  await divider.dblclick();
   await chat.locator('[name=message]').fill('public-before');
-  await chat.locator('[data-message] button').click();
+  await guest.setViewportSize({width:320,height:334});
+  await guest.waitForFunction(() => {
+    const form = document.querySelector('.vtt-chat [data-message]');
+    const rect = form.getBoundingClientRect();
+    return rect.top >= form.closest('.side-panel').getBoundingClientRect().top && rect.bottom <= innerHeight;
+  });
+  assert.equal(await chat.locator('[name=message]').inputValue(),'public-before');
+  // Send with a panned visual viewport and unchanged layout. A locator
+  // click would scroll off-screen controls into view and hide this regression.
+  await guest.setViewportSize({width:320,height:640});
+  await chat.locator('[name=message]').focus();
+  await guest.evaluate(() => {
+    Object.defineProperties(visualViewport,{
+      height:{configurable:true,value:320},
+      offsetTop:{configurable:true,value:210}
+    });
+    visualViewport.dispatchEvent(new Event('resize'));
+    visualViewport.dispatchEvent(new Event('scroll'));
+  });
+  const send = await guest.waitForFunction(() => {
+    const view = visualViewport;
+    for (const el of document.querySelectorAll('.vtt-chat [data-message] :is(input,button)')) {
+      const r = el.getBoundingClientRect();
+      const x = r.x + r.width / 2, y = r.y + r.height / 2;
+      if (r.top < view.offsetTop || r.bottom > view.offsetTop + view.height ||
+          !el.contains(document.elementFromPoint(x,y))) return false;
+      if (el.tagName === 'BUTTON') return {x,y};
+    }
+    return false;
+  });
+  const {x,y} = await send.jsonValue();
+  await guest.touchscreen.tap(x,y);
   for (const page of [master,other]) await page.getByText('public-before',{exact:false}).first().waitFor();
+  await guest.evaluate(() => {
+    delete visualViewport.height;
+    delete visualViewport.offsetTop;
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await guest.setViewportSize({width:390,height:844});
   const speaker = await master.locator('.vtt-chat li').filter({hasText:'public-before'}).locator('strong').innerText();
   await chat.locator('[name=visibility]').selectOption('self');
   await chat.locator('[name=message]').fill('secret-note 2d6+37');

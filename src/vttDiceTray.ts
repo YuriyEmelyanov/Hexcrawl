@@ -4,12 +4,14 @@ const sidesByButton = [4, 6, 8, 10, 12, 20, 100];
 const maxModifier = 99;
 type KeepMode = '' | 'kh' | 'kl';
 
+export type DiceSelection = {counts: Map<number, number>; modifier: number; keep: string};
 type TrayOptions = {
+  selection?: DiceSelection;
   language: string;
   onRoll: (formula: string) => unknown;
 };
 
-export type VttDiceTray = HTMLElement & {setRollAvailable: (available: boolean) => void};
+export type VttDiceTray = HTMLElement & {snapshot: () => DiceSelection; setRollAvailable: (available: boolean) => void};
 
 const translations = {
   ru: {
@@ -29,10 +31,10 @@ const translations = {
 };
 
 /** Mount in either VTT role. The host can insert audience controls in [data-vtt-dice-controls]. */
-export function createVttDiceTray({language, onRoll}: TrayOptions): VttDiceTray {
+export function createVttDiceTray({language, onRoll, selection: initial}: TrayOptions): VttDiceTray {
   const labels = translations[language === 'ru' ? 'ru' : 'en'];
-  const counts = new Map<number, number>();
-  let modifier = 0;
+  const counts = new Map<number, number>(initial?.counts);
+  let modifier = initial?.modifier ?? 0;
   let available = true;
   let sending = false;
 
@@ -110,6 +112,10 @@ export function createVttDiceTray({language, onRoll}: TrayOptions): VttDiceTray 
   const roll = button(labels.roll, async () => {
     const value = parsedFormula();
     if (!value || sending || !available) return;
+    if (document.activeElement === roll) {
+      tray.tabIndex = -1;
+      tray.focus({preventScroll:true});
+    }
     sending = true;
     status.textContent = '';
     render();
@@ -120,6 +126,7 @@ export function createVttDiceTray({language, onRoll}: TrayOptions): VttDiceTray 
     } finally {
       sending = false;
       render();
+      if (document.activeElement === tray && !roll.disabled) roll.focus({preventScroll:true});
     }
   });
   roll.setAttribute('data-vtt-dice-submit', '');
@@ -128,10 +135,12 @@ export function createVttDiceTray({language, onRoll}: TrayOptions): VttDiceTray 
   const status = document.createElement('div');
   status.className = 'vtt-dice-tray__status';
   status.setAttribute('role', 'status');
+  if (initial) keep.value = initial.keep;
   tray.append(dice, selection, settings, actions, status);
   render();
 
   return Object.assign(tray, {
+    snapshot: () => ({counts: new Map(counts), modifier, keep: keep.value}),
     setRollAvailable(next: boolean) {
       available = next;
       render();

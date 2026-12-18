@@ -1,7 +1,7 @@
 import {privateHistory, type PrivateRollEntry} from './vttPrivateHistory.ts';
 import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
-import {createVttDiceTray} from './vttDiceTray.ts';
+import {createVttDiceTray, type DiceSelection} from './vttDiceTray.ts';
 import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttChatEvent.ts';
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
@@ -137,9 +137,10 @@ export async function chatClientIdentity(scope: string, previousRoomScope?: stri
   return {key, client};
 }
 
+export type ChatDiceView = {open: boolean; audience: string; selection?: DiceSelection};
 export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
   identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest,
-  transportReady?: () => boolean) {
+  transportReady?: () => boolean, initialDice?: ChatDiceView) {
   const ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
@@ -202,9 +203,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const diceVisibility = document.createElement('select');
   diceVisibility.name = 'visibility';
   setupVisibility(diceVisibility);
+  if (initialDice) visibility.value = diceVisibility.value = initialDice.audience;
   const diceResult = document.createElement('output');
   diceResult.dataset.vttDiceResult = '';
-  const diceTray = diceHost && createVttDiceTray({language, onRoll: value => submitDice(value, undefined, true)});
+  const diceTray = diceHost && createVttDiceTray({language, selection: initialDice?.selection, onRoll: value => submitDice(value, undefined, true)});
   if (diceTray) {
     diceTray.querySelector('[data-vtt-dice-controls]')?.append(diceVisibility);
     diceHost?.append(diceTray, diceResult);
@@ -215,13 +217,17 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     diceToggle.setAttribute('aria-expanded', String(open));
   };
   const toggleDice = () => setDiceOpen(Boolean(diceHost?.hidden));
+  setDiceOpen(initialDice?.open ?? false);
   diceToggle?.addEventListener('click', toggleDice);
-  diceHost?.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
+  const closeDiceOnEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !diceHost || diceHost.hidden) return;
+    event.preventDefault();
     event.stopPropagation();
     setDiceOpen(false);
-    diceToggle?.focus();
-  }, {signal:abort.signal});
+    diceToggle?.focus({preventScroll:true});
+  };
+  diceHost?.addEventListener('keydown', closeDiceOnEscape, {signal:abort.signal});
+  diceToggle?.addEventListener('keydown', closeDiceOnEscape, {signal:abort.signal});
 
   const url = new URL('/state?view=chat', origin);
   const request = (target: URL, payload?: object, requestId: string | undefined = payload ? crypto.randomUUID() : undefined) => roomRequest(target, {
@@ -376,6 +382,38 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   // Fit the list to the user's resized panel. Keep the composer in view
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
+  const workspace = sidebar?.closest<HTMLElement>('[data-workspace-panel]');
+  // A mobile keyboard may pan the visual viewport without resizing the page.
+  // Reserve the covered area until the viewport recovers, including the
+  // pointerdown-to-click interval when focus moves to Send.
+  function fitViewport() {
+    const view = window.visualViewport;
+    if (!workspace || !view) return;
+    const covered = workspace.getBoundingClientRect().bottom - view.offsetTop - view.height;
+    if (view.scale === 1 && covered > 1 && panel.clientHeight) {
+      workspace.style.setProperty('--chat-covered', Math.ceil(covered) + 'px');
+      workspace.style.setProperty('--chat-visible', Math.floor(view.height) + 'px');
+    } else {
+      workspace.style.removeProperty('--chat-covered');
+      workspace.style.removeProperty('--chat-visible');
+    }
+    revealComposer();
+  }
+  // Scroll only the panel, never the map or the page, when the keyboard
+  // reduces the space available to the focused composer.
+  function revealComposer() {
+    if (!sidebar || document.activeElement !== input || !message.clientHeight) return;
+    const bounds = sidebar.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const bottom = Math.min(bounds.bottom, viewport ? viewport.offsetTop + viewport.height : innerHeight);
+    const rect = message.getBoundingClientRect();
+    if (rect.bottom > bottom && rect.height <= bottom - bounds.top) {
+      sidebar.scrollTop += Math.ceil(rect.bottom - bottom);
+    }
+  }
+  input.addEventListener('focus', fitViewport);
+  window.visualViewport?.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('scroll', fitViewport);
   const fit = new ResizeObserver(()=>{
     if (!sidebar || !panel.clientHeight || historyHeader.hidden) return;
     const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
@@ -385,6 +423,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const height = Math.max(36,Math.floor(available - 10));
     log.style.maxHeight = 'min(28dvh, 12rem, ' + height + 'px)';
     if (!reading && atBottom) log.scrollTop = log.scrollHeight;
+    revealComposer();
   });
   if (sidebar) {
     for (const element of [sidebar, panel, message, status, historyHeader, historyStatus, profile]) fit.observe(element);
@@ -990,15 +1029,23 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     active = false;
     clearTimeout(searchTimer);
     fit.disconnect();
+    input.removeEventListener('focus', fitViewport);
+    window.visualViewport?.removeEventListener('resize', fitViewport);
+    window.visualViewport?.removeEventListener('scroll', fitViewport);
+    workspace?.style.removeProperty('--chat-covered');
+    workspace?.style.removeProperty('--chat-visible');
     archive?.close();
     abort.abort();
     clearTimeout(timer);
     clearTimeout(expiryTimer);
     outbox.clear();
     diceToggle?.removeEventListener('click', toggleDice);
+    const view = {open: diceToggle?.getAttribute('aria-expanded') === 'true',
+      audience: visibility.value, selection: diceTray?.snapshot()};
     setDiceOpen(false);
     diceTray?.remove();
     diceResult.remove();
     panel.remove();
+    return view;
   };
 }

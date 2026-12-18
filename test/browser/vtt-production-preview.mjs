@@ -849,7 +849,7 @@ try {
   ]);
   assert.equal(fieldReply.status(), 200, await fieldReply.text());
   assert.deepEqual((await fieldReply.json()).view.pois.find(point => point.q === 0 && point.r === 1).openFields, ['name']);
-  await guestMonastery(player).filter({has: player.locator('image[aria-label="Monastery under the arch"]')}).waitFor();
+  await guestMonastery(player).and(player.getByRole('button',{name:'Monastery under the arch',exact:true})).waitFor();
   await master.screenshot({path: join(evidenceDir, 'personal-notes-master.jpg'), quality: 82});
   await guestMonastery(player).click();
   const note = player.locator('#personal-note');
@@ -1076,7 +1076,7 @@ try {
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
     await master.locator(`[data-vtt-view-mode="${originalMode}"]`).click();
     await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${originalMode}"]`).waitFor()));
-    await routeGuest.getByRole('button', {name: 'Перемещение', exact: true}).click();
+    await routeGuest.getByRole('button', {name: /^(Маршрут|Route)$/}).click();
     const target = await routeGuest.locator('[data-cell="0,1"]').boundingBox();
     assert.ok(target);
     await routeGuest.mouse.click(target.x + target.width / 2, target.y + target.height / 2);

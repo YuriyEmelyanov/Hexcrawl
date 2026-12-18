@@ -45,6 +45,76 @@ async function screenshot(page, name) {
   await page.screenshot({path:join(dir,name+'.png')});
 }
 
+async function verifyToolbar(page, language) {
+  const russian = language === 'ru';
+  const list = page.getByRole('tablist', {name:russian ? 'Панель игры' : 'Game panel'});
+  const tabs = list.getByRole('tab');
+  const names = russian
+    ? ['Гекскроул','Чат','Персонажи','Справочник','Настройки']
+    : ['Hexcrawl','Chat','Characters','Reference library','Settings'];
+  assert.equal(await tabs.count(),names.length);
+  for (const [index,name] of names.entries()) {
+    const button = list.getByRole('tab',{name,exact:true});
+    assert.equal(await button.getAttribute('title'),name);
+    assert.equal(await button.getAttribute('id'),await tabs.nth(index).getAttribute('id'));
+    assert.equal(await button.locator('svg').getAttribute('aria-hidden'),'true');
+  }
+  await list.getByRole('tab',{name:names[0],exact:true}).click();
+  for (const [key,index] of [['ArrowLeft',4],['ArrowRight',0],['ArrowRight',1],['End',4],['Home',0]]) {
+    await page.keyboard.press(key);
+    const selected = list.getByRole('tab',{selected:true});
+    const button = list.getByRole('tab',{name:names[index],exact:true});
+    assert.equal(await selected.count(),1);
+    assert.equal(await selected.getAttribute('id'),await button.getAttribute('id'));
+    assert.equal(await button.evaluate(element => element === document.activeElement),true);
+    assert.equal(await button.getAttribute('tabindex'),'0');
+    assert.equal(await page.getByRole('tabpanel',{name:names[index],exact:true}).count(),1);
+  }
+  const collapse = page.getByRole('button',{name:russian ? 'Свернуть панель' : 'Collapse panel',exact:true});
+  await collapse.press('Space');
+  const expand = page.getByRole('button',{name:russian ? 'Развернуть панель' : 'Expand panel',exact:true});
+  assert.equal(await expand.getAttribute('aria-expanded'),'false');
+  await expand.press('Enter');
+  assert.equal(await collapse.getAttribute('aria-expanded'),'true');
+  const dice = page.getByRole('button',{name:russian ? 'Кубики' : 'Dice',exact:true});
+  const picked = () => page.evaluate(() => document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party') ??
+    document.querySelector('#position')?.value);
+  const coordinate = await picked();
+  await list.getByRole('tab',{name:names[1],exact:true}).click();
+  await dice.press('Enter');
+  assert.equal(await dice.getAttribute('aria-expanded'),'true');
+  assert.equal(await list.getByRole('tab',{selected:true}).getAttribute('data-vtt-tab'),'chat');
+  const input = page.locator('.vtt-chat [name=message]');
+  const previousDraft = await input.inputValue();
+  await input.fill('draft');
+  await input.press('Escape');
+  assert.equal(await input.inputValue(),'draft');
+  assert.equal(await dice.getAttribute('aria-expanded'),'true');
+  const tray = page.locator('[data-vtt-dice-host] select[name=visibility]');
+  await tray.press('Escape');
+  assert.equal(await dice.getAttribute('aria-expanded'),'false');
+  assert.equal(await dice.evaluate(element => element === document.activeElement),true);
+  await dice.press('Space');
+  const state = await page.locator('.vtt-panel-header').evaluate(header => {
+    const selected = header.querySelector('[aria-selected=true]');
+    const dice = header.querySelector('[data-vtt-dice-toggle]');
+    const focused = document.activeElement;
+    return {selected:getComputedStyle(selected).backgroundColor,tray:getComputedStyle(dice).backgroundColor,
+      corner:getComputedStyle(dice,'::after').borderTopWidth,focus:getComputedStyle(focused).outlineStyle};
+  });
+  assert.notEqual(state.selected,state.tray);
+  assert.equal(state.corner,'2px');
+  assert.equal(state.focus,'dashed');
+  await dice.press('Escape');
+  assert.equal(await dice.getAttribute('aria-expanded'),'false');
+  await input.fill(previousDraft);
+  await list.getByRole('tab',{name:names[1],exact:true}).press('ArrowRight');
+  const characters = list.getByRole('tab',{name:names[2],exact:true});
+  assert.equal(await characters.getAttribute('aria-selected'),'true');
+  assert.equal(await characters.evaluate(element => element === document.activeElement),true);
+  assert.equal(await picked(),coordinate);
+}
+
 async function dragPanel(page, side, cancel = false, header = false) {
   const box = await (header ? page.locator('.vtt-panel-header') : toggle(page)).boundingBox();
   const x = box.x + box.width / 2;
@@ -121,6 +191,29 @@ async function verifyDateWithRightPanel(page) {
   await screenshot(page,'master-right-date');
   await page.keyboard.press('Escape');
   await form.waitFor({state:'hidden'});
+  assert.ok(await trigger.evaluate(el => document.activeElement === el));
+  await trigger.press('Enter');
+  await page.keyboard.press('Tab');
+  assert.ok(await form.evaluate(el => el.contains(document.activeElement)));
+  await page.keyboard.press('Escape');
+  await form.waitFor({state:'hidden'});
+  assert.ok(await trigger.evaluate(el => document.activeElement === el));
+
+  await trigger.press('Enter');
+  await day.getByRole('button').last().press('Space');
+  await form.locator('button[type=submit]').press('Enter');
+  await form.waitFor({state:'hidden'});
+  await page.waitForFunction(() => document.activeElement?.matches('[data-vtt-calendar] button'));
+  assert.ok(await trigger.evaluate(el => document.activeElement === el));
+
+  const weather = page.locator('.vtt-weather-control summary');
+  await weather.press('Enter');
+  await page.keyboard.press('Tab');
+  const select = page.locator('[data-vtt-weather-value]');
+  assert.ok(await select.evaluate(el => document.activeElement === el));
+  await page.keyboard.press('Escape');
+  await select.waitFor({state:'hidden'});
+  assert.ok(await weather.evaluate(el => document.activeElement === el));
 }
 
 async function verifyEffectsResize(page) {
@@ -159,7 +252,46 @@ async function verifyEffectsResize(page) {
     await screenshot(page,`master-${side}-effects`);
     await handle.press('Escape');
     await popover.waitFor({state:'hidden'});
+    assert.equal(await page.locator('.vtt-effect-trigger:focus').count(),1);
   }
+}
+
+async function verifyLandscapeDice(page) {
+  await tab(page,'chat');
+  const toggle = page.locator('[data-vtt-dice-toggle]');
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  const tray = page.locator('[data-vtt-dice-host]');
+  for (const [width,height] of [[480,320],[568,320],[599,320],[600,320],[640,320],[844,390],[780,431]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const neighbours = page.locator('.vtt-map-widgets :is(.vtt-calendar-widget,.vtt-weather-widget,.jr-widget,.vtt-effect-trigger), .vtt-panel-header button');
+    for (const widget of await neighbours.all()) {
+      if (!await widget.isVisible()) continue;
+      assert.ok(await widget.evaluate(el => {
+        const b = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+      }), 'Widget or tab covered at '+width);
+    }
+    for (const sides of [12,20,100]) {
+      const die = tray.locator('[data-die="'+sides+'"]');
+      const box = await die.boundingBox();
+      assert.ok(await die.evaluate(el => {
+        const b = el.getBoundingClientRect();
+        return [0.1,0.5,0.9].every(x => [0.15,0.5,0.85].every(y =>
+          el.contains(document.elementFromPoint(b.x+x*b.width,b.y+y*b.height))));
+      }), 'Widget covers d'+sides+' at '+width);
+      const count = die.locator('.vtt-dice-tray__count');
+      const before = Number(await count.textContent());
+      await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+      assert.equal(Number(await count.textContent()),before+1);
+      assert.ok((await tray.locator('.vtt-dice-tray__actions output').textContent()).includes('d'+sides));
+      assert.equal(await page.locator('.vtt-weather-control[open]').count(),0);
+      await tray.getByText('−d'+sides,{exact:true}).click();
+      assert.equal(Number(await count.textContent()),before);
+    }
+    await screenshot(page,'dice-landscape-'+width+'-'+await page.locator('html').getAttribute('lang'));
+  }
+  await toggle.press('Escape');
 }
 
 async function verifyNoOverlap(page) {
@@ -246,12 +378,75 @@ try {
   await screenshot(master,'editor-restored');
   await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
+  const masterLanguage = await master.locator('html').getAttribute('lang');
+  await verifyToolbar(master,masterLanguage);
+  await tab(master,'chat');
+  const draft = master.locator('.vtt-chat [name=message]');
+  await master.locator('.vtt-chat [data-message] button:enabled').waitFor();
+  await draft.fill('Secret check 1d17');
+  await master.locator('[data-vtt-dice-toggle]').click();
+  await master.locator('[data-vtt-dice-host] select[name=visibility]').waitFor();
+  const audience = master.locator('[data-vtt-dice-host] select[name=visibility]');
+  const checkPrivate = async () => {
+    assert.equal(await audience.inputValue(),'gm');
+    assert.equal(await master.locator('.vtt-chat select[name=visibility]').inputValue(),'gm');
+    assert.equal(await master.locator('.vtt-dice-tray__actions output').textContent(),'1d6');
+  };
+  await audience.selectOption('gm');
+  await master.locator('[data-die="6"]').click();
+  const otherLanguage = masterLanguage === 'ru' ? 'en' : 'ru';
+  await master.locator('.language-toggle').click();
+  await master.locator('html[lang="'+otherLanguage+'"]').waitFor({state:'attached'});
+  await master.locator('[data-vtt-dice-toggle][aria-expanded=true]').waitFor();
+  await master.waitForFunction(() => document.querySelector('.vtt-chat [name=message]')?.value === 'Secret check 1d17');
+  assert.equal(await master.locator('[role=tab][aria-selected=true]').getAttribute('data-vtt-tab'),'chat');
+  await checkPrivate();
+  await screenshot(master,'master-language-with-open-dice');
+  await master.locator('[data-vtt-dice-toggle]').press('Escape');
+  await verifyToolbar(master,otherLanguage);
+  await master.locator('.language-toggle').click();
+  await checkPrivate();
   await tab(master,'settings');
   await verifyDateWithRightPanel(master);
   await verifyEffectsResize(master);
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
   assert.ok(invite);
-  await Promise.all([guest.goto(invite),other.goto(invite)]);
+  const englishInvite = new URL(invite);
+  englishInvite.searchParams.set('lang','en');
+  await Promise.all([guest.goto(englishInvite.href),other.goto(invite)]);
+  assert.equal(await guest.locator('#map').getAttribute('aria-label'),'Hexcrawl map');
+  assert.equal(await guest.locator('aside.side-panel').getAttribute('aria-label'),'Map controls');
+  await guest.locator('#weather:not([hidden])').waitFor();
+  assert.match(await guest.locator('#weather').getAttribute('aria-label'),/^[A-Z]/);
+  for (const [page,label,month,effects] of [[guest,'Date',/[A-Za-z]/,'Effects'],[other,'Дата',/[а-яё]/i,'Эффекты']]) {
+    const calendar = page.locator('#calendar-summary');
+    await calendar.waitFor();
+    assert.equal(await calendar.getAttribute('role'),'status');
+    assert.equal(await calendar.getAttribute('aria-label'),label);
+    assert.match(await calendar.locator('span').first().textContent(),month);
+    assert.equal(await calendar.locator('[data-calendar-year]').textContent(),'');
+    assert.equal(await page.locator('#public-effects').getAttribute('aria-label'),effects);
+  }
+  await verifyToolbar(other,'ru');
+  for (const page of [guest,other,master]) {
+    await tab(page,'chat');
+    await page.locator('.vtt-chat [data-message] button:enabled').waitFor();
+  }
+  const rows = page => page.locator('.vtt-chat ol > li');
+  await master.locator('.vtt-chat [data-message] button').click();
+  await rows(master).filter({hasText:'Secret check'}).first().waitFor();
+  await master.locator('[data-vtt-dice-toggle]').click();
+  const roll = master.locator('[data-vtt-dice-submit]');
+  await roll.press('Enter');
+  await master.waitForFunction(() => document.activeElement?.matches('[data-vtt-dice-submit]:enabled'));
+  await master.keyboard.press('Escape');
+  assert.equal(await master.locator('[data-vtt-dice-toggle]:focus').getAttribute('aria-expanded'),'false');
+  await draft.fill('Public marker');
+  await master.locator('.vtt-chat [data-message] button').click();
+  for (const page of [guest,other]) {
+    await rows(page).filter({hasText:'Public marker'}).first().waitFor();
+    assert.equal(await rows(page).filter({hasText:'Secret check'}).count(),0);
+  }
   for (const page of [guest,other]) {
     await tab(page,'characters');
     await page.locator('#hero-player-name').waitFor();
@@ -298,6 +493,8 @@ try {
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {
     if (await master.locator('html').getAttribute('lang') !== lang) await master.locator('.language-toggle').click();
+    await verifyLandscapeDice(master);
+    await tab(master,'settings');
     for (const [w,h] of [[320,640],[360,800],[390,844],[412,915],[430,932]]) {
       await master.setViewportSize({width:w,height:h});
       const links = master.locator('.header-links-toggle');

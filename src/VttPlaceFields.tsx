@@ -1,19 +1,27 @@
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import type {HeroPlayer} from './vttHeroAccess';
 
 export function FieldAccess({field,label,all,ids,players,disabled,ru,change,reference=false}:{
   reference?:boolean; field:string; label:string; all:boolean; ids:string[]; players:HeroPlayer[]; disabled:boolean; ru:boolean;
   change:(open:boolean,playerId?:string)=>void;
 }) {
+  const trigger = useRef<HTMLButtonElement>(null);
   const [expanded,setExpanded] = useState(false);
   const visible = all || ids.length>0;
   const audience = all ? (ru?'Все игроки':'All players') : !visible ? (ru?'Только мастер':'GM only')
     : ids.map(id=>players.find(p=>p.id===id)?.name ?? (ru?'Участник':'Member')).join(', ');
   const action = visible ? (ru?'Скрыть от всех':'Hide from everyone') : (ru?'Открыть всем':'Show everyone');
-  return <div className="place-access" onKeyDown={e=>{if(e.key==='Escape')setExpanded(false);}}>
+  return <div className="place-access" onKeyDown={e=>{
+    if(e.key==='Escape' && expanded && !all){
+      e.preventDefault();
+      e.stopPropagation();
+      setExpanded(false);
+      trigger.current?.focus();
+    }
+  }}>
     <div className="place-row">
       <strong>{label}</strong>
-      {players.length && !all ? <button type="button" className="place-audience" data-vtt-point-audience={reference ? undefined : field}
+      {players.length && !all ? <button type="button" ref={trigger} className="place-audience" data-vtt-point-audience={reference ? undefined : field}
         data-reference-audience={reference ? field : undefined} aria-label={label+' · '+audience}
         aria-expanded={expanded} disabled={disabled} onClick={()=>setExpanded(!expanded)}>
         {audience} <span aria-hidden>⌄</span>

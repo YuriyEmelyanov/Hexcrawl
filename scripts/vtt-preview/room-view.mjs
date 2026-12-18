@@ -1,5 +1,5 @@
 export function setupRoomView({
-  setupHeroAccess, bindVttEffectResize,
+  setupHeroAccess, bindVttEffectResize, poiTypeLabel = label => label,
   canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
   visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,
   createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
@@ -8,6 +8,7 @@ export function setupRoomView({
   roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus, updateCompendium
 }) {
   const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
+  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
 
   const modeLabels = {
     classic: 'Classic',
@@ -25,7 +26,7 @@ export function setupRoomView({
   const weatherSummary = get('weather-summary');
   const weatherValue = get('weather-value');
   const weatherRoll = get('weather-roll');
-  for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id].ru, id));
+  for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id][language], id));
   const progress = get('progress');
   const confirm = get('confirm');
   const cancel = get('cancel');
@@ -37,6 +38,15 @@ export function setupRoomView({
   const calendarSummary = get('calendar-summary');
   const publicEffects = get('public-effects');
   const effectSummary = publicEffects.querySelector('summary');
+  const effectsLabel = language === 'ru' ? 'Эффекты' : 'Effects';
+  if (language === 'en') {
+    publicEffects.setAttribute('aria-label', effectsLabel);
+    publicEffects.querySelector('section').setAttribute('aria-label', effectsLabel);
+    get('close-public-effects').setAttribute('aria-label', 'Close effects');
+    const resize = get('resize-public-effects');
+    resize.title = 'Resize effects window';
+    resize.setAttribute('aria-label', resize.title);
+  }
   const effectList = publicEffects.querySelector('[data-vtt-active-effects]');
   const effectArchive = publicEffects.querySelector('.vtt-effect-archive');
   const archivedEffectList = effectArchive.querySelector('[data-vtt-archived-effects]');
@@ -62,12 +72,17 @@ export function setupRoomView({
     const calendar = toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart);
     if (calendar) void action('set-calendar', {calendar});
   });
-  const calendarLabels = VTT_CALENDAR_LABELS.ru;
+  const calendarLabels = VTT_CALENDAR_LABELS[language];
   const join = get('join');
   const rotateLink = get('rotate-link');
   const closeAccess = get('close-access');
   const key = ({q, r}) => `${q},${r}`;
-  const drawRoomMap = createRoomArtwork(geometry, terrainTextures, id => Object.hasOwn(catalog, id) ? catalog[id] : undefined);
+  const renderMap = createRoomArtwork(geometry, terrainTextures, id => Object.hasOwn(catalog, id) ? catalog[id] : undefined);
+  const pointName = point => point?.fields?.name ?? poiTypeLabel(point?.label);
+  // Localise the display copy only. Archives and host state stay unchanged.
+  const drawRoomMap = (snapshot, options) => renderMap(snapshot.pois?.length ? {
+    ...snapshot, pois: snapshot.pois.map(point => ({...point, label:poiTypeLabel(point.label)}))
+  } : snapshot, options);
   const onboard = location.hash.slice(1);
   const params = new URLSearchParams(location.search);
   const announceLiveResume = master && onboard && params.get('restored') === 'latest';
@@ -132,7 +147,6 @@ export function setupRoomView({
   const noteList = get('note-list');
   const exportArchive = get('export-player-archive');
   const exportPng = get('export-player-png');
-  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
   if (language === 'en') exportPng.textContent = 'Export PNG';
   const archiveStatus = get('player-archive-message');
   const archiveDialog = get('player-archive-dialog');
@@ -233,7 +247,7 @@ export function setupRoomView({
       archiveDialog.querySelector('[data-player-archive-fields]').replaceChildren(...archive.map.pois
         .filter(point => point.fields).map(point => {
           const item = document.createElement('li');
-          item.textContent = [point.fields.name ?? point.label, point.fields.description].filter(Boolean).join(' · ');
+          item.textContent = [pointName(point), point.fields.description].filter(Boolean).join(' · ');
           return item;
         }));
       archiveDialog.querySelector('[data-player-archive-notes]').replaceChildren(...archive.notes.map(({text}) => {
@@ -260,7 +274,7 @@ export function setupRoomView({
       failed = true;
     }
     notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote);
-    get('point-title').textContent = selected?.fields?.name ?? selected?.label ?? 'Личная заметка';
+    get('point-title').textContent = pointName(selected) ?? (language === 'en' ? 'Personal note' : 'Личная заметка');
     const description = selected?.fields?.description;
     get('point-description').textContent = description ?? '';
     get('point-description').hidden = !description;
@@ -274,7 +288,7 @@ export function setupRoomView({
       const point = visible.get(id);
       button.type = 'button';
       button.className = 'secondary';
-      button.textContent = `${point?.fields?.name ?? point?.label ?? 'Личная заметка'} · ${text.slice(0, 48)}`;
+      button.textContent = `${pointName(point) ?? (language === 'en' ? 'Personal note' : 'Личная заметка')} · ${text.slice(0, 48)}`;
       button.addEventListener('click', () => openPersonalNote(id));
       item.append(button);
       return item;
@@ -290,7 +304,11 @@ export function setupRoomView({
     }
     get('note-status').hidden = true;
     refreshPersonalNotes({loadText: true});
-    if (!notesCard.hidden) noteInput.focus({preventScroll: true});
+    if (!notesCard.hidden) {
+      heroAccess.showPoint?.();
+      noteInput.focus({preventScroll: true});
+      noteInput.scrollIntoView({block:'nearest'});
+    }
   }
 
   function writePersonalNote(text) {
@@ -489,7 +507,9 @@ export function setupRoomView({
     const name = document.createElement('span');
     name.textContent = effect.name;
     const status = document.createElement('small');
-    status.textContent = effect.pending ? 'Ещё не действует' : effect.expired ? 'Истёк' : effect.indefinite ? 'Бессрочно' : 'Действует';
+    status.textContent = language === 'ru'
+      ? effect.pending ? 'Ещё не действует' : effect.expired ? 'Истёк' : effect.indefinite ? 'Бессрочно' : 'Действует'
+      : effect.pending ? 'Not yet active' : effect.expired ? 'Expired' : effect.indefinite ? 'Indefinite' : 'Active';
     const details = document.createElement('div');
     details.className = 'vtt-effect-row';
     details.append(name, status);
@@ -513,26 +533,34 @@ export function setupRoomView({
     map.dataset.visibilityMode = next.visibilityMode ?? 'current';
     position.value = next.position ? key(next.position) : '—';
     const calendar = readVttCalendar(next.calendar);
-    const compactCalendar = next.calendarDisplay ? compactVttCalendarDisplay(next.calendarDisplay, 'ru')
-      : calendar && compactVttCalendar(calendar, 'ru');
+    const compactCalendar = next.calendarDisplay ? compactVttCalendarDisplay(next.calendarDisplay, language)
+      : calendar && compactVttCalendar(calendar, language);
     calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
     calendarSummary.children[1].textContent = compactCalendar?.year ?? '';
     calendarSummary.children[2].textContent = compactCalendar?.time ?? '';
-    calendarSummary.hidden = !compactCalendar;
+    // Never derive an accessible value from an unprojected date.
+    const calendarName = [
+      compactCalendar?.date && (language === 'ru' ? 'Дата' : 'Date'),
+      compactCalendar?.year && calendarLabels.year,
+      compactCalendar?.time && calendarLabels.time
+    ].filter(Boolean).join(', ');
+    if (calendarName) calendarSummary.setAttribute('aria-label', calendarName);
+    else calendarSummary.removeAttribute('aria-label');
+    calendarSummary.hidden = !calendarName;
     const effects = master ? [] : next.timedEffects ?? [];
     publicEffects.hidden = !effects.length;
     if (!effects.length) resetPublicEffects();
     const active = effects.filter(effect => !effect.expired && !effect.pending);
     const archived = effects.filter(effect => effect.expired || effect.pending);
-    effectSummary.children[0].textContent = active[0]?.name ?? 'Эффекты';
+    effectSummary.children[0].textContent = active[0]?.name ?? effectsLabel;
     effectSummary.children[1].hidden = active.length < 2;
     effectSummary.children[1].textContent = '+' + (active.length - 1);
-    publicEffects.querySelector('header strong').textContent = active.length ? 'Эффекты · ' + active.length : 'Эффекты';
+    publicEffects.querySelector('header strong').textContent = active.length ? effectsLabel + ' · ' + active.length : effectsLabel;
     effectList.hidden = !active.length;
     effectList.replaceChildren(...active.map(effectRow));
     effectArchive.hidden = !archived.length;
     if (!archived.length) effectArchive.open = false;
-    effectArchive.querySelector('summary').textContent = 'Архив · ' + archived.length;
+    effectArchive.querySelector('summary').textContent = (language === 'ru' ? 'Архив' : 'Archive') + ' · ' + archived.length;
     archivedEffectList.replaceChildren(...archived.map(effectRow));
     widgetSettings.hidden = !master;
     const visibleParts = visibleVttCalendarParts(calendar);
@@ -549,8 +577,9 @@ export function setupRoomView({
       icon.textContent = condition.icon;
       display.append(icon);
     }
-    if (!condition || format !== 'icon') display.append(condition?.ru ?? 'Погода');
-    display.setAttribute('aria-label', condition?.ru ?? 'Погода');
+    const weatherName = condition?.[language] ?? (language === 'ru' ? 'Погода' : 'Weather');
+    if (!condition || format !== 'icon') display.append(weatherName);
+    display.setAttribute('aria-label', weatherName);
     weather.hidden = master || !condition;
     weatherEditor.hidden = !master || !next.weather?.enabled;
     weatherControls.hidden = !master;
@@ -848,9 +877,11 @@ export function setupRoomView({
     for (const input of weatherParts) input.disabled = widgetSettingsDisabled;
     weatherRoll.disabled = weatherValue.disabled = widgetSettingsDisabled || !view?.weather?.enabled;
     const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
-    const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';
-    progress.textContent = commandError || (pendingActions ? 'Отправка…'
-      : waitingForTravel ? 'Дождитесь завершения перемещения' : turnStatus);
+    const turnStatus = view?.proposal == null
+      ? (language === 'ru' ? 'Ход не предложен' : 'No move proposed')
+      : (language === 'ru' ? 'Ход предложен' : 'Move proposed');
+    progress.textContent = commandError || (pendingActions ? (language === 'ru' ? 'Отправка…' : 'Sending…')
+      : waitingForTravel ? (language === 'ru' ? 'Дождитесь завершения перемещения' : 'Wait for movement to finish') : turnStatus);
   }
 
   async function action(kind, details = {}) {

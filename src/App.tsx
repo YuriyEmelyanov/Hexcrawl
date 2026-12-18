@@ -1,10 +1,12 @@
+import {EditIcon} from './EditIcon';
+import { CENTRAL_POI_DETAILS, POI_DETAILS, WATER_POI_DETAILS } from './poiDetails';
 import {Party,PartySettings,openParty,Trip,hexes} from './Party';
 import {reachablePrefix,travelDay} from './crowsDay';
 import {pace as partyPace,type Journey} from './expedition';
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {VttEffectWidget} from './VttTimeControls';
-import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel';
+import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels, workspacePanelToggle} from './workspacePanel';
 import {readVttTimedEffects, type PublicVttEffect, type VttTimedEffect} from './vttTimedEffects';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
@@ -55,8 +57,8 @@ import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMap
 import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
 import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
 import {preferCachedRouteRecovery} from './vttRouteRecovery';
-import {chatClientIdentity, mountVttChat} from './vttChat';
-import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS, type VttTab} from './vttTabs';
+import {chatClientIdentity, mountVttChat, type ChatDiceView} from './vttChat';
+import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS, VTT_TOOLBAR_LABELS, type VttTab} from './vttTabs';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -293,56 +295,7 @@ type ChooseBiomeResult = {
 const SQRT3 = Math.sqrt(3);
 const SHOW_BIOME_EMOJI = true;
 const REGION_CENTER_EMOJI = '★';
-const CENTRAL_POI_DETAILS: Record<CentralPoiKind, { emoji: string; label: Record<Language, string> }> = {
-  ...MYTHIC_POI,
-  natural_place:{emoji:'◆',label:{ru:'Природное место',en:'Natural site'}},
-  structure:{emoji:'▣',label:{ru:'Постройка',en:'Structure'}},
-  dungeon:{emoji:'🕳️',label:{ru:'Подземелье',en:'Dungeon'}},
-  capital: { emoji: '👑', label: { ru: 'Столица', en: 'Capital' } },
-  city: { emoji: '🏰', label: { ru: 'Город', en: 'City' } },
-  town: { emoji: '🏘️', label: { ru: 'Городок', en: 'Town' } },
-  village: { emoji: '🛖', label: { ru: 'Деревня', en: 'Village' } },
-  lair: { emoji: '🐾', label: { ru: 'Логово', en: 'Lair' } },
-  ruins: { emoji: '🏚️', label: { ru: 'Руины', en: 'Ruins' } },
-  cursed_place: { emoji: '☠️', label: { ru: 'Проклятое место', en: 'Cursed place' } },
-  holy_place: { emoji: '✨', label: { ru: 'Святое место', en: 'Holy place' } }
-};
-const POI_DETAILS: Record<PoiKind, { emoji: string; label: Record<Language, string> }> = {
-  ...CENTRAL_POI_DETAILS,
-  dungeon: { emoji: '🕳️', label: { ru: 'Подземелье', en: 'Dungeon' } },
-  camp: { emoji: '⛺', label: { ru: 'Лагерь', en: 'Camp' } },
-  castle: { emoji: '🏯', label: { ru: 'Замок', en: 'Castle' } },
-  pasture: { emoji: '🐑', label: { ru: 'Пастбище', en: 'Pasture' } },
-  cave: { emoji: '🪨', label: { ru: 'Пещера', en: 'Cave' } },
-  graveyard: { emoji: '🪦', label: { ru: 'Кладбище', en: 'Graveyard' } },
-  fort: { emoji: '🛡️', label: { ru: 'Форт', en: 'Fort' } },
-  hut: { emoji: '🏚️', label: { ru: 'Хижина', en: 'Hut' } },
-  mine: { emoji: '⛏️', label: { ru: 'Рудник', en: 'Mine' } },
-  obelisk: { emoji: '🗿', label: { ru: 'Обелиск', en: 'Obelisk' } },
-  tavern: { emoji: '🍺', label: { ru: 'Таверна', en: 'Tavern' } },
-  tower: { emoji: '🗼', label: { ru: 'Башня', en: 'Tower' } },
-  portal: { emoji: '🌀', label: { ru: 'Портал', en: 'Portal' } },
-  mill: { emoji: '🌾', label: { ru: 'Мельница', en: 'Mill' } },
-  monastery: { emoji: '⛪', label: { ru: 'Монастырь', en: 'Monastery' } },
-  farm: { emoji: '🚜', label: { ru: 'Ферма', en: 'Farm' } },
-  statue: { emoji: '🗽', label: { ru: 'Статуя', en: 'Statue' } },
-  stronghold: { emoji: '🏰', label: { ru: 'Крепость', en: 'Stronghold' } },
-  brewery: { emoji: '🍻', label: { ru: 'Пивоварня', en: 'Brewery' } },
-  distillery: { emoji: '🥃', label: { ru: 'Винокурня', en: 'Distillery' } },
-  sawmill: { emoji: '🪚', label: { ru: 'Лесопилка', en: 'Sawmill' } },
-  stone_quarry: { emoji: '⛏️', label: { ru: 'Каменоломня', en: 'Stone quarry' } },
-  apiary: { emoji: '🐝', label: { ru: 'Пасека', en: 'Apiary' } },
-  quarry: { emoji: '🚧', label: { ru: 'Карьер', en: 'Quarry' } }
-};
 const WILD_CENTRAL_POI_KINDS: CentralPoiKind[] = ['lair', 'ruins', 'cursed_place', 'holy_place'];
-const WATER_POI_DETAILS: Record<WaterPoiKind, { emoji: string; label: Record<Language, string> }> = {
-  whirlpool: { emoji: '🌀', label: { ru: 'Водоворот', en: 'Whirlpool' } },
-  underwater_ruins: { emoji: '🏛️', label: { ru: 'Подводные руины', en: 'Underwater ruins' } },
-  lair: { emoji: '🐉', label: { ru: 'Логово', en: 'Lair' } },
-  rocks: { emoji: '🪨', label: { ru: 'Скалы', en: 'Rocks' } },
-  underwater_cave: { emoji: '🕳️', label: { ru: 'Подводная пещера', en: 'Underwater cave' } },
-  shipwreck: { emoji: '⛵', label: { ru: 'Кораблекрушение', en: 'Shipwreck' } }
-};
 const POI_EMOJI = '◆';
 const WATER_COLOR = 'var(--water-color)';
 // Море (прибрежные воды) — заметно темнее озёр и рек (BR-006).
@@ -544,9 +497,9 @@ function geometryCommandError(error:unknown,language:Language):string|null{
 
 const UI_TEXT = {
   ru: {
-    languageName: 'Русский', switchLanguage: 'Switch to English', reset: 'Сбросить', regenerateRegion: 'Перегенерировать регион', deleteLastRegion: 'Удалить последний регион', export: 'Выгрузить', importJson: 'Загрузить JSON', debug: 'Отладка', controlsLabel: 'Управление картой', genParamsLabel: 'Параметры генерации', size: 'Размер', type: 'Тип', biome: 'Биом', coast: 'Берег', auto: 'Авто', settled: 'Освоенный', wild: 'Дикий', coastOption: 'Побережье', mainland: 'Материк', closeNotice: 'Закрыть уведомление', mapAria: 'Карта: перетаскивайте пальцем или мышью, стрелки клавиатуры перемещают область просмотра', rotateMap: 'Повернуть карту на 90 градусов', rotateMapTitle: 'Повернуть карту на 90°', unrotateMap: 'Вернуть исходный поворот карты', showTiles: 'Включить тайлы', showTilesTitle: 'Показывать гексы тайлами', hexesDisplay: 'Гексы', pointsDisplay: 'Точки интереса', iconsMode: 'Значки', showPoiEmojiTitle: 'Показывать точки интереса эмоджи', showPoiIconsTitle: 'Показывать точки интереса значками', tilesMode: 'Тайлы', emojiMode: 'Эмоджи', showEmoji: 'Включить эмоджи', showEmojiTitle: 'Показывать гексы эмоджи', hexCoordinatesMode: 'Координаты', showHexCoordinates: 'Показать координаты гексов', showHexCoordinatesTitle: 'Показать или скрыть координаты гексов', showPanel: 'Показать панель управления и информации', hidePanel: 'Скрыть панель управления и информации', startPrompt: 'Нажми на стартовый гекс', candidatePrompt: 'Выберите гекс-кандидат для добавления региона', selectedHexInfo: 'Информация о выбранном гексе', candidateForRegion: 'Кандидат для нового региона', noHexSelected: 'Гекс не выбран', lake: 'Озеро', settledRegion: 'Освоенный регион', wildArea: 'Дикая местность', centralPoi: 'Центральная точка интереса', poi: 'Точка интереса', addPoi: 'Добавить точку интереса', choosePoi: 'Выберите точку интереса', editPoi: 'Редактировать точку интереса', deletePoi: 'Удалить точку интереса', road: 'Дорога', trail: 'Тропа', nearby: 'Рядом:', river: 'Река', rapids: 'пороги', bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', sea: 'Море', debugInfo: 'Отладочная информация', regions: 'Регионов', lastRegion: 'Последний регион', regionSize: 'Размер региона', height: 'Высота', targetSize: 'Целевой размер', finalSize: 'Фактический размер региона', poiCount: 'Точек интереса', selectedHex: 'Координаты гекса', selectedRegionHeight: 'Высота выбранного региона', selectedRegionSize: 'Размер выбранного региона', yes: 'да', no: 'нет', roadNumbers: 'Номера дорог', trailNumbers: 'Номера троп', regionPoiCount: 'Точек интереса в регионе', regionRoads: 'Дорог региона', regionTrails: 'Троп региона', regionRivers: 'Реки региона', riverSectors: 'Речные сектора:', sector: 'сектор', fullness: 'полноводность', confluences: 'Слияния:', flowsInto: 'впадает в', regionLakes: 'Озёра региона', selectRegionHex: 'Выберите региональный гекс.', noRiverInRegion: 'В выбранном регионе нет реки для подробной отладки.', pngExportError: 'Не удалось выгрузить PNG-файл.', jsonImportError: 'Не удалось загрузить JSON-файл.', youtubeLabel: 'YouTube канал', telegramLabel: 'Telegram канал', showHeaderLinks: 'Показать кнопки языка и соцсетей', hideHeaderLinks: 'Скрыть кнопки языка и соцсетей', editHexBiome: 'Изменить биом гекса', resetHexBiome: 'Сбросить биом гекса' },
+    languageName: 'Русский', switchLanguage: 'Switch to English', reset: 'Сбросить', regenerateRegion: 'Перегенерировать регион', deleteLastRegion: 'Удалить последний регион', export: 'Выгрузить', importJson: 'Загрузить JSON', debug: 'Отладка', controlsLabel: 'Управление картой', genParamsLabel: 'Параметры генерации', size: 'Размер', type: 'Тип', biome: 'Биом', coast: 'Берег', auto: 'Авто', settled: 'Освоенный', wild: 'Дикий', coastOption: 'Побережье', mainland: 'Материк', closeNotice: 'Закрыть уведомление', mapAria: 'Карта: перетаскивайте пальцем или мышью, стрелки клавиатуры перемещают область просмотра', rotateMap: 'Повернуть карту на 90 градусов', rotateMapTitle: 'Повернуть карту на 90°', unrotateMap: 'Вернуть исходный поворот карты', showTiles: 'Включить тайлы', showTilesTitle: 'Показывать гексы тайлами', hexesDisplay: 'Гексы', pointsDisplay: 'Точки интереса', iconsMode: 'Значки', showPoiEmojiTitle: 'Показывать точки интереса эмоджи', showPoiIconsTitle: 'Показывать точки интереса значками', tilesMode: 'Тайлы', emojiMode: 'Эмоджи', showEmoji: 'Включить эмоджи', showEmojiTitle: 'Показывать гексы эмоджи', hexCoordinatesMode: 'Координаты', showHexCoordinates: 'Показать координаты гексов', showHexCoordinatesTitle: 'Показать или скрыть координаты гексов', startPrompt: 'Нажми на стартовый гекс', candidatePrompt: 'Выберите гекс-кандидат для добавления региона', selectedHexInfo: 'Информация о выбранном гексе', candidateForRegion: 'Кандидат для нового региона', noHexSelected: 'Гекс не выбран', lake: 'Озеро', settledRegion: 'Освоенный регион', wildArea: 'Дикая местность', centralPoi: 'Центральная точка интереса', poi: 'Точка интереса', addPoi: 'Добавить точку интереса', choosePoi: 'Выберите точку интереса', editPoi: 'Редактировать точку интереса', deletePoi: 'Удалить точку интереса', road: 'Дорога', trail: 'Тропа', nearby: 'Рядом:', river: 'Река', rapids: 'пороги', bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', sea: 'Море', debugInfo: 'Отладочная информация', regions: 'Регионов', lastRegion: 'Последний регион', regionSize: 'Размер региона', height: 'Высота', targetSize: 'Целевой размер', finalSize: 'Фактический размер региона', poiCount: 'Точек интереса', selectedHex: 'Координаты гекса', selectedRegionHeight: 'Высота выбранного региона', selectedRegionSize: 'Размер выбранного региона', yes: 'да', no: 'нет', roadNumbers: 'Номера дорог', trailNumbers: 'Номера троп', regionPoiCount: 'Точек интереса в регионе', regionRoads: 'Дорог региона', regionTrails: 'Троп региона', regionRivers: 'Реки региона', riverSectors: 'Речные сектора:', sector: 'сектор', fullness: 'полноводность', confluences: 'Слияния:', flowsInto: 'впадает в', regionLakes: 'Озёра региона', selectRegionHex: 'Выберите региональный гекс.', noRiverInRegion: 'В выбранном регионе нет реки для подробной отладки.', pngExportError: 'Не удалось выгрузить PNG-файл.', jsonImportError: 'Не удалось загрузить JSON-файл.', youtubeLabel: 'YouTube канал', telegramLabel: 'Telegram канал', showHeaderLinks: 'Показать кнопки языка и соцсетей', hideHeaderLinks: 'Скрыть кнопки языка и соцсетей', editHexBiome: 'Изменить биом гекса', resetHexBiome: 'Сбросить биом гекса' },
   en: {
-    languageName: 'English', switchLanguage: 'Переключить на русский', reset: 'Reset', regenerateRegion: 'Regenerate region', deleteLastRegion: 'Delete last region', export: 'Export', importJson: 'Load JSON', debug: 'Debug', controlsLabel: 'Map controls', genParamsLabel: 'Generation parameters', size: 'Size', type: 'Type', biome: 'Biome', coast: 'Coast', auto: 'Auto', settled: 'Settled', wild: 'Wild', coastOption: 'Coast', mainland: 'Mainland', closeNotice: 'Close notice', mapAria: 'Map: drag with touch or mouse; keyboard arrows move the viewport', rotateMap: 'Rotate map 90 degrees', rotateMapTitle: 'Rotate map 90°', unrotateMap: 'Restore original map rotation', showTiles: 'Show tiles', showTilesTitle: 'Show hexes as tiles', hexesDisplay: 'Hexes', pointsDisplay: 'Points of interest', iconsMode: 'Icons', showPoiEmojiTitle: 'Show points of interest as emoji', showPoiIconsTitle: 'Show points of interest as icons', tilesMode: 'Tiles', emojiMode: 'Emoji', showEmoji: 'Show emoji', showEmojiTitle: 'Show hexes as emoji', hexCoordinatesMode: 'Coordinates', showHexCoordinates: 'Show hex coordinates', showHexCoordinatesTitle: 'Show or hide hex coordinates', showPanel: 'Show controls and information panel', hidePanel: 'Hide controls and information panel', startPrompt: 'Click the starting hex', candidatePrompt: 'Select a candidate hex to add a region', selectedHexInfo: 'Selected hex information', candidateForRegion: 'Candidate for a new region', noHexSelected: 'No hex selected', lake: 'Lake', settledRegion: 'Settled region', wildArea: 'Wild area', centralPoi: 'Central point of interest', poi: 'Point of interest', addPoi: 'Add point of interest', choosePoi: 'Choose a point of interest', editPoi: 'Edit point of interest', deletePoi: 'Delete point of interest', road: 'Road', trail: 'Trail', nearby: 'Nearby:', river: 'River', rapids: 'rapids', bridge: 'Bridge', ferry: 'Ferry', ford: 'Ford', sea: 'Sea', debugInfo: 'Debug information', regions: 'Regions', lastRegion: 'Last region', regionSize: 'Region size', height: 'Height', targetSize: 'Target size', finalSize: 'Final region size', poiCount: 'Points of interest', selectedHex: 'Hex coordinates', selectedRegionHeight: 'Selected region height', selectedRegionSize: 'Selected region size', yes: 'yes', no: 'no', roadNumbers: 'Road numbers', trailNumbers: 'Trail numbers', regionPoiCount: 'Points of interest in region', regionRoads: 'Region roads', regionTrails: 'Region trails', regionRivers: 'Region rivers', riverSectors: 'River sectors:', sector: 'sector', fullness: 'fullness', confluences: 'Confluences:', flowsInto: 'flows into', regionLakes: 'Region lakes', selectRegionHex: 'Select a region hex.', noRiverInRegion: 'The selected region has no river for detailed debugging.', pngExportError: 'Failed to export PNG file.', jsonImportError: 'Failed to load JSON file.', youtubeLabel: 'YouTube channel', telegramLabel: 'Telegram channel', showHeaderLinks: 'Show language and social buttons', hideHeaderLinks: 'Hide language and social buttons', editHexBiome: 'Edit hex biome', resetHexBiome: 'Reset hex biome' }
+    languageName: 'English', switchLanguage: 'Переключить на русский', reset: 'Reset', regenerateRegion: 'Regenerate region', deleteLastRegion: 'Delete last region', export: 'Export', importJson: 'Load JSON', debug: 'Debug', controlsLabel: 'Map controls', genParamsLabel: 'Generation parameters', size: 'Size', type: 'Type', biome: 'Biome', coast: 'Coast', auto: 'Auto', settled: 'Settled', wild: 'Wild', coastOption: 'Coast', mainland: 'Mainland', closeNotice: 'Close notice', mapAria: 'Map: drag with touch or mouse; keyboard arrows move the viewport', rotateMap: 'Rotate map 90 degrees', rotateMapTitle: 'Rotate map 90°', unrotateMap: 'Restore original map rotation', showTiles: 'Show tiles', showTilesTitle: 'Show hexes as tiles', hexesDisplay: 'Hexes', pointsDisplay: 'Points of interest', iconsMode: 'Icons', showPoiEmojiTitle: 'Show points of interest as emoji', showPoiIconsTitle: 'Show points of interest as icons', tilesMode: 'Tiles', emojiMode: 'Emoji', showEmoji: 'Show emoji', showEmojiTitle: 'Show hexes as emoji', hexCoordinatesMode: 'Coordinates', showHexCoordinates: 'Show hex coordinates', showHexCoordinatesTitle: 'Show or hide hex coordinates', startPrompt: 'Click the starting hex', candidatePrompt: 'Select a candidate hex to add a region', selectedHexInfo: 'Selected hex information', candidateForRegion: 'Candidate for a new region', noHexSelected: 'No hex selected', lake: 'Lake', settledRegion: 'Settled region', wildArea: 'Wild area', centralPoi: 'Central point of interest', poi: 'Point of interest', addPoi: 'Add point of interest', choosePoi: 'Choose a point of interest', editPoi: 'Edit point of interest', deletePoi: 'Delete point of interest', road: 'Road', trail: 'Trail', nearby: 'Nearby:', river: 'River', rapids: 'rapids', bridge: 'Bridge', ferry: 'Ferry', ford: 'Ford', sea: 'Sea', debugInfo: 'Debug information', regions: 'Regions', lastRegion: 'Last region', regionSize: 'Region size', height: 'Height', targetSize: 'Target size', finalSize: 'Final region size', poiCount: 'Points of interest', selectedHex: 'Hex coordinates', selectedRegionHeight: 'Selected region height', selectedRegionSize: 'Selected region size', yes: 'yes', no: 'no', roadNumbers: 'Road numbers', trailNumbers: 'Trail numbers', regionPoiCount: 'Points of interest in region', regionRoads: 'Region roads', regionTrails: 'Region trails', regionRivers: 'Region rivers', riverSectors: 'River sectors:', sector: 'sector', fullness: 'fullness', confluences: 'Confluences:', flowsInto: 'flows into', regionLakes: 'Region lakes', selectRegionHex: 'Select a region hex.', noRiverInRegion: 'The selected region has no river for detailed debugging.', pngExportError: 'Failed to export PNG file.', jsonImportError: 'Failed to load JSON file.', youtubeLabel: 'YouTube channel', telegramLabel: 'Telegram channel', showHeaderLinks: 'Show language and social buttons', hideHeaderLinks: 'Hide language and social buttons', editHexBiome: 'Edit hex biome', resetHexBiome: 'Reset hex biome' }
 } as const;
 
 const SIZE_LABELS: Record<Language, Record<Region['sizeCategory'], string>> = {
@@ -10024,6 +9977,7 @@ export function App() {
   const mapToolbarRef = useRef<HTMLDivElement | null>(null);
   const jsonImportInputRef = useRef<HTMLInputElement | null>(null);
   const [language, setLanguage] = useState<Language>(()=>new URLSearchParams(window.location.search).get('lang')==='ru'?'ru':'en');
+  useLayoutEffect(() => { document.documentElement.lang = language; }, [language]);
   const t = UI_TEXT[language];
   const [generationMode, setGenerationMode] = useState<GenerationMode>('classic');
   const [kingdoms, setKingdoms] = useState<Kingdom[]>([]);
@@ -12437,7 +12391,7 @@ export function App() {
   const displayMapHeight = busyFineView?.height ?? (isMapRotated ? positionedHexes.width : positionedHexes.height)+(fineDisplay?.viewStep===1?16:0);
   const mapRotationTransform = isMapRotated ? `translate(${positionedHexes.height} 0) rotate(90)` : undefined;
   const mapCardStyle = { '--map-toolbar-height': `${mapToolbarHeight}px` } as CSSProperties;
-  const sidePanelToggleLabel = isSidePanelCollapsed ? t.showPanel : t.hidePanel;
+  const panelToggle = workspacePanelToggle(workspaceSide, isSidePanelCollapsed, language);
   const headerLinksToggleLabel = isHeaderLinksCollapsed ? t.showHeaderLinks : t.hideHeaderLinks;
   const panelLabels = workspacePanelLabels[language];
   useLayoutEffect(() => {
@@ -12880,11 +12834,20 @@ export function App() {
   }, [vttKey, activePlayerPath]);
   useEffect(() => vttKey ? retainVttChat(vttKey) : undefined, [vttKey]);
   const vttChatHost = useRef<HTMLDivElement>(null);
+  const vttDiceView = useRef<{key:string; view:ChatDiceView}>();
   const vttChatOrigin = vttPreview?.url;
   useEffect(() => {
-    if (!staticVtt || !vttPlay || vttAsPlayer || !vttKey || !vttChatOrigin || !vttChatHost.current) return;
-    return mountVttChat(vttChatHost.current, vttChatOrigin, {authorization:'Bearer ' + vttKey},
-      chatClientIdentity(vttKey), language, true, fetchVttRoom);
+    const host = vttChatHost.current;
+    if (!staticVtt || !vttPlay || vttAsPlayer || !vttKey || !vttChatOrigin || !host) {
+      vttDiceView.current = undefined;
+      return;
+    }
+    const previous = vttDiceView.current;
+    const unmount = mountVttChat(host, vttChatOrigin, {authorization:'Bearer ' + vttKey},
+      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey ? previous.view : undefined);
+    return () => {
+      vttDiceView.current = {key:vttKey,view:unmount()};
+    };
   }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
   const vttRoomRevision = vttView?.revision;
@@ -15653,9 +15616,7 @@ export function App() {
                   title={editMode ? (language === 'ru' ? 'Готово' : 'Done') : (language === 'ru' ? 'Редактировать' : 'Edit')}
                   disabled={isImporting || !!pendingRegen || !!kingdomJob || !!poiDraft&&!poiPreview?.plan}
                   data-poi-done onClick={() => { if(knaveDraftRef.current){if(finishKnaveDraft())setEditMode(false);return;} if(poiDraftRef.current){if(finishPoiDraft())setEditMode(false);return;}if (!finishRegionDraft() || !finishPathDrafts() || !finishInlineName()) return; finishNotesGroup(); clearNotesDraft(); closeEditors(); setSelectedRoadPair(null); setSelectedRoadTarget(null); setConfirmRoadRemoval(null); setEditMode(!editMode); }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-                    {editMode ? <path d="m5 12 4 4L19 6" /> : <><path d="m16 3 5 5-12 12-6 1 1-6Z" /><path d="m14 5 5 5" /></>}
-                  </svg>
+                  <EditIcon done={editMode}/>
                 </button></div>;
   const finePanel=<OneMilePanel worldInfo={<MapWorldInfo world={world} language={language} onEditField={editWorldField} />} classic={generationMode==='classic'} discoveryLabels={discoveryLabels} localPlace={fineValues?.localPlace} projectedPlaces={projectedPlaces} newPlaceMode={assignDiscovery('none',generationRef.current.masterSeed,'fine:'+ (fineReadCell?hexKey(fineReadCell):''))} language={fineDraft?.language??language} cell={fineReadCell} name={fineValues?.name?.[language]} biome={fineRow?.landBiomeId?getBiomeLabel((fineValues?.landBiomeId??fineRow.landBiomeId) as BiomeId,language):fineRow?.waterArea?fineWaterLabel:undefined} note={fineValues?.note}
     roads={(fineSummary?.routes??[]).map(r=>`${editorNames[`road:${r.id}`]?.[language]??`${r.kinds.map(k=>k==='road'?t.road:t.trail).join('/')} ${r.id}`}${r.boundaryOnly?(language==='ru'?' · у границы':' · at boundary'):''}`)}
@@ -16358,12 +16319,11 @@ export function App() {
       }}
       aria-expanded={!isSidePanelCollapsed}
       aria-controls="side-panel-controls side-panel-info"
-      aria-label={sidePanelToggleLabel}
-      title={isSidePanelCollapsed ? sidePanelToggleLabel : sidePanelToggleLabel + ' · ' + panelLabels.drag}
+      aria-label={panelToggle.label}
+      title={panelToggle.title}
     >
-      <span className="side-panel-toggle__desktop" aria-hidden="true">{isSidePanelCollapsed === (workspaceSide === 'left') ? '›' : '‹'}</span>
-      <span className="side-panel-toggle__mobile" aria-hidden="true">{isSidePanelCollapsed ? '⌃' : '⌄'}</span>
-      <span className="visually-hidden">{sidePanelToggleLabel}</span>
+      <span className="side-panel-toggle__desktop" aria-hidden="true">{panelToggle.desktopArrow}</span>
+      <span className="side-panel-toggle__mobile" aria-hidden="true">{panelToggle.mobileArrow}</span>
     </button>
   );
   const vttTabPanel = (tab: VttTab) => ({
@@ -16709,7 +16669,7 @@ export function App() {
             aria-label={panelLabels.size} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
           {showVttPanelTabs ? <div className="vtt-panel-header">
             {sidePanelToggle}
-            <div role="tablist" className="vtt-tab-bar" aria-label={language === 'ru' ? 'Панель игры' : 'Game panel'}
+            <div role="tablist" className="vtt-tab-bar" aria-label={VTT_TOOLBAR_LABELS[language].panel}
               onKeyDown={event => navigateVttTabs(event.currentTarget, event)}>
               {VTT_TABS.map(tab => <button key={tab} type="button" role="tab" id={'vtt-tab-' + tab} data-vtt-tab={tab}
                 aria-controls={'vtt-panel-' + tab} aria-selected={vttTab === tab} tabIndex={vttTab === tab ? 0 : -1}
@@ -16719,7 +16679,7 @@ export function App() {
               </button>)}
             </div>
             <button type="button" data-vtt-dice-toggle aria-expanded="false" aria-controls="vtt-dice-panel"
-              aria-label={language === 'ru' ? 'Кубики' : 'Dice'} title={language === 'ru' ? 'Кубики' : 'Dice'}
+              aria-label={VTT_TOOLBAR_LABELS[language].dice} title={VTT_TOOLBAR_LABELS[language].dice}
               onClick={() => setIsSidePanelCollapsed(false)}>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_DICE_ICON_PATH}/></svg>
             </button>
@@ -17007,7 +16967,7 @@ export function App() {
                 </details>
               <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={handleImportJsonClick} className="secondary">{t.importJson}</button>
               {(waterDraft||regionDraft||poiDraft)&&<span className="water-export-notice">{poiDraft?(language==='ru'?'Черновик переноса не входит в JSON и PNG.':'The point-move draft is excluded from JSON and PNG.'):regionDraft?(language==='ru'?'Черновик региона не входит в JSON и PNG.':'The region draft is excluded from JSON and PNG.'):(language==='ru'?'Черновик воды не входит в JSON и PNG.':'The water draft is excluded from JSON and PNG.')}</span>}
-              <input ref={jsonImportInputRef} className="visually-hidden" type="file" accept="application/json,.json" onChange={(event) => void handleImportJson(event)} />
+              <input ref={jsonImportInputRef} hidden aria-label={t.importJson} type="file" accept="application/json,.json" onChange={(event) => void handleImportJson(event)} />
             </div>
             <div className="control-block world-seed-control">
               <label className="world-seed-control__row">

@@ -1,3 +1,5 @@
+import {setGuestLabels} from './guestLabels.ts';
+import {localPoiType} from './poiDetails.ts';
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
 import {setupHeroAccess} from '../scripts/vtt-preview/hero-player-ui.mjs';
@@ -20,8 +22,8 @@ import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts
 import * as heroAccess from './vttHeroAccess.ts';
 import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
-import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS} from './vttTabs.ts';
-import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel.ts';
+import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS, VTT_TOOLBAR_LABELS} from './vttTabs.ts';
+import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels, workspacePanelToggle} from './workspacePanel.ts';
 import {mountCompendium} from './vttCompendium.ts';
 import './vtt-reference-library.css';
 
@@ -43,6 +45,8 @@ function createPlayerTabs() {
   const sidebar = room.querySelector('.side-panel');
   const controls = sidebar.querySelector('.vtt-game-controls');
   sidebar.id = 'vtt-side-panel';
+  sidebar.setAttribute('aria-label',language === 'ru' ? 'Управление картой' : 'Map controls');
+  room.querySelector('#map').setAttribute('aria-label',language === 'ru' ? 'Карта гекскроула' : 'Hexcrawl map');
   room.classList.add('vtt-has-panel-header');
   room.dataset.vttPanelRoot = '';
 
@@ -59,7 +63,8 @@ function createPlayerTabs() {
   mobileArrow.className = 'side-panel-toggle__mobile';
   mobileArrow.setAttribute('aria-hidden', 'true');
   collapse.append(desktopArrow, mobileArrow);
-  const labels = workspacePanelLabels[document.documentElement.lang === 'en' ? 'en' : 'ru'];
+  const labels = workspacePanelLabels[language];
+  const toolbarLabels = VTT_TOOLBAR_LABELS[language];
   const grip = document.createElement('div');
   grip.className = 'workspace-panel-grip';
   grip.setAttribute('role','separator');
@@ -68,7 +73,7 @@ function createPlayerTabs() {
   room.prepend(grip);
   const layout = bindWorkspacePanel(room,grip,'guest', side => {
     panelSide = side;
-    desktopArrow.textContent = side === 'left' ? '‹' : '›';
+    updateToggle(room.classList.contains('is-panel-collapsed'));
   });
   let panelSide = 'left';
   function setCollapsed(value, persist = true) {
@@ -77,13 +82,16 @@ function createPlayerTabs() {
     sidebar.inert = value;
     grip.tabIndex = value ? -1 : 0;
     if (persist) layout.setCollapsed(value);
-    collapse.setAttribute('aria-expanded', String(!value));
-    const label = value ? 'Развернуть панель' : 'Свернуть панель';
-    collapse.setAttribute('aria-label', label);
-    collapse.title = value ? label : label + ' · ' + labels.drag;
-    desktopArrow.textContent = value === (panelSide === 'left') ? '›' : '‹';
-    mobileArrow.textContent = value ? '⌃' : '⌄';
+    updateToggle(value);
     restore();
+  }
+  function updateToggle(collapsed) {
+    const control = workspacePanelToggle(panelSide, collapsed, language);
+    collapse.setAttribute('aria-expanded', String(!collapsed));
+    collapse.setAttribute('aria-label', control.label);
+    collapse.title = control.title;
+    desktopArrow.textContent = control.desktopArrow;
+    mobileArrow.textContent = control.mobileArrow;
   }
   collapse.addEventListener('click', () => setCollapsed(!room.classList.contains('is-panel-collapsed')));
 
@@ -96,9 +104,9 @@ function createPlayerTabs() {
   const diceToggle = document.createElement('button');
   diceToggle.type = 'button';
   diceToggle.dataset.vttDiceToggle = '';
-  diceToggle.setAttribute('aria-label', 'Кубики');
+  diceToggle.setAttribute('aria-label', toolbarLabels.dice);
   diceToggle.setAttribute('aria-expanded', 'false');
-  diceToggle.title = 'Кубики';
+  diceToggle.title = toolbarLabels.dice;
   diceToggle.append(makePanelIcon(VTT_DICE_ICON_PATH));
   diceToggle.addEventListener('click', () => setCollapsed(false));
   const diceHost = document.createElement('div');
@@ -110,7 +118,7 @@ function createPlayerTabs() {
 
   const list = document.createElement('div');
   list.setAttribute('role', 'tablist');
-  list.setAttribute('aria-label', 'Панель игры');
+  list.setAttribute('aria-label', toolbarLabels.panel);
   list.className = 'vtt-tab-bar';
   const movement = controls.querySelector('#movement').closest('section');
   const heroes = controls.querySelector('#player-heroes');
@@ -159,6 +167,7 @@ function createPlayerTabs() {
   select('hexcrawl');
   heroes.open = true;
   return {
+    showPoint() { select('hexcrawl'); setCollapsed(false); },
     chat:controls.querySelector('#vtt-panel-chat'),
     compendium:controls.querySelector('#vtt-panel-reference'),
     onPlayer(id) {
@@ -187,6 +196,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   loading.textContent = 'Ссылка на комнату недействительна. Попросите мастера отправить новую.';
 } else {
   const template = new DOMParser().parseFromString(roomMarkup, 'text/html');
+  setGuestLabels(template,language);
   loading.replaceWith(...Array.from(template.body.children).filter(element => element.tagName !== 'SCRIPT'));
   guest = new VttP2pGuest(invite, host);
   const roomPath = '/play/' + invite;
@@ -276,13 +286,14 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   });
 
   setupRoomView({
+    poiTypeLabel: label => localPoiType(label, language),
     setupHeroAccess, bindVttEffectResize,
     canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
     visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,
     createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
-    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,
+    heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,showPoint:workspace.showPoint,
       onChatAccess:setChatAccess,mountRoster}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {

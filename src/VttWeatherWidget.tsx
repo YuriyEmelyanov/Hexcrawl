@@ -12,7 +12,13 @@ export function VttWeatherWidget({weather, format, language, disabled, edit}: {
   </> : title;
   if (!edit) return <div className="vtt-weather-widget" data-vtt-weather role="status" aria-label={condition?.[language]}>{content}</div>;
   const choose = language === 'ru' ? 'Выбрать погоду' : 'Choose weather';
-  return <details className="vtt-weather-control">
+  return <details className="vtt-weather-control" onKeyDown={event => {
+    if (event.key !== 'Escape' || !event.currentTarget.open || event.defaultPrevented) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.open = false;
+    event.currentTarget.querySelector('summary')?.focus({preventScroll:true});
+  }}>
     <summary className="vtt-weather-widget" data-vtt-weather aria-label={condition?.[language] ?? title}>{content}</summary>
     <div className="vtt-weather-actions vtt-widget-popover">
       <select aria-label={choose} data-vtt-weather-value value={weather ?? ''} disabled={disabled}

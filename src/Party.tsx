@@ -164,7 +164,7 @@ export function Party({j,ru,disabled,send,create}:Props){
  <button className="jr-submit">{t('Применить','Apply')}</button></form>}
  {!sel&&(hero||stash)&&<>
  {hero&&<><button className="jr-row jr-gold" onClick={()=>toggle(hero)}><Icon kind="hero" color={hero.color}/>{hero.away?t('Взять в отряд','Join party'):t('Оставить на базе','Leave at base')}<small>{preview(j,{...j,heroes:j.heroes.map(h=>h===hero?{...h,away:!hero.away}:h)})}</small></button>
- <details className="jr-palette"><summary><Icon kind="hero" color={hero.color}/>{t("Цвет героя","Hero color")}</summary><div className="jr-line">{palette.map(c=><button key={c} className="jr-color" aria-pressed={hero.color===c} aria-label={c} style={{color:c}} onClick={()=>apply(action('hero',{hero:hero.id,fields:{color:c}}),hero.id)}><Icon kind="hero"/></button>)}</div></details></>}
+ <details className="jr-palette"><summary><Icon kind="hero" color={hero.color}/>{t("Цвет героя","Hero color")}</summary><div className="jr-line">{palette.map((c,i)=><button key={c} className="jr-color" aria-pressed={hero.color===c} aria-label={t('Цвет героя — ','Hero color — ')+heroColors[i][ru?0:1]} style={{color:c}} onClick={()=>apply(action('hero',{hero:hero.id,fields:{color:c}}),hero.id)}><Icon kind="hero"/></button>)}</div></details></>}
  <h4>{t('Транспорт, питомцы и багаж','Transport, pets and baggage')}</h4>
  {held(page!).map(a=><button key={a.id} className="jr-row" disabled={a.legacy} onClick={()=>openItem(a)}><Icon kind={a.kind} color={hero?.color}/>{a.name}{a.quantity?' ×'+a.quantity:''}<small>{a.legacy?'Crows':a.seats?t('Мест ','Seats ')+a.seats+t(' · скорость ',' · speed ')+a.speed+(j.day?'':unit(ru,j.metric)):names[a.kind]} {a.legacy?'':'›'}</small></button>)}
  <button className="jr-gold" onClick={()=>{setFrom(page!);type('horse');go('add')}}>＋ {t('Добавить','Add')}</button>
@@ -212,3 +212,8 @@ export function mountPartyGuest(target:HTMLElement,send:Send,language:string){
 }
 
 export {hexes}
+
+const heroColors = [
+ ['коралловый','coral'], ['мятный','mint'], ['сиреневый','lilac'], ['золотой','gold'],
+ ['голубой','sky blue'], ['розовый','pink'], ['салатовый','lime'], ['песочный','sand']
+] as const;

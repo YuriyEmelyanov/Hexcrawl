@@ -30,7 +30,7 @@ export function DayWidget({j,ru}:Props){
  const d=pace(j).day!
  const daily=hexes(d.total,ru)+(ru?'/день':'/day')
  return <span className={'jr-daily'+(d.excess?' cr-alert':'')}>
- {j.day!.manualRange!==null&&'✎ '}
+ {j.day!.manualRange!==null&&<span aria-hidden="true">✎ </span>}
  {j.day!.spent?<>{ru?'Ост. ':'Left '}{d.left}/{d.total}<span className="jr-access">{daily}</span></>:daily}
  </span>
 }
@@ -64,7 +64,7 @@ export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
  ].filter(Boolean).join(' · ')
  return <section className="cr-panel">
  <button className="cr-heading" disabled={!j.master} onClick={edit} aria-label={t('Настроить переход','Travel settings')}>
- <span className="cr-base">{day.base===null?<TravelSign j={j}/>:<span>✎ </span>}<b>{movementLabel(j,ru)}</b>{source&&' · '+source}{j.master?' ›':''}</span>
+ <span className="cr-base">{day.base===null?<TravelSign j={j}/>:<span aria-hidden="true">✎ </span>}<b>{movementLabel(j,ru)}</b>{source&&' · '+source}{j.master?' ›':''}</span>
  <Ridge/></button>
  {!j.master&&<div>{label(day.mode,ru)} · {hexes(d.total,ru)}</div>}
  {day.manualRange!==null&&j.master&&<small>{hexes(d.total,ru)} · {t('Выбор темпа вернёт авторасчёт','Choose a pace to resume automatic range')}</small>}
