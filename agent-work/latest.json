@@ -771,7 +771,7 @@
     "next_step": "Решить отдельно узкий cleanup AUD-02/03/04; готовую спецификацию024 не задерживать."
   },
   "owner_decisions_note": "Для независимой проверки PR512 всё готово. После приёмки потребуется отдельное разрешение публикации.",
-  "updated_at": "2026-12-18T06:00:38.443Z",
+  "updated_at": "2026-12-18T06:35:31.480Z",
   "authorized_validation_handoff": {
     "task_id": "HX-BL-003",
     "stage_id": "V3",
@@ -25301,25 +25301,7 @@
   "last_dispatch_completed_at": "2026-12-09T07:50:24Z",
   "dispatch_stop_reason": "Программисту для следующего этапа осталось 29 мин 58,933 с при пороге больше 30 мин. Проверяющий по #555 ждёт завершения Check. Резерв не запускался, так как в очереди есть готовый штатный этап.",
   "dispatch_next": "#555: дождаться Check 49478600647; при успехе независимая техническая приёмка на том же head/base/tree, затем независимая продуктовая. HX-BL-094 остаётся первым готовым этапом реализации будущего запуска, если более приоритетная приёмка ещё не открылась.",
-  "team_active_stage": {
-    "task_id": "HX-BL-159",
-    "branch": "feature/hx-bl-159-consistent-controls",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "head_sha": "32b15573b6a961c0ee9a890a9700968a91e80c42",
-    "run_id": "20261218T060038Z-programmer-HX-BL-159",
-    "stage": "implementation",
-    "role": "programmer",
-    "claim_ref": "agent-work/claims/20261218T060038Z-programmer-HX-BL-159.json",
-    "launch_started_at": "2026-12-18T05:55:51.561Z",
-    "start_remaining_ms": 6913118,
-    "acquired_at": "2026-12-18T06:00:38.443Z",
-    "heartbeat_at": "2026-12-18T06:00:38.443Z",
-    "generation": 4825,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "input_ref": "agent-work/handoffs/20261218T055934Z-interviewer-HX-BL-159-programmer.json"
-  },
+  "team_active_stage": null,
   "analyst_reserve_latest": {
     "task_id": "HX-BL-086",
     "revision": "R2",
@@ -27219,11 +27201,11 @@
     ]
   },
   "latest_scope_run": {
-    "result_ref": "agent-work/results/20261218T055934Z-interviewer-HX-BL-159.json",
-    "handoff_ref": "agent-work/handoffs/20261218T055934Z-interviewer-HX-BL-159-programmer.json",
-    "summary": "Исходные HX-BL-110 и 152, общие критерии и CTRL-AC01–05 восстановлены, 23 строки. Новых продуктовых решений нет. Возврат владельца по неполному охвату, F2 и концепция C сохранены.",
-    "next_role": "programmer",
-    "next_step": "Проверить полный перечень редактора, ведущего, игроков, окон и виджетов. Исправить расхождения в #557 и повторить приёмки."
+    "result_ref": "agent-work/results/20261218T060038Z-programmer-HX-BL-159.json",
+    "handoff_ref": "agent-work/handoffs/20261218T060038Z-programmer-HX-BL-159-reviewer.json",
+    "summary": "Сверена исходная задача HX-BL-110/152, исправлены пиктограммы, подписи, фокус и состояния. 23 rows OK, Check success. Сверить замечания из notes.md и supplement.md.",
+    "next_role": "reviewer",
+    "next_step": "Независимая техническая приёмка всех 23 ID по 42160b0 с учётом прежних замечаний. Сверить отдельный случай shift ru0layout."
   },
   "owner_return_557": "Версия 84 возвращена на доработку. Пауза сохранена."
 }
