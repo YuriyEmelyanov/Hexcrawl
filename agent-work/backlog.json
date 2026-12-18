@@ -9024,8 +9024,8 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря.",
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
-      "next_role": "business_analyst",
-      "next_step": "Аналитику: внести решение Q07 в чистовую спецификацию и приёмку вместо выбора из R3. Проверить правку разных полей, затем две правки одного поля в заданном порядке; повторная доставка не меняет порядок. До сверки не передавать в разработку.",
+      "next_role": "product_designer",
+      "next_step": "Сравнить сильные варианты на обычном и наполненном листе. Дать рекомендуемую концепцию, основания выбора и наблюдения для приёмки. Следом сверка аналитиком с закрытым Q07; код не начинать.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -9058,13 +9058,13 @@
         "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-320-compatible.jpg",
         "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-320-conflict.jpg"
       ],
-      "execution_state": "alignment",
+      "execution_state": "concept",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
-        "condition": "Аналитику: внести решение Q07 в чистовую спецификацию и приёмку вместо выбора из R3. Проверить правку разных полей, затем две правки одного поля в заданном порядке; повторная доставка не меняет порядок. До сверки не передавать в разработку."
+        "ref": "agent-work/handoffs/20261218T161949Z-product_designer-HX-BL-088-concept.json",
+        "condition": "Анализ завершён, Q07 закрыт, допускается только концепция в согласованном объёме."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261217T154248Z-interviewer-HX-BL-088-interviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261218T161949Z-product_designer-HX-BL-088-concept.json",
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/20261217T154035Z-product_designer-HX-BL-088/r3-1363-compatible.jpg",
@@ -9149,7 +9149,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "alignment",
+        "stage": "concept",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9494,7 +9494,9 @@
           "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
           "agent-work/decisions/owner-2026-12-13-CROW-HERO-round-1.json",
           "agent-work/decisions/owner-2026-12-14-hero-scene.json",
-          "agent-work/results/20261217T154248Z-interviewer-HX-BL-088.json"
+          "agent-work/results/20261217T154248Z-interviewer-HX-BL-088.json",
+          "agent-work/specs/HX-BL-088-analysis-20261218.md",
+          "agent-work/handoffs/20261218T161949Z-product_designer-HX-BL-088-concept.json"
         ],
         "prior_material_only": false,
         "last_stage": "alignment"
