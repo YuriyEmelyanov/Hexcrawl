@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {applyReferenceAction, emptyReferenceLibrary, exportReferenceTables, getReferenceTableCandidates,
-  importReferenceTables, markReferencePublicationDelivered, projectReferenceReading, readReferenceLibrary, readReferenceTablesFile,
+  importReferenceTables, markReferencePublicationDelivered, projectReferenceReading, projectReferenceTableLookup, readReferenceLibrary, readReferenceTablesFile,
   referencePublicationText, REFERENCE_TABLE_FILE_SCHEMA, validateReferenceTable}
   from '../scripts/vtt-static/reference-library.mjs';
 
@@ -164,7 +164,7 @@ test('REF-AC05/13: portability remaps only selected links and preserves same-tit
   assert.equal(imported.tables[0].rows[1].text, 'Брод открыт');
   assert.equal(imported.tables[0].rows[1].cardUnavailable, true);
   assert.deepEqual(readReferenceLibrary(imported), imported);
-  assert.throws(() => readReferenceTablesFile({...selected, version:2}), errorCode('invalid-import'));
+  assert.throws(() => readReferenceTablesFile({...selected, version:3}), errorCode('invalid-import'));
   assert.throws(() => readReferenceLibrary({...imported, version:2}), errorCode('invalid-backup'));
   const corrupt = structuredClone(imported);
   corrupt.tables[0].rows[0].cardId = 'not-in-campaign';
@@ -209,4 +209,65 @@ test('Compendium readers are independent for body and section, private by defaul
   for (const id of [undefined,'c']) assert.deepEqual(projectReferenceReading(lib,id), []);
   assert.deepEqual(projectReferenceReading(saveCard(lib,card({sections:[section]})),'a'), []);
   assert.throws(() => saveCard(lib,card({readerIds:'a'})),errorCode('invalid-card'));
+});
+
+test('classification is optional and portable without changing rows, privacy, or title matching', () => {
+  const legacy = table('range',[{id:'one',text:'След',min:1,max:6}]);
+  const first = saveTable(emptyReferenceLibrary(),legacy);
+  assert.equal(exportReferenceTables(first).version,1);
+  assert.equal(readReferenceTablesFile(file([legacy])).tables[0].gameId,undefined);
+  assert.throws(() => validateReferenceTable({...legacy,gameId:'Crows'}),errorCode('invalid-table-game'));
+  assert.throws(() => validateReferenceTable({...legacy,kindId:'encounter'}),errorCode('invalid-table-purpose'));
+  const next=saveTable(first,{...first.tables[0],gameId:'common',kindId:'encounters'});
+  const roundTrip=readReferenceLibrary(structuredClone(next));
+  assert.deepEqual(roundTrip.tables[0].rows,first.tables[0].rows);
+  assert.equal(roundTrip.tables[0].public,false);
+  assert.equal(roll(first,'original',{random:faces(4)}).result.text,roll(next,'classified',{random:faces(4)}).result.text);
+  const before=roll(first,'same-receipt',{random:faces(4)});
+  const classifiedAfterRoll=saveTable(before.library,{...before.library.tables[0],gameId:'common',kindId:'encounters'});
+  const replay=roll(classifiedAfterRoll,'same-receipt',{random:()=> {throw new Error('Replay must not change its roll');}});
+  assert.deepEqual(replay.result,before.result);
+  const portable=exportReferenceTables(roundTrip);
+  assert.equal(portable.version,2);
+  assert.throws(() => readReferenceTablesFile({...portable,version:1}),errorCode('invalid-import'));
+  const imported=importReferenceTables(first,portable,{makeId:()=> 'copy'});
+  assert.equal(imported.tables[1].gameId,'common');
+  assert.equal(imported.tables[1].kindId,'encounters');
+  assert.equal(imported.tables[0].gameId,undefined);
+  assert.equal(getReferenceTableCandidates(imported,legacy.title).length,2);
+});
+
+test('lookup-only has no dice or roll events, and published projection only exposes explicit safe text and IDs', () => {
+  const pure=table('lookup',[{id:'one',text:'Approved lookup text',cardId:'card-1'},
+    {id:'two',text:'',cardId:'card-1'}],{public:true,gameId:'crows',kindId:'specializations'});
+  assert.throws(() => validateReferenceTable({...pure,sides:[6]}),errorCode('invalid-table-usage'));
+  const library=saveTable(saveCard(emptyReferenceLibrary(),card()),pure);
+  assert.throws(() => roll(library,'lookup-attempt',{random:()=> {throw new Error('random called');}}),errorCode('lookup-only'));
+  assert.deepEqual(library.results,[]);
+  assert.deepEqual(projectReferenceTableLookup(library),[]);
+  assert.deepEqual(projectReferenceTableLookup(library,'master')[0].rows,[{id:'one',text:'Approved lookup text'}]);
+  const published=saveTable(library,{...library.tables[0],lookupAudience:'players'});
+  assert.deepEqual(projectReferenceTableLookup(published),[{id:'table-1',title:pure.title,version:2,gameId:'crows',
+    kindId:'specializations',rows:[{id:'one',text:'Approved lookup text'}]}]);
+  const portable=exportReferenceTables(published,['card-1']);
+  assert.equal(portable.version,2);
+  assert.equal(readReferenceTablesFile(portable).tables[0].usage,'lookup');
+  const ids=['copied','copy-card'];
+  const imported=importReferenceTables(emptyReferenceLibrary(),portable,{makeId:()=>ids.shift()});
+  assert.equal(imported.tables[0].usage,'lookup');
+  assert.equal(imported.tables[0].rows[0].cardId,'copy-card');
+  assert.deepEqual(projectReferenceTableLookup(imported),[],'another campaign must grant reading separately');
+});
+
+test('dual-use ordered pairs and manual lookup share exactly one row ID; roll-only is not lookup', () => {
+  const data=table('pair',[{id:'same-row',first:2,second:4,text:'Same result'}],{kindId:'backgrounds'});
+  const old=saveTable(emptyReferenceLibrary(),data);
+  assert.deepEqual(projectReferenceTableLookup(old,'master'),[]);
+  const dual=saveTable(old,{...old.tables[0],usage:'dual'});
+  const lookup=projectReferenceTableLookup(dual,'master')[0].rows[0];
+  const draw=roll(dual,'dual',{random:faces(2,4)}).result;
+  assert.equal(draw.rowId,lookup.id);
+  assert.equal(draw.text,lookup.text);
+  assert.equal(exportReferenceTables(dual).version,2);
+  assert.throws(() => validateReferenceTable({...data,method:'uniform',usage:'dual'}),errorCode('invalid-table-usage'));
 });

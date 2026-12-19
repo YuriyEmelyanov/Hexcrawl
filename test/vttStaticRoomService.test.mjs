@@ -811,8 +811,50 @@ test('map table definitions initialize a new local room without its original car
   assert.deepEqual(master.referenceLibrary.cards, []);
   assert.deepEqual(master.referenceLibrary.results, []);
   assert.equal((await request('/open', {method:'POST', body:{...openInput, save:{...save,
-    referenceTables:{...portable, version:2}}}})).status, 400);
+    referenceTables:{...portable, version:3}}}})).status, 400);
   assert.equal((await request('/open', {method:'HEAD', key})).status, 204);
+});
+
+test('v2 map table definitions keep classifications and behavior without importing audience or room data', async () => {
+  const request = service(memoryRoomStore());
+  const lookupId = crypto.randomUUID(), dualId = crypto.randomUUID(), rowId = crypto.randomUUID();
+  const originalCard = {id:crypto.randomUUID(), type:'item', title:'Закрытая карточка', text:'Закрытый текст',
+    public:false, readerIds:['source-reader']};
+  const portable = {schema:'hexcrawl-reference-tables', version:2, cards:[],
+    results:[{id:'source-roll', text:'Старый бросок'}], tables:[
+      {id:lookupId, title:'Дары', gameId:'crows', kindId:'relationships', method:'lookup', usage:'lookup',
+        lookupAudience:'players', rows:[{id:rowId, text:'Дар', cardId:originalCard.id}]},
+      {id:dualId, title:'Предыстории', gameId:'crows', kindId:'backgrounds', method:'pair', usage:'dual',
+        sides:[6,6], rows:[{id:'dice-12', text:'Вор', first:1, second:2}]}
+    ]};
+  const bodyFor = referenceTables => ({...openInput, save:{...save, referenceTables}});
+  assert.equal((await request('/open', {method:'POST',
+    body:bodyFor({...portable, cards:[originalCard]})})).status, 400);
+  const {key} = await openRoom(request, bodyFor(portable));
+  const master = await (await request('/state', {key})).json();
+  const guest = await (await request('/state', {invite:master.playerPath})).json();
+  const [lookup, dual] = master.referenceLibrary.tables;
+  assert.equal(master.referenceLibrary.version, 1, 'map file version is independent from room format');
+  assert.equal(guest.referenceLibrary, undefined);
+  assert.notEqual(lookup.id, lookupId);
+  assert.notEqual(dual.id, dualId);
+  assert.notEqual(lookup.id, dual.id);
+  assert.deepEqual([lookup.gameId,lookup.kindId,lookup.method,lookup.usage],
+    ['crows','relationships','lookup','lookup']);
+  assert.deepEqual([dual.gameId,dual.kindId,dual.method,dual.usage,dual.sides],
+    ['crows','backgrounds','pair','dual',[6,6]]);
+  assert.equal(lookup.lookupAudience,undefined);
+  assert.deepEqual(lookup.rows,[{id:rowId,text:'Дар',cardUnavailable:true}]);
+  assert.deepEqual(dual.rows,[{id:'dice-12',text:'Вор',first:1,second:2}]);
+  assert.deepEqual(master.referenceLibrary.cards,[]);
+  assert.deepEqual(master.referenceLibrary.results,[]);
+  const attempt = await request('/state?view=reference',{key,method:'POST',body:{
+    kind:'reference-roll', revision:master.revision, tableId:lookup.id, requestId:crypto.randomUUID()}});
+  assert.equal(attempt.status,400);
+  const after = await (await request('/state',{key})).json();
+  assert.deepEqual(after.referenceLibrary,master.referenceLibrary);
+  const history = await (await request('/state?view=game-history&kind=roll',{key})).json();
+  assert.deepEqual(history.rows,[]);
 });
 
 test('a guest registration does not reject a portable reference import based on the previous room revision', async () => {

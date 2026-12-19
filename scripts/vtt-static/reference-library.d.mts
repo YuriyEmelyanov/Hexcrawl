@@ -31,11 +31,17 @@ export interface ReferenceRow {
   weight?: number;
 }
 
+export const referenceTableGames: readonly ['common', 'classic', 'crows', 'knave', 'shadowdark', 'dolmenwood', 'mythic-bastionland', 'dnd5e', 'pathfinder2e', 'ose', 'root', 'other'];
+export const referenceTablePurposes: readonly ['encounters', 'treasure', 'rumors', 'weather', 'backgrounds', 'specializations', 'traits', 'relationships', 'other'];
 export interface ReferenceTable {
   id: string;
   version: number;
   title: string;
-  method: ReferenceMethod;
+  gameId?: typeof referenceTableGames[number];
+  kindId?: typeof referenceTablePurposes[number];
+  method: ReferenceMethod | 'lookup';
+  usage?: 'lookup' | 'dual';
+  lookupAudience?: 'master' | 'players';
   sides?: number[];
   public: boolean;
   rows: ReferenceRow[];
@@ -73,7 +79,7 @@ export interface ReferenceLibrary {
 
 export interface ReferenceTablesFile {
   schema: 'hexcrawl-reference-tables';
-  version: 1;
+  version: 1 | 2;
   tables: ReferenceTable[];
   cards: ReferenceCard[];
 }
@@ -117,3 +123,7 @@ export function applyReferenceAction(library: ReferenceLibrary | undefined, acti
   options?: ReferenceActionOptions): {library: ReferenceLibrary; result?: ReferenceResult; publication?: ReferencePublication};
 export function referencePublicationText(library: ReferenceLibrary, result: ReferenceResult): string;
 export function markReferencePublicationDelivered(library: ReferenceLibrary, resultId: string, eventId: string): ReferenceLibrary;
+
+export function projectReferenceTableLookup(library: ReferenceLibrary, audience?: 'master' | 'player'):
+  Array<Pick<ReferenceTable, 'id' | 'title' | 'version' | 'gameId' | 'kindId'> &
+    {rows: Array<{id: string; text: string}>}>;
