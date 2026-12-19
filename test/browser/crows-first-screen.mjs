@@ -35,12 +35,26 @@ try{
  await tab(gm,'settings');
  const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
  invite.searchParams.set('lang','ru');
+ const held=loopback.holdNextResponse(({view,body})=>view==='heroes'&&Boolean(body)&&JSON.parse(body).kind==='register-hero-player');
  await guest.goto(invite.href);
  await tab(guest,'characters');
  const menu=guest.locator('details.crow-create-menu');
- await menu.locator('summary').waitFor();
- assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
  const heroPage=guest.locator('#player-heroes');
+ try {
+   assert.equal(await held.arrived,200,'the host accepted registration but the guest has not received authorization');
+   await heroPage.getByText('Загружаем персонажей…',{exact:true}).waitFor();
+   assert.deepEqual(await heroPage.locator('button:visible, summary:visible').evaluateAll(nodes=>nodes.map(node=>node.outerHTML)),[]);
+   assert.equal(await menu.locator('summary').isVisible(),false);
+   assert.equal(await menu.evaluate(element=>!!element.closest('[inert]')),true);
+   await tab(guest,'settings');
+   const pendingAccess=guest.locator('#vtt-panel-settings').getByText('Доступ игрока',{exact:true});
+   await pendingAccess.click();
+   assert.equal(await guest.locator('#hero-access-file').isEnabled(),true,'access recovery is not gated by unreceived hero authorization');
+   assert.equal(await guest.locator('#hero-access-file').isVisible(),true);
+   await pendingAccess.click();
+   await tab(guest,'characters');
+ } finally {held.release();}
+ assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
  await menu.locator('summary').filter({hasText:'＋ Добавить'}).waitFor();
  await heroPage.getByRole('button',{name:'Загрузить',exact:true}).waitFor();
  assert.deepEqual(await heroPage.locator('button:visible, summary:visible').allTextContents(),['＋ Добавить','Загрузить']);
