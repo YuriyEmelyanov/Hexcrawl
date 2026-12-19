@@ -109,14 +109,18 @@ try {
   await panel(master).getByText(/Каноэ · Свободных мест 1/).waitFor();
   await tab(first,'characters');
   await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
-  const personal = first.locator('[data-inventory-holder]:not([data-inventory-holder="shared"])');
+  const personal = first.locator('.crow-position-pack');
+  await personal.getByRole('button',{name:'Дом Мира · 0',exact:true}).waitFor();
   await personal.getByRole('button',{name:'Добавить',exact:true}).click();
   const add=personal.locator('[data-inventory-action="inventory-add"]');
   await add.getByRole('textbox').fill('Грузовой паёк');
   await add.getByRole('spinbutton').fill('6');
-  await add.getByRole('button',{name:'Сохранить',exact:true}).click();
-  const ration=personal.locator('[data-inventory-entry]').filter({hasText:'Грузовой паёк'});
-  await ration.getByText('6',{exact:true}).waitFor();
+  await add.getByRole('button',{name:'Добавить вещь',exact:true}).click();
+  const ration=personal.locator('button[data-crow-anchor=true][data-inventory-entry]').filter({hasText:'Грузовой паёк ×6'});
+  await ration.waitFor().catch(async error=>{
+    console.error('Crows cargo issuance:',await personal.innerText(),await first.locator('#hero-player-status').innerText());
+    throw error;
+  });
   await tab(first,'hexcrawl');
   await panel(first).getByText('Груз',{exact:true}).click();
   const cargo=panel(first).locator('[data-vtt-roster-cargo]');
@@ -184,10 +188,11 @@ try {
   await panel(restored).getByText(/(Каноэ · Свободных мест|Canoe · Seats available) 0/).waitFor();
   await panel(restored).getByText(/^(Фургон · Свободных мест .* · Скорость|Wagon · Seats available .* · Speed) 5$/).waitFor();
   await tab(first,'characters');
-  await ration.getByRole('button',{name:'Списать',exact:true}).click();
+  await ration.click();
+  await personal.getByRole('button',{name:'Списать',exact:true}).click();
   const spending=personal.locator('[data-inventory-action="inventory-spend"]');
   await spending.getByRole('spinbutton').fill('6');
-  await spending.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await spending.getByRole('button',{name:'Подтвердить расход',exact:true}).click();
   await tab(master,'hexcrawl');
   if (await panel(master).isHidden()) await toggle(master).click();
   await panel(master).getByText(/Каноэ · Свободных мест 1 · Груз 0/).waitFor();

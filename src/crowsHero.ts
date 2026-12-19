@@ -28,7 +28,7 @@ export function readCrow(value:unknown): Crow | null {
       if (entries.length) out.wornItems = Object.fromEntries(entries);
       continue;
     }
-    if (k === 'armorEntry' || crowSlotEntry.test(k)) {
+    if (k === 'armorEntry' || crowSlotEntry.test(k) || /^(beltEntry[1-4]|handEntry[1-2])$/.test(k)) {
       if (typeof v !== 'string' || !stockId.test(v)) return null;
       out[k] = v;
       continue;
@@ -69,7 +69,14 @@ export function rollCrow(ru:boolean, random = Math.random) {
     feature:pick(ru ? ['Рыжая прядь','Хриплый голос','Ямочка на подбородке'] : ['Red streak','Raspy voice','Dimpled chin']),
     npc:pick(names.filter(n => n !== name)), relationship:pick(ru ? ['Друг','Родня','Наставник'] : ['Friend','Relative','Mentor']),
     benefit:pick(['Animal Lover','Caretaker','Concerned','Crafty','Foodie','Magic Enthusiast','Money Bags','Monster Collector','Rival','Smarty Pants'])};
+  return {card:{name,description:'',crow},kit:crowStarterKit(rolls,ru)};
+}
+
+export function crowStarterKit(rolls:number[],ru:boolean) {
+  const [a,b,x,y,z]=rolls;
+  const row=backgrounds[6*(a-1)+b-1];
+  if (!row) return [];
   const items = new Map<string,number>([[ru?'Кошель':'Coin purse',1],['Knife',1],[ru?'Верёвка':'Rope',1],[ru?'Рацион':'Ration',6],['gc',x+y+z]]);
   for (const [key,count] of row.kit) items.set(key,(items.get(key) ?? 0)+count);
-  return {card:{name,description:'',crow},kit:[...items].map(([key,quantity]) => ({name:ru && key==='Knife'?'Нож':key,quantity}))};
+  return [...items].map(([key,quantity]) => ({name:ru && key==='Knife'?'Нож':key,quantity}));
 }

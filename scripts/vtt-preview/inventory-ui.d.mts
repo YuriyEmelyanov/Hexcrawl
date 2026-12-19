@@ -5,13 +5,16 @@ export type InventoryRow = {
   name: string;
   quantity: number;
   cardId?: string;
+  gear?: {width:number;stack:number;coinPurse?:true};
+  containedIn?: string;
   card?: {title: string; text: string; crowsEquipment?: 'wearable' | 'armor'};
 };
 
 type Request = {requestId: string; revision: number};
 export type InventoryAction = Request & (
-  | {kind: 'inventory-add'; holder: string; name: string; quantity: number}
-  | {kind: 'inventory-transfer'; entryId: string; holder: string; quantity: number}
+  | {kind: 'inventory-add'; holder: string; name: string; quantity: number; place?:string}
+  | {kind: 'inventory-transfer' | 'inventory-place'; entryId: string; holder: string; quantity: number; place?:string}
+  | {kind: 'crow-resolve-pack'; holder:string; entryIds:string[]}
   | {kind: 'inventory-spend'; entryId: string; quantity: number}
   | {kind: 'inventory-link'; entryId: string; cardId: string | null}
 );

@@ -61,7 +61,7 @@ export function readStoredHeroCards(value: unknown): HeroCard[] | null {
 // If an old command is outside the retained window, reject it rather than
 // chance replaying a write that has already been accepted and superseded.
 const editWindow = 24;
-const slotKey = /^slotEntry(?:10|[1-9])$/;
+const slotKey = /^(?:slotEntry(?:10|[1-9])|beltEntry[1-4]|handEntry[1-2])$/;
 const crowKey = /^crow\.([A-Za-z][A-Za-z0-9]*)$/;
 function readCrowEdit(value:unknown, revision:number):CrowEditLedger | null | undefined {
   if (value === undefined) return;

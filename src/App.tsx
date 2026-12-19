@@ -16452,6 +16452,7 @@ export function App() {
           setVttStartDeferred(false);
         }}>{language === 'ru' ? 'Выбрать стартовый гекс' : 'Choose starting hex'}</button>}
       </div>}
+      {!vttAsPlayer && vttView?.expedition && <div className="controls"><button type="button" className="secondary" data-party-open onClick={()=>openParty()}>{language==='ru'?'Отряд':'Party'} · {vttView.expedition.heroes.filter(h=>!h.away).length}</button></div>}
       {vttParty && <><div className="controls"><button type="button" className="secondary" data-vtt-movement aria-pressed={vttRouteMode} disabled={!vttReady || !vttParty || vttAsPlayer}
         onClick={() => {
           setVttRouteMode(active => !active);
@@ -16466,7 +16467,7 @@ export function App() {
           setVttSelectionMode(false);
           clearVttSelection();
         }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button>
-        {!vttAsPlayer && vttView?.expedition && <button type="button" className="secondary" data-party-open onClick={()=>openParty()}>{language==='ru'?'Отряд':'Party'} · {vttView.expedition.heroes.filter(h=>!h.away).length}</button>}</div>
+</div>
       {!vttAsPlayer && vttView?.expedition && vttView.proposal!=null && <Trip j={vttView.expedition} ru={language==='ru'}
         setManualRange={()=>openParty('range')}/>}
       {cutoff<vttRoute.length && plan && <div className="controls" data-today-options>

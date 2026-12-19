@@ -973,11 +973,12 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  const ids=Array.from({length:4},()=>crypto.randomUUID());
  const crow={version:1,edition:'PT3',speed:5};
  for(const [i,id] of ids.entries())await send({kind:i?'create-hero':'create-player-hero',id,card:{name:'A'+i,description:'secret',...(mode==='crows'&&{crow})}},!i);
+ if(mode==='crows') for(const hero of ids) await send({op:'hero',hero,fields:{away:false}});
  await send({op:'hero',hero:ids[1],fields:{away:true}},true,409);
  await send({op:'settings',manual:100},true,409);
  await send({op:'store',name:'private',hero:ids[1]});
  assert.ok(!JSON.stringify(await view()).includes('private'));
- const stash=(await read()).expedition.stores[1].id;
+ const stash=(await read()).expedition.stores.find(store=>store.name==='private').id;
  for(const holder of ids.slice(0,3))await send({op:'add',type:'horse',name:'Horse',holder,seats:1,speed:10},holder===ids[0]);
  const entry=crypto.randomUUID();
  let j=await send({kind:'inventory-add',requestId:entry,quantity:12,holder:ids[3],name:'packs'});
@@ -985,7 +986,7 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
   const editCrow=async patch=>send({kind:'edit-hero',id:ids[3],cardRevision:(await read()).heroCards.find(card=>card.id===ids[3]).revision,card:{name:'A3',description:'secret',crow:patch}});
   assert.equal(pace(j).speed,5);
   await send({op:'hero',hero:ids[3],fields:{wounds:2}},false,409);
-  assert.equal(pace(await editCrow({...crow,wound1:2})).speed,5);
+  assert.equal(pace(await editCrow({...crow,wound2:2,slotEntry1:entry})).speed,5);
   j=await editCrow({...crow,wound1:2,slotEntry1:entry});
  }
  assert.equal(pace(j).speed,mode==='crows'?4:3);
@@ -997,7 +998,7 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  await send({op:'move',asset:entry,holder:ids[3]});
  if(mode==='crows'){
  const editCrow=async patch=>send({kind:'edit-hero',id:ids[3],cardRevision:(await read()).heroCards.find(card=>card.id===ids[3]).revision,card:{name:'A3',description:'secret',crow:patch}});
- const unknown={version:1,edition:'PT3',mind:1};
+ const unknown={version:1,edition:'PT3',mind:1,slotEntry1:entry};
  assert.equal(pace(await editCrow(unknown)).calculated,null);
  assert.equal(pace((await view()).expedition).calculated,null);
  assert.equal(pace(await send({op:'day',manualRange:2})).day.total,2);
@@ -1008,7 +1009,7 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  const zero=pace(await editCrow({...unknown,speed:0}));
  assert.equal(zero.calculated,0);
  assert.equal(zero.day.ready,true);
- await editCrow(crow);
+ await editCrow({...crow,slotEntry1:entry});
  await send({op:'day',base:6,clock:true},true,409);
  await send({op:'day',clock:'true'},false,409);
  assert.equal((await send({op:'day',clock:true})).clock,true);

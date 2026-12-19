@@ -1,3 +1,4 @@
+import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,setCrowPlace} from './crow-packing.mjs';
 import {crowWalking} from './crow-walking.mjs';
 import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
 
@@ -42,14 +43,22 @@ export function createCrowSheet(host, ru) {
   moveStatus.className = 'crow-move-status';
   moveStatus.setAttribute('role','status');
   moveStatus.hidden = true;
-  playPack.append(packTitle,slots,moveStatus);
-  let moveItem;
-  let movingSlot;
-  let choosing = false;
+  const placesNav=document.createElement('div');placesNav.className='controls crow-places';
+  playPack.append(packTitle,placesNav,slots,moveStatus);
+  let carrying, destination, selectedId, visibleStore, adding=false, spend=false, linking=false, pendingPlace;
+  let carryFingerprint;
+  let draftName='',draftQty='1',moveQty;
+  const tr=(r,e)=>ru?r:e;
+  const control=(label,click)=>{
+    const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=click;return button;
+  };
+  const cellLabel=where=>{
+    const [zone,n]=where.split(':');
+    return zone==='pack'?positionName(n):zone==='hand'?tr('Рука ','Hand ')+n:tr('Пояс ','Belt ')+n;
+  };
+  const speedWith=(profile,rows)=>crowWalking(profile,id=>rows.some(row=>row.id===id),id=>rows.find(row=>row.id===id)?.gear?.width??1).speed;
   let moving = false;
-  let currentSheetSpeed = null;
   let confirmed;
-  let justMoved;
   const positionName = n => String(n).padStart(2,'0');
 
   const summary = document.createElement('summary');
@@ -89,9 +98,7 @@ export function createCrowSheet(host, ru) {
   villageControls.append(villageLink,openVillage);
   const source = document.createElement('a');
   const inputs = new Map();
-  const backpack = new Map();
   let stock = [];
-  let selections = new Map();
   let worn = {};
   let armorEntry = '';
   let disabled = false;
@@ -152,29 +159,7 @@ export function createCrowSheet(host, ru) {
     select.append(...causes.map((cause,index) => new Option(cause, String(index))));
     label.append(caption, select);
     inputs.set('wound' + slot, select);
-    const equipment = document.createElement('label');
-    const item = document.createElement('select');
-    const name = (ru ? 'Вещь в слоте ' : 'Item in slot ') + slot;
-    item.setAttribute('aria-label',name);
-    item.addEventListener('change', () => {
-      if (item.value) {
-        for (const [previous, entry] of selections) {
-          if (previous === slot || entry !== item.value) continue;
-          selections.set(previous,'');
-          backpack.get(previous).value = '';
-        }
-      }
-      selections.set(slot,item.value);
-      renderEquipment();
-      refreshSummary();
-    });
-    equipment.append(name,item);
-    const slotRow = document.createElement('div');
-    slotRow.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem';
-    select.style.maxWidth = item.style.maxWidth = '100%';
-    slotRow.append(label,equipment);
-    wounds.append(slotRow);
-    backpack.set(slot,item);
+    wounds.append(label);
   }
   const equipment = document.createElement('fieldset');
   equipment.hidden = true;
@@ -195,133 +180,17 @@ export function createCrowSheet(host, ru) {
   host.replaceChildren(resources, speedReason, reason, speedFieldLink, summaryConditions, playPack, villageStatus, restStatus, box, source);
   let profile;
 
-  function confirmedPosition(slot) {
-    return stock.find(row => row.id === confirmed?.['slotEntry'+slot]);
-  }
   function showMoveResult(message) {
     moveStatus.textContent = message;
     moveStatus.hidden = !message;
   }
   function refreshPack() {
-    if (!moveItem) {
-      playPack.hidden = true;
-      return;
-    }
-    playPack.hidden = false;
-    const available = [...backpack.keys()].filter(slot => !confirmedPosition(slot));
-    const key = document.activeElement?.dataset.crowPackFocus;
-    const sourceRow = movingSlot && confirmedPosition(movingSlot);
-    if (!sourceRow && !moving) {movingSlot = undefined; choosing = false;}
-    const newCards = [];
-    let completed = false;
-    for (const slot of backpack.keys()) {
-      const row = confirmedPosition(slot);
-      const wounded = Number(confirmed?.['wound'+slot] ?? 0) > 0;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'crow-position-card';
-      button.dataset.crowPackFocus = 'slot'+slot;
-      button.dataset.crowSlot = String(slot);
-      button.setAttribute('aria-pressed',String(movingSlot === slot));
-      const position = document.createElement('span');
-      position.className = 'crow-position-number';
-      position.textContent = positionName(slot);
-      const item = document.createElement('span');
-      item.className = 'crow-position-item';
-      item.textContent = row ? row.name : ru ? 'Свободно' : 'Empty';
-      item.title = item.textContent;
-      button.append(position,item);
-      if (wounded) {
-        const marker = document.createElement('span');
-        marker.className = 'crow-position-wound';
-        marker.textContent = ru ? 'Рана' : 'Wound';
-        button.append(marker);
-      }
-      button.disabled = !row || moving;
-      button.onclick = () => {
-        if (disabled || moving || !row) return;
-        movingSlot = movingSlot === slot ? undefined : slot;
-        choosing = false;
-        showMoveResult('');
-        refreshPack();
-        if (movingSlot) slots.querySelector('[data-crow-pack-focus="move"]')?.focus({preventScroll:true});
-      };
-      newCards.push(button);
-      if (justMoved === slot && row) completed = true;
-      if (movingSlot !== slot || !row) continue;
-      const actions = document.createElement('div');
-      actions.className = 'crow-position-actions';
-      const from = document.createElement('strong');
-      from.textContent = positionName(slot)+' · '+row.name;
-      const move = document.createElement('button');
-      move.type = 'button';
-      move.className = 'secondary';
-      move.textContent = ru ? 'Переложить' : 'Move item';
-      move.dataset.crowPackFocus = 'move';
-      move.disabled = !available.length || moving;
-      move.onclick = () => {
-        choosing = !choosing;
-        refreshPack();
-        if (choosing) slots.querySelector('.crow-position-destination:not(:disabled)')?.focus({preventScroll:true});
-      };
-      actions.append(from,move);
-      if (!available.length) {
-        const full = document.createElement('span');
-        full.textContent = ru ? 'Нет свободной позиции' : 'No free position';
-        actions.append(full);
-      }
-      if (choosing) for (const to of available) {
-        const dest = document.createElement('button');
-        dest.type = 'button';
-        dest.className = 'crow-position-destination';
-        dest.dataset.crowPackFocus = 'to'+to;
-        const next = {...confirmed,['slotEntry'+slot]:undefined,['slotEntry'+to]:row.id};
-        const before = currentSheetSpeed;
-        const after = crowWalking(next,id => stock.some(entry=>entry.id===id)).speed;
-        dest.textContent = positionName(to)+' · '+(before === null || after === null
-          ? (ru ? 'скорость не задана' : 'speed unset')
-          : (ru ? 'скорость ' : 'speed ')+before+(before === after ? '' : ' → '+after));
-        dest.disabled = moving;
-        dest.onclick = async () => {
-          if (disabled || moving) return;
-          moving = true;
-          refreshPack();
-          let saved = false;
-          try {saved = Boolean(await moveItem(row.id,slot,to));} catch {}
-          finally {
-            moving = false;
-            if (saved) {
-              movingSlot = undefined;
-              choosing = false;
-              justMoved = to;
-            }
-            showMoveResult(saved
-              ? (ru ? 'Вещь в позиции ' : 'Item in position ')+positionName(to)
-              : (ru ? 'Перенос не сохранён. Проверьте свободные позиции.' : 'Move not saved. Check free positions.'));
-            refreshPack();
-          }
-        };
-        actions.append(dest);
-      }
-      actions.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') return;
-        movingSlot = undefined;
-        choosing = false;
-        refreshPack();
-        slots.querySelector('[data-crow-slot="'+slot+'"]')?.focus({preventScroll:true});
-      });
-      newCards.push(actions);
-    }
-    slots.replaceChildren(...newCards);
-    if (completed) {
-      slots.querySelector('[data-crow-slot="'+justMoved+'"]')?.focus({preventScroll:true});
-      justMoved = undefined;
-    } else if (key) [...slots.querySelectorAll('button')].find(button => button.dataset.crowPackFocus === key)?.focus({preventScroll:true});
+    if(carrying)refreshCarrying();
+    else playPack.hidden=true;
   }
 
-
   function renderEquipment() {
-    const packed = new Set([...backpack.values()].map(item => item.value).filter(Boolean));
+    const packed = new Set([...crowPlacement(confirmed,stock).anchors].filter(([,place])=>place.startsWith('pack:')).map(([id])=>id));
     const armors = stock.filter(row => packed.has(row.id) &&
       (row.category === 'armor' || (!row.category && profile?.armorEntry === row.id)));
     if (!armors.some(row => row.id === armorEntry)) armorEntry = '';
@@ -331,7 +200,7 @@ export function createCrowSheet(host, ru) {
     armorLabel.hidden = !armors.length;
     const wearables = stock.filter(row => row.category === 'wearable' || (!row.category && profile?.wornItems?.[row.id]));
     worn = Object.fromEntries(wearables.flatMap(row => {
-      const amount = Math.min(row.quantity - Number(packed.has(row.id)),worn[row.id] ?? 0);
+      const amount = Math.min(row.quantity,worn[row.id] ?? 0);
       return amount > 0 ? [[row.id,amount]] : [];
     }));
     const active = wearableList.contains(document.activeElement) ? document.activeElement : null;
@@ -342,7 +211,7 @@ export function createCrowSheet(host, ru) {
       wearableControls.delete(id);
     }
     for (const [index,row] of wearables.entries()) {
-      const available = row.quantity - Number(packed.has(row.id));
+      const available = row.quantity;
       const limit = row.category ? available : Math.min(available,profile?.wornItems?.[row.id] ?? 0);
       let control = wearableControls.get(row.id);
       if (!control) {
@@ -378,23 +247,216 @@ export function createCrowSheet(host, ru) {
     equipment.hidden = !armors.length && !wearables.length;
     refreshSummary();
   }
-  function renderStock() {
-    for (const [slot,select] of backpack) {
-      select.replaceChildren(new Option(ru ? 'Пусто' : 'Empty',''),
-        ...stock.map(entry => new Option(entry.name,entry.id)));
-      const selected = selections.get(slot);
-      select.value = stock.some(entry => entry.id === selected) ? selected : '';
+  function refreshCarrying() {
+    const {id,rows,stores,heroes,links,act,revision}=carrying;
+    playPack.hidden=!id;
+    if(!id)return;
+    const home=stores.find(s=>s.home&&s.owner===id);
+    const own=rows.filter(row=>row.holder===id&&row.quantity>0);
+    const {occupied,anchors}=crowPlacement(confirmed,own);
+    const local=rows.filter(row=>row.quantity>0&&!row.containedIn&&row.holder===(visibleStore||id));
+    const selected=local.find(row=>row.id===selectedId);
+    if(!selected){selectedId=destination=undefined;spend=linking=false;}
+    const storeLabel=s=>s.home&&!ru?'Home '+(heroes.find(h=>h.id===s.owner)?.name??''):s.name;
+    const reset=store=>{visibleStore=store;selectedId=destination=undefined;adding=spend=linking=false;showMoveResult('');refreshCarrying();};
+    const nav=control(tr('Рюкзак','Backpack')+' '+[...occupied.keys()].filter(k=>k.startsWith('pack:')).length+'/10',()=>reset(undefined));
+    nav.setAttribute('aria-pressed',String(!visibleStore));
+    placesNav.replaceChildren(nav);
+    if(home){
+      const hb=control(storeLabel(home)+' · '+rows.filter(row=>row.holder===home.id&&row.quantity>0&&!row.containedIn).length,()=>reset(home.id));
+      hb.setAttribute('aria-pressed',String(home.id===visibleStore));placesNav.append(hb);
     }
-    renderEquipment();
+    const others=stores.filter(s=>s.id!==home?.id);
+    if(others.length){
+      const other=document.createElement('select');other.setAttribute('aria-label',tr('Другие схроны','Other stashes'));
+      other.append(new Option(tr('Другие схроны','Other stashes'),''),
+        ...others.map(s=>new Option(storeLabel(s),s.id)));
+      other.value=others.some(s=>s.id===visibleStore)?visibleStore:'';
+      other.onchange=()=>reset(other.value||undefined);placesNav.append(other);
+    }
+    packTitle.textContent=visibleStore?storeLabel(stores.find(s=>s.id===visibleStore)??{name:''}):tr('Рюкзак','Backpack');
+    const active=document.activeElement?.dataset.crowPackFocus;
+    const children=[];
+    function enable(button){button.disabled=disabled||moving;return button;}
+    async function send(action,focus){
+      const key=JSON.stringify(action);
+      if(pendingPlace?.key!==key)pendingPlace={key,id:crypto.randomUUID()};
+      moving=true;refreshCarrying();
+      let saved=false;
+      try{saved=Boolean(await act({...action,revision,requestId:pendingPlace.id}));}catch{}
+      moving=false;
+      if(saved){pendingPlace=undefined;selectedId=destination=undefined;spend=adding=linking=false;draftName='';draftQty='1';}
+      showMoveResult(saved?tr('Готово','Done'):tr('Не удалось сохранить. Проверьте место и доступ.','Not saved. Check the place and access.'));
+      refreshCarrying();
+      if(focus)[...slots.querySelectorAll('button')].find(button=>button.dataset.crowPackFocus===focus)?.focus({preventScroll:true});
+    }
+    const makeMove=(row,holder,place)=>{
+      const action={kind:row.holder===holder?'inventory-place':'inventory-transfer',entryId:row.id,
+        quantity:moveQty??row.quantity,holder,...(place&&{place})};
+      return send(action,place);
+    };
+    function inline(container,row){
+      const actions=document.createElement('div');actions.className='crow-position-actions';
+      const move=enable(control(tr('Переложить','Move item'),()=>{
+        destination=destination?undefined:'choose';moveQty=row.quantity;spend=linking=false;refreshCarrying();
+        slots.querySelector('.crow-position-destination:not(:disabled)')?.focus({preventScroll:true});
+      }));move.dataset.crowPackFocus='move';
+      const cash=rows.find(item=>item.holder===row.holder&&item.containedIn===row.id&&item.quantity>0);
+      const take=enable(control(cash?tr('Потратить монеты','Spend coins'):tr('Списать','Spend'),
+        ()=>{spend=!spend;linking=false;destination=undefined;refreshCarrying();}));
+      actions.append(move,take);
+      if(links)actions.append(enable(control(tr('Связать с карточкой','Link item card'),()=>{
+        linking=!linking;spend=false;destination=undefined;refreshCarrying();
+      })));
+      if(linking&&links){
+        const form=document.createElement('div');form.dataset.inventoryAction='inventory-link';
+        const select=document.createElement('select');select.setAttribute('aria-label',tr('Карточка','Item card'));
+        select.append(new Option(tr('Без карточки','No item card'),''),...links.map(link=>new Option(link.title,link.id)));
+        select.value=row.cardId??'';
+        form.append(select,enable(control(tr('Сохранить','Save'),()=>void send({kind:'inventory-link',entryId:row.id,cardId:select.value||null}))));
+        actions.append(form);
+      }
+      if(row.card?.text){
+        const detail=document.createElement('details');
+        const summary=document.createElement('summary');summary.textContent=tr('Описание вещи','Item description');
+        const description=document.createElement('p');description.textContent=row.card.text;
+        detail.append(summary,description);actions.append(detail);
+      }
+      if (destination) {
+        if(row.quantity>1){
+          const qty=document.createElement('input');qty.type='number';qty.min='1';qty.max=String(row.quantity);qty.value=String(moveQty??row.quantity);
+          qty.setAttribute('aria-label',tr('Сколько переложить','Quantity to move'));
+          qty.onchange=()=>{moveQty=qty.valueAsNumber;refreshCarrying();};actions.append(qty);
+        }
+        const payload=(moveQty??row.quantity)<row.quantity?{...row,id:'split',quantity:moveQty}:row;
+        const targetHero=destination==='choose'||destination===id?heroes.find(h=>h.id===id):heroes.find(h=>h.id===destination);
+        const here=targetHero?.id===id;
+        const toRows=rows.filter(x=>x.holder===targetHero?.id);
+        const targetProfile=here?confirmed:targetHero?.crow;
+        const available=targetHero?crowAvailablePlaces(targetProfile,toRows,payload).filter(place=>
+          !(here&&row.holder===id&&anchors.get(row.id)===place)):[];
+        if(!available.length){
+          const no=document.createElement('span');
+          no.textContent=tr('Нет свободной позиции','No free position');actions.append(no);
+        }
+        for(const place of available){
+          const original=speedWith(confirmed,own);
+          const next=here?speedWith(setCrowPlace(confirmed,payload.id,place),payload.id===row.id&&row.holder===id?own:[...own,payload]):null;
+          const name=cellLabel(place)+(original!==null&&next!==null&&original!==next
+            ? ' · '+tr('скорость ','speed ')+original+' → '+next:'');
+          const btn=enable(control(name,()=>void makeMove(row,targetHero.id,place)));
+          btn.className='crow-position-destination';btn.dataset.crowPackFocus=place;actions.append(btn);
+        }
+        for(const store of stores.filter(s=>s.id!==row.holder)) {
+          const before=speedWith(confirmed,own);
+          const after=row.holder===id&&payload.id===row.id?speedWith(clearCrowPlace(confirmed,row.id),own):before;
+          const forecast=before!==null&&after!==null&&before!==after?' · '+tr('скорость ','speed ')+before+' → '+after:'';
+          const btn=enable(control(storeLabel(store)+forecast,()=>void makeMove(row,store.id)));
+          btn.className='crow-position-destination';actions.append(btn);
+        }
+        if(heroes.some(h=>h.id!==id&&h.crow)){
+          const other=document.createElement('select');other.setAttribute('aria-label',tr('Другой герой','Other hero'));
+          other.append(new Option(tr('Другой герой','Other hero'),''),
+            ...heroes.filter(h=>h.id!==id&&h.crow).map(h=>new Option(h.name,h.id)));
+          other.value=!here?destination:'';other.onchange=()=>{destination=other.value||'choose';refreshCarrying();};
+          actions.append(other);
+        }
+      }
+      if(spend){
+        const expendable=cash??row;
+        const quantity=document.createElement('input');quantity.type='number';quantity.min='1';quantity.max=String(expendable.quantity);quantity.value='1';
+        quantity.setAttribute('aria-label',cash?tr('Количество монет','Coin amount'):tr('Количество','Quantity'));
+        const ok=enable(control(tr('Подтвердить расход','Confirm spend'),()=>{
+          if(quantity.checkValidity())void send({kind:'inventory-spend',entryId:expendable.id,quantity:quantity.valueAsNumber});
+        }));
+        const form=document.createElement('div');form.dataset.inventoryAction='inventory-spend';form.append(quantity,ok);actions.append(form);
+      }
+      container.push(actions);
+    }
+    function card(row,place,wound){
+      const id=row?.id;
+      const label=place?cellLabel(place):'';
+      const isAnchor=!place||occupied.get(place)?.place===place;
+      const button=control('',()=>{selectedId=selectedId===id?undefined:id;destination=undefined;spend=false;adding=false;refreshCarrying();});
+      button.className='crow-position-card';
+      if(place){
+        button.dataset.crowPlace=place;button.dataset.crowPackFocus=place;
+        if(place.startsWith('pack:'))button.dataset.crowSlot=place.slice(5);
+      }
+      if(id)button.dataset.inventoryEntry=id;
+      button.dataset.crowAnchor=String(isAnchor);
+      button.dataset.crowEmpty=String(!row);
+      button.disabled=!row||!isAnchor||moving||disabled;
+      button.setAttribute('aria-pressed',String(Boolean(row&&selectedId===id)));
+      const number=document.createElement('span');number.className='crow-position-number';number.textContent=label;
+      const item=document.createElement('span');item.className='crow-position-item';
+      const coins=row?.gear?.coinPurse?rows.filter(x=>x.containedIn===id).reduce((n,x)=>n+x.quantity,0):0;
+      const footprint=place&&row&&isAnchor?crowFootprint(place,row):[];
+      item.textContent=row ? (!isAnchor?'↳ ':'')+row.name+(row.quantity>1?' ×'+row.quantity:'')+(coins?' · '+coins+' gc':'')+
+        (footprint.length>1?' · '+footprint.map(cellLabel).join('–'):'') : tr('Свободно','Empty');
+      item.title=item.textContent;
+      button.append(number,item);
+      if(isAnchor&&row?.card?.title) {
+        const linked=document.createElement('small');linked.className='crow-linked-item';linked.textContent=row.card.title;button.append(linked);
+      }
+      if(wound){const marker=document.createElement('span');marker.className='crow-position-wound';marker.textContent=tr('Рана','Wound');button.append(marker);}
+      children.push(button);
+      if(row&&isAnchor&&selected?.id===id)inline(children,row);
+    }
+    if(!visibleStore){
+      for(const [zone,n] of Object.entries(crowGroups)){
+        if(zone!=='pack'){
+          const heading=document.createElement('h5');heading.className='crow-carry-zone';heading.textContent=zone==='belt'?tr('Пояс','Belt'):tr('Руки','Hands');children.push(heading);
+        }
+        for(let i=1;i<=n;i++){
+          const of=zone+':'+i;
+          card(occupied.get(of)?.row,of,zone==='pack'&&Number(confirmed?.['wound'+i])>0);
+        }
+      }
+    }else if(!local.length){
+      const empty=document.createElement('span');empty.textContent=tr('Пусто','Empty');children.push(empty);
+    }else for(const row of local)card(row);
+    const wearing=own.filter(row=>Number(confirmed?.wornItems?.[row.id])>0);
+    if(wearing.length&&!visibleStore){
+      const wornText=document.createElement('p');wornText.className='crow-carry-zone';
+      wornText.textContent=tr('Надето: ','Worn: ')+wearing.map(row=>row.name+' ×'+confirmed.wornItems[row.id]).join(', ');
+      children.push(wornText);
+    }
+    const missing=own.filter(row=>!row.containedIn&&!anchors.has(row.id)&&(confirmed?.wornItems?.[row.id]??0)<row.quantity);
+    if(missing.length&&home&&!visibleStore) {
+      const field=document.createElement('fieldset');field.className='crow-position-actions';field.dataset.crowRecovery='';
+      const legend=document.createElement('legend');legend.textContent=tr('Старое снаряжение: выберите, что оставить дома','Old gear: choose what to leave at home');field.append(legend);
+      const selected=new Set();
+      for(const row of missing) {
+        const check=document.createElement('input');check.type='checkbox';
+        const label=document.createElement('label');label.append(check,row.name);
+        check.onchange=()=>{if(check.checked)selected.add(row.id);else selected.delete(row.id);};
+        field.append(label);
+      }
+      field.append(enable(control(tr('Подтвердить раскладку','Confirm placement'),()=>void send({kind:'crow-resolve-pack',holder:id,entryIds:[...selected]}))));
+      children.push(field);
+    }
+    const add=enable(control(tr('Добавить','Add'),()=>{adding=!adding;selectedId=destination=undefined;refreshCarrying();}));
+    add.className='secondary crow-carry-zone';children.push(add);
+    if(adding){
+      const inputs=document.createElement('div');inputs.className='crow-position-actions';inputs.dataset.inventoryAction='inventory-add';
+      const name=document.createElement('input');name.setAttribute('aria-label',tr('Название','Name'));name.maxLength=80;name.value=draftName;name.oninput=()=>{draftName=name.value;};
+      const qty=document.createElement('input');qty.setAttribute('aria-label',tr('Количество','Quantity'));qty.type='number';qty.min='1';qty.value=draftQty;qty.oninput=()=>{draftQty=qty.value;};
+      inputs.append(name,qty,enable(control(tr('Добавить вещь','Add item'),()=>void send({kind:'inventory-add',holder:visibleStore||id,name:name.value,quantity:qty.valueAsNumber}))));
+      children.push(inputs);
+    }
+    slots.replaceChildren(...children);
+    if(active)[...slots.querySelectorAll('button')].find(btn=>btn.dataset.crowPackFocus===active&&!btn.disabled)?.focus({preventScroll:true});
   }
+
+  function renderStock() {renderEquipment();}
   function refreshSummary() {
     const background = inputs.get('background').value;
-    const current = {speed:inputs.get('speed').valueAsNumber};
-    for (const [slot,item] of backpack) {
-      current['slotEntry' + slot] = item.value;
+    const current = {...confirmed,speed:inputs.get('speed').valueAsNumber};
+    for (let slot=1;slot<=10;slot++) {
       current['wound' + slot] = Number(inputs.get('wound' + slot).value);
     }
-    const {speed, injuredSlots} = crowWalking(current);
+    const {speed, injuredSlots} = crowWalking(current,()=>true,id=>stock.find(row=>row.id===id)?.gear?.width??1);
     summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background].filter(Boolean).join(' · ');
     const meter = (key, max, caption) => {
       const value = inputs.get(key).value;
@@ -412,7 +474,6 @@ export function createCrowSheet(host, ru) {
     const active = conditions.filter(([key]) => inputs.get(key).checked).map(([en,label]) => ru ? label : en);
     summaryConditions.textContent = active.join(' · ');
     summaryConditions.hidden = active.length === 0;
-    currentSheetSpeed = crowWalking(confirmed,id => stock.some(row=>row.id === id)).speed;
     refreshPack();
     reason.setAttribute('aria-expanded',String(!speedReason.hidden));
     reason.onclick = () => {
@@ -433,8 +494,8 @@ export function createCrowSheet(host, ru) {
       : '';
     restStatus.hidden = count === 0;
   }
-  const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card}) =>
-    ({id,name,quantity,category:card?.crowsEquipment}));
+  const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card,gear,containedIn}) =>
+    ({id,name,quantity,gear,containedIn,category:card?.crowsEquipment}));
   function refreshWrittenVillage() {
     const linked = Boolean(villageSelection || visibleVillageName);
     // Keep a pending draft visible for copying if permissions change mid-edit.
@@ -463,7 +524,6 @@ export function createCrowSheet(host, ru) {
         box.open = false;
         speedReason.hidden = true;
       }
-      selections = new Map([...backpack.keys()].map(slot => [slot,crow?.['slotEntry' + slot] ?? '']));
       for (const [key,input] of inputs) {
         const value = crow?.[key];
         if (input.type === 'checkbox') input.checked = value === 1;
@@ -473,7 +533,12 @@ export function createCrowSheet(host, ru) {
       renderStock();
     },
     setVillageName,
-    setMove(handler) {if (handler === moveItem) return; moveItem = handler; refreshPack();},
+    setInventory(model) {
+      if(carrying?.id!==model?.id){visibleStore=selectedId=destination=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';}
+      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
+      carrying=model;
+      if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
+    },
     setConfirmed(profile) {if (confirmed === profile) return; confirmed = profile; refreshSummary();},
     setVillages(choices, open) {
       const selected = villageSelection;
@@ -503,17 +568,18 @@ export function createCrowSheet(host, ru) {
       renderStock();
     },
     setDisabled(next) {
+      const carryingChanged=disabled!==next;
       disabled = next;
       speedFieldLink.disabled = disabled;
       armor.disabled = disabled;
       village.disabled = disabled;
       openVillage.disabled = disabled;
       for (const input of inputs.values()) input.disabled = disabled;
-      for (const select of backpack.values()) select.disabled = disabled;
       for (const input of wearableList.querySelectorAll('input')) input.disabled = disabled || Number(input.max) === 0;
+      if(carryingChanged && carrying)refreshCarrying();
     },
     read() {
-      const updated = {...profile, version:1, edition:'PT3'};
+      let updated = {...profile, version:1, edition:'PT3'};
       for (const [key,input] of inputs) {
         if (input.type === 'checkbox' || input.tagName === 'SELECT') {
           const value = input.type === 'checkbox' ? Number(input.checked) : Number(input.value);
@@ -521,10 +587,14 @@ export function createCrowSheet(host, ru) {
         } else if (input.value === '') delete updated[key];
         else updated[key] = input.type === 'number' ? input.valueAsNumber : input.value;
       }
-      for (const [slot,select] of backpack) {
-        const key = 'slotEntry' + slot;
-        if (select.value) updated[key] = select.value;
-        else delete updated[key];
+      for(const row of stock.filter(r=>r.category==='wearable')){
+        const before=profile?.wornItems?.[row.id]??0, after=worn[row.id]??0;
+        if(before===after)continue;
+        if(after===row.quantity) updated=clearCrowPlace(updated,row.id);
+        else if(before===row.quantity){
+          const place=crowAvailablePlaces(updated,stock,row)[0];
+          if(place)updated=setCrowPlace(updated,row.id,place);
+        }
       }
       if (Object.keys(worn).length) updated.wornItems = {...worn};
       else delete updated.wornItems;

@@ -194,19 +194,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       return ok;
     });
   };
-  const submitMove = useRef<(entry:string,from:number,to:number)=>Promise<boolean|undefined>>();
-  submitMove.current = async (entry,from,to) => {
-    const current = cards.find(card => card.id === draftId);
-    if (!current || disabled || current.crow?.['slotEntry'+from] !== entry || current.crow?.['slotEntry'+to]) return false;
-    return saveCrows(current.id,current.revision,{
-      values:{['crow.slotEntry'+from]:null,['crow.slotEntry'+to]:entry},
-      positions:{['slotEntry'+from]:entry,['slotEntry'+to]:null}
-    });
-  };
   useEffect(() => {
-    if (draft?.revision === undefined || !crowSheet.current) return;
-    crowSheet.current.setMove((entry,from,to) => submitMove.current?.(entry,from,to) ?? Promise.resolve(false));
-  },[draftId,draft?.revision,crows,ru]);
+    if (!crows || draft?.revision === undefined || !crowSheet.current || !inventory) return;
+    crowSheet.current.setInventory({id:draft.id,rows:inventory.rows,stores:journey?.stores??[],
+      heroes:cards,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change)});
+  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,ru]);
   const identityFields = draft && <>
       <label>{ru ? 'Имя' : 'Name'}
         <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
@@ -253,6 +245,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       {ru ? 'Сохранение героя не подтверждено. Повторите попытку.' : 'Hero creation is unconfirmed. Try again.'}
     </small>}
     {draft && <form ref={heroForm} className="vtt-hero-card" onInput={event => {
+      if (event.target instanceof Element && event.target.closest('.crow-position-pack')) return;
       draftEdited.current = true;
       if (crows) syncCrowEditActions(event.currentTarget,true);
     }} onSubmit={async event => {
@@ -296,9 +289,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       {failed && <small role="alert">{ru ? 'Не удалось сохранить героя. Сверьте карточку и подключение.'
         : 'Unable to save the hero. Check the card and connection.'}</small>}
     </form>}
-    {sharedControl && inventoryHero && journey && <button className="secondary" type="button" onClick={()=>openParty(inventoryHero)}>{ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'}{journey.assets.filter(a=>a.holder===inventoryHero&&a.kind!=='pack').map(a=><span key={a.id}> · {a.name}</span>)}</button>}
+    {!crows && sharedControl && inventoryHero && journey && <button className="secondary" type="button" onClick={()=>openParty(inventoryHero)}>{ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'}{journey.assets.filter(a=>a.holder===inventoryHero&&a.kind!=='pack').map(a=><span key={a.id}> · {a.name}</span>)}</button>}
     {crows && assignmentPanel}
-    <div ref={inventoryHost}/>
+    {!crows && <div ref={inventoryHost}/>}
     {!crows && assignmentPanel}
   </details>;
 }

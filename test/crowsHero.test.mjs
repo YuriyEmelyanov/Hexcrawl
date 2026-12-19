@@ -1,3 +1,4 @@
+import {crowPlacement} from '../scripts/vtt-preview/crow-packing.mjs';
 import {crowWalking} from '../scripts/vtt-preview/crow-walking.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -5,7 +6,7 @@ import {rollCrow,readCrow} from '../src/crowsHero.ts';
 import {crowRestBlocked} from '../scripts/vtt-preview/crow-wearables.mjs';
 import {startPreview} from '../scripts/vtt-preview/server.mjs';
 import {backgrounds} from '../src/crowsPT3.ts';
-import {nextRoom, roomHeroView, roomView} from '../scripts/vtt-preview/room-model.mjs';
+import {nextRoom, roomHeroView, roomView,restoreLegacyCrowStock} from '../scripts/vtt-preview/room-model.mjs';
 import {readStoredHeroCards,heroCardBundle} from '../src/vttHeroCards.ts';
 import {canChangeCrowEquipment, normalizeCrowEquipment, readStoredInventory,applyInventoryAction,retainCrowEquipment} from '../scripts/vtt-preview/inventory.mjs';
 import {readReferenceLibrary} from '../scripts/vtt-static/reference-library.mjs';
@@ -143,15 +144,14 @@ test('backpack placement uses owned live stock and is cleared atomically on depl
   const ready=await apply({state:{mapMode:'crows',revision:0}},{kind:'create-hero',id,generateCrow:true,ru:false});
   const ration=ready.inventory.entries.find(entry=>entry.name==='Ration');
   const hero=ready.heroCards[0];
-  const edit={kind:'edit-hero',id,cardRevision:hero.revision,revision:1,
-    card:{...hero,crow:{...hero.crow,slotEntry1:ration.id}}};
-  assert.equal(await apply(ready,{...edit,card:{...edit.card,crow:{...edit.card.crow,slotEntry1:crypto.randomUUID()}}}),null);
-  const equipped=await apply(ready,edit);
-  assert.equal(equipped.heroCards[0].crow.slotEntry1,ration.id);
-  const spent=await apply(equipped,{kind:'inventory-spend',requestId:crypto.randomUUID(),revision:2,
+  const field=Object.keys(hero.crow).find(key=>hero.crow[key]===ration.id);
+  assert.match(field,/^(slotEntry|beltEntry)/);
+  const edit={kind:'edit-hero',id,cardRevision:hero.revision,revision:1,card:{...hero,crow:{...hero.crow,[field]:crypto.randomUUID()}}};
+  assert.equal(await apply(ready,edit),null);
+  const spent=await apply(ready,{kind:'inventory-spend',requestId:crypto.randomUUID(),revision:1,
     entryId:ration.id,quantity:6});
-  assert.equal(spent.heroCards[0].crow.slotEntry1,undefined);
-  assert.equal(spent.heroCards[0].revision,equipped.heroCards[0].revision+1);
+  assert.equal(spent.heroCards[0].crow[field],undefined);
+  assert.equal(spent.heroCards[0].revision,hero.revision+1);
   assert.equal(spent.inventory.entries.find(row=>row.id===ration.id).quantity,0);
 });
 
@@ -247,4 +247,125 @@ test('one inventory entry cannot occupy two slots or impose two wound penalties'
   delete moved.slotEntry1;
   assert.equal(canChangeCrowEquipment(moved,recovered,holder,inventory),true);
   assert.equal(crowWalking(moved).speed,5);
+});
+
+
+const pt3Footprints=[9,9,9,9,9,11,10,9,8,11,10,10,10,9,8,10,10,11,9,11,9,10,10,9,11,9,11,8,11,10,10,10,9,10,10,13];
+const generate=(room,id)=>nextRoom(room,{kind:'create-hero',id,generateCrow:true,ru:false},true,{sharedHeroControl:true});
+const freshCrowRoom=()=>({state:{mapMode:'crows',revision:0}});
+test('normal Crows creation places all 36 PT3 kits once, with an empty named home',async()=>{
+  const random=Math.random;
+  try {
+    for(let i=0;i<36;i++){
+      const expected=[Math.floor(i/6),i%6,5,5,5];
+      Math.random=()=>((expected.shift()??0)+.25)/6;
+      const id=crypto.randomUUID(), room=await generate(freshCrowRoom(),id);
+      assert.ok(room,i);
+      const card=room.heroCards[0], inventory=room.inventory.entries;
+      const {anchors,occupied}=crowPlacement(card.crow,inventory);
+      assert.equal(occupied.size,pt3Footprints[i],card.crow.background);
+      assert.equal(anchors.size,inventory.filter(row=>!row.containedIn).length);
+      assert.ok([...occupied.keys()].every(place=>!place.startsWith('hand:')));
+      const purse=inventory.find(row=>row.gear?.coinPurse);
+      const money=inventory.find(row=>row.name==='gc');
+      assert.equal(money.containedIn,purse.id);
+      assert.equal(money.quantity,18+(i===25||i===27?50:0));
+      const homes=room.expedition.stores.filter(store=>store.home);
+      assert.deepEqual(homes.map(({owner,name})=>[owner,name]),[[id,'Дом '+card.name]]);
+      assert.ok(inventory.every(row=>row.holder===id));
+      assert.equal(room.expedition.profiles.find(row=>row.id===id).away,true);
+      assert.equal(await generate(room,id),room);
+      if(inventory.some(row=>/\(pet\)/.test(row.name)))assert.fail('pet emitted as inventory');
+      const pets=(room.expedition.assets.length+(room.roster?.pets?.length??0));
+      assert.equal(pets,[18,20,24,27].includes(i)?1:0,'pet count '+i);
+    }
+  }finally{Math.random=random;}
+});
+
+test('one receipt moves a whole Crows item and its purse contents, without losing either ID',async()=>{
+  const id=crypto.randomUUID(), room=await generate(freshCrowRoom(),id);
+  const purse=room.inventory.entries.find(row=>row.gear?.coinPurse);
+  const money=room.inventory.entries.find(row=>row.containedIn===purse.id);
+  const home=room.expedition.stores[0].id;
+  const move={kind:'inventory-transfer',requestId:crypto.randomUUID(),revision:room.state.revision,
+    holder:home,entryId:purse.id,quantity:1};
+  const action=(doc,command)=>nextRoom(doc,command,true,{sharedHeroControl:true});
+  const moved=await action(room,move);
+  assert.ok(moved);
+  assert.deepEqual(moved.inventory.entries.filter(row=>row.holder===home).map(row=>row.id),[purse.id,money.id]);
+  assert.equal(crowPlacement(moved.heroCards[0].crow,moved.inventory.entries.filter(row=>row.holder===id)).anchors.has(purse.id),false);
+  assert.equal(await action(moved,move),moved);
+  const earlier=crowPlacement(room.heroCards[0].crow,room.inventory.entries).anchors.get(purse.id);
+  const back=await action(moved,{...move,holder:id,place:earlier,requestId:crypto.randomUUID(),revision:moved.state.revision});
+  assert.equal(back.inventory.entries.find(row=>row.id===money.id).holder,id);
+  assert.equal(crowPlacement(back.heroCards[0].crow,back.inventory.entries).anchors.get(purse.id),earlier);
+});
+
+test('partial ration transfer is atomic; a retry cannot mint more food or overwrite an occupied place',async()=>{
+  const id=crypto.randomUUID(), room=await generate(freshCrowRoom(),id);
+  const ration=room.inventory.entries.find(row=>row.quantity===6&&row.name==='Ration');
+  assert.ok(ration);
+  const home=room.expedition.stores[0].id, requestId=crypto.randomUUID();
+  const act=(doc,action)=>nextRoom(doc,action,true,{sharedHeroControl:true});
+  const move={kind:'inventory-transfer',requestId,revision:room.state.revision,
+    holder:home,entryId:ration.id,quantity:2};
+  const moved=await act(room,move);
+  assert.ok(moved);
+  assert.equal(moved.inventory.entries.find(row=>row.id===ration.id).quantity,4);
+  assert.deepEqual(moved.inventory.entries.find(row=>row.id===requestId),
+    {...ration,id:requestId,holder:home,quantity:2});
+  assert.equal(await act(moved,move),moved);
+  const place=crowPlacement(room.heroCards[0].crow,room.inventory.entries).anchors.get(ration.id);
+  const occupied={...move,holder:id,entryId:requestId,place,revision:moved.state.revision,requestId:crypto.randomUUID()};
+  assert.equal(await act(moved,occupied),null);
+  assert.equal(moved.inventory.entries.find(row=>row.id===requestId).holder,home);
+});
+
+
+test('old generated supplies get precise PT3 widths and pets keep IDs; a lookalike is not migrated',()=>{
+  const make=(rolls,ru)=>{
+    const random=()=>((rolls.shift()??0)+.25)/6;
+    const {card,kit}=rollCrow(ru,random);
+    return {card:{...card,id:crypto.randomUUID()},kit};
+  };
+  const names=[make([5,5,0,0,0],false),make([3,2,0,0,0],true)];
+  const heroCards=names.map(hero=>hero.card);
+  let inventory;
+  const issue=(id,name,quantity)=>{
+    const requestId=crypto.randomUUID();
+    inventory=applyInventoryAction(inventory,{kind:'inventory-add',requestId,revision:0,holder:id,name,quantity},
+      'master',heroCards,()=>true,0);
+    return requestId;
+  };
+  for(const {card,kit} of names)for(const item of kit)issue(card.id,item.name,item.quantity);
+  const dogId=inventory.entries.find(row=>row.name==='Dog (pet)').id;
+  const manual=issue(heroCards[0].id,'Light armor',1);
+  const original=inventory.entries.find(row=>row.name==='Light armor').id;
+  const home=crypto.randomUUID();
+  const dog=inventory.entries.find(row=>row.id===dogId);
+  dog.holder=home;
+  const expedition={assets:[],stores:[{id:home,home:true,owner:heroCards[1].id,name:'Дом'}]};
+  const restored=restoreLegacyCrowStock(inventory,heroCards,expedition,undefined);
+  assert.equal(restored.inventory.entries.find(row=>row.id===original).gear.width,2);
+  assert.equal(restored.inventory.entries.find(row=>row.id===manual).gear,undefined);
+  assert.equal(restored.inventory.entries.some(row=>row.id===dogId),false);
+  assert.deepEqual(restored.expedition.assets.map(row=>[row.id,row.holder,row.kind]),[[dogId,home,'pet']]);
+  assert.deepEqual(restoreLegacyCrowStock(restored.inventory,heroCards,restored.expedition,restored.roster),restored);
+});
+
+test('a blank handwritten Crows hero gets an empty house; v1 imports and Classic remain plain',async()=>{
+  const id=crypto.randomUUID(), card={name:'Мира',description:''};
+  const action={kind:'create-hero',id,card,revision:0};
+  const room=await nextRoom(freshCrowRoom(),action,true,{sharedHeroControl:true});
+  assert.deepEqual(room.heroCards[0].crow,{version:1,edition:'PT3'});
+  assert.equal(room.expedition.stores[0].owner,id);
+  assert.equal(room.expedition.stores[0].name,'Дом Мира');
+  assert.equal(room.inventory,undefined);
+  const importing={kind:'import-heroes',id:crypto.randomUUID(),bundle:heroCardBundle([card]),revision:room.state.revision};
+  const updated=await nextRoom(room,importing,true,{sharedHeroControl:true});
+  assert.equal(updated.heroCards[1].crow,undefined);
+  assert.equal(updated.expedition.stores.length,1);
+  const classic=await nextRoom({state:{mapMode:'classic',revision:0}},action,true,{sharedHeroControl:true});
+  assert.equal(classic.heroCards[0].crow,undefined);
+  assert.equal(classic.expedition,undefined);
 });

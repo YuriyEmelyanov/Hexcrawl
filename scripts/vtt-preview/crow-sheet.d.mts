@@ -1,4 +1,4 @@
-import type {InventoryRow} from './inventory-ui.mjs';
+import type {InventoryAction,InventoryRow} from './inventory-ui.mjs';
 import type {Crow} from '../../src/crowsHero';
 
 export type CrowVillage = {id:string; name:string; q:number; r:number};
@@ -11,7 +11,8 @@ export function createCrowSheet(host: HTMLElement, ru: boolean): {
   setVillages(choices: CrowVillage[], open?: (village: CrowVillage) => void): void;
   setStock(rows: InventoryRow[]): void;
   setConfirmed(profile: Crow | undefined): void;
-  setMove(handler?: (entry:string,from:number,to:number) => Promise<boolean | undefined>): void;
+  setInventory(model?: {id:string; rows:InventoryRow[]; stores:import('../../src/expedition').Stash[];
+    heroes:{id:string;name:string;crow?:Crow}[]; links?:{id:string;title:string}[]; act:(action:InventoryAction)=>Promise<boolean|undefined>; revision:number}):void;
   setDisabled(disabled: boolean): void;
   read(): Crow | undefined;
 };

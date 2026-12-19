@@ -8,11 +8,47 @@ const id=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const name=s=>typeof s==='string'&&s.trim().length>0&&s.length<=80;
 const num=(n,max,min=0)=>Number.isFinite(n)&&n>=min&&n<=max;
 const count=(n,max)=>Number.isInteger(n)&&num(n,max);
-const clean=()=>({...defaults,miles:true,profiles:[],assets:[],stores:[]});
+export const emptyExpedition=()=>({...defaults,miles:true,profiles:[],assets:[],stores:[]});
+const clean=emptyExpedition;
+export function withCrowHomes(expedition,cards) {
+  const crows=cards.filter(card=>card.crow);
+  if(!crows.length) return expedition;
+  const e=expedition??clean();
+  let stores=e.stores;
+  const used=new Set([...cards.map(card=>card.id),...e.stores.map(s=>s.id),...e.assets.map(a=>a.id)]);
+  for(const card of crows) {
+    const home=stores.find(store=>store.home===true&&store.owner===card.id);
+    // Initial title is materialized in a save; all projections follow the live
+    // character name without using it as identity.
+    if(home){
+      const title=('Дом '+card.name).slice(0,80);
+      if(home.name!==title)stores=stores.map(store=>store===home?{...store,name:title}:store);
+      continue;
+    }
+    const candidate=card.id.slice(0,36);
+    let homeId;
+    for(let i=1;i<=128;i++){
+      const n=(parseInt(candidate.slice(-8),16)+0x5ca10000+i)>>>0;
+      const option=candidate.slice(0,-8)+n.toString(16).padStart(8,'0');
+      if(!used.has(option)){homeId=option;break;}
+    }
+    if(!homeId)throw Error('No stable Crows home ID');
+    used.add(homeId);
+    stores=[...stores,{id:homeId,owner:card.id,name:('Дом '+card.name).slice(0,80),home:true}];
+  }
+  return stores===e.stores?e:{...e,stores};
+}
+
+export function withNewCrowAtBase(expedition,cards,id){
+  const e=withCrowHomes(expedition,cards);
+  if(!id||!cards.find(card=>card.id===id)?.crow||!e||e.profiles.some(row=>row.id===id))return e;
+  return {...e,profiles:[...e.profiles,{id,away:true,pace:5,load:0,limit:10,color:palette[(cards.length-1)%palette.length]}]};
+}
+
 function legacy(room){
  const r=room.roster;
- return [...(r?.pets??[]).map(p=>{const type=crowsPetCatalog[p.type],ride=!p.vehicleId&&p.stamina>0&&type.size!=='Medium';
- return {id:p.id,name:p.label||type.name.ru,kind:ride?'horse':'pet',seats:+ride,speed:type.speed,holder:p.heroId,legacy:true}}),
+ return [...(r?.pets??[]).map(p=>{const type=crowsPetCatalog[p.type],ride=!p.stashId&&!p.vehicleId&&p.stamina>0&&type.size!=='Medium';
+ return {id:p.id,name:p.label||type.name.ru,kind:ride?'horse':'pet',seats:+ride,speed:type.speed,holder:p.stashId??p.heroId,legacy:true,typedPet:true}}),
  ...(r?.vehicles??[]).map(v=>{const type=crowsVehicleCatalog[v.type];return {id:v.id,name:v.label||type.name.ru,holder:r.members?.find(m=>m.vehicleId===v.id&&m.mode==='driver')?.heroId||'shared',kind:type.speed?'boat':'cart',seats:0,speed:0,legacy:true}})];
 }
 
@@ -57,7 +93,7 @@ export function expeditionView(room,controlled){
  const gear=stock.reduce((s,a)=>s+a.quantity,0);
  const result={id,name,color:palette[i%palette.length],pace:5,load:0,limit:10,away:false,...profile,editable:can(id),gear};
  if(crows){
-   const walking=crowWalking(crow,item=>stock.some(row=>row.id===item&&row.quantity>0));
+   const walking=crowWalking(crow,item=>stock.some(row=>row.id===item&&row.quantity>0),item=>stock.find(row=>row.id===item)?.gear?.width??1);
    result.pace=walking.base??0;
    result.wounds=walking.injuredSlots.length;
    result.unknownPace=walking.base===null;
@@ -72,12 +108,13 @@ export function expeditionView(room,controlled){
  }
  return result;
  });
- const stores=[{id:'shared',name:'Общий схрон',owner:''},...e.stores].filter(s=>!s.owner||can(s.owner));
+ const stores=[{id:'shared',name:'Общий схрон',owner:''},...e.stores].filter(s=>!s.owner||can(s.owner))
+ .map(s=>s.home?{...s,name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)}:s);
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
  .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',legacy:!!a.legacy});
  for(const row of room.inventory?.entries??[]){
-  if(!row.quantity||!(can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
+  if(row.containedIn||!row.quantity||!(can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
   assets.push({id:row.id,name:row.name,holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:!!room.roster?.cargo.some(c=>c.entryId===row.id)});
  }
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
@@ -91,9 +128,11 @@ export function readExpedition(e,cards){
  const hero=h=>cards.some(c=>c.id===h),seen=new Set(cards.map(c=>c.id));
  const fresh=h=>id(h)&&!seen.has(h)&&seen.add(h);
  if(!e||(e.miles!==undefined&&typeof e.miles!=="boolean")||(e.day!==undefined&&!dayValid(e.day))||(e.costs!==undefined&&(!Array.isArray(e.costs)||e.costs.length>128||!e.costs.every(c=>name(c.terrain)&&num(c.factor,10,0.1))))||!(e.manual===0||num(e.manual,200,0.1))||!num(e.km,500,0.01)||typeof e.visible!=='boolean'||typeof e.clock!=='boolean'||
- !Array.isArray(e.profiles)||!Array.isArray(e.stores)||!Array.isArray(e.assets)||e.stores.length>100||e.assets.length>1000||
+ !Array.isArray(e.profiles)||!Array.isArray(e.stores)||!Array.isArray(e.assets)||e.stores.filter(s=>!s.home).length>100||e.stores.length>100+cards.length||e.assets.length>1000||
  !e.profiles.every(p=>hero(p.id)&&(p.wounds===undefined||count(p.wounds,10))&&num(p.pace,200,0.1)&&count(p.load,10000)&&count(p.limit,10000)&&typeof p.away==='boolean'&&palette.includes(p.color))||
- !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner)))||
+ !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner))&&
+    (s.home===undefined||(s.home===true&&cards.some(c=>c.id===s.owner&&c.crow))))||
+ new Set(e.stores.filter(s=>s.home).map(s=>s.owner)).size!==e.stores.filter(s=>s.home).length||
  !e.assets.every(a=>fresh(a.id)&&name(a.name)&&kinds.includes(a.kind)&&num(a.speed,200)&&count(a.seats,100)&&
  (hero(a.holder)||a.holder==='shared'||e.stores.some(s=>s.id===a.holder))))throw Error('Invalid expedition');
  return e;

@@ -71,29 +71,54 @@ async function run(english) {
   await gmActions.waitFor({state:'visible'});
   await gmIdentity.click();
   await gmActions.waitFor({state:'hidden'});
-  // Ordinary fixture starts from actual generated stock; build a loaded case
-  // with real inventory entries using the existing inventory form.
-  const stock=panel(gm).locator('[data-inventory-holder]:not([data-inventory-holder=shared])');
-  for(const name of ['Верёвка походная','Верёвка запасная','Фляга','Масло','Мел','Тент','Ключ','Крюк','Записная книжка']) {
-    await stock.getByRole('button',{name:/^(Добавить|Add)$/}).click();
-    const add=stock.locator('[data-inventory-action=inventory-add]');
-    await add.getByRole('textbox').fill(name);
-    await add.getByRole('spinbutton').fill('1');
-    await add.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
-    await stock.locator('[data-inventory-entry]').filter({hasText:name}).waitFor();
+  // The actual Generate action must already show all gear and one empty home.
+  const guestPack=sheet(guest), stock=sheet(gm);
+  await guestPack.getByRole('button',{name:/^(Дом |Home ).* · 0$/}).waitFor();
+  assert.equal(await guest.locator('[data-inventory-holder]').count(),0);
+  assert.ok(await guestPack.locator('[data-crow-slot][data-inventory-entry]').count()>0);
+  assert.equal(await guestPack.locator('[data-crow-place="hand:1"]').evaluate(e=>getComputedStyle(e).cursor),'default');
+  const purse=guestPack.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]').filter({hasText:/ gc/});
+  const coins=Number((await purse.innerText()).match(/(\d+) gc/)[1]);
+  await purse.click();
+  await guestPack.getByRole('button',{name:tr('Потратить монеты','Spend coins'),exact:true}).click();
+  await guestPack.getByRole('spinbutton',{name:tr('Количество монет','Coin amount'),exact:true}).fill('2');
+  await guestPack.getByRole('button',{name:tr('Подтвердить расход','Confirm spend'),exact:true}).click();
+  await purse.filter({hasText:new RegExp('· '+(coins-2)+' gc(?:$|\\s)')}).waitFor();
+  await stock.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]')
+    .filter({hasText:new RegExp('· '+(coins-2)+' gc(?:$|\\s)')}).waitFor();
+  // Move starter items by the UI before arranging the separate wounded-pack fixture.
+  const carried=stock.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]');
+  while(await carried.count()){
+    const n=await carried.count();
+    await carried.first().click();
+    await stock.getByRole('button',{name:/^(Переложить|Move item)$/}).click();
+    await stock.locator('button.crow-position-destination').filter({hasText:/^(Дом |Home )/}).first().click();
+    await gm.waitForFunction(count=>document.querySelectorAll('.crow-position-pack [data-crow-place][data-inventory-entry][data-crow-anchor=true]').length<count,n);
   }
+  const add=async name=>{
+    await stock.getByRole('button',{name:/^(Добавить|Add)$/}).click();
+    const entry=stock.locator('[data-inventory-action=inventory-add]');
+    await entry.getByRole('textbox').fill(name);
+    await entry.getByRole('spinbutton').fill('1');
+    await entry.getByRole('button',{name:/^(Добавить вещь|Add item)$/}).click();
+    await stock.locator('[data-inventory-entry]').filter({hasText:name}).waitFor().catch(async error=>{console.log('Pack after issuing',name,await stock.innerText());throw error;});
+  };
+  for(const name of ['Фляга','Верёвка запасная','Масло','Мел','Тент','Ключ','Крюк','Верёвка походная','Записная книжка'])await add(name);
   await openEditor(gm);
   await gmActions.waitFor({state:'visible'});
   const ru=await gm.locator('html').getAttribute('lang')==='ru';
   const guestField = (field) => guest.getByLabel(field,{exact:true});
   const gmField = (r,e) => panel(gm).getByLabel(ru?r:e,{exact:true});
-  const items=['Фляга','Верёвка запасная','Масло','Мел','Тент','Ключ','Крюк','Верёвка походная','Записная книжка'];
-  for(const [i,name] of items.entries()) await gmField('Вещь в слоте '+(i+1),'Item in slot '+(i+1)).selectOption({label:name});
   await gmField('Слот 8','Slot 8').selectOption({value:'1'});
   await gmField('Скорость','Speed').fill('5');
   for(const [r,e] of [['Сбит с ног','Prone'],['Ослаблен','Weakened'],['Благословлён','Blessed']]) await gmField(r,e).check();
   await panel(gm).getByRole('button',{name:/^(Сохранить героя|Save hero)$/}).click();
-  await sheet(guest).locator('[data-crow-slot="8"]').getByText('Верёвка походная',{exact:true}).waitFor();
+  await sheet(guest).locator('[data-crow-slot="8"]').getByText('Верёвка походная',{exact:true}).waitFor().catch(async error=>{
+    console.log('GM backpack',await stock.locator('[data-crow-slot]').allTextContents());
+    console.log('Guest backpack',await sheet(guest).locator('[data-crow-slot]').allTextContents());
+    throw error;
+  });
+  await sheet(guest).locator('[data-crow-slot="8"] .crow-position-wound').waitFor();
   await capture(guest,'loaded-390.png');
   assert.equal(await sheet(guest).locator('[data-crow-slot]').count(),10);
   assert.match(await sheet(guest).locator('[data-crow-slot="8"]').textContent(),/08.*(?:Рана|Wound)/);
@@ -119,8 +144,8 @@ async function run(english) {
   await guest.getByRole('button',{name:tr('К карте','Back to map'),exact:true}).tap();
   await guest.locator('[data-vtt-tab=hexcrawl][aria-selected=true]').waitFor();
   assert.equal(await map.getAttribute('viewBox'),originalView,'returning to the map preserves its camera at the same viewport');
-  await tab(guest,'characters');
-  await guest.getByRole('button',{name:/^(?:Вылазка · транспорт и питомцы|Expedition · transport and pets)/}).click();
+  await guest.locator('[data-party-widget]').click();
+  await roster(guest).getByRole('button',{name:hero,exact:true}).click();
   await roster(guest).getByText(/(?:Пеший ход|Walking) · 5/).waitFor();
   await roster(guest).getByRole('button',{name:tr('Открыть лист героя','Open hero sheet'),exact:true}).click();
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
@@ -202,17 +227,16 @@ async function run(english) {
   assert.equal(await note.inputValue(),'Draft survived the viewport change');
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
   assert.equal(await other.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).count(),0);
-  await stock.getByRole('button',{name:/^(Добавить|Add)$/}).click();
-  const extra=stock.locator('[data-inventory-action=inventory-add]');
-  await extra.getByRole('textbox').fill('Spare cord');
-  await extra.getByRole('spinbutton').fill('1');
-  await extra.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
-  await gmField('Вещь в слоте 8','Item in slot 8').selectOption({label:'Spare cord'});
-  await panel(gm).getByRole('button',{name:/^(Сохранить героя|Save hero)$/}).click();
+  await add('Spare cord');
   await sheet(guest).locator('[data-crow-slot="8"]').getByText('Spare cord',{exact:true}).waitFor();
   await sheet(guest).locator('[data-crow-slot="8"]').tap();
-  assert.equal(await sheet(guest).getByRole('button',{name:tr('Переложить','Move item'),exact:true}).isEnabled(),false);
-  assert.equal(await sheet(guest).getByText(tr('Нет свободной позиции','No free position'),{exact:true}).isVisible(),true);
+  await sheet(guest).getByRole('button',{name:tr('Переложить','Move item'),exact:true}).tap();
+  assert.equal(await sheet(guest).locator('button.crow-position-destination').filter({hasText:/^\d{2}(?: ·|$)/}).count(),0);
+  await sheet(guest).locator('button.crow-position-destination').filter({hasText:/^(Дом |Home )/}).first().tap();
+  await sheet(guest).locator('[data-crow-slot="8"][data-crow-empty=true]').waitFor();
+  await sheet(guest).getByRole('button',{name:/^(Дом |Home )/}).tap();
+  await sheet(guest).locator('[data-inventory-entry]').filter({hasText:'Spare cord'}).waitFor();
+  assert.equal(await other.getByRole('button',{name:/^(Дом |Home )/}).count(),0);
   console.log(`Crows ${tr('RU','EN')} 390/320: loaded inventory, forecast, map center, layout/visual viewport and rotation, one coordinate save and reconnect`);
   await Promise.all([gmContext,playerContext,otherContext].map(context=>context.close()));
 }

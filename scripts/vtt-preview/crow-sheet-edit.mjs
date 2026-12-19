@@ -17,7 +17,7 @@ export function crowSheetChanges(baseline, draft) {
       continue;
     }
 
-    if (/^slotEntry(?:10|[1-9])$/.test(key)) positions[key] = before[key] ?? null;
+    if (/^(?:slotEntry(?:10|[1-9])|beltEntry[1-4]|handEntry[1-2])$/.test(key)) positions[key] = before[key] ?? null;
     values['crow.'+key] = after[key] ?? null;
   }
   return {values,positions};

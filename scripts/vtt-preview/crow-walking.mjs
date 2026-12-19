@@ -1,4 +1,4 @@
-export function crowWalking(profile, hasItem = () => true) {
+export function crowWalking(profile, hasItem = () => true, itemWidth = () => 1) {
   const speed = profile?.speed;
   const base = Number.isInteger(speed) && speed >= 0 ? speed : null;
   const injuredSlots = [];
@@ -7,7 +7,8 @@ export function crowWalking(profile, hasItem = () => true) {
     const item = profile?.['slotEntry' + slot];
     if (!item || counted.has(item) || !hasItem(item)) continue;
     counted.add(item);
-    if (profile['wound' + slot] > 0) injuredSlots.push(slot);
+    for (let cell=slot;cell<slot+itemWidth(item)&&cell<=10;cell++)
+      if (profile['wound' + cell] > 0) injuredSlots.push(cell);
   }
   return {base, injuredSlots, speed:base === null ? null : Math.max(0, base - injuredSlots.length)};
 }

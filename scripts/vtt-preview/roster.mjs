@@ -138,11 +138,12 @@ export function readStoredRoster(value, cards) {
     if (!isId(pet?.id) || ids.has(pet.id) || petIds.has(pet.id) || !isCrowsPetType(pet.type) || !heroes.has(pet.heroId) ||
         typeof pet.label !== 'string' || pet.label.length > 80 || !Number.isSafeInteger(pet.stamina) ||
         pet.stamina < 0 || pet.stamina > crowsPetCatalog[pet.type].stamina ||
-        (pet.vehicleId !== undefined && !isId(pet.vehicleId))) throw new Error('Invalid saved roster pet');
+        (pet.vehicleId !== undefined && !isId(pet.vehicleId)) ||
+        (pet.stashId!==undefined&&(pet.vehicleId||pet.stashId!=='shared'&&!isId(pet.stashId)))) throw new Error('Invalid saved roster pet');
     const vehicle = vehicles.find(row => row.id === pet.vehicleId);
     if (vehicle && (!isDraftVehicle(vehicle) || !('draftSlots' in crowsPetCatalog[pet.type]))) throw new Error('Invalid saved harness');
     petIds.add(pet.id);
-    return {id:pet.id,heroId:pet.heroId,type:pet.type,label:pet.label,stamina:pet.stamina,...(vehicle && {vehicleId:vehicle.id})};
+    return {id:pet.id,heroId:pet.heroId,type:pet.type,label:pet.label,stamina:pet.stamina,...(vehicle && {vehicleId:vehicle.id}),...(pet.stashId&&{stashId:pet.stashId})};
   });
   const membersSeen = new Set();
   const drivers = new Set();
@@ -154,7 +155,7 @@ export function readStoredRoster(value, cards) {
     if (normalized.petId) {
       const pet = pets.find(row => row.id === normalized.petId);
       if (!pet) return {heroId:member.heroId, mode:'unassigned'};
-      if (pet.heroId !== member.heroId || pet.vehicleId || crowsPetCatalog[pet.type].size === 'Medium') {
+      if (pet.heroId !== member.heroId || pet.stashId || pet.vehicleId || crowsPetCatalog[pet.type].size === 'Medium') {
         throw new Error('Invalid saved rider');
       }
     }
@@ -216,7 +217,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   }
   if (kind === 'roster-set-harness') {
     const pet = roster.pets?.find(row => row.id === target);
-    if (!pet) return null;
+    if (!pet||pet.stashId) return null;
     if (mode !== null) {
       const vehicle = roster.vehicles.find(row => row.id === mode);
       const descriptor = crowsPetCatalog[pet.type];
@@ -266,7 +267,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
     if (quantity > cargoEntry.quantity) return null;
     if (action.petId) {
       const pet = roster.pets?.find(row => row.id === mode);
-      if (!pet || pet.stamina === 0 || !canManage(pet.heroId)) return null;
+      if (!pet || pet.stashId || pet.stamina === 0 || !canManage(pet.heroId)) return null;
       cargo.push({entryId:target,petId:mode,quantity,stackSize,slotsPerStack});
       const before = cargoWeight(mode,0,roster.cargo,inventory);
       const after = cargoWeight(mode,0,cargo,inventory);
@@ -310,14 +311,14 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
   return {
     ...(master && {passengerSlots:roster.passengerSlots}),
     members:roster.members.filter(member => allowed.has(member.heroId)).map(member => {
-      const pet = (roster.pets ?? []).find(row => row.id === member.petId);
+      const pet = (roster.pets ?? []).find(row => row.id === member.petId&&!row.stashId);
       const vehicle = roster.vehicles.find(row => row.id === member.vehicleId);
       const foot = crowsWalkingSpeed(cards.find(card => card.id === member.heroId)?.crow);
       const speed = vehicle ? vehicleSpeed(vehicle,roster) : pet && pet.stamina > 0 ? crowsPetCatalog[pet.type].speed
         : member.mode === 'foot' ? foot : undefined;
       return {...member,...(speed !== undefined && {speed})};
     }),
-    ...(roster.pets?.length && {pets:roster.pets.filter(pet => master || allowed.has(pet.heroId)).map(pet => ({
+    ...(roster.pets?.length && {pets:roster.pets.filter(pet => !pet.stashId&&(master || allowed.has(pet.heroId))).map(pet => ({
       ...pet,freeSlots:Math.max(0,itemSlots(pet,roster)-visibleCargoSlots(cargoWeight(pet.id,0,roster.cargo,inventory))),
       mountable:!pet.vehicleId && pet.stamina > 0 && crowsPetCatalog[pet.type].size !== 'Medium'
     }))}),

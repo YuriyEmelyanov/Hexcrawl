@@ -109,16 +109,6 @@ export function setupHeroAccess(path, headers, fragment, {
     pendingEdit = crowSaveIntent(pendingEdit,base.id,currentRevision,change);
     return {kind:'edit-assigned-hero',id:base.id,cardRevision:pendingEdit.revision,requestId:pendingEdit.id,crowChange:change};
   }
-  async function moveCrowsItem(entry,from,to) {
-    const base = cards.find(card => card.id === currentCard?.id);
-    if (!base || base.crow?.['slotEntry'+from] !== entry || base.crow?.['slotEntry'+to]) return false;
-    const action = editAction(base,{values:{['crow.slotEntry'+from]:null,['crow.slotEntry'+to]:entry},
-      positions:{['slotEntry'+from]:entry,['slotEntry'+to]:null}});
-    return submitAction(action,data => {
-      if (pendingEdit?.id === action.requestId) pendingEdit = undefined;
-      applyProjection(data);
-    },'','');
-  }
 
   let crowSheet;
   let loadedCard;
@@ -127,7 +117,8 @@ export function setupHeroAccess(path, headers, fragment, {
   let paperDraft;
   let draftEdited = false;
   const needsActions = () => !crows || Boolean(newCardId) || draftEdited;
-  form.addEventListener('input', () => {
+  form.addEventListener('input', event => {
+    if (event.target instanceof Element && event.target.closest('.crow-position-pack')) return;
     draftEdited = true;
     if (crows) syncCrowEditActions(form,true);
   });
@@ -157,7 +148,9 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
-    inventory.update({enabled:selfRegistration && authorized, disabled:busy,
+    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],heroes:cards,revision,
+      act:action=>submitAction(action,applyProjection,'','')}:undefined);
+    inventory.update({enabled:!crows && selfRegistration && authorized, disabled:busy,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
       recipients:inventoryRecipients, rows:inventoryRows});
@@ -334,7 +327,7 @@ export function setupHeroAccess(path, headers, fragment, {
       crowSheet = loadedCard = loadedNewCardId = undefined;
     } else {
       if (!crowSheet) {crowSheet = createCrowSheet(crowProfile, ru); crowProfile.className = 'crow-play-sheet';}
-      crowSheet.setMove(currentCard ? moveCrowsItem : undefined);
+
       if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
         const sameCard = Boolean(currentCard && loadedCard?.id === currentCard.id);
         loadedCard = currentCard;
@@ -646,7 +639,7 @@ export function setupHeroAccess(path, headers, fragment, {
     renderCards();
     try {
       const data = await request(access, action).catch(error => {
-        if (!inventoryAction && !rosterAction && !action.crowChange && action.generateCrow !== true) throw error;
+        if (!inventoryAction && !rosterAction && action.kind!=='crow-resolve-pack' && !action.crowChange && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.
