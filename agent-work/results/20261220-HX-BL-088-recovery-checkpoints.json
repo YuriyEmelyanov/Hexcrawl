@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "at": "2026-12-19T21:52:47.084Z",
+  "stage": "implementation",
+  "verdict": "checkpointed_recovery_not_combined",
+  "previous_private_stand": 88,
+  "baseline_head_sha": "d9f0ebdd0a880deec257b16ca37cdc2452065180",
+  "checkpoints": [
+    {
+      "branch": "work/hx088-r6-folio-recovery",
+      "head_sha": "340abc677f618ab3b8c934d7c24cdb4da66ef971",
+      "scope": "catalogue and sheet resource/wound work"
+    },
+    {
+      "branch": "work/hx088-r6-reference-recovery",
+      "head_sha": "6784466e483ead44fd0128b79de195b05e9129c4",
+      "scope": "shared references, migration and adapter"
+    },
+    {
+      "head": "3013043945ac26e72a82378cc97b9a302cf5a04f",
+      "tree": "493776a6252f542d69c9cc015cc0bfb15179732b",
+      "branch": "work/hx088-r6-state-recovery",
+      "scope": "portable state and peer read, archive, all 36 kits; 41 focused tests"
+    }
+  ],
+  "notes": "Transient workspace restarted; do not assume earlier integrated candidate is available. These are recovery checkpoints only. Full combined browser and both independent gates retained.",
+  "release_authorized": false
+}
