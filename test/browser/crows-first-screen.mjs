@@ -41,6 +41,8 @@ try{
  await menu.locator('summary').waitFor();
  assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
  const heroPage=guest.locator('#player-heroes');
+ await menu.locator('summary').filter({hasText:'＋ Добавить'}).waitFor();
+ await heroPage.getByRole('button',{name:'Загрузить',exact:true}).waitFor();
  assert.deepEqual(await heroPage.locator('button:visible, summary:visible').allTextContents(),['＋ Добавить','Загрузить']);
  await tab(guest,'settings');
  const access=guest.locator('#vtt-panel-settings').getByText('Доступ игрока',{exact:true});
