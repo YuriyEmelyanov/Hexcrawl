@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 4857,
+  "revision": 4858,
   "state": "active",
   "owners": [
     {
@@ -19,30 +19,6 @@
       "status": "active",
       "execution_running": true,
       "programmer_slot": false
-    },
-    {
-      "task_id": "HX-BL-088",
-      "role": "programmer",
-      "run_id": "20261219T111907Z-programmer-HX-BL-088",
-      "stage": "implementation",
-      "scope": "F2.1 #555 HERO-08 only",
-      "branch": "feature/hx-bl-088-crows-hero",
-      "head_sha": "a45b268330c9cb309ca506d24284d9af3a04771d",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "pr_number": 555,
-      "claim_ref": "agent-work/claims/20261219T111907Z-programmer-HX-BL-088.json",
-      "source_ref": "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
-      "launch_started_at": "2026-12-19T11:19:07.765Z",
-      "acquired_at": "2026-12-19T11:19:07.765Z",
-      "heartbeat_at": "2026-12-19T11:55:40.539Z",
-      "generation": 4854,
-      "status": "active",
-      "execution_running": true,
-      "programmer_slot": true,
-      "tree_sha": "e3fc856290be4c2c6461575dd279c589c2cec1da",
-      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/self-check.md",
-      "check_run_id": 50482819039,
-      "retry_reason": "Exact Check #50482819039 failed solely on runner EADDRINUSE before HTTPS browser entered; all other CI suites green. Same SHA, failed job retried once."
     }
   ],
   "history": [
@@ -21674,6 +21650,32 @@
       "programmer_slot": false,
       "result_ref": "agent-work/results/20261219T110359Z-reviewer-HX-BL-088.json",
       "released_at": "2026-12-19T11:13:35.417Z"
+    },
+    {
+      "task_id": "HX-BL-088",
+      "role": "programmer",
+      "run_id": "20261219T111907Z-programmer-HX-BL-088",
+      "stage": "implementation",
+      "scope": "F2.1 #555 HERO-08 only",
+      "branch": "feature/hx-bl-088-crows-hero",
+      "head_sha": "a45b268330c9cb309ca506d24284d9af3a04771d",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "pr_number": 555,
+      "claim_ref": "agent-work/claims/20261219T111907Z-programmer-HX-BL-088.json",
+      "source_ref": "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
+      "launch_started_at": "2026-12-19T11:19:07.765Z",
+      "acquired_at": "2026-12-19T11:19:07.765Z",
+      "heartbeat_at": "2026-12-19T12:06:27.672Z",
+      "generation": 4854,
+      "status": "released",
+      "execution_running": false,
+      "programmer_slot": true,
+      "tree_sha": "e3fc856290be4c2c6461575dd279c589c2cec1da",
+      "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/self-check.md",
+      "check_run_id": 50482819039,
+      "retry_reason": "Exact Check #50482819039 failed solely on runner EADDRINUSE before HTTPS browser entered; all other CI suites green. Same SHA, failed job retried once.",
+      "released_at": "2026-12-19T12:06:27.672Z",
+      "result_ref": "agent-work/results/20261219T111907Z-programmer-HX-BL-088.json"
     }
   ],
   "decision_ref": "agent-work/decisions/owner-decision-2026-11-15-single-executor.json",
@@ -21695,34 +21697,10 @@
     "owner_resolution_applied_at": "2026-11-15T16:35:41.188Z",
     "inventory_counts_are_historical": true
   },
-  "updated_at": "2026-12-19T11:55:40.539Z",
-  "programmer_slot": {
-    "task_id": "HX-BL-088",
-    "role": "programmer",
-    "run_id": "20261219T111907Z-programmer-HX-BL-088",
-    "stage": "implementation",
-    "scope": "F2.1 #555 HERO-08 only",
-    "branch": "feature/hx-bl-088-crows-hero",
-    "head_sha": "a45b268330c9cb309ca506d24284d9af3a04771d",
-    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-    "pr_number": 555,
-    "claim_ref": "agent-work/claims/20261219T111907Z-programmer-HX-BL-088.json",
-    "source_ref": "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
-    "launch_started_at": "2026-12-19T11:19:07.765Z",
-    "acquired_at": "2026-12-19T11:19:07.765Z",
-    "heartbeat_at": "2026-12-19T11:55:40.539Z",
-    "generation": 4854,
-    "status": "active",
-    "execution_running": true,
-    "programmer_slot": true,
-    "tree_sha": "e3fc856290be4c2c6461575dd279c589c2cec1da",
-    "evidence_ref": "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/self-check.md",
-    "check_run_id": 50482819039,
-    "retry_reason": "Exact Check #50482819039 failed solely on runner EADDRINUSE before HTTPS browser entered; all other CI suites green. Same SHA, failed job retried once."
-  },
+  "updated_at": "2026-12-19T12:06:27.672Z",
+  "programmer_slot": null,
   "active_owners": [
-    "2026-12-04-203102-islands",
-    "20261219T111907Z-programmer-HX-BL-088"
+    "2026-12-04-203102-islands"
   ],
   "generation": 4694,
   "last_slot_reconciliation_ref": "agent-work/results/20261214T222719Z-programmer-HX-BL-088.json",
