@@ -1,3 +1,4 @@
+import {changeCrowLifecycle,isCrowLifecycle} from '../vtt-preview/crow-lifecycle.mjs';
 import {retainCrowEquipment} from '../vtt-preview/inventory.mjs';
 import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
 import {
@@ -661,7 +662,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         return replay ? playTravel(playerPath, replay, heroAccessToken) : answer(200, await view(room));
       }
       const proposal = action.kind === 'confirm' ? proposalAuthors.get(room.masterKey) : undefined;
-      const next = await nextRoom(room, action, Boolean(key), {
+      const lifecycle=key&&isCrowLifecycle(action.kind)?changeCrowLifecycle(room,action):null;
+      if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
+      const next = lifecycle?.room??await nextRoom(room, action, Boolean(key), {
         newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true,
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });

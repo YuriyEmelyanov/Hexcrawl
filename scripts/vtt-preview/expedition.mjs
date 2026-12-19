@@ -87,7 +87,7 @@ export function expeditionView(room,controlled){
   const c=room.cells.get(q+','+r),terrain=c?.water||c?.biome||'plain';
   return {...(master&&edges[i]),terrain:master?terrain:(!crows&&c?.water?'lake':''),factor:e.costs?.find(row=>row.terrain===terrain)?.factor??1};
  });
- const heroes=(room.heroCards??[]).map(({id,name,crow},i)=>{
+ const heroes=(room.heroCards??[]).filter(card=>!card.archived).map(({id,name,crow},i)=>{
  const profile=e.profiles.find(p=>p.id===id);
  const stock=(room.inventory?.entries??[]).filter(a=>a.holder===id);
  const gear=stock.reduce((s,a)=>s+a.quantity,0);
@@ -108,13 +108,13 @@ export function expeditionView(room,controlled){
  }
  return result;
  });
- const stores=[{id:'shared',name:'Общий схрон',owner:''},...e.stores].filter(s=>!s.owner||can(s.owner))
+ const stores=[{id:'shared',name:'Общий схрон',owner:''},...e.stores].filter(s=>!s.owner||heroes.some(row=>row.id===s.owner)&&can(s.owner))
  .map(s=>s.home?{...s,name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)}:s);
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
  .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',legacy:!!a.legacy});
  for(const row of room.inventory?.entries??[]){
-  if(row.containedIn||!row.quantity||!(can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
+  if(row.containedIn||!row.quantity||!(heroes.some(h=>h.id===row.holder)&&can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
   assets.push({id:row.id,name:row.name,...(row.gear?.catalogue&&{catalogue:row.gear.catalogue}),holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:!!room.roster?.cargo.some(c=>c.entryId===row.id)});
  }
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;

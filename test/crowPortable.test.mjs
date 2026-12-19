@@ -31,3 +31,30 @@ test('strict single legacy note imports without gifts',()=>{
   assert.equal(readCrowPortable({...p,cards:[...p.cards,...p.cards]}),null);
   assert.equal(readCrowPortable({...p,cards:[{...p.cards[0],player:'secret'}]}),null);
 });
+
+test('all generated PT3 kits including Dog and Goat transfer without issuing a second starter kit',async()=>{
+  const {exportCrowHero,nextRoom}=await import('../scripts/vtt-preview/room-model.mjs');
+  const {createHash}=await import('node:crypto');
+  const digestMap=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const options={sharedHeroControl:true,digestMap};
+  const random=Math.random, companions=new Set();
+  try {
+    for(let i=0;i<36;i++){
+      const expected=[Math.floor(i/6),i%6,5,5,5];
+      Math.random=()=>((expected.shift()??0)+.25)/6;
+      const id=crypto.randomUUID();
+      const original=await nextRoom({state:{mapMode:'crows',revision:0}},{kind:'create-hero',id,generateCrow:true,ru:false},true,options);
+      const bundle=await exportCrowHero(original,id,true);
+      assert.ok(bundle,i);
+      const {inventory,expedition,roster,heroCards}=await nextRoom(original,{kind:'import-crow-hero',requestId:crypto.randomUUID(),bundle},true,options);
+      const copy=heroCards.find(card=>card.id!==id);
+      assert.ok(copy,i);
+      const counts=entries=>entries.map(({name,quantity})=>[name,quantity]);
+      assert.deepEqual(counts(inventory.entries.filter(row=>row.holder===copy.id)),counts(original.inventory.entries));
+      for(const row of bundle.companions??[])companions.add(row.type);
+      assert.deepEqual(expedition.assets.filter(row=>row.holder===copy.id).map(row=>row.catalogue),(bundle.companions??[]).map(row=>row.type));
+      assert.equal((roster?.pets??[]).filter(row=>row.heroId===copy.id).length,bundle.pets.length);
+    }
+  }finally{Math.random=random;}
+  assert.deepEqual([...companions].sort(),['Dog','Goat']);
+});
