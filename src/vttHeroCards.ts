@@ -1,8 +1,8 @@
-import {keepCrowProfileSource} from './crowsProfileLocale.ts';
+import {keepCrowProfileSource,readCrowRuleIds,crowRuleFields} from './crowsProfileLocale.ts';
 import {readCrow, type Crow} from './crowsHero.ts';
 export type HeroCardFields = {name: string; description: string};
 export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; archived?:true; crowEdit?:CrowEditLedger};
-export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>};
+export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>;rules?:Record<string,string[]>};
 type CrowEditLedger = {floor:number; accepted:{id:string; actor:string; revision:number}[]};
 export type HeroCardAction = {kind: 'create-hero' | 'edit-hero' | 'import-heroes';
   id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; cardRevision?: number; bundle?: HeroCardBundle;
@@ -115,7 +115,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
       continue;
     }
     const key = crowKey.exec(field)?.[1];
-    if (!key || ['version','edition','rolls','generatedText','wornItems','constructor','prototype'].includes(key)) return null;
+    if (!key || ['version','edition','rolls','generatedText','rules','wornItems','constructor','prototype'].includes(key)) return null;
     if (slotKey.test(key) && (!own(positions,key) || positions[key] !== (next[key] ?? null))) return null;
     // Clearing an ordinary optional field is explicit; validate its type/name too.
     if (value === null) {
@@ -128,6 +128,18 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
     } else next[key] = value;
   }
   const normalized = readHeroCardFields(fields);
+  const rulePatch=action.crowChange?.rules;
+  if(rulePatch!==undefined&&(!rulePatch||typeof rulePatch!=='object'||Array.isArray(rulePatch)))return null;
+  const rules={...previous.crow?.rules};
+  for(const field of crowRuleFields)if(own(values,'crow.'+field))delete rules[field];
+  for(const [field,ids] of Object.entries(rulePatch??{})){
+    if(!own(values,'crow.'+field))return null;
+    const valid=readCrowRuleIds(field,ids,next[field]);
+    if(!valid)return null;
+    rules[field]=valid;
+  }
+  if(Object.keys(rules).length)next.rules=rules;
+  else delete next.rules;
   keepCrowProfileSource(previous.crow,next as Crow,Object.keys(values).map(field=>field.slice(5)));
   const crow = readCrow(next);
   if (!normalized || !crow || !valid(crow,previous.crow,values)) return null;

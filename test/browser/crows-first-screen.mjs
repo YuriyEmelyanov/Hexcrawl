@@ -193,7 +193,37 @@ try{
  assert.equal(await profileField('background').inputValue(),enBackground);
  assert.equal(await profileField('trait').inputValue(),ruTrait);
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
- for(let i=2;i<=11;i++){
+ await menu.locator('summary').click();
+ await menu.getByRole('button',{name:'Внести с листа',exact:true}).click();
+ await guest.locator('#assigned-hero-name').fill('Лист с каталогом');
+ const manualDetails=guestForm.locator('.vtt-crow-sheet');
+ if(!await manualDetails.evaluate(node=>node.open))await manualDetails.locator(':scope > summary').click();
+ const skillText=guestForm.locator('[data-crow-field="crow.skills"]');
+ await skillText.fill('Правило стола');
+ const skillPicker=guestForm.locator('[data-crow-rule-picker=skills]');
+ await skillPicker.locator('..').locator('summary').click();
+ assert.equal(await skillPicker.locator('option').count(),30);
+ assert.equal(await skillPicker.locator('optgroup').count(),3);
+ await skillPicker.selectOption('magic-lore');
+ assert.equal(await skillText.inputValue(),'Правило стола, Знание магии');
+ const benefitPicker=guestForm.locator('[data-crow-rule-picker=benefit]');
+ await benefitPicker.locator('..').locator('summary').click();
+ assert.equal(await benefitPicker.locator('option').count(),11);
+ await benefitPicker.selectOption('caretaker');
+ await guest.locator('#save-assigned-hero').click();
+ await guest.locator('#assigned-heroes').getByRole('button',{name:'Лист с каталогом',exact:true}).click();
+ await guestForm.locator('[data-section=about]').click();
+ assert.equal(await skillText.inputValue(),'Правило стола, Знание магии');
+ await tab(guest,'settings');
+ await guest.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
+ await tab(guest,'characters');
+ assert.equal(await skillText.inputValue(),'Правило стола, Magic Lore');
+ assert.equal(await guestForm.locator('[data-crow-field="crow.benefit"]').inputValue(),'Caretaker');
+ await tab(guest,'settings');
+ await guest.getByRole('combobox',{name:'Interface language'}).selectOption('ru');
+ await tab(guest,'characters');
+ assert.equal(await skillText.inputValue(),'Правило стола, Знание магии');
+ for(let i=3;i<=11;i++){
    await menu.locator('summary').click();
    await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
    await guest.waitForFunction(count=>document.querySelectorAll('#assigned-heroes [data-crow-hero-tab]').length===count,i);

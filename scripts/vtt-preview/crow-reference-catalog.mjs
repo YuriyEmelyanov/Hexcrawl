@@ -1,5 +1,5 @@
 import {backgrounds, crowExpertises, crowNpcBenefits} from './crow-pt3.mjs';
-import {generatedProfileMask, localCrowProfile} from './crow-profile-locale.mjs';
+import {generatedProfileMask, localCrowProfile,crowStarterRuleId} from './crow-profile-locale.mjs';
 
 export const crowPT3TableIds = Object.freeze({
   backgrounds: 'crow-pt3-backgrounds', expertises: 'crow-pt3-expertises',
@@ -20,7 +20,6 @@ function readonly(value) {
 }
 const starterDefinitions = backgrounds.map(definition => readonly(structuredClone(definition)));
 const face = value => Number.isInteger(value) && value >= 1 && value <= 6;
-const pairId = (family, first, second) => `crow-pt3-${family}-${first}${second}`;
 const indexToDice = index => [1 + Math.floor(index / 6), 1 + index % 6];
 function starterLabel(definition, first, second, lang, field) {
   const value = field === 'background' ? definition.name : definition.trait;
@@ -32,7 +31,7 @@ export function crowPT3BackgroundForDice(first, second, lang = 'en') {
   if (!face(first) || !face(second)) return undefined;
   const definition = starterDefinitions[6 * (first - 1) + second - 1];
   if (!definition) return undefined;
-  return {id:pairId('background',first,second), first, second, text:starterLabel(definition,first,second,lang,'background'), definition};
+  return {id:crowStarterRuleId('background',first,second), first, second, text:starterLabel(definition,first,second,lang,'background'), definition};
 }
 
 const titles = {
@@ -56,7 +55,7 @@ export function crowPT3ReferenceLibrary(lang = 'en') {
   // These are verified starter trait names, not a complete rules list.
   const traitRows = backgrounds.map((definition,index) => {
     const [first,second] = indexToDice(index);
-    return {id:pairId('starter-trait',first,second),text:starterLabel(definition,first,second,lang,'trait')};
+    return {id:crowStarterRuleId('starter-trait',first,second),text:starterLabel(definition,first,second,lang,'trait')};
   });
   return {version:1,cards:[],results:[],tables:[
     {...base,id:crowPT3TableIds.backgrounds,title:backgroundTitle,kindId:'backgrounds',

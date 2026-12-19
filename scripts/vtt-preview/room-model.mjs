@@ -1219,8 +1219,11 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const previous = room.heroCards ?? [];
     const existing = previous.find(c => c.id === action.id);
     if (existing) return existing.crow?.rolls && (master || controlsHero(room.heroAccess, action.id, player.id)) ? room : null;
-    const {card,kit} = rollCrow(action.ru !== false);
-    if (previous.some(c => c.name === card.name)) card.name += ' · ' + (previous.length + 1);
+    const {card,kit} = rollCrow(action.ru !== false,Math.random,new Set(previous.map(entry=>entry.name)));
+    if(previous.some(c=>c.name===card.name)){
+      const base=card.name;let suffix=previous.length+1;
+      do {card.name=base+' · '+suffix++;} while(previous.some(c=>c.name===card.name));
+    }
     const added = applyHeroCardAction(previous, {kind:'create-hero',id:action.id,card});
     if (!added || added === previous) return null;
     const newCard=added.find(entry=>entry.id===action.id);

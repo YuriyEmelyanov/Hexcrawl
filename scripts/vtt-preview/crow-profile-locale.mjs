@@ -1,4 +1,4 @@
-import {backgrounds,crowExpertiseParts,crowNpcBenefit} from './crow-pt3.mjs';
+import {backgrounds,crowExpertise,crowExpertiseParts,crowNpcBenefit} from './crow-pt3.mjs';
 
 const fields = ['background','trait','skills','feature','relationship','benefit'];
 export const generatedProfileMask = (1 << fields.length) - 1;
@@ -28,8 +28,31 @@ const ruBackgrounds = [
  ['Мастер на все руки','Знания: Подручное снаряжение'],['Преобразователь','Преобразование: Стойкое преобразование'],
  ['Деревенский страж','Броня: Стоять твёрдо']
 ];
+export const crowRuleFields=Object.freeze(['background','trait','skills','benefit']);
+export const crowStarterRuleId=(family,first,second)=>`crow-pt3-${family}-${first}${second}`;
+export function crowRuleLabel(field,id,ru) {
+ if(field==='skills')return crowExpertise(id)?.id===id?crowExpertise(id).label[ru?'ru':'en']:undefined;
+ if(field==='benefit')return crowNpcBenefit(id)?.id===id?crowNpcBenefit(id).label[ru?'ru':'en']:undefined;
+ const pair=typeof id==='string'&&/^crow-pt3-(background|starter-trait)-([1-6])([1-6])$/.exec(id);
+ if(!pair||pair[1]!==({background:'background',trait:'starter-trait'})[field])return;
+ const index=6*(Number(pair[2])-1)+Number(pair[3])-1;
+ return field==='background'?(ru?ruBackgrounds[index][0]:backgrounds[index].name):(ru?ruBackgrounds[index][1]:backgrounds[index].trait);
+}
+export function readCrowRuleIds(field,ids,raw) {
+ if(!crowRuleFields.includes(field)||!Array.isArray(ids)||!ids.length||ids.length>(field==='skills'?29:1)||
+    new Set(ids).size!==ids.length||typeof raw!=='string')return null;
+ const labels=field==='skills'?raw.split(',').map(part=>part.trim()):[raw];
+ if(ids.some(id=>typeof id!=='string'||!labels.includes(crowRuleLabel(field,id,false))))return null;
+ return [...ids];
+}
 export function localCrowProfile(crow, field, ru) {
  const raw=crow?.[field];
+ const picked=crow?.rules?.[field];
+ if(ru&&picked?.length&&typeof raw==='string'){
+  if(field!=='skills')return crowRuleLabel(field,picked[0],true)??raw;
+  const labels=new Map(picked.map(id=>[crowRuleLabel(field,id,false),crowRuleLabel(field,id,true)]));
+  return raw.split(',').map(part=>{const word=part.trim();return labels.has(word)?part.replace(word,labels.get(word)):part;}).join(',');
+ }
  if(typeof raw!=='string'||!((crow?.generatedText??0)&generatedProfileBit(field)))return raw;
  if(field==='benefit')return crowNpcBenefit(raw)?.label[ru?'ru':'en']??raw;
  if(field==='feature'||field==='relationship'){

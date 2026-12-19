@@ -142,7 +142,7 @@ test('Only explicit generated profile fields localize; an equal English edit bec
   assert.equal(localCrowProfile(before,'feature',false),'Red streak');
   assert.equal(localCrowProfile(before,'relationship',false),'Friend');
   assert.equal(localCrowProfile(before,'npc',false),generated.npc);
-  const old={...before};delete old.generatedText;
+  const old={...before};delete old.generatedText;delete old.rules;
   assert.equal(localCrowProfile(old,'background',true),'Alchemist');
   const current={...room,heroCards:[{...card,crow:before}],inventory:{...room.inventory,entries:[]}};
   const edited=await apply(current,action({'crow.background':'Alchemist'}));
@@ -163,4 +163,36 @@ test('All 36 generated backgrounds have localized names, traits and every specia
       assert.equal(localCrowProfile(crow,field,false),crow[field]);
     }
   }
+});
+
+
+test('Rules metadata is atomic with its field and manual text can deliberately replace the selection',async()=>{
+ const {room,action,apply}=fixture();
+ const select=action({'crow.skills':'Моя школа, Magic Lore'});
+ select.crowChange.rules={skills:['magic-lore']};
+ const selected=await apply(room,select);
+ assert.equal(localCrowProfile(selected.heroCards[0].crow,'skills',true),'Моя школа, Знание магии');
+ assert.equal(localCrowProfile(selected.heroCards[0].crow,'skills',false),'Моя школа, Magic Lore');
+ assert.equal(await apply(selected,select),selected);
+ const forged=action({'crow.skills':'Нет такой школы'},{},1);
+ forged.crowChange.rules={skills:['magic-lore']};
+ assert.equal(await apply(selected,forged),null);
+ const unrelated=action({'crow.notes':'Не менять навыки'},{},1);
+ unrelated.crowChange.rules={skills:['magic-lore']};
+ assert.equal(await apply(selected,unrelated),null);
+ const typed=await apply(selected,action({'crow.skills':'Моя школа, Magic Lore'},{},1));
+ assert.equal(typed.heroCards[0].crow.rules,undefined);
+ assert.equal(localCrowProfile(typed.heroCards[0].crow,'skills',true),'Моя школа, Magic Lore');
+});
+
+test('Occupied names change no dice or starting game numbers',()=>{
+ const used=new Set();
+ const rolls=[];
+ for(let i=0;i<20;i++){
+  const {card}=rollCrow(true,()=>0,used);
+  assert.equal(used.has(card.name),false);
+  used.add(card.name);rolls.push(card.crow.rolls);
+ }
+ assert.equal(used.size,20);
+ for(const dice of rolls)assert.deepEqual(dice,[1,1,1,1,1]);
 });

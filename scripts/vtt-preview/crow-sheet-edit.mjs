@@ -9,7 +9,7 @@ export function crowSheetChanges(baseline, draft) {
   for (const field of ['name','description']) if (!same(baseline[field],draft[field])) values[field] = draft[field];
   const before = baseline.crow ?? {}, after = draft.crow ?? {};
   for (const key of new Set([...Object.keys(before),...Object.keys(after)])) {
-    if (['version','edition','rolls','generatedText'].includes(key) || same(before[key],after[key])) continue;
+    if (['version','edition','rolls','generatedText','rules'].includes(key) || same(before[key],after[key])) continue;
     if (key === 'wornItems') {
       const current = before[key] ?? {}, edited = after[key] ?? {};
       for (const id of new Set([...Object.keys(current),...Object.keys(edited)])) {
@@ -61,21 +61,28 @@ export function bindCrowInline(form, getModel) {
     retry.onclick=()=>commit(el,true);
     ui.replaceChildren(record.uncertain?(ru?'Нет подтверждения. ':'Not confirmed. '):(ru?'Не сохранено. ':'Not saved. '),retry);
   };
-  function commit(el,retry=false) {
+  function commit(el,retry=false,selection) {
     const model=getModel();
-    if(!model||!el||(!retry&&!values.has(el))||composing.has(el)||el.disabled||el.readOnly)return;
-    const path=el.dataset.crowField,id=model.id,key=keyOf(id,path),value=read(el);
+    if(!model||!el||(!selection&&!retry&&!values.has(el))||composing.has(el)||el.disabled||el.readOnly)return;
+    const path=el.dataset.crowField,id=model.id,key=keyOf(id,path);
+    const previous=drafts.get(key);
+    const visible=read(el);
+    const chosen=selection??(retry&&previous?.choice?.visible===visible?previous.choice:undefined);
+    const value=chosen?.value??visible;
     if(!el.validity.valid||(path==='name'&&!value)||(el.type==='number'&&(el.validity.badInput||el.value==='')))return;
-    const explicit = edited.has(el) && model.personalizable?.(path);
+    const explicit = Boolean(chosen)||edited.has(el) && model.personalizable?.(path);
     edited.delete(el);
     if(!retry&&!explicit&&Object.is(values.get(el),value))return;
-    const previous=drafts.get(key);
-    if(!retry&&previous&&Object.is(previous.value,value))return;
+    if(!retry&&previous&&Object.is(previous.value,value)&&same(previous.choice,chosen))return;
     if(!explicit&&!previous?.uncertain&&Object.is(model.value(path)??null,value)){drafts.delete(key);paint(el,null,model.ru);return;}
     const replay=crowInlineIntent(retry?previous:undefined,id,model.revision,value,
-      ()=>model.change?.(path,value)??{values:{[path]:value},positions:{}});
+      ()=>{
+        const change=model.change?.(path,value)??{values:{[path]:value},positions:{}};
+        if(chosen)change.rules={[path.slice(5)]:chosen.ids};
+        return change;
+      });
     const {intent,changes}=replay;
-    const record={value,intent,changes};
+    const record={value,intent,changes,choice:chosen};
     drafts.set(key,record);paint(el,record,model.ru);
     queue=queue.then(async()=>{
       if(drafts.get(key)!==record)return;
@@ -91,7 +98,7 @@ export function bindCrowInline(form, getModel) {
       if(current?.id===id){
         const target=[...form.querySelectorAll('[data-crow-field]')].find(input=>input.dataset.crowField===path);
         if(target){
-          if(!record.failed && replay.uncertain && Object.is(read(target),record.value)){
+          if(!record.failed && replay.uncertain && Object.is(read(target),record.choice?.visible??record.value)){
             const canonical=current.value(path);
             if(!Object.is(canonical??null,record.value)){
               write(target,canonical);
@@ -106,6 +113,7 @@ export function bindCrowInline(form, getModel) {
     });
   }
   const handlers={
+    'crow-rule-pick'(e){commit(field(e.target),false,e.detail);},
     focusin(e){const el=field(e.target);if(el)values.set(el,read(el));},
     focusout(e){const el=field(e.target);if(el&&!suppressedBlur.delete(el))commit(el);},
     input(e){const el=field(e.target);if(!el)return;const m=getModel();if(!m)return;
@@ -118,7 +126,7 @@ export function bindCrowInline(form, getModel) {
       if(e.key==='Escape'){
         e.preventDefault();
         const m=getModel(),path=el.dataset.crowField,d=drafts.get(keyOf(m.id,path));
-        const value=d?.value??m.value(path);
+        const value=d?.choice?.visible??d?.value??m.value(path);
         write(el,value);values.set(el,read(el));edited.delete(el);
         m.cancel?.(path,value);el.dispatchEvent(new Event('input',{bubbles:true}));suppressedBlur.add(el);el.blur();
       }
@@ -130,7 +138,7 @@ export function bindCrowInline(form, getModel) {
       const m=getModel();if(!m)return;
       for(const el of form.querySelectorAll('[data-crow-field]')){
         const record=drafts.get(keyOf(m.id,el.dataset.crowField));
-        if(record&&document.activeElement!==el)write(el,record.value);
+        if(record&&document.activeElement!==el)write(el,record.choice?.visible??record.value);
         paint(el,record,m.ru);
       }
     },
@@ -139,7 +147,8 @@ export function bindCrowInline(form, getModel) {
 }
 
 export function crowInlinePersonalizable(card,path) {
-  return path.startsWith('crow.')&&Boolean((card.crow?.generatedText??0)&generatedProfileBit(path.slice(5)));
+  const field=path.slice(5);
+  return path.startsWith('crow.')&&(Boolean((card.crow?.generatedText??0)&generatedProfileBit(field))||Boolean(card.crow?.rules?.[field]?.length));
 }
 
 export function crowInlineValue(card,path,ru) {

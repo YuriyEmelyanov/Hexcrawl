@@ -5,3 +5,7 @@ export const crowFeatures: [string,string][];
 export const crowRelationships: [string,string][];
 export function localCrowProfile(crow:Crow | undefined,field:string,ru:boolean): Crow[string];
 export function keepCrowProfileSource(previous:Crow | undefined,next:Crow,edited:Iterable<string>): void;
+export const crowRuleFields: readonly ['background','trait','skills','benefit'];
+export const crowStarterRuleId: (family:'background'|'starter-trait',first:number,second:number)=>string;
+export function crowRuleLabel(field:string,id:unknown,ru:boolean):string|undefined;
+export function readCrowRuleIds(field:string,ids:unknown,raw:unknown):string[]|null;

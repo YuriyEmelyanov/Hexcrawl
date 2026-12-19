@@ -1,4 +1,6 @@
-import {localCrowProfile} from './crow-profile-locale.mjs';
+import {crowExpertise,crowExpertiseGroups} from './crow-pt3.mjs';
+import {crowPT3LookupRows,crowPT3TableIds} from './crow-reference-catalog.mjs';
+import {crowRelationships,crowRuleLabel,localCrowProfile} from './crow-profile-locale.mjs';
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
 import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,setCrowPlace} from './crow-packing.mjs';
 import {crowInlineChange} from './crow-sheet-edit.mjs';
@@ -65,6 +67,10 @@ export function createCrowSheet(host, ru) {
   const statbar=document.createElement('div');statbar.className='crow-statbar';
   const story=document.createElement('div');story.className='crow-story';
   let draftName='',draftQty='1',moveQty;
+  const ruleSelections=new Map(), rulePickers=[];
+  const tableFor={background:crowPT3TableIds.backgrounds,trait:crowPT3TableIds.starterTraits,skills:crowPT3TableIds.expertises,benefit:crowPT3TableIds.benefits};
+  const pickerNames={background:['Выбрать предысторию','Choose background'],trait:['Выбрать стартовую черту','Choose starter trait'],
+    skills:['Добавить специализацию','Add expertise'],benefit:['Выбрать бонус связи','Choose relationship benefit']};
   const tr=(r,e)=>ru?r:e;
   const control=(label,click)=>{
     const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=click;return button;
@@ -162,6 +168,54 @@ export function createCrowSheet(host, ru) {
     else background.append(label);
     input.dataset.crowField='crow.'+key;
     inputs.set(key,input);
+    if(key==='relationship'){
+      const suggestions=document.createElement('datalist');
+      suggestions.id='crow-relationship-'+crypto.randomUUID();
+      suggestions.append(...[...crowRelationships.map(pair=>pair[ru?1:0]),tr('Другое','Other')].map(value=>new Option(value,value)));
+      input.setAttribute('list',suggestions.id);label.append(suggestions);
+    }
+    if(tableFor[key]){
+      const picker=document.createElement('select');
+      const [ruName,enName]=pickerNames[key];
+      const caption=tr(ruName,enName);
+      picker.dataset.crowRulePicker=key;picker.setAttribute('aria-label',caption);
+      const language=ru?'ru':'en',rows=crowPT3LookupRows(tableFor[key],language);
+      picker.append(new Option(caption,''));
+      if(key==='skills'){
+        for(const [id,titles] of Object.entries(crowExpertiseGroups)){
+          const group=document.createElement('optgroup');group.label=titles[language];
+          group.append(...rows.filter(row=>crowExpertise(row.id)?.group===id).map(row=>new Option(row.text,row.id)));
+          picker.append(group);
+        }
+      }else picker.append(...rows.map(row=>new Option(row.text,row.id)));
+      const control=document.createElement('details');control.className='crow-rule-picker';
+      const open=document.createElement('summary');open.textContent=caption;
+      control.append(open,picker);label.after(control);rulePickers.push(picker);
+      input.addEventListener('input',event=>{if(event.isTrusted)ruleSelections.delete(key);});
+      picker.onchange=()=>{
+        const id=picker.value;
+        picker.value='';
+        const target=crowRuleLabel(key,id,false);
+        if(!target)return;
+        const previous=ruleSelections.get(key);
+        const intact=input.value===localCrowProfile(profile,key,ru);
+        const raw=previous?.value??(intact?profile?.[key]:input.value)??'';
+        let value=target,ids=[id];
+        if(key==='skills'){
+          const parts=String(raw).split(',');
+          const duplicate=parts.findIndex(part=>part.trim()===target||part.trim()===crowRuleLabel(key,id,true));
+          if(duplicate>=0)parts[duplicate]=parts[duplicate].replace(parts[duplicate].trim(),target);
+          value=duplicate>=0?parts.join(','):raw?raw+', '+target:target;
+          ids=[...new Set([...(previous?.ids??(intact?profile?.rules?.skills:[])??[]),id])];
+        }
+        if(value.length>input.maxLength)return;
+        const visible=localCrowProfile({[key]:value,rules:{[key]:ids}},key,ru);
+        ruleSelections.set(key,{value,ids,visible});
+        input.value=visible;
+        input.dispatchEvent(new CustomEvent('crow-rule-pick',{bubbles:true,detail:{value,ids,visible}}));
+        control.open=false;open.focus({preventScroll:true});
+      };
+    }
   }
   for(const [key,max] of [['stamina','maxStamina'],['effort','maxEffort']]){
     const cell=document.createElement('div');cell.className='crow-resource-pair';
@@ -644,6 +698,7 @@ export function createCrowSheet(host, ru) {
     load(crow, rows, villageName, preserveView = false) {
       stock = readStock(rows);
       profile = crow;
+      ruleSelections.clear();
       confirmed = crow;
       villageSelection = crow?.villageId ?? '';
       worn = {...crow?.wornItems};
@@ -757,6 +812,7 @@ export function createCrowSheet(host, ru) {
       village.disabled = disabled;
       openVillage.disabled = disabled;
       for (const input of inputs.values()) input.disabled = disabled&&!inlineAllowed;
+      for(const picker of rulePickers)picker.disabled=disabled&&!inlineAllowed;
       for (const input of wearableList.querySelectorAll('input')) input.disabled = disabled || Number(input.max) === 0;
       if(carryingChanged && carrying)refreshCarrying();
     },
@@ -778,7 +834,11 @@ export function createCrowSheet(host, ru) {
     },
     read() {
       let updated = {...profile, version:1, edition:'PT3'};
+      const rules={...profile?.rules};
       for (const [key,input] of inputs) {
+        const picked=ruleSelections.get(key);
+        if(picked&&input.value===picked.visible){updated[key]=picked.value;rules[key]=picked.ids;continue;}
+        if(input.value!==localCrowProfile(profile,key,ru))delete rules[key];
         if (input.type === 'checkbox' || input.tagName === 'SELECT') {
           const value = input.type === 'checkbox' ? Number(input.checked) : Number(input.value);
           if (value || profile?.[key] !== undefined) updated[key] = value;
@@ -795,6 +855,7 @@ export function createCrowSheet(host, ru) {
           if(place)updated=setCrowPlace(updated,row.id,place);
         }
       }
+      if(Object.keys(rules).length)updated.rules=rules;else delete updated.rules;
       if (Object.keys(worn).length) updated.wornItems = {...worn};
       else delete updated.wornItems;
       if (armorEntry) updated.armorEntry = armorEntry;

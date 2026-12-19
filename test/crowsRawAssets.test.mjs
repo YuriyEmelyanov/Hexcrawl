@@ -8,7 +8,7 @@ test('Raw master and player serve the full Crows profile module graph as browser
   try {
     for(const base of [preview.base,preview.playerBase]){
       const graph=new Map();
-      for(const module of ['hero-player-ui.mjs','crow-sheet.mjs','crow-sheet-edit.mjs','crow-profile-locale.mjs','crow-pt3.mjs']){
+      for(const module of ['hero-player-ui.mjs','crow-sheet.mjs','crow-sheet-edit.mjs','crow-profile-locale.mjs','crow-reference-catalog.mjs','crow-pt3.mjs']){
         const response=await fetch(new URL(module,base));
         assert.equal(response.status,200,base+'/'+module);
         assert.match(response.headers.get('content-type'),/^text\/javascript/);
@@ -20,6 +20,7 @@ test('Raw master and player serve the full Crows profile module graph as browser
       }
       assert.match(graph.get('crow-sheet.mjs'),/from '\.\/crow-profile-locale\.mjs'/);
       assert.match(graph.get('crow-sheet-edit.mjs'),/from '\.\/crow-profile-locale\.mjs'/);
+      assert.match(graph.get('crow-reference-catalog.mjs'),/from '\.\/crow-pt3\.mjs'/);
       assert.match(graph.get('crow-profile-locale.mjs'),/from '\.\/crow-pt3\.mjs'/);
     }
   } finally {await preview.close();}
