@@ -399,17 +399,18 @@ export function setupHeroAccess(path, headers, fragment, {
     cancelButton.disabled = busy;
     crowProfile.hidden = !crows || form.hidden;
     if (crowProfile.hidden) {
-      if (crowSheet) crowProfile.replaceChildren();
+      if (crowSheet) {form.insertBefore(descLabel,crowProfile);crowProfile.replaceChildren();}
       crowSheet = loadedCard = loadedNewCardId = undefined;
     } else {
       if (!crowSheet||loadedPlaying!==playing) {
+        form.insertBefore(descLabel,crowProfile);
         const last=loadedPlaying===playing?crowProfile.dataset.folioSection:undefined;
         loadedPlaying=playing;loadedCard=undefined;loadedNewCardId=undefined;
         crowSheet=createCrowSheet(crowProfile,ru);crowProfile.className='crow-play-sheet';
-        crowSheet.folio(playing);
+        crowSheet.folio(playing,descLabel);
         if(last)crowSheet.setSection(last);
       }
-      crowSheet.folio(playing);
+      crowSheet.folio(playing,descLabel);
 
       if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
         const sameCard = Boolean(currentCard && loadedCard?.id === currentCard.id);

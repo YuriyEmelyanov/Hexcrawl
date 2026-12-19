@@ -54,6 +54,7 @@ async function run(english) {
   await other.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
   await guest.locator('.crow-create-menu summary').click();
   await guest.getByRole('button',{name:tr('Сгенерировать героя','Generate hero'),exact:true}).click();
+  await guest.locator('[data-section=sheet]').click();
   await sheet(guest).waitFor();
   const hero=await guest.locator('#assigned-heroes [aria-pressed=true]').textContent();
   assert.ok(hero);
@@ -70,6 +71,7 @@ async function run(english) {
   assert.equal(await panel(gm).locator('.crow-identity-edit').count(),0);
   // The actual Generate action must already show all gear and one empty home.
   const guestPack=sheet(guest), stock=sheet(gm);
+  await gm.locator('[data-section=sheet]').click();
   await guest.locator('[data-section=home]').click();
   await guestPack.getByRole('heading',{name:/^(Дом |Home ).* · 0$/}).waitFor();
   await guest.locator('[data-section=sheet]').click();
@@ -175,6 +177,7 @@ async function run(english) {
   await guest.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;});
   await guest.setViewportSize({width:700,height:350});
   await checkHitTarget('landscape retained focused input');
+  await gm.locator('[data-section=about]').click();
   await gm.getByRole('button',{name:/^(Разблокировать базовые значения|Unlock base values)$/}).click();
   await gmField('Разум','Mind').fill('4');await gmField('Разум','Mind').press('Enter');
   await checkHitTarget('GM changed Mind while player was typing Notes');

@@ -13,6 +13,7 @@ export function createCrowSheet(host: HTMLElement, ru: boolean): {
   setStock(rows: InventoryRow[]): void;
   setConfirmed(profile: Crow | undefined): void;
   openStore(storeId:string):boolean;
+  descriptionSlot:HTMLElement;
   folio(existing:boolean,description?:HTMLElement|null):void;
   setSection(next:string):void;
   setInventory(model?: {id:string; rows:InventoryRow[]; stores:import('../../src/expedition').Stash[]; assets:import('../../src/expedition').Asset[];

@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom';
 import {bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
 import {openParty} from './Party';
 import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange, crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
@@ -113,6 +114,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const focusOnOpen = useRef<{id:string; trigger:HTMLButtonElement}>();
   const heroForm = useRef<HTMLFormElement>(null);
   const crowHost = useRef<HTMLDivElement>(null);
+  const [storyTarget,setStoryTarget]=useState<HTMLElement>();
   const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
   const draftEdited = useRef(false);
   const baseline = useRef<HeroCard>();
@@ -186,10 +188,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     else parkedDrafts.current.set(draft.id,{draft:saved,baseline:baseline.current});
   };
   useEffect(() => {
-    if (!crows || !draftId || !crowHost.current) return;
+    if (!crows || !draftId || !crowHost.current) {setStoryTarget(undefined);return;}
     const section=crowHost.current.dataset.folioSection;
     crowSheet.current = createCrowSheet(crowHost.current, ru);
     crowSheet.current.folio(!newHero);
+    setStoryTarget(crowSheet.current.descriptionSlot);
     if(section)crowSheet.current.setSection(section);
     return () => {crowSheet.current = undefined;};
   }, [crows, draftId, ru,newHero]);
@@ -438,9 +441,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         setDraft(crows && draft.revision !== undefined ? {...draft} : undefined);
       }
     }}>
-      {crows&&!newHero?<label className="crow-description">{ru?'Описание':'Description'}<textarea data-crow-field="description" rows={3}
+      {crows&&!newHero?(storyTarget&&createPortal(<label className="crow-description">{ru?'Описание':'Description'}<textarea data-crow-field="description" rows={3}
           maxLength={heroCardDescriptionLength} value={draft.description}
-          onChange={event=>setDraft({...draft,description:event.currentTarget.value})}/></label>:identityFields}
+          onChange={event=>setDraft({...draft,description:event.currentTarget.value})}/></label>,storyTarget)):identityFields}
       {crows && <div ref={crowHost} className={draft.revision === undefined ? 'crow-new-sheet' : 'crow-play-sheet'}/>}
       <div className="controls" hidden={crows&&!newHero}>
         <button type="submit" disabled={disabled || !draft.name.trim()}>{ru ? 'Сохранить героя' : 'Save hero'}</button>

@@ -62,10 +62,17 @@ export function createCrowSheet(host, ru) {
   const placesNav=document.createElement('div');placesNav.className='controls crow-places';
   playPack.append(packTitle,placesNav,slots,moveStatus);
   let carrying, destination, selectedId, visibleStore, adding=false, spend=false, linking=false, pendingPlace;
-  let carryFingerprint,playing=false,section='sheet',foliated,baseUnlocked=false;
+  let carryFingerprint,playing=false,section='about',foliated,baseUnlocked=false;
   const sections=document.createElement('nav');sections.className='crow-local-tabs';
   const statbar=document.createElement('div');statbar.className='crow-statbar';
   const story=document.createElement('div');story.className='crow-story';
+  const descriptionSlot=document.createElement('div');story.append(descriptionSlot);
+  const inventoryEquipment=document.createElement('div');
+  const armorSummary=document.createElement('p');armorSummary.dataset.crowArmorSummary='';
+  const legacyArmor=document.createElement('details');legacyArmor.dataset.crowLegacyArmor='';
+  const legacyTitle=document.createElement('summary');legacyTitle.textContent=ru?'Старые сведения о защите':'Legacy defense values';
+  const legacyValues=document.createElement('p');legacyArmor.append(legacyTitle,legacyValues);
+
   let draftName='',draftQty='1',moveQty;
   const ruleSelections=new Map(), rulePickers=[];
   const tableFor={background:crowPT3TableIds.backgrounds,trait:crowPT3TableIds.starterTraits,skills:crowPT3TableIds.expertises,benefit:crowPT3TableIds.benefits};
@@ -116,6 +123,7 @@ export function createCrowSheet(host, ru) {
   speedFieldLink.className = 'direct-value';
   speedFieldLink.textContent = ru ? 'К полю скорости' : 'Go to speed field';
   speedFieldLink.onclick = () => {
+    showSection('about');
     box.open = true;
     inputs.get('speed').focus();
   };
@@ -163,7 +171,9 @@ export function createCrowSheet(host, ru) {
       input.step = '1';
     } else input.maxLength = 500;
     label.append(input);
-    if (typeof min === 'number') attributes.append(label);
+    if (['ad','maxAd'].includes(key)) input.readOnly=true;
+    else if (typeof min === 'number') attributes.append(label);
+    else if(key==='notes')story.append(label);
     else if (['village','npc','relationship','benefit'].includes(key)) relationships.append(label);
     else background.append(label);
     input.dataset.crowField='crow.'+key;
@@ -267,24 +277,25 @@ export function createCrowSheet(host, ru) {
   restStatus.dataset.crowRestStatus = '';
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
-  box.append(states,equipment);
-  host.replaceChildren(sections,statbar,resources,baseLock,movementStatus, speedReason, reason, speedFieldLink, summaryConditions, playPack, villageStatus, restStatus, box, source);
+  box.append(states,armorSummary,legacyArmor,story,equipment);
+  host.replaceChildren(sections,statbar,resources,baseLock,movementStatus, speedReason, reason, speedFieldLink, summaryConditions, playPack, inventoryEquipment, villageStatus, restStatus, box, source);
   let profile;
   function showSection(next) {
     section=next;
     for(const button of sections.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.section===section));
-    const show=!playing||section==='sheet',about=!playing||section==='about';
-    statbar.hidden=!playing||!show;resources.hidden=!show;states.hidden=!show;baseLock.hidden=!playing;movementStatus.hidden=!show;
-    playPack.hidden=playing&&about;
-    box.hidden=playing&&!about;story.hidden=playing&&!about;
+    const about=section==='about', inventory=section==='sheet';
+    statbar.hidden=!playing||!about;resources.hidden=!about;states.hidden=!about;baseLock.hidden=!playing||!about;
+    movementStatus.hidden=section==='home';playPack.hidden=about;inventoryEquipment.hidden=!inventory;
+    box.hidden=!about;story.hidden=!about;
+    placesNav.hidden=section!=='home';
     if(playing)box.open=about;
     villageStatus.hidden=!visibleVillageName||!about;
     if(playing)summaryConditions.hidden=true;
-    if(playing&&!show){reason.hidden=true;speedReason.hidden=true;speedFieldLink.hidden=true;}
+    if(playing&&!inventory){reason.hidden=true;speedReason.hidden=true;speedFieldLink.hidden=true;}
     if(playing&&!about)restStatus.hidden=true;
     host.dataset.folioSection=section;
   }
-  for(const [id,title] of [['sheet',tr('Лист','Sheet')],['home',tr('Дом','Home')],['about',tr('О герое','About')]]) {
+  for(const [id,title] of [['about',tr('Характеристики','Characteristics')],['sheet',tr('Инвентарь','Inventory')],['home',tr('Схроны','Stashes')]]) {
     const button=control(title,()=>{
       if(id==='home'){
         const home=carrying?.stores.find(store=>store.home&&store.owner===carrying.id);
@@ -295,6 +306,7 @@ export function createCrowSheet(host, ru) {
     button.dataset.section=id;sections.append(button);
   }
   sections.hidden=statbar.hidden=true;
+  sections.querySelector('[data-section=home]').hidden=true;
 
 
   function showMoveResult(message) {
@@ -317,7 +329,7 @@ export function createCrowSheet(host, ru) {
   const manualCells=[];
   function refreshPack() {
     if(carrying){refreshCarrying();return;}
-    playPack.hidden=playing&&section==='about';
+    playPack.hidden=section!=='sheet';
     if(manualCells.length&&slots.firstElementChild===manualCells[0]){
       for(const select of slots.querySelectorAll('select'))paintWound(select,select.parentElement,select.previousElementSibling);
       return;
@@ -340,6 +352,12 @@ export function createCrowSheet(host, ru) {
     armor.replaceChildren(new Option(ru ? 'Без брони' : 'No armor',''),
       ...armors.map(row => new Option(row.name,row.id)));
     armor.value = armorEntry;
+    const equipped = armors.find(row=>row.id===armorEntry);
+    armorSummary.hidden=!equipped;
+    armorSummary.textContent=equipped?tr('Надетая броня: ','Worn armor: ')+equipped.name+' · '+tr('Защита не отслеживается','Defense is not tracked'):'';
+    const old=(confirmed??profile);
+    legacyArmor.hidden=!(old?.ad||old?.maxAd);
+    legacyValues.textContent=legacyArmor.hidden?'':tr('Значения старого листа (не влияют на броню): ','Values from the old sheet (do not affect armor): ')+(old?.ad??'—')+' / '+(old?.maxAd??'—');
     armorLabel.hidden = !armors.length;
     const wearables = stock.filter(row => row.category === 'wearable' || (!row.category && profile?.wornItems?.[row.id]));
     worn = Object.fromEntries(wearables.flatMap(row => {
@@ -393,12 +411,13 @@ export function createCrowSheet(host, ru) {
   }
   function refreshCarrying() {
     const {id,rows,stores,assets,heroes,roster,links,act,revision}=carrying;
-    playPack.hidden=!id||(playing&&section==='about');
+    playPack.hidden=!id||section==='about';
     if(!id)return;
+    if(section==='home'&&!stores.length){packTitle.textContent=tr('Нет доступных схронов','No available stashes');placesNav.replaceChildren();slots.replaceChildren();return;}
     const home=stores.find(s=>s.home&&s.owner===id);
     const own=rows.filter(row=>row.holder===id&&row.quantity>0);
     const {occupied,anchors}=crowPlacement(confirmed,own);
-    if(playing&&section==='home'&&!visibleStore)visibleStore=home?.id;
+    if(section==='home'&&!visibleStore)visibleStore=home?.id??stores[0]?.id;
     if(visibleStore&&!stores.some(store=>store.id===visibleStore))visibleStore=undefined;
     const present=visibleStore?crowStoreContents(assets,visibleStore):[];
     const storedAssets=present.filter(asset=>asset.kind!=='pack');
@@ -407,9 +426,7 @@ export function createCrowSheet(host, ru) {
     if(!selected){selectedId=destination=undefined;spend=linking=false;}
     const storeLabel=s=>crowStoreLabel(s,ru);
     const reset=store=>{visibleStore=store;selectedId=destination=undefined;adding=spend=linking=false;showMoveResult('');refreshCarrying();};
-    const nav=control(tr('Рюкзак','Backpack')+' '+[...occupied.keys()].filter(k=>k.startsWith('pack:')).length+'/10',()=>reset(undefined));
-    nav.setAttribute('aria-pressed',String(!visibleStore));
-    placesNav.replaceChildren(nav);
+    placesNav.replaceChildren();
     if(home){
       const hb=control(storeLabel(home)+' · '+crowStoreContents(assets,home.id).length,()=>reset(home.id));
       hb.dataset.crowHome=home.id;
@@ -421,7 +438,7 @@ export function createCrowSheet(host, ru) {
       other.append(new Option(tr('Другие схроны','Other stashes'),''),
         ...others.map(s=>new Option(storeLabel(s),s.id)));
       other.value=others.some(s=>s.id===visibleStore)?visibleStore:'';
-      other.onchange=()=>reset(other.value||undefined);placesNav.append(other);
+      other.onchange=()=>reset(other.value||home?.id||others[0]?.id);placesNav.append(other);
     }
     packTitle.textContent=visibleStore?storeLabel(stores.find(s=>s.id===visibleStore))+' · '+present.length:tr('Рюкзак','Backpack');
     playPack.dataset.crowStore=visibleStore??'';
@@ -716,13 +733,16 @@ export function createCrowSheet(host, ru) {
       renderStock();
     },
     setVillageName,
+    descriptionSlot,
     folio(existing,description) {
+      if(description&&description.parentElement!==descriptionSlot)descriptionSlot.append(description);
       if(foliated===existing)return;
       foliated=existing;playing=existing;baseUnlocked=false;refreshLock();sections.hidden=false;source.hidden=true;placesNav.hidden=existing;
+      sections.querySelector('[data-section=home]').hidden=!existing;
       if(existing){
         for(const key of ['strength','agility','mind'])statbar.append(inputs.get(key).closest('label'));
         host.insertBefore(states,playPack);
-        if(description){story.append(description);box.prepend(story);}
+        inventoryEquipment.append(equipment);
         summary.hidden=true;summary.style.display='none';
         box.open=true;
       }

@@ -26,6 +26,7 @@ export function bindCrowMobileEdit(form,withSubmit=true) {
     frame = 0;
     if (!media.matches || !focused || !form.contains(focused) || !focused.getClientRects().length) {
       form.removeAttribute(activeAttribute);
+      panel?.style.removeProperty('--crow-keyboard-inset');
       return;
     }
     const top = viewport?.offsetTop ?? 0;
@@ -35,6 +36,7 @@ export function bindCrowMobileEdit(form,withSubmit=true) {
     form.style.setProperty('--crow-save-bottom', `${Math.max(0,innerHeight-bottom)+8}px`);
     form.style.setProperty('--crow-save-right', `${Math.max(0,innerWidth-right)+8}px`);
     form.setAttribute(activeAttribute,'');
+    panel?.style.setProperty('--crow-keyboard-inset',`${Math.max(0,innerHeight-bottom)}px`);
     // Move just the sheet's scroller, never the document or map; don't scroll to Save.
     if (focused.matches('input:not([type=hidden]), textarea, select') && panel) {
       const field = focused.getBoundingClientRect();
@@ -66,6 +68,7 @@ export function bindCrowMobileEdit(form,withSubmit=true) {
   return () => {
     cancelAnimationFrame(frame);
     form.removeAttribute(activeAttribute);
+    panel?.style.removeProperty('--crow-keyboard-inset');
     form.removeEventListener('focusin',onFocus);
     form.removeEventListener('focusout',onBlur);
     window.removeEventListener('resize',queue);

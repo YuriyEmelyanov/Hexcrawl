@@ -46,6 +46,7 @@ try{
  });
  assert.equal(await menu.locator('button:visible').count(),2);
  await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
+ await guestForm.locator('[data-section=sheet]').click();
  await guestForm.locator('[data-crow-place="pack:08"],[data-crow-place="pack:8"]').first().waitFor();
 
  const asFile=value=>({name:'crows-hero.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});

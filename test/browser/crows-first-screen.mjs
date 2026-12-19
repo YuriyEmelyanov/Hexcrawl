@@ -46,7 +46,10 @@ try{
  });
  assert.equal(await menu.locator('button:visible').count(),2);
  await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
- await guestForm.locator('[data-crow-place="pack:08"],[data-crow-place="pack:8"]').first().waitFor();
+ await guestForm.getByRole('button',{name:'Характеристики',exact:true}).waitFor();
+ assert.equal(await guestForm.locator('[data-section=about]').getAttribute('aria-pressed'),'true');
+ assert.equal(await guestForm.locator('.crow-position-pack').isVisible(),false);
+ assert.equal(await guestForm.locator('[data-crow-field=description]').evaluate(el=>!!el.closest('.crow-story')?.querySelector('[data-crow-field="crow.notes"]')),true);
  const rename=guest.getByRole('button',{name:'Переименовать',exact:true});
  const name=guest.locator('#assigned-hero-name');
  assert.equal(await guestForm.locator('[data-crow-field=name]').count(),0,'no duplicate name editor in the sheet');
@@ -89,6 +92,8 @@ try{
    JSON.parse(body).crowChange?.values?.['crow.mind']===3);
  await mind.fill('3');await mind.press('Enter');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.mind"]','3');
+ await guestForm.locator('[data-section=sheet]').click();
+ assert.equal(await mind.isVisible(),false);
  const wound=guestForm.getByRole('combobox',{name:'Рана, слот 08',exact:true});
  await guest.setViewportSize({width:320,height:844});
  const woundBounds=await wound.boundingBox();
@@ -101,6 +106,7 @@ try{
  await wound.selectOption('2');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.wound8"]','2');
  assert.equal(dropped.status,200,'first receipt was committed before its response was lost');
+ await guestForm.locator('[data-section=about]').click();
  const replayBodies=[];
  const lost=loopback.dropNextResponse(({view,body})=>{
   if(view!=='heroes'||!body)return false;
@@ -156,7 +162,7 @@ try{
  assert.match(ruBackground,/[А-ЯЁ]/i);
  assert.match(ruTrait,/[А-ЯЁ]/i);
  const stamina=guestForm.locator('[data-crow-field="crow.stamina"]');
- await guestForm.locator('[data-section=sheet]').click();
+ await guestForm.locator('[data-section=about]').click();
  await stamina.fill('999');await stamina.press('Enter');
  await guestForm.getByText('Не сохранено.',{exact:false}).waitFor();
  assert.equal(await stamina.inputValue(),'999');

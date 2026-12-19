@@ -124,6 +124,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   }
   await guest.setViewportSize({width:320,height:844});
   const playerPack=guest.locator('.crow-position-pack');
+  await folio(guest);
   const narrowSlot=playerPack.locator('button[data-crow-place]').filter({hasText:longName});
   await narrowSlot.scrollIntoViewIfNeeded();
   const dimensions = await narrowSlot.evaluate(card => ({
@@ -157,8 +158,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
 
   await folio(guest,'about');
   await enter(field(guest,'crow.speed'),'0');
-  await folio(guest);
   await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).check();
+  await folio(guest);
   await slot1.selectOption('2');
   await guest.getByRole('button',{name:'Переименовать',exact:true}).click();
   await enter(field(guest,'name'),backupName);
@@ -172,8 +173,9 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name');
   assert.equal(await guest.locator('form [data-section=sheet]').getAttribute('aria-pressed'),'true');
   assert.equal(await field(guest,'crow.speed').inputValue(),'0');
-  assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
   assert.equal(await slot1.inputValue(),'2');
+  await folio(guest,'about');
+  assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
   await setLocale(guest,'en');
   assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
   await guest.getByRole('heading',{name:'Characters',exact:true}).waitFor();
@@ -244,6 +246,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
       await guest.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'pace-unknown-'+width+'.jpg'),quality:80});
     }
   }
+  await folio(guest,'about');
   await enter(field(guest,'crow.mind'),'2');
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
   await folio(guest);
@@ -254,8 +257,9 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await guest.reload();
   await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
-  await folio(guest);
+  await folio(guest,'about');
   assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
+  await folio(guest);
   assert.equal(await field(guest,'crow.wound1').inputValue(),'2');
   await playerPack.locator(`[data-inventory-entry='${entry}']`).first().waitFor();
   const personal = page => page.locator('.crow-position-pack');
@@ -348,7 +352,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const worn = guest.getByRole('spinbutton',{name:'Надето: '+ringName,exact:true});
   await folio(guest,'about');
   await guest.getByLabel('Деревня',{exact:true}).waitFor({state:'hidden'});
-  await folio(master,'about');
+  await folio(guest);
+  await folio(master);
   const masterRest = master.locator('[data-crow-rest-status]');
   await enter(worn,'3');
   const rest = guest.locator('[data-crow-rest-status]');
@@ -371,7 +376,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await master.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-desktop.jpg',quality:68});
   }
   const masterWorn = masterHeroPanel.getByRole('spinbutton',{name:new RegExp('^(Надето: |Worn: )'+ringName)});
-  if (!await masterWorn.isVisible()) await folio(master,'about');
+  if (!await masterWorn.isVisible()) await folio(master);
   assert.equal(await masterWorn.inputValue(),'4');
   await masterWorn.focus();
   await enter(worn,'3');

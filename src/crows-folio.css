@@ -34,7 +34,8 @@
 .vtt-game-controls .crows-hero-heading h3{font-size:1.15rem}
 
 @media (max-width:900px){
-  .side-panel:has(form[data-crow-mobile-edit]){padding-bottom:72px!important}
+  .side-panel:has(form[data-crow-mobile-edit]){padding-bottom:calc(72px + var(--crow-keyboard-inset,0px))!important}
+  .side-panel:has(form[data-crow-mobile-inline]){padding-bottom:calc(env(safe-area-inset-bottom) + var(--crow-keyboard-inset,0px))!important}
   .map-toolbar:has(form[data-crow-mobile-edit]){transform:none}
   form[data-crow-mobile-edit]>.controls>button[type=submit]{
     position:fixed;right:var(--crow-save-right);bottom:var(--crow-save-bottom);
@@ -58,8 +59,7 @@
 .crow-create-menu summary::-webkit-details-marker{display:none}
 .crows-hero-heading h3{width:100%}
 .crows-hero-heading input{width:100%;font:inherit;text-decoration:underline;text-underline-offset:.2em}
-.vtt-hero-card:not(:has([data-folio-section=about])) > .crow-description{display:none}
-.vtt-hero-card>.crow-description{order:2}
+.crow-story{display:grid;gap:.45rem}
 .crow-inline-name{font-size:0;display:block}
 .crow-inline-name input{font-size:1.15rem}
 .crow-roster-title{display:flex;align-items:flex-start;justify-content:space-between;gap:.3rem}
