@@ -7,7 +7,7 @@ import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
 
-const server=await preview({preview:{host:'127.0.0.1',port:0}});
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
 const loopback=createVttLoopbackFixture();
 const origin=server.resolvedUrls.local[0];
@@ -31,9 +31,8 @@ async function newPage(viewport) {
 }
 
 async function startMaster(master,crows) {
+  await master.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await master.goto(origin);
-  const language=master.locator('.language-toggle');
-  if (await language.textContent()==='EN') await language.click();
   const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
   fixture.ui.selectedHex={q:0,r:1};
   fixture.ui.crowsEnabled=crows;
@@ -46,7 +45,8 @@ async function startMaster(master,crows) {
 }
 
 async function createHero(page,name) {
-  await page.locator('#hero-player-name').waitFor();
+  await page.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+  await page.locator('.crow-create-menu summary').click();
   await page.locator('#create-assigned-hero').click();
   await page.locator('#assigned-hero-name').fill(name);
   await page.locator('#save-assigned-hero').click();
@@ -110,7 +110,9 @@ try {
   await tab(first,'characters');
   await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
   const personal = first.locator('.crow-position-pack');
-  await personal.getByRole('button',{name:'Дом Мира · 0',exact:true}).waitFor();
+  await first.locator('[data-section=home]').click();
+  await personal.getByRole('heading',{name:'Дом Мира · 0',exact:true}).waitFor();
+  await first.locator('[data-section=sheet]').click();
   await personal.getByRole('button',{name:'Добавить',exact:true}).click();
   const add=personal.locator('[data-inventory-action="inventory-add"]');
   await add.getByRole('textbox').fill('Грузовой паёк');
@@ -225,8 +227,8 @@ try {
 
   // Settings already provide the invitation. In EN it opens an EN guest
   // panel without replacing the room identity or the guest's cached access.
-  if (!await master.locator('.language-toggle').isVisible()) await master.locator('.header-links-toggle').click();
-  await master.locator('.language-toggle').click();
+  await tab(master,'settings');
+  await master.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
   await master.waitForFunction(()=>document.documentElement.lang==='en');
   await tab(master,'settings');
   const englishLink=await master.getByRole('link',{name:'Player link',exact:true}).getAttribute('href');
@@ -265,9 +267,8 @@ try {
     .update(JSON.stringify(['vtt-master-backup-v1',masterKey,confirmed])).digest('hex');
   await Promise.all([master.context().close(),restored.context().close()]);
   const legacy=await newPage(desktop);
+  await legacy.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await legacy.goto(origin);
-  const language=legacy.locator('.language-toggle');
-  if (await language.textContent()==='EN') await language.click();
   await legacy.locator('.controls--transfer > button:not([disabled])').waitFor();
   await legacy.locator('input[type=file]').first().setInputFiles({name:'roster-legacy.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(legacyGame))});

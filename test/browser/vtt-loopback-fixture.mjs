@@ -69,13 +69,16 @@ export function createVttLoopbackFixture() {
     const drop = responseToDrop;
     if (!drop.request && type === 'request' && drop.matches(fields)) drop.request = {pairId, id};
     if (drop.request?.pairId !== pairId || drop.request.id !== id) return false;
-    if (type === 'response') drop.status = fields;
-    if (type === 'end') responseToDrop = undefined;
+    if (type === 'response') {drop.status = fields; drop.statuses.push(fields);}
+    if (type === 'end') {
+      if (--drop.remaining === 0) responseToDrop = undefined;
+      else drop.request = undefined;
+    }
     return ['response', 'data', 'end'].includes(type);
   }
 
-  function dropNextResponse(matches) {
-    responseToDrop = {matches};
+  function dropNextResponse(matches,remaining=1) {
+    responseToDrop = {matches,remaining,statuses:[]};
     return responseToDrop;
   }
 

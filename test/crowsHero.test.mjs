@@ -1,4 +1,4 @@
-import {crowPlacement} from '../scripts/vtt-preview/crow-packing.mjs';
+import {crowPlacement,crowStoreLabel,localCrowStock,starterCatalogueKey} from '../scripts/vtt-preview/crow-packing.mjs';
 import {crowWalking} from '../scripts/vtt-preview/crow-walking.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -376,4 +376,18 @@ test('a blank handwritten Crows hero gets an empty house; v1 imports and Classic
   const classic=await nextRoom({state:{mapMode:'classic',revision:0}},action,true,{sharedHeroControl:true});
   assert.equal(classic.heroCards[0].crow,undefined);
   assert.equal(classic.expedition,undefined);
+});
+
+test('Only proven catalogue keys translate stock, not a manually identical title',()=>{
+ assert.equal(starterCatalogueKey('Рацион'),'Ration');
+ assert.equal(localCrowStock({name:'Ration'},true),'Ration');
+ assert.equal(localCrowStock({name:'Ration',gear:{catalogue:'Ration'}},true),'Рацион');
+ assert.equal(localCrowStock({name:'Рацион',gear:{catalogue:'Ration'}},false),'Ration');
+});
+
+
+test('Crows localizes the built-in shared stash by ID, never by a player’s title',()=>{
+  assert.equal(crowStoreLabel({id:'shared',name:'Общий схрон'},false),'Shared stash');
+  assert.equal(crowStoreLabel({id:'shared',name:'Shared stash'},true),'Общий схрон');
+  assert.equal(crowStoreLabel({id:'custom',name:'Общий схрон'},false),'Общий схрон');
 });

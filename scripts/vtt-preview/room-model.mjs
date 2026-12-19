@@ -9,7 +9,7 @@ import {assignedHeroView, changeHeroAccess, controlsHero, findHeroPlayer, grantH
   registerHeroPlayer} from './hero-access.mjs';
 import {travelStepMs} from './room-playback.mjs';
 import {applyCrowStock, applyInventoryAction, canChangeCrowEquipment, inventoryRows, isInventoryAction, packCrowCards, readStoredInventory, retainCrowEquipment} from './inventory.mjs';
-import {crowPlacement,fitCrowStock,starterGear} from './crow-packing.mjs';
+import {crowPlacement,fitCrowStock,starterGear,starterCatalogueKey} from './crow-packing.mjs';
 import {crowsPetCatalog,defaultPassengerSlots} from '../../src/crowsTransport.ts';
 import {applyRosterAction, isRosterAction, readStoredRoster, rosterView} from './roster.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
@@ -1131,7 +1131,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
           if(name==='Riding horse')rosterPets.push({id,heroId:action.id,type:'riding-horse',label:'',
             stamina:crowsPetCatalog['riding-horse'].stamina});
           else assetPets.push({id,holder:action.id,name:(action.ru!==false?{Dog:'Собака',Goat:'Коза'}[name]:name),
-            kind:'pet',seats:0,speed:0});
+            kind:'pet',seats:0,speed:0,catalogue:starterCatalogueKey(name)});
         }
         continue;
       }
@@ -1139,7 +1139,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
         if(!purse||item.quantity>500||!give(item.name,item.quantity,undefined,purse))return null;
         continue;
       }
-      const gear=starterGear(item.name);
+      const gear={...starterGear(item.name),catalogue:starterCatalogueKey(item.name)};
       for(let left=item.quantity;left>0;left-=gear.stack)
         if(!give(item.name,Math.min(left,gear.stack),gear))return null;
     }

@@ -1,5 +1,5 @@
 import {Company,TravelSign,Crest} from './PartyMarks'
-import {crowStoreContents,crowStoreLabel} from '../scripts/vtt-preview/crow-packing.mjs'
+import {crowStoreContents,crowStoreLabel,localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs'
 import {DayPanel,DayEditor,DayWidget,DayTrip,hexes,miles} from './CrowsJourney'
 import {terrainNames} from './rendering/terrainNames';
 import {useEffect,useRef,useState} from 'react'
@@ -98,14 +98,14 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  <div className="jr-line">{j.heroes.filter(h=>h.away===away&&matching(h)).map(h=><div key={h.id} className="jr-token" draggable={h.editable} onDragStart={e=>e.dataTransfer.setData('text/plain',h.id)}>
  <button disabled={!h.editable} title={h.name} onClick={()=>go(h.id)}>{many?<><Crest kind="hero" color={h.color}/><span>{h.name}</span></>:<Figure h={h}/>}</button>
  {j.day&&<small>{t('Вещи','Gear')} · {held(h.id).filter(a=>a.kind==='pack').length}
- {held(h.id).filter(a=>a.kind==='pet'||a.kind==='horse').map(a=><span key={a.id}> · {a.name}</span>)}</small>}
+ {held(h.id).filter(a=>a.kind==='pet'||a.kind==='horse').map(a=><span key={a.id}> · {localCrowStock(a,ru)}</span>)}</small>}
  {h.editable&&<button title={j.day?t(away?'В отряд':'На базу',away?'In the party':'At base'):t(away?'Взять в путь':'Оставить на базе',away?'Take':'Leave')} className={j.day?'jr-party-shift':'jr-shift'} disabled={disabled} aria-label={h.name+t(away?(j.day?' в отряд':' в путь'):' на базу',away?' take':' leave')} onClick={()=>toggle(h)}>{j.day?t(away?'В отряд':'На базу',away?'Add to party':'Send to base'):away?'↑':'↓'}</button>}</div>)}
  {!away&&create&&<button className="jr-plus" onClick={()=>go('create')}>＋<small>{t('Герой','Hero')}</small></button>}
  {!j.heroes.some(h=>h.away===away)&&away&&<small>{t('Перетащите сюда или ↓','Drag a hero here or press ↓')}</small>}</div></section>
- const stashLinks=(<details className="jr-caches"><summary>{t('Схроны','Stashes')} · {j.stores.length}</summary><div className="jr-line">{j.stores.map(a=><button className="jr-store" key={a.id} onClick={()=>go(a.id)}><Icon kind="pack" color={j.heroes.find(h=>h.id===a.owner)?.color}/>{a.home?<span>{storeLabel(a)} · {storeContents(a.id).length}</span>:<>{a.id==='shared'?t('Общий','Shared'):storeLabel(a)}<small>{a.owner?title(a.owner):t('Для всех','Shared')} · {held(a.id).length}</small></>}</button>)}<button className="jr-plus" onClick={()=>go('store')}>＋<small>{t('Схрон','Stash')}</small></button></div></details>)
+ const stashLinks=(<details className="jr-caches"><summary>{t('Схроны','Stashes')} · {j.stores.length}</summary><div className="jr-line">{j.stores.map(a=><button className="jr-store" key={a.id} onClick={()=>go(a.id)}><Icon kind="pack" color={j.heroes.find(h=>h.id===a.owner)?.color}/>{a.home?<span>{storeLabel(a)} · {storeContents(a.id).length}</span>:<>{storeLabel(a)}<small>{a.owner?title(a.owner):t('Для всех','Shared')} · {held(a.id).length}</small></>}</button>)}<button className="jr-plus" onClick={()=>go('store')}>＋<small>{t('Схрон','Stash')}</small></button></div></details>)
  const pool=s.assets.filter(a=>a.kind!=='pack')
  const reserve=j.assets.filter(a=>a.kind==='horse'&&!a.legacy&&j.stores.some(b=>b.id===a.holder))
- const strip=(assets:Asset[])=><span className="jr-pool">{assets.slice(0,7).map(a=><span key={a.id} title={a.name+' · '+title(a.holder)}><Icon kind={a.kind} color={j.heroes.find(h=>h.id===a.holder)?.color}/></span>)}{assets.length>7?'+'+(assets.length-7):''}</span>
+ const strip=(assets:Asset[])=><span className="jr-pool">{assets.slice(0,7).map(a=><span key={a.id} title={localCrowStock(a,ru)+' · '+title(a.holder)}><Icon kind={a.kind} color={j.heroes.find(h=>h.id===a.holder)?.color}/></span>)}{assets.length>7?'+'+(assets.length-7):''}</span>
  const paceText=j.manual?t('Задал мастер','GM override'):reason(j,ru)
  const terrain=[...new Map(j.segments.map(s=>[s.terrain,s])).values()]
  const terrainLabel=(name:string)=>terrainNames[name as keyof typeof terrainNames]?.[ru?'ru':'en']||({lake:t('Озеро','Lake'),sea:t('Море','Sea')}[name]||name)
@@ -127,7 +127,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  const seats=counted?(s.mounted?t('Мест хватает','Seats for all'):t('Не хватает мест · ','Seats short · ')+(s.active.length-s.seats)):t('Мест ','Seats ')+s.seats+'/'+s.active.length
  const firstOwner=s.active.find(h=>h.editable)
  const quick=firstOwner&&!s.mounted&&!manualDay&&reserve.find(a=>a.seats+s.seats>=s.active.length&&pace(moved(a,firstOwner.id)).speed>s.speed)
- const saddle=(a:Asset)=><button className="jr-row jr-gold" key={a.id} onClick={()=>openItem(a)}><Crest kind="horse"/><span>{a.name} · {title(a.holder)} ›{s.active.some(h=>h.editable)&&<small>{preview(j,moved(a,s.active.find(h=>h.editable)!.id))}</small>}</span></button>
+ const saddle=(a:Asset)=><button className="jr-row jr-gold" key={a.id} onClick={()=>openItem(a)}><Crest kind="horse"/><span>{localCrowStock(a,ru)} · {title(a.holder)} ›{s.active.some(h=>h.editable)&&<small>{preview(j,moved(a,s.active.find(h=>h.editable)!.id))}</small>}</span></button>
  const action=(op:string,data:Action={})=>({op,...data})
  const input=(key:string,label:string,value:number,min=0,max=10000,step=1)=><label>{label}<input type="number" min={min} max={max} step={step} required name={key} defaultValue={value}/></label>
  return <>
@@ -143,12 +143,12 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  </>}</button>}
  {createPortal(<dialog className="jr-dialog" ref={dialog} lang={ru?'ru':'en'} onCancel={e=>{e.preventDefault();dismiss()}} onClick={e=>{if(e.target===dialog.current)dismiss()}} aria-label={t('Отряд','Party')}>
  <div key={(page||'')+pick} className="jr-body">
- <header>{(page!=='party'||sel)&&<button aria-label={t('Назад','Back')} onClick={goBack}>←</button>}<h3>{sel?.name||hero?.name||(stash&&(stash.home?storeLabel(stash)+' · '+storeContents(stash.id).length:storeLabel(stash)))||({party:t('Отряд','Party'),members:t('Состав','Members'),range:t('Дневной переход','Daily travel'),settings:j.day?t('Дневной переход','Daily travel'):t('Скорость и время','Speed and time'),create:t('Новый герой','New hero'),store:t('Новый схрон','New stash'),add:t('Взять с собой','Add to sheet')}[page||'']||'')}</h3><button aria-label={t('Закрыть','Close')} onClick={dismiss}>×</button></header>
+ <header>{(page!=='party'||sel)&&<button aria-label={t('Назад','Back')} onClick={goBack}>←</button>}<h3>{(sel&&localCrowStock(sel,ru))||hero?.name||(stash&&(stash.home?storeLabel(stash)+' · '+storeContents(stash.id).length:storeLabel(stash)))||({party:t('Отряд','Party'),members:t('Состав','Members'),range:t('Дневной переход','Daily travel'),settings:j.day?t('Дневной переход','Daily travel'):t('Скорость и время','Speed and time'),create:t('Новый герой','New hero'),store:t('Новый схрон','New stash'),add:t('Взять с собой','Add to sheet')}[page||'']||'')}</h3><button aria-label={t('Закрыть','Close')} onClick={dismiss}>×</button></header>
  {msg&&<div className="jr-note" role="status">{msg}{undo&&<button onClick={()=>apply(undo,page||'party')}>{t('Отменить','Undo')}</button>}</div>}
  {sel?<><p>{title(sel.holder)} · {names[sel.kind]}</p><h4>{t('Куда переместить','Move to')}</h4>{findHero}
- {Array.from(new Set(j.heroes.filter(h=>matching(h)&&h.editable&&h.id!==sel.holder).map(h=>h.away?t('На базе','At base'):preview(j,moved(sel,h.id))))).map(outcome=><section key={outcome}><p className="jr-outcome">{outcome}</p><div className="jr-line">{j.heroes.filter(h=>matching(h)&&h.editable&&h.id!==sel.holder&&(h.away?t('На базе','At base'):preview(j,moved(sel,h.id)))===outcome).map(h=><button key={h.id} className={many?"jr-destination jr-long":"jr-destination"} disabled={disabled} onClick={()=>apply(action('move',{asset:sel.id,holder:h.id}),'party',action('move',{asset:sel.id,holder:sel.holder}),sel.name+' → '+h.name)}><Figure h={h}/></button>)}</div></section>)}
+ {Array.from(new Set(j.heroes.filter(h=>matching(h)&&h.editable&&h.id!==sel.holder).map(h=>h.away?t('На базе','At base'):preview(j,moved(sel,h.id))))).map(outcome=><section key={outcome}><p className="jr-outcome">{outcome}</p><div className="jr-line">{j.heroes.filter(h=>matching(h)&&h.editable&&h.id!==sel.holder&&(h.away?t('На базе','At base'):preview(j,moved(sel,h.id)))===outcome).map(h=><button key={h.id} className={many?"jr-destination jr-long":"jr-destination"} disabled={disabled} onClick={()=>apply(action('move',{asset:sel.id,holder:h.id}),'party',action('move',{asset:sel.id,holder:sel.holder}),localCrowStock(sel,ru)+' → '+h.name)}><Figure h={h}/></button>)}</div></section>)}
  {j.stores.some(h=>h.id!==sel.holder)&&<><h4>{t('Оставить в схроне','Leave in stash')} · {preview(j,moved(sel,'shared'))}</h4>
- <div className="jr-line">{j.stores.filter(h=>h.id!==sel.holder).map(h=><button key={h.id} className="jr-store" disabled={disabled} onClick={()=>apply(action('move',{asset:sel.id,holder:h.id}),'party',action('move',{asset:sel.id,holder:sel.holder}),sel.name+' → '+h.name)}><Icon kind="pack"/>{storeLabel(h)}</button>)}</div></>}
+ <div className="jr-line">{j.stores.filter(h=>h.id!==sel.holder).map(h=><button key={h.id} className="jr-store" disabled={disabled} onClick={()=>apply(action('move',{asset:sel.id,holder:h.id}),'party',action('move',{asset:sel.id,holder:sel.holder}),localCrowStock(sel,ru)+' → '+storeLabel(h))}><Icon kind="pack"/>{storeLabel(h)}</button>)}</div></>}
  {!sel.quantity&&!sel.typedPet&&<button className="jr-sub" onClick={()=>confirm?apply(action('remove',{asset:sel.id}),from):ask(true)}>{confirm?t('Да, удалить навсегда','Confirm deletion'):t('Удалить','Delete')}</button>}</>:
  page==='party'?<>
 
@@ -198,11 +198,11 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  <details className="jr-palette"><summary><Icon kind="hero" color={hero.color}/>{t("Цвет героя","Hero color")}</summary><div className="jr-line">{palette.map(c=><button key={c} className="jr-color" aria-pressed={hero.color===c} aria-label={c} style={{color:c}} onClick={()=>apply(action('hero',{hero:hero.id,fields:{color:c}}),hero.id)}><Icon kind="hero"/></button>)}</div></details></>}
  {stash?.home&&<>
  <h4>{t('Вещи в доме','Items at home')}</h4>
- {storeContents(stash.id).some(a=>a.kind==='pack')?<ul data-crow-home-summary>{storeContents(stash.id).filter(a=>a.kind==='pack').map(a=><li key={a.id}>{a.name}{a.quantity&&a.quantity>1?' ×'+a.quantity:''}</li>)}</ul>:<p>{t('Нет вещей','No items')}</p>}
+ {storeContents(stash.id).some(a=>a.kind==='pack')?<ul data-crow-home-summary>{storeContents(stash.id).filter(a=>a.kind==='pack').map(a=><li key={a.id}>{localCrowStock(a,ru)}{a.quantity&&a.quantity>1?' ×'+a.quantity:''}</li>)}</ul>:<p>{t('Нет вещей','No items')}</p>}
  {j.heroes.some(h=>h.id===stash.owner&&h.editable)&&<button type="button" className="jr-row" onClick={()=>{dismiss();window.dispatchEvent(new CustomEvent('crows-open-hero',{detail:{id:stash.owner,storeId:stash.id}}));}}>{t('Открыть дом в листе героя','Open home on hero sheet')}</button>}
  </>}
  <h4>{stash?.home?t('Питомцы и транспорт','Pets and transport'):t('Транспорт, питомцы и багаж','Transport, pets and baggage')}</h4>
- {held(page!).filter(a=>!j.day||a.kind!=='pack').map(a=><button key={a.id} className="jr-row" data-crow-stored-asset={stash?.home?a.id:undefined} disabled={a.legacy&&!a.typedPet} onClick={()=>openItem(a)}><Icon kind={a.kind} color={hero?.color}/>{a.name}{a.quantity?' ×'+a.quantity:''}<small>{a.legacy?'Crows':a.seats?t('Мест ','Seats ')+a.seats+t(' · скорость ',' · speed ')+a.speed+(j.day?'':unit(ru,j.metric)):names[a.kind]} {a.legacy?'':'›'}</small></button>)}
+ {held(page!).filter(a=>!j.day||a.kind!=='pack').map(a=><button key={a.id} className="jr-row" data-crow-stored-asset={stash?.home?a.id:undefined} disabled={a.legacy&&!a.typedPet} onClick={()=>openItem(a)}><Icon kind={a.kind} color={hero?.color}/>{localCrowStock(a,ru)}{a.quantity?' ×'+a.quantity:''}<small>{a.legacy?'Crows':a.seats?t('Мест ','Seats ')+a.seats+t(' · скорость ',' · speed ')+a.speed+(j.day?'':unit(ru,j.metric)):names[a.kind]} {a.legacy?'':'›'}</small></button>)}
  <button className="jr-gold" onClick={()=>{setFrom(page!);type('horse');go('add')}}>＋ {t('Добавить','Add')}</button>
  {hero&&j.day&&<button type="button" className="jr-row" onClick={()=>{dismiss();window.dispatchEvent(new CustomEvent('crows-open-hero',{detail:hero.id}));}}>{t('Открыть лист героя','Open hero sheet')}</button>}
  {hero&&j.day&&<p>{t('Пеший ход','Walking')} · {hero.unknownPace?t('Уточнить скорость в листе','Set speed on the sheet'):Math.max(0,hero.pace-(hero.wounds??0))}</p>}
@@ -239,7 +239,7 @@ export function mountPartyGuest(target:HTMLElement,send:Send,language:string){
  return {update(data?:{expedition:Journey,current?:string,disabled:boolean}){
  const ru=language==='ru'
  shortcut.hidden=Boolean(data?.expedition.day)||!data?.current;shortcut.textContent=ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'
- if(data?.current)for(const a of data.expedition.assets)if(a.holder===data.current&&a.kind!=='pack')shortcut.textContent+=' · '+a.name
+ if(data?.current)for(const a of data.expedition.assets)if(a.holder===data.current&&a.kind!=='pack')shortcut.textContent+=' · '+localCrowStock(a,ru)
  shortcut.onclick=()=>openParty(data?.current)
  root.render(data?<><button className="secondary" onClick={()=>openParty()}>{ru?'Отряд':'Party'}</button>{map&&createPortal(<Party disabled={data.disabled} ru={ru} j={data.expedition} send={a=>send({kind:'expedition',...a})}/>,map)}</>:null)
  },dispose(){root.unmount();shortcut.remove()}}

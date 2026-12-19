@@ -70,7 +70,7 @@ export function readStoredInventory(value, heroCards) {
       throw new Error('Invalid purse contents');
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
-      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.coinPurse && {coinPurse:true})}}),
+      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.coinPurse && {coinPurse:true}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
       ...(entry.containedIn && {containedIn:entry.containedIn})};
   });
   for(const entry of entries) if(entry.containedIn) {

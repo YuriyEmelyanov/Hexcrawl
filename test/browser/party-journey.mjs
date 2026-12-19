@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import {preview} from 'vite'
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs'
-const server=await preview({preview:{host:'127.0.0.1',port:0}})
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}})
 const origin=server.resolvedUrls.local[0]
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true})
 const context=await browser.newContext({viewport:{width:1363,height:936}})

@@ -89,8 +89,49 @@ export function starterGear(name) {
 // Labels and custody counts are shared by the folio and Party. A stack is
 // one item row, a pet or vehicle one asset, and nested purse coins no row.
 export function crowStoreLabel(store,ru) {
+  if(store.id==='shared')return ru?'Общий схрон':'Shared stash';
   return store.home&&!ru ? 'Home '+store.name.replace(/^Дом /,'') : store.name;
 }
 export function crowStoreContents(assets,storeId) {
   return assets.filter(asset=>asset.holder===storeId);
+}
+
+// Catalogue keys are written only by generation, never inferred when
+// rendering a manually named row or when migrating a legacy save.
+const catalogue=new Map(Object.entries({
+ 'Coin purse':'Кошель','Knife':'Нож','Rope':'Верёвка','Ration':'Рацион','Holy symbol':'Священный символ',
+ 'Torch':'Факел','Surgical kit':'Хирургический набор','Blacksmith’s tools':'Инструменты кузнеца',
+ 'Axe':'Топор','Acid vial':'Флакон кислоты','Alchemist’s tools':'Инструменты алхимика',
+ 'Bucket':'Ведро','Healing potion':'Зелье исцеления','Lantern':'Фонарь','Oil flask':'Фляга с маслом',
+ 'Smoke bomb':'Дымовая бомба','Alteration stone':'Камень преображения','Bear trap':'Медвежий капкан',
+ 'Quiver of arrows':'Колчан стрел','Shortbow':'Короткий лук','Spyglass':'Подзорная труба',
+ 'Poison vial':'Флакон яда','Gluepot':'Горшочек клея','Padlock':'Навесной замок','Pot':'Котелок',
+ 'String':'Бечёвка','Tent':'Палатка','Chain':'Цепь','Maul':'Молот','Ball bearings':'Металлические шарики',
+ 'Light armor':'Лёгкая броня','Shield':'Щит','Sword':'Меч','Compass':'Компас','Journal':'Дневник',
+ 'Lore book (Historical Lore)':'Книга знаний (история)','Quill and inkpot':'Перо и чернильница',
+ 'Quill and ink pot':'Перо и чернильница','Cook’s utensils':'Поварская утварь','Hearty ration':'Сытный рацион',
+ 'Mirror':'Зеркало','11-foot pole':'Шест 11 футов','Musical instrument (lute)':'Лютня',
+ 'Greataxe':'Большая секира','Ladder':'Лестница','Animal feed':'Корм для животных','Goat':'Коза','Dog':'Собака',
+ 'Pike':'Пика','Rage potion':'Зелье ярости','Card deck':'Колода карт','Whistle':'Свисток','Mace':'Булава',
+ 'Net':'Сеть','Greatsword':'Двуручный меч','Merchant’s scales':'Торговые весы','Chalk':'Мел',
+ 'Grappling hook':'Крюк-кошка','Miner’s pick':'Кирка','Shovel':'Лопата','Spear':'Копьё',
+ 'Lore book (Monster Lore)':'Книга знаний (чудовища)','Magnifying glass':'Лупа',
+ 'Lore book (Nature Lore)':'Книга знаний (природа)','Crowbar':'Лом','Lockpick set':'Набор отмычек',
+ 'Handaxe':'Ручной топор','Soap':'Мыло','gc':'gc',
+}));
+const spellNames=new Map(Object.entries({'fire hands':'огненные руки','minor healing':'малое исцеление',
+ spark:'искра','minor blessing':'малое благословение','summon object':'призыв предмета','bone capture':'ловушка костей',
+ 'minor curse':'малое проклятие','monster sense':'чутьё чудовищ','minor ward':'малый оберег',jaunt:'скачок',
+ light:'свет','take shape':'смена облика',thunder:'гром','teleport object':'телепортация предмета',
+ 'create water':'создание воды',stream:'поток',cacophony:'какофония','minor phantasm':'малый фантом',
+ 'fire lance':'огненное копьё','animal form':'облик зверя',repair:'починка'}));
+for(const [en,ru] of spellNames)catalogue.set('Spellbook · '+en,'Книга заклинаний · '+ru);
+const starterAliases={'Кошель':'Coin purse','Нож':'Knife','Верёвка':'Rope','Рацион':'Ration'};
+export function starterCatalogueKey(name) {
+  const key=starterAliases[name]??name;
+  return catalogue.has(key)?key:undefined;
+}
+export function localCrowStock(row,ru) {
+  const key=row.catalogue??row.gear?.catalogue;
+  return key&&catalogue.has(key)?(ru?catalogue.get(key):key):row.name;
 }

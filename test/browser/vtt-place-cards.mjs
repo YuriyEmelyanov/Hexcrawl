@@ -22,12 +22,30 @@ const cardText = 'Описание только для мастера';
 const sectionTitle = 'Тайник за колесом';
 const sectionText = 'Содержимое отдельного закрытого раздела';
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
+const folio = (page,section='sheet') => page.locator(`form.vtt-hero-card [data-section="${section}"]`).click();
+const field = (page,path) => page.locator(`form.vtt-hero-card [data-crow-field="${path}"]`);
+const chooseCreate = async (page,button) => {
+  const menu=page.locator('.crow-create-menu');
+  await menu.locator('summary').click();
+  return menu.getByRole('button',{name:button,exact:true});
+};
+const enter = async (control,value) => {await control.fill(value);await control.press('Enter');};
+const identity = page => page.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/});
+async function setLocale(page,locale) {
+  const before=page.url();
+  await tab(page,'settings');
+  await page.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
+  assert.equal(page.url(),before);
+  assert.equal(await page.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
+  await tab(page,'characters');
+}
+
 
 async function prepareCrowHero(master) {
   await tab(master,'characters');
-  const masterInput = master.locator('[data-vtt-section="heroes"] form input').first();
-  await master.getByRole('button',{name:/^(Сгенерировать героя|Generate hero)$/}).press('Enter');
-  await master.getByRole('link',{name:/^Crows PT3/}).waitFor();
+  const masterInput = field(master,'name');
+  await (await chooseCreate(master,/^(Сгенерировать героя|Generate hero)$/)).press('Enter');
+  await master.locator('[data-section=sheet]').waitFor();
   await master.waitForFunction(() => document.activeElement === document.querySelector('[data-vtt-section="heroes"] form input'));
   const name = await masterInput.inputValue();
   assert.ok(name, 'one action generates and opens the GM hero');
@@ -51,18 +69,18 @@ async function prepareCrowHero(master) {
 async function checkCrowHero(master,guest,other,mode,masterName) {
   await tab(master,'characters');
   const generateHero = page => page.getByRole('button',{name:/^(Сгенерировать героя|Generate hero)$/});
-  const crowSource = page => page.getByRole('link',{name:/^Crows PT3/});
+  const crowSource = page => page.locator('form.vtt-hero-card [data-section=sheet]');
   if (mode === 'classic') {
     assert.equal(await generateHero(master).isVisible(), false);
     assert.equal(await generateHero(guest).isVisible(), false);
-    assert.equal(await guest.locator('#player-heroes summary').count(),1);
+    assert.equal(await guest.locator('#player-heroes > summary').count(),1);
     return;
   }
   assert.equal(await guest.locator('#assigned-heroes').getByRole('button',{name:masterName,exact:true}).count(),0);
   const dropped = loopback.dropNextResponse(({view,body}) =>
     view === 'heroes' && Boolean(body) && JSON.parse(body).generateCrow === true);
   await guest.setViewportSize({width:320,height:844});
-  await generateHero(guest).press('Enter');
+  await (await chooseCreate(guest,/^(Сгенерировать героя|Generate hero)$/)).press('Enter');
   await crowSource(guest).waitFor();
   await guest.waitForFunction(() => document.activeElement?.id === 'assigned-hero-name');
   if (process.env.CROWS_HERO_EVIDENCE) {
@@ -77,9 +95,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const masterHeroPanel = master.locator('[data-vtt-section="heroes"]');
   await masterHeroPanel.getByRole('button',{name:guestName,exact:true}).click();
   await crowSource(master).waitFor();
-  const masterSummary = masterHeroPanel.getByText(/^(Лист Crows|Crows sheet)/);
-  await masterSummary.click();
-  const masterSecondWound=masterHeroPanel.getByLabel(/^(Слот 2|Slot 2)$/);
+  await folio(master);
+  const masterSecondWound=field(master,'crow.wound2');
   const inventory = masterHeroPanel.locator('.crow-position-pack');
   const longName = 'Light armor, preserved in a long weatherproof carrying case';
   const issue=async (label,quantity)=>{
@@ -115,80 +132,63 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const starterRation=playerPack.locator('button[data-inventory-entry][data-crow-anchor=true]').filter({hasText:/Рацион ×6/});
   const entry=await starterRation.getAttribute('data-inventory-entry');
   assert.ok(entry,'starter ration is physically placed');
-  const slot1=guest.getByLabel('Слот 1',{exact:true});
-  if(!await slot1.isVisible())await guest.getByText(/^Лист Crows/).click();
-  await slot1.selectOption({label:'Голод'});
+  const slot1=field(guest,'crow.wound1');
+  await folio(guest);
+  await masterSecondWound.focus();
+  await slot1.selectOption('2');
   await guest.getByText(/Скорость 4 \(раны −1\)/).waitFor();
-  await guest.getByText(/^Лист Crows/).click();
   await guest.getByRole('button',{name:'Почему снизилась скорость?'}).click();
   assert.ok(await playerPack.locator('button[data-crow-slot="1"]').evaluate(node=>document.activeElement===node));
   await guest.locator('[data-crow-speed-reason]').getByText(/Раненые слоты с вещами: 1/).waitFor();
-  await guest.getByText(/^Лист Crows/).click();
-  async function expectSavedSheet() {
-    await guest.locator('#save-assigned-hero:enabled').waitFor();
-    assert.equal(await guest.locator('#assigned-heroes [aria-pressed=true]').textContent(),
-      await guest.locator('#assigned-hero-name').inputValue());
-    assert.equal(await guest.locator('#assigned-hero-form details').first().evaluate(node => node.open),true);
-  }
-  await masterSecondWound.focus();
-  await guest.getByRole('button',{name:'Сохранить героя',exact:true}).click();
-  await expectSavedSheet();
-  assert.equal(await guest.getByLabel('Слот 1',{exact:true}).inputValue(),'2');
-  await master.waitForFunction(()=>[...document.querySelectorAll('[data-vtt-section="heroes"] .vtt-crow-sheet select')]
-    .some(field=>/^(Слот 1|Slot 1)$/.test(field.getAttribute('aria-label'))&&field.value==='2'));
+  await master.waitForFunction(()=>document.querySelector('[data-vtt-section=heroes] [data-crow-field="crow.wound1"]')?.value==='2');
   assert.equal(await masterSecondWound.evaluate(node=>document.activeElement===node),true);
   assert.equal(await masterHeroPanel.locator('[data-inventory-holder]').count(),0);
   if (process.env.CROWS_HERO_EVIDENCE) {
     await master.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'gm-sheet-after-remote-save.jpg'),quality:80});
   }
-  await slot1.selectOption({label:'Без раны'});
+  await slot1.selectOption('0');
   await guest.getByText(/Скорость 5$/).waitFor();
 
-  await guest.getByLabel('Скорость',{exact:true}).fill('0');
+  await folio(guest,'about');
+  await enter(field(guest,'crow.speed'),'0');
+  await folio(guest);
   await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).check();
-  await guest.getByLabel('Слот 1',{exact:true}).selectOption({label:'Голод'});
-  await guest.locator('#assigned-hero-name').fill(backupName);
-  await guest.locator('#save-assigned-hero').click();
+  await slot1.selectOption('2');
+  await enter(field(guest,'name'),backupName);
   const savedHeroButton = guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true});
   await savedHeroButton.press('Enter');
-  await crowSource(guest).waitFor();
+  assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name','choosing a hero does not edit the name');
+  await guest.getByRole('textbox',{name:'Изменить имя',exact:true}).focus();
   await guest.waitForFunction(() => document.activeElement?.id === 'assigned-hero-name');
-  const playEditor = guest.locator('.vtt-crow-sheet');
-  const wasOpen = await playEditor.evaluate(el=>el.open);
   await savedHeroButton.tap();
   assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name');
-  assert.equal(await playEditor.evaluate(el=>el.open),wasOpen,'selecting the same hero retains the editor context');
-  if (!wasOpen) await playEditor.locator(':scope > summary').click();
-  assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'0');
+  assert.equal(await guest.locator('form [data-section=sheet]').getAttribute('aria-pressed'),'true');
+  assert.equal(await field(guest,'crow.speed').inputValue(),'0');
   assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
-  assert.equal(await guest.getByLabel('Слот 1',{exact:true}).inputValue(),'2');
-  await Promise.all([guest.waitForURL(/\?lang=en/),guest.getByRole('link',{name:'English',exact:true}).click()]);
-  await guest.locator('#hero-player-name').filter({hasText:/^You:/}).waitFor({state:'attached'});
-  assert.equal(await guest.locator('[data-vtt-tab="characters"]').getAttribute('aria-selected'),'true');
-  assert.equal(await guest.locator('#player-heroes > summary').textContent(),'My heroes');
-  await generateHero(guest).waitFor();
-  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
-  await guest.getByText(/^Crows sheet/).click();
-  assert.equal(await guest.getByLabel('Speed',{exact:true}).inputValue(),'0');
+  assert.equal(await slot1.inputValue(),'2');
+  await setLocale(guest,'en');
+  assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
+  await guest.getByRole('heading',{name:'Characters',exact:true}).waitFor();
+  assert.equal(await field(guest,'crow.speed').inputValue(),'0');
   assert.equal(await guest.getByRole('checkbox',{name:'Weakened',exact:true}).isChecked(),true);
-  await guest.getByLabel('Notes',{exact:true}).fill('Tested in the English sheet');
-  await guest.getByRole('button',{name:'Save hero',exact:true}).click();
-  await expectSavedSheet();
-  await Promise.all([guest.waitForURL(/\?lang=ru/),guest.getByRole('link',{name:'Русский',exact:true}).click()]);
-  await guest.locator('#hero-player-name').filter({hasText:/^Вы:/}).waitFor({state:'attached'});
-  await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
-  await guest.getByText(/^Лист Crows/).click();
-  assert.equal(await guest.getByLabel('Заметки',{exact:true}).inputValue(),'Tested in the English sheet');
-  await guest.locator('#create-assigned-hero').click();
+  await folio(guest,'about');
+  const notes=field(guest,'crow.notes');
+  await notes.fill('Tested in the English sheet');
+  await notes.press('Tab');
+  await setLocale(guest,'ru');
+  assert.equal(await guest.locator('form [data-section=about]').getAttribute('aria-pressed'),'true');
+  assert.equal(await notes.inputValue(),'Tested in the English sheet');
+  await (await chooseCreate(guest,'Внести с листа')).click();
   await guest.locator('#assigned-hero-name').fill('Перенесённый герой');
-  await guest.getByText(/^Лист Crows/).click();
-  await guest.getByLabel('Разум',{exact:true}).fill('1');
+  const paper=guest.locator('.vtt-crow-sheet');
+  if(!await paper.evaluate(el=>el.open))await paper.locator(':scope > summary').click();
+  await field(guest,'crow.mind').fill('1');
   await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-heroes').getByRole('button',{name:'Перенесённый герой',exact:true}).click();
-  await guest.getByText(/^Лист Crows/).click();
-  assert.equal(await guest.getByLabel('Разум',{exact:true}).inputValue(),'1');
-  assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'');
-  await guest.getByRole('button',{name:'К карте',exact:true}).click();
+  await folio(guest);
+  assert.equal(await field(guest,'crow.mind').inputValue(),'1');
+  assert.equal(await field(guest,'crow.speed').inputValue(),'');
+  await tab(guest,'hexcrawl');
   await guest.locator('[data-party-widget]').click();
   const party=guest.getByRole('dialog',{name:'Отряд'});
   await party.getByLabel('Перенесённый герой в отряд',{exact:true}).click();
@@ -215,19 +215,19 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
       await guest.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'pace-unknown-'+width+'.jpg'),quality:80});
     }
   }
-  await guest.getByLabel('Разум',{exact:true}).fill('2');
+  await enter(field(guest,'crow.mind'),'2');
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
-  await guest.getByText(/^Лист Crows/).click();
-  assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'0');
+  await folio(guest);
+  assert.equal(await field(guest,'crow.speed').inputValue(),'0');
   await guest.locator('#assigned-heroes').getByRole('button',{name:'Перенесённый герой',exact:true}).click();
-  await guest.getByText(/^Лист Crows/).click();
-  assert.equal(await guest.getByLabel('Разум',{exact:true}).inputValue(),'2');
+  await folio(guest);
+  assert.equal(await field(guest,'crow.mind').inputValue(),'2');
   await guest.reload();
   await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
-  await guest.getByText(/^Лист Crows/).click();
+  await folio(guest);
   assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
-  assert.equal(await guest.getByLabel('Слот 1',{exact:true}).inputValue(),'2');
+  assert.equal(await field(guest,'crow.wound1').inputValue(),'2');
   await playerPack.locator(`[data-inventory-entry='${entry}']`).first().waitFor();
   const personal = page => page.locator('.crow-position-pack');
   const ration = page => personal(page).locator(`button[data-crow-anchor=true][data-inventory-entry='${entry}']`);
@@ -236,26 +236,26 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const masterSheet = master.locator('[data-vtt-section="heroes"]');
   await masterSheet.getByRole('button',{name:backupName,exact:true}).click();
   const village = masterSheet.getByLabel(/^(Деревня на карте|Village on the map)$/);
-  if (!await village.isVisible()) await masterSheet.getByText(/^(Лист Crows|Crows sheet)/).click();
+  await folio(master,'about');
   const toLink = await village.locator('option').filter({hasText:/ · 2, 0$/}).getAttribute('value');
   assert.ok(toLink,'the imported pre-existing village has a stable map identity');
+  await folio(guest,'about');
   const guestVillage = guest.getByLabel('Деревня',{exact:true});
-  const guestMind = guest.getByLabel('Разум',{exact:true});
+  const guestMind = field(guest,'crow.mind');
   await guestVillage.fill('Тихий брод');
-  await guestMind.fill('1');
   await village.selectOption(toLink);
-  await masterSheet.getByRole('button',{name:/^(Сохранить героя|Save hero)$/}).click();
   await guest.waitForFunction(() => [...document.querySelectorAll('#assigned-hero-form input')]
     .some(input => input.readOnly && input.value === 'Тихий брод'));
-  await guest.locator('#save-assigned-hero').click();
-  await guest.locator('#hero-player-status').filter({hasText:'Деревня теперь связана с картой.'}).waitFor();
   assert.equal(await guestVillage.inputValue(),'Тихий брод');
+  await guest.reload();
+  await tab(guest,'characters');
   const guestHero = guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true});
   await guestHero.click();
+  await folio(guest,'about');
   await guestVillage.waitFor({state:'hidden'});
-  assert.equal(await guestMind.inputValue(),'1');
-  await guest.locator('#save-assigned-hero').click();
-  await expectSavedSheet();
+  await folio(guest);
+  await enter(guestMind,'1');
+  await master.waitForFunction(()=>document.querySelector('[data-vtt-section=heroes] [data-crow-field="crow.mind"]')?.value==='1');
   assert.equal(await guestMind.inputValue(),'1');
   assert.equal(await village.isVisible(),true);
   assert.equal(await village.inputValue(),toLink);
@@ -274,6 +274,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await itemDetail.getByRole('heading',{name:itemName}).waitFor();
   await tab(master,'characters');
   await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
+  await folio(master);
   await ration(master).click();
   await personal(master).getByRole('button',{name:/^(Связать с карточкой|Link item card)$/}).click();
   const linkForm = personal(master).locator('[data-inventory-action="inventory-link"]');
@@ -316,22 +317,23 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   // Open the saved revision after the master linked the village.
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
   const worn = guest.getByRole('spinbutton',{name:'Надето: '+ringName,exact:true});
-  if (!await guest.getByLabel('Скорость',{exact:true}).isVisible()) await guest.getByText(/^Лист Crows/).click();
+  await folio(guest,'about');
   await guest.getByLabel('Деревня',{exact:true}).waitFor({state:'hidden'});
-  await worn.fill('3');
+  await folio(master,'about');
+  const masterRest = master.locator('[data-crow-rest-status]');
+  await enter(worn,'3');
   const rest = guest.locator('[data-crow-rest-status]');
   await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
+  await masterRest.getByText(/3\/3/).waitFor();
   await worn.fill('4');
   await rest.getByText('Магические предметы: 4/3 · Отдых недоступен',{exact:true}).waitFor();
+  await masterRest.getByText(/3\/3/).waitFor();
   if (process.env.CROWS_HERO_EVIDENCE) {
     await guest.setViewportSize({width:390,height:844});
     await rest.scrollIntoViewIfNeeded();
     await guest.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-mobile.jpg',quality:68});
   }
-  const masterRest = master.locator('[data-crow-rest-status]');
-  await masterRest.waitFor({state:'hidden'});
-  await guest.locator('#save-assigned-hero').click();
-  await expectSavedSheet();
+  await worn.press('Enter');
   assert.equal(await worn.inputValue(),'4');
   await masterRest.getByText(/4\/3/).waitFor();
   if (process.env.CROWS_HERO_EVIDENCE) {
@@ -340,12 +342,10 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await master.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-desktop.jpg',quality:68});
   }
   const masterWorn = masterHeroPanel.getByRole('spinbutton',{name:new RegExp('^(Надето: |Worn: )'+ringName)});
-  if (!await masterWorn.isVisible()) await masterHeroPanel.getByText(/^(Лист Crows|Crows sheet)/).click();
+  if (!await masterWorn.isVisible()) await folio(master,'about');
   assert.equal(await masterWorn.inputValue(),'4');
   await masterWorn.focus();
-  await worn.fill('3');
-  await guest.locator('#save-assigned-hero').click();
-  await expectSavedSheet();
+  await enter(worn,'3');
   await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
   await masterRest.getByText(/3\/3/).waitFor();
   assert.equal(await masterWorn.inputValue(),'3');
@@ -355,9 +355,12 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   if (process.env.CROWS_HERO_EVIDENCE) {
     await master.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'wearable-focus-after-remote-save.jpg'),quality:80});
   }
+  await masterWorn.press('Escape');
+  assert.equal(await masterWorn.inputValue(),'3','Escape discards the unsent keyboard adjustment');
   await tab(master,'reference');
   if (await itemDetail.isVisible()) await itemDetail.getByRole('button',{name:/^(Назад|Back)$/}).click();
   if (await newCard.isVisible()) await cardList.click();
+  await folio(guest);
   await ration(guest).click();
   await personal(guest).getByRole('button',{name:/^(Списать|Spend)$/}).click();
   const spending = personal(guest).locator('[data-inventory-action="inventory-spend"]');
@@ -390,11 +393,12 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await tab(restored,'characters');
     await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
     assert.equal(await ration(restored).count(),0);
-    await restored.getByText(/^(Лист Crows|Crows sheet)/).click();
+    await folio(restored,'about');
     assert.equal(await restored.getByLabel(/^(Деревня на карте|Village on the map)$/).inputValue(),toLink);
-    assert.equal(await restored.getByRole('checkbox',{name:/^(Ослаблен|Weakened)$/}).isChecked(),true);
-    assert.equal(await restored.getByLabel(/^(Слот|Slot) 1$/).inputValue(),'2');
     await restored.locator('[data-crow-rest-status]').getByText(/3\/3/).waitFor();
+    await folio(restored);
+    assert.equal(await restored.getByRole('checkbox',{name:/^(Ослаблен|Weakened)$/}).isChecked(),true);
+    assert.equal(await field(restored,'crow.wound1').inputValue(),'2');
   } finally {
     await restoredContext.close();
   }
@@ -463,7 +467,7 @@ async function checkCompendium(master, guest, other, card, linkedId, mode) {
   await Promise.all(panels.map(panel => panel.getByText(sectionText,{exact:true}).waitFor({state:'detached'})));
   await other.reload();
   await tab(other,'characters');
-  await other.locator('#hero-player-name').waitFor();
+  await identity(other).waitFor({state:'attached'});
   await tab(other,'reference');
   await panels[1].getByText('Перемещение отряда',{exact:true}).waitFor();
   assert.equal(await panels[1].getByText(sectionTitle,{exact:true}).count(),0);
@@ -534,15 +538,15 @@ try {
       russianInvite.searchParams.delete('lang');
       await guest.goto(russianInvite.href);
       await tab(guest,'characters');
-      await guest.locator('#hero-player-name').waitFor();
+      await identity(guest).waitFor({state:'attached'});
       const recipient = (await guest.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
       await other.goto(russianInvite.href);
       await tab(other,'characters');
-      await other.locator('#hero-player-name').waitFor();
+      await identity(other).waitFor({state:'attached'});
       await checkCrowHero(master,guest,other,mode,heroBeforeStart);
       if (mode === 'crows') {
-        await Promise.all([guest.waitForURL(/\?lang=en/),guest.getByRole('link',{name:'English',exact:true}).click()]);
-        await guest.locator('#hero-player-name').waitFor();
+        await setLocale(guest,'en');
+        await identity(guest).waitFor({state:'attached'});
       }
       await tab(master,'reference');
       await master.getByText(/^(Карточки|Cards)$/).click();

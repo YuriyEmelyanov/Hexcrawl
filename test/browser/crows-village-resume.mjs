@@ -6,7 +6,7 @@ import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
 
-const server=await preview({preview:{host:'127.0.0.1',port:0}});
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
 const loopback=createVttLoopbackFixture();
 const gmContext=await browser.newContext({viewport:{width:1363,height:936}});
@@ -16,7 +16,6 @@ const [gm,guest]=await Promise.all([gmContext.newPage(),guestContext.newPage()])
 for(const p of [gm,guest])p.setDefaultTimeout(16000);
 const tab=(page,name)=>page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
 const existing=()=>gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
-const details=page=>page.locator('.vtt-crow-sheet');
 const heroNames=['Мира','Рен'];
 const english='Dirksburg';
 const initial='Дирксбург';
@@ -24,8 +23,7 @@ const revised='Северный фонарь';
 const anchor='0,0';
 const choose= async (page,name)=>{
   await page.getByRole('button',{name,exact:true}).click();
-  const box=details(page);
-  if(!await box.evaluate(el=>el.open))await box.locator(':scope > summary').click();
+  await page.locator('[data-section=about]').click();
 };
 async function capture(page,file){
   const dir=process.env.CROWS_HERO_EVIDENCE;
@@ -34,12 +32,12 @@ async function capture(page,file){
   await page.screenshot({path:join(dir,file)});
 }
 async function setLocale(page,locale){
-  const toggle=page.locator('.language-toggle');
-  if((await toggle.innerText())!==locale.toUpperCase()){
-    if(!await toggle.isVisible())await page.locator('.header-links-toggle').click();
-    await toggle.click();
-  }
-  await toggle.filter({hasText:locale.toUpperCase()}).waitFor();
+  await tab(page,'settings');
+  const picker=page.getByLabel(/^(Язык интерфейса|Interface language)$/);
+  await picker.selectOption(locale);
+  const applied=page.getByLabel(locale==='ru'?'Язык интерфейса':'Interface language',{exact:true});
+  await applied.waitFor();
+  assert.equal(await applied.inputValue(),locale);
 }
 
 async function roomInvite(){
@@ -62,7 +60,7 @@ try {
   fixture.ui.crowsEnabled=true;
   fixture.ui.selectedHex={q:0,r:0};
   await gm.goto(origin);
-  await setLocale(gm,'ru'); // deliberately not a lang=ru URL: an ordinary F5 restores EN
+  await gm.locator('.language-toggle').click(); // switch initial editor to RU before opening VTT
   await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
   await gm.locator('input[type=file]').first().setInputFiles({name:'village.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
@@ -75,9 +73,10 @@ try {
   invite.searchParams.set('lang','ru');
   await guest.goto(invite.href);
   await tab(guest,'characters');
-  await guest.locator('#hero-player-name').waitFor();
+  await guest.locator('#hero-player-name').filter({hasText:/^Вы: .+/}).waitFor({state:'attached'});
   const recipient=(await guest.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
   for(const name of heroNames){
+    await guest.locator('.crow-create-menu summary').click();
     await guest.locator('#create-assigned-hero').click();
     await guest.locator('#assigned-hero-name').fill(name);
     await guest.locator('#save-assigned-hero').click();
@@ -92,10 +91,12 @@ try {
     const selected=await control.inputValue();
     if(villageId)assert.equal(selected,villageId);
     villageId=selected;
-    await gm.getByLabel('Житель',{exact:true}).fill('Briar '+name);
-    await gm.getByRole('button',{name:'Сохранить героя',exact:true}).click();
+    const villager=gm.getByLabel('Житель',{exact:true});
+    await villager.fill('Briar '+name);
+    await villager.press('Enter');
   }
   assert.ok(villageId);
+  await checkMaster(initial,villageId);
 
   await tab(gm,'hexcrawl');
   await gm.locator('[data-vtt-visibility-select]:enabled').waitFor();
@@ -138,6 +139,7 @@ try {
   await capture(gm,'village-before-f5-ru.png');
   await guestName(revised).waitFor();
 
+  await setLocale(gm,'en');
   await gm.reload();
   await gm.locator('.language-toggle').filter({hasText:'EN'}).waitFor({state:'attached'});
   await existing().click();
@@ -153,7 +155,7 @@ try {
   await choose(guest,heroNames[0]);
   await guestName(revised).waitFor();
   await capture(guest,'village-guest-reopened-ru.png');
-  console.log('Crows villages: actual RU rename, default EN F5 same room and locus, RU restores the confirmed name for both links and authorized guest; point ID + NPC unchanged.');
+  console.log('Crows villages: actual RU rename, chosen EN F5 same room and locus, RU restores the confirmed name for both links and authorized guest; point ID + NPC unchanged.');
 } finally {
   await browser.close();
   await new Promise(resolve=>server.httpServer.close(resolve));

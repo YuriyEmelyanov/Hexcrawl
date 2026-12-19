@@ -48,10 +48,12 @@ async function checkTabs(page) {
   await nav.getByRole('tab', {name:/^(Настройки|Settings)$/}).waitFor();
   const collapse = page.locator('.vtt-panel-header .side-panel-toggle');
   const [tabsBounds, collapseBounds] = await Promise.all([nav.boundingBox(), collapse.boundingBox()]);
-  assert.ok(tabsBounds && collapseBounds &&
-    Math.abs(tabsBounds.y + tabsBounds.height / 2 - collapseBounds.y - collapseBounds.height / 2) <= 1,
-  'the VTT tabs align with the panel toggle');
-  await tab(page, 'hexcrawl').press('ArrowRight');
+  const vertical = await nav.getAttribute('aria-orientation') === 'vertical';
+  assert.ok(tabsBounds && collapseBounds && (vertical
+    ? Math.abs(tabsBounds.x + tabsBounds.width / 2 - collapseBounds.x - collapseBounds.width / 2) <= 1
+    : Math.abs(tabsBounds.y + tabsBounds.height / 2 - collapseBounds.y - collapseBounds.height / 2) <= 1),
+  'the VTT tabs align with the panel toggle along their navigation axis');
+  await tab(page, 'hexcrawl').press(vertical ? 'ArrowDown' : 'ArrowRight');
   assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
   assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
   await tab(page, 'chat').press('Home');
@@ -561,7 +563,7 @@ async function exerciseSharedHero(master, [creator, collaborator, third]) {
   return players[0];
 }
 
-const site = await preview({preview:{host:'127.0.0.1', port:0}});
+const site = await preview({...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1', port:0}});
 const origin = `http://127.0.0.1:${site.httpServer.address().port}`;
 let browser;
 let pages = [];
@@ -701,6 +703,8 @@ try {
   const proposalAuthor = chat(master).locator('[data-chat-proposal-author]');
   await proposalAuthor.filter({hasText:/Ведущий|GM/}).waitFor();
   const guestProposalStatus = guest.locator('#progress');
+  assert.equal(await guestProposalStatus.isVisible(),false,'movement status stays off the Chat panel');
+  await setChatOpen(guest, false);
   await guestProposalStatus.filter({hasText:/^Ход предложен$/}).waitFor();
   await setChatOpen(secondMaster, false);
   await secondMaster.getByRole('button', {name:/Отменить ход|Cancel move/}).click();
@@ -709,7 +713,7 @@ try {
   await Promise.all([guest, other].map(page => setChatOpen(page, false)));
   // The guest builds the next path and its optimistic revision from the
   // locally rendered proposal, which may lag behind the master's view.
-  await guestProposalStatus.filter({hasText:/^Ход не предложен$/}).waitFor();
+  await guestProposalStatus.waitFor({state:'hidden'});
   await clickVttNeighbor(guest, 2);
   const firstMove = /\(0, 1\) → \(0, 0\)/;
   await setChatOpen(secondMaster, true);

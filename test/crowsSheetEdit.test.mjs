@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {crowSaveIntent,crowSheetChanges} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
+import {crowInlineChange,crowInlineIntent,crowInlineValue,crowSaveIntent,crowSheetChanges} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {nextRoom, roomHeroView} from '../scripts/vtt-preview/room-model.mjs';
 import {readStoredHeroCards} from '../src/vttHeroCards.ts';
 import {crowWalking} from '../scripts/vtt-preview/crow-walking.mjs';
@@ -84,6 +84,25 @@ test('Crows replay past the receipt window cannot overwrite a later save',async(
 });
 
 
+test('Crows inline retry of ambiguous acknowledgement replays the original command, not a newer edit',async()=>{
+  const {room,hero,action,apply}=fixture();
+  const make=()=>({values:{'crow.mind':3},positions:{}});
+  const first=crowInlineIntent(undefined,hero,0,3,make);
+  const command=({intent,changes})=>({kind:'edit-assigned-hero',id:hero,
+    requestId:intent.id,cardRevision:intent.revision,crowChange:changes});
+  const accepted=await apply(room,command(first));
+  const later=await apply(accepted,action({'crow.mind':6},{},accepted.heroCards[0].revision,true),true);
+  const pending={...first,uncertain:true};
+  const retry=crowInlineIntent(pending,hero,later.heroCards[0].revision,3,()=>assert.fail('retry must not create a new command'));
+  assert.equal(retry,pending);
+  assert.deepEqual(command(retry),command(first));
+  assert.equal(await apply(later,command(retry)),later);
+  assert.equal(later.heroCards[0].crow.mind,6);
+  const deliberate=crowInlineIntent({...pending,uncertain:false},hero,later.heroCards[0].revision,3,make);
+  assert.notEqual(deliberate.intent.id,first.intent.id);
+  assert.equal((await apply(later,command(deliberate))).heroCards[0].crow.mind,3);
+});
+
 test('Crows worn quantities are independent editable fields, not one stale object',async()=>{
   const {room,card,item,occupied,action,apply} = fixture();
   const linked = {...room,inventory:{...room.inventory,entries:room.inventory.entries.map(row=>({...row,quantity:3,cardId:'wearable'}))},
@@ -94,4 +113,16 @@ test('Crows worn quantities are independent editable fields, not one stale objec
   assert.deepEqual(after.heroCards[0].crow.wornItems,{[item]:1,[occupied]:1});
   const clear = action({['crow.wornItems.'+item]:null},{},2,true);
   assert.deepEqual((await apply(after,clear,true)).heroCards[0].crow.wornItems,{[occupied]:1});
+});
+
+test('Inline wearable intent filters changes to the chosen item and its original placement',()=>{
+ const {card,item,occupied}=fixture();
+ const path='crow.wornItems.'+item;
+ const profile={...card.crow,wornItems:{[item]:3,[occupied]:2},mind:4};
+ delete profile.slotEntry8;
+ assert.equal(crowInlineValue(card,path),0);
+ assert.deepEqual(crowInlineChange(card,profile,path,3),{
+   values:{[path]:3,'crow.slotEntry8':null},positions:{slotEntry8:item}
+ });
+ assert.deepEqual(crowInlineChange(card,profile,'crow.wound8',2),{values:{'crow.wound8':2},positions:{}});
 });

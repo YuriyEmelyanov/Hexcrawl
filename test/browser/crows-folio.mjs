@@ -21,8 +21,7 @@ const sheet = page => page.locator('.crow-position-pack');
 const panel = page => page.locator('[data-vtt-section=heroes]');
 const roster = page => page.getByRole('dialog',{name:/^(Отряд|Party)$/});
 const openEditor = async page => {
-  const box=editor(page);
-  if (!await box.evaluate(el=>el.open)) await box.locator(':scope > summary').click();
+  await page.locator('[data-section=about]').click();
 };
 async function capture(page,name) {
   const dir=process.env.CROWS_HERO_EVIDENCE;
@@ -51,8 +50,9 @@ async function run(english) {
   invite.searchParams.set('lang',tr('ru','en'));
   await Promise.all([guest.goto(invite.href),other.goto(invite.href)]);
   await Promise.all([tab(guest,'characters'),tab(other,'characters')]);
-  await guest.locator('#hero-player-name').waitFor();
-  await other.locator('#hero-player-name').waitFor();
+  await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+  await other.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+  await guest.locator('.crow-create-menu summary').click();
   await guest.getByRole('button',{name:tr('Сгенерировать героя','Generate hero'),exact:true}).click();
   await sheet(guest).waitFor();
   const hero=await guest.locator('#assigned-heroes [aria-pressed=true]').textContent();
@@ -67,14 +67,12 @@ async function run(english) {
   await capture(gm,tr('idle-gm-ru.png','idle-gm-en.png'));
   assert.deepEqual([await guestSave.isVisible(),await gmActions.isVisible()],[false,false],
     'guest and GM clean play sheets show no full-form save actions');
-  const gmIdentity = panel(gm).locator('.crow-identity-edit > summary');
-  await gmIdentity.click();
-  await gmActions.waitFor({state:'visible'});
-  await gmIdentity.click();
-  await gmActions.waitFor({state:'hidden'});
+  assert.equal(await panel(gm).locator('.crow-identity-edit').count(),0);
   // The actual Generate action must already show all gear and one empty home.
   const guestPack=sheet(guest), stock=sheet(gm);
-  await guestPack.getByRole('button',{name:/^(Дом |Home ).* · 0$/}).waitFor();
+  await guest.locator('[data-section=home]').click();
+  await guestPack.getByRole('heading',{name:/^(Дом |Home ).* · 0$/}).waitFor();
+  await guest.locator('[data-section=sheet]').click();
   assert.equal(await guest.locator('[data-inventory-holder]').count(),0);
   assert.ok(await guestPack.locator('[data-crow-slot][data-inventory-entry]').count()>0);
   assert.equal(await guestPack.locator('[data-crow-place="hand:1"]').evaluate(e=>getComputedStyle(e).cursor),'default');
@@ -105,30 +103,26 @@ async function run(english) {
     await stock.locator('[data-inventory-entry]').filter({hasText:name}).waitFor().catch(async error=>{console.log('Pack after issuing',name,await stock.innerText());throw error;});
   };
   for(const name of ['Фляга','Верёвка запасная','Масло','Мел','Тент','Ключ','Крюк','Верёвка походная','Записная книжка'])await add(name);
-  await openEditor(gm);
-  await gmActions.waitFor({state:'visible'});
-  const ru=await gm.locator('html').getAttribute('lang')==='ru';
-  const guestField = (field) => guest.getByLabel(field,{exact:true});
-  const gmField = (r,e) => panel(gm).getByLabel(ru?r:e,{exact:true});
-  await gmField('Слот 8','Slot 8').selectOption({value:'1'});
-  await gmField('Скорость','Speed').fill('5');
-  for(const [r,e] of [['Сбит с ног','Prone'],['Ослаблен','Weakened'],['Благословлён','Blessed']]) await gmField(r,e).check();
-  await panel(gm).getByRole('button',{name:/^(Сохранить героя|Save hero)$/}).click();
+  const guestField = field=>guest.getByLabel(field,{exact:true});
+  const gmField = (r,e)=>panel(gm).getByLabel(new RegExp('^('+r+'|'+e+')$'));
+  await gmField('Рана, слот 08','Wound, slot 08').selectOption({value:'1'});
+  await guestField(tr('Рана, слот 08','Wound, slot 08')).filter({visible:true}).waitFor();
+  await guest.waitForFunction(()=>document.querySelector('[data-crow-field="crow.wound8"]')?.value==='1');
   await sheet(guest).locator('[data-crow-slot="8"]').getByText('Верёвка походная',{exact:true}).waitFor().catch(async error=>{
     console.log('GM backpack',await stock.locator('[data-crow-slot]').allTextContents());
     console.log('Guest backpack',await sheet(guest).locator('[data-crow-slot]').allTextContents());
     throw error;
   });
-  await sheet(guest).locator('[data-crow-slot="8"] .crow-position-wound').waitFor();
+  await guest.locator('[data-crow-field="crow.wound8"]').waitFor();
   await capture(guest,'loaded-390.png');
   assert.equal(await sheet(guest).locator('[data-crow-slot]').count(),10);
-  assert.match(await sheet(guest).locator('[data-crow-slot="8"]').textContent(),/08.*(?:Рана|Wound)/);
+  assert.equal(await guest.locator('[data-crow-field="crow.wound8"]').inputValue(),'1');
   const visible = await sheet(guest).locator('[data-crow-slot]').evaluateAll(nodes=>nodes.every(node=>{
     const rect=node.getBoundingClientRect();
     return rect.left>=0 && rect.right<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight;
   }));
   assert.ok(visible,'first 390 px view keeps all ten positions');
-  await guest.getByRole('button',{name:tr('К карте','Back to map'),exact:true}).tap();
+  await tab(guest,'hexcrawl');
   const map = guest.locator('#map');
   await map.press('ArrowRight');
   const originalView = await map.getAttribute('viewBox');
@@ -140,9 +134,9 @@ async function run(english) {
   await capture(guest,'forecast-390.png');
   await destination.tap();
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
-  assert.match(await sheet(guest).locator('[data-crow-slot="8"]').textContent(),/08.*(?:Рана|Wound)/);
+  assert.equal(await guest.locator('[data-crow-field="crow.wound8"]').inputValue(),'1');
   assert.equal(await guestSave.isVisible(),false,'a positional move is saved directly without showing the form submit');
-  await guest.getByRole('button',{name:tr('К карте','Back to map'),exact:true}).tap();
+  await tab(guest,'hexcrawl');
   await guest.locator('[data-vtt-tab=hexcrawl][aria-selected=true]').waitFor();
   assert.equal(await map.getAttribute('viewBox'),originalView,'returning to the map preserves its camera at the same viewport');
   await guest.locator('[data-party-widget]').click();
@@ -152,66 +146,42 @@ async function run(english) {
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
   assert.equal(await guestSave.isVisible(),false,'opening a clean sheet from the roster does not show Save');
   await openEditor(guest);
-  await guestSave.waitFor();
   const note=guestField(tr('Заметки','Notes'));
   await guest.setViewportSize({width:320,height:760});
   await note.tap();
   await note.pressSequentially('Draft survived the viewport change');
-  const guestDetails = editor(guest).locator(':scope > summary');
-  await guestDetails.tap();
-  assert.equal(await guestSave.isVisible(),true,'a dirty draft remains savable when the editor is collapsed');
-  await guestDetails.tap();
-  await note.tap();
-  const save = guestSave;
-  await guest.evaluate(() => {
-    window.heroEditEvents = {click:0,submit:0};
-    document.querySelector('#save-assigned-hero').addEventListener('click',()=>window.heroEditEvents.click++);
-    document.querySelector('#assigned-hero-form').addEventListener('submit',()=>window.heroEditEvents.submit++);
-  });
-  async function checkHitTargets(label) {
-    await guest.waitForFunction(() => {
-      const field=Array.from(document.querySelectorAll('.vtt-crow-sheet label')).find(label=>/^(Notes|Заметки)$/.test(label.textContent))?.querySelector('input');
-      const button=document.querySelector('#save-assigned-hero');
-      if(!field || !button) return false;
+  async function checkHitTarget(label) {
+    await guest.waitForFunction(()=>{
+      const field=document.querySelector('[data-crow-field="crow.notes"]');
       const vv=window.visualViewport;
-      return document.activeElement===field && [field,button].every(el=>{
-        const r=el.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
-        return x>=vv.offsetLeft && x<vv.offsetLeft+vv.width && y>=vv.offsetTop && y<vv.offsetTop+vv.height
-          && el.contains(document.elementFromPoint(x,y));
-      });
+      if(!field||document.activeElement!==field)return false;
+      const r=field.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+      return x>=vv.offsetLeft&&x<vv.offsetLeft+vv.width&&y>=vv.offsetTop&&y<vv.offsetTop+vv.height
+        &&field.contains(document.elementFromPoint(x,y));
     },null,{timeout:3500}).catch(error=>{throw new Error(label,{cause:error});});
     assert.equal(await note.inputValue(),'Draft survived the viewport change',label);
   }
   await guest.setViewportSize({width:320,height:486});
-  await checkHitTargets('320x486 layout resize');
+  await checkHitTarget('320x486 field in view');
   await guest.setViewportSize({width:320,height:760});
-  await guest.evaluate(() => {
-    Object.defineProperties(visualViewport,{
-      height:{configurable:true,value:486}, offsetTop:{configurable:true,value:54}
-    });
-    visualViewport.dispatchEvent(new Event('resize'));
-    visualViewport.dispatchEvent(new Event('scroll'));
+  await guest.evaluate(()=>{
+    Object.defineProperties(visualViewport,{height:{configurable:true,value:486},offsetTop:{configurable:true,value:54}});
+    visualViewport.dispatchEvent(new Event('resize')); visualViewport.dispatchEvent(new Event('scroll'));
   });
-  await checkHitTargets('visual resize + offset');
+  await checkHitTarget('visual viewport resize and offset');
   await capture(guest,tr('save-offset-ru.png','save-offset-en.png'));
-  await guest.evaluate(() => {
-    delete visualViewport.height;
-    delete visualViewport.offsetTop;
-  });
+  await guest.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;});
   await guest.setViewportSize({width:700,height:350});
-  await checkHitTargets('landscape while focused');
-  await openEditor(gm);
-  await gmField('Разум','Mind').fill('4');
-  await panel(gm).getByRole('button',{name:/^(Сохранить героя|Save hero)$/}).click();
-  await checkHitTargets('GM projection during edit');
+  await checkHitTarget('landscape retained focused input');
+  await gmField('Разум','Mind').fill('4');await gmField('Разум','Mind').press('Enter');
+  await checkHitTarget('GM changed Mind while player was typing Notes');
   await capture(guest,tr('save-landscape-ru.png','save-landscape-en.png'));
-  const box=await save.boundingBox();
-  await guest.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
-  await save.waitFor();
-  await gm.waitForFunction(() => /Draft survived the viewport change/.test(Array.from(document.querySelectorAll('.vtt-crow-sheet label')).find(label=>/^(Notes|Заметки)$/.test(label.textContent))?.querySelector('input')?.value ?? ''));
-  assert.deepEqual(await guest.evaluate(()=>window.heroEditEvents),{click:1,submit:1});
+  await note.press('Tab');
+  await gm.locator('[data-section=about]').click();
+  await gm.waitForFunction(()=>document.querySelector('[data-crow-field="crow.notes"]')?.value==='Draft survived the viewport change');
+  await gm.locator('[data-section=sheet]').click();
   await guest.setViewportSize({width:390,height:844});
-  await guest.getByRole('button',{name:tr('К карте','Back to map'),exact:true}).tap();
+  await tab(guest,'hexcrawl');
   await guest.locator('[data-vtt-tab=hexcrawl][aria-selected=true]').waitFor();
   const view=await map.getAttribute('viewBox');
   const camera = value => {
@@ -223,9 +193,11 @@ async function run(english) {
   await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).click();
   assert.equal(await guestSave.isVisible(),false,'reconnected existing hero opens into clean play');
-  await openEditor(guest);
+  await guest.locator('[data-section=sheet]').click();
   assert.equal(await guestField(tr('Разум','Mind')).inputValue(),'4');
+  await openEditor(guest);
   assert.equal(await note.inputValue(),'Draft survived the viewport change');
+  await guest.locator('[data-section=sheet]').click();
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
   assert.equal(await other.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).count(),0);
   await add('Spare cord');
@@ -235,14 +207,14 @@ async function run(english) {
   assert.equal(await sheet(guest).locator('button.crow-position-destination').filter({hasText:/^\d{2}(?: ·|$)/}).count(),0);
   await sheet(guest).locator('button.crow-position-destination').filter({hasText:/^(Дом |Home )/}).first().tap();
   await sheet(guest).locator('[data-crow-slot="8"][data-crow-empty=true]').waitFor();
-  await sheet(guest).getByRole('button',{name:/^(Дом |Home )/}).tap();
+  await guest.locator('[data-section=home]').tap();
   await sheet(guest).locator('[data-inventory-entry]').filter({hasText:'Spare cord'}).waitFor();
   assert.equal(await other.getByRole('button',{name:/^(Дом |Home )/}).count(),0);
 
   const homeTab=sheet(guest).locator('[data-crow-home]');
   const homeId=await homeTab.getAttribute('data-crow-home');
   const homeName=tr('Дом ','Home ')+hero;
-  const before=Number((await homeTab.innerText()).split(' · ').at(-1));
+  const before=Number((await sheet(guest).locator('h4').innerText()).split(' · ').at(-1));
   assert.ok(homeId&&before>0);
   const animal='Bailey’s crow';
   const guestParty=roster(guest);

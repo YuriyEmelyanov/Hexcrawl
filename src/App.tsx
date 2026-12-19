@@ -10023,7 +10023,11 @@ export function App() {
   const mapDragRef = useRef<{ pointerId: number; startX: number; startY: number; scrollLeft: number; scrollTop: number } | null>(null);
   const mapToolbarRef = useRef<HTMLDivElement | null>(null);
   const jsonImportInputRef = useRef<HTMLInputElement | null>(null);
-  const [language, setLanguage] = useState<Language>(()=>new URLSearchParams(window.location.search).get('lang')==='ru'?'ru':'en');
+  const [language, setLanguage] = useState<Language>(() => {
+    try {const saved = localStorage.getItem('hexcrawl-ui-language'); if (saved === 'en' || saved === 'ru') return saved;} catch { /* use URL fallback */ }
+    return new URLSearchParams(window.location.search).get('lang') === 'ru' ? 'ru' : 'en';
+  });
+  useEffect(() => {document.documentElement.lang = language;}, [language]);
   const t = UI_TEXT[language];
   const [generationMode, setGenerationMode] = useState<GenerationMode>('classic');
   const [kingdoms, setKingdoms] = useState<Kingdom[]>([]);
@@ -13308,6 +13312,8 @@ export function App() {
         }
       }
       if (reply.status === 409 && kind.startsWith('roster-')) return false;
+      if (kind==='edit-hero'&&'crowChange' in options&&[400,403,404,409].includes(reply.status))return false;
+
       if (!reply.ok) {
         throw Object.assign(new Error('Action not applied'), problem);
       }
@@ -16637,6 +16643,15 @@ export function App() {
           onAction={({kind, ...action}) => sendVttAction(kind, action)} download={downloadBlob}/>}
       </div>}
       <div {...vttTabPanel('settings')}>
+      <label>{language === 'ru' ? 'Язык интерфейса' : 'Interface language'}
+        <select aria-label={language === 'ru' ? 'Язык интерфейса' : 'Interface language'} value={language} onChange={event => {
+          const selected = event.currentTarget.value as Language;
+          try {localStorage.setItem('hexcrawl-ui-language', selected);} catch { /* change still applies to this page */ }
+          setLanguage(selected);
+        }}>
+          <option value="ru">Русский</option><option value="en">English</option>
+        </select>
+      </label>
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
         {vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
@@ -16742,7 +16757,7 @@ export function App() {
             aria-label={panelLabels.size} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
           {showVttPanelTabs ? <div className="vtt-panel-header">
             {sidePanelToggle}
-            <div role="tablist" className="vtt-tab-bar" aria-label={language === 'ru' ? 'Панель игры' : 'Game panel'}
+            <div role="tablist" aria-orientation={matchMedia('(max-width:900px)').matches ? 'horizontal' : 'vertical'} className="vtt-tab-bar" aria-label={language === 'ru' ? 'Панель игры' : 'Game panel'}
               onKeyDown={event => navigateVttTabs(event.currentTarget, event)}>
               {VTT_TABS.map(tab => <button key={tab} type="button" role="tab" id={'vtt-tab-' + tab} data-vtt-tab={tab}
                 aria-controls={'vtt-panel-' + tab} aria-selected={vttTab === tab} tabIndex={vttTab === tab ? 0 : -1}
@@ -16773,7 +16788,7 @@ export function App() {
               <span className="visually-hidden">{headerLinksToggleLabel}</span>
             </button>
             <div id="header-links-actions" className="header-links__actions">
-              <button
+              {!showVttPanelTabs && <button
                 type="button"
                 className="language-toggle"
                 onClick={() => {
@@ -16787,7 +16802,7 @@ export function App() {
                 title={t.switchLanguage}
               >
                 {language === 'ru' ? 'RU' : 'EN'}
-              </button>
+              </button>}
               <a
                 className="social-link social-link--telegram"
                 href={TELEGRAM_URL}

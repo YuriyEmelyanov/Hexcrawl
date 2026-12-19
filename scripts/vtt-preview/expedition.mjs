@@ -115,7 +115,7 @@ export function expeditionView(room,controlled){
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',legacy:!!a.legacy});
  for(const row of room.inventory?.entries??[]){
   if(row.containedIn||!row.quantity||!(can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
-  assets.push({id:row.id,name:row.name,holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:!!room.roster?.cargo.some(c=>c.entryId===row.id)});
+  assets.push({id:row.id,name:row.name,...(row.gear?.catalogue&&{catalogue:row.gear.catalogue}),holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:!!room.roster?.cargo.some(c=>c.entryId===row.id)});
  }
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
  return {metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,

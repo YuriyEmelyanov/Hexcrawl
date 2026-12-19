@@ -82,6 +82,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     root.style.setProperty('--workspace-panel-height', preferences.height ? preferences.height + 'px' : '');
     const bounds = measure();
     handle.setAttribute('aria-orientation',bounds.vertical ? 'horizontal' : 'vertical');
+    root.querySelector('.vtt-tab-bar')?.setAttribute('aria-orientation',bounds.vertical ? 'horizontal' : 'vertical');
     handle.setAttribute('aria-valuemin',String(Math.round(bounds.min)));
     handle.setAttribute('aria-valuemax',String(Math.round(bounds.max)));
     handle.setAttribute('aria-valuenow',String(sizeIn(bounds,bounds.vertical ? preferences.height : preferences.width)));

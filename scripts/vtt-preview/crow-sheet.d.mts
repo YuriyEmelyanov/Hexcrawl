@@ -12,8 +12,11 @@ export function createCrowSheet(host: HTMLElement, ru: boolean): {
   setStock(rows: InventoryRow[]): void;
   setConfirmed(profile: Crow | undefined): void;
   openStore(storeId:string):boolean;
+  folio(existing:boolean,description?:HTMLElement|null):void;
+  setSection(next:string):void;
   setInventory(model?: {id:string; rows:InventoryRow[]; stores:import('../../src/expedition').Stash[]; assets:import('../../src/expedition').Asset[];
     heroes:{id:string;name:string;crow?:Crow}[]; links?:{id:string;title:string}[]; act:(action:InventoryAction)=>Promise<boolean|undefined>; revision:number}):void;
-  setDisabled(disabled: boolean): void;
+  setDisabled(disabled: boolean,inlineAllowed?:boolean): void;
+  inlineChange(card: import('../../src/vttHeroCards').HeroCard,path:string,value:unknown): import('../../src/vttHeroCards').CrowSheetChange;
   read(): Crow | undefined;
 };
