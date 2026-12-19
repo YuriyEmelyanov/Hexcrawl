@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-19T19:37:40Z",
+  "updated_at": "2026-12-19T21:24:52.364Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -23886,6 +23886,38 @@
       "draft_spec_ref": "agent-work/specs/HX-BL-245-system-keyboard-R1.md",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
       "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-245.json"
+    },
+    {
+      "task_id": "HX-BL-246",
+      "title": "Общий модуль таблиц: игра, назначение и способы применения",
+      "type": "feature",
+      "feature_scope": "reference_tables",
+      "epic_id": "HX-BL-080",
+      "depends_on": [
+        "HX-BL-086"
+      ],
+      "status": "Согласована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-20-standard-table-module.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-20-standard-table-module.json",
+      "approved_at": "2026-12-19T21:24:52.364Z",
+      "updated_at": "2026-12-19T21:24:52.364Z",
+      "execution_state": "implementation_in_progress",
+      "next_role": "programmer",
+      "next_handoff_ref": "agent-work/handoffs/20261220-HX-BL-246-first-slice.json",
+      "final_spec_ref": "agent-work/specs/HX-BL-246-standard-tables-20261220.md",
+      "requirements": [
+        "Расширить действующее «Справочник → Таблицы», без второго редактора или хранилища.",
+        "Поиск и независимые фильтры по игре и назначению. Характер данных не определяет, бросают по таблице или выбирают строку.",
+        "В первом пакете сохранить старые столы, шансы/порядок, ссылки, права и состояние. Лист Crows потребляет общий модуль, а не владеет им."
+      ],
+      "acceptance_outline": [
+        "Создать и отредактировать классифицированную таблицу, найти среди двух игр и старой неразмеченной, перезагрузить и импортировать/экспортировать.",
+        "Бросаемая таблица ведёт себя как раньше; ручной выбор не бросает и не пишет в чат; 2d6 и ручной выбор Crows используют одни строки.",
+        "Обе независимые проверки и точный GitHub Check. Только приватный тестовый стенд; прод без отдельного разрешения."
+      ]
     }
   ],
   "retired_pr_packages": {
