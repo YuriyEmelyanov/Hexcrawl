@@ -239,7 +239,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function selectCard(card,keyboard=false,trigger) {
         const sameCard = card.id === currentCard?.id;
-        if (sameCard && !canRecoverVillageDraft(card)) {
+        if (crows && sameCard && !canRecoverVillageDraft(card)) {
           if (crows && keyboard) {identityEditor.open = true; focusCrowName(name,trigger);}
           return;
         }

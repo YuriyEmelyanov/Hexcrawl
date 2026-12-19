@@ -151,7 +151,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     }
   };
   const openHero = (card:HeroCard) => {
-    if (draft?.id === card.id) return;
+    if (crows && draft?.id === card.id) return;
     if (crows) parkDraft();
     const parked = crows ? parkedDrafts.current.get(card.id) : undefined;
     parkedDrafts.current.delete(card.id);
@@ -192,6 +192,16 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     if (draft?.revision === undefined || !crowSheet.current) return;
     crowSheet.current.setMove((entry,from,to) => submitMove.current?.(entry,from,to) ?? Promise.resolve(false));
   },[draftId,draft?.revision,crows,ru]);
+  const identityFields = draft && <>
+      <label>{ru ? 'Имя' : 'Name'}
+        <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
+          onChange={event => setDraft({...draft, name:event.currentTarget.value})}/>
+      </label>
+      <label>{ru ? 'Описание' : 'Description'}
+        <textarea rows={3} maxLength={heroCardDescriptionLength} value={draft.description} disabled={disabled}
+          onChange={event => setDraft({...draft, description:event.currentTarget.value})}/>
+      </label>
+  </>;
   const assignmentPanel = <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
       players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
       action={(kind, options) => action(kind, {...options, accessRevision})}/>;
@@ -250,17 +260,10 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         <h3>{cards.find(card => card.id === draft.id)?.name ?? draft.name}</h3>
         {backToMap && <button className="secondary" type="button" onClick={backToMap}>{ru ? 'К карте' : 'Back to map'}</button>}
       </header>}
-      <details className={crows ? 'crow-identity-edit' : 'classic-identity-fields'} open={!crows || draft.revision === undefined || undefined}>
-      <summary hidden={!crows}>{ru ? 'Имя и описание' : 'Name and description'}</summary>
-      <label>{ru ? 'Имя' : 'Name'}
-        <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
-          onChange={event => setDraft({...draft, name:event.currentTarget.value})}/>
-      </label>
-      <label>{ru ? 'Описание' : 'Description'}
-        <textarea rows={3} maxLength={heroCardDescriptionLength} value={draft.description} disabled={disabled}
-          onChange={event => setDraft({...draft, description:event.currentTarget.value})}/>
-      </label>
-      </details>
+      {crows ? <details className="crow-identity-edit" open={draft.revision === undefined || undefined}>
+        <summary>{ru ? 'Имя и описание' : 'Name and description'}</summary>
+        {identityFields}
+      </details> : identityFields}
       {crows && <div ref={crowHost} className={draft.revision === undefined ? 'crow-new-sheet' : 'crow-play-sheet'}/>}
       <div className="controls">
         <button type="submit" disabled={disabled || !draft.name.trim()}>{ru ? 'Сохранить героя' : 'Save hero'}</button>
