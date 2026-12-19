@@ -9025,9 +9025,9 @@
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
       "next_role": "programmer",
-      "next_step": "После отдельного разрешения реализовать F2.1 в существующем #555. Проверить HERO-01–08, включая Q07, права, сохранность и стыки на рабочей сборке.",
-      "ready_for_development": false,
-      "implementation_authorized": false,
+      "next_step": "Реализовать только F2.1 в существующем черновике #555, сверив актуальный main. Подтвердить HERO-01–08 и связанные регрессии на точном кандидате и передать его независимому проверяющему без запуска приёмки или выкладки.",
+      "ready_for_development": true,
+      "implementation_authorized": true,
       "release_authorized": false,
       "reserve_draft_ref": "agent-work/specs/HX-BL-088-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004014Z-business_analyst-HX-BL-088.json",
@@ -9057,11 +9057,11 @@
       ],
       "execution_state": "alignment",
       "execution_gate": {
-        "status": "blocked",
-        "ref": "agent-work/handoffs/20261219T083105Z-process-HX-BL-088-implementation-pending.json",
-        "condition": "Ожидается отдельное разрешение на реализацию. Готовность спецификации и отмена её отдельной проверки не разрешают запуск."
+        "status": "ready",
+        "ref": "agent-work/handoffs/20261219-HX-BL-088-F2.1-implementation.json",
+        "condition": "Разрешена только реализация F2.1 на #555 при владении слотом."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261219T083105Z-process-HX-BL-088-implementation-pending.json",
+      "next_handoff_ref": "agent-work/handoffs/20261219-HX-BL-088-F2.1-implementation.json",
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html",
@@ -9146,7 +9146,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "alignment",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9504,7 +9504,9 @@
           "agent-work/results/20261218T210824Z-product_designer-HX-BL-088.json",
           "agent-work/handoffs/20261218T210824Z-product_designer-HX-BL-088-analyst.json",
           "agent-work/decisions/owner-2026-12-19-remove-precode-spec-review.json",
-          "agent-work/handoffs/20261219T083105Z-process-HX-BL-088-implementation-pending.json"
+          "agent-work/handoffs/20261219T083105Z-process-HX-BL-088-implementation-pending.json",
+          "agent-work/decisions/owner-2026-12-19-HX-BL-088-programmer-start.json",
+          "agent-work/handoffs/20261219-HX-BL-088-F2.1-implementation.json"
         ],
         "prior_material_only": false,
         "last_stage": "alignment"
@@ -9582,7 +9584,8 @@
         "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
         "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
         "ref": "agent-work/results/20261217T152455Z-reviewer-HX-BL-088.json"
-      }
+      },
+      "implementation_approval_ref": "agent-work/decisions/owner-2026-12-19-HX-BL-088-programmer-start.json"
     },
     {
       "task_id": "HX-BL-089",
