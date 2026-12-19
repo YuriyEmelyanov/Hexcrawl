@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-19T14:41:15Z",
+  "updated_at": "2026-12-19T14:43:10Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,7 +9015,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-19T14:41:15Z",
+      "updated_at": "2026-12-19T14:43:10Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре.",
         "Правки разных полей сохраняются независимо. В одном поле действует последняя сохранённая правка с действующим правом редактирования. Не добавлять диалог, выбор между значениями, подтверждение, отдельное согласование мастером или кнопки «назад/вперёд» в этот выпуск. Мастер может редактировать лист, но обычно его ведёт игрок."
@@ -9025,7 +9025,7 @@
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
       "next_role": "business_analyst",
-      "next_step": "Провести системную сверку рюкзака, дома и отряда; передавать полный пакет в реализацию только после решения по переполнению.",
+      "next_step": "Дождаться ответа о переполнении стартового комплекта. Закрыть только зависимый пункт системного анализа, затем передать целый пакет программисту.",
       "ready_for_development": false,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9055,11 +9055,11 @@
         "agent-work/evidence/HX-BL-088/crows-sheet-390-comparison-20261219.svg",
         "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html"
       ],
-      "execution_state": "alignment_in_progress",
+      "execution_state": "waiting_owner_capacity_policy",
       "execution_gate": {
-        "status": "open",
-        "ref": "agent-work/handoffs/20261219T143910Z-product_designer-HX-BL-088-alignment.json",
-        "condition": "Системная сверка независимых пунктов разрешена; в разработку зависимой раскладки без решения владельца не переходить."
+        "status": "waiting_owner",
+        "ref": "agent-work/results/20261219T144115Z-business_analyst-HX-BL-088-alignment.json",
+        "condition": "Нужен выбор правила переполнения; обычная часть концепции и спецификации уже сверена."
       },
       "next_handoff_ref": "agent-work/handoffs/20261219T143910Z-product_designer-HX-BL-088-alignment.json",
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
@@ -9549,7 +9549,9 @@
           "agent-work/handoffs/20261219T143451Z-business_analyst-HX-BL-088-product-designer.json",
           "agent-work/specs/HX-BL-088-backpack-home-concept-20261219.md",
           "agent-work/results/20261219T143910Z-product_designer-HX-BL-088.json",
-          "agent-work/handoffs/20261219T143910Z-product_designer-HX-BL-088-alignment.json"
+          "agent-work/handoffs/20261219T143910Z-product_designer-HX-BL-088-alignment.json",
+          "agent-work/specs/HX-BL-088-backpack-home-alignment-20261219.md",
+          "agent-work/results/20261219T144115Z-business_analyst-HX-BL-088-alignment.json"
         ],
         "prior_material_only": false,
         "last_stage": "concept"
