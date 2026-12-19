@@ -29,7 +29,12 @@ const chooseCreate = async (page,button) => {
   await menu.locator('summary').click();
   return menu.getByRole('button',{name:button,exact:true});
 };
-const enter = async (control,value) => {await control.fill(value);await control.press('Enter');};
+const enter = async (control,value) => {
+  if(await control.evaluate(field=>field.readOnly)) {
+    await control.page().getByRole('button',{name:/^(Разблокировать базовые значения|Unlock base values)$/}).click();
+  }
+  await control.fill(value);await control.press('Enter');
+};
 const identity = page => page.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/});
 async function setLocale(page,locale) {
   const before=page.url();
@@ -109,7 +114,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   };
   await issue(longName,1);
   const backupName = 'Герой Crows после броска';
-  await guest.getByText(/Выносливость.*Скорость 5/).waitFor();
+  await guest.getByLabel('Выносливость',{exact:true}).waitFor();
+  await guest.getByText(/^Скорость 5$/).waitFor();
   if (process.env.CROWS_HERO_EVIDENCE) {
     await guest.setViewportSize({width:390,height:844});
     await guest.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'first-hero-mobile.jpg'),quality:68});
@@ -183,11 +189,15 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const paper=guest.locator('.vtt-crow-sheet');
   if(!await paper.evaluate(el=>el.open))await paper.locator(':scope > summary').click();
   await field(guest,'crow.mind').fill('1');
+  assert.equal(await paper.getByText(/Раны по слотам/).count(),0);
+  assert.equal(await guest.locator('.crow-slot-wound select').count(),10);
+  await guest.getByRole('combobox',{name:'Рана, слот 08',exact:true}).selectOption('2');
   await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-heroes').getByRole('button',{name:'Перенесённый герой',exact:true}).click();
   await folio(guest);
   assert.equal(await field(guest,'crow.mind').inputValue(),'1');
   assert.equal(await field(guest,'crow.speed').inputValue(),'');
+  assert.equal(await field(guest,'crow.wound8').inputValue(),'2');
   await tab(guest,'hexcrawl');
   await guest.locator('[data-party-widget]').click();
   const party=guest.getByRole('dialog',{name:'Отряд'});

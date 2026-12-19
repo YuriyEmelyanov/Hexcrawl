@@ -49,7 +49,7 @@ export function createCrowSheet(host, ru) {
   const placesNav=document.createElement('div');placesNav.className='controls crow-places';
   playPack.append(packTitle,placesNav,slots,moveStatus);
   let carrying, destination, selectedId, visibleStore, adding=false, spend=false, linking=false, pendingPlace;
-  let carryFingerprint,playing=false,section='sheet',foliated;
+  let carryFingerprint,playing=false,section='sheet',foliated,baseUnlocked=false;
   const sections=document.createElement('nav');sections.className='crow-local-tabs';
   const statbar=document.createElement('div');statbar.className='crow-statbar';
   const story=document.createElement('div');story.className='crow-story';
@@ -68,8 +68,21 @@ export function createCrowSheet(host, ru) {
   const positionName = n => String(n).padStart(2,'0');
 
   const summary = document.createElement('summary');
-  const resources = document.createElement('p');
-  resources.setAttribute('aria-live', 'polite');
+  const resources = document.createElement('div');
+  resources.className='crow-resource-pairs';
+  const movementStatus=document.createElement('p');
+  movementStatus.setAttribute('aria-live','polite');
+  const baseKeys=['strength','agility','mind','maxStamina','maxEffort','speed'];
+  const baseLock=control(tr('Разблокировать базовые значения','Unlock base values'),()=>{
+    baseUnlocked=!baseUnlocked;refreshLock();
+  });
+  baseLock.className='crow-base-lock';
+  baseLock.hidden=true;
+  const refreshLock=()=>{
+    baseLock.setAttribute('aria-pressed',String(baseUnlocked));
+    baseLock.textContent=baseUnlocked?tr('Заблокировать базовые значения','Lock base values'):tr('Разблокировать базовые значения','Unlock base values');
+    for(const key of baseKeys)inputs.get(key).readOnly=playing&&!baseUnlocked;
+  };
   const reason = document.createElement('button');
   reason.type = 'button';
   reason.className = 'direct-value';
@@ -139,6 +152,14 @@ export function createCrowSheet(host, ru) {
     input.dataset.crowField='crow.'+key;
     inputs.set(key,input);
   }
+  for(const [key,max] of [['stamina','maxStamina'],['effort','maxEffort']]){
+    const cell=document.createElement('div');cell.className='crow-resource-pair';
+    const divider=document.createElement('span');divider.textContent='/';divider.setAttribute('aria-hidden','true');
+    const current=inputs.get(key),capacity=inputs.get(max);
+    current.closest('label').classList.add('crow-resource-current');
+    capacity.closest('label').classList.add('crow-resource-maximum');
+    cell.append(current.closest('label'),divider,capacity.closest('label'));resources.append(cell);
+  }
   const writtenVillage = inputs.get('village');
   const writtenVillageLabel = writtenVillage.parentElement;
   const writtenVillageCaption = writtenVillageLabel.firstChild;
@@ -157,21 +178,13 @@ export function createCrowSheet(host, ru) {
     input.dataset.crowField='crow.'+key;
     inputs.set(key,input);
   }
-  const wounds = document.createElement('fieldset');
-  const woundsTitle = document.createElement('legend');
-  woundsTitle.textContent = ru ? 'Раны по слотам рюкзака' : 'Wounds by backpack slot';
-  wounds.append(woundsTitle);
-  const causes = ru ? ['Без раны','Обычная','Голод','Истощение'] : ['No wound','Ordinary','Hunger','Exhaustion'];
-  for (let slot = 1; slot <= 10; slot++) {
-    const label = document.createElement('label');
-    const select = document.createElement('select');
-    const caption = (ru ? 'Слот ' : 'Slot ') + slot;
-    select.setAttribute('aria-label', caption);
+  const causes=ru?['Без раны','Обычная','Голод','Истощение']:['No wound','Ordinary','Hunger','Exhaustion'];
+  for(let slot=1;slot<=10;slot++){
+    const select=document.createElement('select');
     select.dataset.crowField='crow.wound'+slot;select.dataset.crowNumber='';
-    select.append(...causes.map((cause,index) => new Option(cause, String(index))));
-    label.append(caption, select);
-    inputs.set('wound' + slot, select);
-    wounds.append(label);
+    select.setAttribute('aria-label',tr('Рана, слот ','Wound, slot ')+positionName(slot));
+    select.append(...causes.map((cause,index)=>new Option(cause,String(index))));
+    inputs.set('wound'+slot,select);
   }
   const equipment = document.createElement('fieldset');
   equipment.hidden = true;
@@ -189,15 +202,15 @@ export function createCrowSheet(host, ru) {
   restStatus.dataset.crowRestStatus = '';
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
-  box.append(states,wounds,equipment);
-  host.replaceChildren(sections,statbar,resources, speedReason, reason, speedFieldLink, summaryConditions, playPack, villageStatus, restStatus, box, source);
+  box.append(states,equipment);
+  host.replaceChildren(sections,statbar,resources,baseLock,movementStatus, speedReason, reason, speedFieldLink, summaryConditions, playPack, villageStatus, restStatus, box, source);
   let profile;
   function showSection(next) {
     section=next;
     for(const button of sections.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.section===section));
     const show=!playing||section==='sheet',about=!playing||section==='about';
-    statbar.hidden=!playing||!show;resources.hidden=!show;states.hidden=!show;
-    playPack.hidden=Boolean(!carrying||(playing&&about));
+    statbar.hidden=!playing||!show;resources.hidden=!show;states.hidden=!show;baseLock.hidden=!playing;movementStatus.hidden=!show;
+    playPack.hidden=playing&&about;
     box.hidden=playing&&!about;story.hidden=playing&&!about;
     if(playing)box.open=about;
     villageStatus.hidden=!visibleVillageName||!about;
@@ -223,11 +236,37 @@ export function createCrowSheet(host, ru) {
     moveStatus.textContent = message;
     moveStatus.hidden = !message;
   }
-  function refreshPack() {
-    if(carrying)refreshCarrying();
-    else playPack.hidden=true;
+  function paintWound(select,tag,mark) {
+    const status=Number(select.value);
+    mark.textContent=(ru?['🩹','Рана','Голод','Ист.']:['🩹','Wound','Hunger','Exh.'])[status];
+    tag.title=causes[status];
   }
-
+  function slotWithWound(button,pos) {
+    const select=inputs.get('wound'+pos);
+    const wrap=document.createElement('div');wrap.className='crow-slot-cell';
+    const tag=document.createElement('label');tag.className='crow-slot-wound';
+    const mark=document.createElement('span');mark.setAttribute('aria-hidden','true');
+    paintWound(select,tag,mark);tag.append(mark,select);wrap.append(button,tag);
+    return wrap;
+  }
+  const manualCells=[];
+  function refreshPack() {
+    if(carrying){refreshCarrying();return;}
+    playPack.hidden=playing&&section==='about';
+    if(manualCells.length&&slots.firstElementChild===manualCells[0]){
+      for(const select of slots.querySelectorAll('select'))paintWound(select,select.parentElement,select.previousElementSibling);
+      return;
+    }
+    const focused=document.activeElement;
+    manualCells.length=0;
+    for(let i=1;i<=10;i++){
+      const label=document.createElement('span');label.className='crow-position-card';label.dataset.crowSlot=String(i);
+      label.textContent=positionName(i)+' · '+tr('Свободно','Empty');
+      manualCells.push(slotWithWound(label,i));
+    }
+    slots.replaceChildren(...manualCells);
+    if(focused instanceof HTMLSelectElement&&slots.contains(focused))focused.focus({preventScroll:true});
+  }
   function renderEquipment() {
     const packed = new Set([...crowPlacement(confirmed,stock).anchors].filter(([,place])=>place.startsWith('pack:')).map(([id])=>id));
     const armors = stock.filter(row => packed.has(row.id) &&
@@ -428,7 +467,7 @@ export function createCrowSheet(host, ru) {
       }
       container.push(actions);
     }
-    function card(row,place,wound){
+    function card(row,place){
       const id=row?.id;
       const label=place?cellLabel(place):'';
       const isAnchor=!place||occupied.get(place)?.place===place;
@@ -451,18 +490,8 @@ export function createCrowSheet(host, ru) {
       if(isAnchor&&row?.card?.title) {
         const linked=document.createElement('small');linked.className='crow-linked-item';linked.textContent=row.card.title;button.append(linked);
       }
-      if(wound){const marker=document.createElement('span');marker.className='crow-position-wound';marker.textContent=tr('Рана','Wound');button.append(marker);}
-      if(playing&&place?.startsWith('pack:')){
-        const pos=place.slice(5),select=inputs.get('wound'+pos);
-        const wrap=document.createElement('div');wrap.className='crow-slot-cell';
-        const tag=document.createElement('label');tag.className='crow-slot-wound';
-        const n=document.createElement('span');n.className='visually-hidden';n.textContent=tr('Рана, слот ','Wound, slot ')+positionName(pos);
-        select.setAttribute('aria-label',n.textContent);
-        const mark=document.createElement('span');mark.setAttribute('aria-hidden','true');
-        const status=Number(select.value);
-        mark.textContent=(ru?['🩹 –','Рана','Голод','Ист.']:['🩹 –','Wound','Hunger','Exh.'])[status];
-        tag.title=causes[status];tag.append(n,mark,select);wrap.append(button,tag);children.push(wrap);
-      }else children.push(button);
+      if(place?.startsWith('pack:'))children.push(slotWithWound(button,place.slice(5)));
+      else children.push(button);
       if(row&&isAnchor&&selected?.id===id)inline(children,row,place);
     }
     if(!visibleStore){
@@ -472,7 +501,7 @@ export function createCrowSheet(host, ru) {
         }
         for(let i=1;i<=n;i++){
           const of=zone+':'+i;
-          card(occupied.get(of)?.row,of,zone==='pack'&&Number(confirmed?.['wound'+i])>0);
+          card(occupied.get(of)?.row,of);
         }
       }
     }else if(!local.length&&!storedAssets.length){
@@ -533,11 +562,6 @@ export function createCrowSheet(host, ru) {
     }
     const {speed, injuredSlots} = crowWalking(current,()=>true,id=>stock.find(row=>row.id===id)?.gear?.width??1);
     summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background].filter(Boolean).join(' · ');
-    const meter = (key, max, caption) => {
-      const value = inputs.get(key).value;
-      const limit = inputs.get(max).value;
-      return value || limit ? caption + ' ' + (value || '—') + (limit ? '/' + limit : '') : '';
-    };
     const movement = speed === null ? (ru ? 'Скорость не задана' : 'Speed unset')
       : (ru ? 'Скорость ' : 'Speed ') + speed + (injuredSlots.length
         ? (ru ? ' (раны −' : ' (wounds −') + injuredSlots.length + ')' : '');
@@ -559,8 +583,7 @@ export function createCrowSheet(host, ru) {
       if (field.disabled) field.parentElement.scrollIntoView({block:'nearest'});
       else field.focus();
     };
-    resources.textContent = [meter('stamina','maxStamina',ru ? 'Выносливость' : 'Stamina'),
-      meter('effort','maxEffort',ru ? 'Усилие' : 'Effort'),meter('ad','maxAd',ru?'Защита':'Defense'), movement].filter(Boolean).join(' · ');
+    movementStatus.textContent=movement;
     const count = crowWornCount({wornItems:worn});
     const blocked = crowRestBlocked({wornItems:worn});
     restStatus.textContent = count
@@ -586,7 +609,11 @@ export function createCrowSheet(host, ru) {
     villageStatus.hidden = !name || (playing&&section!=='about');
     refreshWrittenVillage();
   }
-  host.addEventListener('input',event=>{if(event.target?.dataset?.crowField)refreshSummary();});
+  const refreshField=event=>{if(event.target?.dataset?.crowField)refreshSummary();};
+  host.addEventListener('input',refreshField);
+  host.addEventListener('change',event=>{
+    if(event.target?.dataset?.crowField?.startsWith('crow.wound'))refreshField(event);
+  });
   return {
     load(crow, rows, villageName, preserveView = false) {
       stock = readStock(rows);
@@ -610,7 +637,7 @@ export function createCrowSheet(host, ru) {
     setVillageName,
     folio(existing,description) {
       if(foliated===existing)return;
-      foliated=existing;playing=existing;sections.hidden=false;source.hidden=true;placesNav.hidden=existing;
+      foliated=existing;playing=existing;baseUnlocked=false;refreshLock();sections.hidden=false;source.hidden=true;placesNav.hidden=existing;
       if(existing){
         for(const key of ['strength','agility','mind'])statbar.append(inputs.get(key).closest('label'));
         host.insertBefore(states,playPack);

@@ -175,6 +175,7 @@ async function run(english) {
   await guest.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;});
   await guest.setViewportSize({width:700,height:350});
   await checkHitTarget('landscape retained focused input');
+  await gm.getByRole('button',{name:/^(Разблокировать базовые значения|Unlock base values)$/}).click();
   await gmField('Разум','Mind').fill('4');await gmField('Разум','Mind').press('Enter');
   await checkHitTarget('GM changed Mind while player was typing Notes');
   await capture(guest,tr('save-landscape-ru.png','save-landscape-en.png'));

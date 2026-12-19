@@ -64,6 +64,22 @@ try{
  for(const field of ['strength','agility','mind'])assert.equal(await guestForm.locator(`[data-crow-field="crow.${field}"]`).isVisible(),true);
  await shot(guest,'first-screen-390.png');await shot(gm,'first-screen-desktop.png');
  const mind=guestForm.locator('[data-crow-field="crow.mind"]');
+ const baseLock=form=>form.getByRole('button',{name:/^(Разблокировать базовые значения|Unlock base values)$/});
+ const max=guestForm.locator('[data-crow-field="crow.maxStamina"]');
+ const health=guestForm.locator('[data-crow-field="crow.stamina"]');
+ assert.equal(await mind.evaluate(field=>field.readOnly),true);
+ assert.equal(await max.evaluate(field=>field.readOnly),true);
+ assert.equal(await health.evaluate(field=>field.readOnly),false);
+ await baseLock(guestForm).click();
+ const changeNumber=async(field,value)=>{await field.fill(value);await field.press('Enter');};
+ await changeNumber(max,'9');
+ await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.maxStamina"]','9');
+ await changeNumber(health,'5');
+ await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.stamina"]','5');
+ await changeNumber(health,'4');
+ await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.stamina"]','4');
+ assert.equal(await max.inputValue(),'9','normal current spending does not alter maximum');
+ await baseLock(gmForm).click();
  const dropped=loopback.dropNextResponse(({view,body})=>view==='heroes'&&Boolean(body)&&
    JSON.parse(body).crowChange?.values?.['crow.mind']===3);
  await mind.fill('3');await mind.press('Enter');
@@ -72,6 +88,8 @@ try{
  await guest.setViewportSize({width:320,height:844});
  const woundBounds=await wound.boundingBox();
  const pack08=await guestForm.locator('[data-crow-slot="08"],[data-crow-slot="8"]').boundingBox();
+ assert.equal(await guestForm.locator('fieldset legend').getByText(/Раны по слотам/).count(),0);
+ assert.equal(await guestForm.locator('.crow-slot-wound select').count(),10);
  assert.ok(woundBounds?.width>=44 && woundBounds.height>=44,'320px has a separate 44px wound hit target');
  assert.ok(pack08 && pack08.x+pack08.width<=woundBounds.x,'the wound overlay cannot intercept the item button');
  await guest.setViewportSize({width:390,height:844});
@@ -133,6 +151,7 @@ try{
  assert.match(ruBackground,/[А-ЯЁ]/i);
  assert.match(ruTrait,/[А-ЯЁ]/i);
  const stamina=guestForm.locator('[data-crow-field="crow.stamina"]');
+ await guestForm.locator('[data-section=sheet]').click();
  await stamina.fill('999');await stamina.press('Enter');
  await guestForm.getByText('Не сохранено.',{exact:false}).waitFor();
  assert.equal(await stamina.inputValue(),'999');
@@ -144,13 +163,14 @@ try{
  assert.equal(await description.inputValue(),'Отдельное старое описание');
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  assert.equal(await stamina.inputValue(),'999','failed draft survives locale switch');
+ await guestForm.getByText('Not saved.',{exact:false}).waitFor();
+ await stamina.fill('2');await stamina.press('Enter');
+ await guestForm.getByText('Not saved.',{exact:false}).waitFor({state:'detached'});
+ await guestForm.locator('[data-section=about]').click();
  const enBackground=await profileField('background').inputValue();
  assert.match(enBackground,/[A-Z]/i);
  assert.match(await profileField('trait').inputValue(),/[A-Z]/i);
  assert.notEqual(enBackground,ruBackground);
- await guestForm.getByText('Not saved.',{exact:false}).waitFor();
- await stamina.fill('2');await stamina.press('Enter');
- await guestForm.getByText('Not saved.',{exact:false}).waitFor({state:'detached'});
  // Explicitly editing a generated value to the same visible English label
  // detaches just this field; locale toggling alone did not detach anything.
  await profileField('background').fill('Personal draft');
