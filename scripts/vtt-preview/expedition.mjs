@@ -1,3 +1,4 @@
+import {crowCarriedInventory} from './inventory.mjs';
 import {crowWalking} from './crow-walking.mjs';
 import {dawn,routeEffects} from '../../src/crowsDay.ts';
 import {getRiverEdgeKey,getSharedHexEdgeVertexKeys,normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
@@ -81,6 +82,7 @@ export function expeditionView(room,controlled){
  const e=room.expedition??clean();
  const route=room.state.proposedRoute??(room.state.proposal!=null?[room.state.proposal]:[]);
  const crows=room.state.mapMode==='crows';
+ const carried=crows?crowCarriedInventory(room.inventory,room.roster):room.inventory;
  const positions=routePositions(room.state.position,route);
  const edges=crows&&positions.length?travelEdges(room,positions):[];
  const segments=positions.map(({q,r},i)=>{
@@ -89,7 +91,7 @@ export function expeditionView(room,controlled){
  });
  const heroes=(room.heroCards??[]).filter(card=>!card.archived).map(({id,name,crow},i)=>{
  const profile=e.profiles.find(p=>p.id===id);
- const stock=(room.inventory?.entries??[]).filter(a=>a.holder===id);
+ const stock=(carried?.entries??[]).filter(a=>a.holder===id);
  const gear=stock.reduce((s,a)=>s+a.quantity,0);
  const result={id,name,color:palette[i%palette.length],pace:5,load:0,limit:10,away:false,...profile,editable:can(id),gear};
  if(crows){
@@ -113,9 +115,9 @@ export function expeditionView(room,controlled){
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
  .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',legacy:!!a.legacy});
- for(const row of room.inventory?.entries??[]){
+ for(const row of carried?.entries??[]){
   if(row.containedIn||!row.quantity||!(heroes.some(h=>h.id===row.holder)&&can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
-  assets.push({id:row.id,name:row.name,...(row.gear?.catalogue&&{catalogue:row.gear.catalogue}),holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:!!room.roster?.cargo.some(c=>c.entryId===row.id)});
+  assets.push({id:row.id,name:row.name,...(row.gear?.catalogue&&{catalogue:row.gear.catalogue}),holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:false});
  }
  const routeDelta=crows&&!master?routeEffects(e.day??dawn,edges).delta:undefined;
  return {metric:!crows&&!e.miles,...(crows&&!master&&{routeDelta}),calendarActive:!!room.calendar&&room.calendar.mode!=='off',heroes,stores,assets,master,segments,manual:crows?0:e.manual,clock:e.clock,km:crows?8.04672:e.km,visible:e.visible,

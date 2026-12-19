@@ -1,5 +1,5 @@
 import {changeCrowLifecycle,isCrowLifecycle} from '../vtt-preview/crow-lifecycle.mjs';
-import {retainCrowEquipment} from '../vtt-preview/inventory.mjs';
+import {crowCarriedInventory,retainCrowEquipment} from '../vtt-preview/inventory.mjs';
 import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
 import {
   activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, captureHistoryContext, chatMovement, confirmedMasterBackup, confirmedMasterView,
@@ -506,7 +506,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const next = applied.library === library ? room :
         {...room, referenceLibrary:applied.library, placeReferences,
           ...(room.state.mapMode === 'crows' && room.heroCards &&
-            {heroCards:retainCrowEquipment(room.heroCards,room.inventory,applied.library)}),
+            {heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(room.inventory,room.roster),applied.library)}),
           state:nextPlaybackRevision(room.state)};
       if (next !== room && !await store.update(row, serialiseRoom(next))) continue;
       await recordReferencePublication(room.masterKey, applied.result);
@@ -664,11 +664,13 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const proposal = action.kind === 'confirm' ? proposalAuthors.get(room.masterKey) : undefined;
       const lifecycle=key&&isCrowLifecycle(action.kind)?changeCrowLifecycle(room,action):null;
       if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
+      let rejectedCode;
       const next = lifecycle?.room??await nextRoom(room, action, Boolean(key), {
         newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true,
+        rejected:code=>{rejectedCode=code;},
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });
-      if (!next) return answer(409, {error:'Action not applied'});
+      if (!next) return answer(409, {error:'Action not applied',...(rejectedCode&&{code:rejectedCode})});
       if (next === room) return answer(200, await result(next));
       if (await store.update(row, serialiseRoom(next))) {
         recordChatAction(room, next, action, Boolean(key));

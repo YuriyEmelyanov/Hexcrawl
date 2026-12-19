@@ -151,7 +151,58 @@ export function retainCrowEquipment(cards, inventory, library) {
   return changed ? updated : cards;
 }
 
-export function applyInventoryAction(inventory = emptyInventory, action, actor, heroCards, canManage, revision, library, crows=false) {
+// Keep ownership/receipts on the inventory entry. Roster cargo reserves a
+// physical quantity from that entry; only its residual occupies the holder.
+export function crowCarriedInventory(inventory,roster) {
+  if(!inventory||!roster?.cargo?.length)return inventory;
+  const reserved=new Map(roster.cargo.map(row=>[row.entryId,row.quantity]));
+  const parents=new Map(inventory.entries.filter(row=>row.gear?.coinPurse).map(row=>[row.id,row]));
+  return {...inventory,entries:inventory.entries.map(row=>{
+    const purse=parents.get(row.containedIn), atPet=purse&&(reserved.get(purse.id)??0)>=purse.quantity;
+    const quantity=atPet?0:Math.max(0,row.quantity-(reserved.get(row.id)??0));
+    return quantity===row.quantity?row:{...row,quantity};
+  })};
+}
+
+export function projectCrowCarriedInventory(inventory,roster) {
+  const carried=crowCarriedInventory(inventory,roster);
+  if(!carried||carried===inventory)return carried;
+  return {...carried,entries:carried.entries.filter((row,i)=>row.quantity>0||inventory.entries[i].quantity===0)};
+}
+
+// Reflect a roster change in the sheet in the same commit, not in presentation.
+// Existing anchors stay fixed. Only returned stock that needs another place is
+// placed; if there is no space, keep both custody and stock unchanged.
+export function reconcileCrowCargo(cards,inventory,before,after,library) {
+  if(!inventory||before?.cargo===after?.cargo)return cards;
+  const previous=crowCarriedInventory(inventory,before);
+  const carried=crowCarriedInventory(inventory,after);
+  const prior=new Map(previous.entries.map(row=>[row.id,row.quantity]));
+  const reduced=new Set(carried.entries.filter(row=>row.quantity<(prior.get(row.id)??0)).map(row=>row.id));
+  const affected=new Set(carried.entries.filter(row=>row.quantity!==prior.get(row.id)).map(row=>row.holder));
+  const updates=new Map();
+  for(const card of cards){
+    if(!card.crow||!affected.has(card.id))continue;
+    const stock=carried.entries.filter(row=>row.holder===card.id);
+    for(const row of stock)if(reduced.has(row.id)&&
+       (row.quantity<(card.crow.wornItems?.[row.id]??0) || row.quantity===0&&card.crow.armorEntry===row.id))return null;
+    const normalized=normalizeCrowEquipment(card.crow,card.id,carried,library);
+    const {anchors}=crowPlacement(normalized,stock);
+    const needs=stock.filter(row=>!row.containedIn&&row.quantity>(prior.get(row.id)??0)&&
+      !anchors.has(row.id)&&(normalized.wornItems?.[row.id]??0)<row.quantity);
+    const required=new Set(needs.map(row=>row.id));
+    const visible=stock.filter(row=>anchors.has(row.id)||required.has(row.id));
+    const crow=fitCrowStock(normalized,visible);
+    if(!crow)return null;
+    if(JSON.stringify(crow)!==JSON.stringify(card.crow)){
+      if(card.revision>=Number.MAX_SAFE_INTEGER)return null;
+      updates.set(card.id,{...card,crow,revision:card.revision+1});
+    }
+  }
+  return updates.size?cards.map(card=>updates.get(card.id)??card):cards;
+}
+
+export function applyInventoryAction(inventory = emptyInventory, action, actor, heroCards, canManage, revision, library, crows=false, available = entry=>entry.quantity) {
   const change = readChange(action);
   if (!change || (!crows && (action.kind==='inventory-place' || action.place!==undefined))) return null;
   if (action.kind === 'inventory-link' && actor !== 'master') return null;
@@ -171,7 +222,7 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
   const entry = adding ? undefined : inventory.entries.find(({id}) => id === action.entryId);
   const source = adding ? action.holder : entry?.holder;
   if (!holders.has(source) || !canManage(source)) return null;
-  if (kind !== 'inventory-link' && entry && entry.quantity < quantity) return null;
+  if (kind !== 'inventory-link' && entry && available(entry) < quantity) return null;
   if ((transferring || placing) && !holders.has(action.holder)) return null;
   if (crows && entry?.containedIn && kind!=='inventory-spend') return null;
   if (crows && kind==='inventory-spend' && entry.gear?.coinPurse &&
@@ -180,7 +231,8 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
   if (placing && (!action.place || action.holder!==source)) return null;
 
   let entries = inventory.entries;
-  if (placing && quantity===entry.quantity) {
+  const placingWhole=placing && quantity===available(entry);
+  if (placingWhole) {
     // Placement is committed with the same receipt and room revision as a transfer.
   } else if (crows && transferring && quantity===entry.quantity) {
     entries=entries.map(row=>row===entry||row.containedIn===entry.id?{...row,holder:action.holder}:row);
@@ -189,7 +241,7 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
     const {cardId:previous, ...unlinked} = entry;
     entries = entries.map(row => row === entry ? {...unlinked, ...(action.cardId && {cardId:action.cardId})} : row);
   } else if (entry) entries = entries.map(row => row === entry ? {...row, quantity:row.quantity - quantity} : row);
-  if (adding || ((transferring||placing) && !(crows && quantity===entry.quantity))) {
+  if (adding || (placing&&!placingWhole) || (transferring && !(crows && quantity===entry.quantity))) {
     if (entries.some(({id}) => id === requestId)) return null;
     const name = adding ? change[2] : entry.name;
     entries = [...entries, {id:requestId, holder:action.holder, name, quantity,
@@ -199,20 +251,23 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
 }
 
 // Crows item custody and position are updated as one room transition.
-export function applyCrowStock(inventory, cards, stores, action, actor, canManage, revision, library) {
+export function applyCrowStock(inventory, cards, stores, action, actor, canManage, revision, library, roster) {
   const prior = inventory?.entries.find(row=>row.id===action.entryId);
-  const updated = applyInventoryAction(inventory,action,actor,[...cards,...stores],canManage,revision,library,true);
+  const current=crowCarriedInventory(inventory,roster);
+  const getAmount=entry=>current?.entries.find(row=>row.id===entry.id)?.quantity??entry.quantity;
+  const updated = applyInventoryAction(inventory,action,actor,[...cards,...stores],canManage,revision,library,true,getAmount);
   if (!updated) return null;
   if (updated===inventory) return {inventory,heroCards:cards};
+  const carried=crowCarriedInventory(updated,roster);
   const moved = ['inventory-add','inventory-place','inventory-transfer'].includes(action.kind);
-  if (!moved) return {inventory:updated,heroCards:retainCrowEquipment(cards,updated,library)};
-  const id = prior && prior.quantity===action.quantity ? prior.id : action.requestId;
-  const row=updated.entries.find(row=>row.id===id);
+  if (!moved) return {inventory:updated,heroCards:retainCrowEquipment(cards,carried,library)};
+  const id = prior && (action.kind==='inventory-place'?getAmount(prior):prior.quantity)===action.quantity ? prior.id : action.requestId;
+  const row=carried.entries.find(row=>row.id===id);
   const target=cards.find(card=>card.id===action.holder&&card.crow);
   if (!target && (action.place||cards.some(card=>card.id===action.holder))) return null;
   if (target) {
     if (row.gear&&row.quantity>row.gear.stack) return null;
-    const stock=updated.entries.filter(entry=>entry.holder===target.id);
+    const stock=carried.entries.filter(entry=>entry.holder===target.id);
     const available=crowAvailablePlaces(target.crow,stock,row);
     const place=action.place??available[0];
     if (!place || !available.includes(place)) return null;
@@ -220,17 +275,15 @@ export function applyCrowStock(inventory, cards, stores, action, actor, canManag
       ? {...card,revision:card.revision+1,crow:setCrowPlace(card.crow,id,place)}
       : card);
   }
-  return {inventory:updated,heroCards:retainCrowEquipment(cards,updated,library)};
+  return {inventory:updated,heroCards:retainCrowEquipment(cards,carried,library)};
 }
 
 export function packCrowCards(cards,inventory,library,roster) {
-  const normalized=retainCrowEquipment(cards,inventory,library);
+  const carried=crowCarriedInventory(inventory,roster);
+  const normalized=retainCrowEquipment(cards,carried,library);
   return normalized.map(card=>{
     if(!card.crow)return card;
-    const stock=(inventory?.entries??[]).filter(row=>row.holder===card.id).map(row=>{
-      const loaded=roster?.cargo?.find(load=>load.entryId===row.id)?.quantity;
-      return loaded?{...row,quantity:Math.max(0,row.quantity-loaded)}:row;
-    });
+    const stock=(carried?.entries??[]).filter(row=>row.holder===card.id);
     const crow=fitCrowStock(card.crow,stock);
     return crow && JSON.stringify(crow)!==JSON.stringify(card.crow) ? {...card,crow} : card;
   });

@@ -1,6 +1,6 @@
 import {expeditionView} from './expedition.mjs';
 import {isHeroAccessToken} from '../../src/vttHeroAccess.ts';
-import {inventoryRows} from './inventory.mjs';
+import {inventoryRows,projectCrowCarriedInventory} from './inventory.mjs';
 import {rosterView} from './roster.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -76,7 +76,7 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   return {...view, ...(crows && {crows:true,roster:rosterView(room.roster, cards, false, room.inventory)}),
     expedition, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
-    inventory:inventoryRows(room.inventory, crows ? [...cards,...expedition.stores] : cards, room.referenceLibrary, crows ? player.id : undefined),
+    inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : cards, room.referenceLibrary, crows ? player.id : undefined),
     inventoryRecipients:inventoryRecipients(room, player.id),
     assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
 }
