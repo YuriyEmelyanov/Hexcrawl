@@ -110,9 +110,9 @@ try {
   await tab(first,'characters');
   await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
   const personal = first.locator('.crow-position-pack');
-  await first.locator('[data-section=home]').click();
+  await first.getByRole('button',{name:'Схроны',exact:true}).click();
   await personal.getByRole('heading',{name:'Дом Мира · 0',exact:true}).waitFor();
-  await first.locator('[data-section=sheet]').click();
+  await first.getByRole('button',{name:'Инвентарь',exact:true}).click();
   await personal.getByRole('button',{name:'Добавить',exact:true}).click();
   const add=personal.locator('[data-inventory-action="inventory-add"]');
   await add.getByRole('textbox').fill('Грузовой паёк');
@@ -123,10 +123,15 @@ try {
     console.error('Crows cargo issuance:',await personal.innerText(),await first.locator('#hero-player-status').innerText());
     throw error;
   });
+  const rationId=await ration.getAttribute('data-inventory-entry');
+  assert.ok(rationId);
+  const rationAnchor=page=>page.locator('button[data-crow-anchor="true"][data-inventory-entry="'+rationId+'"]');
   await tab(first,'hexcrawl');
   await panel(first).getByText('Груз',{exact:true}).click();
   const cargo=panel(first).locator('[data-vtt-roster-cargo]');
+  await cargo.getByRole('combobox',{name:'Запас',exact:true}).selectOption(rationId);
   await cargo.getByRole('combobox',{name:'Транспорт для груза'}).selectOption({label:'Каноэ'});
+  await cargo.getByRole('spinbutton',{name:'Количество',exact:true}).fill('6');
   await cargo.getByRole('spinbutton',{name:'В стопке'}).fill('2');
   await cargo.getByRole('spinbutton',{name:'Слотов на стопку'}).fill('3');
   await cargo.getByRole('button',{name:'Сохранить',exact:true}).click();
@@ -179,9 +184,12 @@ try {
   const backup=JSON.parse(game).vttMaster.snapshot.recovery.roster;
   assert.equal(backup.passengerSlots,10);
   assert.equal(backup.members.filter(member=>member.mode==='passenger').length,1);
-  assert.equal(backup.cargo[0].quantity,6);
+  const backedCargo=backup.cargo.find(load=>load.entryId===rationId);
+  assert.equal(backedCargo.quantity,6);
+  assert.ok(backedCargo.vehicleId);
   assert.equal(backup.pets.length,2);
   assert.equal(new Set(backup.pets.map(pet=>pet.vehicleId)).size,1);
+  await restored.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await restored.goto(origin);
   await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
   await restored.locator('input[type=file]').first().setInputFiles({name:'roster-game.json',mimeType:'application/json',buffer:game});
@@ -189,12 +197,42 @@ try {
   await toggle(restored).click();
   await panel(restored).getByText(/(Каноэ · Свободных мест|Canoe · Seats available) 0/).waitFor();
   await panel(restored).getByText(/^(Фургон · Свободных мест .* · Скорость|Wagon · Seats available .* · Speed) 5$/).waitFor();
-  await tab(first,'characters');
-  await ration.click();
+  const openCargo=async page=>{
+    await tab(page,'hexcrawl');
+    if(await panel(page).isHidden()) await toggle(page).click();
+    const details=panel(page).locator('details').filter({has:page.getByText('Груз',{exact:true})});
+    if(!await details.evaluate(node=>node.open)) await details.locator('summary').click();
+    const form=details.locator('[data-vtt-roster-cargo]');
+    await form.getByRole('combobox',{name:'Запас',exact:true}).selectOption(rationId);
+    assert.equal(await form.getByRole('combobox',{name:'Транспорт для груза'}).inputValue(),backedCargo.vehicleId);
+    assert.equal(await form.getByRole('spinbutton',{name:'Количество',exact:true}).inputValue(),'6');
+    return form;
+  };
+  const openMira=async (page,section)=>{
+    await tab(page,'characters');
+    await section.getByRole('button',{name:'Мира',exact:true}).click();
+    await page.getByRole('button',{name:'Инвентарь',exact:true}).click();
+  };
+  const unload=async (page,section,master=false)=>{
+    await openMira(page,section);
+    await rationAnchor(page).waitFor({state:'detached'});
+    const form=await openCargo(page);
+    await form.getByRole('combobox',{name:'Транспорт для груза'}).selectOption({label:'Вне транспорта'});
+    await form.getByRole('button',{name:'Сохранить',exact:true}).click();
+    if(master) await panel(page).getByText(/Каноэ · Свободных мест [01] · Груз 0/).waitFor();
+    await openMira(page,section);
+    await rationAnchor(page).filter({hasText:'Грузовой паёк ×6'}).waitFor();
+    assert.equal(await rationAnchor(page).count(),1);
+  };
+  // Exercise restored authority and the original assigned guest independently.
+  await unload(restored,restored.locator('[data-vtt-section=heroes]'),true);
+  await unload(first,heroes(first));
+  await rationAnchor(first).click();
   await personal.getByRole('button',{name:'Списать',exact:true}).click();
   const spending=personal.locator('[data-inventory-action="inventory-spend"]');
   await spending.getByRole('spinbutton').fill('6');
   await spending.getByRole('button',{name:'Подтвердить расход',exact:true}).click();
+  await rationAnchor(first).waitFor({state:'detached'});
   await tab(master,'hexcrawl');
   if (await panel(master).isHidden()) await toggle(master).click();
   await panel(master).getByText(/Каноэ · Свободных мест 1 · Груз 0/).waitFor();

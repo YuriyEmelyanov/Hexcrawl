@@ -240,7 +240,7 @@ export function mountPartyGuest(target:HTMLElement,send:Send,language:string){
  const root=createRoot(target)
  const map=document.querySelector('.vtt-map-widgets')
  const shortcut=document.createElement('button')
- shortcut.type='button';shortcut.className='secondary'
+ shortcut.type='button';shortcut.className='secondary';shortcut.hidden=true
  document.querySelector('#assigned-hero-form')?.after(shortcut)
  return {update(data?:{expedition:Journey,current?:string,disabled:boolean}){
  const ru=language==='ru'

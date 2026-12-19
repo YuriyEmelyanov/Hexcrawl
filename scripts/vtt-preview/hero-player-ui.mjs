@@ -43,7 +43,8 @@ export function setupHeroAccess(path, headers, fragment, {
   const creation=document.createElement('div');creation.className='controls';
   createMenu.append(createToggle,creation);creation.append(createButton,generateButton);
   rosterTitle.append(rosterHeading);cardsList.before(rosterTitle);
-  const rosterStrip=document.createElement('div');cardsList.before(rosterStrip);rosterStrip.append(cardsList,createMenu);
+  const rosterStrip=document.createElement('div');rosterStrip.hidden=rosterStrip.inert=true;
+  cardsList.before(rosterStrip);rosterStrip.append(cardsList,createMenu);
   const activeTab=document.createElement('span');activeTab.className='crow-active-hero';
   const activeButton=document.createElement('button');activeButton.type='button';activeButton.className='secondary';
   const renameButton=document.createElement('button');renameButton.type='button';renameButton.className='crow-rename';renameButton.textContent='✎';
@@ -58,6 +59,7 @@ export function setupHeroAccess(path, headers, fragment, {
   rosterStrip.before(heroSearch);
   heroSearch.addEventListener('input',renderCards);
   const portableButtons=document.createElement('div');portableButtons.className='controls crow-portable-controls';
+  portableButtons.hidden=portableButtons.inert=true;
   const portableInput=document.createElement('input');portableInput.type='file';portableInput.accept='application/json,.json';portableInput.hidden=true;
   const portableOpen=document.createElement('button');portableOpen.type='button';
   const portableSave=document.createElement('button');portableSave.type='button';
@@ -71,6 +73,11 @@ export function setupHeroAccess(path, headers, fragment, {
   const credentialsAnchor=document.createComment('hero-access-controls');
   const settings=selfRegistration?get('vtt-panel-settings'):undefined;
   exportButton.before(credentialsAnchor,credentials);credentials.hidden=true;
+  if(settings){
+    credentialsTitle.textContent=tr('Доступ игрока','Player access');
+    credentials.append(exportButton,accessLabel,fileInput);
+    settings.append(credentials);credentials.hidden=false;
+  }
   const saveButton = get('save-assigned-hero');
   const cancelButton = get('cancel-assigned-hero');
   const controllers = get('assigned-hero-controllers');
@@ -106,6 +113,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let generation = 0;
   let revision = -1;
   const notify = message => {status.textContent = message; status.hidden = !message;};
+  const loadingText=()=>tr('Загружаем персонажей…','Loading characters…');
   const inventoryHost = document.createElement('div');
   const crowProfile = document.createElement('div');
   crowProfile.hidden = true;
@@ -172,7 +180,9 @@ export function setupHeroAccess(path, headers, fragment, {
     const prior=crowSheet?.read();
     if(currentCard&&draftEdited)currentCard={...currentCard,crow:prior};
     if(newCardId&&prior)paperDraft=readDraft();
+    const loading=!authorized&&status.textContent===loadingText();
     ru=e.detail==='ru';crowSheet=loadedCard=undefined;
+    if(loading)notify(loadingText());
     renderCards();
   });
   function readDraft() {
@@ -320,14 +330,17 @@ export function setupHeroAccess(path, headers, fragment, {
   });
   function renderCards() {
     exportButton.hidden = !authorized;
+    rosterStrip.hidden=rosterStrip.inert=!authorized;
     credentialsTitle.textContent=tr('Доступ игрока','Player access');
+    exportButton.textContent=tr('Сохранить JSON доступа','Save access JSON');
+    accessLabel.textContent=tr('Открыть JSON доступа','Open access JSON');
     if(crows&&exportButton.parentElement!==credentials){
       if(settings)settings.append(credentials);
       credentials.hidden=false;credentials.open=false;credentials.append(exportButton,accessLabel,fileInput);
-    }else if(!crows&&exportButton.parentElement===credentials){
+    }else if(!crows&&authorized&&exportButton.parentElement===credentials){
       credentialsAnchor.after(exportButton,accessLabel,fileInput,credentials);credentials.hidden=true;
     }
-    portableButtons.hidden=!crows||!authorized||!selfRegistration;
+    portableButtons.hidden=portableButtons.inert=!crows||!authorized||!selfRegistration;
     portableSave.hidden=!currentCard;
     portableOpen.disabled=portableSave.disabled=portableRetry.disabled=busy;
     portableOpen.textContent=tr('Загрузить','Load character');
@@ -339,7 +352,7 @@ export function setupHeroAccess(path, headers, fragment, {
     createToggle.textContent=crows&&!cards.length?tr('＋ Добавить','＋ Add'):'+';
     rosterHeading.hidden=!crows;
     createToggle.hidden=!crows;
-    if(!crows)createMenu.open=true;
+    if(!crows)createMenu.open=authorized;
     heroSearch.setAttribute('aria-label',tr('Найти героя','Find hero'));
     heroSearch.placeholder=tr('Найти героя','Find hero');
     nameLabel.firstChild.textContent=tr('Имя','Name');
@@ -622,6 +635,7 @@ export function setupHeroAccess(path, headers, fragment, {
   } catch {
     // The verified token and link still work if session storage is disabled.
   }
+  if(selfRegistration)notify(loadingText());
   panel.hidden = false;
   // Reissued invitations can navigate within the existing room document.
   window.addEventListener('hashchange', () => {
