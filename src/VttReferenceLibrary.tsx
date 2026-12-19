@@ -1,7 +1,7 @@
 import type {HeroPlayer} from './vttHeroAccess';
 import {FieldAccess,cardDrag,CardSearch} from './VttPlaceFields';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
-import {exportReferenceTables, getReferenceTableCandidates, readReferenceTablesFile, ReferenceLibraryError, validateReferenceTable,
+import {exportReferenceTables, getReferenceTableCandidates, readReferenceTablesFile, ReferenceLibraryError, validateReferenceTable, referenceTableGames, referenceTablePurposes,
   type ReferenceAction, type ReferenceCard, type ReferenceLibrary, type ReferenceResult, type ReferenceRow, type ReferenceTable,
 } from '../scripts/vtt-static/reference-library.mjs';
 import './vtt-reference-library.css';
@@ -9,6 +9,8 @@ import {baseCompendium} from './vttCompendium';
 
 const referenceLabels = {
   ru: {
+    lookup: 'Только выбор строки', dualMode: 'Также разрешить выбор строки', readForPlayers: 'Разрешить текст в выборках для игроков', chooseEntry: 'Выбрать строку',
+    tableSearch: 'Поиск таблиц', tableFilters: 'Поиск и фильтры', game: 'Игра', tableType: 'Тип', allGames: 'Все игры', allTypes: 'Все типы', noGame: 'Игра не указана', noType: 'Тип не указан', noTables: 'Нет подходящих таблиц.',
     tables: 'Таблицы', newTable: 'Новая таблица', editTable: 'Изменить таблицу', removeTable: 'Удалить таблицу',
     selectTable: 'Выбрать таблицу', cards: 'Карточки', selectCard: 'Выбрать карточку', newCard: 'Новая карточка',
     editCard: 'Изменить карточку', removeCard: 'Удалить карточку', item: 'Предмет', creature: 'Существо', rule: 'Правило',
@@ -33,6 +35,8 @@ const referenceLabels = {
     conflict: 'Конфликт строк', invalidTable: 'Проверьте грани кубиков, строки и веса.',
   },
   en: {
+    lookup: 'Choose a row only', dualMode: 'Also allow choosing a row', readForPlayers: 'Allow row text in player lookups', chooseEntry: 'Choose row',
+    tableSearch: 'Search tables', tableFilters: 'Search and filters', game: 'Game', tableType: 'Type', allGames: 'All games', allTypes: 'All types', noGame: 'Game not specified', noType: 'Type not specified', noTables: 'No matching tables.',
     tables: 'Tables', newTable: 'New table', editTable: 'Edit table', removeTable: 'Delete table',
     selectTable: 'Select a table', cards: 'Cards', selectCard: 'Select a card', newCard: 'New card',
     editCard: 'Edit card', removeCard: 'Delete card', item: 'Item', creature: 'Creature', rule: 'Rule',
@@ -58,6 +62,10 @@ const referenceLabels = {
   },
 };
 
+const gameNames = ['Crows', 'Knave', 'Shadowdark', 'Dolmenwood', 'Mythic Bastionland', 'D&D 5e', 'Pathfinder 2e', 'Old-School Essentials', 'Root'];
+const games = {ru: ['Общие для игр', 'Классика', ...gameNames, 'Другая игра'], en: ['Shared across games', 'Classic', ...gameNames, 'Other game']};
+const purposes = {ru: ['Встречи', 'Сокровища', 'Слухи', 'Погода', 'Предыстории', 'Специализации', 'Черты', 'Связи', 'Другое'],
+  en: ['Encounters', 'Treasure', 'Rumors', 'Weather', 'Backgrounds', 'Specializations', 'Traits', 'Relationships', 'Other']};
 type Labels = typeof referenceLabels.ru;
 type Roll = Extract<ReferenceAction, {kind: 'reference-roll'}>;
 type BindingSource = Extract<ReferenceAction, {kind: 'reference-bind-table'}>['source'];
@@ -73,7 +81,7 @@ type ReferenceProps = {
   download: (blob: Blob, fileName: string) => void;
 };
 
-const referenceMethods = ['range', 'pair', 'weighted', 'uniform'] as const;
+const referenceMethods = ['range', 'pair', 'weighted', 'uniform', 'lookup'] as const;
 const referenceTypes = ['item', 'creature', 'rule'] as const;
 const draftOfCard = (): ReferenceCard => ({id: crypto.randomUUID(), title: '', text: '', type: 'item', public: false});
 
@@ -94,6 +102,8 @@ function rowDraft(row?: ReferenceRow): RowDraft {
 function tableDraft(table?: ReferenceTable) {
   return {
     id: table?.id ?? crypto.randomUUID(), version: table?.version ?? 0, title: table?.title ?? '',
+    gameId: table?.gameId ?? '', kindId: table?.kindId ?? '',
+    dual: table?.usage === 'dual', shareLookup: table?.lookupAudience === 'players',
     method: table?.method ?? 'range', public: table?.public ?? false,
     sides: String(table?.sides?.[0] ?? 6), secondSides: String(table?.sides?.[1] ?? 12),
     rows: table ? table.rows.map(rowDraft) : [rowDraft()],
@@ -134,10 +144,12 @@ function tableValidationIssue(error: unknown, rows: readonly IssueRow[], t: Labe
     : `${t.invalidTable} ${t.row} ${affected[0]}.`;
 }
 
-function ReferenceEntries({table, cards, t, tableLink, openCard}: {
+function ReferenceEntries({table, cards, t, tableLink, openCard, selected, choose}: {
   table: ReferenceTable;
   cards: ReferenceCard[];
   t: Labels;
+  selected?: string;
+  choose?: (id: string) => void;
   tableLink?: (link: TableLink) => ReactNode;
   openCard?: (id: string, origin: HTMLButtonElement) => void;
 }) {
@@ -145,19 +157,22 @@ function ReferenceEntries({table, cards, t, tableLink, openCard}: {
     {table.rows.map((row, index) => {
       const card = cards.find(c => c.id === row.cardId);
       const text = row.text || card?.title || (row.cardUnavailable ? t.unavailable : row.tableLink?.title);
-      return <li key={row.id}>
+      return <li key={row.id} data-vtt-reference-entry={row.id}>
         <strong className="vtt-reference-key">{entryKey(row, table.method, index)}</strong>
         {(!card || !openCard || row.text) && <span>{text}</span>}
         {card && openCard && <button type="button" className="secondary"
           onClick={event => openCard(card.id, event.currentTarget)}>{row.text ? t.openCard : card.title}</button>}
         {row.tableLink && tableLink?.(row.tableLink)}
+        {choose && row.text?.trim() && <button type="button" className="secondary"
+          aria-pressed={selected === row.id} onClick={() => choose(row.id)}>{t.chooseEntry}</button>}
       </li>;
     })}
   </ol>;
 }
 
-function ReferenceTableForm({initial, cards, t, disabled, save, cancel}: {
+function ReferenceTableForm({initial, cards, t, language, disabled, save, cancel}: {
   initial?: ReferenceTable;
+  language: keyof typeof referenceLabels;
   cards: ReferenceCard[];
   t: Labels;
   disabled: boolean;
@@ -181,6 +196,7 @@ function ReferenceTableForm({initial, cards, t, disabled, save, cancel}: {
   };
   const isRange = draft.method === 'range';
   const isPair = draft.method === 'pair';
+  const usage = draft.method === 'lookup' ? 'lookup' : isPair && draft.dual ? 'dual' : undefined;
   const rowFields: ReadonlyArray<{key: 'min' | 'max' | 'first' | 'second' | 'weight'; label: string}> =
     isRange ? [{key: 'min', label: t.min}, {key: 'max', label: t.max}]
       : isPair ? [{key: 'first', label: t.first}, {key: 'second', label: t.second}]
@@ -192,6 +208,8 @@ function ReferenceTableForm({initial, cards, t, disabled, save, cancel}: {
     try {
       table = validateReferenceTable({
         id: draft.id, version: draft.version, title: draft.title, public: draft.public, method: draft.method,
+        gameId: draft.gameId || undefined, kindId: draft.kindId || undefined, usage,
+        lookupAudience: usage && draft.shareLookup ? 'players' : undefined,
         ...(isPair ? {sides: [Number(draft.sides), Number(draft.secondSides)]}
           : isRange ? {sides: [Number(draft.sides)]} : {}),
         rows: draft.rows.map(row => rowInput(row, draft.method)),
@@ -208,6 +226,14 @@ function ReferenceTableForm({initial, cards, t, disabled, save, cancel}: {
       <label>{t.title}
         <input required autoFocus value={draft.title} onChange={event => setDraft({...draft, title: event.currentTarget.value})}/>
       </label>
+      <label>{t.game}<select aria-label={t.game} value={draft.gameId} onChange={event => setDraft({...draft, gameId:event.currentTarget.value as typeof draft.gameId})}>
+        <option value="">{t.noGame}</option>
+        {referenceTableGames.map((id,i) => <option value={id} key={id}>{games[language][i]}</option>)}
+      </select></label>
+      <label>{t.tableType}<select aria-label={t.tableType} value={draft.kindId} onChange={event => setDraft({...draft, kindId:event.currentTarget.value as typeof draft.kindId})}>
+        <option value="">{t.noType}</option>
+        {referenceTablePurposes.map((id,i) => <option value={id} key={id}>{purposes[language][i]}</option>)}
+      </select></label>
       <label>{t.method}
         <select aria-label={t.method} value={draft.method} onChange={event => {
           setInvalid(undefined);
@@ -216,6 +242,14 @@ function ReferenceTableForm({initial, cards, t, disabled, save, cancel}: {
           {referenceMethods.map(method => <option value={method} key={method}>{t[method]}</option>)}
         </select>
       </label>
+      {isPair && <label className="vtt-reference-check">
+        <input type="checkbox" checked={draft.dual} onChange={event => setDraft({...draft, dual:event.currentTarget.checked})}/>
+        {t.dualMode}
+      </label>}
+      {usage && <label className="vtt-reference-check">
+        <input type="checkbox" checked={draft.shareLookup} onChange={event => setDraft({...draft, shareLookup:event.currentTarget.checked})}/>
+        {t.readForPlayers}
+      </label>}
       {(isRange || isPair) && <div className="vtt-reference-row-fields">
         <label>{isPair ? t.firstSides : t.sides}
           <input required type="number" min={2} max={999} value={draft.sides}
@@ -226,10 +260,10 @@ function ReferenceTableForm({initial, cards, t, disabled, save, cancel}: {
             onChange={event => setDraft({...draft, secondSides: event.currentTarget.value})}/>
         </label>}
       </div>}
-      <label className="vtt-reference-check">
+      {draft.method !== 'lookup' && <label className="vtt-reference-check">
         <input type="checkbox" checked={draft.public} onChange={event => setDraft({...draft, public: event.currentTarget.checked})}/>
         {t.publicByDefault}
-      </label>
+      </label>}
       {draft.rows.map((row, index) => <fieldset className="vtt-reference-form" key={row.id} data-vtt-reference-row>
         <legend>{t.row} {index + 1}</legend>
         {rowFields.length > 0 && <div className="vtt-reference-row-fields">
@@ -487,6 +521,10 @@ function audience(ids: string[] = [], open: boolean, id?: string) {
 export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, crows}: ReferenceProps) {
   const t = referenceLabels[language];
   const [selectedId, selectTable] = useState('');
+  const [lookupChoice, selectLookupChoice] = useState<{tableId: string; version: number; rowId: string}>();
+  const tablePicker = useRef<HTMLSelectElement>(null);
+  const newTableButton = useRef<HTMLButtonElement>(null);
+  const returnTableFocus = useRef(false);
   const [tableForm, setTableForm] = useState<ReferenceTable | 'new'>();
   const [cardForm, setCardForm] = useState<ReferenceCard | 'new'>();
   const [openCardId, setOpenCardId] = useState<string>();
@@ -501,7 +539,39 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   const previewTitle = useRef<HTMLHeadingElement>(null);
   const openedRequest = useRef<ReferenceProps['requestedCard']>();
   const locked = disabled || requestPending;
-  const table = library.tables.find(item => item.id === selectedId) ?? library.tables[0];
+  const [query, setQuery] = useState('');
+  const [gameFilter, setGameFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const matches = library.tables.filter(item =>
+    (!gameFilter || gameFilter === (item.gameId ?? 'unspecified')) &&
+    (!typeFilter || typeFilter === (item.kindId ?? 'unspecified')) &&
+    item.title.toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language)));
+  useEffect(() => {
+    if (tableForm || locked || !returnTableFocus.current) return;
+    returnTableFocus.current = false;
+    const picker = tablePicker.current;
+    (picker && !picker.disabled ? picker : newTableButton.current)?.focus();
+  }, [tableForm, locked]);
+  const finishTableForm = () => {
+    returnTableFocus.current = true;
+    setTableForm(undefined);
+  };
+  const gameLabel = (id?: ReferenceTable['gameId']) => id ? games[language][referenceTableGames.indexOf(id)] : t.noGame;
+  const typeLabel = (id?: ReferenceTable['kindId']) => id ? purposes[language][referenceTablePurposes.indexOf(id)] : t.noType;
+  const metadata = (item: ReferenceTable) => gameLabel(item.gameId) + ' · ' + typeLabel(item.kindId);
+  const titleKey = (item: ReferenceTable) => item.title.trim().toLocaleLowerCase(language);
+  const optionLabel = (item: ReferenceTable) => {
+    const same = library.tables.filter(other => titleKey(other) === titleKey(item));
+    if (same.length < 2) return item.title;
+    const category = same.filter(other => metadata(other) === metadata(item));
+    const format = category.filter(other => other.method === item.method && other.usage === item.usage);
+    return item.title + ' · ' + metadata(item) +
+      (category.length > 1 ? ' · ' + t[item.method] + (item.usage === 'dual' ? ' + ' + t.chooseEntry : '') : '') +
+      (format.length > 1 ? ' · ' + item.id : '');
+  };
+  const table = matches.find(item => item.id === selectedId) ?? matches[0];
+  const chosenRow = table?.usage && lookupChoice?.tableId === table.id && lookupChoice.version === table.version
+    ? table.rows.find(row => row.id === lookupChoice.rowId) : undefined;
   const preview = library.tables.find(item => item.id === previewTableId);
   const card = library.cards.find(item => item.id === openCardId);
   const result = library.results.reduce<ReferenceResult | undefined>((latest, item) =>
@@ -567,35 +637,47 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   };
 
   return <div className="vtt-reference-library" data-vtt-reference-library aria-busy={requestPending}>
-    <details className="vtt-reference-panel">
-      <summary>{t.baseCompendium}</summary>
-      {baseCompendium[language].map(entry => <details key={entry.id}>
-        <summary>{entry.title}</summary>
-        <p className="vtt-reference-text">{entry.text}</p>
-      </details>)}
-    </details>
     <div className="vtt-reference-content" hidden={Boolean(card || cardForm || preview)}>
-      <div className="vtt-reference-actions">
+      <div className="vtt-reference-actions vtt-reference-picker">
         <label>{t.tables}
-          <select aria-label={t.tables} value={table?.id ?? ''} disabled={locked || library.tables.length === 0}
+          <select ref={tablePicker} aria-label={t.tables} value={table?.id ?? ''} disabled={locked || Boolean(tableForm) || matches.length === 0}
             data-vtt-reference-tables onChange={event => {
               selectTable(event.currentTarget.value);
-              setTableForm(undefined);
               setOverride(undefined);
             }}>
-            {library.tables.length === 0 && <option value="">{t.selectTable}</option>}
-            {library.tables.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
+            {matches.length === 0 && <option value="">{t.selectTable}</option>}
+            {matches.map(item => <option value={item.id} key={item.id}>{optionLabel(item)}</option>)}
           </select>
         </label>
-        <button type="button" disabled={locked} data-vtt-reference-new-table onClick={() => setTableForm('new')}>{t.newTable}</button>
+        <button ref={newTableButton} type="button" disabled={locked || Boolean(tableForm)} data-vtt-reference-new-table onClick={() => setTableForm('new')}>{t.newTable}</button>
       </div>
-      {tableForm && <ReferenceTableForm key={tableForm === 'new' ? 'new' : tableForm.id} t={t} cards={library.cards}
-        initial={tableForm === 'new' ? undefined : tableForm} disabled={locked} cancel={() => setTableForm(undefined)}
+      <details className="vtt-reference-filters" hidden={Boolean(tableForm)}>
+        <summary>{t.tableFilters}{(query || gameFilter || typeFilter) && ' · ' +
+          [query, gameFilter && (gameFilter === 'unspecified' ? t.noGame : gameLabel(gameFilter as ReferenceTable['gameId'])),
+            typeFilter && (typeFilter === 'unspecified' ? t.noType : typeLabel(typeFilter as ReferenceTable['kindId']))].filter(Boolean).join(' · ')}</summary>
+      <div className="vtt-reference-actions vtt-reference-filter-fields">
+        <label>{t.tableSearch}<input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)}/></label>
+        <label>{t.game}<select aria-label={t.game} value={gameFilter} onChange={event => setGameFilter(event.currentTarget.value)}>
+          <option value="">{t.allGames}</option><option value="unspecified">{t.noGame}</option>
+          {referenceTableGames.map((id,i) => <option value={id} key={id}>{games[language][i]}</option>)}
+        </select></label>
+        <label>{t.tableType}<select aria-label={t.tableType} value={typeFilter} onChange={event => setTypeFilter(event.currentTarget.value)}>
+          <option value="">{t.allTypes}</option><option value="unspecified">{t.noType}</option>
+          {referenceTablePurposes.map((id,i) => <option value={id} key={id}>{purposes[language][i]}</option>)}
+        </select></label>
+      </div>
+      </details>
+      {!matches.length && !tableForm && <p role="status">{t.noTables}</p>}
+      {tableForm && <ReferenceTableForm key={tableForm === 'new' ? 'new' : tableForm.id} t={t} language={language} cards={library.cards}
+        initial={tableForm === 'new' ? undefined : tableForm} disabled={locked} cancel={finishTableForm}
         save={async saved => {
           const ok = await action({kind: 'reference-save-table', table: saved});
           if (ok) {
             selectTable(saved.id);
-            setTableForm(undefined);
+            if (!saved.title.toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language))) setQuery('');
+            if (gameFilter && gameFilter !== (saved.gameId ?? 'unspecified')) setGameFilter('');
+            if (typeFilter && typeFilter !== (saved.kindId ?? 'unspecified')) setTypeFilter('');
+            finishTableForm();
           }
           return ok;
         }}/>}
@@ -603,10 +685,9 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
         <section className="vtt-reference-panel" data-vtt-reference-table>
           <h3>{table.title}</h3>
           <p className="vtt-reference-status">
-            {t[table.method]}{table.sides?.length ? ' · ' + table.sides.map(sides => `d${sides}`).join(' → ') : ''}
+            {metadata(table)} · {t[table.method]}{table.sides?.length ? ' · ' + table.sides.map(sides => `d${sides}`).join(' → ') : ''}
           </p>
-          <ReferenceEntries table={table} cards={library.cards} t={t} tableLink={tableLink} openCard={openCard}/>
-          <div className="vtt-reference-actions">
+          {table.method !== 'lookup' && <div className="vtt-reference-actions">
             <button type="button" disabled={locked} data-vtt-reference-roll onClick={() =>
               void roll({kind: 'reference-roll', tableId: table.id, requestId: crypto.randomUUID(), visibility})}>{t.roll}</button>
             <label>{t.visibility}
@@ -618,7 +699,10 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
             </label>
             {failedRoll?.tableId === table.id && <button type="button" disabled={locked} className="secondary"
               onClick={() => void roll(failedRoll)}>{t.retryRoll}</button>}
-          </div>
+          </div>}
+          <ReferenceEntries table={table} cards={library.cards} t={t} tableLink={tableLink} openCard={openCard}
+            selected={chosenRow?.id} choose={table.usage ? rowId => selectLookupChoice({tableId:table.id, version:table.version, rowId}) : undefined}/>
+          {chosenRow && <output>{chosenRow.text}</output>}
           <div className="vtt-reference-actions">
             <button type="button" className="secondary" disabled={locked} onClick={() => setTableForm(table)}>{t.editTable}</button>
             <button type="button" className="secondary" disabled={locked}
@@ -628,7 +712,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
         {result && <ReferenceLastResult result={result} card={resultCard} t={t} disabled={locked} openCard={openCard}
           publish={() => void action({kind: 'reference-publish', resultId: result.id})} tableLink={tableLink}/>}
       </div>}
-      <details className="vtt-reference-panel vtt-reference-files">
+      <details hidden={Boolean(tableForm)} className="vtt-reference-panel vtt-reference-files">
         <summary>{t.cards}</summary>
         <div className="vtt-reference-actions">
           {library.cards.length > 0 && <CardSearch cards={library.cards} ru={language==='ru'}
@@ -640,7 +724,16 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
             }}>{t.newCard}</button>
         </div>
       </details>
+      {!tableForm && <>
+    <details className="vtt-reference-panel">
+      <summary>{t.baseCompendium}</summary>
+      {baseCompendium[language].map(entry => <details key={entry.id}>
+        <summary>{entry.title}</summary>
+        <p className="vtt-reference-text">{entry.text}</p>
+      </details>)}
+    </details>
       <ReferenceFiles library={library} t={t} language={language} disabled={locked} onAction={action} download={download}/>
+      </>}
     </div>
     {preview && <section className="vtt-reference-panel" data-vtt-reference-table-preview>
       <h3 ref={previewTitle} tabIndex={-1}>{preview.title}</h3>

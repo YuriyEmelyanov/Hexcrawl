@@ -1,7 +1,7 @@
 import {keepCrowProfileSource} from './crowsProfileLocale.ts';
 import {readCrow, type Crow} from './crowsHero.ts';
 export type HeroCardFields = {name: string; description: string};
-export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; crowEdit?:CrowEditLedger};
+export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; archived?:true; crowEdit?:CrowEditLedger};
 export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>};
 type CrowEditLedger = {floor:number; accepted:{id:string; actor:string; revision:number}[]};
 export type HeroCardAction = {kind: 'create-hero' | 'edit-hero' | 'import-heroes';
@@ -50,10 +50,10 @@ export function readStoredHeroCards(value: unknown): HeroCard[] | null {
         !Number.isSafeInteger(item.revision) || item.revision < 0) return null;
     ids.add(item.id);
     const crow = item.crow === undefined ? undefined : readCrow(item.crow);
-    if (crow === null) return null;
+    if (crow === null || (item.archived !== undefined && (item.archived !== true || !crow))) return null;
     const crowEdit = readCrowEdit(item.crowEdit,item.revision);
     if (crowEdit === null) return null;
-    cards.push({...fields, ...(crow && {crow}), ...(crowEdit && {crowEdit}), id:item.id, revision:item.revision});
+    cards.push({...fields, ...(crow && {crow}), ...(item.archived === true && {archived:true as const}), ...(crowEdit && {crowEdit}), id:item.id, revision:item.revision});
   }
   return cards;
 }
@@ -86,7 +86,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
   valid:(next:Crow,previous:Crow | undefined,changed:Record<string,unknown>)=>boolean): HeroCard[] | null {
   const previous = cards.find(card => card.id === action.id);
   const {requestId,cardRevision} = action;
-  if (!previous || !requestId || !uuid.test(requestId) || typeof cardRevision !== 'number' ||
+  if (!previous || previous.archived || !requestId || !uuid.test(requestId) || typeof cardRevision !== 'number' ||
       !Number.isSafeInteger(cardRevision) || cardRevision < 0 || cardRevision > previous.revision ||
       previous.revision >= Number.MAX_SAFE_INTEGER) return null;
   const current = previous.crowEdit ?? {floor:0,accepted:[]};

@@ -223,11 +223,14 @@ export function applyCrowStock(inventory, cards, stores, action, actor, canManag
   return {inventory:updated,heroCards:retainCrowEquipment(cards,updated,library)};
 }
 
-export function packCrowCards(cards,inventory,library) {
+export function packCrowCards(cards,inventory,library,roster) {
   const normalized=retainCrowEquipment(cards,inventory,library);
   return normalized.map(card=>{
     if(!card.crow)return card;
-    const stock=(inventory?.entries??[]).filter(row=>row.holder===card.id);
+    const stock=(inventory?.entries??[]).filter(row=>row.holder===card.id).map(row=>{
+      const loaded=roster?.cargo?.find(load=>load.entryId===row.id)?.quantity;
+      return loaded?{...row,quantity:Math.max(0,row.quantity-loaded)}:row;
+    });
     const crow=fitCrowStock(card.crow,stock);
     return crow && JSON.stringify(crow)!==JSON.stringify(card.crow) ? {...card,crow} : card;
   });

@@ -1,8 +1,9 @@
+import {changeCrowLifecycle,isCrowLifecycle} from '../vtt-preview/crow-lifecycle.mjs';
 import {retainCrowEquipment} from '../vtt-preview/inventory.mjs';
 import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
 import {
   activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, captureHistoryContext, chatMovement, confirmedMasterBackup, confirmedMasterView,
-  confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
+  confirmedRoomSnapshot, currentMasterDocument, editedRoom, exportCrowHero, guestTravelReplay, importedCrowHeroId, hydratePointDescriptions,
   initialiseRoomWidgets, isEditId, isEditRecovery, isRoomMapVersion, maxRoomActionBytes, needsPointDescriptions,
   nextRoom, projectHistoryContext, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
   roomHeroView, roomView, serialiseRoom, travelFrameView, withNotesRoomId
@@ -628,6 +629,11 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const player = await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
       return playerView(room, player?.id);
     };
+    if (mode === 'crow-portable' && key && request.method === 'GET') {
+      const room=await stored(await lookup());
+      const bundle=room&&await exportCrowHero(room,url.searchParams.get('hero'),true,undefined,digestMap);
+      return bundle?answer(200,bundle):missing();
+    }
     let action;
     if (request.method === 'POST') {
       try {
@@ -637,6 +643,14 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         return answer(400, {error:'Invalid action'});
       }
     }
+    if(action?.kind==='export-crow-hero'){
+      if(!checkingHeroes||!heroAccessToken||Object.keys(action).some(k=>!['kind','id'].includes(k)))return missing();
+      const room=await stored(await lookup());
+      const bundle=room&&await exportCrowHero(room,action.id,false,heroAccessToken,digestMap);
+      return bundle?answer(200,bundle):missing();
+    }
+    const result=async room=>({ok:true,view:await view(room),
+      ...(action.kind==='import-crow-hero'&&{importedHeroId:importedCrowHeroId(room,action.requestId)})});
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const row = await lookup();
       const room = await stored(row);
@@ -648,15 +662,17 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         return replay ? playTravel(playerPath, replay, heroAccessToken) : answer(200, await view(room));
       }
       const proposal = action.kind === 'confirm' ? proposalAuthors.get(room.masterKey) : undefined;
-      const next = await nextRoom(room, action, Boolean(key), {
+      const lifecycle=key&&isCrowLifecycle(action.kind)?changeCrowLifecycle(room,action):null;
+      if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
+      const next = lifecycle?.room??await nextRoom(room, action, Boolean(key), {
         newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true,
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });
       if (!next) return answer(409, {error:'Action not applied'});
-      if (next === room) return answer(200, {ok:true, view:await view(next)});
+      if (next === room) return answer(200, await result(next));
       if (await store.update(row, serialiseRoom(next))) {
         recordChatAction(room, next, action, Boolean(key));
-        return answer(200, {ok:true, view:await view(next)});
+        return answer(200, await result(next));
       }
     }
     return changed();

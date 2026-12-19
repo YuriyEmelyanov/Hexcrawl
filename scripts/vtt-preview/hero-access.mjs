@@ -59,7 +59,7 @@ export async function findHeroPlayer(access = emptyAccess, token, digestToken) {
 export async function assignedHeroView(room, token, digestToken, sharedControl = false, villagesForPlayer) {
   const access = room.heroAccess ?? emptyAccess;
   const player = await findHeroPlayer(access, token, digestToken);
-  const assigned = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)) : [];
+  const assigned = player ? (room.heroCards ?? []).filter(card => !card.archived && controlsHero(access, card.id, player.id)) : [];
   const villageIds = new Set(assigned.flatMap(card => card.crow?.villageId ? [card.crow.villageId] : []));
   const villages = villageIds.size ? villagesForPlayer?.(player.id,villageIds) : undefined;
   const cards = assigned.map(({crowEdit: _operationReceipt, ...card}) => {
@@ -86,7 +86,7 @@ export function inventoryRecipients(room, playerId) {
   const players = new Map((heroAccess?.players ?? []).filter(player => player.digest !== null)
     .map(player => [player.id, player.name]));
   const counts = new Map();
-  return (room.heroCards ?? []).flatMap(({id, name}) => {
+  return (room.heroCards ?? []).filter(card=>!card.archived).flatMap(({id, name}) => {
     const controllers = heroControllers(heroAccess?.assignments[id]).filter(key => players.has(key));
     const controller = controllers[0];
     if (!controller) return [];

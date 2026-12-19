@@ -811,8 +811,50 @@ test('map table definitions initialize a new local room without its original car
   assert.deepEqual(master.referenceLibrary.cards, []);
   assert.deepEqual(master.referenceLibrary.results, []);
   assert.equal((await request('/open', {method:'POST', body:{...openInput, save:{...save,
-    referenceTables:{...portable, version:2}}}})).status, 400);
+    referenceTables:{...portable, version:3}}}})).status, 400);
   assert.equal((await request('/open', {method:'HEAD', key})).status, 204);
+});
+
+test('v2 map table definitions keep classifications and behavior without importing audience or room data', async () => {
+  const request = service(memoryRoomStore());
+  const lookupId = crypto.randomUUID(), dualId = crypto.randomUUID(), rowId = crypto.randomUUID();
+  const originalCard = {id:crypto.randomUUID(), type:'item', title:'Закрытая карточка', text:'Закрытый текст',
+    public:false, readerIds:['source-reader']};
+  const portable = {schema:'hexcrawl-reference-tables', version:2, cards:[],
+    results:[{id:'source-roll', text:'Старый бросок'}], tables:[
+      {id:lookupId, title:'Дары', gameId:'crows', kindId:'relationships', method:'lookup', usage:'lookup',
+        lookupAudience:'players', rows:[{id:rowId, text:'Дар', cardId:originalCard.id}]},
+      {id:dualId, title:'Предыстории', gameId:'crows', kindId:'backgrounds', method:'pair', usage:'dual',
+        sides:[6,6], rows:[{id:'dice-12', text:'Вор', first:1, second:2}]}
+    ]};
+  const bodyFor = referenceTables => ({...openInput, save:{...save, referenceTables}});
+  assert.equal((await request('/open', {method:'POST',
+    body:bodyFor({...portable, cards:[originalCard]})})).status, 400);
+  const {key} = await openRoom(request, bodyFor(portable));
+  const master = await (await request('/state', {key})).json();
+  const guest = await (await request('/state', {invite:master.playerPath})).json();
+  const [lookup, dual] = master.referenceLibrary.tables;
+  assert.equal(master.referenceLibrary.version, 1, 'map file version is independent from room format');
+  assert.equal(guest.referenceLibrary, undefined);
+  assert.notEqual(lookup.id, lookupId);
+  assert.notEqual(dual.id, dualId);
+  assert.notEqual(lookup.id, dual.id);
+  assert.deepEqual([lookup.gameId,lookup.kindId,lookup.method,lookup.usage],
+    ['crows','relationships','lookup','lookup']);
+  assert.deepEqual([dual.gameId,dual.kindId,dual.method,dual.usage,dual.sides],
+    ['crows','backgrounds','pair','dual',[6,6]]);
+  assert.equal(lookup.lookupAudience,undefined);
+  assert.deepEqual(lookup.rows,[{id:rowId,text:'Дар',cardUnavailable:true}]);
+  assert.deepEqual(dual.rows,[{id:'dice-12',text:'Вор',first:1,second:2}]);
+  assert.deepEqual(master.referenceLibrary.cards,[]);
+  assert.deepEqual(master.referenceLibrary.results,[]);
+  const attempt = await request('/state?view=reference',{key,method:'POST',body:{
+    kind:'reference-roll', revision:master.revision, tableId:lookup.id, requestId:crypto.randomUUID()}});
+  assert.equal(attempt.status,400);
+  const after = await (await request('/state',{key})).json();
+  assert.deepEqual(after.referenceLibrary,master.referenceLibrary);
+  const history = await (await request('/state?view=game-history&kind=roll',{key})).json();
+  assert.deepEqual(history.rows,[]);
 });
 
 test('a guest registration does not reject a portable reference import based on the previous room revision', async () => {
@@ -1162,4 +1204,93 @@ test('game history orders actions, filters projected fields and loses historical
   assert.equal((await read({key:restoredKey},{field:'actor',query:'следопыт'},recovered)).rows.length,0);
   const stored = JSON.stringify(store.master(key).snapshot);
   assert.doesNotMatch(stored,new RegExp(guest.chatClient));
+});
+
+test('Crows portable export by assigned peer is read-only and import creates one separate copy',async()=>{
+ const store=memoryRoomStore();
+ const api=service(store),{key}=await openRoom(api,{...openInput,save:{...save,ui:{...save.ui,generationMode:'classic',crowsEnabled:true}}});
+ const invite=(await (await api('/state',{key})).json()).playerPath;
+ const guest={invite,heroToken:'d'.repeat(64)}, stranger={invite,heroToken:'e'.repeat(64)};
+ const send=(who,body)=>api('/state?view=heroes',{...who,method:'POST',body});
+ for(const who of [guest,stranger])assert.equal((await send(who,{kind:'register-hero-player'})).status,200);
+ const id=crypto.randomUUID();
+ assert.equal((await send(guest,{kind:'create-player-hero',id,generateCrow:true,ru:false})).status,200);
+ const before=store.master(key);
+ const response=await send(guest,{kind:'export-crow-hero',id});
+ assert.equal(response.status,200);
+ assert.equal(response.headers.get('cache-control'),'no-store');
+ const bundle=await response.json();
+ assert.equal(bundle.schema,'hexcrawl-crows-hero');
+ assert.ok(bundle.items.length);
+ assert.ok(!JSON.stringify(bundle).includes(id));
+ assert.deepEqual(store.master(key),before);
+ assert.equal((await send(stranger,{kind:'export-crow-hero',id})).status,404);
+ assert.equal((await send({invite},{kind:'export-crow-hero',id})).status,404);
+ assert.equal((await api('/state?view=crow-portable&hero='+id,{key})).status,200);
+ const requestId=crypto.randomUUID(), action={kind:'import-crow-hero',requestId,bundle};
+ const result=await send(guest,action);
+ assert.equal(result.status,200);
+ const copy=await result.json();
+ assert.notEqual(copy.importedHeroId,id);
+ assert.equal(copy.view.cards.length,2);
+ const after=store.master(key);
+ assert.equal((await (await send(guest,action)).json()).importedHeroId,copy.importedHeroId);
+ assert.deepEqual(store.master(key),after);
+ assert.equal((await send(stranger,action)).status,409);
+ assert.equal((await send(guest,{...action,requestId:crypto.randomUUID(),bundle:{...bundle,roomKey:key}})).status,409);
+ assert.deepEqual(store.master(key),after);
+ const copied=(await (await send(guest,{kind:'export-crow-hero',id:copy.importedHeroId})).json());
+ assert.deepEqual(copied.items.map(({name,quantity})=>({name,quantity})),bundle.items.map(({name,quantity})=>({name,quantity})));
+ assert.equal(after.snapshot.expedition.stores.filter(row=>row.owner===copy.importedHeroId&&row.home).length,1);
+ assert.equal(after.snapshot.expedition.profiles.find(row=>row.id===copy.importedHeroId).away,true);
+});
+
+test('Crows archive preserves owned state and assignments, excludes active play, and denies pre-archive drafts',async()=>{
+ const store=memoryRoomStore();
+ const api=service(store),{key}=await openRoom(api,{...openInput,save:{...save,ui:{...save.ui,generationMode:'classic',crowsEnabled:true}}});
+ const invite=(await (await api('/state',{key})).json()).playerPath;
+ const guest={invite,heroToken:'d'.repeat(64)};
+ const send=body=>api('/state?view=heroes',{...guest,method:'POST',body});
+ const master=body=>api('/state',{key,method:'POST',body});
+ assert.equal((await send({kind:'register-hero-player'})).status,200);
+ const id=crypto.randomUUID();
+ assert.equal((await send({kind:'create-player-hero',id,generateCrow:true,ru:false})).status,200);
+ const active=store.master(key).snapshot;
+ const card=active.heroCards.find(row=>row.id===id);
+ const draft={kind:'edit-assigned-hero',id,requestId:crypto.randomUUID(),cardRevision:card.revision,
+   crowChange:{values:{description:'late draft'},positions:{}}};
+ const archive={kind:'archive-crow-hero',id,revision:active.state.revision};
+ assert.equal((await send(archive)).status,409);
+ const arch=await master(archive);
+ assert.equal(arch.status,200);
+ const {view}=await arch.json();
+ assert.deepEqual(view.archivedHeroCards,[{id,name:card.name}]);
+ assert.ok(!view.heroCards.some(row=>row.id===id));
+ assert.ok(!view.expedition.heroes.some(row=>row.id===id));
+ assert.ok(!view.inventory.some(row=>row.holder===id));
+ const hidden=await (await api('/state?view=heroes',guest)).json();
+ assert.ok(!hidden.cards.some(row=>row.id===id));
+ assert.equal(hidden.archivedHeroCards,undefined);
+ assert.ok(!hidden.expedition.heroes.some(row=>row.id===id));
+ assert.equal((await send(draft)).status,409);
+ assert.equal((await send({kind:'export-crow-hero',id})).status,404);
+ assert.equal((await master(archive)).status,200);
+ const saved=store.master(key).snapshot;
+ assert.deepEqual(saved.inventory,active.inventory);
+ assert.deepEqual(saved.heroAccess,active.heroAccess);
+ assert.deepEqual(saved.expedition.stores,active.expedition.stores);
+ assert.deepEqual(saved.expedition.assets,active.expedition.assets);
+ const restore=await master({kind:'restore-crow-hero',id,revision:saved.state.revision});
+ assert.equal(restore.status,200);
+ const restored=(await restore.json()).view;
+ assert.ok(restored.heroCards.some(row=>row.id===id));
+ assert.deepEqual(restored.archivedHeroCards,[]);
+ assert.equal(restored.expedition.heroes.find(row=>row.id===id).away,true);
+ assert.equal((await send(draft)).status,409);
+ const stale=await master(archive);
+ assert.equal(stale.status,409);
+ assert.equal((await stale.json()).code,'crow-lifecycle-stale');
+ const now=store.master(key).snapshot;
+ assert.deepEqual(now.inventory,active.inventory);
+ assert.deepEqual(now.expedition.stores,active.expedition.stores);
 });
