@@ -1,6 +1,6 @@
 import {bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
-import {createCrowSheet, focusCrowName} from './crow-sheet.mjs';
+import {createCrowSheet, focusCrowName,readCrowHeroFile} from './crow-sheet.mjs';
 import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange,crowSaveIntent, crowSheetChanges} from './crow-sheet-edit.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
@@ -57,6 +57,18 @@ export function setupHeroAccess(path, headers, fragment, {
   heroSearch.hidden = true;
   cardsList.before(heroSearch);
   heroSearch.addEventListener('input',renderCards);
+  const portableButtons=document.createElement('div');portableButtons.className='controls crow-portable-controls';
+  const portableInput=document.createElement('input');portableInput.type='file';portableInput.accept='application/json,.json';portableInput.hidden=true;
+  const portableOpen=document.createElement('button');portableOpen.type='button';
+  const portableSave=document.createElement('button');portableSave.type='button';
+  const portableRetry=document.createElement('button');portableRetry.type='button';portableRetry.hidden=true;
+  const portableStatus=document.createElement('p');portableStatus.setAttribute('role','status');portableStatus.hidden=true;
+  portableButtons.append(portableOpen,portableSave,portableRetry,portableInput,portableStatus);
+  rosterStrip.after(portableButtons);
+  const credentials=document.createElement('details');
+  const credentialsTitle=document.createElement('summary');credentials.append(credentialsTitle);
+  const accessLabel=panel.querySelector('label[for="hero-access-file"]');
+  exportButton.before(credentials);credentials.hidden=true;
   const saveButton = get('save-assigned-hero');
   const cancelButton = get('cancel-assigned-hero');
   const controllers = get('assigned-hero-controllers');
@@ -84,6 +96,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let inventoryRecipients = [];
   let rosterView, expedition;
   let currentCard;
+  let portablePending;
   let originalCard;
   let newCardId;
   let pendingCrowId;
@@ -185,7 +198,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
-    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,revision,
+    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,revision,
       act:action=>submitAction(action,applyProjection,'','')}:undefined);
     inventory.update({enabled:!crows && selfRegistration && authorized, disabled:busy,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
@@ -305,8 +318,22 @@ export function setupHeroAccess(path, headers, fragment, {
   });
   function renderCards() {
     exportButton.hidden = !authorized;
+    credentialsTitle.textContent=tr('Доступ игрока','Player access');
+    if(crows&&exportButton.parentElement!==credentials){
+      credentials.hidden=false;credentials.open=false;credentials.append(exportButton,accessLabel,fileInput);
+    }else if(!crows&&exportButton.parentElement===credentials){
+      credentials.after(exportButton,accessLabel,fileInput);credentials.hidden=true;
+    }
+    portableButtons.hidden=!crows||!authorized||!selfRegistration;
+    portableSave.hidden=!currentCard;
+    portableOpen.disabled=portableSave.disabled=portableRetry.disabled=busy;
+    portableOpen.textContent=tr('Загрузить','Load character');
+    portableSave.textContent=tr('Выгрузить героя','Export character');
+    portableRetry.textContent=tr('Повторить загрузку','Retry import');
+    portableInput.setAttribute('aria-label',tr('Файл персонажа','Character file'));
     rosterHeading.textContent=tr('Персонажи','Characters');
     createToggle.setAttribute('aria-label',tr('Создание героя','Create hero'));
+    createToggle.textContent=crows&&!cards.length?tr('＋ Добавить','＋ Add'):'+';
     rosterHeading.hidden=!crows;
     createToggle.hidden=!crows;
     if(!crows)createMenu.open=true;
@@ -350,7 +377,7 @@ export function setupHeroAccess(path, headers, fragment, {
         showNameEditor(editingName);
       }else{button.style.order=String(index);cardsList.append(button);}
     });
-    get('assigned-heroes-empty').hidden = !authorized || (!crows&&selfRegistration) || cards.length > 0;
+    get('assigned-heroes-empty').hidden = crows||!authorized||selfRegistration||cards.length>0;
     if(crows)get('assigned-heroes-empty').textContent=tr('Пока нет персонажей.','No characters yet.');
     form.hidden = !currentCard && !newCardId;
     if (crows && !form.hidden) {
@@ -418,11 +445,12 @@ export function setupHeroAccess(path, headers, fragment, {
     }
     if (!response.ok) throw new Error('Hero access unavailable');
     const data = await response.json();
-    return action ? data.view : data;
+    return action?.kind==='import-crow-hero' ? {...data.view,importedHeroId:data.importedHeroId} : action ? data.view : data;
   }
 
   function applyProjection(data, resetDraft = false) {
     if (!data.authorized) {
+      portablePending=undefined;portableRetry.hidden=true;
       const attempted = token;
       token = undefined;
       forgetCachedAccess(attempted);
@@ -629,6 +657,60 @@ export function setupHeroAccess(path, headers, fragment, {
     notify(tr('Выберите JSON доступа к героям этой комнаты.', 'Select a hero access JSON file for this room.'));
   });
 
+  function portableNotice(message) {
+    portableStatus.textContent=message;portableStatus.hidden=!message;
+  }
+  async function sendPortable(){
+    if(!crows||!selfRegistration||!authorized||busy||!portablePending)return;
+    const pending=portablePending;
+    portableRetry.hidden=true;
+    portableNotice('');
+    const outcome=await submitAction(pending,data=>{
+      applyProjection(data);
+      const imported=cards.find(card=>card.id===data.importedHeroId);
+      if(imported)selectCard(imported);
+    },'','',true);
+    if(pending!==portablePending)return;
+    if(outcome===undefined){
+      portableRetry.hidden=false;
+      portableNotice(tr('Загрузка не подтверждена.','Import not confirmed.'));
+    }else{
+      portablePending=undefined;
+      portableNotice(outcome?tr('Персонаж загружен.','Character imported.'):
+        tr('Не удалось загрузить персонажа. Проверьте файл и доступ.','Could not import the character. Check the file and access.'));
+    }
+  }
+  portableOpen.onclick=()=>portableInput.click();
+  portableInput.onchange=async()=>{
+    const file=portableInput.files?.[0];
+    portableInput.value='';
+    if(!file)return;
+    const access=token,bundle=await readCrowHeroFile(file);
+    if(token!==access||!authorized)return;
+    if(bundle===undefined){
+      portableNotice(tr('Выберите файл персонажа Crows PT3, не JSON доступа.','Choose a Crows PT3 character file, not an access JSON.'));
+      return;
+    }
+    portablePending={kind:'import-crow-hero',requestId:crypto.randomUUID(),bundle};
+    await sendPortable();
+  };
+  portableRetry.onclick=()=>void sendPortable();
+  portableSave.onclick=async()=>{
+    if(!crows||!selfRegistration||!authorized||!token||!currentCard||busy)return;
+    const access=token,id=currentCard.id;
+    try{
+      const response=await requestRoom('/state?view=heroes',{
+        method:'POST',headers:{...headers,'x-vtt-hero-access':access,'content-type':'application/json'},
+        body:JSON.stringify({kind:'export-crow-hero',id}),signal:AbortSignal.timeout(4500)
+      });
+      if(!response.ok)throw new Error('Unavailable');
+      const data=await response.blob();
+      if(token!==access||!authorized||!cards.some(card=>card.id===id))return;
+      const url=URL.createObjectURL(data),link=document.createElement('a');
+      link.href=url;link.download='crows-hero.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch{portableNotice(tr('Персонаж недоступен для выгрузки.','Character is unavailable for export.'));}
+  };
+
   exportButton.addEventListener('click', () => {
     if (!token || !authorized) return;
     const source = new Blob([JSON.stringify(heroAccessFile(path, token))], {type:'application/json'});
@@ -697,7 +779,7 @@ export function setupHeroAccess(path, headers, fragment, {
     renderCards();
     try {
       const data = await request(access, action).catch(error => {
-        if (!inventoryAction && !rosterAction && action.kind!=='crow-resolve-pack' && !action.crowChange && action.generateCrow !== true) throw error;
+        if (!inventoryAction && !rosterAction && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.

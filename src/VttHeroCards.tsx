@@ -3,7 +3,7 @@ import {openParty} from './Party';
 import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange, crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
-import {createCrowSheet, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
+import {createCrowSheet,readCrowHeroFile, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
   type HeroCard, type HeroCardAction} from './vttHeroCards';
 
@@ -31,11 +31,39 @@ type InventoryProps = {
   inventoryAction: (action: InventoryAction) => Promise<boolean | undefined>;
 };
 
+type CrowLifecycle = (kind:'archive-crow-hero'|'restore-crow-hero',id:string)=>Promise<true|string>;
+function lifecycleNotice(code:string,ru:boolean){
+  return ({
+    'crow-lifecycle-stale':ru?'Игра изменилась. Попробуйте ещё раз.':'The room changed. Try again.',
+    'crow-lifecycle-driver-has-passengers':ru?'Сначала пересадите пассажиров.':'Move the passengers first.',
+    'crow-lifecycle-pet-harnessed':ru?'Сначала распрягите питомца.':'Unharness the pet first.',
+    'crow-lifecycle-cargo-dependent':ru?'Сначала снимите чужой или общий груз.':'Unload shared or other players’ cargo first.',
+    'crow-lifecycle-recover-home':ru?'Сначала восстановите существующий дом.':'Recover the existing Home first.'
+  } as Record<string,string>)[code]??(ru?'Действие сейчас недоступно.':'The action is unavailable.');
+}
+export function CrowHeroArchive({cards,language,disabled,send}:{
+  cards:{id:string;name:string}[];language:string;disabled:boolean;send:CrowLifecycle
+}){
+  const ru=language==='ru';
+  const [message,setMessage]=useState('');
+  return <details className="vtt-panel-section" data-vtt-section="crow-archive">
+    <summary>{ru?'Архив персонажей':'Character archive'} · {cards.length}</summary>
+    {cards.length?<ul>{cards.map(card=><li key={card.id}>{card.name} <button type="button" disabled={disabled}
+      onClick={async()=>{const result=await send('restore-crow-hero',card.id);
+        setMessage(result===true?(ru?'Персонаж восстановлен на базе.':'Character restored at base.'):lifecycleNotice(result,ru));}}>
+      {ru?'Восстановить на базе':'Restore at base'}</button></li>)}</ul>:
+      <p>{ru?'Архив пуст.':'The archive is empty.'}</p>}
+    {message&&<p role="status">{message}</p>}
+  </details>;
+}
+
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, inventoryAction, crows, journey, villages, openVillage, backToMap}:
+  sharedControl, inventory, inventoryAction, crows, journey, villages, openVillage, backToMap, portable, lifecycle, roster}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
   {action: SharedProps['action'] & ManagementProps['action']; crows: boolean;
-    villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void}) {
+    villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void;
+    roster?: import('./vttRosterPanel.mjs').RosterView; lifecycle?:CrowLifecycle;
+    portable?: {import:(requestId:string,bundle:unknown)=>Promise<{id:string}|false|undefined>; export:(id:string)=>Promise<boolean>}}) {
   const ru = language === 'ru';
   const [draft, setDraft] = useState<Omit<HeroCard, 'revision'> & {revision?: number}>();
   const [inventoryHero, selectInventoryHero] = useState<string>();
@@ -45,6 +73,35 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const [generatedId, setGeneratedId] = useState<string>();
   const [heroQuery, setHeroQuery] = useState('');
   const [editingName,setEditingName]=useState(false);
+  const [archiveConfirm,setArchiveConfirm]=useState<string>();
+  const [archiveError,setArchiveError]=useState<string>();
+  const previousHeroOrder=useRef<string[]>([]);
+  useEffect(()=>{
+    const earlier=previousHeroOrder.current;
+    previousHeroOrder.current=cards.map(card=>card.id);
+    if(!crows||draft?.revision===undefined||cards.some(card=>card.id===draft.id))return;
+    const at=earlier.indexOf(draft.id);
+    const nearby=cards.find(card=>card.id===earlier[at+1])??cards.find(card=>card.id===earlier[at-1])??cards[0];
+    setArchiveConfirm(undefined);
+    if(nearby)openHero(nearby);
+    else {setDraft(undefined);selectInventoryHero(undefined);}
+  },[cards,crows]);
+  const [portableMessage,setPortableMessage]=useState<'invalid'|'failed'|'imported'|'unconfirmed'|'unavailable'>();
+  const [portableTarget,setPortableTarget]=useState<string>();
+  const portableFile=useRef<HTMLInputElement>(null);
+  const portablePending=useRef<{requestId:string;bundle:unknown}>();
+  const sendPortable=async(pending=portablePending.current)=>{
+    if(!portable||disabled||!pending)return;
+    setPortableMessage(undefined);
+    const result=await portable.import(pending.requestId,pending.bundle);
+    if(portablePending.current!==pending)return;
+    if(result){
+      portablePending.current=undefined;
+      setPortableTarget(result.id);setPortableMessage('imported');
+    }else if(result===false){
+      portablePending.current=undefined;setPortableMessage('failed');
+    }else setPortableMessage('unconfirmed');
+  };
   const panelRoot=useRef<HTMLDetailsElement>(null);
   const activeHeroButton=useRef<HTMLButtonElement>(null);
   const searchable = crows && cards.length > 4;
@@ -218,6 +275,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     setDraft(parked?.draft ?? card);
     setFailed(false);
   };
+  useEffect(()=>{
+    if(!portableTarget)return;
+    const card=cards.find(value=>value.id===portableTarget);
+    if(card){openHero(card);setPortableTarget(undefined);}
+  },[cards,portableTarget]);
   useEffect(() => {
     if (!crows) return;
     const select = (event:Event) => {
@@ -245,10 +307,10 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     if (!crows || draft?.revision === undefined || !crowSheet.current || !inventory) return;
     crowSheet.current.setInventory({id:draft.id,rows:inventory.rows,stores:journey?.stores??[],assets:journey?.assets??[],
-      heroes:cards,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change)});
+      heroes:cards,roster,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change)});
     const pending=pendingStore.current;
     if(pending?.id===draft.id&&crowSheet.current.openStore(pending.storeId))pendingStore.current=undefined;
-  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,ru]);
+  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,roster,ru]);
   const identityFields = draft && <>
       <label>{ru ? 'Имя' : 'Name'}
         <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
@@ -293,7 +355,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         </span>;
       })}
       </div>
-      {crows&&<details className="crow-create-menu" ref={creationMenu}><summary aria-label={ru?'Создание героя':'Create hero'}>+</summary><div className="controls"><button type="button" disabled={disabled} onClick={() => {
+      {crows&&<details className="crow-create-menu" ref={creationMenu}><summary aria-label={ru?'Создание героя':'Create hero'}>{cards.length?'+':ru?'＋ Добавить':'＋ Add'}</summary><div className="controls"><button type="button" disabled={disabled} onClick={() => {
         if(creationMenu.current)creationMenu.current.open=false;
         if (crows && draft?.revision === undefined && draft) return;
         parkDraft();
@@ -310,6 +372,44 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       </div></details>}
       {!crows&&<button type="button" disabled={disabled} onClick={()=>setDraft({id:crypto.randomUUID(),name:'',description:''})}>{ru?'Добавить героя':'Add hero'}</button>}
     </div>
+    {crows&&portable&&<div className="controls crow-portable-controls">
+      <input ref={portableFile} type="file" accept="application/json,.json" hidden aria-label={ru?'Файл персонажа':'Character file'}
+        onChange={async event=>{
+          const input=event.currentTarget,file=input.files?.[0];input.value='';
+          if(!file)return;
+          const bundle=await readCrowHeroFile(file);
+          if(bundle===undefined){setPortableMessage('invalid');return;}
+          const pending={requestId:crypto.randomUUID(),bundle};
+          portablePending.current=pending;await sendPortable(pending);
+        }}/>
+      <button type="button" disabled={disabled} onClick={()=>portableFile.current?.click()}>{ru?'Загрузить':'Load character'}</button>
+      {draft?.revision!==undefined&&<button type="button" disabled={disabled} onClick={async()=>{
+        if(!await portable.export(draft.id))setPortableMessage('unavailable');
+      }}>{ru?'Выгрузить героя':'Export character'}</button>}
+      {portableMessage==='unconfirmed'&&<button type="button" disabled={disabled} onClick={()=>void sendPortable()}>
+        {ru?'Повторить загрузку':'Retry import'}</button>}
+      {portableMessage&&<p role="status">{{
+        invalid:ru?'Выберите файл персонажа Crows PT3, не JSON доступа.':'Choose a Crows PT3 character file, not an access JSON.',
+        failed:ru?'Не удалось загрузить персонажа. Проверьте файл и доступ.':'Could not import the character. Check the file and access.',
+        imported:ru?'Персонаж загружен.':'Character imported.',
+        unconfirmed:ru?'Загрузка не подтверждена.':'Import not confirmed.',
+        unavailable:ru?'Персонаж недоступен для выгрузки.':'Character is unavailable for export.'
+      }[portableMessage]}</p>}
+    </div>}
+    {crows&&lifecycle&&draft?.revision!==undefined&&<div className="crow-archive-actions">
+      {archiveConfirm===draft.id?<div>
+        <p>{ru?'Герой исчезнет из активных и выйдет из отряда. Дом, вещи, питомцы и доступ сохранятся.':'The hero leaves active play and the party. Home, gear, pets and access are preserved.'}</p>
+        <button type="button" disabled={disabled} onClick={async()=>{
+          const id=draft.id;
+          const result=await lifecycle('archive-crow-hero',id);
+          if(result===true)setArchiveConfirm(undefined);
+          else setArchiveError(lifecycleNotice(result,ru));
+        }}>{ru?'Убрать в архив':'Move to archive'}</button>
+        <button type="button" onClick={()=>{setArchiveConfirm(undefined);setArchiveError(undefined);}}>{ru?'Отменить':'Cancel'}</button>
+      </div>:<button type="button" disabled={disabled} onClick={()=>{setArchiveConfirm(draft.id);setArchiveError(undefined);}}>
+        {ru?'Убрать из игры':'Remove from play'}</button>}
+      {archiveError&&archiveConfirm===draft.id&&<small role="status">{archiveError}</small>}
+    </div>}
     {crows && generationFailed && <small role="alert">
       {ru ? 'Сохранение героя не подтверждено. Повторите попытку.' : 'Hero creation is unconfirmed. Try again.'}
     </small>}

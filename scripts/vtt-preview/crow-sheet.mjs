@@ -30,6 +30,17 @@ export function focusCrowName(name, trigger) {
   }
 }
 
+// This picker accepts character files only. The room validates the complete
+// contents and references before it may import anything.
+export async function readCrowHeroFile(file) {
+  if(!file||file.size>48*1024)return;
+  try {
+    const value=JSON.parse(await file.text());
+    if(value?.version!==1)return;
+    if((value.schema==='hexcrawl-crows-hero'&&value.edition==='PT3')||value.schema==='hexcrawl-hero-cards')return value;
+  } catch { /* Invalid file. */ }
+}
+
 export function createCrowSheet(host, ru) {
   const box = document.createElement('details');
   box.className = 'vtt-crow-sheet';
@@ -327,7 +338,7 @@ export function createCrowSheet(host, ru) {
     refreshSummary();
   }
   function refreshCarrying() {
-    const {id,rows,stores,assets,heroes,links,act,revision}=carrying;
+    const {id,rows,stores,assets,heroes,roster,links,act,revision}=carrying;
     playPack.hidden=!id||(playing&&section==='about');
     if(!id)return;
     const home=stores.find(s=>s.home&&s.owner===id);
@@ -525,7 +536,22 @@ export function createCrowSheet(host, ru) {
       wornText.textContent=tr('Надето: ','Worn: ')+wearing.map(row=>row.name+' ×'+confirmed.wornItems[row.id]).join(', ');
       children.push(wornText);
     }
-    const missing=own.filter(row=>!row.containedIn&&!anchors.has(row.id)&&(confirmed?.wornItems?.[row.id]??0)<row.quantity);
+    const pets=assets.filter(asset=>asset.typedPet&&asset.holder===id);
+    const petCargo=(roster?.cargo??[]).filter(allocation=>pets.some(pet=>pet.id===allocation.petId));
+    if(pets.length&&!visibleStore){
+      const section=document.createElement('section');section.className='crow-carry-zone';section.dataset.crowPetCargo='';
+      const heading=document.createElement('h5');heading.textContent=tr('Питомцы и груз','Pets and cargo');
+      const list=document.createElement('ul');
+      for(const pet of pets){
+        const line=document.createElement('li'), cargo=petCargo.filter(allocation=>allocation.petId===pet.id)
+          .flatMap(allocation=>{const row=rows.find(item=>item.id===allocation.entryId);return row?localCrowStock(row,ru)+' ×'+allocation.quantity:[];});
+        line.textContent=localCrowStock(pet,ru)+(cargo.length?' · '+cargo.join(', '):'');
+        list.append(line);
+      }
+      section.append(heading,list);children.push(section);
+    }
+    const missing=own.filter(row=>!row.containedIn&&!anchors.has(row.id)&&
+      (confirmed?.wornItems?.[row.id]??0)+petCargo.filter(entry=>entry.entryId===row.id).reduce((sum,entry)=>sum+entry.quantity,0)<row.quantity);
     if(missing.length&&home&&!visibleStore) {
       const field=document.createElement('fieldset');field.className='crow-position-actions';field.dataset.crowRecovery='';
       const legend=document.createElement('legend');legend.textContent=tr('Старое снаряжение: выберите, что оставить дома','Old gear: choose what to leave at home');field.append(legend);
@@ -653,7 +679,7 @@ export function createCrowSheet(host, ru) {
     },
     setInventory(model) {
       if(carrying?.id!==model?.id){visibleStore=selectedId=destination=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';}
-      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
+      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
     },

@@ -109,7 +109,7 @@ import { engravingFor, engravingUrl, type TerrainKind } from './rendering/engrav
 import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
-import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import {CrowHeroArchive, VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
 import {createRosterPanel, type RosterView} from './vttRosterPanel.mjs';
 import type {InventoryRow} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
@@ -12848,7 +12848,7 @@ export function App() {
       personalFields?: Partial<Record<'name' | 'description', string[]>>;
       referenceCard?: {id: string; title: string}})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
-    referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; archivedHeroCards?: {id:string;name:string}[]; heroPlayers?: HeroPlayer[];
     heroVillages?: import('../scripts/vtt-preview/crow-sheet.mjs').CrowVillage[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
     routeKnownThrough?: number; routeLineageId?: string;
@@ -13337,6 +13337,54 @@ export function App() {
     } finally {
       vttCommand.current = false;
       setVttCommandBusy(false);
+    }
+  };
+
+  const changeCrowLifecycle = async(kind:'archive-crow-hero'|'restore-crow-hero',id:string):Promise<true|string>=>{
+    if(!staticVtt||vttAsPlayer||!vttPreview||!vttKey||activeVttKey.current!==vttKey||!vttConnected||!vttView||vttCommand.current)
+      return 'unavailable';
+    vttCommand.current=true;setVttCommandBusy(true);
+    try{
+      const reply=await fetchVttRoom(new URL('/state',vttPreview.url),{method:'POST',
+        headers:{authorization:'Bearer '+vttKey,'content-type':'application/json'},
+        body:JSON.stringify({kind,id,revision:vttView.revision}),signal:AbortSignal.timeout(5000)});
+      const value=await reply.json();
+      if(activeVttKey.current!==vttKey)return 'unavailable';
+      if(!reply.ok)return typeof value.code==='string'?value.code:'unavailable';
+      acceptVttView(vttKey,value.view);return true;
+    }catch{return 'unavailable';}
+    finally{vttCommand.current=false;setVttCommandBusy(false);}
+  };
+  const crowPortableActions = {
+    import:async(requestId:string,bundle:unknown)=>{
+      if(!staticVtt||vttAsPlayer||!vttPreview||!vttKey||activeVttKey.current!==vttKey||!vttConnected||vttCommand.current)return;
+      vttCommand.current=true;setVttCommandBusy(true);
+      try{
+        const body=JSON.stringify({kind:'import-crow-hero',requestId,bundle});
+        const send=()=>fetchVttRoom(new URL('/state',vttPreview.url),{method:'POST',
+          headers:{authorization:'Bearer '+vttKey,'content-type':'application/json'},body,signal:AbortSignal.timeout(5000)});
+        const reply=await send().catch(()=>send());
+        if(activeVttKey.current!==vttKey)return;
+        if([400,403,404,409].includes(reply.status))return false as const;
+        if(!reply.ok)return;
+        const {view,importedHeroId}=await reply.json() as {view:LiveRoomView;importedHeroId:string};
+        if(activeVttKey.current!==vttKey||typeof importedHeroId!=='string')return;
+        acceptVttView(vttKey,view);
+        return {id:importedHeroId};
+      }catch{return;}
+      finally{vttCommand.current=false;setVttCommandBusy(false);}
+    },
+    export:async(id:string)=>{
+      if(!staticVtt||vttAsPlayer||!vttPreview||!vttKey||activeVttKey.current!==vttKey||!vttConnected)return false;
+      try{
+        const url=new URL('/state',vttPreview.url);
+        url.searchParams.set('view','crow-portable');url.searchParams.set('hero',id);
+        const reply=await fetchVttRoom(url,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(5000)});
+        if(!reply.ok||activeVttKey.current!==vttKey)return false;
+        const file=await reply.blob();
+        if(activeVttKey.current!==vttKey)return false;
+        downloadBlob(file,'crows-hero.json');return true;
+      }catch{return false;}
     }
   };
 
@@ -16609,7 +16657,7 @@ export function App() {
       <div {...vttTabPanel('characters')}>
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
-        accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
+        accessRevision={vttView.heroAccessRevision} portable={crowPortableActions} lifecycle={changeCrowLifecycle} roster={vttView.roster} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
         villages={vttView.heroVillages?.map(village=>({...village,name:village.names?.[language]??village.name}))}
         backToMap={() => setVttTab('hexcrawl')}
         openVillage={village => {
@@ -16698,6 +16746,8 @@ export function App() {
           {language === 'ru' ? 'Эффекты' : 'Effects'}
         </label>
       </details>}
+      {!vttAsPlayer&&staticVtt&&vttView?.mapMode==='crows'&&<CrowHeroArchive key={'archive-'+vttKey}
+        cards={vttView.archivedHeroCards??[]} language={language} disabled={!vttReady||vttCommandBusy} send={changeCrowLifecycle}/>}
       {!vttAsPlayer && vttView && <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
           <div className="controls">
