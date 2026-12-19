@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "pr": 555,
+  "head_sha": "d9f0ebdd0a880deec257b16ca37cdc2452065180",
+  "tree_sha": "2bd4b3576a47b3d9504e0e9486ad042dfdbb95fd",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "check_run_id": 50533442407,
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50533442407",
+  "at": "2026-12-19T20:04:15.376Z",
+  "decision_ref": "agent-work/decisions/owner-2026-12-19-HX-BL-088-sheet-panel-rework.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-088-sheet-panel-rework-alignment-20261219.md",
+  "release_authorized": false,
+  "role": "product_reviewer",
+  "stage": "independent_product_acceptance",
+  "verdict": "pass_exact_candidate",
+  "test_scope": "Nine agreed criteria on matched synthetic data, browser plus genuine, local native routes for GM and players",
+  "matched_rubric": {
+    "score": 100,
+    "total": 100,
+    "owner_acceptance": false
+  },
+  "observed": [
+    "Characters list and one add control; names edited where visible with no global save; visible attributes; compact states; actual 11 hero list/search.",
+    "Separate top navigation for character sections; one desktop vertical rail stays at left or right after collapse; integrated mobile navigation at 320/390 px.",
+    "Wound marker is visible even on an unwounded slot, correct separately reachable tap targets, occupied-wound speed line labels slot 08, wound stayed in slot after moving the item.",
+    "Settings switch language on same entity; actual generated fields localized; authored text and v87 partial data survive. One source of truth for backpack, Home, party and pets verified in local suites.",
+    "Independent native/raw and built static routes loaded without TypeScript MIME failures; local fixtures not real guests at hosted stand."
+  ],
+  "limitations": [
+    "Browser mobile viewports, not physical handset or input method.",
+    "This is not approval for production; independent technical workflow and deployment smoke are separate."
+  ],
+  "source_result_ref": "agent-work/results/20261219T200210Z-programmer-HX-BL-088-party-close.json",
+  "previous_exact_product_tree": "973cd56966933c2ad9bfb3c43c9ad8bf62f59249",
+  "party_delayed_ack": {
+    "negative_control": "Old tree opened the dialog after saved 200 following touch Close without leaving the map.",
+    "exact": "Mouse, touch, focused Enter and Escape stayed closed across delayed saved 200; no observed open mutation; Characters working before and after; normal no-dismiss workflow stays usable; all five membership changes persisted after guest reload."
+  },
+  "first_screen_recheck": "passed exact submitted tree"
+}
