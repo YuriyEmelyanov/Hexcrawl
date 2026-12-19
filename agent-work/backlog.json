@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-19T11:13:10.099Z",
+  "updated_at": "2026-12-19T12:06:27.672Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,7 +9015,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-18T21:12:10.531Z",
+      "updated_at": "2026-12-19T12:06:27.672Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре.",
         "Правки разных полей сохраняются независимо. В одном поле действует последняя сохранённая правка с действующим правом редактирования. Не добавлять диалог, выбор между значениями, подтверждение, отдельное согласование мастером или кнопки «назад/вперёд» в этот выпуск. Мастер может редактировать лист, но обычно его ведёт игрок."
@@ -9024,8 +9024,8 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря.",
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
-      "next_role": "programmer",
-      "next_step": "Исправить HERO-08 в существующем draft #555: удержать фокусное поле в доступной области при изменении viewport/повороте и сделать сохранение достижимым без автопрокрутки, не теряя черновик, героя и карту; повторить RU/EN 320 CSS px и альбомный сценарий, затем передать новую точную версию на независимую техническую проверку.",
+      "next_role": "reviewer",
+      "next_step": "Повторить независимую техническую приёмку точной сборки; особенно HERO-08 в RU/EN (layout 320×486, visualViewport offset, 700×350, один координатный submit, тест второго участника и повторного входа), проверить соседние функции.",
       "ready_for_development": false,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9055,13 +9055,13 @@
         "agent-work/evidence/HX-BL-088/crows-sheet-390-comparison-20261219.svg",
         "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html"
       ],
-      "execution_state": "changes_requested",
+      "execution_state": "alignment",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
-        "condition": "Отдельный запуск программиста по обычному порядку при действующем разрешении на реализацию F2.1, без автоматического старта. После исправления успешный Check нового head/base/tree и новая независимая техническая проверка; продуктовый этап, стенд и выпуск не открыты."
+        "ref": "agent-work/handoffs/20261219T111907Z-programmer-HX-BL-088-reviewer.json",
+        "condition": "Check success на точной текущей версии; независимый технический проверяющий при отдельном запуске. При изменении head/base/tree сверить и проверить снова. Продуктовый этап, стенд и выпуск не открыты."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261219T111907Z-programmer-HX-BL-088-reviewer.json",
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html",
@@ -9146,7 +9146,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9515,23 +9515,34 @@
           "agent-work/results/20261219T110359Z-reviewer-HX-BL-088.json",
           "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
           "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/review.md",
-          "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/scope.json"
+          "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/scope.json",
+          "agent-work/results/20261219T111907Z-programmer-HX-BL-088.json",
+          "agent-work/handoffs/20261219T111907Z-programmer-HX-BL-088-reviewer.json",
+          "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/self-check.md",
+          "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/scope.json",
+          "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/verification.json",
+          "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/author-verification.json",
+          "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/save-offset-ru.png",
+          "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/save-offset-en.png",
+          "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/save-landscape-ru.png",
+          "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/save-landscape-en.png",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50482819039"
         ],
         "prior_material_only": false,
-        "last_stage": "technical_review"
+        "last_stage": "implementation"
       },
-      "head_sha": "d861af6dee55760228777716b8e25dd6f23ecad9",
+      "head_sha": "a45b268330c9cb309ca506d24284d9af3a04771d",
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "spec_version": "F2.1",
       "final_spec_version": "F2.1",
-      "tree_sha": "4f6dafaee49b0e0bd7813e1a27450b25bd299349",
+      "tree_sha": "e3fc856290be4c2c6461575dd279c589c2cec1da",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
       "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50469779786",
-      "check_run_id": 50469779786,
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50482819039",
+      "check_run_id": 50482819039,
       "evidence_refs": [
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-followup-self-review.md",
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-range-fix.mjs",
@@ -9544,9 +9555,50 @@
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-range-after-ru-zero.jpg",
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-range-after-en-confirm.jpg",
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-range-after-ru-sheet.jpg",
-        "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-fix-place.log"
+        "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-fix-place.log",
+        "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/self-check.md",
+        "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/scope.json",
+        "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-a45b268/verification.json",
+        "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/author-verification.json",
+        "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/save-offset-ru.png",
+        "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/save-offset-en.png",
+        "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/save-landscape-ru.png",
+        "agent-work/evidence/HX-BL-088/20261219T111907Z-programmer-HX-BL-088/candidate-c2c8869/save-landscape-en.png",
+        "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50482819039"
       ],
       "score_assessment": {
+        "status": "unverified",
+        "head_sha": "a45b268330c9cb309ca506d24284d9af3a04771d",
+        "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+        "tree_sha": "e3fc856290be4c2c6461575dd279c589c2cec1da",
+        "awarded_delta": 0
+      },
+      "check_id": 50482819039,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50482819039",
+      "prior_product_score": 81,
+      "implementation_approval_ref": "agent-work/decisions/owner-2026-12-19-HX-BL-088-programmer-start.json",
+      "previous_candidate_review": {
+        "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
+        "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+        "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
+        "technical_review": {
+          "verdict": "pass",
+          "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
+          "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+          "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
+          "ref": "agent-work/results/20261217T152455Z-reviewer-HX-BL-088.json"
+        },
+        "product_review": {
+          "verdict": "blocked",
+          "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
+          "total": 59
+        },
+        "technical_review_ref": "agent-work/results/20261217T152455Z-reviewer-HX-BL-088.json",
+        "product_review_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/report.json",
+        "product_score": 59
+      },
+      "current_result_ref": "agent-work/results/20261219T111907Z-programmer-HX-BL-088.json",
+      "previous_mobile_candidate_review": {
         "status": "technical_changes_requested",
         "model_version": "1.3-rc8",
         "head_sha": "d861af6dee55760228777716b8e25dd6f23ecad9",
@@ -9584,32 +9636,7 @@
           "Неполная независимая матрица",
           "Не продуктовая оценка и не выпуск."
         ]
-      },
-      "check_id": 50469779786,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50469779786",
-      "prior_product_score": 81,
-      "implementation_approval_ref": "agent-work/decisions/owner-2026-12-19-HX-BL-088-programmer-start.json",
-      "previous_candidate_review": {
-        "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
-        "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-        "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
-        "technical_review": {
-          "verdict": "pass",
-          "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
-          "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-          "tree_sha": "e93f85a419cd3d534118810bd845ceae3475dbfe",
-          "ref": "agent-work/results/20261217T152455Z-reviewer-HX-BL-088.json"
-        },
-        "product_review": {
-          "verdict": "blocked",
-          "head_sha": "a8b5d5a911bf824526ee70cbda634d370519981b",
-          "total": 59
-        },
-        "technical_review_ref": "agent-work/results/20261217T152455Z-reviewer-HX-BL-088.json",
-        "product_review_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/report.json",
-        "product_score": 59
-      },
-      "current_result_ref": "agent-work/results/20261219T083851Z-programmer-HX-BL-088.json"
+      }
     },
     {
       "task_id": "HX-BL-089",
