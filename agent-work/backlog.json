@@ -9015,7 +9015,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-19T20:02:10.155Z",
+      "updated_at": "2026-12-19T20:04:15.376Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре.",
         "Правки разных полей сохраняются независимо. В одном поле действует последняя сохранённая правка с действующим правом редактирования. Не добавлять диалог, выбор между значениями, подтверждение, отдельное согласование мастером или кнопки «назад/вперёд» в этот выпуск. Мастер может редактировать лист, но обычно его ведёт игрок."
@@ -9024,8 +9024,8 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря.",
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
-      "next_role": "programmer",
-      "next_step": "Проверить и исправить возврат модального «Отряд» после закрытия во время ожидающего сохранения. Сохранить ожидающее изменение, не возвращать закрытое окно, воспроизвести на реальном гостевом пути с управляемой задержкой. Не заменять на повтор клика или ослабление проверки.",
+      "next_role": "reviewer",
+      "next_step": "Точная независимая техническая и продуктовая приёмка, затем только существующий приватный стенд после Check.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9055,13 +9055,13 @@
         "agent-work/evidence/HX-BL-088/crows-sheet-390-comparison-20261219.svg",
         "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html"
       ],
-      "execution_state": "implementation_in_progress",
+      "execution_state": "waiting_check",
       "execution_gate": {
         "status": "open",
         "ref": "agent-work/handoffs/20261219T193740Z-programmer-HX-BL-088-locale-profile-rework.json",
         "condition": "Стенд удержан до покрытия локализации профиля; 75e7b57 не выкладывать."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261219T200210Z-programmer-HX-BL-088-party-close.json",
+      "next_handoff_ref": "agent-work/handoffs/20261219T200210Z-programmer-HX-BL-088-party-close-reviewer.json",
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html",
@@ -9598,18 +9598,18 @@
         "prior_material_only": false,
         "last_stage": "private_stand"
       },
-      "head_sha": "75849fc01ab49b40aec077ee65924b43607597e4",
+      "head_sha": "d9f0ebdd0a880deec257b16ca37cdc2452065180",
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-sheet-panel-rework-alignment-20261219.md",
       "spec_version": "F2.1",
       "final_spec_version": "F2.1",
-      "tree_sha": "973cd56966933c2ad9bfb3c43c9ad8bf62f59249",
+      "tree_sha": "2bd4b3576a47b3d9504e0e9486ad042dfdbb95fd",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "check_status": "failure",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50531852721",
-      "check_run_id": 50531852721,
+      "check_status": "in_progress",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50533442407",
+      "check_run_id": 50533442407,
       "evidence_refs": [
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-followup-self-review.md",
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-range-fix.mjs",
@@ -9694,7 +9694,7 @@
         "product_review_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/report.json",
         "product_score": 59
       },
-      "current_result_ref": "agent-work/results/20261219-75849fc-HX-BL-088-check-return.json",
+      "current_result_ref": "agent-work/results/20261219T200210Z-programmer-HX-BL-088-party-close.json",
       "previous_mobile_candidate_review": {
         "status": "technical_changes_requested",
         "model_version": "1.3-rc8",
