@@ -1,3 +1,4 @@
+import {bindCrowMobileEdit} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
 import {openParty} from './Party';
 import {crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
@@ -50,6 +51,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const pendingCrow = useRef<string>();
   const heroNameInput = useRef<HTMLInputElement>(null);
   const focusOnOpen = useRef<{id:string; trigger:HTMLButtonElement}>();
+  const heroForm = useRef<HTMLFormElement>(null);
   const crowHost = useRef<HTMLDivElement>(null);
   const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
   const draftEdited = useRef(false);
@@ -59,6 +61,9 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const paperDraft = useRef<typeof draft>();
   const draftId = draft?.id;
   const crow = draft?.crow;
+  useEffect(() => {
+    if (crows && draftId && heroForm.current) return bindCrowMobileEdit(heroForm.current);
+  }, [crows,draftId]);
   useEffect(() => {
     const pending = focusOnOpen.current;
     if (!pending || pending.id !== draftId || disabled || !heroNameInput.current) return;
@@ -237,7 +242,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     {crows && generationFailed && <small role="alert">
       {ru ? 'Сохранение героя не подтверждено. Повторите попытку.' : 'Hero creation is unconfirmed. Try again.'}
     </small>}
-    {draft && <form className="vtt-hero-card" onInput={() => {draftEdited.current = true;}} onSubmit={async event => {
+    {draft && <form ref={heroForm} className="vtt-hero-card" onInput={() => {draftEdited.current = true;}} onSubmit={async event => {
       event.preventDefault();
       const card = readHeroCardFields(draft);
       if (!card || disabled) return;

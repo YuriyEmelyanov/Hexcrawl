@@ -1,3 +1,4 @@
+import {bindCrowMobileEdit} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
 import {createCrowSheet, focusCrowName} from './crow-sheet.mjs';
 import {crowSaveIntent, crowSheetChanges} from './crow-sheet-edit.mjs';
@@ -102,7 +103,7 @@ export function setupHeroAccess(path, headers, fragment, {
   title.append(heroTitle,mapButton);
   form.prepend(title);
   const nameLabel = name.closest('label'), descLabel = description.closest('label');
-  let pendingEdit;
+  let pendingEdit, disposeMobileEdit;
   function editAction(base,change) {
     const currentRevision = cards.find(card => card.id === base.id)?.revision ?? base.revision;
     pendingEdit = crowSaveIntent(pendingEdit,base.id,currentRevision,change);
@@ -301,6 +302,12 @@ export function setupHeroAccess(path, headers, fragment, {
     }));
     get('assigned-heroes-empty').hidden = !authorized || selfRegistration || cards.length > 0;
     form.hidden = !currentCard && !newCardId;
+    if (crows && !form.hidden) {
+      disposeMobileEdit ??= bindCrowMobileEdit(form);
+    } else if (disposeMobileEdit) {
+      disposeMobileEdit();
+      disposeMobileEdit = undefined;
+    }
     title.hidden = !crows || !currentCard;
     heroTitle.textContent = cards.find(card=>card.id===currentCard?.id)?.name ?? currentCard?.name ?? '';
     if (crows && currentCard && !newCardId && !identityEditor.isConnected) {

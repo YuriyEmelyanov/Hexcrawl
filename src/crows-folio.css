@@ -32,3 +32,13 @@
 
 .vtt-game-controls .crow-position-grid>.crow-position-card{justify-self:stretch;width:100%;padding:.28rem .34rem}
 .vtt-game-controls .crows-hero-heading h3{font-size:1.15rem}
+
+@media (max-width:900px){
+  .side-panel:has(form[data-crow-mobile-edit]){padding-bottom:72px!important}
+  .map-toolbar:has(form[data-crow-mobile-edit]){transform:none}
+  form[data-crow-mobile-edit]>.controls>button[type=submit]{
+    position:fixed;right:var(--crow-save-right);bottom:var(--crow-save-bottom);
+    z-index:28;min-height:44px;width:max-content;max-width:calc(100% - 16px);
+    padding-inline:1rem;
+  }
+}
