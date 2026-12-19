@@ -23,7 +23,7 @@ const sectionTitle = 'Тайник за колесом';
 const sectionText = 'Содержимое отдельного закрытого раздела';
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
 const folio = (page,section='sheet') => page.locator(`form.vtt-hero-card [data-section="${section}"]`).click();
-const field = (page,path) => page.locator(`form.vtt-hero-card [data-crow-field="${path}"]`);
+const field = (page,path) => page.locator(`[data-crow-field="${path}"]`);
 const chooseCreate = async (page,button) => {
   const menu=page.locator('.crow-create-menu');
   await menu.locator('summary').click();
@@ -51,7 +51,7 @@ async function prepareCrowHero(master) {
   const masterInput = field(master,'name');
   await (await chooseCreate(master,/^(Сгенерировать героя|Generate hero)$/)).press('Enter');
   await master.locator('[data-section=sheet]').waitFor();
-  await master.waitForFunction(() => document.activeElement === document.querySelector('[data-vtt-section="heroes"] form input'));
+  await master.waitForFunction(() => document.activeElement === document.querySelector('[data-vtt-section="heroes"] .crow-active-hero input'));
   const name = await masterInput.inputValue();
   assert.ok(name, 'one action generates and opens the GM hero');
   assert.equal(await master.locator('[data-party-widget]').count(),0);
@@ -95,7 +95,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const guestName = await guest.locator('#assigned-hero-name').inputValue();
   assert.ok(guestName && guestName !== masterName);
   assert.equal(dropped.status,200,'the host saved the hero before losing the response');
-  assert.equal(await guest.locator('#assigned-heroes button').count(),1,'retry uses the original hero ID');
+  assert.equal(await guest.locator('#assigned-heroes [data-crow-hero-tab]').count(),1,'retry uses the original hero ID');
   assert.equal(await other.locator('#assigned-heroes').getByRole('button',{name:guestName,exact:true}).count(),0);
   const masterHeroPanel = master.locator('[data-vtt-section="heroes"]');
   await masterHeroPanel.getByRole('button',{name:guestName,exact:true}).click();
@@ -160,12 +160,14 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await folio(guest);
   await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).check();
   await slot1.selectOption('2');
+  await guest.getByRole('button',{name:'Переименовать',exact:true}).click();
   await enter(field(guest,'name'),backupName);
   const savedHeroButton = guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true});
   await savedHeroButton.press('Enter');
   assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name','choosing a hero does not edit the name');
-  await guest.getByRole('textbox',{name:'Изменить имя',exact:true}).focus();
+  await savedHeroButton.press('F2');
   await guest.waitForFunction(() => document.activeElement?.id === 'assigned-hero-name');
+  await guest.getByRole('textbox',{name:'Изменить имя',exact:true}).press('Escape');
   await savedHeroButton.tap();
   assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name');
   assert.equal(await guest.locator('form [data-section=sheet]').getAttribute('aria-pressed'),'true');

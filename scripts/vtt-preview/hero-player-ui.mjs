@@ -42,7 +42,12 @@ export function setupHeroAccess(path, headers, fragment, {
   const createToggle=document.createElement('summary');createToggle.textContent='+';
   const creation=document.createElement('div');creation.className='controls';
   createMenu.append(createToggle,creation);creation.append(createButton,generateButton);
-  rosterTitle.append(rosterHeading,createMenu);cardsList.before(rosterTitle);
+  rosterTitle.append(rosterHeading);cardsList.before(rosterTitle);
+  const rosterStrip=document.createElement('div');cardsList.before(rosterStrip);rosterStrip.append(cardsList,createMenu);
+  const activeTab=document.createElement('span');activeTab.className='crow-active-hero';
+  const activeButton=document.createElement('button');activeButton.type='button';activeButton.className='secondary';
+  const renameButton=document.createElement('button');renameButton.type='button';renameButton.className='crow-rename';renameButton.textContent='✎';
+  activeTab.append(activeButton,renameButton);cardsList.append(activeTab);
   creation.addEventListener('click',event=>{if(event.target.closest('button'))createMenu.open=false;});
 
   const heroSearch = document.createElement('input');
@@ -95,12 +100,18 @@ export function setupHeroAccess(path, headers, fragment, {
   const identitySummary = document.createElement('summary');
   identitySummary.textContent = tr('Имя и описание','Name and description');
   identityEditor.append(identitySummary);
-  const title = document.createElement('header');
-  title.className = 'crows-hero-heading';
-  const heroTitle = document.createElement('h3');
-  title.append(heroTitle);
-  form.prepend(title);
   const nameLabel = name.closest('label'), descLabel = description.closest('label');
+  let editingName=false;
+  const showNameEditor=(show,focus=false)=>{
+    editingName=show;nameLabel.hidden=!show;activeButton.hidden=renameButton.hidden=show;
+    if(focus)name.focus({preventScroll:true});
+  };
+  renameButton.onclick=()=>showNameEditor(true,true);
+  activeButton.onkeydown=event=>{if(event.key==='F2'){event.preventDefault();showNameEditor(true,true);}};
+  name.addEventListener('input',()=>{if(nameLabel.parentElement===activeTab)draftEdited=true;});
+  name.addEventListener('blur',()=>{
+    if(editingName&&name.value.trim()===cards.find(card=>card.id===currentCard?.id)?.name)showNameEditor(false);
+  });
   name.dataset.crowField='name';description.dataset.crowField='description';descLabel.classList.add('crow-description');
 
   let pendingEdit, disposeMobileEdit,mobileMode;
@@ -124,15 +135,19 @@ export function setupHeroAccess(path, headers, fragment, {
     draftEdited = true;
     if (crows&&newCardId) syncCrowEditActions(form,true);
   });
-  const inline=bindCrowInline(form,()=>{
+  const inline=bindCrowInline(panel,()=>{
     if(!crows||newCardId||!currentCard||!authorized)return;
     const card=cards.find(entry=>entry.id===currentCard.id);
     if(!card)return;
     return {id:card.id,revision:card.revision,ru,
       value:path=>crowInlineValue(card,path,ru),personalizable:path=>crowInlinePersonalizable(card,path),change:(path,value)=>crowSheet?.inlineChange(card,path,value)??crowInlineChange(card,card.crow,path,value),
       allowed:id=>authorized&&cards.some(entry=>entry.id===id),
+      cancel:(path,value)=>{
+        if(path==='name'){name.value=value??'';showNameEditor(false);activeButton.focus({preventScroll:true});}
+      },
       send:(id,intent,changes)=>submitAction({kind:'edit-assigned-hero',id,cardRevision:intent.revision,requestId:intent.id,crowChange:changes},data=>{
-        if(!form.contains(document.activeElement))draftEdited=false;
+        if(!form.contains(document.activeElement)&&document.activeElement!==name)draftEdited=false;
+        if(currentCard?.id===id&&name.value.trim()===changes.values.name)showNameEditor(false);
         applyProjection(data);
       },'','',true)};
   });
@@ -263,7 +278,7 @@ export function setupHeroAccess(path, headers, fragment, {
         if (crows && sameCard && !canRecoverVillageDraft(card)) {
           return;
         }
-        if (!sameCard) {parkDraft(); identityEditor.open = false;}
+        if (!sameCard) {parkDraft();identityEditor.open=false;editingName=false;}
         const parked = !sameCard && parkedDrafts.get(card.id);
         const recovered = sameCard && canRecoverVillageDraft(card) && readDraft();
         if (recovered?.crow) delete recovered.crow.village;
@@ -315,16 +330,26 @@ export function setupHeroAccess(path, headers, fragment, {
     heroSearch.hidden = !crows || cards.length <= 4;
     if (heroSearch.hidden) heroSearch.value = '';
     const query = heroSearch.value.trim().toLocaleLowerCase();
-    cardsList.replaceChildren(...cards.filter(card => card.name.toLocaleLowerCase().includes(query)).map(card => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'secondary';
-      button.textContent = card.name;
-      button.disabled = busy;
-      button.setAttribute('aria-pressed', String(currentCard?.id === card.id));
-      button.addEventListener('click', event => selectCard(card,event.detail === 0,button));
-      return button;
-    }));
+    rosterStrip.className=crows?'crow-hero-strip':'';
+    cardsList.classList.toggle('crow-hero-tabs',crows);
+    cardsList.querySelectorAll(':scope > button').forEach(button=>button.remove());
+    const playing=Boolean(crows&&currentCard&&!newCardId);
+    activeTab.hidden=!playing;
+    if(!playing&&nameLabel.parentElement===activeTab){form.insertBefore(nameLabel,crowProfile);nameLabel.hidden=false;}
+    cards.filter(card=>playing&&card.id===currentCard.id||card.name.toLocaleLowerCase().includes(query)).forEach((card,index)=>{
+      const active=playing&&currentCard.id===card.id;
+      const button=active?activeButton:document.createElement('button');
+      button.type='button';button.className='secondary';button.textContent=card.name;button.disabled=busy;
+      if(crows)button.dataset.crowHeroTab=card.id;
+      button.setAttribute('aria-pressed',String(currentCard?.id===card.id));
+      button.onclick=event=>selectCard(card,event.detail===0,button);
+      if(active){
+        activeTab.style.order=String(index);
+        renameButton.setAttribute('aria-label',tr('Переименовать','Rename'));
+        if(nameLabel.parentElement!==activeTab)activeTab.insertBefore(nameLabel,renameButton);
+        showNameEditor(editingName);
+      }else{button.style.order=String(index);cardsList.append(button);}
+    });
     get('assigned-heroes-empty').hidden = !authorized || (!crows&&selfRegistration) || cards.length > 0;
     if(crows)get('assigned-heroes-empty').textContent=tr('Пока нет персонажей.','No characters yet.');
     form.hidden = !currentCard && !newCardId;
@@ -336,10 +361,6 @@ export function setupHeroAccess(path, headers, fragment, {
       disposeMobileEdit();
       disposeMobileEdit = undefined;
     }
-    const playing=Boolean(crows&&currentCard&&!newCardId);
-    title.hidden=!playing;
-    if(playing&&nameLabel.parentElement!==heroTitle)heroTitle.append(nameLabel);
-    if(!playing&&nameLabel.parentElement===heroTitle)form.insertBefore(nameLabel,crowProfile);
     nameLabel.classList.toggle('crow-inline-name',playing);
     name.setAttribute('aria-label',playing?tr('Изменить имя','Edit name'):tr('Имя','Name'));
     descLabel.classList.toggle('crow-description',playing);
@@ -653,7 +674,7 @@ export function setupHeroAccess(path, headers, fragment, {
       } else notify(unconfirmed);
       applyProjection(data);
     }, unconfirmed, unconfirmed).then(saved => {
-      if (saved && keyboard && currentCard?.id === id) {identityEditor.open = true; focusCrowName(name,generateButton);}
+      if(saved&&keyboard&&currentCard?.id===id){showNameEditor(true);focusCrowName(name,generateButton);}
     });
   });
 

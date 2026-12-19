@@ -47,7 +47,11 @@ try{
  assert.equal(await menu.locator('button:visible').count(),2);
  await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
  await guestForm.locator('[data-crow-place="pack:08"],[data-crow-place="pack:8"]').first().waitFor();
- const name=guestForm.locator('[data-crow-field=name]');
+ const rename=guest.getByRole('button',{name:'Переименовать',exact:true});
+ const name=guest.locator('#assigned-hero-name');
+ assert.equal(await guestForm.locator('[data-crow-field=name]').count(),0,'no duplicate name editor in the sheet');
+ await rename.click();
+ assert.equal(await name.evaluate(input=>!!input.closest('.crow-active-hero')),true);
  await name.dispatchEvent('compositionstart',{data:'Т'});
  await name.fill('Трисс Р1');
  await name.press('Enter');
@@ -55,6 +59,7 @@ try{
  await name.dispatchEvent('compositionend',{data:'Трисс Р1'});
  await name.press('Enter');
  await guest.locator('#assigned-heroes').getByRole('button',{name:'Трисс Р1',exact:true}).waitFor();
+ await rename.click();
  await name.fill('Неподтверждённое имя');
  await name.press('Escape');
  assert.equal(await name.inputValue(),'Трисс Р1');
@@ -188,6 +193,21 @@ try{
  assert.equal(await profileField('background').inputValue(),enBackground);
  assert.equal(await profileField('trait').inputValue(),ruTrait);
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
+ for(let i=2;i<=11;i++){
+   await menu.locator('summary').click();
+   await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
+   await guest.waitForFunction(count=>document.querySelectorAll('#assigned-heroes [data-crow-hero-tab]').length===count,i);
+ }
+ const tabs=guest.locator('#assigned-heroes');
+ assert.equal(await tabs.locator('[data-crow-hero-tab]').count(),11);
+ for(const width of [320,390]){
+   await guest.setViewportSize({width,height:844});
+   const before=await menu.locator('summary').boundingBox();
+   assert.ok(before&&before.x+before.width<=width,'pinned plus remains visible with eleven characters');
+   await tabs.evaluate(node=>{node.scrollLeft=node.scrollWidth});
+   const after=await menu.locator('summary').boundingBox();
+   assert.equal(after?.x,before.x,'the pinned plus does not scroll with character labels');
+ }
  console.log('Crows: one native create menu; inline name/stat/wound; separate description and multiline notes survive guest reload and master reads each commit.');
 }finally{
  await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));

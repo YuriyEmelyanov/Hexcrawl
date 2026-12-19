@@ -83,3 +83,12 @@
 .crow-resource-pair .crow-resource-maximum input{font-size:.875rem;width:3rem}
 .crow-base-lock[hidden],.crow-resource-pairs[hidden]{display:none}
 .crow-base-lock{min-height:44px}
+.crow-hero-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.3rem}
+.crow-hero-tabs{display:flex;flex-wrap:nowrap;gap:.25rem;overflow:auto;align-items:start;min-width:0;padding:2px}
+.crow-hero-tabs>*{flex:none}
+.crow-active-hero{display:flex;align-items:center;gap:.125rem;flex:none}
+.crow-active-hero[hidden],.crow-active-hero>[hidden]{display:none}
+.crow-hero-tabs .secondary[aria-pressed=true]{border-color:currentColor;font-weight:700}
+.crow-hero-tabs .crow-inline-name{width:clamp(7rem,32vw,11rem)}
+.crow-hero-tabs button,.crow-hero-strip summary{min-height:44px}
+.crow-rename{min-width:44px}
