@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "task_id": "HX-BL-088",
+  "pr": 555,
+  "head_sha": "d9f0ebdd0a880deec257b16ca37cdc2452065180",
+  "tree_sha": "2bd4b3576a47b3d9504e0e9486ad042dfdbb95fd",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "check_run_id": 50533442407,
+  "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50533442407",
+  "at": "2026-12-19T20:18:02.513Z",
+  "decision_ref": "agent-work/decisions/owner-2026-12-19-HX-BL-088-sheet-panel-rework.json",
+  "final_spec_ref": "agent-work/specs/HX-BL-088-sheet-panel-rework-alignment-20261219.md",
+  "release_authorized": false,
+  "role": "technical_reviewer",
+  "stage": "independent_technical_acceptance",
+  "verdict": "pass_exact_candidate",
+  "source_result_ref": "agent-work/results/20261219T200210Z-programmer-HX-BL-088-party-close.json",
+  "check_status": "success",
+  "check_jobs": [
+    [
+      "check",
+      "success",
+      [
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Post Run actions/checkout@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    ],
+    [
+      "world-random",
+      "success",
+      [
+        [
+          "Post Run actions/setup-node@v4",
+          "success"
+        ],
+        [
+          "Complete job",
+          "success"
+        ]
+      ]
+    ],
+    [
+      "browser",
+      "success",
+      [
+        [
+          "Run npm run test:browser",
+          "success"
+        ],
+        [
+          "Verify static VTT with two players",
+          "success"
+        ],
+        [
+          "Verify VTT production build over HTTPS",
+          "success"
+        ],
+        [
+          "Verify VTT room recovery and supported map modes",
+          "success"
+        ]
+      ]
+    ],
+    [
+      "engraved-map-comparison",
+      "skipped",
+      null
+    ]
+  ],
+  "observed": [
+    "Полный независимый Place Classic и Crows, официальный браузерный тест и отдельный Escape проверили реальное позднее подтверждение; состав сохраняется, окно не открывается снова.",
+    "Первые экраны, два языка, Party Journey, статические два игрока, HTTPS и восстановление прошли.",
+    "Побайтовый граф модулей raw/Sites, генерируемые поля и прежние пользовательские значения локально подтверждены на базовом дереве 973cd569; этот участок не менялся, HTTPS точной конечной сборки подтверждён."
+  ],
+  "limitations": [
+    "Отдельная проверка физического телефона и гостевого соединения на размещённом приватном стенде не проводилась."
+  ]
+}
