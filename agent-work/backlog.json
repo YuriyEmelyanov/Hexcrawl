@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-19T21:28:39.690Z",
+  "updated_at": "2026-12-19T21:33:17.859Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -23903,9 +23903,9 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-20-standard-table-module.json",
       "approved_at": "2026-12-19T21:24:52.364Z",
-      "updated_at": "2026-12-19T21:28:39.690Z",
-      "execution_state": "implementation_in_progress",
-      "next_role": "programmer",
+      "updated_at": "2026-12-19T21:33:17.859Z",
+      "execution_state": "waiting_check",
+      "next_role": "reviewer",
       "next_handoff_ref": "agent-work/handoffs/20261220-HX-BL-246-first-slice.json",
       "final_spec_ref": "agent-work/specs/HX-BL-246-standard-tables-20261220.md",
       "requirements": [
@@ -23918,8 +23918,15 @@
         "Бросаемая таблица ведёт себя как раньше; ручной выбор не бросает и не пишет в чат; 2d6 и ручной выбор Crows используют одни строки.",
         "Обе независимые проверки и точный GitHub Check. Только приватный тестовый стенд; прод без отдельного разрешения."
       ],
-      "current_result_ref": "agent-work/results/20261220-HX-BL-246-lookup-local.json",
-      "next_step": "Локальный кандидат заморожен, идут две независимые проверки. Общий выбор затем подключить к листу Crows по одному контракту, не выдавая API за уже доступный гостевой путь."
+      "current_result_ref": "agent-work/results/20261220-HX-BL-246-independent-table-admin.json",
+      "next_step": "Дождаться полного Check точной ветки; затем показать общее обновление в согласованном приватном слоте, не заменяя без разрешения незавершённый показ Crows. Интеграция Crows идёт отдельно.",
+      "head_sha": "281926ed8260e8354e5414f558342f7fb7c4a679",
+      "tree_sha": "32ccacecc36c891a0eda536fb1f3ea9e7277e0af",
+      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+      "pr": 563,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50542384366",
+      "check_run_id": 50542384366,
+      "check_status": "in_progress"
     }
   ],
   "retired_pr_packages": {
