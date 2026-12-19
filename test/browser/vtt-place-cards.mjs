@@ -195,6 +195,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await field(guest,'crow.mind').fill('1');
   assert.equal(await paper.getByText(/Раны по слотам/).count(),0);
   assert.equal(await guest.locator('.crow-slot-wound select').count(),10);
+  await folio(guest);
   await guest.getByRole('combobox',{name:'Рана, слот 08',exact:true}).selectOption('2');
   await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-heroes').getByRole('button',{name:'Перенесённый герой',exact:true}).click();
@@ -286,8 +287,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await guestHero.click();
   await folio(guest,'about');
   await guestVillage.waitFor({state:'hidden'});
-  await folio(guest);
   await enter(guestMind,'1');
+  await folio(guest);
   await master.waitForFunction(()=>document.querySelector('[data-vtt-section=heroes] [data-crow-field="crow.mind"]')?.value==='1');
   assert.equal(await guestMind.inputValue(),'1');
   assert.equal(await village.isVisible(),true);
@@ -430,8 +431,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await folio(restored,'about');
     assert.equal(await restored.getByLabel(/^(Деревня на карте|Village on the map)$/).inputValue(),toLink);
     await restored.locator('[data-crow-rest-status]').getByText(/3\/3/).waitFor();
-    await folio(restored);
     assert.equal(await restored.getByRole('checkbox',{name:/^(Ослаблен|Weakened)$/}).isChecked(),true);
+    await folio(restored);
     assert.equal(await field(restored,'crow.wound1').inputValue(),'2');
   } finally {
     await restoredContext.close();
