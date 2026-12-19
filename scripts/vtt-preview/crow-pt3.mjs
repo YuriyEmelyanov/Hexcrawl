@@ -1,5 +1,5 @@
 // MCDM Crows PT3, Character Booklet pp. 1–6, SHA256 4400d79d88581fb701c394a95d8207d6f59c5122a81c4c1121b4046e7a4f66c0
-export const backgrounds = [
+const starterRows = [
   {"name": "Acolyte of the Gardner", "boost": ["mind"], "stamina": 5, "trait": "Enchantment: Material Transfer", "skills": "Handle Pet, Nature Lore, Religious Lore, Benefaction, Elemental", "kit": [["Holy symbol", 1], ["Torch", 1], ["Spellbook · fire hands", 1], ["Spellbook · minor healing", 1], ["Spellbook · spark", 1]]},
   {"name": "Acolyte of the Healer", "boost": ["mind"], "stamina": 7, "trait": "Benefaction: Enhanced Healing", "skills": "Alchemy, Lift, Religious Lore, Benefaction", "kit": [["Holy symbol", 1], ["Surgical kit", 1], ["Torch", 1], ["Spellbook · minor blessing", 1], ["Spellbook · minor healing", 1]]},
   {"name": "Acolyte of the Smith", "boost": ["mind"], "stamina": 5, "trait": "Enchantment: Hands for Tools", "skills": "Alchemy, Blacksmithing, Enchanting, Religious Lore, Benefaction", "kit": [["Blacksmith’s tools", 1], ["Holy symbol", 1], ["Torch", 1], ["Spellbook · minor healing", 1], ["Spellbook · summon object", 1]]},
@@ -37,3 +37,85 @@ export const backgrounds = [
   {"name": "Transmuter", "boost": ["mind"], "stamina": 5, "trait": "Alteration: Lasting Alteration", "skills": "Alchemy, Blacksmithing, Enchanting, Magic Lore, Alteration", "kit": [["Chalk", 1], ["Torch", 1], ["Spellbook · jaunt", 1], ["Spellbook · animal form", 1], ["Spellbook · repair", 1], ["Spellbook · take shape", 1]]},
   {"name": "Village Watch", "boost": ["strength"], "stamina": 9, "trait": "Armor: Stand Strong", "skills": "Athletics, Search, Stabbing", "kit": [["Chain", 1], ["Lantern", 1], ["Light armor", 1], ["Oil flask", 1], ["Padlock", 1], ["Pike", 1], ["Whistle", 1]]}
 ];
+
+export const crowExpertiseGroups = {
+ general:{en:'General',ru:'Общие'}, spell:{en:'Spellcasting',ru:'Магия'}, weapon:{en:'Weapons',ru:'Оружие'}
+};
+// Public Test 3: Rules PDF p. 9; Character Booklet pp. 1–6, 49.
+const expertiseRows = {
+ general:[
+   ["alchemy","Alchemy","Алхимия"],
+   ["athletics","Athletics","Атлетика"],
+   ["blacksmithing","Blacksmithing","Кузнечное дело"],
+   ["enchanting","Enchanting","Зачарование"],
+   ["endurance","Endurance","Стойкость"],
+   ["gymnastics","Gymnastics","Акробатика"],
+   ["handle-pet","Handle Pet","Уход за питомцами"],
+   ["historical-lore","Historical Lore","История"],
+   ["lift","Lift","Подъём тяжестей"],
+   ["magic-lore","Magic Lore","Знание магии","Magical Lore"],
+   ["monster-lore","Monster Lore","Знание чудовищ"],
+   ["nature-lore","Nature Lore","Знание природы"],
+   ["navigate","Navigate","Ориентирование"],
+   ["religious-lore","Religious Lore","Знание религии"],
+   ["search","Search","Поиск"],
+   ["stealth","Stealth","Скрытность"],
+   ["thievery","Thievery","Воровство"]
+ ],
+ spell:[
+   ["alteration","Alteration","Преобразование"],
+   ["benefaction","Benefaction","Помощь"],
+   ["conjuration","Conjuration","Призывание"],
+   ["elemental","Elemental","Стихии"],
+   ["illusion","Illusion","Иллюзия"],
+   ["necromancy","Necromancy","Некромантия"]
+ ],
+ weapon:[
+   ["bashing","Bashing","Дробящие удары"],
+   ["bow","Bow","Стрельба из лука"],
+   ["chopping","Chopping","Рубка"],
+   ["slashing","Slashing","Рубящие удары"],
+   ["stabbing","Stabbing","Колющие удары"],
+   ["unarmed","Unarmed","Рукопашная"]
+ ]
+};
+const benefitRows = [
+ ["animal-lover","Animal Lover","Любитель животных"],
+ ["caretaker","Caretaker","Опекун"],
+ ["concerned","Concerned","Неравнодушный"],
+ ["crafty","Crafty","Умелец"],
+ ["foodie","Foodie","Гурман"],
+ ["magic-enthusiast","Magic Enthusiast","Любитель магии"],
+ ["money-bags","Money Bags","Богач"],
+ ["monster-collector","Monster Collector","Коллекционер чудовищ"],
+ ["rival","Rival","Соперник"],
+ ["smarty-pants","Smarty Pants","Умник"]
+];
+const source = (book,page) => Object.freeze({edition:'PT3',book,page});
+const rulesExpertises=source('rules',9), characterBenefits=source('characters',49);
+export const crowExpertises=Object.freeze(Object.entries(expertiseRows).flatMap(([group,rows])=>
+ rows.map(([id,en,ru,...aliases])=>Object.freeze({id,group,label:Object.freeze({en,ru}),aliases:Object.freeze(aliases),source:rulesExpertises}))));
+export const crowNpcBenefits=Object.freeze(benefitRows.map(([id,en,ru])=>Object.freeze({
+ id,group:'npc-benefit',label:Object.freeze({en,ru}),aliases:Object.freeze([]),source:characterBenefits
+})));
+const keyOf = value => String(value??'').trim().replace(/\s+/gu,' ').toLowerCase();
+function indexed(entries) {
+ const result=new Map();
+ for(const entry of entries)for(const value of [entry.id,entry.label.en,entry.label.ru,...entry.aliases]){
+  const key=keyOf(value);
+  if(result.has(key)&&result.get(key)!==entry)throw new Error('Ambiguous Crows PT3 catalogue label: '+value);
+  result.set(key,entry);
+ }
+ return result;
+}
+const expertises=indexed(crowExpertises), benefits=indexed(crowNpcBenefits);
+export const crowExpertise = value => expertises.get(keyOf(value));
+export const crowNpcBenefit = value => benefits.get(keyOf(value));
+// Keep the exact original spelling and spacing for records the player wrote.
+export const crowExpertiseParts = text => typeof text==='string'&&text!=='' ?
+ text.split(',').map(raw=>({raw,entry:crowExpertise(raw)})) : [];
+export const backgrounds=starterRows.map(row=>{
+ const entries=crowExpertiseParts(row.skills).map(part=>part.entry);
+ if(entries.some(entry=>!entry))throw new Error('Invalid PT3 starter expertise: '+row.name);
+ return {...row,expertiseIds:entries.map(entry=>entry.id),canonicalSkills:entries.map(entry=>entry.label.en).join(', ')};
+});

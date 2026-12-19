@@ -1,5 +1,5 @@
-import {backgrounds} from './crowsPT3.ts';
-import {crowBenefits,crowFeatures,crowRelationships,generatedProfileMask} from './crowsProfileLocale.ts';
+import {backgrounds,crowNpcBenefits} from './crowsPT3.ts';
+import {crowFeatures,crowRelationships,generatedProfileMask} from './crowsProfileLocale.ts';
 
 type WornItems = Record<string, number>;
 export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:number; wornItems?:WornItems; armorEntry?:string; villageId?:string;
@@ -61,7 +61,7 @@ export function readCrow(value:unknown): Crow | null {
 }
 
 export function rollCrow(ru:boolean, random = Math.random) {
-  const pick = <T,>(values:T[]) => values[Math.floor(random()*values.length)];
+  const pick = <T,>(values:readonly T[]) => values[Math.floor(random()*values.length)];
   const rolls = Array.from({length:5}, () => 1+Math.floor(random()*6));
   const [a,b,x,y,z] = rolls;
   const row = backgrounds[6*(a-1)+b-1];
@@ -70,11 +70,11 @@ export function rollCrow(ru:boolean, random = Math.random) {
   const [l,r] = pick([[1,0],[0,1],[-1,2],[2,-1]]);
   const names = ru ? ['Ива','Рен','Мира','Эль','Тисс','Гарт','Лис','Рой'] : ['Iva','Ren','Mira','El','Tiss','Gart','Lis','Roy'];
   const name = pick(names);
-  const crow:Crow = {version:1, edition:'PT3', rolls, generatedText:generatedProfileMask, background:row.name, trait:row.trait, skills:row.skills,
+  const crow:Crow = {version:1, edition:'PT3', rolls, generatedText:generatedProfileMask, background:row.name, trait:row.trait, skills:row.canonicalSkills,
     [high]:2,[left]:l,[right]:r, stamina:row.stamina,maxStamina:row.stamina,speed:5,effort:2,maxEffort:2,
     feature:pick(crowFeatures)[ru?1:0],
     npc:pick(names.filter(n => n !== name)), relationship:pick(crowRelationships)[ru?1:0],
-    benefit:pick(crowBenefits)[0]};
+    benefit:pick(crowNpcBenefits).label.en};
   return {card:{name,description:'',crow},kit:crowStarterKit(rolls,ru)};
 }
 

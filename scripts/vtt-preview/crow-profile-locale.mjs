@@ -1,4 +1,4 @@
-import {backgrounds} from './crow-pt3.mjs';
+import {backgrounds,crowExpertiseParts,crowNpcBenefit} from './crow-pt3.mjs';
 
 const fields = ['background','trait','skills','feature','relationship','benefit'];
 export const generatedProfileMask = (1 << fields.length) - 1;
@@ -11,12 +11,6 @@ export const crowFeatures = [
  ['Red streak','Рыжая прядь'],['Raspy voice','Хриплый голос'],['Dimpled chin','Ямочка на подбородке']
 ];
 export const crowRelationships = [['Friend','Друг'],['Relative','Родня'],['Mentor','Наставник']];
-export const crowBenefits = [
- ['Animal Lover','Любитель животных'],['Caretaker','Опекун'],['Concerned','Неравнодушный'],['Crafty','Умелец'],
- ['Foodie','Гурман'],['Magic Enthusiast','Любитель магии'],['Money Bags','Богач'],
- ['Monster Collector','Коллекционер чудовищ'],['Rival','Соперник'],['Smarty Pants','Умник']
-];
-
 // Short interface labels aligned with the immutable PT3 background-roll table.
 const ruBackgrounds = [
  ['Послушник Садовника','Чары: Перенос материала'],['Послушник Целителя','Помощь: Усиленное исцеление'],
@@ -34,20 +28,12 @@ const ruBackgrounds = [
  ['Мастер на все руки','Знания: Подручное снаряжение'],['Преобразователь','Преобразование: Стойкое преобразование'],
  ['Деревенский страж','Броня: Стоять твёрдо']
 ];
-const ruSkills = {
- Alchemy:'Алхимия', Alteration:'Преобразование', Athletics:'Атлетика', Bashing:'Дробящие удары',
- Benefaction:'Помощь', Blacksmithing:'Кузнечное дело', Bow:'Стрельба из лука', Chopping:'Рубка',
- Conjuration:'Призывание', Elemental:'Стихии', Enchanting:'Зачарование', Endurance:'Стойкость',
- Gymnastics:'Акробатика', 'Handle Pet':'Уход за питомцами', 'Historical Lore':'История', Illusion:'Иллюзия',
- Lift:'Подъём тяжестей', 'Magic Lore':'Знание магии', 'Magical Lore':'Знание магии', 'Monster Lore':'Знание чудовищ',
- 'Nature Lore':'Знание природы', Navigate:'Ориентирование', Necromancy:'Некромантия', 'Religious Lore':'Знание религии',
- Search:'Поиск', Slashing:'Рубящие удары', Stabbing:'Колющие удары', Stealth:'Скрытность', Thievery:'Воровство', Unarmed:'Рукопашная'
-};
 export function localCrowProfile(crow, field, ru) {
  const raw=crow?.[field];
  if(typeof raw!=='string'||!((crow?.generatedText??0)&generatedProfileBit(field)))return raw;
- if(field==='feature'||field==='relationship'||field==='benefit'){
-  const source=field==='feature'?crowFeatures:field==='relationship'?crowRelationships:crowBenefits;
+ if(field==='benefit')return crowNpcBenefit(raw)?.label[ru?'ru':'en']??raw;
+ if(field==='feature'||field==='relationship'){
+  const source=field==='feature'?crowFeatures:crowRelationships;
   return source.find(pair=>pair.includes(raw))?.[ru?1:0]??raw;
  }
  const [a,b]=crow?.rolls??[];
@@ -55,7 +41,8 @@ export function localCrowProfile(crow, field, ru) {
  if(!row)return raw;
  if(field==='background'&&raw===row.name)return ru?ruBackgrounds[index]?.[0]??raw:raw;
  if(field==='trait'&&raw===row.trait)return ru?ruBackgrounds[index]?.[1]??raw:raw;
- if(field==='skills'&&raw===row.skills&&ru)return raw.split(',').map(term=>ruSkills[term.trim()]??term.trim()).join(', ');
+ if(field==='skills'&&(raw===row.skills||raw===row.canonicalSkills)&&ru)
+  return crowExpertiseParts(raw).map(part=>part.entry?.label.ru??part.raw).join(', ');
  return raw;
 }
 export function keepCrowProfileSource(previous,next,edited){
