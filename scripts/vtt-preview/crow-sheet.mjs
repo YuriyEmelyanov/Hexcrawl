@@ -677,9 +677,16 @@ export function createCrowSheet(host, ru) {
       const section=document.createElement('section');section.className='crow-carry-zone';section.dataset.crowPetCargo='';
       const heading=document.createElement('h5');heading.textContent=tr('Питомцы и груз','Pets and cargo');
       const list=document.createElement('ul');
+      // A wholly loaded row has no residual inventory placement. Roster stock
+      // already uses the actor's access filter; it supplies labels, not stock.
+      const cargoLabels=new Map((roster?.cargoStock??[]).map(row=>[row.id,row]));
+      const carriedLabels=new Map(rows.map(row=>[row.id,row]));
       for(const pet of pets){
         const line=document.createElement('li'), cargo=petCargo.filter(allocation=>allocation.petId===pet.id)
-          .flatMap(allocation=>{const row=rows.find(item=>item.id===allocation.entryId);return row?localCrowStock(row,ru)+' ×'+allocation.quantity:[];});
+          .flatMap(allocation=>{
+            const row=carriedLabels.get(allocation.entryId)??cargoLabels.get(allocation.entryId);
+            return row?localCrowStock(row,ru)+' ×'+allocation.quantity:[];
+          });
         line.textContent=localCrowStock(pet,ru)+(cargo.length?' · '+cargo.join(', '):'');
         list.append(line);
       }
@@ -819,7 +826,7 @@ export function createCrowSheet(host, ru) {
     },
     setInventory(model) {
       if(carrying?.id!==model?.id){visibleStore=selectedId=destination=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';}
-      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
+      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
     },

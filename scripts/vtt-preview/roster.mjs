@@ -308,6 +308,9 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
   const stock = (inventory?.entries ?? []).filter(row => (master || row.holder === 'shared' || allowed.has(row.holder)) &&
     (row.quantity > 0 || (roster.cargo ?? []).some(load => load.entryId === row.id)));
   const readableStock = new Set(stock.map(row => row.id));
+  const cargo = (roster.cargo ?? []).filter(load => readableStock.has(load.entryId) &&
+      (master || !load.petId || roster.pets?.some(pet => pet.id === load.petId && allowed.has(pet.heroId))));
+  const visibleLoadIds = new Set(cargo.map(load=>load.entryId));
   return {
     ...(master && {passengerSlots:roster.passengerSlots}),
     members:roster.members.filter(member => allowed.has(member.heroId)).map(member => {
@@ -322,9 +325,9 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
       ...pet,freeSlots:Math.max(0,itemSlots(pet,roster)-visibleCargoSlots(cargoWeight(pet.id,0,roster.cargo,inventory))),
       mountable:!pet.vehicleId && pet.stamina > 0 && crowsPetCatalog[pet.type].size !== 'Medium'
     }))}),
-    cargoStock:stock.map(({id,name,quantity})=>({id,name,quantity})),
-    cargo:(roster.cargo ?? []).filter(load => readableStock.has(load.entryId) &&
-      (master || !load.petId || roster.pets?.some(pet => pet.id === load.petId && allowed.has(pet.heroId)))),
+    cargoStock:stock.map(({id,name,quantity,gear})=>({id,name,quantity,
+      ...(visibleLoadIds.has(id)&&gear?.catalogue&&{catalogue:gear.catalogue})})),
+    cargo,
     vehicles:roster.vehicles.map(vehicle => {
       const capacity = vehicleCapacity(vehicle, roster, inventory);
       const speed = vehicleSpeed(vehicle,roster);

@@ -4,7 +4,7 @@ export type RosterView = {
   members: {heroId:string; mode:'foot'|'driver'|'passenger'|'mount'|'unassigned'; vehicleId?:string; petId?:string; speed?:number}[];
   vehicles: {id:string; type:CrowsVehicleType; label:string; freeSeats?:number; driverOccupied:boolean; cargoSlots?:number; passengers?:number; overloaded?:boolean; overloadSlots?:string; speed?:number; stamina?:number; unavailable?:boolean}[];
   pets?: {id:string; heroId:string; type:CrowsPetType; label:string; stamina:number; vehicleId?:string; freeSlots:number; mountable:boolean}[];
-  cargoStock: {id:string; name:string; quantity:number}[];
+  cargoStock: {id:string; name:string; quantity:number; catalogue?:string}[];
   cargo: {entryId:string; vehicleId?:string; petId?:string; quantity:number; stackSize:number; slotsPerStack:number}[];
 };
 export type RosterAction = {requestId:string} & (
