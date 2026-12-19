@@ -1,6 +1,9 @@
+import {bindCrowMobileEdit} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
 import {openParty} from './Party';
+import {crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
+import {createCrowSheet, focusCrowName, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
   type HeroCard, type HeroCardAction} from './vttHeroCards';
 
@@ -29,13 +32,80 @@ type InventoryProps = {
 };
 
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, inventoryAction, journey}:
+  sharedControl, inventory, inventoryAction, crows, journey, villages, openVillage, backToMap}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
-  {action: SharedProps['action'] & ManagementProps['action']}) {
+  {action: SharedProps['action'] & ManagementProps['action']; crows: boolean;
+    villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void}) {
   const ru = language === 'ru';
-  const [draft, setDraft] = useState<{id: string; revision?: number; name: string; description: string}>();
+  const [draft, setDraft] = useState<Omit<HeroCard, 'revision'> & {revision?: number}>();
   const [inventoryHero, selectInventoryHero] = useState<string>();
   const [failed, setFailed] = useState(false);
+  const [generationFailed, setGenerationFailed] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [generatedId, setGeneratedId] = useState<string>();
+  const [heroQuery, setHeroQuery] = useState('');
+  const searchable = crows && cards.length > 4;
+  const visibleCards = searchable
+    ? cards.filter(card => card.name.toLocaleLowerCase().includes(heroQuery.trim().toLocaleLowerCase()))
+    : cards;
+  const pendingCrow = useRef<string>();
+  const heroNameInput = useRef<HTMLInputElement>(null);
+  const focusOnOpen = useRef<{id:string; trigger:HTMLButtonElement}>();
+  const heroForm = useRef<HTMLFormElement>(null);
+  const crowHost = useRef<HTMLDivElement>(null);
+  const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
+  const draftEdited = useRef(false);
+  const baseline = useRef<HeroCard>();
+  const pendingEdit = useRef<CrowSaveIntent>();
+  const parkedDrafts = useRef(new Map<string, {draft:NonNullable<typeof draft>; baseline?:HeroCard}>());
+  const paperDraft = useRef<typeof draft>();
+  const draftId = draft?.id;
+  const crow = draft?.crow;
+  useEffect(() => {
+    if (crows && draftId && heroForm.current) return bindCrowMobileEdit(heroForm.current);
+  }, [crows,draftId]);
+  useEffect(() => {
+    const pending = focusOnOpen.current;
+    if (!pending || pending.id !== draftId || disabled || !heroNameInput.current) return;
+    focusOnOpen.current = undefined;
+    const identity = heroNameInput.current.closest('details.crow-identity-edit');
+    if (identity instanceof HTMLDetailsElement) identity.open = true;
+    focusCrowName(heroNameInput.current,pending.trigger);
+  }, [draftId, disabled]);
+  const inventoryRows = useRef(inventory?.rows);
+  inventoryRows.current = inventory?.rows;
+  const parkDraft = () => {
+    if (!crows || !draft || !draftEdited.current) return;
+    const saved = {...draft, crow:crowSheet.current?.read()};
+    if (draft.revision === undefined) paperDraft.current = saved;
+    else parkedDrafts.current.set(draft.id,{draft:saved,baseline:baseline.current});
+  };
+  useEffect(() => {
+    if (!crows || !draftId || !crowHost.current) return;
+    crowSheet.current = createCrowSheet(crowHost.current, ru);
+    return () => {crowSheet.current = undefined;};
+  }, [crows, draftId, ru]);
+  useEffect(() => {
+    if (!draftId) return;
+    crowSheet.current?.load(crow,inventoryRows.current?.filter(row => row.holder === draftId) ?? [],undefined,true);
+  }, [crows, draftId, crow, ru]);
+  useEffect(() => {
+    crowSheet.current?.setDisabled(disabled);
+  }, [disabled, crows, draftId, crow, ru]);
+  useEffect(() => {
+    crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
+  }, [inventory, crows, draftId, crow, ru]);
+  useEffect(() => {
+    crowSheet.current?.setVillages(villages ?? [],openVillage);
+  }, [villages, openVillage, crows, draftId, crow, ru]);
+  useEffect(() => {
+    if (!crows || draft?.revision === undefined) return;
+    const updated = cards.find(card => card.id === draft.id);
+    if (updated && updated.revision > draft.revision) {
+      if (draftEdited.current) crowSheet.current?.setConfirmed(updated.crow);
+      else {baseline.current = updated; setDraft(updated);}
+    }
+  }, [cards, crows, draft]);
   const inventoryHost = useRef<HTMLDivElement>(null);
   const inventoryPanel = useRef<ReturnType<typeof createInventoryPanel>>();
   const submitInventory = useRef(inventoryAction);
@@ -50,50 +120,172 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       rows:inventory?.rows ?? [], links:inventory?.links
     });
   }, [cards, disabled, inventory, inventoryHero, language]);
-  return <details className="vtt-panel-section" data-vtt-section="heroes" open={sharedControl || undefined}>
-    <summary>{ru ? 'Герои' : 'Heroes'}</summary>
-    <div className="controls">
-      {cards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}
-        aria-pressed={draft?.id === card.id || (Boolean(inventory) && inventoryHero === card.id)}
-        onClick={() => {selectInventoryHero(card.id); setDraft(card); setFailed(false);}}>{card.name}</button>)}
-      <button type="button" disabled={disabled} onClick={() => {
-        setDraft({id:crypto.randomUUID(), name:'', description:''});
-        setFailed(false);
-      }}>{ru ? 'Добавить героя' : 'Add hero'}</button>
-    </div>
-    {draft && <form className="vtt-hero-card" onSubmit={async event => {
-      event.preventDefault();
-      const card = readHeroCardFields(draft);
-      if (!card || disabled) return;
-      const saved = await action(draft.revision === undefined ? 'create-hero' : 'edit-hero',
-        {id:draft.id, card, cardRevision:draft.revision});
-      setFailed(!saved);
-      if (saved) {
-        selectInventoryHero(draft.id);
-        setDraft(undefined);
+  useEffect(() => {
+    if (!generatedId) return;
+    const generated = cards.find(card => card.id === generatedId);
+    if (generated) {
+      selectInventoryHero(generated.id);
+      draftEdited.current = false;
+      baseline.current = generated;
+      setDraft(generated);
+      setFailed(false);
+      setGeneratedId(undefined);
+    }
+  }, [cards, generatedId]);
+  const generate = async (trigger: HTMLButtonElement, keyboard: boolean) => {
+    if (disabled || generating) return;
+    parkDraft();
+    const id = pendingCrow.current ?? crypto.randomUUID();
+    pendingCrow.current = id;
+    focusOnOpen.current = keyboard ? {id,trigger} : undefined;
+    setGenerating(true);
+    setGenerationFailed(false);
+    try {
+      if (await action('create-hero', {id, generateCrow:true, ru})) {
+        pendingCrow.current = undefined;
+        setGeneratedId(id);
+      } else {
+        if (focusOnOpen.current?.id === id) focusOnOpen.current = undefined;
+        setGenerationFailed(true);
       }
-    }}>
+    } catch {
+      if (focusOnOpen.current?.id === id) focusOnOpen.current = undefined;
+      setGenerationFailed(true);
+    } finally {
+      setGenerating(false);
+    }
+  };
+  const openHero = (card:HeroCard) => {
+    if (crows && draft?.id === card.id) return;
+    if (crows) parkDraft();
+    const parked = crows ? parkedDrafts.current.get(card.id) : undefined;
+    parkedDrafts.current.delete(card.id);
+    draftEdited.current = Boolean(parked);
+    baseline.current = parked?.baseline ?? card;
+    selectInventoryHero(card.id);
+    setDraft(parked?.draft ?? card);
+    setFailed(false);
+  };
+  useEffect(() => {
+    if (!crows) return;
+    const select = (event:Event) => {
+      const card = cards.find(card => card.id === (event as CustomEvent<string>).detail);
+      if (card && !disabled) openHero(card);
+    };
+    window.addEventListener('crows-open-hero',select);
+    return () => window.removeEventListener('crows-open-hero',select);
+  });
+  const saveCrows = (id:string, revision:number, changes:import('./vttHeroCards').CrowSheetChange) => {
+    const intent = crowSaveIntent(pendingEdit.current,id,revision,changes);
+    pendingEdit.current = intent;
+    const requestId = intent.id;
+    return action('edit-hero',{id,cardRevision:intent.revision,requestId,crowChange:changes}).then(ok => {
+      if (ok && pendingEdit.current?.id === requestId) pendingEdit.current = undefined;
+      return ok;
+    });
+  };
+  const submitMove = useRef<(entry:string,from:number,to:number)=>Promise<boolean|undefined>>();
+  submitMove.current = async (entry,from,to) => {
+    const current = cards.find(card => card.id === draftId);
+    if (!current || disabled || current.crow?.['slotEntry'+from] !== entry || current.crow?.['slotEntry'+to]) return false;
+    return saveCrows(current.id,current.revision,{
+      values:{['crow.slotEntry'+from]:null,['crow.slotEntry'+to]:entry},
+      positions:{['slotEntry'+from]:entry,['slotEntry'+to]:null}
+    });
+  };
+  useEffect(() => {
+    if (draft?.revision === undefined || !crowSheet.current) return;
+    crowSheet.current.setMove((entry,from,to) => submitMove.current?.(entry,from,to) ?? Promise.resolve(false));
+  },[draftId,draft?.revision,crows,ru]);
+  const identityFields = draft && <>
       <label>{ru ? 'Имя' : 'Name'}
-        <input required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
+        <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}
           onChange={event => setDraft({...draft, name:event.currentTarget.value})}/>
       </label>
       <label>{ru ? 'Описание' : 'Description'}
         <textarea rows={3} maxLength={heroCardDescriptionLength} value={draft.description} disabled={disabled}
           onChange={event => setDraft({...draft, description:event.currentTarget.value})}/>
       </label>
+  </>;
+  const assignmentPanel = <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
+      players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
+      action={(kind, options) => action(kind, {...options, accessRevision})}/>;
+  return <details className="vtt-panel-section" data-vtt-section="heroes" open={sharedControl || undefined}>
+    <summary>{ru ? 'Герои' : 'Heroes'}</summary>
+    {searchable && <input type="search" aria-label={ru ? 'Найти героя' : 'Find hero'}
+      placeholder={ru ? 'Найти героя' : 'Find hero'} value={heroQuery}
+      onChange={event => setHeroQuery(event.currentTarget.value)}/>}
+    <div className="controls">
+      {visibleCards.map(card => <button type="button" key={card.id} className="secondary" disabled={disabled}
+        aria-pressed={draft?.id === card.id || (Boolean(inventory) && inventoryHero === card.id)}
+        onClick={event => {
+          if (crows && event.detail === 0) {
+            if (draft?.id === card.id && heroNameInput.current) focusCrowName(heroNameInput.current,event.currentTarget);
+            else focusOnOpen.current = {id:card.id,trigger:event.currentTarget};
+          } else focusOnOpen.current = undefined;
+          openHero(card);
+        }}>{card.name}</button>)}
+      <button type="button" disabled={disabled} onClick={() => {
+        if (crows && draft?.revision === undefined && draft) return;
+        parkDraft();
+        baseline.current = undefined;
+        const parked = paperDraft.current;
+        paperDraft.current = undefined;
+        draftEdited.current = Boolean(parked);
+        setDraft(parked ?? {id:crypto.randomUUID(), name:'', description:''});
+        setFailed(false);
+      }}>{crows ? (ru ? 'Внести с листа' : 'Enter from sheet') : (ru ? 'Добавить героя' : 'Add hero')}</button>
+      {crows && <button type="button" disabled={disabled || generating} onClick={event => void generate(event.currentTarget,event.detail === 0)}>
+        {generationFailed ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать героя' : 'Generate hero')}
+      </button>}
+    </div>
+    {crows && generationFailed && <small role="alert">
+      {ru ? 'Сохранение героя не подтверждено. Повторите попытку.' : 'Hero creation is unconfirmed. Try again.'}
+    </small>}
+    {draft && <form ref={heroForm} className="vtt-hero-card" onInput={() => {draftEdited.current = true;}} onSubmit={async event => {
+      event.preventDefault();
+      const card = readHeroCardFields(draft);
+      if (!card || disabled) return;
+      const profile = crows ? crowSheet.current?.read() : undefined;
+      const changed = crows && baseline.current?.id === draft.id && draft.revision !== undefined;
+      const saved = changed
+        ? await saveCrows(draft.id,cards.find(card => card.id === draft.id)?.revision ?? baseline.current!.revision,crowSheetChanges(baseline.current!,{...card,crow:profile}))
+        : await action(draft.revision === undefined ? 'create-hero' : 'edit-hero',
+          {id:draft.id, card:{...card, ...(profile && {crow:profile})}, cardRevision:draft.revision});
+      setFailed(!saved);
+      if (saved) {
+        parkedDrafts.current.delete(draft.id);
+        selectInventoryHero(draft.id);
+        draftEdited.current = false;
+        // Reconcile the saved revision even if the cards update arrived before the acknowledgement.
+        setDraft(crows && draft.revision !== undefined ? {...draft} : undefined);
+      }
+    }}>
+      {crows && draft.revision !== undefined && <header className="crows-hero-heading">
+        <h3>{cards.find(card => card.id === draft.id)?.name ?? draft.name}</h3>
+        {backToMap && <button className="secondary" type="button" onClick={backToMap}>{ru ? 'К карте' : 'Back to map'}</button>}
+      </header>}
+      {crows ? <details className="crow-identity-edit" open={draft.revision === undefined || undefined}>
+        <summary>{ru ? 'Имя и описание' : 'Name and description'}</summary>
+        {identityFields}
+      </details> : identityFields}
+      {crows && <div ref={crowHost} className={draft.revision === undefined ? 'crow-new-sheet' : 'crow-play-sheet'}/>}
       <div className="controls">
         <button type="submit" disabled={disabled || !draft.name.trim()}>{ru ? 'Сохранить героя' : 'Save hero'}</button>
         <button type="button" className="secondary" disabled={disabled}
-          onClick={() => {setDraft(undefined); setFailed(false);}}>{ru ? 'Отмена' : 'Cancel'}</button>
+          onClick={() => {
+            parkedDrafts.current.delete(draft.id);
+            setDraft(undefined);
+            setFailed(false);
+          }}>{ru ? 'Отмена' : 'Cancel'}</button>
       </div>
       {failed && <small role="alert">{ru ? 'Не удалось сохранить героя. Сверьте карточку и подключение.'
         : 'Unable to save the hero. Check the card and connection.'}</small>}
     </form>}
     {sharedControl && inventoryHero && journey && <button className="secondary" type="button" onClick={()=>openParty(inventoryHero)}>{ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'}{journey.assets.filter(a=>a.holder===inventoryHero&&a.kind!=='pack').map(a=><span key={a.id}> · {a.name}</span>)}</button>}
+    {crows && assignmentPanel}
     <div ref={inventoryHost}/>
-    <HeroAssignmentsPanel cards={cards} language={language} disabled={disabled}
-      players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
-      action={(kind, options) => action(kind, {...options, accessRevision})}/>
+    {!crows && assignmentPanel}
   </details>;
 }
 

@@ -12845,6 +12845,7 @@ export function App() {
       referenceCard?: {id: string; title: string}})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
     referenceLibrary?: ReferenceLibrary; heroCards?: HeroCard[]; heroPlayers?: HeroPlayer[];
+    heroVillages?: import('../scripts/vtt-preview/crow-sheet.mjs').CrowVillage[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
     routeKnownThrough?: number; routeLineageId?: string;
     heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[]; roster?: RosterView; expedition?:Journey;
@@ -12861,6 +12862,13 @@ export function App() {
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
   const [vttTab, setVttTab] = useState<VttTab>('hexcrawl');
+  useEffect(() => {
+    if (!vttPlay) return;
+    const open = () => {setVttTab('characters'); setIsSidePanelCollapsed(false);};
+    window.addEventListener('crows-open-hero',open);
+    return () => window.removeEventListener('crows-open-hero',open);
+  },[vttPlay]);
+
   useEffect(() => {
     if (!vttPlay) setVttTab('hexcrawl');
   }, [vttPlay]);
@@ -13278,7 +13286,10 @@ export function App() {
         body: JSON.stringify(action),
         signal: AbortSignal.timeout(5000)});
       const action = {kind, revision: vttView.revision, ...options};
-      let reply = await postAction(action);
+      let reply = await postAction(action).catch(error => {
+        if (kind !== 'edit-hero' || !('crowChange' in options)) throw error;
+        return postAction(action);
+      });
       let problem = reference && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
       // Guest activity can advance the room revision while the reference library stays unchanged.
       if (reference && reply.status === 409 && problem?.code === 'room-changed' &&
@@ -16175,8 +16186,8 @@ export function App() {
   const vttRoute = vttView?.proposedRoute ?? (vttView?.proposal != null ? [vttView.proposal] : []);
   const plan = vttPlay && !vttAsPlayer && vttView?.expedition?.day && vttRoute.length ? vttView.expedition : undefined;
   const forecast = plan && partyPace(plan);
-  const cutoff = plan && forecast?.day?.excess ? reachablePrefix(plan,forecast.auto) : vttRoute.length;
-  const canHurry = plan && forecast?.day?.excess && plan.day?.manualRange===null && !travelDay(plan,forecast.auto,3).excess;
+  const cutoff = plan && forecast?.day?.excess ? reachablePrefix(plan,forecast.calculated) : vttRoute.length;
+  const canHurry = plan && forecast?.day?.excess && plan.day?.manualRange===null && !travelDay(plan,forecast.calculated,3).excess;
   const vttRouteEnd = vttView?.position ? vttRoute.reduce(({q, r}, direction) => {
     const [dq, dr] = vttDirections[direction];
     return {q: q + dq, r: r + dr};
@@ -16456,7 +16467,8 @@ export function App() {
           clearVttSelection();
         }}>{language === 'ru' ? 'Перенести отряд' : 'Relocate party'}</button>
         {!vttAsPlayer && vttView?.expedition && <button type="button" className="secondary" data-party-open onClick={()=>openParty()}>{language==='ru'?'Отряд':'Party'} · {vttView.expedition.heroes.filter(h=>!h.away).length}</button>}</div>
-      {!vttAsPlayer && vttView?.expedition && vttView.proposal!=null && <Trip j={vttView.expedition} ru={language==='ru'}/>}
+      {!vttAsPlayer && vttView?.expedition && vttView.proposal!=null && <Trip j={vttView.expedition} ru={language==='ru'}
+        setManualRange={()=>openParty('range')}/>}
       {cutoff<vttRoute.length && plan && <div className="controls" data-today-options>
         {cutoff>0&&<button className="secondary" disabled={vttCommandBusy} onClick={()=>void sendVttAction('propose-route',{route:vttRoute.slice(0,cutoff)})}>
           {language==='ru'?'Оставить ':'Keep first '}{hexes(cutoff,language==='ru')}</button>}
@@ -16590,14 +16602,34 @@ export function App() {
       <div {...vttTabPanel('characters')}>
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
-        accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt} journey={vttView.expedition}
+        accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
+        villages={vttView.heroVillages}
+        backToMap={() => setVttTab('hexcrawl')}
+        openVillage={village => {
+          const point = vttView.pois?.find(point => point.noteId === village.id);
+          if (!point?.visibilityKey) return;
+          setVttRouteMode(false);
+          setVttRelocation(undefined);
+          setVttSelectionMode(true);
+          setVttSelection([point.visibilityKey]);
+          setVttTab('hexcrawl');
+          requestAnimationFrame(() => {
+            const viewport = mapViewportRef.current;
+            const hex = mapSvgRef.current?.querySelector(`polygon[data-hex-key="${village.q},${village.r}"]`);
+            if (!viewport || !hex) return;
+            const bounds = viewport.getBoundingClientRect();
+            const target = hex.getBoundingClientRect();
+            panMapTo(viewport.scrollLeft + target.x + target.width / 2 - bounds.x - bounds.width / 2,
+              viewport.scrollTop + target.y + target.height / 2 - bounds.y - bounds.height / 2);
+          });
+        }}
         inventory={staticVtt ? {rows:vttView.inventory ?? [], revision:vttView.revision,
           links:(vttView.referenceLibrary?.cards ?? []).filter(card => card.type === 'item')} : undefined}
         inventoryAction={({kind, ...action}) => sendVttAction(kind, action)}
         disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>
-        {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language}
+        {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language} crows={vttView.mapMode === 'crows'}
           library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
           requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
           disabled={!vttReady || vttCommandBusy}
@@ -16837,7 +16869,10 @@ export function App() {
             {!vttPlay && vttReloadButton}
           </div>}
           {vttPlay && <div className="vtt-map-widgets">
-            {!vttAsPlayer && vttReady && vttView?.expedition && vttParty && <Party key={'party-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy} send={a=>sendVttAction('expedition',a)} create={name=>sendVttAction('create-hero',{id:crypto.randomUUID(),card:{name,description:''}})}/>}
+            {!vttAsPlayer && vttReady && vttView?.expedition && (vttParty || vttView.mapMode === 'crows') &&
+              <Party key={'party-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy}
+                showWidget={Boolean(vttParty)} send={a=>sendVttAction('expedition',a)}
+                create={name=>sendVttAction('create-hero',{id:crypto.randomUUID(),card:{name,description:''}})}/>}
             {confirmedVtt?.position && (vttAsPlayer || showVttEffects) &&
               <VttEffectWidget key={'effects:' + vttKey} calendar={shownVttCalendar}
                 effects={vttAsPlayer ? playerProjection?.timedEffects : confirmedVtt.timedEffects} language={language} revision={confirmedVtt.revision}

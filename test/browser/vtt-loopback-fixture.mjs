@@ -32,6 +32,7 @@ export function createVttLoopbackFixture() {
 
   function attachChannel(socket) {
     let pair;
+    const pending = [];
     socket.onClose(() => {
       if (!pair) return;
       pair.sockets.delete(socket);
@@ -47,16 +48,24 @@ export function createVttLoopbackFixture() {
         if (pair.sockets.size === 2) for (const participant of pair.sockets) participant.send(JSON.stringify(['open']));
       }
       if (type === 'data' && pair) {
-        if (responseToDrop && discardResponseFrame(pair.id, data)) return;
-        for (const other of pair.sockets) if (other !== socket) other.send(message);
+        pending.push(data);
+        if (data.startsWith('+')) return;
+        const frames = pending.splice(0);
+        if (responseToDrop && data.startsWith('.') && discardResponsePacket(pair.id, frames)) return;
+        for (const other of pair.sockets) {
+          if (other === socket) continue;
+          for (const frame of frames) other.send(JSON.stringify(['data',frame]));
+        }
       }
     });
   }
 
-  function discardResponseFrame(pairId, data) {
-    // The test room is small enough that each request/response frame fits one packet.
-    if (!data.startsWith('.')) return false;
-    const [type, id, fields] = JSON.parse(data.slice(1));
+  function discardResponsePacket(pairId, frames) {
+    let packet;
+    try { packet = JSON.parse(frames.map(frame => frame.slice(1)).join('')); }
+    catch { return false; }
+    if (!Array.isArray(packet)) return false;
+    const [type, id, fields] = packet;
     const drop = responseToDrop;
     if (!drop.request && type === 'request' && drop.matches(fields)) drop.request = {pairId, id};
     if (drop.request?.pairId !== pairId || drop.request.id !== id) return false;
@@ -70,14 +79,14 @@ export function createVttLoopbackFixture() {
     return responseToDrop;
   }
 
-  async function attach(context, {simulateRtc = true} = {}) {
+  async function attach(context, {simulateRtc = true, fragmentPackets = false} = {}) {
     await context.routeWebSocket(/^wss:\/\/(?:nos\.lol|purplerelay\.com|relay\.primal\.net)\/?$/, socket => {
       attachRelay(socket);
       pendingRelayWaits.get(context)?.();
     });
     if (!simulateRtc) return;
     await context.routeWebSocket('wss://hexcrawl-webrtc.test/', attachChannel);
-    await context.addInitScript(() => {
+    await context.addInitScript(fragmentPackets => {
       class FixtureChannel extends EventTarget {
         readyState = 'connecting';
         bufferedAmountLowThreshold = 0;
@@ -103,7 +112,11 @@ export function createVttLoopbackFixture() {
 
         send(data) {
           if (this.readyState !== 'open') throw new Error('Fixture channel is closed');
-          this.socket.send(JSON.stringify(['data', data]));
+          if (fragmentPackets && data.startsWith('.') && data.length > 3) {
+            const middle = Math.floor(data.length / 2);
+            this.socket.send(JSON.stringify(['data', '+' + data.slice(1,middle)]));
+            this.socket.send(JSON.stringify(['data', '.' + data.slice(middle)]));
+          } else this.socket.send(JSON.stringify(['data', data]));
           if (this.bufferedAmount > this.bufferedAmountLowThreshold) {
             const check = () => {
               if (this.readyState !== 'open') return;
@@ -165,7 +178,7 @@ export function createVttLoopbackFixture() {
         }
       }
       window.RTCPeerConnection = FixturePeer;
-    });
+    },fragmentPackets);
   }
 
   function waitForRelay(context) {

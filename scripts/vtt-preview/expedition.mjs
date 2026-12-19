@@ -1,3 +1,4 @@
+import {crowWalking} from './crow-walking.mjs';
 import {dawn,routeEffects} from '../../src/crowsDay.ts';
 import {getRiverEdgeKey,getSharedHexEdgeVertexKeys,normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
 import {routePositions} from './room.mjs';
@@ -50,14 +51,24 @@ export function expeditionView(room,controlled){
   const c=room.cells.get(q+','+r),terrain=c?.water||c?.biome||'plain';
   return {...(master&&edges[i]),terrain:master?terrain:(!crows&&c?.water?'lake':''),factor:e.costs?.find(row=>row.terrain===terrain)?.factor??1};
  });
- const heroes=(room.heroCards??[]).map(({id,name},i)=>{
+ const heroes=(room.heroCards??[]).map(({id,name,crow},i)=>{
  const profile=e.profiles.find(p=>p.id===id);
- const gear=(room.inventory?.entries??[]).filter(a=>a.holder===id).reduce((s,a)=>s+a.quantity,0);
+ const stock=(room.inventory?.entries??[]).filter(a=>a.holder===id);
+ const gear=stock.reduce((s,a)=>s+a.quantity,0);
  const result={id,name,color:palette[i%palette.length],pace:5,load:0,limit:10,away:false,...profile,editable:can(id),gear};
- if(crows)result.pace=Math.round(result.pace);
- if(!can(id)){
-   result.publicWalk=Math.max(0,result.pace-(crows?(result.wounds??0):Math.max(0,result.load+gear-result.limit)));
-   result.load=result.gear=0;delete result.wounds;
+ if(crows){
+   const walking=crowWalking(crow,item=>stock.some(row=>row.id===item&&row.quantity>0));
+   result.pace=walking.base??0;
+   result.wounds=walking.injuredSlots.length;
+   result.unknownPace=walking.base===null;
+   if(!result.editable){
+     if(walking.speed!==null)result.publicWalk=walking.speed;
+     result.pace=0;
+   }
+ }else if(!result.editable)result.publicWalk=Math.max(0,result.pace-Math.max(0,result.load+gear-result.limit));
+ if(!result.editable){
+   result.load=result.gear=0;
+   delete result.wounds;
  }
  return result;
  });
@@ -94,9 +105,10 @@ export function changeExpedition(room,a,controlled){
  const h=v.heroes.find(c=>c.id===a.hero&&c.editable);
  const asset=v.assets.find(x=>x.id===a.asset&&target(x.holder));
  if(a.op==='hero'&&h){
- const {id,pace,load,limit,color,away,wounds}={...h,...a.fields,id:h.id};
- if(v.day&&!Number.isInteger(pace))return null;
- e.profiles=[...e.profiles.filter(p=>p.id!==id),{id,pace,load,limit,color,away,wounds}];
+ const {id,pace,load,limit,color,away}={...h,...a.fields,id:h.id};
+ if(v.day&&(Object.hasOwn(a.fields??{},'pace')||Object.hasOwn(a.fields??{},'wounds')))return null;
+ const savedPace=v.day?(e.profiles.find(p=>p.id===id)?.pace??5):pace;
+ e.profiles=[...e.profiles.filter(p=>p.id!==id),{id,pace:savedPace,load,limit,color,away}];
  }else if(a.op==='day'&&v.master&&v.day){
  const day={...v.day};
  for(const k of ['mode','base','guide','terrain','current','boat','manualRange'])if(Object.hasOwn(a,k))day[k]=a[k];

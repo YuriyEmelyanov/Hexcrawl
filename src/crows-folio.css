@@ -1,0 +1,44 @@
+.crows-hero-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem;min-width:0}
+.crows-hero-heading h3{margin:.25rem 0;overflow-wrap:anywhere;line-height:1.16;font-family:Georgia,serif}
+.crow-position-pack{margin:.28rem 0 .45rem;padding:.38rem;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 26%,transparent);border-radius:.45rem;min-width:0}
+.crow-position-pack[hidden],.crow-active-conditions[hidden],.crow-move-status[hidden]{display:none}
+.crow-position-pack h4{margin:0 0 .3rem;font:600 1rem Georgia,serif}
+.crow-position-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.22rem}
+.crow-position-card{min-height:44px;min-width:0;width:100%;padding:.28rem .34rem;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:0 .28rem;text-align:left;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;border:1px solid color-mix(in srgb,currentColor 21%,transparent);border-radius:.28rem;font-size:.81em}
+.crow-position-card[aria-pressed=true]{border-color:currentColor}
+.crow-position-card:disabled{opacity:.68}
+.crow-position-number{font-variant-numeric:tabular-nums;font-weight:650}
+.crow-position-item{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.crow-position-wound{grid-column:2;font-weight:650;font-size:.9em;line-height:1.15}
+.crow-position-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.25rem .4rem;align-items:center;padding:.3rem;min-width:0}
+.crow-position-actions strong{overflow-wrap:anywhere;min-width:0}
+.crow-position-actions button,.crows-hero-heading button{min-height:44px}
+.crow-position-pack p,.crow-play-sheet>p{margin:.2rem 0}
+.crow-identity-edit{min-width:0}
+.crows-hero-heading[hidden]{display:none}
+.crow-position-card{margin:0}
+@media (max-width:900px){
+  .map-card:not(.is-panel-collapsed):has(#vtt-panel-characters:not([hidden]) .crow-play-sheet:not([hidden])) > .side-panel{
+    position:fixed;inset:3.25rem 0 0;z-index:25;max-width:none;overflow:auto;overscroll-behavior:contain;
+    background:var(--ink-surface);padding-bottom:env(safe-area-inset-bottom);
+  }
+  .map-card:not(.is-panel-collapsed):has(#vtt-panel-characters:not([hidden]) .crow-play-sheet:not([hidden])) > .vtt-panel-header{
+    position:fixed;inset:0 0 auto;z-index:26;height:3.25rem;width:100%;border-radius:0;background:var(--ink-surface);
+  }
+}
+
+.vtt-hero-card > .crows-hero-heading{order:-2}
+.vtt-hero-card > .crow-play-sheet{order:-1}
+
+.vtt-game-controls .crow-position-grid>.crow-position-card{justify-self:stretch;width:100%;padding:.28rem .34rem}
+.vtt-game-controls .crows-hero-heading h3{font-size:1.15rem}
+
+@media (max-width:900px){
+  .side-panel:has(form[data-crow-mobile-edit]){padding-bottom:72px!important}
+  .map-toolbar:has(form[data-crow-mobile-edit]){transform:none}
+  form[data-crow-mobile-edit]>.controls>button[type=submit]{
+    position:fixed;right:var(--crow-save-right);bottom:var(--crow-save-bottom);
+    z-index:28;min-height:44px;width:max-content;max-width:calc(100% - 16px);
+    padding-inline:1rem;
+  }
+}

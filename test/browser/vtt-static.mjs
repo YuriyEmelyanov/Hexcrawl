@@ -574,6 +574,25 @@ try {
   const newContext = async () => {
     const context = await browser.newContext(contextOptions);
     if (!liveRelays) await loopback.attach(context, {simulateRtc});
+    await context.addInitScript(() => {
+      const readJson = Response.prototype.json;
+      const trace = [];
+      window.vttProposalTrace = trace;
+      Response.prototype.json = async function (...args) {
+        const data = await readJson.apply(this, args);
+        const state = data?.view ?? data;
+        if (Number.isSafeInteger(state?.revision) && Object.hasOwn(state, 'proposal')) {
+          trace.push({revision:state.revision, proposal:state.proposal, route:state.proposedRoute, status:this.status});
+        } else if (data?.profile && Array.isArray(data.events)) {
+          const author = data.proposalAuthor;
+          trace.push({author:author && {role:author.role, number:author.number, name:author.name}});
+        } else if (data?.error === 'Action not applied') {
+          trace.push({status:this.status, rejected:true});
+        }
+        if (trace.length > 36) trace.shift();
+        return data;
+      };
+    });
     context.on('request', request => requests.push(new URL(request.url())));
     context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
     return context;
@@ -681,16 +700,23 @@ try {
   assert.equal(new Set(rolls).size, 1, 'all tabs see the same roll from the second master tab');
   const proposalAuthor = chat(master).locator('[data-chat-proposal-author]');
   await proposalAuthor.filter({hasText:/Ведущий|GM/}).waitFor();
+  const guestProposalStatus = guest.locator('#progress');
+  await guestProposalStatus.filter({hasText:/^Ход предложен$/}).waitFor();
   await setChatOpen(secondMaster, false);
   await secondMaster.getByRole('button', {name:/Отменить ход|Cancel move/}).click();
   await proposalAuthor.waitFor({state:'hidden'});
 
   await Promise.all([guest, other].map(page => setChatOpen(page, false)));
+  // The guest builds the next path and its optimistic revision from the
+  // locally rendered proposal, which may lag behind the master's view.
+  await guestProposalStatus.filter({hasText:/^Ход не предложен$/}).waitFor();
   await clickVttNeighbor(guest, 2);
   const firstMove = /\(0, 1\) → \(0, 0\)/;
   await setChatOpen(secondMaster, true);
   await proposalAuthor.filter({hasText:playerChatName}).waitFor();
   await chat(secondMaster).locator('[data-chat-proposal-author]').filter({hasText:playerChatName}).waitFor();
+  console.log('Proposal handover:', await Promise.all([master, secondMaster, guest].map(page =>
+    page.evaluate(() => window.vttProposalTrace.slice(-12)))));
   assert.equal(await chatRow(master, firstMove).count(), 0, 'a movement proposal is not a confirmed move');
   await Promise.all([master, secondMaster].map(page => setChatOpen(page, false)));
   await secondMaster.getByRole('button', {name:/Подтвердить ход|Confirm move/}).click();
@@ -871,7 +897,9 @@ try {
     chatStatus: document.querySelector('.vtt-chat > [role="status"]')?.textContent,
     title: document.title
   })).catch(() => undefined)));
-  console.error('VTT browser states:', states, 'page errors:', errors);
+  const traces = await Promise.all(pages.map(page => page.isClosed() ? undefined :
+    page.evaluate(() => window.vttProposalTrace?.slice(-12)).catch(() => undefined)));
+  console.error('VTT browser states:', states, 'proposal traces:', traces, 'page errors:', errors);
   throw error;
 } finally {
   await browser?.close();

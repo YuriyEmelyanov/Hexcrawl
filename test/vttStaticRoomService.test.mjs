@@ -971,7 +971,8 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  }
  await send({kind:'register-hero-player'},true);
  const ids=Array.from({length:4},()=>crypto.randomUUID());
- for(const [i,id] of ids.entries())await send({kind:i?'create-hero':'create-player-hero',id,card:{name:'A'+i,description:'secret'}},!i);
+ const crow={version:1,edition:'PT3',speed:5};
+ for(const [i,id] of ids.entries())await send({kind:i?'create-hero':'create-player-hero',id,card:{name:'A'+i,description:'secret',...(mode==='crows'&&{crow})}},!i);
  await send({op:'hero',hero:ids[1],fields:{away:true}},true,409);
  await send({op:'settings',manual:100},true,409);
  await send({op:'store',name:'private',hero:ids[1]});
@@ -981,18 +982,33 @@ test('Party across maps: forecast, equipment, player scope, midnight, undo and r
  const entry=crypto.randomUUID();
  let j=await send({kind:'inventory-add',requestId:entry,quantity:12,holder:ids[3],name:'packs'});
  if(mode==='crows'){
+  const editCrow=async patch=>send({kind:'edit-hero',id:ids[3],cardRevision:(await read()).heroCards.find(card=>card.id===ids[3]).revision,card:{name:'A3',description:'secret',crow:patch}});
   assert.equal(pace(j).speed,5);
-  j=await send({op:'hero',hero:ids[3],fields:{wounds:2}});
+  await send({op:'hero',hero:ids[3],fields:{wounds:2}},false,409);
+  assert.equal(pace(await editCrow({...crow,wound1:2})).speed,5);
+  j=await editCrow({...crow,wound1:2,slotEntry1:entry});
  }
- assert.equal(pace(j).speed,3);
- assert.equal(pace((await view()).expedition).speed,3);
+ assert.equal(pace(j).speed,mode==='crows'?4:3);
+ assert.equal(pace((await view()).expedition).speed,mode==='crows'?4:3);
  await send({op:'move',asset:entry,holder:'shared'},true,409);
  j=await send({op:'move',asset:entry,holder:stash});
- if(mode==='crows')j=await send({op:'hero',hero:ids[3],fields:{wounds:0}});
  assert.equal(pace(j).speed,5);
  assert.equal((await view()).expedition.assets.some(a=>a.id===entry),false);
  await send({op:'move',asset:entry,holder:ids[3]});
  if(mode==='crows'){
+ const editCrow=async patch=>send({kind:'edit-hero',id:ids[3],cardRevision:(await read()).heroCards.find(card=>card.id===ids[3]).revision,card:{name:'A3',description:'secret',crow:patch}});
+ const unknown={version:1,edition:'PT3',mind:1};
+ assert.equal(pace(await editCrow(unknown)).calculated,null);
+ assert.equal(pace((await view()).expedition).calculated,null);
+ assert.equal(pace(await send({op:'day',manualRange:2})).day.total,2);
+ await send({op:'day',manualRange:null});
+ const mounted=await send({op:'add',type:'horse',name:'Spare',holder:ids[3],seats:1,speed:8});
+ assert.equal(pace(mounted).calculated,8);
+ assert.equal(pace(await send({op:'remove',asset:mounted.assets.find(a=>a.name==='Spare').id})).calculated,null);
+ const zero=pace(await editCrow({...unknown,speed:0}));
+ assert.equal(zero.calculated,0);
+ assert.equal(zero.day.ready,true);
+ await editCrow(crow);
  await send({op:'day',base:6,clock:true},true,409);
  await send({op:'day',clock:'true'},false,409);
  assert.equal((await send({op:'day',clock:true})).clock,true);

@@ -56,16 +56,25 @@ export async function findHeroPlayer(access = emptyAccess, token, digestToken) {
   return access.players.find(player => player.digest === digest);
 }
 
-export async function assignedHeroView(room, token, digestToken, sharedControl = false) {
+export async function assignedHeroView(room, token, digestToken, sharedControl = false, villagesForPlayer) {
   const access = room.heroAccess ?? emptyAccess;
   const player = await findHeroPlayer(access, token, digestToken);
-  const cards = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)) : [];
+  const assigned = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)) : [];
+  const villageIds = new Set(assigned.flatMap(card => card.crow?.villageId ? [card.crow.villageId] : []));
+  const villages = villageIds.size ? villagesForPlayer?.(player.id,villageIds) : undefined;
+  const cards = assigned.map(({crowEdit: _operationReceipt, ...card}) => {
+    if (!card.crow?.villageId) return card;
+    const {villageId, village, ...crow} = card.crow;
+    const villageName = villages?.get(villageId);
+    return {...card, crow, readOnlyFields:['village'], ...(villageName && {villageName})};
+  });
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;
-  return {...view, expedition:expeditionView(room,cards), player:{id:player.id, name:player.name},
-    ...(room.state.mapMode === 'crows' && {roster:rosterView(room.roster, cards, false, room.inventory)}),
+  const crows = room.state.mapMode === 'crows';
+  return {...view, ...(crows && {crows:true,roster:rosterView(room.roster, cards, false, room.inventory)}),
+    expedition:expeditionView(room,cards), player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
-    inventory:inventoryRows(room.inventory, cards, room.referenceLibrary),
+    inventory:inventoryRows(room.inventory, cards, room.referenceLibrary, crows ? player.id : undefined),
     inventoryRecipients:inventoryRecipients(room, player.id),
     assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
 }

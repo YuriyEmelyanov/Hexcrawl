@@ -9,6 +9,7 @@ export type ReferenceReadingCard = {id: string; title: string; text?: string; se
 export interface ReferenceCard {
   id: string;
   type: ReferenceCardType;
+  crowsEquipment?: 'wearable' | 'armor';
   title: string;
   text: string;
   public: boolean;
@@ -106,6 +107,7 @@ export function isReferenceAction(action: unknown): action is ReferenceAction;
 export function validateReferenceTable(value: unknown): ReferenceTable;
 export function readReferenceLibrary(value: unknown): ReferenceLibrary;
 export function projectReferenceReading(library?: ReferenceLibrary, playerId?: string): ReferenceReadingCard[];
+export function canReadReferencePart(part: {readable?: boolean; readerIds?: string[]}, playerId?: string): boolean;
 export function getReferenceTableCandidates(library: ReferenceLibrary, title: string): ReferenceTable[];
 export function exportReferenceTables(library: ReferenceLibrary, cardIds?: Iterable<string>): ReferenceTablesFile;
 export function readReferenceTablesFile(file: unknown): ReferenceTablesFile;

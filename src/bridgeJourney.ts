@@ -18,11 +18,14 @@ export async function beginBridgeJourney(origin:string,save:unknown,caravan=fals
  const names=['Мира','Эльмар','Рен','Ива']
  if(caravan)names.push('Торн','Лис','Грета','Олаф','Бран','Нелл','Финн')
  const ids=names.map(()=>crypto.randomUUID())
- for(const [index,name] of names.entries())await act({kind:'create-hero',id:ids[index],card:{name,description:''}})
+ const sheet={version:1,edition:'PT3',speed:5}
+ for(const [index,name] of names.entries())await act({kind:'create-hero',id:ids[index],card:{name,description:'',crow:sheet}})
  const horse=(holder:string,name:string)=>act({op:'add',holder,type:'horse',name,seats:1,speed:10})
  for(const [i,name] of ['Искра','Ветер','Гроза'].entries())await horse(ids[i],name)
- await act({kind:'inventory-add',requestId:crypto.randomUUID(),holder:ids[3],quantity:2,name:'Походный рацион'})
- await act({op:'hero',hero:ids[3],fields:{wounds:2}})
+ const ration=crypto.randomUUID(), rope=crypto.randomUUID()
+ await act({kind:'inventory-add',requestId:ration,holder:ids[3],quantity:2,name:'Походный рацион'})
+ await act({kind:'inventory-add',requestId:rope,holder:ids[3],quantity:1,name:'Верёвка'})
+ await act({kind:'edit-hero',id:ids[3],cardRevision:0,card:{name:names[3],description:'',crow:{...sheet,wound1:1,wound2:1,slotEntry1:ration,slotEntry2:rope}}})
  await act({kind:'set-weather',operation:'choose',weather:'clear'})
  const j=await act({op:'store',name:'У старого моста'})
  await horse(j.stores[1].id,'Седой')

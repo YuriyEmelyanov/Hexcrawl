@@ -70,7 +70,9 @@ function withoutReaders({readerIds, sections, ...card}) {
 
 function readCard(value) {
   assert(record(value) && idOf(value.id) && cardTypes.has(value.type) && titleOf(value.title) &&
-    typeof value.text === 'string' && (value.public === undefined || typeof value.public === 'boolean') &&
+    typeof value.text === 'string' &&
+    (value.crowsEquipment === undefined || (value.type === 'item' && ['wearable','armor'].includes(value.crowsEquipment))) &&
+    (value.public === undefined || typeof value.public === 'boolean') &&
     (value.readable === undefined || typeof value.readable === 'boolean') &&
     (value.sections === undefined || Array.isArray(value.sections)),
   'invalid-card', 'Set a card type, title and text');
@@ -84,12 +86,17 @@ function readCard(value) {
   assertDistinct(sections, 'duplicate-section');
   const tableLink = readTableLink(value.tableLink);
   return {id: value.id, type: value.type, title: normalTitle(value.title), text: value.text, public: value.public === true,
+    ...(value.crowsEquipment && {crowsEquipment:value.crowsEquipment}),
     ...readAudience(value), ...(sections.length && {sections}),
     ...(tableLink && {tableLink})};
 }
 
+export function canReadReferencePart(part, playerId) {
+  return part.readable === true || Boolean(playerId && part.readerIds?.includes(playerId));
+}
+
 export function projectReferenceReading(library, playerId) {
-  const allows = part => part.readable === true || Boolean(playerId && part.readerIds?.includes(playerId));
+  const allows = part => canReadReferencePart(part, playerId);
   return (library?.cards ?? []).flatMap(card => {
     const sections = (card.sections ?? []).filter(allows)
       .map(({id, title, text}) => ({id, title, text}));

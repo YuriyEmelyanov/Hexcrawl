@@ -5,14 +5,15 @@ export type Kind=typeof kinds[number]
 export type Asset={id:string,name:string,holder:string,kind:Kind,speed:number,seats:number,legacy?:boolean,quantity?:number}
 export type Stash={id:string,name:string,owner:string}
 export type Profile={id:string,away:boolean,wounds?:number,pace:number,load:number,limit:number,color:string}
-export type Hero=Profile & {name:string,editable:boolean,gear:number,publicWalk?:number}
+export type Hero=Profile & {name:string,editable:boolean,gear:number,publicWalk?:number,unknownPace?:boolean}
 export type Settings={manual:number,clock:boolean,visible:boolean,km:number}
 export type Journey=Settings & {metric?:boolean,routeDelta?:number,calendarActive?:boolean,heroes:Hero[],assets:Asset[],stores:Stash[],master:boolean,day?:Day,weather?:string,steps:number,time?:string,segments:{terrain:string,factor:number,road?:boolean,exposed?:boolean,bridge?:boolean}[]}
 export const defaults:Settings={manual:0,clock:false,visible:true,km:9.656064}
 export function movementLabel(j:Journey,ru:boolean){
  const s=pace(j)
- if(j.day?.base!=null||j.manual)return ru?'Вручную':'Manual'
+ if(j.day?.base!=null||j.day?.manualRange!=null||j.manual)return ru?'Вручную':'Manual'
  if(!s.active.length)return ru?'Нет героев':'No heroes'
+ if(s.unknownPace)return ru?'Уточнить скорость':'Set walking speed'
  if(s.mounted){
   if(s.assets.some(a=>a.kind==='cart'&&a.seats))return ru?'Едем':'Riding'
   return ru?'Верхом':'Mounted'
@@ -32,7 +33,9 @@ export function pace(j:Journey){
  const mounted=!!active.length && seats>=active.length
  const slow=Math.min(...usable.map(a=>a.speed))
  const auto=!active.length||!j.day&&j.segments.some(r=>r.terrain==='lake'||r.terrain==='sea')?0:mounted?slow:Math.min(walking[0].walk,slow)
- const day=j.day?travelDay(j,auto):undefined
+ const unknownPace=Boolean(j.day&&!mounted&&walking.some(h=>h.unknownPace))
+ const calculated=unknownPace?null:auto
+ const day=j.day?travelDay(j,calculated):undefined
  const speed=day?day.base:j.manual||auto
  const km=Math.round(j.steps*j.km*100)/100
  const distance=(j.segments.length&&!j.manual?j.segments.reduce((sum,row)=>sum+row.factor*j.km,0):j.km*j.steps)/(j.metric?1:1.609344)
@@ -40,5 +43,5 @@ export function pace(j:Journey){
  const [hour,min]=(j.time||'0:0').split(':').map(Number)
  const end=hour*60+min+mins
  const arrival=j.time&&mins?[Math.floor(end/60)%24,end%60].map(n=>String(n).padStart(2,'0')).join(':'):''
- return {day,active,assets,seats,walking,mounted,auto,speed,km,mins,arrival,days:Math.floor(end/1440),slow}
+ return {day,active,assets,seats,walking,mounted,auto,calculated,unknownPace,speed,km,mins,arrival,days:Math.floor(end/1440),slow}
 }

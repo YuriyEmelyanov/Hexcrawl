@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {crowSaveIntent,crowSheetChanges} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
+import {nextRoom, roomHeroView} from '../scripts/vtt-preview/room-model.mjs';
+import {readStoredHeroCards} from '../src/vttHeroCards.ts';
+import {crowWalking} from '../scripts/vtt-preview/crow-walking.mjs';
+
+const fixture = () => {
+  const hero = crypto.randomUUID(), item = crypto.randomUUID(), occupied = crypto.randomUUID();
+  const player = {id:crypto.randomUUID(),name:'Mira',digest:'a'.repeat(64)};
+  const second = {id:crypto.randomUUID(),name:'Tiss',digest:'b'.repeat(64)};
+  const card = {id:hero,name:'Tiss',description:'Original',revision:0,
+    crow:{version:1,edition:'PT3',mind:1,speed:5,wound8:1,slotEntry8:item,slotEntry2:occupied}};
+  const room = {heroCards:[card],state:{revision:7,mapMode:'crows'},
+    heroAccess:{version:1,players:[player,second],assignments:{[hero]:[player.id]}},
+    inventory:{version:1,entries:[item,occupied].map(id=>({id,holder:hero,name:'Rope',quantity:1})),receipts:[]}};
+  const action = (values,positions={},cardRevision=0,master=false) => ({
+    kind:master?'edit-hero':'edit-assigned-hero',id:hero,requestId:crypto.randomUUID(),cardRevision,crowChange:{values,positions}
+  });
+  const apply = (current,command,master=false,digest='a'.repeat(64)) => nextRoom(current,command,master,{
+    sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async()=>digest
+  });
+  return {room,card,hero,item,occupied,player,action,apply};
+};
+
+test('Crows independent draft fields and identical-field writes converge in server save order',async()=>{
+  const {room,card,hero,action,apply} = fixture();
+  const master = action({'crow.mind':3},{},0,true);
+  const old = action({'crow.mind':4,'crow.notes':'Kept after the GM saves'});
+  const guestNotes = action({'crow.notes':'Separate note'});
+  const afterMaster = await apply(room,master,true);
+  const merged = await apply(afterMaster,guestNotes);
+  assert.equal(merged.heroCards[0].crow.mind,3);
+  assert.equal(merged.heroCards[0].crow.notes,'Separate note');
+  const late = await apply(merged,old);
+  assert.equal(late.heroCards[0].crow.mind,4);
+  const restored = {...late,heroCards:readStoredHeroCards(JSON.parse(JSON.stringify(late.heroCards)))};
+  assert.equal(await apply(restored,master,true),restored);
+  assert.equal(await apply(restored,old),restored);
+  const guestView = await roomHeroView(restored,'c'.repeat(64),async()=> 'a'.repeat(64),true);
+  assert.equal(guestView.cards[0].id,hero);
+  assert.equal(guestView.cards[0].crow.mind,4);
+  assert.equal(guestView.cards[0].crowEdit,undefined);
+  assert.deepEqual(crowSheetChanges(card,{...card,crow:{...card.crow,notes:'New note'}}),
+    {values:{'crow.notes':'New note'},positions:{}});
+});
+
+test('Crows positional move is atomic, preserves wound and stock, and rejects stale or revoked commands',async()=>{
+  const {room,hero,item,occupied,action,apply} = fixture();
+  const command = action({'crow.slotEntry8':null,'crow.slotEntry10':item},{slotEntry8:item,slotEntry10:null});
+  const result = await apply(room,command);
+  const {crow} = result.heroCards[0];
+  assert.equal(crow.slotEntry8,undefined);
+  assert.equal(crow.slotEntry10,item);
+  assert.equal(crow.wound8,1);
+  assert.equal(crowWalking(room.heroCards[0].crow).speed,4);
+  assert.equal(crowWalking(crow).speed,5);
+  assert.equal(result.inventory,room.inventory);
+  assert.equal(await apply(result,command),result);
+  assert.equal(await apply(room,action({'crow.slotEntry8':null,'crow.slotEntry2':item},{slotEntry8:item,slotEntry2:null})),null);
+  assert.equal(await apply(result,{...command,requestId:crypto.randomUUID()}),null);
+  assert.equal(await apply(room,command,false,'b'.repeat(64)),null);
+  assert.equal(await apply({...room,heroAccess:{...room.heroAccess,assignments:{[hero]:[]}}},command),null);
+  assert.equal(await apply(room,action({'crow.villageId':crypto.randomUUID()})),null);
+  assert.equal(await apply(room,action({'crow.slotEntry8':occupied},{slotEntry8:item})),null);
+});
+
+test('Crows replay past the receipt window cannot overwrite a later save',async()=>{
+  const {room,card,action,apply} = fixture();
+  const early = action({'crow.mind':3},{},0,true);
+  let current = await apply(room,early,true);
+  for (let i=0;i<30;i++) current = await apply(current,action({'crow.mind':i},{},current.heroCards[0].revision,true),true);
+  assert.equal(current.heroCards[0].crow.mind,29);
+  assert.equal(await apply(current,early,true),null);
+  assert.equal(current.heroCards[0].crowEdit.accepted.length,24);
+  const oldDraft = {...card,crow:{...card.crow,notes:'New note after 30 other saves'}};
+  const change = crowSheetChanges(card,oldDraft);
+  const intent = crowSaveIntent(undefined,card.id,current.heroCards[0].revision,change);
+  const updated = await apply(current,{kind:'edit-assigned-hero',id:card.id,cardRevision:intent.revision,
+    requestId:intent.id,crowChange:change});
+  assert.equal(updated.heroCards[0].crow.notes,'New note after 30 other saves');
+  assert.equal(updated.heroCards[0].crow.mind,29);
+  assert.equal(crowSaveIntent(intent,card.id,updated.heroCards[0].revision,change),intent,'retry uses the original revision');
+});
+
+
+test('Crows worn quantities are independent editable fields, not one stale object',async()=>{
+  const {room,card,item,occupied,action,apply} = fixture();
+  const linked = {...room,inventory:{...room.inventory,entries:room.inventory.entries.map(row=>({...row,quantity:3,cardId:'wearable'}))},
+    referenceLibrary:{cards:[{id:'wearable',type:'item',title:'Charm',text:'Magic charm',crowsEquipment:'wearable',public:true}]}};
+  const first = action(crowSheetChanges(card,{...card,crow:{...card.crow,wornItems:{[item]:1}}}).values,{},0,true);
+  const second = action(crowSheetChanges(card,{...card,crow:{...card.crow,wornItems:{[occupied]:1}}}).values,{},0,true);
+  const after = await apply(await apply(linked,first,true),second,true);
+  assert.deepEqual(after.heroCards[0].crow.wornItems,{[item]:1,[occupied]:1});
+  const clear = action({['crow.wornItems.'+item]:null},{},2,true);
+  assert.deepEqual((await apply(after,clear,true)).heroCards[0].crow.wornItems,{[occupied]:1});
+});

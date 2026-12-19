@@ -1,12 +1,13 @@
+import {retainCrowEquipment} from '../vtt-preview/inventory.mjs';
 import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
 import {
   activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, captureHistoryContext, chatMovement, confirmedMasterBackup, confirmedMasterView,
   confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
   initialiseRoomWidgets, isEditId, isEditRecovery, isRoomMapVersion, maxRoomActionBytes, needsPointDescriptions,
   nextRoom, projectHistoryContext, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
-  roomView, serialiseRoom, travelFrameView, withNotesRoomId
+  roomHeroView, roomView, serialiseRoom, travelFrameView, withNotesRoomId
 } from '../vtt-preview/room-model.mjs';
-import {assignedHeroView, findHeroPlayer} from '../vtt-preview/hero-access.mjs';
+import {findHeroPlayer} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {movementHistoryPage, routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
 import {archivedRoll, rollHistoryPage} from '../vtt-preview/roll-history.mjs';
@@ -502,7 +503,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         ? Object.fromEntries(Object.entries(room.placeReferences).filter(([,id]) => id !== action.cardId))
         : room.placeReferences;
       const next = applied.library === library ? room :
-        {...room, referenceLibrary:applied.library, placeReferences, state:nextPlaybackRevision(room.state)};
+        {...room, referenceLibrary:applied.library, placeReferences,
+          ...(room.state.mapMode === 'crows' && room.heroCards &&
+            {heroCards:retainCrowEquipment(room.heroCards,room.inventory,applied.library)}),
+          state:nextPlaybackRevision(room.state)};
       if (next !== room && !await store.update(row, serialiseRoom(next))) continue;
       await recordReferencePublication(room.masterKey, applied.result);
       const current = applied.result?.publication ? await stored(await store.master(key)) : undefined;
@@ -619,7 +623,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const checkingHeroes = !key && mode === 'heroes';
     const heroAccessToken = !key ? request.headers.get('x-vtt-hero-access') : undefined;
     const view = async room => {
-      if (checkingHeroes) return assignedHeroView(room, heroAccessToken, digestMap, true);
+      if (checkingHeroes) return roomHeroView(room, heroAccessToken, digestMap, true);
       if (key && mode !== 'player') return masterView(room);
       const player = await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
       return playerView(room, player?.id);

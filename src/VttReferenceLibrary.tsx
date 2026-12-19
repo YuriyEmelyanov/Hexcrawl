@@ -68,6 +68,7 @@ type ReferenceProps = {
   library: ReferenceLibrary;
   disabled?: boolean;
   requestedCard?: {id: string};
+  crows?: boolean;
   onAction: (action: ReferenceAction) => Promise<boolean | undefined>;
   download: (blob: Blob, fileName: string) => void;
 };
@@ -268,14 +269,17 @@ function ReferenceTableForm({initial, cards, t, disabled, save, cancel}: {
   </form>;
 }
 
-function ReferenceCardForm({initial, t, disabled, save, cancel}: {
+function ReferenceCardForm({initial, t, disabled, save, cancel, crows, language}: {
   initial?: ReferenceCard;
+  crows?: boolean;
+  language: ReferenceProps['language'];
   t: Labels;
   disabled: boolean;
   save: (card: ReferenceCard) => Promise<boolean>;
   cancel: () => void;
 }) {
   const [card, setCard] = useState(() => initial ?? draftOfCard());
+  const ru = language === 'ru';
   const sections = card.sections ?? [];
   return <form className="vtt-reference-panel" data-vtt-reference-card-form onSubmit={async event => {
     event.preventDefault();
@@ -287,10 +291,21 @@ function ReferenceCardForm({initial, t, disabled, save, cancel}: {
         onChange={event => setCard({...card, title: event.currentTarget.value})}/></label>
       <label>{t.type}
         <select aria-label={t.type} value={card.type}
-          onChange={event => setCard({...card, type: event.currentTarget.value as ReferenceCard['type']})}>
+          onChange={event => {
+            const type = event.currentTarget.value as ReferenceCard['type'];
+            setCard({...card, type, crowsEquipment: type === 'item' ? card.crowsEquipment : undefined});
+          }}>
           {referenceTypes.map(type => <option value={type} key={type}>{t[type]}</option>)}
         </select>
       </label>
+      {crows && card.type === 'item' && <label>{ru ? 'Снаряжение Crows' : 'Crows equipment'}
+        <select aria-label={ru ? 'Снаряжение Crows' : 'Crows equipment'} value={card.crowsEquipment ?? ''} onChange={event =>
+          setCard({...card, crowsEquipment:(event.currentTarget.value || undefined) as ReferenceCard['crowsEquipment']})}>
+          <option value="">{ru ? 'Обычный предмет' : 'Ordinary item'}</option>
+          <option value="wearable">{ru ? 'Носимый магический предмет' : 'Wearable magic item'}</option>
+          <option value="armor">{ru ? 'Броня' : 'Armor'}</option>
+        </select>
+      </label>}
       <label>{t.text}<textarea rows={4} value={card.text}
         onChange={event => setCard({...card, text: event.currentTarget.value})}/></label>
       <label className="vtt-reference-check">
@@ -469,7 +484,7 @@ function audience(ids: string[] = [], open: boolean, id?: string) {
   return {readable:false, readerIds:[...next]};
 }
 
-export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard}: ReferenceProps) {
+export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, crows}: ReferenceProps) {
   const t = referenceLabels[language];
   const [selectedId, selectTable] = useState('');
   const [tableForm, setTableForm] = useState<ReferenceTable | 'new'>();
@@ -638,7 +653,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
       </div>
     </section>}
     <div className="vtt-reference-content" hidden={Boolean(preview) || (!card && !cardForm)}>
-      {cardForm ? <ReferenceCardForm key={cardForm === 'new' ? 'new' : cardForm.id} t={t} disabled={locked}
+      {cardForm ? <ReferenceCardForm key={cardForm === 'new' ? 'new' : cardForm.id} t={t} disabled={locked} crows={crows} language={language}
         initial={cardForm === 'new' ? undefined : cardForm}
         cancel={() => card ? setCardForm(undefined) : closeCard()}
         save={async saved => {
