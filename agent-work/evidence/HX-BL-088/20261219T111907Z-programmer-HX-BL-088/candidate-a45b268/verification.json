@@ -23,5 +23,20 @@
       "scripts/vtt-sites/build.mjs"
     ],
     "unchanged": "no edits to tests, room transport, feature UI or browser setup between candidate SHAs"
+  },
+  "ci_attempt_1": {
+    "result": "failure",
+    "passed": [
+      "check",
+      "world-random",
+      "browser matrix (including HERO-08 RU/EN)",
+      "static VTT two-player",
+      "room recovery"
+    ],
+    "failed_step": "Verify VTT production build over HTTPS",
+    "failure": "EADDRINUSE: address already in use 127.0.0.1:33963, thrown by net.Server.listen before browser launch; upload had no artifact as a consequence.",
+    "diagnostic": "Unchanged harness calls reservePort() (bind ephemeral and release) then runs Vite build and starts the room service before binding final HTTPS listeners. The ports are not held in that interval, so a service can reuse one. No evidence that this attempt reached application behavior.",
+    "url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50482819039/job/155768486736",
+    "retry": "Failed job retried on unchanged a45b268; do not mark success while pending."
   }
 }
