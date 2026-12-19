@@ -40,6 +40,12 @@ try{
  const menu=guest.locator('details.crow-create-menu');
  await menu.locator('summary').waitFor();
  assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
+ const heroPage=guest.locator('#player-heroes');
+ assert.deepEqual(await heroPage.locator('button:visible, summary:visible').allTextContents(),['＋ Добавить','Загрузить']);
+ await tab(guest,'settings');
+ const access=guest.locator('#vtt-panel-settings').getByText('Доступ игрока',{exact:true});
+ await access.click();await guest.getByText('Открыть JSON доступа',{exact:true}).waitFor();await access.click();
+ await tab(guest,'characters');
  await menu.locator('summary').click();
  await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).waitFor().catch(async error=>{
   console.error('Create menu',await menu.evaluate(n=>n.outerHTML));throw error;
@@ -204,14 +210,15 @@ try{
  await guest.locator('#assigned-hero-name').fill('Лист с каталогом');
  const manualDetails=guestForm.locator('.vtt-crow-sheet');
  if(!await manualDetails.evaluate(node=>node.open))await manualDetails.locator(':scope > summary').click();
+ const chips=guestForm.locator('[data-crow-expertise]');
  const skillText=guestForm.locator('[data-crow-field="crow.skills"]');
- await skillText.fill('Правило стола');
+ assert.equal(await skillText.isVisible(),false,'the rules picker replaces editable CSV');
  const skillPicker=guestForm.locator('[data-crow-rule-picker=skills]');
  await skillPicker.locator('..').locator('summary').click();
  assert.equal(await skillPicker.locator('option').count(),30);
  assert.equal(await skillPicker.locator('optgroup').count(),3);
  await skillPicker.selectOption('magic-lore');
- assert.equal(await skillText.inputValue(),'Правило стола, Знание магии');
+ await chips.filter({hasText:'Знание магии'}).waitFor();
  const benefitPicker=guestForm.locator('[data-crow-rule-picker=benefit]');
  await benefitPicker.locator('..').locator('summary').click();
  assert.equal(await benefitPicker.locator('option').count(),11);
@@ -219,16 +226,27 @@ try{
  await guest.locator('#save-assigned-hero').click();
  await guest.locator('#assigned-heroes').getByRole('button',{name:'Лист с каталогом',exact:true}).click();
  await guestForm.locator('[data-section=about]').click();
- assert.equal(await skillText.inputValue(),'Правило стола, Знание магии');
+ await chips.filter({hasText:'Знание магии'}).waitFor();
  await tab(guest,'settings');
  await guest.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
  await tab(guest,'characters');
- assert.equal(await skillText.inputValue(),'Правило стола, Magic Lore');
+ await chips.filter({hasText:'Magic Lore'}).waitFor();
  assert.equal(await guestForm.locator('[data-crow-field="crow.benefit"]').inputValue(),'Caretaker');
  await tab(guest,'settings');
  await guest.getByRole('combobox',{name:'Interface language'}).selectOption('ru');
  await tab(guest,'characters');
- assert.equal(await skillText.inputValue(),'Правило стола, Знание магии');
+ await chips.filter({hasText:'Знание магии'}).waitFor();
+ await tab(gm,'characters');
+ await gm.getByRole('button',{name:'Лист с каталогом',exact:true}).click();
+ await gmForm.locator('[data-section=about]').click();
+ await gmForm.locator('[data-crow-expertise="magic-lore"]').waitFor();
+ await chips.getByRole('button',{name:'Удалить: Знание магии'}).press('Enter');
+ await gmForm.locator('[data-crow-expertise="magic-lore"]').waitFor({state:'detached'});
+ assert.equal(await skillText.inputValue(),'');
+ await guest.reload();await tab(guest,'characters');
+ await guest.locator('#assigned-heroes').getByRole('button',{name:'Лист с каталогом',exact:true}).click();
+ await guestForm.locator('[data-section=about]').click();
+ assert.equal(await chips.count(),0,'removing the sole rule choice persists after reload');
  for(let i=3;i<=11;i++){
    await menu.locator('summary').click();
    await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
@@ -239,10 +257,12 @@ try{
  for(const width of [320,390]){
    await guest.setViewportSize({width,height:844});
    const before=await menu.locator('summary').boundingBox();
-   assert.ok(before&&before.x+before.width<=width,'pinned plus remains visible with eleven characters');
-   await tabs.evaluate(node=>{node.scrollLeft=node.scrollWidth});
+   assert.ok(before&&before.x>=width-75&&before.x+before.width<=width,'pinned plus is at the right edge with eleven characters');
+   const geometry=await tabs.evaluate(node=>{node.scrollLeft=node.scrollWidth;return {scroll:node.scrollLeft,width:node.scrollWidth,client:node.clientWidth,wrap:getComputedStyle(node).flexWrap};});
+   assert.ok(geometry.width>geometry.client&&geometry.scroll>0&&geometry.wrap==='nowrap','real horizontal scrolling in one row');
    const after=await menu.locator('summary').boundingBox();
    assert.equal(after?.x,before.x,'the pinned plus does not scroll with character labels');
+   assert.equal(after?.y,before.y,'the pinned plus stays on the same row');
  }
  console.log('Crows: one native create menu; inline name/stat/wound; separate description and multiline notes survive guest reload and master reads each commit.');
 }finally{

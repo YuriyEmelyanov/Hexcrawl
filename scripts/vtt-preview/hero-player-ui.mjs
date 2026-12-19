@@ -55,7 +55,7 @@ export function setupHeroAccess(path, headers, fragment, {
   heroSearch.placeholder = tr('Найти героя', 'Find hero');
   heroSearch.setAttribute('aria-label',heroSearch.placeholder);
   heroSearch.hidden = true;
-  cardsList.before(heroSearch);
+  rosterStrip.before(heroSearch);
   heroSearch.addEventListener('input',renderCards);
   const portableButtons=document.createElement('div');portableButtons.className='controls crow-portable-controls';
   const portableInput=document.createElement('input');portableInput.type='file';portableInput.accept='application/json,.json';portableInput.hidden=true;
@@ -68,7 +68,9 @@ export function setupHeroAccess(path, headers, fragment, {
   const credentials=document.createElement('details');
   const credentialsTitle=document.createElement('summary');credentials.append(credentialsTitle);
   const accessLabel=panel.querySelector('label[for="hero-access-file"]');
-  exportButton.before(credentials);credentials.hidden=true;
+  const credentialsAnchor=document.createComment('hero-access-controls');
+  const settings=selfRegistration?get('vtt-panel-settings'):undefined;
+  exportButton.before(credentialsAnchor,credentials);credentials.hidden=true;
   const saveButton = get('save-assigned-hero');
   const cancelButton = get('cancel-assigned-hero');
   const controllers = get('assigned-hero-controllers');
@@ -320,9 +322,10 @@ export function setupHeroAccess(path, headers, fragment, {
     exportButton.hidden = !authorized;
     credentialsTitle.textContent=tr('Доступ игрока','Player access');
     if(crows&&exportButton.parentElement!==credentials){
+      if(settings)settings.append(credentials);
       credentials.hidden=false;credentials.open=false;credentials.append(exportButton,accessLabel,fileInput);
     }else if(!crows&&exportButton.parentElement===credentials){
-      credentials.after(exportButton,accessLabel,fileInput);credentials.hidden=true;
+      credentialsAnchor.after(exportButton,accessLabel,fileInput,credentials);credentials.hidden=true;
     }
     portableButtons.hidden=!crows||!authorized||!selfRegistration;
     portableSave.hidden=!currentCard;

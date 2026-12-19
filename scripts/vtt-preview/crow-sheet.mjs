@@ -1,6 +1,6 @@
-import {crowExpertise,crowExpertiseGroups} from './crow-pt3.mjs';
+import {backgrounds,crowExpertise,crowExpertiseGroups,crowExpertiseParts} from './crow-pt3.mjs';
 import {crowPT3LookupRows,crowPT3TableIds} from './crow-reference-catalog.mjs';
-import {crowRelationships,crowRuleLabel,localCrowProfile} from './crow-profile-locale.mjs';
+import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
 import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,setCrowPlace} from './crow-packing.mjs';
 import {crowInlineChange} from './crow-sheet-edit.mjs';
@@ -75,10 +75,72 @@ export function createCrowSheet(host, ru) {
 
   let draftName='',draftQty='1',moveQty;
   const ruleSelections=new Map(), rulePickers=[];
+  let expertiseUI;
   const tableFor={background:crowPT3TableIds.backgrounds,trait:crowPT3TableIds.starterTraits,skills:crowPT3TableIds.expertises,benefit:crowPT3TableIds.benefits};
   const pickerNames={background:['Выбрать предысторию','Choose background'],trait:['Выбрать стартовую черту','Choose starter trait'],
     skills:['Добавить специализацию','Add expertise'],benefit:['Выбрать бонус связи','Choose relationship benefit']};
   const tr=(r,e)=>ru?r:e;
+  function expertiseState(){
+    const input=inputs.get('skills'), selected=ruleSelections.get('skills');
+    if(selected&&input.value===(selected.visible??''))return selected;
+    const source=confirmed??profile;
+    const value=source?.skills??'';
+    const [a,b]=source?.rolls??[];
+    const starter=backgrounds[6*(a-1)+b-1];
+    const generated=!!(source?.generatedText&generatedProfileBit('skills'))&&starter&&
+      (value===starter.skills||value===starter.canonicalSkills);
+    const ids=source?.rules?.skills??(generated?crowExpertiseParts(value).flatMap(part=>part.entry?[part.entry.id]:[]):[]);
+    return {value,ids};
+  }
+  function legacyExpertise(part,ids){
+    return !part.entry||!ids.includes(part.entry.id);
+  }
+  function publishExpertise(id,remove){
+    const input=inputs.get('skills');
+    const before=expertiseState();
+    const ids=remove?before.ids.filter(value=>value!==id):[...new Set([...before.ids,id])];
+    if(!remove&&before.ids.includes(id))return;
+    const parts=crowExpertiseParts(before.value);
+    const removeIndex=remove?parts.findIndex(part=>part.entry?.id===id):-1;
+    const existingIndex=!remove?parts.findIndex(part=>part.entry?.id===id):-1;
+    const value=parts.flatMap((part,index)=>{
+      if(index===removeIndex)return [];
+      if(!part.entry||!ids.includes(part.entry.id)||(!before.ids.includes(part.entry.id)&&index!==existingIndex))return [part.raw];
+      return [part.raw.replace(part.raw.trim(),crowRuleLabel('skills',part.entry.id,false))];
+    }).join(',');
+    const raw=!remove&&existingIndex<0?(value?value+', ':'')+crowRuleLabel('skills',id,false):value;
+    if(raw.length>500)return;
+    const visible=localCrowProfile({skills:raw,rules:{skills:ids}},'skills',ru)||null;
+    const choice={value:raw||null,ids,visible};
+    ruleSelections.set('skills',choice);
+    input.value=visible??'';
+    input.dispatchEvent(new CustomEvent('crow-rule-pick',{bubbles:true,detail:choice}));
+    renderExpertise();
+  }
+  function renderExpertise(){
+    if(!expertiseUI)return;
+    const {list,legacy,picker,open}=expertiseUI;
+    const {value,ids}=expertiseState();
+    const signature=JSON.stringify([value,ids,picker.disabled]);
+    if(list.dataset.signature===signature)return;
+    list.dataset.signature=signature;
+    const focused=list.contains(document.activeElement);
+    const buttons=ids.map(id=>{
+      const item=document.createElement('li');
+      const name=crowRuleLabel('skills',id,ru);
+      item.dataset.crowExpertise=id;
+      const remove=control('×',()=>publishExpertise(id,true));
+      remove.disabled=picker.disabled;
+      remove.setAttribute('aria-label',tr('Удалить: ','Remove: ')+name);
+      item.append(document.createTextNode(name),remove);return item;
+    });
+    list.replaceChildren(...buttons);list.hidden=!buttons.length;
+    const free=crowExpertiseParts(value).filter(part=>legacyExpertise(part,ids)).map(part=>part.raw).join(',');
+    legacy.hidden=!free;legacy.lastElementChild.textContent=free;
+    for(const option of picker.options)if(option.value)option.disabled=ids.includes(option.value);
+    if(focused)open.focus({preventScroll:true});
+  }
+
   const control=(label,click)=>{
     const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=click;return button;
   };
@@ -160,7 +222,7 @@ export function createCrowSheet(host, ru) {
   const relationships = document.createElement('div');
   box.append(attributes, background, relationships);
   for (const [key,labelRu,labelEn,min] of fields) {
-    const label = document.createElement('label');
+    const label = document.createElement(key==='skills'?'div':'label');
     const input = document.createElement(key==='notes'?'textarea':'input');
     if(key==='notes')input.rows=3;
     label.textContent = ru ? labelRu : labelEn;
@@ -192,6 +254,7 @@ export function createCrowSheet(host, ru) {
       const language=ru?'ru':'en',rows=crowPT3LookupRows(tableFor[key],language);
       picker.append(new Option(caption,''));
       if(key==='skills'){
+        input.type='hidden';
         for(const [id,titles] of Object.entries(crowExpertiseGroups)){
           const group=document.createElement('optgroup');group.label=titles[language];
           group.append(...rows.filter(row=>crowExpertise(row.id)?.group===id).map(row=>new Option(row.text,row.id)));
@@ -201,23 +264,24 @@ export function createCrowSheet(host, ru) {
       const control=document.createElement('details');control.className='crow-rule-picker';
       const open=document.createElement('summary');open.textContent=caption;
       control.append(open,picker);label.after(control);rulePickers.push(picker);
+      if(key==='skills'){
+        const list=document.createElement('ul');list.className='crow-expertise-chips';list.setAttribute('aria-label',tr('Специализации','Expertise'));
+        const legacy=document.createElement('details');legacy.className='crow-expertise-legacy';
+        const title=document.createElement('summary');title.textContent=tr('Старый текст специализаций','Legacy expertise text');
+        legacy.append(title,document.createElement('p'));label.append(list,legacy);
+        expertiseUI={list,legacy,picker,open};
+      }
+
       input.addEventListener('input',event=>{if(event.isTrusted)ruleSelections.delete(key);});
       picker.onchange=()=>{
         const id=picker.value;
         picker.value='';
         const target=crowRuleLabel(key,id,false);
         if(!target)return;
-        const previous=ruleSelections.get(key);
-        const intact=input.value===localCrowProfile(profile,key,ru);
-        const raw=previous?.value??(intact?profile?.[key]:input.value)??'';
-        let value=target,ids=[id];
         if(key==='skills'){
-          const parts=String(raw).split(',');
-          const duplicate=parts.findIndex(part=>part.trim()===target||part.trim()===crowRuleLabel(key,id,true));
-          if(duplicate>=0)parts[duplicate]=parts[duplicate].replace(parts[duplicate].trim(),target);
-          value=duplicate>=0?parts.join(','):raw?raw+', '+target:target;
-          ids=[...new Set([...(previous?.ids??(intact?profile?.rules?.skills:[])??[]),id])];
+          publishExpertise(id,false);control.open=false;open.focus({preventScroll:true});return;
         }
+        const value=target,ids=[id];
         if(value.length>input.maxLength)return;
         const visible=localCrowProfile({[key]:value,rules:{[key]:ids}},key,ru);
         ruleSelections.set(key,{value,ids,visible});
@@ -688,6 +752,7 @@ export function createCrowSheet(host, ru) {
         (blocked ? (ru ? ' · Отдых недоступен' : ' · Cannot rest') : '')
       : '';
     restStatus.hidden = count === 0;
+    renderExpertise();
   }
   const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card,gear,containedIn}) =>
     ({id,name,quantity,gear,containedIn,category:card?.crowsEquipment}));
@@ -833,6 +898,7 @@ export function createCrowSheet(host, ru) {
       openVillage.disabled = disabled;
       for (const input of inputs.values()) input.disabled = disabled&&!inlineAllowed;
       for(const picker of rulePickers)picker.disabled=disabled&&!inlineAllowed;
+      renderExpertise();
       for (const input of wearableList.querySelectorAll('input')) input.disabled = disabled || Number(input.max) === 0;
       if(carryingChanged && carrying)refreshCarrying();
     },
@@ -857,7 +923,11 @@ export function createCrowSheet(host, ru) {
       const rules={...profile?.rules};
       for (const [key,input] of inputs) {
         const picked=ruleSelections.get(key);
-        if(picked&&input.value===picked.visible){updated[key]=picked.value;rules[key]=picked.ids;continue;}
+        if(picked&&input.value===(picked.visible??'')){
+          if(picked.value!==null)updated[key]=picked.value;else delete updated[key];
+          if(picked.ids.length)rules[key]=picked.ids;else delete rules[key];
+          continue;
+        }
         if(input.value!==localCrowProfile(profile,key,ru))delete rules[key];
         if (input.type === 'checkbox' || input.tagName === 'SELECT') {
           const value = input.type === 'checkbox' ? Number(input.checked) : Number(input.value);

@@ -78,7 +78,7 @@ export function bindCrowInline(form, getModel) {
     const replay=crowInlineIntent(retry?previous:undefined,id,model.revision,value,
       ()=>{
         const change=model.change?.(path,value)??{values:{[path]:value},positions:{}};
-        if(chosen)change.rules={[path.slice(5)]:chosen.ids};
+        if(chosen?.ids.length)change.rules={[path.slice(5)]:chosen.ids};
         return change;
       });
     const {intent,changes}=replay;

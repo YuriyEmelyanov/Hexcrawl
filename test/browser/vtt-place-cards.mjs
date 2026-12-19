@@ -727,6 +727,9 @@ try {
       await selectPoint(master,'3,0');
       await master.locator('[data-vtt-point-fields]').getByText(revisedText,{exact:false}).waitFor();
       await guest.reload();
+      await tab(guest,'hexcrawl');
+      await guest.locator('[data-poi="3,0"] circle').click();
+      await guest.locator('#point-title').getByText(revisedName,{exact:true}).waitFor();
       const after = await exportGuest(guest);
       const moved = after.map.pois.find(point => point.q === 3 && point.r === 0);
       assert.equal(moved?.noteId,point.noteId);

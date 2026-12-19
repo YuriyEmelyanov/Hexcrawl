@@ -1,14 +1,16 @@
 import type {HeroPlayer} from './vttHeroAccess';
 import {FieldAccess,cardDrag,CardSearch} from './VttPlaceFields';
-import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
+import {useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {exportReferenceTables, getReferenceTableCandidates, readReferenceTablesFile, ReferenceLibraryError, validateReferenceTable, referenceTableGames, referenceTablePurposes,
   type ReferenceAction, type ReferenceCard, type ReferenceLibrary, type ReferenceResult, type ReferenceRow, type ReferenceTable,
 } from '../scripts/vtt-static/reference-library.mjs';
 import './vtt-reference-library.css';
 import {baseCompendium} from './vttCompendium';
+import {crowPT3ReferenceLibrary, crowPT3TableIds} from '../scripts/vtt-preview/crow-reference-catalog.mjs';
 
 const referenceLabels = {
   ru: {
+    systemTable: 'Системная / только чтение', generatorTable: 'Эти же строки использует генератор героя Crows.',
     lookup: 'Только выбор строки', dualMode: 'Также разрешить выбор строки', readForPlayers: 'Разрешить текст в выборках для игроков', chooseEntry: 'Выбрать строку',
     tableSearch: 'Поиск таблиц', tableFilters: 'Поиск и фильтры', game: 'Игра', tableType: 'Тип', allGames: 'Все игры', allTypes: 'Все типы', noGame: 'Игра не указана', noType: 'Тип не указан', noTables: 'Нет подходящих таблиц.',
     tables: 'Таблицы', newTable: 'Новая таблица', editTable: 'Изменить таблицу', removeTable: 'Удалить таблицу',
@@ -35,6 +37,7 @@ const referenceLabels = {
     conflict: 'Конфликт строк', invalidTable: 'Проверьте грани кубиков, строки и веса.',
   },
   en: {
+    systemTable: 'System table / read-only', generatorTable: 'Crows character generation uses these same rows.',
     lookup: 'Choose a row only', dualMode: 'Also allow choosing a row', readForPlayers: 'Allow row text in player lookups', chooseEntry: 'Choose row',
     tableSearch: 'Search tables', tableFilters: 'Search and filters', game: 'Game', tableType: 'Type', allGames: 'All games', allTypes: 'All types', noGame: 'Game not specified', noType: 'Type not specified', noTables: 'No matching tables.',
     tables: 'Tables', newTable: 'New table', editTable: 'Edit table', removeTable: 'Delete table',
@@ -542,7 +545,11 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   const [query, setQuery] = useState('');
   const [gameFilter, setGameFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
-  const matches = library.tables.filter(item =>
+  const systemTables = useMemo(() => new Set(crows ? crowPT3ReferenceLibrary(language).tables : []), [crows, language]);
+  // Keep the system table namespace separate even if an imported campaign reuses an ID.
+  const browseTables = [...library.tables, ...systemTables];
+  const tableKey = (item: ReferenceTable) => (systemTables.has(item) ? 'system:' : 'campaign:') + item.id;
+  const matches = browseTables.filter(item =>
     (!gameFilter || gameFilter === (item.gameId ?? 'unspecified')) &&
     (!typeFilter || typeFilter === (item.kindId ?? 'unspecified')) &&
     item.title.toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language)));
@@ -561,20 +568,22 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   const metadata = (item: ReferenceTable) => gameLabel(item.gameId) + ' · ' + typeLabel(item.kindId);
   const titleKey = (item: ReferenceTable) => item.title.trim().toLocaleLowerCase(language);
   const optionLabel = (item: ReferenceTable) => {
-    const same = library.tables.filter(other => titleKey(other) === titleKey(item));
-    if (same.length < 2) return item.title;
+    const same = browseTables.filter(other => titleKey(other) === titleKey(item));
+    const badge = systemTables.has(item) ? ' · ' + t.systemTable : '';
+    if (same.length < 2) return item.title + badge;
     const category = same.filter(other => metadata(other) === metadata(item));
     const format = category.filter(other => other.method === item.method && other.usage === item.usage);
     return item.title + ' · ' + metadata(item) +
       (category.length > 1 ? ' · ' + t[item.method] + (item.usage === 'dual' ? ' + ' + t.chooseEntry : '') : '') +
-      (format.length > 1 ? ' · ' + item.id : '');
+      (format.length > 1 ? ' · ' + item.id : '') + badge;
   };
-  const table = matches.find(item => item.id === selectedId) ?? matches[0];
-  const chosenRow = table?.usage && lookupChoice?.tableId === table.id && lookupChoice.version === table.version
+  const table = matches.find(item => tableKey(item) === selectedId) ?? matches[0];
+  const systemTable = Boolean(table && systemTables.has(table));
+  const chosenRow = table?.usage && lookupChoice?.tableId === tableKey(table) && lookupChoice.version === table.version
     ? table.rows.find(row => row.id === lookupChoice.rowId) : undefined;
   const preview = library.tables.find(item => item.id === previewTableId);
   const card = library.cards.find(item => item.id === openCardId);
-  const result = library.results.reduce<ReferenceResult | undefined>((latest, item) =>
+  const result = systemTable ? undefined : library.results.reduce<ReferenceResult | undefined>((latest, item) =>
     item.tableId === table?.id ? item : latest, undefined);
   const resultCard = result?.cardId ? library.cards.find(item => item.id === result.cardId) : undefined;
   const visibility = table && override?.tableId === table.id ? override.visibility : table?.public ? 'public' : 'master';
@@ -640,13 +649,13 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
     <div className="vtt-reference-content" hidden={Boolean(card || cardForm || preview)}>
       <div className="vtt-reference-actions vtt-reference-picker">
         <label>{t.tables}
-          <select ref={tablePicker} aria-label={t.tables} value={table?.id ?? ''} disabled={locked || Boolean(tableForm) || matches.length === 0}
+          <select ref={tablePicker} aria-label={t.tables} value={table ? tableKey(table) : ''} disabled={locked || Boolean(tableForm) || matches.length === 0}
             data-vtt-reference-tables onChange={event => {
               selectTable(event.currentTarget.value);
               setOverride(undefined);
             }}>
             {matches.length === 0 && <option value="">{t.selectTable}</option>}
-            {matches.map(item => <option value={item.id} key={item.id}>{optionLabel(item)}</option>)}
+            {matches.map(item => <option value={tableKey(item)} key={tableKey(item)}>{optionLabel(item)}</option>)}
           </select>
         </label>
         <button ref={newTableButton} type="button" disabled={locked || Boolean(tableForm)} data-vtt-reference-new-table onClick={() => setTableForm('new')}>{t.newTable}</button>
@@ -673,7 +682,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
         save={async saved => {
           const ok = await action({kind: 'reference-save-table', table: saved});
           if (ok) {
-            selectTable(saved.id);
+            selectTable('campaign:' + saved.id);
             if (!saved.title.toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language))) setQuery('');
             if (gameFilter && gameFilter !== (saved.gameId ?? 'unspecified')) setGameFilter('');
             if (typeFilter && typeFilter !== (saved.kindId ?? 'unspecified')) setTypeFilter('');
@@ -685,9 +694,10 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
         <section className="vtt-reference-panel" data-vtt-reference-table>
           <h3>{table.title}</h3>
           <p className="vtt-reference-status">
-            {metadata(table)} · {t[table.method]}{table.sides?.length ? ' · ' + table.sides.map(sides => `d${sides}`).join(' → ') : ''}
+            {metadata(table)}{systemTable && (' · ' + t.systemTable)} · {t[table.method]}{table.sides?.length ? ' · ' + table.sides.map(sides => `d${sides}`).join(' → ') : ''}
           </p>
-          {table.method !== 'lookup' && <div className="vtt-reference-actions">
+          {systemTable && table.id === crowPT3TableIds.backgrounds && <p>{t.generatorTable}</p>}
+          {!systemTable && table.method !== 'lookup' && <div className="vtt-reference-actions">
             <button type="button" disabled={locked} data-vtt-reference-roll onClick={() =>
               void roll({kind: 'reference-roll', tableId: table.id, requestId: crypto.randomUUID(), visibility})}>{t.roll}</button>
             <label>{t.visibility}
@@ -701,13 +711,13 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
               onClick={() => void roll(failedRoll)}>{t.retryRoll}</button>}
           </div>}
           <ReferenceEntries table={table} cards={library.cards} t={t} tableLink={tableLink} openCard={openCard}
-            selected={chosenRow?.id} choose={table.usage ? rowId => selectLookupChoice({tableId:table.id, version:table.version, rowId}) : undefined}/>
+            selected={chosenRow?.id} choose={table.usage ? rowId => selectLookupChoice({tableId:tableKey(table), version:table.version, rowId}) : undefined}/>
           {chosenRow && <output>{chosenRow.text}</output>}
-          <div className="vtt-reference-actions">
+          {!systemTable && <div className="vtt-reference-actions">
             <button type="button" className="secondary" disabled={locked} onClick={() => setTableForm(table)}>{t.editTable}</button>
             <button type="button" className="secondary" disabled={locked}
               onClick={() => void action({kind: 'reference-delete-table', tableId: table.id})}>{t.removeTable}</button>
-          </div>
+          </div>}
         </section>
         {result && <ReferenceLastResult result={result} card={resultCard} t={t} disabled={locked} openCard={openCard}
           publish={() => void action({kind: 'reference-publish', resultId: result.id})} tableLink={tableLink}/>}

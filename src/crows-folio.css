@@ -84,7 +84,7 @@
 .crow-base-lock[hidden],.crow-resource-pairs[hidden]{display:none}
 .crow-base-lock{min-height:44px}
 .crow-hero-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.3rem}
-.crow-hero-tabs{display:flex;flex-wrap:nowrap;gap:.25rem;overflow:auto;align-items:start;min-width:0;padding:2px}
+.crow-hero-tabs,#assigned-heroes.crow-hero-tabs{display:flex;flex-wrap:nowrap;gap:.25rem;overflow:auto;align-items:start;min-width:0;padding:2px}
 .crow-hero-tabs>*{flex:none}
 .crow-active-hero{display:flex;align-items:center;gap:.125rem;flex:none}
 .crow-active-hero[hidden],.crow-active-hero>[hidden]{display:none}
@@ -92,3 +92,8 @@
 .crow-hero-tabs .crow-inline-name{width:clamp(7rem,32vw,11rem)}
 .crow-hero-tabs button,.crow-hero-strip summary{min-height:44px}
 .crow-rename{min-width:44px}
+
+.crow-expertise-chips:not([hidden]){display:flex;flex-wrap:wrap;gap:.22rem .32rem;margin:.2rem 0;padding:0;list-style:none}
+.crow-expertise-chips li{display:inline-flex;align-items:center;gap:.2rem;border:1px solid currentColor;border-radius:.4rem;padding-inline:.35rem 0}
+.crow-expertise-chips button{width:44px;min-height:44px;padding:.2rem}
+.crow-expertise-legacy p{overflow-wrap:anywhere;white-space:pre-wrap}
