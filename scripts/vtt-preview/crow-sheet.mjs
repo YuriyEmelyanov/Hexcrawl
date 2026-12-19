@@ -1,4 +1,4 @@
-import {localCrowProfile} from '../../src/crowsProfileLocale.ts';
+import {localCrowProfile} from './crow-profile-locale.mjs';
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
 import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,setCrowPlace} from './crow-packing.mjs';
 import {crowInlineChange} from './crow-sheet-edit.mjs';

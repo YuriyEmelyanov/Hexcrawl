@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {startPreview} from '../scripts/vtt-preview/server.mjs';
+
+test('Raw master and player serve the full Crows profile module graph as browser JavaScript', async()=>{
+  const preview=await startPreview({playerPort:0});
+  try {
+    for(const base of [preview.base,preview.playerBase]){
+      const graph=new Map();
+      for(const module of ['hero-player-ui.mjs','crow-sheet.mjs','crow-sheet-edit.mjs','crow-profile-locale.mjs','crow-pt3.mjs']){
+        const response=await fetch(new URL(module,base));
+        assert.equal(response.status,200,base+'/'+module);
+        assert.match(response.headers.get('content-type'),/^text\/javascript/);
+        const source=await response.text();
+        const raw=await readFile(new URL('../scripts/vtt-preview/'+module,import.meta.url),'utf8');
+        assert.equal(source,raw);
+        assert.doesNotMatch(source,/from ['"][^'"]*\.tsx?['"]/);
+        graph.set(module,source);
+      }
+      assert.match(graph.get('crow-sheet.mjs'),/from '\.\/crow-profile-locale\.mjs'/);
+      assert.match(graph.get('crow-sheet-edit.mjs'),/from '\.\/crow-profile-locale\.mjs'/);
+      assert.match(graph.get('crow-profile-locale.mjs'),/from '\.\/crow-pt3\.mjs'/);
+    }
+  } finally {await preview.close();}
+});

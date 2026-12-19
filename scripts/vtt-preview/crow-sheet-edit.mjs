@@ -1,4 +1,4 @@
-import {generatedProfileBit,localCrowProfile} from '../../src/crowsProfileLocale.ts';
+import {generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 // A form may have been open before another participant saved. Send only fields
 // changed in this form, never the projected card or its stale snapshot.
 const same = (left,right) => JSON.stringify(left) === JSON.stringify(right);
