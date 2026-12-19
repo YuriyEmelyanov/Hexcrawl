@@ -128,6 +128,14 @@ test('a shared village stays linked by identity and its name follows current pla
   const disclosed = {...edited,visibilityOverrides:{[visibilityKey]:'show'},personalPointFields:{[id]:{name:[player.id]}}};
   assert.equal((await guest(disclosed)).cards[0].villageName,'Burrows');
   assert.equal((await guest(disclosed,player2)).cards[0].villageName,undefined);
+  // A resume in EN may carry a single legacy display name, but the
+  // confirmed map's authored pair stays available in each permitted locale.
+  const names={ru:'Северный фонарь',en:'Burrows'};
+  const bilingual={...disclosed,authorSave:{map:{...map,editorNames:{[locator]:names}}}};
+  assert.deepEqual(roomView(bilingual,true).heroVillages[0].names,names);
+  assert.deepEqual((await guest(bilingual)).cards[0].villageNames,names);
+  assert.equal((await guest(bilingual,player2)).cards[0].villageNames,undefined);
+  assert.doesNotMatch(JSON.stringify(await guest(bilingual,player2)),/Северный фонарь|Burrows/);
   const renamed = {...disclosed,heroCards:readStoredHeroCards(structuredClone(edited.heroCards)),
     pois:new Map([['0,0',[{...point,authorFields:{name:'New Burrows'}}]]])};
   projected = await guest(renamed);

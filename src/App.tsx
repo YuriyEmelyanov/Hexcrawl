@@ -16604,7 +16604,7 @@ export function App() {
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
         accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
-        villages={vttView.heroVillages}
+        villages={vttView.heroVillages?.map(village=>({...village,name:village.names?.[language]??village.name}))}
         backToMap={() => setVttTab('hexcrawl')}
         openVillage={village => {
           const point = vttView.pois?.find(point => point.noteId === village.id);

@@ -65,8 +65,9 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   const cards = assigned.map(({crowEdit: _operationReceipt, ...card}) => {
     if (!card.crow?.villageId) return card;
     const {villageId, village, ...crow} = card.crow;
-    const villageName = villages?.get(villageId);
-    return {...card, crow, readOnlyFields:['village'], ...(villageName && {villageName})};
+    const visible = villages?.get(villageId);
+    return {...card,crow,readOnlyFields:['village'],...(visible&&{villageName:visible.name,
+      ...(visible.names&&{villageNames:visible.names})})};
   });
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;

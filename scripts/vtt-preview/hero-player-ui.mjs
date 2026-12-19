@@ -110,6 +110,7 @@ export function setupHeroAccess(path, headers, fragment, {
     return {kind:'edit-assigned-hero',id:base.id,cardRevision:pendingEdit.revision,requestId:pendingEdit.id,crowChange:change};
   }
 
+  const villageTitle=card=>card?.villageNames?.[ru?'ru':'en']??card?.villageName;
   let crowSheet;
   let loadedCard;
   let loadedNewCardId;
@@ -335,11 +336,11 @@ export function setupHeroAccess(path, headers, fragment, {
         loadedCard = currentCard;
         loadedNewCardId = newCardId;
         const profile = currentCard?.crow ?? (paperDraft?.id === newCardId ? paperDraft?.crow : undefined);
-        crowSheet.load(profile,inventoryRows.filter(row => row.holder === currentCard?.id),currentCard?.villageName,sameCard);
+        crowSheet.load(profile,inventoryRows.filter(row => row.holder === currentCard?.id),villageTitle(currentCard),sameCard);
       }
       const liveCard = cards.find(card => card.id === currentCard?.id);
       if (liveCard) crowSheet.setConfirmed(liveCard.crow);
-      crowSheet.setVillageName(liveCard?.villageName, liveCard?.readOnlyFields?.includes('village'));
+      crowSheet.setVillageName(villageTitle(liveCard), liveCard?.readOnlyFields?.includes('village'));
       crowSheet.setDisabled(busy);
     }
     syncCrowEditActions(form,needsActions());

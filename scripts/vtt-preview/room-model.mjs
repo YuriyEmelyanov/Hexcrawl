@@ -309,21 +309,36 @@ function crowVillages(room) {
   });
 }
 
+function mapPlaceNames(room,point) {
+  const locator=pointSourceLocator(point?.visibilityKey);
+  const map=room.authorSave?.map;
+  if(!locator||!map)return undefined;
+  return map.editorNames?.[locator]??(locator.startsWith('poi:')
+    ? map.toponyms?.names?.['settlement:'+locator.slice(4)]:undefined);
+}
+
+function linkedVillageNames(room,point) {
+  const names=mapPlaceNames(room,point);
+  if(!names)return undefined;
+  const ru=readPointFields({name:names.ru}).name,en=readPointFields({name:names.en}).name;
+  return ru||en?{ru,en}:undefined;
+}
+
 export function roomHeroView(room, token, digestToken, sharedControl = false) {
   return assignedHeroView(room, token, digestToken, sharedControl, (playerId, linked) => {
-    const ids = new Set(crowVillages(room).map(noteIdOf).filter(id => linked.has(id)));
-    if (!ids.size) return new Map();
-    return new Map(roomView(room, false, undefined, playerId).pois.flatMap(point =>
-      ids.has(point.noteId) && point.fields?.name ? [[point.noteId,point.fields.name]] : []));
+    const villages=new Map(crowVillages(room).filter(point=>linked.has(noteIdOf(point))).map(point=>[noteIdOf(point),point]));
+    if(!villages.size)return new Map();
+    return new Map(roomView(room,false,undefined,playerId).pois.flatMap(point=>{
+      const source=villages.get(point.noteId);
+      // A locale never gives access to a name that this player cannot already see.
+      if(!source||!point.fields?.name)return [];
+      return [[point.noteId,{name:point.fields.name,names:linkedVillageNames(room,source)}]];
+    }));
   });
 }
 
 function localizedPlaceName(room, point, snapshotName) {
-  const locator = pointSourceLocator(point?.visibilityKey);
-  if (!locator) return undefined;
-  const map = room.authorSave?.map;
-  const pair = map?.editorNames?.[locator] ?? (locator.startsWith('poi:')
-    ? map?.toponyms?.names?.['settlement:' + locator.slice(4)] : undefined);
+  const pair = mapPlaceNames(room,point);
   if (!pair?.ru || !pair.en || (pair.ru !== snapshotName && pair.en !== snapshotName)) return undefined;
   return {ru:pair.ru,en:pair.en};
 }
@@ -509,9 +524,11 @@ export function roomView(room, master, linkOrigin, playerId) {
     }),
       expedition:expeditionView(room),heroCards:room.heroCards ?? [], ...(state.mapMode === 'crows' && {
         roster:rosterView(room.roster, room.heroCards ?? [], true, room.inventory),
-        heroVillages:crowVillages(room).map(point => ({
-          id:noteIdOf(point), name:point.authorFields?.name || point.label || `${point.q}, ${point.r}`, q:point.q, r:point.r
-        }))
+        heroVillages:crowVillages(room).map(point => {
+          const names=linkedVillageNames(room,point);
+          return {id:noteIdOf(point),name:point.authorFields?.name||point.label||`${point.q}, ${point.r}`,q:point.q,r:point.r,
+            ...(names&&{names})};
+        })
       }),
       ...(room.inventory && {inventory:inventoryRows(room.inventory, undefined, room.referenceLibrary)}), ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}), ...masterHeroAccess(room.heroAccess), ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>

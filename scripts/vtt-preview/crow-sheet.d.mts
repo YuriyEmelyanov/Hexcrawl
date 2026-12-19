@@ -1,7 +1,7 @@
 import type {InventoryAction,InventoryRow} from './inventory-ui.mjs';
 import type {Crow} from '../../src/crowsHero';
 
-export type CrowVillage = {id:string; name:string; q:number; r:number};
+export type CrowVillage = {id:string; name:string; names?:{ru?:string;en?:string}; q:number; r:number};
 
 export function focusCrowName(name: HTMLInputElement, trigger: HTMLButtonElement): void;
 
