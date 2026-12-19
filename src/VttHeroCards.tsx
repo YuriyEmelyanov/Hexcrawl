@@ -1,5 +1,5 @@
 import {openParty} from './Party';
-import {crowSheetChanges} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
+import {crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {createCrowSheet, focusCrowName, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
@@ -54,7 +54,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const crowSheet = useRef<ReturnType<typeof createCrowSheet>>();
   const draftEdited = useRef(false);
   const baseline = useRef<HeroCard>();
-  const pendingEdit = useRef<{key:string; id:string}>();
+  const pendingEdit = useRef<CrowSaveIntent>();
   const parkedDrafts = useRef(new Map<string, {draft:NonNullable<typeof draft>; baseline?:HeroCard}>());
   const paperDraft = useRef<typeof draft>();
   const draftId = draft?.id;
@@ -171,10 +171,10 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     return () => window.removeEventListener('crows-open-hero',select);
   });
   const saveCrows = (id:string, revision:number, changes:import('./vttHeroCards').CrowSheetChange) => {
-    const key = JSON.stringify([id,revision,changes]);
-    const requestId = pendingEdit.current?.key === key ? pendingEdit.current.id : crypto.randomUUID();
-    pendingEdit.current = {key,id:requestId};
-    return action('edit-hero',{id,cardRevision:revision,requestId,crowChange:changes}).then(ok => {
+    const intent = crowSaveIntent(pendingEdit.current,id,revision,changes);
+    pendingEdit.current = intent;
+    const requestId = intent.id;
+    return action('edit-hero',{id,cardRevision:intent.revision,requestId,crowChange:changes}).then(ok => {
       if (ok && pendingEdit.current?.id === requestId) pendingEdit.current = undefined;
       return ok;
     });
@@ -234,7 +234,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       const profile = crows ? crowSheet.current?.read() : undefined;
       const changed = crows && baseline.current?.id === draft.id && draft.revision !== undefined;
       const saved = changed
-        ? await saveCrows(draft.id,baseline.current!.revision,crowSheetChanges(baseline.current!,{...card,crow:profile}))
+        ? await saveCrows(draft.id,cards.find(card => card.id === draft.id)?.revision ?? baseline.current!.revision,crowSheetChanges(baseline.current!,{...card,crow:profile}))
         : await action(draft.revision === undefined ? 'create-hero' : 'edit-hero',
           {id:draft.id, card:{...card, ...(profile && {crow:profile})}, cardRevision:draft.revision});
       setFailed(!saved);

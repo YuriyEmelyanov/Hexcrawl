@@ -1,6 +1,6 @@
 import {createInventoryPanel} from './inventory-ui.mjs';
 import {createCrowSheet, focusCrowName} from './crow-sheet.mjs';
-import {crowSheetChanges} from './crow-sheet-edit.mjs';
+import {crowSaveIntent, crowSheetChanges} from './crow-sheet-edit.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
@@ -104,10 +104,9 @@ export function setupHeroAccess(path, headers, fragment, {
   const nameLabel = name.closest('label'), descLabel = description.closest('label');
   let pendingEdit;
   function editAction(base,change) {
-    const key = JSON.stringify([base.id,base.revision,change]);
-    const requestId = pendingEdit?.key === key ? pendingEdit.requestId : crypto.randomUUID();
-    pendingEdit = {key,requestId};
-    return {kind:'edit-assigned-hero',id:base.id,cardRevision:base.revision,requestId,crowChange:change};
+    const currentRevision = cards.find(card => card.id === base.id)?.revision ?? base.revision;
+    pendingEdit = crowSaveIntent(pendingEdit,base.id,currentRevision,change);
+    return {kind:'edit-assigned-hero',id:base.id,cardRevision:pendingEdit.revision,requestId:pendingEdit.id,crowChange:change};
   }
   async function moveCrowsItem(entry,from,to) {
     const base = cards.find(card => card.id === currentCard?.id);
@@ -115,7 +114,7 @@ export function setupHeroAccess(path, headers, fragment, {
     const action = editAction(base,{values:{['crow.slotEntry'+from]:null,['crow.slotEntry'+to]:entry},
       positions:{['slotEntry'+from]:entry,['slotEntry'+to]:null}});
     return submitAction(action,data => {
-      if (pendingEdit?.requestId === action.requestId) pendingEdit = undefined;
+      if (pendingEdit?.id === action.requestId) pendingEdit = undefined;
       applyProjection(data);
     },'','');
   }
@@ -699,7 +698,7 @@ export function setupHeroAccess(path, headers, fragment, {
       newCardId = undefined;
       if (creating) paperDraft = undefined;
       parkedDrafts.delete(action.id);
-      if (pendingEdit?.requestId === action.requestId) pendingEdit = undefined;
+      if (pendingEdit?.id === action.requestId) pendingEdit = undefined;
       draftEdited = false;
       originalCard = currentCard = creating || data.crows
         ? data.cards.find(entry => entry.id === action.id) : undefined;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {crowSheetChanges} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
+import {crowSaveIntent,crowSheetChanges} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {nextRoom, roomHeroView} from '../scripts/vtt-preview/room-model.mjs';
 import {readStoredHeroCards} from '../src/vttHeroCards.ts';
 import {crowWalking} from '../scripts/vtt-preview/crow-walking.mjs';
@@ -66,11 +66,19 @@ test('Crows positional move is atomic, preserves wound and stock, and rejects st
 });
 
 test('Crows replay past the receipt window cannot overwrite a later save',async()=>{
-  const {room,action,apply} = fixture();
+  const {room,card,action,apply} = fixture();
   const early = action({'crow.mind':3},{},0,true);
   let current = await apply(room,early,true);
   for (let i=0;i<30;i++) current = await apply(current,action({'crow.mind':i},{},current.heroCards[0].revision,true),true);
   assert.equal(current.heroCards[0].crow.mind,29);
   assert.equal(await apply(current,early,true),null);
   assert.equal(current.heroCards[0].crowEdit.accepted.length,24);
+  const oldDraft = {...card,crow:{...card.crow,notes:'New note after 30 other saves'}};
+  const change = crowSheetChanges(card,oldDraft);
+  const intent = crowSaveIntent(undefined,card.id,current.heroCards[0].revision,change);
+  const updated = await apply(current,{kind:'edit-assigned-hero',id:card.id,cardRevision:intent.revision,
+    requestId:intent.id,crowChange:change});
+  assert.equal(updated.heroCards[0].crow.notes,'New note after 30 other saves');
+  assert.equal(updated.heroCards[0].crow.mind,29);
+  assert.equal(crowSaveIntent(intent,card.id,updated.heroCards[0].revision,change),intent,'retry uses the original revision');
 });

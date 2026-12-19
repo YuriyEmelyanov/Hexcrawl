@@ -14,3 +14,10 @@ export function crowSheetChanges(baseline, draft) {
   }
   return {values,positions};
 }
+
+// The field diff comes from the user's original form. The operation itself is
+// new at the time Save is pressed; use the latest observed card revision then.
+export function crowSaveIntent(pending, id, revision, changes) {
+  const key = JSON.stringify([id,changes]);
+  return pending?.key === key ? pending : {key,revision,id:crypto.randomUUID()};
+}
