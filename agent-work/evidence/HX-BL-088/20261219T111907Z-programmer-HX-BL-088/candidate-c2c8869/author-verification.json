@@ -8,7 +8,8 @@
     "folio_ru": "passed",
     "folio_en": "passed",
     "vtt_roster": "passed",
-    "scope": "13 rows OK"
+    "scope": "13 rows OK",
+    "hx088_host_320x486": "passed in independent-of-guest author probe with RU and EN test runs; browser hit test intersects the actual focused field and single native Save"
   },
   "scenarios": [
     "320×486 layout",
@@ -22,7 +23,7 @@
   ],
   "limits": [
     "Chromium CSS viewport, not physical system keyboard",
-    "mobile focus matrix used guest entry, GM used desktop",
+    "Guest exercised the full mobile matrix; host exercised the 320x486 layout/hit-test plus complete desktop path, not separate host visualViewport offset or rotation.",
     "not timed live gameplay",
     "not independent technical/product acceptance"
   ],
