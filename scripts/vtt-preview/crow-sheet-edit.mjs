@@ -1,3 +1,4 @@
+import {generatedProfileBit,localCrowProfile} from '../../src/crowsProfileLocale.ts';
 // A form may have been open before another participant saved. Send only fields
 // changed in this form, never the projected card or its stale snapshot.
 const same = (left,right) => JSON.stringify(left) === JSON.stringify(right);
@@ -8,7 +9,7 @@ export function crowSheetChanges(baseline, draft) {
   for (const field of ['name','description']) if (!same(baseline[field],draft[field])) values[field] = draft[field];
   const before = baseline.crow ?? {}, after = draft.crow ?? {};
   for (const key of new Set([...Object.keys(before),...Object.keys(after)])) {
-    if (['version','edition','rolls'].includes(key) || same(before[key],after[key])) continue;
+    if (['version','edition','rolls','generatedText'].includes(key) || same(before[key],after[key])) continue;
     if (key === 'wornItems') {
       const current = before[key] ?? {}, edited = after[key] ?? {};
       for (const id of new Set([...Object.keys(current),...Object.keys(edited)])) {
@@ -39,7 +40,7 @@ export function crowInlineIntent(previous,id,revision,value,makeChanges) {
 // One draft/intent per hero and field. A late delivery is the same command,
 // never a whole-card overwrite. The server remains the Q07 authority.
 export function bindCrowInline(form, getModel) {
-  const drafts = new Map(), values = new WeakMap(), composing = new WeakSet(), suppressedBlur=new WeakSet();
+  const drafts = new Map(), values = new WeakMap(), composing = new WeakSet(), suppressedBlur=new WeakSet(), edited=new WeakSet();
   let queue = Promise.resolve();
   const field = el => el instanceof HTMLElement && el.dataset.crowField ? el : undefined;
   const keyOf = (id,path) => id+'\u0000'+path;
@@ -65,10 +66,12 @@ export function bindCrowInline(form, getModel) {
     if(!model||!el||(!retry&&!values.has(el))||composing.has(el)||el.disabled||el.readOnly)return;
     const path=el.dataset.crowField,id=model.id,key=keyOf(id,path),value=read(el);
     if(!el.validity.valid||(path==='name'&&!value)||(el.type==='number'&&(el.validity.badInput||el.value==='')))return;
-    if(!retry&&Object.is(values.get(el),value))return;
+    const explicit = edited.has(el) && model.personalizable?.(path);
+    edited.delete(el);
+    if(!retry&&!explicit&&Object.is(values.get(el),value))return;
     const previous=drafts.get(key);
     if(!retry&&previous&&Object.is(previous.value,value))return;
-    if(!previous?.uncertain&&Object.is(model.value(path)??null,value)){drafts.delete(key);paint(el,null,model.ru);return;}
+    if(!explicit&&!previous?.uncertain&&Object.is(model.value(path)??null,value)){drafts.delete(key);paint(el,null,model.ru);return;}
     const replay=crowInlineIntent(retry?previous:undefined,id,model.revision,value,
       ()=>model.change?.(path,value)??{values:{[path]:value},positions:{}});
     const {intent,changes}=replay;
@@ -106,6 +109,7 @@ export function bindCrowInline(form, getModel) {
     focusin(e){const el=field(e.target);if(el)values.set(el,read(el));},
     focusout(e){const el=field(e.target);if(el&&!suppressedBlur.delete(el))commit(el);},
     input(e){const el=field(e.target);if(!el)return;const m=getModel();if(!m)return;
+      if(e.isTrusted)edited.add(el);
       if(!values.has(el))values.set(el,m.value(el.dataset.crowField)??null);},
     change(e){const el=field(e.target);if(el&&(el.type==='checkbox'||el.tagName==='SELECT'))commit(el);},
     compositionstart(e){const el=field(e.target);if(el)composing.add(el);},
@@ -115,7 +119,7 @@ export function bindCrowInline(form, getModel) {
         e.preventDefault();
         const m=getModel(),path=el.dataset.crowField,d=drafts.get(keyOf(m.id,path));
         const value=d?.value??m.value(path);
-        write(el,value);values.set(el,read(el));
+        write(el,value);values.set(el,read(el));edited.delete(el);
         m.cancel?.(path,value);el.dispatchEvent(new Event('input',{bubbles:true}));suppressedBlur.add(el);el.blur();
       }
       if(e.key==='Enter'&&el.tagName!=='TEXTAREA'&&el.tagName!=='SELECT'){e.preventDefault();el.blur();}},
@@ -134,10 +138,14 @@ export function bindCrowInline(form, getModel) {
   };
 }
 
-export function crowInlineValue(card,path) {
+export function crowInlinePersonalizable(card,path) {
+  return path.startsWith('crow.')&&Boolean((card.crow?.generatedText??0)&generatedProfileBit(path.slice(5)));
+}
+
+export function crowInlineValue(card,path,ru) {
   if(!path.startsWith('crow.'))return card[path];
   if(path.startsWith('crow.wornItems.'))return card.crow?.wornItems?.[path.slice('crow.wornItems.'.length)]??0;
-  return card.crow?.[path.slice(5)];
+  return typeof ru==='boolean'?localCrowProfile(card.crow,path.slice(5),ru):card.crow?.[path.slice(5)];
 }
 
 export function crowInlineChange(card,profile,path,value) {

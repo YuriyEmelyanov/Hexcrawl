@@ -1,7 +1,7 @@
 import {bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
 import {createCrowSheet, focusCrowName} from './crow-sheet.mjs';
-import {bindCrowInline,crowInlineValue,crowInlineChange,crowSaveIntent, crowSheetChanges} from './crow-sheet-edit.mjs';
+import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange,crowSaveIntent, crowSheetChanges} from './crow-sheet-edit.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
@@ -129,7 +129,7 @@ export function setupHeroAccess(path, headers, fragment, {
     const card=cards.find(entry=>entry.id===currentCard.id);
     if(!card)return;
     return {id:card.id,revision:card.revision,ru,
-      value:path=>crowInlineValue(card,path),change:(path,value)=>crowSheet?.inlineChange(card,path,value)??crowInlineChange(card,card.crow,path,value),
+      value:path=>crowInlineValue(card,path,ru),personalizable:path=>crowInlinePersonalizable(card,path),change:(path,value)=>crowSheet?.inlineChange(card,path,value)??crowInlineChange(card,card.crow,path,value),
       allowed:id=>authorized&&cards.some(entry=>entry.id===id),
       send:(id,intent,changes)=>submitAction({kind:'edit-assigned-hero',id,cardRevision:intent.revision,requestId:intent.id,crowChange:changes},data=>{
         if(!form.contains(document.activeElement))draftEdited=false;

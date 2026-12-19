@@ -139,7 +139,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await guest.getByText(/Скорость 4 \(раны −1\)/).waitFor();
   await guest.getByRole('button',{name:'Почему снизилась скорость?'}).click();
   assert.ok(await playerPack.locator('button[data-crow-slot="1"]').evaluate(node=>document.activeElement===node));
-  await guest.locator('[data-crow-speed-reason]').getByText(/Раненые слоты с вещами: 1/).waitFor();
+  await guest.locator('[data-crow-speed-reason]').getByText(/Раны в занятых слотах: слот 01/).waitFor();
   await master.waitForFunction(()=>document.querySelector('[data-vtt-section=heroes] [data-crow-field="crow.wound1"]')?.value==='2');
   assert.equal(await masterSecondWound.evaluate(node=>document.activeElement===node),true);
   assert.equal(await masterHeroPanel.locator('[data-inventory-holder]').count(),0);

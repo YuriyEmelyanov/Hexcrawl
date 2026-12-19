@@ -3,6 +3,8 @@ import {test} from 'node:test';
 import {crowInlineChange,crowInlineIntent,crowInlineValue,crowSaveIntent,crowSheetChanges} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {nextRoom, roomHeroView} from '../scripts/vtt-preview/room-model.mjs';
 import {readStoredHeroCards} from '../src/vttHeroCards.ts';
+import {readCrow,rollCrow} from '../src/crowsHero.ts';
+import {generatedProfileBit,localCrowProfile} from '../src/crowsProfileLocale.ts';
 import {crowWalking} from '../scripts/vtt-preview/crow-walking.mjs';
 
 const fixture = () => {
@@ -125,4 +127,40 @@ test('Inline wearable intent filters changes to the chosen item and its original
    values:{[path]:3,'crow.slotEntry8':null},positions:{slotEntry8:item}
  });
  assert.deepEqual(crowInlineChange(card,profile,'crow.wound8',2),{values:{'crow.wound8':2},positions:{}});
+});
+
+
+test('Only explicit generated profile fields localize; an equal English edit becomes literal',async()=>{
+  const {room,card,action,apply}=fixture();
+  const inputs=[0,.94,0,0,0];
+  const generated=rollCrow(true,()=>inputs.shift()??0).card.crow;
+  const before=readCrow(generated);
+  assert.equal(before.background,'Alchemist');
+  assert.equal(localCrowProfile(before,'background',true),'Алхимик');
+  assert.equal(localCrowProfile(before,'trait',true),'Алхимия: Полуночное масло');
+  assert.equal(localCrowProfile(before,'benefit',true),'Любитель животных');
+  assert.equal(localCrowProfile(before,'feature',false),'Red streak');
+  assert.equal(localCrowProfile(before,'relationship',false),'Friend');
+  assert.equal(localCrowProfile(before,'npc',false),generated.npc);
+  const old={...before};delete old.generatedText;
+  assert.equal(localCrowProfile(old,'background',true),'Alchemist');
+  const current={...room,heroCards:[{...card,crow:before}],inventory:{...room.inventory,entries:[]}};
+  const edited=await apply(current,action({'crow.background':'Alchemist'}));
+  const crow=edited.heroCards[0].crow;
+  assert.equal(crow.generatedText,before.generatedText&~generatedProfileBit('background'));
+  assert.equal(localCrowProfile(crow,'background',true),'Alchemist');
+  assert.equal(localCrowProfile(crow,'trait',true),'Алхимия: Полуночное масло');
+  assert.deepEqual(crow.rolls,before.rolls);
+  assert.equal(await apply(edited,action({'crow.generatedText':63},{},1)),null);
+});
+
+test('All 36 generated backgrounds have localized names, traits and every specialty',()=>{
+  for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){
+    const inputs=[(a-.5)/6,(b-.5)/6,0,0,0];
+    const {crow}=rollCrow(false,()=>inputs.shift()??0).card;
+    for(const field of ['background','trait','skills']){
+      assert.ok(!/[a-z]/i.test(localCrowProfile(crow,field,true)),`${a},${b} ${field}`);
+      assert.equal(localCrowProfile(crow,field,false),crow[field]);
+    }
+  }
 });

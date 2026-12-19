@@ -1,6 +1,6 @@
 import {bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
 import {openParty} from './Party';
-import {bindCrowInline,crowInlineValue,crowInlineChange, crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
+import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange, crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {createCrowSheet, focusCrowName, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
@@ -67,7 +67,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     const card=cards.find(value=>value.id===draft.id);
     if(!card)return;
     return {id:card.id,revision:card.revision,ru,
-      value:path=>crowInlineValue(card,path),change:(path,value)=>crowSheet.current?.inlineChange(card,path,value)??crowInlineChange(card,card.crow,path,value),
+      value:path=>crowInlineValue(card,path,ru),personalizable:path=>crowInlinePersonalizable(card,path),change:(path,value)=>crowSheet.current?.inlineChange(card,path,value)??crowInlineChange(card,card.crow,path,value),
       allowed:id=>cards.some(value=>value.id===id),
       cancel:(path,value)=>{if(path==='name'||path==='description')setDraft(current=>
         current?{...current,[path]:typeof value==='string'?value:''}:current);},

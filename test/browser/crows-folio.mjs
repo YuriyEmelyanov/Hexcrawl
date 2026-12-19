@@ -114,6 +114,8 @@ async function run(english) {
     throw error;
   });
   await guest.locator('[data-crow-field="crow.wound8"]').waitFor();
+  await guest.locator('[data-crow-speed-reason]').getByText(tr('Раны в занятых слотах: слот 08','Wounds in occupied slots: #08'),{exact:true}).waitFor();
+  assert.match(await guest.locator('.crow-slot-wound').first().textContent(),/🩹/u);
   await capture(guest,'loaded-390.png');
   assert.equal(await sheet(guest).locator('[data-crow-slot]').count(),10);
   assert.equal(await guest.locator('[data-crow-field="crow.wound8"]').inputValue(),'1');

@@ -1,3 +1,4 @@
+import {keepCrowProfileSource} from './crowsProfileLocale.ts';
 import {readCrow, type Crow} from './crowsHero.ts';
 export type HeroCardFields = {name: string; description: string};
 export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; crowEdit?:CrowEditLedger};
@@ -114,7 +115,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
       continue;
     }
     const key = crowKey.exec(field)?.[1];
-    if (!key || ['version','edition','rolls','wornItems','constructor','prototype'].includes(key)) return null;
+    if (!key || ['version','edition','rolls','generatedText','wornItems','constructor','prototype'].includes(key)) return null;
     if (slotKey.test(key) && (!own(positions,key) || positions[key] !== (next[key] ?? null))) return null;
     // Clearing an ordinary optional field is explicit; validate its type/name too.
     if (value === null) {
@@ -127,6 +128,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
     } else next[key] = value;
   }
   const normalized = readHeroCardFields(fields);
+  keepCrowProfileSource(previous.crow,next as Crow,Object.keys(values).map(field=>field.slice(5)));
   const crow = readCrow(next);
   if (!normalized || !crow || !valid(crow,previous.crow,values)) return null;
   if (!Object.keys(values).length) return cards;
@@ -148,6 +150,8 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
     if (!fields || !previous || !Number.isSafeInteger(action.cardRevision)) return null;
     const crow = action.card?.crow === undefined ? previous.crow : readCrow(action.card.crow);
     if (crow === null || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
+    if(crow && crow !== previous.crow && previous.crow)
+      keepCrowProfileSource(previous.crow,crow,Object.keys(crow).concat(Object.keys(previous.crow)).filter(key=>crow[key]!==previous.crow?.[key]));
     if (action.cardRevision === previous.revision - 1 && exactFields(previous, fields) && JSON.stringify(crow) === JSON.stringify(previous.crow)) return cards;
     if (action.cardRevision !== previous.revision) return null;
     const updated = cards.map(card => card === previous ? {...card, ...fields, ...(crow && {crow}), revision:card.revision + 1} : card);

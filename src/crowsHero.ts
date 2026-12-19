@@ -1,7 +1,8 @@
 import {backgrounds} from './crowsPT3.ts';
+import {crowBenefits,crowFeatures,crowRelationships,generatedProfileMask} from './crowsProfileLocale.ts';
 
 type WornItems = Record<string, number>;
-export type Crow = {version:1; edition:'PT3'; rolls?:number[]; wornItems?:WornItems; armorEntry?:string; villageId?:string;
+export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:number; wornItems?:WornItems; armorEntry?:string; villageId?:string;
   [key:string]:string | number | number[] | WornItems | undefined};
 const stats = ['mind','strength','agility'];
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes'];
@@ -19,8 +20,13 @@ export function readCrow(value:unknown): Crow | null {
         !x.rolls.every(d => Number.isInteger(d) && d >= 1 && d <= 6)) return null;
     out.rolls = [...x.rolls];
   }
+  if (x.generatedText !== undefined) {
+    if (!out.rolls || typeof x.generatedText !== 'number' || !Number.isInteger(x.generatedText) ||
+        x.generatedText < 1 || x.generatedText > generatedProfileMask) return null;
+    out.generatedText = x.generatedText;
+  }
   for (const [k,v] of Object.entries(x)) {
-    if (['edition','version','rolls'].includes(k)) continue;
+    if (['edition','version','rolls','generatedText'].includes(k)) continue;
     if (k === 'wornItems') {
       if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
       const entries = Object.entries(v);
@@ -64,11 +70,11 @@ export function rollCrow(ru:boolean, random = Math.random) {
   const [l,r] = pick([[1,0],[0,1],[-1,2],[2,-1]]);
   const names = ru ? ['Ива','Рен','Мира','Эль','Тисс','Гарт','Лис','Рой'] : ['Iva','Ren','Mira','El','Tiss','Gart','Lis','Roy'];
   const name = pick(names);
-  const crow:Crow = {version:1, edition:'PT3', rolls, background:row.name, trait:row.trait, skills:row.skills,
+  const crow:Crow = {version:1, edition:'PT3', rolls, generatedText:generatedProfileMask, background:row.name, trait:row.trait, skills:row.skills,
     [high]:2,[left]:l,[right]:r, stamina:row.stamina,maxStamina:row.stamina,speed:5,effort:2,maxEffort:2,
-    feature:pick(ru ? ['Рыжая прядь','Хриплый голос','Ямочка на подбородке'] : ['Red streak','Raspy voice','Dimpled chin']),
-    npc:pick(names.filter(n => n !== name)), relationship:pick(ru ? ['Друг','Родня','Наставник'] : ['Friend','Relative','Mentor']),
-    benefit:pick(['Animal Lover','Caretaker','Concerned','Crafty','Foodie','Magic Enthusiast','Money Bags','Monster Collector','Rival','Smarty Pants'])};
+    feature:pick(crowFeatures)[ru?1:0],
+    npc:pick(names.filter(n => n !== name)), relationship:pick(crowRelationships)[ru?1:0],
+    benefit:pick(crowBenefits)[0]};
   return {card:{name,description:'',crow},kit:crowStarterKit(rolls,ru)};
 }
 

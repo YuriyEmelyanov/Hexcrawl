@@ -128,6 +128,10 @@ try{
  const manual=guestForm.locator('[data-inventory-entry]').getByText('Ration',{exact:true});
  await manual.waitFor();
  await guestForm.locator('[data-section=about]').click();
+ const profileField=key=>guestForm.locator('[data-crow-field="crow.'+key+'"]');
+ const ruBackground=await profileField('background').inputValue(),ruTrait=await profileField('trait').inputValue();
+ assert.match(ruBackground,/[А-ЯЁ]/i);
+ assert.match(ruTrait,/[А-ЯЁ]/i);
  const stamina=guestForm.locator('[data-crow-field="crow.stamina"]');
  await stamina.fill('999');await stamina.press('Enter');
  await guestForm.getByText('Не сохранено.',{exact:false}).waitFor();
@@ -140,9 +144,18 @@ try{
  assert.equal(await description.inputValue(),'Отдельное старое описание');
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  assert.equal(await stamina.inputValue(),'999','failed draft survives locale switch');
+ const enBackground=await profileField('background').inputValue();
+ assert.match(enBackground,/[A-Z]/i);
+ assert.match(await profileField('trait').inputValue(),/[A-Z]/i);
+ assert.notEqual(enBackground,ruBackground);
  await guestForm.getByText('Not saved.',{exact:false}).waitFor();
  await stamina.fill('2');await stamina.press('Enter');
  await guestForm.getByText('Not saved.',{exact:false}).waitFor({state:'detached'});
+ // Explicitly editing a generated value to the same visible English label
+ // detaches just this field; locale toggling alone did not detach anything.
+ await profileField('background').fill('Personal draft');
+ await profileField('background').fill(enBackground);
+ await profileField('background').press('Enter');
  await guestForm.locator('[data-section=sheet]').click();
  await guestForm.locator('[data-inventory-entry="'+rationId+'"]').getByText('Ration ×6',{exact:true}).waitFor();
  await guestForm.locator('[data-section=home]').click();
@@ -151,6 +164,10 @@ try{
  await guest.getByRole('combobox',{name:'Interface language'}).selectOption('ru');
  await tab(guest,'characters');
  await manual.waitFor(); // arbitrary user wording is not translated by a text match
+ await guestForm.locator('[data-section=about]').click();
+ assert.equal(await profileField('background').inputValue(),enBackground);
+ assert.equal(await profileField('trait').inputValue(),ruTrait);
+ assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  console.log('Crows: one native create menu; inline name/stat/wound; separate description and multiline notes survive guest reload and master reads each commit.');
 }finally{
  await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));
