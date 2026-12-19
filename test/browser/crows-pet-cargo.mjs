@@ -21,6 +21,7 @@ const animals=pack.locator('[data-crow-pet-cargo]');
 const hero='Хозяин Мосса', pet='Мосс', rope='Rope', ration='Грузовой паёк';
 try {
   const fixture=regionFixture();fixture.ui.crowsEnabled=true;
+  await gm.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await gm.goto(server.resolvedUrls.local[0]);
   await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
   await gm.locator('input[type=file]').first().setInputFiles({name:'folio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
@@ -55,12 +56,13 @@ try {
   assert.ok(ropeId&&rationId);
   await tab(gm,'hexcrawl');await toggle(gm).click();
   const pets=panel(gm).locator('details').filter({has:gm.getByText('Питомцы',{exact:true})});
-  await pets.locator('summary').click();
+  await pets.locator('summary').waitFor().catch(async error=>{console.error('GM roster:',await panel(gm).textContent());throw error;});
+  if(!await pets.evaluate(node=>node.open))await pets.locator('summary').click();
   await pets.getByRole('combobox',{name:'Герой',exact:true}).selectOption({label:hero});
   await pets.getByRole('combobox',{name:'Вид питомца',exact:true}).selectOption('donkey');
   await pets.getByRole('textbox',{name:'Имя питомца',exact:true}).fill(pet);
   await pets.getByRole('button',{name:'Добавить питомца',exact:true}).click();
-  await pets.getByText(new RegExp(pet+' · Свободных слотов')).waitFor();
+  await pets.getByText(new RegExp(pet+' · Свободных слотов')).waitFor({state:'attached'}).catch(async error=>{console.error('GM after pet:',await panel(gm).textContent());throw error;});
 
   async function carry(id,quantity){
     await tab(guest,'hexcrawl');
