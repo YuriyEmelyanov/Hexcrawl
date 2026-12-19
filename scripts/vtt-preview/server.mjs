@@ -46,6 +46,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
     ['/crow-sheet.mjs', 'text/javascript; charset=utf-8', './crow-sheet.mjs'],
     ['/crow-sheet-edit.mjs', 'text/javascript; charset=utf-8', './crow-sheet-edit.mjs'],
+    ['/crow-mobile-edit.mjs', 'text/javascript; charset=utf-8', './crow-mobile-edit.mjs'],
     ['/crow-walking.mjs', 'text/javascript; charset=utf-8', './crow-walking.mjs'],
     ['/crow-wearables.mjs', 'text/javascript; charset=utf-8', './crow-wearables.mjs'],
     ['/inventory-ui.mjs', 'text/javascript; charset=utf-8', './inventory-ui.mjs'],
