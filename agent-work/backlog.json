@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-18T15:08:07.278Z",
+  "updated_at": "2026-12-19T11:13:10.099Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9024,8 +9024,8 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря.",
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
-      "next_role": "reviewer",
-      "next_step": "Независимая техническая приёмка точной сборки; затем отдельная продуктовая приёмка той же версии по действующему циклу.",
+      "next_role": "programmer",
+      "next_step": "Исправить HERO-08 в существующем draft #555: удержать фокусное поле в доступной области при изменении viewport/повороте и сделать сохранение достижимым без автопрокрутки, не теряя черновик, героя и карту; повторить RU/EN 320 CSS px и альбомный сценарий, затем передать новую точную версию на независимую техническую проверку.",
       "ready_for_development": false,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9055,13 +9055,13 @@
         "agent-work/evidence/HX-BL-088/crows-sheet-390-comparison-20261219.svg",
         "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html"
       ],
-      "execution_state": "alignment",
+      "execution_state": "changes_requested",
       "execution_gate": {
         "status": "ready",
-        "ref": "agent-work/handoffs/20261219T083851Z-programmer-HX-BL-088-reviewer.json",
-        "condition": "Check success на точной текущей версии; независимый технический проверяющий при отдельном запуске. При изменении head/base/tree сверить и проверить снова. Стенд и выпуск не разрешены."
+        "ref": "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
+        "condition": "Отдельный запуск программиста по обычному порядку при действующем разрешении на реализацию F2.1, без автоматического старта. После исправления успешный Check нового head/base/tree и новая независимая техническая проверка; продуктовый этап, стенд и выпуск не открыты."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261219T083851Z-programmer-HX-BL-088-reviewer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html",
@@ -9146,7 +9146,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "technical_review",
+        "stage": "implementation",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9511,10 +9511,14 @@
           "agent-work/evidence/HX-BL-088/20261219T083851Z-programmer-HX-BL-088/candidate-d861af6/self-check.md",
           "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50469779786",
           "agent-work/results/20261219T083851Z-programmer-HX-BL-088.json",
-          "agent-work/handoffs/20261219T083851Z-programmer-HX-BL-088-reviewer.json"
+          "agent-work/handoffs/20261219T083851Z-programmer-HX-BL-088-reviewer.json",
+          "agent-work/results/20261219T110359Z-reviewer-HX-BL-088.json",
+          "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
+          "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/review.md",
+          "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/scope.json"
         ],
         "prior_material_only": false,
-        "last_stage": "implementation"
+        "last_stage": "technical_review"
       },
       "head_sha": "d861af6dee55760228777716b8e25dd6f23ecad9",
       "ui_preview_status": "proposal_presented",
@@ -9543,23 +9547,27 @@
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-fix-place.log"
       ],
       "score_assessment": {
-        "status": "technical_accepted_product_changes_requested",
+        "status": "technical_changes_requested",
         "model_version": "1.3-rc8",
-        "head_sha": "6712f6f382a5c8f3b763779ad9893e376017bd67",
-        "tree_sha": "9e7b18885ef954d598e86f103e2f1d97d2789cf6",
+        "head_sha": "d861af6dee55760228777716b8e25dd6f23ecad9",
         "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-        "technical_review_ref": "agent-work/results/20261217T132703Z-reviewer-HX-BL-088.json",
-        "product_review_ref": "agent-work/evidence/HX-BL-088/20261217T133234Z-product_designer-HX-BL-088/product-review-v3.json",
+        "tree_sha": "4f6dafaee49b0e0bd7813e1a27450b25bd299349",
+        "technical_review_ref": "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/review.md",
+        "method": "Независимый локальный прогон текущей сборки, сравнение прежней рабочей сборки, сверка первоисточника. Технический gate не пройден; зачёта до выпуска нет.",
         "criteria": [
           {
             "id": "B09.1",
             "baseline": 1.8,
-            "max": 3
+            "post": 1.8,
+            "max": 3,
+            "awarded_delta": 0
           },
           {
             "id": "B09.3",
             "baseline": 0,
-            "max": 3
+            "post": 0,
+            "max": 3,
+            "awarded_delta": 0
           },
           {
             "id": "S04-C03",
@@ -9570,7 +9578,12 @@
             "awarded_delta": 0
           }
         ],
-        "awarded_delta": 0
+        "awarded_delta": 0,
+        "limitations": [
+          "HERO-08 technical blocker",
+          "Неполная независимая матрица",
+          "Не продуктовая оценка и не выпуск."
+        ]
       },
       "check_id": 50469779786,
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50469779786",

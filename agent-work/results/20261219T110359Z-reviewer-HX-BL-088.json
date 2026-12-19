@@ -1,0 +1,112 @@
+{
+  "task_id": "HX-BL-088",
+  "role": "reviewer",
+  "run_id": "20261219T110359Z-reviewer-HX-BL-088",
+  "stage": "technical_review",
+  "scope": "F2.1 PR #555, technical review only",
+  "branch": "feature/hx-bl-088-crows-hero",
+  "head_sha": "d861af6dee55760228777716b8e25dd6f23ecad9",
+  "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+  "tree_sha": "4f6dafaee49b0e0bd7813e1a27450b25bd299349",
+  "pr_number": 555,
+  "source_ref": "agent-work/handoffs/20261219T083851Z-programmer-HX-BL-088-reviewer.json",
+  "claim_ref": "agent-work/claims/20261219T110359Z-reviewer-HX-BL-088.json",
+  "launch_started_at": "2026-12-19T11:02:00Z",
+  "acquired_at": "2026-12-19T11:03:59.862Z",
+  "heartbeat_at": "2026-12-19T11:03:59.862Z",
+  "generation": 4852,
+  "status": "changes_requested",
+  "execution_running": false,
+  "programmer_slot": false,
+  "verdict": "technical_block",
+  "completed_at": "2026-12-19T11:13:10.099Z",
+  "pr": 555,
+  "final_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
+  "final_spec_version": "F2.1",
+  "check_run_id": 50469779786,
+  "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50469779786",
+  "scope_ref": "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/scope.json",
+  "technical_review_ref": "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/review.md",
+  "keyboard_ref": "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/mobile-coordinate.log",
+  "score_assessment": {
+    "status": "technical_changes_requested",
+    "model_version": "1.3-rc8",
+    "head_sha": "d861af6dee55760228777716b8e25dd6f23ecad9",
+    "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+    "tree_sha": "4f6dafaee49b0e0bd7813e1a27450b25bd299349",
+    "technical_review_ref": "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/review.md",
+    "method": "Независимый локальный прогон текущей сборки, сравнение прежней рабочей сборки, сверка первоисточника. Технический gate не пройден; зачёта до выпуска нет.",
+    "criteria": [
+      {
+        "id": "B09.1",
+        "baseline": 1.8,
+        "post": 1.8,
+        "max": 3,
+        "awarded_delta": 0
+      },
+      {
+        "id": "B09.3",
+        "baseline": 0,
+        "post": 0,
+        "max": 3,
+        "awarded_delta": 0
+      },
+      {
+        "id": "S04-C03",
+        "awarded_delta": 0
+      },
+      {
+        "id": "S04-C04",
+        "awarded_delta": 0
+      }
+    ],
+    "awarded_delta": 0,
+    "limitations": [
+      "HERO-08 technical blocker",
+      "Неполная независимая матрица",
+      "Не продуктовая оценка и не выпуск."
+    ]
+  },
+  "score_assessment_ref": "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/score-assessment.json",
+  "evidence_refs": [
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/review.md",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/scope.json",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/score-assessment.json",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/mobile-coordinate.log",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/coordinate-probe.mjs",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/pt3-compare.log",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/pt3-compare.py",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/mobile-before-after.log",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/baseline-a8b5d5a-mobile.log",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/mobile-probe.mjs",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/focused.log",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/folio.log",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/roster.log",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/candidate-ru-320-resize.png",
+    "agent-work/evidence/HX-BL-088/20261219T110359Z-reviewer-HX-BL-088/baseline-ru-320-resize.png"
+  ],
+  "scope_validation": {
+    "implementation": "13 rows OK",
+    "technical": "blocked: HX-BL-088/requirements/1; original scope row CROW-HERO-F1-08 fails"
+  },
+  "open_ids": [
+    "HERO-08"
+  ],
+  "independently_incomplete_ids": [
+    "HERO-01",
+    "HERO-03",
+    "HERO-04",
+    "HERO-05",
+    "HERO-06",
+    "HERO-07",
+    "HERO-08"
+  ],
+  "open_question_ids": [],
+  "next_role": "programmer",
+  "next_step": "Исправить HERO-08 в существующем draft #555: удержать фокусное поле в доступной области при изменении viewport/повороте и сделать сохранение достижимым без автопрокрутки, не теряя черновик, героя и карту; повторить RU/EN 320 CSS px и альбомный сценарий, затем передать новую точную версию на независимую техническую проверку.",
+  "next_handoff_ref": "agent-work/handoffs/20261219T110359Z-reviewer-HX-BL-088-programmer.json",
+  "implementation_started": false,
+  "product_review_started": false,
+  "stand_deployed": false,
+  "release_authorized": false
+}
