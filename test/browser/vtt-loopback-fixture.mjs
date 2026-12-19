@@ -51,16 +51,19 @@ export function createVttLoopbackFixture() {
         pending.push(data);
         if (data.startsWith('+')) return;
         const frames = pending.splice(0);
-        if (responseToDrop && data.startsWith('.') && discardResponsePacket(pair.id, frames)) return;
-        for (const other of pair.sockets) {
-          if (other === socket) continue;
-          for (const frame of frames) other.send(JSON.stringify(['data',frame]));
-        }
+        const forward = () => {
+          for (const other of pair.sockets) {
+            if (other === socket) continue;
+            for (const frame of frames) other.send(JSON.stringify(['data',frame]));
+          }
+        };
+        if (responseToDrop && data.startsWith('.') && interceptResponsePacket(pair.id, frames, forward)) return;
+        forward();
       }
     });
   }
 
-  function discardResponsePacket(pairId, frames) {
+  function interceptResponsePacket(pairId, frames, forward) {
     let packet;
     try { packet = JSON.parse(frames.map(frame => frame.slice(1)).join('')); }
     catch { return false; }
@@ -70,7 +73,9 @@ export function createVttLoopbackFixture() {
     if (!drop.request && type === 'request' && drop.matches(fields)) drop.request = {pairId, id};
     if (drop.request?.pairId !== pairId || drop.request.id !== id) return false;
     if (type === 'response') {drop.status = fields; drop.statuses.push(fields);}
+    if (['response', 'data', 'end'].includes(type)) drop.hold?.push(forward);
     if (type === 'end') {
+      drop.ready?.(drop.status);
       if (--drop.remaining === 0) responseToDrop = undefined;
       else drop.request = undefined;
     }
@@ -80,6 +85,16 @@ export function createVttLoopbackFixture() {
   function dropNextResponse(matches,remaining=1) {
     responseToDrop = {matches,remaining,statuses:[]};
     return responseToDrop;
+  }
+
+  function holdNextResponse(matches) {
+    const pending = dropNextResponse(matches);
+    pending.hold = [];
+    const arrived = new Promise((resolve,reject) => {
+      const deadline = setTimeout(()=>reject(new Error('The held response did not arrive')),12000);
+      pending.ready = status=>{clearTimeout(deadline);resolve(status);};
+    });
+    return {arrived,release(){for(const forward of pending.hold.splice(0))forward();}};
   }
 
   async function attach(context, {simulateRtc = true, fragmentPackets = false} = {}) {
@@ -198,5 +213,5 @@ export function createVttLoopbackFixture() {
     });
   }
 
-  return {attach, published, waitForRelay, dropNextResponse};
+  return {attach, published, waitForRelay, dropNextResponse, holdNextResponse};
 }

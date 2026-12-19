@@ -50,13 +50,14 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  const [manual,override]=useState(false),[kind,type]=useState<Kind>('horse'),[pick,choose]=useState(''),[confirm,ask]=useState(false)
  const [query,search]=useState('')
  const dialog=useRef<HTMLDialogElement>(null)
+ const navigation=useRef(0)
  const s=pace(j), names=labels(ru),hero=j.heroes.find(h=>h.id===page&&h.editable),stash=j.stores.find(a=>a.id===page)
  const sel=j.assets.find(a=>a.id===pick)
  const held=(id:string)=>j.assets.filter(a=>a.holder===id)
  const storeLabel=(store:Journey['stores'][number])=>crowStoreLabel(store,ru)
  const storeContents=(id:string)=>crowStoreContents(j.assets,id)
  const title=(id:string)=>j.heroes.find(a=>a.id===id)?.name??(j.stores.find(a=>a.id===id)?storeLabel(j.stores.find(a=>a.id===id)!):'')
- const go=(id:string|null)=>{if(id!=='members')search('');set(id);say('');choose('');ask(false);override(!!j.manual);revert(null)}
+ const go=(id:string|null)=>{navigation.current++;if(id!=='members')search('');set(id);say('');choose('');ask(false);override(!!j.manual);revert(null)}
  const dismiss=()=>{
   if(page==='range'){
    dialog.current?.close()
@@ -72,7 +73,12 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  useEffect(()=>{if(page!==null){dialog.current?.showModal();dialog.current?.scrollTo(0,0)}else dialog.current?.close()},[page,pick])
  async function apply(a:Action,next:string|null='party',back?:Action,note=''){
   if(disabled)return
-  if(await send(a)){
+  const beganAt=navigation.current
+  const saved=await send(a)
+  // The write belongs to the room, but its follow-up belongs to the view
+  // where it started. Never reopen or replace a view the user has left.
+  if(beganAt!==navigation.current)return
+  if(saved){
    go(next);revert(back||null);say(note)
    if(next===null)requestAnimationFrame(()=>{
     const confirmMove=document.querySelector<HTMLButtonElement>('[data-vtt-confirm]:enabled')

@@ -191,9 +191,26 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await tab(guest,'hexcrawl');
   await guest.locator('[data-party-widget]').click();
   const party=guest.getByRole('dialog',{name:'Отряд'});
+  const delayed=loopback.holdNextResponse(({view,body})=>{
+    if(view!=='heroes'||!body)return false;
+    const action=JSON.parse(body);
+    return action.kind==='expedition'&&action.op==='hero'&&action.fields?.away===false;
+  });
   await party.getByLabel('Перенесённый герой в отряд',{exact:true}).click();
   await party.getByRole('button',{name:'Закрыть',exact:true}).click();
+  await party.waitFor({state:'hidden'});
   await tab(guest,'characters');
+  assert.equal(await delayed.arrived,200,'the host accepts the membership change before the guest receives it');
+  await guest.evaluate(()=>{
+    window.partyReopened=false;
+    const dialog=document.querySelector('dialog.jr-dialog');
+    new MutationObserver(()=>{if(dialog.open)window.partyReopened=true;}).observe(dialog,{attributeFilter:['open']});
+  });
+  delayed.release();
+  await guest.locator('.jr-reading[data-pace-unknown]').filter({hasText:'Уточнить скорость'}).waitFor();
+  assert.equal(await party.isVisible(),false,'a late accepted response must not reopen Party after Close');
+  assert.equal(await guest.evaluate(()=>window.partyReopened),false,'Party did not flash open after dismissal');
+  assert.equal(await guest.locator('[data-vtt-tab="characters"]').getAttribute('aria-selected'),'true');
   for (const width of [320,390]) {
     await guest.setViewportSize({width,height:844});
     const pace = guest.locator('.jr-reading[data-pace-unknown]').filter({hasText:'Уточнить скорость'});
