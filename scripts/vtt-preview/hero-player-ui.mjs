@@ -1,4 +1,4 @@
-import {bindCrowMobileEdit} from './crow-mobile-edit.mjs';
+import {bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
 import {createCrowSheet, focusCrowName} from './crow-sheet.mjs';
 import {crowSaveIntent, crowSheetChanges} from './crow-sheet-edit.mjs';
@@ -126,7 +126,12 @@ export function setupHeroAccess(path, headers, fragment, {
   const parkedDrafts = new Map();
   let paperDraft;
   let draftEdited = false;
-  form.addEventListener('input', () => {draftEdited = true;});
+  const needsActions = () => !crows || Boolean(newCardId) || draftEdited;
+  form.addEventListener('input', () => {
+    draftEdited = true;
+    if (crows) syncCrowEditActions(form,true);
+  });
+  bindCrowEditActions(form,needsActions);
   function readDraft() {
     return {...currentCard,id:currentCard?.id ?? newCardId,
       name:name.value,description:description.value,crow:crowSheet?.read()};
@@ -244,7 +249,7 @@ export function setupHeroAccess(path, headers, fragment, {
           if (crows && keyboard) {identityEditor.open = true; focusCrowName(name,trigger);}
           return;
         }
-        if (!sameCard) parkDraft();
+        if (!sameCard) {parkDraft(); identityEditor.open = false;}
         const parked = !sameCard && parkedDrafts.get(card.id);
         const recovered = sameCard && canRecoverVillageDraft(card) && readDraft();
         if (recovered?.crow) delete recovered.crow.village;
@@ -342,6 +347,7 @@ export function setupHeroAccess(path, headers, fragment, {
       crowSheet.setVillageName(liveCard?.villageName, liveCard?.readOnlyFields?.includes('village'));
       crowSheet.setDisabled(busy);
     }
+    syncCrowEditActions(form,needsActions());
     renderSharing();
     renderInventory();
   }
@@ -694,7 +700,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!currentCard && !newCardId) return;
+    if ((!currentCard && !newCardId) || !syncCrowEditActions(form,needsActions())) return;
     const profile = crowSheet?.read();
     const card = {name:name.value, description:description.value, ...(profile && {crow:profile})};
     const creating = Boolean(newCardId);

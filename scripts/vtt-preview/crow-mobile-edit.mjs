@@ -1,3 +1,19 @@
+// Contextual item moves save themselves; only the full form uses these actions.
+export function syncCrowEditActions(form, needsActions) {
+  const visible = needsActions || Boolean(form.querySelector(
+    'details.crow-identity-edit[open], details.vtt-crow-sheet[open]'));
+  const actions = form.querySelector(':scope > .controls');
+  if (actions) actions.hidden = !visible;
+  return visible;
+}
+
+export function bindCrowEditActions(form, needsActions) {
+  const refresh = () => syncCrowEditActions(form, needsActions());
+  form.addEventListener('toggle', refresh, true);
+  refresh();
+  return () => form.removeEventListener('toggle', refresh, true);
+}
+
 // Keep the single native submit action within reach while a Crows field has focus.
 export function bindCrowMobileEdit(form) {
   const panel = form.closest('.side-panel');

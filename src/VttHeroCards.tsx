@@ -1,7 +1,7 @@
-import {bindCrowMobileEdit} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
+import {bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
 import {openParty} from './Party';
 import {crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
-import {useEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {createCrowSheet, focusCrowName, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
@@ -61,6 +61,16 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const paperDraft = useRef<typeof draft>();
   const draftId = draft?.id;
   const crow = draft?.crow;
+  const newHero = draft?.revision === undefined;
+  useLayoutEffect(() => {
+    const form = heroForm.current;
+    if (!form) return;
+    if (!crows) {syncCrowEditActions(form,true); return;}
+    return bindCrowEditActions(form, () => newHero || draftEdited.current);
+  }, [crows,draftId,newHero]);
+  useLayoutEffect(() => {
+    if (crows && heroForm.current) syncCrowEditActions(heroForm.current,newHero || draftEdited.current);
+  });
   useEffect(() => {
     if (crows && draftId && heroForm.current) return bindCrowMobileEdit(heroForm.current);
   }, [crows,draftId]);
@@ -242,8 +252,12 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     {crows && generationFailed && <small role="alert">
       {ru ? 'Сохранение героя не подтверждено. Повторите попытку.' : 'Hero creation is unconfirmed. Try again.'}
     </small>}
-    {draft && <form ref={heroForm} className="vtt-hero-card" onInput={() => {draftEdited.current = true;}} onSubmit={async event => {
+    {draft && <form ref={heroForm} className="vtt-hero-card" onInput={event => {
+      draftEdited.current = true;
+      if (crows) syncCrowEditActions(event.currentTarget,true);
+    }} onSubmit={async event => {
       event.preventDefault();
+      if (crows && !syncCrowEditActions(event.currentTarget,newHero || draftEdited.current)) return;
       const card = readHeroCardFields(draft);
       if (!card || disabled) return;
       const profile = crows ? crowSheet.current?.read() : undefined;
@@ -265,7 +279,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         <h3>{cards.find(card => card.id === draft.id)?.name ?? draft.name}</h3>
         {backToMap && <button className="secondary" type="button" onClick={backToMap}>{ru ? 'К карте' : 'Back to map'}</button>}
       </header>}
-      {crows ? <details className="crow-identity-edit" open={draft.revision === undefined || undefined}>
+      {crows ? <details key={draft.id} className="crow-identity-edit" open={draft.revision === undefined || undefined}>
         <summary>{ru ? 'Имя и описание' : 'Name and description'}</summary>
         {identityFields}
       </details> : identityFields}

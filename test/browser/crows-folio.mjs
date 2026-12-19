@@ -7,7 +7,10 @@ import {regionFixture} from '../helpers/region-fixture.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
 
-const server = await preview({preview:{host:'127.0.0.1',port:0}});
+const server = await preview({
+  ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
+  preview:{host:'127.0.0.1',port:0}
+});
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
 const loopback = createVttLoopbackFixture();
 const origin = server.resolvedUrls.local[0];
@@ -56,6 +59,18 @@ async function run(english) {
   assert.equal(await other.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).count(),0);
   await tab(gm,'characters');
   await panel(gm).getByRole('button',{name:hero,exact:true}).click();
+  const guestSave = guest.locator('#save-assigned-hero');
+  const gmActions = panel(gm).locator('form.vtt-hero-card > div.controls');
+  await gmActions.waitFor({state:'attached'});
+  await capture(guest,tr('idle-guest-ru.png','idle-guest-en.png'));
+  await capture(gm,tr('idle-gm-ru.png','idle-gm-en.png'));
+  assert.deepEqual([await guestSave.isVisible(),await gmActions.isVisible()],[false,false],
+    'guest and GM clean play sheets show no full-form save actions');
+  const gmIdentity = panel(gm).locator('.crow-identity-edit > summary');
+  await gmIdentity.click();
+  await gmActions.waitFor({state:'visible'});
+  await gmIdentity.click();
+  await gmActions.waitFor({state:'hidden'});
   // Ordinary fixture starts from actual generated stock; build a loaded case
   // with real inventory entries using the existing inventory form.
   const stock=panel(gm).locator('[data-inventory-holder]:not([data-inventory-holder=shared])');
@@ -68,6 +83,7 @@ async function run(english) {
     await stock.locator('[data-inventory-entry]').filter({hasText:name}).waitFor();
   }
   await openEditor(gm);
+  await gmActions.waitFor({state:'visible'});
   const ru=await gm.locator('html').getAttribute('lang')==='ru';
   const guestField = (field) => guest.getByLabel(field,{exact:true});
   const gmField = (r,e) => panel(gm).getByLabel(ru?r:e,{exact:true});
@@ -99,6 +115,7 @@ async function run(english) {
   await destination.tap();
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
   assert.match(await sheet(guest).locator('[data-crow-slot="8"]').textContent(),/08.*(?:Рана|Wound)/);
+  assert.equal(await guestSave.isVisible(),false,'a positional move is saved directly without showing the form submit');
   await guest.getByRole('button',{name:tr('К карте','Back to map'),exact:true}).tap();
   await guest.locator('[data-vtt-tab=hexcrawl][aria-selected=true]').waitFor();
   assert.equal(await map.getAttribute('viewBox'),originalView,'returning to the map preserves its camera at the same viewport');
@@ -107,12 +124,19 @@ async function run(english) {
   await roster(guest).getByText(/(?:Пеший ход|Walking) · 5/).waitFor();
   await roster(guest).getByRole('button',{name:tr('Открыть лист героя','Open hero sheet'),exact:true}).click();
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
+  assert.equal(await guestSave.isVisible(),false,'opening a clean sheet from the roster does not show Save');
   await openEditor(guest);
+  await guestSave.waitFor();
   const note=guestField(tr('Заметки','Notes'));
   await guest.setViewportSize({width:320,height:760});
   await note.tap();
   await note.pressSequentially('Draft survived the viewport change');
-  const save = guest.locator('#save-assigned-hero');
+  const guestDetails = editor(guest).locator(':scope > summary');
+  await guestDetails.tap();
+  assert.equal(await guestSave.isVisible(),true,'a dirty draft remains savable when the editor is collapsed');
+  await guestDetails.tap();
+  await note.tap();
+  const save = guestSave;
   await guest.evaluate(() => {
     window.heroEditEvents = {click:0,submit:0};
     document.querySelector('#save-assigned-hero').addEventListener('click',()=>window.heroEditEvents.click++);
@@ -172,6 +196,7 @@ async function run(english) {
   await guest.reload();
   await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).click();
+  assert.equal(await guestSave.isVisible(),false,'reconnected existing hero opens into clean play');
   await openEditor(guest);
   assert.equal(await guestField(tr('Разум','Mind')).inputValue(),'4');
   assert.equal(await note.inputValue(),'Draft survived the viewport change');
