@@ -57,6 +57,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const draftEdited = useRef(false);
   const baseline = useRef<HeroCard>();
   const pendingEdit = useRef<CrowSaveIntent>();
+  const pendingStore = useRef<{id:string;storeId:string}>();
   const parkedDrafts = useRef(new Map<string, {draft:NonNullable<typeof draft>; baseline?:HeroCard}>());
   const paperDraft = useRef<typeof draft>();
   const draftId = draft?.id;
@@ -179,8 +180,14 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     if (!crows) return;
     const select = (event:Event) => {
-      const card = cards.find(card => card.id === (event as CustomEvent<string>).detail);
-      if (card && !disabled) openHero(card);
+      const detail=(event as CustomEvent<string|{id:string;storeId:string}>).detail;
+      const card=cards.find(card=>card.id===(typeof detail==='string'?detail:detail.id));
+      if(!card||disabled)return;
+      if(typeof detail!=='string') {
+        pendingStore.current=detail;
+        if(draft?.id===card.id&&crowSheet.current?.openStore(detail.storeId))pendingStore.current=undefined;
+      }
+      openHero(card);
     };
     window.addEventListener('crows-open-hero',select);
     return () => window.removeEventListener('crows-open-hero',select);
@@ -196,9 +203,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   };
   useEffect(() => {
     if (!crows || draft?.revision === undefined || !crowSheet.current || !inventory) return;
-    crowSheet.current.setInventory({id:draft.id,rows:inventory.rows,stores:journey?.stores??[],
+    crowSheet.current.setInventory({id:draft.id,rows:inventory.rows,stores:journey?.stores??[],assets:journey?.assets??[],
       heroes:cards,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change)});
-  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,ru]);
+    const pending=pendingStore.current;
+    if(pending?.id===draft.id&&crowSheet.current.openStore(pending.storeId))pendingStore.current=undefined;
+  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,ru]);
   const identityFields = draft && <>
       <label>{ru ? 'Имя' : 'Name'}
         <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}

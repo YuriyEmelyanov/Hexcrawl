@@ -148,13 +148,13 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
-    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],heroes:cards,revision,
+    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,revision,
       act:action=>submitAction(action,applyProjection,'','')}:undefined);
     inventory.update({enabled:!crows && selfRegistration && authorized, disabled:busy,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
       recipients:inventoryRecipients, rows:inventoryRows});
-    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,disabled:busy,current:currentCard?.id} : undefined);
+    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,current:currentCard?.id} : undefined);
   }
 
   function readCache(key = cacheKey) {
@@ -261,10 +261,12 @@ export function setupHeroAccess(path, headers, fragment, {
         if (crows && keyboard) {identityEditor.open = true; focusCrowName(name,trigger);}
   }
   window.addEventListener('crows-open-hero',event => {
-    const card = crows && cards.find(entry => entry.id === event.detail);
-    if (!card || busy) return;
+    const detail=event.detail;
+    const card=crows&&cards.find(entry=>entry.id===(typeof detail==='string'?detail:detail?.id));
+    if(!card||busy)return;
     openCharacters?.();
     selectCard(card);
+    if(typeof detail!=='string')crowSheet?.openStore(detail.storeId);
   });
   function renderCards() {
     exportButton.hidden = !authorized;

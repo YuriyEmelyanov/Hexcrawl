@@ -6,6 +6,7 @@ import {preview} from 'vite';
 import {regionFixture} from '../helpers/region-fixture.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
+import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 
 const server = await preview({
   ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
@@ -237,7 +238,86 @@ async function run(english) {
   await sheet(guest).getByRole('button',{name:/^(Дом |Home )/}).tap();
   await sheet(guest).locator('[data-inventory-entry]').filter({hasText:'Spare cord'}).waitFor();
   assert.equal(await other.getByRole('button',{name:/^(Дом |Home )/}).count(),0);
-  console.log(`Crows ${tr('RU','EN')} 390/320: loaded inventory, forecast, map center, layout/visual viewport and rotation, one coordinate save and reconnect`);
+
+  const homeTab=sheet(guest).locator('[data-crow-home]');
+  const homeId=await homeTab.getAttribute('data-crow-home');
+  const homeName=tr('Дом ','Home ')+hero;
+  const before=Number((await homeTab.innerText()).split(' · ').at(-1));
+  assert.ok(homeId&&before>0);
+  const animal='Bailey’s crow';
+  const guestParty=roster(guest);
+  const openParty=async()=>{
+    await guest.locator('[data-vtt-tab="hexcrawl"]').click();
+    await guest.locator('[data-party-widget]').click();
+  };
+  await openParty();
+  await guestParty.getByRole('button',{name:hero,exact:true}).click();
+  await guestParty.getByRole('button',{name:tr('＋ Добавить','＋ Add'),exact:true}).click();
+  await guestParty.getByRole('button',{name:tr('Питомец','Pet'),exact:true}).click();
+  await guestParty.getByRole('textbox',{name:tr('Имя','Name'),exact:true}).fill(animal);
+  await guestParty.locator('.jr-submit').click();
+  await guestParty.getByRole('button',{name:new RegExp('^'+animal)}).click();
+  await guestParty.getByRole('button',{name:homeName,exact:true}).click();
+  await guestParty.locator('.jr-caches summary').click();
+  const countedHome=homeName+' · '+(before+1);
+  await guestParty.getByRole('button',{name:countedHome,exact:true}).click();
+  await guestParty.getByRole('heading',{name:countedHome,exact:true}).waitFor();
+  await guestParty.locator('[data-crow-home-summary]').getByText('Spare cord',{exact:true}).waitFor();
+  const id=await guestParty.locator('[data-crow-stored-asset]').filter({hasText:animal}).getAttribute('data-crow-stored-asset');
+  assert.ok(id);
+  await capture(guest,tr('one-home-party-ru.png','one-home-party-en.png'));
+  await guestParty.getByRole('button',{name:tr('Открыть дом в листе героя','Open home on hero sheet'),exact:true}).click();
+  await sheet(guest).getByRole('heading',{name:countedHome,exact:true}).waitFor();
+  assert.equal(await sheet(guest).getAttribute('data-crow-store'),homeId);
+  await sheet(guest).locator('[data-inventory-entry]').getByText('Spare cord',{exact:true}).waitFor();
+  await sheet(guest).locator('[data-crow-stored-asset="'+id+'"]').getByText(animal,{exact:true}).waitFor();
+  await capture(guest,tr('one-home-folio-ru.png','one-home-folio-en.png'));
+
+  // Membership stays owned by Party even if a transport panel is available.
+  await openParty();
+  await guestParty.getByRole('button',{name:hero+tr(' в отряд',' take'),exact:true}).click();
+  await guestParty.locator('.jr-group:not(.jr-base) .jr-token').filter({hasText:hero}).waitFor();
+  await guestParty.getByRole('button',{name:tr('Закрыть','Close'),exact:true}).click();
+  await tab(gm,'hexcrawl');
+  await gm.locator('[data-vtt-roster-toggle]').click();
+  const gmCargo=gm.locator('[data-vtt-roster]');
+  await gmCargo.locator('[data-party-membership=active]').waitFor();
+  await gmCargo.getByText(/^(Транспорт|Vehicles)$/).click();
+  await gmCargo.getByRole('combobox',{name:/^(Транспорт|Vehicles)$/}).selectOption('canoe');
+  await gmCargo.getByRole('button',{name:/^(Добавить транспорт|Add vehicle)$/}).click();
+  await gmCargo.getByText(/Каноэ · Свободных мест|Canoe · Seats available/).waitFor().catch(async error=>{
+    console.error('GM transport after creation',await gmCargo.innerText(),await gm.locator('html').getAttribute('lang'));throw error;
+  });
+  const destinationHex='1,0';
+  await gm.locator('[data-vtt-party="2,0"]').waitFor({state:'attached'});
+  await gm.locator('[data-vtt-movement]').click();
+  await gm.locator('[data-vtt-next-hex="'+destinationHex+'"]').waitFor({state:'attached'});
+  const hex=gm.locator('polygon.hex[data-hex-key="'+destinationHex+'"]');
+  const bounds=await hex.boundingBox();
+  assert.ok(bounds,'travel target is present on the real map');
+  await gm.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await gm.locator('[data-vtt-confirm]:enabled').click();
+  await gm.locator('[data-vtt-party="'+destinationHex+'"]').waitFor({state:'attached'});
+  await guest.reload();
+  await tab(guest,'hexcrawl');
+  await guest.waitForFunction(({x,y})=>[...document.querySelectorAll('#map [data-party]')].some(marker=>
+    Number(marker.getAttribute('cx'))===x&&Number(marker.getAttribute('cy'))===y),toPixel(1,0));
+  await guest.locator('[data-vtt-roster-toggle]').click();
+  const travel=guest.locator('[data-vtt-roster] .vtt-roster-member').filter({hasText:hero});
+  const vehicle=travel.locator('[data-roster-hero]');
+  assert.equal(await travel.locator('[data-party-membership=active]').innerText(),tr('В отряде','In the party'));
+  assert.equal(await vehicle.inputValue(),'foot');
+  assert.equal(await vehicle.locator('option:checked').innerText(),tr('Пешком','On foot'));
+  assert.equal(await vehicle.locator('option[value=""]').count(),0);
+  await capture(guest,tr('active-transport-ru.png','active-transport-en.png'));
+  await openParty();
+  await guestParty.locator('.jr-caches summary').click();
+  await guestParty.getByRole('button',{name:countedHome,exact:true}).click();
+  await guestParty.getByRole('button',{name:tr('Открыть дом в листе героя','Open home on hero sheet'),exact:true}).click();
+  assert.equal(await sheet(guest).getAttribute('data-crow-store'),homeId);
+  await sheet(guest).locator('[data-crow-stored-asset="'+id+'"]').getByText(animal,{exact:true}).waitFor();
+  await sheet(guest).locator('[data-inventory-entry]').getByText('Spare cord',{exact:true}).waitFor();
+  console.log(`Crows ${tr('RU','EN')} 390/320: loaded inventory, forecast, map center, layout/visual viewport and rotation, one coordinate save and reconnect; one item/pet Home; confirmed route still On foot after reload`);
   await Promise.all([gmContext,playerContext,otherContext].map(context=>context.close()));
 }
 try {

@@ -23,6 +23,6 @@ export type RosterAction = {requestId:string} & (
 );
 export function createRosterPanel(toggleHost:HTMLElement,host:HTMLElement,send:(action:RosterAction)=>Promise<boolean|undefined>,
   language:'ru'|'en'): {
-  update(model?:{roster:RosterView; cards:{id:string; name:string}[]; disabled:boolean}):void;
+  update(model?:{roster:RosterView; cards:{id:string; name:string}[]; partyHeroes?:{id:string;away:boolean}[]; disabled:boolean}):void;
   dispose():void;
 };

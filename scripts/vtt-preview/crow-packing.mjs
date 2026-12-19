@@ -84,3 +84,13 @@ export function starterGear(name) {
   return {width:twoSlots.has(key)?2:1,stack:stackLimits.get(key)??1,
     ...(['coin purse','кошель'].includes(key)&&{coinPurse:true})};
 }
+
+
+// Labels and custody counts are shared by the folio and Party. A stack is
+// one item row, a pet or vehicle one asset, and nested purse coins no row.
+export function crowStoreLabel(store,ru) {
+  return store.home&&!ru ? 'Home '+store.name.replace(/^Дом /,'') : store.name;
+}
+export function crowStoreContents(assets,storeId) {
+  return assets.filter(asset=>asset.holder===storeId);
+}

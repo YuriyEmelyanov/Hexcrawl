@@ -16104,9 +16104,9 @@ export function App() {
   }, [showRoster, language, vttKey]);
   useEffect(() => {
     if (showRoster && vttView?.roster) rosterPanel.current?.update({
-      roster:vttView.roster, cards:vttView.heroCards ?? [], disabled:vttCommandBusy
+      roster:vttView.roster, cards:vttView.heroCards ?? [], partyHeroes:vttView.expedition?.heroes, disabled:vttCommandBusy
     });
-  }, [showRoster, vttView?.roster, vttView?.heroCards, vttCommandBusy, language, vttKey]);
+  }, [showRoster, vttView?.roster, vttView?.heroCards, vttView?.expedition?.heroes, vttCommandBusy, language, vttKey]);
   const vttPartyHex = !fineActive && vttParty && positionedHexes.hexes.find(h =>
     h.kind !== 'candidate' && h.key === hexKey(vttParty));
   const vttDirections = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;

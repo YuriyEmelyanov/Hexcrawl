@@ -1,7 +1,7 @@
 import {crowsPetCatalog, crowsVehicleCatalog, passengerOverload} from './crowsTransport.ts';
 
 const labels = {
-  ru:{roster:'Упряжь и груз', foot:'Пешком', unassigned:'Без назначения', outside:'Вне вылазки', driver:'Управлять', passenger:'Пассажир',
+  ru:{roster:'Упряжь и груз', foot:'Пешком', unassigned:'Без назначения', active:'В отряде', base:'На базе', driver:'Управлять', passenger:'Пассажир',
     seats:'Свободных мест', unknown:'Места неизвестны', cost:'Слотов на пассажира', save:'Сохранить', add:'Добавить транспорт',
     settings:'Транспорт', costBlocked:'Для нового числа слотов не хватает места в этом транспорте.', failed:'Изменение не принято. Проверьте текущий состав и наличие места.',
     cargo:'Груз', stock:'Запас', cargoVehicle:'Транспорт для груза', unload:'Вне транспорта',
@@ -11,7 +11,7 @@ const labels = {
     riding:'Верхом', harness:'Упряжь', noHarness:'Без упряжи', speed:'Скорость', freeSlots:'Свободных слотов',
     overloaded:'Перегруз', unloadFirst:'Сначала устраните перегруз.', needsTeam:'Нужна упряжь', stamina:'Выносливость', unavailable:'Недоступен',
     noSeat:'Свободных мест нет.', driverTaken:'Место управляющего занято.', notAvailable:'Транспорт недоступен.'},
-  en:{roster:'Party cargo and harness', foot:'On foot', unassigned:'Unassigned', outside:'Outside party', driver:'Drive', passenger:'Passenger',
+  en:{roster:'Party cargo and harness', foot:'On foot', unassigned:'Unassigned', active:'In the party', base:'At base', driver:'Drive', passenger:'Passenger',
     seats:'Seats available', unknown:'Seats unavailable for calculation', cost:'Slots per passenger', save:'Save', add:'Add vehicle',
     settings:'Vehicles', costBlocked:'This vehicle cannot fit its passengers at the new slot cost.', failed:'Change rejected. Check the current party and available seats.',
     cargo:'Cargo', stock:'Stock', cargoVehicle:'Cargo vehicle', unload:'Outside vehicle',
@@ -268,10 +268,10 @@ export function createRosterPanel(toggleHost, host, send, language) {
       signature = undefined;
       return;
     }
-    const {roster,cards,disabled} = current;
+    const {roster,cards,disabled,partyHeroes=[]} = current;
     const isBusy = disabled || working;
-    toggle.textContent = [t.roster, roster.members.length].join(' · ');
-    const next = JSON.stringify([roster,cards,isBusy,rejected]);
+    toggle.textContent = t.roster;
+    const next = JSON.stringify([roster,cards,isBusy,rejected,partyHeroes.map(({id,away})=>[id,away])]);
     if (signature === next) return;
     signature = next;
     const petName = pet => pet.label || crowsPetCatalog[pet.type].name[language];
@@ -283,10 +283,12 @@ export function createRosterPanel(toggleHost, host, send, language) {
       name.textContent = card.name;
       const select = document.createElement('select');
       const currentMember = roster.members.find(member => member.heroId === card.id);
+      const membership=partyHeroes.find(hero=>hero.id===card.id);
+      const onFoot=membership?.away===false;
       select.disabled = isBusy;
       select.dataset.rosterHero = card.id;
       select.setAttribute('aria-label',card.name);
-      select.append(new Option(t.outside,''), new Option(t.foot,'foot'), new Option(t.unassigned,'unassigned'));
+      select.append(new Option(t.foot,'foot'), new Option(t.unassigned,'unassigned'));
       for (const vehicle of roster.vehicles) {
         const name = vehicleName(vehicle);
         select.append(new Option(name+' · '+t.driver, 'driver:'+vehicle.id),
@@ -298,7 +300,7 @@ export function createRosterPanel(toggleHost, host, send, language) {
         }
       }
       const target = currentMember?.vehicleId ?? currentMember?.petId;
-      const accepted = target ? currentMember.mode + ':' + target : currentMember?.mode ?? '';
+      const accepted = target ? currentMember.mode + ':' + target : currentMember?.mode ?? (onFoot?'foot':'unassigned');
       select.value = accepted;
       select.onchange = () => {
         const [mode,targetId] = select.value.split(':');
@@ -306,7 +308,13 @@ export function createRosterPanel(toggleHost, host, send, language) {
         void submit({kind:'roster-set-member',heroId:card.id,mode:mode||null,
           ...(targetId && (mode === 'mount' ? {petId:targetId} : {vehicleId:targetId}))});
       };
-      row.append(name,select);
+      row.append(name);
+      if(membership){
+        const status=document.createElement('small');
+        status.dataset.partyMembership=onFoot?'active':'base';
+        status.textContent=onFoot?t.active:t.base;name.append(document.createElement('br'),status);
+      }
+      row.append(select);
       if (currentMember?.speed !== undefined) {
         const speed = document.createElement('small');
         speed.textContent = t.speed + ' ' + currentMember.speed;

@@ -1,3 +1,4 @@
+import {crowStoreContents,crowStoreLabel} from './crow-packing.mjs';
 import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,setCrowPlace} from './crow-packing.mjs';
 import {crowWalking} from './crow-walking.mjs';
 import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
@@ -248,22 +249,26 @@ export function createCrowSheet(host, ru) {
     refreshSummary();
   }
   function refreshCarrying() {
-    const {id,rows,stores,heroes,links,act,revision}=carrying;
+    const {id,rows,stores,assets,heroes,links,act,revision}=carrying;
     playPack.hidden=!id;
     if(!id)return;
     const home=stores.find(s=>s.home&&s.owner===id);
     const own=rows.filter(row=>row.holder===id&&row.quantity>0);
     const {occupied,anchors}=crowPlacement(confirmed,own);
+    if(visibleStore&&!stores.some(store=>store.id===visibleStore))visibleStore=undefined;
+    const present=visibleStore?crowStoreContents(assets,visibleStore):[];
+    const storedAssets=present.filter(asset=>asset.kind!=='pack');
     const local=rows.filter(row=>row.quantity>0&&!row.containedIn&&row.holder===(visibleStore||id));
     const selected=local.find(row=>row.id===selectedId);
     if(!selected){selectedId=destination=undefined;spend=linking=false;}
-    const storeLabel=s=>s.home&&!ru?'Home '+(heroes.find(h=>h.id===s.owner)?.name??''):s.name;
+    const storeLabel=s=>crowStoreLabel(s,ru);
     const reset=store=>{visibleStore=store;selectedId=destination=undefined;adding=spend=linking=false;showMoveResult('');refreshCarrying();};
     const nav=control(tr('Рюкзак','Backpack')+' '+[...occupied.keys()].filter(k=>k.startsWith('pack:')).length+'/10',()=>reset(undefined));
     nav.setAttribute('aria-pressed',String(!visibleStore));
     placesNav.replaceChildren(nav);
     if(home){
-      const hb=control(storeLabel(home)+' · '+rows.filter(row=>row.holder===home.id&&row.quantity>0&&!row.containedIn).length,()=>reset(home.id));
+      const hb=control(storeLabel(home)+' · '+crowStoreContents(assets,home.id).length,()=>reset(home.id));
+      hb.dataset.crowHome=home.id;
       hb.setAttribute('aria-pressed',String(home.id===visibleStore));placesNav.append(hb);
     }
     const others=stores.filter(s=>s.id!==home?.id);
@@ -274,7 +279,8 @@ export function createCrowSheet(host, ru) {
       other.value=others.some(s=>s.id===visibleStore)?visibleStore:'';
       other.onchange=()=>reset(other.value||undefined);placesNav.append(other);
     }
-    packTitle.textContent=visibleStore?storeLabel(stores.find(s=>s.id===visibleStore)??{name:''}):tr('Рюкзак','Backpack');
+    packTitle.textContent=visibleStore?storeLabel(stores.find(s=>s.id===visibleStore))+' · '+present.length:tr('Рюкзак','Backpack');
+    playPack.dataset.crowStore=visibleStore??'';
     const active=document.activeElement?.dataset.crowPackFocus;
     const children=[];
     function enable(button){button.disabled=disabled||moving;return button;}
@@ -413,9 +419,21 @@ export function createCrowSheet(host, ru) {
           card(occupied.get(of)?.row,of,zone==='pack'&&Number(confirmed?.['wound'+i])>0);
         }
       }
-    }else if(!local.length){
+    }else if(!local.length&&!storedAssets.length){
       const empty=document.createElement('span');empty.textContent=tr('Пусто','Empty');children.push(empty);
     }else for(const row of local)card(row);
+    if(storedAssets.length){
+      const section=document.createElement('section');section.className='crow-carry-zone';
+      const heading=document.createElement('h5');heading.textContent=tr('Питомцы и транспорт','Pets and transport');
+      const list=document.createElement('ul');
+      for(const asset of storedAssets){
+        const line=document.createElement('li');line.dataset.crowStoredAsset=asset.id;line.textContent=asset.name;list.append(line);
+      }
+      const manage=control(tr('Управлять питомцами и транспортом','Manage pets and transport'),()=>
+        window.dispatchEvent(new CustomEvent('journey-open',{detail:visibleStore})));
+      section.append(heading,list,manage);
+      children.push(section);
+    }
     const wearing=own.filter(row=>Number(confirmed?.wornItems?.[row.id])>0);
     if(wearing.length&&!visibleStore){
       const wornText=document.createElement('p');wornText.className='crow-carry-zone';
@@ -535,9 +553,16 @@ export function createCrowSheet(host, ru) {
     setVillageName,
     setInventory(model) {
       if(carrying?.id!==model?.id){visibleStore=selectedId=destination=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';}
-      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
+      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
+    },
+    openStore(storeId) {
+      if(!carrying?.stores.some(store=>store.id===storeId))return false;
+      visibleStore=storeId;selectedId=destination=undefined;adding=spend=linking=false;showMoveResult('');
+      refreshCarrying();
+      packTitle.tabIndex=-1;packTitle.focus({preventScroll:true});
+      return true;
     },
     setConfirmed(profile) {if (confirmed === profile) return; confirmed = profile; refreshSummary();},
     setVillages(choices, open) {

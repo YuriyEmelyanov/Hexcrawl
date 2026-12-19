@@ -11,7 +11,8 @@ export function createCrowSheet(host: HTMLElement, ru: boolean): {
   setVillages(choices: CrowVillage[], open?: (village: CrowVillage) => void): void;
   setStock(rows: InventoryRow[]): void;
   setConfirmed(profile: Crow | undefined): void;
-  setInventory(model?: {id:string; rows:InventoryRow[]; stores:import('../../src/expedition').Stash[];
+  openStore(storeId:string):boolean;
+  setInventory(model?: {id:string; rows:InventoryRow[]; stores:import('../../src/expedition').Stash[]; assets:import('../../src/expedition').Asset[];
     heroes:{id:string;name:string;crow?:Crow}[]; links?:{id:string;title:string}[]; act:(action:InventoryAction)=>Promise<boolean|undefined>; revision:number}):void;
   setDisabled(disabled: boolean): void;
   read(): Crow | undefined;
