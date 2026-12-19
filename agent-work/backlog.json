@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-19T15:43:03Z",
+  "updated_at": "2026-12-19T15:54:28Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,7 +9015,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-19T15:43:03Z",
+      "updated_at": "2026-12-19T15:54:28Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре.",
         "Правки разных полей сохраняются независимо. В одном поле действует последняя сохранённая правка с действующим правом редактирования. Не добавлять диалог, выбор между значениями, подтверждение, отдельное согласование мастером или кнопки «назад/вперёд» в этот выпуск. Мастер может редактировать лист, но обычно его ведёт игрок."
@@ -9024,8 +9024,8 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря.",
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
-      "next_role": "programmer",
-      "next_step": "Проверить и исправить точный сценарий HERO-06: актуальное имя деревни после продолжения игры. Независимый повтор и точный Check — перед стендом.",
+      "next_role": "reviewer",
+      "next_step": "Проверить последний кандидат bb0081b: связанная деревня после смены языка и продолжения той же игры. Полный Check 50507605318 и обе независимые приёмки до приватного стенда.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9055,13 +9055,13 @@
         "agent-work/evidence/HX-BL-088/crows-sheet-390-comparison-20261219.svg",
         "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html"
       ],
-      "execution_state": "implementation_in_progress",
+      "execution_state": "waiting_check",
       "execution_gate": {
-        "status": "open",
-        "ref": "agent-work/handoffs/20261219T154303Z-product_designer-HX-BL-088-scope-programmer.json",
-        "condition": "Обнаружен наблюдаемый рассинхрон имени деревни. ee810813 не считать полностью принятой."
+        "status": "waiting_check",
+        "ref": "agent-work/handoffs/20261219T154303Z-programmer-HX-BL-088-village-resume-reviewer.json",
+        "condition": "Официальный Check на исправленной точной сборке; независимые сценарии можно проверять без изменения ветки."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261219T154303Z-product_designer-HX-BL-088-scope-programmer.json",
+      "next_handoff_ref": "agent-work/handoffs/20261219T154303Z-programmer-HX-BL-088-village-resume-reviewer.json",
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html",
@@ -9146,7 +9146,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "technical_review",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9564,10 +9564,13 @@
           "agent-work/handoffs/20261219T152846Z-programmer-HX-BL-088-product-fixes-reviewer.json",
           "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50505418374",
           "agent-work/results/20261219T154303Z-product_designer-HX-BL-088-scope.json",
-          "agent-work/handoffs/20261219T154303Z-product_designer-HX-BL-088-scope-programmer.json"
+          "agent-work/handoffs/20261219T154303Z-product_designer-HX-BL-088-scope-programmer.json",
+          "agent-work/results/20261219T154303Z-programmer-HX-BL-088-village-resume.json",
+          "agent-work/handoffs/20261219T154303Z-programmer-HX-BL-088-village-resume-reviewer.json",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50507605318"
         ],
         "prior_material_only": false,
-        "last_stage": "product_review"
+        "last_stage": "implementation"
       },
       "head_sha": "a45b268330c9cb309ca506d24284d9af3a04771d",
       "ui_preview_status": "proposal_presented",
