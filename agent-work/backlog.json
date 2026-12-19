@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-19T22:22:01.768Z",
+  "updated_at": "2026-12-19T22:42:24.058Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9015,7 +9015,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-19T22:38:55.552Z",
+      "updated_at": "2026-12-19T22:42:24.058Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре.",
         "Правки разных полей сохраняются независимо. В одном поле действует последняя сохранённая правка с действующим правом редактирования. Не добавлять диалог, выбор между значениями, подтверждение, отдельное согласование мастером или кнопки «назад/вперёд» в этот выпуск. Мастер может редактировать лист, но обычно его ведёт игрок."
@@ -9024,8 +9024,8 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря.",
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
-      "next_role": "programmer",
-      "next_step": "Only deploy exact approved owner-private pilot 522 if v88 is still live and audiences unchanged. Verify serving and distinguish hosted guest from exact CI. No production.",
+      "next_role": "owner",
+      "next_step": "Личная приёмка владельцем на v89: в Crows проверить «Персонажи», активное имя, «Справочник → Таблицы», рюкзак/перенос. Слияние и прод только после отдельного решения.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -9055,13 +9055,13 @@
         "agent-work/evidence/HX-BL-088/crows-sheet-390-comparison-20261219.svg",
         "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html"
       ],
-      "execution_state": "private_stand_in_progress",
+      "execution_state": "awaiting_owner_private_acceptance",
       "execution_gate": {
         "status": "open",
         "ref": "agent-work/handoffs/20261219T193740Z-programmer-HX-BL-088-locale-profile-rework.json",
         "condition": "Стенд удержан до покрытия локализации профиля; 75e7b57 не выкладывать."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261220-921c80b-HX-BL-088-private-stand.json",
+      "next_handoff_ref": "agent-work/handoffs/20261219T223855Z-programmer-HX-BL-088-R6-stand-owner.json",
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html",
@@ -9694,7 +9694,7 @@
         "product_review_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/report.json",
         "product_score": 59
       },
-      "current_result_ref": "agent-work/results/20261220-921c80b-HX-BL-088-combined-gate.json",
+      "current_result_ref": "agent-work/results/20261219T223855Z-programmer-HX-BL-088-R6-stand.json",
       "previous_mobile_candidate_review": {
         "status": "technical_changes_requested",
         "model_version": "1.3-rc8",
@@ -9734,7 +9734,7 @@
           "Не продуктовая оценка и не выпуск."
         ]
       },
-      "private_stand_version": 88,
+      "private_stand_version": 89,
       "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
       "recovery_checkpoint_ref": "agent-work/results/20261220-HX-BL-088-recovery-checkpoints.json"
     },
@@ -23904,10 +23904,10 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-20-standard-table-module.json",
       "approved_at": "2026-12-19T21:24:52.364Z",
-      "updated_at": "2026-12-19T22:38:55.552Z",
-      "execution_state": "awaiting_shared_private_stand_slot",
-      "next_role": "programmer",
-      "next_handoff_ref": "agent-work/handoffs/20261220-HX-BL-246-first-slice.json",
+      "updated_at": "2026-12-19T22:42:24.058Z",
+      "execution_state": "awaiting_owner_private_acceptance",
+      "next_role": "owner",
+      "next_handoff_ref": "agent-work/handoffs/20261219T223855Z-programmer-HX-BL-088-R6-stand-owner.json",
       "final_spec_ref": "agent-work/specs/HX-BL-246-standard-tables-20261220.md",
       "requirements": [
         "Расширить действующее «Справочник → Таблицы», без второго редактора или хранилища.",
@@ -23919,8 +23919,8 @@
         "Бросаемая таблица ведёт себя как раньше; ручной выбор не бросает и не пишет в чат; 2d6 и ручной выбор Crows используют одни строки.",
         "Обе независимые проверки и точный GitHub Check. Только приватный тестовый стенд; прод без отдельного разрешения."
       ],
-      "current_result_ref": "agent-work/results/20261220-HX-BL-246-admin-check-green.json",
-      "next_step": "Комбинированная сборка HX-BL-088 на приватном стенде после совпадения версии и прав.",
+      "current_result_ref": "agent-work/results/20261220-HX-BL-246-combined-v89-stand.json",
+      "next_step": "На v89 «Справочник → Таблицы»: фильтры, одноимённые названия, выбор и бросок. Слияние/прод не разрешены.",
       "head_sha": "e79ca4e9adb4bcd89b1214590d4fc6835004d609",
       "tree_sha": "428b688c27ddadf0c6f42ceb8b78b02181b1348c",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
@@ -23928,7 +23928,9 @@
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50544039007",
       "check_run_id": 50544039007,
       "check_status": "success",
-      "combined_candidate_head_sha": "921c80b72986ef0ce47237dcc25e7e6c58a94e8a"
+      "combined_candidate_head_sha": "921c80b72986ef0ce47237dcc25e7e6c58a94e8a",
+      "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "private_stand_version": 89
     }
   ],
   "retired_pr_packages": {
