@@ -9,6 +9,14 @@ export function crowSheetChanges(baseline, draft) {
   const before = baseline.crow ?? {}, after = draft.crow ?? {};
   for (const key of new Set([...Object.keys(before),...Object.keys(after)])) {
     if (['version','edition','rolls'].includes(key) || same(before[key],after[key])) continue;
+    if (key === 'wornItems') {
+      const current = before[key] ?? {}, edited = after[key] ?? {};
+      for (const id of new Set([...Object.keys(current),...Object.keys(edited)])) {
+        if (current[id] !== edited[id]) values['crow.wornItems.'+id] = edited[id] ?? null;
+      }
+      continue;
+    }
+
     if (/^slotEntry(?:10|[1-9])$/.test(key)) positions[key] = before[key] ?? null;
     values['crow.'+key] = after[key] ?? null;
   }

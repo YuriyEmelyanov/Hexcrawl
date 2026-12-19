@@ -82,3 +82,16 @@ test('Crows replay past the receipt window cannot overwrite a later save',async(
   assert.equal(updated.heroCards[0].crow.mind,29);
   assert.equal(crowSaveIntent(intent,card.id,updated.heroCards[0].revision,change),intent,'retry uses the original revision');
 });
+
+
+test('Crows worn quantities are independent editable fields, not one stale object',async()=>{
+  const {room,card,item,occupied,action,apply} = fixture();
+  const linked = {...room,inventory:{...room.inventory,entries:room.inventory.entries.map(row=>({...row,quantity:3,cardId:'wearable'}))},
+    referenceLibrary:{cards:[{id:'wearable',type:'item',title:'Charm',text:'Magic charm',crowsEquipment:'wearable',public:true}]}};
+  const first = action(crowSheetChanges(card,{...card,crow:{...card.crow,wornItems:{[item]:1}}}).values,{},0,true);
+  const second = action(crowSheetChanges(card,{...card,crow:{...card.crow,wornItems:{[occupied]:1}}}).values,{},0,true);
+  const after = await apply(await apply(linked,first,true),second,true);
+  assert.deepEqual(after.heroCards[0].crow.wornItems,{[item]:1,[occupied]:1});
+  const clear = action({['crow.wornItems.'+item]:null},{},2,true);
+  assert.deepEqual((await apply(after,clear,true)).heroCards[0].crow.wornItems,{[occupied]:1});
+});

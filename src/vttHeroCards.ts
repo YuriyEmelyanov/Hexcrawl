@@ -103,14 +103,23 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
       fields = {...fields,[field]:value};
       continue;
     }
+    if (field.startsWith('crow.wornItems.')) {
+      const item = field.slice('crow.wornItems.'.length);
+      if (!uuid.test(item) || (value !== null && (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1))) return null;
+      const worn = {...next.wornItems as Crow['wornItems']};
+      if (value === null) delete worn[item];
+      else worn[item] = value;
+      if (Object.keys(worn).length) next.wornItems = worn;
+      else delete next.wornItems;
+      continue;
+    }
     const key = crowKey.exec(field)?.[1];
-    if (!key || ['version','edition','rolls','constructor','prototype'].includes(key)) return null;
+    if (!key || ['version','edition','rolls','wornItems','constructor','prototype'].includes(key)) return null;
     if (slotKey.test(key) && (!own(positions,key) || positions[key] !== (next[key] ?? null))) return null;
     // Clearing an ordinary optional field is explicit; validate its type/name too.
     if (value === null) {
       if (!own(next,key)) {
-        const sample = key === 'wornItems' ? {} :
-          key === 'villageId' || key === 'armorEntry' || slotKey.test(key) ? action.id : 0;
+        const sample = key === 'villageId' || key === 'armorEntry' || slotKey.test(key) ? action.id : 0;
         if (!readCrow({version:1,edition:'PT3',[key]:sample}) &&
             !readCrow({version:1,edition:'PT3',[key]:''})) return null;
       }
