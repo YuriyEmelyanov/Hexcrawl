@@ -192,6 +192,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  <h4>{t('Транспорт, питомцы и багаж','Transport, pets and baggage')}</h4>
  {held(page!).map(a=><button key={a.id} className="jr-row" disabled={a.legacy} onClick={()=>openItem(a)}><Icon kind={a.kind} color={hero?.color}/>{a.name}{a.quantity?' ×'+a.quantity:''}<small>{a.legacy?'Crows':a.seats?t('Мест ','Seats ')+a.seats+t(' · скорость ',' · speed ')+a.speed+(j.day?'':unit(ru,j.metric)):names[a.kind]} {a.legacy?'':'›'}</small></button>)}
  <button className="jr-gold" onClick={()=>{setFrom(page!);type('horse');go('add')}}>＋ {t('Добавить','Add')}</button>
+ {hero&&j.day&&<button type="button" className="jr-row" onClick={()=>{dismiss();window.dispatchEvent(new CustomEvent('crows-open-hero',{detail:hero.id}));}}>{t('Открыть лист героя','Open hero sheet')}</button>}
  {hero&&j.day&&<p>{t('Пеший ход','Walking')} · {hero.unknownPace?t('Уточнить скорость в листе','Set speed on the sheet'):Math.max(0,hero.pace-(hero.wounds??0))}</p>}
  {hero&&!j.day&&<form onSubmit={e=>{e.preventDefault();const d=new FormData(e.currentTarget);apply(action('hero',{hero:hero.id,fields:{pace:Number(d.get('pace')),load:Number(d.get('load')),limit:Number(d.get('limit'))}}))}}>
  <h4>{t('Пеший ход','Walking')}</h4>

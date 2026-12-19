@@ -29,6 +29,29 @@ export function focusCrowName(name, trigger) {
 export function createCrowSheet(host, ru) {
   const box = document.createElement('details');
   box.className = 'vtt-crow-sheet';
+  const playPack = document.createElement('section');
+  playPack.className = 'crow-position-pack';
+  const packTitle = document.createElement('h4');
+  packTitle.textContent = ru ? 'Рюкзак' : 'Backpack';
+  const slots = document.createElement('div');
+  slots.className = 'crow-position-grid';
+  const summaryConditions = document.createElement('p');
+  summaryConditions.className = 'crow-active-conditions';
+  summaryConditions.hidden = true;
+  const moveStatus = document.createElement('p');
+  moveStatus.className = 'crow-move-status';
+  moveStatus.setAttribute('role','status');
+  moveStatus.hidden = true;
+  playPack.append(packTitle,slots,moveStatus);
+  let moveItem;
+  let movingSlot;
+  let choosing = false;
+  let moving = false;
+  let currentSheetSpeed = null;
+  let confirmed;
+  let justMoved;
+  const positionName = n => String(n).padStart(2,'0');
+
   const summary = document.createElement('summary');
   const resources = document.createElement('p');
   resources.setAttribute('aria-live', 'polite');
@@ -169,8 +192,133 @@ export function createCrowSheet(host, ru) {
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
   box.append(states,wounds,equipment);
-  host.replaceChildren(resources, reason, speedFieldLink, speedReason, villageStatus, restStatus, box, source);
+  host.replaceChildren(resources, speedReason, reason, speedFieldLink, summaryConditions, playPack, villageStatus, restStatus, box, source);
   let profile;
+
+  function confirmedPosition(slot) {
+    return stock.find(row => row.id === confirmed?.['slotEntry'+slot]);
+  }
+  function showMoveResult(message) {
+    moveStatus.textContent = message;
+    moveStatus.hidden = !message;
+  }
+  function refreshPack() {
+    if (!moveItem) {
+      playPack.hidden = true;
+      return;
+    }
+    playPack.hidden = false;
+    const available = [...backpack.keys()].filter(slot => !confirmedPosition(slot));
+    const key = document.activeElement?.dataset.crowPackFocus;
+    const sourceRow = movingSlot && confirmedPosition(movingSlot);
+    if (!sourceRow && !moving) {movingSlot = undefined; choosing = false;}
+    const newCards = [];
+    let completed = false;
+    for (const slot of backpack.keys()) {
+      const row = confirmedPosition(slot);
+      const wounded = Number(confirmed?.['wound'+slot] ?? 0) > 0;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'crow-position-card';
+      button.dataset.crowPackFocus = 'slot'+slot;
+      button.dataset.crowSlot = String(slot);
+      button.setAttribute('aria-pressed',String(movingSlot === slot));
+      const position = document.createElement('span');
+      position.className = 'crow-position-number';
+      position.textContent = positionName(slot);
+      const item = document.createElement('span');
+      item.className = 'crow-position-item';
+      item.textContent = row ? row.name : ru ? 'Свободно' : 'Empty';
+      item.title = item.textContent;
+      button.append(position,item);
+      if (wounded) {
+        const marker = document.createElement('span');
+        marker.className = 'crow-position-wound';
+        marker.textContent = ru ? 'Рана' : 'Wound';
+        button.append(marker);
+      }
+      button.disabled = !row || moving;
+      button.onclick = () => {
+        if (disabled || moving || !row) return;
+        movingSlot = movingSlot === slot ? undefined : slot;
+        choosing = false;
+        showMoveResult('');
+        refreshPack();
+        if (movingSlot) slots.querySelector('[data-crow-pack-focus="move"]')?.focus({preventScroll:true});
+      };
+      newCards.push(button);
+      if (justMoved === slot && row) completed = true;
+      if (movingSlot !== slot || !row) continue;
+      const actions = document.createElement('div');
+      actions.className = 'crow-position-actions';
+      const from = document.createElement('strong');
+      from.textContent = positionName(slot)+' · '+row.name;
+      const move = document.createElement('button');
+      move.type = 'button';
+      move.className = 'secondary';
+      move.textContent = ru ? 'Переложить' : 'Move item';
+      move.dataset.crowPackFocus = 'move';
+      move.disabled = !available.length || moving;
+      move.onclick = () => {
+        choosing = !choosing;
+        refreshPack();
+        if (choosing) slots.querySelector('.crow-position-destination:not(:disabled)')?.focus({preventScroll:true});
+      };
+      actions.append(from,move);
+      if (!available.length) {
+        const full = document.createElement('span');
+        full.textContent = ru ? 'Нет свободной позиции' : 'No free position';
+        actions.append(full);
+      }
+      if (choosing) for (const to of available) {
+        const dest = document.createElement('button');
+        dest.type = 'button';
+        dest.className = 'crow-position-destination';
+        dest.dataset.crowPackFocus = 'to'+to;
+        const next = {...confirmed,['slotEntry'+slot]:undefined,['slotEntry'+to]:row.id};
+        const before = currentSheetSpeed;
+        const after = crowWalking(next,id => stock.some(entry=>entry.id===id)).speed;
+        dest.textContent = positionName(to)+' · '+(before === null || after === null
+          ? (ru ? 'скорость не задана' : 'speed unset')
+          : (ru ? 'скорость ' : 'speed ')+before+(before === after ? '' : ' → '+after));
+        dest.disabled = moving;
+        dest.onclick = async () => {
+          if (disabled || moving) return;
+          moving = true;
+          refreshPack();
+          let saved = false;
+          try {saved = Boolean(await moveItem(row.id,slot,to));} catch {}
+          finally {
+            moving = false;
+            if (saved) {
+              movingSlot = undefined;
+              choosing = false;
+              justMoved = to;
+            }
+            showMoveResult(saved
+              ? (ru ? 'Вещь в позиции ' : 'Item in position ')+positionName(to)
+              : (ru ? 'Перенос не сохранён. Проверьте свободные позиции.' : 'Move not saved. Check free positions.'));
+            refreshPack();
+          }
+        };
+        actions.append(dest);
+      }
+      actions.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        movingSlot = undefined;
+        choosing = false;
+        refreshPack();
+        slots.querySelector('[data-crow-slot="'+slot+'"]')?.focus({preventScroll:true});
+      });
+      newCards.push(actions);
+    }
+    slots.replaceChildren(...newCards);
+    if (completed) {
+      slots.querySelector('[data-crow-slot="'+justMoved+'"]')?.focus({preventScroll:true});
+      justMoved = undefined;
+    } else if (key) [...slots.querySelectorAll('button')].find(button => button.dataset.crowPackFocus === key)?.focus({preventScroll:true});
+  }
+
 
   function renderEquipment() {
     const packed = new Set([...backpack.values()].map(item => item.value).filter(Boolean));
@@ -258,14 +406,18 @@ export function createCrowSheet(host, ru) {
         ? (ru ? ' (раны −' : ' (wounds −') + injuredSlots.length + ')' : '');
     reason.hidden = speed === null || !injuredSlots.length;
     speedFieldLink.hidden = speed !== null;
-    if (reason.hidden) speedReason.hidden = true;
+    speedReason.hidden = reason.hidden;
     speedReason.textContent = injuredSlots.length ? (ru ? 'Раненые слоты с вещами: ' : 'Wounded slots carrying items: ')
       + injuredSlots.join(', ') : '';
+    const active = conditions.filter(([key]) => inputs.get(key).checked).map(([en,label]) => ru ? label : en);
+    summaryConditions.textContent = active.join(' · ');
+    summaryConditions.hidden = active.length === 0;
+    currentSheetSpeed = crowWalking(confirmed,id => stock.some(row=>row.id === id)).speed;
+    refreshPack();
     reason.setAttribute('aria-expanded',String(!speedReason.hidden));
     reason.onclick = () => {
-      speedReason.hidden = !speedReason.hidden;
-      reason.setAttribute('aria-expanded',String(!speedReason.hidden));
-      if (speedReason.hidden) return;
+      const card = slots.querySelector('[data-crow-slot="'+injuredSlots[0]+'"]');
+      if (card && !card.disabled) {card.focus(); return;}
       box.open = true;
       const field = inputs.get('wound' + injuredSlots[0]);
       if (field.disabled) field.parentElement.scrollIntoView({block:'nearest'});
@@ -303,6 +455,7 @@ export function createCrowSheet(host, ru) {
     load(crow, rows, villageName, preserveView = false) {
       stock = readStock(rows);
       profile = crow;
+      confirmed = crow;
       villageSelection = crow?.villageId ?? '';
       worn = {...crow?.wornItems};
       armorEntry = crow?.armorEntry ?? '';
@@ -320,6 +473,8 @@ export function createCrowSheet(host, ru) {
       renderStock();
     },
     setVillageName,
+    setMove(handler) {if (handler === moveItem) return; moveItem = handler; refreshPack();},
+    setConfirmed(profile) {if (confirmed === profile) return; confirmed = profile; refreshSummary();},
     setVillages(choices, open) {
       const selected = villageSelection;
       const missing = selected && !choices.some(item => item.id === selected);

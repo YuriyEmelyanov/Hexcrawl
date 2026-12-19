@@ -163,9 +163,12 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await savedHeroButton.press('Enter');
   await crowSource(guest).waitFor();
   await guest.waitForFunction(() => document.activeElement?.id === 'assigned-hero-name');
+  const playEditor = guest.locator('.vtt-crow-sheet');
+  const wasOpen = await playEditor.evaluate(el=>el.open);
   await savedHeroButton.tap();
   assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name');
-  await guest.getByText(/^Лист Crows/).click();
+  assert.equal(await playEditor.evaluate(el=>el.open),wasOpen,'selecting the same hero retains the editor context');
+  if (!wasOpen) await playEditor.locator(':scope > summary').click();
   assert.equal(await guest.getByLabel('Скорость',{exact:true}).inputValue(),'0');
   assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
   assert.equal(await guest.getByLabel('Слот 1',{exact:true}).inputValue(),'2');

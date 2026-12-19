@@ -62,7 +62,7 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   const assigned = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)) : [];
   const villageIds = new Set(assigned.flatMap(card => card.crow?.villageId ? [card.crow.villageId] : []));
   const villages = villageIds.size ? villagesForPlayer?.(player.id,villageIds) : undefined;
-  const cards = assigned.map(card => {
+  const cards = assigned.map(({crowEdit: _operationReceipt, ...card}) => {
     if (!card.crow?.villageId) return card;
     const {villageId, village, ...crow} = card.crow;
     const villageName = villages?.get(villageId);

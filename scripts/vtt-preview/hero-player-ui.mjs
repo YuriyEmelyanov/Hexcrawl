@@ -1,9 +1,10 @@
 import {createInventoryPanel} from './inventory-ui.mjs';
 import {createCrowSheet, focusCrowName} from './crow-sheet.mjs';
+import {crowSheetChanges} from './crow-sheet-edit.mjs';
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
-  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster
+  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster, openCharacters, backToMap
 }) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
@@ -84,6 +85,41 @@ export function setupHeroAccess(path, headers, fragment, {
   const crowProfile = document.createElement('div');
   crowProfile.hidden = true;
   form.insertBefore(crowProfile,description.closest('label'));
+  const identityEditor = document.createElement('details');
+  identityEditor.className = 'crow-identity-edit';
+  const identitySummary = document.createElement('summary');
+  identitySummary.textContent = tr('Имя и описание','Name and description');
+  identityEditor.append(identitySummary);
+  const title = document.createElement('header');
+  title.className = 'crows-hero-heading';
+  const heroTitle = document.createElement('h3');
+  const mapButton = document.createElement('button');
+  mapButton.type = 'button';
+  mapButton.className = 'secondary';
+  mapButton.textContent = tr('К карте','Back to map');
+  mapButton.hidden = !backToMap;
+  mapButton.onclick = () => backToMap?.();
+  title.append(heroTitle,mapButton);
+  form.prepend(title);
+  const nameLabel = name.closest('label'), descLabel = description.closest('label');
+  let pendingEdit;
+  function editAction(base,change) {
+    const key = JSON.stringify([base.id,base.revision,change]);
+    const requestId = pendingEdit?.key === key ? pendingEdit.requestId : crypto.randomUUID();
+    pendingEdit = {key,requestId};
+    return {kind:'edit-assigned-hero',id:base.id,cardRevision:base.revision,requestId,crowChange:change};
+  }
+  async function moveCrowsItem(entry,from,to) {
+    const base = cards.find(card => card.id === currentCard?.id);
+    if (!base || base.crow?.['slotEntry'+from] !== entry || base.crow?.['slotEntry'+to]) return false;
+    const action = editAction(base,{values:{['crow.slotEntry'+from]:null,['crow.slotEntry'+to]:entry},
+      positions:{['slotEntry'+from]:entry,['slotEntry'+to]:null}});
+    return submitAction(action,data => {
+      if (pendingEdit?.requestId === action.requestId) pendingEdit = undefined;
+      applyProjection(data);
+    },'','');
+  }
+
   let crowSheet;
   let loadedCard;
   let loadedNewCardId;
@@ -202,6 +238,36 @@ export function setupHeroAccess(path, headers, fragment, {
     shareButton.disabled = busy || !sharePlayer.value;
   }
 
+  function selectCard(card,keyboard=false,trigger) {
+        const sameCard = card.id === currentCard?.id;
+        if (sameCard && !canRecoverVillageDraft(card)) {
+          if (crows && keyboard) {identityEditor.open = true; focusCrowName(name,trigger);}
+          return;
+        }
+        if (!sameCard) parkDraft();
+        const parked = !sameCard && parkedDrafts.get(card.id);
+        const recovered = sameCard && canRecoverVillageDraft(card) && readDraft();
+        if (recovered?.crow) delete recovered.crow.village;
+        parkedDrafts.delete(card.id);
+        draftEdited = Boolean(parked || recovered);
+        newCardId = undefined;
+        originalCard = parked ? parked.original : card;
+        currentCard = recovered ? {...card,name:recovered.name,description:recovered.description,crow:recovered.crow}
+          : parked?.draft || card;
+        if (!recovered) loadedCard = undefined;
+        name.value = currentCard.name;
+        description.value = currentCard.description;
+        notify(recovered ? tr('Остальные правки остались в форме. Проверьте их и сохраните героя.',
+          'Your other changes are still in the form. Review them and save the hero.') : '');
+        renderCards();
+        if (crows && keyboard) {identityEditor.open = true; focusCrowName(name,trigger);}
+  }
+  window.addEventListener('crows-open-hero',event => {
+    const card = crows && cards.find(entry => entry.id === event.detail);
+    if (!card || busy) return;
+    openCharacters?.();
+    selectCard(card);
+  });
   function renderCards() {
     exportButton.hidden = !authorized;
     languageLink.hidden = !crows;
@@ -231,30 +297,21 @@ export function setupHeroAccess(path, headers, fragment, {
       button.textContent = card.name;
       button.disabled = busy;
       button.setAttribute('aria-pressed', String(currentCard?.id === card.id));
-      button.addEventListener('click', event => {
-        const sameCard = card.id === currentCard?.id;
-        if (!sameCard) parkDraft();
-        const parked = !sameCard && parkedDrafts.get(card.id);
-        const recovered = sameCard && canRecoverVillageDraft(card) && readDraft();
-        if (recovered?.crow) delete recovered.crow.village;
-        parkedDrafts.delete(card.id);
-        draftEdited = Boolean(parked || recovered);
-        newCardId = undefined;
-        originalCard = parked ? parked.original : card;
-        currentCard = recovered ? {...card,name:recovered.name,description:recovered.description,crow:recovered.crow}
-          : parked?.draft || card;
-        if (!recovered) loadedCard = undefined;
-        name.value = currentCard.name;
-        description.value = currentCard.description;
-        notify(recovered ? tr('Остальные правки остались в форме. Проверьте их и сохраните героя.',
-          'Your other changes are still in the form. Review them and save the hero.') : '');
-        renderCards();
-        if (crows && event.detail === 0) focusCrowName(name,button);
-      });
+      button.addEventListener('click', event => selectCard(card,event.detail === 0,button));
       return button;
     }));
     get('assigned-heroes-empty').hidden = !authorized || selfRegistration || cards.length > 0;
     form.hidden = !currentCard && !newCardId;
+    title.hidden = !crows || !currentCard;
+    heroTitle.textContent = cards.find(card=>card.id===currentCard?.id)?.name ?? currentCard?.name ?? '';
+    if (crows && currentCard && !newCardId && !identityEditor.isConnected) {
+      form.insertBefore(identityEditor,descLabel);
+      identityEditor.append(nameLabel,descLabel);
+    } else if ((!crows || newCardId) && identityEditor.isConnected) {
+      identityEditor.before(nameLabel,descLabel);
+      identityEditor.remove();
+      identityEditor.open = false;
+    }
     if (form.hidden) name.value = description.value = '';
     name.disabled = description.disabled = saveButton.disabled = busy;
     saveButton.textContent = newCardId ? tr('Создать героя', 'Create hero') : tr('Сохранить героя', 'Save hero');
@@ -265,7 +322,8 @@ export function setupHeroAccess(path, headers, fragment, {
       if (crowSheet) crowProfile.replaceChildren();
       crowSheet = loadedCard = loadedNewCardId = undefined;
     } else {
-      if (!crowSheet) crowSheet = createCrowSheet(crowProfile, ru);
+      if (!crowSheet) {crowSheet = createCrowSheet(crowProfile, ru); crowProfile.className = 'crow-play-sheet';}
+      crowSheet.setMove(currentCard ? moveCrowsItem : undefined);
       if (loadedCard !== currentCard || loadedNewCardId !== newCardId) {
         const sameCard = Boolean(currentCard && loadedCard?.id === currentCard.id);
         loadedCard = currentCard;
@@ -274,6 +332,7 @@ export function setupHeroAccess(path, headers, fragment, {
         crowSheet.load(profile,inventoryRows.filter(row => row.holder === currentCard?.id),currentCard?.villageName,sameCard);
       }
       const liveCard = cards.find(card => card.id === currentCard?.id);
+      if (liveCard) crowSheet.setConfirmed(liveCard.crow);
       crowSheet.setVillageName(liveCard?.villageName, liveCard?.readOnlyFields?.includes('village'));
       crowSheet.setDisabled(busy);
     }
@@ -356,6 +415,14 @@ export function setupHeroAccess(path, headers, fragment, {
     players = nextPlayers;
     assignments = nextAssignments;
     inventoryRows = data.inventory ?? [];
+    if (crows && currentCard && !draftEdited) {
+      const confirmed = cards.find(card => card.id === currentCard.id);
+      if (confirmed && confirmed.revision !== currentCard.revision) {
+        originalCard = currentCard = confirmed;
+        name.value = confirmed.name;
+        description.value = confirmed.description;
+      }
+    }
     inventoryRecipients = data.inventoryRecipients ?? [];
     rosterView = data.roster; expedition=data.expedition;
     if (changed) renderCards();
@@ -544,7 +611,7 @@ export function setupHeroAccess(path, headers, fragment, {
       } else notify(unconfirmed);
       applyProjection(data);
     }, unconfirmed, unconfirmed).then(saved => {
-      if (saved && keyboard && currentCard?.id === id) focusCrowName(name,generateButton);
+      if (saved && keyboard && currentCard?.id === id) {identityEditor.open = true; focusCrowName(name,generateButton);}
     });
   });
 
@@ -567,7 +634,7 @@ export function setupHeroAccess(path, headers, fragment, {
     renderCards();
     try {
       const data = await request(access, action).catch(error => {
-        if (!inventoryAction && !rosterAction && action.generateCrow !== true) throw error;
+        if (!inventoryAction && !rosterAction && !action.crowChange && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.
@@ -626,11 +693,13 @@ export function setupHeroAccess(path, headers, fragment, {
     const card = {name:name.value, description:description.value, ...(profile && {crow:profile})};
     const creating = Boolean(newCardId);
     const action = creating ? {kind:'create-player-hero', id:newCardId, card}
+      : crows && originalCard?.id === currentCard.id ? editAction(originalCard,crowSheetChanges(originalCard,card))
       : {kind:'edit-assigned-hero', id:currentCard.id, cardRevision:currentCard.revision, card};
     void submitAction(action, data => {
       newCardId = undefined;
       if (creating) paperDraft = undefined;
       parkedDrafts.delete(action.id);
+      if (pendingEdit?.requestId === action.requestId) pendingEdit = undefined;
       draftEdited = false;
       originalCard = currentCard = creating || data.crows
         ? data.cards.find(entry => entry.id === action.id) : undefined;
@@ -641,6 +710,7 @@ export function setupHeroAccess(path, headers, fragment, {
       notify('');
       applyProjection(data);
     }, creating ? tr('Не удалось создать героя.', 'Could not create the hero.')
+      : crows ? tr('Правка не сохранена. Проверьте доступ и введённые значения.', 'Edit not saved. Check access and the entered values.')
       : tr('Карточка изменилась или доступ отозван. Выберите её снова, чтобы открыть сохранённую версию.', 'The card changed or access was revoked. Select it again to open the saved version.'),
     tr('Не удалось сохранить карточку. Введённый текст остался в форме.', 'Could not save the card. Your changes are still in the form.'));
   });

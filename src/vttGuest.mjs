@@ -1,3 +1,4 @@
+import './crows-folio.css';
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
 import {setupHeroAccess} from '../scripts/vtt-preview/hero-player-ui.mjs';
@@ -163,6 +164,8 @@ function createPlayerTabs() {
   return {
     chat:controls.querySelector('#vtt-panel-chat'),
     compendium:controls.querySelector('#vtt-panel-reference'),
+    openCharacters() {select('characters'); setCollapsed(false);},
+    backToMap() {select('hexcrawl'); list.querySelector('[aria-selected=true]')?.focus();},
     onPlayer(id) {
       applyPreferences(layout.setScope(id ? 'player:' + id : 'guest'));
     }
@@ -285,7 +288,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
     heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,
-      onChatAccess:setChatAccess,mountRoster}, catalog,
+      onChatAccess:setChatAccess,mountRoster,openCharacters:workspace.openCharacters,backToMap:workspace.backToMap}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

@@ -1,8 +1,11 @@
 import {readCrow, type Crow} from './crowsHero.ts';
 export type HeroCardFields = {name: string; description: string};
-export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow};
+export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; crowEdit?:CrowEditLedger};
+export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>};
+type CrowEditLedger = {floor:number; accepted:{id:string; actor:string; revision:number}[]};
 export type HeroCardAction = {kind: 'create-hero' | 'edit-hero' | 'import-heroes';
-  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; cardRevision?: number; bundle?: HeroCardBundle};
+  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; cardRevision?: number; bundle?: HeroCardBundle;
+  requestId?:string; crowChange?:CrowSheetChange};
 type HeroCardBundle = {schema: 'hexcrawl-hero-cards'; version: 1; cards: HeroCardFields[]};
 
 export const heroCardNameLength = 80;
@@ -11,6 +14,7 @@ export const heroCardDescriptionLength = 4000;
 export const heroCardFileBytes = 48 * 1024;
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const heroId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?::\d+)?$/i;
+const own = (value:object,key:string) => Object.prototype.hasOwnProperty.call(value,key);
 const asRecord = (value: unknown) => value && typeof value === 'object' ? value as Record<string, unknown> : null;
 const withinBudget = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).byteLength <= heroCardFileBytes;
 
@@ -46,9 +50,84 @@ export function readStoredHeroCards(value: unknown): HeroCard[] | null {
     ids.add(item.id);
     const crow = item.crow === undefined ? undefined : readCrow(item.crow);
     if (crow === null) return null;
-    cards.push({...fields, ...(crow && {crow}), id:item.id, revision:item.revision});
+    const crowEdit = readCrowEdit(item.crowEdit,item.revision);
+    if (crowEdit === null) return null;
+    cards.push({...fields, ...(crow && {crow}), ...(crowEdit && {crowEdit}), id:item.id, revision:item.revision});
   }
   return cards;
+}
+
+// Keep accepted operations in the campaign snapshot, not an expiring UI timer.
+// If an old command is outside the retained window, reject it rather than
+// chance replaying a write that has already been accepted and superseded.
+const editWindow = 24;
+const slotKey = /^slotEntry(?:10|[1-9])$/;
+const crowKey = /^crow\.([A-Za-z][A-Za-z0-9]*)$/;
+function readCrowEdit(value:unknown, revision:number):CrowEditLedger | null | undefined {
+  if (value === undefined) return;
+  const x = asRecord(value);
+  if (!x || typeof x.floor !== 'number' || !Number.isSafeInteger(x.floor) || x.floor < 0 ||
+      x.floor > revision || !Array.isArray(x.accepted) || x.accepted.length > editWindow) return null;
+  const accepted:CrowEditLedger['accepted'] = [];
+  let last = x.floor;
+  for (const entry of x.accepted) {
+    if (!entry || typeof entry.id !== 'string' || !uuid.test(entry.id) ||
+        typeof entry.actor !== 'string' || (entry.actor !== 'master' && !uuid.test(entry.actor)) ||
+        !Number.isSafeInteger(entry.revision) || entry.revision <= last || entry.revision > revision ||
+        accepted.some(r => r.id === entry.id)) return null;
+    accepted.push({id:entry.id,actor:entry.actor,revision:entry.revision});
+    last = entry.revision;
+  }
+  return {floor:x.floor,accepted};
+}
+
+export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:string,
+  valid:(next:Crow,previous:Crow | undefined,changed:Record<string,unknown>)=>boolean): HeroCard[] | null {
+  const previous = cards.find(card => card.id === action.id);
+  const {requestId,cardRevision} = action;
+  if (!previous || !requestId || !uuid.test(requestId) || typeof cardRevision !== 'number' ||
+      !Number.isSafeInteger(cardRevision) || cardRevision < 0 || cardRevision > previous.revision ||
+      previous.revision >= Number.MAX_SAFE_INTEGER) return null;
+  const current = previous.crowEdit ?? {floor:0,accepted:[]};
+  const known = current.accepted.find(r => r.id === requestId);
+  if (known) return known.actor === actor ? cards : null;
+  if (cardRevision < current.floor) return null;
+  const values = asRecord(action.crowChange?.values), positions = asRecord(action.crowChange?.positions);
+  if (!values || !positions || Array.isArray(values) || Array.isArray(positions) ||
+      Object.keys(positions).some(k => !slotKey.test(k) || !own(values,'crow.'+k))) return null;
+  let fields:HeroCardFields = {name:previous.name,description:previous.description};
+  const next = {...(previous.crow ?? {version:1,edition:'PT3'})} as Record<string,unknown>;
+  for (const [field,value] of Object.entries(values)) {
+    if (field === 'name' || field === 'description') {
+      if (typeof value !== 'string') return null;
+      fields = {...fields,[field]:value};
+      continue;
+    }
+    const key = crowKey.exec(field)?.[1];
+    if (!key || ['version','edition','rolls','constructor','prototype'].includes(key)) return null;
+    if (slotKey.test(key) && (!own(positions,key) || positions[key] !== (next[key] ?? null))) return null;
+    // Clearing an ordinary optional field is explicit; validate its type/name too.
+    if (value === null) {
+      if (!own(next,key)) {
+        const sample = key === 'wornItems' ? {} :
+          key === 'villageId' || key === 'armorEntry' || slotKey.test(key) ? action.id : 0;
+        if (!readCrow({version:1,edition:'PT3',[key]:sample}) &&
+            !readCrow({version:1,edition:'PT3',[key]:''})) return null;
+      }
+      delete next[key];
+    } else next[key] = value;
+  }
+  const normalized = readHeroCardFields(fields);
+  const crow = readCrow(next);
+  if (!normalized || !crow || !valid(crow,previous.crow,values)) return null;
+  if (!Object.keys(values).length) return cards;
+  const revision = previous.revision+1;
+  const accepted = [...current.accepted,{id:requestId,actor,revision}];
+  // The committed command necessarily started before this accepted revision.
+  const floor = accepted.length > editWindow ? accepted.shift()!.revision : current.floor;
+  const updated = cards.map(card => card !== previous ? card :
+    {...card,...normalized,crow,revision,crowEdit:{floor,accepted}});
+  return withinBudget(updated) ? updated : null;
 }
 
 export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): HeroCard[] | null {

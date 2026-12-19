@@ -15,7 +15,7 @@ import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRo
 import {readRollHistory} from './roll-history.mjs';
 import {readCrow, rollCrow} from '../../src/crowsHero.ts';
 import {isCrowsSettlementKind} from '../../src/crowsSettlements.ts';
-import {applyHeroCardAction, readStoredHeroCards} from '../../src/vttHeroCards.ts';
+import {applyHeroCardAction, changeCrowSheet, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
 import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
@@ -1041,6 +1041,21 @@ function saveHeroAccess(room, access, heroCards = room.heroCards) {
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor}) {
+  if (action.crowChange !== undefined) {
+    if (!sharedHeroControl || room.state.mapMode !== 'crows' ||
+        action.kind !== (master ? 'edit-hero' : 'edit-assigned-hero') || action.card !== undefined) return null;
+    const player = master ? undefined : await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+    if (!master && (!player || !controlsHero(room.heroAccess,action.id,player.id))) return null;
+    const cards = changeCrowSheet(room.heroCards ?? [],action,master ? 'master' : player.id,(crow, previous, changed) => {
+      if (!master && (Object.hasOwn(changed,'crow.villageId') ||
+          (previous?.villageId && Object.hasOwn(changed,'crow.village')))) return false;
+      if (crow.villageId !== undefined && crow.villageId !== previous?.villageId &&
+          !crowVillages(room).some(point => noteIdOf(point) === crow.villageId)) return false;
+      return canChangeCrowEquipment(crow,previous,action.id,room.inventory,room.referenceLibrary,player?.id);
+    });
+    if (!cards) return null;
+    return cards === room.heroCards ? room : {...room,heroCards:cards,state:nextPlaybackRevision(room.state)};
+  }
   if (action.card?.crow !== undefined) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
     const crow = readCrow(action.card.crow);

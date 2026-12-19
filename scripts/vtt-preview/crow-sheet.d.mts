@@ -10,6 +10,8 @@ export function createCrowSheet(host: HTMLElement, ru: boolean): {
   setVillageName(name?: string, readOnly?: boolean): void;
   setVillages(choices: CrowVillage[], open?: (village: CrowVillage) => void): void;
   setStock(rows: InventoryRow[]): void;
+  setConfirmed(profile: Crow | undefined): void;
+  setMove(handler?: (entry:string,from:number,to:number) => Promise<boolean | undefined>): void;
   setDisabled(disabled: boolean): void;
   read(): Crow | undefined;
 };

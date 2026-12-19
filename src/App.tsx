@@ -12863,6 +12863,13 @@ export function App() {
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
   const [vttTab, setVttTab] = useState<VttTab>('hexcrawl');
   useEffect(() => {
+    if (!vttPlay) return;
+    const open = () => {setVttTab('characters'); setIsSidePanelCollapsed(false);};
+    window.addEventListener('crows-open-hero',open);
+    return () => window.removeEventListener('crows-open-hero',open);
+  },[vttPlay]);
+
+  useEffect(() => {
     if (!vttPlay) setVttTab('hexcrawl');
   }, [vttPlay]);
   const [vttStartDeferred, setVttStartDeferred] = useState(false);
@@ -13279,7 +13286,10 @@ export function App() {
         body: JSON.stringify(action),
         signal: AbortSignal.timeout(5000)});
       const action = {kind, revision: vttView.revision, ...options};
-      let reply = await postAction(action);
+      let reply = await postAction(action).catch(error => {
+        if (kind !== 'edit-hero' || !('crowChange' in options)) throw error;
+        return postAction(action);
+      });
       let problem = reference && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
       // Guest activity can advance the room revision while the reference library stays unchanged.
       if (reference && reply.status === 409 && problem?.code === 'room-changed' &&
@@ -16594,6 +16604,7 @@ export function App() {
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
         accessRevision={vttView.heroAccessRevision} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
         villages={vttView.heroVillages}
+        backToMap={() => setVttTab('hexcrawl')}
         openVillage={village => {
           const point = vttView.pois?.find(point => point.noteId === village.id);
           if (!point?.visibilityKey) return;
