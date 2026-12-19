@@ -26,10 +26,10 @@
   },
   "lessons_path": "agent-work/lessons.md",
   "plan_id": "2026-11-08T1957-strategist-next-product",
-  "run_id": "20261219T135152Z-programmer-HX-BL-088-private-stand",
+  "run_id": "20261219T144115Z-business_analyst-HX-BL-088-alignment",
   "plan_revision": 1,
   "baseline_sha": "b8a78c7f4063f429932841206d939382a7f3f789",
-  "status": "private_stand_waiting_owner",
+  "status": "waiting_owner_capacity_policy",
   "planning_for": "2026-11-08",
   "plan_commit_sha": "9ae114cd046ed8dad0b2a11e2148fc46eb6f088f",
   "last_reviewed_on": "2026-12-01",
@@ -40,8 +40,8 @@
   "unverified_weight": null,
   "last_completed_task": "HX-BL-056",
   "operational_state_write": {
-    "at": "2026-12-19T13:56:35Z",
-    "result_ref": "agent-work/results/20261219T135152Z-programmer-HX-BL-088-private-stand.json",
+    "at": "2026-12-19T14:43:10Z",
+    "result_ref": "agent-work/results/20261219T144115Z-business_analyst-HX-BL-088-alignment.json",
     "backlog_updated": true,
     "claim_completed": true,
     "execution_lock_released": true,
@@ -53,14 +53,14 @@
   "schedule_start_at": "2026-11-29T23:00:00+03:00",
   "schedule_frequency": "every_hour",
   "process_path": "agent-work/process.md",
-  "current_role": "programmer",
-  "next_role": null,
+  "current_role": "business_analyst",
+  "next_role": "business_analyst",
   "current_task_id": "HX-BL-088",
-  "spec_path": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
-  "spec_version": "F2.1",
-  "result_path": "agent-work/results/20261219T135152Z-programmer-HX-BL-088-private-stand.json",
+  "spec_path": "agent-work/specs/HX-BL-088-backpack-home-alignment-20261219.md",
+  "spec_version": "F2.1-delta-aligned-with-open-capacity",
+  "result_path": "agent-work/results/20261219T144115Z-business_analyst-HX-BL-088-alignment.json",
   "handoff_commit_sha": "3b2b6e91c9bfc2f8e06a3b55c72e34d0b7cf2206",
-  "next_step": "Личная приёмка владельца на v86; автоматический гостевой проход требует отдельного разрешения.",
+  "next_step": "Дождаться ответа о переполнении стартового комплекта. Закрыть только зависимый пункт системного анализа, затем передать целый пакет программисту.",
   "owner_decisions_needed": [
     {
       "task_id": "HX-BL-079",
@@ -78,7 +78,7 @@
   "tree_sha": "d3b64da7adf9d240f68d9e18fd2f42d337691f04",
   "checks_status": "success",
   "checks_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50493862185",
-  "review_verdict": "pass",
+  "review_verdict": "superseded_by_owner_rework",
   "role_selection_mode": "readiness",
   "role_selection_source": "approved_queue_and_execution_registry",
   "process_decision_ref": "owner-decision-2026-10-24-dynamic-roles",
@@ -27270,5 +27270,8 @@
   },
   "product_review_score": 93,
   "private_stand_version": 86,
-  "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site"
+  "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+  "owner_question_ids": [
+    "CROW-HERO-START-KIT-OVERFLOW"
+  ]
 }
