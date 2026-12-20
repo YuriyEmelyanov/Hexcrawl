@@ -378,7 +378,7 @@ export function createCrowSheet(host, ru) {
       if(key==='stamina'||key==='effort'){
         const pair=playMaximums.get(key==='stamina'?'maxStamina':'maxEffort');
         const numericLine=document.createElement('div');numericLine.className='crow-resource-values';
-        const divider=pair.cell.querySelector('[aria-hidden=true]');
+        const divider=pair.cell.querySelector(':scope > span[aria-hidden=true]');
         numericLine.append(button,label,divider,pair.display);wrap.append(numericLine);
       }
       compact.set(key,{button,value,input});
