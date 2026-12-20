@@ -41,8 +41,8 @@ try {
   await tab(guest,'characters');
   await guest.locator('#hero-player-name').filter({hasText:/^Вы: .+/}).waitFor({state:'attached'});
 
-  await guest.locator('.crow-create-menu summary').click();
-  await guest.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
+  await guest.locator('.crow-create-menu .crow-create-toggle').click();
+  await guest.getByRole('button',{name:'Сгенерировать',exact:true}).click();
   const tabHero=guest.locator('#assigned-heroes [data-crow-hero-tab][aria-pressed=true]');
   const name=await tabHero.textContent();
   const level=guest.locator('[data-crow-level]');

@@ -1,7 +1,7 @@
 import {nextPlaybackRevision} from './room.mjs';
 import {withNewCrowAtBase} from './expedition.mjs';
 
-export const isCrowLifecycle=kind=>kind==='archive-crow-hero'||kind==='restore-crow-hero';
+export const isCrowLifecycle=kind=>kind==='archive-crow-hero'||kind==='restore-crow-hero'||kind==='delete-crow-hero';
 export const activeHeroCards=room=>(room.heroCards??[]).filter(card=>!card.archived);
 export function inactiveHeroHolders(room){
   const result=new Set((room.heroCards??[]).filter(card=>card.archived).map(card=>card.id));
@@ -10,10 +10,35 @@ export function inactiveHeroHolders(room){
 }
 export function changeCrowLifecycle(room,action){
   const fail=reason=>({reason:'crow-lifecycle-'+reason});
-  if(room.state.mapMode!=='crows'||!isCrowLifecycle(action.kind)||Object.keys(action).some(k=>!['kind','id','revision'].includes(k)))
+  const permanent=action.kind==='delete-crow-hero';
+  if(room.state.mapMode!=='crows'||!isCrowLifecycle(action.kind)||Object.keys(action).some(k=>
+    !['kind','id','revision',...(permanent?['confirm']:[])].includes(k)))
     return fail('unavailable');
   const card=room.heroCards?.find(row=>row.crow&&row.id===action.id);
   if(!card)return fail('unavailable');
+  if(permanent){
+    if(action.confirm!=='delete-crow-hero'||action.revision!==room.state.revision)return fail('stale');
+    const stores=room.expedition?.stores??[];
+    const owned=stores.filter(store=>store.owner===card.id);
+    const holders=new Set([card.id,...owned.map(store=>store.id)]);
+    const inventory=room.inventory;
+    if(owned.some(store=>!store.home)||room.expedition?.assets.some(asset=>holders.has(asset.holder))||
+      room.roster?.members.some(member=>member.heroId===card.id)||room.roster?.pets?.some(pet=>pet.heroId===card.id||holders.has(pet.stashId))||
+      inventory?.entries.some(entry=>holders.has(entry.holder)&&entry.quantity>0))return fail('delete-dependencies');
+    const removedRows=new Set((inventory?.entries??[]).filter(entry=>holders.has(entry.holder)).map(entry=>entry.id));
+    if(inventory?.entries.some(entry=>removedRows.has(entry.containedIn)&&!removedRows.has(entry.id))||
+      room.roster?.cargo?.some(row=>removedRows.has(row.entryId)))return fail('delete-dependencies');
+    const access=room.heroAccess;
+    const {[card.id]:_removed,...assignments}=access?.assignments??{};
+    if(access&&_removed&&access.revision>=Number.MAX_SAFE_INTEGER)return fail('stale');
+    return {room:{...room,heroCards:room.heroCards.filter(row=>row!==card),
+      ...(room.expedition&&{expedition:{...room.expedition,
+        stores:stores.filter(store=>!holders.has(store.id)),profiles:room.expedition.profiles.filter(profile=>profile.id!==card.id)}}),
+      ...(inventory&&{inventory:{...inventory,entries:inventory.entries.filter(entry=>!removedRows.has(entry.id)),
+        receipts:inventory.receipts.filter(receipt=>!holders.has(receipt.source))}}),
+      ...(access&&_removed&&{heroAccess:{...access,revision:(access.revision??0)+1,assignments}}),
+      state:nextPlaybackRevision(room.state)}};
+  }
   const archive=action.kind==='archive-crow-hero';
   if(Boolean(card.archived)===archive)return {room};
   if(action.revision!==room.state.revision||card.revision>=Number.MAX_SAFE_INTEGER)return fail('stale');

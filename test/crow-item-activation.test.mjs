@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {crowItemActivationPlan as plan,resolveCrowItemActivation as resolve} from '../scripts/vtt-preview/crow-item-activation.mjs';
 const actor={id:'hero',crow:{edition:'PT3',handEntry1:'a',strength:2,agility:1,mind:2}};
-const key=(catalogue,extra)=>({id:'a',quantity:1,holder:'hero',gear:{catalogue},...extra});
+const key=(catalogue,extra)=>({id:'a',quantity:1,holder:'hero',gear:{catalogue,stack:1},...extra});
 const choice={entryId:'a',mode:'melee',stat:'strength'};
 function dice(...fixture){
  return formula=> {
@@ -24,7 +24,7 @@ test('crit casts without UD, exhausted book rejected',()=>{
  const p=plan(actor,key('Spellbook · minor healing'),{entryId:'a'});
  const r=resolve(p,dice(['2d10+2',[10,9],21]));
  assert.deepEqual([r.tier,r.effect,r.amount,r.remainingUsageDice,r.rolls.length],[3,'healing',6,1,1]);
- assert.equal(plan(actor,key('Spellbook · minor healing',{gear:{catalogue:'Spellbook · minor healing',usageDice:0}}),choice),null);
+ assert.equal(plan(actor,key('Spellbook · minor healing',{gear:{catalogue:'Spellbook · minor healing',stack:1,usageDice:0}}),choice),null);
 });
 test('ordinary tier 1 minor heal triggers chaos, then loses UD without reroll',()=>{
  const p=plan(actor,key('Spellbook · minor healing'),{entryId:'a'});
@@ -102,4 +102,97 @@ test('Doom produces a backlash and no Stamina change; attack has no pretend vict
  assert.equal(attack.rollHistory[0].activation.mode,'ranged');
  const packed=roomFixture();delete packed.heroCards[0].crow.handEntry1;packed.heroCards[0].crow.slotEntry1=bookId;
  assert.equal(await activateCrowItem(packed,action,true,options()),null);
+});
+
+import {crowItemStarterKey} from '../scripts/vtt-preview/crow-item-catalogue.mjs';
+import {crowPT3BaseItems} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
+import {crowWeaponRecipe} from '../scripts/vtt-preview/crow-weapon-recipes.mjs';
+import {crowPlacement} from '../scripts/vtt-preview/crow-packing.mjs';
+test('all 19 public hit formulas and weapon ranges have source-bound recipes',()=>{
+ const source=crowPT3BaseItems.filter(item=>item.attack);
+ assert.equal(source.length,19);
+ for(const item of source) {
+   const recipe=crowWeaponRecipe({itemId:item.id});
+   assert.ok(recipe,item.id);
+   assert.deepEqual([recipe.melee,recipe.ranged],[item.melee,item.ranged]);
+   assert.ok(recipe.tier2>0&&recipe.tier3>=recipe.tier2);
+ }
+ assert.equal(crowWeaponRecipe({iconId:'bowie-knife',name:'Knife'}),undefined);
+});
+
+function shotFixture(kind,ammo='quiver-of-arrows'){
+ const room=roomFixture(), id='90000000-0000-0000-0000-000000000001';
+ const row=room.inventory.entries[1], catalogueItem=crowPT3BaseItems.find(m=>m.id==='crow-pt3-item-'+kind);
+ room.heroCards[0].crow.handEntry1=knifeId;delete room.heroCards[0].crow.handEntry2;
+ room.heroCards[0].crow.beltEntry1=id;
+ row.gear={width:catalogueItem.slots,stack:1,itemId:catalogueItem.id,...(kind==='shortbow'&&{catalogue:'Shortbow'})};
+ row.name=catalogueItem.en;
+ room.inventory.entries.push({id,holder:heroId,name:'Ammo',quantity:1,gear:{width:1,stack:1,
+   ...(ammo==='quiver-of-arrows'?{catalogue:'Quiver of arrows'}:{itemId:'crow-pt3-item-'+ammo})}});
+ return {room,shot:{...action,entryId:knifeId,stat:'agility',mode:'ranged'}};
+}
+test('shortbow occupies both hands, requires belt arrows, spends once and durably replays',async()=>{
+ const {room,shot}=shotFixture('shortbow');
+ assert.equal(crowPlacement(room.heroCards[0].crow,room.inventory.entries).occupied.get('hand:2').row.id,knifeId);
+ const next=await activateCrowItem(room,shot,true,options(6,7));
+ assert.equal(next.inventory.entries[2].gear.ammoRemaining,19);
+ assert.equal(next.rollHistory[0].activation.amount,3);
+ assert.equal(next.rollHistory[0].activation.ammoRemaining,19);
+ assert.ok(readRollHistory(next.rollHistory));
+ assert.equal(await activateCrowItem(next,shot,true,options()),next);
+ assert.equal(readStoredInventory(next.inventory,next.heroCards).entries[2].gear.ammoRemaining,19);
+ room.heroCards[0].crow.slotEntry1=room.heroCards[0].crow.beltEntry1;delete room.heroCards[0].crow.beltEntry1;
+ assert.equal(await activateCrowItem(room,shot,true,options()),null);
+});
+test('crossbow needs the reload confirmation and specifically belt bolts',async()=>{
+ const {room,shot}=shotFixture('crossbow','case-of-20-crossbow-bolts');
+ assert.equal(await activateCrowItem(room,shot,true,options()),null);
+ const next=await activateCrowItem(room,{...shot,reloaded:true},true,options(8,9));
+ assert.equal(next.rollHistory[0].activation.amount,9);
+ assert.equal(next.inventory.entries[2].gear.ammoRemaining,19);
+ assert.ok(readStoredInventory(next.inventory,next.heroCards));
+ delete room.inventory.entries[2].gear.itemId;room.inventory.entries[2].gear.catalogue='Quiver of arrows';
+ assert.equal(await activateCrowItem(room,{...shot,reloaded:true},true,options()),null);
+});
+test('Brutal doubles actual crit damage; Dismember rolls and records the authoritative table row',async()=>{
+ const {room,shot}=shotFixture('stiletto');
+ const brutal=await activateCrowItem(room,shot,true,options(10,9));
+ assert.equal(brutal.rollHistory[0].activation.amount,12);
+ const axe=shotFixture('handaxe');
+ const crit=await activateCrowItem(axe.room,axe.shot,true,options(9,10,5));
+ assert.equal(crit.rollHistory[0].activation.amount,6);
+ assert.equal(crit.rollHistory[0].activation.dismember,5);
+ assert.equal(crit.rollHistory[0].rolls[1].total,5);
+ assert.ok(readRollHistory(crit.rollHistory));
+});
+
+test('all 81 base spellbooks make an authoritative Mind casting test with no imaginary target mutations',async()=>{
+ const source=crowPT3BaseItems.filter(item=>item.kind==='spellbook');
+ assert.equal(source.length,81);
+ for(const item of source) {
+   const room=roomFixture();
+   room.inventory.entries[0].gear={width:item.slots,stack:item.stack,itemId:item.id,
+     ...(crowItemStarterKey(item.id)&&{catalogue:crowItemStarterKey(item.id)})};
+   const next=await activateCrowItem(room,action,true,options(8,9,1));
+   assert.ok(next, item.id);
+   assert.equal(next.inventory.entries[0].gear.usageDice,0);
+   if(item.id!=='crow-pt3-item-spellbook-minor-healing'){
+     assert.equal(next.rollHistory[0].activation.effect,'cast');
+     assert.equal(next.heroCards,room.heroCards);
+   }
+   assert.ok(readRollHistory(next.rollHistory),item.id);
+   assert.equal(readStoredInventory(next.inventory,next.heroCards).entries[0].gear.usageDice,0,item.id);
+ }
+});
+test('rank modifies both chaos and backlash; spent standard book regains one UD only on completed rest hook',async()=>{
+ const room=roomFixture(), base='crow-pt3-item-spellbook-devour-soul';
+ room.inventory.entries[0].gear={width:1,stack:1,itemId:base};
+ const backlash=await activateCrowItem(room,action,true,options(5,5,3,33,1));
+ assert.equal(backlash.rollHistory[0].activation.effect,'backlash');
+ assert.deepEqual(backlash.rollHistory[0].rolls.map(x=>x.formula),['2d10-1','1d10+5','1d100+5','1d6']);
+ assert.equal(readStoredInventory(backlash.inventory,backlash.heroCards).entries[0].gear.usageDice,0);
+ assert.equal(rechargeCrowCarriedSpellbooks(backlash.inventory,backlash.heroCards[0]).entries[0].gear.usageDice,undefined);
+ const miss=await activateCrowItem(room,action,true,options(5,5,2,2));
+ assert.equal(miss.rollHistory[0].activation.effect,'spell-miss');
+ assert.ok(readRollHistory(miss.rollHistory));
 });

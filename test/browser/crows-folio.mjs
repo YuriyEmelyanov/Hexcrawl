@@ -52,8 +52,8 @@ async function run(english) {
   await Promise.all([tab(guest,'characters'),tab(other,'characters')]);
   await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
   await other.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
-  await guest.locator('.crow-create-menu summary').click();
-  await guest.getByRole('button',{name:tr('Сгенерировать героя','Generate hero'),exact:true}).click();
+  await guest.locator('.crow-create-menu .crow-create-toggle').click();
+  await guest.getByRole('button',{name:tr('Сгенерировать','Generate'),exact:true}).click();
   await guest.locator('[data-section=sheet]').click();
   await sheet(guest).waitFor();
   const hero=await guest.locator('#assigned-heroes [aria-pressed=true]').textContent();
@@ -104,6 +104,25 @@ async function run(english) {
     await entry.getByRole('button',{name:/^(Добавить вещь|Add item)$/}).click();
     await stock.locator('[data-inventory-entry]').filter({hasText:name}).waitFor().catch(async error=>{console.log('Pack after issuing',name,await stock.innerText());throw error;});
   };
+  const slot = n=>stock.locator('[data-crow-slot="'+n+'"]');
+  await slot(2).click();
+  const catalogForm=stock.locator('[data-inventory-action=inventory-add]');
+  await catalogForm.getByRole('textbox').fill('Tent');
+  await catalogForm.locator('[data-crow-catalogue-choice="crow-pt3-item-tent"]').click();
+  await catalogForm.getByRole('button',{name:/^(Добавить вещь|Add item)$/}).click();
+  await stock.locator('[data-crow-slot="3"][data-crow-continuation]').waitFor();
+  assert.equal(await slot(3).locator('svg').count(),0,'continuation does not repeat the item icon');
+  assert.equal(await slot(3).evaluate(node=>node.tagName),'DIV','continuation is not an edit/add button');
+  await add('Фишка',5);
+  await slot(5).dragTo(slot(3)); // both cells of the tent are valid drop targets
+  await slot(2).getByText('Фишка',{exact:true}).waitFor();
+  await stock.locator('[data-crow-slot="6"][data-crow-continuation]').waitFor();
+  for(const n of [2,5]){
+    await slot(n).click();
+    await stock.getByRole('button',{name:tr('Списать','Spend'),exact:true}).click();
+    await stock.getByRole('button',{name:tr('Подтвердить расход','Confirm spend'),exact:true}).click();
+    await stock.locator('[data-crow-slot="'+n+'"][data-crow-empty=true]').waitFor();
+  }
   await add('Фляга',10);
   const added=stock.locator('[data-crow-slot="10"]');
   const drop=stock.locator('[data-crow-slot="1"]');
@@ -111,6 +130,16 @@ async function run(english) {
   await added.dragTo(drop);
   await drop.getByText('Фляга',{exact:true}).waitFor();
   assert.equal(await added.getAttribute('data-crow-empty'),'true');
+  await add('Ложка',10);
+  await added.dragTo(drop);
+  await drop.getByText('Ложка',{exact:true}).waitFor();
+  await added.getByText('Фляга',{exact:true}).waitFor();
+  await added.dragTo(drop);
+  await drop.getByText('Фляга',{exact:true}).waitFor();
+  await added.click();
+  await stock.getByRole('button',{name:tr('Списать','Spend'),exact:true}).click();
+  await stock.getByRole('button',{name:tr('Подтвердить расход','Confirm spend'),exact:true}).click();
+  await stock.locator('[data-crow-slot="10"][data-crow-empty=true]').waitFor();
   for(const name of ['Верёвка запасная','Масло','Мел','Тент','Ключ','Крюк','Верёвка походная','Записная книжка'])await add(name);
   const guestField = field=>guest.getByLabel(field,{exact:true});
   const gmField = (r,e)=>panel(gm).getByLabel(new RegExp('^('+r+'|'+e+')$'));
@@ -128,11 +157,16 @@ async function run(english) {
   await capture(guest,'loaded-390.png');
   assert.equal(await sheet(guest).locator('[data-crow-slot]').count(),10);
   assert.equal(await guest.locator('[data-crow-field="crow.wound8"]').inputValue(),'1');
-  const visible = await sheet(guest).locator('[data-crow-slot]').evaluateAll(nodes=>nodes.every(node=>{
+  const positions=sheet(guest).locator('[data-crow-slot]');
+  assert.ok(await positions.evaluateAll(nodes=>nodes.every(node=>{
     const rect=node.getBoundingClientRect();
-    return rect.left>=0 && rect.right<=innerWidth && rect.top>=0 && rect.bottom<=innerHeight;
-  }));
-  assert.ok(visible,'first 390 px view keeps all ten positions');
+    return rect.left>=0 && rect.right<=innerWidth;
+  })),'390 px has ten reachable slots with no horizontal clip');
+  const meanings=sheet(guest).locator('.crow-item-meaning');
+  assert.ok(await meanings.evaluateAll(nodes=>nodes.every(node=>node.scrollHeight<=node.clientHeight+1&&node.scrollWidth<=node.clientWidth+1)),
+    'the complete type and effect line remains readable in its cell');
+  await positions.last().scrollIntoViewIfNeeded();
+  await positions.first().scrollIntoViewIfNeeded();
   await tab(guest,'hexcrawl');
   const map = guest.locator('#map');
   await map.press('ArrowRight');

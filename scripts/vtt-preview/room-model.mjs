@@ -1204,7 +1204,17 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected}) {
-  if(isCrowLifecycle(action.kind))return sharedHeroControl&&master?changeCrowLifecycle(room,action).room??null:null;
+  if(isCrowLifecycle(action.kind)){
+    if(!sharedHeroControl)return null;
+    if(!master){
+      if(action.kind==='delete-crow-hero')return null;
+      const player=await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+      if(!player||!controlsHero(room.heroAccess,action.id,player.id))return null;
+    }
+    const result=changeCrowLifecycle(room,action);
+    if(result.reason)rejected?.(result.reason);
+    return result.room??null;
+  }
   const inactive=inactiveHeroHolders(room);
   if(inactive.size&&(inactive.has(action.id)||inactive.has(action.holder)||inactive.has(action.heroId)||inactive.has(action.hero)||
       room.roster?.pets?.some(pet=>pet.id===action.petId&&inactive.has(pet.heroId))))return null;

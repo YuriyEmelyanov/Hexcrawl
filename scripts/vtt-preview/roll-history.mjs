@@ -1,3 +1,5 @@
+import {crowSpellbookRecipe,minorHealingBookId} from './crow-item-activation.mjs';
+import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {readHistoryContext} from './game-history.mjs';
 import {parseChatDice, rollChatDice} from '../../src/vttDice.ts';
 
@@ -25,13 +27,18 @@ function readActivation(row) {
   const a=row.activation;
   if(!a||row.visibility!=='public'||!digestPattern.test(row.activationRequest)||typeof a.hero!=='string'||
     !a.hero||a.hero.length>80||!['master','player'].includes(a.role)||typeof a.critical!=='boolean'||typeof a.doom!=='boolean'||
-    ![1,2,3].includes(a.tier)||!Object.keys(a).every(k=>['hero','item','role','effect','tier','critical','doom','mode','amount','applied','remainingUsageDice'].includes(k)))return null;
-  const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=202;
-  if(a.item==='Knife')return ['damage','miss'].includes(a.effect)&&['melee','ranged'].includes(a.mode)&&
+    ![1,2,3].includes(a.tier)||!Object.keys(a).every(k=>['hero','item','role','effect','tier','critical','doom','mode','amount','applied','remainingUsageDice','ammoRemaining','dismember'].includes(k)))return null;
+  const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=216;
+  const weapon=crowWeaponRecipe(a.item==='Knife'?{catalogue:'Knife'}:{itemId:a.item});
+  if(weapon)return ['damage','miss'].includes(a.effect)&&['melee','ranged'].includes(a.mode)&&weapon[a.mode]&&
+    (weapon.ammo?Number.isInteger(a.ammoRemaining)&&a.ammoRemaining>=0&&a.ammoRemaining<20:a.ammoRemaining===undefined)&&
+    (weapon.quality==='dismember'&&a.critical?[1,2,3,4,5,6].includes(a.dismember):a.dismember===undefined)&&
     (a.effect==='damage'?amount(a.amount):a.amount===undefined)&&a.applied===undefined&&a.remainingUsageDice===undefined?a:null;
-  if(a.item!=='Spellbook · minor healing'||a.mode!==undefined||![0,1].includes(a.remainingUsageDice))return null;
-  return (a.effect==='healing'&&amount(a.amount)&&amount(a.applied)&&a.applied<=a.amount)||
-     (a.effect==='backlash'&&a.amount===undefined&&a.applied===undefined)?a:null;
+  const spell=crowSpellbookRecipe({itemId:a.item==='Spellbook · minor healing'?minorHealingBookId:a.item,stack:1});
+  if(!spell||a.ammoRemaining!==undefined||a.dismember!==undefined||a.mode!==undefined||![0,1].includes(a.remainingUsageDice))return null;
+  if(a.effect==='backlash'&&a.amount===undefined&&a.applied===undefined)return a;
+  if(spell.id===minorHealingBookId)return a.effect==='healing'&&amount(a.amount)&&amount(a.applied)&&a.applied<=a.amount?a:null;
+  return a.effect===(spell.timing==='Attk'&&a.tier===1?'spell-miss':'cast')&&a.amount===undefined&&a.applied===undefined?a:null;
 }
 
 export function readRollHistory(value) {

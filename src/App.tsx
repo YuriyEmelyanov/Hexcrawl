@@ -109,7 +109,7 @@ import { engravingFor, engravingUrl, type TerrainKind } from './rendering/engrav
 import { terrainTextures } from './rendering/terrainBlend';
 import { HEX_SIZE, toPixel, getHexPolygonPoints, hexPoints, getHexWidth } from './rendering/baseHexArtwork';
 import * as vttGeometry from './rendering/baseHexArtwork';
-import {CrowHeroArchive, VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
+import {VttHeroCardFiles, VttHeroCardPanel} from './VttHeroCards';
 import {createRosterPanel, type RosterView} from './vttRosterPanel.mjs';
 import type {InventoryRow} from '../scripts/vtt-preview/inventory-ui.mjs';
 import {VttReferenceLibrary} from './VttReferenceLibrary';
@@ -13340,14 +13340,14 @@ export function App() {
     }
   };
 
-  const changeCrowLifecycle = async(kind:'archive-crow-hero'|'restore-crow-hero',id:string):Promise<true|string>=>{
+  const changeCrowLifecycle = async(kind:'archive-crow-hero'|'restore-crow-hero'|'delete-crow-hero',id:string):Promise<true|string>=>{
     if(!staticVtt||vttAsPlayer||!vttPreview||!vttKey||activeVttKey.current!==vttKey||!vttConnected||!vttView||vttCommand.current)
       return 'unavailable';
     vttCommand.current=true;setVttCommandBusy(true);
     try{
       const reply=await fetchVttRoom(new URL('/state',vttPreview.url),{method:'POST',
         headers:{authorization:'Bearer '+vttKey,'content-type':'application/json'},
-        body:JSON.stringify({kind,id,revision:vttView.revision}),signal:AbortSignal.timeout(5000)});
+        body:JSON.stringify({kind,id,revision:vttView.revision,...(kind==='delete-crow-hero'&&{confirm:kind})}),signal:AbortSignal.timeout(5000)});
       const value=await reply.json();
       if(activeVttKey.current!==vttKey)return 'unavailable';
       if(!reply.ok)return typeof value.code==='string'?value.code:'unavailable';
@@ -16657,7 +16657,7 @@ export function App() {
       <div {...vttTabPanel('characters')}>
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
-        accessRevision={vttView.heroAccessRevision} portable={crowPortableActions} lifecycle={changeCrowLifecycle} roster={vttView.roster} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
+        accessRevision={vttView.heroAccessRevision} portable={crowPortableActions} lifecycle={changeCrowLifecycle} archivedCards={vttView.archivedHeroCards} roster={vttView.roster} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
         villages={vttView.heroVillages?.map(village=>({...village,name:village.names?.[language]??village.name}))}
         backToMap={() => setVttTab('hexcrawl')}
         openVillage={village => {
@@ -16748,8 +16748,7 @@ export function App() {
           {language === 'ru' ? 'Эффекты' : 'Effects'}
         </label>
       </details>}
-      {!vttAsPlayer&&staticVtt&&vttView?.mapMode==='crows'&&<CrowHeroArchive key={'archive-'+vttKey}
-        cards={vttView.archivedHeroCards??[]} language={language} disabled={!vttReady||vttCommandBusy} send={changeCrowLifecycle}/>}
+
       {!vttAsPlayer && vttView && <VttHeroCardFiles key={'files-' + vttKey} cards={vttView.heroCards ?? []} language={language}
           disabled={!vttReady || vttCommandBusy} action={sendVttAction} download={downloadBlob}>
           <div className="controls">

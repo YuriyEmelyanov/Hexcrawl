@@ -1,4 +1,5 @@
-import {crowItemActivationPlan, resolveCrowItemActivation} from './crow-item-activation.mjs';
+import {crowAmmoCapacity,crowAmmoId} from './crow-weapon-recipes.mjs';
+import {crowItemActivationPlan, crowSpellbookRecipe, resolveCrowItemActivation} from './crow-item-activation.mjs';
 import {crowCarriedInventory} from './inventory.mjs';
 import {crowPlacement} from './crow-packing.mjs';
 import {archivedRoll} from './roll-history.mjs';
@@ -8,8 +9,7 @@ import {nextPlaybackRevision} from './room.mjs';
 import {findHeroPlayer,controlsHero} from './hero-access.mjs';
 
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
-const bookKey='Spellbook · minor healing';
-export const isCrowActivationGear=(gear)=>gear?.catalogue===bookKey&&gear.stack===1;
+export const isCrowActivationGear=(gear)=>Boolean(crowSpellbookRecipe(gear));
 
 // Called only after a completed PT3 rest, not an expedition clock/day transition.
 export function rechargeCrowCarriedSpellbooks(inventory,hero,roster) {
@@ -26,26 +26,34 @@ export function rechargeCrowCarriedSpellbooks(inventory,hero,roster) {
 
 // Room writes commit result, resource expenditure, and actual self-heal atomically.
 export async function activateCrowItem(room,action,master,{digestMap,heroAccessToken,now=Date.now,roll=(formula)=>rollChatDice(parseChatDice(formula))}) {
-  const {id,entryId,requestId,stat,mode}=action;
+  const {id,entryId,requestId,stat,mode,reloaded}=action;
   if(room.state.mapMode!=='crows'||![id,entryId,requestId].every(value=>typeof value==='string'&&uuid.test(value))||
-      Object.keys(action).some(k=>!['kind','id','entryId','requestId','revision','stat','mode'].includes(k)))return null;
+      Object.keys(action).some(k=>!['kind','id','entryId','requestId','revision','stat','mode','reloaded'].includes(k)))return null;
   const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
   if(!master&&(!player||!controlsHero(room.heroAccess,id,player.id)))return null;
   const hero=room.heroCards?.find(card=>card.id===id&&!card.archived&&card.crow?.edition==='PT3');
   if(!hero)return null;
   const actor=master?'master':player.id;
   const eventId=await digestMap(['crow-item-activation',actor,requestId]);
-  const change=await digestMap([id,entryId,stat??null,mode??null]);
+  const change=await digestMap([id,entryId,stat??null,mode??null,...(reloaded===undefined?[]:[reloaded])]);
   const receipt=room.rollHistory?.find(entry=>entry.id===eventId);
   if(receipt)return receipt.activationRequest===change?room:null;
   if(action.revision!==room.state.revision)return null;
-  const row=crowCarriedInventory(room.inventory,room.roster)?.entries.find(row=>row.id===entryId);
+  const stock=crowCarriedInventory(room.inventory,room.roster)?.entries.filter(row=>row.holder===id)??[];
+  const row=stock.find(row=>row.id===entryId);
+  const {anchors,occupied}=crowPlacement(hero.crow,stock);
+  const hand=anchors.get(entryId);
+  if(!hand?.startsWith('hand:'))return null;
   const plan=crowItemActivationPlan(hero,row,action);
-  if(!plan||(plan.kind==='heal'&&(stat!==undefined||mode!==undefined||!isCrowActivationGear(row.gear)||
-      !Number.isSafeInteger(hero.crow.stamina)||!Number.isSafeInteger(hero.crow.maxStamina))))return null;
+  if(!plan||(plan.kind==='heal'&&(!Number.isSafeInteger(hero.crow.stamina)||!Number.isSafeInteger(hero.crow.maxStamina))))return null;
+  const weapon=plan.weapon;
+  if(weapon?.hands===2&&!(occupied.get('hand:1')?.row.id===entryId&&occupied.get('hand:2')?.row.id===entryId))return null;
+  const ammo=weapon?.ammo&&stock.find(item=>anchors.get(item.id)?.startsWith('belt:')&&crowAmmoId(item.gear)===weapon.ammo&&
+    (item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
+  if(weapon?.ammo&&!ammo)return null;
   const outcome=resolveCrowItemActivation(plan,roll);
   if(!outcome)return null;
-  const {effect,tier,critical,doom,remainingUsageDice,rolls}=outcome;
+  const {effect,tier,critical,doom,remainingUsageDice,dismember,rolls}=outcome;
   const bonus=effect==='healing'&&hero.crow.rules?.trait?.includes('crow-pt3-starter-trait-12')?Math.max(1,hero.crow.mind):0;
   const amount=effect==='healing'?Math.max(0,outcome.amount+bonus):outcome.amount;
   let heroCards=room.heroCards,inventory=room.inventory,applied;
@@ -57,12 +65,15 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
       if(!heroCards||heroCards===room.heroCards)return null;
     }
   }
+  const ammoRemaining=ammo?(ammo.gear.ammoRemaining??crowAmmoCapacity(ammo.gear))-1:undefined;
+  if(ammo)inventory={...inventory,entries:inventory.entries.map(entry=>entry.id===ammo.id?
+    {...entry,gear:{...entry.gear,ammoRemaining}}:entry)};
   if(remainingUsageDice===0)inventory={...inventory,entries:inventory.entries.map(entry=>entry.id===entryId?
     {...entry,gear:{...entry.gear,usageDice:0}}:entry)};
   const history=archivedRoll({at:now(),kind:'crow-item',rolls},eventId,undefined,{actor:{role:master?'master':'player',name:hero.name},positions:[]});
   if(!history)return null;
   const activation={hero:hero.name,item:plan.key,role:master?'master':'player',effect,tier,critical,doom,
-    ...(plan.mode&&{mode:plan.mode}),...(amount!==undefined&&{amount}),...(applied!==undefined&&{applied}),
+    ...(plan.mode&&{mode:plan.mode}),...(ammo&&{ammoRemaining}),...(dismember&&{dismember}),...(amount!==undefined&&{amount}),...(applied!==undefined&&{applied}),
     ...(remainingUsageDice!==undefined&&{remainingUsageDice})};
   return {...room,inventory,heroCards,state:nextPlaybackRevision(room.state),
     rollHistory:[...(room.rollHistory??[]),{...history,activation,activationRequest:change}]};

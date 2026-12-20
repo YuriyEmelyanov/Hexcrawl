@@ -38,18 +38,41 @@ export function setupHeroAccess(path, headers, fragment, {
   createButton.after(generateButton);
   const rosterTitle=document.createElement('header');rosterTitle.className='crow-roster-title';
   const rosterHeading=document.createElement('h3');
-  const createMenu=document.createElement('details');createMenu.className='crow-create-menu';
-  const createToggle=document.createElement('summary');createToggle.textContent='+';
-  const creation=document.createElement('div');creation.className='controls';
-  createMenu.append(createToggle,creation);creation.append(createButton,generateButton);
+  const createMenu=document.createElement('div');createMenu.className='crow-create-menu';
+  const createToggle=document.createElement('button');createToggle.type='button';createToggle.className='crow-create-toggle';
+  const creation=document.createElement('div');creation.className='controls crow-add-options';creation.hidden=true;
+  const archiveSection=document.createElement('div');archiveSection.className='controls crow-add-options';archiveSection.hidden=true;
+  const restoreMenu=document.createElement('button');restoreMenu.type='button';
+  const restoreBack=document.createElement('button');restoreBack.type='button';
+  const archiveNotice=document.createElement('small');archiveNotice.setAttribute('role','status');
+  createMenu.append(createToggle,creation,archiveSection);creation.append(generateButton,createButton,restoreMenu);
   rosterTitle.append(rosterHeading);cardsList.before(rosterTitle);
   const rosterStrip=document.createElement('div');rosterStrip.hidden=rosterStrip.inert=true;
   cardsList.before(rosterStrip);rosterStrip.append(cardsList,createMenu);
+  const rosterActions=document.createElement('div');rosterActions.className='crow-roster-actions';rosterActions.hidden=true;
+  rosterStrip.append(rosterActions);
   const activeTab=document.createElement('span');activeTab.className='crow-active-hero';
   const activeButton=document.createElement('button');activeButton.type='button';activeButton.className='secondary';
   const renameButton=document.createElement('button');renameButton.type='button';renameButton.className='crow-edit-value';
   activeTab.append(activeButton);cardsList.append(activeTab);
-  creation.addEventListener('click',event=>{if(event.target.closest('button'))createMenu.open=false;});
+  let rosterMenu='closed';
+  function showRosterMenu(mode,focus=false){
+    rosterMenu=mode;
+    creation.hidden=mode!=='add';archiveSection.hidden=mode!=='archive';
+    createToggle.setAttribute('aria-expanded',String(mode!=='closed'));
+    if(focus){
+      const target=mode==='add'?creation.querySelector('button:not([disabled])'):
+        mode==='archive'?archiveSection.querySelector('button:not([disabled])'):createToggle;
+      target?.focus({preventScroll:true});
+    }
+  }
+  createToggle.onclick=event=>showRosterMenu(rosterMenu==='closed'?'add':'closed',event.detail===0);
+  restoreMenu.onclick=()=>{archiveNotice.textContent='';showRosterMenu('archive',true);};
+  restoreBack.onclick=()=>showRosterMenu('add',true);
+  creation.addEventListener('click',event=>{if(crows&&event.target.closest('button')&&event.target!==restoreMenu)showRosterMenu('closed',false);});
+  createMenu.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&rosterMenu!=='closed'){event.stopPropagation();showRosterMenu('closed',true);}
+  });
 
   const heroSearch = document.createElement('input');
   heroSearch.type = 'search';
@@ -62,11 +85,21 @@ export function setupHeroAccess(path, headers, fragment, {
   portableButtons.hidden=portableButtons.inert=true;
   const portableInput=document.createElement('input');portableInput.type='file';portableInput.accept='application/json,.json';portableInput.hidden=true;
   const portableOpen=document.createElement('button');portableOpen.type='button';
-  const portableSave=document.createElement('button');portableSave.type='button';
+  const portableSave=document.createElement('button');portableSave.type='button';portableSave.className='crow-roster-icon-export';
+  const trash=document.createElement('button');trash.type='button';trash.className='crow-roster-icon-trash';
+  const trashPanel=document.createElement('div');trashPanel.className='crow-archive-actions';trashPanel.hidden=true;
+  const archiveButton=document.createElement('button');archiveButton.type='button';
+  const archiveCancel=document.createElement('button');archiveCancel.type='button';
+  const archiveError=document.createElement('small');archiveError.setAttribute('role','status');
+  trashPanel.append(archiveButton,archiveCancel,archiveError);
+  trash.onclick=()=>{trashPanel.hidden=!trashPanel.hidden;archiveError.textContent='';trash.setAttribute('aria-expanded',String(!trashPanel.hidden));};
+  archiveCancel.onclick=()=>{trashPanel.hidden=true;trash.setAttribute('aria-expanded','false');trash.focus();};
   const portableRetry=document.createElement('button');portableRetry.type='button';portableRetry.hidden=true;
   const portableStatus=document.createElement('p');portableStatus.setAttribute('role','status');portableStatus.hidden=true;
-  portableButtons.append(portableOpen,portableSave,portableRetry,portableInput,portableStatus);
-  rosterStrip.after(portableButtons);
+  creation.insertBefore(portableOpen,createButton);
+  portableButtons.append(portableRetry,portableInput,portableStatus);
+  rosterActions.append(portableSave,trash);
+  rosterStrip.after(trashPanel,portableButtons);
   const credentials=document.createElement('details');
   const credentialsTitle=document.createElement('summary');credentials.append(credentialsTitle);
   const accessLabel=panel.querySelector('label[for="hero-access-file"]');
@@ -105,6 +138,8 @@ export function setupHeroAccess(path, headers, fragment, {
   let inventoryRecipients = [];
   let rosterView, expedition;
   let currentCard;
+  let archivedHeroCards=[];
+  let removalCard;
   let heroVillages=[];
   let portablePending;
   let originalCard;
@@ -342,18 +377,44 @@ export function setupHeroAccess(path, headers, fragment, {
       credentialsAnchor.after(exportButton,accessLabel,fileInput,credentials);credentials.hidden=true;
     }
     portableButtons.hidden=portableButtons.inert=!crows||!authorized||!selfRegistration;
-    portableSave.hidden=!currentCard;
+    rosterActions.hidden=!crows||!authorized||!selfRegistration||!currentCard||Boolean(newCardId);
+    if(rosterActions.hidden||removalCard!==currentCard?.id){trashPanel.hidden=true;trash.setAttribute('aria-expanded','false');}
+    removalCard=currentCard?.id;
+    trash.disabled=archiveButton.disabled=busy;
+    trash.setAttribute('aria-label',tr('Управление удалением персонажа','Manage character removal'));
+    trash.title=tr('Архивировать персонажа','Archive character');
+    archiveButton.textContent=tr('Убрать в архив','Move to archive');
+    archiveCancel.textContent=tr('Отменить','Cancel');
+    restoreMenu.textContent=tr('Вернуть из архива','Restore from archive');restoreMenu.disabled=busy;
+    restoreBack.textContent=tr('Назад','Back');
+    archiveSection.replaceChildren(...(archivedHeroCards.length?archivedHeroCards.map(card=>{
+      const button=document.createElement('button');button.type='button';button.textContent=card.name;button.disabled=busy;
+      button.onclick=async()=>{
+        archiveNotice.textContent='';
+        const result=await submitAction({kind:'restore-crow-hero',id:card.id,revision},data=>{
+          applyProjection(data);
+          const live=cards.find(entry=>entry.id===card.id);
+          if(live){showRosterMenu('closed',false);selectCard(live);}
+        },'','',true);
+        if(!result)archiveNotice.textContent=tr('Не удалось вернуть персонажа.','Could not restore the character.');
+      };
+      return button;
+    }):[Object.assign(document.createElement('small'),{textContent:tr('Архив пуст.','The archive is empty.')})]),
+      restoreBack,archiveNotice);
+    portableOpen.hidden=restoreMenu.hidden=!crows;
     portableOpen.disabled=portableSave.disabled=portableRetry.disabled=busy;
-    portableOpen.textContent=tr('Загрузить','Load character');
-    portableSave.textContent=tr('Выгрузить героя','Export character');
+    portableOpen.textContent=tr('Загрузить','Load');
+    portableSave.setAttribute('aria-label',tr('Выгрузить героя','Export character'));
+    portableSave.title=tr('Выгрузить персонажа','Export character');
     portableRetry.textContent=tr('Повторить загрузку','Retry import');
     portableInput.setAttribute('aria-label',tr('Файл персонажа','Character file'));
     rosterHeading.textContent=tr('Персонажи','Characters');
-    createToggle.setAttribute('aria-label',tr('Создание героя','Create hero'));
-    createToggle.textContent=crows&&!cards.length?tr('＋ Добавить','＋ Add'):'+';
+    createToggle.setAttribute('aria-label',tr('Добавить персонажа','Add character'));
+    createToggle.textContent=crows&&!cards.length?tr('Добавить персонажа','Add character'):'+';
+    createToggle.disabled=busy;
     rosterHeading.hidden=!crows;
     createToggle.hidden=!crows;
-    if(!crows)createMenu.open=authorized;
+    if(!crows)showRosterMenu(authorized?'add':'closed');
     heroSearch.setAttribute('aria-label',tr('Найти героя','Find hero'));
     heroSearch.placeholder=tr('Найти героя','Find hero');
     nameLabel.firstChild.textContent=tr('Имя','Name');
@@ -364,13 +425,13 @@ export function setupHeroAccess(path, headers, fragment, {
     identity.textContent = player ? tr('Вы: ', 'You: ') + player.name : '';
     createButton.hidden = !selfRegistration || !authorized || Boolean(newCardId);
     createButton.disabled = busy;
-    createButton.textContent = crows ? tr('Внести с листа', 'Enter from sheet') : tr('Создать героя','Create hero');
+    createButton.textContent = crows ? tr('Добавить вручную', 'Add manually') : tr('Создать героя','Create hero');
     generateButton.hidden = createButton.hidden || !crows;
     createMenu.hidden=createButton.hidden;
     identity.hidden=crows||identity.hidden;
     generateButton.disabled = busy;
     generateButton.textContent = pendingCrowId && !busy
-      ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать героя' : 'Generate hero');
+      ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать' : 'Generate');
     heroSearch.hidden = !crows || cards.length <= 4;
     if (heroSearch.hidden) heroSearch.value = '';
     const query = heroSearch.value.trim().toLocaleLowerCase();
@@ -379,6 +440,7 @@ export function setupHeroAccess(path, headers, fragment, {
     cardsList.querySelectorAll(':scope > button').forEach(button=>button.remove());
     const playing=Boolean(crows&&currentCard&&!newCardId);
     activeTab.hidden=!playing;
+    if(!playing){delete activeButton.dataset.crowHeroTab;activeButton.removeAttribute("aria-pressed");}
     if((!playing||!crowSheet)&&nameLabel.parentElement!==form){form.insertBefore(nameLabel,crowProfile);nameLabel.hidden=false;}
     cards.filter(card=>playing&&card.id===currentCard.id||card.name.toLocaleLowerCase().includes(query)).forEach((card,index)=>{
       const active=playing&&currentCard.id===card.id;
@@ -486,6 +548,7 @@ export function setupHeroAccess(path, headers, fragment, {
       crows = false;
       onChatAccess?.(undefined);
       cards = [];
+      archivedHeroCards=[];showRosterMenu('closed');
       heroVillages=[];
       if (player) onPlayer?.(null);
       player = undefined;
@@ -526,11 +589,13 @@ export function setupHeroAccess(path, headers, fragment, {
     const nextAssignments = data.assignments ?? {};
     const nextCrows = data.crows === true;
     const nextVillages=data.heroVillages??[];
+    const nextArchive=data.archivedHeroCards??[];
     const changed = resetDraft || exportButton.hidden || crows !== nextCrows || JSON.stringify(cards) !== JSON.stringify(data.cards) ||
       JSON.stringify(player) !== JSON.stringify(data.player) || JSON.stringify(players) !== JSON.stringify(nextPlayers) ||
-      JSON.stringify(assignments) !== JSON.stringify(nextAssignments)||JSON.stringify(heroVillages)!==JSON.stringify(nextVillages);
+      JSON.stringify(assignments) !== JSON.stringify(nextAssignments)||JSON.stringify(heroVillages)!==JSON.stringify(nextVillages)||JSON.stringify(archivedHeroCards)!==JSON.stringify(nextArchive);
     cards = data.cards;
     heroVillages=nextVillages;
+    archivedHeroCards=nextArchive;
     crows = nextCrows;
     if (player?.id !== data.player?.id) onPlayer?.(data.player?.id ?? null);
     player = data.player;
@@ -712,6 +777,15 @@ export function setupHeroAccess(path, headers, fragment, {
         tr('Не удалось загрузить персонажа. Проверьте файл и доступ.','Could not import the character. Check the file and access.'));
     }
   }
+  archiveButton.onclick=async()=>{
+    if(!currentCard||busy)return;
+    const id=currentCard.id;
+    archiveError.textContent='';
+    const result=await submitAction({kind:'archive-crow-hero',id,revision},data=>{
+      applyProjection(data);notify('');trashPanel.hidden=true;createToggle.focus({preventScroll:true});
+    },'','',true);
+    if(!result)archiveError.textContent=tr('Не удалось архивировать. Проверьте транспорт и груз.','Could not archive. Check transport and cargo.');
+  };
   portableOpen.onclick=()=>portableInput.click();
   portableInput.onchange=async()=>{
     const file=portableInput.files?.[0];

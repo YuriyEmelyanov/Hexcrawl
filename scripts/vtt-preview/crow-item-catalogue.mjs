@@ -1,3 +1,4 @@
+import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowItemIconIds,crowItemIconPaths} from './crow-item-icons.mjs';
 
@@ -59,10 +60,11 @@ export function crowItemView(row,ru){
   const known=kind||row?.card?.crowsEquipment==='armor'&&'armor'||
       row?.card?.crowsEquipment==='wearable'&&'wearable'||row?.gear?.coinPurse===true&&'money'||'item';
   const i=ru?0:1, effect=stats[key]; let short;
-  if(effect?.kind==='attack'){
-    const modifier=key==='Knife'?(ru?'Л/С':'A/S'):(ru?'Л':'A');
-    const range=[effect.melee&&(ru?'ближ. ':'melee ')+effect.melee,effect.ranged&&(ru?'дальн. ':'range ')+effect.ranged].filter(Boolean).join(' / ');
-    short=(ru?'Атака ':'Attack ')+range+' · '+effect.tiers.slice(1).map(n=>n+'+'+modifier).join(' / ');
+  const weapon=crowWeaponRecipe(row?.gear??(key?{catalogue:key}:undefined));
+  if(weapon){
+    const modifier=weapon.mods.map(mod=>mod==='agility'?(ru?'Л':'A'):(ru?'С':'S')).join('/');
+    const range=[weapon.melee&&(ru?'ближ. ':'melee ')+weapon.melee,weapon.ranged&&(ru?'дальн. ':'range ')+weapon.ranged].filter(Boolean).join(' / ');
+    short=(ru?'Атака ':'Attack ')+range+' · '+[weapon.tier2,weapon.tier3].map(n=>n+'+'+modifier).join(' / ');
   } else if(effect?.kind==='cast'){
     short=ru?'Чары: лечение · Р0 · 1 КИ':'Cast: healing · R0 · 1 UD';
   } else if(effect?.kind==='protection'){

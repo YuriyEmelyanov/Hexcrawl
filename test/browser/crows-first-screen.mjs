@@ -47,13 +47,13 @@ try{
  const held=loopback.holdNextResponse(({view,body})=>view==='heroes'&&Boolean(body)&&JSON.parse(body).kind==='register-hero-player');
  await guest.goto(invite.href);
  await tab(guest,'characters');
- const menu=guest.locator('details.crow-create-menu');
+ const menu=guest.locator('.crow-create-menu');
  const heroPage=guest.locator('#player-heroes');
  try {
    assert.equal(await held.arrived,200,'the host accepted registration but the guest has not received authorization');
    await heroPage.getByText('Загружаем персонажей…',{exact:true}).waitFor();
    assert.deepEqual(await heroPage.locator('button:visible, summary:visible').evaluateAll(nodes=>nodes.map(node=>node.outerHTML)),[]);
-   assert.equal(await menu.locator('summary').isVisible(),false);
+   assert.equal(await menu.locator('.crow-create-toggle').isVisible(),false);
    assert.equal(await menu.evaluate(element=>!!element.closest('[inert]')),true);
    await tab(guest,'settings');
    const pendingAccess=guest.locator('#vtt-panel-settings').getByText('Доступ игрока',{exact:true});
@@ -64,19 +64,19 @@ try{
    await tab(guest,'characters');
  } finally {held.release();}
  assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
- await menu.locator('summary').filter({hasText:'＋ Добавить'}).waitFor();
- await heroPage.getByRole('button',{name:'Загрузить',exact:true}).waitFor();
- assert.deepEqual(await heroPage.locator('button:visible, summary:visible').allTextContents(),['＋ Добавить','Загрузить']);
+ await menu.locator('.crow-create-toggle').filter({hasText:'Добавить персонажа'}).waitFor();
+ assert.equal(await heroPage.getByRole('button',{name:'Загрузить',exact:true}).isVisible(),false);
+ assert.deepEqual(await heroPage.locator('button:visible, summary:visible').allTextContents(),['Добавить персонажа']);
  await tab(guest,'settings');
  const access=guest.locator('#vtt-panel-settings').getByText('Доступ игрока',{exact:true});
  await access.click();await guest.getByText('Открыть JSON доступа',{exact:true}).waitFor();await access.click();
  await tab(guest,'characters');
- await menu.locator('summary').click();
- await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).waitFor().catch(async error=>{
+ await menu.locator('.crow-create-toggle').click();
+ await menu.getByRole('button',{name:'Сгенерировать',exact:true}).waitFor().catch(async error=>{
   console.error('Create menu',await menu.evaluate(n=>n.outerHTML));throw error;
  });
- assert.equal(await menu.locator('button:visible').count(),2);
- await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
+ assert.equal(await menu.locator('.crow-add-options button:visible').count(),4);
+ await menu.getByRole('button',{name:'Сгенерировать',exact:true}).click();
  await guestForm.getByRole('button',{name:'Игра',exact:true}).waitFor();
  assert.deepEqual(await guestForm.locator('.crow-local-tabs button').allTextContents(),['Игра','О персонаже','Схроны','Питомцы']);
  assert.equal(await guestForm.locator('[data-section=sheet]').getAttribute('aria-pressed'),'true');
@@ -302,8 +302,8 @@ try{
  assert.equal(await profileField('background').inputValue(),enBackground);
  assert.equal(await profileField('trait').inputValue(),ruTrait);
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
- await menu.locator('summary').click();
- await menu.getByRole('button',{name:'Внести с листа',exact:true}).click();
+ await menu.locator('.crow-create-toggle').click();
+ await menu.getByRole('button',{name:'Добавить вручную',exact:true}).click();
  await guest.locator('#assigned-hero-name').fill('Лист с каталогом');
  const manualDetails=guestForm.locator('.vtt-crow-sheet');
  if(!await manualDetails.evaluate(node=>node.open))await manualDetails.locator(':scope > summary').click();
@@ -345,19 +345,22 @@ try{
  await guestForm.locator('[data-section=about]').click();
  assert.equal(await chips.count(),0,'removing the sole rule choice persists after reload');
  for(let i=3;i<=11;i++){
-   await menu.locator('summary').click();
-   await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
+   await menu.locator('.crow-create-toggle').click();
+   await menu.getByRole('button',{name:'Сгенерировать',exact:true}).click();
    await guest.waitForFunction(count=>document.querySelectorAll('#assigned-heroes [data-crow-hero-tab]').length===count,i);
  }
  const tabs=guest.locator('#assigned-heroes');
  assert.equal(await tabs.locator('[data-crow-hero-tab]').count(),11);
  for(const width of [320,390]){
    await guest.setViewportSize({width,height:844});
-   const before=await menu.locator('summary').boundingBox();
-   assert.ok(before&&before.x>=width-75&&before.x+before.width<=width,'pinned plus is at the right edge with eleven characters');
+   const before=await menu.locator('.crow-create-toggle').boundingBox();
+   const rail=await tabs.boundingBox();
+   const actions=await guest.locator('.crow-roster-actions').boundingBox();
+   assert.ok(before&&rail&&actions&&before.x>rail.x&&Math.abs(before.x-(rail.x+rail.width))<12&&before.x+before.width<=actions.x+1,
+     'plus follows the last available tab slot and export/trash stay to its right');
    const geometry=await tabs.evaluate(node=>{node.scrollLeft=node.scrollWidth;return {scroll:node.scrollLeft,width:node.scrollWidth,client:node.clientWidth,wrap:getComputedStyle(node).flexWrap};});
    assert.ok(geometry.width>geometry.client&&geometry.scroll>0&&geometry.wrap==='nowrap','real horizontal scrolling in one row');
-   const after=await menu.locator('summary').boundingBox();
+   const after=await menu.locator('.crow-create-toggle').boundingBox();
    assert.equal(after?.x,before.x,'the pinned plus does not scroll with character labels');
    assert.equal(after?.y,before.y,'the pinned plus stays on the same row');
  }

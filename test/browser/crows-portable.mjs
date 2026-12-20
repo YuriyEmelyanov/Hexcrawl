@@ -37,21 +37,22 @@ try{
  invite.searchParams.set('lang','ru');
  await guest.goto(invite.href);
  await tab(guest,'characters');
- const menu=guest.locator('details.crow-create-menu');
- await menu.locator('summary').waitFor();
+ const menu=guest.locator('.crow-create-menu');
+ await menu.locator('.crow-create-toggle').waitFor();
  assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
- await menu.locator('summary').click();
- await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).waitFor().catch(async error=>{
+ await menu.locator('.crow-create-toggle').click();
+ await menu.getByRole('button',{name:'Сгенерировать',exact:true}).waitFor().catch(async error=>{
   console.error('Create menu',await menu.evaluate(n=>n.outerHTML));throw error;
  });
- assert.equal(await menu.locator('button:visible').count(),2);
- await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
+ assert.equal(await menu.locator('.crow-add-options button:visible').count(),4);
+ await menu.getByRole('button',{name:'Сгенерировать',exact:true}).click();
  await guestForm.locator('[data-section=sheet]').click();
  await guestForm.locator('[data-crow-place="pack:08"],[data-crow-place="pack:8"]').first().waitFor();
 
  const asFile=value=>({name:'crows-hero.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});
  const choose=async(page,value)=>{
-   const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.getByRole('button',{name:/^(Загрузить|Load character)$/}).click()]);
+   await page.locator('.crow-create-toggle').click();
+   const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.getByRole('button',{name:/^(Загрузить|Load)$/}).click()]);
    await picker.setFiles(asFile(value));
  };
  const exportHero=async(page)=>{
@@ -113,18 +114,14 @@ try{
    const at=buttons.findIndex(button=>button.dataset.crowHeroTab===id);
    return (buttons[at+1]??buttons[at-1])?.dataset.crowHeroTab;
  },archivedId);
- await gm.getByRole('button',{name:/^(Убрать из игры|Remove from play)$/}).click();
- await gm.getByText(/^(Герой исчезнет из активных|The hero leaves active play)/).waitFor();
+ await gm.getByRole('button',{name:/^(Управление удалением персонажа|Manage character removal)$/}).click();
+ await gm.getByText(/^(Архив скроет персонажа|Archiving hides the character tab)/).waitFor();
  await gm.getByRole('button',{name:/^(Убрать в архив|Move to archive)$/}).click();
  await gm.locator('[data-crow-hero-tab="'+archivedId+'"]').waitFor({state:'detached'});
  assert.equal(await masterActive.getAttribute('data-crow-hero-tab'),expectedNeighbor);
- await tab(gm,'settings');
- const archive=gm.locator('[data-vtt-section=crow-archive]');
- await archive.locator('summary').click();
- await archive.getByText(activeName,{exact:false}).waitFor();
- await archive.getByRole('button',{name:/^(Восстановить на базе|Restore at base)$/}).click();
- await archive.getByText(/^(Персонаж восстановлен на базе[.]|Character restored at base[.])$/).waitFor();
- await tab(gm,'characters');
+ await gm.locator('.crow-create-toggle').click();
+ await gm.getByRole('button',{name:/^(Вернуть из архива|Restore from archive)$/}).click();
+ await gm.locator('.crow-add-options').getByRole('button',{name:activeName,exact:true}).click();
  await gm.locator('[data-crow-hero-tab="'+archivedId+'"]').waitFor();
  assert.equal(await guestTabs.count(),3,'guest never gains access to the master copy from archive/restore');
  console.log('Crows portable: separate credential picker, actual guest and GM export/import, retry/reload, deliberate copy and authorized same-ID archive/restore.');

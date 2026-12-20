@@ -1,3 +1,4 @@
+import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 export const crowGroups = {pack:10,belt:4,hand:2};
 const groupPrefix = {pack:'slotEntry',belt:'beltEntry',hand:'handEntry'};
@@ -14,7 +15,7 @@ export function crowFootprint(place,row) {
   if (!match || !placeFields.has(place)) return [];
   const [,zone,key] = match;
   const start = Number(key);
-  const width = row?.gear?.width ?? 1;
+  const width = (zone==='hand'&&crowWeaponRecipe(row?.gear)?.hands)||row?.gear?.width||1;
   if (!Number.isInteger(width) || width<1 || start+width-1>crowGroups[zone] ||
       (zone==='hand' && row.quantity>1)) return [];
   return Array.from({length:width},(_,i)=>zone+':'+(start+i));
@@ -47,6 +48,20 @@ export function clearCrowPlace(crow,id) {
 export function setCrowPlace(crow,id,place) {
   const field=crowPlaceField(place);
   return field ? {...clearCrowPlace(crow,id),[field]:id} : null;
+}
+// Two complete items exchange anchors, or nothing changes. Wound marks belong
+// to their physical cells; they are not part of this inventory transition.
+export function crowSwapPlacement(crow,rows,sourceId,targetId,destination) {
+  if(sourceId===targetId)return null;
+  const {anchors,occupied}=crowPlacement(crow,rows);
+  const from=anchors.get(sourceId),to=anchors.get(targetId);
+  if(!from||to!==destination)return null;
+  const source=occupied.get(from).row,target=occupied.get(to).row;
+  const cleared=clearCrowPlace(clearCrowPlace(crow,sourceId),targetId);
+  if(!crowAvailablePlaces(cleared,rows,source).includes(to))return null;
+  const first=setCrowPlace(cleared,sourceId,to);
+  if(!crowAvailablePlaces(first,rows,target).includes(from))return null;
+  return setCrowPlace(first,targetId,from);
 }
 export function fitCrowStock(crow,rows) {
   const {anchors,occupied}=crowPlacement(crow,rows);

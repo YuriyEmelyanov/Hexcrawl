@@ -1,3 +1,5 @@
+import {crowSpellbookRecipe,minorHealingBookId} from './crow-item-activation.mjs';
+import {crowAmmoCapacity,crowAmmoId,crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {crowsPetCatalog} from './crow-pet-catalog.mjs';
 import {crowEarnedLevel,planCrowCard} from './crow-advancement.mjs';
 import {backgrounds,crowExpertise,crowExpertiseGroups,crowExpertiseParts} from './crow-pt3.mjs';
@@ -8,7 +10,7 @@ import {crowPT3BaseItems,crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowPT3LookupRows,crowPT3TableIds,crowPT3ItemSource} from './crow-reference-catalog.mjs';
 import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
-import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,setCrowPlace} from './crow-packing.mjs';
+import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,crowSwapPlacement,setCrowPlace} from './crow-packing.mjs';
 import {crowItemView,createCrowItemIcon,crowManualIcons} from './crow-item-catalogue.mjs';
 import {crowInlineChange,crowUnifiedNotes} from './crow-sheet-edit.mjs';
 import {crowWalking} from './crow-walking.mjs';
@@ -599,7 +601,11 @@ export function createCrowSheet(host, ru) {
   let profile;
   function showSection(next) {
     section=next;
-    for(const button of sections.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.section===section));
+    for(const button of sections.querySelectorAll('button')){
+      const active=button.dataset.section===section;
+      button.setAttribute('aria-pressed',String(active));
+      if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+    }
     const about=section==='about', inventory=section==='sheet';
     statbar.hidden=!playing||!about;resources.hidden=playing?!inventory:!about;states.hidden=playing?!inventory:!about;
     playStats.hidden=!playing||!inventory;
@@ -958,23 +964,41 @@ export function createCrowSheet(host, ru) {
       const actionSummary=document.createElement('small');actionSummary.className='crow-item-action-summary';
       actionSummary.textContent=[view.type,view.short].filter(Boolean).join(' · ');
       actions.append(actionSummary);
-      const key=row.gear?.catalogue;
-      if(row.holder===id&&['Knife','Spellbook · minor healing'].includes(key)){
+      const spell=crowSpellbookRecipe(row.gear);
+      const weapon=crowWeaponRecipe(row.gear);
+      const ammoCapacity=crowAmmoCapacity(row.gear);
+      if(ammoCapacity){
+        const note=document.createElement('small');note.textContent=tr('Боеприпасы','Ammo')+' '+(row.gear.ammoRemaining??ammoCapacity)+' / '+ammoCapacity;
+        actions.append(note);
+      }
+      if(row.holder===id&&(weapon||spell)){
         if(!place?.startsWith('hand:')){
           const hint=document.createElement('small');hint.textContent=tr('Для действия возьми предмет в руку.','To use this item, move it to a hand slot.');
           actions.append(hint);
-        }else if(key==='Knife'){
+        }else if(weapon){
           const mode=document.createElement('select');mode.setAttribute('aria-label',tr('Дальность атаки','Attack range'));
-          mode.append(new Option(tr('Вблизи','Melee'),'melee'),new Option(tr('Бросок','Throw'),'ranged'));
+          if(weapon.melee)mode.add(new Option(tr('Вблизи','Melee')+' '+weapon.melee,'melee'));
+          if(weapon.ranged)mode.add(new Option(tr('На расстоянии','Ranged')+' '+weapon.ranged,'ranged'));
           const stat=document.createElement('select');stat.setAttribute('aria-label',tr('Характеристика атаки','Attack stat'));
-          stat.append(new Option(tr('Ловкость','Agility'),'agility'),new Option(tr('Сила','Strength'),'strength'));
-          actions.append(enable(mode),enable(stat),enable(control(tr('Бросок атаки в чат','Roll attack to chat'),
-            ()=>send({kind:'crow-activate-item',id,entryId:row.id,stat:stat.value,mode:mode.value},place))));
+          for(const name of weapon.mods)stat.add(new Option(name==='agility'?tr('Ловкость','Agility'):tr('Сила','Strength'),name));
+          if(mode.options.length>1)actions.append(enable(mode));
+          if(stat.options.length>1)actions.append(enable(stat));
+          const ammoOk=!weapon.ammo||own.some(item=>anchors.get(item.id)?.startsWith('belt:')&&crowAmmoId(item.gear)===weapon.ammo&&
+            (item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
+          if(!ammoOk){
+            const hint=document.createElement('small');hint.textContent=tr('Нужны боеприпасы на поясе.','Put compatible ammo in a belt slot.');
+            actions.append(hint);
+          }else{
+            actions.append(enable(control(weapon.reload?tr('Арбалет заряжен: атака в чат','Crossbow loaded: roll attack'):
+              tr('Бросок атаки в чат','Roll attack to chat'),()=>send({kind:'crow-activate-item',id,entryId:row.id,
+                stat:stat.value,mode:mode.value,...(weapon.reload&&{reloaded:true})},place))));
+          }
         }else if(row.gear.usageDice===0){
           const hint=document.createElement('small');hint.textContent=tr('Книга исчерпана до завершения отдыха.','Book depleted until you finish a rest.');
           actions.append(hint);
         }else{
-          actions.append(enable(control(tr('Исцелить себя · в чат','Heal self · to chat'),
+          actions.append(enable(control(spell.id===minorHealingBookId?tr('Исцелить себя · в чат','Heal self · to chat'):
+            tr('Бросок заклинания в чат','Roll spell to chat'),
             ()=>send({kind:'crow-activate-item',id,entryId:row.id},place))));
         }
       }
@@ -1009,9 +1033,19 @@ export function createCrowSheet(host, ru) {
         const targetProfile=here?confirmed:targetHero?.crow;
         const available=targetHero?crowAvailablePlaces(targetProfile,toRows,payload).filter(place=>
           !(here&&row.holder===id&&anchors.get(row.id)===place)):[];
-        if(!available.length){
+        const exchanges=here&&row.holder===id&&payload.id===row.id
+          ? Array.from(anchors,([itemId,where])=>({itemId,where})).filter(({itemId,where})=>
+              crowSwapPlacement(confirmed,own,row.id,itemId,where))
+          : [];
+        if(!available.length&&!exchanges.length){
           const no=document.createElement('span');
-          no.textContent=tr('Нет свободной позиции','No free position');actions.append(no);
+          no.textContent=tr('Нет подходящей позиции','No suitable position');actions.append(no);
+        }
+        for(const {itemId,where} of exchanges){
+          const target=own.find(item=>item.id===itemId);
+          const btn=enable(control(tr('Поменять с: ','Swap with: ')+localCrowStock(target,ru)+' · '+cellLabel(where),()=>
+            void send({kind:'inventory-place',entryId:row.id,swapEntryId:itemId,holder:id,place:where,quantity:row.quantity},where)));
+          btn.className='crow-position-destination';actions.append(btn);
         }
         for(const place of available){
           const original=speedWith(confirmed,own);
@@ -1049,10 +1083,13 @@ export function createCrowSheet(host, ru) {
     }
     function card(row,place){
       const id=row?.id;
+      const anchor=place&&row?occupied.get(place)?.place:undefined;
+      const isAnchor=!anchor||anchor===place;
+      const continuation=Boolean(row&&!isAnchor);
+      const targetPlace=anchor??place;
       const label=place?cellLabel(place):'';
-      const isAnchor=!place||occupied.get(place)?.place===place;
       const target=place??true;
-      const button=control('',()=>{
+      const button=continuation?document.createElement('div'):control('',()=>{
         selectedId=row&&selectedId!==id?id:undefined;
         destination=undefined;spend=linking=false;
         adding=!row&&adding!==target?target:false;
@@ -1068,18 +1105,23 @@ export function createCrowSheet(host, ru) {
       if(target===true&&!row)button.dataset.crowPackFocus='stash-add';
       button.dataset.crowAnchor=String(isAnchor);
       button.dataset.crowEmpty=String(!row);
-      button.disabled=!isAnchor&&Boolean(row)||moving||disabled;
-      button.setAttribute('aria-pressed',String(row?selectedId===id:adding===target));
+      if(continuation){
+        button.dataset.crowContinuation='';
+        button.setAttribute('aria-label',tr('Занято: ','Occupied: ')+localCrowStock(row,ru)+' · '+cellLabel(anchor));
+      }else{
+        button.disabled=moving||disabled;
+        button.setAttribute('aria-pressed',String(row?selectedId===id:adding===target));
+      }
       if(!row){
         button.classList.add('crow-empty-cell');
         button.setAttribute('aria-label',place?tr('Добавить в позицию ','Add to position ')+label:tr('Добавить в схрон','Add to stash'));
       }
       const number=document.createElement('span');number.className='crow-position-number';number.textContent=label;
       const item=document.createElement('span');item.className='crow-position-item';
-      item.textContent=row ? (!isAnchor?'↳ ':'')+description(row,isAnchor?place:undefined) : (place?tr('＋ Свободно','＋ Empty'):tr('＋ Пустая ячейка','＋ Empty cell'));
+      item.textContent=continuation?'↳ '+cellLabel(anchor):row ? description(row,place) : (place?tr('＋ Свободно','＋ Empty'):tr('＋ Пустая ячейка','＋ Empty cell'));
       item.title=item.textContent;
       button.append(number);
-      if(row){
+      if(row&&!continuation){
         const view=crowItemView(row,ru),graphic=createCrowItemIcon(view);
         button.dataset.crowItemKind=view.kind;
         const info=document.createElement('span');info.className='crow-item-info';
@@ -1096,23 +1138,29 @@ export function createCrowSheet(host, ru) {
             event.dataTransfer.effectAllowed='move';
             event.dataTransfer.setData('application/x-hexcrawl-crow-item',row.id);
           };
-          button.ondragend=()=>{draggingEntry=undefined;};
+          button.ondragend=()=>{draggingEntry=undefined;for(const cell of slots.querySelectorAll('[data-crow-drop]'))delete cell.dataset.crowDrop;};
         }
         const droppable=()=>{
           if(disabled||moving||!draggingEntry)return;
           const source=own.find(entry=>entry.id===draggingEntry);
-          return source&&anchors.get(source.id)!==place&&crowAvailablePlaces(confirmed,own,source).includes(place)?source:undefined;
+          if(!source||anchors.get(source.id)===targetPlace)return;
+          if(row)return crowSwapPlacement(confirmed,own,source.id,row.id,targetPlace)?source:undefined;
+          return crowAvailablePlaces(confirmed,own,source).includes(place)?source:undefined;
         };
         button.ondragover=event=>{
           if(!droppable())return;
-          event.preventDefault();
+          event.preventDefault();button.dataset.crowDrop=row?'swap':'move';
           if(event.dataTransfer)event.dataTransfer.dropEffect='move';
         };
+        button.ondragleave=event=>{if(!button.contains(event.relatedTarget))delete button.dataset.crowDrop;};
         button.ondrop=event=>{
+          delete button.dataset.crowDrop;
           const source=droppable();
           if(!source||event.dataTransfer?.getData('application/x-hexcrawl-crow-item')!==source.id)return;
           event.preventDefault();draggingEntry=undefined;
-          void makeMove(source,source.holder,place,source.quantity);
+          if(row)void send({kind:'inventory-place',entryId:source.id,swapEntryId:row.id,
+            holder:source.holder,place:targetPlace,quantity:source.quantity},targetPlace);
+          else void makeMove(source,source.holder,place,source.quantity);
         };
       }
       if(place?.startsWith('pack:'))children.push(slotWithWound(button,place.slice(5)));

@@ -40,7 +40,7 @@ try {
   await guest.goto(invite.href);
   await tab(guest,'characters');
   await guest.locator('#hero-player-name').filter({hasText:/^Вы: .+/}).waitFor({state:'attached'});
-  await guest.locator('.crow-create-menu summary').click();
+  await guest.locator('.crow-create-menu .crow-create-toggle').click();
   await guest.locator('#create-assigned-hero').click();
   await guest.locator('#assigned-hero-name').fill('Мира');
   await guest.locator('#save-assigned-hero').click();

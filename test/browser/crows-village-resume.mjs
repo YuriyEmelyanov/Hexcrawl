@@ -79,7 +79,7 @@ try {
   await guest.locator('#hero-player-name').filter({hasText:/^Вы: .+/}).waitFor({state:'attached'});
   const recipient=(await guest.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
   for(const name of heroNames){
-    await guest.locator('.crow-create-menu summary').click();
+    await guest.locator('.crow-create-menu .crow-create-toggle').click();
     await guest.locator('#create-assigned-hero').click();
     await guest.locator('#assigned-hero-name').fill(name);
     await guest.locator('#save-assigned-hero').click();
@@ -181,8 +181,8 @@ try {
   await capture(guest,'village-guest-reopened-ru.png');
 
   assert.equal(await guestPicker.inputValue(),villageId);
-  await guest.locator('.crow-create-menu summary').click();
-  await guest.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
+  await guest.locator('.crow-create-menu .crow-create-toggle').click();
+  await guest.getByRole('button',{name:'Сгенерировать',exact:true}).click();
   await guest.locator('#assigned-heroes [data-crow-hero-tab]').nth(2).waitFor();
   const generated=guest.locator('#assigned-heroes [data-crow-hero-tab][aria-pressed=true]');
   const generatedName=await generated.textContent();

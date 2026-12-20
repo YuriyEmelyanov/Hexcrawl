@@ -26,7 +26,7 @@ const folio = (page,section='sheet') => page.locator(`form.vtt-hero-card [data-s
 const field = (page,path) => page.locator(`[data-crow-field="${path}"]`);
 const chooseCreate = async (page,button) => {
   const menu=page.locator('.crow-create-menu');
-  await menu.locator('summary').click();
+  await menu.locator('.crow-create-toggle').click();
   return menu.getByRole('button',{name:button,exact:true});
 };
 const enter = async (control,value) => {
@@ -50,7 +50,7 @@ async function setLocale(page,locale) {
 async function prepareCrowHero(master) {
   await tab(master,'characters');
   const masterInput = field(master,'name');
-  await (await chooseCreate(master,/^(Сгенерировать героя|Generate hero)$/)).press('Enter');
+  await (await chooseCreate(master,/^(Сгенерировать|Generate)$/)).press('Enter');
   await master.locator('[data-section=sheet]').waitFor();
   await master.waitForFunction(() => document.activeElement === document.querySelector('[data-vtt-section="heroes"] .crow-active-hero input'));
   const name = await masterInput.inputValue();
@@ -74,7 +74,7 @@ async function prepareCrowHero(master) {
 
 async function checkCrowHero(master,guest,other,mode,masterName) {
   await tab(master,'characters');
-  const generateHero = page => page.getByRole('button',{name:/^(Сгенерировать героя|Generate hero)$/});
+  const generateHero = page => page.getByRole('button',{name:/^(Сгенерировать|Generate)$/});
   const crowSource = page => page.locator('form.vtt-hero-card [data-section=sheet]');
   if (mode === 'classic') {
     assert.equal(await generateHero(master).isVisible(), false);
@@ -86,7 +86,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const dropped = loopback.dropNextResponse(({view,body}) =>
     view === 'heroes' && Boolean(body) && JSON.parse(body).generateCrow === true);
   await guest.setViewportSize({width:320,height:844});
-  await (await chooseCreate(guest,/^(Сгенерировать героя|Generate hero)$/)).press('Enter');
+  await (await chooseCreate(guest,/^(Сгенерировать|Generate)$/)).press('Enter');
   await crowSource(guest).waitFor();
   await guest.waitForFunction(() => document.activeElement?.id === 'assigned-hero-name');
   if (process.env.CROWS_HERO_EVIDENCE) {
@@ -191,7 +191,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await setLocale(guest,'ru');
   assert.equal(await guest.locator('form [data-section=about]').getAttribute('aria-pressed'),'true');
   assert.equal(await notes.inputValue(),'Tested in the English sheet');
-  await (await chooseCreate(guest,'Внести с листа')).click();
+  await (await chooseCreate(guest,'Добавить вручную')).click();
   await guest.locator('#assigned-hero-name').fill('Перенесённый герой');
   const paper=guest.locator('.vtt-crow-sheet');
   if(!await paper.evaluate(el=>el.open))await paper.locator(':scope > summary').click();

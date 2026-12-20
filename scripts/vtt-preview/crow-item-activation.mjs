@@ -1,20 +1,36 @@
-const keys = Object.freeze({Knife:'attack','Spellbook · minor healing':'heal'});
+import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
+import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
+const bookKey='Spellbook · minor healing';
+export const minorHealingBookId='crow-pt3-item-spellbook-minor-healing';
+export function crowSpellbookRecipe(gear){
+  const legacy=gear?.catalogue;
+  const id=gear?.itemId??(typeof legacy==='string'&&legacy.startsWith('Spellbook · ')?'crow-pt3-item-spellbook-'+
+    legacy.slice('Spellbook · '.length).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):undefined);
+  const source=crowPT3BaseItemById(id);
+  return source?.kind==='spellbook'&&source.usageDice===1&&source.stack===1&&gear.stack===1&&
+    [0,1,2,3,4,5].includes(source.rank)&&['Act','Man','Attk'].includes(source.timing)?source:undefined;
+}
+
 const base = n => Number.isSafeInteger(n) && n >= -1 && n <= 99;
 export function crowItemActivationPlan(hero, row, choice) {
   const crow=hero?.crow;
   if(crow?.edition!=='PT3'||!choice||!row?.id||row.id!==choice.entryId||row.holder!==hero.id||row.containedIn||
     !(row.quantity>0)||![crow.handEntry1,crow.handEntry2].includes(row.id)) return null;
   const key=row.gear?.catalogue;
-  if(!Object.hasOwn(keys,key))return null;
-  const kind=keys[key];
+  const weapon=crowWeaponRecipe(row.gear);
+  const spell=crowSpellbookRecipe(row.gear);
+  if(!weapon&&!spell)return null;
+  const kind=weapon?'attack':spell.id===minorHealingBookId?'heal':'cast';
+  if(spell&&[choice.stat,choice.mode,choice.reloaded].some(value=>value!==undefined))return null;
   const stat=kind==='attack'?choice.stat:'mind';
-  if(kind==='attack'&&(!['melee','ranged'].includes(choice.mode)||!['agility','strength'].includes(stat)))return null;
+  if(weapon&&(!['melee','ranged'].includes(choice.mode)||!weapon[choice.mode]||!weapon.mods.includes(stat)||
+    (weapon.reload?choice.reloaded!==true:choice.reloaded!==undefined)))return null;
   const modifier=crow[stat];
   if(!base(modifier))return null;
-  const usageDice=kind==='heal'?(row.gear?.usageDice??1):undefined;
-  if(kind==='heal'&&usageDice!==1)return null;
+  const usageDice=spell?(row.gear?.usageDice??1):undefined;
+  if(spell&&usageDice!==1)return null;
   const formula='2d10'+(modifier>0?'+'+modifier:modifier<0?String(modifier):'');
-  return {kind,formula,key,mode:choice.mode,modifier,...(usageDice&&{usageDice})};
+  return {kind,formula,key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,modifier,...(usageDice&&{usageDice})};
 }
 
 export function resolveCrowItemActivation(plan, roll, target='self'){
@@ -26,17 +42,21 @@ export function resolveCrowItemActivation(plan, roll, target='self'){
   const tier=doom?1:critical?3:rolled.total<=11?1:rolled.total<=16?2:3;
   const rolls=[rolled];
   if(plan.kind==='attack') return {rolls,tier,critical,doom,effect:tier===1?'miss':'damage',
-    ...(tier>1&&{amount:Math.max(0,[0,0,2,4][tier]+plan.modifier)}),mode:plan.mode};
-  if(plan.kind!=='heal')return null;
+    ...(tier>1&&{amount:Math.max(0,(tier===2?plan.weapon.tier2:plan.weapon.tier3)+plan.modifier)*
+      (critical&&plan.weapon.quality==='brutal'?2:1)}),
+    ...(critical&&plan.weapon.quality==='dismember'&&{dismember:(rolls.push(roll('1d6')),rolls.at(-1).total)}),mode:plan.mode};
+  if(!plan.spell)return null;
+  const add=plan.spell.rank?'+'+plan.spell.rank:'';
   let backlash=doom;
   if(tier===1&&!doom) {
-    const chaos=roll('1d10');rolls.push(chaos);backlash=chaos.total>=8;
+    const chaos=roll('1d10'+add);rolls.push(chaos);backlash=chaos.total>=8;
   }
-  if(backlash)rolls.push(roll('1d100'));
+  if(backlash)rolls.push(roll('1d100'+add));
   let remainingUsageDice=plan.usageDice;
   if(!critical) {
     const usage=roll('1d6');rolls.push(usage);remainingUsageDice=usage.total<=2?0:1;
   }
-  return {rolls,tier,critical,doom,effect:backlash?'backlash':'healing',
-    ...(!backlash&&{amount:[0,1,2,4][tier]+plan.modifier,target}),remainingUsageDice};
+  return {rolls,tier,critical,doom,effect:backlash?'backlash':plan.kind==='heal'?'healing':
+    plan.spell.timing==='Attk'&&tier===1?'spell-miss':'cast',
+    ...(!backlash&&plan.kind==='heal'&&{amount:[0,1,2,4][tier]+plan.modifier,target}),remainingUsageDice};
 }

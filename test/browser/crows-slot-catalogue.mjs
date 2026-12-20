@@ -33,10 +33,10 @@ try {
   invite.searchParams.set('lang','ru');
   await Promise.all([guest.goto(invite.href),other.goto(invite.href)]);
   await Promise.all([tab(guest,'characters'),tab(other,'characters')]);
-  await other.locator('#player-heroes').getByRole('button',{name:'Загрузить',exact:true}).waitFor();
+  await other.locator('#player-heroes .crow-create-toggle').waitFor();
   const create=guest.locator('.crow-create-menu');
-  await create.locator('summary').filter({hasText:'Добавить'}).click();
-  await create.getByRole('button',{name:'Внести с листа',exact:true}).click();
+  await create.locator('.crow-create-toggle').filter({hasText:'Добавить'}).click();
+  await create.getByRole('button',{name:'Добавить вручную',exact:true}).click();
   await guest.locator('#assigned-hero-name').fill(hero);
   await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).waitFor();

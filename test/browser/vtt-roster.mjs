@@ -46,7 +46,7 @@ async function startMaster(master,crows) {
 
 async function createHero(page,name) {
   await page.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
-  await page.locator('.crow-create-menu summary').click();
+  await page.locator('.crow-create-menu .crow-create-toggle').click();
   await page.locator('#create-assigned-hero').click();
   await page.locator('#assigned-hero-name').fill(name);
   await page.locator('#save-assigned-hero').click();

@@ -1,3 +1,4 @@
+import {crowPT3BaseItemById} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
 import {privateHistory, type PrivateRollEntry} from './vttPrivateHistory.ts';
 import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
@@ -6,8 +7,8 @@ import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttCh
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
-type ItemActivation={hero:string;item:'Knife'|'Spellbook · minor healing';role:string;
-  effect:'healing'|'backlash'|'damage'|'miss';mode?:'melee'|'ranged';amount?:number;applied?:number;
+type ItemActivation={hero:string;item:string;role:string;
+  effect:'healing'|'backlash'|'damage'|'miss'|'spell-miss'|'cast';mode?:'melee'|'ranged';ammoRemaining?:number;dismember?:number;amount?:number;applied?:number;
   tier:number;critical:boolean;doom:boolean;remainingUsageDice?:0|1};
 type HistoryEvent = {kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
   places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]}
@@ -304,17 +305,25 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     return '';
   }
   function itemActivationText(action:ItemActivation,rolls:DiceRoll[]) {
-    const knife=action.item==='Knife';
-    const used=knife?(action.mode==='ranged'?label('метает нож','throws a knife'):label('атакует ножом','attacks with a knife')):
-      label('применяет «Малое исцеление» на себя','casts Minor Healing on themself');
+    const knife=Boolean(action.mode);
+    const weaponName=crowPT3BaseItemById(action.item);
+    const used=knife?(action.item==='Knife'?(action.mode==='ranged'?label('метает нож','throws a knife'):label('атакует ножом','attacks with a knife')):
+      label(action.mode==='ranged'?'атакует на расстоянии: ':'атакует вблизи: ',action.mode==='ranged'?'makes a ranged attack: ':'makes a melee attack: ')+
+      (label(weaponName?.ru??action.item,weaponName?.en??action.item))):
+      action.item==='Spellbook · minor healing'?label('применяет «Малое исцеление» на себя','casts Minor Healing on themself'):
+        label('бросает заклинание: ','rolls spell: ')+label(weaponName?.ru??action.item,weaponName?.en??action.item);
     const result=action.effect==='damage'?label('Урон','Damage')+': '+action.amount:
       action.effect==='miss'?(action.mode==='melee'?label('Промах. Возможна контратака','Miss. A counter is possible'):
         label('Промах. Если рядом с целью союзники, проверь случайное попадание','Miss. Check for friendly fire if allies are next to the target')):
       action.effect==='healing'?label('Восстановлено выносливости','Stamina restored')+': '+action.applied:
+      action.effect==='spell-miss'?label('Промах заклинания','Spell attack misses'):
+      action.effect==='cast'?label('Эффект по карточке; цель определяет игрок с ведущим','Use this tier on the card; player and GM resolve the target'):
       label('Магическая отдача. Эффект определяет ведущий','Magical backlash. GM resolves the effect');
     const fortune=action.critical?(knife?label('Крит: ещё одно действие','Crit: one extra action'):label('Крит','Crit')):
       action.doom?label('Рок','Doom'):'';
     return [action.hero+' '+used,label('Ступень','Tier')+' '+action.tier,fortune,result,
+      action.ammoRemaining!==undefined?label('Осталось боеприпасов','Ammo remaining')+': '+action.ammoRemaining:'',
+      action.dismember?label('Увечье: ведущий сверяется с таблицей','Dismember: GM consults the table')+' '+action.dismember:'',
       action.remainingUsageDice===0?label('Книга исчерпана','Book depleted'):'',...rolls.map(rollText)].filter(Boolean).join(' · ');
   }
   function rollText(event: Pick<ChatEvent, 'formula'|'groups'|'faces'|'sides'|'count'|'modifier'|'total'>) {
