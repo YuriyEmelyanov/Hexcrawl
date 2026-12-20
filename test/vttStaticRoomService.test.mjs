@@ -1250,6 +1250,9 @@ test('Crows archive preserves owned state and assignments, excludes active play,
  const api=service(store),{key}=await openRoom(api,{...openInput,save:{...save,ui:{...save.ui,generationMode:'classic',crowsEnabled:true}}});
  const invite=(await (await api('/state',{key})).json()).playerPath;
  const guest={invite,heroToken:'d'.repeat(64)};
+ const stranger={invite,heroToken:'e'.repeat(64)};
+ const outsider=body=>api('/state?view=heroes',{...stranger,method:'POST',body});
+ assert.equal((await outsider({kind:'register-hero-player'})).status,200);
  const send=body=>api('/state?view=heroes',{...guest,method:'POST',body});
  const master=body=>api('/state',{key,method:'POST',body});
  assert.equal((await send({kind:'register-hero-player'})).status,200);
@@ -1260,7 +1263,8 @@ test('Crows archive preserves owned state and assignments, excludes active play,
  const draft={kind:'edit-assigned-hero',id,requestId:crypto.randomUUID(),cardRevision:card.revision,
    crowChange:{values:{description:'late draft'},positions:{}}};
  const archive={kind:'archive-crow-hero',id,revision:active.state.revision};
- assert.equal((await send(archive)).status,409);
+ assert.equal((await outsider(archive)).status,409);
+ assert.equal((await send(archive)).status,200);
  const arch=await master(archive);
  assert.equal(arch.status,200);
  const {view}=await arch.json();
@@ -1270,7 +1274,8 @@ test('Crows archive preserves owned state and assignments, excludes active play,
  assert.ok(!view.inventory.some(row=>row.holder===id));
  const hidden=await (await api('/state?view=heroes',guest)).json();
  assert.ok(!hidden.cards.some(row=>row.id===id));
- assert.equal(hidden.archivedHeroCards,undefined);
+ assert.deepEqual(hidden.archivedHeroCards,[{id,name:card.name}]);
+ assert.deepEqual((await (await api('/state?view=heroes',stranger)).json()).archivedHeroCards,[]);
  assert.ok(!hidden.expedition.heroes.some(row=>row.id===id));
  assert.equal((await send(draft)).status,409);
  assert.equal((await send({kind:'export-crow-hero',id})).status,404);
@@ -1280,9 +1285,10 @@ test('Crows archive preserves owned state and assignments, excludes active play,
  assert.deepEqual(saved.heroAccess,active.heroAccess);
  assert.deepEqual(saved.expedition.stores,active.expedition.stores);
  assert.deepEqual(saved.expedition.assets,active.expedition.assets);
- const restore=await master({kind:'restore-crow-hero',id,revision:saved.state.revision});
- assert.equal(restore.status,200);
- const restored=(await restore.json()).view;
+ const restore={kind:'restore-crow-hero',id,revision:saved.state.revision};
+ assert.equal((await outsider(restore)).status,409);
+ assert.equal((await send(restore)).status,200);
+ const restored=(await (await master(restore)).json()).view;
  assert.ok(restored.heroCards.some(row=>row.id===id));
  assert.deepEqual(restored.archivedHeroCards,[]);
  assert.equal(restored.expedition.heroes.find(row=>row.id===id).away,true);

@@ -83,7 +83,7 @@ async function run(english) {
   await purse.click();
   await guestPack.getByRole('button',{name:tr('Потратить монеты','Spend coins'),exact:true}).click();
   await guestPack.getByRole('spinbutton',{name:tr('Количество монет','Coin amount'),exact:true}).fill('2');
-  await guestPack.getByRole('button',{name:tr('Подтвердить расход','Confirm spend'),exact:true}).click();
+  await guestPack.getByRole('button',{name:/^(Подтвердить расход|Confirm spend)$/}).click();
   await purse.filter({hasText:new RegExp('· '+(coins-2)+' gc(?:$|\\s)')}).waitFor();
   await stock.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]')
     .filter({hasText:new RegExp('· '+(coins-2)+' gc(?:$|\\s)')}).waitFor();
@@ -119,8 +119,8 @@ async function run(english) {
   await stock.locator('[data-crow-slot="6"][data-crow-continuation]').waitFor();
   for(const n of [2,5]){
     await slot(n).click();
-    await stock.getByRole('button',{name:tr('Списать','Spend'),exact:true}).click();
-    await stock.getByRole('button',{name:tr('Подтвердить расход','Confirm spend'),exact:true}).click();
+    await stock.getByRole('button',{name:/^(Списать|Spend)$/}).click();
+    await stock.getByRole('button',{name:/^(Подтвердить расход|Confirm spend)$/}).click();
     await stock.locator('[data-crow-slot="'+n+'"][data-crow-empty=true]').waitFor();
   }
   await add('Фляга',10);
@@ -137,8 +137,8 @@ async function run(english) {
   await added.dragTo(drop);
   await drop.getByText('Фляга',{exact:true}).waitFor();
   await added.click();
-  await stock.getByRole('button',{name:tr('Списать','Spend'),exact:true}).click();
-  await stock.getByRole('button',{name:tr('Подтвердить расход','Confirm spend'),exact:true}).click();
+  await stock.getByRole('button',{name:/^(Списать|Spend)$/}).click();
+  await stock.getByRole('button',{name:/^(Подтвердить расход|Confirm spend)$/}).click();
   await stock.locator('[data-crow-slot="10"][data-crow-empty=true]').waitFor();
   for(const name of ['Верёвка запасная','Масло','Мел','Тент','Ключ','Крюк','Верёвка походная','Записная книжка'])await add(name);
   const guestField = field=>guest.getByLabel(field,{exact:true});
