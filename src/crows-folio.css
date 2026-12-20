@@ -127,3 +127,7 @@
 .crow-condition-choices label:has(input:checked){font-weight:750;text-decoration:underline;text-underline-offset:.18em}
 .crow-speed-line{flex-wrap:wrap}
 .crow-speed-line .direct-value{font-size:.85rem;padding:.13em .2em;text-decoration:underline;text-underline-offset:.18em}
+.crow-local-tabs button[aria-pressed=true],[data-folio-section=sheet] .crow-local-tabs button[aria-pressed=true]{color:var(--ink-selected-text,#201e19);background:var(--ink-selected-surface,#e2d4b0)}
+.crow-resource-values{display:flex;align-items:baseline;gap:.22rem}
+.crow-compact-field:not(.is-editing):not(:has([data-crow-field-result])) .crow-compact-input,
+.crow-compact-field.is-editing .crow-edit-value,.crow-compact-field:has([data-crow-field-result]) .crow-edit-value{display:none!important}

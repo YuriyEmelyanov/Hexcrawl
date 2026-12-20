@@ -375,12 +375,18 @@ export function createCrowSheet(host, ru) {
         }
       };
       input.addEventListener('keydown',restoreFocus);
+      if(key==='stamina'||key==='effort'){
+        const pair=playMaximums.get(key==='stamina'?'maxStamina':'maxEffort');
+        const numericLine=document.createElement('div');numericLine.className='crow-resource-values';
+        const divider=pair.cell.querySelector('[aria-hidden=true]');
+        numericLine.append(button,label,divider,pair.display);wrap.append(numericLine);
+      }
       compact.set(key,{button,value,input});
     }
   }
   function refreshCompact(){
     for(const {button,value,input} of compact.values()){
-      value.textContent=input.value||tr('Не задано','Not set');
+      value.textContent=input.value||(input.type==='number'?'—':tr('Не задано','Not set'));
       button.disabled=input.readOnly||input.disabled;
       if(input.type==='number')input.style.setProperty('--crow-value-width',String(Math.max(2,input.value.length+1))+'ch');
     }
