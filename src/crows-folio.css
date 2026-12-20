@@ -173,14 +173,22 @@
 .crow-position-card,.vtt-game-controls .crow-position-grid>.crow-position-card{height:56px;min-height:56px}
 .crow-position-card[data-crow-item-kind]{grid-template-columns:46px minmax(0,1fr);column-gap:.22rem;position:relative}
 .crow-position-card[data-crow-item-kind] .crow-position-number{position:absolute;inset:.08rem auto auto .17rem;line-height:1;font-size:.57rem;opacity:.85}
-.crow-item-icon{display:block;background:none;width:45px;height:45px;align-self:center;justify-self:end;color:#c5c6b7;pointer-events:none}
-.crow-item-icon:is([data-crow-glyph-kind=weapon],[data-crow-glyph-kind=ammunition]){color:#8fc6e5}
-.crow-item-icon:is([data-crow-glyph-kind=armor],[data-crow-glyph-kind=shield],[data-crow-glyph-kind=wearable]){color:#a9ce91}
-.crow-item-icon:is([data-crow-glyph-kind=book],[data-crow-glyph-kind=spellbook],[data-crow-glyph-kind=magic]){color:#e3a8df}
-.crow-item-icon:is([data-crow-glyph-kind=gear],[data-crow-glyph-kind=light],[data-crow-glyph-kind=materials]){color:#e5b668}
-.crow-item-icon:is([data-crow-glyph-kind=supply],[data-crow-glyph-kind=animal]){color:#c3ca84}
-.crow-item-icon[data-crow-glyph-kind=alchemy]{color:#eea499}
-.crow-item-icon:is([data-crow-glyph-kind=money],[data-crow-glyph-kind=treasure]){color:#efd48c}
+/* Category inks are shared by the mark and the occupied tile, but the
+   SVG itself stays transparent and selection keeps its own surface. */
+.crow-position-card[data-crow-item-kind]:not([data-crow-continuation]){
+  border-inline-start:2px solid var(--crow-category-ink,#c5c6b7)
+}
+.crow-position-card[data-crow-item-kind]:not([data-crow-continuation],[aria-pressed=true]){
+  background:color-mix(in srgb,var(--crow-category-ink,#c5c6b7) 7%,transparent)
+}
+.crow-item-icon{display:block;background:none;width:45px;height:45px;align-self:center;justify-self:end;color:var(--crow-category-ink,#c5c6b7);pointer-events:none}
+:is([data-crow-item-kind=weapon], [data-crow-item-kind=ammunition], [data-crow-glyph-kind=weapon], [data-crow-glyph-kind=ammunition]){--crow-category-ink:#8fc6e5}
+:is([data-crow-item-kind=armor], [data-crow-item-kind=shield], [data-crow-item-kind=wearable], [data-crow-glyph-kind=armor], [data-crow-glyph-kind=shield], [data-crow-glyph-kind=wearable]){--crow-category-ink:#a9ce91}
+:is([data-crow-item-kind=book], [data-crow-item-kind=spellbook], [data-crow-item-kind=magic], [data-crow-glyph-kind=book], [data-crow-glyph-kind=spellbook], [data-crow-glyph-kind=magic]){--crow-category-ink:#e3a8df}
+:is([data-crow-item-kind=gear], [data-crow-item-kind=light], [data-crow-item-kind=materials], [data-crow-glyph-kind=gear], [data-crow-glyph-kind=light], [data-crow-glyph-kind=materials]){--crow-category-ink:#e5b668}
+:is([data-crow-item-kind=supply], [data-crow-item-kind=animal], [data-crow-glyph-kind=supply], [data-crow-glyph-kind=animal]){--crow-category-ink:#c3ca84}
+:is([data-crow-item-kind=alchemy], [data-crow-glyph-kind=alchemy]){--crow-category-ink:#eea499}
+:is([data-crow-item-kind=money], [data-crow-item-kind=treasure], [data-crow-glyph-kind=money], [data-crow-glyph-kind=treasure]){--crow-category-ink:#efd48c}
 .crow-item-info{display:grid;min-width:0;gap:.07rem}
 .crow-item-meaning{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;max-height:2.3em;font-size:.65rem;line-height:1.15}
 .crow-item-action-summary{flex-basis:100%}
