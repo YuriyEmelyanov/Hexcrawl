@@ -9743,8 +9743,8 @@
     }
   },
   "crowdfunding_project_throughput": {
-    "reviewed_unique": 346658,
-    "new_reviewed_unique": 6503,
+    "reviewed_unique": 346670,
+    "new_reviewed_unique": 6515,
     "denominator_total": null,
     "denominator_kind": "unknown",
     "source_scope": {
@@ -9769,9 +9769,9 @@
       "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
       "latest_year_partial": true
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-archive-11127-12438/manifest.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-b/manifest.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-20T21:56:33Z",
+    "recorded_at": "2026-12-20T21:58:16Z",
     "batch_refs": [
       "agent-work/research/crowdfunding/project-throughput/berkeley-v2/manifest.json",
       "agent-work/research/crowdfunding/project-throughput/berkeley-v2-more/manifest.json",
@@ -9851,7 +9851,8 @@
       "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-archive-8965-9955/manifest.json",
       "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-archive-9956-11126/manifest.json",
       "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-a/manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-archive-11127-12438/manifest.json"
+      "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-archive-11127-12438/manifest.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-b/manifest.json"
     ],
     "pending": {
       "batch": "23,440 exact original Kickstarter creator story joins from later Common Crawl captures",
@@ -9982,14 +9983,17 @@
       "gamefound_2024_2026": {
         "batch": "Gamefound native launch rows via independent archived pages",
         "selection_total": 365,
-        "finished_route_attempts": 220,
-        "remaining_unique": 145,
+        "finished_route_attempts": 365,
+        "remaining_unique": 0,
         "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-a/verified-route-plan.json.gz",
         "completed_refs": [
-          "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-a/gamefound-pass-a-reviewed.json.gz",
-          "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-a/gamefound-pass-a-withheld.json.gz"
+          "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-b/gamefound-pass-all-reviewed.json.gz",
+          "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-b/gamefound-pass-all-withheld.json.gz"
         ],
-        "note": "Subtract normalized archive routes and native IDs. Separately record undetermined, non-original and transport rows; retry only with changed source evidence."
+        "note": "Subtract normalized archive routes and native IDs. Separately record undetermined, non-original and transport rows; retry only with changed source evidence.",
+        "additional_routes_without_join": 657,
+        "transport_or_parse_rows": 46,
+        "next": "Resume the 657 2025/2026 TTA routes without a usable exact archive join only when a new native card source exists. Counts are route occurrences in the two lists, with cross-year duplicates to be removed before reusing them."
       }
     },
     "run_id": "2026-12-20-212016-kickstarter-continuation",
