@@ -30,8 +30,9 @@ const chooseCreate = async (page,button) => {
   return menu.getByRole('button',{name:button,exact:true});
 };
 const enter = async (control,value) => {
-  if(await control.evaluate(field=>field.readOnly)) {
-    await control.page().getByRole('button',{name:/^(Разблокировать базовые значения|Unlock base values)$/}).click();
+  if(!await control.isVisible()){
+    const key=(await control.getAttribute('data-crow-field')).slice(5);
+    await control.page().locator('[data-crow-edit-field="'+key+'"]:visible').click();
   }
   await control.fill(value);await control.press('Enter');
 };
@@ -105,7 +106,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const inventory = masterHeroPanel.locator('.crow-position-pack');
   const longName = 'Light armor, preserved in a long weatherproof carrying case';
   const issue=async (label,quantity)=>{
-    await inventory.getByRole('button',{name:/^(Добавить|Add)$/}).click();
+    await inventory.locator('[data-crow-slot][data-crow-empty=true]').first().click();
     const add=inventory.locator('[data-inventory-action="inventory-add"]');
     await add.getByRole('textbox').fill(label);
     await add.getByRole('spinbutton').fill(String(quantity));
@@ -114,7 +115,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   };
   await issue(longName,1);
   const backupName = 'Герой Crows после броска';
-  await guest.getByLabel('Выносливость',{exact:true}).waitFor();
+  await guest.locator('[data-crow-edit-field=stamina]').waitFor();
   await guest.getByText(/^Скорость 5$/).waitFor();
   if (process.env.CROWS_HERO_EVIDENCE) {
     await guest.setViewportSize({width:390,height:844});
@@ -158,23 +159,24 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
 
   await folio(guest,'about');
   await enter(field(guest,'crow.speed'),'0');
-  await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).check();
   await folio(guest);
+  await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).check();
   await slot1.selectOption('2');
+  await folio(guest,'about');
   await guest.getByRole('button',{name:'Переименовать',exact:true}).click();
   await enter(field(guest,'name'),backupName);
   const savedHeroButton = guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true});
   await savedHeroButton.press('Enter');
   assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name','choosing a hero does not edit the name');
-  await savedHeroButton.press('F2');
+  await guest.getByRole('button',{name:'Переименовать',exact:true}).press('Enter');
   await guest.waitForFunction(() => document.activeElement?.id === 'assigned-hero-name');
   await guest.getByRole('textbox',{name:'Изменить имя',exact:true}).press('Escape');
   await savedHeroButton.tap();
   assert.notEqual(await guest.evaluate(() => document.activeElement?.id),'assigned-hero-name');
+  await folio(guest);
   assert.equal(await guest.locator('form [data-section=sheet]').getAttribute('aria-pressed'),'true');
   assert.equal(await field(guest,'crow.speed').inputValue(),'0');
   assert.equal(await slot1.inputValue(),'2');
-  await folio(guest,'about');
   assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
   await setLocale(guest,'en');
   assert.equal(await guest.locator('#hero-player-name').isVisible(),false);
@@ -183,6 +185,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   assert.equal(await guest.getByRole('checkbox',{name:'Weakened',exact:true}).isChecked(),true);
   await folio(guest,'about');
   const notes=field(guest,'crow.notes');
+  await guest.locator('[data-crow-edit-field=notes]').click();
   await notes.fill('Tested in the English sheet');
   await notes.press('Tab');
   await setLocale(guest,'ru');
@@ -258,7 +261,6 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await guest.reload();
   await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true}).click();
-  await folio(guest,'about');
   assert.equal(await guest.getByRole('checkbox',{name:'Ослаблен',exact:true}).isChecked(),true);
   await folio(guest);
   assert.equal(await field(guest,'crow.wound1').inputValue(),'2');

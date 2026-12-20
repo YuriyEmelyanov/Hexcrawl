@@ -44,7 +44,7 @@ try {
 
   const card=name=>pack.locator('[data-crow-anchor=true][data-inventory-entry]').filter({hasText:name});
   async function add(name,quantity){
-    await pack.getByRole('button',{name:'Добавить',exact:true}).click();
+    await pack.locator('[data-crow-slot][data-crow-empty=true]').first().click();
     const editor=pack.locator('[data-inventory-action=inventory-add]');
     await editor.getByRole('textbox').fill(name);
     await editor.getByRole('spinbutton').fill(String(quantity));

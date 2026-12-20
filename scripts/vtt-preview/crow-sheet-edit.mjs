@@ -151,13 +151,22 @@ export function crowInlinePersonalizable(card,path) {
   return path.startsWith('crow.')&&(Boolean((card.crow?.generatedText??0)&generatedProfileBit(field))||Boolean(card.crow?.rules?.[field]?.length));
 }
 
+export function crowUnifiedNotes(description,notes) {
+  if(!description||description===notes)return notes;
+  if(!notes)return description;
+  if(notes.startsWith(description+'\n\n'))return notes;
+  return description+'\n\n'+notes;
+}
+
 export function crowInlineValue(card,path,ru) {
   if(!path.startsWith('crow.'))return card[path];
+  if(path==='crow.notes')return crowUnifiedNotes(card.description,card.crow?.notes);
   if(path.startsWith('crow.wornItems.'))return card.crow?.wornItems?.[path.slice('crow.wornItems.'.length)]??0;
   return typeof ru==='boolean'?localCrowProfile(card.crow,path.slice(5),ru):card.crow?.[path.slice(5)];
 }
 
 export function crowInlineChange(card,profile,path,value) {
+  if(path==='crow.notes'&&card.description)return {values:{description:'','crow.notes':value},positions:{}};
   if(!path.startsWith('crow.wornItems.'))return {values:{[path]:value},positions:{}};
   const item=path.slice('crow.wornItems.'.length),all=crowSheetChanges(card,{...card,crow:profile});
   const positions=Object.fromEntries(Object.entries(all.positions).filter(([slot,before])=>

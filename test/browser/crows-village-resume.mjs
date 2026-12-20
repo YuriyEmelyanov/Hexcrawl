@@ -92,6 +92,7 @@ try {
     if(villageId)assert.equal(selected,villageId);
     villageId=selected;
     const villager=gm.getByLabel('Житель',{exact:true});
+    await gm.locator('[data-crow-edit-field=npc]').click();
     await villager.fill('Briar '+name);
     await villager.press('Enter');
   }

@@ -97,3 +97,33 @@
 .crow-expertise-chips li{display:inline-flex;align-items:center;gap:.2rem;border:1px solid currentColor;border-radius:.4rem;padding-inline:.35rem 0}
 .crow-expertise-chips button{width:44px;min-height:44px;padding:.2rem}
 .crow-expertise-legacy p{overflow-wrap:anywhere;white-space:pre-wrap}
+.crow-play-maximum{align-self:end;color:color-mix(in srgb,currentColor 78%,transparent);font-variant-numeric:tabular-nums;padding:.1em 0;min-width:1.6ch}
+.crow-resource-pair .crow-resource-current input{border-color:currentColor;text-decoration:underline;text-underline-offset:.18em;cursor:text}
+[data-folio-section=sheet] .crow-local-tabs button[aria-pressed=true]{background:color-mix(in srgb,currentColor 10%,transparent)}
+.crow-about-identity:not(:empty){margin:.35rem 0 .6rem;min-width:0}
+.crow-edit-value{display:inline-flex;gap:.45em;align-items:center;font-size:1.13rem;font-weight:700;text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere;max-width:100%;text-align:start}
+.crow-edit-value>span{font-size:.8em;flex:none}
+.crow-edit-value[hidden],.crow-about-identity label[hidden]{display:none}
+.crow-statbar input:not([readonly]),.crow-about-identity input{border-color:currentColor;cursor:text}
+.crow-position-card.crow-empty-cell{border-style:dashed;background:transparent}
+.crow-position-card[draggable=true]{cursor:grab}
+.crow-position-card[draggable=true]:active{cursor:grabbing}
+.crow-play-stats:not([hidden]){display:flex;flex-wrap:wrap;gap:.28rem .8rem;font-variant-numeric:tabular-nums;margin:.3rem 0}
+.crow-play-stats[hidden]{display:none}
+.crow-play-stats strong{font-weight:750}
+.crow-compact-field{min-width:0;display:grid;align-content:start;justify-items:start;gap:.06rem}
+.crow-compact-caption{font-size:.77rem;line-height:1.15}
+.crow-compact-field .crow-edit-value{font-size:1rem;padding:.1em .2em;min-height:28px;line-height:1.15;text-align:start}
+.crow-resource-pair .crow-compact-field .crow-edit-value{font-size:1.2rem}
+.crow-compact-field .crow-edit-value>.crow-compact-value{font-size:inherit;flex:0 1 auto;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.crow-compact-field:not(.is-editing):not(:has([data-crow-field-result]))>.crow-compact-input,
+.crow-compact-field.is-editing>.crow-edit-value,.crow-compact-field:has([data-crow-field-result])>.crow-edit-value{display:none!important}
+.crow-compact-field input[type=number]{width:var(--crow-value-width,3ch)!important;box-sizing:content-box}
+.crow-compact-field .crow-compact-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.crow-compact-note,.crow-compact-note>.crow-compact-input,.crow-compact-note textarea{width:100%;min-width:0}
+.crow-speed-line:not([hidden]){display:flex;align-items:baseline;gap:.22rem}
+.crow-speed-line[hidden]{display:none}
+.crow-speed-line p{margin:.2rem 0}
+.crow-condition-choices label:has(input:checked){font-weight:750;text-decoration:underline;text-underline-offset:.18em}
+.crow-speed-line{flex-wrap:wrap}
+.crow-speed-line .direct-value{font-size:.85rem;padding:.13em .2em;text-decoration:underline;text-underline-offset:.18em}

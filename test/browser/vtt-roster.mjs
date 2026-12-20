@@ -112,8 +112,8 @@ try {
   const personal = first.locator('.crow-position-pack');
   await first.getByRole('button',{name:'Схроны',exact:true}).click();
   await personal.getByRole('heading',{name:'Дом Мира · 0',exact:true}).waitFor();
-  await first.getByRole('button',{name:'Инвентарь',exact:true}).click();
-  await personal.getByRole('button',{name:'Добавить',exact:true}).click();
+  await first.locator('[data-section=sheet]').click();
+  await personal.locator('[data-crow-slot][data-crow-empty=true]').first().click();
   const add=personal.locator('[data-inventory-action="inventory-add"]');
   await add.getByRole('textbox').fill('Грузовой паёк');
   await add.getByRole('spinbutton').fill('6');
@@ -211,7 +211,7 @@ try {
   const openMira=async (page,section)=>{
     await tab(page,'characters');
     await section.getByRole('button',{name:'Мира',exact:true}).click();
-    await page.getByRole('button',{name:'Инвентарь',exact:true}).click();
+    await page.locator('[data-section=sheet]').click();
   };
   const unload=async (page,section,master=false)=>{
     await openMira(page,section);

@@ -196,3 +196,13 @@ test('Occupied names change no dice or starting game numbers',()=>{
  assert.equal(used.size,20);
  for(const dice of rolls)assert.deepEqual(dice,[1,1,1,1,1]);
 });
+
+test('Crows notes preserve legacy description and note before retiring the legacy field', async () => {
+  const {crowInlineValue,crowInlineChange,crowUnifiedNotes}=await import('../scripts/vtt-preview/crow-sheet-edit.mjs');
+  const description='d'.repeat(4000), oldNotes='n'.repeat(500);
+  const card={description,crow:{notes:oldNotes}};
+  const unified=description+'\n\n'+oldNotes;
+  assert.equal(crowInlineValue(card,'crow.notes',true),unified);
+  assert.equal(crowUnifiedNotes(description,unified),unified);
+  assert.deepEqual(crowInlineChange(card,card.crow,'crow.notes',unified+'!').values,{description:'','crow.notes':unified+'!'});
+});

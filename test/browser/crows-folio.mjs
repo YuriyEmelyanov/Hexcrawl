@@ -77,7 +77,7 @@ async function run(english) {
   await guest.locator('[data-section=sheet]').click();
   assert.equal(await guest.locator('[data-inventory-holder]').count(),0);
   assert.ok(await guestPack.locator('[data-crow-slot][data-inventory-entry]').count()>0);
-  assert.equal(await guestPack.locator('[data-crow-place="hand:1"]').evaluate(e=>getComputedStyle(e).cursor),'default');
+  assert.equal(await guestPack.locator('[data-crow-place="hand:1"]').evaluate(e=>getComputedStyle(e).cursor),'pointer');
   const purse=guestPack.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]').filter({hasText:/ gc/});
   const coins=Number((await purse.innerText()).match(/(\d+) gc/)[1]);
   await purse.click();
@@ -96,15 +96,22 @@ async function run(english) {
     await stock.locator('button.crow-position-destination').filter({hasText:/^(Дом |Home )/}).first().click();
     await gm.waitForFunction(count=>document.querySelectorAll('.crow-position-pack [data-crow-place][data-inventory-entry][data-crow-anchor=true]').length<count,n);
   }
-  const add=async name=>{
-    await stock.getByRole('button',{name:/^(Добавить|Add)$/}).click();
+  const add=async (name,slot)=>{
+    await (slot?stock.locator('[data-crow-slot="'+slot+'"][data-crow-empty=true]'):stock.locator('[data-crow-slot][data-crow-empty=true]').first()).click();
     const entry=stock.locator('[data-inventory-action=inventory-add]');
     await entry.getByRole('textbox').fill(name);
     await entry.getByRole('spinbutton').fill('1');
     await entry.getByRole('button',{name:/^(Добавить вещь|Add item)$/}).click();
     await stock.locator('[data-inventory-entry]').filter({hasText:name}).waitFor().catch(async error=>{console.log('Pack after issuing',name,await stock.innerText());throw error;});
   };
-  for(const name of ['Фляга','Верёвка запасная','Масло','Мел','Тент','Ключ','Крюк','Верёвка походная','Записная книжка'])await add(name);
+  await add('Фляга',10);
+  const added=stock.locator('[data-crow-slot="10"]');
+  const drop=stock.locator('[data-crow-slot="1"]');
+  await added.getByText('Фляга',{exact:true}).waitFor();
+  await added.dragTo(drop);
+  await drop.getByText('Фляга',{exact:true}).waitFor();
+  assert.equal(await added.getAttribute('data-crow-empty'),'true');
+  for(const name of ['Верёвка запасная','Масло','Мел','Тент','Ключ','Крюк','Верёвка походная','Записная книжка'])await add(name);
   const guestField = field=>guest.getByLabel(field,{exact:true});
   const gmField = (r,e)=>panel(gm).getByLabel(new RegExp('^('+r+'|'+e+')$'));
   await gmField('Рана, слот 08','Wound, slot 08').selectOption({value:'1'});
@@ -116,7 +123,7 @@ async function run(english) {
     throw error;
   });
   await guest.locator('[data-crow-field="crow.wound8"]').waitFor();
-  await guest.locator('[data-crow-speed-reason]').getByText(tr('Раны в занятых слотах: слот 08','Wounds in occupied slots: #08'),{exact:true}).waitFor();
+  await guest.getByRole('button',{name:tr('Перейти к ране в слоте 08','Go to wound in slot 08'),exact:true}).waitFor();
   assert.match(await guest.locator('.crow-slot-wound').first().textContent(),/🩹/u);
   await capture(guest,'loaded-390.png');
   assert.equal(await sheet(guest).locator('[data-crow-slot]').count(),10);
@@ -152,7 +159,7 @@ async function run(english) {
   await openEditor(guest);
   const note=guestField(tr('Заметки','Notes'));
   await guest.setViewportSize({width:320,height:760});
-  await note.tap();
+  await guest.locator('[data-crow-edit-field=notes]').tap();
   await note.pressSequentially('Draft survived the viewport change');
   async function checkHitTarget(label) {
     await guest.waitForFunction(()=>{
@@ -178,7 +185,7 @@ async function run(english) {
   await guest.setViewportSize({width:700,height:350});
   await checkHitTarget('landscape retained focused input');
   await gm.locator('[data-section=about]').click();
-  await gm.getByRole('button',{name:/^(Разблокировать базовые значения|Unlock base values)$/}).click();
+  await gm.locator('[data-crow-edit-field=mind]').click();
   await gmField('Разум','Mind').fill('4');await gmField('Разум','Mind').press('Enter');
   await checkHitTarget('GM changed Mind while player was typing Notes');
   await capture(guest,tr('save-landscape-ru.png','save-landscape-en.png'));

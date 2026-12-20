@@ -47,7 +47,7 @@ export function readCrow(value:unknown): Crow | null {
       continue;
     }
     if (textKeys.includes(k)) {
-      if (typeof v !== 'string' || v.length > 500) return null;
+      if (typeof v !== 'string' || v.length > (k==='notes'?10000:500)) return null;
       out[k] = v;
       continue;
     }

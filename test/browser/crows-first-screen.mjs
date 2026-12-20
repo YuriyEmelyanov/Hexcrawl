@@ -15,10 +15,18 @@ const guestContext=await browser.newContext({viewport:{width:390,height:844},has
 await Promise.all([gmContext,guestContext].map(context=>loopback.attach(context)));
 const [gm,guest]=await Promise.all([gmContext,guestContext].map(context=>context.newPage()));
 for(const page of [gm,guest])page.setDefaultTimeout(15000);
+for(const page of [gm,guest])page.on('pageerror',error=>console.error('UI error:',error));
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
 const guestForm=guest.locator('#assigned-hero-form');
 const gmForm=gm.locator('form.vtt-hero-card');
 const waitValue=(page,selector,value)=>page.waitForFunction(([selector,value])=>document.querySelector(selector)?.value===value,[selector,value]);
+const openField=async(field)=>{
+ const key=(await field.getAttribute('data-crow-field')).slice(5);
+ const trigger=field.page().locator('[data-crow-edit-field="'+key+'"]:visible');
+ if(!await field.isVisible())await trigger.click();
+ return field;
+};
+const fillField=async(field,value)=>{await openField(field);await field.fill(value);};
 async function shot(page,file){
  const dir=process.env.CROWS_HERO_EVIDENCE;if(!dir)return;
  await mkdir(dir,{recursive:true});await page.screenshot({path:join(dir,file)});
@@ -68,15 +76,25 @@ try{
  });
  assert.equal(await menu.locator('button:visible').count(),2);
  await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
- await guestForm.getByRole('button',{name:'Характеристики',exact:true}).waitFor();
- assert.equal(await guestForm.locator('[data-section=about]').getAttribute('aria-pressed'),'true');
- assert.equal(await guestForm.locator('.crow-position-pack').isVisible(),false);
- assert.equal(await guestForm.locator('[data-crow-field=description]').evaluate(el=>!!el.closest('.crow-story')?.querySelector('[data-crow-field="crow.notes"]')),true);
- const rename=guest.getByRole('button',{name:'Переименовать',exact:true});
+ await guestForm.getByRole('button',{name:'Игра',exact:true}).waitFor();
+ assert.deepEqual(await guestForm.locator('.crow-local-tabs button').allTextContents(),['Игра','О персонаже','Схроны']);
+ assert.equal(await guestForm.locator('[data-section=sheet]').getAttribute('aria-pressed'),'true');
+ assert.equal(await guestForm.locator('.crow-position-pack').isVisible(),true);
+ assert.equal(await guestForm.locator('[data-crow-play-stat]:visible').count(),3);
+ assert.equal(await guestForm.locator('[data-crow-edit-field=xp]').isVisible(),true);
+ assert.equal(await guestForm.locator('.crow-condition-choices').isVisible(),true);
+
+ const rename=guestForm.getByRole('button',{name:'Переименовать',exact:true});
  const name=guest.locator('#assigned-hero-name');
- assert.equal(await guestForm.locator('[data-crow-field=name]').count(),0,'no duplicate name editor in the sheet');
+ assert.equal(await rename.isVisible(),false);
+ await guestForm.getByRole('button',{name:'О персонаже',exact:true}).click();
+ assert.equal(await guestForm.locator('[data-crow-edit-field=xp]').isVisible(),false);
+ assert.equal(await guestForm.locator('[data-crow-field=description]').isVisible(),false);
+ assert.equal(await guestForm.locator('[data-crow-edit-field=notes]').isVisible(),true);
+ assert.equal(await guestForm.locator('.crow-condition-choices').isVisible(),false);
+ assert.equal(await name.isVisible(),false);
  await rename.click();
- assert.equal(await name.evaluate(input=>!!input.closest('.crow-active-hero')),true);
+ assert.equal(await name.evaluate(input=>!!input.closest('.crow-about-identity')),true);
  await name.dispatchEvent('compositionstart',{data:'Т'});
  await name.fill('Трисс Р1');
  await name.press('Enter');
@@ -91,28 +109,32 @@ try{
  await tab(gm,'characters');
  await gm.getByRole('button',{name:'Трисс Р1',exact:true}).click();
  assert.equal(await guestForm.locator('button[type=submit]').isVisible(),false);
- for(const field of ['strength','agility','mind'])assert.equal(await guestForm.locator(`[data-crow-field="crow.${field}"]`).isVisible(),true);
+ for(const field of ['strength','agility','mind'])assert.equal(await guestForm.locator(`[data-crow-edit-field="${field}"]`).isVisible(),true);
  await shot(guest,'first-screen-390.png');await shot(gm,'first-screen-desktop.png');
  const mind=guestForm.locator('[data-crow-field="crow.mind"]');
- const baseLock=form=>form.getByRole('button',{name:/^(Разблокировать базовые значения|Unlock base values)$/});
  const max=guestForm.locator('[data-crow-field="crow.maxStamina"]');
  const health=guestForm.locator('[data-crow-field="crow.stamina"]');
- assert.equal(await mind.evaluate(field=>field.readOnly),true);
- assert.equal(await max.evaluate(field=>field.readOnly),true);
- assert.equal(await health.evaluate(field=>field.readOnly),false);
- await baseLock(guestForm).click();
- const changeNumber=async(field,value)=>{await field.fill(value);await field.press('Enter');};
+ assert.equal(await mind.evaluate(field=>field.readOnly),false);
+ assert.equal(await max.evaluate(field=>field.readOnly),false);
+ assert.equal(await health.isVisible(),false);
+ const changeNumber=async(field,value)=>{await fillField(field,value);await field.press('Enter');};
  await changeNumber(max,'9');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.maxStamina"]','9');
+ await guestForm.locator('[data-section=sheet]').click();
+ assert.equal(await max.isVisible(),false,'the editable maximum remains in About');
+ const projection=guestForm.locator('.crow-play-maximum').first();
+ assert.equal(await projection.textContent(),'9','Play shows the committed maximum as text');
+ assert.equal(await projection.evaluate(el=>el.tagName),'SPAN');
  await changeNumber(health,'5');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.stamina"]','5');
  await changeNumber(health,'4');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.stamina"]','4');
  assert.equal(await max.inputValue(),'9','normal current spending does not alter maximum');
- await baseLock(gmForm).click();
+ await gmForm.locator('[data-section=about]').click();
+ await guestForm.locator('[data-section=about]').click();
  const dropped=loopback.dropNextResponse(({view,body})=>view==='heroes'&&Boolean(body)&&
    JSON.parse(body).crowChange?.values?.['crow.mind']===3);
- await mind.fill('3');await mind.press('Enter');
+ await fillField(mind,'3');await mind.press('Enter');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.mind"]','3');
  await guestForm.locator('[data-section=sheet]').click();
  assert.equal(await mind.isVisible(),false);
@@ -137,24 +159,21 @@ try{
   replayBodies.push(command);
   return true;
  },2);
- await mind.fill('6');await mind.press('Enter');
+ await fillField(mind,'6');await mind.press('Enter');
  const retry=guestForm.getByRole('button',{name:'Повторить',exact:true});
  await retry.waitFor({timeout:30000});
  assert.deepEqual(lost.statuses,[200,200],'both accepted responses were lost');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.mind"]','6');
  const gmMind=gmForm.locator('[data-crow-field="crow.mind"]');
- await gmMind.fill('2');await gmMind.press('Enter');
+ await fillField(gmMind,'2');await gmMind.press('Enter');
  await retry.click();
  await retry.waitFor({state:'hidden',timeout:30000});
  await waitValue(guest,'#assigned-hero-form [data-crow-field="crow.mind"]','2');
  assert.equal(await gmMind.inputValue(),'2');
  assert.deepEqual(replayBodies.slice(0,2),[replayBodies[0],replayBodies[0]]);
  await guestForm.locator('[data-section=about]').click();
- const description=guestForm.locator('[data-crow-field=description]');
  const notes=guestForm.locator('[data-crow-field="crow.notes"]');
- await description.fill('Отдельное старое описание');
- await description.press('Tab');
- await notes.fill('Самостоятельная заметка');
+ await fillField(notes,'Самостоятельная заметка');
  await notes.press('Enter');
  assert.ok((await notes.inputValue()).endsWith('\n'),'Enter remains a newline in notes');
  await notes.press('Tab');
@@ -164,7 +183,6 @@ try{
  await tab(guest,'characters');
  await guest.locator('#assigned-heroes').getByRole('button',{name:'Трисс Р1',exact:true}).click();
  await guestForm.locator('[data-section=about]').click();
- assert.equal(await description.inputValue(),'Отдельное старое описание');
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  await guestForm.locator('[data-section=sheet]').click();
  await waitValue(guest,'[data-crow-field="crow.wound8"]','2');
@@ -172,7 +190,7 @@ try{
  const rationId=await ration.getAttribute('data-inventory-entry');
  assert.ok(rationId,'generated stock has one visible canonical row');
  await guestForm.locator('[data-section=home]').click();
- await guestForm.getByRole('button',{name:'Добавить',exact:true}).click();
+ await guestForm.getByRole('button',{name:'Добавить в схрон',exact:true}).click();
  const issue=guestForm.locator('[data-inventory-action="inventory-add"]');
  await issue.getByRole('textbox').fill('Ration');
  await issue.getByRole('button',{name:'Добавить вещь'}).click();
@@ -184,8 +202,8 @@ try{
  assert.match(ruBackground,/[А-ЯЁ]/i);
  assert.match(ruTrait,/[А-ЯЁ]/i);
  const stamina=guestForm.locator('[data-crow-field="crow.stamina"]');
- await guestForm.locator('[data-section=about]').click();
- await stamina.fill('999');await stamina.press('Enter');
+ await guestForm.locator('[data-section=sheet]').click();
+ await fillField(stamina,'999');await stamina.press('Enter');
  await guestForm.getByText('Не сохранено.',{exact:false}).waitFor();
  assert.equal(await stamina.inputValue(),'999');
  const sameUrl=guest.url();
@@ -193,11 +211,10 @@ try{
  await guest.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
  assert.equal(guest.url(),sameUrl,'locale is an in-place preference, not navigation');
  await tab(guest,'characters');
- assert.equal(await description.inputValue(),'Отдельное старое описание');
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  assert.equal(await stamina.inputValue(),'999','failed draft survives locale switch');
  await guestForm.getByText('Not saved.',{exact:false}).waitFor();
- await stamina.fill('2');await stamina.press('Enter');
+ await fillField(stamina,'2');await stamina.press('Enter');
  await guestForm.getByText('Not saved.',{exact:false}).waitFor({state:'detached'});
  await guestForm.locator('[data-section=about]').click();
  const enBackground=await profileField('background').inputValue();
@@ -206,8 +223,8 @@ try{
  assert.notEqual(enBackground,ruBackground);
  // Explicitly editing a generated value to the same visible English label
  // detaches just this field; locale toggling alone did not detach anything.
- await profileField('background').fill('Personal draft');
- await profileField('background').fill(enBackground);
+ await fillField(profileField('background'),'Personal draft');
+ await fillField(profileField('background'),enBackground);
  await profileField('background').press('Enter');
  await guestForm.locator('[data-section=sheet]').click();
  await guestForm.locator('[data-inventory-entry="'+rationId+'"]').getByText('Ration ×6',{exact:true}).waitFor();
@@ -280,7 +297,7 @@ try{
    assert.equal(after?.x,before.x,'the pinned plus does not scroll with character labels');
    assert.equal(after?.y,before.y,'the pinned plus stays on the same row');
  }
- console.log('Crows: one native create menu; inline name/stat/wound; separate description and multiline notes survive guest reload and master reads each commit.');
+ console.log('Crows: one native create menu; inline name/stat/wound; one multiline notes field survives guest reload and the master reads each commit.');
 }finally{
  await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));
 }
