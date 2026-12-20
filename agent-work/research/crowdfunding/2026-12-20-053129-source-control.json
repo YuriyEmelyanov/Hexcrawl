@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-20-053129-source-control",
+  "checked_at": "2026-12-20T05:35:26Z",
+  "status": "verified_source_limits_and_corrected_locator",
+  "prior_result_ref": "agent-work/research/crowdfunding/2026-12-20-053129-annual-catalog-control.json",
+  "corrections": [
+    {
+      "ref": "agent-work/research/crowdfunding/2026-12-20-053129-annual-catalog-control.json",
+      "locator": "launches[1].samples[0].source",
+      "observed_error": "Сохранён ошибочный адрес Kicktraq для наблюдения Tabletop Analytics.",
+      "canonical_source": "https://www.tabletopanalytics.com/project/populated-hexes-monthly-year-five-59755",
+      "observed": {
+        "backers": 72,
+        "amount": 2830,
+        "currency": "USD",
+        "status": "in_progress",
+        "date": "2026-12-20"
+      }
+    }
+  ],
+  "catalogue_options": [
+    {
+      "platform": "Boomstarter",
+      "observations": 7139,
+      "window": "2012-09 through 2018-03, project conclusions",
+      "source": "https://ceur-ws.org/Vol-2267/",
+      "locator": "Kiprin et al., Comparative Analysis of Factors Affecting Efficiency of Crowdfunding Projects, methodology and Table 2",
+      "status": "unusable_as_annual_launch_denominator",
+      "reason": "Статья описывает выборку завершившихся кампаний, продолжительность из сайта не извлекалась, в просмотренном тексте нет ссылки на построчную выгрузку с пусковыми датами."
+    },
+    {
+      "platform": "Kickstarter",
+      "year": 2017,
+      "source": "https://doi.org/10.18170/DVN/LTF18B",
+      "related_control": "https://www.kaggle.com/datasets/kemical/kickstarter-projects",
+      "status": "needs_data_level_completeness_check",
+      "reason": "База Пекинского университета хранит записи по названию. Для одноимённых кампаний нужен ID, а для полноты — сверка стартов и независимый контроль. Метаданные источников отдельно не доказывают исчерпывающий год."
+    }
+  ],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Для открытых годовых ячеек нет подтверждённого полного списка запусков; контроль 2016/2019 содержит только датированные наблюдения.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-053129-source-control.json",
+      "next": "Проверить поля и полноту доступных независимых выгрузок на уровне строк. Для Kickstarter × 2017 сопоставить отчёт Peking University и выгрузку Mouillé по ID, датам запуска и состояниям; вывод о полноте требует источника знаменателя. Для Boomstarter 2012–2018 нужен опубликованный построчный архив с датой старта. Для Year Five дождаться нативного финала после 6 января 2027.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-053129-source-control.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "needs_owner_action": false
+}

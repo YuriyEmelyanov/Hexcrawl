@@ -82,7 +82,7 @@
     "status": "active",
     "acquired_at": "2026-12-03T04:17:46.854Z"
   },
-  "last_completed_run": "agent-work/research/runs/2026-12-20-053129-annual-catalog-control.json",
+  "last_completed_run": "agent-work/research/runs/2026-12-20-053129-source-control.json",
   "run_history_refs": [
     "agent-work/research/runs/2026-11-06-setup.json",
     "agent-work/research/runs/2026-11-06-map-creation-ranking.json",
@@ -489,7 +489,7 @@
     "restoration_performed": false,
     "errors": []
   },
-  "last_result_ref": "agent-work/research/runs/2026-12-20-053129-annual-catalog-control.json",
+  "last_result_ref": "agent-work/research/runs/2026-12-20-053129-source-control.json",
   "blocked_source_work": [],
   "owner_scope_ref": "owner-decision-2026-11-06-knave-complete-rules-audit",
   "checkpoint_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
@@ -1374,7 +1374,7 @@
     "active_inputs_changed": false,
     "development_effect": "HX-BL-043 source-note-only workflow; no new game rule/binding/task."
   },
-  "last_run_id": "2026-12-20-053129-annual-catalog-control",
+  "last_run_id": "2026-12-20-053129-source-control",
   "latest_KNAVE2_handdrawn_map": {
     "evidence_ref": "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
     "prior_evidence_refs": [
@@ -5211,7 +5211,7 @@
       "unresolved_original_products_excluded": 2
     }
   },
-  "last_completed_at": "2026-12-20T05:33:49Z",
+  "last_completed_at": "2026-12-20T05:35:26Z",
   "previous_result_ref": "agent-work/research/runs/2026-11-27-top20-l1-salv-corpus-1030.json",
   "latest_competitor_discovery": {
     "tool_id": "antahonist-map-scribe",
@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-053129-annual-catalog-control",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-053129-annual-catalog-control.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-053129-annual-catalog-control.json",
+    "run_id": "2026-12-20-053129-source-control",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-053129-source-control.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-053129-source-control.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T05:33:49Z",
+    "checked_at": "2026-12-20T05:35:26Z",
     "next": {
-      "step": "Закрывать год при появлении первичного годового каталога либо полного независимого контроля запусков. Для CrowdRepublic × 2016 контрольные даты из Tesera оставляют интервалы между выпусками; для Game On Tabletop × 2019 редакционная хроника прямо пропускает часть завершённых сборов. Для PHM Year Five сверить нативный финал после 6 января 2027 и не суммировать аудиторию выпусков и сборника."
+      "step": "Проверить поля и полноту доступных независимых выгрузок на уровне строк. Для Kickstarter × 2017 сопоставить отчёт Peking University и выгрузку Mouillé по ID, датам запуска и состояниям; вывод о полноте требует источника знаменателя. Для Boomstarter 2012–2018 нужен опубликованный построчный архив с датой старта. Для Year Five дождаться нативного финала после 6 января 2027."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -9352,6 +9352,11 @@
         "id": "HX-RSR-CF-OSE-PHM-RECURRING",
         "status": "verified_qualitative_evidence",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-053129-annual-catalog-control.json"
+      },
+      {
+        "id": "HX-RSR-CF-2017-LAUNCH-DATA-CONTROL",
+        "status": "needs_data_level_completeness_check",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-053129-source-control.json"
       }
     ],
     "coverage_audit": {
@@ -9398,9 +9403,9 @@
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-053129-annual-catalog-control.json",
-      "next": "Закрывать год при появлении первичного годового каталога либо полного независимого контроля запусков. Для CrowdRepublic × 2016 контрольные даты из Tesera оставляют интервалы между выпусками; для Game On Tabletop × 2019 редакционная хроника прямо пропускает часть завершённых сборов. Для PHM Year Five сверить нативный финал после 6 января 2027 и не суммировать аудиторию выпусков и сборника.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-053129-annual-catalog-control.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-053129-source-control.json",
+      "next": "Проверить поля и полноту доступных независимых выгрузок на уровне строк. Для Kickstarter × 2017 сопоставить отчёт Peking University и выгрузку Mouillé по ID, датам запуска и состояниям; вывод о полноте требует источника знаменателя. Для Boomstarter 2012–2018 нужен опубликованный построчный архив с датой старта. Для Year Five дождаться нативного финала после 6 января 2027.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-053129-source-control.json",
       "closed_before_launch": 65,
       "delta": 0
     }
