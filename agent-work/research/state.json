@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-143022-boomstarter-catalog",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-143022-boomstarter-catalog.json",
+    "run_id": "2026-12-20-143022-ulule-institutional-datasets",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-143022-ulule-institutional-datasets.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-143022-ulule-institutional-datasets.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T14:38:34Z",
+    "checked_at": "2026-12-20T14:43:11Z",
     "next": {
-      "step": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable."
+      "step": "Проверить независимый архив Kickstarter 2009–2013 на уровне полных годовых знаменателей, ID и текстов. К Ulule вернуться при появлении открытой выгрузки со всеми статусами и полями названия и описания."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -9332,7 +9332,7 @@
       }
     ],
     "next": {
-      "step": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable."
+      "step": "Проверить независимый архив Kickstarter 2009–2013 на уровне полных годовых знаменателей, ID и текстов. К Ulule вернуться при появлении открытой выгрузки со всеми статусами и полями названия и описания."
     },
     "followups": [
       {
@@ -9593,6 +9593,11 @@
         "id": "2026-12-20-143022-boomstarter-catalog",
         "status": "checkpoint_saved_native_mismatch",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json"
+      },
+      {
+        "id": "2026-12-20-143022-ulule-institutional-datasets",
+        "status": "checkpoint",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-ulule-institutional-datasets.json"
       }
     ],
     "coverage_audit": {
@@ -9633,15 +9638,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "The recovered tracker tables have no complete platform × launch-date join and do not match the tracker's own aggregate. At a 1h27m separation on 5 Oct 2018 the category list sums to 9,718 versus 10,122 at /stats, a difference of 404 across the two platforms in aggregate, not a counted annual shortfall. A native campaign also demonstrates a stale tracker record. Boomstarter's native sitemap exposes only 51 /projects/ paths and supplies last-modified timestamps, not launch dates; the HSE study describes ~70% sample coverage.",
+      "blocker": "Издатель подтверждает, что полный массив Ulule является закрытым; приложения содержат PDF, а открытая выгрузка с карточками, датами и статусами не обнаружена. Полнота годовых ячеек не подтверждена.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-boomstarter-catalog.json",
-      "next": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-ulule-institutional-datasets.json",
+      "next": "Проверить независимый архив Kickstarter 2009–2013 на уровне полных годовых знаменателей, ID и текстов. К Ulule вернуться при появлении открытой выгрузки со всеми статусами и полями названия и описания.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-ulule-institutional-datasets.json",
       "closed_before_launch": 65,
       "delta": 0,
       "interim_target": 77
