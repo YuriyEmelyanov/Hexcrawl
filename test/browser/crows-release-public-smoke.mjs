@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import {resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {regionFixture} from '../helpers/region-fixture.mjs';
@@ -9,10 +12,22 @@ import {chooseVttStart} from './vtt-start.mjs';
 // Only disposable, synthetic data is sent through the app's normal relays.
 const branchGate=process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_HEAD_REF==='feature/hx-bl-088-crows-hero';
 if(!branchGate&&process.env.CROWS_PUBLIC_SMOKE!=='1')process.exit(0);
+const root=resolve(process.cwd());
+// The preceding preview test rebuilds dist with a temporary room API origin,
+// then stops that service. Test the independent static Pages artifact here.
+const scratch=await mkdtemp(join(tmpdir(),'crows-public-smoke-'));
+const outDir=join(scratch,'pages');
+try {
+ const env={...process.env};
+ delete env.HEXCRAWL_VTT_PREVIEW_URL;
+ delete env.HEXCRAWL_VTT_PREVIEW_KEY;
+ execFileSync('npm',['run','build','--','--outDir',outDir],{cwd:root,env,stdio:'inherit',timeout:90_000});
+} catch(error) {
+ await rm(scratch,{recursive:true,force:true});
+ throw error;
+}
 const deadline=setTimeout(()=>{console.error('Crows public-relay smoke exceeded 120 seconds.');process.exit(1);},120_000);
 deadline.unref();
-const root=resolve(process.cwd());
-const outDir=resolve(process.env.VTT_DIST_DIR||'dist');
 const server=await preview({root,build:{outDir},preview:{host:'127.0.0.1',port:0}});
 const origin=server.resolvedUrls.local[0];
 // Loopback is a Chromium secure context. Public WSS TLS validation is not disabled.
@@ -84,12 +99,17 @@ async function diagnostics(marker){
 async function start(){
  const fixture=regionFixture();fixture.ui.crowsEnabled=true;
  await gm.addInitScript(()=>{if(!localStorage.getItem('hexcrawl-ui-language'))localStorage.setItem('hexcrawl-ui-language','ru');});
+ stage='static Pages editor load';
  await gm.goto(origin);
  await show(gm.locator('.controls--transfer > button:not([disabled])'));
+ stage='fixture import';
  await gm.locator('input[type=file]').first().setInputFiles({name:'disposable-smoke.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
- await gm.getByRole('button',{name:'Гекскроул'}).click();await chooseVttStart(gm);await tab(gm,'settings');
- const invite=new URL(await gm.getByRole('link',{name:'Ссылка игроков'}).getAttribute('href'));
+ stage='Crows room start';
+ await gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);await tab(gm,'settings');
+ stage='read public-relay invite';
+ const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
+ assert.equal(invite.origin,origin,'invite comes from the same exact static Pages artifact');
  invite.searchParams.set('lang','ru');
  assert.ok(invite.hash.length>20,'the actual editor produced a real invitation fragment');
  console.log('Generated a disposable invitation in the exact static artifact (native signaling and WebRTC).');
@@ -189,4 +209,5 @@ try{
  process.exitCode=1;
 } finally {
  clearTimeout(deadline);await browser.close();await new Promise(r=>server.httpServer.close(r));
+ await rm(scratch,{recursive:true,force:true});
 }
