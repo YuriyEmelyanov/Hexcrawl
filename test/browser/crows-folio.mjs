@@ -179,14 +179,41 @@ async function run(english) {
   await sharedGuides(guest);
   await iconShare(guest,purse,'pack player');
   await guest.setViewportSize({width:390,height:844});
-  const coins=Number((await purse.innerText()).match(/(\d+) gc/)[1]);
+  // Read the balance from the item label, not concatenated slot and rule text.
+  const purseId=await purse.getAttribute('data-inventory-entry');
+  assert.ok(purseId);
+  const purseLabel=page=>sheet(page).locator('[data-inventory-entry="'+purseId+'"][data-crow-anchor=true] .crow-position-item');
+  const balance=await purseLabel(guest).textContent();
+  const amount=balance.match(/ · (\d+) gc$/);
+  assert.ok(amount, 'generated purse shows its exact balance: '+balance);
+  const coins=Number(amount[1]);
+  assert.ok(coins>=2);
   await purse.click();
   await guestPack.getByRole('button',{name:tr('Потратить монеты','Spend coins'),exact:true}).click();
-  await guestPack.getByRole('spinbutton',{name:tr('Количество монет','Coin amount'),exact:true}).fill('2');
+  const spendInput=guestPack.getByRole('spinbutton',{name:tr('Количество монет','Coin amount'),exact:true});
+  await spendInput.fill('2');
+  assert.equal(await spendInput.inputValue(),'2');
+  // A concurrent GM edit refreshes the guest sheet before the spend is confirmed.
+  const intermediate=String(Number(original.stamina)>0?Number(original.stamina)-1:1);
+  await setAmount(gm,'stamina',intermediate);
+  await editValue(guest,'stamina').getByText(intermediate,{exact:true}).waitFor();
+  assert.equal(await spendInput.inputValue(),'2','remote sheet refresh retains the unsent spend amount');
+  assert.equal(await purseLabel(guest).textContent(),balance,'typing and a remote refresh do not spend coins');
   await guestPack.getByRole('button',{name:/^(Подтвердить расход|Confirm spend)$/}).click();
-  await purse.filter({hasText:new RegExp('· '+(coins-2)+' gc(?:$|\\s)')}).waitFor();
-  await stock.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]')
-    .filter({hasText:new RegExp('· '+(coins-2)+' gc(?:$|\\s)')}).waitFor();
+  const expectedBalance=coins-2;
+  await Promise.all([guest,gm].map(async (page)=>{
+    const label=purseLabel(page);
+    // Each viewer may have a different locale for the same purse.
+    await page.waitForFunction(({id,balance})=>[...document.querySelectorAll('.crow-position-pack [data-inventory-entry][data-crow-anchor=true]')].some(card=>{
+      if(card.dataset.inventoryEntry!==id)return false;
+      const title=card.querySelector('.crow-position-item')?.textContent;
+      return Boolean(title)&&Number(title.match(/ · (\d+) gc$/)?.[1]??0)===balance;
+    }),{id:purseId,balance:expectedBalance}).catch(async error=>{
+      console.error('Crows money readback',expectedBalance,await label.allTextContents(),await page.locator('.crow-move-status').allTextContents());
+      throw error;
+    });
+  }));
+  await setAmount(gm,'stamina',original.stamina);
   // Move starter items by the UI before arranging the separate wounded-pack fixture.
   const carried=stock.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]');
   while(await carried.count()){

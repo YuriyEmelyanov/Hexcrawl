@@ -117,6 +117,7 @@ export function createCrowSheet(host, ru) {
   let draggingEntry,draggingCargo;
   let stashDraft, pendingStashSelection, stashBusy=false, stashStatus='';
   let carrying, destination, selectedId, tradeEntry, visibleStore, addingHolder, adding=false, spend=false, linking=false, pendingPlace;
+  let spendQuantity='1';
   let carryFingerprint,playing=false,section='about',foliated;
   const sections=document.createElement('nav');sections.className='crow-local-tabs';
   const statbar=document.createElement('div');statbar.className='crow-statbar';
@@ -1078,6 +1079,7 @@ export function createCrowSheet(host, ru) {
     playPack.dataset.crowStore=visibleStore??'';
     const active=document.activeElement?.dataset.crowPackFocus;
     const activeField=document.activeElement?.dataset.crowField;
+    const activeSpend=slots.contains(document.activeElement)&&document.activeElement?.hasAttribute('data-crow-spend-quantity');
     function renderCarryZone(visibleStore,petOnly=false){
     const holder=visibleStore||id;
     const present=visibleStore?crowStoreContents(assets,visibleStore):[];
@@ -1154,7 +1156,7 @@ export function createCrowSheet(host, ru) {
       }));move.dataset.crowPackFocus='move';
       const cash=rows.find(item=>item.holder===row.holder&&item.containedIn===row.id&&item.quantity>0);
       const take=enable(control(cash?tr('Потратить монеты','Spend coins'):tr('Списать','Spend'),
-        ()=>{spend=!spend;linking=false;destination=undefined;refreshCarrying();}));
+        ()=>{spend=!spend;if(spend)spendQuantity='1';linking=false;destination=undefined;refreshCarrying();}));
       const title=document.createElement('strong');title.className='crow-selected-item';
       title.textContent=description(row,place);
       actions.append(title);
@@ -1276,7 +1278,9 @@ export function createCrowSheet(host, ru) {
       }
       if(spend&&movableQty>0){
         const expendable=cash??{...row,quantity:movableQty};
-        const quantity=document.createElement('input');quantity.type='number';quantity.min='1';quantity.max=String(expendable.quantity);quantity.value='1';
+        const quantity=document.createElement('input');quantity.type='number';quantity.min='1';quantity.max=String(expendable.quantity);quantity.value=spendQuantity;
+        quantity.dataset.crowSpendQuantity='';
+        quantity.oninput=()=>{spendQuantity=quantity.value;};
         quantity.setAttribute('aria-label',cash?tr('Количество монет','Coin amount'):tr('Количество','Quantity'));
         const ok=enable(control(tr('Подтвердить расход','Confirm spend'),()=>{
           if(quantity.checkValidity())void send({kind:'inventory-spend',entryId:expendable.id,quantity:quantity.valueAsNumber});
@@ -1696,6 +1700,7 @@ export function createCrowSheet(host, ru) {
     }):renderCarryZone(undefined);
     if(section==='home')display.push(...renderCarryZone(undefined,true));
     slots.replaceChildren(...display);
+    if(activeSpend)slots.querySelector('[data-crow-spend-quantity]:not(:disabled)')?.focus({preventScroll:true});
     if(activeField) [...slots.querySelectorAll('[data-crow-field]')].find(input=>input.dataset.crowField===activeField&&!input.disabled)?.focus({preventScroll:true});
     if(active)[...slots.querySelectorAll('button')].find(btn=>btn.dataset.crowPackFocus===active&&!btn.disabled)?.focus({preventScroll:true});
   }
