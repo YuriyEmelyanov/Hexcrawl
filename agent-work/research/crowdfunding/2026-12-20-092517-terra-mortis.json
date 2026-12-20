@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "proposal_id": "HX-RSR-CF-TERRA-MORTIS",
+  "version": "0.1",
+  "run_id": "2026-12-20-092517-terra-mortis",
+  "status": "verified_qualitative_solo_candidate",
+  "checked_at": "2026-12-20T09:29:12Z",
+  "title": "Terra Mortis",
+  "publisher": "Lion Banner Games",
+  "standalone_game": true,
+  "catalog_match": {
+    "active_ranking": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "research_index": "agent-work/research/games-index.json",
+    "compared_at_sha": "d83cad41a5db82d9138f04cc292de2eed7d69021",
+    "title_match": false,
+    "note": "Сольная Fury Engine редакция, не объединять с проектом Battle on the Fringes / Year Zero или одноимённой игрой Kaouch."
+  },
+  "campaign": {
+    "source": "https://www.kickstarter.com/projects/lionbanner/terra-mortis-cyberpunk-solo-rpg",
+    "access": "primary_native_campaign",
+    "locator": "Final total and Funding period",
+    "dedup_key": "kickstarter:lionbanner/terra-mortis-cyberpunk-solo-rpg",
+    "start": "2026-07-07",
+    "end": "2026-08-06",
+    "backers": 1647,
+    "pledged": {
+      "amount": 194575,
+      "currency": "EUR"
+    }
+  },
+  "earlier_project": {
+    "source": "https://gamefound.com/en/projects/lion-banner-games/terra-mortis-battle-on-the-fringes-year-zero",
+    "announced_launch": "2024-09-10",
+    "announced_at": "https://gamefound.com/en/projects/lion-banner-games/terra-mortis-battle-on-the-fringes-year-zero/updates/4",
+    "edition": "Year Zero",
+    "counter": "unknown",
+    "status": "announced; country/year classification and actual launch outcome unverified",
+    "failed_operation": {
+      "tool": "curl",
+      "action": "read campaign landing",
+      "locator": "https://gamefound.com/en/projects/lion-banner-games/terra-mortis-battle-on-the-fringes-year-zero"
+    },
+    "observed_error": "Just a moment...",
+    "error_code": 403,
+    "cause_status": "unknown",
+    "needs_owner_action": false
+  },
+  "map_evidence": [
+    {
+      "source": "https://www.lionbanner.com/the-fury-engine/",
+      "access": "public_engine_publisher",
+      "locator": "Fury Engine games and Open World Exploration",
+      "finding": "Издатель связывает Terra Mortis с Fury Engine и описывает гекс-путешествия по миру, где ищут локации и квесты."
+    },
+    {
+      "source": "https://terra-mortis.backerkit.com/hosted_preorders/project_updates",
+      "access": "public_creator_update",
+      "locator": "2026-11-13 Compendium Released",
+      "finding": "Издатель привязал квесты Compendium of the Fringes к местам основной мировой карты. Первые цифровые материалы на английском отправлены спонсорам 15 сентября, расширение — 13 ноября 2026 года."
+    }
+  ],
+  "potential": {
+    "before": "В проверенных списках не найдено.",
+    "proposed": "Новый качественный кандидат для сольного ведения по готовой карте и наполнения привязками из расширения.",
+    "unknown": "Размер активной аудитории, правила построения географии, масштаб, размер гекса, часть участников, выбравшая игру именно из-за карты. Спонсоров разных редакций не складывать.",
+    "numeric_change_proposed": false
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://terra-mortis.backerkit.com/hosted_preorders/project_updates",
+    "normative_kind": "quest_linked_to_regional_place",
+    "applicability": "Terra Mortis Fury Engine и Compendium of the Fringes",
+    "layer": "L1",
+    "trigger_or_user_action": "При подготовке готовой карты пользователь назначает квест существующей локации региона.",
+    "inputs_and_units": {
+      "position": "ID локации и регионального гекса",
+      "content": "ID квеста из используемого выпуска"
+    },
+    "product_operation": "Сохранить связку гекс → локация → квест и открыть карту повторно.",
+    "expected_output": "Из целевой локации открывается связанный квест; соседняя локация сохраняет свои связи.",
+    "constraints_and_exceptions": [
+      "В этом наблюдении подтверждены квесты на мировой карте; конкретные адреса по тексту ещё не сверены.",
+      "Локальные поля боя и правила боя вне проверки."
+    ],
+    "acceptance_cases": [
+      {
+        "given": "Открытая региональная карта с локациями A и B. Квест T есть в справочнике.",
+        "when": "Назначить квест T локации A, сохранить и открыть.",
+        "expected": "T открывается из A. У B прежние связи."
+      }
+    ],
+    "source_vs_product_interpretation": "Издатель подтверждает привязку квестов на мировой карте. Номер гекса и интерфейс проверки предложены для продукта.",
+    "canonical_rule_refs": [
+      "travel.visit_and_reveal"
+    ],
+    "unresolved_parameters": [
+      "Точные координаты, состояние открытия и единицы перемещения."
+    ],
+    "disposition": "keep_L1",
+    "implementation_evidence": "unknown"
+  }
+}
