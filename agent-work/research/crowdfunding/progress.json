@@ -1270,7 +1270,8 @@
       },
       "result_refs": [
         "agent-work/research/crowdfunding/kickstarter-2012-123441.json",
-        "agent-work/research/runs/2026-12-03-123441-kickstarter-2012.json"
+        "agent-work/research/runs/2026-12-03-123441-kickstarter-2012.json",
+        "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json"
       ],
       "pending": []
     },
@@ -1287,7 +1288,8 @@
       },
       "result_refs": [
         "agent-work/research/crowdfunding/kickstarter-2011-123441.json",
-        "agent-work/research/runs/2026-12-03-123441-kickstarter-2011.json"
+        "agent-work/research/runs/2026-12-03-123441-kickstarter-2011.json",
+        "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json"
       ],
       "pending": []
     },
@@ -1306,7 +1308,8 @@
       },
       "result_refs": [
         "agent-work/research/crowdfunding/kickstarter-2010-123441.json",
-        "agent-work/research/runs/2026-12-03-123441-kickstarter-2010.json"
+        "agent-work/research/runs/2026-12-03-123441-kickstarter-2010.json",
+        "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json"
       ],
       "pending": [
         "Нативный итог кампании Happy Birthday, Robot! не извлечён.",
@@ -1952,7 +1955,7 @@
     }
   ],
   "next": {
-    "step": "Для Game On Tabletop × 2019 использовать объединение по cf-ID, сохранённый нативный срез и CDX. Для закрытия нужен первичный датированный перечень всех запусков или иной источник с доказуемо полным охватом отмен и поздних фаз. Снимки карточек и пустые оболочки не заменяют перечень."
+    "step": "Переключиться на проверку поимённого архива ранней Planeta.ru, используя независимый контроль 44 проектов за 2012. Для Kickstarter искать независимый проектный список или официальный контроль с доступными ключами, без повторного использования этих пяти выгрузок как доказательства полноты."
   },
   "followups": [
     {
@@ -2168,6 +2171,11 @@
       "id": "2026-12-20-123154-gameontabletop-origin",
       "status": "verified_archival_reconciliation_with_catalog_gaps",
       "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-origin.json"
+    },
+    {
+      "id": "2026-12-20-131332-catalog-census",
+      "status": "verified_archives_and_official_annual_discrepancies",
+      "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json"
     }
   ],
   "coverage_audit": {
@@ -2203,21 +2211,22 @@
   },
   "current_coverage": {
     "coverage_status": "incomplete",
-    "result_status": "awaiting_complete_coverage",
+    "result_status": "awaiting_interim_target",
     "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
     "result_ref": null,
     "closed": 65,
     "total": 153,
-    "blocker": "Архив частично восстанавливает первоначальные кампании Game On Tabletop × 2019, но зафиксировал только 65 из 72 карточек того же окна в текущем каталоге. Годовой перечень изначальных запусков по всем статусам остаётся неподтверждённым.",
+    "blocker": "Поимённый годовой каталог Kickstarter 2010/2011 неполон. После объединения 5 выгрузок на 501 и 559 записей меньше, чем официально запущено за соответствующие годы. Подробные названия, описания и URL в ICPSR находятся в файле с ограниченным доступом.",
     "closed_statuses": [
       "before_independent_launch",
       "verified_no_eligible_campaigns",
       "verified_complete"
     ],
-    "last_result_ref": "agent-work/research/runs/2026-12-20-123154-gameontabletop-origin.json",
-    "next": "Для Game On Tabletop × 2019 использовать объединение по cf-ID, сохранённый нативный срез и CDX. Для закрытия нужен первичный датированный перечень всех запусков или иной источник с доказуемо полным охватом отмен и поздних фаз. Снимки карточек и пустые оболочки не заменяют перечень.",
-    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-origin.json",
+    "last_result_ref": "agent-work/research/runs/2026-12-20-131332-catalog-census.json",
+    "next": "Переключиться на проверку поимённого архива ранней Planeta.ru, используя независимый контроль 44 проектов за 2012. Для Kickstarter искать независимый проектный список или официальный контроль с доступными ключами, без повторного использования этих пяти выгрузок как доказательства полноты.",
+    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json",
     "closed_before_launch": 65,
-    "delta": 0
+    "delta": 0,
+    "interim_target": 77
   }
 }

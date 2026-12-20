@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-catalog-census",
+  "stage": "independent_funding_full_census_availability",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "0b6062adbace1c9f880bcd0deacd1e6cd244acc1",
+  "completed_at": "2026-12-20T13:20:59Z",
+  "status": "verified_archives_and_official_annual_discrepancies",
+  "new_standalone_games": [],
+  "last_successful_step": "Пять архивов скачаны и сведены по ID; время запуска UTC сверено между выгрузками; официальные числа 2010 и 2011 прочитаны.",
+  "failed_operation": {
+    "tool": "urllib",
+    "action": "Чтение карточки официального набора ICPSR",
+    "locator": "https://www.icpsr.umich.edu/web/NADAC/studies/38050"
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "error_code": 403,
+  "cause_status": "unknown",
+  "stop_reason": "Поимённый годовой каталог Kickstarter 2010/2011 неполон. После объединения 5 выгрузок на 501 и 559 записей меньше, чем официально запущено за соответствующие годы. Подробные названия, описания и URL в ICPSR находятся в файле с ограниченным доступом.",
+  "sources": {
+    "official_years": "https://www.kickstarter.com/blog/2011-the-stats",
+    "webrobots": "https://webrobots.io/kickstarter-datasets/",
+    "mouille": "https://raw.githubusercontent.com/coskunfurkan/kickStarter/master/ks-projects-201801.csv",
+    "icpsr": "https://www.icpsr.umich.edu/web/NADAC/studies/38050/variables",
+    "icpsr_doi": "https://doi.org/10.3886/ICPSR38050.v3"
+  },
+  "snapshots": {
+    "mouille": {
+      "bytes": 58030359,
+      "sha256": "4846177ce8cfacd06a6acf06cba663b9aa5f5f77e7d0debecf5bdc861a87e3cb",
+      "invalid": 0,
+      "raw_count": 378661,
+      "raw_year_2010_2012": {
+        "2010": 10519,
+        "2011": 26237,
+        "2012": 41165
+      }
+    },
+    "web2024": {
+      "bytes": 23630934,
+      "sha256": "14fede994e54ade43c72437521ad08b97f7062bd93621c87285a68f094ff2189",
+      "invalid": 0,
+      "raw_count": 25957,
+      "raw_year_2010_2012": {
+        "2010": 201,
+        "2011": 341,
+        "2012": 478
+      }
+    },
+    "web2014": {
+      "bytes": 63302563,
+      "sha256": "876163a4193726b4555882f3e3dd0d377ef8e3d55754715a115d9cd52db787c9",
+      "invalid": 0,
+      "raw_count": 141823,
+      "raw_year_2010_2012": {
+        "2010": 6697,
+        "2011": 16593,
+        "2012": 26084
+      }
+    },
+    "web2018": {
+      "bytes": 151524967,
+      "sha256": "54a6dc09e911cb7c25b1b766cf327a539f9d0608856f6e6a418237c052b314b2",
+      "invalid": 0,
+      "raw_count": 196792,
+      "raw_year_2010_2012": {
+        "2010": 6161,
+        "2011": 13479,
+        "2012": 18946
+      }
+    },
+    "web2015": {
+      "bytes": 43338670,
+      "sha256": "a170e7b961f816fa0f463813e9c3fd7f95181bf3c4e7ee1e9daeb8e9b9d4ce77",
+      "invalid": 0,
+      "raw_count": 57981,
+      "raw_year_2010_2012": {
+        "2010": 2197,
+        "2011": 4605,
+        "2012": 7544
+      }
+    }
+  },
+  "timezone_control": {
+    "matched_project_id_launch_pairs": 63893,
+    "inferred_conversion": "Europe/Paris для CSV Mouillé",
+    "after_conversion_exact_pairs": 63886,
+    "minus_3600_seconds": 7,
+    "rule": "UTC Web Robots при наличии; для строк только CSV используется сопоставимая конверсия. Происхождение часового пояса официальной сводки не установлено."
+  },
+  "annual_comparison": [
+    {
+      "year": 2010,
+      "base_normalized": 10521,
+      "unique_joined": 10629,
+      "additional_over_base": 108,
+      "official_launches": 11130,
+      "arithmetic_difference": 501,
+      "state_counts": {
+        "successful": 4597,
+        "failed": 5022,
+        "canceled": 992,
+        "suspended": 18
+      }
+    },
+    {
+      "year": 2011,
+      "base_normalized": 26241,
+      "unique_joined": 26527,
+      "additional_over_base": 286,
+      "official_launches": 27086,
+      "arithmetic_difference": 559,
+      "state_counts": {
+        "successful": 12178,
+        "failed": 11957,
+        "canceled": 2345,
+        "suspended": 47
+      }
+    },
+    {
+      "year": 2012,
+      "base_normalized": 41164,
+      "unique_joined": 41414,
+      "additional_over_base": 250,
+      "official_launches": null,
+      "state_counts": {
+        "successful": 17899,
+        "failed": 20707,
+        "canceled": 2753,
+        "suspended": 55
+      }
+    }
+  ],
+  "limitations": [
+    "Разность официального агрегата и числа уникальных ID показывает несогласованность, а не идентифицированные отсутствующие строки или отсутствие НРИ.",
+    "В ICPSR 610015 административных записей за 2009–2023. Публичный файл содержит категории, даты, статус и метрики, но титул, описание и URL описаны в DS2 с соглашением и рассмотрением заявки. Страницы документации доступны из поиска; DS2 не запрашивался.",
+    "Источники меняют классификацию кампаний. Tabletop Games не является исчерпывающим фильтром."
+  ],
+  "findings": [
+    {
+      "title": "Astonishing Swordsmen & Sorcerers of Hyperborea",
+      "id": 2070706475,
+      "catalogue_relation": "Историческое издание семейства существующего HYP3",
+      "launch": "2011-12-13",
+      "end": "2012-01-15",
+      "backers": 184,
+      "amount_usd": 13216,
+      "campaign": "https://www.kickstarter.com/projects/jeffreytalanian/astonishing-swordsmen-and-sorcerers-of-hyperborea",
+      "map_evidence": "https://akraticwizardry.blogspot.com/2010/11/astonishing-swordsmen-sorcerers-of.html",
+      "finding": "Опубликованный авторский предпросмотр первой редакции описывает готовую карту с 24 милями на гекс. Категория источника Games без Tabletop. Исторический сигнал для готовой карты; аудитории первого и третьего изданий не складываются. Для оценки генерации нужен источник отдельной процедуры."
+    },
+    {
+      "title": "Ruins of Lemuria",
+      "id": 1651266186,
+      "campaign": "https://www.kickstarter.com/projects/rosspayton/ruins-of-lemuria-a-new-world-dandd-campaign-source",
+      "campaign_archive_key": "kickstarter:1651266186",
+      "campaign_archive_backers": 48,
+      "public_creator_pdf": "https://slangdesign.com/rppr/RPPR-Ruins-of-Lemuria.pdf",
+      "pages": 31,
+      "pdf_sha256": "8fa07886d1adee2b03f30a33da44d7593949f008db6a42384e58349a52b67b73",
+      "finding": "В архивной категории Video Games находится настольный совместимый источник. Во всей открытой книге есть правила и примеры для руин и локальных подземелий, подтверждения региональной гекс-карты не найдено."
+    }
+  ],
+  "next": "Переключиться на проверку поимённого архива ранней Planeta.ru, используя независимый контроль 44 проектов за 2012. Для Kickstarter искать независимый проектный список или официальный контроль с доступными ключами, без повторного использования этих пяти выгрузок как доказательства полноты.",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Поимённый годовой каталог Kickstarter 2010/2011 неполон. После объединения 5 выгрузок на 501 и 559 записей меньше, чем официально запущено за соответствующие годы. Подробные названия, описания и URL в ICPSR находятся в файле с ограниченным доступом.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-catalog-census.json",
+      "next": "Переключиться на проверку поимённого архива ранней Planeta.ru, используя независимый контроль 44 проектов за 2012. Для Kickstarter искать независимый проектный список или официальный контроль с доступными ключами, без повторного использования этих пяти выгрузок как доказательства полноты.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "needs_owner_action": false
+}
