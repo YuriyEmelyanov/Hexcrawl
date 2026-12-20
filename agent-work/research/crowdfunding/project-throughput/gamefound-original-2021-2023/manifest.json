@@ -1,0 +1,102 @@
+{
+  "platform": "Gamefound",
+  "summary": {
+    "by_year": {
+      "2021": {
+        "origins": 38,
+        "A:explicit_board_or_card_format": 11,
+        "U:insufficient_affirmative_format": 17,
+        "H:exclude": 2,
+        "U:possible_rpg_hex_or_mixed": 7,
+        "A:accessory_unrelated_to_regional_map": 1
+      },
+      "2022": {
+        "origins": 132,
+        "A:explicit_board_or_card_format": 23,
+        "U:possible_rpg_hex_or_mixed": 19,
+        "U:insufficient_affirmative_format": 88,
+        "H:exclude": 2
+      },
+      "2023": {
+        "origins": 183,
+        "U:insufficient_affirmative_format": 122,
+        "A:explicit_board_or_card_format": 43,
+        "U:possible_rpg_hex_or_mixed": 17,
+        "H:include": 1
+      }
+    },
+    "native_launches": 353,
+    "native_short_description_records": 353,
+    "new_reviewed": 78,
+    "historical_carried": 5,
+    "reviewed": 83,
+    "pending": 270,
+    "excluded_non_origins": "Already excluded by launch control and not treated as original campaign decisions (e.g. imported pledge managers).",
+    "ledger_sha256": "1ff7d7a07f6f96823fd63d0c86dd8a5411a64f2ef86c4c95c8e64633bea194b5"
+  },
+  "ledger_path": "agent-work/research/crowdfunding/project-throughput/gamefound-original-2021-2023/gamefound-2021-23.jsonl.gz",
+  "data_blob": "b59b334cb0396501ccfc9c8427423acd45c5b10c",
+  "format": "Gzip JSON Lines: exact original platform campaign ID, original launch UTC, title, disposition, archival locator and digest when supplied.",
+  "sources": [
+    "agent-work/research/crowdfunding/2026-12-05-112602-gamefound-2021-catalog-check.json",
+    "agent-work/research/crowdfunding/2026-12-20-143022-gamefound-2022-control.json",
+    "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json",
+    "agent-work/research/crowdfunding/2026-12-20-161543-gamefound-2022-commoncrawl.json"
+  ],
+  "selection": "Original, confirmed native Gamefound launch keys only. Require typed board/card campaign or unrelated accessory in an exact archived creator description and retain conflicting RPG, hexcrawl or map signals pending. Prior eligible Arzium retained under mixed Creature Caravan campaign. Restored older exact verdicts for four bounded exclusions.",
+  "scope": "Not a platform denominator. Gamefound ISS Vanguard ID 222 from 2020 was already carried in an earlier manifest in this run and is absent from these 2021–2023 rows.",
+  "prior_manifest_ref": "agent-work/research/crowdfunding/project-throughput/planeta-charity-2012-2020/manifest.json",
+  "population_scope": {
+    "platforms": [
+      "Kickstarter",
+      "BackerKit",
+      "Gamefound",
+      "Crowdfundr",
+      "Game On Tabletop",
+      "CrowdRepublic",
+      "Ulule",
+      "Planeta.ru",
+      "Boomstarter"
+    ],
+    "launch_years": [
+      2010,
+      2026
+    ],
+    "years_inclusive": true,
+    "outcomes": "all in agreed scope"
+  },
+  "batch_reviewed": 83,
+  "batch_new_reviewed": 78,
+  "cumulative": {
+    "reviewed_unique": 322336,
+    "new_reviewed_unique": 322289,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope"
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/gamefound-original-2021-2023/manifest.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-20T17:57:09Z"
+  },
+  "next": {
+    "batch": "Kickstarter archived public update titles, joined by native project ID to the remaining Berkeley campaigns. Test actionable text expansion and keep pitch conflicts pending.",
+    "alternate": "Broader Game On Tabletop native catalog contains visible mixed phases; use only dated original records and affirmative campaign matter. Planeta public catalog search attempts returned HTTP 307 redirect loop."
+  }
+}
