@@ -105,6 +105,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let inventoryRecipients = [];
   let rosterView, expedition;
   let currentCard;
+  let heroVillages=[];
   let portablePending;
   let originalCard;
   let newCardId;
@@ -162,7 +163,7 @@ export function setupHeroAccess(path, headers, fragment, {
     const card=cards.find(entry=>entry.id===currentCard.id);
     if(!card)return;
     return {id:card.id,revision:card.revision,ru,
-      value:path=>crowInlineValue(card,path,ru),personalizable:path=>crowInlinePersonalizable(card,path),change:(path,value)=>crowSheet?.inlineChange(card,path,value)??crowInlineChange(card,card.crow,path,value),
+      value:path=>path==='crow.villageId'?card.villageChoiceId??null:crowInlineValue(card,path,ru),personalizable:path=>crowInlinePersonalizable(card,path),change:(path,value)=>crowSheet?.inlineChange(card,path,value)??crowInlineChange(card,card.crow,path,value),
       allowed:id=>authorized&&cards.some(entry=>entry.id===id),
       cancel:(path,value)=>{
         if(path==='name'){name.value=value??'';showNameEditor(false);renameButton.focus({preventScroll:true});}
@@ -210,7 +211,8 @@ export function setupHeroAccess(path, headers, fragment, {
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
     crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,revision,
-      act:action=>submitAction(action,applyProjection,'','')}:undefined);
+      act:action=>submitAction(action,applyProjection,'',''),
+      stashAct:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','')}:undefined);
     inventory.update({enabled:!crows && selfRegistration && authorized, disabled:busy,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
@@ -406,7 +408,8 @@ export function setupHeroAccess(path, headers, fragment, {
     }
     nameLabel.classList.toggle('crow-inline-name',playing);
     name.setAttribute('aria-label',playing?tr('Изменить имя','Edit name'):tr('Имя','Name'));
-    descLabel.hidden=crows;
+    if(crows)descLabel.remove();
+    else if(descLabel.parentElement!==form)form.insertBefore(descLabel,crowProfile);
     if (form.hidden) name.value = description.value = '';
     name.disabled = description.disabled = busy&&!playing;
     saveButton.disabled=busy;
@@ -415,11 +418,10 @@ export function setupHeroAccess(path, headers, fragment, {
     cancelButton.disabled = busy;
     crowProfile.hidden = !crows || form.hidden;
     if (crowProfile.hidden) {
-      if (crowSheet) {form.insertBefore(descLabel,crowProfile);crowProfile.replaceChildren();}
+      if (crowSheet) crowProfile.replaceChildren();
       crowSheet = loadedCard = loadedNewCardId = undefined;
     } else {
       if (!crowSheet||loadedPlaying!==playing) {
-        form.insertBefore(descLabel,crowProfile);
         const last=loadedPlaying===playing?crowProfile.dataset.folioSection:undefined;
         loadedPlaying=playing;loadedCard=undefined;loadedNewCardId=undefined;
         crowSheet=createCrowSheet(crowProfile,ru);crowProfile.className='crow-play-sheet';
@@ -441,6 +443,8 @@ export function setupHeroAccess(path, headers, fragment, {
       }
       const liveCard = cards.find(card => card.id === currentCard?.id);
       if (liveCard) crowSheet.setConfirmed(liveCard.crow,liveCard.description);
+      crowSheet.setVillages(heroVillages.map(village=>({...village,name:village.names?.[ru?'ru':'en']??village.name})),
+        undefined,playing?(liveCard?.villageChoiceId??''):undefined);
       crowSheet.setVillageName(villageTitle(liveCard), liveCard?.readOnlyFields?.includes('village'));
       crowSheet.setDisabled(busy,playing);
     }
@@ -479,6 +483,7 @@ export function setupHeroAccess(path, headers, fragment, {
       crows = false;
       onChatAccess?.(undefined);
       cards = [];
+      heroVillages=[];
       if (player) onPlayer?.(null);
       player = undefined;
       players = [];
@@ -517,10 +522,12 @@ export function setupHeroAccess(path, headers, fragment, {
     const nextPlayers = data.players ?? [];
     const nextAssignments = data.assignments ?? {};
     const nextCrows = data.crows === true;
+    const nextVillages=data.heroVillages??[];
     const changed = resetDraft || exportButton.hidden || crows !== nextCrows || JSON.stringify(cards) !== JSON.stringify(data.cards) ||
       JSON.stringify(player) !== JSON.stringify(data.player) || JSON.stringify(players) !== JSON.stringify(nextPlayers) ||
-      JSON.stringify(assignments) !== JSON.stringify(nextAssignments);
+      JSON.stringify(assignments) !== JSON.stringify(nextAssignments)||JSON.stringify(heroVillages)!==JSON.stringify(nextVillages);
     cards = data.cards;
+    heroVillages=nextVillages;
     crows = nextCrows;
     if (player?.id !== data.player?.id) onPlayer?.(data.player?.id ?? null);
     player = data.player;

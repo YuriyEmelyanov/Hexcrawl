@@ -51,7 +51,7 @@ async function checkMaster(expected,villageId){
     const village=gm.getByLabel(/^(Деревня на карте|Village on the map)$/);
     await village.locator('option:checked').filter({hasText:expected+' · 0, 0'}).waitFor({state:'attached'});
     assert.equal(await village.inputValue(),villageId);
-    assert.equal(await gm.getByLabel(/^(Житель|Villager)$/, {exact:true}).inputValue(),'Briar '+name);
+    assert.equal(await gm.getByLabel(/^(Значимый человек|Village contact)$/, {exact:true}).inputValue(),'Briar '+name);
   }
 }
 try {
@@ -59,6 +59,9 @@ try {
   const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url),'utf8'));
   fixture.ui.crowsEnabled=true;
   fixture.ui.selectedHex={q:0,r:0};
+  fixture.map.regions[0].pointOfInterestKinds['0,1']='village';
+  fixture.map.editorNames={...fixture.map.editorNames,'poi:1:0,1':{ru:'Вторая деревня',en:'Second Village'}};
+
   await gm.goto(origin);
   await gm.locator('.language-toggle').click(); // switch initial editor to RU before opening VTT
   await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
@@ -91,7 +94,7 @@ try {
     const selected=await control.inputValue();
     if(villageId)assert.equal(selected,villageId);
     villageId=selected;
-    const villager=gm.getByLabel('Житель',{exact:true});
+    const villager=gm.getByLabel('Значимый человек',{exact:true});
     await gm.locator('[data-crow-edit-field=npc]').click();
     await villager.fill('Briar '+name);
     await villager.press('Enter');
@@ -119,10 +122,30 @@ try {
   await gm.locator('[data-vtt-point-field="name"][aria-pressed=true]:enabled').waitFor();
   await gm.locator('[data-vtt-point-audience="name"]').click();
   await choose(guest,heroNames[0]);
-  const guestName=name=>guest.getByText('Деревня: '+name,{exact:true});
-  await guestName(initial).waitFor();
+  const guestName=name=>guest.getByLabel(/^(Деревня на карте|Village on the map)$/).locator('option:checked').filter({hasText:name});
+  await guestName(initial).waitFor({state:"attached"});
 
+  const guestPicker=guest.getByLabel('Деревня на карте',{exact:true});
+  assert.equal(await guestPicker.locator('option[value]:not([value=""])').count(),1,
+    'an undisclosed village is not listed');
   const clear=gm.getByRole('button',{name:/^(Снять выделение|Clear selection)$/});
+  if(await clear.isVisible())await clear.click();
+  const second=async()=>{
+    const bounds=await gm.locator('[data-engraved-poi="0,1"] circle').first().boundingBox();
+    assert.ok(bounds);
+    await gm.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  };
+  await second();
+  await fields.waitFor();
+  await gm.locator('[data-vtt-visibility-show]').click();
+  await fields.waitFor({state:'hidden'});
+  await second();
+  await fields.waitFor();
+  await gm.locator('[data-vtt-point-audience="name"]').click();
+  await gm.locator('.place-readers').getByRole('checkbox',{name:recipient,exact:true}).click();
+  await gm.locator('[data-vtt-point-field="name"][aria-pressed=true]:enabled').waitFor();
+  await gm.locator('[data-vtt-point-audience="name"]').click();
+  await guestPicker.locator('option').filter({hasText:'Вторая деревня'}).waitFor({state:'attached'});
   if(await clear.isVisible())await clear.click();
   await gm.locator('[data-vtt-map-edit]').click();
   const edit=gm.getByRole('button',{name:'Редактировать',exact:true});
@@ -138,7 +161,7 @@ try {
   assert.equal((await roomInvite()).hash,room);
   await checkMaster(revised,villageId);
   await capture(gm,'village-before-f5-ru.png');
-  await guestName(revised).waitFor();
+  await guestName(revised).waitFor({state:"attached"});
 
   await setLocale(gm,'en');
   await gm.reload();
@@ -154,8 +177,29 @@ try {
   await guest.reload();
   await tab(guest,'characters');
   await choose(guest,heroNames[0]);
-  await guestName(revised).waitFor();
+  await guestName(revised).waitFor({state:"attached"});
   await capture(guest,'village-guest-reopened-ru.png');
+
+  assert.equal(await guestPicker.inputValue(),villageId);
+  await guest.locator('.crow-create-menu summary').click();
+  await guest.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
+  await guest.locator('#assigned-heroes [data-crow-hero-tab]').nth(2).waitFor();
+  const generated=guest.locator('#assigned-heroes [data-crow-hero-tab][aria-pressed=true]');
+  const generatedName=await generated.textContent();
+  await guest.locator('[data-section=about]').click();
+  await guestPicker.locator('option:checked').filter({hasText:revised}).waitFor({state:'attached'});
+  assert.equal(await guestPicker.inputValue(),villageId,'creation takes the disclosed nearest village');
+
+  await guestPicker.locator('option').filter({hasText:'Вторая деревня'}).waitFor({state:'attached'});
+  const alternate=await guestPicker.locator('option').filter({hasText:'Вторая деревня'}).getAttribute('value');
+  assert.ok(alternate&&alternate!==villageId);
+  await guestPicker.selectOption(alternate);
+  await guestName('Вторая деревня').waitFor({state:"attached"});
+  await guest.reload();
+  await tab(guest,'characters');
+  await choose(guest,generatedName);
+  assert.equal(await guestPicker.inputValue(),alternate,'player selection survives a reload');
+
   console.log('Crows villages: actual RU rename, chosen EN F5 same room and locus, RU restores the confirmed name for both links and authorized guest; point ID + NPC unchanged.');
 } finally {
   await browser.close();

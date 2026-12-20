@@ -303,7 +303,7 @@ function projectPoint(point, source, room, {master = false, playerId} = {}) {
 function crowVillages(room) {
   if (room.state.mapMode !== 'crows') return [];
   const villages = room.authorSave?.map?.crowsSettlements?.byPoi;
-  return [...room.pois.values()].flat().filter(point => {
+  return [...(room.pois?.values() ?? [])].flat().filter(point => {
     const locator = pointSourceLocator(point.visibilityKey);
     if (!locator?.startsWith('poi:') || !noteIdOf(point)) return false;
     const kind = point.icon.match(/^\/poi\/v2\/land\/(\w+)\.svg$/)?.[1];
@@ -326,17 +326,35 @@ function linkedVillageNames(room,point) {
   return ru||en?{ru,en}:undefined;
 }
 
+function visibleCrowVillages(room,playerId) {
+  const sources=new Map(crowVillages(room).map(point=>[noteIdOf(point),point]));
+  const visible=new Map();
+  if(!sources.size)return visible;
+  for(const point of roomView(room,false,undefined,playerId).pois){
+    const source=sources.get(point.noteId);
+    // Geometry alone does not disclose the name; do not make a hidden name
+    // or the ID of an undisclosed selection available through the sheet.
+    if(!source||!point.fields?.name)continue;
+    const names=linkedVillageNames(room,source);
+    visible.set(point.noteId,{id:point.noteId,name:point.fields.name,q:point.q,r:point.r,
+      ...(names&&{names})});
+  }
+  return visible;
+}
+
+function defaultCrowVillage(room,playerId){
+  const origin=room.state.position;
+  const distance=point=>origin?Math.max(Math.abs(point.q-origin.q),Math.abs(point.r-origin.r),
+    Math.abs(point.q-origin.q+point.r-origin.r)):0;
+  return [...visibleCrowVillages(room,playerId).values()].sort((a,b)=>
+    distance(a)-distance(b)||a.q-b.q||a.r-b.r||(a.id<b.id?-1:a.id>b.id?1:0))[0]?.id;
+}
+
 export function roomHeroView(room, token, digestToken, sharedControl = false) {
-  return assignedHeroView(room, token, digestToken, sharedControl, (playerId, linked) => {
-    const villages=new Map(crowVillages(room).filter(point=>linked.has(noteIdOf(point))).map(point=>[noteIdOf(point),point]));
-    if(!villages.size)return new Map();
-    return new Map(roomView(room,false,undefined,playerId).pois.flatMap(point=>{
-      const source=villages.get(point.noteId);
-      // A locale never gives access to a name that this player cannot already see.
-      if(!source||!point.fields?.name)return [];
-      return [[point.noteId,{name:point.fields.name,names:linkedVillageNames(room,source)}]];
-    }));
-  });
+  let cells;
+  return assignedHeroView(room,token,digestToken,sharedControl,
+    playerId=>visibleCrowVillages(room,playerId),
+    hex=> (cells??=new Set(visibleCells(room,room.state.position).map(key))).has(key(hex)));
 }
 
 function localizedPlaceName(room, point, snapshotName) {
@@ -1195,10 +1213,16 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const player = master ? undefined : await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if (!master && (!player || !controlsHero(room.heroAccess,action.id,player.id))) return null;
     const cards = changeCrowSheet(room.heroCards ?? [],action,master ? 'master' : player.id,(crow, previous, changed) => {
-      if (!master && (Object.hasOwn(changed,'crow.villageId') ||
-          (previous?.villageId && Object.hasOwn(changed,'crow.village')))) return false;
-      if (crow.villageId !== undefined && crow.villageId !== previous?.villageId &&
-          !crowVillages(room).some(point => noteIdOf(point) === crow.villageId)) return false;
+      if(!master&&previous?.villageId&&Object.hasOwn(changed,'crow.village'))return false;
+      if(crow.villageId!==previous?.villageId){
+        if(master){
+          if(crow.villageId!==undefined&&!crowVillages(room).some(point=>noteIdOf(point)===crow.villageId))return false;
+        }else{
+          const visible=visibleCrowVillages(room,player.id);
+          // "No map link" cannot erase an association the player cannot see.
+          if(crow.villageId===undefined?!visible.has(previous?.villageId):!visible.has(crow.villageId))return false;
+        }
+      }
       const carried=crowCarriedInventory(room.inventory,room.roster);
       return canChangeCrowEquipment(crow,previous,action.id,carried,room.referenceLibrary,player?.id)&&
         crowPlaceInvariant(crow,previous,action.id,carried);
@@ -1225,6 +1249,8 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const existing = previous.find(c => c.id === action.id);
     if (existing) return existing.crow?.rolls && (master || controlsHero(room.heroAccess, action.id, player.id)) ? room : null;
     const {card,kit} = rollCrow(action.ru !== false,Math.random,new Set(previous.map(entry=>entry.name)));
+    const villageId=defaultCrowVillage(room,player?.id);
+    if(villageId&&!card.crow.villageId)card.crow.villageId=villageId;
     if(previous.some(c=>c.name===card.name)){
       const base=card.name;let suffix=previous.length+1;
       do {card.name=base+' · '+suffix++;} while(previous.some(c=>c.name===card.name));
@@ -1337,7 +1363,10 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       const entries=room.inventory.entries.map(row=>row.id===item.id?{...row,holder:action.holder}:row);
       return {...room,inventory:{...room.inventory,entries},state:nextPlaybackRevision(room.state)};
     }
-    const expedition=changeExpedition(room,action,controlled);
+    let guestStashCells;
+    const expedition=changeExpedition(room,action,controlled,hex=>master
+      ? room.cells.has(key(hex))
+      : (guestStashCells??=new Set(visibleCells(room,room.state.position).map(key))).has(key(hex)));
     if(!expedition)return null;
     const updated={...room,expedition,state:nextPlaybackRevision(room.state)};
     if(action.op==='rest'&&expedition.clock&&room.calendar&&room.calendar.mode!=='off'){
@@ -1418,7 +1447,8 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if (!player) return null;
     const canControl = controlsHero(room.heroAccess, action.id, player.id);
     if (action.kind === 'create-player-hero') {
-      if (action.card?.crow?.villageId !== undefined) return null;
+      if (action.card?.crow?.villageId !== undefined &&
+          !visibleCrowVillages(room,player.id).has(action.card.crow.villageId)) return null;
       const current = room.heroCards ?? [];
       const card=room.state.mapMode==='crows'&&action.card&&action.card.crow===undefined
         ? {...action.card,crow:{version:1,edition:'PT3'}}:action.card;

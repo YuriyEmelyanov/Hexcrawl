@@ -175,7 +175,7 @@ function weightBoundaries(rows) {
 }
 
 export const referenceTableGames = Object.freeze(['common', 'classic', 'crows', 'knave', 'shadowdark', 'dolmenwood', 'mythic-bastionland', 'dnd5e', 'pathfinder2e', 'ose', 'root', 'other']);
-export const referenceTablePurposes = Object.freeze(['encounters', 'treasure', 'rumors', 'weather', 'backgrounds', 'specializations', 'traits', 'relationships', 'other']);
+export const referenceTablePurposes = Object.freeze(['encounters', 'treasure', 'rumors', 'weather', 'backgrounds', 'specializations', 'traits', 'relationships', 'items', 'other']);
 
 export function validateReferenceTable(value) {
   assert(record(value) && idOf(value.id) && titleOf(value.title) && (methods.has(value.method) || value.method === 'lookup') &&

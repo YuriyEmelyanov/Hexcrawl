@@ -32,7 +32,7 @@ export interface ReferenceRow {
 }
 
 export const referenceTableGames: readonly ['common', 'classic', 'crows', 'knave', 'shadowdark', 'dolmenwood', 'mythic-bastionland', 'dnd5e', 'pathfinder2e', 'ose', 'root', 'other'];
-export const referenceTablePurposes: readonly ['encounters', 'treasure', 'rumors', 'weather', 'backgrounds', 'specializations', 'traits', 'relationships', 'other'];
+export const referenceTablePurposes: readonly ['encounters', 'treasure', 'rumors', 'weather', 'backgrounds', 'specializations', 'traits', 'relationships', 'items', 'other'];
 export interface ReferenceTable {
   id: string;
   version: number;

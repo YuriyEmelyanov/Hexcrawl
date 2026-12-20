@@ -28,6 +28,7 @@ type ManagementProps = {
 
 type InventoryProps = {
   journey?:import('./expedition').Journey;
+  stashAction?:(action:import('./expedition').StashAction)=>Promise<boolean|undefined>;
   inventory?: Pick<InventoryModel, 'rows' | 'revision' | 'links'>;
   inventoryAction: (action: InventoryAction) => Promise<boolean | undefined>;
 };
@@ -59,7 +60,7 @@ export function CrowHeroArchive({cards,language,disabled,send}:{
 }
 
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, inventoryAction, crows, journey, villages, openVillage, backToMap, portable, lifecycle, roster}:
+  sharedControl, inventory, inventoryAction, stashAction, crows, journey, villages, openVillage, backToMap, portable, lifecycle, roster}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
   {action: SharedProps['action'] & ManagementProps['action']; crows: boolean;
     villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void;
@@ -311,7 +312,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     if (!crows || draft?.revision === undefined || !crowSheet.current || !inventory) return;
     crowSheet.current.setInventory({id:draft.id,rows:inventory.rows,stores:journey?.stores??[],assets:journey?.assets??[],
-      heroes:cards,roster,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change)});
+      heroes:cards,roster,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change),stashAct:stashAction,master:true});
     const pending=pendingStore.current;
     if(pending?.id===draft.id&&crowSheet.current.openStore(pending.storeId))pendingStore.current=undefined;
   },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,roster,ru]);

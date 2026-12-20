@@ -8,7 +8,7 @@ test('Raw master and player serve the full Crows profile module graph as browser
   try {
     for(const base of [preview.base,preview.playerBase]){
       const graph=new Map();
-      for(const module of ['hero-player-ui.mjs','crow-sheet.mjs','crow-sheet-edit.mjs','crow-profile-locale.mjs','crow-reference-catalog.mjs','crow-pt3.mjs','crow-pt3-reference-view.mjs','crow-pt3-trait-effects.mjs']){
+      for(const module of ['hero-player-ui.mjs','crow-sheet.mjs','crow-sheet-edit.mjs','crow-profile-locale.mjs','crow-reference-catalog.mjs','crow-pt3.mjs','crow-pt3-reference-view.mjs','crow-pt3-trait-effects.mjs','crow-pt3-page-bounds.mjs','crow-item-catalogue.mjs','crow-item-icons.mjs']){
         const response=await fetch(new URL(module,base));
         assert.equal(response.status,200,base+'/'+module);
         assert.match(response.headers.get('content-type'),/^text\/javascript/);

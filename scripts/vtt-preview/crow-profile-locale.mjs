@@ -31,6 +31,7 @@ const ruBackgrounds = [
 export const crowRuleFields=Object.freeze(['background','trait','skills','benefit']);
 export const crowStarterRuleId=(family,first,second)=>`crow-pt3-${family}-${first}${second}`;
 export function crowRuleLabel(field,id,ru) {
+ if(typeof id!=='string'||!id)return;
  if(field==='skills')return crowExpertise(id)?.id===id?crowExpertise(id).label[ru?'ru':'en']:undefined;
  if(field==='benefit')return crowNpcBenefit(id)?.id===id?crowNpcBenefit(id).label[ru?'ru':'en']:undefined;
  const pair=typeof id==='string'&&/^crow-pt3-(background|starter-trait)-([1-6])([1-6])$/.exec(id);

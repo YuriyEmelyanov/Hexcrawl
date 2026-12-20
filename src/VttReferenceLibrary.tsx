@@ -67,8 +67,8 @@ const referenceLabels = {
 
 const gameNames = ['Crows', 'Knave', 'Shadowdark', 'Dolmenwood', 'Mythic Bastionland', 'D&D 5e', 'Pathfinder 2e', 'Old-School Essentials', 'Root'];
 const games = {ru: ['Общие для игр', 'Классика', ...gameNames, 'Другая игра'], en: ['Shared across games', 'Classic', ...gameNames, 'Other game']};
-const purposes = {ru: ['Встречи', 'Сокровища', 'Слухи', 'Погода', 'Предыстории', 'Специализации', 'Черты', 'Связи', 'Другое'],
-  en: ['Encounters', 'Treasure', 'Rumors', 'Weather', 'Backgrounds', 'Specializations', 'Traits', 'Relationships', 'Other']};
+const purposes = {ru: ['Встречи', 'Сокровища', 'Слухи', 'Погода', 'Предыстории', 'Специализации', 'Черты', 'Связи', 'Предметы', 'Другое'],
+  en: ['Encounters', 'Treasure', 'Rumors', 'Weather', 'Backgrounds', 'Specializations', 'Traits', 'Relationships', 'Items', 'Other']};
 type Labels = typeof referenceLabels.ru;
 type Roll = Extract<ReferenceAction, {kind: 'reference-roll'}>;
 type BindingSource = Extract<ReferenceAction, {kind: 'reference-bind-table'}>['source'];

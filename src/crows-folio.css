@@ -154,3 +154,40 @@
 .crow-effort-group .crow-play-expertise p{margin:0}
 .crow-effort-group .crow-play-expertise small{color:inherit;opacity:.85}
 .crow-about-identity>.crow-compact-caption:not([hidden]){display:block;margin-bottom:.12rem}
+.crow-source-text{padding:.32rem .5rem;border-left:2px solid currentColor;font-size:.92em;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}
+.crow-source-text[hidden]{display:none}
+.crow-home-village{border:1px solid color-mix(in srgb,currentColor 30%,transparent);padding:.35rem .5rem;margin:.5rem 0;min-width:0}
+.crow-home-village legend{font-weight:700}
+.crow-position-card,.vtt-game-controls .crow-position-grid>.crow-position-card{height:46px;min-height:46px;align-content:center}
+.crow-position-item{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;max-height:2.3em}
+.crow-position-card:has(.crow-linked-item) .crow-position-item{-webkit-line-clamp:1;max-height:1.15em}
+.crow-linked-item{grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow-slot-cell{grid-template-columns:minmax(0,1fr) 44px}
+.crow-slot-wound{width:44px;min-width:44px}
+.crow-position-card,.vtt-game-controls .crow-position-grid>.crow-position-card{height:56px;min-height:56px}
+.crow-position-card[data-crow-item-kind]{grid-template-columns:32px minmax(0,1fr);column-gap:.22rem;position:relative;border-inline-start:2px solid var(--crow-item-accent,color-mix(in srgb,currentColor 34%,transparent))}
+.crow-position-card[data-crow-item-kind] .crow-position-number{position:absolute;inset:.08rem auto auto .17rem;line-height:1;font-size:.57rem;opacity:.85}
+.crow-item-icon{display:block;width:25px;height:25px;align-self:center;justify-self:end;color:var(--crow-item-accent,currentColor)}
+.crow-item-info{display:grid;min-width:0;gap:.07rem}
+.crow-item-meaning{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.65rem;line-height:1.15;color:var(--crow-item-accent,currentColor)}
+.crow-item-action-summary{flex-basis:100%}
+.crow-position-card[data-crow-item-kind=weapon]{--crow-item-accent:#c7a86f}
+.crow-position-card[data-crow-item-kind=armor],.crow-position-card[data-crow-item-kind=shield]{--crow-item-accent:#a9bcc4}
+.crow-position-card[data-crow-item-kind=book],.crow-position-card[data-crow-item-kind=spellbook]{--crow-item-accent:#b0b7d0}
+.crow-position-card[data-crow-item-kind=supply],.crow-position-card[data-crow-item-kind=animal]{--crow-item-accent:#afbc92}
+.crow-position-card[data-crow-item-kind=alchemy]{--crow-item-accent:#c69fa8}
+.crow-position-card[data-crow-item-kind=light],.crow-position-card[data-crow-item-kind=money]{--crow-item-accent:#d0ba87}
+/* Color is supplementary: keep ink labels legible against light surfaces. */
+@media(prefers-color-scheme:light){.crow-item-meaning{color:inherit}.crow-item-icon{color:inherit}}
+.crow-icon-credit{display:block;margin:.2rem .1rem 0;font-size:.65rem;color:inherit;opacity:.82}
+.crow-item-meaning{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;max-height:2.3em}
+.crow-position-card[data-crow-item-kind]:not([aria-pressed=true]){background:color-mix(in srgb,var(--crow-item-accent,currentColor) 7%,transparent)}
+@media(max-width:600px){
+  .crow-position-card,.vtt-game-controls .crow-position-grid>.crow-position-card{height:51px;min-height:51px;padding-block:.14rem}
+  .crow-item-info{gap:.02rem}
+  .crow-item-meaning{font-size:.64rem;line-height:1.04}
+  .crow-effort-group{padding-block:.13rem}
+}
+.crow-stash-editor{display:flex;flex-wrap:wrap;gap:.45rem;align-items:end;width:100%}
+.crow-stash-editor label{flex:1 1 11rem;min-width:0}
+.crow-stash-map-prompt{position:fixed;inset:auto .75rem calc(.75rem + env(safe-area-inset-bottom)) auto;z-index:100;display:flex;gap:.7rem;align-items:center;padding:.5rem .75rem;border:1px solid currentColor;border-radius:.35rem;background:var(--ink-surface,#faf3dc);color:var(--ink-text,#211b14)}

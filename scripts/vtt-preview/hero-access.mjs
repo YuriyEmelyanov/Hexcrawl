@@ -56,24 +56,23 @@ export async function findHeroPlayer(access = emptyAccess, token, digestToken) {
   return access.players.find(player => player.digest === digest);
 }
 
-export async function assignedHeroView(room, token, digestToken, sharedControl = false, villagesForPlayer) {
+export async function assignedHeroView(room, token, digestToken, sharedControl = false, villagesForPlayer, canSeeStashLocation) {
   const access = room.heroAccess ?? emptyAccess;
   const player = await findHeroPlayer(access, token, digestToken);
   const assigned = player ? (room.heroCards ?? []).filter(card => !card.archived && controlsHero(access, card.id, player.id)) : [];
-  const villageIds = new Set(assigned.flatMap(card => card.crow?.villageId ? [card.crow.villageId] : []));
-  const villages = villageIds.size ? villagesForPlayer?.(player.id,villageIds) : undefined;
+  const villages = player ? villagesForPlayer?.(player.id) : undefined;
   const cards = assigned.map(({crowEdit: _operationReceipt, ...card}) => {
     if (!card.crow?.villageId) return card;
     const {villageId, village, ...crow} = card.crow;
     const visible = villages?.get(villageId);
-    return {...card,crow,readOnlyFields:['village'],...(visible&&{villageName:visible.name,
+    return {...card,crow,readOnlyFields:['village'],...(visible&&{villageName:visible.name,...(sharedControl&&{villageChoiceId:villageId}),
       ...(visible.names&&{villageNames:visible.names})})};
   });
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;
   const crows = room.state.mapMode === 'crows';
-  const expedition=expeditionView(room,cards);
-  return {...view, ...(crows && {crows:true,roster:rosterView(room.roster, cards, false, room.inventory)}),
+  const expedition=expeditionView(room,cards,canSeeStashLocation);
+  return {...view, ...(crows && {crows:true,heroVillages:[...(villages?.values()??[])],roster:rosterView(room.roster, cards, false, room.inventory)}),
     expedition, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
     inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : cards, room.referenceLibrary, crows ? player.id : undefined),

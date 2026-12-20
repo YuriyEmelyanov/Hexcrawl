@@ -81,6 +81,11 @@ try{
  assert.deepEqual(await guestForm.locator('.crow-local-tabs button').allTextContents(),['Игра','О персонаже','Схроны']);
  assert.equal(await guestForm.locator('[data-section=sheet]').getAttribute('aria-pressed'),'true');
  assert.equal(await guestForm.locator('.crow-position-pack').isVisible(),true);
+ const knife=guestForm.locator('[data-crow-item-kind=weapon][data-inventory-entry]').filter({hasText:'Нож'}).first();
+ await knife.locator('svg[data-crow-item-icon]').waitFor();
+ assert.equal(await knife.locator('svg[data-crow-item-icon]').getAttribute('data-crow-item-icon'),'bowie-knife');
+ assert.match(await knife.locator('.crow-item-meaning').textContent(),/Оружие.*Атака/);
+
  assert.equal(await guestForm.locator('[data-crow-play-stat]:visible').count(),3);
  assert.equal(await guestForm.locator('[data-crow-edit-field=xp]').isVisible(),true);
  assert.equal(await guestForm.locator('.crow-condition-choices').isVisible(),true);
@@ -120,7 +125,9 @@ try{
   const localLink=traitRule.getByRole('link',{name:'Открыть страницу PDF',exact:true});
   await localLink.waitFor();
   assert.match(await localLink.getAttribute('href'),/^blob:.*#page=\d+$/);
-  assert.equal(await traitRule.locator('iframe').getAttribute('src'),await localLink.getAttribute('href'));
+  const actual=traitRule.locator('[data-crow-original-text]');
+  await actual.locator(':scope:not([aria-busy])').waitFor();
+  assert.ok((await actual.textContent()).includes('XP Cost'),'reads the selected local trait text, not an empty PDF frame');
  }
 
  const firstExpertise=guestForm.locator('[data-crow-expertise] .crow-expertise-reference').first();
@@ -134,7 +141,9 @@ try{
   const localLink=expertiseRule.getByRole('link',{name:'Открыть страницу PDF',exact:true});
   await localLink.waitFor();
   assert.match(await localLink.getAttribute('href'),/^blob:.*#page=9$/);
-  assert.equal(await expertiseRule.locator('iframe').getAttribute('src'),await localLink.getAttribute('href'));
+  const actual=expertiseRule.locator('[data-crow-original-text]');
+  await actual.locator(':scope:not([aria-busy])').waitFor();
+  assert.ok((await actual.textContent()).length>12&&!/could not|не удалось/i.test(await actual.textContent()));
  }
 
 

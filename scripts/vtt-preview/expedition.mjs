@@ -9,6 +9,8 @@ const id=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const name=s=>typeof s==='string'&&s.trim().length>0&&s.length<=80;
 const num=(n,max,min=0)=>Number.isFinite(n)&&n>=min&&n<=max;
 const count=(n,max)=>Number.isInteger(n)&&num(n,max);
+const stashHex=value=>value!==null&&typeof value==='object'&&Object.keys(value).length===2&&
+ Number.isSafeInteger(value.q)&&Number.isSafeInteger(value.r);
 export const emptyExpedition=()=>({...defaults,miles:true,profiles:[],assets:[],stores:[]});
 const clean=emptyExpedition;
 export function withCrowHomes(expedition,cards) {
@@ -77,7 +79,7 @@ const dayValid=d=>d&&[1,2,3].includes(d.mode)&&[d.base,d.manualRange].every(n=>n
  [-1,0,1].includes(d.current)&&count(d.spent,1000000)&&
  [d.allRoad,d.crossed,d.bridge,d.boat].every(v=>typeof v==='boolean');
 
-export function expeditionView(room,controlled){
+export function expeditionView(room,controlled,canSeeStashLocation=()=>!controlled){
  const master=!controlled, can=h=>master||controlled.some(c=>c.id===h);
  const e=room.expedition??clean();
  const route=room.state.proposedRoute??(room.state.proposal!=null?[room.state.proposal]:[]);
@@ -111,7 +113,8 @@ export function expeditionView(room,controlled){
  return result;
  });
  const stores=[{id:'shared',name:'Общий схрон',owner:''},...e.stores].filter(s=>!s.owner||heroes.some(row=>row.id===s.owner)&&can(s.owner))
- .map(s=>s.home?{...s,name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)}:s);
+ .map(({location,...s})=>({...s,...(location&&canSeeStashLocation(location)&&{location}),
+  ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})}));
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
  .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
  .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',legacy:!!a.legacy});
@@ -133,13 +136,14 @@ export function readExpedition(e,cards){
  !Array.isArray(e.profiles)||!Array.isArray(e.stores)||!Array.isArray(e.assets)||e.stores.filter(s=>!s.home).length>100||e.stores.length>100+cards.length||e.assets.length>1000||
  !e.profiles.every(p=>hero(p.id)&&(p.wounds===undefined||count(p.wounds,10))&&num(p.pace,200,0.1)&&count(p.load,10000)&&count(p.limit,10000)&&typeof p.away==='boolean'&&palette.includes(p.color))||
  !e.stores.every(s=>fresh(s.id)&&name(s.name)&&(s.owner===''||hero(s.owner))&&
-    (s.home===undefined||(s.home===true&&cards.some(c=>c.id===s.owner&&c.crow))))||
+    (s.home===undefined||(s.home===true&&cards.some(c=>c.id===s.owner&&c.crow)))&&
+    (s.location===undefined||(!s.home&&stashHex(s.location))))||
  new Set(e.stores.filter(s=>s.home).map(s=>s.owner)).size!==e.stores.filter(s=>s.home).length||
  !e.assets.every(a=>fresh(a.id)&&name(a.name)&&kinds.includes(a.kind)&&num(a.speed,200)&&count(a.seats,100)&&
  (hero(a.holder)||a.holder==='shared'||e.stores.some(s=>s.id===a.holder))))throw Error('Invalid expedition');
  return e;
 }
-export function changeExpedition(room,a,controlled){
+export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  if(a.revision!==room.state.revision)return null;
  const v=expeditionView(room,controlled),e={...(room.expedition??clean())};
  const target=h=>v.heroes.some(c=>c.id===h&&c.editable)||v.stores.some(s=>s.id===h);
@@ -170,7 +174,14 @@ export function changeExpedition(room,a,controlled){
  }
  for(const prop of Object.keys(defaults))if(Object.hasOwn(a,prop))e[prop]=a[prop];
  }else if(a.op==='store'&&(h||!a.hero)){
- e.stores=[...e.stores,{id:crypto.randomUUID(),owner:h?.id||'',name:a.name}];
+ if(a.location!==undefined&&(!v.day||(!v.master&&!h)||!stashHex(a.location)||!canPlaceStash(a.location)))return null;
+ const storeId=a.storeId??crypto.randomUUID();
+ if(!id(storeId)||e.stores.some(s=>s.id===storeId)||room.heroCards?.some(c=>c.id===storeId))return null;
+ e.stores=[...e.stores,{id:storeId,owner:h?.id||'',name:a.name,...(a.location!==undefined&&{location:a.location})}];
+ }else if(a.op==='locate-store'&&v.day){
+ const store=e.stores.find(s=>s.id===a.storeId&&!s.home&&(v.master||s.owner&&v.heroes.some(h=>h.id===s.owner&&h.editable)));
+ if(!store||!stashHex(a.location)||!canPlaceStash(a.location))return null;
+ e.stores=e.stores.map(s=>s===store?{...s,location:a.location}:s);
  }else if(a.op==='add'&&target(a.holder)){
  if((a.type==='horse'||a.type==='cart')?(!num(a.speed,200,0.1)||!a.seats||(a.type==='horse'&&a.seats!==1)):a.seats!==0)return null;
  if(v.day&&!Number.isInteger(a.speed))return null;
