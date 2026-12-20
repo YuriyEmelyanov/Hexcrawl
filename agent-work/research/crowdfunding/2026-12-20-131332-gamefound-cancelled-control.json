@@ -1,0 +1,1221 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-gamefound-cancelled-control",
+  "stage": "Gamefound × 2021: архив исключённых исходов и восстановление страниц исходного каталога",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "022e4287847d0695e89466010dd8909fce26c30d",
+  "completed_at": "2026-12-20T14:02:01Z",
+  "status": "checkpoint_saved_annual_catalogue_open",
+  "last_successful_step": "Inspected the full preserved direct-card index for the selected time window: 483 distinct exact legacy paths, 485 captured retrieval attempts, 471 distinct pages with original-project payloads. Combined native original dates with the archived active-list proof to confirm 38 dated original launches including unsuccessful and canceled ones.",
+  "failed_operation": {
+    "tool": "HTTP GET",
+    "action": "Cross-check Gamefound with the independent all-amount 2021 closing-year archive, then map launch dates on the original project cards",
+    "locator": "https://www.tabletopanalytics.com/populararchive/?platformfilter=2&yearfilter=2021"
+  },
+  "observed_error": "No Projects Found matching these criteria!",
+  "cause_status": "unknown",
+  "stop_reason": "An exhaustive pass over preserved card URLs still establishes a lower bound. Original files have missing bodies and dates, dated archive search has only initial pages, the secondary filter omits known 2021 projects, and Ravensburger reports only a cumulative threshold rounded in February 2022. No valid basis for changing the overall annual coverage count.",
+  "next": "Reuse the 38 Gamefound launch keys and earlier campaign evidence without rescanning these archives. Pursue an original-launch export or corroborated annual index with canceled, unsuccessful and withdrawn attempts. If that source is unavailable, choose a different open platform-year only when a new source can verify full annual coverage.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "coverage_effect": 0,
+  "run_summary": {
+    "coverage_at_start": 65,
+    "coverage_at_end": 65,
+    "total": 153,
+    "target": 77,
+    "remaining_to_target": 12,
+    "closed_delta": 0,
+    "new_standalone_games": [
+      {
+        "title": "Down We Go (Infinite Edition)",
+        "candidate_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
+        "potential": "Confirmed original regional hex map creation and stocking procedures, plus a native 409-backer campaign at $18,597. Contemporary count measures pledges in the original campaign. Current player and GM audience unknown."
+      }
+    ],
+    "historical_signals": [
+      {
+        "title": "Hyperborea / Astonishing Swordsmen & Sorcerers of Hyperborea",
+        "backers": 184,
+        "amount_usd": 13216,
+        "scope": "original Kickstarter campaign; regional hex map ready to play",
+        "ref": "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json"
+      },
+      {
+        "title": "Vast Grimm",
+        "backers": 1727,
+        "amount_usd": 130619,
+        "scope": "2021 original Gamefound campaign; later one-shot I Want Your Skulls is a follow-up hex-crawl signal. The earliest reviewed printing was available in 2022, and a collector listing dates a later 16-page version to 2023. Regional scale and applicability of the original 2021 edition remain unresolved.",
+        "ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json"
+      }
+    ],
+    "saved_stage_refs": [
+      "agent-work/research/crowdfunding/2026-12-20-131332-catalog-census.json",
+      "agent-work/research/crowdfunding/2026-12-20-131332-planeta-archive.json",
+      "agent-work/research/crowdfunding/2026-12-20-131332-boomstarter-archive.json",
+      "agent-work/research/crowdfunding/2026-12-20-131332-ulule-archive.json",
+      "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json",
+      "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
+      "agent-work/research/crowdfunding/2026-12-20-131332-crowdfundr-beta-archive.json"
+    ]
+  },
+  "inventory": {
+    "platform": "Gamefound",
+    "year": 2021,
+    "method": "CDX through 2022-02-15, exact pre-locale public /projects/{creator}/{project} card path; selected latest available capture in launch year, or earliest in Jan/Feb 2022 for paths with no 2021 capture. Retried the two returning 503 on their one other known capture. Parsed publicly exposed project configuration and campaign statistics from the archived HTML. Inclusion requires originalType=1, active or later phase, start in 2021 no later than observation. Union by project ID and original start; listing-only project 1163 verified independently. Scope = preserved exact-URL index, not all Gamefound launch records.",
+    "distinct_direct_paths": 483,
+    "distinct_paths_unparsed": 12,
+    "source_cdx": "https://web.archive.org/cdx/search/cdx?url=gamefound.com%2Fprojects%2F*&from=20210101&to=20220215&output=json",
+    "ledger": {
+      "attempted_paths": 485,
+      "direct_caps_2021": 459,
+      "direct_caps_2022": 26,
+      "main_project_object": 471,
+      "unparsed_paths": [
+        {
+          "time": "20210118045607",
+          "url": "https://gamefound.com/projects/kupilas-media/it-startup-the-card-game",
+          "error": null
+        },
+        {
+          "time": "20210120011834",
+          "url": "https://gamefound.com/projects/steamforged-games/resident-evil-3-the-board-game",
+          "error": null
+        },
+        {
+          "time": "20210417182653",
+          "url": "https://gamefound.com/projects/steamforged-games/resident-evil-3-the-board-game",
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "time": "20210125100412",
+          "url": "https://gamefound.com/projects/jordan/perilous-roleplaying-game",
+          "error": null
+        },
+        {
+          "time": "20210512134430",
+          "url": "https://gamefound.com/projects/studiolevel/battlepack",
+          "error": "HTTP Error 503: Service Unavailable"
+        },
+        {
+          "time": "20210111182503",
+          "url": "https://gamefound.com/projects/post-scriptum/shogun-no-katana",
+          "error": null
+        },
+        {
+          "time": "20210119235722",
+          "url": "https://gamefound.com/projects/pepalworks/who-are-the-legends",
+          "error": null
+        },
+        {
+          "time": "20210119105811",
+          "url": "https://gamefound.com/projects/robosoccer--table-soccer-game-with-robot-players/robosoccer-table-soccer-game-with-robot-players",
+          "error": null
+        },
+        {
+          "time": "20210119191716",
+          "url": "https://gamefound.com/projects/moonrockgames/samurai-brothers-game",
+          "error": null
+        },
+        {
+          "time": "20210121214843",
+          "url": "https://gamefound.com/projects/gabe-barrett/board-game-design-starter-kit",
+          "error": null
+        },
+        {
+          "time": "20210120010231",
+          "url": "https://gamefound.com/projects/hodarispiele/chaos",
+          "error": null
+        },
+        {
+          "time": "20210118043209",
+          "url": "https://gamefound.com/projects/glen-more-ii-chronicles/preordergm2",
+          "error": null
+        },
+        {
+          "time": "20210120004215",
+          "url": "https://gamefound.com/projects/side-room-games/black-sonata-the-fair-youth",
+          "error": null
+        },
+        {
+          "time": "20210119233425",
+          "url": "https://gamefound.com/projects/officina-monstrorum/the-hunters-a-d-2114-2nd-printing",
+          "error": null
+        }
+      ],
+      "source_types_excluded": {
+        "0": 424,
+        "1": 10
+      },
+      "direct_launch_count": 37,
+      "listing_launch_count": 27,
+      "overlap": 26,
+      "union_launch_count": 38,
+      "date_conflicts": [],
+      "direct_outcome_codes": {
+        "0": 8,
+        "1": 25,
+        "-2": 2,
+        "-1": 2
+      },
+      "native_list_direct_missing": [
+        {
+          "name": "The Young Board Gamer Scratch Poster",
+          "source": "https://web.archive.org/web/20211203131334id_/https://gamefound.com/",
+          "observed_start": "2021-11-23T19:00:00Z",
+          "project_id": 1163,
+          "path": "/projects/top-scratch/the-young-board-gamer"
+        }
+      ],
+      "campaigns": [
+        {
+          "time": "20211203121630",
+          "source": "https://web.archive.org/web/20211203121630id_/https://gamefound.com/projects/lucky-duck-games/kingdom-rush-elemental-uprising",
+          "url": "https://gamefound.com/projects/lucky-duck-games/kingdom-rush-elemental-uprising",
+          "sha256": "d3fd64db99537663ae5d643f67f9d4fc69c9bace4685191483f62602f835f242",
+          "title": "Kingdom Rush: Elemental Uprising by Lucky Duck Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-02-09T17:00:00Z",
+            "campaignEnd": "2021-03-04T22:59:00Z",
+            "campaignGoal": 50000,
+            "projectID": 769,
+            "campaignOutcome": 1,
+            "name": "Kingdom Rush: Elemental Uprising",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "Kingdom Rush: Elemental Uprising is a fully cooperative standalone board game for 1 to 4 players that offers the ultimate tower-defense experience for the tabletop!\n"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 865673,
+            "backersCount": 7676
+          }
+        },
+        {
+          "time": "20211018114805",
+          "source": "https://web.archive.org/web/20211018114805id_/https://gamefound.com/projects/petersengames/monster-invasion",
+          "url": "https://gamefound.com/projects/petersengames/monster-invasion",
+          "sha256": "016f793145a635b6a5c8ec313a304805bc07ad51695b42150003c563ae74404d",
+          "title": "Monster Invasion by Petersen Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-03-09T17:00:00Z",
+            "campaignEnd": "2021-03-30T23:00:00Z",
+            "campaignGoal": 5000,
+            "projectID": 806,
+            "campaignOutcome": 1,
+            "name": "Monster Invasion",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "Petersen Games brings you FOUR new games, each with wildly different gameplay, each by different game designers, each a terrifying addition to any game collection. AND ALL ARE READY TO SHIP NOW!"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 11939,
+            "backersCount": 178
+          }
+        },
+        {
+          "time": "20211203140946",
+          "source": "https://web.archive.org/web/20211203140946id_/https://gamefound.com/projects/portalgames/robinson-crusoe-collectors-edition",
+          "url": "https://gamefound.com/projects/portalgames/robinson-crusoe-collectors-edition",
+          "sha256": "cadea571e9fe3e4c0f5147b161fbf8508fc4d65d9f81bc9a12a976ce7cdf4660",
+          "title": "Robinson Crusoe - Collector's Edition by Portal Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-03-23T17:00:00Z",
+            "campaignEnd": "2021-04-13T16:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 881,
+            "campaignOutcome": 1,
+            "name": "Robinson Crusoe - Collector's Edition",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "Robinson Crusoe: Collector’s Edition with amazing miniatures crafted by Awaken Realms, tutorial campaign, and companion app, plus the new expansion The Book of Adventures with several dozen scenarios labeled by their length, difficulty, and theme to help you f"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 2277000,
+            "backersCount": 17313
+          }
+        },
+        {
+          "time": "20211204050404",
+          "source": "https://web.archive.org/web/20211204050404id_/https://gamefound.com/projects/hexploreit/vol4",
+          "url": "https://gamefound.com/projects/hexploreit/vol4",
+          "sha256": "310f526c542ec72ab07afe612d4a6c5d13b4c6a7c49c159cfd0631abebb126f7",
+          "title": "HEXplore It: The Domain of Mirza Noctis by hexploreit - Gamefound",
+          "project": {
+            "campaignStart": "2021-04-07T14:00:00Z",
+            "campaignEnd": "2021-05-07T17:00:00Z",
+            "campaignGoal": 35000,
+            "projectID": 862,
+            "campaignOutcome": 1,
+            "name": "HEXplore It: The Domain of Mirza Noctis",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "The sun is setting in the land of Krasvetelia. Build heroes, power them up, and stop a terrifying sanguimancer from Ascending. "
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 507179.01,
+            "backersCount": 2947
+          }
+        },
+        {
+          "time": "20211204044834",
+          "source": "https://web.archive.org/web/20211204044834id_/https://gamefound.com/projects/grey-fox-games/after-the-empire---deluxe-version-reprint",
+          "url": "https://gamefound.com/projects/grey-fox-games/after-the-empire---deluxe-version-reprint",
+          "sha256": "7a982c0c362fbc6b2945dda8722e07542cce0c875c0c40da1415fff4766b8d68",
+          "title": "After the Empire - Deluxe version reprint by Grey Fox Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-04-20T17:00:00Z",
+            "campaignEnd": "2021-05-14T11:00:00Z",
+            "campaignGoal": 25000,
+            "projectID": 954,
+            "campaignOutcome": 1,
+            "name": "After the Empire - Deluxe version reprint",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "The reprint of After the Empire Deluxe Edition. "
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 278978,
+            "backersCount": 2447
+          }
+        },
+        {
+          "time": "20210916175604",
+          "source": "https://web.archive.org/web/20210916175604id_/https://gamefound.com/projects/board-and-dice/paladin",
+          "url": "https://gamefound.com/projects/board-and-dice/paladin",
+          "sha256": "f3c727b2beae2441213e7e9d29cc25dd614c2f212d08d860577228fb9884c582",
+          "title": "Paladin Protector Sleeves by Board&Dice - Gamefound",
+          "project": {
+            "campaignStart": "2021-06-28T14:00:00Z",
+            "campaignEnd": "2021-07-09T21:59:00Z",
+            "campaignGoal": 20000,
+            "projectID": 1092,
+            "campaignOutcome": 1,
+            "name": "Paladin Protector Sleeves",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Affordable premium card protection for your gaming treasures!"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 66396,
+            "backersCount": 596
+          }
+        },
+        {
+          "time": "20211113191148",
+          "source": "https://web.archive.org/web/20211113191148id_/https://gamefound.com/projects/lazy-squire-games/wild-assent-lavon-rising",
+          "url": "https://gamefound.com/projects/lazy-squire-games/wild-assent-lavon-rising",
+          "sha256": "a9dea2a29e5529cf9e9269abd374a9ecad262e7186988bcf6306bc7b5829baba",
+          "title": "Wild Assent - Lavon Rising by Lazy Squire Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-06-29T16:00:00Z",
+            "campaignEnd": "2021-07-08T21:45:00Z",
+            "campaignGoal": 50000,
+            "projectID": 975,
+            "campaignOutcome": 1,
+            "name": "Wild Assent - Lavon Rising",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Wild Assent is a 1-4 player RPG board game with solo/cooperative and PvP game modes, beautiful miniatures and thrilling gameplay. The Lavon Rising expansion adds more heroes and creatures and a compelling story-based campaign with multiple endings that you won"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 809560,
+            "backersCount": 2840
+          }
+        },
+        {
+          "time": "20210924101404",
+          "source": "https://web.archive.org/web/20210924101404id_/https://gamefound.com/projects/awaken-realms-lite/platformer",
+          "url": "https://gamefound.com/projects/awaken-realms-lite/platformer",
+          "sha256": "f99ad5f98f7d916f2273168145e51777cc0ee85c7125eae3a4383b14b668bab3",
+          "title": "Platformer by Awaken Realms Lite - Gamefound",
+          "project": {
+            "campaignStart": "2021-07-06T16:00:00Z",
+            "campaignEnd": "2021-07-17T16:00:00Z",
+            "campaignGoal": 15000,
+            "projectID": 1066,
+            "campaignOutcome": 1,
+            "name": "Platformer",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Platformer is an adventure, quick, funny game with a lot of negative interactions! The title is inspired by platform games from the 80s and the 90s."
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 30365,
+            "backersCount": 669
+          }
+        },
+        {
+          "time": "20210925202929",
+          "source": "https://web.archive.org/web/20210925202929id_/https://gamefound.com/projects/infiniteblack/vastgrimm",
+          "url": "https://gamefound.com/projects/infiniteblack/vastgrimm",
+          "sha256": "346c3bd3eacc41081de0134aebb47a683b42222dc11a7c265b8da08cd631ac89",
+          "title": "Vast Grimm by Infinite Black - Gamefound",
+          "project": {
+            "campaignStart": "2021-07-13T13:30:00Z",
+            "campaignEnd": "2021-08-04T01:30:00Z",
+            "campaignGoal": 29000,
+            "projectID": 1023,
+            "campaignOutcome": 1,
+            "name": "Vast Grimm",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "Vast Grimm is a rules-light Infectious Sci-Fi Horror RPG packed with everything you need to immerse yourself into a universe on the brink of collapse. Vast Grimm features 3 new Elder Dice sets with amazing holographic grimoires!  "
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 130619,
+            "backersCount": 1727
+          }
+        },
+        {
+          "time": "20211204033617",
+          "source": "https://web.archive.org/web/20211204033617id_/https://gamefound.com/projects/holygrailgames/rallyman-car-collection",
+          "url": "https://gamefound.com/projects/holygrailgames/rallyman-car-collection",
+          "sha256": "11d08c655ef277b12ad4b58f3f5ba79fbcbcd9ef9b972588fe28b7c7fc8cbaef",
+          "title": "Rallyman Car Collection by Holy Grail Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-07-15T18:00:00Z",
+            "campaignEnd": "2021-07-29T18:00:00Z",
+            "campaignGoal": 10000,
+            "projectID": 1145,
+            "campaignOutcome": 1,
+            "name": "Rallyman Car Collection",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "It's time to put the Pedal to the METAL with these new, highly detailed car models for Rallyman and other racing board games. Tear the track up in style!"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 16225,
+            "backersCount": 333
+          }
+        },
+        {
+          "time": "20210924084710",
+          "source": "https://web.archive.org/web/20210924084710id_/https://gamefound.com/projects/wearecgs/cod_apocalypse",
+          "url": "https://gamefound.com/projects/wearecgs/cod_apocalypse",
+          "sha256": "074b3b48a42b483a23c84c945a0a5fd3b588e2ac0c6d065169b2fc0023d41e0c",
+          "title": "Chronicles of Drunagor: Age of Darkness Apocalypse by Creative Games Studio LLC - Gamefound",
+          "project": {
+            "campaignStart": "2021-07-20T15:00:00Z",
+            "campaignEnd": "2021-08-06T06:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 1032,
+            "campaignOutcome": 1,
+            "name": "Chronicles of Drunagor: Age of Darkness Apocalypse",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "Chronicles of Drunagor - Age of Darkness Apocalypse is a massive expansion that brings another chapter in Daren's fight against Darkness. Through 16 adventures that present new mechanics and level structures, unravel Drunagor's culture and mythology in an enha"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 1564024.31,
+            "backersCount": 6495
+          }
+        },
+        {
+          "time": "20211018113751",
+          "source": "https://web.archive.org/web/20211018113751id_/https://gamefound.com/projects/lucky-duck-games/divinus",
+          "url": "https://gamefound.com/projects/lucky-duck-games/divinus",
+          "sha256": "eb6836e9c187bb4b6ea2194444f893bcd055e3b2105b4b1cb325a3aac166846e",
+          "title": "Divinus by Lucky Duck Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-07-27T15:00:00Z",
+            "campaignEnd": "2021-08-12T15:00:00Z",
+            "campaignGoal": 25000,
+            "projectID": 1078,
+            "campaignOutcome": 1,
+            "name": "Divinus",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "A clash between the Nordic and Greek Gods is about to begin. Demigod, this is your chance to ascend and claim a seat among the surviving pantheon!"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 359542,
+            "backersCount": 3403
+          }
+        },
+        {
+          "time": "20211030140202",
+          "source": "https://web.archive.org/web/20211030140202id_/https://gamefound.com/projects/snowdale/lands-of-galzyr",
+          "url": "https://gamefound.com/projects/snowdale/lands-of-galzyr",
+          "sha256": "c7a89673bee2a2d50c34ac29b642180b38a12d3973a8e775ed33e9d13d9234f8",
+          "title": "Lands of Galzyr by Snowdale Design - Gamefound",
+          "project": {
+            "campaignStart": "2021-08-03T12:00:00Z",
+            "campaignEnd": "2021-09-01T16:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 1060,
+            "campaignOutcome": 1,
+            "name": "Lands of Galzyr",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "Embark on a grand adventure in the lively Galzyr! The game features an open and persistent world, hundreds of stories, and charming animalfolks. Supports both competitive and co-operative play for 1 to 4 players."
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 207799.24,
+            "backersCount": 2405
+          }
+        },
+        {
+          "time": "20210919150152",
+          "source": "https://web.archive.org/web/20210919150152id_/https://gamefound.com/projects/el-dorado-games/legend-academy",
+          "url": "https://gamefound.com/projects/el-dorado-games/legend-academy",
+          "sha256": "d3f999b19d065327f866ecb043a6e2e77e1f74345bb9fba827c60f0fc6a8d143",
+          "title": "Legend Academy by El Dorado Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-08-03T15:00:00Z",
+            "campaignEnd": "2021-08-31T01:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 1081,
+            "campaignOutcome": 1,
+            "name": "Legend Academy",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Attend a prestigious institution where characters train to become tomorrow's legends. A competitive, deckbuilding, card crafting, worker placement, adventure game. "
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 212310,
+            "backersCount": 3234
+          }
+        },
+        {
+          "time": "20211105215400",
+          "source": "https://web.archive.org/web/20211105215400id_/https://gamefound.com/projects/archon-studio/motu",
+          "url": "https://gamefound.com/projects/archon-studio/motu",
+          "sha256": "2569b5fcbf2235b45a29e6e0115f4f093a4698ea9df44ee00810c57fd322f53f",
+          "title": "Masters of the Universe: Fields of Eternia by Archon Studio - Gamefound",
+          "project": {
+            "campaignStart": "2021-08-10T14:00:00Z",
+            "campaignEnd": "2021-08-24T21:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 242,
+            "campaignOutcome": 1,
+            "name": "Masters of the Universe: Fields of Eternia",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "An adventure-driven strategy board game set in Masters Of The Universe's world."
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 912028,
+            "backersCount": 5317
+          }
+        },
+        {
+          "time": "20211203045308",
+          "source": "https://web.archive.org/web/20211203045308id_/https://gamefound.com/projects/tony-from-plus-one/dwg",
+          "url": "https://gamefound.com/projects/tony-from-plus-one/dwg",
+          "sha256": "e3b1142bd85bf6e7457b062078368ce0d6b25ec71e9e2e84d0a293da31f84dd3",
+          "title": "Down We Go | Infinite Edition by Tony From Plus One - Gamefound",
+          "project": {
+            "campaignStart": "2021-08-31T14:00:00Z",
+            "campaignEnd": "2021-09-25T01:00:00Z",
+            "campaignGoal": 4500,
+            "projectID": 1217,
+            "campaignOutcome": 1,
+            "name": "Down We Go | Infinite Edition",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Down We Go captures the heart of Old School tabletop RPG flavor with simple core rules. This globally-developed game includes procedures, adventures, hexcrawls, and a new core setting. Venture to Infinopolis a twisting city that hungers for gold, jewels, and b"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 18597,
+            "backersCount": 409
+          }
+        },
+        {
+          "time": "20211020201238",
+          "source": "https://web.archive.org/web/20211020201238id_/https://gamefound.com/projects/iv-studio/mythic-mischief",
+          "url": "https://gamefound.com/projects/iv-studio/mythic-mischief",
+          "sha256": "edba04aa1371e761f8c4e473934bcea4a5861e2eead3a99d76ca433020e8db68",
+          "title": "Mythic Mischief by IV Studio - Gamefound",
+          "project": {
+            "campaignStart": "2021-08-31T14:00:00Z",
+            "campaignEnd": "2021-09-25T00:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 1268,
+            "campaignOutcome": 1,
+            "name": "Mythic Mischief",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "A game of tactical traps & high-stakes hijinks. Lure opponents with the Vampires or toss them with the Trolls. No matter which of the 7 asymmetric factions you choose, use your abilities to manipulate everything on the board to place your enemies in the path o"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 485568,
+            "backersCount": 5225
+          }
+        },
+        {
+          "time": "20211203130044",
+          "source": "https://web.archive.org/web/20211203130044id_/https://gamefound.com/projects/portalgames/eleven-football-manager-board-game",
+          "url": "https://gamefound.com/projects/portalgames/eleven-football-manager-board-game",
+          "sha256": "e5714e0c13f8479a73ad8c65656ff252d6e3ff1c6f28b8ddede1516c4b0aabde",
+          "title": " Eleven: Football Manager Board Game by Portal Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-09-07T15:00:00Z",
+            "campaignEnd": "2021-09-28T15:00:00Z",
+            "campaignGoal": 30000,
+            "projectID": 1103,
+            "campaignOutcome": 1,
+            "name": " Eleven: Football Manager Board Game",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Eleven is a football manager board game for 1 to 4 players. Your task is to manage and grow your own football club and outperform the other teams over the course of a season. You will hire staff, develop your stadium, sign up sponsors, transfer players, and pl"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 401687,
+            "backersCount": 3903
+          }
+        },
+        {
+          "time": "20210923014159",
+          "source": "https://web.archive.org/web/20210923014159id_/https://gamefound.com/projects/critituk/glorious-taverns",
+          "url": "https://gamefound.com/projects/critituk/glorious-taverns",
+          "sha256": "2a71e2e90e68a8dc181c66b83e50a26d4854486cfd013ef1dfece33bda8cd6f8",
+          "title": "Glorious Taverns by CRITITUK - Gamefound",
+          "project": {
+            "campaignStart": "2021-09-20T19:00:00Z",
+            "campaignEnd": "2021-10-25T19:00:00Z",
+            "campaignGoal": 4000,
+            "projectID": 1272,
+            "campaignOutcome": 0,
+            "name": "Glorious Taverns",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 10,
+            "shortDescription": "A compendium of taverns, bards and much more for all your D&D campaigns. Also comes complete with accompanying STL's and add on dice. "
+          },
+          "statistics": {
+            "campaignOutcome": 0,
+            "fundsGathered": 2956,
+            "backersCount": 42
+          }
+        },
+        {
+          "time": "20211204035452",
+          "source": "https://web.archive.org/web/20211204035452id_/https://gamefound.com/projects/drawlab/legendary-dice-bags-seson-2",
+          "url": "https://gamefound.com/projects/drawlab/legendary-dice-bags-seson-2",
+          "sha256": "d21a05e384236f230cc6b84cac314958c27338a07c4eeebd4a62ed961b0e875e",
+          "title": "Legendary Dice Bags Season 2 by Drawlab - Gamefound",
+          "project": {
+            "campaignStart": "2021-09-23T13:00:00Z",
+            "campaignEnd": "2021-10-19T19:00:00Z",
+            "campaignGoal": 7000,
+            "projectID": 1154,
+            "campaignOutcome": 1,
+            "name": "Legendary Dice Bags Season 2",
+            "status": 1,
+            "type": 0,
+            "originalType": 1,
+            "version": 1,
+            "phase": 40,
+            "shortDescription": "The most beautiful dice bags in gaming! Full printed and durable microfiber dice bags with art from your favorite board game artists."
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 13282,
+            "backersCount": 405
+          }
+        },
+        {
+          "time": "20211203125716",
+          "source": "https://web.archive.org/web/20211203125716id_/https://gamefound.com/projects/holygrailgames/tiles-of-the-arabian-nights",
+          "url": "https://gamefound.com/projects/holygrailgames/tiles-of-the-arabian-nights",
+          "sha256": "0a546154fd20620d9f120c1164c39d967ef2bd72e868c7f78d53a44b85c6e668",
+          "title": "Tiles of the Arabian Nights by Holy Grail Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-09-23T18:00:00Z",
+            "campaignEnd": "2021-10-14T18:00:00Z",
+            "campaignGoal": 15000,
+            "projectID": 1320,
+            "campaignOutcome": 1,
+            "name": "Tiles of the Arabian Nights",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Explore the hidden secrets of the desert and impress the Sultan with unforgettable tales in this unique storytelling adventure game!"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 24353,
+            "backersCount": 633
+          }
+        },
+        {
+          "time": "20211203140410",
+          "source": "https://web.archive.org/web/20211203140410id_/https://gamefound.com/projects/gindi/goldenstar-the-galactic-tournament",
+          "url": "https://gamefound.com/projects/gindi/goldenstar-the-galactic-tournament",
+          "sha256": "a805fd600ea121d30dd5b3121ede34d7b4af03f5ab88e1b686b685d4c82c1ed8",
+          "title": "Goldenstar: The Galactic Tournament by Gindi - Gamefound",
+          "project": {
+            "campaignStart": "2021-10-05T16:00:00Z",
+            "campaignEnd": "2021-10-29T16:00:00Z",
+            "campaignGoal": 30000,
+            "projectID": 1325,
+            "campaignOutcome": -1,
+            "name": "Goldenstar: The Galactic Tournament",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Enter the Tournament in this Asymmetric, Deck Building Board Game where Challengers fight on Arenas around the galaxy for eternal glory and fame!"
+          },
+          "statistics": {
+            "campaignOutcome": -1,
+            "fundsGathered": 10890,
+            "backersCount": 148
+          }
+        },
+        {
+          "time": "20211204040049",
+          "source": "https://web.archive.org/web/20211204040049id_/https://gamefound.com/projects/thelastbottle/taverns-and-dragons",
+          "url": "https://gamefound.com/projects/thelastbottle/taverns-and-dragons",
+          "sha256": "bf0f2aa68ac04196f60e73b0293bedb863b2b5ea7aa5083dc9051820972b7af3",
+          "title": "Taverns & Dragons (Canceled) by Lord Raccoon Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-10-12T13:00:00Z",
+            "campaignEnd": "2021-11-03T22:00:00Z",
+            "campaignGoal": 20000,
+            "projectID": 1314,
+            "campaignOutcome": -2,
+            "name": "Taverns & Dragons (Canceled)",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Gather magic mushrooms and dragon eggs in the cursed forests to prepare a feast fit for the king! 🔥 Taverns & Dragons is a dice placement and worker movement game for 2-5 players."
+          },
+          "statistics": {
+            "campaignOutcome": -2,
+            "fundsGathered": 20954,
+            "backersCount": 470
+          }
+        },
+        {
+          "time": "20211203134816",
+          "source": "https://web.archive.org/web/20211203134816id_/https://gamefound.com/projects/japanime-games/heiki-strike-alternative",
+          "url": "https://gamefound.com/projects/japanime-games/heiki-strike-alternative",
+          "sha256": "35ade3fac283f43d829a9c60ef0956f3b3b66c4b6ec93b4de81e9679046ccc04",
+          "title": "Heiki Strike Alternative by Japanime Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-10-13T16:00:00Z",
+            "campaignEnd": "2021-10-29T20:00:00Z",
+            "campaignGoal": 10000,
+            "projectID": 1263,
+            "campaignOutcome": 1,
+            "name": "Heiki Strike Alternative",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Heiki Strike Alternative is a tactical card game for 2 players. Create your own force of Heiki and confront your opponent. Will you be aggressive and try to seize the Battlegrounds first, or play defensively and drain your opponent's resources?"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 13029,
+            "backersCount": 171
+          }
+        },
+        {
+          "time": "20211203125314",
+          "source": "https://web.archive.org/web/20211203125314id_/https://gamefound.com/projects/chip-theory-games/too-many-bones-unbreakable",
+          "url": "https://gamefound.com/projects/chip-theory-games/too-many-bones-unbreakable",
+          "sha256": "61900e87f87d2bd0c3c226a3f6fe4d4b619a822759d01db1d141bd35cce5c297",
+          "title": "Too Many Bones: Unbreakable  by Chip Theory Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-10-19T15:00:00Z",
+            "campaignEnd": "2021-11-06T01:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 1318,
+            "campaignOutcome": 1,
+            "name": "Too Many Bones: Unbreakable ",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "The final standalone expansion to the acclaimed dice-builder RPG epic."
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 3392804,
+            "backersCount": 11823
+          }
+        },
+        {
+          "time": "20211203134743",
+          "source": "https://web.archive.org/web/20211203134743id_/https://gamefound.com/projects/sitdown/pachamama",
+          "url": "https://gamefound.com/projects/sitdown/pachamama",
+          "sha256": "11ca0ec0ef848ea7a6a43714feeed21160dc1b85c6e469b4305222d35966afcf",
+          "title": "PACHAMAMA by SitDown - Gamefound",
+          "project": {
+            "campaignStart": "2021-10-19T17:00:00Z",
+            "campaignEnd": "2021-11-09T18:00:00Z",
+            "campaignGoal": 25000,
+            "projectID": 1170,
+            "campaignOutcome": -2,
+            "name": "PACHAMAMA",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "The Earth Goddess Pachamama constantly guides the Quechua farmers, by specifying the distribution of crops to be planted, according to her own logic, of course. No one would dare transgress the rules dictated by Pachamama!"
+          },
+          "statistics": {
+            "campaignOutcome": -2,
+            "fundsGathered": 16048,
+            "backersCount": 318
+          }
+        },
+        {
+          "time": "20211209060421",
+          "source": "https://web.archive.org/web/20211209060421id_/https://gamefound.com/projects/awaken-realms/lords-of-ragnarok",
+          "url": "https://gamefound.com/projects/awaken-realms/lords-of-ragnarok",
+          "sha256": "7f00f4123699aa455c61644749428c2098dfbc8907bd22f0e67a5a58f273ab06",
+          "title": "Lords of Ragnarok by Awaken Realms - Gamefound",
+          "project": {
+            "campaignStart": "2021-10-21T15:00:00Z",
+            "campaignEnd": "2021-11-11T16:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 1114,
+            "campaignOutcome": 1,
+            "name": "Lords of Ragnarok",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Spiritual successor to Lords of Hellas. Innovative dudes on the map Board Game set in unique mix of Nordic mythology and Sci-Fi. Raise magnificent monuments, hunt monsters and fight epic battles! "
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 1673874.5,
+            "backersCount": 10368
+          }
+        },
+        {
+          "time": "20211203132417",
+          "source": "https://web.archive.org/web/20211203132417id_/https://gamefound.com/projects/klabater/crossroads-inn-the-board-game-",
+          "url": "https://gamefound.com/projects/klabater/crossroads-inn-the-board-game-",
+          "sha256": "0e370604019c63bd31f34b500ae685424ddf376e595aaa10a267261d386b4557",
+          "title": "Crossroads Inn: The Board Game by Klabater S.A. - Gamefound",
+          "project": {
+            "campaignStart": "2021-10-28T14:00:00Z",
+            "campaignEnd": "2021-11-30T15:00:00Z",
+            "campaignGoal": 20000,
+            "projectID": 1143,
+            "campaignOutcome": -1,
+            "name": "Crossroads Inn: The Board Game",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Folks! We keep playing games about dungeons and dragons, warriors and princesses, but what about the innkeepers, eh? Of course, every good story starts in an inn, but have you ever wondered what adventures happen in the back room? Innkeepers can be heroes too!"
+          },
+          "statistics": {
+            "campaignOutcome": -1,
+            "fundsGathered": 13420.63,
+            "backersCount": 158
+          }
+        },
+        {
+          "time": "20211203140049",
+          "source": "https://web.archive.org/web/20211203140049id_/https://gamefound.com/projects/modiphius/the-elder-scrolls-v-skyrim-the-board-game",
+          "url": "https://gamefound.com/projects/modiphius/the-elder-scrolls-v-skyrim-the-board-game",
+          "sha256": "7e24133a6a7e30b1c7bf6a71161aefea1832f1c2d995c479ad020025acc56c91",
+          "title": "The Elder Scrolls V: Skyrim The Adventure Game by MODIPHIUS ENTERTAINMENT - Gamefound",
+          "project": {
+            "campaignStart": "2021-11-02T13:00:00Z",
+            "campaignEnd": "2021-12-05T20:00:00Z",
+            "campaignGoal": 100000,
+            "projectID": 887,
+            "campaignOutcome": 0,
+            "name": "The Elder Scrolls V: Skyrim The Adventure Game",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 10,
+            "shortDescription": "An epic co-operative or solo adventure across Skyrim with hundreds of hours of gameplay. Return to Skyrim with friends!"
+          },
+          "statistics": {
+            "campaignOutcome": 0,
+            "fundsGathered": 1012228,
+            "backersCount": 5832
+          }
+        },
+        {
+          "time": "20211203140338",
+          "source": "https://web.archive.org/web/20211203140338id_/https://gamefound.com/projects/half-monster-games-/the-gatherers-tiny-kingdoms-rpg",
+          "url": "https://gamefound.com/projects/half-monster-games-/the-gatherers-tiny-kingdoms-rpg",
+          "sha256": "e08f9318e5807869b3cb3a7d669bbd1b4ec1312f80a3ae5bbbcbe8d968be3f04",
+          "title": "The Gatherers: Tiny Kingdoms Tabletop Roleplaying Game by Half-Monster Games  - Gamefound",
+          "project": {
+            "campaignStart": "2021-11-02T22:00:00Z",
+            "campaignEnd": "2021-12-01T01:00:00Z",
+            "campaignGoal": 3800,
+            "projectID": 1266,
+            "campaignOutcome": 1,
+            "name": "The Gatherers: Tiny Kingdoms Tabletop Roleplaying Game",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "An Augmented Reality card-based roleplaying game that combines The Secret World of Arrietty, The Borrowers, and Dungeons and Dragons, that you can play in all the rooms of your actual house with our unique Physical Play game mechanics. Become tiny warriors jus"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 14031.85,
+            "backersCount": 103
+          }
+        },
+        {
+          "time": "20211203131531",
+          "source": "https://web.archive.org/web/20211203131531id_/https://gamefound.com/projects/daywalker-syndicate/wild-realms",
+          "url": "https://gamefound.com/projects/daywalker-syndicate/wild-realms",
+          "sha256": "924147f5559acfadba6aabd52ad1523fdcd23bbeb239a0c81cd753bd9df4c8a6",
+          "title": "Wild Realms by Daywalker Syndicate - Gamefound",
+          "project": {
+            "campaignStart": "2021-11-04T16:00:00Z",
+            "campaignEnd": "2021-12-01T02:00:00Z",
+            "campaignGoal": 18000,
+            "projectID": 1341,
+            "campaignOutcome": 1,
+            "name": "Wild Realms",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 20,
+            "shortDescription": "Humanity is forgotten. Now is the Age of Animals. In this set collection game, rally your animal allies and discover the Four Realms. Utilize 5 animal classes to secure your lands, as you race to build your animal kingdom—but BEWARE! Legendary beasts may sudde"
+          },
+          "statistics": {
+            "campaignOutcome": 1,
+            "fundsGathered": 22513,
+            "backersCount": 255
+          }
+        },
+        {
+          "time": "20211203123310",
+          "source": "https://web.archive.org/web/20211203123310id_/https://gamefound.com/projects/ionsmg/sammu-ramat--derrocar",
+          "url": "https://gamefound.com/projects/ionsmg/sammu-ramat--derrocar",
+          "sha256": "42dedc38098a99e28f74c372a1743d4a0bd50c747bc0e6bfa501c68117c9b72d",
+          "title": "Sammu-ramat & Derrocar by ION - Gamefound",
+          "project": {
+            "campaignStart": "2021-11-16T15:00:00Z",
+            "campaignEnd": "2021-12-06T15:00:00Z",
+            "campaignGoal": 10000,
+            "projectID": 1348,
+            "campaignOutcome": 0,
+            "name": "Sammu-ramat & Derrocar",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 10,
+            "shortDescription": "Immerse yourself in history with the two newest board games from Ion Game Design. Rule 9th Century BC Assyria as Queen Sammu-ramat with help from advisors and your fellow games in this cooperative game for 1-5 players. Almost three centuries later, assert your"
+          },
+          "statistics": {
+            "campaignOutcome": 0,
+            "fundsGathered": 10103,
+            "backersCount": 189
+          }
+        },
+        {
+          "time": "20211119174342",
+          "source": "https://web.archive.org/web/20211119174342id_/https://gamefound.com/projects/woodencity/limited_edition",
+          "url": "https://gamefound.com/projects/woodencity/limited_edition",
+          "sha256": "35581c9537493781a24e2bf96644e210ffd2222ae795278ac0849b3af7fce045",
+          "title": "Wooden Painted Mechanical Model sets - LIMITED EDITION by WOODEN.CITY - Gamefound",
+          "project": {
+            "campaignStart": "2021-11-19T11:00:00Z",
+            "campaignEnd": "2021-12-01T11:00:00Z",
+            "campaignGoal": 1000,
+            "projectID": 1247,
+            "campaignOutcome": 0,
+            "name": "Wooden Painted Mechanical Model sets - LIMITED EDITION",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 10,
+            "shortDescription": "Collecting Limited Edition models brings anticipation of assembly, satisfaction of completion, and the joy of play."
+          },
+          "statistics": {
+            "campaignOutcome": 0,
+            "fundsGathered": 1366,
+            "backersCount": 19
+          }
+        },
+        {
+          "time": "20211201073748",
+          "source": "https://web.archive.org/web/20211201073748id_/https://gamefound.com/projects/diemensiongames/twisted-fables-epic-collection",
+          "url": "https://gamefound.com/projects/diemensiongames/twisted-fables-epic-collection",
+          "sha256": "dc959901ae0798a413e9067e80b3263a73d8c79536722930b10591c6c8e82f3f",
+          "title": "Twisted Fables Epic Collection by Diemension Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-11-22T15:15:00Z",
+            "campaignEnd": "2021-12-01T15:00:00Z",
+            "campaignGoal": 10000,
+            "projectID": 1460,
+            "campaignOutcome": 0,
+            "name": "Twisted Fables Epic Collection",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 10,
+            "shortDescription": "Delivery before Christmas! \nA fast and furious fairytale fighting game driven by deckbuilding and inspired by classic 2D video games.\n"
+          },
+          "statistics": {
+            "campaignOutcome": 0,
+            "fundsGathered": 82406,
+            "backersCount": 1180
+          }
+        },
+        {
+          "time": "20211205123423",
+          "source": "https://web.archive.org/web/20211205123423id_/https://gamefound.com/projects/mr-b-games/spring-and-autumn-story-of-china",
+          "url": "https://gamefound.com/projects/mr-b-games/spring-and-autumn-story-of-china",
+          "sha256": "3cdf247e1193f390cbcf360b7f9b2071af851dbc5fba7b8a8349d66cd2b04135",
+          "title": "Spring and Autumn: Story of China by Mr. B. Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-12-01T15:00:00Z",
+            "campaignEnd": "2022-01-04T22:00:00Z",
+            "campaignGoal": 30000,
+            "projectID": 1446,
+            "campaignOutcome": 0,
+            "name": "Spring and Autumn: Story of China",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 10,
+            "shortDescription": "Welcome to Spring and Autumn: Story of China! - a 4x game for 1-5 players set in ancient china, based off of the award winning Hellenica system... but in less time!"
+          },
+          "statistics": {
+            "campaignOutcome": 0,
+            "fundsGathered": 34669,
+            "backersCount": 199
+          }
+        },
+        {
+          "time": "20211210140623",
+          "source": "https://web.archive.org/web/20211210140623id_/https://gamefound.com/projects/gamebrewer/the-palaces-of-carrara",
+          "url": "https://gamefound.com/projects/gamebrewer/the-palaces-of-carrara",
+          "sha256": "f32d325136d6c750f6bc15994a96f5a4ae8c6569ce3c03b4e9b12ce2a6e7e28a",
+          "title": "The Palaces of Carrara 2nd edition by Game Brewer - Gamefound",
+          "project": {
+            "campaignStart": "2021-12-06T15:00:00Z",
+            "campaignEnd": "2022-01-05T15:00:00Z",
+            "campaignGoal": 40000,
+            "projectID": 1430,
+            "campaignOutcome": 0,
+            "name": "The Palaces of Carrara 2nd edition",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 10,
+            "shortDescription": "Erect stunning buildings with the world-renown marble in beautiful Tuscany. \n\nThe Palaces of Carrara 2nd edition is a revision of the popular first print, with a brand new expert variant expansion."
+          },
+          "statistics": {
+            "campaignOutcome": 0,
+            "fundsGathered": 55082,
+            "backersCount": 755
+          }
+        },
+        {
+          "time": "20211214200634",
+          "source": "https://web.archive.org/web/20211214200634id_/https://gamefound.com/projects/dark-gate-games/ancient-blood---the-order-of-vampire-hunters",
+          "url": "https://gamefound.com/projects/dark-gate-games/ancient-blood---the-order-of-vampire-hunters",
+          "sha256": "eb89187db423a4abf94cb3f42b81a75c0865f55a30064da6442d9c2d5e56f9e2",
+          "title": "Ancient Blood - The Order of Vampire Hunters by Dark Gate Games - Gamefound",
+          "project": {
+            "campaignStart": "2021-12-14T18:00:00Z",
+            "campaignEnd": "2022-01-13T20:00:00Z",
+            "campaignGoal": 50000,
+            "projectID": 1449,
+            "campaignOutcome": 0,
+            "name": "Ancient Blood - The Order of Vampire Hunters",
+            "status": 1,
+            "type": 1,
+            "originalType": 1,
+            "version": 1,
+            "phase": 10,
+            "shortDescription": "Ancient Blood - The Order of Vampire Hunters is a cooperative story-driven game for 1 to 4 players that can be played as solo mode, as standalone games, or as a campaign. "
+          },
+          "statistics": {
+            "campaignOutcome": 0,
+            "fundsGathered": 125655,
+            "backersCount": 743
+          }
+        }
+      ],
+      "explicit_archive_queries_http_200": 22,
+      "actual_paginated_query_captures": 0
+    },
+    "unobserved_pagination": {
+      "source": "https://web.archive.org/web/20220121123629id_/https://gamefound.com/projects/search/rpg",
+      "advertised_pages": 11,
+      "checked_queries": "22 exact CDX page and pageIndex values 1–11, HTTP 200 on queries, no archived results returned",
+      "funding_status_exclusion": "The preserved RPG search also includes external pledge managers."
+    },
+    "secondary_controls": [
+      {
+        "source": "https://www.tabletopanalytics.com/populararchive/?platformfilter=2&yearfilter=2021",
+        "finding": "Zero card links for 2021 with and without funded amount filter. Primary Gamefound includes explicitly funded Down We Go with a September 2021 close. Identical platform filter and closing-year format for 2025 returned 20 project links on page one."
+      },
+      {
+        "source": "https://myconvento.com/public/newsroom/data/plugin/news/run/show_news/news_id/4585674/lang/25/id/634",
+        "finding": "Investor report on 10 February 2022 gives more than 30 campaigns and USD 22 million since rollout. Its rounded cumulative total cannot verify the calendar-year set or outcomes."
+      }
+    ],
+    "distinct_outcome_examples": [
+      {
+        "title": "Taverns & Dragons",
+        "native_id": 1314,
+        "outcome": "cancelled",
+        "source": "https://gamefound.com/en/projects/thelastbottle/taverns-and-dragons/products/details/17524"
+      },
+      {
+        "title": "Spring and Autumn: Story of China",
+        "native_id": 1446,
+        "outcome": "creator announced cancellation on 9 December 2021 after the archived project snapshot",
+        "source": "https://gamefound.com/en/projects/mr-b-games/spring-and-autumn-story-of-china/updates/1"
+      },
+      {
+        "title": "The Young Board Gamer Scratch Poster",
+        "native_id": 1163,
+        "outcome": "failed",
+        "source": "https://gamefound.com/en/projects/top-scratch/the-young-board-gamer/yourpledge"
+      },
+      {
+        "title": "The Palaces of Carrara 2nd edition",
+        "native_id": 1430,
+        "outcome": "funded, 2021 launch and 2022 close",
+        "source": "https://gamefound.com/en/projects/gamebrewer/the-palaces-of-carrara/updates/5"
+      },
+      {
+        "title": "Perilous Roleplaying Game",
+        "outcome": "2020 Kickstarter, Gamefound only later",
+        "scope": "An example of one of the earliest cards where the original-project payload could not be parsed.",
+        "source": "https://www.backerkit.com/projects/tabletopcrow/perilous-rpg"
+      }
+    ]
+  },
+  "known_catalog_exclusions": [
+    {
+      "title": "HEXplore It: The Domain of Mirza Noctis",
+      "scope": "board game with regional hex tiles, excluded from tabletop RPG set",
+      "source": "https://boardgamegeek.com/boardgame/331582/hexplore-it-domain-mirza-noctis"
+    },
+    {
+      "title": "Glorious Taverns",
+      "scope": "Tavern supplement, campaign contents do not evidence a regional hex procedure",
+      "source": "https://gamefound.com/en/projects/critituk/glorious-taverns"
+    }
+  ],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "An exhaustive pass over preserved card URLs still establishes a lower bound. Original files have missing bodies and dates, dated archive search has only initial pages, the secondary filter omits known 2021 projects, and Ravensburger reports only a cumulative threshold rounded in February 2022. No valid basis for changing the overall annual coverage count.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-cancelled-control.json",
+      "next": "Reuse the 38 Gamefound launch keys and earlier campaign evidence without rescanning these archives. Pursue an original-launch export or corroborated annual index with canceled, unsuccessful and withdrawn attempts. If that source is unavailable, choose a different open platform-year only when a new source can verify full annual coverage.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-cancelled-control.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}
