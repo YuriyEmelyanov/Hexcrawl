@@ -1959,7 +1959,7 @@
     }
   ],
   "next": {
-    "step": "При появлении открытой выгрузки DOI 10.18170/DVN/LTF18B проверить sample.json, определить ключ сопоставления, сверить год запуска в UTC со сводными 52 631 ID 2017 года и первичными замерами 52 648–52 791. До этого искать независимый полный каталог другой ячейки."
+    "step": "BackerKit: при наличии доступной связанной таблицы RPGGeek 349562 использовать как внешний контроль пропусков, проверить исходные даты и авторские исключения; для закрытия сверить все статусы с нативным архивом, в том числе снятые кампании. Следующий доступный источник другой площадки: исследование Kiprin et al. о 7 139 Boomstarter, 2012–2018, проверить доступ к исходным строкам."
   },
   "followups": [
     {
@@ -2255,6 +2255,11 @@
       "id": "2026-12-20-152144-kickstarter-2017-pku",
       "status": "checkpoint",
       "result_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-2017-pku.json"
+    },
+    {
+      "id": "2026-12-20-152144-backerkit-sec-controls",
+      "status": "checkpoint",
+      "result_ref": "agent-work/research/crowdfunding/2026-12-20-152144-backerkit-sec-controls.json"
     }
   ],
   "coverage_audit": {
@@ -2295,15 +2300,15 @@
     "result_ref": null,
     "closed": 65,
     "total": 153,
-    "blocker": "Доступны метаданные, сами наблюдения и наличие native project ID проверить невозможно.",
+    "blocker": "График SEC не содержит точных подписей значений и определения включённых статусов; положение точки 2022 рядом с нулём несовместимо с буквальным прочтением при известных 42 проектах уже к 21.12, поэтому с графика не извлекались точные знаменатели. Гееклист ретроспективный для ранних лет и ограничен авторской категоризацией RPG.",
     "closed_statuses": [
       "before_independent_launch",
       "verified_no_eligible_campaigns",
       "verified_complete"
     ],
-    "last_result_ref": "agent-work/research/runs/2026-12-20-152144-kickstarter-2017-pku.json",
-    "next": "При появлении открытой выгрузки DOI 10.18170/DVN/LTF18B проверить sample.json, определить ключ сопоставления, сверить год запуска в UTC со сводными 52 631 ID 2017 года и первичными замерами 52 648–52 791. До этого искать независимый полный каталог другой ячейки.",
-    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-2017-pku.json",
+    "last_result_ref": "agent-work/research/runs/2026-12-20-152144-backerkit-sec-controls.json",
+    "next": "BackerKit: при наличии доступной связанной таблицы RPGGeek 349562 использовать как внешний контроль пропусков, проверить исходные даты и авторские исключения; для закрытия сверить все статусы с нативным архивом, в том числе снятые кампании. Следующий доступный источник другой площадки: исследование Kiprin et al. о 7 139 Boomstarter, 2012–2018, проверить доступ к исходным строкам.",
+    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-backerkit-sec-controls.json",
     "closed_before_launch": 65,
     "delta": 0,
     "interim_target": 77
