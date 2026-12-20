@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "proposal_id": "HX-RSR-CF-FEVER-SWAMP-EDITIONS",
+  "version": "0.1",
+  "run_id": "2026-12-20-073318-fever-swamp",
+  "status": "verified_module_and_repeat_funding",
+  "checked_at": "2026-12-20T07:37:23Z",
+  "title": "Fever Swamp",
+  "creator": "Luke Gearing / Melsonian Arts Council",
+  "kind": "ready_regional_adventure_module",
+  "standalone_game": false,
+  "project_family_key": "melsonian:fever-swamp",
+  "catalog_match": {
+    "active_ranking": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "research_index": "agent-work/research/games-index.json",
+    "compared_at_sha": "813d719c6956e8921feb98c55f5648df647a5b76",
+    "title_match": false,
+    "catalogue_consequence": "Привязать к приключениям для OD&D и заявленных ретроклонов, совместимость оригинала и ремастера хранить раздельно. Не включать как новую игру."
+  },
+  "launches": [
+    {
+      "edition": "original",
+      "starts": "2017-09-16",
+      "ends": "2017-10-09",
+      "dedup_key": "kickstarter:melsonia/fever-swamp-an-osr-swamp-crawl-adventure",
+      "url": "https://www.kickstarter.com/projects/melsonia/fever-swamp-an-osr-swamp-crawl-adventure",
+      "locator": "Funding period and final total",
+      "access": "native_campaign",
+      "backers": 290,
+      "pledged": {
+        "amount": 6020,
+        "currency": "GBP"
+      },
+      "csv_id": 776102615
+    },
+    {
+      "edition": "remaster",
+      "starts": "2023-10-12",
+      "ends": "2023-11-02",
+      "dedup_key": "kickstarter:melsonia/fever-swamp",
+      "url": "https://www.kickstarter.com/projects/melsonia/fever-swamp",
+      "locator": "Funding period and final total",
+      "access": "native_campaign",
+      "backers": 864,
+      "pledged": {
+        "amount": 21016,
+        "currency": "GBP"
+      }
+    }
+  ],
+  "interpretation": {
+    "backers_ratio": 2.9793103448275864,
+    "sensitivity": "Вторая кампания почти втрое больше по счётчику. Общая аудитория неизвестна. География, игроки и доля спроса именно на карты не измерены. Переиздание, состав лотов и прошедшие годы могут объяснять часть изменения.",
+    "map": {
+      "source": "https://www.melsonia.com/products/fever-swamp",
+      "access": "public_publisher",
+      "locator": "Features, What's new and Compatibility",
+      "hex_map_locations": 15,
+      "unit": "locations; unknown total hexes and scale",
+      "changes": "Издатель перечисляет новые правила лодок и путешествий, подземную локацию и переработку кланов. Совместимость ремастера: OD&D, Swords & Wizardry, Delving Deeper и FMAG."
+    },
+    "independent_use": {
+      "source": "https://www.patreon.com/ericvulgaris/posts/fever-swamp-52426172",
+      "access": "public_first_person_GM",
+      "locator": "Player's Map, cartographer role and charted/uncharted travel",
+      "edition": "2021 custom DCC conversion predates remaster",
+      "finding": "Ведущий описывает фактическое ведение в Roll20, где картограф дополнял пользовательскую гекс-карту, а группа перемещалась на лодке. Формулу навигации автор называет своим правилом; она не переносится в профиль ремастера."
+    }
+  },
+  "potential": {
+    "before": "Fever Swamp отсутствовал как отдельное свидетельство в проверенном списке кампаний.",
+    "proposed": "Усилено основание для play_now и узкого develop в сценарии готовой карты OD&D/ретроклонов. Для DCC сохраняется единичный пример адаптации, без переноса краудфандинговых счётчиков. Независимое использование ремастера и влияние на численные места не определены.",
+    "numeric_rating_change": false
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://www.patreon.com/ericvulgaris/posts/fever-swamp-52426172",
+    "normative_kind": "independent_observed_workflow",
+    "applicability": "Игровая практика картографа в кампании 2021 с адаптацией к DCC. Издательский ремастер служит отдельным примером готовой карты.",
+    "layer": "L2",
+    "trigger_or_user_action": "После перехода ведущий подтверждает открытие гекса для отряда.",
+    "inputs_and_units": {
+      "position": "ID целевого регионального гекса",
+      "visit_state": "неизведан или исследован",
+      "feature": "видимая находка, если подтверждена ведущим"
+    },
+    "product_operation": "Сохранить статус целевого гекса и разрешить отображение опубликованной отметки картографу.",
+    "expected_output": "Целевой гекс помечен исследованным, опубликованная отметка сохранена и видна после повторного открытия.",
+    "constraints_and_exceptions": [
+      "Ведущий подтверждает статус и видимость. Соседние и ещё не пройденные гексы сохраняют прежний статус.",
+      "Авторская формула DCC этой кампании не считается правилом издания."
+    ],
+    "acceptance_cases": [
+      {
+        "given": "На готовой карте A и B скрыты. Ведущий знает о месте в A.",
+        "when": "Ведущий подтверждает переход в A, разрешает отметить место, сохраняет и снова открывает карту.",
+        "expected": "A исследован и содержит опубликованную отметку. B по-прежнему скрыт."
+      }
+    ],
+    "source_vs_product_interpretation": "Источник подтверждает картографирование и перемещение. Состояние, права и сохранение — проверяемая постановка для интерфейса.",
+    "canonical_rule_refs": [
+      "travel.visit_and_reveal",
+      "travel.party_position"
+    ],
+    "unresolved_parameters": [
+      "Размер гекса и точная формула лодочной процедуры по каждой редакции."
+    ],
+    "disposition": "defer_L2",
+    "implementation_evidence": "unknown"
+  }
+}
