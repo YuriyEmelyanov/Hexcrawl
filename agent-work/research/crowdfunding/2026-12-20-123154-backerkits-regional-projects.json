@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-backerkits-regional-projects",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:39:45Z",
+  "base_sha": "d202690e88f7bfc84849e2c1773f6addb6ddd657",
+  "stage": "backerkit_named_regional_campaign_comparison",
+  "proposal_id": "HX-RSR-CF-REGIONAL-CAMPAIGN-ATTRIBUTION-2026-v1",
+  "status": "saved_regional_campaign_and_comparability_controls",
+  "new_standalone_games": [],
+  "basis": "Свежая нативная лента дала конкретные карточки. Проверка готовых регионов и границ атрибуции предпочтена повтору недоступной архивной выдачи и обзору всего неполного года.",
+  "records": [
+    {
+      "dedup_key": "kickstarter:pandesmos/echoes-of-mnareth",
+      "title": "Echoes of Mnareth",
+      "kind": "system_neutral_regional_setting",
+      "catalogue_match": "Конкретная система не указана, не засчитывать участникам совместимых игр. Старые зины Beyond the Borderlands и Archon Ruins в старшем лоте не являются новыми сборами.",
+      "campaign": {
+        "source": "https://www.kickstarter.com/projects/pandesmos/echoes-of-mnareth",
+        "launch_date": "2026-10-22",
+        "end_date": "2026-11-21",
+        "pledged": 19882,
+        "goal": 17000,
+        "currency": "USD",
+        "backers": 427,
+        "status": "funded"
+      },
+      "sources": [
+        {
+          "url": "https://gnarledmonster.itch.io/beyond-the-borderlands-1/devlog/1678312/from-the-wicked-valley-to-the-brazenwood",
+          "locator": "From the Wicked Valley to the Brazenwood, author rule description",
+          "access": "public",
+          "fact": "Обычная региональная гекс-сетка, изменчивый лес с карточным наполнением руин, отдельная постоянная локация."
+        },
+        {
+          "url": "https://gnarledmonster.itch.io/beyond-the-borderlands-1/devlog/1722761/echoes-of-mnareth-on-kickstarter",
+          "locator": "physical rewards",
+          "access": "public",
+          "fact": "Игровая тканевая карта Brazenwood отдельно от бумажной карты местного подземелья."
+        }
+      ],
+      "potential": "427 спонсоров пакета подтверждают спрос на готовый регион с изменяемым наполнением. Прикладной тест требует совместить постоянную карту с динамическим содержимым клетки; не изменяет оценку отдельной НРИ.",
+      "research_test": {
+        "layer": "L1",
+        "trigger": "На готовой сетке выбрать лесной гекс, добавить результат карты руин, сохранить.",
+        "inputs": [
+          "идентификатор гекса",
+          "идентификатор вытянутой карты",
+          "признак постоянной локации"
+        ],
+        "expected": "Описание руины прикреплено к выбранному гексу. Постоянное Pilgrim’s Demise сохраняет адрес и содержимое. Входы и карта из финального издания требуют сверки."
+      }
+    },
+    {
+      "dedup_key": "backerkit:judges-guild-world-wide/judges-guild-wilderlands-silver-edition-map-set",
+      "title": "Wilderlands Silver Edition",
+      "kind": "system_neutral_print_regional_map_bundle",
+      "campaign": {
+        "source": "https://www.backerkit.com/c/projects/judges-guild-world-wide/judges-guild-wilderlands-silver-edition-map-set",
+        "status": "live",
+        "backers_at_snapshot": 36,
+        "pledged_at_snapshot": 6373,
+        "goal": 47000,
+        "currency": "USD",
+        "forced_shipping_scope": "США, за пределы только через посредника",
+        "end_utc": "2026-12-31T20:00:00Z",
+        "active_by": "2026-12-12"
+      },
+      "sources": [
+        {
+          "url": "https://www.backerkit.com/c/projects/judges-guild-world-wide/judges-guild-wilderlands-silver-edition-map-set",
+          "locator": "Story > corrected alignments, print tiers",
+          "fact": "18 обновлённых карт, физические пустые листы гексов, соединение соседних карт."
+        },
+        {
+          "url": "https://www.backerkit.com/c/projects/judges-guild-world-wide/judges-guild-wilderlands-silver-edition-map-set/community",
+          "locator": "Classic vs. Silver Edition Maps 1 and 2, Players Maps Walkthrough",
+          "fact": "Автор показывает отдельные версии карты игрока и мастера, а также исправление сетки на стыках листов."
+        }
+      ],
+      "potential": "Свидетельство спроса на стыкуемые листы и версии без секретов, пока только текущий счётчик физического набора. Не считать цифровым инструментом или игрой."
+    },
+    {
+      "source": "https://www.backerkit.com/c/projects/tabletop-nonsenseverse/a-fistful-of-iridoss-a-draw-steel-campaign",
+      "title": "A Fistful of Iridoss",
+      "system": "Draw Steel",
+      "classification": "Регион начала приключения указан. Упоминание Hexcrawling относится к предыдущим работам автора. Гекс-сценарий этой кампании не установлен.",
+      "kind": "existing_game_campaign_or_pack",
+      "eligible_proof": false
+    },
+    {
+      "source": "https://www.backerkit.com/c/projects/singing-spiders/the-peculiar-parson-of-prigwort",
+      "title": "The Peculiar Parson of Prigwort",
+      "system": "Dolmenwood",
+      "classification": "Город и локальные сцены, включая трактир. Региональная гекс-карта в предложенных наградах не подтверждена.",
+      "kind": "existing_game_campaign_or_pack",
+      "eligible_proof": false
+    },
+    {
+      "source": "https://www.backerkit.com/c/projects/menagerie-press-llc/fen-walker-s-world-of-ur-for-shadowdark-rpg",
+      "title": "Fen Walker’s World of Ur",
+      "system": "Shadowdark и Shadowfinder",
+      "classification": "Зины и музыкальный сбор. Конкретный региональный гекс-сценарий по описаниям лотов и приключений не установлен.",
+      "kind": "existing_game_campaign_or_pack",
+      "eligible_proof": false
+    }
+  ],
+  "catalogue_refs": [
+    "agent-work/research/games-index.json",
+    "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "agent-work/research/crowdfunding/progress.json"
+  ],
+  "last_successful_step": "Проверены первичные карточки, состав вознаграждений и описание карточного наполнения леса от автора Echoes.",
+  "stop_reason": "Доступны индивидуальные карточки. Для покрытия Kickstarter × 2026 и BackerKit × 2026 по-прежнему требуется полнота каталога и даты первичного запуска.",
+  "next": {
+    "crowdfunding": {
+      "step": "Проверить наличие нативного поимённого архива ранних запусков Gamefound по карте сайта и данным карточек, без повторного прохода прежней главной ленты."
+    }
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Доступны индивидуальные карточки. Для покрытия Kickstarter × 2026 и BackerKit × 2026 по-прежнему требуется полнота каталога и даты первичного запуска.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-backerkits-regional-projects.json",
+      "next": "Проверить наличие нативного поимённого архива ранних запусков Gamefound по карте сайта и данным карточек, без повторного прохода прежней главной ленты.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-backerkits-regional-projects.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "needs_owner_action": false
+}
