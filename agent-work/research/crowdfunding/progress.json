@@ -1081,7 +1081,8 @@
         "agent-work/research/runs/2026-12-03-123441-gameontabletop-2019.json",
         "agent-work/research/crowdfunding/2026-12-20-103321-gameon-catalog.json",
         "agent-work/research/crowdfunding/2026-12-20-113255-gameon-launches.json",
-        "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-2019.json"
+        "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-2019.json",
+        "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-origin.json"
       ],
       "pending": []
     },
@@ -1951,7 +1952,7 @@
     }
   ],
   "next": {
-    "step": "Для Game On Tabletop искать архив исходных запусков с привязкой к cf-ID, включая поздние фазы 2020–2023. Использовать сохранённые 72 карточки и 800 каталоговых ID как контроль, не пересканировать окно по той же видимой дате. Выбирать другие ячейки только при доступе к каталогу первоначальных запусков."
+    "step": "Для Game On Tabletop × 2019 использовать объединение по cf-ID, сохранённый нативный срез и CDX. Для закрытия нужен первичный датированный перечень всех запусков или иной источник с доказуемо полным охватом отмен и поздних фаз. Снимки карточек и пустые оболочки не заменяют перечень."
   },
   "followups": [
     {
@@ -2162,6 +2163,11 @@
       "id": "2026-12-20-123154-gameontabletop-2019",
       "status": "completed_public_catalog_window_annual_launches_not_fully_enumerable",
       "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-2019.json"
+    },
+    {
+      "id": "2026-12-20-123154-gameontabletop-origin",
+      "status": "verified_archival_reconciliation_with_catalog_gaps",
+      "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-origin.json"
     }
   ],
   "coverage_audit": {
@@ -2202,15 +2208,15 @@
     "result_ref": null,
     "closed": 65,
     "total": 153,
-    "blocker": "Год полного исходного запуска на Game On Tabletop пока нельзя закрыть. Сортировка date использует дату видимой фазы. Нативное окно 2019 доказуемо пропускает первичные кампании 2019, перенесённые по видимой дате в 2020 и 2023.",
+    "blocker": "Архив частично восстанавливает первоначальные кампании Game On Tabletop × 2019, но зафиксировал только 65 из 72 карточек того же окна в текущем каталоге. Годовой перечень изначальных запусков по всем статусам остаётся неподтверждённым.",
     "closed_statuses": [
       "before_independent_launch",
       "verified_no_eligible_campaigns",
       "verified_complete"
     ],
-    "last_result_ref": "agent-work/research/runs/2026-12-20-123154-gameontabletop-2019.json",
-    "next": "Для Game On Tabletop искать архив исходных запусков с привязкой к cf-ID, включая поздние фазы 2020–2023. Использовать сохранённые 72 карточки и 800 каталоговых ID как контроль, не пересканировать окно по той же видимой дате. Выбирать другие ячейки только при доступе к каталогу первоначальных запусков.",
-    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-2019.json",
+    "last_result_ref": "agent-work/research/runs/2026-12-20-123154-gameontabletop-origin.json",
+    "next": "Для Game On Tabletop × 2019 использовать объединение по cf-ID, сохранённый нативный срез и CDX. Для закрытия нужен первичный датированный перечень всех запусков или иной источник с доказуемо полным охватом отмен и поздних фаз. Снимки карточек и пустые оболочки не заменяют перечень.",
+    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gameontabletop-origin.json",
     "closed_before_launch": 65,
     "delta": 0
   }
