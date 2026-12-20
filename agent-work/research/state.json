@@ -82,7 +82,7 @@
     "status": "active",
     "acquired_at": "2026-12-03T04:17:46.854Z"
   },
-  "last_completed_run": "agent-work/research/runs/2026-12-20-053129-source-control.json",
+  "last_completed_run": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
   "run_history_refs": [
     "agent-work/research/runs/2026-11-06-setup.json",
     "agent-work/research/runs/2026-11-06-map-creation-ranking.json",
@@ -489,7 +489,7 @@
     "restoration_performed": false,
     "errors": []
   },
-  "last_result_ref": "agent-work/research/runs/2026-12-20-053129-source-control.json",
+  "last_result_ref": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
   "blocked_source_work": [],
   "owner_scope_ref": "owner-decision-2026-11-06-knave-complete-rules-audit",
   "checkpoint_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
@@ -1374,7 +1374,7 @@
     "active_inputs_changed": false,
     "development_effect": "HX-BL-043 source-note-only workflow; no new game rule/binding/task."
   },
-  "last_run_id": "2026-12-20-053129-source-control",
+  "last_run_id": "2026-12-20-063328-kickstarter-archive",
   "latest_KNAVE2_handdrawn_map": {
     "evidence_ref": "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
     "prior_evidence_refs": [
@@ -5211,7 +5211,7 @@
       "unresolved_original_products_excluded": 2
     }
   },
-  "last_completed_at": "2026-12-20T05:35:26Z",
+  "last_completed_at": "2026-12-20T06:36:12Z",
   "previous_result_ref": "agent-work/research/runs/2026-11-27-top20-l1-salv-corpus-1030.json",
   "latest_competitor_discovery": {
     "tool_id": "antahonist-map-scribe",
@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-053129-source-control",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-053129-source-control.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-053129-source-control.json",
+    "run_id": "2026-12-20-063328-kickstarter-archive",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-063328-kickstarter-archive.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T05:35:26Z",
+    "checked_at": "2026-12-20T06:36:12Z",
     "next": {
-      "step": "Проверить поля и полноту доступных независимых выгрузок на уровне строк. Для Kickstarter × 2017 сопоставить отчёт Peking University и выгрузку Mouillé по ID, датам запуска и состояниям; вывод о полноте требует источника знаменателя. Для Boomstarter 2012–2018 нужен опубликованный построчный архив с датой старта. Для Year Five дождаться нативного финала после 6 января 2027."
+      "step": "Для Kickstarter × 2017 нужен доступ к проектному архиву с ID и независимый контроль стартов; проверить данные после даты снимка для 98 активных Tabletop Games, а также смежные категории. Переход на проверку Ruin Masters по первичной кампании Kickstarter и фазе Gamefound."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -9357,6 +9357,11 @@
         "id": "HX-RSR-CF-2017-LAUNCH-DATA-CONTROL",
         "status": "needs_data_level_completeness_check",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-053129-source-control.json"
+      },
+      {
+        "id": "HX-RSR-CF-2017-LAUNCH-CSV-ROWS",
+        "status": "verified_public_archive_and_denominator_gap",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-063328-kickstarter-archive.json"
       }
     ],
     "coverage_audit": {
@@ -9397,15 +9402,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "Для открытых годовых ячеек нет подтверждённого полного списка запусков; контроль 2016/2019 содержит только датированные наблюдения.",
+      "blocker": "Полный перечень Kickstarter × 2017 не верифицирован. Доступный CSV не содержит описания кампаний, второй архив вернул HTTP 500.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-053129-source-control.json",
-      "next": "Проверить поля и полноту доступных независимых выгрузок на уровне строк. Для Kickstarter × 2017 сопоставить отчёт Peking University и выгрузку Mouillé по ID, датам запуска и состояниям; вывод о полноте требует источника знаменателя. Для Boomstarter 2012–2018 нужен опубликованный построчный архив с датой старта. Для Year Five дождаться нативного финала после 6 января 2027.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-053129-source-control.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
+      "next": "Для Kickstarter × 2017 нужен доступ к проектному архиву с ID и независимый контроль стартов; проверить данные после даты снимка для 98 активных Tabletop Games, а также смежные категории. Переход на проверку Ruin Masters по первичной кампании Kickstarter и фазе Gamefound.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-063328-kickstarter-archive.json",
       "closed_before_launch": 65,
       "delta": 0
     }
