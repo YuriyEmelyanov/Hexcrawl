@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-161543-kickstarter-2016-commoncrawl",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-2016-commoncrawl.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-161543-kickstarter-2016-commoncrawl.json",
+    "run_id": "2026-12-20-161543-kickstarter-early-commoncrawl",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-early-commoncrawl.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-161543-kickstarter-early-commoncrawl.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T16:26:17Z",
+    "checked_at": "2026-12-20T16:35:21Z",
     "next": {
-      "step": "Продолжить за 2010–2012 по ещё не обработанным архивам Common Crawl 2013–2015. Приоритет — 2012, поскольку десяток поздних снимков подтвердил 34 пропущенных ранних запуска. Переиспользовать сохранённые ID и не повторять указанные архивы. Для 2016 вернуться к отсутствующим 131 оригинальным ID только с новым источником."
+      "step": "Переиспользовать нативный отчёт 2012 и сохранённые ID. К Kickstarter × 2012 возвращаться за поимённым источником для 140 отсутствующих записей либо с новыми доступными снимками 51 проблемного маршрута. Из доступных независимых источников проверить Common Crawl Gamefound × 2021–2022, сверяя первоначальные стадии с накопленным контролем 175 на 19.12.2022 и отдельной выборкой после этой даты."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -9337,7 +9337,7 @@
       }
     ],
     "next": {
-      "step": "Продолжить за 2010–2012 по ещё не обработанным архивам Common Crawl 2013–2015. Приоритет — 2012, поскольку десяток поздних снимков подтвердил 34 пропущенных ранних запуска. Переиспользовать сохранённые ID и не повторять указанные архивы. Для 2016 вернуться к отсутствующим 131 оригинальным ID только с новым источником."
+      "step": "Переиспользовать нативный отчёт 2012 и сохранённые ID. К Kickstarter × 2012 возвращаться за поимённым источником для 140 отсутствующих записей либо с новыми доступными снимками 51 проблемного маршрута. Из доступных независимых источников проверить Common Crawl Gamefound × 2021–2022, сверяя первоначальные стадии с накопленным контролем 175 на 19.12.2022 и отдельной выборкой после этой даты."
     },
     "followups": [
       {
@@ -9668,6 +9668,11 @@
         "id": "2026-12-20-161543-kickstarter-2016-commoncrawl",
         "status": "checkpoint_saved_common_crawl_launches",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-2016-commoncrawl.json"
+      },
+      {
+        "id": "2026-12-20-161543-kickstarter-early-commoncrawl",
+        "status": "checkpoint_saved_primary_annual_counts_and_launch_ids",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-early-commoncrawl.json"
       }
     ],
     "coverage_audit": {
@@ -9708,15 +9713,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "Годовые разрывы сохраняются. Kickstarter × 2016 — 57384 из 57515 (остаток 131). В десяти архивах ни одного из прежних 75 точных адресов. Kickstarter × 2012 — 41597 из 41765 (арифметический остаток 168).",
+      "blocker": "Kickstarter × 2012 подтверждён до 41625 из 41765. До календарного контрольного итога остаётся 140 записей. Рубрики поздней базы менялись, поэтому близость счётчика Games к исходным 2 796 не доказывает полноту НРИ.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-161543-kickstarter-2016-commoncrawl.json",
-      "next": "Продолжить за 2010–2012 по ещё не обработанным архивам Common Crawl 2013–2015. Приоритет — 2012, поскольку десяток поздних снимков подтвердил 34 пропущенных ранних запуска. Переиспользовать сохранённые ID и не повторять указанные архивы. Для 2016 вернуться к отсутствующим 131 оригинальным ID только с новым источником.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-2016-commoncrawl.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-161543-kickstarter-early-commoncrawl.json",
+      "next": "Переиспользовать нативный отчёт 2012 и сохранённые ID. К Kickstarter × 2012 возвращаться за поимённым источником для 140 отсутствующих записей либо с новыми доступными снимками 51 проблемного маршрута. Из доступных независимых источников проверить Common Crawl Gamefound × 2021–2022, сверяя первоначальные стадии с накопленным контролем 175 на 19.12.2022 и отдельной выборкой после этой даты.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-early-commoncrawl.json",
       "closed_before_launch": 65,
       "delta": 0,
       "interim_target": 77
