@@ -1,3 +1,7 @@
+## Краудфандинг — Wrath of the Wyvern и When Dusk Falls
+
+Wrath of the Wyvern (1 623 спонсора) — сольный кандидат на готовой гекс-карте. When Dusk Falls для Shadowdark (331 спонсор) подтверждает готовый цифровой регион с 66 гексами с ключами. [Предложение и контроль Gamefound](crowdfunding/2026-12-20-103321-annual-controls.json).
+
 ## Краудфандинг — Terra Mortis
 
 Новый кандидат для сольного исследования готовой гекс-карты. Kickstarter: 1 647 спонсоров, 194 575 EUR. Издатель подтвердил привязку квестов Compendium of the Fringes к местам основной карты. [Карточка и предложение](crowdfunding/2026-12-20-092517-terra-mortis.json).

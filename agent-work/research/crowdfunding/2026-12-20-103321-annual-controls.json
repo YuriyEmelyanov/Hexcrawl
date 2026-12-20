@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "proposal_id": "HX-RSR-CF-WYVERN-SD-KEYED-REGION",
+  "version": "0.1",
+  "run_id": "2026-12-20-103321-annual-controls",
+  "status": "verified_solo_candidate_and_shadowdark_module",
+  "checked_at": "2026-12-20T10:35:19Z",
+  "new_standalone_games": [
+    "Wrath of the Wyvern"
+  ],
+  "catalog_checked": {
+    "index": "agent-work/research/games-index.json",
+    "ranking": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "source_sha": "419b1f4605092eb74f74c90ebc5982d2314d6533"
+  },
+  "catalogue_control": {
+    "source": "https://www.mojo-nation.com/ravensburger-invests-e4m-crowdfunding-start-up-gamefound/",
+    "reported": "Более 30 кампаний к февралю 2022 после запуска в 2021 году.",
+    "complement": "https://gamefound.com/en/blog/post/big-titles-upcoming-on-gamefound",
+    "finding": "Ни агрегат, ни анонсы не дают точный список реальных запусков до 31.12.2021, включая отменённые. Состояние ячейки без изменения."
+  },
+  "records": [
+    {
+      "title": "Wrath of the Wyvern",
+      "kind": "standalone_solo_rpg",
+      "base_system": "Fury Engine",
+      "catalog_status": "not_found_in_checked_active_index_and_ranking",
+      "campaign": {
+        "title": "Wrath of the Wyvern",
+        "url": "https://www.kickstarter.com/projects/lionbanner/wrath-of-the-wyvern-solo-ttrpg-game",
+        "dedup_key": "kickstarter:lionbanner/wrath-of-the-wyvern-solo-ttrpg-game",
+        "start": "2025-03-04",
+        "end": "2025-04-03",
+        "backers": 1623,
+        "pledged": {
+          "amount": 129445,
+          "currency": "EUR"
+        },
+        "source_access": "primary_native_campaign",
+        "locator": "Final total and Funding period"
+      },
+      "map_evidence": [
+        {
+          "source": "https://lionbanner.itch.io/wrath-of-the-wyvern-solo-rpg",
+          "access": "public_creator_release_listing",
+          "locator": "Game and files + FAQ",
+          "finding": "Сольная игра на региональной гекс-карте Умбрального нагорья. Цифровая карта входит в издание; маршруты ведут к локациям, квестам и событиям."
+        },
+        {
+          "source": "https://www.kickstarter.com/projects/lionbanner/wrath-of-the-wyvern-solo-ttrpg-game/faqs",
+          "access": "public_creator_faq",
+          "locator": "How does the Fate Card system work?",
+          "finding": "Исследование и события используют шесть карт Fate. Состав отдельного регионального события и условия броска не подтверждены."
+        }
+      ],
+      "potential": {
+        "before": "В просмотренных рейтинге и индексе не найден.",
+        "proposed": "Качественный кандидат для play_now на готовой карте и проверки сохранения открытых мест. Вместе с Terra Mortis даёт повторение сценария на другом сеттинге одного движка.",
+        "same_publisher_control": {
+          "comparison_ref": "agent-work/research/crowdfunding/2026-12-20-092517-terra-mortis.json",
+          "wyvern_backers": 1623,
+          "terra_backers": 1647,
+          "interpretation": "Два самостоятельных продукта и два сбора. Пересечение спонсоров, доля пользователей карты и размер активной аудитории неизвестны."
+        },
+        "numeric_change_proposed": false
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://lionbanner.itch.io/wrath-of-the-wyvern-solo-rpg",
+        "normative_kind": "ready_regional_map_linkage",
+        "applicability": "Wrath of the Wyvern, готовый регион Умбрального нагорья",
+        "layer": "L1",
+        "trigger_or_user_action": "Отметить открытую локацию в выбранном гексе.",
+        "inputs_and_units": {
+          "position": "ID целевого регионального гекса",
+          "content": "ID локации и отметка открытия"
+        },
+        "product_operation": "Сохранить привязку записи и открыть карту повторно.",
+        "expected_output": "Отметка открытия доступна из того же гекса после загрузки.",
+        "constraints_and_exceptions": [
+          "География и содержимое соседнего гекса сохраняются.",
+          "Операция интерфейса — предложение для проверки, реализация и автоматические условия броска не проверены."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Открыта карта со смежными гексами A и B. Запись T подготовлена.",
+            "when": "Назначить T гексу A, сохранить и открыть.",
+            "expected": "Из A доступна T. Ключ B совпадает с исходным."
+          }
+        ],
+        "source_vs_product_interpretation": "Источник подтверждает использование готового регионального гекса или физически адресованного ключа. Сохранение и повторное открытие задают критерий HexCrawl.",
+        "canonical_rule_refs": [
+          "travel.visit_and_reveal"
+        ],
+        "unresolved_parameters": [
+          "Точное соответствие ключей оригинала и цифровой реализации."
+        ],
+        "disposition": "keep_L1",
+        "implementation_evidence": "unknown"
+      }
+    },
+    {
+      "title": "When Dusk Falls",
+      "kind": "ready_hexcrawl_adventure_for_shadowdark",
+      "base_game_id": "SD",
+      "catalog_status": "previous discovery in crowdfunding plan; new primary count and digital module evidence",
+      "campaign": {
+        "title": "When Dusk Falls",
+        "url": "https://www.kickstarter.com/projects/fireside-tales/when-dusk-falls",
+        "dedup_key": "kickstarter:fireside-tales/when-dusk-falls",
+        "start": "2025-02-05",
+        "end": "2025-03-07",
+        "backers": 331,
+        "pledged": {
+          "amount": 4866,
+          "currency": "EUR"
+        },
+        "source_access": "primary_native_campaign",
+        "locator": "Final total and Funding period"
+      },
+      "map_evidence": [
+        {
+          "source": "https://www.firesidetales.net/",
+          "access": "public_creator",
+          "locator": "Highlighted Work",
+          "finding": "Готовый лесной регион для Shadowdark."
+        },
+        {
+          "source": "https://store.steampowered.com/app/5278940",
+          "access": "public_licensed_vtt_store_listing",
+          "locator": "About This Content",
+          "finding": "Изданная версия Fantasy Grounds указывает 66 гексов с описанными интерактивными ориентирами, пять поселений и четыре места приключений. Это доступность ключей, не количество установок или сессий."
+        }
+      ],
+      "access_limit": {
+        "source": "https://www.kickstarter.com/projects/fireside-tales/when-dusk-falls/faqs",
+        "finding": "Полный издательский предпросмотр выдан спонсорам в обновлении №24; масштаб и точные исходные ключи пока неизвестны."
+      },
+      "potential": {
+        "before": "Название известно как находка с непроверенной операцией.",
+        "proposed": "Усилено свидетельство для сценариев develop и play_now Shadowdark: подготовка и открытие по гексу уже описанного места. Влияние на численное место и спрос на генерацию неизвестны.",
+        "numeric_change_proposed": false
+      },
+      "operational_requirement": {
+        "source_rule_ref": "https://store.steampowered.com/app/5278940",
+        "normative_kind": "ready_regional_map_linkage",
+        "applicability": "Shadowdark, цифровое издание When Dusk Falls для Fantasy Grounds",
+        "layer": "L1",
+        "trigger_or_user_action": "Привязать готовый ключ локации к её гексу.",
+        "inputs_and_units": {
+          "position": "ID целевого регионального гекса",
+          "content": "ID доступной для проверки локации и исходный ключ"
+        },
+        "product_operation": "Сохранить привязку записи и открыть карту повторно.",
+        "expected_output": "Ключ локации открывается из исходного гекса, соседние ключи сохраняются.",
+        "constraints_and_exceptions": [
+          "География и содержимое соседнего гекса сохраняются.",
+          "Операция интерфейса — предложение для проверки, реализация и автоматические условия броска не проверены."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Открыта карта со смежными гексами A и B. Запись T подготовлена.",
+            "when": "Назначить T гексу A, сохранить и открыть.",
+            "expected": "Из A доступна T. Ключ B совпадает с исходным."
+          }
+        ],
+        "source_vs_product_interpretation": "Источник подтверждает использование готового регионального гекса или физически адресованного ключа. Сохранение и повторное открытие задают критерий HexCrawl.",
+        "canonical_rule_refs": [
+          "travel.visit_and_reveal"
+        ],
+        "unresolved_parameters": [
+          "Точное соответствие ключей оригинала и цифровой реализации."
+        ],
+        "disposition": "keep_L1",
+        "implementation_evidence": "unknown"
+      }
+    }
+  ],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Годовой перечень состоявшихся запусков Gamefound × 2021 не подтверждён: публикации содержат анонсы или агрегат на февраль 2022.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-103321-annual-controls.json",
+      "next": "Проверять ячейки при наличии полного перечислимого каталога. Для Gamefound × 2021 нужен поимённый список именно запусков с датами; опубликованный порог в феврале 2022 не даёт знаменателя за 2021. Для Wrath of the Wyvern сопоставить опубликованный пример открытия гекса с Terra Mortis и проверить масштаб и правила выбора событий. Для When Dusk Falls сверить один исходный ключ и его доступность на пользовательской карте.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-103321-annual-controls.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "next": {
+    "step": "Проверять ячейки при наличии полного перечислимого каталога. Для Gamefound × 2021 нужен поимённый список именно запусков с датами; опубликованный порог в феврале 2022 не даёт знаменателя за 2021. Для Wrath of the Wyvern сопоставить опубликованный пример открытия гекса с Terra Mortis и проверить масштаб и правила выбора событий. Для When Dusk Falls сверить один исходный ключ и его доступность на пользовательской карте."
+  }
+}
