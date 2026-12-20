@@ -38,7 +38,7 @@ try{
  await guest.goto(invite.href);
  await tab(guest,'characters');
  const menu=guest.locator('.crow-create-menu');
- await menu.locator('button[data-crow-add]').click();
+ await menu.locator('.crow-create-toggle').click();
  const [picker]=await Promise.all([guest.waitForEvent('filechooser'),guest.getByRole('button',{name:'Загрузить',exact:true}).click()]);
  const book=crypto.randomUUID(),knife=crypto.randomUUID(),ammo=crypto.randomUUID();
  const bundle={schema:'hexcrawl-crows-hero',version:1,edition:'PT3',

@@ -118,7 +118,7 @@ async function run(english) {
   await slot(2).getByText('Фишка',{exact:true}).waitFor();
   await stock.locator('[data-crow-slot="6"][data-crow-continuation]').waitFor();
   for(const n of [2,5]){
-    await slot(n).click();
+    if(await slot(n).getAttribute('aria-pressed')!=='true')await slot(n).click();
     await stock.getByRole('button',{name:/^(Списать|Spend)$/}).click();
     await stock.getByRole('button',{name:/^(Подтвердить расход|Confirm spend)$/}).click();
     await stock.locator('[data-crow-slot="'+n+'"][data-crow-empty=true]').waitFor();
@@ -136,7 +136,7 @@ async function run(english) {
   await added.getByText('Фляга',{exact:true}).waitFor();
   await added.dragTo(drop);
   await drop.getByText('Фляга',{exact:true}).waitFor();
-  await added.click();
+  if(await added.getAttribute('aria-pressed')!=='true')await added.click();
   await stock.getByRole('button',{name:/^(Списать|Spend)$/}).click();
   await stock.getByRole('button',{name:/^(Подтвердить расход|Confirm spend)$/}).click();
   await stock.locator('[data-crow-slot="10"][data-crow-empty=true]').waitFor();
