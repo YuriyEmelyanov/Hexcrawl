@@ -15,7 +15,8 @@ const guestContext=await browser.newContext({viewport:{width:390,height:844},has
 await Promise.all([gmContext,guestContext].map(context=>loopback.attach(context)));
 const [gm,guest]=await Promise.all([gmContext,guestContext].map(context=>context.newPage()));
 for(const page of [gm,guest])page.setDefaultTimeout(15000);
-for(const page of [gm,guest])page.on('pageerror',error=>console.error('UI error:',error));
+const pageErrors=[];
+for(const page of [gm,guest])page.on('pageerror',error=>pageErrors.push(error.message));
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
 const guestForm=guest.locator('#assigned-hero-form');
 const gmForm=gm.locator('form.vtt-hero-card');
@@ -83,6 +84,18 @@ try{
  assert.equal(await guestForm.locator('[data-crow-play-stat]:visible').count(),3);
  assert.equal(await guestForm.locator('[data-crow-edit-field=xp]').isVisible(),true);
  assert.equal(await guestForm.locator('.crow-condition-choices').isVisible(),true);
+ await guestForm.getByText('Эффекты',{exact:true}).waitFor();
+ const pips=guestForm.locator('[data-crow-effort-pips]');
+ assert.equal(await pips.locator('button[data-available=true]').count(),2);
+ assert.equal(await pips.locator('button').allTextContents().then(values=>values.join('')),'');
+ assert.equal(await guestForm.locator('[data-crow-field="crow.effort"]').isVisible(),false);
+ await pips.getByRole('button',{name:'Потратить одно Усилие',exact:true}).first().click();
+ await pips.getByRole('button',{name:'Потрачено',exact:true}).waitFor();
+ assert.equal(await pips.locator('button[data-available=true]').count(),1);
+ await guestForm.locator('.crow-play-expertise').getByText(/Специализации:/).waitFor();
+ assert.ok(await pips.evaluate(node=>node.closest('.crow-effort-group')?.querySelector('.crow-play-expertise')));
+ assert.equal(await guestForm.locator('[data-crow-edit-field=feature]').isVisible(),false);
+
 
  const rename=guestForm.getByRole('button',{name:'Переименовать',exact:true});
  const name=guest.locator('#assigned-hero-name');
@@ -91,7 +104,37 @@ try{
  assert.equal(await guestForm.locator('[data-crow-edit-field=xp]').isVisible(),false);
  assert.equal(await guestForm.locator('[data-crow-field=description]').isVisible(),false);
  assert.equal(await guestForm.locator('[data-crow-edit-field=notes]').isVisible(),true);
+ assert.equal(await guestForm.locator('[data-crow-edit-field=feature]').isVisible(),true);
  assert.equal(await guestForm.locator('.crow-condition-choices').isVisible(),false);
+ const traitRule=guestForm.locator('[data-crow-rule-source=trait]');
+ await traitRule.locator('summary').click();
+ assert.match(await traitRule.locator('p').textContent(),/Character Booklet · стр\. (?:[89]|[123][0-9])$/);
+ assert.equal(await traitRule.getByRole('link',{name:'Оригинал у MCDM'}).isVisible(),true);
+ await traitRule.locator('input[type=file]').setInputFiles({name:'wrong.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-not-pt3')});
+ await traitRule.getByRole('status').getByText(/исправленного октябрьского/).waitFor();
+ if(process.env.CROWS_PT3_CHARACTER_PATH){
+  await traitRule.locator('input[type=file]').setInputFiles(process.env.CROWS_PT3_CHARACTER_PATH);
+  const localLink=traitRule.getByRole('link',{name:'Открыть страницу PDF',exact:true});
+  await localLink.waitFor();
+  assert.match(await localLink.getAttribute('href'),/^blob:.*#page=\d+$/);
+  assert.equal(await traitRule.locator('iframe').getAttribute('src'),await localLink.getAttribute('href'));
+ }
+
+ const firstExpertise=guestForm.locator('[data-crow-expertise] .crow-expertise-reference').first();
+ const firstExpertiseName=await firstExpertise.textContent();
+ await firstExpertise.click();
+ const expertiseRule=guestForm.locator('[data-crow-rule-source=expertise]');
+ assert.match(await expertiseRule.locator('p').textContent(),/Rules Booklet · стр\. 9$/);
+ assert.ok((await expertiseRule.locator('p').textContent()).startsWith(firstExpertiseName));
+ if(process.env.CROWS_PT3_RULES_PATH){
+  await expertiseRule.locator('input[type=file]').setInputFiles(process.env.CROWS_PT3_RULES_PATH);
+  const localLink=expertiseRule.getByRole('link',{name:'Открыть страницу PDF',exact:true});
+  await localLink.waitFor();
+  assert.match(await localLink.getAttribute('href'),/^blob:.*#page=9$/);
+  assert.equal(await expertiseRule.locator('iframe').getAttribute('src'),await localLink.getAttribute('href'));
+ }
+
+
  assert.equal(await name.isVisible(),false);
  await rename.click();
  assert.equal(await name.evaluate(input=>!!input.closest('.crow-about-identity')),true);
@@ -108,6 +151,7 @@ try{
  assert.equal(await name.inputValue(),'Трисс Р1');
  await tab(gm,'characters');
  await gm.getByRole('button',{name:'Трисс Р1',exact:true}).click();
+ await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.effort"]','1');
  assert.equal(await guestForm.locator('button[type=submit]').isVisible(),false);
  for(const field of ['strength','agility','mind'])assert.equal(await guestForm.locator(`[data-crow-edit-field="${field}"]`).isVisible(),true);
  await shot(guest,'first-screen-390.png');await shot(gm,'first-screen-desktop.png');
@@ -297,6 +341,7 @@ try{
    assert.equal(after?.x,before.x,'the pinned plus does not scroll with character labels');
    assert.equal(after?.y,before.y,'the pinned plus stays on the same row');
  }
+ assert.deepEqual(pageErrors,[]);
  console.log('Crows: one native create menu; inline name/stat/wound; one multiline notes field survives guest reload and the master reads each commit.');
 }finally{
  await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));

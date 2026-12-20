@@ -131,3 +131,25 @@
 .crow-resource-values{display:flex;align-items:baseline;gap:.22rem}
 .crow-compact-field:not(.is-editing):not(:has([data-crow-field-result])) .crow-compact-input,
 .crow-compact-field.is-editing .crow-edit-value,.crow-compact-field:has([data-crow-field-result]) .crow-edit-value{display:none!important}
+.crow-play-expertise{font-size:.84rem;margin:.2rem 0;color:inherit}
+.crow-play-expertise[hidden],.crow-trait-effects[hidden],.crow-source-view[hidden]{display:none}
+.crow-resource-values .crow-spend-effort{padding:.1em .3em;font-variant-numeric:tabular-nums}
+.crow-trait-effects{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:.12rem .35rem;padding:.2rem 0}
+.crow-trait-effects button,.crow-expertise-chips .crow-expertise-reference{padding:.05em .24em;text-decoration:underline;text-underline-offset:.14em}
+.crow-source-view{margin:.25rem 0 .45rem}
+.crow-source-view>:not(summary){margin:.18rem 0}
+.crow-source-view a{display:block}
+.crow-source-view iframe{width:100%;height:min(45vh,28rem);border:1px solid currentColor}
+.crow-source-view iframe[hidden],.crow-source-view label[hidden],.crow-source-view a[hidden]{display:none}
+.crow-effort-pips{display:inline-flex;flex-wrap:wrap;gap:.22rem}
+.crow-effort-pips .crow-effort-pip{width:24px;min-width:24px;min-height:28px;padding:0;display:grid;place-items:center;background:transparent;border:0}
+.crow-effort-pip::after{content:'';display:block;width:14px;height:14px;border:1px solid currentColor;border-radius:.2em}
+.crow-effort-pip[data-available=true]::after{background:currentColor}
+.crow-effort-pip:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.crow-field-with-pips .crow-compact-input:not(:has([data-crow-field-result])){display:none!important}
+.crow-starting-trait-context{display:block;opacity:.85}
+.crow-effort-group{box-sizing:border-box;order:1;flex:0 0 100%;min-width:0;padding:.28rem .4rem;border-left:2px solid currentColor}
+.crow-effort-group .crow-field-with-pips{justify-items:start;gap:.12rem}
+.crow-effort-group .crow-play-expertise{margin:.06rem 0 0;line-height:1.28}
+.crow-effort-group .crow-play-expertise p{margin:0}
+.crow-effort-group .crow-play-expertise small{color:inherit;opacity:.85}

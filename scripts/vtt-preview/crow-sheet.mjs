@@ -1,4 +1,6 @@
 import {backgrounds,crowExpertise,crowExpertiseGroups,crowExpertiseParts} from './crow-pt3.mjs';
+import {createCrowPT3SourceView} from './crow-pt3-reference-view.mjs';
+import {crowPT3TraitSource,crowPT3TraitEffect} from './crow-pt3-trait-effects.mjs';
 import {crowPT3LookupRows,crowPT3TableIds} from './crow-reference-catalog.mjs';
 import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
@@ -82,6 +84,18 @@ export function createCrowSheet(host, ru) {
   const pickerNames={background:['Выбрать предысторию','Choose background'],trait:['Выбрать стартовую черту','Choose starter trait'],
     skills:['Добавить специализацию','Add expertise'],benefit:['Выбрать бонус связи','Choose relationship benefit']};
   const tr=(r,e)=>ru?r:e;
+  const traitSource=createCrowPT3SourceView(ru,'trait');
+  const expertiseSource=createCrowPT3SourceView(ru,'expertise');
+  const playExpertises=document.createElement('div');playExpertises.className='crow-play-expertise';playExpertises.hidden=true;
+  const expertiseHint=document.createElement('small');expertiseHint.textContent=tr('После подходящей проверки: одна ячейка повышает результат на ступень.','After an applicable test: one box raises the result one tier.');
+  const expertiseChoices=document.createElement('p');
+  playExpertises.append(expertiseChoices,expertiseHint);
+  const traitEffects=document.createElement('div');traitEffects.className='crow-trait-effects';traitEffects.hidden=true;
+  let activeExpertise;
+  const showExpertise=id=>{
+    activeExpertise=id;
+    expertiseSource.show({book:'rules',page:9,name:id?crowRuleLabel('skills',id,ru):tr('Специализации','Expertises')});
+  };
   function expertiseState(){
     const input=inputs.get('skills'), selected=ruleSelections.get('skills');
     if(selected&&input.value===(selected.visible??''))return selected;
@@ -124,6 +138,13 @@ export function createCrowSheet(host, ru) {
     const {list,legacy,picker,open}=expertiseUI;
     const {value,ids}=expertiseState();
     const signature=JSON.stringify([value,ids,picker.disabled]);
+    if(playing){
+      const chosen=ids.map(id=>crowRuleLabel('skills',id,ru)).filter(Boolean);
+      expertiseChoices.textContent=chosen.length?tr('Специализации: ','Expertises: ')+chosen.join(' · '):tr('Специализации пока не выбраны','No expertises selected yet');
+      playExpertises.hidden=section!=='sheet';
+      expertiseHint.hidden=!chosen.length;
+      playExpertises.title=tr('Подходящая специализация: 1 Усилие повышает результат проверки на ступень, если это не Рок.','Applicable expertise: spend 1 Effort to raise a non-doom test one tier.');
+    }
     if(list.dataset.signature===signature)return;
     list.dataset.signature=signature;
     const focused=list.contains(document.activeElement);
@@ -134,7 +155,9 @@ export function createCrowSheet(host, ru) {
       const remove=control('×',()=>publishExpertise(id,true));
       remove.disabled=picker.disabled;
       remove.setAttribute('aria-label',tr('Удалить: ','Remove: ')+name);
-      item.append(document.createTextNode(name),remove);return item;
+      const reference=control(name,()=>{showExpertise(id);expertiseSource.node.open=true;expertiseSource.node.querySelector('summary')?.focus();});
+      reference.className='crow-expertise-reference';reference.title=tr('Описание из правил','Rules description');
+      item.append(reference,remove);return item;
     });
     list.replaceChildren(...buttons);list.hidden=!buttons.length;
     const free=crowExpertiseParts(value).filter(part=>legacyExpertise(part,ids)).map(part=>part.raw).join(',');
@@ -261,7 +284,14 @@ export function createCrowSheet(host, ru) {
       const control=document.createElement('details');control.className='crow-rule-picker';
       const open=document.createElement('summary');open.textContent=caption;
       control.append(open,picker);label.after(control);rulePickers.push(picker);
+      if(key==='trait'){
+        control.after(traitSource.node);
+        const context=document.createElement('small');context.className='crow-starting-trait-context';
+        context.textContent=tr('При генерации стартовую черту задаёт предыстория.','For generated heroes, the background sets the starting trait.');
+        control.before(context);
+      }
       if(key==='skills'){
+        control.after(expertiseSource.node);
         const list=document.createElement('ul');list.className='crow-expertise-chips';list.setAttribute('aria-label',tr('Специализации','Expertise'));
         const legacy=document.createElement('details');legacy.className='crow-expertise-legacy';
         const title=document.createElement('summary');title.textContent=tr('Старый текст специализаций','Legacy expertise text');
@@ -276,7 +306,7 @@ export function createCrowSheet(host, ru) {
         const target=crowRuleLabel(key,id,false);
         if(!target)return;
         if(key==='skills'){
-          publishExpertise(id,false);control.open=false;open.focus({preventScroll:true});return;
+          publishExpertise(id,false);showExpertise(id);control.open=false;open.focus({preventScroll:true});return;
         }
         const value=target,ids=[id];
         if(value.length>input.maxLength)return;
@@ -284,6 +314,7 @@ export function createCrowSheet(host, ru) {
         ruleSelections.set(key,{value,ids,visible});
         input.value=visible;
         input.dispatchEvent(new CustomEvent('crow-rule-pick',{bubbles:true,detail:{value,ids,visible}}));
+        if(key==='trait')refreshSummary();
         control.open=false;open.focus({preventScroll:true});
       };
     }
@@ -300,6 +331,38 @@ export function createCrowSheet(host, ru) {
     playMaximums.set(max,{display,cell,label:capacity.closest('label')});
     cell.append(current.closest('label'),divider,capacity.closest('label'));resources.append(cell);
   }
+  const effortPips=document.createElement('span');
+  effortPips.className='crow-effort-pips';effortPips.dataset.crowEffortPips='';
+  effortPips.setAttribute('role','group');
+  const spendEffort=()=>{
+    const input=inputs.get('effort'),amount=input.valueAsNumber;
+    if(!playing||!Number.isInteger(amount)||amount<1||input.disabled)return;
+    const value=amount-1;input.value=String(value);
+    input.dispatchEvent(new CustomEvent('crow-rule-pick',{bubbles:true,detail:{value,ids:[]}}));
+    refreshSummary();
+  };
+  function renderEffortPips(){
+    const input=inputs.get('effort');
+    const max=Number(localCrowProfile(confirmed,'maxEffort',ru));
+    const amount=input.valueAsNumber;
+    const valid=Number.isInteger(max)&&max>=0&&max<=12&&Number.isInteger(amount)&&amount>=0&&amount<=max;
+    const signature=JSON.stringify([max,amount,input.disabled]);
+    if(effortPips.dataset.signature===signature)return;
+    effortPips.dataset.signature=signature;
+    const focusIndex=[...effortPips.children].indexOf(document.activeElement);
+    effortPips.replaceChildren();
+    effortPips.setAttribute('aria-label',valid?tr('Усилие: ','Effort: ')+amount+' / '+max:tr('Усилие не задано','Effort not set'));
+    if(!valid||max===0){effortPips.textContent='—';return;}
+    for(let i=0;i<max;i++){
+      const filled=i<amount;
+      const pip=control('',spendEffort);
+      pip.className='crow-effort-pip';pip.dataset.available=String(filled);
+      pip.disabled=!filled||input.disabled;
+      pip.setAttribute('aria-label',filled?tr('Потратить одно Усилие','Spend one Effort'):tr('Потрачено','Spent'));
+      effortPips.append(pip);
+    }
+    if(focusIndex>=0&&amount)effortPips.children[Math.min(focusIndex,amount-1)]?.focus({preventScroll:true});
+  }
   const writtenVillage = inputs.get('village');
   const writtenVillageLabel = writtenVillage.parentElement;
   const writtenVillageCaption = writtenVillageLabel.firstChild;
@@ -307,7 +370,7 @@ export function createCrowSheet(host, ru) {
   const states = document.createElement('fieldset');
   const statesTitle = document.createElement('legend');
   states.className='crow-condition-choices';
-  statesTitle.textContent = ru ? 'Состояния' : 'Conditions';
+  statesTitle.textContent = tr('Эффекты','Effects');
   states.append(statesTitle);
   for (const [key,labelRu] of conditions) {
     const label = document.createElement('label');
@@ -318,6 +381,7 @@ export function createCrowSheet(host, ru) {
     input.dataset.crowField='crow.'+key;
     inputs.set(key,input);
   }
+  states.append(traitEffects);
   const causes=ru?['Без раны','Обычная','Голод','Истощение']:['No wound','Ordinary','Hunger','Exhaustion'];
   for(let slot=1;slot<=10;slot++){
     const select=document.createElement('select');
@@ -343,6 +407,7 @@ export function createCrowSheet(host, ru) {
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
   box.append(states,armorSummary,legacyArmor,story,equipment);
+  showExpertise();
   host.replaceChildren(sections,statbar,resources,speedLine, speedReason, speedFieldLink, summaryConditions, playPack, inventoryEquipment, villageStatus, restStatus, box, source);
   const playStats=document.createElement('div');playStats.className='crow-play-stats';
   statbar.before(playStats);playStats.hidden=true;
@@ -379,7 +444,14 @@ export function createCrowSheet(host, ru) {
         const pair=playMaximums.get(key==='stamina'?'maxStamina':'maxEffort');
         const numericLine=document.createElement('div');numericLine.className='crow-resource-values';
         const divider=pair.cell.querySelector(':scope > span[aria-hidden=true]');
-        numericLine.append(button,label,divider,pair.display);wrap.append(numericLine);
+        numericLine.append(button,label,divider,pair.display);
+        if(key==='effort'){
+          wrap.classList.add('crow-field-with-pips');
+          numericLine.replaceChildren(effortPips,label);
+          pair.cell.classList.add('crow-effort-group');
+        }
+        wrap.append(numericLine);
+        if(key==='effort')wrap.append(playExpertises);
       }
       compact.set(key,{button,value,input});
     }
@@ -390,6 +462,7 @@ export function createCrowSheet(host, ru) {
       button.disabled=input.readOnly||input.disabled;
       if(input.type==='number')input.style.setProperty('--crow-value-width',String(Math.max(2,input.value.length+1))+'ch');
     }
+    renderEffortPips();
     for(const [key,output] of statOutputs)output.textContent=String(localCrowProfile(confirmed,key,ru)??'—');
   }
   let profile;
@@ -406,6 +479,8 @@ export function createCrowSheet(host, ru) {
     if(playing)box.open=about;
     villageStatus.hidden=!visibleVillageName||!about;
     if(playing)summaryConditions.hidden=true;
+    playExpertises.hidden=!playing||!inventory;
+    traitEffects.hidden=!playing||!inventory||!traitEffects.childElementCount;
     if(playing&&!inventory){reason.hidden=true;speedReason.hidden=true;speedFieldLink.hidden=true;}
     if(playing&&!inventory)restStatus.hidden=true;
     host.dataset.folioSection=section;
@@ -865,6 +940,26 @@ export function createCrowSheet(host, ru) {
     }
     refreshCompact();
     renderExpertise();
+    const picked=ruleSelections.get('trait');
+    const traitId=picked?.ids?.[0]??(confirmed??profile)?.rules?.trait?.[0];
+    const officialTrait=crowPT3TraitSource(traitId,ru);
+    traitSource.show(officialTrait);
+    if(activeExpertise&&!expertiseState().ids.includes(activeExpertise))showExpertise();
+    const wearsArmor=Boolean(confirmed?.armorEntry&&stock.some(row=>row.id===confirmed.armorEntry&&row.category==='armor'));
+    const effect=crowPT3TraitEffect(traitId,ru,{wearsArmor});
+    const signature=JSON.stringify([traitId,section,playing,effect]);
+    if(traitEffects.dataset.signature!==signature){
+      traitEffects.dataset.signature=signature;traitEffects.replaceChildren();
+      if(officialTrait&&effect!==null){
+        const details=control(officialTrait.name,()=>{showSection('about');refreshSummary();traitSource.node.open=true;traitSource.node.querySelector('summary')?.focus();});
+        details.className='crow-effect-reference';
+        const line=document.createElement('small');
+        line.textContent=effect?(effect.active?tr('Действует: ','Active: '):tr('По ситуации: ','Situational: '))+effect.text
+          :tr('Когда применяется: см. правило','When it applies: see the rule');
+        traitEffects.append(details,line);
+      }
+    }
+    traitEffects.hidden=!playing||section!=='sheet'||!traitEffects.childElementCount;
   }
   const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card,gear,containedIn}) =>
     ({id,name,quantity,gear,containedIn,category:card?.crowsEquipment}));
@@ -1015,6 +1110,7 @@ export function createCrowSheet(host, ru) {
       if (JSON.stringify(stock) === JSON.stringify(next)) return;
       stock = next;
       renderStock();
+      if(playing)refreshSummary();
     },
     setDisabled(next,inlineAllowed=false) {
       const carryingChanged=disabled!==next;
