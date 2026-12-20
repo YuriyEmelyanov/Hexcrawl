@@ -32,3 +32,21 @@ test('starter items reuse the pick-only Crows reference table',()=>{
  assert.match(table.rows.find(row=>row.id==='crow-pt3-item-knife').text,/Нож.*Оружие.*Атака.*Мест/);
  assert.throws(()=>applyReferenceAction(library,{kind:'reference-roll',tableId:table.id,requestId:'blocked'}),{code:'lookup-only'});
 });
+
+test('all PT3 inventory renders from original glyphs; spellbooks keep distinctive marks',async()=>{
+ const {crowPT3BaseItems}=await import('../scripts/vtt-preview/crow-pt3-base-items.mjs');
+ const {crowPT3OriginalIcon}=await import('../scripts/vtt-preview/crow-item-icons.mjs');
+ const rows=crowPT3BaseItems.map(item=>[item,crowItemView({gear:{itemId:item.id}},true)]);
+ const glyphs=new Set(rows.map(([,view])=>view.icon));
+ assert.ok(glyphs.size>=100);
+ for(const [item,view] of rows){
+   const [viewBox,paths]=crowItemIconPaths[view.icon];
+   assert.equal(viewBox,24);
+   assert.ok(paths.every(path=>/^M[\d .A-Za-z,-]+$/.test(path)));
+   if(item.kind==='spellbook')assert.ok(crowPT3OriginalIcon(item.id),item.id);
+ }
+ const spells=new Set(rows.flatMap(([item,view])=>item.kind==='spellbook'?[view.icon]:[]));
+ assert.equal(spells.size,81);
+ assert.equal(rows.find(([row])=>row.id==='crow-pt3-item-spellbook-spark')[1].kind,'spellbook');
+ assert.notEqual(crowPT3OriginalIcon('crow-pt3-item-spellbook-create-water'),crowPT3OriginalIcon('crow-pt3-item-spellbook-minor-healing'));
+});

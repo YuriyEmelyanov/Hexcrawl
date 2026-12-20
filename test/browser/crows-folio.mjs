@@ -61,6 +61,64 @@ async function run(english) {
   assert.equal(await other.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).count(),0);
   await tab(gm,'characters');
   await panel(gm).getByRole('button',{name:hero,exact:true}).click();
+  // The maximum is editable under Characteristics; the Inventory maximum is a read-only value.
+  const boxOf=(page,key)=>page.locator('[data-crow-field="crow.'+key+'"]');
+  const editValue=(page,key)=>page.locator('[data-crow-edit-field="'+key+'"]');
+  const original=Object.fromEntries(await Promise.all(['stamina','maxStamina'].map(async key=>[key,await boxOf(gm,key).inputValue()])));
+  const setAmount=async (page,key,value)=>{
+    const button=editValue(page,key), input=boxOf(page,key);
+    await button.click();
+    await input.fill(value);
+    assert.ok(await input.evaluate(node=>{
+      const style=getComputedStyle(node),ctx=document.createElement('canvas').getContext('2d');
+      ctx.font=style.font;
+      const rect=node.getBoundingClientRect();
+      const bounds=node.closest('.crow-compact-field').getBoundingClientRect();
+      return rect.width>0&&rect.left>=bounds.left-1&&rect.right<=bounds.right+1&&rect.right<=innerWidth+1&&
+        node.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)>=ctx.measureText(node.value).width;
+    }),key+' editor has room for the whole amount without leaving its field');
+    await input.press('Enter');
+    await button.getByText(value,{exact:true}).waitFor();
+  };
+  async function checkAboutGroups(page){
+    const groups=page.locator('[data-crow-about-group]');
+    assert.deepEqual(await groups.evaluateAll(nodes=>nodes.map(node=>node.dataset.crowAboutGroup)),['identity','base','training','village']);
+    const geometry=await groups.evaluateAll(nodes=>nodes.map(node=>({
+      headings:node.querySelectorAll(':scope > h4').length, rect:node.getBoundingClientRect().toJSON(),
+      width:innerWidth
+    })));
+    assert.ok(geometry.every(({headings,rect,width},i)=>headings===1&&rect.width>0&&rect.left>=0&&rect.right<=width+1&&
+      (i===0||rect.top-geometry[i-1].rect.bottom<=12)),JSON.stringify(geometry));
+  }
+  await gm.locator('[data-section=about]').click();
+  await checkAboutGroups(gm);
+  await setAmount(gm,'maxStamina','1000');
+  await gm.locator('[data-section=sheet]').click();
+  await setAmount(gm,'stamina','1000');
+  assert.equal(await gm.getByText('✎',{exact:true}).count(),0);
+  assert.equal(await guest.getByText('✎',{exact:true}).count(),0);
+  await guest.setViewportSize({width:320,height:640});
+  await guest.locator('[data-section=about]').click();
+  await checkAboutGroups(guest);
+  await guest.locator('[data-section=sheet]').click();
+  await editValue(guest,'stamina').getByText('1000',{exact:true}).waitFor();
+  const maxValue=guest.locator('.crow-resource-values .crow-play-maximum').filter({hasText:'1000'});
+  await maxValue.waitFor();
+  const pair=await editValue(guest,'stamina').evaluate(node=>{
+    const row=node.closest('.crow-resource-values');
+    const a=node.getBoundingClientRect(), b=row.querySelector('.crow-play-maximum').getBoundingClientRect();
+    return {readOnly:row.querySelector('.crow-play-maximum').tagName!=='BUTTON',visible:a.right<=innerWidth+1&&b.right<=innerWidth+1,
+      overlap:a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top};
+  });
+  assert.deepEqual(pair,{readOnly:true,visible:true,overlap:false});
+  await capture(guest,tr('stamina-1000-320-ru.png','stamina-1000-320-en.png'));
+  await setAmount(guest,'stamina','1000');
+  await setAmount(guest,'stamina','999');
+  await setAmount(guest,'stamina',original.stamina);
+  await guest.setViewportSize({width:390,height:844});
+  await gm.locator('[data-section=about]').click();
+  await setAmount(gm,'maxStamina',original.maxStamina);
+  await gm.locator('[data-section=sheet]').click();
   const guestSave = guest.locator('#save-assigned-hero');
   const gmActions = panel(gm).locator('form.vtt-hero-card > div.controls');
   await gmActions.waitFor({state:'attached'});
@@ -79,6 +137,38 @@ async function run(english) {
   assert.ok(await guestPack.locator('[data-crow-slot][data-inventory-entry]').count()>0);
   assert.equal(await guestPack.locator('[data-crow-place="hand:1"]').evaluate(e=>getComputedStyle(e).cursor),'pointer');
   const purse=guestPack.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]').filter({hasText:/ gc/});
+  const iconShare=async(page,card,label)=>{
+    await card.locator('.crow-item-icon').waitFor();
+    const geometry=await card.evaluate(node=>{
+      const style=getComputedStyle(node),card=node.getBoundingClientRect();
+      const svg=node.querySelector('.crow-item-icon').getBoundingClientRect();
+      const n=k=>parseFloat(style[k]);
+      return [svg.height,card.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth')];
+    });
+    assert.ok(geometry[0]/geometry[1]>=.75,label+' icon occupies at least 75% of the inner cell: '+geometry);
+    console.log('Icon',label,await page.evaluate(()=>innerWidth),...geometry);
+  };
+  const purseIn=page=>sheet(page).locator('[data-crow-item-kind=money][data-crow-anchor=true]').first();
+  const sharedGuides=async page=>{
+    const rects=await sheet(page).locator('[data-crow-place]').evaluateAll(nodes=>nodes.map(node=>{
+      const r=node.getBoundingClientRect(), n=node.querySelector('.crow-position-number').getBoundingClientRect();
+      return [node.dataset.crowPlace,r.x,r.width,n.x-r.x,node.dataset.crowEmpty];
+    }));
+    const packs=rects.filter(([key])=>key.startsWith('pack:'));
+    const others=rects.filter(([key])=>!key.startsWith('pack:'));
+    assert.ok(packs.some(row=>row[4]==='false')&&others.some(row=>row[4]==='true'));
+    assert.ok(others.every(([,x,width,number])=>packs.some(([,px,pw,pn])=>
+      Math.abs(x-px)<=1&&Math.abs(width-pw)<=1&&Math.abs(number-pn)<=1)),JSON.stringify(rects));
+    console.log('Slot guides',await page.evaluate(()=>innerWidth),JSON.stringify([...new Set(rects.map(([,x,w])=>x+':'+w))]));
+  };
+  await sharedGuides(gm);
+  await sharedGuides(guest);
+  await iconShare(gm,purseIn(gm),'pack GM');
+  await iconShare(guest,purse,'pack player');
+  await guest.setViewportSize({width:320,height:760});
+  await sharedGuides(guest);
+  await iconShare(guest,purse,'pack player');
+  await guest.setViewportSize({width:390,height:844});
   const coins=Number((await purse.innerText()).match(/(\d+) gc/)[1]);
   await purse.click();
   await guestPack.getByRole('button',{name:tr('Потратить монеты','Spend coins'),exact:true}).click();
@@ -96,6 +186,15 @@ async function run(english) {
     await stock.locator('button.crow-position-destination').filter({hasText:/^(Дом |Home )/}).first().click();
     await gm.waitForFunction(count=>document.querySelectorAll('.crow-position-pack [data-crow-place][data-inventory-entry][data-crow-anchor=true]').length<count,n);
   }
+  await gm.locator('[data-section=home]').click();
+  await iconShare(gm,purseIn(gm),'stash GM');
+  await gm.locator('[data-section=sheet]').click();
+  await guest.locator('[data-section=home]').click();
+  await iconShare(guest,purseIn(guest),'stash player');
+  await guest.setViewportSize({width:320,height:760});
+  await iconShare(guest,purseIn(guest),'stash player');
+  await guest.setViewportSize({width:390,height:844});
+  await guest.locator('[data-section=sheet]').click();
   const add=async (name,slot)=>{
     await (slot?stock.locator('[data-crow-slot="'+slot+'"][data-crow-empty=true]'):stock.locator('[data-crow-slot][data-crow-empty=true]').first()).click();
     const entry=stock.locator('[data-inventory-action=inventory-add]');
@@ -164,7 +263,7 @@ async function run(english) {
   })),'390 px has ten reachable slots with no horizontal clip');
   const meanings=sheet(guest).locator('.crow-item-meaning');
   assert.ok(await meanings.evaluateAll(nodes=>nodes.every(node=>node.scrollHeight<=node.clientHeight+1&&node.scrollWidth<=node.clientWidth+1)),
-    'the complete type and effect line remains readable in its cell');
+    'the complete item effect remains readable in its cell');
   await positions.last().scrollIntoViewIfNeeded();
   await positions.first().scrollIntoViewIfNeeded();
   await tab(guest,'hexcrawl');
@@ -336,6 +435,40 @@ async function run(english) {
   assert.equal(await sheet(guest).getAttribute('data-crow-store'),homeId);
   await sheet(guest).locator('[data-crow-stored-asset="'+id+'"]').getByText(animal,{exact:true}).waitFor();
   await sheet(guest).locator('[data-inventory-entry]').getByText('Spare cord',{exact:true}).waitFor();
+  // Single canonical picker: click the existing value, choose from the 36
+  // entries, and verify the same character's unrelated stats survive reload.
+  await tab(guest,'characters');
+  const sameHero=guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true});
+  await sameHero.click();
+  await guest.locator('[data-section=about]').click();
+  const backgrounds=guest.locator('[data-crow-rule-picker=background]');
+  const traits=guest.locator('[data-crow-rule-picker=trait]');
+  const benefits=guest.locator('[data-crow-rule-picker=benefit]');
+  for(const [key,picker,count] of [['background',backgrounds,37],['trait',traits,37],['benefit',benefits,11]]){
+    assert.equal(await picker.count(),1);
+    assert.equal(await picker.locator('option').count(),count);
+    assert.equal(await guest.locator('[data-crow-field="crow.'+key+'"]').isVisible(),false);
+  }
+  const health=await boxOf(guest,'maxStamina').inputValue(), previous=await backgrounds.inputValue();
+  const next=previous==='crow-pt3-background-11'?'crow-pt3-background-12':'crow-pt3-background-11';
+  const nextTrait=(await traits.inputValue())==='crow-pt3-starter-trait-11'?'crow-pt3-starter-trait-12':'crow-pt3-starter-trait-11';
+  const nextBenefit=(await benefits.inputValue())==='caretaker'?'crafty':'caretaker';
+  await tab(gm,'characters');
+  await panel(gm).getByRole('button',{name:hero,exact:true}).click();
+  await gm.locator('[data-section=about]').click();
+  for(const [key,picker,choice] of [['background',backgrounds,next],['trait',traits,nextTrait],['benefit',benefits,nextBenefit]]){
+    await picker.click();
+    await picker.selectOption(choice);
+    await gm.locator('[data-crow-rule-picker="'+key+'"] option:checked[value="'+choice+'"]').waitFor({state:'attached'});
+  }
+  await guest.reload();
+  await tab(guest,'characters');
+  await sameHero.click();
+  await guest.locator('[data-section=about]').click();
+  assert.equal(await backgrounds.inputValue(),next);
+  assert.equal(await traits.inputValue(),nextTrait);
+  assert.equal(await benefits.inputValue(),nextBenefit);
+  assert.equal(await boxOf(guest,'maxStamina').inputValue(),health);
   console.log(`Crows ${tr('RU','EN')} 390/320: loaded inventory, forecast, map center, layout/visual viewport and rotation, one coordinate save and reconnect; one item/pet Home; confirmed route still On foot after reload`);
   await Promise.all([gmContext,playerContext,otherContext].map(context=>context.close()));
 }

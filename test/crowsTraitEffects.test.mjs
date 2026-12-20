@@ -31,3 +31,21 @@ test('armor traits appear only when their actual trigger is true',async()=>{
  assert.match(stalwart.text,/Принудительное перемещение/);
  assert.equal(crowPT3TraitEffect(id(3,5),true,{wearsArmor:false}).active,false);
 });
+
+test('every generated starter trait has a bilingual in-play reminder when relevant',async()=>{
+ const {crowPT3TraitEffect}=await import('../scripts/vtt-preview/crow-pt3-trait-effects.mjs');
+ for(const [i,row] of backgrounds.entries()) for(const ru of [false,true]){
+   const effect=crowPT3TraitEffect(id(Math.floor(i/6)+1,i%6+1),ru,{wearsArmor:true});
+   assert.ok(effect?.text,row.trait);
+ }
+});
+
+test('About has direct localized rule prose for a selected trait or expertise, without reading a source file',async()=>{
+ const {crowPT3TraitRule,crowPT3ExpertiseRule,crowPT3ConnectionReminder}=await import('../scripts/vtt-preview/crow-pt3-trait-effects.mjs');
+ assert.match(crowPT3TraitRule(id(1,1),true),/разных материалов.*одного материала/);
+ assert.match(crowPT3TraitRule(id(1,1),false),/different materials.*same material/);
+ assert.match(crowPT3ExpertiseRule('magic-lore',true),/Магические места.*Рока.*1 Усилие.*до III/);
+ assert.match(crowPT3ExpertiseRule('unarmed',false),/natural weapons.*non-doom.*1 Effort/);
+ assert.equal(crowPT3ExpertiseRule('old-miscellaneous-label',true),undefined);
+ assert.match(crowPT3ConnectionReminder('money-bags',true),/деревне.*100.*процветание/);
+});

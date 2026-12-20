@@ -40,23 +40,45 @@ try{
  const menu=guest.locator('.crow-create-menu');
  await menu.locator('.crow-create-toggle').click();
  const [picker]=await Promise.all([guest.waitForEvent('filechooser'),guest.getByRole('button',{name:'Загрузить',exact:true}).click()]);
- const book=crypto.randomUUID(),knife=crypto.randomUUID();
+ const book=crypto.randomUUID(),knife=crypto.randomUUID(),sword=crypto.randomUUID();
  const bundle={schema:'hexcrawl-crows-hero',version:1,edition:'PT3',
   hero:{name:'Мира',description:'',crow:{edition:'PT3',version:1,stamina:2,maxStamina:7,mind:1,strength:1,agility:2,
-    handEntry1:knife,handEntry2:book}},
+    handEntry1:knife,handEntry2:book,slotEntry2:sword}},
   items:[{id:knife,name:'Knife',quantity:1,gear:{width:1,stack:1,catalogue:'Knife'}},
+    {id:sword,name:'Sword',quantity:1,gear:{width:1,stack:1,itemId:'crow-pt3-item-sword',catalogue:'Sword'}},
     {id:book,name:'Spellbook · minor healing',quantity:1,gear:{width:1,stack:1,catalogue:'Spellbook · minor healing'}}],
   pets:[],cargo:[]};
  await picker.setFiles({name:'item-actions.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
  await guest.getByRole('button',{name:'Мира',exact:true}).waitFor();
  await guest.locator('[data-section=sheet]').click();
- await guest.locator('[data-crow-place="hand:1"]').click();
+ const hand1=guest.locator('[data-crow-place="hand:1"]'),hand2=guest.locator('[data-crow-place="hand:2"]');
+ const attack=hand1.locator('..').getByRole('button',{name:'Бросок атаки в чат',exact:true});
+ async function chooseAttack(){
+   for(const select of await hand1.locator('..').locator('.crow-slot-action select').all()){
+     assert.equal(await select.inputValue(),'');assert.equal(await attack.isEnabled(),false);
+     await select.selectOption({index:1});
+   }
+ }
+ await attack.waitFor();
+ assert.equal(await guest.locator('[data-crow-place="pack:2"]').locator('..').locator('.crow-slot-action').count(),0);
+ await chooseAttack();
  const lost=loopback.dropNextResponse(({view,body})=>view==='heroes'&&Boolean(body)&&JSON.parse(body).kind==='crow-activate-item');
- await guest.getByRole('button',{name:'Бросок атаки в чат',exact:true}).click();
+ await attack.click();
  await guest.getByText('Результат в чате игры.',{exact:true}).waitFor({timeout:30000});
  assert.deepEqual(lost.statuses,[200],'the accepted action lost one response; the original request was retried');
- await guest.locator('[data-crow-place="hand:2"]').click();
- await guest.getByRole('button',{name:'Исцелить себя · в чат',exact:true}).click();
+ await hand2.locator('..').getByRole('button',{name:'Исцелить себя · в чат',exact:true}).click();
+ await guest.getByText('Результат в чате игры.',{exact:true}).waitFor();
+ await tab(gm,'characters');
+ await gm.getByRole('button',{name:'Мира',exact:true}).click();
+ await gm.locator('[data-section=sheet]').click();
+ await gm.locator('[data-crow-place="pack:2"]').dragTo(
+   gm.locator('[data-crow-place="hand:1"]').locator('..').locator('.crow-slot-action'));
+ await hand1.getByText(/^(Меч|Sword)$/).waitFor().catch(async error=>{
+   console.error('Hand after the swap:',await hand1.textContent());
+   throw error;
+ });
+ await chooseAttack();
+ await attack.click();
  await guest.getByText('Результат в чате игры.',{exact:true}).waitFor();
  await tab(guest,'chat');
  await tab(gm,'chat');
@@ -67,6 +89,11 @@ try{
    await bookRow(page).first().waitFor();
    assert.equal(await knifeRow(page).count(),1);
    assert.equal(await bookRow(page).count(),1);
+ }
+ const swordRow=page=>page.locator('ol > li').filter({hasText:/Мира атакует вблизи: Меч|Мира makes a melee attack: Sword/});
+ for(const page of [guest,gm]){
+   await swordRow(page).first().waitFor();
+   assert.equal(await swordRow(page).count(),1);
  }
  const before=[await knifeRow(guest).textContent(),await bookRow(guest).textContent()];
  await shot(guest,'item-actions-guest.png');

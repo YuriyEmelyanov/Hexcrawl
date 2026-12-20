@@ -26,8 +26,8 @@ try {
   fixture.ui.crowsEnabled=true;
   fixture.ui.selectedHex={q:0,r:0};
 
+  await gm.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await gm.goto(origin);
-  await gm.locator('.language-toggle').click(); // switch initial editor to RU before opening VTT
   await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
   await gm.locator('input[type=file]').first().setInputFiles({name:'village.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
@@ -55,8 +55,19 @@ try {
     await xp.press('Enter');
     await guest.locator('[data-crow-edit-field=xp]').getByText(String(value),{exact:true}).waitFor();
   }
+  const progress=guest.locator('.crow-progression-header');
+  await progress.getByText('До уровня 2 · 100 XP',{exact:true}).waitFor();
+  assert.equal(await progress.locator('[data-crow-edit-field=xp]').count(),1);
+  const effort=guest.locator('[data-crow-effort-pips]');
+  await effort.locator('[data-available=true]').nth(1).waitFor();
+  await effort.getByRole('button',{name:'Потратить одно Усилие',exact:true}).first().click();
+  await effort.getByRole('button',{name:'Вернуть одно Усилие',exact:true}).waitFor();
+  assert.equal(await effort.locator('[data-available=true]').count(),1);
+  await effort.getByRole('button',{name:'Вернуть одно Усилие',exact:true}).click();
+  await effort.locator('[data-available=true]').nth(1).waitFor();
   await setXP(99);
   assert.equal(await level.getAttribute('data-ready'),'false');
+  await progress.getByText('До уровня 2 · 1 XP',{exact:true}).waitFor();
   await setXP(100);
   await guest.locator('[data-crow-level][data-ready=true]').waitFor();
   const before=Number(await guest.locator('.crow-play-maximum').first().textContent());
@@ -79,6 +90,7 @@ try {
   await guest.getByRole('button',{name,exact:true}).click();
   await level.getByText('Уровень 2',{exact:true}).waitFor();
   assert.equal(await xp.inputValue(),'100','claim never debits cumulative experience');
+  assert.equal(await effort.locator('[data-available=true]').count(),2);
   assert.equal(Number(await guest.locator('.crow-play-maximum').first().textContent()),before+2);
   await guest.locator('[data-section=about]').click();
   await guest.locator('[data-crow-expertise="'+selected+'"]').waitFor();

@@ -267,10 +267,13 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
     const cargo = (roster.cargo ?? []).filter(row => row.entryId !== target);
     if (mode === null) return {...next,cargo};
     const {quantity,stackSize,slotsPerStack} = action;
+    const oldPet=roster.pets?.find(row=>row.id===existing?.petId);
+    if(oldPet?.stashId&&action.petId!==oldPet.id)return null;
     if (quantity > cargoEntry.quantity) return null;
     if (action.petId) {
       const pet = roster.pets?.find(row => row.id === mode);
-      if (!pet || pet.stashId || pet.stamina === 0 || !canManage(pet.heroId)) return null;
+      if (!pet || pet.stamina === 0 || !canManage(pet.heroId)) return null;
+      if(pet.stashId && cargoEntry.holder!==pet.stashId) return null;
       cargo.push({entryId:target,petId:mode,quantity,stackSize,slotsPerStack});
       const before = cargoWeight(mode,0,roster.cargo,inventory);
       const after = cargoWeight(mode,0,cargo,inventory);
@@ -319,7 +322,15 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
     petSheets:(roster.pets??[]).filter(pet=>allowed.has(pet.heroId)).map(pet=>{
       const {id,heroId,type,label,stamina,stashId,vehicleId}=pet;
       const visibleStash=stashId&&stores.some(store=>store.id===stashId);
-      return {id,heroId,type,label,stamina,...(visibleStash&&{stashId}),
+      const cargoLoads=(roster.cargo??[]).filter(load=>load.petId===id).flatMap(load=>{
+        const entry=inventory?.entries.find(row=>row.id===load.entryId);
+        if(!entry||!(master||(!stashId&&readableStock.has(entry.id))||(visibleStash&&entry.holder===stashId)))return [];
+        return [{id:entry.id,name:entry.name,quantity:Math.min(load.quantity,entry.quantity),
+          ...(entry.gear?.catalogue&&{catalogue:entry.gear.catalogue})}];
+      });
+      return {id,heroId,type,label,stamina,...((!stashId||visibleStash)&&{cargoLoads,
+        cargoUsed:visibleCargoSlots(cargoWeight(id,0,roster.cargo,inventory)),cargoCapacity:itemSlots(pet,roster)}),
+        ...(visibleStash&&{stashId}),
         ...(stashId&&!visibleStash&&{locationUnavailable:true}),
         ...(vehicleId||(roster.members??[]).some(row=>row.petId===id)||(roster.cargo??[]).some(row=>row.petId===id)
           ?{moveLocked:true}:{})};

@@ -1,5 +1,5 @@
 import {createPortal} from 'react-dom';
-import {bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
+import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
 import {openParty} from './Party';
 import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange, crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
@@ -320,6 +320,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       players={players} assignments={assignments} playerUrl={playerUrl} sharedControl={sharedControl}
       action={(kind, options) => action(kind, {...options, accessRevision})}/>;
   const creationMenu=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>creationMenu.current?bindCrowCreateMenuLayout(creationMenu.current):undefined,[crows]);
   const createToggle=useRef<HTMLButtonElement>(null);
   const [rosterMenu,setRosterMenu]=useState<'closed'|'add'|'archive'>('closed');
   const [deleteConfirm,setDeleteConfirm]=useState(false);
@@ -469,7 +470,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       {crows&&!newHero&&nameTarget&&createPortal(<>
         <button ref={editNameButton} type="button" hidden={editingName} className="crow-edit-value" disabled={disabled}
           aria-label={ru?'Переименовать':'Rename'} onClick={()=>{setEditingName(true);requestAnimationFrame(()=>heroNameInput.current?.focus());}}>
-          {cards.find(card=>card.id===draft.id)?.name??draft.name}<span aria-hidden="true">✎</span>
+          {cards.find(card=>card.id===draft.id)?.name??draft.name}
         </button>
         <label className="crow-inline-name" hidden={!editingName}>
           <input ref={heroNameInput} data-crow-field="name" aria-label={ru?'Изменить имя':'Edit name'}

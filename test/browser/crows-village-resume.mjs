@@ -62,8 +62,8 @@ try {
   fixture.map.regions[0].pointOfInterestKinds['0,1']='village';
   fixture.map.editorNames={...fixture.map.editorNames,'poi:1:0,1':{ru:'Вторая деревня',en:'Second Village'}};
 
+  await gm.addInitScript(()=>{if(!localStorage.getItem('hexcrawl-ui-language'))localStorage.setItem('hexcrawl-ui-language','ru');});
   await gm.goto(origin);
-  await gm.locator('.language-toggle').click(); // switch initial editor to RU before opening VTT
   await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
   await gm.locator('input[type=file]').first().setInputFiles({name:'village.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
@@ -165,7 +165,7 @@ try {
 
   await setLocale(gm,'en');
   await gm.reload();
-  await gm.locator('.language-toggle').filter({hasText:'EN'}).waitFor({state:'attached'});
+  await gm.waitForFunction(()=>localStorage.getItem('hexcrawl-ui-language')==='en');
   await existing().click();
   await marker().waitFor({state:'attached'});
   assert.equal((await roomInvite()).hash,room);

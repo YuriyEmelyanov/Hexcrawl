@@ -1,4 +1,4 @@
-import {bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
+import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
 import {createCrowSheet, focusCrowName,readCrowHeroFile} from './crow-sheet.mjs';
 import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange,crowSaveIntent, crowSheetChanges} from './crow-sheet-edit.mjs';
@@ -49,6 +49,7 @@ export function setupHeroAccess(path, headers, fragment, {
   rosterTitle.append(rosterHeading);cardsList.before(rosterTitle);
   const rosterStrip=document.createElement('div');rosterStrip.hidden=rosterStrip.inert=true;
   cardsList.before(rosterStrip);rosterStrip.append(cardsList,createMenu);
+  bindCrowCreateMenuLayout(createMenu);
   const rosterActions=document.createElement('div');rosterActions.className='crow-roster-actions';rosterActions.hidden=true;
   rosterStrip.append(rosterActions);
   const activeTab=document.createElement('span');activeTab.className='crow-active-hero';
@@ -452,8 +453,7 @@ export function setupHeroAccess(path, headers, fragment, {
       if(active){
         activeTab.style.order=String(index);
         renameButton.setAttribute('aria-label',tr('Переименовать','Rename'));
-        const affordance=document.createElement('span');affordance.setAttribute('aria-hidden','true');affordance.textContent='✎';
-        renameButton.replaceChildren(card.name,affordance);
+        renameButton.textContent=card.name;
         renameButton.disabled=busy;
       }else{button.style.order=String(index);cardsList.append(button);}
     });

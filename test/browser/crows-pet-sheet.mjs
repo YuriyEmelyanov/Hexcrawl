@@ -61,7 +61,7 @@ try {
   await guestForm.locator('[data-section=home]').click();
   await pack.locator('[data-crow-stored-asset]').filter({hasText:pet}).waitFor();
   await guestForm.locator('[data-section=sheet]').click();
-  assert.equal(await animals.getByText(pet,{exact:true}).count(),0);
+  assert.equal(await animals.locator('[data-crow-cargo-pet]').filter({hasText:pet}).count(),0);
   assert.equal(await other.getByText(pet,{exact:true}).count(),0);
   await guest.reload();await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).click();
@@ -70,7 +70,7 @@ try {
   await location.selectOption({label:hero});
   await animal.getByRole('combobox').locator('option:checked').filter({hasText:new RegExp('^'+hero+'$')}).waitFor({state:'attached'});
   await guestForm.locator('[data-section=sheet]').click();
-  await animals.getByText(pet,{exact:true}).waitFor();
+  await animals.locator('[data-crow-cargo-pet]').filter({hasText:pet}).waitFor();
   console.log('Pets pane: guest addition, inline stamina, Home assignment, persisted reload, return to hero, foreign guest isolation.');
 } finally {
   await browser.close();

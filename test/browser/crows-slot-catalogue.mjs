@@ -52,7 +52,7 @@ try {
   await editor.getByRole('button',{name:'Нож',exact:true}).click();
   await editor.getByRole('button',{name:'Добавить вещь'}).click();
   const knife=pack.locator('[data-crow-place="pack:1"]');
-  await knife.filter({hasText:/Нож.*Оружие.*Атака/}).waitFor();
+  await knife.filter({hasText:/Нож.*Атака/}).waitFor();
   assert.equal(await knife.locator('svg').getAttribute('data-crow-item-icon'),'bowie-knife');
   await knife.click();
   await pack.getByRole('button',{name:'Переложить вещь',exact:true}).or(pack.getByRole('button',{name:'Переложить',exact:true})).click();
@@ -61,20 +61,20 @@ try {
   await pack.locator('[data-crow-item-kind=weapon]').filter({hasText:'Нож'}).waitFor();
   await guestForm.locator('[data-section=sheet]').click();
   const custom=await createItem('Knife');
-  await custom.getByRole('combobox',{name:'Значок своей вещи'}).selectOption('emerald');
+  assert.equal(await custom.getByRole('combobox',{name:'Значок своей вещи'}).count(),0);
   await custom.getByRole('button',{name:'Добавить вещь'}).click();
-  await knife.filter({hasText:/Knife.*Предмет/}).waitFor();
+  await knife.locator('.crow-position-item').getByText('Knife',{exact:true}).waitFor();
   assert.equal(await knife.getAttribute('data-crow-item-kind'),'item');
-  assert.equal(await knife.locator('svg').getAttribute('data-crow-item-icon'),'emerald');
+  assert.equal(await knife.locator('svg').getAttribute('data-crow-item-icon'),'wooden-crate');
   await guest.reload();await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).click();
   await guestForm.locator('[data-section=sheet]').click();
-  await knife.filter({hasText:/Knife.*Предмет/}).waitFor();
-  assert.equal(await knife.locator('svg').getAttribute('data-crow-item-icon'),'emerald');
+  await knife.locator('.crow-position-item').getByText('Knife',{exact:true}).waitFor();
+  assert.equal(await knife.locator('svg').getAttribute('data-crow-item-icon'),'wooden-crate');
   await guestForm.locator('[data-section=home]').click();
   await pack.locator('[data-crow-item-kind=weapon]').filter({hasText:/Нож.*Атака/}).waitFor();
   assert.equal(await other.getByText('Knife',{exact:true}).count(),0);
-  console.log('Crows direct slot catalogue: actual Knife template, move to Home, cosmetic custom Knife, persistence and guest isolation.');
+  console.log('Crows direct slot catalogue: actual Knife template, move to Home, automatic custom fallback, persistence and guest isolation.');
 } finally {
   await browser.close();
   await new Promise(resolve=>server.httpServer.close(resolve));

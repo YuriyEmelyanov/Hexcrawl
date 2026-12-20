@@ -53,7 +53,6 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/crow-item-activation.mjs', 'text/javascript; charset=utf-8', './crow-item-activation.mjs'],
     ['/crow-weapon-recipes.mjs', 'text/javascript; charset=utf-8', './crow-weapon-recipes.mjs'],
     ['/crow-item-icons.mjs', 'text/javascript; charset=utf-8', './crow-item-icons.mjs'],
-    ['/crows-icons-credit.html', 'text/html; charset=utf-8', '../../public/crows-icons-credit.html'],
     ['/crow-pdf.min.mjs', 'text/javascript; charset=utf-8', '../../node_modules/pdfjs-dist/legacy/build/pdf.min.mjs'],
     ['/crow-pdf.worker.min.mjs', 'text/javascript; charset=utf-8', '../../node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs'],
     ['/crow-profile-locale.mjs', 'text/javascript; charset=utf-8', './crow-profile-locale.mjs'],

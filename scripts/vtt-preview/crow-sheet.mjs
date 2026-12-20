@@ -3,15 +3,14 @@ import {crowAmmoCapacity,crowAmmoId,crowWeaponRecipe} from './crow-weapon-recipe
 import {crowsPetCatalog} from './crow-pet-catalog.mjs';
 import {crowEarnedLevel,planCrowCard} from './crow-advancement.mjs';
 import {backgrounds,crowExpertise,crowExpertiseGroups,crowExpertiseParts} from './crow-pt3.mjs';
-import {crowTraitBounds,crowExpertiseBounds,crowBenefitBounds} from './crow-pt3-page-bounds.mjs';
 import {createCrowPT3SourceView} from './crow-pt3-reference-view.mjs';
-import {crowPT3TraitSource,crowPT3TraitEffect} from './crow-pt3-trait-effects.mjs';
+import {crowPT3ConnectionReminder,crowPT3ExpertiseRule,crowPT3TraitRule,crowPT3TraitEffect} from './crow-pt3-trait-effects.mjs';
 import {crowPT3BaseItems,crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowPT3LookupRows,crowPT3TableIds,crowPT3ItemSource} from './crow-reference-catalog.mjs';
 import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
 import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,crowSwapPlacement,setCrowPlace} from './crow-packing.mjs';
-import {crowItemView,createCrowItemIcon,crowManualIcons} from './crow-item-catalogue.mjs';
+import {crowItemView,createCrowItemIcon} from './crow-item-catalogue.mjs';
 import {crowInlineChange,crowUnifiedNotes} from './crow-sheet-edit.mjs';
 import {crowWalking} from './crow-walking.mjs';
 import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
@@ -111,9 +110,7 @@ export function createCrowSheet(host, ru) {
   moveStatus.setAttribute('role','status');
   moveStatus.hidden = true;
   const placesNav=document.createElement('div');placesNav.className='controls crow-places';
-  const credit=document.createElement('a');credit.href='/crows-icons-credit.html';credit.target='_blank';credit.rel='noreferrer';
-  credit.className='crow-icon-credit';credit.textContent=ru?'Авторы пиктограмм':'Icon credits';
-  playPack.append(packTitle,placesNav,slots,moveStatus,credit);
+  playPack.append(packTitle,placesNav,slots,moveStatus);
   let draggingEntry;
   let stashDraft, pendingStashSelection, stashBusy=false, stashStatus='';
   let carrying, destination, selectedId, visibleStore, adding=false, spend=false, linking=false, pendingPlace;
@@ -131,26 +128,31 @@ export function createCrowSheet(host, ru) {
   const legacyTitle=document.createElement('summary');legacyTitle.textContent=ru?'Старые сведения о защите':'Legacy defense values';
   const legacyValues=document.createElement('p');legacyArmor.append(legacyTitle,legacyValues);
 
-  let draftName='',draftQty='1',draftItemId,draftIcon,moveQty;
+  let draftName='',draftQty='1',draftItemId,moveQty;
   const ruleSelections=new Map(), rulePickers=[];
   let expertiseUI;
   const tableFor={background:crowPT3TableIds.backgrounds,trait:crowPT3TableIds.starterTraits,skills:crowPT3TableIds.expertises,benefit:crowPT3TableIds.benefits};
   const pickerNames={background:['Выбрать предысторию','Choose background'],trait:['Выбрать стартовую черту','Choose starter trait'],
     skills:['Добавить специализацию','Add expertise'],benefit:['Выбрать бонус связи','Choose relationship benefit']};
   const tr=(r,e)=>ru?r:e;
-  const traitSource=createCrowPT3SourceView(ru,'trait');
-  const expertiseSource=createCrowPT3SourceView(ru,'expertise');
-  const benefitSource=createCrowPT3SourceView(ru,'benefit');
+  const ruleText=key=>{
+    const line=document.createElement('p');line.className='crow-profile-rule';line.dataset.crowProfileRule=key;
+    line.hidden=true;return line;
+  };
+  const traitRule=ruleText('trait'),expertiseRule=ruleText('expertise'),benefitRule=ruleText('benefit');
+  const showRule=(line,text)=>{line.textContent=text??'';line.hidden=!text;};
   const itemSource=createCrowPT3SourceView(ru,'inventory-item');
   const playExpertises=document.createElement('div');playExpertises.className='crow-play-expertise';playExpertises.hidden=true;
-  const expertiseHint=document.createElement('small');expertiseHint.textContent=tr('После проверки: ячейка поднимает результат на ступень.','After a qualifying test: one box raises the result one tier.');
   const expertiseChoices=document.createElement('p');
-  playExpertises.append(expertiseChoices,expertiseHint);
+  playExpertises.append(expertiseChoices);
   const traitEffects=document.createElement('div');traitEffects.className='crow-trait-effects';traitEffects.hidden=true;
   let activeExpertise;
   const showExpertise=id=>{
     activeExpertise=id;
-    expertiseSource.show({book:'rules',page:9,id,regions:crowExpertiseBounds[id],name:id?crowRuleLabel('skills',id,ru):tr('Специализации','Expertises')});
+    showRule(expertiseRule,crowPT3ExpertiseRule(id,ru));
+    for(const chip of expertiseUI?.list?.querySelectorAll('li[data-crow-expertise] .crow-expertise-reference')??[]){
+      chip.setAttribute('aria-pressed',String(chip.closest('li').dataset.crowExpertise===id));
+    }
   };
   function expertiseState(){
     const input=inputs.get('skills'), selected=ruleSelections.get('skills');
@@ -191,16 +193,16 @@ export function createCrowSheet(host, ru) {
   }
   function renderExpertise(){
     if(!expertiseUI)return;
-    const {list,legacy,picker,open}=expertiseUI;
+    const {list,legacy,picker,add}=expertiseUI;
     const {value,ids}=expertiseState();
     const signature=JSON.stringify([value,ids,picker.disabled]);
     if(playing){
       const chosen=ids.map(id=>crowRuleLabel('skills',id,ru)).filter(Boolean);
       expertiseChoices.textContent=chosen.length?tr('Специализации: ','Expertises: ')+chosen.join(' · '):tr('Специализации пока не выбраны','No expertises selected yet');
       playExpertises.hidden=section!=='sheet';
-      expertiseHint.hidden=!chosen.length;
       playExpertises.title=tr('Подходящая специализация: 1 Усилие повышает результат проверки на ступень, если это не Рок.','Applicable expertise: spend 1 Effort to raise a non-doom test one tier.');
     }
+    if(!ids.includes(activeExpertise))showExpertise(ids[0]);
     if(list.dataset.signature===signature)return;
     list.dataset.signature=signature;
     const focused=list.contains(document.activeElement);
@@ -211,15 +213,17 @@ export function createCrowSheet(host, ru) {
       const remove=control('×',()=>publishExpertise(id,true));
       remove.disabled=picker.disabled;
       remove.setAttribute('aria-label',tr('Удалить: ','Remove: ')+name);
-      const reference=control(name,()=>{showExpertise(id);expertiseSource.node.open=true;expertiseSource.node.querySelector('summary')?.focus();});
-      reference.className='crow-expertise-reference';reference.title=tr('Описание из правил','Rules description');
+      const reference=control(name,()=>showExpertise(id));
+      reference.className='crow-expertise-reference';reference.setAttribute('aria-pressed',String(activeExpertise===id));
       item.append(reference,remove);return item;
     });
-    list.replaceChildren(...buttons);list.hidden=!buttons.length;
+    picker.options[0].textContent=buttons.length?'+':tr('Добавить специализацию','Add expertise');
+    add.dataset.hasChips=String(Boolean(buttons.length));
+    list.replaceChildren(...buttons,add);
     const free=crowExpertiseParts(value).filter(part=>legacyExpertise(part,ids)).map(part=>part.raw).join(',');
     legacy.hidden=!free;legacy.lastElementChild.textContent=free;
     for(const option of picker.options)if(option.value)option.disabled=ids.includes(option.value);
-    if(focused)open.focus({preventScroll:true});
+    if(focused)picker.focus({preventScroll:true});
   }
 
   const control=(label,click)=>{
@@ -238,6 +242,13 @@ export function createCrowSheet(host, ru) {
   const resources = document.createElement('div');
   resources.className='crow-resource-pairs';
   const progression=document.createElement('div');progression.className='crow-progression';progression.hidden=true;
+  const progressHeader=document.createElement('div');progressHeader.className='crow-progression-header';
+  const progressLevel=document.createElement('span');
+  const progressXP=document.createElement('div');
+  const progressRemaining=document.createElement('span');progressRemaining.className='crow-progress-remaining';
+  const progressControls=document.createElement('div');progressControls.className='crow-progression-controls';
+  progressHeader.append(progressLevel,progressXP,progressRemaining);
+  progression.append(progressHeader,progressControls);
   let progressAct,progressOpen=false,progressBusy=false,progressError='',progressFingerprint='';
   function renderProgression(){
     progression.hidden=!playing||section!=='sheet'||!progressAct||!confirmed;
@@ -252,7 +263,12 @@ export function createCrowSheet(host, ru) {
       tr('Уровень ','Level ')+(level??1),()=>{progressOpen=!progressOpen;renderProgression();});
     mark.dataset.crowLevel='';mark.dataset.ready=String(ready);
     mark.setAttribute('aria-expanded',String(progressOpen));mark.disabled=disabled||progressBusy;
-    progression.replaceChildren(mark);
+    progressLevel.replaceChildren(mark);
+    const remaining=plan ? Math.max(0,plan.threshold-xp) : null;
+    progressRemaining.textContent=remaining===null?'':remaining===0?tr('Порог достигнут','Threshold reached'):
+      tr('До уровня ','To level ')+plan.level+' · '+new Intl.NumberFormat(ru?'ru':'en').format(remaining)+' XP';
+    progressRemaining.hidden=remaining===null;
+    progressControls.replaceChildren();
     if(!progressOpen)return;
     const send=async(change)=>{
       if(disabled||progressBusy)return;
@@ -264,7 +280,7 @@ export function createCrowSheet(host, ru) {
       if(!saved)progressError=tr('Не сохранилось. Проверьте подключение и повторите.','Not saved. Check the connection and try again.');
       renderProgression();
     };
-    const status=text=>{const node=document.createElement('p');node.textContent=text;progression.append(node);};
+    const status=text=>{const node=document.createElement('p');node.textContent=text;progressControls.append(node);};
     if(level===undefined&&earned>1){
       status(tr('Укажите уже полученный уровень. Характеристики не изменятся.','Record the level already applied. No stats will change.'));
       const input=document.createElement('input');input.type='number';input.min='1';input.max=String(earned);
@@ -273,10 +289,8 @@ export function createCrowSheet(host, ru) {
       const save=control(tr('Записать уровень','Record level'),()=>{
         if(input.reportValidity())void send({op:'establish',level:input.valueAsNumber});
       });
-      input.disabled=save.disabled=disabled||progressBusy;progression.append(input,save);
+      input.disabled=save.disabled=disabled||progressBusy;progressControls.append(input,save);
     }else if(plan){
-      const number=new Intl.NumberFormat(ru?'ru':'en');
-      status((ru?'До уровня ':'To level ')+plan.level+': '+number.format(xp)+' / '+number.format(plan.threshold)+' XP');
       if(plan.hasEnoughXP&&!plan.afterRest)status(tr('Бонусы можно получить после отдыха.','Bonuses become available after a rest.'));
       if(plan.hasEnoughXP&&plan.afterRest&&!plan.canApply)status(tr('Укажите характеристики и максимум выносливости в листе.','Set characteristics and maximum Stamina on the sheet.'));
       if(level!==undefined&&plan.canApply){
@@ -299,12 +313,12 @@ export function createCrowSheet(host, ru) {
           void send({op:'apply',level:plan.level,...(expertise&&{expertise:expertise.value}),
             ...(characteristic&&{characteristic:characteristic.value})});
         });
-        apply.disabled=disabled||progressBusy;choices.append(apply);progression.append(choices);
+        apply.disabled=disabled||progressBusy;choices.append(apply);progressControls.append(choices);
       }
     }
     const rest=control(tr('Отдых завершён','Rest completed'),()=>void send({op:'record-rest',completed:true}));
     rest.dataset.crowCompletedRest='';rest.disabled=disabled||progressBusy;
-    progression.append(rest);
+    progressControls.append(rest);
     if(progressError)status(progressError);
   }
   const movementStatus=document.createElement('p');
@@ -336,6 +350,11 @@ export function createCrowSheet(host, ru) {
     inputs.get('speed').focus();
   };
   const villageStatus = document.createElement('p');
+  const villageUnavailable = document.createElement('small');
+  villageUnavailable.dataset.crowVillageUnavailable='';
+  villageUnavailable.textContent=tr('Нет доступных деревень на карте. Для выбора ведущий должен открыть игроку название поселения.',
+    'No villages are available on the map. The GM needs to reveal a settlement name before a player can select it.');
+  villageUnavailable.hidden=true;
   const villageControls = document.createElement('div');
   const villageLink = document.createElement('label');
   const village = document.createElement('select');
@@ -362,14 +381,34 @@ export function createCrowSheet(host, ru) {
   source.rel = 'noreferrer';
   source.textContent = ru ? 'Crows PT3 · бета-тест · MCDM' : 'Crows PT3 · beta test · MCDM';
   box.append(summary);
+  function profileGroup(key,title){
+    const group=document.createElement('section');group.className='crow-about-group';group.dataset.crowAboutGroup=key;
+    const heading=document.createElement('h4');heading.textContent=title;
+    group.append(heading);return group;
+  }
+  const identity=profileGroup('identity',tr('Имя и описание','Name and description'));
+  const base=profileGroup('base',tr('Базовые параметры','Base stats'));
+  const background=profileGroup('training',tr('Предыстория и обучение','Background and training'));
+  const relationships=profileGroup('village',tr('Деревня и связь','Village and connection'));
   const attributes = document.createElement('div');
-  attributes.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.35rem .5rem';
-  const background = document.createElement('div');
-  const relationships = document.createElement('fieldset');
-  relationships.className='crow-home-village';
-  const villageTitle=document.createElement('legend');villageTitle.textContent=tr('Домашняя деревня','Home village');
-  relationships.append(villageTitle,villageStatus);
-  box.append(identitySlot, attributes, background, relationships);
+  attributes.className='crow-profile-attributes';
+  identity.append(identitySlot,story);
+  base.append(statbar,attributes);
+  relationships.append(villageStatus);
+  const aboutGrid=document.createElement('div');aboutGrid.className='crow-about-grid';
+  aboutGrid.append(identity,base,background,relationships);
+  box.append(aboutGrid);
+  const canonicalPickers=new Map();
+  function refreshCanonicalPickers(){
+    for(const [key,picker] of canonicalPickers){
+      const value=inputs.get(key).value;
+      const canonical=ruleSelections.get(key)?.ids?.[0]??confirmed?.rules?.[key]?.[0];
+      const label=canonical&&crowRuleLabel(key,canonical,ru);
+      const isCanonical=Boolean(canonical&&value===label);
+      picker.options[0].textContent=isCanonical||!value?tr('Выбрать','Choose'):value;
+      picker.value=isCanonical?canonical:'';
+    }
+  }
   for (const [key,labelRu,labelEn,min] of fields) {
     const label = document.createElement(key==='skills'?'div':'label');
     const input = document.createElement(key==='notes'?'textarea':'input');
@@ -385,6 +424,7 @@ export function createCrowSheet(host, ru) {
     if (['ad','maxAd'].includes(key)) input.readOnly=true;
     else if (typeof min === 'number') attributes.append(label);
     else if(key==='notes')story.append(label);
+    else if(key==='feature')identity.append(label);
     else if (['village','npc','relationship','benefit'].includes(key)) relationships.append(label);
     else background.append(label);
     input.dataset.crowField='crow.'+key;
@@ -410,23 +450,21 @@ export function createCrowSheet(host, ru) {
           picker.append(group);
         }
       }else picker.append(...rows.map(row=>new Option(row.text,row.id)));
-      const control=document.createElement('details');control.className='crow-rule-picker';
-      const open=document.createElement('summary');open.textContent=caption;
-      control.append(open,picker);label.after(control);rulePickers.push(picker);
-      if(key==='benefit')control.after(benefitSource.node);
-      if(key==='trait'){
-        control.after(traitSource.node);
-        const context=document.createElement('small');context.className='crow-starting-trait-context';
-        context.textContent=tr('При генерации стартовую черту задаёт предыстория.','For generated heroes, the background sets the starting trait.');
-        control.before(context);
+      if(key!=='skills'){
+        input.type='hidden';label.classList.add('crow-canonical-picker');label.append(picker);canonicalPickers.set(key,picker);
+        picker.setAttribute('aria-label',tr(labelRu,labelEn));
+        if(key==='benefit')label.after(benefitRule);
+        if(key==='trait')label.after(traitRule);
       }
+      rulePickers.push(picker);
       if(key==='skills'){
-        control.after(expertiseSource.node);
+        label.after(expertiseRule);
         const list=document.createElement('ul');list.className='crow-expertise-chips';list.setAttribute('aria-label',tr('Специализации','Expertise'));
+        const add=document.createElement('li');add.className='crow-expertise-add';add.append(picker);list.append(add);
         const legacy=document.createElement('details');legacy.className='crow-expertise-legacy';
         const title=document.createElement('summary');title.textContent=tr('Старый текст специализаций','Legacy expertise text');
         legacy.append(title,document.createElement('p'));label.append(list,legacy);
-        expertiseUI={list,legacy,picker,open};
+        expertiseUI={list,legacy,picker,add};
       }
 
       input.addEventListener('input',event=>{if(event.isTrusted)ruleSelections.delete(key);});
@@ -436,7 +474,7 @@ export function createCrowSheet(host, ru) {
         const target=crowRuleLabel(key,id,false);
         if(!target)return;
         if(key==='skills'){
-          publishExpertise(id,false);showExpertise(id);control.open=false;open.focus({preventScroll:true});return;
+          publishExpertise(id,false);showExpertise(id);picker.focus({preventScroll:true});return;
         }
         const value=target,ids=[id];
         if(value.length>input.maxLength)return;
@@ -444,8 +482,8 @@ export function createCrowSheet(host, ru) {
         ruleSelections.set(key,{value,ids,visible});
         input.value=visible;
         input.dispatchEvent(new CustomEvent('crow-rule-pick',{bubbles:true,detail:{value,ids,visible}}));
+        refreshCanonicalPickers();
         if(key==='trait'||key==='benefit')refreshSummary();
-        control.open=false;open.focus({preventScroll:true});
       };
     }
   }
@@ -464,10 +502,13 @@ export function createCrowSheet(host, ru) {
   const effortPips=document.createElement('span');
   effortPips.className='crow-effort-pips';effortPips.dataset.crowEffortPips='';
   effortPips.setAttribute('role','group');effortPips.tabIndex=-1;
-  const spendEffort=()=>{
+  let changedEffortIndex;
+  const changeEffort=delta=>{
     const input=inputs.get('effort'),amount=input.valueAsNumber;
-    if(!playing||!Number.isInteger(amount)||amount<1||input.disabled)return;
-    const value=amount-1;input.value=String(value);
+    const max=Number(localCrowProfile(confirmed,'maxEffort',ru)), value=amount+delta;
+    if(!playing||!Number.isInteger(amount)||!Number.isInteger(max)||value<0||value>max||input.disabled||input.readOnly)return;
+    changedEffortIndex=delta<0?value:value-1;
+    input.value=String(value);
     input.dispatchEvent(new CustomEvent('crow-rule-pick',{bubbles:true,detail:{value,ids:[]}}));
     refreshSummary();
   };
@@ -476,7 +517,7 @@ export function createCrowSheet(host, ru) {
     const max=Number(localCrowProfile(confirmed,'maxEffort',ru));
     const amount=input.valueAsNumber;
     const valid=Number.isInteger(max)&&max>=0&&max<=12&&Number.isInteger(amount)&&amount>=0&&amount<=max;
-    const signature=JSON.stringify([max,amount,input.disabled]);
+    const signature=JSON.stringify([max,amount,input.disabled,input.readOnly]);
     if(effortPips.dataset.signature===signature)return;
     effortPips.dataset.signature=signature;
     const focusIndex=[...effortPips.children].indexOf(document.activeElement);
@@ -485,21 +526,22 @@ export function createCrowSheet(host, ru) {
     if(!valid||max===0){effortPips.textContent='—';return;}
     for(let i=0;i<max;i++){
       const filled=i<amount;
-      const pip=control('',spendEffort);
+      const pip=control('',()=>changeEffort(filled?-1:1));
       pip.className='crow-effort-pip';pip.dataset.available=String(filled);
-      pip.disabled=!filled||input.disabled;
-      pip.setAttribute('aria-label',filled?tr('Потратить одно Усилие','Spend one Effort'):tr('Потрачено','Spent'));
+      pip.disabled=input.disabled||input.readOnly;
+      pip.setAttribute('aria-label',filled?tr('Потратить одно Усилие','Spend one Effort'):tr('Вернуть одно Усилие','Restore one Effort'));
       effortPips.append(pip);
     }
     if(focusIndex>=0){
-      const next=amount?effortPips.children[Math.min(focusIndex,amount-1)]:effortPips;
+      const next=effortPips.children[changedEffortIndex??focusIndex]??effortPips;
       next?.focus({preventScroll:true});
     }
+    changedEffortIndex=undefined;
   }
   const writtenVillage = inputs.get('village');
   const writtenVillageLabel = writtenVillage.parentElement;
   const writtenVillageCaption = writtenVillageLabel.firstChild;
-  villageStatus.before(villageControls);
+  villageStatus.before(villageControls,villageUnavailable);
   const states = document.createElement('fieldset');
   const statesTitle = document.createElement('legend');
   states.className='crow-condition-choices';
@@ -539,28 +581,27 @@ export function createCrowSheet(host, ru) {
   restStatus.dataset.crowRestStatus = '';
   restStatus.setAttribute('role','status');
   equipment.append(equipmentTitle,armorLabel,wearableList);
-  box.append(states,armorSummary,legacyArmor,story,equipment);
+  box.append(states,armorSummary,legacyArmor,equipment);
   showExpertise();
-  host.replaceChildren(sections,statbar,resources,progression,speedLine, speedReason, speedFieldLink, summaryConditions, playPack, inventoryEquipment, restStatus, petPane, box, source);
+  host.replaceChildren(sections,resources,progression,speedLine, speedReason, speedFieldLink, summaryConditions, playPack, inventoryEquipment, restStatus, petPane, box, source);
   const playStats=document.createElement('div');playStats.className='crow-play-stats';
-  statbar.before(playStats);playStats.hidden=true;
+  resources.before(playStats);playStats.hidden=true;
   const statOutputs=new Map(),compact=new Map();
   function installCompactFields(){
     for(const [key,input] of inputs){
       if(!['number','text','textarea'].includes(input.type)||['ad','maxAd','village'].includes(key))continue;
       const label=input.closest('label');
       if(!label||compact.has(key))continue;
-      const title=label.textContent.trim();
+      const title=[...label.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent).join('').trim();
       const wrap=document.createElement('div');wrap.className='crow-compact-field';
       if(input.tagName==='TEXTAREA')wrap.classList.add('crow-compact-note');
       const caption=document.createElement('span');caption.className='crow-compact-caption';
       caption.textContent=title;
-      const button=control('',()=>{wrap.classList.add('is-editing');input.focus({preventScroll:true});});
+      const button=control('',()=>{wrap.classList.add('is-editing');input.focus();});
       button.className='crow-edit-value';button.dataset.crowEditField=key;
       button.setAttribute('aria-label',tr('Изменить: ','Edit: ')+title);
       const value=document.createElement('span');value.className='crow-compact-value';
-      const pencil=document.createElement('span');pencil.className='crow-edit-pencil';pencil.textContent='✎';pencil.setAttribute('aria-hidden','true');
-      button.append(value,pencil);label.before(wrap);wrap.append(caption,button,label);
+      button.append(value);label.before(wrap);wrap.append(caption,button,label);
       label.classList.add('crow-compact-input');
       const oldCaption=label.firstChild;
       if(oldCaption?.nodeType===Node.TEXT_NODE){const sr=document.createElement('span');sr.className='crow-compact-sr';sr.textContent=oldCaption.textContent;oldCaption.replaceWith(sr);}
@@ -590,10 +631,10 @@ export function createCrowSheet(host, ru) {
     }
   }
   function refreshCompact(){
+    refreshCanonicalPickers();
     for(const {button,value,input} of compact.values()){
       value.textContent=input.value||(input.type==='number'?'—':tr('Не задано','Not set'));
       button.disabled=input.readOnly||input.disabled;
-      if(input.type==='number')input.style.setProperty('--crow-value-width',String(Math.max(2,input.value.length+1))+'ch');
     }
     renderEffortPips();
     for(const [key,output] of statOutputs)output.textContent=String(localCrowProfile(confirmed,key,ru)??'—');
@@ -631,7 +672,7 @@ export function createCrowSheet(host, ru) {
         const home=carrying?.stores.find(store=>store.home&&store.owner===carrying.id);
         visibleStore=home?.id;
       }else if(id==='sheet')visibleStore=undefined;
-      if(section!==id){adding=false;draftName='';draftQty='1';draftItemId=draftIcon=undefined;}
+      if(section!==id){adding=false;draftName='';draftQty='1';draftItemId=undefined;}
       showSection(id);refreshPack();refreshSummary();
     });
     button.dataset.section=id;sections.append(button);
@@ -742,6 +783,8 @@ export function createCrowSheet(host, ru) {
     refreshSummary();
   }
   let petAdding=false,petSaving=false,petStatus='',petRequest;
+  let petCargoOpen, petCargoAdding, petCargoBusy=false, petCargoError='';
+  const petCargoCount = pet => pet?.cargoCapacity===undefined?'':(' · '+pet.cargoUsed+'/'+pet.cargoCapacity);
   function refreshPets(){
     const model=carrying;
     const rows=model?.roster?.petSheets?.filter(pet=>pet.heroId===model.id)??[];
@@ -769,7 +812,7 @@ export function createCrowSheet(host, ru) {
       const def=isLegacy?undefined:crowsPetCatalog[pet.type];
       const label=isLegacy?localCrowStock(pet,ru):pet.label||def.name[lang];
       const card=document.createElement('article');card.className='crow-pet-card';card.dataset.crowPet=pet.id;
-      const title=document.createElement('h5');title.textContent=label;card.append(title);
+      const title=document.createElement('h5');title.textContent=label+petCargoCount(pet);card.append(title);
       if(def){
         const compact=document.createElement('div');compact.className='crow-pet-stats';
         const edit=control(String(pet.stamina),()=>{
@@ -842,7 +885,7 @@ export function createCrowSheet(host, ru) {
     if(section==='home'&&!visibleStore)visibleStore=home?.id??stores[0]?.id;
     if(visibleStore&&!stores.some(store=>store.id===visibleStore))visibleStore=undefined;
     const present=visibleStore?crowStoreContents(assets,visibleStore):[];
-    const storedAssets=present.filter(asset=>asset.kind!=='pack');
+    const storedAssets=present.filter(asset=>asset.kind!=='pack'&&!asset.typedPet);
     const local=rows.filter(row=>row.quantity>0&&!row.containedIn&&row.holder===(visibleStore||id));
     const selected=local.find(row=>row.id===selectedId);
     if(!selected){selectedId=destination=undefined;spend=linking=false;}
@@ -931,7 +974,7 @@ export function createCrowSheet(host, ru) {
       let saved=false;
       try{saved=Boolean(await act({...action,revision,requestId:pendingPlace.id}));}catch{}
       moving=false;
-      if(saved){pendingPlace=undefined;selectedId=destination=undefined;spend=adding=linking=false;draftName='';draftQty='1';draftItemId=draftIcon=undefined;}
+      if(saved){pendingPlace=undefined;selectedId=destination=undefined;spend=adding=linking=false;draftName='';draftQty='1';draftItemId=undefined;}
       const activated=action.kind==='crow-activate-item';
       showMoveResult(saved?(activated?tr('Результат в чате игры.','Result in game chat.'):tr('Готово','Done')):tr('Не удалось сохранить. Проверьте место и доступ.','Not saved. Check the place and access.'));
       refreshCarrying();
@@ -948,6 +991,51 @@ export function createCrowSheet(host, ru) {
       return localCrowStock(row,ru)+(row.quantity>1?' ×'+row.quantity:'')+(coins?' · '+coins+' gc':'')+
         (footprint.length>1?' · '+footprint.map(cellLabel).join('–'):'');
     }
+    function activationBlock(row,weapon,spell){
+      if(weapon?.ammo&&!own.some(item=>anchors.get(item.id)?.startsWith('belt:')&&crowAmmoId(item.gear)===weapon.ammo&&
+        (item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0))
+        return tr('Нужны боеприпасы на поясе.','Put compatible ammo in a belt slot.');
+      if(spell&&row.gear?.usageDice===0)
+        return tr('Книга исчерпана до завершения отдыха.','Book depleted until you finish a rest.');
+      return '';
+    }
+    function slotActivation(row,place){
+      if(!place?.startsWith('hand:')||row?.holder!==id)return;
+      const weapon=crowWeaponRecipe(row.gear),spell=crowSpellbookRecipe(row.gear);
+      if(!weapon&&!spell)return;
+      const box=document.createElement('div');box.className='crow-slot-action';
+      const fields=[];
+      function choice(label, options){
+        if(options.length===1)return ()=>options[0][0];
+        const select=enable(document.createElement('select'));
+        select.setAttribute('aria-label',label);
+        select.append(new Option(label,''),...options.map(([value,text])=>new Option(text,value)));
+        fields.push(select);box.append(select);
+        return ()=>select.value;
+      }
+      const block=activationBlock(row,weapon,spell);
+      const mode=weapon&&!block?choice(tr('Дальность атаки','Attack range'),[
+        ...(weapon.melee?[['melee',tr('Вблизи','Melee')+' '+weapon.melee]]:[]),
+        ...(weapon.ranged?[['ranged',tr('На расстоянии','Ranged')+' '+weapon.ranged]]:[])]):undefined;
+      const stat=weapon&&!block?choice(tr('Характеристика атаки','Attack stat'),weapon.mods.map(name=>
+        [name,name==='agility'?tr('Ловкость','Agility'):tr('Сила','Strength')])):undefined;
+      const ready=enable(control(weapon?(weapon.reload?tr('Заряжен: атака','Loaded: attack'):tr('Атака','Attack')):
+        tr('Применить','Use'),()=>{
+        if(ready.disabled||moving)return;
+        void send({kind:'crow-activate-item',id,entryId:row.id,
+          ...(weapon&&{stat:stat(),mode:mode(),...(weapon.reload&&{reloaded:true})})},'activate:'+place);
+      }));
+      ready.dataset.crowPackFocus='activate:'+place;
+      ready.setAttribute('aria-label',weapon?(weapon.reload?tr('Арбалет заряжен: атака в чат','Crossbow loaded: roll attack'):
+        tr('Бросок атаки в чат','Roll attack to chat')):spell.id===minorHealingBookId?
+        tr('Исцелить себя · в чат','Heal self · to chat'):tr('Бросок заклинания в чат','Roll spell to chat'));
+      const update=()=>{ready.disabled=disabled||moving||Boolean(block)||fields.some(field=>!field.value);};
+      for(const field of fields)field.addEventListener('change',update);
+      update();
+      if(block){const hint=document.createElement('small');hint.textContent=block;box.append(hint);}
+      box.append(ready);
+      return box;
+    }
     function inline(container,row,place){
       const actions=document.createElement('div');actions.className='crow-position-actions';
       const move=enable(control(tr('Переложить','Move item'),()=>{
@@ -962,8 +1050,8 @@ export function createCrowSheet(host, ru) {
       actions.append(title);
       const view=crowItemView(row,ru);
       const actionSummary=document.createElement('small');actionSummary.className='crow-item-action-summary';
-      actionSummary.textContent=[view.type,view.short].filter(Boolean).join(' · ');
-      actions.append(actionSummary);
+      actionSummary.textContent=view.short;
+      if(view.short)actions.append(actionSummary);
       const spell=crowSpellbookRecipe(row.gear);
       const weapon=crowWeaponRecipe(row.gear);
       const ammoCapacity=crowAmmoCapacity(row.gear);
@@ -972,35 +1060,10 @@ export function createCrowSheet(host, ru) {
         actions.append(note);
       }
       if(row.holder===id&&(weapon||spell)){
-        if(!place?.startsWith('hand:')){
-          const hint=document.createElement('small');hint.textContent=tr('Для действия возьми предмет в руку.','To use this item, move it to a hand slot.');
-          actions.append(hint);
-        }else if(weapon){
-          const mode=document.createElement('select');mode.setAttribute('aria-label',tr('Дальность атаки','Attack range'));
-          if(weapon.melee)mode.add(new Option(tr('Вблизи','Melee')+' '+weapon.melee,'melee'));
-          if(weapon.ranged)mode.add(new Option(tr('На расстоянии','Ranged')+' '+weapon.ranged,'ranged'));
-          const stat=document.createElement('select');stat.setAttribute('aria-label',tr('Характеристика атаки','Attack stat'));
-          for(const name of weapon.mods)stat.add(new Option(name==='agility'?tr('Ловкость','Agility'):tr('Сила','Strength'),name));
-          if(mode.options.length>1)actions.append(enable(mode));
-          if(stat.options.length>1)actions.append(enable(stat));
-          const ammoOk=!weapon.ammo||own.some(item=>anchors.get(item.id)?.startsWith('belt:')&&crowAmmoId(item.gear)===weapon.ammo&&
-            (item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
-          if(!ammoOk){
-            const hint=document.createElement('small');hint.textContent=tr('Нужны боеприпасы на поясе.','Put compatible ammo in a belt slot.');
-            actions.append(hint);
-          }else{
-            actions.append(enable(control(weapon.reload?tr('Арбалет заряжен: атака в чат','Crossbow loaded: roll attack'):
-              tr('Бросок атаки в чат','Roll attack to chat'),()=>send({kind:'crow-activate-item',id,entryId:row.id,
-                stat:stat.value,mode:mode.value,...(weapon.reload&&{reloaded:true})},place))));
-          }
-        }else if(row.gear.usageDice===0){
-          const hint=document.createElement('small');hint.textContent=tr('Книга исчерпана до завершения отдыха.','Book depleted until you finish a rest.');
-          actions.append(hint);
-        }else{
-          actions.append(enable(control(spell.id===minorHealingBookId?tr('Исцелить себя · в чат','Heal self · to chat'):
-            tr('Бросок заклинания в чат','Roll spell to chat'),
-            ()=>send({kind:'crow-activate-item',id,entryId:row.id},place))));
-        }
+        const hint=!place?.startsWith('hand:')
+          ?tr('Для действия возьми предмет в руку.','To use this item, move it to a hand slot.')
+          :activationBlock(row,weapon,spell);
+        if(hint){const note=document.createElement('small');note.textContent=hint;actions.append(note);}
       }
       actions.append(move,take);
       if(links)actions.append(enable(control(tr('Связать с карточкой','Link item card'),()=>{
@@ -1125,9 +1188,14 @@ export function createCrowSheet(host, ru) {
         const view=crowItemView(row,ru),graphic=createCrowItemIcon(view);
         button.dataset.crowItemKind=view.kind;
         const info=document.createElement('span');info.className='crow-item-info';
-        const meaning=document.createElement('small');meaning.className='crow-item-meaning';
-        meaning.textContent=[view.type,view.short].filter(Boolean).join(' · ');
-        meaning.title=meaning.textContent;info.append(item,document.createTextNode(' '),meaning);button.append(graphic,info);
+        item.title=[item.textContent,view.type,view.short].filter(Boolean).join(' · ');
+        button.setAttribute('aria-label',item.title);
+        info.append(item);
+        if(view.short){
+          const meaning=document.createElement('small');meaning.className='crow-item-meaning';
+          meaning.textContent=view.short;meaning.title=view.short;info.append(meaning);
+        }
+        button.append(graphic,info);
       }else button.append(item);
       if(!visibleStore&&place){
         if(row&&isAnchor&&!button.disabled){
@@ -1164,7 +1232,18 @@ export function createCrowSheet(host, ru) {
         };
       }
       if(place?.startsWith('pack:'))children.push(slotWithWound(button,place.slice(5)));
-      else children.push(button);
+      else{
+        const quick=row&&isAnchor?slotActivation(row,place):undefined;
+        if(quick){
+          const hand=document.createElement('div');hand.className='crow-action-slot';
+          // The quick-action area occupies the right side of the same hand
+          // position; a drag landing there still targets the hand, never a click.
+          quick.ondragover=event=>button.ondragover?.(event);
+          quick.ondragleave=event=>{if(!hand.contains(event.relatedTarget))button.ondragleave?.(event);};
+          quick.ondrop=event=>button.ondrop?.(event);
+          hand.append(button,quick);children.push(hand);
+        }else children.push(button);
+      }
       if(row&&isAnchor&&selected?.id===id)inline(children,row,place);
     }
     if(!visibleStore){
@@ -1199,26 +1278,84 @@ export function createCrowSheet(host, ru) {
       wornText.textContent=tr('Надето: ','Worn: ')+wearing.map(row=>row.name+' ×'+confirmed.wornItems[row.id]).join(', ');
       children.push(wornText);
     }
-    const pets=assets.filter(asset=>asset.typedPet&&asset.holder===id);
+    const pets=assets.filter(asset=>asset.typedPet&&asset.holder===(visibleStore||id));
     const petCargo=(roster?.cargo??[]).filter(allocation=>pets.some(pet=>pet.id===allocation.petId));
-    if(pets.length&&!visibleStore){
+    if(pets.length){
       const section=document.createElement('section');section.className='crow-carry-zone';section.dataset.crowPetCargo='';
-      const heading=document.createElement('h5');heading.textContent=tr('Питомцы и груз','Pets and cargo');
-      const list=document.createElement('ul');
-      // A wholly loaded row has no residual inventory placement. Roster stock
-      // already uses the actor's access filter; it supplies labels, not stock.
-      const cargoLabels=new Map((roster?.cargoStock??[]).map(row=>[row.id,row]));
-      const carriedLabels=new Map(rows.map(row=>[row.id,row]));
-      for(const pet of pets){
-        const line=document.createElement('li'), cargo=petCargo.filter(allocation=>allocation.petId===pet.id)
-          .flatMap(allocation=>{
-            const row=carriedLabels.get(allocation.entryId)??cargoLabels.get(allocation.entryId);
-            return row?localCrowStock(row,ru)+' ×'+allocation.quantity:[];
-          });
-        line.textContent=localCrowStock(pet,ru)+(cargo.length?' · '+cargo.join(', '):'');
-        list.append(line);
+      const heading=document.createElement('h5');heading.textContent=tr('Питомцы и груз','Pets and cargo');section.append(heading);
+      const sendCargo=async action=>{
+        const submit=carrying?.petAct;
+        if(petCargoBusy||disabled||!submit||carrying.id!==id)return;
+        petCargoBusy=true;petCargoError='';refreshCarrying();
+        let ok=false;
+        try{ok=Boolean(await submit({...action,requestId:crypto.randomUUID(),revision}));}catch{}
+        petCargoBusy=false;
+        if(carrying?.id!==id)return;
+        if(ok)petCargoAdding=undefined;
+        else petCargoError=tr('Груз не перемещён. Проверьте ячейки, доступ и состояние питомца.','Cargo not moved. Check space, access and pet status.');
+        refreshCarrying();
+        if(document.activeElement===document.body&&petCargoOpen)slots.querySelector('[data-crow-cargo-pet="'+petCargoOpen+'"]')?.focus({preventScroll:true});
+      };
+      for(const asset of pets){
+        const pet=roster?.petSheets?.find(row=>row.id===asset.id);
+        const box=document.createElement('article');box.className='crow-pet-cargo-card';
+        if(visibleStore)box.dataset.crowStoredAsset=asset.id;
+        const opened=petCargoOpen===asset.id;
+        const label=localCrowStock(asset,ru)+petCargoCount(pet);
+        const title=control(label,()=>{
+          petCargoOpen=opened?undefined:asset.id;petCargoAdding=undefined;petCargoError='';
+          refreshCarrying();slots.querySelector('[data-crow-cargo-pet="'+asset.id+'"]')?.focus({preventScroll:true});
+        });
+        title.dataset.crowCargoPet=asset.id;title.setAttribute('aria-expanded',String(opened));
+        title.disabled=!pet||pet.cargoCapacity===undefined;box.append(title);
+        if(opened&&pet?.cargoCapacity!==undefined){
+          const grid=document.createElement('div');grid.className='crow-pet-cargo-grid';
+          const canEdit=Boolean(carrying.petAct&&!disabled&&!petCargoBusy);
+          for(const row of pet.cargoLoads??[]){
+            const unload=control(tr('Снять','Unload'),()=>void sendCargo({kind:'roster-set-cargo',entryId:row.id,vehicleId:null}));
+            unload.disabled=!canEdit;unload.setAttribute('aria-label',tr('Снять с питомца: ','Unload from pet: ')+localCrowStock(row,ru));
+            const cell=document.createElement('div');cell.className='crow-position-card crow-pet-cargo-load';
+            const name=document.createElement('span');name.textContent=localCrowStock(row,ru)+' ×'+row.quantity;
+            cell.append(name,unload);grid.append(cell);
+          }
+          const free=Math.max(0,pet.cargoCapacity-pet.cargoUsed);
+          const sources=local.filter(row=>!row.gear?.coinPurse&&!confirmed?.wornItems?.[row.id]&&confirmed?.armorEntry!==row.id&&
+            !(roster?.cargo??[]).some(load=>load.entryId===row.id)&&!(pet.cargoLoads??[]).some(load=>load.id===row.id)&&
+            (row.gear?.width??1)<=free);
+          for(let index=0;index<free;index++){
+            const cell=index===0&&sources.length&&pet.stamina>0?control(tr('＋ Свободно','＋ Empty'),()=>{
+              petCargoAdding=petCargoAdding===asset.id?undefined:asset.id;refreshCarrying();
+              if(petCargoAdding)slots.querySelector('[data-crow-cargo-load-form] select')?.focus();
+              else slots.querySelector('[data-crow-cargo-pet="'+asset.id+'"]')?.focus();
+            }):document.createElement('span');
+            cell.dataset.crowCargoFree='';cell.className='crow-position-card crow-empty-cell';
+            if(cell.tagName==='BUTTON'){
+              cell.disabled=!canEdit;
+              cell.setAttribute('aria-label',tr('Загрузить предмет','Load item'));
+              cell.setAttribute('aria-expanded',String(petCargoAdding===asset.id));
+            }else cell.textContent=tr('Свободно','Empty');
+            grid.append(cell);
+          }
+          box.append(grid);
+          if(petCargoAdding===asset.id&&sources.length){
+            const form=document.createElement('form');form.dataset.crowCargoLoadForm='';
+            const options=document.createElement('select');options.setAttribute('aria-label',tr('Предмет для питомца','Item for pet'));
+            for(const row of sources)options.append(new Option(localCrowStock(row,ru)+' ×'+row.quantity,row.id));
+            const qty=document.createElement('input');qty.type='number';qty.min='1';qty.required=true;
+            qty.setAttribute('aria-label',tr('Количество груза','Cargo quantity'));
+            const sync=()=>{const row=sources.find(item=>item.id===options.value);
+              qty.max=String(Math.min(row.quantity,Math.floor(free/(row.gear?.width??1))*(row.gear?.stack??1)));qty.value='1';};
+            options.onchange=sync;sync();
+            const submit=document.createElement('button');submit.type='submit';submit.disabled=!canEdit;submit.textContent=tr('Загрузить','Load');
+            form.onsubmit=event=>{event.preventDefault();const row=sources.find(item=>item.id===options.value);
+              void sendCargo({kind:'roster-set-cargo',entryId:row.id,petId:pet.id,quantity:qty.valueAsNumber,stackSize:row.gear?.stack??1,slotsPerStack:row.gear?.width??1});};
+            form.append(options,qty,submit);box.append(form);
+          }
+          if(petCargoError){const status=document.createElement('p');status.setAttribute('role','status');status.textContent=petCargoError;box.append(status);}
+        }
+        section.append(box);
       }
-      section.append(heading,list);children.push(section);
+      children.push(section);
     }
     const missing=own.filter(row=>!row.containedIn&&!anchors.has(row.id)&&
       (confirmed?.wornItems?.[row.id]??0)+petCargo.filter(entry=>entry.entryId===row.id).reduce((sum,entry)=>sum+entry.quantity,0)<row.quantity);
@@ -1243,26 +1380,16 @@ export function createCrowSheet(host, ru) {
       const qty=document.createElement('input');qty.setAttribute('aria-label',tr('Количество','Quantity'));qty.type='number';qty.min='1';
       qty.value=draftQty;qty.oninput=()=>{draftQty=qty.value;};
       const hints=document.createElement('div');hints.className='crow-item-suggestions';
-      const iconLabel=document.createElement('label');iconLabel.className='crow-custom-item-icon';
-      const icon=document.createElement('select');icon.setAttribute('aria-label',tr('Значок своей вещи','Custom item icon'));
-      icon.append(new Option(tr('Обычный значок','Default icon'),''),
-        ...Object.entries(crowManualIcons).map(([id,titles])=>new Option(titles[ru?0:1],id)));
-      icon.value=draftIcon??'';
-      const iconPreview=document.createElement('span');
-      iconLabel.append(iconPreview,icon);
       const add=enable(control(tr('Добавить вещь','Add item'),()=>{
         const item=crowPT3BaseItemById(draftItemId);
         if(!name.value.trim()||!qty.checkValidity()||!(qty.valueAsNumber>=1))return;
         void send({kind:'inventory-add',holder:visibleStore||id,name:name.value,quantity:qty.valueAsNumber,
-          ...(item?{itemId:item.id}:draftIcon?{iconId:draftIcon}:{}),...(typeof adding==='string'&&{place:adding})},typeof adding==='string'?adding:'stash-add');
+          ...(item&&{itemId:item.id}),...(typeof adding==='string'&&{place:adding})},typeof adding==='string'?adding:'stash-add');
       }));
       function renderSuggestions(){
         const item=crowPT3BaseItemById(draftItemId);
-        const previewGear=item?{itemId:item.id}:draftIcon?{iconId:draftIcon}:undefined;
-        const preview=crowItemView({gear:previewGear},ru);
-        iconPreview.replaceChildren(createCrowItemIcon(preview));
-        icon.disabled=Boolean(item)||disabled||moving;iconLabel.hidden=!!item;
-        const max=item?(typeof adding==='string'&&adding.startsWith('hand:')?1:item.stack):draftIcon?500:undefined;
+        const preview=crowItemView({gear:item?{itemId:item.id}:undefined},ru);
+        const max=item?(typeof adding==='string'&&adding.startsWith('hand:')?1:item.stack):undefined;
         if(max)qty.max=String(max);else qty.removeAttribute('max');
         hints.replaceChildren();
         if(item){
@@ -1276,7 +1403,7 @@ export function createCrowSheet(host, ru) {
         for(const candidate of matches){
           const view=crowItemView({gear:{itemId:candidate.id}},ru);
           const btn=enable(control(candidate[ru?'ru':'en'],()=>{
-            draftItemId=candidate.id;draftIcon=undefined;icon.value='';name.value=draftName=candidate[ru?'ru':'en'];
+            draftItemId=candidate.id;name.value=draftName=candidate[ru?'ru':'en'];
             const limit=typeof adding==='string'&&adding.startsWith('hand:')?1:candidate.stack;
             if(qty.valueAsNumber>limit)qty.value=draftQty=String(limit);
             renderSuggestions();qty.focus();
@@ -1286,8 +1413,7 @@ export function createCrowSheet(host, ru) {
         }
       }
       name.oninput=()=>{draftName=name.value;draftItemId=undefined;renderSuggestions();};
-      icon.onchange=()=>{draftIcon=icon.value||undefined;renderSuggestions();};
-      inputs.append(name,qty,iconLabel,add,hints);renderSuggestions();
+      inputs.append(name,qty,add,hints);renderSuggestions();
       const target=children.findIndex(node=>typeof adding==='string'
         ? node.dataset.crowPlace===adding||node.querySelector('[data-crow-place="'+adding+'"]')
         : node.dataset.crowPackFocus==='stash-add');
@@ -1349,35 +1475,23 @@ export function createCrowSheet(host, ru) {
     renderExpertise();
     const picked=ruleSelections.get('trait');
     const traitId=picked?.ids?.[0]??(confirmed??profile)?.rules?.trait?.[0];
-    const traitPage=crowPT3TraitSource(traitId,ru);
-    const officialTrait=traitPage&&{...traitPage,id:traitId,regions:crowTraitBounds[traitId]};
-    traitSource.show(officialTrait);
+    const traitName=crowRuleLabel('trait',traitId,ru);
+    showRule(traitRule,crowPT3TraitRule(traitId,ru));
     const benefitId=ruleSelections.get('benefit')?.ids?.[0]??(confirmed??profile)?.rules?.benefit?.[0];
     const benefitName=crowRuleLabel('benefit',benefitId,ru);
-    benefitSource.show(benefitName?{book:'characters',page:49,id:benefitId,name:benefitName,regions:crowBenefitBounds[benefitId]}:undefined);
-    if(activeExpertise&&!expertiseState().ids.includes(activeExpertise))showExpertise();
+    showRule(benefitRule,crowPT3ConnectionReminder(benefitId,ru));
     const wearsArmor=Boolean(confirmed?.armorEntry&&stock.some(row=>row.id===confirmed.armorEntry&&row.category==='armor'));
     const effect=crowPT3TraitEffect(traitId,ru,{wearsArmor});
     const signature=JSON.stringify([traitId,benefitId,section,playing,effect]);
     if(traitEffects.dataset.signature!==signature){
       traitEffects.dataset.signature=signature;traitEffects.replaceChildren();
-      if(officialTrait&&effect!==null){
-        const details=control(officialTrait.name,()=>{showSection('about');refreshSummary();traitSource.node.open=true;traitSource.node.querySelector('summary')?.focus();});
-        details.className='crow-effect-reference';
-        const line=document.createElement('small');
-        line.textContent=effect?(effect.active?tr('Действует: ','Active: '):tr('По ситуации: ','Situational: '))+effect.text
-          :tr('Когда применяется: см. правило','When it applies: see the rule');
-        traitEffects.append(details,line);
-      }
-      if(benefitName){
-        const reference=control(benefitName,()=>{showSection('about');refreshSummary();benefitSource.node.open=true;benefitSource.node.querySelector('summary')?.focus();});
-        reference.className='crow-effect-reference';
-        const hint=document.createElement('small');
-        hint.textContent=benefitId==='crafty'?tr('В деревне: +2 к броскам изготовления.','In the village: +2 to crafting rolls.')
-          :benefitId==='concerned'?tr('Новый факел при выходе из деревни, раз за цикл.','One torch on leaving the village, once per cycle.')
-          :tr('Выгода связи: см. условия','Connection benefit: see conditions');
-        traitEffects.append(reference,hint);
-      }
+      const line=(name,text)=>{
+        const row=document.createElement('p'), title=document.createElement('strong');
+        title.textContent=name;row.append(title,' · ',text);traitEffects.append(row);
+      };
+      if(traitName&&effect)line(traitName,effect.text);
+      const benefitText=crowPT3ConnectionReminder(benefitId,ru);
+      if(benefitName&&benefitText)line(benefitName,benefitText);
     }
     traitEffects.hidden=!playing||section!=='sheet'||!traitEffects.childElementCount;
   }
@@ -1385,11 +1499,11 @@ export function createCrowSheet(host, ru) {
     ({id,name,quantity,gear,containedIn,category:card?.crowsEquipment}));
   function refreshWrittenVillage() {
     const linked = Boolean(villageSelection || visibleVillageName);
-    // Keep a pending draft visible for copying if permissions change mid-edit.
-    writtenVillageLabel.hidden = (linked || writtenVillage.readOnly) && !writtenVillage.value;
-    writtenVillageCaption.textContent = linked
-      ? (ru ? 'Запись из листа' : 'Written note')
-      : (ru ? 'Деревня' : 'Village');
+    // When the map supplies choices, keep the old written value as the
+    // unlinked entry in the same selector, not as a second editor.
+    writtenVillageLabel.hidden = !villageControls.hidden || linked || (writtenVillage.readOnly && !writtenVillage.value);
+    writtenVillageCaption.textContent = tr('Деревня','Village');
+    if(village.options.length)village.options[0].textContent=writtenVillage.value||tr('Без связи с картой','No map link');
   }
   function setVillageName(name, readOnly = false) {
     writtenVillage.readOnly = readOnly;
@@ -1441,7 +1555,7 @@ export function createCrowSheet(host, ru) {
           caption.textContent=label.textContent.trim();output.dataset.crowPlayStat=key;line.append(caption,' ',output);playStats.append(line);
           statOutputs.set(key,output);statbar.append(label);
         }
-        resources.append(inputs.get('xp').closest('label'));
+        progressXP.append(inputs.get('xp').closest('label'));
         installCompactFields();
         host.insertBefore(states,playPack);
         inventoryEquipment.append(equipment);
@@ -1458,7 +1572,7 @@ export function createCrowSheet(host, ru) {
       button?.click();
     },
     setInventory(model) {
-      if(carrying?.id!==model?.id){petAdding=false;petStatus='';petRequest=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=undefined;visibleStore=selectedId=destination=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=draftIcon=undefined;}
+      if(carrying?.id!==model?.id){petCargoOpen=petCargoAdding=undefined;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=undefined;visibleStore=selectedId=destination=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
       const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
@@ -1514,6 +1628,7 @@ export function createCrowSheet(host, ru) {
       if (missing) village.append(new Option(ru ? 'Деревня недоступна на карте' : 'Village unavailable on map', selected));
       village.value = selected;
       villageControls.hidden = !choices.length && !selected;
+      villageUnavailable.hidden = !villageControls.hidden || !playing;
       villageStatus.hidden=!visibleVillageName||(playing&&section!=='about')||!villageControls.hidden;
       const currentChoice = () => choices.find(choice => choice.id === village.value);
       const refreshLink = () => {openVillage.hidden = !open || !currentChoice();};
@@ -1523,6 +1638,7 @@ export function createCrowSheet(host, ru) {
         refreshWrittenVillage();
       };
       refreshLink();
+      refreshWrittenVillage();
       openVillage.onclick = () => {
         const choice = currentChoice();
         if (choice) open?.(choice);

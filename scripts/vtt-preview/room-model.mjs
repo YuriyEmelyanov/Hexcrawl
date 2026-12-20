@@ -1414,8 +1414,19 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
     const player = master ? undefined : await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
     if (!master && !player) return null;
+    const cargoPet=action.kind==='roster-set-cargo'&&room.roster?.pets?.find(pet=>
+      pet.id===(action.petId??room.roster?.cargo?.find(load=>load.entryId===action.entryId)?.petId));
+    const controlled=(!master&&cargoPet?.stashId)?activeHeroCards(room).filter(h=>controlsHero(room.heroAccess,h.id,player.id)):undefined;
+    const allowedCargoStash=controlled&&expeditionView(room,controlled).stores.some(s=>s.id===cargoPet.stashId)
+      ?cargoPet.stashId:undefined;
+    if(action.kind==='roster-set-cargo'&&cargoPet&&action.vehicleId!==null){
+      const entry=room.inventory?.entries.find(row=>row.id===action.entryId);
+      const sourceIsStash=room.expedition?.stores.some(s=>s.id===entry?.holder);
+      if((cargoPet.stashId||sourceIsStash)&&(!entry||entry.holder!==cargoPet.stashId||
+          action.stackSize!==(entry.gear?.stack??1)||action.slotsPerStack!==(entry.gear?.width??1)))return null;
+    }
     const roster = applyRosterAction(room.roster, action, master ? 'master' : player.id, room.heroCards ?? [],
-      holder => !inactive.has(holder)&&(master || (action.kind === 'roster-set-cargo' && holder === 'shared') ||
+      holder => !inactive.has(holder)&&(master || (action.kind === 'roster-set-cargo' && (holder === 'shared'||holder===allowedCargoStash)) ||
         controlsHero(room.heroAccess, holder, player.id)), room.state.revision, room.inventory);
     if (!roster) return null;
     if (roster===room.roster) return room;

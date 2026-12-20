@@ -3,7 +3,8 @@ import type {Crow} from '../../src/crowsHero';
 
 export type CrowPetSheetAction = ({kind:'expedition';op:'move';asset:string;holder:string}
   | Pick<Extract<import('../../src/vttRosterPanel.mjs').RosterAction,{kind:'roster-set-pet-stamina'}>,'kind'|'petId'|'stamina'>
-  | Pick<Extract<import('../../src/vttRosterPanel.mjs').RosterAction,{kind:'roster-add-pet'}>,'kind'|'heroId'|'petType'|'label'>)
+  | Pick<Extract<import('../../src/vttRosterPanel.mjs').RosterAction,{kind:'roster-add-pet'}>,'kind'|'heroId'|'petType'|'label'>
+  | Extract<import('../../src/vttRosterPanel.mjs').RosterAction,{kind:'roster-set-cargo'}>)
   & {requestId:string;revision:number};
 export type CrowVillage = {id:string; name:string; names?:{ru?:string;en?:string}; q:number; r:number};
 

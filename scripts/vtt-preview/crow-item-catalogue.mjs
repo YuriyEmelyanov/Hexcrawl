@@ -1,6 +1,6 @@
 import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
-import {crowItemIconIds,crowItemIconPaths} from './crow-item-icons.mjs';
+import {crowItemIconIds,crowItemIconPaths,crowItemIconFit,crowPT3OriginalIcon,crowPT3SpellVariant} from './crow-item-icons.mjs';
 
 // Display metadata for explicitly tagged inventory. Grounded in the corrected
 // Crows PT3 starter catalogue and standalone Inventory Cards (pp. 1, 6, 11).
@@ -51,7 +51,7 @@ export const crowManualIcons=Object.freeze({
 export const isCrowManualIcon=id=>typeof id==='string'&&Object.hasOwn(crowManualIcons,id)&&Object.hasOwn(crowItemIconPaths,id);
 const kindIcons={weapon:'broadsword',armor:'armor-vest',shield:'round-shield',spellbook:'sparkles',book:'book-cover',
   ammunition:'quiver',alchemy:'round-bottom-flask',supply:'bread',money:'shiny-purse',light:'lantern',
-  wearable:'round-shield',magic:'sparkles',treasure:'emerald',materials:'wooden-crate'};
+  wearable:'magic-ring',magic:'misc-magic',treasure:'emerald',materials:'wooden-crate'};
 
 export function crowItemView(row,ru){
   const source=crowPT3BaseItemById(row?.gear?.itemId);
@@ -77,29 +77,30 @@ export function crowItemView(row,ru){
   return {kind:known,type:types[known]?.[i]??types.item[i],
     ...(source?{id:source.id}:kind?{id:'crow-pt3-item-'+slug(aliases[key]??key)}:{}),
     ...(short&&{short}),
-    icon:(!source&&isCrowManualIcon(row?.gear?.iconId)?row.gear.iconId:undefined)??crowItemIconIds[key]??kindIcons[known]??crowItemIconIds['@custom'],
+    icon:crowPT3SpellVariant(source?.id??(key?'crow-pt3-item-'+slug(key):undefined))??crowItemIconIds[key]??crowPT3OriginalIcon(source?.id)??kindIcons[known]??(!source&&!kind&&isCrowManualIcon(row?.gear?.iconId)?row.gear.iconId:undefined)??crowItemIconIds['@custom'],
     ...(effect&&{effect:structuredClone(effect)})};
 }
 
 export const crowKnownItemKeys=Object.freeze([...byStarterKey.keys()]);
 const svgNS='http://www.w3.org/2000/svg';
-const frames={
-  spellbook:'M2 5c4-2 7-1 10 1 3-2 6-3 10-1v15c-4-1-7-1-10 1-3-2-6-2-10-1V5Zm10 2v13',
-  book:'M2 5c4-2 7-1 10 1 3-2 6-3 10-1v15c-4-1-7-1-10 1-3-2-6-2-10-1V5Zm10 2v13',
-  armor:'M3 4l9-2 9 2v8c0 4-4 8-9 10-5-2-9-6-9-10V4Z',
-  shield:'M3 4l9-2 9 2v8c0 4-4 8-9 10-5-2-9-6-9-10V4Z',
-  weapon:'M2 12 7 3h10l5 9-5 9H7l-5-9Z'
-};
+// Categories carry shape, not just color. A shared folio encloses each spell
+// motif; the clasp/triple spine remains legible at the smallest slot size.
+const folioFrame='M3 2h15l3 3v15H5q-3 0-3-3V4z M6 2v15 M2 17h17m-14 3v2h16';
 export function createCrowItemIcon(view){
   const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 24 24');
   svg.setAttribute('aria-hidden','true');svg.classList.add('crow-item-icon');svg.dataset.crowItemIcon=view.icon;
-  const frame=frames[view.kind];
-  if(frame){const line=document.createElementNS(svgNS,'path');line.setAttribute('d',frame);line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','1.2');line.setAttribute('opacity','.7');svg.append(line);}
-  const silhouette=document.createElementNS(svgNS,'g');
-  const [dimension,paths]=crowItemIconPaths[view.icon];
-  const book=view.kind==='spellbook'||view.kind==='book', inset=book?8:frame?5:3, size=book?10:24-inset*2;
-  silhouette.setAttribute('transform','translate('+inset+' '+(book?8:inset)+') scale('+size/dimension+')');
-  silhouette.setAttribute('fill','currentColor');
-  for(const d of paths){const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);silhouette.append(path);}
-  svg.append(silhouette);return svg;
+  const book=view.kind==='spellbook'||view.kind==='book';
+  function draw(d,parent,width){
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');
+    path.setAttribute('stroke-width',width);path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');parent.append(path);
+  }
+  if(book)draw(folioFrame,svg,'1.45');
+  const g=document.createElementNS(svgNS,'g');
+  const [,paths]=crowItemIconPaths[view.icon]??crowItemIconPaths['wooden-crate'];
+  const [x,y,scale]=crowItemIconFit[view.icon]??crowItemIconFit['wooden-crate'];
+  const fit='translate('+x+' '+y+') scale('+scale+')';
+  g.setAttribute('transform',book?'translate(6.6 3.1) scale(.56) '+fit:fit);
+  for(const d of paths)draw(d,g,((book?2.15:1.55)/scale).toFixed(2));
+  svg.append(g);return svg;
 }

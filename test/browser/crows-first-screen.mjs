@@ -49,6 +49,18 @@ try{
  await tab(guest,'characters');
  const menu=guest.locator('.crow-create-menu');
  const heroPage=guest.locator('#player-heroes');
+ const assertCreationBounds=async()=>{
+   await menu.locator('.crow-add-options:not([hidden])').first().evaluate(node=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const geometry=await menu.locator('.crow-add-options:not([hidden])').first().evaluate(node=>{
+     const strip=node.closest('.crow-hero-strip').getBoundingClientRect();
+     const rect=node.getBoundingClientRect();
+     return {left:rect.left, right:rect.right, stripLeft:strip.left, stripRight:strip.right,
+       viewport:document.documentElement.clientWidth, width:rect.width};
+   });
+   assert.ok(geometry.width>0&&geometry.left>=Math.max(0,geometry.stripLeft)-1&&
+     geometry.right<=Math.min(geometry.viewport,geometry.stripRight)+1,'creation menu fits its strip and window: '+JSON.stringify(geometry));
+ };
+
  try {
    assert.equal(await held.arrived,200,'the host accepted registration but the guest has not received authorization');
    await heroPage.getByText('Загружаем персонажей…',{exact:true}).waitFor();
@@ -76,6 +88,7 @@ try{
   console.error('Create menu',await menu.evaluate(n=>n.outerHTML));throw error;
  });
  assert.equal(await menu.locator('.crow-add-options button:visible').count(),4);
+ await assertCreationBounds();
  await menu.getByRole('button',{name:'Сгенерировать',exact:true}).click();
  await guestForm.getByRole('button',{name:'Игра',exact:true}).waitFor();
  assert.deepEqual(await guestForm.locator('.crow-local-tabs button').allTextContents(),['Игра','О персонаже','Схроны','Питомцы']);
@@ -84,7 +97,9 @@ try{
  const knife=guestForm.locator('[data-crow-item-kind=weapon][data-inventory-entry]').filter({hasText:'Нож'}).first();
  await knife.locator('svg[data-crow-item-icon]').waitFor();
  assert.equal(await knife.locator('svg[data-crow-item-icon]').getAttribute('data-crow-item-icon'),'bowie-knife');
- assert.match(await knife.locator('.crow-item-meaning').textContent(),/Оружие.*Атака/);
+ assert.match(await knife.locator('.crow-item-meaning').textContent(),/Атака/);
+ assert.doesNotMatch(await knife.locator('.crow-item-meaning').textContent(),/Оружие/);
+ assert.match(await knife.getAttribute('aria-label'),/Оружие/);
 
  assert.equal(await guestForm.locator('[data-crow-play-stat]:visible').count(),3);
  assert.equal(await guestForm.locator('[data-crow-edit-field=xp]').isVisible(),true);
@@ -95,8 +110,12 @@ try{
  assert.equal(await pips.locator('button').allTextContents().then(values=>values.join('')),'');
  assert.equal(await guestForm.locator('[data-crow-field="crow.effort"]').isVisible(),false);
  await pips.getByRole('button',{name:'Потратить одно Усилие',exact:true}).first().click();
- await pips.getByRole('button',{name:'Потрачено',exact:true}).waitFor();
+ await pips.getByRole('button',{name:'Вернуть одно Усилие',exact:true}).waitFor();
  assert.equal(await pips.locator('button[data-available=true]').count(),1);
+ await pips.getByRole('button',{name:'Вернуть одно Усилие',exact:true}).click();
+ await pips.locator('button[data-available=true]').nth(1).waitFor();
+ await pips.getByRole('button',{name:'Потратить одно Усилие',exact:true}).first().click();
+ await pips.getByRole('button',{name:'Вернуть одно Усилие',exact:true}).waitFor();
  await guestForm.locator('.crow-play-expertise').getByText(/Специализации:/).waitFor();
  assert.ok(await pips.evaluate(node=>node.closest('.crow-effort-group')?.querySelector('.crow-play-expertise')));
  assert.equal(await guestForm.locator('[data-crow-edit-field=feature]').isVisible(),false);
@@ -114,37 +133,15 @@ try{
  assert.equal(await guestForm.locator('.crow-about-identity .crow-compact-caption').textContent(),'Имя');
  assert.equal(await guestForm.locator('[data-crow-edit-field=feature]').isVisible(),true);
  assert.equal(await guestForm.locator('.crow-condition-choices').isVisible(),false);
- const traitRule=guestForm.locator('[data-crow-rule-source=trait]');
- await traitRule.locator('summary').click();
- assert.match(await traitRule.locator('p').textContent(),/Character Booklet · стр\. (?:[89]|[123][0-9])$/);
- assert.equal(await traitRule.getByRole('link',{name:'Оригинал у MCDM'}).isVisible(),true);
- await traitRule.locator('input[type=file]').setInputFiles({name:'wrong.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-not-pt3')});
- await traitRule.getByRole('status').getByText(/исправленного октябрьского/).waitFor();
- if(process.env.CROWS_PT3_CHARACTER_PATH){
-  await traitRule.locator('input[type=file]').setInputFiles(process.env.CROWS_PT3_CHARACTER_PATH);
-  const localLink=traitRule.getByRole('link',{name:'Открыть страницу PDF',exact:true});
-  await localLink.waitFor();
-  assert.match(await localLink.getAttribute('href'),/^blob:.*#page=\d+$/);
-  const actual=traitRule.locator('[data-crow-original-text]');
-  await actual.locator(':scope:not([aria-busy])').waitFor();
-  assert.ok((await actual.textContent()).includes('XP Cost'),'reads the selected local trait text, not an empty PDF frame');
- }
-
+ const traitRule=guestForm.locator('[data-crow-profile-rule=trait]');
+ await traitRule.waitFor();
+ assert.ok((await traitRule.textContent()).length>25);
+ assert.equal(await guestForm.locator('[data-crow-rule-source=trait],[data-crow-rule-source=expertise],[data-crow-rule-source=benefit]').count(),0);
  const firstExpertise=guestForm.locator('[data-crow-expertise] .crow-expertise-reference').first();
- const firstExpertiseName=await firstExpertise.textContent();
  await firstExpertise.click();
- const expertiseRule=guestForm.locator('[data-crow-rule-source=expertise]');
- assert.match(await expertiseRule.locator('p').textContent(),/Rules Booklet · стр\. 9$/);
- assert.ok((await expertiseRule.locator('p').textContent()).startsWith(firstExpertiseName));
- if(process.env.CROWS_PT3_RULES_PATH){
-  await expertiseRule.locator('input[type=file]').setInputFiles(process.env.CROWS_PT3_RULES_PATH);
-  const localLink=expertiseRule.getByRole('link',{name:'Открыть страницу PDF',exact:true});
-  await localLink.waitFor();
-  assert.match(await localLink.getAttribute('href'),/^blob:.*#page=9$/);
-  const actual=expertiseRule.locator('[data-crow-original-text]');
-  await actual.locator(':scope:not([aria-busy])').waitFor();
-  assert.ok((await actual.textContent()).length>12&&!/could not|не удалось/i.test(await actual.textContent()));
- }
+ assert.equal(await firstExpertise.getAttribute('aria-pressed'),'true');
+ const expertiseRule=guestForm.locator('[data-crow-profile-rule=expertise]');
+ await expertiseRule.getByText(/1 Усилие.*максимум до III/).waitFor();
 
 
  assert.equal(await name.isVisible(),false);
@@ -167,8 +164,8 @@ try{
  await guestForm.locator('[data-section=sheet]').click();
  await pips.getByRole('button',{name:'Потратить одно Усилие',exact:true}).press('Enter');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.effort"]','0');
- assert.equal(await pips.locator('button:enabled').count(),0);
- assert.equal(await pips.evaluate(node=>document.activeElement===node),true);
+ assert.equal(await pips.locator('button[data-available=true]').count(),0);
+ assert.equal(await pips.evaluate(node=>document.activeElement===node.querySelector('button[data-available=false]')),true);
  await guestForm.locator('[data-section=about]').click();
 
  assert.equal(await guestForm.locator('button[type=submit]').isVisible(),false);
@@ -204,11 +201,17 @@ try{
  const wound=guestForm.getByRole('combobox',{name:'Рана, слот 08',exact:true});
  await guest.setViewportSize({width:320,height:844});
  const woundBounds=await wound.boundingBox();
- const pack08=await guestForm.locator('[data-crow-slot="08"],[data-crow-slot="8"]').boundingBox();
+ const slot08=guestForm.locator('[data-crow-slot="08"],[data-crow-slot="8"]');
+ await slot08.scrollIntoViewIfNeeded();
+ const pack08=await slot08.boundingBox();
  assert.equal(await guestForm.locator('fieldset legend').getByText(/Раны по слотам/).count(),0);
  assert.equal(await guestForm.locator('.crow-slot-wound select').count(),10);
  assert.ok(woundBounds?.width>=44 && woundBounds.height>=44,'320px has a separate 44px wound hit target');
- assert.ok(pack08 && pack08.x+pack08.width<=woundBounds.x,'the wound overlay cannot intercept the item button');
+ assert.ok(pack08 && woundBounds.x>=pack08.x+pack08.width-45,'the wound hit target is contained in the reserved right edge');
+ assert.ok(await slot08.evaluate(button=>{
+   const rect=button.getBoundingClientRect();
+   return button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+ }),'the actual pointer hit at the item center is not intercepted by the wound control');
  await guest.setViewportSize({width:390,height:844});
  await wound.selectOption('2');
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.wound8"]','2');
@@ -245,7 +248,7 @@ try{
  await guest.reload();
  await tab(guest,'characters');
  await guest.locator('#assigned-heroes').getByRole('button',{name:'Трисс Р1',exact:true}).click();
- assert.equal(await pips.locator('button:enabled').count(),0,'spent Effort stays empty after reconnect');
+ assert.equal(await pips.locator('button[data-available=true]').count(),0,'spent Effort stays empty after reconnect');
  await guestForm.locator('[data-section=about]').click();
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  await guestForm.locator('[data-section=sheet]').click();
@@ -285,11 +288,7 @@ try{
  assert.match(enBackground,/[A-Z]/i);
  assert.match(await profileField('trait').inputValue(),/[A-Z]/i);
  assert.notEqual(enBackground,ruBackground);
- // Explicitly editing a generated value to the same visible English label
- // detaches just this field; locale toggling alone did not detach anything.
- await fillField(profileField('background'),'Personal draft');
- await fillField(profileField('background'),enBackground);
- await profileField('background').press('Enter');
+ assert.equal(await profileField('background').isVisible(),false,'canonical background is not a second text editor');
  await guestForm.locator('[data-section=sheet]').click();
  await guestForm.locator('[data-inventory-entry="'+rationId+'"]').getByText('Ration ×6',{exact:true}).waitFor();
  await guestForm.locator('[data-section=home]').click();
@@ -299,7 +298,7 @@ try{
  await tab(guest,'characters');
  await manual.waitFor(); // arbitrary user wording is not translated by a text match
  await guestForm.locator('[data-section=about]').click();
- assert.equal(await profileField('background').inputValue(),enBackground);
+ assert.equal(await profileField('background').inputValue(),ruBackground);
  assert.equal(await profileField('trait').inputValue(),ruTrait);
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  await menu.locator('.crow-create-toggle').click();
@@ -311,18 +310,23 @@ try{
  const skillText=guestForm.locator('[data-crow-field="crow.skills"]');
  assert.equal(await skillText.isVisible(),false,'the rules picker replaces editable CSV');
  const skillPicker=guestForm.locator('[data-crow-rule-picker=skills]');
- await skillPicker.locator('..').locator('summary').click();
+ await skillPicker.click();
  assert.equal(await skillPicker.locator('option').count(),30);
  assert.equal(await skillPicker.locator('optgroup').count(),3);
  await skillPicker.selectOption('magic-lore');
  await chips.filter({hasText:'Знание магии'}).waitFor();
  const benefitPicker=guestForm.locator('[data-crow-rule-picker=benefit]');
- await benefitPicker.locator('..').locator('summary').click();
  assert.equal(await benefitPicker.locator('option').count(),11);
  await benefitPicker.selectOption('caretaker');
  await guest.locator('#save-assigned-hero').click();
  await guest.locator('#assigned-heroes').getByRole('button',{name:'Лист с каталогом',exact:true}).click();
+ await guestForm.locator('[data-section=sheet]').click();
+ const effects=guestForm.locator('.crow-trait-effects');
+ await effects.getByText('Опекун', {exact:true}).waitFor();
+ await effects.getByText(/ещё 2 раны.*3 при процветании 6\+/).waitFor();
+ assert.equal(await effects.locator('a,button').count(),0);
  await guestForm.locator('[data-section=about]').click();
+ await guestForm.locator('[data-crow-profile-rule=benefit]').getByText(/отдых у него дома.*процветании 6\+/).waitFor();
  await chips.filter({hasText:'Знание магии'}).waitFor();
  await tab(guest,'settings');
  await guest.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
@@ -363,6 +367,11 @@ try{
    const after=await menu.locator('.crow-create-toggle').boundingBox();
    assert.equal(after?.x,before.x,'the pinned plus does not scroll with character labels');
    assert.equal(after?.y,before.y,'the pinned plus stays on the same row');
+   await menu.locator('.crow-create-toggle').click();
+   await assertCreationBounds();
+   await menu.locator('.crow-add-options button:visible').first().press('Escape');
+   assert.equal(await menu.locator('.crow-create-toggle').getAttribute('aria-expanded'),'false');
+
  }
  assert.deepEqual(pageErrors,[]);
  console.log('Crows: one native create menu; inline name/stat/wound; one multiline description survives guest reload and the master reads each commit.');
