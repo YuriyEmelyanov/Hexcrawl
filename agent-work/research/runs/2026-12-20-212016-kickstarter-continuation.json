@@ -1,0 +1,94 @@
+{
+  "run_id": "2026-12-20-212016-kickstarter-continuation",
+  "status": "checkpoint_saved",
+  "start_utc": "2026-12-20T21:20:16Z",
+  "base_sha": "67d3615d52c04012015d24e96600845fb4dcba96",
+  "recorded_at": "2026-12-20T22:00:49Z",
+  "stage": "Kickstarter exact archived creator text continuation",
+  "last_successful_step": "Verify the saved native-ID decision union and per-year totals against latest.json.",
+  "failed_operation": [
+    {
+      "instrument": "Common Crawl public WARC byte range",
+      "locator": "Exact saved HTTPS ranges in the Kickstarter manifests",
+      "observed_error": "unexpected public archive range HTTP 403",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "action": "Retained transport-pending IDs and capture coordinates separately. The source returned usable data between failures."
+    },
+    {
+      "instrument": "BackerKit public catalogue in browser",
+      "locator": "https://www.backerkit.com/c/events/pintopia-2025/projects",
+      "observed_error": "Performing security verification",
+      "cause_status": "confirmed",
+      "action": "Used official event recaps to establish published event minima. No decisions based on blocked catalogue pages."
+    },
+    {
+      "instrument": "Wayback and Common Crawl search-facing CDX",
+      "locator": "Public Gamefound path prefixes of the index endpoints",
+      "observed_error": "The read operation timed out; HTTP Error 504: Gateway Timeout",
+      "error_code": 504,
+      "cause_status": "unknown",
+      "action": "Published separate verified Gamefound verdicts obtained from the public Common Crawl cluster ranges."
+    },
+    {
+      "instrument": "Automation task status",
+      "locator": "Исследователь HexCrawl, launch 2026-12-20T21:20:00Z",
+      "observed_error": "failed",
+      "completed_at": "2026-12-20T21:50:08.176132Z",
+      "cause_status": "unknown",
+      "action": "Recorded status from platform. Subsequent automation status observed as paused, with its last change at 2026-12-20T21:51:12.572598Z."
+    }
+  ],
+  "stop_reason": "The research automation was switched to paused during this launch. Completed the in-flight writeout, stopped new collection, reconciled exact native IDs, saved the continuation and released only this run's scope. Objective 50% is below target using the verified minimum corpus.",
+  "cause_status": "confirmed",
+  "budget_deadline_utc": "2026-12-20T22:20:16Z",
+  "saved_results": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-summary.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-archive-12439-13230/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-b/population-minimum.json"
+  ],
+  "next": {
+    "batch": "23,440 exact original Kickstarter creator story joins from later Common Crawl captures",
+    "remaining_unique": 11890,
+    "details_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-summary.json",
+    "resumption": "Research automation is paused. Use the largest verified batch on resumption."
+  },
+  "needs_owner_action": false,
+  "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-summary.json",
+  "automation_checks": [
+    {
+      "observed_at": "2026-12-20T21:20:16Z",
+      "stage": "launch",
+      "title": "Исследователь HexCrawl",
+      "enabled": true,
+      "schedule_status": "active"
+    },
+    {
+      "observed_at": "2026-12-20T21:20:16Z",
+      "stage": "launch",
+      "title": "Команда HexCrawl",
+      "enabled": false,
+      "schedule_status": "paused"
+    },
+    {
+      "observed_at": "2026-12-20 22:00:30 UTC",
+      "stage": "close",
+      "title": "Исследователь HexCrawl",
+      "enabled": false,
+      "schedule_status": "paused",
+      "schedule_changed_at": "2026-12-20T21:51:12.572598+00:00",
+      "last_run_status": "failed",
+      "last_run_completed_at": "2026-12-20T21:50:08.176132Z"
+    },
+    {
+      "observed_at": "2026-12-20 22:00:30 UTC",
+      "stage": "close",
+      "title": "Команда HexCrawl",
+      "enabled": false,
+      "schedule_status": "paused",
+      "schedule_changed_at": "2026-12-18T16:01:06.975688+00:00",
+      "last_run_status": "completed",
+      "last_run_completed_at": "2026-12-17T21:02:16.706348Z"
+    }
+  ]
+}
