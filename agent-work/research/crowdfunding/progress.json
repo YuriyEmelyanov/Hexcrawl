@@ -1939,7 +1939,7 @@
   "next": {
     "platform": "Planeta.ru",
     "year": 2012,
-    "step": "Planeta.ru × 2012: проверить наличие полного публичного перечня первых запусков. Использовать утверждённую матрицу, где CrowdRepublic × 2016 уже закрыта. Game On Tabletop возобновлять по архиву первичных фаз."
+    "step": "Искать доступный поимённый список проектов с датами для сверки с историческими счётчиками Planeta.ru и Boomstarter или брать другую открываемую площадку. Без нового индекса не повторять тот же запрос каталога."
   },
   "followups": [
     {
@@ -2110,6 +2110,11 @@
       "id": "HX-RSR-CF-GAMEON-PHASES-AND-ANDROTHA",
       "status": "verified_phase_bias_and_two_campaign_signals",
       "result_ref": "agent-work/research/crowdfunding/2026-12-20-113255-gameon-launches.json"
+    },
+    {
+      "id": "HX-RSR-CF-PLANETA-BOOMSTARTER-2012-2014-LAUNCH-COUNTS",
+      "status": "verified_historical_annual_control_counts_name_inventory_unresolved",
+      "result_ref": "agent-work/research/crowdfunding/2026-12-20-113255-planeta-first-year.json"
     }
   ],
   "coverage_audit": {
@@ -2150,15 +2155,15 @@
     "result_ref": null,
     "closed": 65,
     "total": 153,
-    "blocker": "Нынешний start-time у cf202 указывает 19.02.2020, хотя активный исходный сбор описан в сентябре 2019. В видимом каталоге даты и метки относятся к текущей фазе, полнота исходных запусков 2017–2019 неизвестна.",
+    "blocker": "Найдены годовые сверочные числа запусков по всем категориям, но поимённый каталог 2012 не восстановлен. Публичные каталог и sitemap Planeta.ru возвращают цикл 307 через HTTP-клиент, архивные запросы истекли.",
     "closed_statuses": [
       "before_independent_launch",
       "verified_no_eligible_campaigns",
       "verified_complete"
     ],
-    "last_result_ref": "agent-work/research/runs/2026-12-20-113255-crowdrepublic-history.json",
-    "next": "Planeta.ru × 2012: проверить наличие полного публичного перечня первых запусков. Использовать утверждённую матрицу, где CrowdRepublic × 2016 уже закрыта. Game On Tabletop возобновлять по архиву первичных фаз.",
-    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-113255-gameon-launches.json",
+    "last_result_ref": "agent-work/research/runs/2026-12-20-113255-planeta-first-year.json",
+    "next": "Искать доступный поимённый список проектов с датами для сверки с историческими счётчиками Planeta.ru и Boomstarter или брать другую открываемую площадку. Без нового индекса не повторять тот же запрос каталога.",
+    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-113255-planeta-first-year.json",
     "closed_before_launch": 65,
     "delta": 0
   }
