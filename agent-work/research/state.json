@@ -9743,8 +9743,8 @@
     }
   },
   "crowdfunding_project_throughput": {
-    "reviewed_unique": 114460,
-    "new_reviewed_unique": 114442,
+    "reviewed_unique": 175618,
+    "new_reviewed_unique": 175600,
     "denominator_total": null,
     "denominator_kind": "unknown",
     "source_scope": {
@@ -9766,15 +9766,18 @@
       "years_inclusive": true,
       "outcomes": "all in agreed scope"
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/berkeley-v2/manifest.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/berkeley-v2-more/manifest.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-20T17:31:32Z",
+    "recorded_at": "2026-12-20T17:35:19Z",
     "batch_refs": [
-      "agent-work/research/crowdfunding/project-throughput/berkeley-v2/manifest.json"
+      "agent-work/research/crowdfunding/project-throughput/berkeley-v2/manifest.json",
+      "agent-work/research/crowdfunding/project-throughput/berkeley-v2-more/manifest.json"
     ],
     "pending": {
-      "batch": "Berkeley unresolved remainder (289845), beginning with category and description field review, plus Web Robots complete snapshot pulls for the separate 2019–2026 launch slice.",
-      "plan": "Only add new decisions for IDs without resolved dispositions; screen film/video explicitly with platform category forms. Retain all original unresolved ledger rows and add an overlay, cross-check source snapshots by native ID."
+      "source": "DomingoSun Kickstarter Full Campaigns April 2026 on Kaggle",
+      "expected_raw_rows": 694062,
+      "range": "2019–2026 plus earlier IDs missing from Berkeley, exclude merely submitted/undated rows",
+      "plan": "Check archive CRC and native + UTC launch fields, deduplicate against all Berkeley decisions, hold signal candidates, then use December 2026 Web Robots archive or local January 2024 snapshot for unmatched IDs only."
     },
     "run_id": "2026-12-20-172507-kickstarter-project-throughput"
   }
