@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-113255-planeta-first-year",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-113255-planeta-first-year.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-113255-planeta-first-year.json",
+    "run_id": "2026-12-20-113255-boomstarter-sitemap",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-113255-boomstarter-sitemap.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-113255-boomstarter-sitemap.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T11:47:06Z",
+    "checked_at": "2026-12-20T11:49:20Z",
     "next": {
-      "step": "Искать доступный поимённый список проектов с датами для сверки с историческими счётчиками Planeta.ru и Boomstarter или брать другую открываемую площадку. Без нового индекса не повторять тот же запрос каталога."
+      "step": "Пропустить текущую карту сайта Boomstarter и выдачу Planeta.ru при неизменном доступе. Возвращаться при появлении архивного списка исходных запусков с датами. Проверить доступность независимого равномерного годового каталога другой открытой площадки."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -9310,9 +9310,8 @@
       }
     ],
     "next": {
-      "platform": "Planeta.ru",
-      "year": 2012,
-      "step": "Искать доступный поимённый список проектов с датами для сверки с историческими счётчиками Planeta.ru и Boomstarter или брать другую открываемую площадку. Без нового индекса не повторять тот же запрос каталога."
+      "platform": "multiple",
+      "step": "Пропустить текущую карту сайта Boomstarter и выдачу Planeta.ru при неизменном доступе. Возвращаться при появлении архивного списка исходных запусков с датами. Проверить доступность независимого равномерного годового каталога другой открытой площадки."
     },
     "followups": [
       {
@@ -9488,6 +9487,11 @@
         "id": "HX-RSR-CF-PLANETA-BOOMSTARTER-2012-2014-LAUNCH-COUNTS",
         "status": "verified_historical_annual_control_counts_name_inventory_unresolved",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-113255-planeta-first-year.json"
+      },
+      {
+        "id": "HX-RSR-CF-BOOMSTARTER-SITEMAP-FATE-CORE",
+        "status": "verified_boomstarter_sitemap_history_gap_and_fate_scope",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-113255-boomstarter-sitemap.json"
       }
     ],
     "coverage_audit": {
@@ -9528,15 +9532,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "Найдены годовые сверочные числа запусков по всем категориям, но поимённый каталог 2012 не восстановлен. Публичные каталог и sitemap Planeta.ru возвращают цикл 307 через HTTP-клиент, архивные запросы истекли.",
+      "blocker": "Публичная карта сайта Boomstarter содержит 51 карточку проекта с lastmod только 2025–2026. Прямые разделы discover и successful вернули HTTP 500, исторический контроль Fate Core отсутствует в sitemap.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-113255-planeta-first-year.json",
-      "next": "Искать доступный поимённый список проектов с датами для сверки с историческими счётчиками Planeta.ru и Boomstarter или брать другую открываемую площадку. Без нового индекса не повторять тот же запрос каталога.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-113255-planeta-first-year.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-113255-boomstarter-sitemap.json",
+      "next": "Пропустить текущую карту сайта Boomstarter и выдачу Planeta.ru при неизменном доступе. Возвращаться при появлении архивного списка исходных запусков с датами. Проверить доступность независимого равномерного годового каталога другой открытой площадки.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-113255-boomstarter-sitemap.json",
       "closed_before_launch": 65,
       "delta": 0
     }
