@@ -62,3 +62,18 @@ test('no visible names leaves a generated hero unset, manual entries remain inta
   assert.equal(await move(room,{...manual,card:{...manual.card,crow:{...manual.card.crow,villageId:secret.noteId}}}),null);
   assert.equal((await move(room,{...manual,card:{...manual.card,crow:{...manual.card.crow,villageId:far.noteId}}})).heroCards[0].crow.villageId,far.noteId);
 });
+
+test('manual creation uses the same disclosed village default on the host', async()=>{
+  const {room,tie,near}=fixture();
+  const manual={kind:'create-player-hero',id:id(),card:{name:'Ручной',description:''}};
+  const created=await move(room,manual);
+  assert.equal(created.heroCards[0].crow.villageId,near.noteId,'guest sees their personal named reveal');
+  const gm=await nextRoom(room,{...manual,kind:'create-hero',revision:room.state.revision,card:{
+    ...manual.card,crow:{edition:'PT3',version:1,notes:'custom'}
+  }},true,options);
+  assert.equal(gm.heroCards[0].crow.villageId,tie.noteId,'GM default uses publicly named map, not guest-only/GM-only names');
+  const noNames={...room,fieldPermissions:{},personalPointFields:{}};
+  assert.equal((await move(noNames,manual)).heroCards[0].crow.villageId,undefined);
+  const noNamesAfterCreate={...created,fieldPermissions:{},personalPointFields:{}};
+  assert.equal(await move(noNamesAfterCreate,manual),noNamesAfterCreate,'retry uses the originally stored default');
+});

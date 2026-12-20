@@ -86,7 +86,7 @@ export function setupRoomView({
   const headers = master
     ? {authorization: 'Bearer ' + masterKey}
     : {'x-preview-room': roomPath};
-  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer});
+  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer, openVillage:focusReadableVillage});
   const withPersonalAccess = access => access ? {...headers, 'x-vtt-hero-access':access} : headers;
   let lastViewAccess;
   const masterCache = masterKey && crypto.subtle
@@ -282,6 +282,16 @@ export function setupRoomView({
     }));
   }
 
+  function focusReadableVillage(village) {
+    // The projected name is required again here, because the visible map can
+    // change between receiving the hero selector data and clicking the link.
+    const point=view?.pois?.find(point=>point.noteId===village.id&&point.fields?.name);
+    if(!point)return;
+    heroAccess.backToMap?.();
+    const [x,y]=displayPoint(point),[,,width,height]=camera??partyFrame();
+    camera=[x-width/2,y-height/2,width,height];drawCamera();
+    openPersonalNote(point.noteId);
+  }
   function openPersonalNote(id) {
     selectedNote = id;
     if (heroAccess.onPlayer && selectableNote(id)) {

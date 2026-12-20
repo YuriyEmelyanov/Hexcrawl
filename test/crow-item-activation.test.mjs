@@ -196,3 +196,32 @@ test('rank modifies both chaos and backlash; spent standard book regains one UD 
  assert.equal(miss.rollHistory[0].activation.effect,'spell-miss');
  assert.ok(readRollHistory(miss.rollHistory));
 });
+
+test('automatically uses highest eligible stat, deterministic ties, and Mind for a spell',()=>{
+ const hero={...actor,crow:{...actor.crow,strength:1,agility:4,mind:9}};
+ const roll={entryId:'a',mode:'melee'};
+ assert.equal(plan(hero,key('Knife'),roll).stat,'agility');
+ assert.equal(plan(hero,key('Knife'),{...roll,stat:'strength'}).formula,'2d10+4');
+ assert.equal(plan(hero,key('Sword'),roll).formula,'2d10+1');
+ assert.equal(plan(hero,key('Sword'),{...roll,stat:'agility'}),null);
+ assert.equal(plan({...hero,crow:{...hero.crow,strength:4}},key('Knife'),roll).stat,'agility');
+ assert.equal(plan(hero,key('Shortbow'),{...roll,mode:'ranged'}).formula,'2d10+4');
+ assert.equal(plan(hero,key('Spellbook · minor healing'),{entryId:'a'}).stat,'mind');
+});
+
+test('host chooses the modifier, repeats canonical requests once, and accepts an exact legacy receipt',async()=>{
+ const room=roomFixture();room.heroCards[0].crow.strength=4;
+ const weapon={...action,entryId:knifeId,mode:'ranged'};
+ const next=await activateCrowItem(room,{...weapon,stat:'agility'},true,options(6,7));
+ assert.equal(next.rollHistory[0].rolls[0].formula,'2d10+4');
+ assert.equal(next.rollHistory[0].activationHeroId,heroId);
+ assert.equal(readRollHistory(next.rollHistory)[0].activationHeroId,heroId);
+ assert.equal(next.rollHistory[0].activation.heroId,undefined);
+ assert.equal(await activateCrowItem(next,weapon,true,options()),next);
+ assert.equal(await activateCrowItem(next,{...weapon,stat:'strength'},true,options()),next);
+ assert.equal(await activateCrowItem(next,{...weapon,mode:'melee'},true,options()),null);
+ const legacy={...next,rollHistory:next.rollHistory.map(row=>({...row,activationRequest:undefined}))};
+ legacy.rollHistory[0].activationRequest=await digestMap([heroId,knifeId,'agility','ranged']);
+ assert.equal(await activateCrowItem(legacy,{...weapon,stat:'agility'},true,options()),legacy);
+ assert.equal(await activateCrowItem(legacy,{...weapon,stat:'strength'},true,options()),null);
+});

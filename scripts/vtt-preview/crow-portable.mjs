@@ -1,3 +1,4 @@
+import {crowEquipment} from './crow-equipment.mjs';
 import {crowsPetCatalog} from '../../src/crowsTransport.ts';
 import {readCrow} from '../../src/crowsHero.ts';
 import {heroCardFileBytes,readHeroCardFields} from '../../src/vttHeroCards.ts';
@@ -12,7 +13,7 @@ const keys=(x,allowed)=>object(x)&&Object.keys(x).every(k=>allowed.includes(k));
 const rows=(x,max)=>Array.isArray(x)&&x.length<=max;
 const card={id:owner,revision:0,name:'Portable',description:''};
 const text=(x,max)=>typeof x==='string' && x.length<=max;
-const gearKeys=['width','stack','coinPurse','catalogue','usageDice','ammoRemaining','itemId','iconId'];
+const gearKeys=['width','stack','coinPurse','catalogue','usageDice','ammoRemaining','defenseRemaining','itemId','iconId'];
 const unique=xs=>new Set(xs).size===xs.length;
 const stockGear=g=>g===undefined || keys(g,gearKeys) && (g.catalogue===undefined || text(g.catalogue,100));
 
@@ -58,7 +59,11 @@ export function readCrowPortable(value) {
     for(const [x,count] of Object.entries(worn)){
       const item=byId.get(x); if(item?.equipment!=='wearable'||count+(loaded.get(x)??0)>item.quantity)return null;
     }
-    if(crow.armorEntry!==undefined && !(byId.get(crow.armorEntry)?.equipment==='armor'&&anchors.get(crow.armorEntry)?.startsWith('pack:')))return null;
+    if(crow.armorEntry!==undefined){
+      const armor=byId.get(crow.armorEntry);
+      const classification=crowEquipment(armor?.gear,{crowsEquipment:armor?.equipment});
+      if(classification?.kind!=='armor'||!anchors.get(crow.armorEntry)?.startsWith('pack:'))return null;
+    }
     return {schema,version:1,edition:'PT3',hero:{...h,crow},items:owned,
       pets:(roster.pets??[]).map(({heroId,...r})=>r),cargo:roster.cargo,...(companions.length&&{companions})};
   } catch {return null;}

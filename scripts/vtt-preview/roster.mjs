@@ -55,7 +55,9 @@ function readChange(action) {
       return costIsValid(action.passengerSlots) ? [action.kind, action.passengerSlots] : null;
     case 'roster-set-cargo':
       if (!isId(action.entryId)) return null;
-      if (action.vehicleId === null) return [action.kind, action.entryId, null];
+      if (action.vehicleId === null) return action.place===undefined||typeof action.place==='string'&&/^(?:pack:(?:10|[1-9])|belt:[1-4]|hand:[1-2])$/.test(action.place)
+        ? [action.kind, action.entryId, null,...(action.place===undefined?[]:[action.place])] : null;
+      if(action.place!==undefined)return null;
       return validCargo(action) ? [action.kind, action.entryId, action.vehicleId ?? action.petId,
         action.quantity, action.stackSize, action.slotsPerStack, ...(action.petId ? ['pet'] : [])] : null;
     default:
@@ -327,13 +329,13 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
         if(!entry||!(master||(!stashId&&readableStock.has(entry.id))||(visibleStash&&entry.holder===stashId)))return [];
         return [{id:entry.id,name:entry.name,quantity:Math.min(load.quantity,entry.quantity),
           ...(entry.gear?.catalogue&&{catalogue:entry.gear.catalogue}),
-          ...(entry.gear?.itemId&&{gear:{itemId:entry.gear.itemId}})}];
+          ...(entry.gear&&{gear:{...entry.gear}})}];
       });
       return {id,heroId,type,label,stamina,...((!stashId||visibleStash)&&{cargoLoads,
         cargoUsed:visibleCargoSlots(cargoWeight(id,0,roster.cargo,inventory)),cargoCapacity:itemSlots(pet,roster)}),
         ...(visibleStash&&{stashId}),
         ...(stashId&&!visibleStash&&{locationUnavailable:true}),
-        ...(vehicleId||(roster.members??[]).some(row=>row.petId===id)||(roster.cargo??[]).some(row=>row.petId===id)
+        ...(vehicleId||(roster.members??[]).some(row=>row.petId===id)
           ?{moveLocked:true}:{})};
     }),
     members:roster.members.filter(member => allowed.has(member.heroId)).map(member => {

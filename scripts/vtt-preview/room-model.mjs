@@ -1,3 +1,4 @@
+import {crowEquipment} from './crow-equipment.mjs';
 import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 import {emptyExpedition,expeditionView,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
@@ -6,19 +7,20 @@ import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} fr
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
-import {assignedHeroView, changeHeroAccess, controlsHero, findHeroPlayer, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
+import {assignedHeroView, changeHeroAccess, controlsHero, crowTradeRecipients, findHeroPlayer, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
   registerHeroPlayer} from './hero-access.mjs';
 import {travelStepMs} from './room-playback.mjs';
-import {applyCrowStock, applyInventoryAction, canChangeCrowEquipment, crowCarriedInventory, inventoryRows, isInventoryAction, packCrowCards, projectCrowCarriedInventory, readStoredInventory, reconcileCrowCargo, retainCrowEquipment} from './inventory.mjs';
+import {applyCrowStock, applyInventoryAction, autoEquipCrowArmor, canChangeCrowEquipment, crowCarriedInventory, inventoryRows, isInventoryAction, packCrowCards, projectCrowCarriedInventory, readStoredInventory, reconcileCrowCargo, retainCrowEquipment} from './inventory.mjs';
 import {activeHeroCards,inactiveHeroHolders,isCrowLifecycle,changeCrowLifecycle} from './crow-lifecycle.mjs';
 import {readCrowPortable,remapCrowPortable} from './crow-portable.mjs';
 import {crowProgressionChange} from './crow-advancement.mjs';
 import {crowCarryField,crowPlacement,fitCrowStock,starterGear,starterCatalogueKey} from './crow-packing.mjs';
 import {crowsPetCatalog,defaultPassengerSlots} from '../../src/crowsTransport.ts';
 import {applyRosterAction, isRosterAction, readStoredRoster, rosterView} from './roster.mjs';
+import {transferCrowStashCargo,transferCrowPetCargo,moveCrowPetWithCargo} from './crow-stash-cargo.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
   readConfirmedRouteJournal, readConfirmedRoutePrefix, routeHistoryForBackup} from './confirmed-route.mjs';
-import {readRollHistory} from './roll-history.mjs';
+import {readRollHistory,lastCrowItemActivations} from './roll-history.mjs';
 import {crowProgressionFields,crowStarterKit, readCrow, rollCrow} from '../../src/crowsHero.ts';
 import {isCrowsSettlementKind} from '../../src/crowsSettlements.ts';
 import {applyHeroCardAction, changeCrowSheet, readStoredHeroCards} from '../../src/vttHeroCards.ts';
@@ -352,6 +354,16 @@ function defaultCrowVillage(room,playerId){
     distance(a)-distance(b)||a.q-b.q||a.r-b.r||(a.id<b.id?-1:a.id>b.id?1:0))[0]?.id;
 }
 
+function manualCrowCard(room,card,id,playerId){
+  if(room.state.mapMode!=='crows'||!card)return card;
+  const crow=card.crow===undefined?{version:1,edition:'PT3'}:card.crow;
+  // Only an unset home gets a default. Explicit choices and legacy names win.
+  if(!crow||crow.version!==1||crow.edition!=='PT3'||crow.villageId!==undefined||crow.village) return card;
+  const existing=room.heroCards?.find(entry=>entry.id===id);
+  const villageId=existing?existing.crow?.villageId:defaultCrowVillage(room,playerId);
+  return {...card,crow:{...crow,...(villageId&&{villageId})}};
+}
+
 export function roomHeroView(room, token, digestToken, sharedControl = false) {
   let cells;
   return assignedHeroView(room,token,digestToken,sharedControl,
@@ -548,6 +560,8 @@ export function roomView(room, master, linkOrigin, playerId) {
       routeHistoryPartial:true, routeKnownThrough:lastKnownRouteOrder(room.routeJournal)
     }),
       expedition,heroCards:active, ...(state.mapMode === 'crows' && {
+        crowItemActivations:lastCrowItemActivations(room.rollHistory,active),
+        inventoryTradeRecipients:crowTradeRecipients(room),
         roster:rosterView(roster, active, true, inventory, expedition.stores),
         archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived).map(({id,name})=>({id,name})),
         heroVillages:crowVillages(room).map(point => {
@@ -1125,7 +1139,7 @@ export async function exportCrowHero(room,id,master,token,digestMap){
     const amount=quantity-(excluded.get(id)??0);
     if(amount<=0)return [];
     const reference=room.referenceLibrary?.cards.find(row=>row.id===cardId&&row.type==='item');
-    const equipment=(crow.armorEntry===id||crow.wornItems?.[id])&&reference?.crowsEquipment;
+    const equipment=(crow.armorEntry===id||crow.wornItems?.[id])&&!crowEquipment(gear)&&reference?.crowsEquipment;
     return [{id,name,quantity:amount,...(gear&&{gear}),...(containedIn&&{containedIn}),...(equipment&&{equipment})}];
   });
   const retained=new Set(items.map(item=>item.id));
@@ -1174,7 +1188,7 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
     const suffix=' · '+n;
     name=base.slice(0,80-suffix.length)+suffix;
   }
-  const cards=applyHeroCardAction(old,{kind:'create-hero',id,card:{...bundle.hero,name}});
+  let cards=applyHeroCardAction(old,{kind:'create-hero',id,card:{...bundle.hero,name}});
   if(!cards||cards===old)return null;
   const entries=[];
   for(const {equipment,...item} of bundle.items){
@@ -1194,7 +1208,10 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
     ...(roster??{version:1,passengerSlots:defaultPassengerSlots,vehicles:[],members:[],receipts:[]}),
     pets:[...(roster?.pets??[]),...bundle.pets.map(pet=>({...pet,heroId:id}))],
     cargo:[...(roster?.cargo??[]),...bundle.cargo]},cards);
-  if(!canChangeCrowEquipment(bundle.hero.crow,undefined,id,crowCarriedInventory(inventory,roster),room.referenceLibrary,player?.id))return null;
+  const carried=crowCarriedInventory(inventory,roster);
+  if(!canChangeCrowEquipment(bundle.hero.crow,undefined,id,carried,room.referenceLibrary,player?.id))return null;
+  cards=cards.map(card=>card.id===id?{...card,crow:autoEquipCrowArmor(card.crow,
+    carried.entries.filter(row=>row.holder===id),room.referenceLibrary,player?.id)}:card);
   let expedition=withNewCrowAtBase(room.expedition,cards,id);
   if(bundle.companions?.length)expedition={...expedition,assets:[...expedition.assets,...bundle.companions.map(pet=>({
     id:pet.id,holder:id,kind:'pet',seats:0,speed:0,name:pet.name,catalogue:pet.type}))]};
@@ -1326,8 +1343,10 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       for(let left=item.quantity;left>0;left-=gear.stack)
         if(!give(item.name,Math.min(left,gear.stack),gear))return null;
     }
-    const crow=fitCrowStock(newCard.crow,inventory.entries.filter(row=>row.holder===action.id));
-    if(!crow)return null;
+    const stock=inventory.entries.filter(row=>row.holder===action.id);
+    const packed=fitCrowStock(newCard.crow,stock);
+    if(!packed)return null;
+    const crow=autoEquipCrowArmor(packed,stock,room.referenceLibrary,player?.id);
     const cards=added.map(entry=>entry.id===action.id?{...entry,crow}:entry);
     let expedition=withNewCrowAtBase(room.expedition,cards,action.id);
     if(assetPets.length)expedition={...expedition,assets:[...expedition.assets,...assetPets]};
@@ -1370,16 +1389,11 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const controlled=master?undefined:activeHeroCards(room).filter(h=>controlsHero(room.heroAccess,h.id,player.id));
     const typedPet=room.state.mapMode==='crows'&&action.op==='move'&&room.roster?.pets?.find(row=>row.id===action.asset);
     if(typedPet){
-      const view=expeditionView(room,controlled);
-      const oldHolder=typedPet.stashId??typedPet.heroId;
-      const canPlace=holder=>view.stores.some(s=>s.id===holder)||view.heroes.some(h=>h.editable&&h.id===holder);
-      if((!master&&!controlled.some(hero=>hero.id===typedPet.heroId))||
-          action.revision!==room.state.revision||!canPlace(oldHolder)||!canPlace(action.holder)||oldHolder===action.holder||
-          typedPet.vehicleId||room.roster.members.some(m=>m.petId===typedPet.id)||
-          room.roster.cargo?.some(row=>row.petId===typedPet.id))return null;
-      const {stashId:_old, ...pet}=typedPet;
-      const next=view.stores.some(s=>s.id===action.holder)?{...pet,stashId:action.holder}:{...pet,heroId:action.holder};
-      return {...room,roster:{...room.roster,pets:room.roster.pets.map(row=>row===typedPet?next:row)},state:nextPlaybackRevision(room.state)};
+      const cards=controlled??activeHeroCards(room);
+      const stores=[{id:'shared'},...(room.expedition?.stores??[]).filter(store=>
+        !store.owner||cards.some(card=>card.id===store.owner))];
+      const changed=moveCrowPetWithCargo(room,action,master?'master':player.id,typedPet,cards,stores);
+      return !changed||changed===room?changed:{...changed,state:nextPlaybackRevision(room.state)};
     }
     if(action.op==='move'&&room.inventory?.entries.some(row=>row.id===action.asset)) {
       const view=expeditionView(room,controlled);
@@ -1409,6 +1423,17 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       if(room.timedEffects)updated.timedEffects=syncVttEffects(room.timedEffects,after);
     }
     return updated;
+  }
+  if(action.kind==='roster-transfer-stash-cargo'||action.kind==='roster-transfer-pet-cargo') {
+    if(!sharedHeroControl||room.state.mapMode!=='crows')return null;
+    const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+    if(!master&&!player)return null;
+    const cards=activeHeroCards(room).filter(card=>master||controlsHero(room.heroAccess,card.id,player.id));
+    const stores=[{id:'shared'},...(room.expedition?.stores??[]).filter(store=>
+      !store.owner||cards.some(card=>card.id===store.owner))];
+    const transfer=action.kind==='roster-transfer-pet-cargo'?transferCrowPetCargo:transferCrowStashCargo;
+    const changed=transfer(room,action,master?'master':player.id,cards,stores);
+    return !changed||changed===room?changed:{...changed,state:nextPlaybackRevision(room.state)};
   }
   if (isRosterAction(action)) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
@@ -1443,7 +1468,13 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
         return null;
       }
     }
-    const heroCards=reconcileCrowCargo(room.heroCards??[],room.inventory,room.roster,roster,room.referenceLibrary);
+    const returnPlace=action.kind==='roster-set-cargo'&&action.vehicleId===null&&action.place!==undefined?{entryId:action.entryId,place:action.place}:undefined;
+    if(returnPlace){
+      const entry=room.inventory?.entries.find(row=>row.id===action.entryId);
+      if(!cargoPet||cargoPet.stashId||entry?.holder!==cargoPet.heroId||
+          !room.roster?.cargo?.some(load=>load.entryId===entry?.id&&load.petId===cargoPet.id))return null;
+    }
+    const heroCards=reconcileCrowCargo(room.heroCards??[],room.inventory,room.roster,roster,room.referenceLibrary,returnPlace);
     if(!heroCards){rejected?.('crow-cargo-no-space');return null;}
     return {...room,roster,...(heroCards!==room.heroCards&&{heroCards}),state:nextPlaybackRevision(room.state)};
   }
@@ -1455,8 +1486,15 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const canManage = holder => !inactive.has(holder)&&(master || holder === 'shared' || controlsHero(room.heroAccess, holder, player.id) ||
       stores.some(s=>s.id===holder&&(!s.owner||controlsHero(room.heroAccess,s.owner,player.id))));
     if(room.state.mapMode==='crows'){
+      const trading=action.recipientPlayerId!==undefined;
+      const canReceive=holder=>!inactive.has(holder)&&holder===action.holder&&
+        crowTradeRecipients(room,player?.id).some(target=>target.id===holder&&target.playerId===action.recipientPlayerId);
+      if(trading&&!canReceive(action.holder)){
+        rejected?.('crow-trade-recipient-unavailable');
+        return null;
+      }
       const updated=applyCrowStock(room.inventory,room.heroCards??[],stores,action,master?'master':player.id,
-        canManage,room.state.revision,room.referenceLibrary,room.roster);
+        canManage,room.state.revision,room.referenceLibrary,room.roster,trading?canReceive:canManage,rejected);
       if(!updated)return null;
       return updated.inventory===room.inventory ? room : {...room,...updated,state:nextPlaybackRevision(room.state)};
     }
@@ -1494,8 +1532,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       if (action.card?.crow?.villageId !== undefined &&
           !visibleCrowVillages(room,player.id).has(action.card.crow.villageId)) return null;
       const current = room.heroCards ?? [];
-      const card=room.state.mapMode==='crows'&&action.card&&action.card.crow===undefined
-        ? {...action.card,crow:{version:1,edition:'PT3'}}:action.card;
+      const card=manualCrowCard(room,action.card,action.id,player.id);
       const cards = applyHeroCardAction(current, {...action, card, kind:'create-hero'});
       if (!cards) return null;
       // The card ID makes a retried creation safe without granting access to an existing card.
@@ -1525,8 +1562,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const villageId = action.card?.crow?.villageId;
     if (villageId !== undefined && villageId !== room.heroCards?.find(card => card.id === action.id)?.crow?.villageId &&
         !crowVillages(room).some(point => noteIdOf(point) === villageId)) return null;
-    const card=action.kind==='create-hero'&&room.state.mapMode==='crows'&&action.card&&action.card.crow===undefined
-      ? {...action.card,crow:{version:1,edition:'PT3'}}:action.card;
+    const card=action.kind==='create-hero'?manualCrowCard(room,action.card,action.id):action.card;
     const heroCards = applyHeroCardAction(room.heroCards ?? [], {...action,card});
     if (!heroCards) return null;
     return heroCards === room.heroCards ? room : {...room, heroCards,

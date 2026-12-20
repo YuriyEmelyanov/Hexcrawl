@@ -164,8 +164,14 @@ try{
  await pips.locator('button[data-available=true]').nth(1).waitFor();
  await pips.getByRole('button',{name:'Потратить одно Усилие',exact:true}).first().click();
  await pips.getByRole('button',{name:'Вернуть одно Усилие',exact:true}).waitFor();
- await guestForm.locator('.crow-play-expertise').getByText(/Специализации:/).waitFor();
- assert.ok(await pips.evaluate(node=>node.closest('.crow-effort-group')?.querySelector('.crow-play-expertise')));
+ const expertise=guestForm.locator('.crow-play-expertise');
+ await expertise.waitFor();
+ assert.ok((await expertise.textContent()).trim(),'the Effort row still displays expertise text');
+ const effortGeometry=await pips.evaluate(node=>{
+   const list=node.closest('.crow-effort-group')?.querySelector('.crow-play-expertise');
+   return list&&[node.getBoundingClientRect().right,list.getBoundingClientRect().left];
+ });
+ assert.ok(effortGeometry&&effortGeometry[1]>=effortGeometry[0],'expertises sit beside, not below, the effort pips');
  assert.equal(await guestForm.locator('[data-crow-edit-field=feature]').isVisible(),false);
 
 
@@ -305,7 +311,7 @@ try{
  const rationId=await ration.getAttribute('data-inventory-entry');
  assert.ok(rationId,'generated stock has one visible canonical row');
  await guestForm.locator('[data-section=home]').click();
- await guestForm.getByRole('button',{name:'Добавить в схрон',exact:true}).click();
+ await guestForm.locator('[data-crow-stash-card]').filter({hasText:'Дом Трисс Р1'}).getByRole('button',{name:'Добавить в схрон',exact:true}).click();
  const issue=guestForm.locator('[data-inventory-action="inventory-add"]');
  await issue.getByRole('textbox').fill('Ration');
  await issue.getByRole('button',{name:'Добавить вещь'}).click();
@@ -319,7 +325,7 @@ try{
  const stamina=guestForm.locator('[data-crow-field="crow.stamina"]');
  await guestForm.locator('[data-section=sheet]').click();
  await fillField(stamina,'999');await stamina.press('Enter');
- await guestForm.getByText('Не сохранено.',{exact:false}).waitFor();
+ await guestForm.getByText('Предел выносливости:',{exact:false}).waitFor();
  assert.equal(await stamina.inputValue(),'999');
  const sameUrl=guest.url();
  await tab(guest,'settings');
@@ -328,7 +334,7 @@ try{
  await tab(guest,'characters');
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  assert.equal(await stamina.inputValue(),'999','failed draft survives locale switch');
- await guestForm.getByText('Not saved.',{exact:false}).waitFor();
+ await guestForm.getByText('Stamina maximum:',{exact:false}).waitFor();
  await fillField(stamina,'2');await stamina.press('Enter');
  await guestForm.getByText('Not saved.',{exact:false}).waitFor({state:'detached'});
  await guestForm.locator('[data-section=about]').click();

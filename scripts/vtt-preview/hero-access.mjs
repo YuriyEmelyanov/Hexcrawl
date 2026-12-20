@@ -1,3 +1,4 @@
+import {lastCrowItemActivations} from './roll-history.mjs';
 import {expeditionView} from './expedition.mjs';
 import {isHeroAccessToken} from '../../src/vttHeroAccess.ts';
 import {inventoryRows,projectCrowCarriedInventory} from './inventory.mjs';
@@ -72,13 +73,34 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   if (!player || !sharedControl) return view;
   const crows = room.state.mapMode === 'crows';
   const expedition=expeditionView(room,cards,canSeeStashLocation);
-  return {...view, ...(crows && {crows:true,archivedHeroCards:(room.heroCards??[])
-      .filter(card=>card.archived&&controlsHero(access,card.id,player.id)).map(({id,name})=>({id,name})),heroVillages:[...(villages?.values()??[])],roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores)}),
+  return {...view, ...(crows && {crows:true,crowItemActivations:lastCrowItemActivations(room.rollHistory,cards),archivedHeroCards:(room.heroCards??[])
+      .filter(card=>card.archived&&controlsHero(access,card.id,player.id)).map(({id,name})=>({id,name})),heroVillages:[...(villages?.values()??[])],inventoryTradeRecipients:crowTradeRecipients(room,player.id,new Map(expedition.heroes.map(({id,name})=>[id,name]))),roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores)}),
     expedition, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
     inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : cards, room.referenceLibrary, crows ? player.id : undefined),
     inventoryRecipients:inventoryRecipients(room, player.id),
     assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
+}
+
+// Only registered players and active Crows assignments. Reuse names already
+// disclosed by Party, or the inventory directory's privacy-safe player alias.
+export function crowTradeRecipients(room, senderId, visibleNames) {
+  const access=room.heroAccess??emptyAccess;
+  const cards=(room.heroCards??[]).filter(card=>!card.archived&&card.crow?.edition==='PT3');
+  if(senderId&&!cards.some(card=>controlsHero(access,card.id,senderId)))return [];
+  const counts=new Map();
+  const players=new Map(access.players.filter(player=>player.digest!==null).map(player=>[player.id,player.name]));
+  return cards.flatMap(card=>{
+    return heroControllers(access.assignments[card.id]).filter(id=>players.has(id)).flatMap(playerId=>{
+      const slot=(counts.get(playerId)??0)+1;
+      counts.set(playerId,slot);
+      if(playerId===senderId)return [];
+      const playerName=players.get(playerId);
+      const heroName=!senderId||controlsHero(access,card.id,senderId)
+        ?card.name:visibleNames?.get(card.id)??playerName+' · '+slot;
+      return [{id:card.id,playerId,playerName,heroName}];
+    });
+  });
 }
 
 export function inventoryRecipients(room, playerId) {

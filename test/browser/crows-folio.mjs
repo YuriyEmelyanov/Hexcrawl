@@ -131,7 +131,9 @@ async function run(english) {
   const guestPack=sheet(guest), stock=sheet(gm);
   await gm.locator('[data-section=sheet]').click();
   await guest.locator('[data-section=home]').click();
-  await guestPack.getByRole('heading',{name:/^(Дом |Home ).* · 0$/}).waitFor();
+  const initialHome=guestPack.locator('[data-crow-home]');
+  await initialHome.waitFor();
+  assert.match(await initialHome.textContent(),/ · 0$/,'new Home starts empty');
   await guest.locator('[data-section=sheet]').click();
   assert.equal(await guest.locator('[data-inventory-holder]').count(),0);
   assert.ok(await guestPack.locator('[data-crow-slot][data-inventory-entry]').count()>0);
@@ -155,7 +157,12 @@ async function run(english) {
       return [node.dataset.crowPlace,r.x,r.width,n.x-r.x,node.dataset.crowEmpty];
     }));
     const packs=rects.filter(([key])=>key.startsWith('pack:'));
-    const others=rects.filter(([key])=>!key.startsWith('pack:'));
+    const others=rects.filter(([key])=>key.startsWith('belt:'));
+    const hands=rects.filter(([key])=>key.startsWith('hand:'));
+    const handRows=await sheet(page).locator('.crow-action-slot').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().toJSON()));
+    assert.equal(hands.length,2);
+    assert.equal(handRows.length,2);
+    assert.ok(handRows[0].bottom<=handRows[1].top&&Math.abs(handRows[0].width-handRows[1].width)<=1,'each hand gets its own full row');
     assert.ok(packs.some(row=>row[4]==='false')&&others.some(row=>row[4]==='true'));
     assert.ok(others.every(([,x,width,number])=>packs.some(([,px,pw,pn])=>
       Math.abs(x-px)<=1&&Math.abs(width-pw)<=1&&Math.abs(number-pn)<=1)),JSON.stringify(rects));
@@ -360,7 +367,7 @@ async function run(english) {
   const homeTab=sheet(guest).locator('[data-crow-home]');
   const homeId=await homeTab.getAttribute('data-crow-home');
   const homeName=tr('Дом ','Home ')+hero;
-  const before=Number((await sheet(guest).locator('h4').innerText()).split(' · ').at(-1));
+  const before=Number((await homeTab.innerText()).split(' · ').at(-1));
   assert.ok(homeId&&before>0);
   const animal='Bailey’s crow';
   const guestParty=roster(guest);
@@ -385,7 +392,8 @@ async function run(english) {
   assert.ok(id);
   await capture(guest,tr('one-home-party-ru.png','one-home-party-en.png'));
   await guestParty.getByRole('button',{name:tr('Открыть дом в листе героя','Open home on hero sheet'),exact:true}).click();
-  await sheet(guest).getByRole('heading',{name:countedHome,exact:true}).waitFor();
+  await homeTab.filter({hasText:countedHome}).waitFor();
+  assert.equal(await homeTab.textContent(),countedHome,'Party and expanded Home list agree on the name and stock count');
   assert.equal(await sheet(guest).getAttribute('data-crow-store'),homeId);
   await sheet(guest).locator('[data-inventory-entry]').getByText('Spare cord',{exact:true}).waitFor();
   await sheet(guest).locator('[data-crow-stored-asset="'+id+'"]').getByText(animal,{exact:true}).waitFor();
@@ -449,6 +457,18 @@ async function run(english) {
     assert.equal(await picker.locator('option').count(),count);
     assert.equal(await guest.locator('[data-crow-field="crow.'+key+'"]').isVisible(),false);
   }
+  // Generated/selected rules, scalar values and expertise have one affordance.
+  const expertise=guest.locator('.crow-expertise-reference').first();
+  if(!await expertise.count())await guest.locator('[data-crow-rule-picker=skills]').selectOption({index:1});
+  await expertise.waitFor();
+  const styleOf=locator=>locator.evaluate(element=>{
+    const css=getComputedStyle(element);
+    return [css.fontFamily,css.fontSize,css.fontWeight,css.color,css.backgroundColor,css.textDecorationStyle];
+  });
+  const appearance=await styleOf(editValue(guest,'feature'));
+  assert.deepEqual(await styleOf(backgrounds),appearance,'background chooser looks like the editable feature');
+  assert.deepEqual(await styleOf(traits),appearance,'trait chooser looks like the same value control');
+  assert.deepEqual(await styleOf(expertise),appearance,'specialization button uses the same value control');
   const health=await boxOf(guest,'maxStamina').inputValue(), previous=await backgrounds.inputValue();
   const next=previous==='crow-pt3-background-11'?'crow-pt3-background-12':'crow-pt3-background-11';
   const nextTrait=(await traits.inputValue())==='crow-pt3-starter-trait-11'?'crow-pt3-starter-trait-12':'crow-pt3-starter-trait-11';

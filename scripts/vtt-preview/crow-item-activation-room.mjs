@@ -28,6 +28,7 @@ export function rechargeCrowCarriedSpellbooks(inventory,hero,roster) {
 export async function activateCrowItem(room,action,master,{digestMap,heroAccessToken,now=Date.now,roll=(formula)=>rollChatDice(parseChatDice(formula))}) {
   const {id,entryId,requestId,stat,mode,reloaded}=action;
   if(room.state.mapMode!=='crows'||![id,entryId,requestId].every(value=>typeof value==='string'&&uuid.test(value))||
+      (stat!==undefined&&stat!=='strength'&&stat!=='agility')||
       Object.keys(action).some(k=>!['kind','id','entryId','requestId','revision','stat','mode','reloaded'].includes(k)))return null;
   const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
   if(!master&&(!player||!controlsHero(room.heroAccess,id,player.id)))return null;
@@ -35,9 +36,15 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
   if(!hero)return null;
   const actor=master?'master':player.id;
   const eventId=await digestMap(['crow-item-activation',actor,requestId]);
-  const change=await digestMap([id,entryId,stat??null,mode??null,...(reloaded===undefined?[]:[reloaded])]);
+  const requestParts=hint=>[id,entryId,hint,mode??null,...(reloaded===undefined?[]:[reloaded])];
+  // The chosen characteristic is now derived, not a change to the request.
+  // Keep exact replay for archived receipts made by the old stat picker.
+  const change=await digestMap(requestParts(null));
   const receipt=room.rollHistory?.find(entry=>entry.id===eventId);
-  if(receipt)return receipt.activationRequest===change?room:null;
+  if(receipt) {
+    if(receipt.activationRequest===change)return room;
+    return stat!==undefined&&receipt.activationRequest===await digestMap(requestParts(stat))?room:null;
+  }
   if(action.revision!==room.state.revision)return null;
   const stock=crowCarriedInventory(room.inventory,room.roster)?.entries.filter(row=>row.holder===id)??[];
   const row=stock.find(row=>row.id===entryId);
@@ -76,5 +83,5 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
     ...(plan.mode&&{mode:plan.mode}),...(ammo&&{ammoRemaining}),...(dismember&&{dismember}),...(amount!==undefined&&{amount}),...(applied!==undefined&&{applied}),
     ...(remainingUsageDice!==undefined&&{remainingUsageDice})};
   return {...room,inventory,heroCards,state:nextPlaybackRevision(room.state),
-    rollHistory:[...(room.rollHistory??[]),{...history,activation,activationRequest:change}]};
+    rollHistory:[...(room.rollHistory??[]),{...history,activation,activationHeroId:id,activationRequest:change}]};
 }

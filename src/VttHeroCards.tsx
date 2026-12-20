@@ -46,10 +46,12 @@ function lifecycleNotice(code:string,ru:boolean){
   } as Record<string,string>)[code]??(ru?'Действие сейчас недоступно.':'The action is unavailable.');
 }
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, inventoryAction, stashAction, progressionAction, crows, journey, villages, openVillage, backToMap, portable, lifecycle, archivedCards=[], roster}:
+  sharedControl, inventory, inventoryAction, stashAction, progressionAction, crows, journey, villages, openVillage, backToMap, portable, lifecycle, archivedCards=[], roster, actionRecords, openChat, tradeRecipients}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
   {action: SharedProps['action'] & ManagementProps['action']; crows: boolean;
     villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void;
+    tradeRecipients?:import('../scripts/vtt-preview/crow-trade-ui.mjs').CrowTradeRecipient[];
+    actionRecords?:import('./vttChat').CrowItemActivationRecord[];openChat?:()=>void;
     roster?: import('./vttRosterPanel.mjs').RosterView; lifecycle?:CrowLifecycle;
     archivedCards?:{id:string;name:string}[]; portable?: {import:(requestId:string,bundle:unknown)=>Promise<{id:string}|false|undefined>; export:(id:string)=>Promise<boolean>}}) {
   const ru = language === 'ru';
@@ -166,7 +168,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     }
     focusOnOpen.current=undefined;
     input.focus({preventScroll:true});
-  },[draftId,disabled,editingName]);
+  },[draftId,disabled,editingName,nameTarget]);
   const inventoryRows = useRef(inventory?.rows);
   inventoryRows.current = inventory?.rows;
   const parkDraft = () => {
@@ -302,10 +304,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     if (!crows || draft?.revision === undefined || !crowSheet.current || !inventory) return;
     crowSheet.current.setInventory({id:draft.id,rows:inventory.rows,stores:journey?.stores??[],assets:journey?.assets??[],
-      heroes:cards,roster,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change),petAct:change=>submitInventory.current(change),stashAct:stashAction,master:true});
+      heroes:cards,roster,tradeRecipients,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change),petAct:change=>submitInventory.current(change),stashAct:stashAction,master:true});
+    crowSheet.current.setActionResult(actionRecords?.find(record=>record.heroId===draft.id),openChat);
     const pending=pendingStore.current;
     if(pending?.id===draft.id&&crowSheet.current.openStore(pending.storeId))pendingStore.current=undefined;
-  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,roster,ru]);
+  },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,roster,ru,actionRecords,openChat,tradeRecipients]);
   const identityFields = draft && <>
       <label>{ru ? 'Имя' : 'Name'}
         <input ref={heroNameInput} required maxLength={heroCardNameLength} value={draft.name} disabled={disabled}

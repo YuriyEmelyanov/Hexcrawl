@@ -57,14 +57,11 @@ try{
  const quickBow=firstHand.locator('..').getByRole('button',{name:'Бросок атаки в чат',exact:true});
  await quickBow.waitFor();
  assert.equal(await guest.locator('[data-crow-place="pack:2"]').locator('..').locator('.crow-slot-action').count(),0);
- for(const select of await firstHand.locator('..').locator('.crow-slot-action select').all()){
-   assert.equal(await select.inputValue(),'');
-   assert.equal(await quickBow.isEnabled(),false);
-   await select.selectOption({index:1});
- }
+ const result=guest.locator('.crow-hand-result');
+ assert.equal(await firstHand.locator('..').locator('.crow-slot-action select').count(),0);
  const lost=loopback.dropNextResponse(({view,body})=>view==='heroes'&&Boolean(body)&&JSON.parse(body).kind==='crow-activate-item');
  await quickBow.click();
- await guest.getByText('Результат в чате игры.',{exact:true}).waitFor({timeout:30000});
+ await result.filter({hasText:/Короткий лук/}).waitFor({timeout:30000});
  assert.deepEqual(lost.statuses,[200],'the accepted action lost one response; the original request was retried');
  await guest.locator('[data-crow-place="belt:1"]').click();
  await guest.getByText('Боеприпасы 19 / 20',{exact:true}).waitFor();
@@ -76,7 +73,7 @@ try{
  await guest.getByRole('button',{name:'Переложить',exact:true}).click();
  await guest.locator('button.crow-position-destination[data-crow-pack-focus="hand:1"]').click();
  await firstHand.locator('..').getByRole('button',{name:'Бросок заклинания в чат',exact:true}).click();
- await guest.getByText('Результат в чате игры.',{exact:true}).waitFor();
+ await result.filter({hasText:/Огненные руки/}).waitFor();
  await tab(guest,'chat');
  await tab(gm,'chat');
  const knifeRow=page=>page.locator('ol > li').filter({hasText:/Мира атакует на расстоянии: Короткий лук|Мира makes a ranged attack: Shortbow/});

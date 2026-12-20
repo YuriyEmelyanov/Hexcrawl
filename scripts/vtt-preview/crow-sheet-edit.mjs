@@ -56,6 +56,10 @@ export function bindCrowInline(form, getModel) {
       ui=document.createElement('span');ui.dataset.crowFieldResult='';ui.setAttribute('role','status');
       wrap.append(ui);
     }
+    if(record.localError){
+      ui.textContent=(ru?'Не сохранено. Предел выносливости: ':'Not saved. Stamina maximum: ')+record.localError.max;
+      return;
+    }
     const retry=document.createElement('button');retry.type='button';retry.textContent=ru?'Повторить':'Retry';
     retry.onpointerdown=e=>e.preventDefault();
     retry.onclick=()=>commit(el,true);
@@ -69,6 +73,15 @@ export function bindCrowInline(form, getModel) {
     const visible=read(el);
     const chosen=selection??(retry&&previous?.choice?.visible===visible?previous.choice:undefined);
     const value=chosen?.value??visible;
+    if(path==='crow.stamina'&&Number.isInteger(value)){
+      const max=model.value('crow.maxStamina');
+      if(Number.isInteger(max)&&value>max){
+        // Keep the draft and explanation available (including locale changes)
+        // but do not submit or present the attempted amount as confirmed.
+        const bad={value,failed:true,localError:{max}};
+        drafts.set(key,bad);paint(el,bad,model.ru);return;
+      }
+    }
     if(!el.validity.valid||(path==='name'&&!value)||(el.type==='number'&&(el.validity.badInput||el.value==='')))return;
     const explicit = Boolean(chosen)||edited.has(el) && model.personalizable?.(path);
     edited.delete(el);
@@ -126,7 +139,8 @@ export function bindCrowInline(form, getModel) {
       if(e.key==='Escape'){
         e.preventDefault();
         const m=getModel(),path=el.dataset.crowField,d=drafts.get(keyOf(m.id,path));
-        const value=d?.choice?.visible??d?.value??m.value(path);
+        if(d?.localError){drafts.delete(keyOf(m.id,path));paint(el,null,m.ru);}
+        const value=d?.localError?m.value(path):d?.choice?.visible??d?.value??m.value(path);
         write(el,value);values.set(el,read(el));edited.delete(el);
         m.cancel?.(path,value);el.dispatchEvent(new Event('input',{bubbles:true}));suppressedBlur.add(el);el.blur();
       }

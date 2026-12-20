@@ -13,7 +13,9 @@ export type RosterAction = {requestId:string} & (
   {kind:'roster-rename-vehicle'; vehicleId:string; label:string} |
   {kind:'roster-remove-vehicle'; vehicleId:string} |
   {kind:'roster-set-member'; heroId:string; mode:'foot'|'driver'|'passenger'|'mount'|'unassigned'|null; vehicleId?:string; petId?:string} |
-  {kind:'roster-set-cargo';entryId:string;vehicleId:null} |
+  {kind:'roster-transfer-pet-cargo';entryId:string;fromPetId:string;petId:string;quantity:number} |
+  {kind:'roster-transfer-stash-cargo';entryId:string;petId:string;stashId:string;direction:'load'|'unload';quantity:number} |
+  {kind:'roster-set-cargo';entryId:string;vehicleId:null;place?:string} |
   ({kind:'roster-set-cargo';entryId:string;quantity:number;stackSize:number;slotsPerStack:number} &
     ({vehicleId:string;petId?:never} | {petId:string;vehicleId?:never})) |
   {kind:'roster-add-pet';heroId:string;petType:CrowsPetType;label:string} |

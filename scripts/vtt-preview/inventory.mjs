@@ -1,3 +1,4 @@
+import {crowEquipment} from './crow-equipment.mjs';
 import {crowSpellbookRecipe} from './crow-item-activation.mjs';
 import {crowAmmoCapacity} from './crow-weapon-recipes.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
@@ -19,12 +20,20 @@ function nameOf(value) {
 }
 
 function readChange(action) {
-  if (!isId(action?.requestId)) return null;
+  if (!isId(action?.requestId) || action.recipientZone!==undefined) return null;
   if (action.kind === 'inventory-link') {
+    if(action.recipientPlayerId!==undefined)return null;
     return isId(action.entryId) && (action.cardId === null || isCardId(action.cardId))
       ? [action.kind, action.entryId, action.cardId] : null;
   }
+  if(action.kind==='inventory-set-defense'){
+    return isId(action.entryId)&&isQuantity(action.remaining)&&
+      Object.keys(action).every(key=>['kind','entryId','remaining','requestId','revision'].includes(key))
+      ?[action.kind,action.entryId,action.remaining]:null;
+  }
   const place = action.place;
+  const trading=action.recipientPlayerId!==undefined;
+  if(trading&&(action.kind!=='inventory-transfer'||place!==undefined||!isId(action.recipientPlayerId)))return null;
   if(action.swapEntryId!==undefined&&(action.kind!=='inventory-place'||!place||
     !isId(action.swapEntryId)||action.swapEntryId===action.entryId))return null;
   if (place !== undefined && !crowPlaceField(place)) return null;
@@ -44,7 +53,8 @@ function readChange(action) {
     case 'inventory-place':
     case 'inventory-transfer':
       return isId(action.entryId) && typeof action.holder === 'string'
-        ? [action.kind, action.entryId, action.holder, action.quantity, ...(place ? [place] : []), ...(action.swapEntryId ? [action.swapEntryId] : [])]
+        ? [action.kind, action.entryId, action.holder, action.quantity, ...(place ? [place] : []), ...(action.swapEntryId ? [action.swapEntryId] : []),
+          ...(trading?[['recipient',action.recipientPlayerId]]:[])]
         : null;
     default:
       return null;
@@ -52,7 +62,7 @@ function readChange(action) {
 }
 
 export function isInventoryAction(action) {
-  return ['inventory-add', 'inventory-spend', 'inventory-transfer', 'inventory-link', 'inventory-place'].includes(action.kind);
+  return ['inventory-add', 'inventory-spend', 'inventory-transfer', 'inventory-link', 'inventory-place', 'inventory-set-defense'].includes(action.kind);
 }
 
 function holdersFor(heroCards) {
@@ -85,12 +95,14 @@ export function readStoredInventory(value, heroCards) {
         (gear.coinPurse !== undefined && gear.coinPurse !== true) ||
         (gear.ammoRemaining!==undefined&&(!Number.isInteger(gear.ammoRemaining)||gear.ammoRemaining<0||
           !crowAmmoCapacity(gear)||gear.ammoRemaining>crowAmmoCapacity(gear))) ||
+        (gear.defenseRemaining!==undefined&&(!isQuantity(gear.defenseRemaining)||entry.quantity>1||
+          gear.defenseRemaining>(crowEquipment(gear)?.defense??-1))) ||
         (gear.usageDice !== undefined && (gear.usageDice!==0 || !crowSpellbookRecipe(gear))))) throw new Error('Invalid Crows gear');
     if (entry.containedIn !== undefined && (!isId(entry.containedIn) || entry.name!=='gc'))
       throw new Error('Invalid purse contents');
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
-      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
+      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
       ...(entry.containedIn && {containedIn:entry.containedIn})};
   });
   for(const entry of entries) if(entry.containedIn) {
@@ -137,26 +149,43 @@ export function normalizeCrowEquipment(crow, heroId, inventory, library) {
   }
   const worn = Object.entries(crow.wornItems ?? {}).flatMap(([id,quantity]) => {
     const row = stock.get(id);
-    if (!row || itemCard(library,row.cardId)?.crowsEquipment !== 'wearable') return [];
+    if (!row || crowEquipment(row.gear,itemCard(library,row.cardId))?.kind !== 'wearable') return [];
     const amount = Math.min(row.quantity - Number(anchors.has(id)),quantity);
     return amount > 0 ? [[id,amount]] : [];
   });
   if (worn.length) next.wornItems = Object.fromEntries(worn);
   else delete next.wornItems;
   if (crow.armorEntry && (!packed.has(crow.armorEntry) ||
-      itemCard(library,stock.get(crow.armorEntry)?.cardId)?.crowsEquipment !== 'armor')) delete next.armorEntry;
+      crowEquipment(stock.get(crow.armorEntry)?.gear,itemCard(library,stock.get(crow.armorEntry)?.cardId))?.kind !== 'armor')) delete next.armorEntry;
   return next;
 }
 
 export function canChangeCrowEquipment(crow, previous, heroId, inventory, library, reader) {
   if (JSON.stringify(normalizeCrowEquipment(crow,heroId,inventory,library)) !== JSON.stringify(crow)) return false;
-  const canEquip = id => {
+  const canEquip = (id,kind) => {
     const row = inventory?.entries.find(entry => entry.id === id);
     const card = itemCard(library,row?.cardId);
-    return card && (!reader || canReadReferencePart(card,reader));
+    const readableCard=card&&(!reader||canReadReferencePart(card,reader))?card:undefined;
+    return crowEquipment(row?.gear,readableCard)?.kind===kind;
   };
-  return (!crow.armorEntry || crow.armorEntry === previous?.armorEntry || canEquip(crow.armorEntry)) &&
-    Object.entries(crow.wornItems ?? {}).every(([id,count]) => count <= (previous?.wornItems?.[id] ?? 0) || canEquip(id));
+  return (!crow.armorEntry || crow.armorEntry === previous?.armorEntry || canEquip(crow.armorEntry,'armor')) &&
+    Object.entries(crow.wornItems ?? {}).every(([id,count]) => count <= (previous?.wornItems?.[id] ?? 0) || canEquip(id,'wearable'));
+}
+
+function packedCrowArmor(crow,rows,library,reader) {
+  const {occupied,anchors}=crowPlacement(crow,rows);
+  for(const [id,place] of anchors){
+    if(!place.startsWith('pack:'))continue;
+    const row=occupied.get(place)?.row;
+    const card=itemCard(library,row?.cardId);
+    if(crowEquipment(row?.gear,card&&(!reader||canReadReferencePart(card,reader))?card:undefined)?.kind==='armor')return id;
+  }
+}
+export function autoEquipCrowArmor(crow,rows,library,reader,before,beforeRows=[]) {
+  if(crow.armorEntry||crow.armorAutoDecided===1||before?.armorAutoDecided===1||
+      before&&packedCrowArmor(before,beforeRows,library))return crow;
+  const id=packedCrowArmor(crow,rows,library,reader);
+  return id?{...crow,armorEntry:id,armorAutoDecided:1}:crow;
 }
 
 export function retainCrowEquipment(cards, inventory, library) {
@@ -193,7 +222,7 @@ export function projectCrowCarriedInventory(inventory,roster) {
 // Reflect a roster change in the sheet in the same commit, not in presentation.
 // Existing anchors stay fixed. Only returned stock that needs another place is
 // placed; if there is no space, keep both custody and stock unchanged.
-export function reconcileCrowCargo(cards,inventory,before,after,library) {
+export function reconcileCrowCargo(cards,inventory,before,after,library,returnPlace) {
   if(!inventory||before?.cargo===after?.cargo)return cards;
   const previous=crowCarriedInventory(inventory,before);
   const carried=crowCarriedInventory(inventory,after);
@@ -206,14 +235,25 @@ export function reconcileCrowCargo(cards,inventory,before,after,library) {
     const stock=carried.entries.filter(row=>row.holder===card.id);
     for(const row of stock)if(reduced.has(row.id)&&
        (row.quantity<(card.crow.wornItems?.[row.id]??0) || row.quantity===0&&card.crow.armorEntry===row.id))return null;
-    const normalized=normalizeCrowEquipment(card.crow,card.id,carried,library);
+    let normalized=normalizeCrowEquipment(card.crow,card.id,carried,library);
+    const target=returnPlace&&stock.find(row=>row.id===returnPlace.entryId);
+    if(target){
+      const anchor=crowPlacement(normalized,stock).anchors.get(target.id);
+      if(anchor&&anchor!==returnPlace.place)return null;
+      if(!anchor&&!crowAvailablePlaces(normalized,stock,target).includes(returnPlace.place))return null;
+      if(!anchor)normalized=setCrowPlace(normalized,target.id,returnPlace.place);
+    }
     const {anchors}=crowPlacement(normalized,stock);
     const needs=stock.filter(row=>!row.containedIn&&row.quantity>(prior.get(row.id)??0)&&
       !anchors.has(row.id)&&(normalized.wornItems?.[row.id]??0)<row.quantity);
     const required=new Set(needs.map(row=>row.id));
     const visible=stock.filter(row=>anchors.has(row.id)||required.has(row.id));
-    const crow=fitCrowStock(normalized,visible);
-    if(!crow)return null;
+    const packed=fitCrowStock(normalized,visible);
+    if(!packed)return null;
+    // Returning previously reserved cargo can be a first carried suit.
+    // Only canonical catalogue suits auto-don here; no custom reference grant.
+    const crow=needs.length?autoEquipCrowArmor(packed,stock,undefined,undefined,card.crow,
+      previous.entries.filter(row=>row.holder===card.id)):packed;
     if(JSON.stringify(crow)!==JSON.stringify(card.crow)){
       if(card.revision>=Number.MAX_SAFE_INTEGER)return null;
       updates.set(card.id,{...card,crow,revision:card.revision+1});
@@ -222,9 +262,9 @@ export function reconcileCrowCargo(cards,inventory,before,after,library) {
   return updates.size?cards.map(card=>updates.get(card.id)??card):cards;
 }
 
-export function applyInventoryAction(inventory = emptyInventory, action, actor, heroCards, canManage, revision, library, crows=false, available = entry=>entry.quantity) {
+export function applyInventoryAction(inventory = emptyInventory, action, actor, heroCards, canManage, revision, library, crows=false, available = entry=>entry.quantity, canReceive = ()=>false) {
   const change = readChange(action);
-  if (!change || (!crows && (action.kind==='inventory-place' || action.place!==undefined || action.itemId!==undefined || action.iconId!==undefined))) return null;
+  if (!change || (!crows && (action.kind==='inventory-set-defense'||action.kind==='inventory-place' || action.place!==undefined || action.itemId!==undefined || action.iconId!==undefined || action.recipientPlayerId!==undefined))) return null;
   if (action.kind === 'inventory-link' && actor !== 'master') return null;
 
   const encoded = JSON.stringify(change);
@@ -247,12 +287,17 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
   if (crows && entry?.containedIn && kind!=='inventory-spend') return null;
   if (crows && kind==='inventory-spend' && entry.gear?.coinPurse &&
       inventory.entries.some(row=>row.containedIn===entry.id&&row.quantity>0))return null;
-  if (transferring && (action.holder === source || (crows&&!canManage(action.holder)))) return null;
+  if (transferring && (action.holder === source || (crows&&!(action.recipientPlayerId===undefined
+      ? canManage(action.holder) : canReceive(action.holder))))) return null;
   if (placing && (!action.place || action.holder!==source || action.swapEntryId && quantity!==available(entry))) return null;
 
   let entries = inventory.entries;
   const placingWhole=placing && quantity===available(entry);
-  if (placingWhole) {
+  if(kind==='inventory-set-defense'){
+    const cap=crowEquipment(entry?.gear)?.defense;
+    if(!cap||available(entry)!==1||action.remaining>cap)return null;
+    entries=entries.map(row=>row===entry?{...row,gear:{...row.gear,defenseRemaining:action.remaining}}:row);
+  } else if (placingWhole) {
     // Placement is committed with the same receipt and room revision as a transfer.
   } else if (crows && transferring && quantity===entry.quantity) {
     entries=entries.map(row=>row===entry||row.containedIn===entry.id?{...row,holder:action.holder}:row);
@@ -277,11 +322,11 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
 }
 
 // Crows item custody and position are updated as one room transition.
-export function applyCrowStock(inventory, cards, stores, action, actor, canManage, revision, library, roster) {
+export function applyCrowStock(inventory, cards, stores, action, actor, canManage, revision, library, roster, canReceive = ()=>false, rejected) {
   const prior = inventory?.entries.find(row=>row.id===action.entryId);
   const current=crowCarriedInventory(inventory,roster);
   const getAmount=entry=>current?.entries.find(row=>row.id===entry.id)?.quantity??entry.quantity;
-  const updated = applyInventoryAction(inventory,action,actor,[...cards,...stores],canManage,revision,library,true,getAmount);
+  const updated = applyInventoryAction(inventory,action,actor,[...cards,...stores],canManage,revision,library,true,getAmount,canReceive);
   if (!updated) return null;
   if (updated===inventory) return {inventory,heroCards:cards};
   const carried=crowCarriedInventory(updated,roster);
@@ -296,9 +341,15 @@ export function applyCrowStock(inventory, cards, stores, action, actor, canManag
     const stock=carried.entries.filter(entry=>entry.holder===target.id);
     const available=crowAvailablePlaces(target.crow,stock,row);
     const place=action.place??available[0];
-    const next=action.swapEntryId?crowSwapPlacement(target.crow,stock,id,action.swapEntryId,place)
+    const positioned=action.swapEntryId?crowSwapPlacement(target.crow,stock,id,action.swapEntryId,place)
       : place&&available.includes(place)?setCrowPlace(target.crow,id,place):null;
-    if(!next)return null;
+    if(!positioned){
+      if(action.recipientPlayerId!==undefined)rejected?.('crow-trade-no-space');
+      return null;
+    }
+    if(target.revision>=Number.MAX_SAFE_INTEGER)return null;
+    const next=autoEquipCrowArmor(positioned,stock,library,action.recipientPlayerId??(actor==='master'?undefined:actor),
+      target.crow,current?.entries.filter(entry=>entry.holder===target.id));
     cards=cards.map(card=>card===target
       ? {...card,revision:card.revision+1,crow:next}
       : card);

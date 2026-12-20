@@ -8,7 +8,7 @@ import {chooseVttStart} from './vtt-start.mjs';
 const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
 const loopback=createVttLoopbackFixture();
-const contexts=await Promise.all([1363,390,390].map(width=>browser.newContext({viewport:{width,height:844},hasTouch:width===390})));
+const contexts=await Promise.all([1363,1363,390].map(width=>browser.newContext({viewport:{width,height:width===1363?1150:844},hasTouch:width===390})));
 await Promise.all(contexts.map(context=>loopback.attach(context)));
 const [gm,guest,other]=await Promise.all(contexts.map(context=>context.newPage()));
 for(const page of [gm,guest,other])page.setDefaultTimeout(15000);
@@ -17,6 +17,21 @@ const guestForm=guest.locator('#assigned-hero-form');
 const pack=guestForm.locator('.crow-position-pack');
 const animals=pack.locator('[data-crow-pet-cargo]');
 const hero='Хозяин слона', pet='Большой слон', ration='Грузовой паёк';
+async function dragMouse(from,to){
+  const first=await from.boundingBox(),last=await to.boundingBox();
+  assert.ok(first&&last);
+  const a={x:first.x+first.width/2,y:first.y+first.height/2};
+  const b={x:last.x+last.width/2,y:last.y+last.height/2};
+  const h=guest.viewportSize().height;
+  assert.ok(a.y>0&&a.y<h&&b.y>0&&b.y<h,'drag starts and ends inside the visible desktop panel');
+  await guest.mouse.move(a.x,a.y);
+  await guest.mouse.down();
+  // Start the HTML drag over the source before moving to the destination.
+  await guest.mouse.move(a.x+12,a.y,{steps:5});
+  await guest.mouse.move(b.x,b.y,{steps:14});
+  await guest.mouse.move(b.x+1,b.y,{steps:2});
+  await guest.mouse.up();
+}
 try {
   const fixture=regionFixture();fixture.ui.crowsEnabled=true;
   await gm.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
@@ -42,7 +57,7 @@ try {
 
   const card=name=>pack.locator('[data-crow-anchor=true][data-inventory-entry]').filter({hasText:name});
   async function add(name,quantity){
-    await pack.locator('[data-crow-slot][data-crow-empty=true]:visible').first().or(pack.getByRole('button',{name:'Добавить в схрон',exact:true})).click();
+    await pack.locator('[data-crow-slot][data-crow-empty=true]:visible').first().or(pack.locator('[data-crow-stash-card]').filter({hasText:'Дом '+hero}).getByRole('button',{name:'Добавить в схрон',exact:true})).click();
     const editor=pack.locator('[data-inventory-action=inventory-add]');
     await editor.getByRole('textbox').fill(name);
     await editor.getByRole('spinbutton').fill(String(quantity));
@@ -51,6 +66,7 @@ try {
     return card(name).getAttribute('data-inventory-entry');
   }
   const rationId=await add(ration,6);
+  const rope='Верёвка для слона',ropeId=await add(rope,1);
   assert.ok(rationId);
   const petsTab=guestForm.locator('[data-section=pets]'), playTab=guestForm.locator('[data-section=sheet]'), homeTab=guestForm.locator('[data-section=home]');
   await petsTab.click();
@@ -74,13 +90,23 @@ try {
     await editor.getByRole('button',{name:'Загрузить',exact:true}).click();
   }
   async function unload(name){
+    const cargo=animals.locator('[data-crow-cargo-entry]').filter({hasText:name});
+    await cargo.click();
     await animals.getByRole('button',{name:'Снять с питомца: '+name,exact:true}).click();
   }
   await playTab.click();
   await capacity(0).waitFor();
-  assert.equal(await free.count(),0,'no expanded grid until the pet card opens');
-  await capacity(0).click();
+  assert.equal(await capacity(0).getAttribute('aria-expanded'),'true','cargo stays expanded by default');
   assert.equal(await free.count(),25);
+  await dragMouse(card(rope),free.first());
+  await loaded(rope,1).waitFor();
+  assert.equal(await card(rope).count(),0,'a dragged item lives only in the pet cargo');
+  const returned=pack.locator('[data-crow-slot][data-crow-empty=true]:visible').last();
+  const place=await returned.getAttribute('data-crow-place');
+  await dragMouse(loaded(rope,1).locator('..').locator('..'),returned);
+  await pack.locator('[data-crow-place="'+place+'"][data-inventory-entry="'+ropeId+'"]').waitFor();
+  await card(rope).waitFor();
+  assert.equal(await card(rope).getAttribute('data-inventory-entry'),ropeId);
   await load(rationId,2);
   await loaded(ration,2).waitFor();
   await card(ration).filter({hasText:'×4'}).waitFor();
@@ -106,14 +132,108 @@ try {
   await guest.reload();await tab(guest,'characters');
   await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).click();
   await homeTab.click();
-  await capacity(3).click();
+  await capacity(3).waitFor();
   await loaded(stashRation,3).waitFor();
   assert.equal(await free.count(),22);
   await unload(stashRation);
   await card(stashRation).waitFor();
   assert.equal(await card(stashRation).getAttribute('data-inventory-entry'),stashId);
   assert.equal(await loaded(stashRation,3).count(),0);
-  console.log('Elephant cargo: 25 cells on demand; owner loaded/unloaded in Play and Home; same entity returned; Home persisted after reload; other guest isolated.');
+  // The travelling pet is included on the storage board without moving it.
+  await petsTab.click();
+  await location.selectOption({label:hero});
+  await location.locator('option:checked').filter({hasText:hero}).waitFor({state:'attached'});
+  await homeTab.click();
+  const petCardOnBoard=pack.locator('.crow-pet-cargo-card').filter({hasText:pet});
+  await petCardOnBoard.waitFor();
+  await guest.getByRole('button',{name:'+ Схрон',exact:true}).click();
+  await guest.getByLabel('Название схрона',{exact:true}).fill('У болотной тропы');
+  await guest.getByRole('button',{name:'Создать схрон',exact:true}).click();
+  const second=pack.locator('[data-crow-stash-card]').filter({has:guest.locator('[data-crow-collapse-id]').filter({hasText:/^У болотной тропы · /})});
+  const selectedHome=pack.locator('[data-crow-stash-card]').filter({has:guest.locator('[data-crow-home]')});
+  const cargoSource=selectedHome.locator('[data-inventory-entry="'+stashId+'"]');
+  await second.waitFor();
+  const storedSource=second.locator('[data-inventory-entry="'+stashId+'"]');
+  const stashFree=area=>area.getByRole('button',{name:'Добавить в схрон',exact:true});
+  await dragMouse(cargoSource,stashFree(second));
+  await storedSource.waitFor();
+  await dragMouse(storedSource,petCardOnBoard.locator('[data-crow-cargo-free]').first());
+  const fullCargo=petCardOnBoard.locator('[data-crow-cargo-entry$="|'+stashId+'"]');
+  await fullCargo.waitFor();
+  assert.equal(await storedSource.count(),0,'full stash-to-pet move preserves the same ID only on pet');
+  await dragMouse(fullCargo,stashFree(selectedHome));
+  await cargoSource.waitFor();
+  assert.equal(await fullCargo.count(),0,'full pet-to-stash move preserves the same ID only in stash');
+  await cargoSource.click();
+  await selectedHome.getByRole('button',{name:'Переложить',exact:true}).click();
+  await selectedHome.getByRole('button',{name:'У болотной тропы',exact:true}).click();
+  await storedSource.waitFor();
+  assert.equal(await cargoSource.count(),0,'stash to stash keeps one copy and ID');
+  await storedSource.click();
+  await second.getByRole('button',{name:'Переложить',exact:true}).click();
+  const count=second.getByRole('spinbutton',{name:'Сколько переложить'});
+  await count.fill('2');await count.blur();
+  await second.getByRole('button',{name:'Питомец: '+pet,exact:true}).click();
+  const loadedTwo=petCardOnBoard.locator('[data-crow-cargo-entry]').filter({hasText:stashRation+' ×2'});
+  await loadedTwo.waitFor();
+  assert.equal(await storedSource.count(),1,'split leaves the original accessible stash stock');
+  await loadedTwo.click();
+  const returns=petCardOnBoard.locator('[data-crow-cargo-destinations]');
+  await returns.getByRole('spinbutton',{name:'Сколько переложить'}).fill('1');
+  await returns.getByRole('button',{name:'Дом '+hero,exact:true}).click();
+  await selectedHome.locator('[data-inventory-entry]').filter({hasText:stashRation}).waitFor();
+  await petCardOnBoard.locator('[data-crow-cargo-entry]').filter({hasText:stashRation+' ×1'}).waitFor();
+  assert.equal(await other.getByText(stashRation,{exact:false}).count(),0);
+  // The remaining load moves directly to a second pet, then travels with it.
+  await petsTab.click();
+  const donkey='Иша';
+  await pane.getByRole('button',{name:'＋ Питомец'}).click();
+  await pane.getByRole('combobox',{name:'Вид питомца'}).selectOption('donkey');
+  await pane.getByRole('textbox',{name:'Имя питомца'}).fill(donkey);
+  await pane.getByRole('button',{name:'Добавить',exact:true}).click();
+  const donkeyCard=pane.locator('[data-crow-pet]').filter({hasText:donkey});
+  await donkeyCard.waitFor();
+  await homeTab.click();
+  const lastLoad=petCardOnBoard.locator('[data-crow-cargo-entry]').filter({hasText:stashRation+' ×1'});
+  const lastKey=await lastLoad.getAttribute('data-crow-cargo-entry');
+  const movedId=lastKey.split('|').at(-1);
+  await lastLoad.click();
+  await petCardOnBoard.getByRole('button',{name:'Питомец: '+donkey,exact:true}).click();
+  const donkeyCargo=pack.locator('.crow-pet-cargo-card').filter({has:guest.locator('[data-crow-cargo-pet]').filter({hasText:donkey})});
+  const kept=donkeyCargo.locator('[data-crow-cargo-entry$="|'+movedId+'"]');
+  await kept.waitFor();
+  assert.equal(await lastLoad.count(),0);
+  await petsTab.click();
+  const donkeyLocation=donkeyCard.getByRole('combobox',{name:'Место питомца · '+donkey});
+  await donkeyLocation.selectOption({label:'Дом '+hero});
+  await donkeyLocation.locator('option:checked').filter({hasText:'Дом '+hero}).waitFor({state:'attached'});
+  await homeTab.click();
+  const carriedIntoHome=selectedHome.locator('[data-crow-cargo-entry$="|'+movedId+'"]');
+  await carriedIntoHome.waitFor();
+  assert.equal(await selectedHome.locator('[data-inventory-entry="'+movedId+'"]').count(),0,'loaded pet never puts its cargo on the stash floor');
+  // The other guest receives a full item without the sender choosing a slot.
+  const secondGuestForm=other.locator('#assigned-hero-form'),secondCreate=other.locator('.crow-create-menu');
+  await secondCreate.locator('.crow-create-toggle').filter({hasText:'Добавить'}).click();
+  await secondCreate.getByRole('button',{name:'Добавить вручную',exact:true}).click();
+  await secondGuestForm.locator('#assigned-hero-name').fill('Второй ворон');
+  await secondGuestForm.locator('#save-assigned-hero').click();
+  await other.getByRole('button',{name:'Второй ворон',exact:true}).waitFor();
+  await secondGuestForm.locator('[data-section=sheet]').click();
+  await guest.reload();await tab(guest,'characters');
+  await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).click();
+  await playTab.click();
+  await card(rope).click();
+  await pack.getByRole('button',{name:'Передать игроку',exact:true}).click();
+  const trade=pack.locator('[data-crow-trade-picker]');
+  assert.equal(await trade.getByRole('combobox').count(),1);
+  assert.equal(await trade.getByRole('spinbutton').count(),0);
+  assert.ok((await trade.getByRole('combobox').locator('option').count())>1,'an authorized receiving player is listed');
+  assert.equal(await guest.locator('#assigned-heroes').getByRole('button',{name:'Второй ворон',exact:true}).count(),0,'receiving player’s sheet is not disclosed');
+  await trade.getByRole('combobox').selectOption({index:1});
+  await trade.getByRole('button',{name:'Передать',exact:true}).click();
+  await secondGuestForm.locator('[data-crow-place="pack:1"][data-inventory-entry="'+ropeId+'"]').waitFor();
+  assert.equal(await card(rope).count(),0,'the transferred stock is not left with the sender');
+  console.log('Pet cargo: 25 default-open cells; native desktop drag both ways into the exact backpack slot; Play and Home custody persisted, foreign guest isolated.');
 }finally{
   await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));
 }

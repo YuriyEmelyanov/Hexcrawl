@@ -4,7 +4,7 @@ import {crowFeatures,crowRelationships,generatedProfileMask,crowStarterRuleId,re
 
 type WornItems = Record<string, number>;
 export type CrowRules = Record<string,string[]>;
-export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:number; rules?:CrowRules; wornItems?:WornItems; armorEntry?:string; villageId?:string;
+export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:number; rules?:CrowRules; wornItems?:WornItems; armorEntry?:string; armorAutoDecided?:1; villageId?:string;
   [key:string]:string | number | number[] | WornItems | CrowRules | undefined};
 const stats = ['mind','strength','agility'];
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes'];
@@ -35,6 +35,11 @@ export function readCrow(value:unknown): Crow | null {
       const entries = Object.entries(v);
       if (entries.some(([id,count]) => !stockId.test(id) || !Number.isSafeInteger(count) || count < 1)) return null;
       if (entries.length) out.wornItems = Object.fromEntries(entries);
+      continue;
+    }
+    if (k === 'armorAutoDecided') {
+      if(v!==1)return null;
+      out.armorAutoDecided=1;
       continue;
     }
     if (k === 'armorEntry' || crowSlotEntry.test(k) || /^(beltEntry[1-4]|handEntry[1-2])$/.test(k)) {

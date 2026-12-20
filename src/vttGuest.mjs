@@ -202,6 +202,7 @@ function createPlayerTabs() {
     chat:controls.querySelector('#vtt-panel-chat'),
     compendium:controls.querySelector('#vtt-panel-reference'),
     openCharacters() {select('characters'); setCollapsed(false);},
+    openChat() {select('chat'); setCollapsed(false);list.querySelector('[aria-selected=true]')?.focus();},
     backToMap() {select('hexcrawl'); list.querySelector('[aria-selected=true]')?.focus();},
     onPlayer(id) {
       applyPreferences(layout.setScope(id ? 'player:' + id : 'guest'));
@@ -329,7 +330,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
     heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,
-      onChatAccess:setChatAccess,mountRoster,openCharacters:workspace.openCharacters,backToMap:workspace.backToMap}, catalog,
+      onChatAccess:setChatAccess,mountRoster,openCharacters:workspace.openCharacters,backToMap:workspace.backToMap,openChat:workspace.openChat}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

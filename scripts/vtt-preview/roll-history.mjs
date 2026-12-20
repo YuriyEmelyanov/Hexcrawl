@@ -3,6 +3,7 @@ import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {readHistoryContext} from './game-history.mjs';
 import {parseChatDice, rollChatDice} from '../../src/vttDice.ts';
 
+const activationHeroPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const digestPattern = /^[a-f0-9]{64}$/;
 
 function readRoll(value) {
@@ -54,11 +55,12 @@ export function readRollHistory(value) {
     const rolls = row.rolls.map(readRoll);
     if (rolls.some(roll => !roll)) return null;
     const activation=row.activation!==undefined&&readActivation(row);
-    if(row.activation!==undefined&&!activation||row.activation===undefined&&row.activationRequest!==undefined)return null;
+    if(row.activation!==undefined&&!activation||row.activation===undefined&&row.activationRequest!==undefined||
+        row.activationHeroId!==undefined&&(!activation||typeof row.activationHeroId!=='string'||!activationHeroPattern.test(row.activationHeroId)))return null;
     ids.add(row.id);
     rows.push({id:row.id,at:row.at,visibility:row.visibility,
       ...(row.author && {author:row.author}), ...(row.verifiedAuthor && {verifiedAuthor:row.verifiedAuthor}),
-      ...(row.context && {context:readHistoryContext(row.context)}),...(activation&&{activation,activationRequest:row.activationRequest}),rolls});
+      ...(row.context && {context:readHistoryContext(row.context)}),...(activation&&{activation,activationRequest:row.activationRequest}),...(row.activationHeroId&&{activationHeroId:row.activationHeroId}),rolls});
   }
   return rows;
 }
@@ -87,4 +89,17 @@ export function rollHistoryPage(history, before, master, audience, limit = 30, w
     rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility,...(row.activation&&{activation:row.activation}),...(withContext && row.context && {context:row.context})});
   }
   return {rows,before:null};
+}
+
+// This is an authorized sheet projection, not a second chat log. Generic
+// public roll history deliberately does not expose the hero ID.
+export function lastCrowItemActivations(history,cards){
+  const pending=new Set(cards.map(card=>card.id));
+  const results=[];
+  for(let i=(history?.length??0)-1;i>=0&&pending.size;i--){
+    const row=history[i];
+    if(row.visibility!=='public'||!row.activation||!pending.delete(row.activationHeroId))continue;
+    results.push({heroId:row.activationHeroId,activation:row.activation,rolls:row.rolls});
+  }
+  return results;
 }

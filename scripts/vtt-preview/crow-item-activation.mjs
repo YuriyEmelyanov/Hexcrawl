@@ -16,21 +16,26 @@ export function crowItemActivationPlan(hero, row, choice) {
   const crow=hero?.crow;
   if(crow?.edition!=='PT3'||!choice||!row?.id||row.id!==choice.entryId||row.holder!==hero.id||row.containedIn||
     !(row.quantity>0)||![crow.handEntry1,crow.handEntry2].includes(row.id)) return null;
-  const key=row.gear?.catalogue;
   const weapon=crowWeaponRecipe(row.gear);
   const spell=crowSpellbookRecipe(row.gear);
   if(!weapon&&!spell)return null;
   const kind=weapon?'attack':spell.id===minorHealingBookId?'heal':'cast';
   if(spell&&[choice.stat,choice.mode,choice.reloaded].some(value=>value!==undefined))return null;
-  const stat=kind==='attack'?choice.stat:'mind';
-  if(weapon&&(!['melee','ranged'].includes(choice.mode)||!weapon[choice.mode]||!weapon.mods.includes(stat)||
+  if(weapon&&(!['melee','ranged'].includes(choice.mode)||!weapon[choice.mode]||
+    (choice.stat!==undefined&&!weapon.mods.includes(choice.stat))||
     (weapon.reload?choice.reloaded!==true:choice.reloaded!==undefined)))return null;
+  // Recipe order breaks ties; an old client's stat hint cannot choose a lower
+  // modifier or introduce a stat that is unavailable to this item.
+  let stat=weapon?undefined:'mind';
+  for(const candidate of weapon?.mods??[]) {
+    if(base(crow[candidate])&&(stat===undefined||crow[candidate]>crow[stat]))stat=candidate;
+  }
   const modifier=crow[stat];
   if(!base(modifier))return null;
   const usageDice=spell?(row.gear?.usageDice??1):undefined;
   if(spell&&usageDice!==1)return null;
   const formula='2d10'+(modifier>0?'+'+modifier:modifier<0?String(modifier):'');
-  return {kind,formula,key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,modifier,...(usageDice&&{usageDice})};
+  return {kind,formula,key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,stat,modifier,...(usageDice&&{usageDice})};
 }
 
 export function resolveCrowItemActivation(plan, roll, target='self'){

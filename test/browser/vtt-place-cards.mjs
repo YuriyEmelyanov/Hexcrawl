@@ -52,7 +52,8 @@ async function prepareCrowHero(master) {
   const masterInput = field(master,'name');
   await (await chooseCreate(master,/^(Сгенерировать|Generate)$/)).press('Enter');
   await master.locator('[data-section=sheet]').waitFor();
-  await master.waitForFunction(() => document.activeElement === document.querySelector('[data-vtt-section="heroes"] .crow-active-hero input'));
+  await master.waitForFunction(() => document.activeElement ===
+    document.querySelector('[data-vtt-section="heroes"] form.vtt-hero-card [data-crow-field="name"]'));
   const name = await masterInput.inputValue();
   assert.ok(name, 'one action generates and opens the GM hero');
   assert.equal(await master.locator('[data-party-widget]').count(),0);

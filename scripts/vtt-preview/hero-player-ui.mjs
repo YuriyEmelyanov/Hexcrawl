@@ -5,7 +5,7 @@ import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
-  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster, openCharacters, backToMap
+  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster, openCharacters, backToMap, openChat, openVillage
 }) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
@@ -136,12 +136,12 @@ export function setupHeroAccess(path, headers, fragment, {
   let players = [];
   let assignments = {};
   let inventoryRows = [];
-  let inventoryRecipients = [];
+  let inventoryRecipients = [],inventoryTradeRecipients=[];
   let rosterView, expedition;
   let currentCard;
   let archivedHeroCards=[];
   let removalCard;
-  let heroVillages=[];
+  let heroVillages=[],actionRecords=[];
   let portablePending;
   let originalCard;
   let newCardId;
@@ -246,9 +246,10 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
-    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,revision,
+    crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,tradeRecipients:inventoryTradeRecipients,revision,
       act:action=>submitAction(action,applyProjection,'',''),petAct:action=>submitAction(action,applyProjection,'',''),
       stashAct:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','')}:undefined);
+    crowSheet?.setActionResult(actionRecords.find(record=>record.heroId===currentCard?.id),openChat);
     inventory.update({enabled:!crows && selfRegistration && authorized, disabled:busy,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
@@ -506,7 +507,7 @@ export function setupHeroAccess(path, headers, fragment, {
       const liveCard = cards.find(card => card.id === currentCard?.id);
       if (liveCard) crowSheet.setConfirmed(liveCard.crow,liveCard.description);
       crowSheet.setVillages(heroVillages.map(village=>({...village,name:village.names?.[ru?'ru':'en']??village.name})),
-        undefined,playing?(liveCard?.villageChoiceId??''):undefined);
+        openVillage,playing?(liveCard?.villageChoiceId??''):undefined);
       crowSheet.setVillageName(villageTitle(liveCard), liveCard?.readOnlyFields?.includes('village'));
       crowSheet.setProgression(liveCard?change=>submitAction({kind:'crow-progression',id:liveCard.id,
         cardRevision:cards.find(card=>card.id===liveCard.id)?.revision??liveCard.revision,
@@ -549,13 +550,13 @@ export function setupHeroAccess(path, headers, fragment, {
       onChatAccess?.(undefined);
       cards = [];
       archivedHeroCards=[];showRosterMenu('closed');
-      heroVillages=[];
+      heroVillages=[];actionRecords=[];
       if (player) onPlayer?.(null);
       player = undefined;
       players = [];
       assignments = {};
       inventoryRows = [];
-      inventoryRecipients = [];
+      inventoryRecipients = [];inventoryTradeRecipients=[];
       rosterView = expedition = undefined;
       currentCard = undefined;
       newCardId = undefined;
@@ -594,7 +595,7 @@ export function setupHeroAccess(path, headers, fragment, {
       JSON.stringify(player) !== JSON.stringify(data.player) || JSON.stringify(players) !== JSON.stringify(nextPlayers) ||
       JSON.stringify(assignments) !== JSON.stringify(nextAssignments)||JSON.stringify(heroVillages)!==JSON.stringify(nextVillages)||JSON.stringify(archivedHeroCards)!==JSON.stringify(nextArchive);
     cards = data.cards;
-    heroVillages=nextVillages;
+    heroVillages=nextVillages;actionRecords=data.crowItemActivations??[];
     archivedHeroCards=nextArchive;
     crows = nextCrows;
     if (player?.id !== data.player?.id) onPlayer?.(data.player?.id ?? null);
@@ -610,7 +611,7 @@ export function setupHeroAccess(path, headers, fragment, {
         description.value = confirmed.description;
       }
     }
-    inventoryRecipients = data.inventoryRecipients ?? [];
+    inventoryRecipients = data.inventoryRecipients ?? [];inventoryTradeRecipients=data.inventoryTradeRecipients??[];
     rosterView = data.roster; expedition=data.expedition;
     if (changed) renderCards();
     else renderInventory();
