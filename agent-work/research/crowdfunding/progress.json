@@ -833,7 +833,8 @@
       },
       "result_refs": [
         "agent-work/research/crowdfunding/backerkit-2022-2026-12-03.json",
-        "agent-work/research/runs/2026-12-03-113419-backerkit-2022.json"
+        "agent-work/research/runs/2026-12-03-113419-backerkit-2022.json",
+        "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json"
       ],
       "pending": [
         "Разделить долю наград с Mucklands при доступе к нативной разбивке; годовой список сохраняется открытым"
@@ -1955,7 +1956,7 @@
     }
   ],
   "next": {
-    "step": "Check the first crowdfunding year of Gamefound against the preserved original category routes and first-year platform totals. Return to Ulule 2010 if a launch-date index covering all outcomes becomes available."
+    "step": "Test the original Gamefound 2021 discovery archive against platform beta announcements and February 2022 investor aggregate. Reopen BackerKit 2022 when an all-status annual total or independent launch-date inventory with withdrawn campaigns is available."
   },
   "followups": [
     {
@@ -2191,6 +2192,11 @@
       "id": "2026-12-20-131332-ulule-archive",
       "status": "checkpoint_saved",
       "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-ulule-archive.json"
+    },
+    {
+      "id": "2026-12-20-131332-backerkit-first-year",
+      "status": "checkpoint_saved",
+      "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json"
     }
   ],
   "coverage_audit": {
@@ -2231,15 +2237,15 @@
     "result_ref": null,
     "closed": 65,
     "total": 153,
-    "blocker": "Archived status pages show current and successful projects at intermittent dates, with pagination gaps and no full failed/cancelled inventory or all-status annual total. The modern API was unavailable on this attempt.",
+    "blocker": "The visible discovery corpus is stable between the December and February snapshots after removing 2023 starts, but the archive demonstrably omits earlier launch attempts and no platform total for all statuses through December 31 or complete removed-card history is available.",
     "closed_statuses": [
       "before_independent_launch",
       "verified_no_eligible_campaigns",
       "verified_complete"
     ],
-    "last_result_ref": "agent-work/research/runs/2026-12-20-131332-ulule-archive.json",
-    "next": "Check the first crowdfunding year of Gamefound against the preserved original category routes and first-year platform totals. Return to Ulule 2010 if a launch-date index covering all outcomes becomes available.",
-    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-ulule-archive.json",
+    "last_result_ref": "agent-work/research/runs/2026-12-20-131332-backerkit-first-year.json",
+    "next": "Test the original Gamefound 2021 discovery archive against platform beta announcements and February 2022 investor aggregate. Reopen BackerKit 2022 when an all-status annual total or independent launch-date inventory with withdrawn campaigns is available.",
+    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json",
     "closed_before_launch": 65,
     "delta": 0,
     "interim_target": 77
