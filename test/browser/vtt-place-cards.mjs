@@ -294,11 +294,13 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await folio(guest,'about');
   const guestVillage = guest.getByLabel('Деревня',{exact:true});
   const guestMind = field(guest,'crow.mind');
-  await guestVillage.fill('Тихий брод');
+  await guestVillage.waitFor({state:'hidden'});
   await village.selectOption(toLink);
-  await guest.waitForFunction(() => [...document.querySelectorAll('#assigned-hero-form input')]
-    .some(input => input.readOnly && input.value === 'Тихий брод'));
-  assert.equal(await guestVillage.inputValue(),'Тихий брод');
+  // A GM may link a village the guest cannot read. The guest must not see
+  // its stable ID or its private name, and a later unrelated edit must retain it.
+  await guestVillage.waitFor({state:'hidden'});
+  assert.equal(await guest.getByLabel('Деревня на карте',{exact:true}).isVisible(),false);
+  assert.notEqual(await guestVillage.inputValue(),'Тихий брод');
   await guest.reload();
   await tab(guest,'characters');
   const guestHero = guest.locator('#assigned-heroes').getByRole('button',{name:backupName,exact:true});
@@ -332,15 +334,26 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const linkForm = personal(master).locator('[data-inventory-action="inventory-link"]');
   await linkForm.getByRole('combobox').selectOption({label:itemName});
   await linkForm.getByRole('button',{name:/^(Сохранить|Save)$/}).click();
-  await ration(master).getByText(itemName,{exact:true}).waitFor();
-  assert.equal(await ration(guest).getByText(itemName,{exact:true}).count(),0);
+  await linkForm.waitFor({state:'detached'});
+  await ration(master).and(personal(master).locator('[aria-pressed=false]')).waitFor();
+  const itemDescription=page=>personal(page).getByText(/^(Описание вещи|Item description)$/);
+  const itemBody=page=>personal(page).getByText('Закрытый состав рациона',{exact:true});
+  const openRation=async page=>{
+    if(await ration(page).getAttribute('aria-pressed')!=='true')await ration(page).click();
+  };
+  await openRation(master);
+  await itemDescription(master).click();
+  await itemBody(master).waitFor();
+  await openRation(guest);
+  assert.equal(await itemBody(guest).count(),0);
   await tab(master,'reference');
   const audience = itemDetail.locator('[data-reference-audience^="body"]');
   await audience.click();
   await itemDetail.getByRole('checkbox',{name:memberName,exact:true}).click();
-  await ration(guest).getByText(itemName,{exact:true}).waitFor();
+  await itemDescription(guest).click();
+  await itemBody(guest).waitFor();
   await itemDetail.getByRole('checkbox',{name:memberName,exact:true}).click();
-  await ration(guest).getByText(itemName,{exact:true}).waitFor({state:'detached'});
+  await itemBody(guest).waitFor({state:'detached'});
   await audience.click();
   await itemDetail.getByRole('button',{name:/^(Назад|Back)$/}).click();
   const ringName = 'Медное кольцо';
@@ -449,9 +462,9 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     assert.equal(await ration(restored).count(),0);
     await folio(restored,'about');
     assert.equal(await restored.getByLabel(/^(Деревня на карте|Village on the map)$/).inputValue(),toLink);
+    await folio(restored);
     await restored.locator('[data-crow-rest-status]').getByText(/3\/3/).waitFor();
     assert.equal(await restored.getByRole('checkbox',{name:/^(Ослаблен|Weakened)$/}).isChecked(),true);
-    await folio(restored);
     assert.equal(await field(restored,'crow.wound1').inputValue(),'2');
   } finally {
     await restoredContext.close();

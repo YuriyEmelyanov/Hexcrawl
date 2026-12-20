@@ -137,7 +137,10 @@ async function run(english) {
   await guest.locator('[data-section=sheet]').click();
   assert.equal(await guest.locator('[data-inventory-holder]').count(),0);
   assert.ok(await guestPack.locator('[data-crow-slot][data-inventory-entry]').count()>0);
-  assert.equal(await guestPack.locator('[data-crow-place="hand:1"]').evaluate(e=>getComputedStyle(e).cursor),'pointer');
+  await guest.waitForFunction(()=> {
+    const hand=document.querySelector('[data-crow-place="hand:1"]');
+    return hand?.isConnected && getComputedStyle(hand).cursor === 'pointer';
+  });
   const purse=guestPack.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]').filter({hasText:/ gc/});
   const iconShare=async(page,card,label)=>{
     await card.locator('.crow-item-icon').waitFor();
@@ -188,7 +191,7 @@ async function run(english) {
   const carried=stock.locator('[data-crow-place][data-inventory-entry][data-crow-anchor=true]');
   while(await carried.count()){
     const n=await carried.count();
-    await carried.first().click();
+    await carried.first().click({position:{x:12,y:12}});
     await stock.getByRole('button',{name:/^(Переложить|Move item)$/}).click();
     await stock.locator('button.crow-position-destination').filter({hasText:/^(Дом |Home )/}).first().click();
     await gm.waitForFunction(count=>document.querySelectorAll('.crow-position-pack [data-crow-place][data-inventory-entry][data-crow-anchor=true]').length<count,n);

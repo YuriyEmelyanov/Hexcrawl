@@ -103,6 +103,15 @@ try {
   await gmRest.getByText(/3\/3/).waitFor();
   assert.equal(await gmField.inputValue(),'3');
   assert.ok(await gmField.evaluate(node=>document.activeElement===node),'active evaluator retains focus through remote custody change');
+  await gmField.press('ArrowDown');
+  assert.equal(await gmField.inputValue(),'2');
+  await gmRest.getByText(/2\/3/).waitFor();
+  assert.match(await guestRest.textContent(),/3\/3/,'unsent GM adjustment stays local');
+  await gmField.press('Escape');
+  assert.equal(await gmField.inputValue(),'3','Escape discards the unsent keyboard adjustment');
+  await gmRest.getByText(/3\/3/).waitFor();
+  assert.ok(await sameEntry(gm).evaluate(node=>document.activeElement===node),'Escape returns keyboard focus to the actual item');
+  assert.match(await guestRest.textContent(),/3\/3/,'Escape never shares the cancelled count');
   await wearer.fill('0');await wearer.press('Enter');
   await guestRest.waitFor({state:'hidden'});
   await magic.waitFor({state:'detached'});

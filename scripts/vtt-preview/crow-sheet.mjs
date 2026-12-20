@@ -811,6 +811,13 @@ export function createCrowSheet(host, ru) {
           else delete worn[row.id];
           renderRestStatus();
         });
+        count.addEventListener('keydown', event => {
+          if(event.key!=='Escape'||!event.defaultPrevented||!playing)return;
+          // The shared autosave binder has already discarded and blurred.
+          // Return to the item whose disclosure owns this inline editor.
+          [...slots.querySelectorAll('button[data-inventory-entry][data-crow-anchor=true]')]
+            .find(item=>item.dataset.inventoryEntry===row.id)?.focus({preventScroll:true});
+        });
         label.className='crow-wearable-edit';
         label.append(caption,count);
         control = {label,caption,count};
@@ -1785,7 +1792,12 @@ export function createCrowSheet(host, ru) {
     villageStatus.hidden = !name || (playing&&section!=='about') || !villageControls.hidden;
     refreshWrittenVillage();
   }
-  const refreshField=event=>{if(event.target?.dataset?.crowField)refreshSummary();};
+  const refreshField=event=>{
+    const path=event.target?.dataset?.crowField;
+    // Wearable input already updates its rest preview. Rebuilding the inventory
+    // here removes the active editor from the DOM and commits via focusout.
+    if(path&&!path.startsWith('crow.wornItems.'))refreshSummary();
+  };
   host.addEventListener('input',refreshField);
   host.addEventListener('change',event=>{
     if(event.target?.dataset?.crowField?.startsWith('crow.wound'))refreshField(event);
