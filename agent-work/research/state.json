@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-123154-backerkits-regional-projects",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-123154-backerkits-regional-projects.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-123154-backerkits-regional-projects.json",
+    "run_id": "2026-12-20-123154-gamefound-sitemap",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-123154-gamefound-sitemap.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T12:39:45Z",
+    "checked_at": "2026-12-20T12:42:44Z",
     "next": {
-      "step": "Проверить наличие нативного поимённого архива ранних запусков Gamefound по карте сайта и данным карточек, без повторного прохода прежней главной ленты."
+      "step": "Переключиться на площадку с датированным перечнем всех статусов. Для Gamefound × 2021 возвращаться при обнаружении списка прошедших и отменённых первичных сборов, включая неуспешные."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -8699,7 +8699,8 @@
         },
         "result_refs": [
           "agent-work/research/crowdfunding/gamefound-2021-123441.json",
-          "agent-work/research/runs/2026-12-03-123441-gamefound-2021.json"
+          "agent-work/research/runs/2026-12-03-123441-gamefound-2021.json",
+          "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json"
         ],
         "pending": [
           "Первичный окончательный счётчик Vast Grimm недоступен в прочитанной нативной карточке.",
@@ -9319,7 +9320,7 @@
       }
     ],
     "next": {
-      "step": "Проверить наличие нативного поимённого архива ранних запусков Gamefound по карте сайта и данным карточек, без повторного прохода прежней главной ленты."
+      "step": "Переключиться на площадку с датированным перечнем всех статусов. Для Gamefound × 2021 возвращаться при обнаружении списка прошедших и отменённых первичных сборов, включая неуспешные."
     },
     "followups": [
       {
@@ -9515,6 +9516,11 @@
         "id": "HX-RSR-CF-REGIONAL-CAMPAIGN-ATTRIBUTION-2026-v1",
         "status": "saved_regional_campaign_and_comparability_controls",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-backerkits-regional-projects.json"
+      },
+      {
+        "id": "2026-12-20-123154-gamefound-sitemap",
+        "status": "completed_source_check_annual_coverage_blocked",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json"
       }
     ],
     "coverage_audit": {
@@ -9555,15 +9561,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "Доступны индивидуальные карточки. Для покрытия Kickstarter × 2026 и BackerKit × 2026 по-прежнему требуется полнота каталога и даты первичного запуска.",
+      "blocker": "Gamefound × 2021 остаётся открытой. Публичный API перечисляет активные проекты. Независимый каталог RPG не включает неуспешные и отменённые проекты до 3 июля 2025 года. Годовой знаменатель запусков не подтверждён.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-backerkits-regional-projects.json",
-      "next": "Проверить наличие нативного поимённого архива ранних запусков Gamefound по карте сайта и данным карточек, без повторного прохода прежней главной ленты.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-backerkits-regional-projects.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-gamefound-sitemap.json",
+      "next": "Переключиться на площадку с датированным перечнем всех статусов. Для Gamefound × 2021 возвращаться при обнаружении списка прошедших и отменённых первичных сборов, включая неуспешные.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json",
       "closed_before_launch": 65,
       "delta": 0
     }

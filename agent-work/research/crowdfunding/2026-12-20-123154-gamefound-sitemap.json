@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-gamefound-sitemap",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:42:44Z",
+  "base_sha": "9124f2529be9462f61c1356170db1321aecc38e6",
+  "stage": "gamefound_early_public_sitemap_launch_coverage",
+  "status": "completed_source_check_annual_coverage_blocked",
+  "new_standalone_games": [],
+  "last_successful_step": "Проверены документация публичного API, ограничения BoardGameGeek и нативный локатор первого RPG-запуска.",
+  "failed_operation": {
+    "tool": "Python urllib",
+    "action": "GET нативных точек входа",
+    "locators": [
+      "https://gamefound.com/robots.txt",
+      "https://gamefound.com/sitemap.xml",
+      "https://gamefound.com/en/projects/search"
+    ]
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "cause_status": "unknown",
+  "stop_reason": "Gamefound × 2021 остаётся открытой. Публичный API перечисляет активные проекты. Независимый каталог RPG не включает неуспешные и отменённые проекты до 3 июля 2025 года. Годовой знаменатель запусков не подтверждён.",
+  "source_checks": [
+    {
+      "source": "https://help.gamefound.com/article/425-gamefound-public-api",
+      "access": "public_primary_documentation",
+      "locator": "Projects API / getActiveCrowdfundingProjects",
+      "finding": "Выдача отсортирована по дате старта, но только для активных кампаний. Публичный исторический метод в прочитанной документации не указан."
+    },
+    {
+      "source": "https://boardgamegeek.com/geeklist/360108/gamefound-rpg-tracking",
+      "access": "public_secondary_index",
+      "locator": "Introduction, limitations",
+      "finding": "Пропускает неуспешные и отменённые до 3 июля 2025; включает будущие проекты. Пригоден для поиска отдельных кампаний, полноту за 2021 не подтверждает."
+    },
+    {
+      "source": "https://creaturecuration.com/blog/creating-vast-grimm-it-all-started-4-years-ago/",
+      "access": "public_creator_retrospective",
+      "locator": "Launch on July 13, 2021",
+      "project_dedup_key": "gamefound:infiniteblack/vastgrimm",
+      "finding": "Автор подтверждает дату и статус первого запуска НРИ. Историческая карточка уже учтена. В сбор входили книга, ширма и кубики, геометрия региональной карты и окончательное число спонсоров не подтверждены."
+    }
+  ],
+  "next": {
+    "crowdfunding": {
+      "step": "Переключиться на площадку с датированным перечнем всех статусов. Для Gamefound × 2021 возвращаться при обнаружении списка прошедших и отменённых первичных сборов, включая неуспешные."
+    }
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Gamefound × 2021 остаётся открытой. Публичный API перечисляет активные проекты. Независимый каталог RPG не включает неуспешные и отменённые проекты до 3 июля 2025 года. Годовой знаменатель запусков не подтверждён.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-gamefound-sitemap.json",
+      "next": "Переключиться на площадку с датированным перечнем всех статусов. Для Gamefound × 2021 возвращаться при обнаружении списка прошедших и отменённых первичных сборов, включая неуспешные.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "needs_owner_action": false
+}
