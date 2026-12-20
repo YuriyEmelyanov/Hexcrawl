@@ -106,6 +106,19 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   const masterSecondWound=field(master,'crow.wound2');
   const inventory = masterHeroPanel.locator('.crow-position-pack');
   const longName = 'Light armor, preserved in a long weatherproof carrying case';
+  const emptyPack = inventory.locator('[data-crow-slot][data-crow-empty=true]').first();
+  // Generated backgrounds may fill all ten slots. Preserve both the ration and
+  // slot 01 (used by the wound check); free a real slot through the Home transfer.
+  if (!await emptyPack.count()) {
+    const surplus=inventory.locator('button[data-crow-slot][data-crow-anchor=true][data-inventory-entry]:not([data-crow-slot="1"])').filter({hasNotText:/Рацион|Rations/i}).last();
+    const id=await surplus.getAttribute('data-inventory-entry');
+    assert.ok(id,'generated full pack has a movable non-ration item');
+    await surplus.click();
+    await inventory.getByRole('button',{name:/^(Переложить|Move item)$/}).click();
+    await inventory.locator('.crow-position-destination').filter({hasText:/^(Дом |Home )/}).first().click();
+    await emptyPack.waitFor();
+    assert.equal(await inventory.locator(`[data-crow-slot][data-inventory-entry="${id}"]`).count(),0);
+  }
   const issue=async (label,quantity)=>{
     await inventory.locator('[data-crow-slot][data-crow-empty=true]').first().click();
     const add=inventory.locator('[data-inventory-action="inventory-add"]');
@@ -115,9 +128,10 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await inventory.locator('button[data-inventory-entry][data-crow-anchor=true]').filter({hasText:label}).waitFor();
   };
   await issue(longName,1);
+  await folio(guest);
   const backupName = 'Герой Crows после броска';
   await guest.locator('[data-crow-edit-field=stamina]').waitFor();
-  await guest.getByText(/^Скорость 5$/).waitFor();
+  await guest.locator('.crow-speed-line .crow-game-number').getByText('5',{exact:true}).waitFor();
   if (process.env.CROWS_HERO_EVIDENCE) {
     await guest.setViewportSize({width:390,height:844});
     await guest.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'first-hero-mobile.jpg'),quality:68});
@@ -145,10 +159,11 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await folio(guest);
   await masterSecondWound.focus();
   await slot1.selectOption('2');
-  await guest.getByText(/Скорость 4 \(раны −1\)/).waitFor();
-  await guest.getByRole('button',{name:'Почему снизилась скорость?'}).click();
+  await guest.locator('.crow-speed-line .crow-game-number').getByText('4',{exact:true}).waitFor();
+  const woundShortcut=guest.getByRole('button',{name:'Перейти к ране в слоте 01',exact:true});
+  await woundShortcut.getByText('· рана: 01',{exact:true}).waitFor();
+  await woundShortcut.click();
   assert.ok(await playerPack.locator('button[data-crow-slot="1"]').evaluate(node=>document.activeElement===node));
-  await guest.locator('[data-crow-speed-reason]').getByText(/Раны в занятых слотах: слот 01/).waitFor();
   await master.waitForFunction(()=>document.querySelector('[data-vtt-section=heroes] [data-crow-field="crow.wound1"]')?.value==='2');
   assert.equal(await masterSecondWound.evaluate(node=>document.activeElement===node),true);
   assert.equal(await masterHeroPanel.locator('[data-inventory-holder]').count(),0);
@@ -156,7 +171,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await master.screenshot({path:join(process.env.CROWS_HERO_EVIDENCE,'gm-sheet-after-remote-save.jpg'),quality:80});
   }
   await slot1.selectOption('0');
-  await guest.getByText(/Скорость 5$/).waitFor();
+  await guest.locator('.crow-speed-line .crow-game-number').getByText('5',{exact:true}).waitFor();
 
   await folio(guest,'about');
   await enter(field(guest,'crow.speed'),'0');
@@ -359,6 +374,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await folio(guest);
   await folio(master);
   const masterRest = master.locator('[data-crow-rest-status]');
+  await personal(guest).locator('button[data-crow-anchor=true][data-inventory-entry]').filter({hasText:ringName}).click();
   await enter(worn,'3');
   const rest = guest.locator('[data-crow-rest-status]');
   await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
@@ -380,7 +396,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     await master.screenshot({path:process.env.CROWS_HERO_EVIDENCE + '/wearables-desktop.jpg',quality:68});
   }
   const masterWorn = masterHeroPanel.getByRole('spinbutton',{name:new RegExp('^(Надето: |Worn: )'+ringName)});
-  if (!await masterWorn.isVisible()) await folio(master);
+  if (!await masterWorn.isVisible()) await personal(master).locator('[data-crow-magic-worn]').filter({hasText:ringName}).click();
   assert.equal(await masterWorn.inputValue(),'4');
   await masterWorn.focus();
   await enter(worn,'3');
