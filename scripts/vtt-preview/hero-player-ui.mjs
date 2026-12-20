@@ -211,7 +211,7 @@ export function setupHeroAccess(path, headers, fragment, {
   function renderInventory() {
     crowSheet?.setStock(inventoryRows.filter(row => row.holder === currentCard?.id));
     crowSheet?.setInventory(crows&&currentCard?{id:currentCard.id,rows:inventoryRows,stores:expedition?.stores??[],assets:expedition?.assets??[],heroes:cards,roster:rosterView,revision,
-      act:action=>submitAction(action,applyProjection,'',''),
+      act:action=>submitAction(action,applyProjection,'',''),petAct:action=>submitAction(action,applyProjection,'',''),
       stashAct:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','')}:undefined);
     inventory.update({enabled:!crows && selfRegistration && authorized, disabled:busy,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,

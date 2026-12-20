@@ -4,7 +4,7 @@ import {openParty} from './Party';
 import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange, crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
 import {useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode} from 'react';
 import {createInventoryPanel, type InventoryAction, type InventoryModel} from '../scripts/vtt-preview/inventory-ui.mjs';
-import {createCrowSheet,readCrowHeroFile, type CrowVillage} from '../scripts/vtt-preview/crow-sheet.mjs';
+import {createCrowSheet,readCrowHeroFile, type CrowVillage,type CrowPetSheetAction} from '../scripts/vtt-preview/crow-sheet.mjs';
 import {heroCardBundle, heroCardDescriptionLength, heroCardFileBytes, heroCardNameLength, readHeroCardBundle, readHeroCardFields,
   type HeroCard, type HeroCardAction} from './vttHeroCards';
 
@@ -30,7 +30,7 @@ type InventoryProps = {
   journey?:import('./expedition').Journey;
   stashAction?:(action:import('./expedition').StashAction)=>Promise<boolean|undefined>;
   inventory?: Pick<InventoryModel, 'rows' | 'revision' | 'links'>;
-  inventoryAction: (action: InventoryAction) => Promise<boolean | undefined>;
+  inventoryAction: (action: InventoryAction | CrowPetSheetAction) => Promise<boolean | undefined>;
 };
 
 type CrowLifecycle = (kind:'archive-crow-hero'|'restore-crow-hero',id:string)=>Promise<true|string>;
@@ -312,7 +312,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   useEffect(() => {
     if (!crows || draft?.revision === undefined || !crowSheet.current || !inventory) return;
     crowSheet.current.setInventory({id:draft.id,rows:inventory.rows,stores:journey?.stores??[],assets:journey?.assets??[],
-      heroes:cards,roster,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change),stashAct:stashAction,master:true});
+      heroes:cards,roster,links:inventory.links,revision:inventory.revision,act:change=>submitInventory.current(change),petAct:change=>submitInventory.current(change),stashAct:stashAction,master:true});
     const pending=pendingStore.current;
     if(pending?.id===draft.id&&crowSheet.current.openStore(pending.storeId))pendingStore.current=undefined;
   },[cards,crows,draft?.id,draft?.revision,inventory,journey?.stores,journey?.assets,roster,ru]);

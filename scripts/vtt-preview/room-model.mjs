@@ -538,15 +538,15 @@ export function roomView(room, master, linkOrigin, playerId) {
         visibilityFrames: [...travelFrames(room, travel)].map(frame => Object.fromEntries(
           Object.entries(masterVisibility(frame.room)).filter(([k, status]) => status !== visibility[k])))
       })};
-    const active=activeHeroCards(room), inactive=inactiveHeroHolders(room);
+    const active=activeHeroCards(room), inactive=inactiveHeroHolders(room), expedition=expeditionView(room);
     const inventory=room.inventory&&{...room.inventory,entries:room.inventory.entries.filter(row=>!inactive.has(row.holder))};
     const roster=room.roster&&{...room.roster,pets:(room.roster.pets??[]).filter(row=>!inactive.has(row.heroId))};
     return {...view, ...masterRouteSummary(room.routeJournal), ...(room.routeLineageId && {routeLineageId:room.routeLineageId}),
       ...(room.routeHistoryPartial && {
       routeHistoryPartial:true, routeKnownThrough:lastKnownRouteOrder(room.routeJournal)
     }),
-      expedition:expeditionView(room),heroCards:active, ...(state.mapMode === 'crows' && {
-        roster:rosterView(roster, active, true, inventory),
+      expedition,heroCards:active, ...(state.mapMode === 'crows' && {
+        roster:rosterView(roster, active, true, inventory, expedition.stores),
         archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived).map(({id,name})=>({id,name})),
         heroVillages:crowVillages(room).map(point => {
           const names=linkedVillageNames(room,point);
@@ -1341,7 +1341,8 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       const view=expeditionView(room,controlled);
       const oldHolder=typedPet.stashId??typedPet.heroId;
       const canPlace=holder=>view.stores.some(s=>s.id===holder)||view.heroes.some(h=>h.editable&&h.id===holder);
-      if(action.revision!==room.state.revision||!canPlace(oldHolder)||!canPlace(action.holder)||oldHolder===action.holder||
+      if((!master&&!controlled.some(hero=>hero.id===typedPet.heroId))||
+          action.revision!==room.state.revision||!canPlace(oldHolder)||!canPlace(action.holder)||oldHolder===action.holder||
           typedPet.vehicleId||room.roster.members.some(m=>m.petId===typedPet.id)||
           room.roster.cargo?.some(row=>row.petId===typedPet.id))return null;
       const {stashId:_old, ...pet}=typedPet;

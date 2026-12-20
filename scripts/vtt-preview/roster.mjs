@@ -192,6 +192,9 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   const cargoEntry = kind === 'roster-set-cargo' ? inventory?.entries.find(row => row.id === target) : undefined;
   if (kind === 'roster-set-member' || kind === 'roster-add-pet') {
     if (!cards.some(card => card.id === target) || !canManage(target)) return null;
+  } else if (kind === 'roster-set-pet-stamina') {
+    const pet = roster.pets?.find(row => row.id === target);
+    if (!pet || !canManage(pet.heroId)) return null;
   } else if (kind === 'roster-set-cargo') {
     if (!cargoEntry || !canManage(cargoEntry.holder)) return null;
   } else if (!master) return null;
@@ -303,7 +306,7 @@ export function applyRosterAction(roster = emptyRoster, action, actor, cards, ca
   return {...next,members:[...members,member]};
 }
 
-export function rosterView(roster = emptyRoster, cards, master = false, inventory) {
+export function rosterView(roster = emptyRoster, cards, master = false, inventory, stores = []) {
   const allowed = new Set(cards.map(card => card.id));
   const stock = (inventory?.entries ?? []).filter(row => (master || row.holder === 'shared' || allowed.has(row.holder)) &&
     (row.quantity > 0 || (roster.cargo ?? []).some(load => load.entryId === row.id)));
@@ -313,6 +316,14 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
   const visibleLoadIds = new Set(cargo.map(load=>load.entryId));
   return {
     ...(master && {passengerSlots:roster.passengerSlots}),
+    petSheets:(roster.pets??[]).filter(pet=>allowed.has(pet.heroId)).map(pet=>{
+      const {id,heroId,type,label,stamina,stashId,vehicleId}=pet;
+      const visibleStash=stashId&&stores.some(store=>store.id===stashId);
+      return {id,heroId,type,label,stamina,...(visibleStash&&{stashId}),
+        ...(stashId&&!visibleStash&&{locationUnavailable:true}),
+        ...(vehicleId||(roster.members??[]).some(row=>row.petId===id)||(roster.cargo??[]).some(row=>row.petId===id)
+          ?{moveLocked:true}:{})};
+    }),
     members:roster.members.filter(member => allowed.has(member.heroId)).map(member => {
       const pet = (roster.pets ?? []).find(row => row.id === member.petId&&!row.stashId);
       const vehicle = roster.vehicles.find(row => row.id === member.vehicleId);

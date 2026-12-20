@@ -72,7 +72,7 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   if (!player || !sharedControl) return view;
   const crows = room.state.mapMode === 'crows';
   const expedition=expeditionView(room,cards,canSeeStashLocation);
-  return {...view, ...(crows && {crows:true,heroVillages:[...(villages?.values()??[])],roster:rosterView(room.roster, cards, false, room.inventory)}),
+  return {...view, ...(crows && {crows:true,heroVillages:[...(villages?.values()??[])],roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores)}),
     expedition, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
     inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : cards, room.referenceLibrary, crows ? player.id : undefined),

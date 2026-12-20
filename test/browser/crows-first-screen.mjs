@@ -78,7 +78,7 @@ try{
  assert.equal(await menu.locator('button:visible').count(),2);
  await menu.getByRole('button',{name:'Сгенерировать героя',exact:true}).click();
  await guestForm.getByRole('button',{name:'Игра',exact:true}).waitFor();
- assert.deepEqual(await guestForm.locator('.crow-local-tabs button').allTextContents(),['Игра','О персонаже','Схроны']);
+ assert.deepEqual(await guestForm.locator('.crow-local-tabs button').allTextContents(),['Игра','О персонаже','Схроны','Питомцы']);
  assert.equal(await guestForm.locator('[data-section=sheet]').getAttribute('aria-pressed'),'true');
  assert.equal(await guestForm.locator('.crow-position-pack').isVisible(),true);
  const knife=guestForm.locator('[data-crow-item-kind=weapon][data-inventory-entry]').filter({hasText:'Нож'}).first();

@@ -1,3 +1,4 @@
+import {crowsPetCatalog} from '../../src/crowsTransport.ts';
 import {backgrounds,crowExpertise,crowExpertiseGroups,crowExpertiseParts} from './crow-pt3.mjs';
 import {crowTraitBounds,crowExpertiseBounds,crowBenefitBounds} from './crow-pt3-page-bounds.mjs';
 import {createCrowPT3SourceView} from './crow-pt3-reference-view.mjs';
@@ -89,6 +90,9 @@ function pickStashHex(ru){
 export function createCrowSheet(host, ru) {
   const box = document.createElement('details');
   box.className = 'vtt-crow-sheet';
+  const petPane = document.createElement('section');
+  petPane.className='crow-pet-pane';
+  petPane.hidden=true;
   const playPack = document.createElement('section');
   playPack.className = 'crow-position-pack';
   const packTitle = document.createElement('h4');
@@ -462,7 +466,7 @@ export function createCrowSheet(host, ru) {
   equipment.append(equipmentTitle,armorLabel,wearableList);
   box.append(states,armorSummary,legacyArmor,story,equipment);
   showExpertise();
-  host.replaceChildren(sections,statbar,resources,speedLine, speedReason, speedFieldLink, summaryConditions, playPack, inventoryEquipment, restStatus, box, source);
+  host.replaceChildren(sections,statbar,resources,speedLine, speedReason, speedFieldLink, summaryConditions, playPack, inventoryEquipment, restStatus, petPane, box, source);
   const playStats=document.createElement('div');playStats.className='crow-play-stats';
   statbar.before(playStats);playStats.hidden=true;
   const statOutputs=new Map(),compact=new Map();
@@ -527,7 +531,8 @@ export function createCrowSheet(host, ru) {
     statbar.hidden=!playing||!about;resources.hidden=playing?!inventory:!about;states.hidden=playing?!inventory:!about;
     playStats.hidden=!playing||!inventory;
     speedLine.hidden=playing?!inventory:section==='home';
-    baseSpeed.hidden=!playing;playPack.hidden=about;inventoryEquipment.hidden=!inventory;
+    baseSpeed.hidden=!playing;playPack.hidden=about||section==='pets';inventoryEquipment.hidden=!inventory;
+    petPane.hidden=section!=='pets';
     box.hidden=!about;story.hidden=!about;
     placesNav.hidden=section!=='home';
     if(playing)box.open=about;
@@ -540,7 +545,7 @@ export function createCrowSheet(host, ru) {
     host.dataset.folioSection=section;
     host.dispatchEvent(new CustomEvent('crow-folio-section',{bubbles:true,detail:section}));
   }
-  for(const [id,title] of [['sheet',tr('Игра','Play')],['about',tr('О персонаже','About')],['home',tr('Схроны','Stashes')]]) {
+  for(const [id,title] of [['sheet',tr('Игра','Play')],['about',tr('О персонаже','About')],['home',tr('Схроны','Stashes')],['pets',tr('Питомцы','Pets')]]) {
     const button=control(title,()=>{
       if(id==='home'){
         const home=carrying?.stores.find(store=>store.home&&store.owner===carrying.id);
@@ -553,6 +558,7 @@ export function createCrowSheet(host, ru) {
   }
   sections.hidden=statbar.hidden=true;
   sections.querySelector('[data-section=home]').hidden=true;
+  sections.querySelector('[data-section=pets]').hidden=true;
 
 
   function showMoveResult(message) {
@@ -655,9 +661,97 @@ export function createCrowSheet(host, ru) {
     equipment.hidden = !armors.length && !wearables.length;
     refreshSummary();
   }
+  let petAdding=false,petSaving=false,petStatus='',petRequest;
+  function refreshPets(){
+    const model=carrying;
+    const rows=model?.roster?.petSheets?.filter(pet=>pet.heroId===model.id)??[];
+    const ownedStashes = new Set(model?.stores.filter(store=>store.owner===model.id).map(store=>store.id));
+    const legacy = model?.assets.filter(pet=>pet.kind==='pet'&&!pet.typedPet&&
+      (pet.holder===model.id||ownedStashes.has(pet.holder)))??[];
+    const interactive=Boolean(model?.petAct&&!disabled&&!petSaving);
+    const lang=ru?'ru':'en';
+    const nodes=[];
+    const status=document.createElement('p');status.className='crow-pet-status';status.setAttribute('role','status');
+    status.textContent=petStatus;status.hidden=!petStatus;
+    async function sendPet(action){
+      if(!interactive)return false;
+      const key=JSON.stringify(action);
+      if(petRequest?.key!==key)petRequest={key,id:crypto.randomUUID()};
+      petSaving=true;
+      for(const field of petPane.querySelectorAll('button,input,select'))field.disabled=true;
+      let saved=false;
+      try{saved=Boolean(await model.petAct({...action,requestId:petRequest.id,revision:model.revision}));}catch{}
+      petStatus=saved?'':tr('Не удалось сохранить. Проверьте доступ и состояние питомца.','Not saved. Check access and pet status.');
+      if(saved){petRequest=undefined;petAdding=false;}
+      petSaving=false;refreshPets();return saved;
+    }
+    function card(pet,isLegacy=false){
+      const def=isLegacy?undefined:crowsPetCatalog[pet.type];
+      const label=isLegacy?localCrowStock(pet,ru):pet.label||def.name[lang];
+      const card=document.createElement('article');card.className='crow-pet-card';card.dataset.crowPet=pet.id;
+      const title=document.createElement('h5');title.textContent=label;card.append(title);
+      if(def){
+        const compact=document.createElement('div');compact.className='crow-pet-stats';
+        const edit=control(String(pet.stamina),()=>{
+          const input=document.createElement('input');input.type='number';input.min='0';input.max=String(def.stamina);
+          input.value=String(pet.stamina);input.setAttribute('aria-label',tr('Текущая выносливость','Current stamina'));
+          input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();input.blur();}if(e.key==='Escape'){e.preventDefault();input.onblur=null;input.replaceWith(edit);edit.focus();}};
+          input.onblur=()=>{const n=input.valueAsNumber;if(Number.isInteger(n)&&n>=0&&n<=def.stamina&&n!==pet.stamina)
+              void sendPet({kind:'roster-set-pet-stamina',petId:pet.id,stamina:n});else input.replaceWith(edit);};
+          edit.replaceWith(input);input.focus();input.select();
+        });
+        edit.className='crow-pet-edit';edit.disabled=!interactive;edit.setAttribute('aria-label',tr('Текущая выносливость · ','Current stamina · ')+pet.stamina);
+        compact.append(tr('Выносливость ','Stamina '),edit,' / '+def.stamina,' · '+tr('Скорость ','Speed ')+def.speed);
+        card.append(compact);
+      }else{
+        const unavailable=document.createElement('small');unavailable.textContent=tr('Характеристики не заданы','No statistics set');card.append(unavailable);
+      }
+      const holder=isLegacy?pet.holder:pet.stashId??pet.heroId;
+      if(pet.locationUnavailable){
+        const location=document.createElement('p');location.textContent=tr('Схрон недоступен','Stash unavailable');card.append(location);
+      }else{
+        const assign=document.createElement('label');assign.append(tr('Где находится ','Location '));
+        const select=document.createElement('select');select.setAttribute('aria-label',tr('Место питомца · ','Pet location · ')+label);
+        const party=new Map(model.heroes.map(hero=>[hero.id,hero.name]));
+        const champs=document.createElement('optgroup');champs.label=tr('Персонажи','Characters');
+        for(const [id,name] of party)champs.append(new Option(name,id));
+        const stashes=document.createElement('optgroup');stashes.label=tr('Схроны','Stashes');
+        for(const stash of model.stores)stashes.append(new Option(crowStoreLabel(stash,ru),stash.id));
+        select.append(champs,stashes);select.value=holder;select.disabled=!interactive||Boolean(pet.moveLocked);
+        select.onchange=()=>void sendPet({kind:'expedition',op:'move',asset:pet.id,holder:select.value});
+        assign.append(select);card.append(assign);
+        if(pet.moveLocked){
+          const note=document.createElement('small');
+          note.textContent=tr('Сначала снимите груз или освободите питомца в отряде.','Unload or free this animal in the party first.');
+          card.append(note);
+        }
+      }
+      return card;
+    }
+    nodes.push(...rows.map(pet=>card(pet)),...legacy.map(pet=>card(pet,true)));
+    if(!nodes.length){const empty=document.createElement('p');empty.textContent=tr('Питомцев нет','No pets');nodes.push(empty);}
+    if(petAdding){
+      const form=document.createElement('form');form.className='crow-pet-add';
+      const type=document.createElement('select');type.setAttribute('aria-label',tr('Вид питомца','Pet type'));
+      for(const [id,def] of Object.entries(crowsPetCatalog))type.add(new Option(def.name[lang],id));
+      const name=document.createElement('input');name.maxLength=80;name.placeholder=tr('Имя (необязательно)','Name (optional)');
+      name.setAttribute('aria-label',tr('Имя питомца','Pet name'));
+      const save=control(tr('Добавить','Add'),()=>void sendPet({kind:'roster-add-pet',heroId:model.id,petType:type.value,label:name.value}));
+      const cancel=control(tr('Отмена','Cancel'),()=>{petAdding=false;refreshPets();});
+      for(const field of [type,name,save,cancel])field.disabled=!interactive;
+      form.onsubmit=e=>{e.preventDefault();save.click();};
+      form.append(type,name,save,cancel);nodes.push(form);
+    }else{
+      const add=control(tr('＋ Питомец','＋ Pet'),()=>{petAdding=true;refreshPets();petPane.querySelector('form select')?.focus();});
+      add.disabled=!interactive;nodes.push(add);
+    }
+    petPane.replaceChildren(...nodes,status);
+  }
+
   function refreshCarrying() {
     const {id,rows,stores,assets,heroes,roster,links,act,revision,stashAct,master}=carrying;
-    playPack.hidden=!id||section==='about';
+    playPack.hidden=!id||section==='about'||section==='pets';
+    if(section==='pets'){refreshPets();return;}
     if(!id)return;
     if(pendingStashSelection&&stores.some(store=>store.id===pendingStashSelection)){
       visibleStore=pendingStashSelection;pendingStashSelection=undefined;
@@ -1145,6 +1239,7 @@ export function createCrowSheet(host, ru) {
       if(foliated===existing)return;
       foliated=existing;playing=existing;identityCaption.hidden=!existing;sections.hidden=false;source.hidden=true;placesNav.hidden=existing;
       sections.querySelector('[data-section=home]').hidden=!existing;
+      sections.querySelector('[data-section=pets]').hidden=!existing;
       if(existing){
         section='sheet';
         for(const {display,cell,label} of playMaximums.values()){attributes.append(label);cell.append(display);}
@@ -1171,8 +1266,8 @@ export function createCrowSheet(host, ru) {
       button?.click();
     },
     setInventory(model) {
-      if(carrying?.id!==model?.id){stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=undefined;visibleStore=selectedId=destination=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';}
-      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
+      if(carrying?.id!==model?.id){petAdding=false;petStatus='';petRequest=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=undefined;visibleStore=selectedId=destination=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';}
+      const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
     },
