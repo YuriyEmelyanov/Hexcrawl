@@ -171,22 +171,19 @@
 .crow-slot-cell{grid-template-columns:minmax(0,1fr) 44px}
 .crow-slot-wound{width:44px;min-width:44px}
 .crow-position-card,.vtt-game-controls .crow-position-grid>.crow-position-card{height:56px;min-height:56px}
-.crow-position-card[data-crow-item-kind]{grid-template-columns:46px minmax(0,1fr);column-gap:.22rem;position:relative;border-inline-start:2px solid var(--crow-item-accent,color-mix(in srgb,currentColor 34%,transparent))}
+.crow-position-card[data-crow-item-kind]{grid-template-columns:46px minmax(0,1fr);column-gap:.22rem;position:relative}
 .crow-position-card[data-crow-item-kind] .crow-position-number{position:absolute;inset:.08rem auto auto .17rem;line-height:1;font-size:.57rem;opacity:.85}
-.crow-item-icon{display:block;width:36px;height:36px;align-self:center;justify-self:end;color:var(--crow-item-accent,currentColor)}
+.crow-item-icon{display:block;background:none;width:45px;height:45px;align-self:center;justify-self:end;color:#c5c6b7;pointer-events:none}
+.crow-item-icon:is([data-crow-glyph-kind=weapon],[data-crow-glyph-kind=ammunition]){color:#8fc6e5}
+.crow-item-icon:is([data-crow-glyph-kind=armor],[data-crow-glyph-kind=shield],[data-crow-glyph-kind=wearable]){color:#a9ce91}
+.crow-item-icon:is([data-crow-glyph-kind=book],[data-crow-glyph-kind=spellbook],[data-crow-glyph-kind=magic]){color:#e3a8df}
+.crow-item-icon:is([data-crow-glyph-kind=gear],[data-crow-glyph-kind=light],[data-crow-glyph-kind=materials]){color:#e5b668}
+.crow-item-icon:is([data-crow-glyph-kind=supply],[data-crow-glyph-kind=animal]){color:#c3ca84}
+.crow-item-icon[data-crow-glyph-kind=alchemy]{color:#eea499}
+.crow-item-icon:is([data-crow-glyph-kind=money],[data-crow-glyph-kind=treasure]){color:#efd48c}
 .crow-item-info{display:grid;min-width:0;gap:.07rem}
-.crow-item-meaning{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.65rem;line-height:1.15;color:var(--crow-item-accent,currentColor)}
+.crow-item-meaning{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;max-height:2.3em;font-size:.65rem;line-height:1.15}
 .crow-item-action-summary{flex-basis:100%}
-.crow-position-card[data-crow-item-kind=weapon]{--crow-item-accent:#c7a86f}
-.crow-position-card[data-crow-item-kind=armor],.crow-position-card[data-crow-item-kind=shield]{--crow-item-accent:#a9bcc4}
-.crow-position-card[data-crow-item-kind=book],.crow-position-card[data-crow-item-kind=spellbook]{--crow-item-accent:#b0b7d0}
-.crow-position-card[data-crow-item-kind=supply],.crow-position-card[data-crow-item-kind=animal]{--crow-item-accent:#afbc92}
-.crow-position-card[data-crow-item-kind=alchemy]{--crow-item-accent:#c69fa8}
-.crow-position-card[data-crow-item-kind=light],.crow-position-card[data-crow-item-kind=money]{--crow-item-accent:#d0ba87}
-/* Color is supplementary: keep ink labels legible against light surfaces. */
-@media(prefers-color-scheme:light){.crow-item-meaning{color:inherit}.crow-item-icon{color:inherit}}
-.crow-item-meaning{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;max-height:2.3em}
-.crow-position-card[data-crow-item-kind]:not([aria-pressed=true]){background:color-mix(in srgb,var(--crow-item-accent,currentColor) 7%,transparent)}
 @media(max-width:600px){
   .crow-position-card,.vtt-game-controls .crow-position-grid>.crow-position-card{height:51px;min-height:51px;padding-block:.14rem}
   .crow-item-info{gap:.02rem}
@@ -217,7 +214,7 @@
 .crow-item-suggestions:empty{display:none}
 .crow-item-suggestions button,.crow-custom-item-icon{display:inline-flex;align-items:center;gap:.28rem}
 .crow-custom-item-icon[hidden]{display:none}
-.crow-item-suggestions svg,.crow-custom-item-icon svg{width:1.35rem;height:1.35rem;flex:none}
+.crow-item-suggestions svg{width:1.9rem;height:1.9rem;flex:none}
 
 /* These are locations in the sheet, not separate action buttons. */
 .crow-local-tabs:not([hidden]){display:flex;align-items:end;gap:.18rem .65rem;border-bottom:1px solid color-mix(in srgb,currentColor 27%,transparent);margin:.14rem 0 .45rem}
@@ -252,7 +249,7 @@
   .crow-position-grid{grid-template-columns:minmax(0,1fr)}
   .crow-position-card,.vtt-game-controls .crow-position-grid>.crow-position-card{min-height:50px;height:auto}
   .crow-position-card[data-crow-item-kind]{grid-template-columns:48px minmax(0,1fr);column-gap:.32rem}
-  .crow-item-icon{width:38px;height:38px}
+  .crow-item-icon{width:44px;height:44px}
   .crow-item-info{gap:.06rem}
   .crow-item-meaning{font-size:.7rem;line-height:1.2}
 }
@@ -335,7 +332,9 @@
 .crow-pet-cargo-card > button { text-align: start; width: 100%; }
 .crow-pet-cargo-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(5rem,1fr)); gap: .25rem; margin-block: .3rem; }
 .crow-pet-cargo-grid [data-crow-cargo-free] { height: auto; min-height: 1.65rem; padding: .2rem .3rem; }
-.crow-pet-cargo-grid .crow-pet-cargo-load { height: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem; }
+.crow-pet-cargo-grid .crow-pet-cargo-load { height: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.crow-pet-cargo-load > .crow-item-icon { flex:none; }
+.crow-pet-cargo-load > span { flex:1 1 4rem; overflow-wrap:anywhere; }
 [data-crow-cargo-load-form] { display: flex; flex-wrap: wrap; gap: .25rem; }
 [data-crow-cargo-load-form] input { width: 4.5rem; }
 .crow-expertise-chips li{padding-inline:.25rem .15rem;gap:.07rem}

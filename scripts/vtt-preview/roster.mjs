@@ -326,7 +326,8 @@ export function rosterView(roster = emptyRoster, cards, master = false, inventor
         const entry=inventory?.entries.find(row=>row.id===load.entryId);
         if(!entry||!(master||(!stashId&&readableStock.has(entry.id))||(visibleStash&&entry.holder===stashId)))return [];
         return [{id:entry.id,name:entry.name,quantity:Math.min(load.quantity,entry.quantity),
-          ...(entry.gear?.catalogue&&{catalogue:entry.gear.catalogue})}];
+          ...(entry.gear?.catalogue&&{catalogue:entry.gear.catalogue}),
+          ...(entry.gear?.itemId&&{gear:{itemId:entry.gear.itemId}})}];
       });
       return {id,heroId,type,label,stamina,...((!stashId||visibleStash)&&{cargoLoads,
         cargoUsed:visibleCargoSlots(cargoWeight(id,0,roster.cargo,inventory)),cargoCapacity:itemSlots(pet,roster)}),

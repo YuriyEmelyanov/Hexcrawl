@@ -1,6 +1,7 @@
+import {crowOsrItemArt} from './crow-osr-item-art.mjs';
 import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
-import {crowItemIconIds,crowItemIconPaths,crowItemIconFit,crowPT3OriginalIcon,crowPT3SpellVariant} from './crow-item-icons.mjs';
+import {crowItemIconIds,crowItemIconPaths,crowPT3OriginalIcon,crowPT3SpellVariant} from './crow-item-icons.mjs';
 
 // Display metadata for explicitly tagged inventory. Grounded in the corrected
 // Crows PT3 starter catalogue and standalone Inventory Cards (pp. 1, 6, 11).
@@ -83,24 +84,12 @@ export function crowItemView(row,ru){
 
 export const crowKnownItemKeys=Object.freeze([...byStarterKey.keys()]);
 const svgNS='http://www.w3.org/2000/svg';
-// Categories carry shape, not just color. A shared folio encloses each spell
-// motif; the clasp/triple spine remains legible at the smallest slot size.
-const folioFrame='M3 2h15l3 3v15H5q-3 0-3-3V4z M6 2v15 M2 17h17m-14 3v2h16';
 export function createCrowItemIcon(view){
-  const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 24 24');
+  const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 48 48');
   svg.setAttribute('aria-hidden','true');svg.classList.add('crow-item-icon');svg.dataset.crowItemIcon=view.icon;
-  const book=view.kind==='spellbook'||view.kind==='book';
-  function draw(d,parent,width){
-    const path=document.createElementNS(svgNS,'path');
-    path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');
-    path.setAttribute('stroke-width',width);path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');parent.append(path);
-  }
-  if(book)draw(folioFrame,svg,'1.45');
-  const g=document.createElementNS(svgNS,'g');
-  const [,paths]=crowItemIconPaths[view.icon]??crowItemIconPaths['wooden-crate'];
-  const [x,y,scale]=crowItemIconFit[view.icon]??crowItemIconFit['wooden-crate'];
-  const fit='translate('+x+' '+y+') scale('+scale+')';
-  g.setAttribute('transform',book?'translate(6.6 3.1) scale(.56) '+fit:fit);
-  for(const d of paths)draw(d,g,((book?2.15:1.55)/scale).toFixed(2));
-  svg.append(g);return svg;
+  svg.dataset.crowGlyphKind=view.id==='crow-pt3-item-journal'?'book':view.kind;
+  const path=document.createElementNS(svgNS,'path');
+  path.setAttribute('d',crowOsrItemArt(view));path.setAttribute('fill','currentColor');
+  path.setAttribute('fill-rule','evenodd');svg.append(path);
+  return svg;
 }

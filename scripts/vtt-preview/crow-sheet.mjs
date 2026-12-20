@@ -1316,7 +1316,7 @@ export function createCrowSheet(host, ru) {
             unload.disabled=!canEdit;unload.setAttribute('aria-label',tr('Снять с питомца: ','Unload from pet: ')+localCrowStock(row,ru));
             const cell=document.createElement('div');cell.className='crow-position-card crow-pet-cargo-load';
             const name=document.createElement('span');name.textContent=localCrowStock(row,ru)+' ×'+row.quantity;
-            cell.append(name,unload);grid.append(cell);
+            cell.append(createCrowItemIcon(crowItemView(row,ru)),name,unload);grid.append(cell);
           }
           const free=Math.max(0,pet.cargoCapacity-pet.cargoUsed);
           const sources=local.filter(row=>!row.gear?.coinPurse&&!confirmed?.wornItems?.[row.id]&&confirmed?.armorEntry!==row.id&&
@@ -1393,7 +1393,7 @@ export function createCrowSheet(host, ru) {
         if(max)qty.max=String(max);else qty.removeAttribute('max');
         hints.replaceChildren();
         if(item){
-          const status=document.createElement('small');status.textContent=tr('Из справочника: ','From catalogue: ')+item[ru?'ru':'en']+' · '+preview.type;
+          const status=document.createElement('small');status.textContent=tr('Из справочника: ','From catalogue: ')+item[ru?'ru':'en'];
           hints.append(createCrowItemIcon(preview),status);return;
         }
         const query=name.value.trim().toLocaleLowerCase(ru?'ru':'en');
