@@ -25,6 +25,8 @@ for (const [from, to] of [
   ['scripts/vtt-preview/crow-pt3-trait-effects.mjs', 'crow-pt3-trait-effects.mjs'],
   ['scripts/vtt-preview/crow-pt3-page-bounds.mjs', 'crow-pt3-page-bounds.mjs'],
   ['scripts/vtt-preview/crow-item-catalogue.mjs', 'crow-item-catalogue.mjs'],
+  ['scripts/vtt-preview/crow-item-activation.mjs', 'crow-item-activation.mjs'],
+  ['scripts/vtt-preview/crow-weapon-recipes.mjs', 'crow-weapon-recipes.mjs'],
   ['scripts/vtt-preview/crow-item-icons.mjs', 'crow-item-icons.mjs'],
   ['node_modules/pdfjs-dist/legacy/build/pdf.min.mjs', 'crow-pdf.min.mjs'],
   ['node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'crow-pdf.worker.min.mjs'],
