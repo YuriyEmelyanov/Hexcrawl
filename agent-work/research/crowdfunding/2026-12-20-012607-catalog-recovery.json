@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-012607-catalog-recovery",
+  "stage": "catalog_recovery",
+  "status": "saved_shadowdark_campaign_and_archive_controls",
+  "checked_at": "2026-12-20T01:30:59Z",
+  "base_sha": "79b00fb4ceb2a7ab66465c880b4d9df8aac77478",
+  "coverage": {
+    "closed_before": 65,
+    "closed_after": 65,
+    "total": 153,
+    "delta": 0,
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage"
+  },
+  "new_standalone_games": [],
+  "new_campaigns": [
+    "Cinderwake Vol. 1: The Drifting Crown of the Old King"
+  ],
+  "stage_selection": "Проверка карт сайтов CrowdRepublic и Boomstarter как альтернативного полного источника. Неполные карты сайтов не дают закрытия. Cinderwake выбран как отдельная проверяемая находка из категории TTRPG с изданным предпросмотром, без повторного тематического обзора года.",
+  "campaign": {
+    "title": "Cinderwake Vol. 1: The Drifting Crown of the Old King",
+    "publisher": "ONLY VOID Creative",
+    "parent_game": {
+      "id": "SD",
+      "name": "Shadowdark",
+      "catalog_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+      "edition_scope": "Рабочий рейтинг привязан к Core v4.6; обнаруженный материал — стороннее приключение, не новая игра."
+    },
+    "kind": "third_party_regional_adventure",
+    "platform": "Kickstarter",
+    "platform_category": "TTRPG",
+    "dedup_key": "kickstarter:onlyvoidcreative/cinderwake-vol-1",
+    "start_date": "2026-06-09",
+    "end_date": "2026-07-09",
+    "status": "funded",
+    "language": "English",
+    "geography": "Ankara, Turkey as declared by creator on campaign",
+    "backers_latest_seen": 94,
+    "pledged_latest_seen": 2435,
+    "currency": "USD",
+    "goal": 500,
+    "prior_snapshot": {
+      "date": "2026-07-07",
+      "backers": 67,
+      "percent_of_goal": 344
+    },
+    "release": {
+      "pdf_available_by": "2026-09-24",
+      "print_available_by": "2026-10-30"
+    },
+    "sources": [
+      {
+        "url": "https://www.kickstarter.com/projects/onlyvoidcreative/cinderwake-vol-1",
+        "locator": "Funding period, category, creator and counters; embedded project_currency USD",
+        "access_level": "public primary campaign"
+      },
+      {
+        "url": "https://onlyvoidcreative.itch.io/cinderwake-vol1",
+        "locator": "Description before Shelter of Husks, four regions and 20+ keyed locations",
+        "access_level": "public publisher description"
+      },
+      {
+        "url": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/584972-sample.pdf",
+        "locator": "Public preview pp. 3–4. Contents point to island map p. 16, regional keys pp. 17–24 and encounter tables pp. 27–28; intro labels adventure ready to run for Shadowdark 1–3.",
+        "access_level": "public publisher preview via DriveThruRPG CDN",
+        "preview_pages": 9,
+        "sha256": "e9fe3c1d7d169dab001f11a6939dd4bda8a729e09e4e01e81aa60775dcc9c9f0"
+      },
+      {
+        "url": "https://onlyvoidcreative.itch.io/cinderwake-vol1/devlog/1577402/cinderwake-vol-1-the-drifting-crown-of-the-old-king-344-funded-48-hours-to-go",
+        "locator": "7 July snapshot",
+        "access_level": "public publisher update"
+      },
+      {
+        "url": "https://onlyvoidcreative.itch.io/cinderwake-vol1/devlog/1675390/cinderwake-vol-1-is-now-available-on-itchio",
+        "locator": "24 September edition announcement and backer delivery",
+        "access_level": "public publisher announcement"
+      }
+    ],
+    "operational_requirements": [
+      {
+        "source_rule_ref": "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/584972-sample.pdf (pp. 3–4), https://onlyvoidcreative.itch.io/cinderwake-vol1 (release description)",
+        "normative_kind": "published_adventure_artifact_structure",
+        "applicability": "Подготовка цифровой рабочей копии готовой карты Adytum Isle.",
+        "layer": "L1",
+        "trigger_or_user_action": "Ведущий выбирает ячейку на рабочей копии готовой карты и присоединяет к ней существующий ключ локации и её регион.",
+        "inputs_and_units": {
+          "map": "Adytum Isle p. 16",
+          "regions": 4,
+          "locations": "20+ по описанию издателя",
+          "region_key_sections": [
+            "Dire Steppe",
+            "Starblight Barrens",
+            "Fowlhaven Forest",
+            "Hakkadi Ruins"
+          ],
+          "cell_key_format": "unknown"
+        },
+        "product_operation": "Связать готовое описание локации с выбранной ячейкой региональной карты, сохранив регион и идентификатор.",
+        "expected_output": "При открытии карты ведущий получает тот же ключ локации в той же ячейке.",
+        "constraints_and_exceptions": [
+          "В открытом предпросмотре нет p. 16 и основного блока ключей. Масштаб, геометрия, кодировка ключей, однозначность связи и настройки показа игрокам требуют сверки."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Мастер располагает опубликованной картой и проверенным ключом локации из Dire Steppe.",
+            "when": "Привязать ключ к ячейке по оригиналу и открыть сохранённую карту.",
+            "expected": "У исходной ячейки отображается тот же ключ с регионом Dire Steppe; соседние ячейки не меняются."
+          }
+        ],
+        "source_vs_product_interpretation": "Подтверждена структура материала; цифровая операция и приёмка являются предложением для существующего сценария, фактическое исполнение не проверялось.",
+        "canonical_rule_refs": [],
+        "unresolved_parameters": [
+          "точные клетки и ключи",
+          "физический масштаб",
+          "существующий rule_id и evidence на SHA"
+        ],
+        "disposition": "keep_L1",
+        "implementation_evidence": "unknown"
+      }
+    ],
+    "proposal": {
+      "proposal_id": "HX-RSR-CF-SD-CINDERWAKE",
+      "version": "0.1",
+      "status": "candidate",
+      "baseline": "Shadowdark уже представлен в рейтинге, публикация Cinderwake отсутствует в проверенных индексе, проходе Kickstarter × 2026 и последних сохранённых карточках.",
+      "proposed": "Усилить качественное обоснование play_now и ручной привязки готового ключа (develop).",
+      "create_evidence": "Нет подтверждения метода создания карты с нуля.",
+      "sensitivity": "67 аккаунтов в ходе сбора, 94 на завершённой странице. Обе точки сравнимы по порядку величины со сборами дополнений на той же площадке: сохранённые снимки The Netherwood 77 и NinjaDark 90. Пересечение спонсоров, спрос на конкретную функцию и число активных ведущих неизвестны.",
+      "numerical_change": null,
+      "compare_refs": [
+        "agent-work/research/crowdfunding/kickstarter-2026-2026-12-03.json",
+        "agent-work/research/crowdfunding/2026-12-19-222933-kickstarter-category-crosscheck.json"
+      ]
+    }
+  },
+  "catalog_controls": [
+    {
+      "platform": "Boomstarter",
+      "years": [
+        2012,
+        2018
+      ],
+      "source": "https://boomstarter.ru/sitemap.xml",
+      "obtained_xml_bytes": 80606,
+      "unique_project_urls": 51,
+      "loc_total": 572,
+      "sha256": "0ef120febd3566e0b17767b9b14f9ef5520f3884bc86a39d5db36ecf2a64e8fc",
+      "known_missing_control": "https://boomstarter.ru/projects/537947/myshinaya_strazha_rolevaya_igra_korobochnaya_versiya",
+      "control_http": 404,
+      "control_prior_ref": "agent-work/research/crowdfunding/2026-12-04-072719-crowdrepublic-2018.json",
+      "contemporaneous_launch_ref": "https://www.cnews.ru/news/line/novyj_proekt_boomstarter.ru_pomozhet",
+      "first_year_ref": "https://te-st.org/2013/09/06/boomstarter-one-year/",
+      "finding": "Карта сайта исключает известную запись 2018; итоги первого года не дают календарного поимённого реестра 2012. Ячейки остаются открыты."
+    },
+    {
+      "platform": "CrowdRepublic",
+      "year": 2016,
+      "source": "https://crowdrepublic.ru/sitemap.xml",
+      "partial_bytes": 32368,
+      "reported_bytes": 113249,
+      "observed_error": "curl: (28) Operation timed out after 10002 milliseconds with 32368 out of 113249 bytes received",
+      "repeat_error": "curl: (28) Operation timed out after 25001 milliseconds with 0 bytes received",
+      "cause_status": "unknown",
+      "finding": "Неполный XML; lastmod на видимых старых и новых адресах не устанавливает даты запусков. Полное получение файла само по себе ещё не подтверждает полноту 2016."
+    }
+  ],
+  "next": "Взять доступную открытую ячейку с перечнем первоначальных запусков и контрольными границами. Для CrowdRepublic × 2016 требуется полный исторический перечень с датами старта и проверкой контрольного Pathfinder 1007468; lastmod текущей карты сайта не использовать как дату запуска. Для Boomstarter нужны исторические выгрузки со всеми статусами; современная карта сайта пропускает даже известную карточку 537947. По Cinderwake при доступе к полному изданию сверить p. 16 и pp. 17–24: размер сетки, масштаб, ключи гексов и правила движения."
+}

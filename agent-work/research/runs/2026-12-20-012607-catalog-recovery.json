@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-012607-catalog-recovery",
+  "base_sha": "79b00fb4ceb2a7ab66465c880b4d9df8aac77478",
+  "stage": "catalog_recovery",
+  "status": "saved_shadowdark_campaign_and_archive_controls",
+  "started_at": "2026-12-20T01:26:07Z",
+  "completed_at": "2026-12-20T01:30:59Z",
+  "last_successful_step": "Cinderwake campaign and preview verified; public catalog completeness controls saved.",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-012607-catalog-recovery.json",
+  "new_standalone_games": [],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Выгрузка завершений Kickstarter неполная для всех запусков. В сентябре 88 строк и 87 уникальных URL, неуспешные запуски в выгрузке не представлены.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-012607-catalog-recovery.json",
+      "next": "Взять доступную открытую ячейку с перечнем первоначальных запусков и контрольными границами. Для CrowdRepublic × 2016 требуется полный исторический перечень с датами старта и проверкой контрольного Pathfinder 1007468; lastmod текущей карты сайта не использовать как дату запуска. Для Boomstarter нужны исторические выгрузки со всеми статусами; современная карта сайта пропускает даже известную карточку 537947. По Cinderwake при доступе к полному изданию сверить p. 16 и pp. 17–24: размер сетки, масштаб, ключи гексов и правила движения.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-012607-catalog-recovery.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Взять доступную открытую ячейку с перечнем первоначальных запусков и контрольными границами. Для CrowdRepublic × 2016 требуется полный исторический перечень с датами старта и проверкой контрольного Pathfinder 1007468; lastmod текущей карты сайта не использовать как дату запуска. Для Boomstarter нужны исторические выгрузки со всеми статусами; современная карта сайта пропускает даже известную карточку 537947. По Cinderwake при доступе к полному изданию сверить p. 16 и pp. 17–24: размер сетки, масштаб, ключи гексов и правила движения."
+    }
+  },
+  "needs_owner_action": false
+}
