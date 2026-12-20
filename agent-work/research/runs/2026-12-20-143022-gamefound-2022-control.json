@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-gamefound-2022-control",
+  "stage": "gamefound-2022-control",
+  "status": "checkpoint_saved_original_campaign_metrics",
+  "started_at": "2026-12-20T14:30:22Z",
+  "completed_at": "2026-12-20T14:57:42Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-gamefound-2022-control.json",
+  "last_successful_step": "Получен ближайший к концу 2022 исторический контроль Gamefound, завершён проход 638 архивных адресов карточек, сверены 132 исходных запуска и архивная статистика Into the Cess and Citadel. Исправлена трактовка исхода CyberMetal 2012.",
+  "failed_operation": "Восстановление календарного знаменателя Gamefound × 2022 из официального годового итога и архивной выдачи по всем статусам.",
+  "observed_error": "Два выбранных снимка CDX вернули HTTP Error 404: Not Found, обе карточки восстановились из альтернативных снимков. Нативный поиск RPG 02.06.2022 показал 12 строк из 156; публикация 12.01.2023 сообщает 381 опубликованный проект без числа первоначальных запусков по статусам.",
+  "cause_status": "confirmed",
+  "stop_reason": "Годовой счётчик публикаций и накопленный счётчик краудфандинга 19 декабря имеют разные единицы и периоды. После 19 декабря подтверждён как минимум Linebacker II, поэтому 175 нельзя использовать как итоговую сверку календарного 2022.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Годовой счётчик публикаций и накопленный счётчик краудфандинга 19 декабря имеют разные единицы и периоды. После 19 декабря подтверждён как минимум Linebacker II, поэтому 175 нельзя использовать как итоговую сверку календарного 2022.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-gamefound-2022-control.json",
+      "next": "Для Gamefound × 2022 переиспользовать 132 ID/даты и искать нативную выгрузку первоначальных запусков по всем статусам, особенно отдельный список 20–31 декабря и точный результат 31 декабря. Отдельно проверить доступность описаний ранних Kickstarter 2010–2011 из независимого исследовательского массива 2009–2014.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-gamefound-2022-control.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Для Gamefound × 2022 переиспользовать 132 ID/даты и искать нативную выгрузку первоначальных запусков по всем статусам, особенно отдельный список 20–31 декабря и точный результат 31 декабря. Отдельно проверить доступность описаний ранних Kickstarter 2010–2011 из независимого исследовательского массива 2009–2014."
+    }
+  }
+}

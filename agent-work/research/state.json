@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-143022-kickstarter-early-institutional",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-early-institutional.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-143022-kickstarter-early-institutional.json",
+    "run_id": "2026-12-20-143022-gamefound-2022-control",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-143022-gamefound-2022-control.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-143022-gamefound-2022-control.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T14:47:38Z",
+    "checked_at": "2026-12-20T14:57:42Z",
     "next": {
-      "step": "Проверить независимый массив описаний Kickstarter 2009–2014 Zhou et al. и открытые репозитории воспроизводимости. При наличии только выборок переключиться на площадку с первичным полным каталогом. К архиву Neight Allen вернуться при появлении `kickscrape_5-7-13.tar.gz` или точной копии таблицы projects."
+      "step": "Для Gamefound × 2022 переиспользовать 132 ID/даты и искать нативную выгрузку первоначальных запусков по всем статусам, особенно отдельный список 20–31 декабря и точный результат 31 декабря. Отдельно проверить доступность описаний ранних Kickstarter 2010–2011 из независимого исследовательского массива 2009–2014."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -9332,7 +9332,7 @@
       }
     ],
     "next": {
-      "step": "Проверить независимый массив описаний Kickstarter 2009–2014 Zhou et al. и открытые репозитории воспроизводимости. При наличии только выборок переключиться на площадку с первичным полным каталогом. К архиву Neight Allen вернуться при появлении `kickscrape_5-7-13.tar.gz` или точной копии таблицы projects."
+      "step": "Для Gamefound × 2022 переиспользовать 132 ID/даты и искать нативную выгрузку первоначальных запусков по всем статусам, особенно отдельный список 20–31 декабря и точный результат 31 декабря. Отдельно проверить доступность описаний ранних Kickstarter 2010–2011 из независимого исследовательского массива 2009–2014."
     },
     "followups": [
       {
@@ -9603,6 +9603,11 @@
         "id": "2026-12-20-143022-kickstarter-early-institutional",
         "status": "checkpoint",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-early-institutional.json"
+      },
+      {
+        "id": "2026-12-20-143022-gamefound-2022-control",
+        "status": "checkpoint_saved_original_campaign_metrics",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-gamefound-2022-control.json"
       }
     ],
     "coverage_audit": {
@@ -9643,15 +9648,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "Точные годовые разрывы 2010/2011 остались неподтверждёнными. Публичный остаток (исторические адреса) не даёт полного списка стартов по году или текстов; 87 260 строк статьи не восстановлены из доступной копии.",
+      "blocker": "Годовой счётчик публикаций и накопленный счётчик краудфандинга 19 декабря имеют разные единицы и периоды. После 19 декабря подтверждён как минимум Linebacker II, поэтому 175 нельзя использовать как итоговую сверку календарного 2022.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-kickstarter-early-institutional.json",
-      "next": "Проверить независимый массив описаний Kickstarter 2009–2014 Zhou et al. и открытые репозитории воспроизводимости. При наличии только выборок переключиться на площадку с первичным полным каталогом. К архиву Neight Allen вернуться при появлении `kickscrape_5-7-13.tar.gz` или точной копии таблицы projects.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-early-institutional.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-gamefound-2022-control.json",
+      "next": "Для Gamefound × 2022 переиспользовать 132 ID/даты и искать нативную выгрузку первоначальных запусков по всем статусам, особенно отдельный список 20–31 декабря и точный результат 31 декабря. Отдельно проверить доступность описаний ранних Kickstarter 2010–2011 из независимого исследовательского массива 2009–2014.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-gamefound-2022-control.json",
       "closed_before_launch": 65,
       "delta": 0,
       "interim_target": 77
