@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-152144-gamefound-2023-original-phases",
+  "stage": "Gamefound × 2023: годовой контроль и исходные фазы Talislanta, Mordavia, Dawnfall",
+  "status": "checkpoint_saved_original_campaign_metrics_and_candidate",
+  "started_at": "2026-12-20T15:21:44Z",
+  "completed_at": "2026-12-20T16:00:54Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json",
+  "last_successful_step": "Recovered original-phase dates and funding from first-party campaign captures and identified a standalone RPG offered within a mixed project. Deduplicated captured original launches by native project ID and original UTC start date.",
+  "failed_operation": "Wayback CDX, exact launch catalogue index at https://gamefound.com/en/projects for 2023 and Jan–Feb 2024",
+  "observed_error": "HTTP 200; response [] for the exact archived catalogue index in both time windows.",
+  "cause_status": "confirmed",
+  "stop_reason": "Для Gamefound × 2023 отсутствует сверяемый годовой список исходных запусков по всем статусам. Архив отдельных карточек даёт нижнюю границу, текущая выдача не охватывает исходные отмены и скрытые страницы, а 167 новых создателей и $56 млн из годовой сводки измеряют другие величины.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Для Gamefound × 2023 отсутствует сверяемый годовой список исходных запусков по всем статусам. Архив отдельных карточек даёт нижнюю границу, текущая выдача не охватывает исходные отмены и скрытые страницы, а 167 новых создателей и $56 млн из годовой сводки измеряют другие величины.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-152144-gamefound-2023-original-phases.json",
+      "next": "Переиспользовать сохранённый реестр Gamefound × 2023. Искомое доказательство закрытия — выгрузка с projectID, campaignStart UTC и итогами по всем статусам или годовой поимённый список с контрольным числом на тех же датах и стадиях. При новом архивном источнике сначала сверить Dawnfall, итог Mordavia после 14.11 и маршруты из route_cursor. По Kickstarter 2016 сопоставить 132 недостающие записи с новым поимённым источником из 57 515 запусков и начинать с сохранённых 75 путей; повторную выгрузку тех же архивов пропустить. Для ранних лет Kickstarter используется новизна источника: публичная копия поимённых строк Zhou et al. за 2009–2014 с оригинальным идентификатором и датой; сверить с сохранёнными списками 2010–2011 и годовым контролем. Повторные выдачи без новых строк пропустить.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Переиспользовать сохранённый реестр Gamefound × 2023. Искомое доказательство закрытия — выгрузка с projectID, campaignStart UTC и итогами по всем статусам или годовой поимённый список с контрольным числом на тех же датах и стадиях. При новом архивном источнике сначала сверить Dawnfall, итог Mordavia после 14.11 и маршруты из route_cursor. По Kickstarter 2016 сопоставить 132 недостающие записи с новым поимённым источником из 57 515 запусков и начинать с сохранённых 75 путей; повторную выгрузку тех же архивов пропустить. Для ранних лет Kickstarter используется новизна источника: публичная копия поимённых строк Zhou et al. за 2009–2014 с оригинальным идентификатором и датой; сверить с сохранёнными списками 2010–2011 и годовым контролем. Повторные выдачи без новых строк пропустить."
+    }
+  }
+}

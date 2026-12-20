@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-152144-kickstarter-nadac-controls",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-nadac-controls.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-152144-kickstarter-nadac-controls.json",
+    "run_id": "2026-12-20-152144-gamefound-2023-original-phases",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-152144-gamefound-2023-original-phases.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T15:45:40Z",
+    "checked_at": "2026-12-20T16:00:54Z",
     "next": {
-      "step": "Kickstarter 2016: использовать список 75 непроверенных URL из октябрьского среза и искать независимый снимок иные месяцы/источник с native ID и датой. При появлении SDA/NADAC доступа использовать открытый агрегат как контроль, имена и URL проверять только из разрешённых открытых источников. В текущей очереди проверить датированные годовые источники Gamefound 2023, не повторяя известные неполные выдачи."
+      "step": "Переиспользовать сохранённый реестр Gamefound × 2023. Искомое доказательство закрытия — выгрузка с projectID, campaignStart UTC и итогами по всем статусам или годовой поимённый список с контрольным числом на тех же датах и стадиях. При новом архивном источнике сначала сверить Dawnfall, итог Mordavia после 14.11 и маршруты из route_cursor. По Kickstarter 2016 сопоставить 132 недостающие записи с новым поимённым источником из 57 515 запусков и начинать с сохранённых 75 путей; повторную выгрузку тех же архивов пропустить. Для ранних лет Kickstarter используется новизна источника: публичная копия поимённых строк Zhou et al. за 2009–2014 с оригинальным идентификатором и датой; сверить с сохранёнными списками 2010–2011 и годовым контролем. Повторные выдачи без новых строк пропустить."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -8050,23 +8050,28 @@
         "year": 2023,
         "status": "completed_bounded_stage",
         "campaigns": [
-          "https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu"
+          "https://gamefound.com/en/projects/minds-vision/the-legacy-of-cthulhu",
+          "https://gamefound.com/en/projects/red-raven-games/creature-caravan"
         ],
         "coverage": {
           "annual_denominator": null,
           "initial_launches_2023_verified": 2,
           "awaiting_initial_date": 1,
-          "confirmed_regional_hex_launches": 0,
+          "confirmed_regional_hex_launches": 1,
           "discovery_urls": [
             "https://gamefound.com/en/projects/search?term=rpg",
             "https://boardgamegeek.com/geeklist/360108/gamefound-rpg-tracking"
           ],
-          "limits": "Нативная выдача не сортирует по году первоначального старта. Внешний список пропускает отменённые/несобравшие проекты до 03.07.2025 и добавляет менеджеры взносов в отдельный раздел."
+          "limits": "Нативная выдача не сортирует по году первоначального старта. Внешний список пропускает отменённые/несобравшие проекты до 03.07.2025 и добавляет менеджеры взносов в отдельный раздел.",
+          "known_distinct_native_launch_keys": 183,
+          "archived_control_ref": "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json"
         },
         "result_refs": [
           "agent-work/research/crowdfunding/gamefound-2023-2026-12-03.json",
           "agent-work/research/runs/2026-12-03-113419-gamefound-2023.json",
-          "agent-work/research/crowdfunding/gamefound-2021-123441.json"
+          "agent-work/research/crowdfunding/gamefound-2021-123441.json",
+          "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json",
+          "agent-work/research/runs/2026-12-20-152144-gamefound-2023-original-phases.json"
         ],
         "pending": [
           "Финансирование исходной фазы Talislanta и Mordavia",
@@ -9332,7 +9337,7 @@
       }
     ],
     "next": {
-      "step": "Kickstarter 2016: использовать список 75 непроверенных URL из октябрьского среза и искать независимый снимок иные месяцы/источник с native ID и датой. При появлении SDA/NADAC доступа использовать открытый агрегат как контроль, имена и URL проверять только из разрешённых открытых источников. В текущей очереди проверить датированные годовые источники Gamefound 2023, не повторяя известные неполные выдачи."
+      "step": "Переиспользовать сохранённый реестр Gamefound × 2023. Искомое доказательство закрытия — выгрузка с projectID, campaignStart UTC и итогами по всем статусам или годовой поимённый список с контрольным числом на тех же датах и стадиях. При новом архивном источнике сначала сверить Dawnfall, итог Mordavia после 14.11 и маршруты из route_cursor. По Kickstarter 2016 сопоставить 132 недостающие записи с новым поимённым источником из 57 515 запусков и начинать с сохранённых 75 путей; повторную выгрузку тех же архивов пропустить. Для ранних лет Kickstarter используется новизна источника: публичная копия поимённых строк Zhou et al. за 2009–2014 с оригинальным идентификатором и датой; сверить с сохранёнными списками 2010–2011 и годовым контролем. Повторные выдачи без новых строк пропустить."
     },
     "followups": [
       {
@@ -9648,6 +9653,11 @@
         "id": "2026-12-20-152144-kickstarter-nadac-controls",
         "status": "checkpoint_saved_new_kickstarter_2016_native_id",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-nadac-controls.json"
+      },
+      {
+        "id": "2026-12-20-152144-gamefound-2023-original-phases",
+        "status": "checkpoint_saved_original_campaign_metrics_and_candidate",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json"
       }
     ],
     "coverage_audit": {
@@ -9688,15 +9698,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "Год остаётся открытым. По официальным 57 515 стартам уникальных датированных подтверждено 57 383, арифметический остаток 132. Один найденный запуск относится к технике, подтверждённая НРИ по нему отсутствует. 2017: по-прежнему 52 631 уникальный ID, точного итога по всем категориям отчёт PBC не даёт.",
+      "blocker": "Для Gamefound × 2023 отсутствует сверяемый годовой список исходных запусков по всем статусам. Архив отдельных карточек даёт нижнюю границу, текущая выдача не охватывает исходные отмены и скрытые страницы, а 167 новых создателей и $56 млн из годовой сводки измеряют другие величины.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-152144-kickstarter-nadac-controls.json",
-      "next": "Kickstarter 2016: использовать список 75 непроверенных URL из октябрьского среза и искать независимый снимок иные месяцы/источник с native ID и датой. При появлении SDA/NADAC доступа использовать открытый агрегат как контроль, имена и URL проверять только из разрешённых открытых источников. В текущей очереди проверить датированные годовые источники Gamefound 2023, не повторяя известные неполные выдачи.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-nadac-controls.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-152144-gamefound-2023-original-phases.json",
+      "next": "Переиспользовать сохранённый реестр Gamefound × 2023. Искомое доказательство закрытия — выгрузка с projectID, campaignStart UTC и итогами по всем статусам или годовой поимённый список с контрольным числом на тех же датах и стадиях. При новом архивном источнике сначала сверить Dawnfall, итог Mordavia после 14.11 и маршруты из route_cursor. По Kickstarter 2016 сопоставить 132 недостающие записи с новым поимённым источником из 57 515 запусков и начинать с сохранённых 75 путей; повторную выгрузку тех же архивов пропустить. Для ранних лет Kickstarter используется новизна источника: публичная копия поимённых строк Zhou et al. за 2009–2014 с оригинальным идентификатором и датой; сверить с сохранёнными списками 2010–2011 и годовым контролем. Повторные выдачи без новых строк пропустить.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-gamefound-2023-original-phases.json",
       "closed_before_launch": 65,
       "delta": 0,
       "interim_target": 77
