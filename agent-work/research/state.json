@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-131332-gamefound-beta-archive",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-beta-archive.json",
+    "run_id": "2026-12-20-131332-crowdfundr-beta-archive",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-131332-crowdfundr-beta-archive.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-131332-crowdfundr-beta-archive.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T13:49:02Z",
+    "checked_at": "2026-12-20T13:52:24Z",
     "next": {
-      "step": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass."
+      "step": "Reuse the saved launch archives. For potential closure, find all-status native launch counts or date-indexed native campaigns. Best concrete continuation is Gamefound 2021 original /projects/search/rpg, where the 2022-01-21 archived JSON gives 11 pages. Check saved URLs for pageIndex values 1–10 and any 2021 crowdfunding-phase records missed on page one. Reconcile positive records, date and status for each and require comparable annual closure control."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -8249,7 +8249,8 @@
         "result_refs": [
           "agent-work/research/crowdfunding/crowdfundr-2022-2026-12-03.json",
           "agent-work/research/runs/2026-12-03-113419-crowdfundr-2022.json",
-          "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json"
+          "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json",
+          "agent-work/research/crowdfunding/2026-12-20-131332-crowdfundr-beta-archive.json"
         ],
         "pending": [
           "Нативный список RPG от июня по декабрь 2022 для полного перечисления"
@@ -9330,7 +9331,7 @@
       }
     ],
     "next": {
-      "step": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass."
+      "step": "Reuse the saved launch archives. For potential closure, find all-status native launch counts or date-indexed native campaigns. Best concrete continuation is Gamefound 2021 original /projects/search/rpg, where the 2022-01-21 archived JSON gives 11 pages. Check saved URLs for pageIndex values 1–10 and any 2021 crowdfunding-phase records missed on page one. Reconcile positive records, date and status for each and require comparable annual closure control."
     },
     "followups": [
       {
@@ -9576,6 +9577,11 @@
         "id": "2026-12-20-131332-gamefound-beta-archive",
         "status": "candidate_saved_annual_catalogue_open",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json"
+      },
+      {
+        "id": "2026-12-20-131332-crowdfundr-beta-archive",
+        "status": "checkpoint_saved",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-crowdfundr-beta-archive.json"
       }
     ],
     "coverage_audit": {
@@ -9616,15 +9622,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "The curated home archive and first RPG pages are distinct from an annual census. The filters contain external pledge managers, the archived pagination is incomplete and the investor checkpoint spans February 2022 without an exact total split by status and launch year.",
+      "blocker": "The 2022 archived discovery and current find catalogue have different memberships. Archive has dated snapshots but lacks a calendar-year catalogue covering launch dates and withdrawn or hidden projects. For the individual 2024 comparison, a rules preview remains inaccessible.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-beta-archive.json",
-      "next": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-crowdfundr-beta-archive.json",
+      "next": "Reuse the saved launch archives. For potential closure, find all-status native launch counts or date-indexed native campaigns. Best concrete continuation is Gamefound 2021 original /projects/search/rpg, where the 2022-01-21 archived JSON gives 11 pages. Check saved URLs for pageIndex values 1–10 and any 2021 crowdfunding-phase records missed on page one. Reconcile positive records, date and status for each and require comparable annual closure control.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-crowdfundr-beta-archive.json",
       "closed_before_launch": 65,
       "delta": 0,
       "interim_target": 77
