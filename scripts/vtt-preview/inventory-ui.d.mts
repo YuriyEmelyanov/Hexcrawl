@@ -5,14 +5,19 @@ export type InventoryRow = {
   name: string;
   quantity: number;
   cardId?: string;
-  card?: {title: string; text: string};
+  gear?: {width:number;stack:number;coinPurse?:true;catalogue?:string;usageDice?:0;ammoRemaining?:number;defenseRemaining?:number;itemId?:string;iconId?:string};
+  containedIn?: string;
+  card?: {title: string; text: string; crowsEquipment?: 'wearable' | 'armor'};
 };
 
 type Request = {requestId: string; revision: number};
 export type InventoryAction = Request & (
-  | {kind: 'inventory-add'; holder: string; name: string; quantity: number}
-  | {kind: 'inventory-transfer'; entryId: string; holder: string; quantity: number}
+  | {kind: 'inventory-add'; holder: string; name?: string; quantity: number; place?:string; itemId?:string;iconId?:string}
+  | {kind: 'inventory-transfer' | 'inventory-place'; entryId: string; holder: string; quantity: number; place?:string; swapEntryId?:string; recipientPlayerId?:string}
+  | {kind: 'crow-resolve-pack'; holder:string; entryIds:string[]}
+  | {kind: 'inventory-set-defense'; entryId:string; remaining:number}
   | {kind: 'inventory-spend'; entryId: string; quantity: number}
+  | {kind: 'crow-activate-item'; id:string; entryId:string; stat?:'agility'|'strength';mode?:'melee'|'ranged';reloaded?:true}
   | {kind: 'inventory-link'; entryId: string; cardId: string | null}
 );
 

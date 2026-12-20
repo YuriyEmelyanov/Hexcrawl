@@ -1,6 +1,5 @@
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, editedRoom, guestTravelReplay, canOpenRoom, hydratePointDescriptions, needsPointDescriptions, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomHeroView, roomView, serialiseRoom, travelFrameView, withNotesRoomId}
   from '../vtt-preview/room-model.mjs';
-import {assignedHeroView} from '../vtt-preview/hero-access.mjs';
 import {poiPaths} from 'vtt-sites-artwork';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {decodeRoomSnapshot} from './room-snapshot.mjs';
@@ -258,7 +257,7 @@ async function roomState(request, db, origin) {
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const current = await access(request, db, false, playerView || heroView ? [] : ['detachedMasterRecords', 'pointDescriptions']);
       if (!current) return roomUnavailable(request, db);
-      if (heroView && !current.master) return json(200, await assignedHeroView(current.room, heroAccessToken, digestMap));
+      if (heroView && !current.master) return json(200, await roomHeroView(current.room, heroAccessToken, digestMap));
       const after = request.headers.get('x-vtt-travel-after');
       const replay = !current.master && guestTravelReplay(current.room, after);
       if (replay) {
@@ -321,7 +320,7 @@ async function roomState(request, db, origin) {
     const next = await nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken});
     if (!next) return json(409, {error: 'Action not applied'});
     const view = master ? roomView(next, true, origin)
-      : heroView ? await assignedHeroView(next, heroAccessToken, digestMap) : await guestView(db, next, origin);
+      : heroView ? await roomHeroView(next, heroAccessToken, digestMap) : await guestView(db, next, origin);
     if (view && await updateRoom(db, room, next)) return json(200, {ok: true, view});
   }
   return json(409, {error: 'Room changed'});

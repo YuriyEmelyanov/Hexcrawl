@@ -727,6 +727,25 @@ try {
     (document.querySelector('[data-vtt-position]')?.textContent ??
       document.querySelector('#position')?.value) === position, expected);
   await Promise.all([waitPosition(master, '0,1'), waitPosition(player, '0,1')]);
+  const rawMaster = await masterContext.newPage();
+  try {
+    await rawMaster.goto(roomOrigin+'/master');
+    for (const page of [rawMaster,player]) {
+      const probe = await page.evaluate(async () => {
+        const {createCrowSheet} = await import('/crow-sheet.mjs');
+        const {generatedProfileMask,localCrowProfile} = await import('/crow-profile-locale.mjs');
+        const generated = {version:1, edition:'PT3', rolls:[1,6,1,1,1], generatedText:generatedProfileMask,
+          background:'Alchemist', trait:'Alchemy: Midnight Oil'};
+        const root = document.createElement('div');
+        createCrowSheet(root,true).load(generated,[]);
+        return {
+          shown:root.querySelector('[data-crow-field="crow.background"]').value,
+          raw:localCrowProfile(generated,'background',false)
+        };
+      });
+      assert.deepEqual(probe,{shown:'Алхимик',raw:'Alchemist'},'raw HTTPS '+new URL(page.url()).pathname);
+    }
+  } finally {await rawMaster.close();}
   const desert = player.locator('polygon[data-cell="0,0"]');
   assert.equal(await desert.getAttribute('fill'), '#D5B980');
   assert.equal(await desert.locator('..').locator('image[data-engraving]').count(), 0);
@@ -2327,7 +2346,7 @@ try {
       assert.equal(await heroesOf(alena).getByRole('button',{name:'Тор',exact:true}).count(),0);
       assert.equal(await mira(boris).count(),0);
       assert.equal(new URL(alena.url()).hash,'');
-      await heroesOf(other).locator('summary').click();
+      await heroesOf(other).locator(':scope > summary').click();
       assert.equal(await mira(other).count(),0);
 
       await mira(alena).click();

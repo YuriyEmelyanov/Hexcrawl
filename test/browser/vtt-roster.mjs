@@ -7,7 +7,7 @@ import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
 
-const server=await preview({preview:{host:'127.0.0.1',port:0}});
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
 const loopback=createVttLoopbackFixture();
 const origin=server.resolvedUrls.local[0];
@@ -26,13 +26,13 @@ async function newPage(viewport) {
   const page=await context.newPage();
   pages.push(page);
   page.setDefaultTimeout(12000);
+  page.setDefaultNavigationTimeout(30000);
   return page;
 }
 
 async function startMaster(master,crows) {
+  await master.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await master.goto(origin);
-  const language=master.locator('.language-toggle');
-  if (await language.textContent()==='EN') await language.click();
   const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
   fixture.ui.selectedHex={q:0,r:1};
   fixture.ui.crowsEnabled=crows;
@@ -45,7 +45,8 @@ async function startMaster(master,crows) {
 }
 
 async function createHero(page,name) {
-  await page.locator('#hero-player-name').waitFor();
+  await page.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+  await page.locator('.crow-create-menu .crow-create-toggle').click();
   await page.locator('#create-assigned-hero').click();
   await page.locator('#assigned-hero-name').fill(name);
   await page.locator('#save-assigned-hero').click();
@@ -108,18 +109,32 @@ try {
   await panel(master).getByText(/Каноэ · Свободных мест 1/).waitFor();
   await tab(first,'characters');
   await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
-  const personal = first.locator('[data-inventory-holder]:not([data-inventory-holder="shared"])');
-  await personal.getByRole('button',{name:'Добавить',exact:true}).click();
+  const personal = first.locator('.crow-position-pack');
+  await first.getByRole('button',{name:'Схроны',exact:true}).click();
+  await first.locator('.crow-stash-card [data-crow-home]').filter({hasText:/^Дом Мира · 0$/}).waitFor().catch(async error=>{
+    console.error('Crows Home readback:',await first.locator('#assigned-hero-form [data-section],.crow-stash-card [data-crow-collapse-id]').allTextContents());
+    throw error;
+  });
+  await first.locator('[data-section=sheet]').click();
+  await personal.locator('[data-crow-slot][data-crow-empty=true]').first().click();
   const add=personal.locator('[data-inventory-action="inventory-add"]');
   await add.getByRole('textbox').fill('Грузовой паёк');
   await add.getByRole('spinbutton').fill('6');
-  await add.getByRole('button',{name:'Сохранить',exact:true}).click();
-  const ration=personal.locator('[data-inventory-entry]').filter({hasText:'Грузовой паёк'});
-  await ration.getByText('6',{exact:true}).waitFor();
+  await add.getByRole('button',{name:'Добавить вещь',exact:true}).click();
+  const ration=personal.locator('button[data-crow-anchor=true][data-inventory-entry]').filter({hasText:'Грузовой паёк ×6'});
+  await ration.waitFor().catch(async error=>{
+    console.error('Crows cargo issuance:',await personal.innerText(),await first.locator('#hero-player-status').innerText());
+    throw error;
+  });
+  const rationId=await ration.getAttribute('data-inventory-entry');
+  assert.ok(rationId);
+  const rationAnchor=page=>page.locator('button[data-crow-anchor="true"][data-inventory-entry="'+rationId+'"]');
   await tab(first,'hexcrawl');
   await panel(first).getByText('Груз',{exact:true}).click();
   const cargo=panel(first).locator('[data-vtt-roster-cargo]');
+  await cargo.getByRole('combobox',{name:'Запас',exact:true}).selectOption(rationId);
   await cargo.getByRole('combobox',{name:'Транспорт для груза'}).selectOption({label:'Каноэ'});
+  await cargo.getByRole('spinbutton',{name:'Количество',exact:true}).fill('6');
   await cargo.getByRole('spinbutton',{name:'В стопке'}).fill('2');
   await cargo.getByRole('spinbutton',{name:'Слотов на стопку'}).fill('3');
   await cargo.getByRole('button',{name:'Сохранить',exact:true}).click();
@@ -172,9 +187,12 @@ try {
   const backup=JSON.parse(game).vttMaster.snapshot.recovery.roster;
   assert.equal(backup.passengerSlots,10);
   assert.equal(backup.members.filter(member=>member.mode==='passenger').length,1);
-  assert.equal(backup.cargo[0].quantity,6);
+  const backedCargo=backup.cargo.find(load=>load.entryId===rationId);
+  assert.equal(backedCargo.quantity,6);
+  assert.ok(backedCargo.vehicleId);
   assert.equal(backup.pets.length,2);
   assert.equal(new Set(backup.pets.map(pet=>pet.vehicleId)).size,1);
+  await restored.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await restored.goto(origin);
   await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
   await restored.locator('input[type=file]').first().setInputFiles({name:'roster-game.json',mimeType:'application/json',buffer:game});
@@ -182,11 +200,42 @@ try {
   await toggle(restored).click();
   await panel(restored).getByText(/(Каноэ · Свободных мест|Canoe · Seats available) 0/).waitFor();
   await panel(restored).getByText(/^(Фургон · Свободных мест .* · Скорость|Wagon · Seats available .* · Speed) 5$/).waitFor();
-  await tab(first,'characters');
-  await ration.getByRole('button',{name:'Списать',exact:true}).click();
+  const openCargo=async page=>{
+    await tab(page,'hexcrawl');
+    if(await panel(page).isHidden()) await toggle(page).click();
+    const details=panel(page).locator('details').filter({has:page.getByText('Груз',{exact:true})});
+    if(!await details.evaluate(node=>node.open)) await details.locator('summary').click();
+    const form=details.locator('[data-vtt-roster-cargo]');
+    await form.getByRole('combobox',{name:'Запас',exact:true}).selectOption(rationId);
+    assert.equal(await form.getByRole('combobox',{name:'Транспорт для груза'}).inputValue(),backedCargo.vehicleId);
+    assert.equal(await form.getByRole('spinbutton',{name:'Количество',exact:true}).inputValue(),'6');
+    return form;
+  };
+  const openMira=async (page,section)=>{
+    await tab(page,'characters');
+    await section.getByRole('button',{name:'Мира',exact:true}).click();
+    await page.locator('[data-section=sheet]').click();
+  };
+  const unload=async (page,section,master=false)=>{
+    await openMira(page,section);
+    await rationAnchor(page).waitFor({state:'detached'});
+    const form=await openCargo(page);
+    await form.getByRole('combobox',{name:'Транспорт для груза'}).selectOption({label:'Вне транспорта'});
+    await form.getByRole('button',{name:'Сохранить',exact:true}).click();
+    if(master) await panel(page).getByText(/Каноэ · Свободных мест [01] · Груз 0/).waitFor();
+    await openMira(page,section);
+    await rationAnchor(page).filter({hasText:'Грузовой паёк ×6'}).waitFor();
+    assert.equal(await rationAnchor(page).count(),1);
+  };
+  // Exercise restored authority and the original assigned guest independently.
+  await unload(restored,restored.locator('[data-vtt-section=heroes]'),true);
+  await unload(first,heroes(first));
+  await rationAnchor(first).click();
+  await personal.getByRole('button',{name:'Списать',exact:true}).click();
   const spending=personal.locator('[data-inventory-action="inventory-spend"]');
   await spending.getByRole('spinbutton').fill('6');
-  await spending.getByRole('button',{name:'Сохранить',exact:true}).click();
+  await spending.getByRole('button',{name:'Подтвердить расход',exact:true}).click();
+  await rationAnchor(first).waitFor({state:'detached'});
   await tab(master,'hexcrawl');
   if (await panel(master).isHidden()) await toggle(master).click();
   await panel(master).getByText(/Каноэ · Свободных мест 1 · Груз 0/).waitFor();
@@ -219,8 +268,8 @@ try {
 
   // Settings already provide the invitation. In EN it opens an EN guest
   // panel without replacing the room identity or the guest's cached access.
-  if (!await master.locator('.language-toggle').isVisible()) await master.locator('.header-links-toggle').click();
-  await master.locator('.language-toggle').click();
+  await tab(master,'settings');
+  await master.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
   await master.waitForFunction(()=>document.documentElement.lang==='en');
   await tab(master,'settings');
   const englishLink=await master.getByRole('link',{name:'Player link',exact:true}).getAttribute('href');
@@ -259,9 +308,8 @@ try {
     .update(JSON.stringify(['vtt-master-backup-v1',masterKey,confirmed])).digest('hex');
   await Promise.all([master.context().close(),restored.context().close()]);
   const legacy=await newPage(desktop);
+  await legacy.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await legacy.goto(origin);
-  const language=legacy.locator('.language-toggle');
-  if (await language.textContent()==='EN') await language.click();
   await legacy.locator('.controls--transfer > button:not([disabled])').waitFor();
   await legacy.locator('input[type=file]').first().setInputFiles({name:'roster-legacy.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(legacyGame))});

@@ -9,6 +9,7 @@ export type ReferenceReadingCard = {id: string; title: string; text?: string; se
 export interface ReferenceCard {
   id: string;
   type: ReferenceCardType;
+  crowsEquipment?: 'wearable' | 'armor';
   title: string;
   text: string;
   public: boolean;
@@ -30,11 +31,17 @@ export interface ReferenceRow {
   weight?: number;
 }
 
+export const referenceTableGames: readonly ['common', 'classic', 'crows', 'knave', 'shadowdark', 'dolmenwood', 'mythic-bastionland', 'dnd5e', 'pathfinder2e', 'ose', 'root', 'other'];
+export const referenceTablePurposes: readonly ['encounters', 'treasure', 'rumors', 'weather', 'backgrounds', 'specializations', 'traits', 'relationships', 'items', 'other'];
 export interface ReferenceTable {
   id: string;
   version: number;
   title: string;
-  method: ReferenceMethod;
+  gameId?: typeof referenceTableGames[number];
+  kindId?: typeof referenceTablePurposes[number];
+  method: ReferenceMethod | 'lookup';
+  usage?: 'lookup' | 'dual';
+  lookupAudience?: 'master' | 'players';
   sides?: number[];
   public: boolean;
   rows: ReferenceRow[];
@@ -72,7 +79,7 @@ export interface ReferenceLibrary {
 
 export interface ReferenceTablesFile {
   schema: 'hexcrawl-reference-tables';
-  version: 1;
+  version: 1 | 2;
   tables: ReferenceTable[];
   cards: ReferenceCard[];
 }
@@ -106,6 +113,7 @@ export function isReferenceAction(action: unknown): action is ReferenceAction;
 export function validateReferenceTable(value: unknown): ReferenceTable;
 export function readReferenceLibrary(value: unknown): ReferenceLibrary;
 export function projectReferenceReading(library?: ReferenceLibrary, playerId?: string): ReferenceReadingCard[];
+export function canReadReferencePart(part: {readable?: boolean; readerIds?: string[]}, playerId?: string): boolean;
 export function getReferenceTableCandidates(library: ReferenceLibrary, title: string): ReferenceTable[];
 export function exportReferenceTables(library: ReferenceLibrary, cardIds?: Iterable<string>): ReferenceTablesFile;
 export function readReferenceTablesFile(file: unknown): ReferenceTablesFile;
@@ -115,3 +123,7 @@ export function applyReferenceAction(library: ReferenceLibrary | undefined, acti
   options?: ReferenceActionOptions): {library: ReferenceLibrary; result?: ReferenceResult; publication?: ReferencePublication};
 export function referencePublicationText(library: ReferenceLibrary, result: ReferenceResult): string;
 export function markReferencePublicationDelivered(library: ReferenceLibrary, resultId: string, eventId: string): ReferenceLibrary;
+
+export function projectReferenceTableLookup(library: ReferenceLibrary, audience?: 'master' | 'player'):
+  Array<Pick<ReferenceTable, 'id' | 'title' | 'version' | 'gameId' | 'kindId'> &
+    {rows: Array<{id: string; text: string}>}>;

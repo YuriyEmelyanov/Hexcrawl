@@ -27,6 +27,7 @@ export function setupRoomView({
   const weatherRoll = get('weather-roll');
   for (const id of VTT_WEATHER_CHOICES) weatherValue.add(new Option(VTT_WEATHER[id].ru, id));
   const progress = get('progress');
+  const connectionStatus = get('vtt-connection-status') ?? progress;
   const confirm = get('confirm');
   const cancel = get('cancel');
   const movement = get('movement');
@@ -85,7 +86,7 @@ export function setupRoomView({
   const headers = master
     ? {authorization: 'Bearer ' + masterKey}
     : {'x-preview-room': roomPath};
-  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer});
+  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer, openVillage:focusReadableVillage});
   const withPersonalAccess = access => access ? {...headers, 'x-vtt-hero-access':access} : headers;
   let lastViewAccess;
   const masterCache = masterKey && crypto.subtle
@@ -281,6 +282,16 @@ export function setupRoomView({
     }));
   }
 
+  function focusReadableVillage(village) {
+    // The projected name is required again here, because the visible map can
+    // change between receiving the hero selector data and clicking the link.
+    const point=view?.pois?.find(point=>point.noteId===village.id&&point.fields?.name);
+    if(!point)return;
+    heroAccess.backToMap?.();
+    const [x,y]=displayPoint(point),[,,width,height]=camera??partyFrame();
+    camera=[x-width/2,y-height/2,width,height];drawCamera();
+    openPersonalNote(point.noteId);
+  }
   function openPersonalNote(id) {
     selectedNote = id;
     if (heroAccess.onPlayer && selectableNote(id)) {
@@ -777,6 +788,7 @@ export function setupRoomView({
       receivedRoom = true;
       if (announceLiveResume) get('resume-notice').hidden = false;
       delete progress.dataset.error;
+      if (connectionStatus !== progress) connectionStatus.textContent = '';
       if (master) {
         playMasterTravel(previous, next);
         clearTimeout(confirmAvailabilityTimer);
@@ -829,14 +841,15 @@ export function setupRoomView({
     weather.hidden = true;
     weatherEditor.hidden = true;
     get('role').textContent = role;
-    progress.textContent = message;
+    if (connectionStatus !== progress) progress.textContent = '';
+    connectionStatus.textContent = message;
     map.replaceChildren();
     setMoveEnabled(false);
   }
 
   function showRevoked() {
     revoked = true;
-    hidePlayerView('Доступ по этой ссылке закрыт');
+    hidePlayerView(document.documentElement.lang === 'en' ? 'Access from this link is closed' : 'Доступ по этой ссылке закрыт');
   }
 
   function updateProgress() {
@@ -848,9 +861,10 @@ export function setupRoomView({
     for (const input of weatherParts) input.disabled = widgetSettingsDisabled;
     weatherRoll.disabled = weatherValue.disabled = widgetSettingsDisabled || !view?.weather?.enabled;
     const waitingForTravel = master && view?.proposal != null && previousTravelPlaying();
-    const turnStatus = view?.proposal == null ? 'Ход не предложен' : 'Ход предложен';
-    progress.textContent = commandError || (pendingActions ? 'Отправка…'
-      : waitingForTravel ? 'Дождитесь завершения перемещения' : turnStatus);
+    const ru = document.documentElement.lang !== 'en';
+    const turnStatus = view?.proposal == null ? '' : (ru ? 'Ход предложен' : 'Move proposed');
+    progress.textContent = commandError || (pendingActions ? (ru ? 'Отправка…' : 'Sending…')
+      : waitingForTravel ? (ru ? 'Дождитесь завершения перемещения' : 'Wait for movement to finish') : turnStatus);
   }
 
   async function action(kind, details = {}) {
@@ -992,7 +1006,7 @@ export function setupRoomView({
     }
     if (!revoked) setTimeout(followRoom, 200);
   }
-  if (joiningStatus) progress.textContent = joiningStatus.waiting;
+  if (joiningStatus) connectionStatus.textContent = joiningStatus.waiting;
   void followRoom();
   return personalAccess;
 }

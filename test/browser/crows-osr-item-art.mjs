@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {preview} from 'vite';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
+import {chooseVttStart} from './vtt-start.mjs';
+
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const loopback=createVttLoopbackFixture();
+const contexts=await Promise.all([1363,390,390].map(width=>browser.newContext({viewport:{width,height:844},hasTouch:width===390})));
+await Promise.all(contexts.map(context=>loopback.attach(context)));
+const [gm,guest,other]=await Promise.all(contexts.map(context=>context.newPage()));
+for(const page of [gm,guest,other])page.setDefaultTimeout(15000);
+const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
+const guestForm=guest.locator('#assigned-hero-form');
+const pack=guestForm.locator('.crow-position-pack');
+const animals=pack.locator('[data-crow-pet-cargo]');
+async function shot(loc,name){
+  const dir=process.env.CROWS_OSR_EVIDENCE;if(!dir)return;
+  await mkdir(dir,{recursive:true});
+  await loc.screenshot({path:join(dir,name)});
+}
+const hero='Хозяин слона', pet='Большой слон', ration='Грузовой паёк';
+try {
+  const fixture=regionFixture();fixture.ui.crowsEnabled=true;
+  await gm.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
+  await gm.goto(server.resolvedUrls.local[0]);
+  await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await gm.locator('input[type=file]').first().setInputFiles({name:'folio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+  await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
+  await gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await chooseVttStart(gm);
+  await tab(gm,'settings');
+  const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
+  invite.searchParams.set('lang','ru');
+  await Promise.all([guest.goto(invite.href),other.goto(invite.href)]);
+  await Promise.all([tab(guest,'characters'),tab(other,'characters')]);
+  await other.locator('#player-heroes .crow-create-toggle').waitFor();
+  const create=guest.locator('.crow-create-menu');
+  await create.locator('.crow-create-toggle').filter({hasText:'Добавить'}).click();
+  await create.getByRole('button',{name:'Добавить вручную',exact:true}).click();
+  await guest.locator('#assigned-hero-name').fill(hero);
+  await guest.locator('#save-assigned-hero').click();
+  await guest.locator('#assigned-heroes').getByRole('button',{name:hero,exact:true}).waitFor();
+  await guestForm.locator('[data-section=sheet]').click();
+
+  const card=(place)=>pack.locator('[data-crow-place="'+place+'"]');
+  async function glyph(loc,kind,minimum){
+    const svg=loc.locator('svg[data-crow-glyph-kind="'+kind+'"]');
+    await svg.waitFor();
+    assert.equal(await svg.getAttribute('viewBox'),'0 0 48 48');
+    assert.equal(await svg.getAttribute('aria-hidden'),'true');
+    const ink=await svg.evaluate(node=>{
+      const path=node.firstElementChild, bounds=node.getBoundingClientRect();
+      return {color:getComputedStyle(path).fill,stroke:getComputedStyle(path).stroke,
+        background:getComputedStyle(node).backgroundColor,
+        width:bounds.width,height:bounds.height,d:path.getAttribute('d'), rule:path.getAttribute('fill-rule'),parts:node.children.length};
+    });
+    assert.equal(ink.rule,'evenodd');
+    assert.equal(ink.stroke,'none');
+    assert.equal(ink.background,'rgba(0, 0, 0, 0)','the glyph carries no opaque rectangle');
+    assert.equal(ink.parts,1);
+    assert.ok(ink.width>=minimum&&ink.height>=minimum,JSON.stringify(ink));
+    return ink;
+  }
+  async function addItem(place,query,id,kind){
+    await card(place).click();
+    const editor=pack.locator('[data-inventory-action=inventory-add]');
+    await editor.getByRole('textbox').fill(query);
+    const choice=editor.locator('[data-crow-catalogue-choice="'+id+'"]');
+    const first=await glyph(choice,kind,28);
+    const name=await choice.textContent();
+    await choice.click();
+    await editor.getByText('Из справочника: '+name,{exact:true}).waitFor();
+    await glyph(editor.locator('.crow-item-suggestions'),kind,28);
+    await editor.getByRole('button',{name:'Добавить вещь'}).click();
+    const placed=await glyph(card(place),kind,42);
+    assert.equal(placed.d,first.d,'catalogue and backpack use the same path');
+    assert.equal(placed.color,first.color);
+    return placed;
+  }
+  const minor=await addItem('pack:1','Minor Healing Book','crow-pt3-item-spellbook-minor-healing','spellbook');
+  const group=await addItem('pack:2','Group Healing Book','crow-pt3-item-spellbook-group-healing','spellbook');
+  const ropeMark=await addItem('pack:3','Rope','crow-pt3-item-rope','gear');
+  assert.equal(minor.color,group.color);
+  assert.notEqual(minor.color,ropeMark.color);
+  assert.notEqual(minor.d,group.d);
+  assert.ok(minor.d.slice(0,60)===group.d.slice(0,60),'same book body');
+  await shot(pack.locator('.crow-position-grid').first(),'mobile-backpack.png');
+  const ropeId=await card('pack:3').getAttribute('data-inventory-entry');
+  await guestForm.locator('[data-section=pets]').click();
+  const pane=guestForm.locator('.crow-pet-pane');
+  await pane.getByRole('button',{name:'＋ Питомец'}).click();
+  await pane.getByRole('combobox',{name:'Вид питомца'}).selectOption('elephant');
+  await pane.getByRole('textbox',{name:'Имя питомца'}).fill(pet);
+  await pane.getByRole('button',{name:'Добавить',exact:true}).click();
+  await pane.getByText(pet+' · 0/25',{exact:true}).waitFor();
+  await guestForm.locator('[data-section=sheet]').click();
+  assert.equal(await animals.locator('[data-crow-cargo-pet]').getAttribute('aria-expanded'),'true');
+  await animals.getByRole('button',{name:'Загрузить предмет',exact:true}).click();
+  const cargoEditor=animals.locator('[data-crow-cargo-load-form]');
+  await cargoEditor.getByRole('combobox').selectOption(ropeId);
+  await cargoEditor.getByRole('button',{name:'Загрузить',exact:true}).click();
+  const cargo=animals.locator('.crow-pet-cargo-load');
+  assert.equal((await glyph(cargo.locator('.crow-position-card'),'gear',42)).d,ropeMark.d);
+  await shot(cargo,'mobile-pet-cargo.png');
+  await cargo.locator('[data-crow-cargo-entry]').click();
+  await animals.getByRole('button',{name:/Снять с питомца/}).click();
+  const returned=pack.locator('[data-crow-anchor=true][data-inventory-entry="'+ropeId+'"]');
+  await glyph(returned,'gear',42);
+  await returned.click();
+  await pack.getByRole('button',{name:'Переложить вещь',exact:true}).or(pack.getByRole('button',{name:'Переложить',exact:true})).click();
+  await pack.getByRole('button',{name:'Дом '+hero,exact:true}).click();
+  await guestForm.locator('[data-section=home]').click();
+  assert.equal((await glyph(returned,'gear',42)).d,ropeMark.d);
+  await shot(returned,'mobile-home.png');
+  assert.equal(await other.getByRole('button',{name:hero,exact:true}).count(),0);
+  console.log('Crows OSR: filled monochrome icons, distinct spells, shared mobile catalogue/backpack/cargo/Home artwork.');
+}finally{
+  await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));
+}

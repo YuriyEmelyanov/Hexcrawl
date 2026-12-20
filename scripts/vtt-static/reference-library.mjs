@@ -70,7 +70,9 @@ function withoutReaders({readerIds, sections, ...card}) {
 
 function readCard(value) {
   assert(record(value) && idOf(value.id) && cardTypes.has(value.type) && titleOf(value.title) &&
-    typeof value.text === 'string' && (value.public === undefined || typeof value.public === 'boolean') &&
+    typeof value.text === 'string' &&
+    (value.crowsEquipment === undefined || (value.type === 'item' && ['wearable','armor'].includes(value.crowsEquipment))) &&
+    (value.public === undefined || typeof value.public === 'boolean') &&
     (value.readable === undefined || typeof value.readable === 'boolean') &&
     (value.sections === undefined || Array.isArray(value.sections)),
   'invalid-card', 'Set a card type, title and text');
@@ -84,12 +86,17 @@ function readCard(value) {
   assertDistinct(sections, 'duplicate-section');
   const tableLink = readTableLink(value.tableLink);
   return {id: value.id, type: value.type, title: normalTitle(value.title), text: value.text, public: value.public === true,
+    ...(value.crowsEquipment && {crowsEquipment:value.crowsEquipment}),
     ...readAudience(value), ...(sections.length && {sections}),
     ...(tableLink && {tableLink})};
 }
 
+export function canReadReferencePart(part, playerId) {
+  return part.readable === true || Boolean(playerId && part.readerIds?.includes(playerId));
+}
+
 export function projectReferenceReading(library, playerId) {
-  const allows = part => part.readable === true || Boolean(playerId && part.readerIds?.includes(playerId));
+  const allows = part => canReadReferencePart(part, playerId);
   return (library?.cards ?? []).flatMap(card => {
     const sections = (card.sections ?? []).filter(allows)
       .map(({id, title, text}) => ({id, title, text}));
@@ -167,11 +174,23 @@ function weightBoundaries(rows) {
   });
 }
 
+export const referenceTableGames = Object.freeze(['common', 'classic', 'crows', 'knave', 'shadowdark', 'dolmenwood', 'mythic-bastionland', 'dnd5e', 'pathfinder2e', 'ose', 'root', 'other']);
+export const referenceTablePurposes = Object.freeze(['encounters', 'treasure', 'rumors', 'weather', 'backgrounds', 'specializations', 'traits', 'relationships', 'items', 'other']);
+
 export function validateReferenceTable(value) {
-  assert(record(value) && idOf(value.id) && titleOf(value.title) && methods.has(value.method) &&
+  assert(record(value) && idOf(value.id) && titleOf(value.title) && (methods.has(value.method) || value.method === 'lookup') &&
     (value.version === undefined || revisionOf(value.version)) && Array.isArray(value.rows) &&
     (value.public === undefined || typeof value.public === 'boolean'), 'invalid-table', 'Set a table title and method');
+  assert(value.gameId === undefined || referenceTableGames.includes(value.gameId), 'invalid-table-game', 'Invalid table game');
+  assert(value.kindId === undefined || referenceTablePurposes.includes(value.kindId), 'invalid-table-purpose', 'Invalid table purpose');
   const {method} = value;
+  assert(value.usage === undefined || value.usage === 'lookup' && method === 'lookup' ||
+    value.usage === 'dual' && method === 'pair', 'invalid-table-usage', 'Lookup and ordered-pair mode must match');
+  const usage = method === 'lookup' ? 'lookup' : value.usage;
+  assert(value.lookupAudience === undefined || usage && ['master','players'].includes(value.lookupAudience),
+    'invalid-lookup-audience', 'Invalid table reading audience');
+  assert(method !== 'lookup' || value.sides === undefined, 'invalid-table-usage', 'Lookup tables have no dice');
+
   const count = method === 'range' ? 1 : method === 'pair' ? 2 : 0;
   if (count) {
     assert(Array.isArray(value.sides) && value.sides.length === count && value.sides.every(dieOf),
@@ -186,7 +205,8 @@ export function validateReferenceTable(value) {
   if (method === 'pair') checkPairs(rows);
   if (method === 'weighted') weightBoundaries(rows);
   return {id: value.id, version: value.version ?? 0, title: normalTitle(value.title), method,
-    ...(sides && {sides}), public: value.public === true, rows};
+    ...(sides && {sides}), ...(value.gameId && {gameId:value.gameId}), ...(value.kindId && {kindId:value.kindId}), ...(usage && {usage}),
+    ...(usage && value.lookupAudience && {lookupAudience:value.lookupAudience}), public: value.public === true, rows};
 }
 
 function assertTableLink(tables, entry) {
@@ -252,6 +272,19 @@ export function readReferenceLibrary(value) {
   return {version: 1, cards, tables, results};
 }
 
+// Server-side catalogue projection. Players never receive linked targets, dice or history.
+export function projectReferenceTableLookup(library, audience = 'player') {
+  return library.tables.flatMap(table => {
+    if (!table.usage || (audience !== 'master' && table.lookupAudience !== 'players')) return [];
+    return [{id:table.id, title:table.title, version:table.version,
+      ...(table.gameId && {gameId:table.gameId}), ...(table.kindId && {kindId:table.kindId}),
+      rows:table.rows.filter(row => typeof row.text === 'string' && row.text.trim()).map(({id, text}) => ({id, text}))}];
+  });
+}
+function needsPortableV2(table) {
+  return Boolean(table.gameId || table.kindId || table.usage || table.lookupAudience);
+}
+
 export function getReferenceTableCandidates(library, title) {
   if (!titleOf(title)) return [];
   const name = normalTitle(title);
@@ -271,18 +304,19 @@ export function exportReferenceTables(library, cardIds = []) {
     .map(card => linkTitleOf(library.tables, withoutReaders(card)));
   const tables = library.tables.map(table => ({...table, rows: table.rows.map(row => linkTitleOf(library.tables, row))}));
   // A file is a value independent of the currently open campaign.
-  return structuredClone({schema: REFERENCE_TABLE_FILE_SCHEMA, version: 1, cards, tables});
+  return structuredClone({schema: REFERENCE_TABLE_FILE_SCHEMA, version: tables.some(needsPortableV2) ? 2 : 1, cards, tables});
 }
 
 export function readReferenceTablesFile(file) {
-  assert(record(file) && file.schema === REFERENCE_TABLE_FILE_SCHEMA && file.version === 1 &&
+  assert(record(file) && file.schema === REFERENCE_TABLE_FILE_SCHEMA && (file.version === 1 || file.version === 2) &&
     Array.isArray(file.tables) && (file.cards === undefined || Array.isArray(file.cards)),
   'invalid-import', 'Unsupported reference tables file');
   const tables = file.tables.map(validateReferenceTable);
+  assert(file.version === 2 || !tables.some(needsPortableV2), 'invalid-import', 'Classified tables require file version 2');
   const cards = (file.cards ?? []).map(readCard);
   assertDistinct(tables, 'duplicate-table');
   assertDistinct(cards, 'duplicate-card');
-  return {schema: REFERENCE_TABLE_FILE_SCHEMA, version: 1, tables, cards};
+  return {schema: REFERENCE_TABLE_FILE_SCHEMA, version: file.version, tables, cards};
 }
 
 function newIds(objects, existing, makeId) {
@@ -311,7 +345,9 @@ export function importReferenceTables(library, file, {makeId = uuid} = {}) {
   const {tables: incomingTables, cards: incomingCards} = readReferenceTablesFile(file);
   const tableIds = newIds(incomingTables, library.tables, makeId);
   const cardIds = newIds(incomingCards, library.cards, makeId);
-  const tableHeaders = incomingTables.map(table => ({...table, id:tableIds.get(table.id), version:1}));
+  const tableHeaders = incomingTables.map(({lookupAudience: _audience, ...table}) => ({
+    ...table, id:tableIds.get(table.id), version:1
+  }));
   const candidates = {tables:[...library.tables, ...tableHeaders]};
   const cards = incomingCards.map(withoutReaders).map(({readable, sections, ...card}) => bindImportedLink({
     ...card, id:cardIds.get(card.id),
@@ -344,6 +380,7 @@ function randomRowIndex(count) {
 }
 
 function tableRoll(table, random, randomUnit) {
+  assert(table.method !== 'lookup', 'lookup-only', 'This table is for reading only');
   if (table.method === 'weighted') {
     const position = randomUnit();
     assert(Number.isFinite(position) && position >= 0 && position < 1, 'random-position', 'Draw must be in [0, 1)');

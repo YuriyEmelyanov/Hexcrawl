@@ -183,6 +183,7 @@ try {
   await master.locator('[data-vtt-confirm]').click();
   await tab(master,'chat');
   const movement = /\(0, 1\) → \(0, 0\)/;
+  const settledRows = box => box.locator(':scope > ol:not([aria-busy]) > li');
   for (const page of [master,guest,other]) {
     const box = page.locator('.vtt-chat');
     await openHistory(box);
@@ -190,22 +191,21 @@ try {
     assert.equal(await chatTab.innerText(),'');
     assert.match(await chatTab.getAttribute('aria-label'),/^(Чат|Chat)$/);
     const kind = box.getByLabel(/^(Тип событий|Event type)$/);
-    const moved = box.locator('li').filter({hasText:movement});
+    const moved = settledRows(box).filter({hasText:movement});
     await moved.waitFor();
-    await box.locator('li').filter({hasText:'2d6+23'}).waitFor();
-    assert.match(await box.locator('li').last().innerText(),movement);
+    await settledRows(box).filter({hasText:'2d6+23'}).waitFor();
+    assert.match(await settledRows(box).last().innerText(),movement);
     await kind.selectOption('movement');
-    await moved.waitFor();
-    assert.equal(await box.locator('li').filter({hasText:movement}).count(),1);
+    await settledRows(box).filter({hasText:movement}).and(box.locator('li:only-child')).waitFor();
     if(process.env.HISTORY_EVIDENCE && page === master){
       await page.screenshot({path:process.env.HISTORY_EVIDENCE+'/movement-desktop.jpg',quality:84});
     }
     if(process.env.HISTORY_EVIDENCE && page === guest) await capture('movement-mobile');
     await kind.selectOption('roll');
-    await box.locator('li').filter({hasText:'2d6+23'}).waitFor();
+    await settledRows(box).filter({hasText:'2d6+23'}).waitFor();
     assert.doesNotMatch(await box.locator('ol').innerText(),/Shared archive|GM archive|secret-note|2d6\+37/);
     if (page === other) assert.equal(await box.locator('li').filter({hasText:'1d17+43'}).count(),0);
-    else await box.locator('li').filter({hasText:'1d17+43'}).waitFor();
+    else await settledRows(box).filter({hasText:'1d17+43'}).waitFor();
   }
   assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   await capture('rolls-mobile');
@@ -214,8 +214,10 @@ try {
   assert.equal(await chat.locator('[data-history-filters]').count(),0);
   await query.fill('0,0');
   await query.press('Enter');
-  await chat.locator('li').filter({hasText:movement}).waitFor();
-  assert.equal(await chat.locator('li').count(),1);
+  // The preceding filter can briefly show the same movement before the
+  // coordinate search replaces the list. Assert the settled list as one state.
+  await settledRows(chat).filter({hasText:movement}).and(chat.locator('li:only-child')).waitFor();
+  assert.equal(await chat.locator('[name=message]').inputValue(),'unsent');
   await capture('place-filter-320');
   await query.fill('несуществующее-мecто');
   await chat.getByText(/^(Совпадений нет|No matches)$/).waitFor();

@@ -4,8 +4,7 @@ import {Readable} from 'node:stream';
 import {stripTypeScriptTypes} from 'node:module';
 import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
-import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
-import {assignedHeroView} from './hero-access.mjs';
+import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomHeroView, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
 import {travelResponse} from './room-playback.mjs';
 
@@ -45,6 +44,34 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   const storage = storagePath ? await roomStorage(storagePath) : null;
   const assets = new Map(await Promise.all([
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
+    ['/crow-pt3-base-items.mjs', 'text/javascript; charset=utf-8', './crow-pt3-base-items.mjs'],
+    ['/crow-reference-catalog.mjs', 'text/javascript; charset=utf-8', './crow-reference-catalog.mjs'],
+    ['/crow-pt3-reference-view.mjs', 'text/javascript; charset=utf-8', './crow-pt3-reference-view.mjs'],
+    ['/crow-pt3-trait-effects.mjs', 'text/javascript; charset=utf-8', './crow-pt3-trait-effects.mjs'],
+    ['/crow-pt3-page-bounds.mjs', 'text/javascript; charset=utf-8', './crow-pt3-page-bounds.mjs'],
+    ['/crow-item-activation-text.mjs', 'text/javascript; charset=utf-8', './crow-item-activation-text.mjs'],
+    ['/crow-item-catalogue.mjs', 'text/javascript; charset=utf-8', './crow-item-catalogue.mjs'],
+    ['/crow-equipment.mjs', 'text/javascript; charset=utf-8', './crow-equipment.mjs'],
+    ['/crow-trade-ui.mjs', 'text/javascript; charset=utf-8', './crow-trade-ui.mjs'],
+    ['/crow-item-activation.mjs', 'text/javascript; charset=utf-8', './crow-item-activation.mjs'],
+    ['/crow-weapon-recipes.mjs', 'text/javascript; charset=utf-8', './crow-weapon-recipes.mjs'],
+    ['/crow-item-icons.mjs', 'text/javascript; charset=utf-8', './crow-item-icons.mjs'],
+    ['/crow-osr-item-art.mjs', 'text/javascript; charset=utf-8', './crow-osr-item-art.mjs'],
+    ['/crow-osr-spell-art.mjs', 'text/javascript; charset=utf-8', './crow-osr-spell-art.mjs'],
+    ['/crow-osr-gear-art.mjs', 'text/javascript; charset=utf-8', './crow-osr-gear-art.mjs'],
+    ['/crow-osr-combat-art.mjs', 'text/javascript; charset=utf-8', './crow-osr-combat-art.mjs'],
+    ['/crow-pdf.min.mjs', 'text/javascript; charset=utf-8', '../../node_modules/pdfjs-dist/legacy/build/pdf.min.mjs'],
+    ['/crow-pdf.worker.min.mjs', 'text/javascript; charset=utf-8', '../../node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs'],
+    ['/crow-profile-locale.mjs', 'text/javascript; charset=utf-8', './crow-profile-locale.mjs'],
+    ['/crow-pt3.mjs', 'text/javascript; charset=utf-8', './crow-pt3.mjs'],
+    ['/crow-advancement.mjs', 'text/javascript; charset=utf-8', './crow-advancement.mjs'],
+    ['/crow-pet-catalog.mjs', 'text/javascript; charset=utf-8', '../../src/crowsTransport.ts'],
+    ['/crow-sheet.mjs', 'text/javascript; charset=utf-8', './crow-sheet.mjs'],
+    ['/crow-packing.mjs', 'text/javascript; charset=utf-8', './crow-packing.mjs'],
+    ['/crow-sheet-edit.mjs', 'text/javascript; charset=utf-8', './crow-sheet-edit.mjs'],
+    ['/crow-mobile-edit.mjs', 'text/javascript; charset=utf-8', './crow-mobile-edit.mjs'],
+    ['/crow-walking.mjs', 'text/javascript; charset=utf-8', './crow-walking.mjs'],
+    ['/crow-wearables.mjs', 'text/javascript; charset=utf-8', './crow-wearables.mjs'],
     ['/inventory-ui.mjs', 'text/javascript; charset=utf-8', './inventory-ui.mjs'],
     ['/ui.mjs', 'text/javascript; charset=utf-8', './ui.mjs'],
     ['/room-view.mjs', 'text/javascript; charset=utf-8', './room-view.mjs'],
@@ -321,7 +348,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     const checkingHeroes = role === 'player' && url.searchParams.get('view') === 'heroes';
     const heroAccessToken = checkingHeroes ? req.headers['x-vtt-hero-access'] : undefined;
     if (req.method === 'GET') {
-      if (checkingHeroes) return json(res, 200, await assignedHeroView(room, heroAccessToken, digestMap));
+      if (checkingHeroes) return json(res, 200, await roomHeroView(room, heroAccessToken, digestMap));
       const replay = role === 'player' && guestTravelReplay(room, req.headers['x-vtt-travel-after']);
       if (replay) {
         const {routeId, frames} = replay;
@@ -367,7 +394,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       } catch {
         return json(res, 503, {error: 'Room could not be saved'});
       }
-      const view = checkingHeroes ? await assignedHeroView(next, heroAccessToken, digestMap)
+      const view = checkingHeroes ? await roomHeroView(next, heroAccessToken, digestMap)
         : roomView(next, current.role === 'master', linkOrigin);
       return json(res, 200, {ok:true, view});
     });

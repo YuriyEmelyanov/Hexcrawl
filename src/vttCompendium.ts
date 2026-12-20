@@ -10,9 +10,11 @@ export const baseCompendium = {
 export function mountCompendium(host: HTMLElement, language: keyof typeof baseCompendium) {
   host.classList.add('vtt-reference-library');
   let revision = '';
+  let cards: ReferenceReadingCard[] = [];
 
-  return (shared: ReferenceReadingCard[] = []) => {
-    const next = JSON.stringify(shared);
+  const update = (shared: ReferenceReadingCard[] = []) => {
+    cards = shared;
+    const next = JSON.stringify([language,shared]);
     if (revision === next) return;
     revision = next;
     const expanded = new Set([...host.querySelectorAll<HTMLDetailsElement>('details[open]')]
@@ -48,4 +50,7 @@ export function mountCompendium(host: HTMLElement, language: keyof typeof baseCo
         ?.querySelector('summary')?.focus();
     }
   };
+  return Object.assign(update,{setLanguage(next: keyof typeof baseCompendium){
+    if(language!==next){language=next;update(cards);}
+  }});
 }

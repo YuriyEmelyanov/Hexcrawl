@@ -45,6 +45,29 @@ async function screenshot(page, name) {
   await page.screenshot({path:join(dir,name+'.png')});
 }
 
+async function checkRail(page, side) {
+  const hasRail = async collapsed => assert.ok(await page.evaluate(({side,collapsed}) => {
+    const rail = document.querySelector('.vtt-panel-header');
+    const panel = document.querySelector('.side-panel').getBoundingClientRect();
+    const box = rail.getBoundingClientRect();
+    const expected = side === 'left' ? (collapsed ? 0 : panel.right) : (collapsed ? innerWidth : panel.left);
+    return rail.querySelector('[role=tablist]').getAttribute('aria-orientation') === 'vertical' &&
+      rail.querySelectorAll('[role=tab]').length === 5 && box.height > box.width &&
+      Math.abs((side === 'left' ? box.left : box.right) - expected) < 3;
+  },{side,collapsed}), 'desktop rail stays on the map-facing seam or collapsed edge');
+  await hasRail(false);
+  await toggle(page).click();
+  await hasRail(true);
+  await toggle(page).click();
+  const tabs = page.locator('.vtt-tab-bar [role=tab]');
+  await tabs.first().press('ArrowDown');
+  assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
+  await tabs.nth(1).press('End');
+  assert.equal(await tabs.last().getAttribute('aria-selected'),'true');
+  await tabs.last().press('Home');
+  assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
+}
+
 async function dragPanel(page, side, cancel = false, header = false) {
   const box = await (header ? page.locator('.vtt-panel-header') : toggle(page)).boundingBox();
   const x = box.x + box.width / 2;
@@ -247,6 +270,8 @@ try {
   await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
   await tab(master,'settings');
+  await checkRail(master,'right');
+  await tab(master,'settings');
   await verifyDateWithRightPanel(master);
   await verifyEffectsResize(master);
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
@@ -260,6 +285,7 @@ try {
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
   for (const side of ['right','left']) {
     await dragPanel(other,side);
+    await checkRail(other,side);
     const widgets = await other.locator('.vtt-map-widgets').boundingBox();
     const panel = await other.locator('.side-panel').boundingBox();
     assert.ok(side === 'right' ? widgets.x + widgets.width <= panel.x : widgets.x >= panel.x + panel.width,
@@ -267,6 +293,17 @@ try {
     await screenshot(other,'player-panel-' + side);
   }
   await screenshot(master,'master-docked');
+  assert.equal(await guest.locator('.vtt-tab-bar').getAttribute('aria-orientation'),'horizontal');
+  const guestUrl = guest.url();
+  await tab(guest,'settings');
+  for (const locale of ['en','ru']) {
+    await guest.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
+    assert.equal(await guest.locator('html').getAttribute('lang'),locale);
+    assert.equal(await guest.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
+    assert.equal(guest.url(),guestUrl,'settings language change does not reload guest navigation');
+  }
+  await tab(guest,'characters');
+
   const before = await height(guest);
   const originalScale = await guest.locator('#map').evaluate(svg => svg.getScreenCTM().a);
   const touch = await guest.context().newCDPSession(guest);
@@ -297,7 +334,10 @@ try {
   for (const page of [guest,master,other]) assert.equal(await page.locator('.workspace-panel-settings').count(),0);
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {
-    if (await master.locator('html').getAttribute('lang') !== lang) await master.locator('.language-toggle').click();
+    if (await master.locator('html').getAttribute('lang') !== lang) {
+      await tab(master,'settings');
+      await master.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(lang);
+    }
     for (const [w,h] of [[320,640],[360,800],[390,844],[412,915],[430,932]]) {
       await master.setViewportSize({width:w,height:h});
       const links = master.locator('.header-links-toggle');
