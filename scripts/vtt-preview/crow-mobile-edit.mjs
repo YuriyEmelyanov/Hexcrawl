@@ -77,37 +77,56 @@ export function bindCrowMobileEdit(form,withSubmit=true) {
   };
 }
 
-// A narrow VTT panel can itself be partly scrolled out of the viewport.
-// Clamp the menu to the visible intersection, not merely its parent strip.
+// The mobile workspace scrolls independently of the visual viewport. The
+// native top layer escapes its clipping without moving either renderer’s DOM.
 export function bindCrowCreateMenuLayout(menu) {
   const strip=menu.closest('.crow-hero-strip')??menu.parentElement;
   const trigger=menu.querySelector('.crow-create-toggle');
   if(!strip||!trigger)return ()=>{};
   let frame=0;
   const viewport=window.visualViewport;
+  const supportsPopover=typeof HTMLElement.prototype.showPopover==='function';
+  const mobile=window.matchMedia('(max-width:900px)');
   function place(){
     frame=0;
     const items=menu.querySelector('.crow-add-options:not([hidden])');
-    if(!items?.getClientRects().length)return;
+    const useTopLayer=supportsPopover&&mobile.matches;
+    const focused=document.activeElement;
+    for(const old of menu.querySelectorAll('.crow-add-options[popover]')){
+      if(!useTopLayer||old!==items||!trigger.getClientRects().length){
+        old.hidePopover();
+        old.removeAttribute('popover');
+      }
+    }
+    if(!items||!trigger.getClientRects().length)return;
     const box=strip.getBoundingClientRect(), anchor=trigger.getBoundingClientRect();
     const viewLeft=viewport?.offsetLeft??0;
     const viewWidth=Math.min(document.documentElement.clientWidth,viewport?.width??innerWidth);
     const left=Math.max(box.left,viewLeft+4),right=Math.min(box.right,viewLeft+viewWidth-4);
     if(right<=left)return;
+    if(useTopLayer&&!items.matches(':popover-open')){
+      items.setAttribute('popover','manual');
+      items.showPopover();
+      if(focused instanceof HTMLElement&&items.contains(focused))focused.focus({preventScroll:true});
+    }
     items.style.setProperty('--crow-menu-max-width',right-left+'px');
-    // Start from natural height before calculating if the menu should flip up.
-    items.style.removeProperty('--crow-menu-max-height');
+    // scrollHeight exposes the full menu without resetting an open menu's
+    // scroll position on each visualViewport event.
     const actual=items.getBoundingClientRect();
-    const top=viewport?.offsetTop??0,bottom=top+(viewport?.height??innerHeight);
-    const below=bottom-anchor.bottom-4,above=anchor.top-top-4;
-    const aboveFirst=actual.height>below&&above>below;
-    const height=Math.min(actual.height,Math.max(32,aboveFirst?above:below));
+    const naturalHeight=items.scrollHeight+items.offsetHeight-items.clientHeight;
+    const top=(viewport?.offsetTop??0)+4;
+    const bottom=top+(viewport?.height??innerHeight)-8;
+    const below=Math.max(0,bottom-anchor.bottom),above=Math.max(0,anchor.top-top);
+    const aboveFirst=naturalHeight>below&&above>below;
+    const height=Math.min(naturalHeight,aboveFirst?above:below);
+    const menuLeft=Math.max(left,Math.min(anchor.left,right-actual.width));
+    const menuTop=Math.max(top,Math.min(aboveFirst?anchor.top-height:anchor.bottom,bottom-height));
     items.style.setProperty('--crow-menu-max-height',height+'px');
-    items.style.setProperty('--crow-menu-left',Math.max(left,Math.min(anchor.left,right-actual.width))-box.left+'px');
-    items.style.setProperty('--crow-menu-top',(aboveFirst?anchor.top-height:anchor.bottom)-box.top+'px');
+    items.style.setProperty('--crow-menu-left',menuLeft-(useTopLayer?0:box.left)+'px');
+    items.style.setProperty('--crow-menu-top',menuTop-(useTopLayer?0:box.top)+'px');
   }
   function queue(){if(!frame)frame=requestAnimationFrame(place);}
-  const observer=new MutationObserver(queue);
+  const observer=new MutationObserver(()=>{cancelAnimationFrame(frame);place();});
   observer.observe(menu,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
   const size=new ResizeObserver(queue);
   size.observe(strip);size.observe(trigger);

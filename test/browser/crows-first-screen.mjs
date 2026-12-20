@@ -11,7 +11,7 @@ const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
 const loopback=createVttLoopbackFixture();
 const gmContext=await browser.newContext({viewport:{width:1363,height:936}});
-const guestContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+const guestContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 await Promise.all([gmContext,guestContext].map(context=>loopback.attach(context)));
 const [gm,guest]=await Promise.all([gmContext,guestContext].map(context=>context.newPage()));
 for(const page of [gm,guest])page.setDefaultTimeout(15000);
@@ -49,9 +49,9 @@ try{
  await tab(guest,'characters');
  const menu=guest.locator('.crow-create-menu');
  const heroPage=guest.locator('#player-heroes');
- const assertCreationBounds=async()=>{
-   await menu.locator('.crow-add-options:not([hidden])').first().evaluate(node=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-   const geometry=await menu.locator('.crow-add-options:not([hidden])').first().evaluate(node=>{
+ const assertCreationBounds=async(activeMenu=menu)=>{
+   await activeMenu.locator('.crow-add-options:not([hidden])').first().evaluate(node=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const geometry=await activeMenu.locator('.crow-add-options:not([hidden])').first().evaluate(node=>{
      const strip=node.closest('.crow-hero-strip').getBoundingClientRect();
      const rect=node.getBoundingClientRect();
      return {left:rect.left, right:rect.right, stripLeft:strip.left, stripRight:strip.right,
@@ -59,6 +59,20 @@ try{
    });
    assert.ok(geometry.width>0&&geometry.left>=Math.max(0,geometry.stripLeft)-1&&
      geometry.right<=Math.min(geometry.viewport,geometry.stripRight)+1,'creation menu fits its strip and window: '+JSON.stringify(geometry));
+   const options=activeMenu.locator('.crow-add-options:not([hidden]) button:not([hidden])');
+   for(const option of await options.all()){
+     const hit=await option.evaluate(node=>{
+       const menu=node.closest('.crow-add-options');
+       menu.scrollTop+=node.getBoundingClientRect().top-menu.getBoundingClientRect().top-6;
+       const r=node.getBoundingClientRect(),v=window.visualViewport;
+       const x=r.left+r.width/2,y=r.top+r.height/2;
+       return {x,y,hit:node.contains(document.elementFromPoint(x,y)),
+         inView:x>=(v?.offsetLeft??0)&&x<(v?.offsetLeft??0)+(v?.width??innerWidth)&&
+           y>=(v?.offsetTop??0)&&y<(v?.offsetTop??0)+(v?.height??innerHeight),label:node.textContent};
+     });
+     assert.ok(hit.inView&&hit.hit,'actual touch target is not clipped by the VTT pane: '+JSON.stringify(hit));
+   }
+
  };
 
  try {
@@ -89,7 +103,41 @@ try{
  });
  assert.equal(await menu.locator('.crow-add-options button:visible').count(),4);
  await assertCreationBounds();
- await menu.getByRole('button',{name:'Сгенерировать',exact:true}).click();
+ await guest.keyboard.press('Escape');
+ for(const [page,width,height] of [[guest,320,486],[guest,700,350],[gm,390,568],[gm,700,350]]){
+   await page.setViewportSize({width,height});
+   await tab(page,'characters');
+   await page.locator('.workspace-panel-grip:visible').press('Home');
+   const activeMenu=page.locator('.crow-create-menu');
+   const plus=activeMenu.locator('.crow-create-toggle');
+   const touch=page===guest?'tap':'click';
+   await plus[touch]();
+   await assertCreationBounds(activeMenu);
+   await activeMenu.getByRole('button',{name:/^(Вернуть из архива|Restore from archive)$/})[touch]();
+   await assertCreationBounds(activeMenu);
+   await activeMenu.getByRole('button',{name:/^(Назад|Back)$/})[touch]();
+   if(page===guest&&width===320){
+     const mobileSession=await guestContext.newCDPSession(guest);
+     try{
+       await mobileSession.send('Emulation.setPageScaleFactor',{pageScaleFactor:1.2});
+       await guest.waitForFunction(()=>window.visualViewport?.scale>1.1);
+       await assertCreationBounds(activeMenu);
+     }finally{
+       await mobileSession.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});
+       await mobileSession.detach();
+     }
+   }
+   await plus[touch]();
+   assert.equal(await plus.getAttribute('aria-expanded'),'false');
+ }
+ await gm.setViewportSize({width:1363,height:936});
+ await guest.setViewportSize({width:390,height:844});
+ await menu.locator('.crow-create-toggle').press('Enter');
+ await guest.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Сгенерировать');
+ await guest.keyboard.press('Escape');
+ assert.equal(await menu.locator('.crow-create-toggle').evaluate(node=>node===document.activeElement),true);
+ await menu.locator('.crow-create-toggle').tap();
+ await menu.getByRole('button',{name:'Сгенерировать',exact:true}).tap();
  await guestForm.getByRole('button',{name:'Игра',exact:true}).waitFor();
  assert.deepEqual(await guestForm.locator('.crow-local-tabs button').allTextContents(),['Игра','О персонаже','Схроны','Питомцы']);
  assert.equal(await guestForm.locator('[data-section=sheet]').getAttribute('aria-pressed'),'true');

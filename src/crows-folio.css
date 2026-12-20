@@ -371,3 +371,18 @@
   .crow-about-grid>.crow-about-group{border-top:0;margin:0;padding:.22rem 0;align-content:start}
   .crow-about-grid>.crow-about-group:nth-child(n+3){border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
 }
+
+/* Coordinates from visualViewport; the scrollable workspace must not clip the
+   add/restore choices. Leave normal document styles in place for old engines. */
+.crow-hero-strip .crow-create-menu .crow-add-options[popover]:popover-open {
+  position:fixed;inset:auto;top:var(--crow-menu-top,0px);left:var(--crow-menu-left,0px);
+  margin:0;color:inherit;overscroll-behavior:contain;
+}
+@supports not selector(:popover-open) {
+  @media (max-width:900px) {
+    .crow-hero-strip:has(.crow-add-options:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr);}
+    .crow-hero-strip .crow-create-menu .crow-add-options:not([hidden]) {
+      position:static;max-block-size:none;max-inline-size:100%;
+    }
+  }
+}
