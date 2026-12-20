@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-131332-boomstarter-archive",
+  "stage": "boomstarter_2012_original_launches_and_archived_directory",
+  "started_at": "2026-12-20T13:13:32Z",
+  "base_sha": "55e450e475c9ac40e27657eb81a800db50461286",
+  "completed_at": "2026-12-20T13:34:41Z",
+  "status": "verified_archived_homepage_and_prelaunch_collection",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-boomstarter-archive.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Boomstarter × 2012 остаётся открытой. На видимых индексах нашлись 88 адресов, не попавших в месячные CDX-выборки карточек, а в них самих обнаружено 18 адресов вне проверенных индексов. Не найден источник, покрывающий все первоначальные запуски и статусы до конца года.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-boomstarter-archive.json",
+      "next": "Для Boomstarter возвращаться при появлении архивной пагинации, поимённой выгрузки или официального списка запусков за календарный год. Сохранены ранние снимки и конкретный июльский пилот. Проверить доступность раннего первичного каталога Ulule по архивным снимкам, не повторяя текущий API с лимитом выдачи.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-boomstarter-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "last_successful_step": "Получены 38 архивных главных страниц, 26 разделов и 22 карточки. Архивные ссылки сведены с индексом CDX. Проверена карточка действующего сбора в июле 2012 до объявленного запуска.",
+  "failed_operation": {
+    "tool": "Internet Archive CDX",
+    "action": "Найти полный каталог первоначальных запусков и все страницы его исторической пагинации",
+    "locators": [
+      "https://web.archive.org/cdx/search/cdx?url=boomstarter.ru/api/v1/projects/*&from=2012&to=2013",
+      "https://web.archive.org/cdx/search/cdx?url=boomstarter.ru/discover/categories/games*&from=2012&to=2012"
+    ]
+  },
+  "observed_error": "CDX для исторического /api/v1/projects/* вернул пустой массив. Последняя доступная HTML-версия фильтров категории «Игры» в CDX за 2012 датирована 14 октября.",
+  "cause_status": "confirmed",
+  "stop_reason": "Boomstarter × 2012 остаётся открытой. На видимых индексах нашлись 88 адресов, не попавших в месячные CDX-выборки карточек, а в них самих обнаружено 18 адресов вне проверенных индексов. Не найден источник, покрывающий все первоначальные запуски и статусы до конца года.",
+  "next": {
+    "crowdfunding": {
+      "step": "Для Boomstarter возвращаться при появлении архивной пагинации, поимённой выгрузки или официального списка запусков за календарный год. Сохранены ранние снимки и конкретный июльский пилот. Проверить доступность раннего первичного каталога Ulule по архивным снимкам, не повторяя текущий API с лимитом выдачи."
+    }
+  },
+  "needs_owner_action": false
+}
