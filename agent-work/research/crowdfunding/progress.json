@@ -534,11 +534,13 @@
       "year": 2024,
       "status": "bounded_public_pass_annual_unenumerated",
       "campaigns": [
-        "https://crowdfundr.com/thecolony"
+        "https://crowdfundr.com/thecolony",
+        "https://crowdfundr.com/campaigns/d2KkA0"
       ],
       "result_refs": [
         "agent-work/research/crowdfunding/crowdfundr-2024-2026-12-03.json",
-        "agent-work/research/runs/2026-12-03-102932-crowdfundr-2024.json"
+        "agent-work/research/runs/2026-12-03-102932-crowdfundr-2024.json",
+        "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json"
       ],
       "coverage": {
         "native_event_url": "https://crowdfundr.com/spotlight/tabletop-nonstop-2024/",
@@ -866,7 +868,8 @@
       },
       "result_refs": [
         "agent-work/research/crowdfunding/crowdfundr-2022-2026-12-03.json",
-        "agent-work/research/runs/2026-12-03-113419-crowdfundr-2022.json"
+        "agent-work/research/runs/2026-12-03-113419-crowdfundr-2022.json",
+        "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json"
       ],
       "pending": [
         "Нативный список RPG от июня по декабрь 2022 для полного перечисления"
@@ -1937,8 +1940,7 @@
     }
   ],
   "next": {
-    "platform": "multiple",
-    "step": "Пропустить текущую карту сайта Boomstarter и выдачу Planeta.ru при неизменном доступе. Возвращаться при появлении архивного списка исходных запусков с датами. Проверить доступность независимого равномерного годового каталога другой открытой площадки."
+    "step": "Проверить нативный хронологический каталог BackerKit и отдельно опубликованное руководство Wardens of the Blue Rose как кандидата на повторное использование гекс-операций."
   },
   "followups": [
     {
@@ -2119,6 +2121,11 @@
       "id": "HX-RSR-CF-BOOMSTARTER-SITEMAP-FATE-CORE",
       "status": "verified_boomstarter_sitemap_history_gap_and_fate_scope",
       "result_ref": "agent-work/research/crowdfunding/2026-12-20-113255-boomstarter-sitemap.json"
+    },
+    {
+      "id": "HX-RSR-CF-THE-COLONY-KEYED-HEX-OFFER",
+      "status": "verified_targeted_campaign_and_sitemap_exclusion",
+      "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json"
     }
   ],
   "coverage_audit": {
@@ -2159,15 +2166,15 @@
     "result_ref": null,
     "closed": 65,
     "total": 153,
-    "blocker": "Публичная карта сайта Boomstarter содержит 51 карточку проекта с lastmod только 2025–2026. Прямые разделы discover и successful вернули HTTP 500, исторический контроль Fate Core отсутствует в sitemap.",
+    "blocker": "Sitemap не индексирует карточки, а проверенная ранее find-выдача пропускает известный исходный запуск The Blooms That Feed on Fire. Полного годового списка нет.",
     "closed_statuses": [
       "before_independent_launch",
       "verified_no_eligible_campaigns",
       "verified_complete"
     ],
-    "last_result_ref": "agent-work/research/runs/2026-12-20-113255-boomstarter-sitemap.json",
-    "next": "Пропустить текущую карту сайта Boomstarter и выдачу Planeta.ru при неизменном доступе. Возвращаться при появлении архивного списка исходных запусков с датами. Проверить доступность независимого равномерного годового каталога другой открытой площадки.",
-    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-113255-boomstarter-sitemap.json",
+    "last_result_ref": "agent-work/research/runs/2026-12-20-123154-crowdfundr-launch-catalog.json",
+    "next": "Проверить нативный хронологический каталог BackerKit и отдельно опубликованное руководство Wardens of the Blue Rose как кандидата на повторное использование гекс-операций.",
+    "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json",
     "closed_before_launch": 65,
     "delta": 0
   }

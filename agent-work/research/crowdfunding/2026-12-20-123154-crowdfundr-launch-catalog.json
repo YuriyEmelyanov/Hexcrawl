@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-crowdfundr-launch-catalog",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:35:02Z",
+  "base_sha": "aa2002c4cd1909796ae8992cca94dd49541d057c",
+  "stage": "crowdfundr_public_launch_catalog",
+  "proposal_id": "HX-RSR-CF-THE-COLONY-KEYED-HEX-OFFER",
+  "status": "verified_targeted_campaign_and_sitemap_exclusion",
+  "new_standalone_games": [],
+  "basis": "Перепроверена новая для среза нативная карта сайта с возможностью полного перечисления. Нативный список find уже проверен 05.12. Повтор обхода прежнего списка не нужен. При блокере завершена проверка конкретной кампании 2024.",
+  "catalog_retrieval": {
+    "platform": "Crowdfundr",
+    "year": 2022,
+    "previous_evidence": "agent-work/research/crowdfunding/2026-12-05-122546-crowdfundr-2022.json",
+    "root": "https://crowdfundr.com/sitemap.xml",
+    "resolved_url": "https://crowdfundr.com/sitemap_index.xml",
+    "child": "https://crowdfundr.com/page-sitemap.xml",
+    "http_response": 200,
+    "page_count": 31,
+    "spotlight_pages": 17,
+    "standard_pages": 13,
+    "home": 1,
+    "campaigns": 0,
+    "help": "https://connectionpoint.com/help/docs/campaign-privacy/",
+    "limit": "Список сайта включает редакционные страницы и события. Support docs подтверждают, что видимость в Find зависит от состояния и настроек, но конкретная причина пропуска кампании 2022 не проверена."
+  },
+  "records": [
+    {
+      "dedup_key": "crowdfundr:d2KkA0",
+      "title": "The Colony",
+      "kind": "system_neutral_old_school_supplement",
+      "primary": "https://crowdfundr.com/campaigns/d2KkA0",
+      "alias": "https://crowdfundr.com/thecolony",
+      "start_utc": "2024-02-01T21:11:06+00:00",
+      "finish_utc": "2024-03-03T07:59:59+00:00",
+      "campaign_metrics": {
+        "currency": "USD",
+        "pledged": 100,
+        "goal": 1000,
+        "contribution_events": 6,
+        "funding_type": "all_or_nothing",
+        "goal_reached": false,
+        "distribution": "Уровень $50 с добавлением собственного описанного гекса заявлен автором; в открытой ленте один взнос $50 с наградой. Сам факт доставки награды или включения гекса в финальный выпуск не установлен."
+      },
+      "hex_evidence": {
+        "access": "public campaign statement",
+        "locator": "Story > product contents and Rewards > Senior Member",
+        "operation": "Наполнить один гекс готового региона. Предварительный тест: мастер выбирает гекс существующей карты, вводит описание и сохраняет. Повторное открытие карты показывает то же описание у того же гекса, соседние гексы не затронуты.",
+        "status": "scope_confirmed_in_offer",
+        "planned_keyed_hexes": 100,
+        "final_release": "unknown; not found on checked creator page",
+        "publisher_listing": "https://gabokerr.itch.io/"
+      },
+      "catalog_match": {
+        "active_rank_file": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+        "research_index": "agent-work/research/games-index.json",
+        "parent_system": "unspecified; no attribution to OSE or Shadowdark"
+      },
+      "potential": "Поддержка на уровне сценария наполнения готового регионального гекса. Небольшой неуспешный сбор снижает достоверность гипотезы о широкой аудитории; отсутствие количественного пересмотра."
+    },
+    {
+      "dedup_key": "crowdfundr:02TEP2",
+      "title": "Wicked Dungeons",
+      "native": "https://crowdfundr.com/campaigns/02TEP2",
+      "start_utc": "2024-11-26T17:12:04+00:00",
+      "finish_utc": "2024-12-12T16:26:12+00:00",
+      "relates_to": "Ранний ориентир источников, не подходит как запуск 2022. Региональная гекс-сетка отдельно не подтверждена."
+    }
+  ],
+  "last_successful_step": "Проверен sitemap и нативные метки даты для двух карточек. Сохранена карточка The Colony.",
+  "failed_operation": {
+    "tool": "urllib.request",
+    "action": "архивный поиск",
+    "locator": "Common Crawl CC-MAIN-2022-49, crowdfundr.com"
+  },
+  "observed_error": "HTTP Error 504: Gateway Timeout",
+  "cause_status": "unknown",
+  "stop_reason": "Sitemap не индексирует карточки, а проверенная ранее find-выдача пропускает известный исходный запуск The Blooms That Feed on Fire. Полного годового списка нет.",
+  "next": {
+    "crowdfunding": {
+      "step": "Проверить нативный хронологический каталог BackerKit и отдельно опубликованное руководство Wardens of the Blue Rose как кандидата на повторное использование гекс-операций."
+    }
+  },
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Sitemap не индексирует карточки, а проверенная ранее find-выдача пропускает известный исходный запуск The Blooms That Feed on Fire. Полного годового списка нет.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-crowdfundr-launch-catalog.json",
+      "next": "Проверить нативный хронологический каталог BackerKit и отдельно опубликованное руководство Wardens of the Blue Rose как кандидата на повторное использование гекс-операций.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "needs_owner_action": false
+}

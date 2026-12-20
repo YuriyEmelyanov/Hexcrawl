@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-crowdfundr-launch-catalog",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:35:02Z",
+  "base_sha": "aa2002c4cd1909796ae8992cca94dd49541d057c",
+  "stage": "crowdfundr_public_launch_catalog",
+  "status": "verified_targeted_campaign_and_sitemap_exclusion",
+  "last_successful_step": "Проверен sitemap и нативные метки даты для двух карточек. Сохранена карточка The Colony.",
+  "failed_operation": {
+    "tool": "urllib.request",
+    "action": "архивный поиск",
+    "locator": "Common Crawl CC-MAIN-2022-49, crowdfundr.com"
+  },
+  "observed_error": "HTTP Error 504: Gateway Timeout",
+  "cause_status": "unknown",
+  "stop_reason": "Sitemap не индексирует карточки, а проверенная ранее find-выдача пропускает известный исходный запуск The Blooms That Feed on Fire. Полного годового списка нет.",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Sitemap не индексирует карточки, а проверенная ранее find-выдача пропускает известный исходный запуск The Blooms That Feed on Fire. Полного годового списка нет.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-crowdfundr-launch-catalog.json",
+      "next": "Проверить нативный хронологический каталог BackerKit и отдельно опубликованное руководство Wardens of the Blue Rose как кандидата на повторное использование гекс-операций.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "new_standalone_games": [],
+  "next": {
+    "crowdfunding": {
+      "step": "Проверить нативный хронологический каталог BackerKit и отдельно опубликованное руководство Wardens of the Blue Rose как кандидата на повторное использование гекс-операций."
+    }
+  },
+  "needs_owner_action": false,
+  "prior_results": []
+}
