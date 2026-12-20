@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-kickstarter-early-institutional",
+  "stage": "kickstarter-early-institutional",
+  "started_at": "2026-12-20T14:30:22Z",
+  "base_sha": "7bcc17184763ae381d65bb1b92f276ac42e32dae",
+  "completed_at": "2026-12-20T14:47:38Z",
+  "status": "checkpoint",
+  "readme": "Краудфандинг — 65/153 (42,5%). Найден исторический дамп Kickstarter 2009–2013 на 87 260 проектов; оригинальная загрузка возвращает 404. В исходниках сохранились 45 814 уникальных адресов, для большинства из них установлена связка с ранее собранными записями за 2010–2012.",
+  "last_successful_step": "Найден опубликованный источник на 87 260 кампаний, из резервного файла в репозитории извлечены и дедуплицированы исторические адреса, проверены точные совпадения с сохранёнными архивами 2010–2012 и доступность исходного файла.",
+  "failed_operation": "GET Google Drive preview и две оригинальные схемы скачивания Kickscrape `kickscrape_5-7-13.tar.gz`; поиск резервной копии в Wayback и восьми публичных GitHub forks.",
+  "observed_error": "Оригинальная страница и обе ссылки загрузки: HTTP Error 404: Not Found. Wayback сохранил три HTML-страницы предпросмотра; для точных адресов UC на drive.google.com и docs.google.com CDX вернул []",
+  "cause_status": "unknown",
+  "stop_reason": "Точные годовые разрывы 2010/2011 остались неподтверждёнными. Публичный остаток (исторические адреса) не даёт полного списка стартов по году или текстов; 87 260 строк статьи не восстановлены из доступной копии.",
+  "next": "Проверить независимый массив описаний Kickstarter 2009–2014 Zhou et al. и открытые репозитории воспроизводимости. При наличии только выборок переключиться на площадку с первичным полным каталогом. К архиву Neight Allen вернуться при появлении `kickscrape_5-7-13.tar.gz` или точной копии таблицы projects.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "sources": [
+    {
+      "url": "https://doi.org/10.1371/journal.pone.0192012",
+      "locator": "Data Availability; Dataset and dependent variables",
+      "finding": "Независимый корпус насчитывает 87 260 кампаний Kickstarter от 21.04.2009 до 06.05.2013; открытая ссылка из статьи ведёт на архив Neight Allen."
+    },
+    {
+      "url": "https://github.com/neight-allen/django-kickstarter-scraper#db-dump",
+      "locator": "DB dump",
+      "finding": "Ссылка на историческую выгрузку; тег релиза и актуальная копия отсутствуют."
+    },
+    {
+      "url": "https://web.archive.org/web/20210425014442id_/https://docs.google.com/file/d/0Bx11M2JmRNl5RlB5Vm1MUUZWbjg/edit?usp=sharing",
+      "locator": "HTML title and viewer metadata",
+      "finding": "Имя файла kickscrape_5-7-13.tar.gz, размер 250 640 169 байт, есть только HTML-предпросмотр."
+    },
+    {
+      "url": "https://github.com/neight-allen/django-kickstarter-scraper/blob/master/ks_django/crawler/management/commands/fillfromkickscrape.py",
+      "locator": "project_list literals; read as text without running",
+      "finding": "45 815 URL-строк, 45 814 уникальных нормализованных пар creator/slug; без дат и описаний."
+    },
+    {
+      "url": "https://www.kickstarter.com/blog/2011-the-stats",
+      "locator": "Launched Projects 2010, 2011",
+      "finding": "Платформенные знаменатели за 2010 и 2011 соответственно 11 130 и 27 086."
+    },
+    {
+      "url": "https://doi.org/10.1016/j.jbusvent.2013.06.005",
+      "locator": "§3 Data and methods",
+      "finding": "Mollick, 48 526 после фильтров; нестрогое покрытие и исключения, открытая поимённая выгрузка не обнаружена."
+    }
+  ],
+  "overlap": {
+    "unit": "normalized creator/project path; routes not interchangeable with native IDs",
+    "compared_with": "Saved 2010–2012 Web Robots and Mouillé rows with non-empty URL",
+    "route_strings": 45815,
+    "distinct_routes": 45814,
+    "exact_matches": 37332,
+    "matched_ids_by_launch_year": {
+      "2010": 7173,
+      "2011": 17631,
+      "2012": 12528
+    },
+    "unmatched_exact_routes": 8482,
+    "unmatched_even_by_slug": 7779,
+    "unmatched_reason": "May be outside comparison years, absent URL in Mouillé, changed slug or absent ID; no claim to additional dated annual count.",
+    "scope_slug_screen_matches": 20,
+    "annual_control": {
+      "2010": {
+        "official": 11130,
+        "baseline_unique": 10629,
+        "gap_remaining": 501
+      },
+      "2011": {
+        "official": 27086,
+        "baseline_unique": 26527,
+        "gap_remaining": 559
+      }
+    }
+  },
+  "screened_titles": [
+    {
+      "title": "Shroud of the Ancients Fantasy Adventure RPG",
+      "launch_year": 2011,
+      "prior_campaign_id": 769948542,
+      "route": "https://www.kickstarter.com/projects/1643151566/shroud-of-the-ancients-fantasy-adventure-d5-rpg",
+      "locator": "Mouillé row 769948542 and contemporary announcement on Geek Native, 25.01.2012",
+      "split_note": "January 2012 coverage is not launch year. Core Book in November 2012, native ID 312739125, is a separate campaign.",
+      "disposition": "No verified regional hex map evidence."
+    },
+    {
+      "title": "Ainerêve Campaign Setting for Eldritch RPG",
+      "prior_campaign_id": 1836642531,
+      "launch_year": 2011,
+      "route": "https://www.kickstarter.com/projects/eldritch/ainereve-campaign-setting-for-eldritch-rpg",
+      "disposition": "Campaign setting, distinct from 2023 second edition; sandbox alone does not confirm regional hex geometry."
+    }
+  ],
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Точные годовые разрывы 2010/2011 остались неподтверждёнными. Публичный остаток (исторические адреса) не даёт полного списка стартов по году или текстов; 87 260 строк статьи не восстановлены из доступной копии.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-kickstarter-early-institutional.json",
+      "next": "Проверить независимый массив описаний Kickstarter 2009–2014 Zhou et al. и открытые репозитории воспроизводимости. При наличии только выборок переключиться на площадку с первичным полным каталогом. К архиву Neight Allen вернуться при появлении `kickscrape_5-7-13.tar.gz` или точной копии таблицы projects.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-early-institutional.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

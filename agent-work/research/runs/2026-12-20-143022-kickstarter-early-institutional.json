@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-kickstarter-early-institutional",
+  "stage": "kickstarter-early-institutional",
+  "status": "checkpoint",
+  "started_at": "2026-12-20T14:30:22Z",
+  "completed_at": "2026-12-20T14:47:38Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-early-institutional.json",
+  "last_successful_step": "Найден опубликованный источник на 87 260 кампаний, из резервного файла в репозитории извлечены и дедуплицированы исторические адреса, проверены точные совпадения с сохранёнными архивами 2010–2012 и доступность исходного файла.",
+  "failed_operation": "GET Google Drive preview и две оригинальные схемы скачивания Kickscrape `kickscrape_5-7-13.tar.gz`; поиск резервной копии в Wayback и восьми публичных GitHub forks.",
+  "observed_error": "Оригинальная страница и обе ссылки загрузки: HTTP Error 404: Not Found. Wayback сохранил три HTML-страницы предпросмотра; для точных адресов UC на drive.google.com и docs.google.com CDX вернул []",
+  "cause_status": "unknown",
+  "stop_reason": "Точные годовые разрывы 2010/2011 остались неподтверждёнными. Публичный остаток (исторические адреса) не даёт полного списка стартов по году или текстов; 87 260 строк статьи не восстановлены из доступной копии.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Точные годовые разрывы 2010/2011 остались неподтверждёнными. Публичный остаток (исторические адреса) не даёт полного списка стартов по году или текстов; 87 260 строк статьи не восстановлены из доступной копии.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-kickstarter-early-institutional.json",
+      "next": "Проверить независимый массив описаний Kickstarter 2009–2014 Zhou et al. и открытые репозитории воспроизводимости. При наличии только выборок переключиться на площадку с первичным полным каталогом. К архиву Neight Allen вернуться при появлении `kickscrape_5-7-13.tar.gz` или точной копии таблицы projects.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-kickstarter-early-institutional.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Проверить независимый массив описаний Kickstarter 2009–2014 Zhou et al. и открытые репозитории воспроизводимости. При наличии только выборок переключиться на площадку с первичным полным каталогом. К архиву Neight Allen вернуться при появлении `kickscrape_5-7-13.tar.gz` или точной копии таблицы projects."
+    }
+  }
+}
