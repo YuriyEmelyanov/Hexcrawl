@@ -111,7 +111,10 @@ try {
   await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
   const personal = first.locator('.crow-position-pack');
   await first.getByRole('button',{name:'Схроны',exact:true}).click();
-  await personal.getByRole('heading',{name:'Дом Мира · 0',exact:true}).waitFor();
+  await first.locator('.crow-stash-card [data-crow-home]').filter({hasText:/^Дом Мира · 0$/}).waitFor().catch(async error=>{
+    console.error('Crows Home readback:',await first.locator('#assigned-hero-form [data-section],.crow-stash-card [data-crow-collapse-id]').allTextContents());
+    throw error;
+  });
   await first.locator('[data-section=sheet]').click();
   await personal.locator('[data-crow-slot][data-crow-empty=true]').first().click();
   const add=personal.locator('[data-inventory-action="inventory-add"]');

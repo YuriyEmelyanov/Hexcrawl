@@ -71,7 +71,8 @@ try{
  const heroes=p.locator('[data-vtt-section="heroes"]')
  await heroes.getByRole('searchbox',{name:'Найти героя'}).fill('ИВ')
  await heroes.getByRole('button',{name:'Ива',exact:true}).click()
- await heroes.getByText(/Скорость 3 \(раны −2\)/).waitFor()
+ await heroes.locator('.crow-speed-line .crow-game-number').getByText('3',{exact:true}).waitFor()
+ await heroes.getByRole('button',{name:/Перейти к ране в слоте/}).waitFor()
  if(await heroes.getByRole('button',{name:'Мира',exact:true}).count())throw Error('Hero search did not filter the caravan')
  console.log('bridge OK')
 }catch(e){console.log(e.message.slice(0,600),e.stack.split('\n').at(-1));process.exitCode=1}

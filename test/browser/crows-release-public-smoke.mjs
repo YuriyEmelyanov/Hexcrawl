@@ -109,9 +109,9 @@ async function start(){
  await gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);await tab(gm,'settings');
  stage='read public-relay invite';
  const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
- assert.equal(invite.origin,origin,'invite comes from the same exact static Pages artifact');
+ assert.equal(invite.origin,new URL(origin).origin,'invite comes from the same exact static Pages artifact');
  invite.searchParams.set('lang','ru');
- assert.ok(invite.hash.length>20,'the actual editor produced a real invitation fragment');
+ assert.ok(invite.pathname==='/vtt-play.html' && invite.hash.length>20,'the actual editor produced a static Pages invitation');
  console.log('Generated a disposable invitation in the exact static artifact (native signaling and WebRTC).');
  return invite;
 }
@@ -211,3 +211,4 @@ try{
  clearTimeout(deadline);await browser.close();await new Promise(r=>server.httpServer.close(r));
  await rm(scratch,{recursive:true,force:true});
 }
+
