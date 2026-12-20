@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-042702-bk2022-catalog-boundaries",
+  "stage": "bk2022_boundaries_and_game_rules",
+  "status": "saved_bk_relaunch_and_morkin_support",
+  "checked_at": "2026-12-20T04:30:42Z",
+  "base_sha": "11d9bc06956d494b874033bdab96bc2435983d99",
+  "coverage": {
+    "closed_before": 65,
+    "closed_after": 65,
+    "total": 153,
+    "delta": 0,
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage"
+  },
+  "new_standalone_games": [
+    "Morkin: The Lords of Midnight Solo Adventure Game"
+  ],
+  "stage_selection": "BackerKit recovery chosen for new official relaunch URL; regional game candidate Morkin chosen when an official two-mile map and travel procedure became available. Dead Air and Coyote & Crow public landing pages do not establish hex geometry.",
+  "backerkit_2022": {
+    "prior_inventory": "agent-work/research/crowdfunding/2026-12-20-032725-backerkit-beta-check.json",
+    "previous_cards": 44,
+    "additional_distinct_campaign_addresses": 1,
+    "identified_campaign_addresses": 45,
+    "canceled_original": "https://web.archive.org/web/20221116170937/https://www.backerkit.com/c",
+    "relaunch_url": "https://www.backerkit.com/c/broken-anvil/forged-adventure-series-i",
+    "relaunch_title": "Forged: Adventure Series I",
+    "announced_at": "2022-11-02T21:31:49Z",
+    "source": "https://blog.backerkit.com/live-on-backerkit-featuring-forged-adventure-series-i-relaunch-explosion-in-the-laboratory-and-more/",
+    "source_locator": "article:published_time and Forged Relaunch CTA link",
+    "source_sha256": "1b215479e3f902ac107aa1fe26e4a244d10fa0f9a16734f382261c500c1f2ee2",
+    "classification": "distinct re-launch attempt for the same 5e miniatures/materials product; hex rules not evidenced; no audience overlap estimate",
+    "known_gap": "Closest December 31 and January 5 controls resolve to the December 24 capture. 42 collaborated projects was stated on 21 December, not an all-status yearly calendar.",
+    "failed_operation": "curl GET https://web.archive.org/web/20221102202415/https://www.backerkit.com/c/broken-anvil/forged-adventure-series-i",
+    "observed_error": "curl: (22) The requested URL returned error: 503",
+    "cause_status": "unknown",
+    "last_successful_step": "Recovered the live relaunch URL and publication timestamp from the platform announcement.",
+    "stop_reason": "The relaunch and its classification can be saved, but full calendar coverage has not been established.",
+    "needs_owner_action": false,
+    "cell_closed": false
+  },
+  "candidate": {
+    "id": "MORKIN",
+    "title": "Morkin: The Lords of Midnight Solo Adventure Game",
+    "campaign_key": "kickstarter:juan-diaz-bustamante/morkin-the-lords-of-midnight-solo-adventure-game",
+    "kind": "standalone_solo_tabletop_adventure_adaptation",
+    "publisher": "Juan Díaz-Bustamante / Emenia Games",
+    "catalog_checks": [
+      {
+        "path": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+        "finding": "no title match"
+      },
+      {
+        "path": "agent-work/research/games-index.json",
+        "finding": "no title match"
+      },
+      {
+        "path": "agent-work/research/crowdfunding/kickstarter-2025-support-comparison-2026-12-03.json",
+        "finding": "no title match"
+      },
+      {
+        "path": "agent-work/research/crowdfunding/kickstarter-2025-publisher-expansion-2026-12-03.json",
+        "finding": "no title match"
+      }
+    ],
+    "campaign": {
+      "source": "https://www.kickstarter.com/projects/juan-diaz-bustamante/morkin-the-lords-of-midnight-solo-adventure-game",
+      "locator": "funding statistics and period",
+      "start": "2025-05-05",
+      "end": "2025-06-05",
+      "category": "Tabletop Games",
+      "pledged": 26479,
+      "currency": "EUR",
+      "goal": 2500,
+      "backers": 651,
+      "publisher_end_announcement": {
+        "date": "2025-06-06",
+        "backers_approx": 650,
+        "source": "https://morkin-game.com/kickstarter-campaign-has-ended/"
+      },
+      "limitation": "Сопоставимые срезы относятся к одному сбору. Доля покупателей, которые играют или пользуются цифровой картой, неизвестна."
+    },
+    "sources": [
+      {
+        "url": "https://morkin-game.com/maps-you-will-use-in-morkin/",
+        "access_level": "public creator article",
+        "locator": "January 29, 2025, first paragraphs",
+        "finding": "Готовая географическая карта западного Midnight, примерно две мили на гекс, четыре четверти суток. Отдельная генерация подземелий локальна."
+      },
+      {
+        "url": "https://morkin-game.com/downloads/",
+        "access_level": "public publisher",
+        "locator": "English / Morkin_A3_Map",
+        "finding": "Открытая ссылка издателя на A3-лист; формат бумаги не задаёт размер гекса."
+      },
+      {
+        "url": "https://morkin-game.com/travel-tool/",
+        "access_level": "public publisher app documentation observed",
+        "locator": "Travel Sequence, steps 2–6, controls",
+        "finding": "Для ранее исследованного исходного гекса проверка ориентирования снимается. Риск встречи при входе сохраняется. Провал даёт отклонение влево, задержку или отклонение вправо в зависимости от d6."
+      }
+    ],
+    "operational_requirements": [
+      {
+        "source_rule_ref": "https://morkin-game.com/maps-you-will-use-in-morkin/; https://morkin-game.com/travel-tool/ (Explored Hex)",
+        "normative_kind": "published_map_and_visible_play_control",
+        "applicability": "Подготовка рабочей копии готовой западной карты Midnight.",
+        "layer": "L1",
+        "trigger_or_user_action": "Создать копию карты, задать её приблизительный масштаб и сохранить отметку исследования выбранного гекса.",
+        "inputs_and_units": {
+          "scale_miles_per_hex_approx": 2,
+          "hex": "current regional hex id",
+          "explored": "boolean"
+        },
+        "product_operation": "Связать отметку освоенности с ячейкой и сохранить метаданные масштаба.",
+        "expected_output": "Карта сохраняет отмеченный гекс и метку «около 2 миль на гекс».",
+        "constraints_and_exceptions": [
+          "Геометрическая конвенция измерения и соответствие 2 миль всем картам издателем не уточнены."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Копия западной карты, гексы A и B пусты по признаку исследования.",
+            "when": "Отметить A исследованным, сохранить и открыть.",
+            "expected": "A исследован, B не исследован, масштаб остаётся около 2 миль."
+          }
+        ],
+        "source_vs_product_interpretation": "Масштаб и видимая отметка подтверждены, хранение в HexCrawl — приёмка, не реализованность.",
+        "canonical_rule_refs": [
+          "map.physical_hex_scale"
+        ],
+        "unresolved_parameters": [
+          "Точная величина и конвенция ширины",
+          "фактическая поддержка на текущем SHA"
+        ],
+        "disposition": "keep_L1",
+        "implementation_evidence": "unknown"
+      },
+      {
+        "source_rule_ref": "https://morkin-game.com/travel-tool/ (Travel Sequence 2–6)",
+        "normative_kind": "published_travel_procedure",
+        "applicability": "Сольное движение по готовой карте.",
+        "layer": "L2",
+        "trigger_or_user_action": "Начать переход в соседний гекс с учётом статуса исходной клетки.",
+        "inputs_and_units": {
+          "origin_explored": "boolean",
+          "intended_hex": "adjacent hex",
+          "orientation": "pass/fail",
+          "failure_die": "d6",
+          "wait_encounter_die": "d10"
+        },
+        "product_operation": "При исследованном исходном гексе пропустить ориентирование, сохранив применимые проверки событий для гекса назначения. При провале на неисследованном, применить отклонение 1–2/5–6 или остановку 3–4.",
+        "expected_output": "Сохранить фактическую позицию и список оставшихся проверок.",
+        "constraints_and_exceptions": [
+          "Непроходимая местность для бокового гекса не разобрана. Остановка 3–4 имеет отдельную проверку встречи на d10=1."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Исходный гекс исследован, сосед доступен.",
+            "when": "Выбрать соседа как пункт назначения.",
+            "expected": "Переход не требует ориентирования; проверки встреч/событий по прибытии сохраняются."
+          },
+          {
+            "given": "Исходный гекс не исследован, ориентирование провалено, d6=3 и d10=1.",
+            "when": "Подтвердить результаты.",
+            "expected": "Положение не меняется, попытка израсходована, встреча отмечена."
+          }
+        ],
+        "source_vs_product_interpretation": "Развилки подтверждены текстом инструмента издателя. Применение в HexCrawl не проверялось.",
+        "canonical_rule_refs": [],
+        "unresolved_parameters": [
+          "Доступность боковых гексов",
+          "соответствие действующему rule_id"
+        ],
+        "disposition": "defer_L2",
+        "implementation_evidence": "unknown"
+      }
+    ],
+    "proposal": {
+      "proposal_id": "HX-RSR-CF-MORKIN",
+      "version": "0.1",
+      "status": "candidate",
+      "baseline": "Отдельной строки Morkin в проверенной активной когорте и индексе не найдено.",
+      "proposed": "Внести в список кандидатов на подготовку готовой карты и ведение сольного маршрута. Ручное наполнение требует отдельного свидетельства; карты подземелий к региональному create не относить.",
+      "scenario_impact": {
+        "create": "региональная генерация не подтверждена",
+        "develop": "сохранение статуса исследования и чтение объектов на готовой карте",
+        "play_now": "подтверждены готовый регион, навигация и развилка повторного прохода"
+      },
+      "sensitivity": "650 из сообщения автора и 651 нативных спонсоров дают один и тот же вывод. Сопоставлять с Residue по краудфандингу отдельных сольных игр, но не суммировать аудитории и не оценивать ведущих.",
+      "numeric_change": null
+    }
+  },
+  "next": "BackerKit × 2022: добавлен 45-й отдельный адрес первоначальной или повторной кампании по официальному анонсу, дата объявления 2 ноября. Полный каталог 24–31 декабря, история снятых карточек и геометрия открытых НРИ всё ещё нужны. Не подменять отсутствие точного снимка нулём. Пока искать год с независимым контрольным списком либо проверяемых кандидатов. Morkin: проверить полную редакцию, формулировку точного масштаба, ограничения соседства, работу развилок с цифровым эталоном и сопоставимую аудиторию."
+}
