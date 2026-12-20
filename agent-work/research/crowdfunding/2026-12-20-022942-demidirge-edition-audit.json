@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-022942-demidirge-edition-audit",
+  "checked_at": "2026-12-20T02:34:46Z",
+  "status": "saved_demidirge_title_and_system_attribution",
+  "stage": "demidirge_edition_audit",
+  "base_sha": "3711d2003e3c14d9b4a49806fe9fae1dbf718067",
+  "stage_selection": "Различить две карточки с одним названием по первоисточникам и предотвратить перенос вложенной аудитории между OSE и Shadowdark. Полного каталога BackerKit × 2022 по-прежнему нет, повтор уже проверенных выдач не даёт закрытия.",
+  "previous_evidence": "agent-work/research/crowdfunding/2026-12-05-093333-crowdfunding-recovery-demidirge.json",
+  "rank_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+  "new_standalone_games": [],
+  "campaigns": [
+    {
+      "title": "Demidirge: Frontiers of Fear",
+      "publisher": "Lazy Litch (Shane Walshe)",
+      "kind": "OSE setting and anthology",
+      "game_id": "OSE",
+      "key": "kickstarter:lazylitch/the-lazy-litch-library",
+      "source": "https://www.kickstarter.com/projects/lazylitch/the-lazy-litch-library",
+      "source_locator": "Campaign ended counters and funding period",
+      "access_level": "public primary campaign",
+      "window": [
+        "2026-10-27",
+        "2026-11-26"
+      ],
+      "currency": "EUR",
+      "goal": 5000,
+      "previous_2026_12_05": {
+        "backers": 716,
+        "pledged": 52290
+      },
+      "latest_observed": {
+        "backers": 718,
+        "pledged": 52434
+      },
+      "delta_observed": {
+        "backers": 2,
+        "pledged": 144
+      },
+      "rule_and_artifact": [
+        {
+          "url": "https://www.rascal.news/demidirge-frontiers-of-fear-boxed-set/",
+          "locator": "Creator announcement, pp. n/a, world and recurring changes",
+          "finding": "Готовый связанный сеттинг OSE."
+        },
+        {
+          "url": "https://www.wargamer.com/dnd/box-sets-demidirge-frontiers-of-fear",
+          "locator": "November 10 packaging description",
+          "finding": "A3-карта с гексами и стикеры для отметки найденных мест."
+        },
+        {
+          "url": "https://www.mynextpledge.com/game/demidirge-frontiers-of-fear-boxed-set",
+          "locator": "Syndicated campaign story, The Demidirge campaign guide and Maps of the campaign setting",
+          "finding": "Карта A3, шесть карт A4 и заявленный путеводитель с таблицами биомов. A3 и A4 — физические форматы, игровой масштаб неизвестен."
+        }
+      ],
+      "operational_requirement": {
+        "source_rule_ref": "https://www.wargamer.com/dnd/box-sets-demidirge-frontiers-of-fear (description of hex map and stickers)",
+        "normative_kind": "published_artifact_usage",
+        "applicability": "Рабочая цифровая копия готовой карты кампании.",
+        "layer": "L1",
+        "trigger_or_user_action": "Выбрать гекс найденного места и поставить на него маркер по назначению бумажного стикера.",
+        "inputs_and_units": {
+          "map": "published A3 hex map",
+          "position": "one regional hex",
+          "point": "published location"
+        },
+        "product_operation": "Связать маркер с идентификатором клетки и сохранить.",
+        "expected_output": "При повторном открытии карты маркер отображается у того же места.",
+        "constraints_and_exceptions": [
+          "Размер гекса и стартовая видимость значков не раскрыты проверенным источником."
+        ],
+        "acceptance_cases": [
+          {
+            "given": "Пустая ячейка и название локации из оригинальной кампании.",
+            "when": "Разместить маркер, сохранить и открыть карту.",
+            "expected": "У исходной ячейки есть маркер и название; соседние клетки не изменились."
+          }
+        ],
+        "source_vs_product_interpretation": "Карта и стикеры — описание издания. Цифровая приёмка является предложением.",
+        "canonical_rule_refs": [],
+        "unresolved_parameters": [
+          "Масштаб",
+          "Гекс-ключ и таблицы биомов",
+          "Приёмка на текущей версии HexCrawl"
+        ],
+        "disposition": "keep_L1",
+        "implementation_evidence": "unknown"
+      }
+    },
+    {
+      "title": "Demidirge - Fanged Funnel",
+      "publisher": "Lazy Litch (Shane Walshe)",
+      "kind": "Shadowdark level-zero adventure, expanded zine",
+      "game_id": "SD",
+      "key": "kickstarter:lazylitch/demidirge",
+      "source": "https://www.kickstarter.com/projects/lazylitch/demidirge",
+      "source_locator": "Campaign ended counters and funding period",
+      "access_level": "public primary campaign",
+      "window": [
+        "2026-02-03",
+        "2026-02-17"
+      ],
+      "goal": 3000,
+      "currency": "EUR",
+      "observed": {
+        "backers": 579,
+        "pledged": 18720
+      },
+      "rule_and_artifact": [
+        {
+          "url": "https://lazylitch.itch.io/demidirge-fanged-funnel",
+          "locator": "Publisher description: 34-page level 0 adventure, Malic Mindshaft",
+          "finding": "Выпущенное приключение Shadowdark про подземный рудник. Описания региональной гекс-операции нет."
+        },
+        {
+          "url": "https://demidirge.backerkit.com/faq",
+          "locator": "28 Jan 2026 questions on the 16-page version and campaign updates",
+          "finding": "BackerKit ведёт на обновления данного Kickstarter. Часть покупателей раннего буклета получает обновление напрямую."
+        }
+      ],
+      "disposition": "exclude_from_regional_hex_signals"
+    }
+  ],
+  "proposal": {
+    "proposal_id": "HX-RSR-OSE-CROWD",
+    "version": "0.14",
+    "status": "candidate",
+    "baseline_version": "agent-work/research/proposals/2026-12-05-093333-crowdfunding-recovery-ose-support-v0.13.md",
+    "baseline": "Один сбор OSE на 716 спонсоров. Подтверждена постановка готовых локаций из Haunted Hamlet.",
+    "proposed": "Сохранить один уточнённый сбор OSE на 718 спонсоров, дополнив его готовой гекс-картой и нанесением отметки найденного места. Февральскую кампанию хранить как отдельную Shadowdark, не переносить её 579 спонсоров в OSE или в гекс-оценку Shadowdark.",
+    "sensitivity": "Изменение 716 → 718 не меняет качественный вывод. Пересечение кампаний и доли участников по сценариям неизвестны.",
+    "numerical_change": null
+  },
+  "coverage": {
+    "closed_before": 65,
+    "closed_after": 65,
+    "total": 153,
+    "delta": 0,
+    "coverage_status": "incomplete",
+    "result_status": "awaiting_complete_coverage"
+  },
+  "next": "BackerKit × 2022: найти датированный поимённый список проектов беты и сверить со срезом 15 на 15 сентября и 42 из ретроспективы. Установить, были ли все 42 реально запущены к 31 декабря, а не только приняты в программу. До этого выбирать другую ячейку с полным каталогом. Islands of Weirdhope возвращать в гекс-оценку только при наличии финальных гекс-правил или гекс-карты с процедурой. Ранее открытые остатки сохранены в предыдущих контрольных точках. Demidirge: при доступе к полному OSE-руководству проверить масштаб карты и реальную процедуру таблиц для региона. Февральскую кампанию держать вне гекс-сигналов Shadowdark до первичного подтверждения региональной карты."
+}
