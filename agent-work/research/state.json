@@ -9743,8 +9743,8 @@
     }
   },
   "crowdfunding_project_throughput": {
-    "reviewed_unique": 320142,
-    "new_reviewed_unique": 320100,
+    "reviewed_unique": 320377,
+    "new_reviewed_unique": 320335,
     "denominator_total": null,
     "denominator_kind": "unknown",
     "source_scope": {
@@ -9766,9 +9766,9 @@
       "years_inclusive": true,
       "outcomes": "all in agreed scope"
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/publisher-candidate-verification/manifest.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/kickstarter-creator-profile/manifest.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-20T17:50:45Z",
+    "recorded_at": "2026-12-20T17:53:02Z",
     "batch_refs": [
       "agent-work/research/crowdfunding/project-throughput/berkeley-v2/manifest.json",
       "agent-work/research/crowdfunding/project-throughput/berkeley-v2-more/manifest.json",
@@ -9776,11 +9776,12 @@
       "agent-work/research/crowdfunding/project-throughput/kickstarter-december-2026/manifest.json",
       "agent-work/research/crowdfunding/project-throughput/kickstarter-berkeley-rewards/manifest.json",
       "agent-work/research/crowdfunding/project-throughput/kickstarter-remaining-formats/manifest.json",
-      "agent-work/research/crowdfunding/project-throughput/publisher-candidate-verification/manifest.json"
+      "agent-work/research/crowdfunding/project-throughput/publisher-candidate-verification/manifest.json",
+      "agent-work/research/crowdfunding/project-throughput/kickstarter-creator-profile/manifest.json"
     ],
     "pending": {
-      "batch": "Additional distinct creator-authored Kickstarter profile blurbs and higher-quality light evidence from previously pending items in the April archive.",
-      "goal": "Use strict corroboration only. If profile text does not materially enrich the corpus, switch to larger public catalogues with launch year, category, text and native keys on other approved platforms."
+      "batch": "Match 2,031 Planeta.ru archived charity TSV descriptions to the 2,037 distinct official campaign routes in its same-source saved HTML. Review only unambiguous platform ID or public URL + original start joins, keeping unresolved duplicates separate.",
+      "blocker": "A fresh Ulule search API probe returned HTTP Error 403: Forbidden on both default and normal paginated requests. The already saved Ulule target-query results have no description in the machine-readable rows and do not support batch classification alone."
     },
     "run_id": "2026-12-20-172507-kickstarter-project-throughput"
   }
