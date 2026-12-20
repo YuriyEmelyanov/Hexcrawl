@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-131332-backerkit-first-year",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-131332-backerkit-first-year.json",
+    "run_id": "2026-12-20-131332-gamefound-beta-archive",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-beta-archive.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T13:43:04Z",
+    "checked_at": "2026-12-20T13:49:02Z",
     "next": {
-      "step": "Test the original Gamefound 2021 discovery archive against platform beta announcements and February 2022 investor aggregate. Reopen BackerKit 2022 when an all-status annual total or independent launch-date inventory with withdrawn campaigns is available."
+      "step": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -8709,7 +8709,8 @@
         "result_refs": [
           "agent-work/research/crowdfunding/gamefound-2021-123441.json",
           "agent-work/research/runs/2026-12-03-123441-gamefound-2021.json",
-          "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json"
+          "agent-work/research/crowdfunding/2026-12-20-123154-gamefound-sitemap.json",
+          "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json"
         ],
         "pending": [
           "Первичный окончательный счётчик Vast Grimm недоступен в прочитанной нативной карточке.",
@@ -9329,7 +9330,7 @@
       }
     ],
     "next": {
-      "step": "Test the original Gamefound 2021 discovery archive against platform beta announcements and February 2022 investor aggregate. Reopen BackerKit 2022 when an all-status annual total or independent launch-date inventory with withdrawn campaigns is available."
+      "step": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass."
     },
     "followups": [
       {
@@ -9570,6 +9571,11 @@
         "id": "2026-12-20-131332-backerkit-first-year",
         "status": "checkpoint_saved",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json"
+      },
+      {
+        "id": "2026-12-20-131332-gamefound-beta-archive",
+        "status": "candidate_saved_annual_catalogue_open",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json"
       }
     ],
     "coverage_audit": {
@@ -9610,15 +9616,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "The visible discovery corpus is stable between the December and February snapshots after removing 2023 starts, but the archive demonstrably omits earlier launch attempts and no platform total for all statuses through December 31 or complete removed-card history is available.",
+      "blocker": "The curated home archive and first RPG pages are distinct from an annual census. The filters contain external pledge managers, the archived pagination is incomplete and the investor checkpoint spans February 2022 without an exact total split by status and launch year.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-backerkit-first-year.json",
-      "next": "Test the original Gamefound 2021 discovery archive against platform beta announcements and February 2022 investor aggregate. Reopen BackerKit 2022 when an all-status annual total or independent launch-date inventory with withdrawn campaigns is available.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-backerkit-first-year.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-beta-archive.json",
+      "next": "For the Gamefound archive, reuse 27 dated live projects and campaign cards. Search the original category path with pageIndex and finalized project status for remaining pages, and reconcile with an all-status annual total. For a new catalogue, test Crowdfundr 2022 launch-period native archives for a published category-launch inventory before spending time on another partial pass.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-beta-archive.json",
       "closed_before_launch": 65,
       "delta": 0,
       "interim_target": 77
