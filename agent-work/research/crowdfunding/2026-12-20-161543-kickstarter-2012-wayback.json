@@ -1,0 +1,995 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-161543-kickstarter-2012-wayback",
+  "stage": "Kickstarter × 2012 — непересекающиеся маршруты Wayback по календарным окнам",
+  "started_at": "2026-12-20T16:15:43Z",
+  "base_sha": "d7a998d6b05936cef6b4e269d5668b5d0d0386ec",
+  "completed_at": "2026-12-20T16:52:40Z",
+  "status": "checkpoint_saved_wayback_reconciliation",
+  "platform": "Kickstarter",
+  "year_scope": [
+    2010,
+    2011,
+    2012
+  ],
+  "previous_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-early-commoncrawl.json",
+  "readme": "Краудфандинг · 20.12.2026. По новым маршрутам Wayback восстановлены три запуска Kickstarter за 2011 год. За 2012 год осталось 140 записей до исходного контрольного итога. [Сверка](crowdfunding/2026-12-20-161543-kickstarter-2012-wayback.json).",
+  "last_successful_step": "Matched 12,203 normalized exact historical project routes against existing campaign-level source data. Checked all 42 remaining known sample routes with primary archive captures; restored three original starts with canonical ID and UTC in 2011.",
+  "failed_operation": "Wayback CDX bulk numeric prefixes across Jan 2012 to March 2013, older open source route inventory",
+  "observed_error": "13 `The read operation timed out`, 8 `HTTP Error 503: Service Unavailable` and 1 `IncompleteRead(512167 bytes read)`. Four successful queries reached the 12,000-row cap. Numeric prefix 1 for 2013-01-01–2013-03-31 had no completed response at checkpoint.",
+  "cause_status": "confirmed",
+  "stop_reason": "По новому архивному списку добавлены три исходных запуска 2011. За 2012 год остаются 140 записей до заявленного итога. Часть запросов индекса ограничена или не вернула целый ответ. Снимки без одновременно подтверждённых публичных ID и исходных дат в число запусков не включены.",
+  "next": "Переключиться на независимые снимки каталога Game On Tabletop × 2019–2020. К Wayback для Kickstarter вернуться только при доступной выгрузке пропущенных префиксов с оригинальными датами или новом источнике для 38 известных маршрутов без подтверждённого запуска. Точный незаписанный префикс 1, январь–март 2013, и ошибки остальных окон перечислены.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "new_closed_cells": 0,
+  "years": {
+    "2010": {
+      "before": 10738,
+      "added": 0,
+      "after": 10738,
+      "annual_launch_control": 11130,
+      "arithmetic_gap": 392
+    },
+    "2011": {
+      "before": 26775,
+      "added": 3,
+      "after": 26778,
+      "annual_launch_control": 27086,
+      "arithmetic_gap": 308
+    },
+    "2012": {
+      "before": 41625,
+      "added": 0,
+      "after": 41625,
+      "annual_launch_control": 41765,
+      "arithmetic_gap": 140
+    }
+  },
+  "archive": {
+    "summary": {
+      "direct_paths": 12245,
+      "exact_previous": 12203,
+      "unverified_paths": 42,
+      "collated_cdx_queries": 43,
+      "cdx_errors": {
+        "The read operation timed out": 13,
+        "HTTP Error 503: Service Unavailable": 8,
+        "IncompleteRead(512167 bytes read)": 1
+      },
+      "cdx_rows_success": 85970,
+      "cdx_success_nonempty": 18,
+      "possibly_truncated_cdx_queries": 4,
+      "archived_paths_with_attempts": 42,
+      "unresolved_after_candidate_checks": 38,
+      "already_counted_native_ids": 0,
+      "source_capture_status": {
+        "success_http": 49
+      },
+      "excluded_native_records": {
+        "outside_2010_12": 1
+      },
+      "new_native_ids_by_initial_utc_year": {
+        "2011": 3
+      }
+    },
+    "index_meta": [
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F0&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "0",
+        "status": 200,
+        "rows": 0,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F1&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "1",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F2&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "2",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F3&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "3",
+        "error": "HTTP Error 503: Service Unavailable"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F4&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "4",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F5&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "5",
+        "error": "HTTP Error 503: Service Unavailable"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F6&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "6",
+        "status": 200,
+        "rows": 4267,
+        "sha256": "d7703f4d248e2a4a9c558d738141ab42f2922f68d01b6f3b87e9a476cbad2253",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F7&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "7",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F8&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "8",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F9&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "9",
+        "status": 200,
+        "rows": 3823,
+        "sha256": "07dd1857d4b60dcc2a4b4a6bc17fa6b1791a13a393a32128a8025f49d8e93b7a",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F&matchType=prefix&from=20120101&to=20120430&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120101",
+        "to": "20120430",
+        "prefix": "",
+        "status": 200,
+        "rows": 12000,
+        "sha256": "d16dbd1343a19046375ff9e02e33d8dccecf2f1b1cc5331b888ceaea6cbe8535",
+        "possible_truncation": true
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F0&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "0",
+        "status": 200,
+        "rows": 0,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F1&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "1",
+        "error": "HTTP Error 503: Service Unavailable"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F2&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "2",
+        "error": "HTTP Error 503: Service Unavailable"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F3&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "3",
+        "status": 200,
+        "rows": 4440,
+        "sha256": "d3f1171cc648921a0fd432454226ce126a9641feba9c95d341a41d0352537ce8",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F4&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "4",
+        "status": 200,
+        "rows": 5501,
+        "sha256": "daa1f33cdb2ff57c090fb8fab0a48749f6dbb01ed9bf09433f6014f8d5a6129f",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F5&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "5",
+        "error": "HTTP Error 503: Service Unavailable"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F6&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "6",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F7&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "7",
+        "error": "HTTP Error 503: Service Unavailable"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F8&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "8",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F9&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "9",
+        "status": 200,
+        "rows": 4436,
+        "sha256": "3119711f3011c5347c4089cad2ff3c683616921e270a7de8941d1ccb110f6a6f",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F&matchType=prefix&from=20120501&to=20120831&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120501",
+        "to": "20120831",
+        "prefix": "",
+        "status": 200,
+        "rows": 12000,
+        "sha256": "6db70e2572289e299beef2474e3b0e835704c6cd96d654bf75ec8954abea2ac3",
+        "possible_truncation": true
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F0&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "0",
+        "status": 200,
+        "rows": 0,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F1&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "1",
+        "status": 200,
+        "rows": 12000,
+        "sha256": "1e4159456cbdce7c90367878d6a6381ddbb769ba7382fdd73d969d4c02bff8a0",
+        "possible_truncation": true
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F2&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "2",
+        "status": 200,
+        "rows": 4181,
+        "sha256": "569472c225e8d4fd88bf5edfbe08994b3130d25bc3d501fab533ad826616168a",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F3&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "3",
+        "status": 200,
+        "rows": 1563,
+        "sha256": "67ba2003a2e877e52188538f0f8b125b8194ec08d0d5436f12c221614821051e",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F4&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "4",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F5&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "5",
+        "status": 200,
+        "rows": 1832,
+        "sha256": "41289596bbd0e8494b5186b7444114b084b0db56f26f516ee443a860954d6736",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F6&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "6",
+        "error": "HTTP Error 503: Service Unavailable"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F7&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "7",
+        "status": 200,
+        "rows": 1541,
+        "sha256": "afd7068faa90eab41a513ce5a1c022db5a0232c1a3c6f055c7448b8a27ae6b10",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F8&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "8",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F9&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "9",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F&matchType=prefix&from=20120901&to=20121231&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20120901",
+        "to": "20121231",
+        "prefix": "",
+        "status": 200,
+        "rows": 12000,
+        "sha256": "1e4159456cbdce7c90367878d6a6381ddbb769ba7382fdd73d969d4c02bff8a0",
+        "possible_truncation": true
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F0&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "0",
+        "status": 200,
+        "rows": 4,
+        "sha256": "7056d34cb1f600e5ae663bdd1c734f7d283363e835450401fa1dce85ccec93eb",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F2&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "2",
+        "error": "IncompleteRead(512167 bytes read)"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F3&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "3",
+        "status": 200,
+        "rows": 1489,
+        "sha256": "83f7c71ad88b8a72d3b4a25079a4fb2eaf0e2f626b818d6a126b7db4cbe643dc",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F4&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "4",
+        "error": "HTTP Error 503: Service Unavailable"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F5&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "5",
+        "status": 200,
+        "rows": 1864,
+        "sha256": "f77eec7f74ab822241295e47344db2f64c4772a0940772749b100a74e6855596",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F6&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "6",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F7&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "7",
+        "error": "The read operation timed out"
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F8&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "8",
+        "status": 200,
+        "rows": 1538,
+        "sha256": "a7c48f39f8e9c837bed0de272bf4b3819cc4b1282ab88af2391b72260abfa245",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F9&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "9",
+        "status": 200,
+        "rows": 1491,
+        "sha256": "ac48dae475a4cbdf21e31c885086cbe31e1aa40fea49742946f865df2101698e",
+        "possible_truncation": false
+      },
+      {
+        "query": "https://web.archive.org/cdx/search/cdx?url=www.kickstarter.com%2Fprojects%2F&matchType=prefix&from=20130101&to=20130331&filter=statuscode%3A200&filter=mimetype%3Atext%2Fhtml&fl=urlkey%2Ctimestamp%2Coriginal%2Cdigest%2Clength&output=json&collapse=urlkey&limit=12000",
+        "from": "20130101",
+        "to": "20130331",
+        "prefix": "",
+        "error": "The read operation timed out"
+      }
+    ],
+    "unresolved": [
+      "/projects/1032258189/1922087882",
+      "/projects/1032258189/921298472",
+      "/projects/1036497244/anatomy-of-a-credibility-meltdown-—-a-book-about-the-voting-machine-controversy",
+      "/projects/1044574365/custom-made-sterling-silver-jewelry",
+      "/projects/1066593429/sunken-treasure-exploration-in-the-dominican-repub",
+      "/projects/1116966310/927403622",
+      "/projects/1140887686/end-demand-nepal",
+      "/projects/1142421164/1383989871",
+      "/projects/1144726794/boy-meets-girl-completely-customized-adventure-cof",
+      "/projects/1178263581/your-bucket-list-help-me-help-you",
+      "/projects/1178459277/entfest-20",
+      "/projects/1220776293/marketing-and-distribution-of-book",
+      "/projects/1225669379/raise-awareness-on-world-of-child-sex-trafficking",
+      "/projects/1244442441/model-culture-midnight-diaries-putting-a-stop-to-a",
+      "/projects/1248373633/1130428578",
+      "/projects/1565325504/1986878314",
+      "/projects/1621015490/354180426",
+      "/projects/2016089904/butterfly-dreams",
+      "/projects/2079153205/1463194426",
+      "/projects/2096825451/1056153984",
+      "/projects/337781418/release-the-hellhounds",
+      "/projects/345598377/adopt-a-station",
+      "/projects/378232084/gastra-girl-saving-america-one-colon-at-a-time",
+      "/projects/400802329/positive-impact-magazine",
+      "/projects/42645090/gorillagrab-all-purpose-trash-bag-holder",
+      "/projects/584033532/556389530",
+      "/projects/621742023/memphis-catfish-off-on-sundays",
+      "/projects/634397378/josephine-a-story-of-a-modern-day-sex-slave",
+      "/projects/666178051/the-stephan-challenge-3129-miles-in-75-days",
+      "/projects/672983761/fearnets-web-series-with-kane-hodder-and-authormik",
+      "/projects/680016858/inseminate-me-with-chimpanzee-sperm",
+      "/projects/696159938/making-diabetics-life-easy",
+      "/projects/78991048/let-a-young-artist-realize-her-dream",
+      "/projects/914045391/my-big-birthday-wish",
+      "/projects/943307297/let-belizeans-create-art",
+      "/projects/968679247/health-care-reform-videos",
+      "/projects/993922605/one-project-24-commercial-music-productions-in-24",
+      "/projects/998409049/725949670"
+    ],
+    "new": [
+      {
+        "id": 1707353855,
+        "name": "An American Composer in Turkey!",
+        "slug": "an-american-composer-in-turkey",
+        "launched_at": 1311720339,
+        "state": "successful",
+        "blurb": "I'm a 25-year old composer from the US, going to Turkey for the Klasik Keyifler Composers' Cauldron in Kapadokya.  Please help me out!",
+        "category": {
+          "id": 36,
+          "name": "Classical Music",
+          "position": 1,
+          "parent_id": 14,
+          "urls": {
+            "web": {
+              "discover": "http://www.kickstarter.com/discover/categories/classical%20music"
+            }
+          }
+        },
+        "launched_utc": "2011-07-26T22:45:39+00:00",
+        "in_prior_2010_12_union": false,
+        "capture": {
+          "route": "/projects/508065868/an-american-composer-in-turkey",
+          "capture": "https://web.archive.org/web/20130213052924id_/http://www.kickstarter.com/projects/508065868/an-american-composer-in-turkey",
+          "timestamp": "20130213052924",
+          "index_digest": "UT3DG7XIKJYPIXDHOWEDKVFNPFJOXA42",
+          "http_status": 200,
+          "sha256": "e35e1ed8dcf456cdc68561afa477111ef82eed4be6678b252ac35e7a8d395221"
+        },
+        "candidate_scope_signal": false
+      },
+      {
+        "id": 65089691,
+        "name": "Scam Baiting (fighting crime with 419hell.com)",
+        "slug": "scam-baiting-fighting-crime-with-419hellcom",
+        "launched_at": 1317133092,
+        "state": "failed",
+        "blurb": "I'm a \\",
+        "launched_utc": "2011-09-27T14:18:12+00:00",
+        "in_prior_2010_12_union": false,
+        "capture": {
+          "route": "/projects/1189936348/scam-baiting-fighting-crime-with-419hellcom",
+          "capture": "https://web.archive.org/web/20160313000735id_/https://www.kickstarter.com/projects/1189936348/scam-baiting-fighting-crime-with-419hellcom",
+          "timestamp": "20160313000735",
+          "index_digest": "HYCTIFHFUOAQ4MU7WGS3LMWB6O3LOLWD",
+          "http_status": 200,
+          "sha256": "2e71308fec6c1bd8d1519f70a5249ac83edf17dc5fd9d7acfafb92c76a703777"
+        },
+        "candidate_scope_signal": false
+      },
+      {
+        "id": 1226632127,
+        "name": "The Extreme Warehouse Makeover",
+        "slug": "the-extreme-warehouse-makeover",
+        "launched_at": 1319575953,
+        "state": "failed",
+        "blurb": "Help me covert a warehouse into a modern funhouse for kids.",
+        "category": {
+          "id": 7,
+          "name": "Design",
+          "position": 4,
+          "projects_count": 269,
+          "urls": {
+            "web": {
+              "discover": "http://www.kickstarter.com/discover/categories/design"
+            },
+            "api": {
+              "recommended_projects": "https://api.kickstarter.com/v1/categories/7/projects/recommended?signature=1371743899.482228057fd9a04f39aaf04998018e20a8447a5d",
+              "projects": "https://api.kickstarter.com/v1/categories/7/projects?signature=1371743899.7a415679c5ddb1e100908402cba914b00077f405"
+            }
+          }
+        },
+        "launched_utc": "2011-10-25T20:52:33+00:00",
+        "in_prior_2010_12_union": false,
+        "capture": {
+          "route": "/projects/1176805404/the-extreme-warehouse-makeover",
+          "capture": "https://web.archive.org/web/20130619163931id_/http://www.kickstarter.com:80/projects/1176805404/the-extreme-warehouse-makeover?",
+          "timestamp": "20130619163931",
+          "index_digest": "5UHSLWHD5MTBUTDSSMPTGHVEWVG5U4M2",
+          "http_status": 200,
+          "sha256": "4b8baf3a4259ebba6ad50f62680765049303c9bfdaf0b895d0d17efa76cce419"
+        },
+        "candidate_scope_signal": false
+      }
+    ],
+    "capture_traces": [
+      {
+        "route": "/projects/2016089904/butterfly-dreams",
+        "capture": "https://web.archive.org/web/20121128042005id_/http://www.kickstarter.com:80/projects/2016089904/butterfly-dreams?",
+        "timestamp": "20121128042005",
+        "index_digest": "U24BRZRRTJ3AESIMIL2ZAFFM4Y5P4KAQ",
+        "http_status": 200,
+        "sha256": "163175ead03f3052c2d209c3fa376b9272a561237426b006317eb1c1f8fba4b9"
+      },
+      {
+        "route": "/projects/968679247/health-care-reform-videos",
+        "capture": "https://web.archive.org/web/20120309032432id_/http://www.kickstarter.com:80/projects/968679247/health-care-reform-videos",
+        "timestamp": "20120309032432",
+        "index_digest": "FBGIZVDGYX4ARBHXGBMC2SK5RLDUODIS",
+        "http_status": 200,
+        "sha256": "e0c05656ec98ebf458306357f94483c9d2bfe89b7e62b50199f1a285f9cc387f"
+      },
+      {
+        "route": "/projects/400802329/positive-impact-magazine",
+        "capture": "https://web.archive.org/web/20120827221223id_/http://www.kickstarter.com/projects/400802329/positive-impact-magazine",
+        "timestamp": "20120827221223",
+        "index_digest": "NYU6BSOKGMTB4Q4B7JLVQKZ2HZT6572A",
+        "http_status": 200,
+        "sha256": "b4e76309b9fbfad6c3a0e353ff65f3187e88386551ecbf5fb34d7233210cf93b"
+      },
+      {
+        "route": "/projects/400802329/positive-impact-magazine",
+        "capture": "https://web.archive.org/web/20120720044606id_/http://www.kickstarter.com:80/projects/400802329/positive-impact-magazine?play=1&ref=users",
+        "timestamp": "20120720044606",
+        "index_digest": "GWPOIDW4RR6U36YP6U6HXDEFICMOCGNP",
+        "http_status": 200,
+        "sha256": "cf328dc5392eb8b8948b96c94407912e906e1a9306cb6dbb046ae0499591782d"
+      },
+      {
+        "route": "/projects/400802329/positive-impact-magazine",
+        "capture": "https://web.archive.org/web/20120720040715id_/http://www.kickstarter.com:80/projects/400802329/positive-impact-magazine?ref=users",
+        "timestamp": "20120720040715",
+        "index_digest": "KYOSIHVQWV355TJ3PV2NTCRRUYDX5MZB",
+        "http_status": 200,
+        "sha256": "0b18a8cf3195e0da17e6d82cf1eb8cb3d9d983a0d48172009497a3e46b780cdc"
+      },
+      {
+        "route": "/projects/1178263581/your-bucket-list-help-me-help-you",
+        "capture": "https://web.archive.org/web/20120130031451id_/http://www.kickstarter.com:80/projects/1178263581/your-bucket-list-help-me-help-you?",
+        "timestamp": "20120130031451",
+        "index_digest": "NKPKCKN3VAVYVL3NSMOCNO7O74BIKEY4",
+        "http_status": 200,
+        "sha256": "e9198568eb9e5da5c8f2fcc238367108fcf74e64346627384a81525b3be8164a"
+      },
+      {
+        "route": "/projects/1244442441/model-culture-midnight-diaries-putting-a-stop-to-a",
+        "capture": "https://web.archive.org/web/20120430064355id_/http://www.kickstarter.com:80/projects/1244442441/model-culture-midnight-diaries-putting-a-stop-to-a?",
+        "timestamp": "20120430064355",
+        "index_digest": "IOKHTC5A7VIOSSYXZ7RE3R3VH26MGSTC",
+        "http_status": 200,
+        "sha256": "4f03924cf6c4bf8d0c3925701f79c548126b1fe32f28a9b32bab6c23e1fd10f4"
+      },
+      {
+        "route": "/projects/634397378/josephine-a-story-of-a-modern-day-sex-slave",
+        "capture": "https://web.archive.org/web/20120103103111id_/http://www.kickstarter.com:80/projects/634397378/josephine-a-story-of-a-modern-day-sex-slave?",
+        "timestamp": "20120103103111",
+        "index_digest": "TOPWEWQPUWTKWETN2XCDHKVMTLSLG3A6",
+        "http_status": 200,
+        "sha256": "f5ab363561e99c7e563b789289c12d8b42ca7b326646a799c1d003123f52b45b"
+      },
+      {
+        "route": "/projects/1225669379/raise-awareness-on-world-of-child-sex-trafficking",
+        "capture": "https://web.archive.org/web/20120720104357id_/http://www.kickstarter.com:80/projects/1225669379/raise-awareness-on-world-of-child-sex-trafficking?play=1&ref=users",
+        "timestamp": "20120720104357",
+        "index_digest": "POZWDMSVJP4ISK5UPDF25UEFTDVAD2NL",
+        "http_status": 200,
+        "sha256": "673a026ef33a66fa8105c44b73ac5ad08a7387a3a429801aeeeaab4860908fb8"
+      },
+      {
+        "route": "/projects/1225669379/raise-awareness-on-world-of-child-sex-trafficking",
+        "capture": "https://web.archive.org/web/20120720080542id_/http://www.kickstarter.com:80/projects/1225669379/raise-awareness-on-world-of-child-sex-trafficking?ref=users",
+        "timestamp": "20120720080542",
+        "index_digest": "SCJXG4B4NBIORCHJKB5JBUCKIHDY3FOB",
+        "http_status": 200,
+        "sha256": "01c3eb40d596f035e54820ab6e6fb710432c437e9b8b57462486abd61677bfdf"
+      },
+      {
+        "route": "/projects/1140887686/end-demand-nepal",
+        "capture": "https://web.archive.org/web/20120125055300id_/http://www.kickstarter.com:80/projects/1140887686/end-demand-nepal?",
+        "timestamp": "20120125055300",
+        "index_digest": "GOR5YJTHCZ3ATX6ETMXZ4JIC5HOTIULH",
+        "http_status": 200,
+        "sha256": "095a50dbac1cca03fcca6b13e87fb8093385ab4e6f112a9fd029cff24d98f675"
+      },
+      {
+        "route": "/projects/42645090/gorillagrab-all-purpose-trash-bag-holder",
+        "capture": "https://web.archive.org/web/20120605065717id_/http://www.kickstarter.com:80/projects/42645090/gorillagrab-all-purpose-trash-bag-holder?",
+        "timestamp": "20120605065717",
+        "index_digest": "EUZNUCCBWP5QPP43LT6YQQOAUHV3WF6L",
+        "http_status": 200,
+        "sha256": "0bd602c8ada8bbe844e385e2a2d536bbf9f297db0cbeeb3f08c9135e3da838d5"
+      },
+      {
+        "route": "/projects/680016858/inseminate-me-with-chimpanzee-sperm",
+        "capture": "https://web.archive.org/web/20120212070302id_/http://www.kickstarter.com:80/projects/680016858/inseminate-me-with-chimpanzee-sperm?",
+        "timestamp": "20120212070302",
+        "index_digest": "2Z2H3QRLGXF6X2XA2DVNN7JVOEAIHEAL",
+        "http_status": 200,
+        "sha256": "cf4d8242e66478687e95e6d21414db74c601f88eaa6ee76f9532831912ab5ec4"
+      },
+      {
+        "route": "/projects/1178459277/entfest-20",
+        "capture": "https://web.archive.org/web/20120502023113id_/http://www.kickstarter.com:80/projects/1178459277/entfest-20",
+        "timestamp": "20120502023113",
+        "index_digest": "XX2MROICT4HPR5F5KA4VPITXRP5OE75M",
+        "http_status": 200,
+        "sha256": "b8426a5b28859e2951b2bb717f6ed24fd0bbfb587d17bb09202d3c3c26eecb3b"
+      },
+      {
+        "route": "/projects/1178459277/entfest-20",
+        "capture": "https://web.archive.org/web/20120430213524id_/http://www.kickstarter.com:80/projects/1178459277/entfest-20",
+        "timestamp": "20120430213524",
+        "index_digest": "CZAURQIYEZKG5BZSE76JMFFV62FPUCR7",
+        "http_status": 200,
+        "sha256": "52fead2c013a63f6831cfc9edcad0fc29606cfb08e36091d8ca267bf710657e8"
+      },
+      {
+        "route": "/projects/2096825451/1056153984",
+        "capture": "https://web.archive.org/web/20121015054934id_/http://www.kickstarter.com:80/projects/2096825451/1056153984?token=0435821a",
+        "timestamp": "20121015054934",
+        "index_digest": "ZDRHDBBCNKYUI3KTNRGOWOV34NXEXQAK",
+        "http_status": 200,
+        "sha256": "be9f7294b577b6c8f1f6f88ac514f16fa5cc4ef281f7b0a93e705189cafb6777"
+      },
+      {
+        "route": "/projects/666178051/the-stephan-challenge-3129-miles-in-75-days",
+        "capture": "https://web.archive.org/web/20120417214430id_/http://www.kickstarter.com:80/projects/666178051/the-stephan-challenge-3129-miles-in-75-days",
+        "timestamp": "20120417214430",
+        "index_digest": "EBW7T3URDOBTMYXYKEN7OGWFZRCGTLR6",
+        "http_status": 200,
+        "sha256": "8215ddde7eb3dbfd214a760c87dbec8ab12256fce946cdd279d382dfea55fad0"
+      },
+      {
+        "route": "/projects/1189936348/scam-baiting-fighting-crime-with-419hellcom",
+        "capture": "https://web.archive.org/web/20120101122110id_/http://www.kickstarter.com:80/projects/1189936348/scam-baiting-fighting-crime-with-419hellcom",
+        "timestamp": "20120101122110",
+        "index_digest": "GUXIU3BI66OIZDYTHXZQUGB4BTJCTQBK",
+        "http_status": 200,
+        "sha256": "42e0bea112b46708e582b0ce782b0d54ef76bbdef541f68bfe9dfbd13abd8a29"
+      },
+      {
+        "route": "/projects/993922605/one-project-24-commercial-music-productions-in-24",
+        "capture": "https://web.archive.org/web/20120101232944id_/http://www.kickstarter.com:80/projects/993922605/one-project-24-commercial-music-productions-in-24?",
+        "timestamp": "20120101232944",
+        "index_digest": "3PXUJX2PG6OJN26PTB4ATE24GJM5WI6H",
+        "http_status": 200,
+        "sha256": "405ea717d9da7dcb6796e2b765fe5d7d5ec6ab9ddf6a978e5626b0eceb021121"
+      },
+      {
+        "route": "/projects/1066593429/sunken-treasure-exploration-in-the-dominican-repub",
+        "capture": "https://web.archive.org/web/20120113203917id_/http://www.kickstarter.com:80/projects/1066593429/sunken-treasure-exploration-in-the-dominican-repub?",
+        "timestamp": "20120113203917",
+        "index_digest": "7XPMTOK624GZ4EEOWOG6TRRL2JSJH5LT",
+        "http_status": 200,
+        "sha256": "0daaf8029c8def0a14d23cd531f3489247ccb2ce48855fe168f71ca660cfa10c"
+      },
+      {
+        "route": "/projects/943307297/let-belizeans-create-art",
+        "capture": "https://web.archive.org/web/20120225055509id_/http://www.kickstarter.com:80/projects/943307297/let-belizeans-create-art?",
+        "timestamp": "20120225055509",
+        "index_digest": "AGGXDV43ZRKM7UPB76XKX7SAA2AX5JQ2",
+        "http_status": 200,
+        "sha256": "cc049a4557e28ce22356c00c63e3f748f69c509b6a42f98ebbb5288fc6cf5a9c"
+      },
+      {
+        "route": "/projects/672983761/fearnets-web-series-with-kane-hodder-and-authormik",
+        "capture": "https://web.archive.org/web/20120325203343id_/http://www.kickstarter.com:80/projects/672983761/fearnets-web-series-with-kane-hodder-and-authormik",
+        "timestamp": "20120325203343",
+        "index_digest": "NXEKVT4KWVQX2HFYLF7FFTOQOUL2XQE2",
+        "http_status": 200,
+        "sha256": "5d5fa00d785c0b6e759edc0ae57163cb7c8ce640c21f6773cdb569cf15d58f33"
+      },
+      {
+        "route": "/projects/1116966310/927403622",
+        "capture": "https://web.archive.org/web/20120828080817id_/http://www.kickstarter.com:80/projects/1116966310/927403622?token=a6c78a65",
+        "timestamp": "20120828080817",
+        "index_digest": "NDTVBXMRC6SLEWODPXCNOAQ6B3BFGXZR",
+        "http_status": 200,
+        "sha256": "19fd61a14e7576662d3b94fa2addbe0d40fd64446cad6b8029c3758720b56704"
+      },
+      {
+        "route": "/projects/1621015490/354180426",
+        "capture": "https://web.archive.org/web/20120929132920id_/http://www.kickstarter.com/projects/1621015490/354180426?token=48fe83b7",
+        "timestamp": "20120929132920",
+        "index_digest": "EG6JZSQQMOEZMZCMZFBJP7JG3MHFVB4E",
+        "http_status": 200,
+        "sha256": "13ca2414f99d6b9e7571d88c2458d7cf443af35cb0143ac4bf062a3e80cff7d5"
+      },
+      {
+        "route": "/projects/696159938/making-diabetics-life-easy",
+        "capture": "https://web.archive.org/web/20120122082944id_/http://www.kickstarter.com:80/projects/696159938/making-diabetics-life-easy?",
+        "timestamp": "20120122082944",
+        "index_digest": "2YXIWLKV2G7MNWHR6OVSTIABMHUIERET",
+        "http_status": 200,
+        "sha256": "241bbfacdf29ee3ad189dc48a6ba14583553ef0f97476d1f27c3337d78918b97"
+      },
+      {
+        "route": "/projects/508065868/an-american-composer-in-turkey",
+        "capture": "https://web.archive.org/web/20130213052924id_/http://www.kickstarter.com/projects/508065868/an-american-composer-in-turkey",
+        "timestamp": "20130213052924",
+        "index_digest": "UT3DG7XIKJYPIXDHOWEDKVFNPFJOXA42",
+        "http_status": 200,
+        "sha256": "e35e1ed8dcf456cdc68561afa477111ef82eed4be6678b252ac35e7a8d395221"
+      },
+      {
+        "route": "/projects/35048507/serving-charities-with-the-mobile-serving-unit-msu",
+        "capture": "https://web.archive.org/web/20130226064506id_/http://www.kickstarter.com:80/projects/35048507/serving-charities-with-the-mobile-serving-unit-msu?",
+        "timestamp": "20130226064506",
+        "index_digest": "XTFNA4B2COM4VKY56D3KDCK4EU6R5GTY",
+        "http_status": 200,
+        "sha256": "3c672eeec4d02390f4e7aca2055dd4eee7ffd82fddaec5a68fde1e4f44a1446b"
+      },
+      {
+        "route": "/projects/998409049/725949670",
+        "capture": "https://web.archive.org/web/20130224220038id_/http://www.kickstarter.com:80/projects/998409049/725949670?token=9db30187",
+        "timestamp": "20130224220038",
+        "index_digest": "LK3CWFLYTCBRVUBKI3OJBKLPV5XA2L5S",
+        "http_status": 200,
+        "sha256": "39752281018e2d2dba8bb0b649105868488f7bd848e43b236cfc7d9bc06884e7"
+      },
+      {
+        "route": "/projects/1144726794/boy-meets-girl-completely-customized-adventure-cof",
+        "capture": "https://web.archive.org/web/20120508094741id_/http://www.kickstarter.com:80/projects/1144726794/boy-meets-girl-completely-customized-adventure-cof?",
+        "timestamp": "20120508094741",
+        "index_digest": "TYSTUWS5ZKKXZVWZ6QQSD4MMZTS2RKID",
+        "http_status": 200,
+        "sha256": "660c8b161fc7e9a463bca9c4e7d5d8a129f25cc831e03049d3ab46b224a0a313"
+      },
+      {
+        "route": "/projects/337781418/release-the-hellhounds",
+        "capture": "https://web.archive.org/web/20121014191647id_/http://www.kickstarter.com:80/projects/337781418/release-the-hellhounds",
+        "timestamp": "20121014191647",
+        "index_digest": "3WWOXLEBXTEZGXA66SCRLNPTUZPNESLX",
+        "http_status": 200,
+        "sha256": "9bb0394c4ddc533cb41d282840756b7a3d7cadc56e696c35e8e3eb79e12878cb"
+      },
+      {
+        "route": "/projects/1220776293/marketing-and-distribution-of-book",
+        "capture": "https://web.archive.org/web/20120112054105id_/http://www.kickstarter.com:80/projects/1220776293/marketing-and-distribution-of-book?",
+        "timestamp": "20120112054105",
+        "index_digest": "SGJRQX3M6BWKW5P5P3ZYCFCWLOFUSR2I",
+        "http_status": 200,
+        "sha256": "44c6a9e6b0f999450dfee6f182ac6e9ac89b99080e4a256445a79d5d1b04b862"
+      },
+      {
+        "route": "/projects/1032258189/1922087882",
+        "capture": "https://web.archive.org/web/20120912075110id_/http://www.kickstarter.com:80/projects/1032258189/1922087882?token=2a6b1fbf",
+        "timestamp": "20120912075110",
+        "index_digest": "3FBGC3RO45XHZ3IL4Q3BRQUUN7EFX5ND",
+        "http_status": 200,
+        "sha256": "520e9cfc672677512669f88d4775d0f375f930360c6a3e7c18dff51de137b63c"
+      },
+      {
+        "route": "/projects/621742023/memphis-catfish-off-on-sundays",
+        "capture": "https://web.archive.org/web/20120322011648id_/http://www.kickstarter.com:80/projects/621742023/memphis-catfish-off-on-sundays",
+        "timestamp": "20120322011648",
+        "index_digest": "ZIPZY5QNNAEUYRTXPLJPVYEPLUOOZKEO",
+        "http_status": 200,
+        "sha256": "0e2977570d31695629fe8345afedf3b2fcd8ba8a5c809b2eb0fc68a448cc4078"
+      },
+      {
+        "route": "/projects/584033532/556389530",
+        "capture": "https://web.archive.org/web/20130224045408id_/http://www.kickstarter.com:80/projects/584033532/556389530?token=a1f878a8",
+        "timestamp": "20130224045408",
+        "index_digest": "HYDELFC3R5Z7IRUL56OWPBXUX7RFRVMT",
+        "http_status": 200,
+        "sha256": "de29ff64e98911287f5e2adc68b2acdc5b41e64870e9a07b32c328a309ef10cf"
+      },
+      {
+        "route": "/projects/914045391/my-big-birthday-wish",
+        "capture": "https://web.archive.org/web/20120123045916id_/http://www.kickstarter.com:80/projects/914045391/my-big-birthday-wish?",
+        "timestamp": "20120123045916",
+        "index_digest": "L4GRAOW3MIE6OS6YHF3VA3BV3WBRZEFJ",
+        "http_status": 200,
+        "sha256": "0c87e76fa615821461451083ef056cd58d132fea462a03921ee89c5506a63e34"
+      },
+      {
+        "route": "/projects/1032258189/921298472",
+        "capture": "https://web.archive.org/web/20120912075334id_/http://www.kickstarter.com:80/projects/1032258189/921298472?token=bf24c4af",
+        "timestamp": "20120912075334",
+        "index_digest": "4MT44S5O46VOT45INBJ6NPC2EJV67AYC",
+        "http_status": 200,
+        "sha256": "423497b52d1f83989d62dc32bc9a93a8ced584adc13a0bb6b19314aee77b9a69"
+      },
+      {
+        "route": "/projects/1142421164/1383989871",
+        "capture": "https://web.archive.org/web/20120608014105id_/http://www.kickstarter.com:80/projects/1142421164/1383989871?token=b6bd4d7d",
+        "timestamp": "20120608014105",
+        "index_digest": "PTGW3PKRZPOGUWREMNZJIUB4EEJP6NDZ",
+        "http_status": 200,
+        "sha256": "e9c32832edddc6b8a996b3fab56914d7810969f0d32a81742713d17a5ff3fc8c"
+      },
+      {
+        "route": "/projects/378232084/gastra-girl-saving-america-one-colon-at-a-time",
+        "capture": "https://web.archive.org/web/20120806004128id_/http://www.kickstarter.com:80/projects/378232084/gastra-girl-saving-america-one-colon-at-a-time?ref=live",
+        "timestamp": "20120806004128",
+        "index_digest": "E6X3ANIAJI55PXOP5QM2ISDGKBQENS5K",
+        "http_status": 200,
+        "sha256": "50e5966e12069f46c8fb48ad5e0a09e484aaf91e8a361a93d5942aca6ea5032c"
+      },
+      {
+        "route": "/projects/345598377/adopt-a-station",
+        "capture": "https://web.archive.org/web/20120620040629id_/http://www.kickstarter.com:80/projects/345598377/adopt-a-station?ref=users",
+        "timestamp": "20120620040629",
+        "index_digest": "5JPSGZVK74PZWKNWT76JFOJJSLGPIMMF",
+        "http_status": 200,
+        "sha256": "95268be89c46ca0a7f47731639a72037b9c65b2e652d2e785dba62d196c8b523"
+      },
+      {
+        "route": "/projects/2079153205/1463194426",
+        "capture": "https://web.archive.org/web/20120908000855id_/http://www.kickstarter.com:80/projects/2079153205/1463194426?token=02b127a1",
+        "timestamp": "20120908000855",
+        "index_digest": "IDJXBN6O47WGY5CLMO4AB7HEHL6KPMBN",
+        "http_status": 200,
+        "sha256": "8bd73e9221d3e9e1d29972e970dfa6934fc67f3217493c8f64bb98a6b5d98592"
+      },
+      {
+        "route": "/projects/1036497244/anatomy-of-a-credibility-meltdown-—-a-book-about-the-voting-machine-controversy",
+        "capture": "https://web.archive.org/web/20120624082818id_/http://www.kickstarter.com:80/projects/1036497244/anatomy-of-a-credibility-meltdown-%E2%80%94-a-book-about-the-voting-machine-controversy?ref=users",
+        "timestamp": "20120624082818",
+        "index_digest": "EBXAEJFC26UOTMSTHYKDAK5JVXT2YIQU",
+        "http_status": 200,
+        "sha256": "9f993d80c3326b01a7cda3c3fc321dbaad8058b3a8054987b077841711399f5d"
+      },
+      {
+        "route": "/projects/1044574365/custom-made-sterling-silver-jewelry",
+        "capture": "https://web.archive.org/web/20120216215108id_/http://www.kickstarter.com:80/projects/1044574365/custom-made-sterling-silver-jewelry?",
+        "timestamp": "20120216215108",
+        "index_digest": "MXUBNZ5DXMWHG2DNL54UXGGUAPU37GUP",
+        "http_status": 200,
+        "sha256": "68200463260e7775d3597837d3ccbc09cb43c21a14f8abfde39fb41712e262db"
+      },
+      {
+        "route": "/projects/1565325504/1986878314",
+        "capture": "https://web.archive.org/web/20121217223603id_/http://www.kickstarter.com:80/projects/1565325504/1986878314?token=e206e4d1",
+        "timestamp": "20121217223603",
+        "index_digest": "QZCW76EXYK5VYIIBMCDIS7UWD5XFPVKB",
+        "http_status": 200,
+        "sha256": "c43d258c62663e5d0903791f4cd3f51828ae6fe057d3e157e760f5eb35dcdc25"
+      },
+      {
+        "route": "/projects/1176805404/the-extreme-warehouse-makeover",
+        "capture": "https://web.archive.org/web/20120901223813id_/http://www.kickstarter.com:80/projects/1176805404/the-extreme-warehouse-makeover",
+        "timestamp": "20120901223813",
+        "index_digest": "PJBP7VAXGFYHBNO7IFGI7E3QG2WM5S5M",
+        "http_status": 200,
+        "sha256": "76e149288e95064aabfbb31e2ea4fbf19cd1a6c2f032e83412f911e6903780b5"
+      },
+      {
+        "route": "/projects/1176805404/the-extreme-warehouse-makeover",
+        "capture": "https://web.archive.org/web/20120107044345id_/http://www.kickstarter.com:80/projects/1176805404/the-extreme-warehouse-makeover?",
+        "timestamp": "20120107044345",
+        "index_digest": "WXERDUONFYB7GWIHVE2GOTOBOPYLJQFD",
+        "http_status": 200,
+        "sha256": "e758810591a513ff6d020223d43ce5ea2451e7769bc1376d2cd929031d06dce6"
+      },
+      {
+        "route": "/projects/1248373633/1130428578",
+        "capture": "https://web.archive.org/web/20120318002938id_/http://www.kickstarter.com:80/projects/1248373633/1130428578?token=869e739e",
+        "timestamp": "20120318002938",
+        "index_digest": "NLV4XDK7KKXTKL7A35X6T2IL5SM2VCQU",
+        "http_status": 200,
+        "sha256": "bf636bb7ea8533122b292cb2943f2c6e04fb5e45fee909d373dd8531ea195959"
+      },
+      {
+        "route": "/projects/78991048/let-a-young-artist-realize-her-dream",
+        "capture": "https://web.archive.org/web/20121118074843id_/http://www.kickstarter.com:80/projects/78991048/let-a-young-artist-realize-her-dream?",
+        "timestamp": "20121118074843",
+        "index_digest": "ZBXYQPJDWIXCF257LC6333F67WMYCAHI",
+        "http_status": 200,
+        "sha256": "1ca6e6beaae6a7c6ff12d6f8dec7397b82b043b55450ef0d87a4c355a43209ec"
+      },
+      {
+        "route": "/projects/1189936348/scam-baiting-fighting-crime-with-419hellcom",
+        "capture": "https://web.archive.org/web/20160313000735id_/https://www.kickstarter.com/projects/1189936348/scam-baiting-fighting-crime-with-419hellcom",
+        "timestamp": "20160313000735",
+        "index_digest": "HYCTIFHFUOAQ4MU7WGS3LMWB6O3LOLWD",
+        "http_status": 200,
+        "sha256": "2e71308fec6c1bd8d1519f70a5249ac83edf17dc5fd9d7acfafb92c76a703777"
+      },
+      {
+        "route": "/projects/1176805404/the-extreme-warehouse-makeover",
+        "capture": "https://web.archive.org/web/20130619163931id_/http://www.kickstarter.com:80/projects/1176805404/the-extreme-warehouse-makeover?",
+        "timestamp": "20130619163931",
+        "index_digest": "5UHSLWHD5MTBUTDSSMPTGHVEWVG5U4M2",
+        "http_status": 200,
+        "sha256": "4b8baf3a4259ebba6ad50f62680765049303c9bfdaf0b895d0d17efa76cce419"
+      }
+    ]
+  },
+  "archive_cutoff": {
+    "expected_queries": 44,
+    "completed_queries": 43,
+    "pending_query": {
+      "prefix": "1",
+      "from": "20130101",
+      "to": "20130331"
+    }
+  },
+  "quality_boundary": "CDX timestamp is archive capture date, never substituted for launch. Query cap and failed prefixes deny coverage claim. Matched historical campaigns are distinct from creator aliases and old internal DOM resource IDs.",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "По новому архивному списку добавлены три исходных запуска 2011. За 2012 год остаются 140 записей до заявленного итога. Часть запросов индекса ограничена или не вернула целый ответ. Снимки без одновременно подтверждённых публичных ID и исходных дат в число запусков не включены.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-161543-kickstarter-2012-wayback.json",
+      "next": "Переключиться на независимые снимки каталога Game On Tabletop × 2019–2020. К Wayback для Kickstarter вернуться только при доступной выгрузке пропущенных префиксов с оригинальными датами или новом источнике для 38 известных маршрутов без подтверждённого запуска. Точный незаписанный префикс 1, январь–март 2013, и ошибки остальных окон перечислены.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-161543-kickstarter-2012-wayback.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}
