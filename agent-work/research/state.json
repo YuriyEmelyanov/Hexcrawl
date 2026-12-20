@@ -82,7 +82,7 @@
     "status": "active",
     "acquired_at": "2026-12-03T04:17:46.854Z"
   },
-  "last_completed_run": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
+  "last_completed_run": "agent-work/research/runs/2026-12-20-063328-ruin-masters.json",
   "run_history_refs": [
     "agent-work/research/runs/2026-11-06-setup.json",
     "agent-work/research/runs/2026-11-06-map-creation-ranking.json",
@@ -489,7 +489,7 @@
     "restoration_performed": false,
     "errors": []
   },
-  "last_result_ref": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
+  "last_result_ref": "agent-work/research/runs/2026-12-20-063328-ruin-masters.json",
   "blocked_source_work": [],
   "owner_scope_ref": "owner-decision-2026-11-06-knave-complete-rules-audit",
   "checkpoint_ref": "agent-work/research/runs/2026-12-03-reddit-dnd-gap19-resume-032623.json",
@@ -1374,7 +1374,7 @@
     "active_inputs_changed": false,
     "development_effect": "HX-BL-043 source-note-only workflow; no new game rule/binding/task."
   },
-  "last_run_id": "2026-12-20-063328-kickstarter-archive",
+  "last_run_id": "2026-12-20-063328-ruin-masters",
   "latest_KNAVE2_handdrawn_map": {
     "evidence_ref": "agent-work/research/market/KNAVE2-handdrawn-disposition-2026-11-14.json",
     "prior_evidence_refs": [
@@ -5211,7 +5211,7 @@
       "unresolved_original_products_excluded": 2
     }
   },
-  "last_completed_at": "2026-12-20T06:36:12Z",
+  "last_completed_at": "2026-12-20T06:38:09Z",
   "previous_result_ref": "agent-work/research/runs/2026-11-27-top20-l1-salv-corpus-1030.json",
   "latest_competitor_discovery": {
     "tool_id": "antahonist-map-scribe",
@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-063328-kickstarter-archive",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-063328-kickstarter-archive.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
+    "run_id": "2026-12-20-063328-ruin-masters",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-063328-ruin-masters.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-063328-ruin-masters.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T06:36:12Z",
+    "checked_at": "2026-12-20T06:38:09Z",
     "next": {
-      "step": "Для Kickstarter × 2017 нужен доступ к проектному архиву с ID и независимый контроль стартов; проверить данные после даты снимка для 98 активных Tabletop Games, а также смежные категории. Переход на проверку Ruin Masters по первичной кампании Kickstarter и фазе Gamefound."
+      "step": "Ruin Masters: проверить доступный авторский фрагмент основной книги с картой и таблицами в районе стр. 75; подтвердить масштаб гекса, порядок бросков, редакцию и независимые данные об использовании. Для годовой полноты Kickstarter использовать только другой проектный архив с датами стартов и описаниями или подтверждённый каталог; проверка CSV и HTTP 500 сохранены отдельно."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -8375,7 +8375,8 @@
         "campaigns": [
           "https://www.kickstarter.com/projects/exaltedfuneral/the-ultraviolet-grasslands",
           "https://www.kickstarter.com/projects/necroticgnome/old-school-essentials",
-          "https://www.kickstarter.com/projects/arcanumworlds/odyssey-of-the-dragonlords-5th-edition-adventure-b"
+          "https://www.kickstarter.com/projects/arcanumworlds/odyssey-of-the-dragonlords-5th-edition-adventure-b",
+          "https://www.kickstarter.com/projects/riotminds/ruin-masters"
         ],
         "coverage": {
           "basis": "Поиск на площадке по названию, издателю и терминам для региональных гексов; нативные итоги и авторские первоисточники. Сплошной публичный архив всех запусков не подтверждён.",
@@ -8383,7 +8384,8 @@
         },
         "result_refs": [
           "agent-work/research/crowdfunding/kickstarter-2019-123441.json",
-          "agent-work/research/runs/2026-12-03-123441-kickstarter-2019.json"
+          "agent-work/research/runs/2026-12-03-123441-kickstarter-2019.json",
+          "agent-work/research/crowdfunding/2026-12-20-063328-ruin-masters.json"
         ],
         "pending": [
           "Визуальная и процедурная проверка сетки Odyssey, если найдётся официальный комплект 2019 с геометрией и правилом."
@@ -9362,6 +9364,11 @@
         "id": "HX-RSR-CF-2017-LAUNCH-CSV-ROWS",
         "status": "verified_public_archive_and_denominator_gap",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-063328-kickstarter-archive.json"
+      },
+      {
+        "id": "HX-RSR-CF-RUIN-MASTERS",
+        "status": "verified_qualitative_candidate",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-063328-ruin-masters.json"
       }
     ],
     "coverage_audit": {
@@ -9408,8 +9415,8 @@
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-063328-kickstarter-archive.json",
-      "next": "Для Kickstarter × 2017 нужен доступ к проектному архиву с ID и независимый контроль стартов; проверить данные после даты снимка для 98 активных Tabletop Games, а также смежные категории. Переход на проверку Ruin Masters по первичной кампании Kickstarter и фазе Gamefound.",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-063328-ruin-masters.json",
+      "next": "Ruin Masters: проверить доступный авторский фрагмент основной книги с картой и таблицами в районе стр. 75; подтвердить масштаб гекса, порядок бросков, редакцию и независимые данные об использовании. Для годовой полноты Kickstarter использовать только другой проектный архив с датами стартов и описаниями или подтверждённый каталог; проверка CSV и HTTP 500 сохранены отдельно.",
       "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-063328-kickstarter-archive.json",
       "closed_before_launch": 65,
       "delta": 0
