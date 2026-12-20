@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-123154-backerkit-rose-archive",
+  "started_at": "2026-12-20T12:31:54Z",
+  "completed_at": "2026-12-20T12:37:39Z",
+  "base_sha": "c16afaa999374a458914691730a8bdbf343675df",
+  "stage": "backerkit_catalog_and_blue_rose_qualification",
+  "status": "saved_qualitative_new_standalone_candidate",
+  "last_successful_step": "Нативное финансирование подтверждено, PDF скачан и локализован, черновая региональная карта проверена визуально.",
+  "failed_operation": {
+    "tool": "urllib.request",
+    "action": "get chronological archive",
+    "locator": "BackerKit /c/feeds/all_time/projects?sort_by=recently_launched"
+  },
+  "observed_error": "HTTP Error 403: Forbidden",
+  "cause_status": "unknown",
+  "stop_reason": "Доступна карточка и черновые правила. Полный каталог года и окончательный Wardway Journeys отсутствуют.",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-123154-backerkit-rose-archive.json",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_complete_coverage",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Доступна карточка и черновые правила. Полный каталог года и окончательный Wardway Journeys отсутствуют.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-123154-backerkit-rose-archive.json",
+      "next": "Проверить нативные карты ещё не учтённых Wilderlands Silver Edition и A Fistful of Iridoss из открытой ленты BackerKit. К каталогу вернуться при доступной выгрузке с первичными датами и полным годовым списком.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-123154-backerkit-rose-archive.json",
+      "closed_before_launch": 65,
+      "delta": 0
+    }
+  },
+  "new_standalone_games": [
+    "Wardens of the Blue Rose"
+  ],
+  "next": {
+    "crowdfunding": {
+      "step": "Проверить нативные карты ещё не учтённых Wilderlands Silver Edition и A Fistful of Iridoss из открытой ленты BackerKit. К каталогу вернуться при доступной выгрузке с первичными датами и полным годовым списком."
+    }
+  },
+  "needs_owner_action": false,
+  "prior_results": [
+    "agent-work/research/crowdfunding/2026-12-20-123154-crowdfundr-launch-catalog.json"
+  ]
+}
