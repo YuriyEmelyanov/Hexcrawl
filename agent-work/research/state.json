@@ -6917,13 +6917,13 @@
     "needs_owner_action": false
   },
   "latest_crowdfunding_stage": {
-    "run_id": "2026-12-20-131332-gamefound-cancelled-control",
-    "ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-cancelled-control.json",
-    "result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-cancelled-control.json",
+    "run_id": "2026-12-20-143022-boomstarter-catalog",
+    "ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json",
+    "result_ref": "agent-work/research/runs/2026-12-20-143022-boomstarter-catalog.json",
     "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
-    "checked_at": "2026-12-20T14:02:01Z",
+    "checked_at": "2026-12-20T14:38:34Z",
     "next": {
-      "step": "Reuse the 38 Gamefound launch keys and earlier campaign evidence without rescanning these archives. Pursue an original-launch export or corroborated annual index with canceled, unsuccessful and withdrawn attempts. If that source is unavailable, choose a different open platform-year only when a new source can verify full annual coverage."
+      "step": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable."
     }
   },
   "latest_dnd_exact_archive_eligibility": {
@@ -9332,7 +9332,7 @@
       }
     ],
     "next": {
-      "step": "Reuse the 38 Gamefound launch keys and earlier campaign evidence without rescanning these archives. Pursue an original-launch export or corroborated annual index with canceled, unsuccessful and withdrawn attempts. If that source is unavailable, choose a different open platform-year only when a new source can verify full annual coverage."
+      "step": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable."
     },
     "followups": [
       {
@@ -9588,6 +9588,11 @@
         "id": "2026-12-20-131332-gamefound-cancelled-control",
         "status": "checkpoint_saved_annual_catalogue_open",
         "result_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-cancelled-control.json"
+      },
+      {
+        "id": "2026-12-20-143022-boomstarter-catalog",
+        "status": "checkpoint_saved_native_mismatch",
+        "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json"
       }
     ],
     "coverage_audit": {
@@ -9628,15 +9633,15 @@
       "result_ref": null,
       "closed": 65,
       "total": 153,
-      "blocker": "An exhaustive pass over preserved card URLs still establishes a lower bound. Original files have missing bodies and dates, dated archive search has only initial pages, the secondary filter omits known 2021 projects, and Ravensburger reports only a cumulative threshold rounded in February 2022. No valid basis for changing the overall annual coverage count.",
+      "blocker": "The recovered tracker tables have no complete platform × launch-date join and do not match the tracker's own aggregate. At a 1h27m separation on 5 Oct 2018 the category list sums to 9,718 versus 10,122 at /stats, a difference of 404 across the two platforms in aggregate, not a counted annual shortfall. A native campaign also demonstrates a stale tracker record. Boomstarter's native sitemap exposes only 51 /projects/ paths and supplies last-modified timestamps, not launch dates; the HSE study describes ~70% sample coverage.",
       "closed_statuses": [
         "before_independent_launch",
         "verified_no_eligible_campaigns",
         "verified_complete"
       ],
-      "last_result_ref": "agent-work/research/runs/2026-12-20-131332-gamefound-cancelled-control.json",
-      "next": "Reuse the 38 Gamefound launch keys and earlier campaign evidence without rescanning these archives. Pursue an original-launch export or corroborated annual index with canceled, unsuccessful and withdrawn attempts. If that source is unavailable, choose a different open platform-year only when a new source can verify full annual coverage.",
-      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-131332-gamefound-cancelled-control.json",
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-boomstarter-catalog.json",
+      "next": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json",
       "closed_before_launch": 65,
       "delta": 0,
       "interim_target": 77

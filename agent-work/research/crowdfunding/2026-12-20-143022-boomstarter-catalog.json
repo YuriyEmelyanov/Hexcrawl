@@ -1,0 +1,1097 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-boomstarter-catalog",
+  "stage": "Boomstarter: проверка достижимости полноценного годового каталога по нативной выгрузке",
+  "started_at": "2026-12-20T14:30:22Z",
+  "base_sha": "99a1ba896e9d9c437aa8406997271da560a0b4ff",
+  "completed_at": "2026-12-20T14:38:34Z",
+  "status": "checkpoint_saved_native_mismatch",
+  "last_successful_step": "Recovered seven early Boomstarter/Planeta.ru time slices of independent Startman counts, 91 archived category HTML tables and original Hellfrost campaign balance. Cross-checked the 16-category index and two-platform accumulator near the same timestamps.",
+  "failed_operation": {
+    "tool": "HTTP GET",
+    "action": "Open native historical project catalogue",
+    "locator": "https://boomstarter.ru/discover"
+  },
+  "observed_error": "HTTP Error 500: Internal Server Error",
+  "cause_status": "unknown",
+  "stop_reason": "The recovered tracker tables have no complete platform × launch-date join and do not match the tracker's own aggregate. At a 1h27m separation on 5 Oct 2018 the category list sums to 9,718 versus 10,122 at /stats, a difference of 404 across the two platforms in aggregate, not a counted annual shortfall. A native campaign also demonstrates a stale tracker record. Boomstarter's native sitemap exposes only 51 /projects/ paths and supplies last-modified timestamps, not launch dates; the HSE study describes ~70% sample coverage.",
+  "next": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable.",
+  "needs_owner_action": false,
+  "new_standalone_games": [],
+  "coverage_effect": 0,
+  "catalogue": {
+    "startman": {
+      "archive_id_captures": 9617,
+      "distinct_direct_card_ids": 6320,
+      "category_snapshots": [
+        {
+          "date": "20150426163150",
+          "category": "Еда",
+          "rows": 66,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "d650d5f78c8658fe736b0da0f7744ab9f75b3ae914539aab8fee08b5cddb8ccd",
+          "url": "https://web.archive.org/web/20150426163150id_/http://thestartman.ru:80/category/%D0%95%D0%B4%D0%B0"
+        },
+        {
+          "date": "20150426163210",
+          "category": "Мода",
+          "rows": 26,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "db87a37533c968961e23f999841a5648181199fbca464643e8d56e9485e4617c",
+          "url": "https://web.archive.org/web/20150426163210id_/http://thestartman.ru:80/category/%D0%9C%D0%BE%D0%B4%D0%B0"
+        },
+        {
+          "date": "20150426163223",
+          "category": "Видео",
+          "rows": 229,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "61599b81f84479b809b039f06e54dd635179968511cbe7aafcaf4e2328421202",
+          "url": "https://web.archive.org/web/20150426163223id_/http://thestartman.ru:80/category/%D0%92%D0%B8%D0%B4%D0%B5%D0%BE"
+        },
+        {
+          "date": "20150426163238",
+          "category": "Театр",
+          "rows": 25,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "d5a503a25f358c847c23a56c9a5876ebc4cf3c247bb819a8baae87cfa74bb02e",
+          "url": "https://web.archive.org/web/20150426163238id_/http://thestartman.ru:80/category/%D0%A2%D0%B5%D0%B0%D1%82%D1%80"
+        },
+        {
+          "date": "20150426163301",
+          "category": "Игры",
+          "rows": 94,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "d152a339d4512f974c72e52b44374b2d08d3aea12747dfff19b8f303c42e06c0",
+          "url": "https://web.archive.org/web/20150426163301id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20150426163306",
+          "category": "Издания",
+          "rows": 276,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "67723a87ba12578816398f6cb7b1d316be9272df3a65c51a1adf85c2ae735f0b",
+          "url": "https://web.archive.org/web/20150426163306id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20150426163316",
+          "category": "Музыка",
+          "rows": 177,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "d5fd187da864f40fe1c46b57d936eeabac4596f82d4b1869c1cc233423205695",
+          "url": "https://web.archive.org/web/20150426163316id_/http://thestartman.ru:80/category/%D0%9C%D1%83%D0%B7%D1%8B%D0%BA%D0%B0"
+        },
+        {
+          "date": "20150426163321",
+          "category": "Танцы",
+          "rows": 4,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "93d5be6557c228f9628c279b3173719c86b535d39da50c44f4ea16fcff1cc157",
+          "url": "https://web.archive.org/web/20150426163321id_/http://thestartman.ru:80/category/%D0%A2%D0%B0%D0%BD%D1%86%D1%8B"
+        },
+        {
+          "date": "20150426163331",
+          "category": "Фотография",
+          "rows": 32,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "c1b71ba883321e38f8f319d3958d2cb95f2d40ed758664ae8c4a8f7fad61baca",
+          "url": "https://web.archive.org/web/20150426163331id_/http://thestartman.ru:80/category/%D0%A4%D0%BE%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D1%8F"
+        },
+        {
+          "date": "20150426163348",
+          "category": "Искусство",
+          "rows": 139,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "a0d94067225f6dd923efd64464edd3b9434d03c20eb62d0f781648a95eed3e41",
+          "url": "https://web.archive.org/web/20150426163348id_/http://thestartman.ru:80/category/%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%BE"
+        },
+        {
+          "date": "20150909230449",
+          "category": "Мероприятия",
+          "rows": 176,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "ab586a4227791039759f13fb3017f3aa0c5a17910d5af4f78ccda6cda1b38d84",
+          "url": "https://web.archive.org/web/20150909230449id_/http://thestartman.ru:80/category/%D0%9C%D0%B5%D1%80%D0%BE%D0%BF%D1%80%D0%B8%D1%8F%D1%82%D0%B8%D1%8F"
+        },
+        {
+          "date": "20150924132909",
+          "category": "Общество",
+          "rows": 356,
+          "caption": "Стартмен — Краудфандинг в России",
+          "sha256": "568a313c1ab0df55206d84cdc4d97ffde08e7c0b49d5b953798961774c16fbe3",
+          "url": "https://web.archive.org/web/20150924132909id_/http://thestartman.ru:80/category/%D0%9E%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE"
+        },
+        {
+          "date": "20151129231705",
+          "category": "Другое",
+          "rows": 443,
+          "caption": "Стартмен β",
+          "sha256": "05a3f3baba157d325758c573b29df4eb6305d532378713c35a9b48cf90ea5a10",
+          "url": "https://web.archive.org/web/20151129231705id_/http://thestartman.ru:80/category/%D0%94%D1%80%D1%83%D0%B3%D0%BE%D0%B5"
+        },
+        {
+          "date": "20151129235034",
+          "category": "Технологии",
+          "rows": 449,
+          "caption": "Стартмен β",
+          "sha256": "46e444482f94489e51c18a2a81574efa73490437df197e06a57f3bf9287aa72b",
+          "url": "https://web.archive.org/web/20151129235034id_/http://thestartman.ru:80/category/%D0%A2%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B8"
+        },
+        {
+          "date": "20151130005415",
+          "category": "Дизайн",
+          "rows": 152,
+          "caption": "Стартмен β",
+          "sha256": "cc088a49d910cca26f3fbcd55632aef6eef7ed72c566c781c20bfdd44a70716a",
+          "url": "https://web.archive.org/web/20151130005415id_/http://thestartman.ru:80/category/%D0%94%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD"
+        },
+        {
+          "date": "20160124225429",
+          "category": "Игры",
+          "rows": 251,
+          "caption": "Стартмен β",
+          "sha256": "3ed622dd34d9c94f6dcd72c75d25c60987c250f61a759a2ea86d51cdbad69a1e",
+          "url": "https://web.archive.org/web/20160124225429id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20160310132607",
+          "category": "Игры",
+          "rows": 261,
+          "caption": "Стартмен",
+          "sha256": "1ef048cb48bcb3c932df875f03e2ec3291a6d11fa0bb8145147bba65e55627b0",
+          "url": "https://web.archive.org/web/20160310132607id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20160319152921",
+          "category": "Издания",
+          "rows": 800,
+          "caption": "Стартмен",
+          "sha256": "81a07268ba5bfff39865d471a72f3bcfd4b3c65c1e4174c75000436e0f738611",
+          "url": "https://web.archive.org/web/20160319152921id_/http://thestartman.ru/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20160319160110",
+          "category": "Игры",
+          "rows": 262,
+          "caption": "Стартмен",
+          "sha256": "c2c55364c1a16d6f48e704c43a53a4fa409a9f95df76d681b5e20a858906d4c1",
+          "url": "https://web.archive.org/web/20160319160110id_/http://thestartman.ru/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20160416233401",
+          "category": "Игры",
+          "rows": 275,
+          "caption": "Стартмен",
+          "sha256": "5e46cd3cf0c5d48add1adb29d0048c63cc29c4508e4e2b7912695e5982a79c41",
+          "url": "https://web.archive.org/web/20160416233401id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20160727191605",
+          "category": "Игры",
+          "rows": 315,
+          "caption": "Проекты Платформы Статистика Новости Игры",
+          "sha256": "ca06ced443c132f719cbe9c2ecfb7bd1cacb556f6e08d54c6963848214c69d8b",
+          "url": "https://web.archive.org/web/20160727191605id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20161102152333",
+          "category": "Издания",
+          "rows": 1100,
+          "caption": "Проекты Платформы Статистика Новости Издания",
+          "sha256": "43212c4616bbbeec9feecd151b4f6219e7c48391511df22e1a73e251a1e42c3c",
+          "url": "https://web.archive.org/web/20161102152333id_/http://thestartman.ru/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20161102162653",
+          "category": "Игры",
+          "rows": 347,
+          "caption": "Проекты Платформы Статистика Новости Игры",
+          "sha256": "d85772792ae3252be17d4d008cffd832e7fbb776bdcc4b3df9a988c0a4b5d6b1",
+          "url": "https://web.archive.org/web/20161102162653id_/http://thestartman.ru/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20161122025643",
+          "category": "Игры",
+          "rows": 354,
+          "caption": "Проекты Платформы Статистика Новости Игры",
+          "sha256": "e5ab591d6f02e35671b87862efdead83fc4b4f8183128b14d643c9e337dd5630",
+          "url": "https://web.archive.org/web/20161122025643id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20161125193520",
+          "category": "Дизайн",
+          "rows": 263,
+          "caption": "Проекты Платформы Статистика Новости Дизайн",
+          "sha256": "7a47d79fb45745e5cc30fefdfd93c95fa602dbdbf0bcc5481e12ea957c41424a",
+          "url": "https://web.archive.org/web/20161125193520id_/http://thestartman.ru:80/category/%D0%94%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD"
+        },
+        {
+          "date": "20161125194023",
+          "category": "Мода",
+          "rows": 112,
+          "caption": "Проекты Платформы Статистика Новости Мода",
+          "sha256": "3949d98e02b889fa4bdf7ccd5fb889e34caf79ce5bdf0061c12b79ae6a8dc1e9",
+          "url": "https://web.archive.org/web/20161125194023id_/http://thestartman.ru:80/category/%D0%9C%D0%BE%D0%B4%D0%B0"
+        },
+        {
+          "date": "20161126152524",
+          "category": "Издания",
+          "rows": 1100,
+          "caption": "Проекты Платформы Статистика Новости Издания",
+          "sha256": "43212c4616bbbeec9feecd151b4f6219e7c48391511df22e1a73e251a1e42c3c",
+          "url": "https://web.archive.org/web/20161126152524id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20161222090645",
+          "category": "Музыка",
+          "rows": 963,
+          "caption": "Проекты Платформы Статистика Новости Музыка",
+          "sha256": "c85f64d4fa4e0be9ba78f1d2047456a3ebc4fa5fe8ef29d48d039f07bbd28703",
+          "url": "https://web.archive.org/web/20161222090645id_/http://www.thestartman.ru:80/category/%D0%9C%D1%83%D0%B7%D1%8B%D0%BA%D0%B0"
+        },
+        {
+          "date": "20161222090702",
+          "category": "Спорт",
+          "rows": 242,
+          "caption": "Проекты Платформы Статистика Новости Спорт",
+          "sha256": "6068b0b50d806e4fadde180db6b2283963af0dcc70dd746471798fd1212fb3b7",
+          "url": "https://web.archive.org/web/20161222090702id_/http://www.thestartman.ru:80/category/%D0%A1%D0%BF%D0%BE%D1%80%D1%82"
+        },
+        {
+          "date": "20161222091019",
+          "category": "Другое",
+          "rows": 942,
+          "caption": "Проекты Платформы Статистика Новости Другое",
+          "sha256": "539329dacbd94d7842ce28dab304907f8fb322344913e0e805d8c515a61f59de",
+          "url": "https://web.archive.org/web/20161222091019id_/http://www.thestartman.ru:80/category/%D0%94%D1%80%D1%83%D0%B3%D0%BE%D0%B5"
+        },
+        {
+          "date": "20161222091025",
+          "category": "Еда",
+          "rows": 334,
+          "caption": "Проекты Платформы Статистика Новости Еда",
+          "sha256": "7cbb0beeb98cb2166e32677ddfb591a1c85dc92985079c55a285c2683a908997",
+          "url": "https://web.archive.org/web/20161222091025id_/http://www.thestartman.ru:80/category/%D0%95%D0%B4%D0%B0"
+        },
+        {
+          "date": "20161222091031",
+          "category": "Игры",
+          "rows": 376,
+          "caption": "Проекты Платформы Статистика Новости Игры",
+          "sha256": "6a38632ee2d09f220835366c299c9909d7cf0d664d0843b49ed020ba79efda6f",
+          "url": "https://web.archive.org/web/20161222091031id_/http://www.thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20161222091035",
+          "category": "Танцы",
+          "rows": 15,
+          "caption": "Проекты Платформы Статистика Новости Танцы",
+          "sha256": "9eab2ade26de4be71f9880408eb2d5ab7be82104738d68de7c33a557bdb46bf6",
+          "url": "https://web.archive.org/web/20161222091035id_/http://www.thestartman.ru:80/category/%D0%A2%D0%B0%D0%BD%D1%86%D1%8B"
+        },
+        {
+          "date": "20161222091041",
+          "category": "Технологии",
+          "rows": 709,
+          "caption": "Проекты Платформы Статистика Новости Технологии",
+          "sha256": "32b14a488f1c112867f13c2e5a98cc6a93575e12d257c78baabe9e17a4509c19",
+          "url": "https://web.archive.org/web/20161222091041id_/http://www.thestartman.ru:80/category/%D0%A2%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B8"
+        },
+        {
+          "date": "20161222091509",
+          "category": "Искусство",
+          "rows": 526,
+          "caption": "Проекты Платформы Статистика Новости Искусство",
+          "sha256": "36b0d0115bf89f40f3c8cbc4774c3f7fb97ff9d5d5ba8521d15ff8ea5cd45148",
+          "url": "https://web.archive.org/web/20161222091509id_/http://www.thestartman.ru:80/category/%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%BE"
+        },
+        {
+          "date": "20161222091538",
+          "category": "Театр",
+          "rows": 141,
+          "caption": "Проекты Платформы Статистика Новости Театр",
+          "sha256": "c62542e95c0ce3d21c8801c451dcde95c9fdb360fb33ccebc4841d6fed199bfc",
+          "url": "https://web.archive.org/web/20161222091538id_/http://www.thestartman.ru:80/category/%D0%A2%D0%B5%D0%B0%D1%82%D1%80"
+        },
+        {
+          "date": "20161222092315",
+          "category": "Общество",
+          "rows": 941,
+          "caption": "Проекты Платформы Статистика Новости Общество",
+          "sha256": "16d6f2bbb086adc8ca120babf9a3b871e9fec13d8ec5295df8f637684a88e1a4",
+          "url": "https://web.archive.org/web/20161222092315id_/http://www.thestartman.ru:80/category/%D0%9E%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE"
+        },
+        {
+          "date": "20161222092701",
+          "category": "Мероприятия",
+          "rows": 306,
+          "caption": "Проекты Платформы Статистика Новости Мероприятия",
+          "sha256": "c1a36d3cb8dd98d089eb68813f238aea1f5c15f4aa1b78a308d4f95206068796",
+          "url": "https://web.archive.org/web/20161222092701id_/http://www.thestartman.ru:80/category/%D0%9C%D0%B5%D1%80%D0%BE%D0%BF%D1%80%D0%B8%D1%8F%D1%82%D0%B8%D1%8F"
+        },
+        {
+          "date": "20161222092707",
+          "category": "Фотография",
+          "rows": 147,
+          "caption": "Проекты Платформы Статистика Новости Фотография",
+          "sha256": "62b15fe8ca0f5993709cb7fcb054d55276c42284f42db7804edff799c0f13276",
+          "url": "https://web.archive.org/web/20161222092707id_/http://www.thestartman.ru:80/category/%D0%A4%D0%BE%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D1%8F"
+        },
+        {
+          "date": "20161222092744",
+          "category": "Видео",
+          "rows": 1068,
+          "caption": "Проекты Платформы Статистика Новости Видео",
+          "sha256": "1473bfd851d105976bc07174fe598d890e8c93d373dfd6849b8a8a26f3d19da7",
+          "url": "https://web.archive.org/web/20161222092744id_/http://www.thestartman.ru:80/category/%D0%92%D0%B8%D0%B4%D0%B5%D0%BE"
+        },
+        {
+          "date": "20161222092749",
+          "category": "Издания",
+          "rows": 1195,
+          "caption": "Проекты Платформы Статистика Новости Издания",
+          "sha256": "7d6e8e2e74fef6d0ef5b89902d2ae7beab79849666f834fc7ecedd01c07d3256",
+          "url": "https://web.archive.org/web/20161222092749id_/http://www.thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20170701100533",
+          "category": "Издания",
+          "rows": 1262,
+          "caption": "Издания: 1262",
+          "sha256": "cc031a81f4a7452bc9f25cc531eb9257ab1b7e56fa2988c24cfe94b2661a4d76",
+          "url": "https://web.archive.org/web/20170701100533id_/http://thestartman.ru/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20170701103431",
+          "category": "Игры",
+          "rows": 414,
+          "caption": "Игры: 414",
+          "sha256": "cf754e0a52c28903b6cbe752890bfd4f90f4a9fb822116cf2487c8400c6d9183",
+          "url": "https://web.archive.org/web/20170701103431id_/http://thestartman.ru/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20170702051050",
+          "category": "Игры",
+          "rows": 414,
+          "caption": "Игры: 414",
+          "sha256": "3dedbea560066d904215be6a9e75ba80f35fcedaf426c89ee68603e5da85ada8",
+          "url": "https://web.archive.org/web/20170702051050id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20170802105049",
+          "category": "Игры",
+          "rows": 418,
+          "caption": "Игры: 418",
+          "sha256": "0f23a56dc8f7d1492577215affec46b43a45b398143d71b3e18aceef8b273c07",
+          "url": "https://web.archive.org/web/20170802105049id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20170803180108",
+          "category": "Игры",
+          "rows": 418,
+          "caption": "Игры: 418",
+          "sha256": "e0e79fc22551925a3fe8f369f1d675be953d4ec7a5d57b08550d4efe7fffb4d6",
+          "url": "https://web.archive.org/web/20170803180108id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20170906010620",
+          "category": "Игры",
+          "rows": 424,
+          "caption": "Игры: 424",
+          "sha256": "37d5fc605c20edbbeb59f2dfebecf60d7a2d873e98e2dbddec9d82a17f7bae5b",
+          "url": "https://web.archive.org/web/20170906010620id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20170911233115",
+          "category": "Игры",
+          "rows": 424,
+          "caption": "Игры: 424",
+          "sha256": "ba7e04cac29a3935bb447e967469e743fcbfeddc9f8e45d3a4c2ef447e000a3f",
+          "url": "https://web.archive.org/web/20170911233115id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20170911233316",
+          "category": "Издания",
+          "rows": 1282,
+          "caption": "Издания: 1282",
+          "sha256": "e758fa0ef4baba15b56be3275dc2490ff150dc05ea9c6cf6050cc1a60879f95d",
+          "url": "https://web.archive.org/web/20170911233316id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20171003041820",
+          "category": "Игры",
+          "rows": 429,
+          "caption": "Игры: 429",
+          "sha256": "05d087f761aeeca271d05397ec73f6ca67ada1f49b54f962735a3887aedcebd8",
+          "url": "https://web.archive.org/web/20171003041820id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20171031060955",
+          "category": "Дизайн",
+          "rows": 342,
+          "caption": "Дизайн: 342",
+          "sha256": "e36afe38dd611eb7fa7ca7bd33acef06a03bb75c85f39851903dd1c280ac90ea",
+          "url": "https://web.archive.org/web/20171031060955id_/http://thestartman.ru:80/category/%D0%94%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD"
+        },
+        {
+          "date": "20171109144606",
+          "category": "Другое",
+          "rows": 942,
+          "caption": "Другое: 942",
+          "sha256": "4f9abfad1b344b5a8cef1cb6a416db74ae55d69af648235ddccb6e536606a568",
+          "url": "https://web.archive.org/web/20171109144606id_/http://thestartman.ru:80/category/%D0%94%D1%80%D1%83%D0%B3%D0%BE%D0%B5"
+        },
+        {
+          "date": "20171109145148",
+          "category": "Общество",
+          "rows": 1049,
+          "caption": "Общество: 1049",
+          "sha256": "0d0a015c94cba198870e492399efac0faf013acc9465e08551587a76821f51ce",
+          "url": "https://web.archive.org/web/20171109145148id_/http://thestartman.ru:80/category/%D0%9E%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE"
+        },
+        {
+          "date": "20171109145855",
+          "category": "Игры",
+          "rows": 444,
+          "caption": "Игры: 444",
+          "sha256": "89f93c72372172b4ff5302e27ef7721acb42bc5c509faf6169a143ce0e1f45cc",
+          "url": "https://web.archive.org/web/20171109145855id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20171112225647",
+          "category": "Театр",
+          "rows": 157,
+          "caption": "Театр: 157",
+          "sha256": "ac4e1fa823df49d8877db68fbe8b64af0df3aada0bc972d1151f4580febec6b2",
+          "url": "https://web.archive.org/web/20171112225647id_/http://thestartman.ru:80/category/%D0%A2%D0%B5%D0%B0%D1%82%D1%80"
+        },
+        {
+          "date": "20171112231432",
+          "category": "Искусство",
+          "rows": 563,
+          "caption": "Искусство: 563",
+          "sha256": "bfb313ed2c2920b02e96b1b4c7b7f1bbf45f8ef19f410f74fb1e240da0867c8f",
+          "url": "https://web.archive.org/web/20171112231432id_/http://thestartman.ru:80/category/%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%BE"
+        },
+        {
+          "date": "20171112231525",
+          "category": "Издания",
+          "rows": 1313,
+          "caption": "Издания: 1313",
+          "sha256": "fd4c084abfcd729de1088108c4baba3954bf6c54097da7df54b119ffe7f52c16",
+          "url": "https://web.archive.org/web/20171112231525id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20171112231529",
+          "category": "Мода",
+          "rows": 131,
+          "caption": "Мода: 131",
+          "sha256": "7162d1e08ced38f5a5adbc88e7053ed0db25c1507a48bdef5f9a12442c9f0b91",
+          "url": "https://web.archive.org/web/20171112231529id_/http://thestartman.ru:80/category/%D0%9C%D0%BE%D0%B4%D0%B0"
+        },
+        {
+          "date": "20171123105033",
+          "category": "Музыка",
+          "rows": 993,
+          "caption": "Музыка: 993",
+          "sha256": "4f76413801ba4ee964ceffe45bf46706d0606cfc4b25865de8ad05ede1490f75",
+          "url": "https://web.archive.org/web/20171123105033id_/http://thestartman.ru:80/category/%D0%9C%D1%83%D0%B7%D1%8B%D0%BA%D0%B0"
+        },
+        {
+          "date": "20171124095024",
+          "category": "Издания",
+          "rows": 1318,
+          "caption": "Издания: 1318",
+          "sha256": "a9f5fbd6ba8ca8da48e5938861c50e5d9ca91c6cb97dc0bc22f8e5497d79e820",
+          "url": "https://web.archive.org/web/20171124095024id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20171205035821",
+          "category": "Видео",
+          "rows": 1130,
+          "caption": "Видео: 1130",
+          "sha256": "c51758d19fe958f898ecafbccce07fb1fa3959db6cc9b551f2ab9a69e3d0a26d",
+          "url": "https://web.archive.org/web/20171205035821id_/http://thestartman.ru:80/category/%D0%92%D0%B8%D0%B4%D0%B5%D0%BE"
+        },
+        {
+          "date": "20171205040658",
+          "category": "Спорт",
+          "rows": 275,
+          "caption": "Спорт: 275",
+          "sha256": "985cf06fe7d9c21b45a965f62ab4842f665e59be6c978925ae45222330e83e77",
+          "url": "https://web.archive.org/web/20171205040658id_/http://thestartman.ru:80/category/%D0%A1%D0%BF%D0%BE%D1%80%D1%82"
+        },
+        {
+          "date": "20171205040703",
+          "category": "Фотография",
+          "rows": 152,
+          "caption": "Фотография: 152",
+          "sha256": "0c2669754c632dd49f517b85e96fe0b6dfe6a1f23dd771a95a68c273c1335fbd",
+          "url": "https://web.archive.org/web/20171205040703id_/http://thestartman.ru:80/category/%D0%A4%D0%BE%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D1%8F"
+        },
+        {
+          "date": "20171217152017",
+          "category": "Танцы",
+          "rows": 19,
+          "caption": "Танцы: 19",
+          "sha256": "7a9d505bfa0453c961cc73902be16e5b4cfb9b09cf0c107917b045ae8c303948",
+          "url": "https://web.archive.org/web/20171217152017id_/http://thestartman.ru:80/category/%D0%A2%D0%B0%D0%BD%D1%86%D1%8B"
+        },
+        {
+          "date": "20171222034333",
+          "category": "Мероприятия",
+          "rows": 366,
+          "caption": "Мероприятия: 366",
+          "sha256": "1d8cf1be9a7c81f1594bbc89ce9d41e7f5e5529e85b9c7ec34fe6ff2b9f3a6ed",
+          "url": "https://web.archive.org/web/20171222034333id_/http://thestartman.ru:80/category/%D0%9C%D0%B5%D1%80%D0%BE%D0%BF%D1%80%D0%B8%D1%8F%D1%82%D0%B8%D1%8F"
+        },
+        {
+          "date": "20171223081743",
+          "category": "Еда",
+          "rows": 404,
+          "caption": "Еда: 404",
+          "sha256": "27af4e155e911f5ca2dce0b2f5493479dce3c7fa2c88044800edb3437ecb6ee3",
+          "url": "https://web.archive.org/web/20171223081743id_/http://thestartman.ru:80/category/%D0%95%D0%B4%D0%B0"
+        },
+        {
+          "date": "20171225021759",
+          "category": "Издания",
+          "rows": 1335,
+          "caption": "Издания: 1335",
+          "sha256": "403f7859f846c77002dd42e97407e3e37e429db1270c2e42da30bca7e9679849",
+          "url": "https://web.archive.org/web/20171225021759id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20171226052838",
+          "category": "Технологии",
+          "rows": 829,
+          "caption": "Технологии: 829",
+          "sha256": "ee75e841792e93e724dcbae8ab8a462c9fbc20d76a114d69a3730bf634c65f82",
+          "url": "https://web.archive.org/web/20171226052838id_/http://thestartman.ru:80/category/%D0%A2%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B8"
+        },
+        {
+          "date": "20171227153711",
+          "category": "Игры",
+          "rows": 458,
+          "caption": "Игры: 458",
+          "sha256": "bf793dd47fd643b597e0d8a7798544f93baf948ba1d29d6fde17970d20ccaf36",
+          "url": "https://web.archive.org/web/20171227153711id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20180324114501",
+          "category": "Игры",
+          "rows": 475,
+          "caption": "Игры: 475",
+          "sha256": "5a8382eee27a164efa00d3928ea03fdf30e67414f0a1dc713ba43a5b2a0b7fab",
+          "url": "https://web.archive.org/web/20180324114501id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20180425151319",
+          "category": "Игры",
+          "rows": 485,
+          "caption": "Игры: 485",
+          "sha256": "99f20efb89684f491cb4456229cbdd04b8a4105623be8b8acde8319341ece57c",
+          "url": "https://web.archive.org/web/20180425151319id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20180729015952",
+          "category": "Игры",
+          "rows": 494,
+          "caption": "Игры: 494",
+          "sha256": "2d06d73598b500f6abfb0f6748d5105d4deebd9211776d9f6bdb1af912677174",
+          "url": "https://web.archive.org/web/20180729015952id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20180729020631",
+          "category": "Издания",
+          "rows": 1396,
+          "caption": "Издания: 1396",
+          "sha256": "14a9c4f41547c243961f8ae2c5ddcedf7125ffdddfa291b2221aba9865f0db4b",
+          "url": "https://web.archive.org/web/20180729020631id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20180916071941",
+          "category": "Игры",
+          "rows": 503,
+          "caption": "Игры: 503",
+          "sha256": "a65a9c470b26f72fc4110b024b9d8daf2217e1788df1fb3c99875a1baab37de9",
+          "url": "https://web.archive.org/web/20180916071941id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20180927032325",
+          "category": "Фотография",
+          "rows": 153,
+          "caption": "Фотография: 153",
+          "sha256": "17958e32d94202626f0bc821f786856272bc638dc4af38b6be1c243f2efff44f",
+          "url": "https://web.archive.org/web/20180927032325id_/http://thestartman.ru:80/category/%D0%A4%D0%BE%D1%82%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D1%8F"
+        },
+        {
+          "date": "20180927033429",
+          "category": "Мероприятия",
+          "rows": 401,
+          "caption": "Мероприятия: 401",
+          "sha256": "6d769169527cb16611d3b1230a0db2db77a69bc3fcc28c8e43326ceb8f438af4",
+          "url": "https://web.archive.org/web/20180927033429id_/http://thestartman.ru:80/category/%D0%9C%D0%B5%D1%80%D0%BE%D0%BF%D1%80%D0%B8%D1%8F%D1%82%D0%B8%D1%8F"
+        },
+        {
+          "date": "20180927033437",
+          "category": "Спорт",
+          "rows": 300,
+          "caption": "Спорт: 300",
+          "sha256": "a7b196a4be144649d7b69e169997ccf2f37a8fdbc94ed985dcfdbd618d5250e0",
+          "url": "https://web.archive.org/web/20180927033437id_/http://thestartman.ru:80/category/%D0%A1%D0%BF%D0%BE%D1%80%D1%82"
+        },
+        {
+          "date": "20180927034211",
+          "category": "Дизайн",
+          "rows": 399,
+          "caption": "Дизайн: 400",
+          "sha256": "39bd2b6a4f51eb08a22f47809efa9a2dd4372956b4e734546a42a643e9f544c0",
+          "url": "https://web.archive.org/web/20180927034211id_/http://thestartman.ru:80/category/%D0%94%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD"
+        },
+        {
+          "date": "20180927213906",
+          "category": "Издания",
+          "rows": 1412,
+          "caption": "Издания: 1412",
+          "sha256": "062e0153b383135bc32b678adf51ddf9f9795116f0e5ca2361301839942c1b3a",
+          "url": "https://web.archive.org/web/20180927213906id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20181005034159",
+          "category": "Другое",
+          "rows": 942,
+          "caption": "Другое: 942",
+          "sha256": "4f9abfad1b344b5a8cef1cb6a416db74ae55d69af648235ddccb6e536606a568",
+          "url": "https://web.archive.org/web/20181005034159id_/http://thestartman.ru:80/category/%D0%94%D1%80%D1%83%D0%B3%D0%BE%D0%B5"
+        },
+        {
+          "date": "20181005053057",
+          "category": "Видео",
+          "rows": 1175,
+          "caption": "Видео: 1175",
+          "sha256": "b4d07bdbc4fb39b991126f9f86119cebe99503af1ebac0939f700bf1c38a1eac",
+          "url": "https://web.archive.org/web/20181005053057id_/http://thestartman.ru:80/category/%D0%92%D0%B8%D0%B4%D0%B5%D0%BE"
+        },
+        {
+          "date": "20181005053944",
+          "category": "Общество",
+          "rows": 1121,
+          "caption": "Общество: 1121",
+          "sha256": "bf08c56de000ad74ede56446f0b8d1e539e13fcaaf83ddb8968823d88742c2b0",
+          "url": "https://web.archive.org/web/20181005053944id_/http://thestartman.ru:80/category/%D0%9E%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE"
+        },
+        {
+          "date": "20181005054551",
+          "category": "Издания",
+          "rows": 1415,
+          "caption": "Издания: 1415",
+          "sha256": "248144181ee7a89c5259b1a89eaa9def40f8fdad5b184e3c1bff33dc481c2f18",
+          "url": "https://web.archive.org/web/20181005054551id_/http://thestartman.ru:80/category/%D0%98%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F"
+        },
+        {
+          "date": "20181005063351",
+          "category": "Искусство",
+          "rows": 597,
+          "caption": "Искусство: 597",
+          "sha256": "7aa89caf28cb4d8cf17802289d4fc3313e9dc355d1d729002266cab0a5c9802f",
+          "url": "https://web.archive.org/web/20181005063351id_/http://thestartman.ru:80/category/%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%BE"
+        },
+        {
+          "date": "20181008054726",
+          "category": "Музыка",
+          "rows": 1006,
+          "caption": "Музыка: 1006",
+          "sha256": "2b50d6acd07a6bda8688a8f74ea42f27a4b5215fe6d9e9dad75c44400a245652",
+          "url": "https://web.archive.org/web/20181008054726id_/http://thestartman.ru:80/category/%D0%9C%D1%83%D0%B7%D1%8B%D0%BA%D0%B0"
+        },
+        {
+          "date": "20181008055312",
+          "category": "Технологии",
+          "rows": 926,
+          "caption": "Технологии: 926",
+          "sha256": "66b1045d40fbfd1709922dd0e96d370e68c42ce1f2df547f1cca42ab61256b77",
+          "url": "https://web.archive.org/web/20181008055312id_/http://thestartman.ru:80/category/%D0%A2%D0%B5%D1%85%D0%BD%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B8"
+        },
+        {
+          "date": "20181009042700",
+          "category": "Мода",
+          "rows": 144,
+          "caption": "Мода: 144",
+          "sha256": "168aa2c53f147c60d26c8d47b4edff390b75ddf7db8760b2fd259afb0e3fb16e",
+          "url": "https://web.archive.org/web/20181009042700id_/http://thestartman.ru:80/category/%D0%9C%D0%BE%D0%B4%D0%B0"
+        },
+        {
+          "date": "20181017224024",
+          "category": "Еда",
+          "rows": 457,
+          "caption": "Еда: 457",
+          "sha256": "50c722d49a1ba69c6b1b1213fe6726c77312e93d1952464b2732eb5514245dab",
+          "url": "https://web.archive.org/web/20181017224024id_/http://thestartman.ru:80/category/%D0%95%D0%B4%D0%B0"
+        },
+        {
+          "date": "20181017225211",
+          "category": "Игры",
+          "rows": 504,
+          "caption": "Игры: 504",
+          "sha256": "562dee80eb04031c3584b7706340b76792e3ffadf103624b5980cfa25d4b7942",
+          "url": "https://web.archive.org/web/20181017225211id_/http://thestartman.ru:80/category/%D0%98%D0%B3%D1%80%D1%8B"
+        },
+        {
+          "date": "20181104093948",
+          "category": "Театр",
+          "rows": 160,
+          "caption": "Театр: 160",
+          "sha256": "542a0c810dc48b6f766b7ccc643ad11621c813ec5d38d2e859bfd7a88d579fe3",
+          "url": "https://web.archive.org/web/20181104093948id_/http://thestartman.ru:80/category/%D0%A2%D0%B5%D0%B0%D1%82%D1%80"
+        },
+        {
+          "date": "20181218001203",
+          "category": "Танцы",
+          "rows": 23,
+          "caption": "Танцы: 23",
+          "sha256": "3eb4e7cf04c4c71201ef87065f7638ae3773d18f1353724a9588008c8023e089",
+          "url": "https://web.archive.org/web/20181218001203id_/http://thestartman.ru:80/category/%D0%A2%D0%B0%D0%BD%D1%86%D1%8B"
+        }
+      ],
+      "union_distinct_category_ids": 9726,
+      "annual_snapshot_controls": [
+        {
+          "snapshot_year": 2015,
+          "category_pages": 15,
+          "unique_ids": 2643,
+          "rows": 2644,
+          "earliest": "20150426163150",
+          "latest": "20151130005415"
+        },
+        {
+          "snapshot_year": 2016,
+          "category_pages": 16,
+          "unique_ids": 8280,
+          "rows": 8280,
+          "earliest": "20161125193520",
+          "latest": "20161222092749"
+        },
+        {
+          "snapshot_year": 2017,
+          "category_pages": 16,
+          "unique_ids": 9145,
+          "rows": 9145,
+          "earliest": "20171031060955",
+          "latest": "20171227153711"
+        },
+        {
+          "snapshot_year": 2018,
+          "category_pages": 16,
+          "unique_ids": 9723,
+          "rows": 9723,
+          "earliest": "20180927032325",
+          "latest": "20181218001203"
+        }
+      ],
+      "query_candidates": {
+        "5": [
+          "20150426163301",
+          "Игры",
+          "Настольная, ролевая игра - Uninvited Heroes",
+          "20181017225211"
+        ],
+        "149": [
+          "20150426163301",
+          "Игры",
+          "Hellfrost — ролевая игра в жанре фэнтези",
+          "20181017225211"
+        ],
+        "275": [
+          "20150426163301",
+          "Игры",
+          "Массовая многопользоват-ская ролевая on-life игра D.S.Q.H.I.",
+          "20181017225211"
+        ],
+        "358": [
+          "20150426163306",
+          "Издания",
+          "Ролевая книга-игра «Тайна капитана Шелтона»",
+          "20181005054551"
+        ],
+        "1074": [
+          "20151129231705",
+          "Другое",
+          "Парк \"Королевство кроликов\"",
+          "20181005034159"
+        ],
+        "1390": [
+          "20150426163301",
+          "Игры",
+          "Компьютерная RPG игра Апокалипсис стихий.",
+          "20181017225211"
+        ],
+        "2036": [
+          "20150909230449",
+          "Мероприятия",
+          "Всероссийский конкурс красоты \"Королева Рунета\"",
+          "20180927033429"
+        ],
+        "2305": [
+          "20160124225429",
+          "Игры",
+          "Разработка игры \"Dark Skies\" (RPG)",
+          "20181017225211"
+        ],
+        "2993": [
+          "20160319152921",
+          "Издания",
+          "Календарь Самарского Ролевого Сообщества 2016",
+          "20181005054551"
+        ],
+        "3721": [
+          "20160124225429",
+          "Игры",
+          "Lazy Wars. Проект мобильной PVP-RPG",
+          "20181017225211"
+        ],
+        "4170": [
+          "20160319152921",
+          "Издания",
+          "Электронная книга для детей \"Волшебное Королевство\"",
+          "20181005054551"
+        ],
+        "4475": [
+          "20161222091509",
+          "Искусство",
+          "Ящик Пандоры - подарки для любителей тёмной эстетики",
+          "20181005063351"
+        ],
+        "4821": [
+          "20160319152921",
+          "Издания",
+          "\"Приветы с того света\" - Виктор Вандорт",
+          "20181005054551"
+        ],
+        "5032": [
+          "20161125193520",
+          "Дизайн",
+          "Шесть принтов для отважных фанатов RPG",
+          "20180927034211"
+        ],
+        "5301": [
+          "20160319152921",
+          "Издания",
+          "Издание книги \"СКАЗКИ СУМЕРЕК\"",
+          "20181005054551"
+        ],
+        "5443": [
+          "20160310132607",
+          "Игры",
+          "Мировой хит! Настольная игра \"Пэчворк\" (\"Patchwork\")",
+          "20181017225211"
+        ],
+        "5694": [
+          "20160416233401",
+          "Игры",
+          "Багровый Песок — военно-историческая ролевая игра",
+          "20181017225211"
+        ],
+        "6060": [
+          "20161222091019",
+          "Другое",
+          "Спектакль \"Снежная королева\"",
+          "20181005034159"
+        ],
+        "6500": [
+          "20160727191605",
+          "Игры",
+          "Настольная ролевая игра Fate Core на русском языке",
+          "20181017225211"
+        ],
+        "7043": [
+          "20161222091041",
+          "Технологии",
+          "Сервис текстовых ролевых игр – The Story",
+          "20181008055312"
+        ],
+        "7076": [
+          "20161102152333",
+          "Издания",
+          "Адвентисты - истинный и верный остаток?",
+          "20181005054551"
+        ],
+        "7563": [
+          "20161222091019",
+          "Другое",
+          "Экспедиция «По миру, играя»",
+          "20181005034159"
+        ],
+        "7910": [
+          "20161102152333",
+          "Издания",
+          "Ролевая книга-игра «Верховный жрец Айригаля»",
+          "20181005054551"
+        ],
+        "8083": [
+          "20161222092701",
+          "Мероприятия",
+          "Ролевая бизнес-игра \"Олигарх\"",
+          "20180927033429"
+        ],
+        "8229": [
+          "20161222091031",
+          "Игры",
+          "Ролевая бизнес-игра \"Олигарх\"",
+          "20181017225211"
+        ],
+        "8482": [
+          "20161222092744",
+          "Видео",
+          "Фильм «Королева внутреннего неба»",
+          "20181005053057"
+        ],
+        "8752": [
+          "20171205035821",
+          "Видео",
+          "Королевство Бутан. В поисках формулы счастья",
+          "20181005053057"
+        ],
+        "9264": [
+          "20171112231525",
+          "Издания",
+          "Лимитированное издание книги \"Королевская битва\"",
+          "20181005054551"
+        ],
+        "9311": [
+          "20171112231525",
+          "Издания",
+          "Ролевая книга-игра «Проклятие замка Пяти башен»",
+          "20181005054551"
+        ],
+        "9730": [
+          "20180324114501",
+          "Игры",
+          "\"История Лары\" / RPG",
+          "20181017225211"
+        ],
+        "9771": [
+          "20180425151319",
+          "Игры",
+          "Мышиная Стража: ролевая игра. Коробочная версия.",
+          "20181017225211"
+        ],
+        "9929": [
+          "20180729015952",
+          "Игры",
+          "ГОЛ8 — карманный Чемпионат мира по футболу! Настольная игра",
+          "20181017225211"
+        ],
+        "9975": [
+          "20180729015952",
+          "Игры",
+          "\"Власть над Диким Западом\" - сюжетно-ролевая игра",
+          "20181017225211"
+        ]
+      },
+      "definition": "Counts in each table are cumulative within tracker categories. Earliest capture gives a bound on visibility, not original launch date. Titles screened across all categories, and relevant matches separately source-checked.",
+      "controls": [
+        {
+          "date": "2017-12-17",
+          "categories": {
+            "count": 9173,
+            "url": "https://web.archive.org/web/20171217150221id_/http://thestartman.ru:80/category"
+          },
+          "tracker_total": {
+            "count": 9479,
+            "url": "https://web.archive.org/web/20171217150542id_/http://thestartman.ru:80/stats"
+          },
+          "difference": 306
+        },
+        {
+          "date": "2018-10-05",
+          "categories": {
+            "count": 9718,
+            "url": "https://web.archive.org/web/20181005051342id_/http://thestartman.ru:80/category"
+          },
+          "tracker_total": {
+            "count": 10122,
+            "url": "https://web.archive.org/web/20181005064029id_/http://thestartman.ru:80/stats"
+          },
+          "difference": 404
+        }
+      ],
+      "catalogue_limitation": "Sources do not break aggregate totals down by platform and calendar launch date or explain the discrepancies. Category scope includes known 2014 campaigns even though /stats describes its series as starting in 2015."
+    },
+    "boomstarter": {
+      "sitemap": "https://boomstarter.ru/sitemap.xml",
+      "total_index_urls": 572,
+      "project_urls": 51,
+      "date_field": "lastmod"
+    },
+    "hse": {
+      "source": "https://take-conference2026.com/wp-content/uploads/2025/11/TAKE-2018-Proceedings.pdf#page=110",
+      "paper": "Kiprin et al., Comparative Analysis of Factors Affecting Efficiency of Crowdfunding Projects",
+      "locator": "§3 and §3.2, pp. 109–111",
+      "observations": 7139,
+      "estimate_coverage": 0.7,
+      "dates": "Campaigns concluded Sep 2012–Mar 2018",
+      "limitation": "Sample not a census and conclusion window not launch year. Named public archive not located in the paper."
+    }
+  },
+  "candidate_checks": [
+    {
+      "title": "Hellfrost / Ледяное пекло",
+      "kind": "Savage Worlds setting, Russian localization",
+      "key": "boomstarter:chronicler101/hellfrost_rolevaya_igra_v_zhanre_fentezi",
+      "launch_date_bound": "2014-10-23 contemporaneous notice; active 2014-10-27",
+      "closing_date_native": "2014-12-21",
+      "status_native": "successful",
+      "amount_rub_native": 117215,
+      "backers_native": 80,
+      "goal_rub": 45000,
+      "tracker_later": {
+        "source": "https://web.archive.org/web/20171004192449id_/http://thestartman.ru:80/project/149",
+        "amount_rub": 36300,
+        "backers": 24
+      },
+      "native": "https://web.archive.org/web/20150112124045id_/http://boomstarter.ru:80/projects/chronicler101/hellfrost_rolevaya_igra_v_zhanre_fentezi",
+      "native_active": "https://web.archive.org/web/20141027034803id_/http://boomstarter.ru:80/projects/chronicler101/hellfrost_rolevaya_igra_v_zhanre_fentezi",
+      "related_cartographic_release": "https://tesera.ru/article/918696/",
+      "known_limit": "A Rassilon regional map exists. Geometry and hexcrawl operations not established by the map announcement or original fundraiser. Current publisher map URL returned 404. Treat the funding as localization demand only."
+    },
+    {
+      "title": "Багровый песок",
+      "kind": "Savage Worlds setting",
+      "start_bound": "active announcement 2016-04-01",
+      "source": "https://www.mirf.ru/news/bagrovy-pesok-boomstarter",
+      "tracker": "https://web.archive.org/web/20171004193740id_/http://thestartman.ru:80/project/5694",
+      "finding": "81 supporters at the tracker, funding not independently promoted to a final value. Regional hex procedures not confirmed."
+    },
+    {
+      "title": "Uninvited Heroes / Незваные герои",
+      "kind": "Ambiguous original project labels; creator interview describes a board game",
+      "tracker": "https://web.archive.org/web/20171004193705id_/http://thestartman.ru:80/project/5",
+      "source": "https://boardgamer.ru/nezvanyj-geroj-xuzhe-tatarina/",
+      "finding": "No verified regional hexcrawl; Russian tracker calls it a roleplaying game, known adaptation is a competitive board game."
+    }
+  ],
+  "readme": "**Краудфандинг · Boomstarter и Planeta.ru.** В архивах «Стартмена» восстановлены 9 726 разных карточек по 16 категориям. Сверка 5 октября 2018 выявила расхождение в 404 между суммой категорий и общим счётчиком двух площадок. Нативный финал локализации Hellfrost — 80 спонсоров и 117 215 ₽. [Проверка источника](crowdfunding/2026-12-20-143022-boomstarter-catalog.json).",
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "The recovered tracker tables have no complete platform × launch-date join and do not match the tracker's own aggregate. At a 1h27m separation on 5 Oct 2018 the category list sums to 9,718 versus 10,122 at /stats, a difference of 404 across the two platforms in aggregate, not a counted annual shortfall. A native campaign also demonstrates a stale tracker record. Boomstarter's native sitemap exposes only 51 /projects/ paths and supplies last-modified timestamps, not launch dates; the HSE study describes ~70% sample coverage.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-boomstarter-catalog.json",
+      "next": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  }
+}

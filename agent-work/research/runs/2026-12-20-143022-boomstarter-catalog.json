@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-143022-boomstarter-catalog",
+  "stage": "Boomstarter: проверка достижимости полноценного годового каталога по нативной выгрузке",
+  "status": "checkpoint_saved_native_mismatch",
+  "started_at": "2026-12-20T14:30:22Z",
+  "completed_at": "2026-12-20T14:38:34Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json",
+  "last_successful_step": "Recovered seven early Boomstarter/Planeta.ru time slices of independent Startman counts, 91 archived category HTML tables and original Hellfrost campaign balance. Cross-checked the 16-category index and two-platform accumulator near the same timestamps.",
+  "failed_operation": {
+    "tool": "HTTP GET",
+    "action": "Open native historical project catalogue",
+    "locator": "https://boomstarter.ru/discover"
+  },
+  "observed_error": "HTTP Error 500: Internal Server Error",
+  "cause_status": "unknown",
+  "stop_reason": "The recovered tracker tables have no complete platform × launch-date join and do not match the tracker's own aggregate. At a 1h27m separation on 5 Oct 2018 the category list sums to 9,718 versus 10,122 at /stats, a difference of 404 across the two platforms in aggregate, not a counted annual shortfall. A native campaign also demonstrates a stale tracker record. Boomstarter's native sitemap exposes only 51 /projects/ paths and supplies last-modified timestamps, not launch dates; the HSE study describes ~70% sample coverage.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "The recovered tracker tables have no complete platform × launch-date join and do not match the tracker's own aggregate. At a 1h27m separation on 5 Oct 2018 the category list sums to 9,718 versus 10,122 at /stats, a difference of 404 across the two platforms in aggregate, not a counted annual shortfall. A native campaign also demonstrates a stale tracker record. Boomstarter's native sitemap exposes only 51 /projects/ paths and supplies last-modified timestamps, not launch dates; the HSE study describes ~70% sample coverage.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-143022-boomstarter-catalog.json",
+      "next": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-143022-boomstarter-catalog.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Verify provenance and access to Ulule's original all-project 2010–2016 administrative research corpus (23,971 published projects); search the papers' published data availability and official French Ministry archive. Revisit Startman when a combined annual split by platform and original launch date is obtainable."
+    }
+  }
+}
