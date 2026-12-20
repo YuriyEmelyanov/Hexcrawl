@@ -1,3 +1,4 @@
+import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 export const crowGroups = {pack:10,belt:4,hand:2};
 const groupPrefix = {pack:'slotEntry',belt:'beltEntry',hand:'handEntry'};
 const placePattern = /^(pack|belt|hand):(\d+)$/;
@@ -132,6 +133,8 @@ export function starterCatalogueKey(name) {
   return catalogue.has(key)?key:undefined;
 }
 export function localCrowStock(row,ru) {
+  const definition=crowPT3BaseItemById(row.gear?.itemId);
+  if(definition)return definition[ru?'ru':'en'];
   const key=row.catalogue??row.gear?.catalogue;
   return key&&catalogue.has(key)?(ru?catalogue.get(key):key):row.name;
 }

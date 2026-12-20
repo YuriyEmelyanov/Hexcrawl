@@ -26,7 +26,7 @@ test('starter-kit catalogue keys have object silhouettes, type and label-indepen
 test('starter items reuse the pick-only Crows reference table',()=>{
  const library=readReferenceLibrary(crowPT3ReferenceLibrary('ru'));
  const table=library.tables.find(row=>row.id===crowPT3TableIds.starterItems);
- assert.ok(table.rows.length>75&&table.rows.length<=crowKnownItemKeys.length);
+ assert.equal(table.rows.length,207);
  assert.equal(table.kindId,'items');
  assert.equal(table.usage,'lookup');
  assert.match(table.rows.find(row=>row.id==='crow-pt3-item-knife').text,/Нож.*Оружие.*Атака.*Мест/);

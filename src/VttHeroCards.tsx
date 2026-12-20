@@ -28,6 +28,7 @@ type ManagementProps = {
 
 type InventoryProps = {
   journey?:import('./expedition').Journey;
+  progressionAction?:(id:string,cardRevision:number,change:import('./crowsAdvancement').CrowProgressionAction)=>Promise<boolean|undefined>;
   stashAction?:(action:import('./expedition').StashAction)=>Promise<boolean|undefined>;
   inventory?: Pick<InventoryModel, 'rows' | 'revision' | 'links'>;
   inventoryAction: (action: InventoryAction | CrowPetSheetAction) => Promise<boolean | undefined>;
@@ -60,7 +61,7 @@ export function CrowHeroArchive({cards,language,disabled,send}:{
 }
 
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, inventoryAction, stashAction, crows, journey, villages, openVillage, backToMap, portable, lifecycle, roster}:
+  sharedControl, inventory, inventoryAction, stashAction, progressionAction, crows, journey, villages, openVillage, backToMap, portable, lifecycle, roster}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
   {action: SharedProps['action'] & ManagementProps['action']; crows: boolean;
     villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void;
@@ -204,7 +205,11 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   }, [crows, draftId, crow, ru,draft?.description]);
   useEffect(() => {
     crowSheet.current?.setDisabled(disabled,!newHero);
-  }, [disabled, crows, draftId, crow, ru,newHero]);
+    if(crowSheet.current&&draftId&&!newHero)crowSheet.current.setProgression(progressionAction?change=>{
+      const active=cards.find(card=>card.id===draftId);
+      return active?progressionAction(draftId,active.revision,change):Promise.resolve(undefined);
+    }:undefined);
+  }, [disabled, crows, draftId, crow, ru,newHero,progressionAction,cards]);
   useEffect(() => {
     crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
   }, [inventory, crows, draftId, crow, ru]);

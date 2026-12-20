@@ -1,6 +1,7 @@
 // Display original local documents without bundling or transmitting them.
 export const crowPT3Originals = Object.freeze({
   characters:{name:'Character Booklet', hash:'4400d79d88581fb701c394a95d8207d6f59c5122a81c4c1121b4046e7a4f66c0'},
+  inventory:{name:'Inventory Cards',hash:'f036916e14e2ae876a842a78ce39287c62b40041d5114d13dbfe7b768de0fa0a'},
   rules:{name:'Rules Booklet',hash:'be72077ce74f71bb4f4529a730c1a608fb24068ccfc667f6f2f07e67c6357974'}
 });
 const official='https://www.patreon.com/mcdm/posts/crows-public-3-172281213';

@@ -270,6 +270,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const after = url.searchParams.get('after');
       if (after && after.length > 128) return answer(400, {error:'Invalid chat cursor'});
       const version = chat.version(roomKey);
+      // Rehydrate recent committed item actions when the relay moved or restarted.
+      const cutoff=chat.now()-chatRetentionMs;
+      for(const entry of (room.rollHistory??[]).filter(row=>row.activation&&row.at>cutoff).sort((a,b)=>a.at-b.at))
+        chat.itemActivation(roomKey,entry);
       const profile = chat.profile(roomKey, role, client);
       if (!profile) return answer(409, {error:'Chat profile unavailable'});
       const proposal = proposalAuthors.get(roomKey);

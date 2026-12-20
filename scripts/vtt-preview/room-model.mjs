@@ -1,3 +1,4 @@
+import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
 import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 import {emptyExpedition,expeditionView,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
 import {pace} from '../../src/expedition.ts';
@@ -11,13 +12,14 @@ import {travelStepMs} from './room-playback.mjs';
 import {applyCrowStock, applyInventoryAction, canChangeCrowEquipment, crowCarriedInventory, inventoryRows, isInventoryAction, packCrowCards, projectCrowCarriedInventory, readStoredInventory, reconcileCrowCargo, retainCrowEquipment} from './inventory.mjs';
 import {activeHeroCards,inactiveHeroHolders,isCrowLifecycle,changeCrowLifecycle} from './crow-lifecycle.mjs';
 import {readCrowPortable,remapCrowPortable} from './crow-portable.mjs';
+import {crowProgressionChange} from './crow-advancement.mjs';
 import {crowCarryField,crowPlacement,fitCrowStock,starterGear,starterCatalogueKey} from './crow-packing.mjs';
 import {crowsPetCatalog,defaultPassengerSlots} from '../../src/crowsTransport.ts';
 import {applyRosterAction, isRosterAction, readStoredRoster, rosterView} from './roster.mjs';
 import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRouteOrder, masterRouteSummary,
   readConfirmedRouteJournal, readConfirmedRoutePrefix, routeHistoryForBackup} from './confirmed-route.mjs';
 import {readRollHistory} from './roll-history.mjs';
-import {crowStarterKit, readCrow, rollCrow} from '../../src/crowsHero.ts';
+import {crowProgressionFields,crowStarterKit, readCrow, rollCrow} from '../../src/crowsHero.ts';
 import {isCrowsSettlementKind} from '../../src/crowsSettlements.ts';
 import {applyHeroCardAction, changeCrowSheet, readStoredHeroCards} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
@@ -1206,7 +1208,25 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
   const inactive=inactiveHeroHolders(room);
   if(inactive.size&&(inactive.has(action.id)||inactive.has(action.holder)||inactive.has(action.heroId)||inactive.has(action.hero)||
       room.roster?.pets?.some(pet=>pet.id===action.petId&&inactive.has(pet.heroId))))return null;
+  if(action.kind==='crow-activate-item')return sharedHeroControl?activateCrowItem(room,action,master,{digestMap,heroAccessToken}):null;
   if(action.kind===portableCopyKind) return importCrowHero(room,action,master,{digestMap,heroAccessToken,sharedHeroControl});
+  if(action.kind==='crow-progression'){
+    if(!sharedHeroControl||room.state.mapMode!=='crows'||action.card!==undefined||action.crowChange!==undefined)return null;
+    const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+    if(!master&&(!player||!controlsHero(room.heroAccess,action.id,player.id)))return null;
+    const actor=master?'master':player.id;
+    const card=activeHeroCards(room).find(entry=>entry.id===action.id);
+    if(!card?.crow)return null;
+    const receipt=card.crowEdit?.accepted.find(row=>row.id===action.requestId);
+    if(receipt)return receipt.actor===actor?room:null;
+    if(action.cardRevision!==card.revision)return null;
+    const change=crowProgressionChange(card.crow,action);
+    if(!change)return null;
+    const cards=changeCrowSheet(room.heroCards, {...action,crowChange:change},actor,()=>true,true);
+    return cards?{...room,heroCards:cards,
+      ...(action.op==='record-rest'&&cards!==room.heroCards&&{inventory:rechargeCrowCarriedSpellbooks(room.inventory,card,room.roster)}),
+      state:nextPlaybackRevision(room.state)}:null;
+  }
   if (action.crowChange !== undefined) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows' ||
         action.kind !== (master ? 'edit-hero' : 'edit-assigned-hero') || action.card !== undefined) return null;
@@ -1236,6 +1256,8 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const owner = master ? undefined : await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if (!crow || (!master && !owner)) return null;
     const previous = room.heroCards?.find(card => card.id === action.id)?.crow;
+    if(crowProgressionFields.some(field=>crow[field]!==previous?.[field]))return null;
+    if(previous?.restedXP!==undefined&&Number(crow.xp??0)<previous.restedXP)return null;
     const carried=crowCarriedInventory(room.inventory,room.roster);
     if (!canChangeCrowEquipment(crow,previous,action.id,carried,room.referenceLibrary,owner?.id)||
         !crowPlaceInvariant(crow,previous,action.id,carried)) return null;

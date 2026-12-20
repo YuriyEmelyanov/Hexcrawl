@@ -446,6 +446,9 @@ export function setupHeroAccess(path, headers, fragment, {
       crowSheet.setVillages(heroVillages.map(village=>({...village,name:village.names?.[ru?'ru':'en']??village.name})),
         undefined,playing?(liveCard?.villageChoiceId??''):undefined);
       crowSheet.setVillageName(villageTitle(liveCard), liveCard?.readOnlyFields?.includes('village'));
+      crowSheet.setProgression(liveCard?change=>submitAction({kind:'crow-progression',id:liveCard.id,
+        cardRevision:cards.find(card=>card.id===liveCard.id)?.revision??liveCard.revision,
+        requestId:crypto.randomUUID(),...change},applyProjection,'','',true):undefined);
       crowSheet.setDisabled(busy,playing);
     }
     if(playing) form.querySelector(':scope > .controls').hidden=true;
@@ -808,7 +811,7 @@ export function setupHeroAccess(path, headers, fragment, {
     renderCards();
     try {
       const data = await request(access, action).catch(error => {
-        if (!inventoryAction && !rosterAction && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
+        if (action.kind!=='crow-progression' && !inventoryAction && !rosterAction && action.kind!=='crow-activate-item' && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.

@@ -1,0 +1,105 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {crowItemActivationPlan as plan,resolveCrowItemActivation as resolve} from '../scripts/vtt-preview/crow-item-activation.mjs';
+const actor={id:'hero',crow:{edition:'PT3',handEntry1:'a',strength:2,agility:1,mind:2}};
+const key=(catalogue,extra)=>({id:'a',quantity:1,holder:'hero',gear:{catalogue},...extra});
+const choice={entryId:'a',mode:'melee',stat:'strength'};
+function dice(...fixture){
+ return formula=> {
+  const [expected,faces,total]=fixture.shift();
+  assert.equal(formula,expected);
+  return {formula,groups:[{faces}],total};
+ };
+}
+test('wielded Knife authoritative type, strength, tier-2 damage',()=>{
+ const p=plan(actor,key('Knife'),choice);
+ const r=resolve(p,dice(['2d10+2',[6,5],13]));
+ assert.deepEqual([r.effect,r.tier,r.amount],['damage',2,4]);
+ assert.equal(plan(actor,key('Knife',{holder:'stash'}),choice),null);
+ assert.equal(plan(actor,key('Light armor'),choice),null);
+ assert.equal(plan(actor,{...key('custom'),name:'Knife'},choice),null);
+ assert.equal(plan(actor,key('Knife'),{...choice,stat:'mind'}),null);
+});
+test('crit casts without UD, exhausted book rejected',()=>{
+ const p=plan(actor,key('Spellbook · minor healing'),{entryId:'a'});
+ const r=resolve(p,dice(['2d10+2',[10,9],21]));
+ assert.deepEqual([r.tier,r.effect,r.amount,r.remainingUsageDice,r.rolls.length],[3,'healing',6,1,1]);
+ assert.equal(plan(actor,key('Spellbook · minor healing',{gear:{catalogue:'Spellbook · minor healing',usageDice:0}}),choice),null);
+});
+test('ordinary tier 1 minor heal triggers chaos, then loses UD without reroll',()=>{
+ const p=plan(actor,key('Spellbook · minor healing'),{entryId:'a'});
+ const r=resolve(p,dice(['2d10+2',[5,3],10],['1d10',[7],7],['1d6',[1],1]));
+ assert.deepEqual([r.tier,r.effect,r.amount,r.remainingUsageDice,r.rolls.length],[1,'healing',3,0,3]);
+});
+test('doom leads to backlash, cancels heal; no chaos test',()=>{
+ const p=plan(actor,key('Spellbook · minor healing'),{entryId:'a'});
+ const r=resolve(p,dice(['2d10+2',[1,2],5],['1d100',[33],33],['1d6',[3],3]));
+ assert.deepEqual([r.effect,r.doom,r.amount,r.remainingUsageDice],['backlash',true,undefined,1]);
+});
+
+import {createHash} from 'node:crypto';
+import {activateCrowItem,rechargeCrowCarriedSpellbooks} from '../scripts/vtt-preview/crow-item-activation-room.mjs';
+import {readStoredInventory} from '../scripts/vtt-preview/inventory.mjs';
+import {readRollHistory,rollHistoryPage} from '../scripts/vtt-preview/roll-history.mjs';
+import {createChatRelay} from '../scripts/vtt-static/chat-relay.mjs';
+import {parseChatDice,rollChatDice} from '../src/vttDice.ts';
+
+const digestMap=async data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
+const heroId='20000000-0000-0000-0000-000000000001', bookId='20000000-0000-0000-0000-000000000002',
+  knifeId='20000000-0000-0000-0000-000000000003', requestId='20000000-0000-0000-0000-000000000004';
+function roomFixture() {
+ const hero={id:heroId,revision:0,name:'Мира',description:'',crow:{version:1,edition:'PT3',mind:-1,agility:1,
+  stamina:4,maxStamina:5,handEntry1:bookId,handEntry2:knifeId,trait:'Benefaction: Enhanced Healing',
+  rules:{trait:['crow-pt3-starter-trait-12']}}};
+ return {state:{mapMode:'crows',revision:2},heroCards:[hero],inventory:{version:1,entries:[
+   {id:bookId,holder:heroId,name:'Spellbook · minor healing',gear:{width:1,stack:1,catalogue:'Spellbook · minor healing'},quantity:1},
+   {id:knifeId,holder:heroId,name:'Knife',gear:{width:1,stack:1,catalogue:'Knife'},quantity:1}
+ ],receipts:[]}};
+}
+const action={kind:'crow-activate-item',id:heroId,entryId:bookId,requestId,revision:2};
+const options=(...faces)=>({digestMap,now:()=>4000,roll:formula=>rollChatDice(parseChatDice(formula),()=>faces.shift()-1)});
+
+test('one committed cast caps real self-healing with min-1 trait and exhausts the item; replay never rolls',async()=>{
+ const room=roomFixture();
+ assert.equal(await activateCrowItem(room,action,false,options()),null);
+ assert.equal(await activateCrowItem(room,{...action,revision:1},true,options()),null);
+ const next=await activateCrowItem(room,action,true,options(6,7,1));
+ assert.equal(next.heroCards[0].crow.stamina,5);
+ assert.equal(room.heroCards[0].crow.stamina,4);
+ assert.equal(next.inventory.entries[0].gear.usageDice,0);
+ assert.equal(readStoredInventory(next.inventory,next.heroCards).entries[0].gear.usageDice,0);
+ const stored=readRollHistory(JSON.parse(JSON.stringify(next.rollHistory)));
+ assert.ok(stored);
+ assert.deepEqual(stored[0].activation,{hero:'Мира',item:'Spellbook · minor healing',role:'master',
+   effect:'healing',tier:2,critical:false,doom:false,amount:2,applied:1,remainingUsageDice:0});
+ assert.equal((await activateCrowItem(next,action,true,options())).rollHistory[0].id,stored[0].id);
+ assert.equal(await activateCrowItem(next,{...action,entryId:knifeId},true,options()),null);
+ assert.equal(await activateCrowItem(next,{...action,requestId:crypto.randomUUID(),revision:3},true,options()),null);
+ assert.equal(rollHistoryPage(stored,null,false,undefined).rows[0].activation.hero,'Мира');
+ assert.equal(rollHistoryPage(stored,null,false,undefined).rows[0].activationRequest,undefined);
+ const chat=createChatRelay({now:()=>4001,periodic:false});
+ chat.itemActivation('room',stored[0]);chat.itemActivation('room',stored[0]);
+ assert.equal(chat.view('room').events.length,1);
+ assert.equal(chat.view('room').events[0].activation.effect,'healing');
+ const restoredChat=createChatRelay({now:()=>4001,periodic:false});
+ restoredChat.itemActivation('room',stored[0]);
+ assert.equal(restoredChat.view('room').events[0].eventId,chat.view('room').events[0].eventId);
+ const recharged=rechargeCrowCarriedSpellbooks(next.inventory,next.heroCards[0]);
+ assert.equal(recharged.entries[0].gear.usageDice,undefined);
+ const stashed={...next.inventory,entries:[{...next.inventory.entries[0],holder:'stash'}]};
+ assert.equal(rechargeCrowCarriedSpellbooks(stashed,next.heroCards[0]),stashed);
+});
+
+test('Doom produces a backlash and no Stamina change; attack has no pretend victim mutation',async()=>{
+ const room=roomFixture();
+ const failed=await activateCrowItem(room,action,true,options(1,2,33,3));
+ assert.equal(failed.rollHistory[0].activation.effect,'backlash');
+ assert.equal(failed.heroCards,room.heroCards);
+ assert.deepEqual(failed.rollHistory[0].rolls.map(x=>x.formula),['2d10-1','1d100','1d6']);
+ const attack=await activateCrowItem(room,{...action,entryId:knifeId,stat:'agility',mode:'ranged'},true,options(9,9));
+ assert.equal(attack.heroCards,room.heroCards);
+ assert.equal(attack.rollHistory[0].activation.amount,5);
+ assert.equal(attack.rollHistory[0].activation.mode,'ranged');
+ const packed=roomFixture();delete packed.heroCards[0].crow.handEntry1;packed.heroCards[0].crow.slotEntry1=bookId;
+ assert.equal(await activateCrowItem(packed,action,true,options()),null);
+});

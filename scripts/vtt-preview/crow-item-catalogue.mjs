@@ -1,3 +1,4 @@
+import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowItemIconIds,crowItemIconPaths} from './crow-item-icons.mjs';
 
 // Display metadata for explicitly tagged inventory. Grounded in the corrected
@@ -27,7 +28,8 @@ const types = Object.freeze({
   ammunition:['Боеприпасы','Ammo'], supply:['Расходник','Supply'], alchemy:['Алхимия','Alchemy'],
   money:['Деньги','Money'], light:['Свет','Light'], book:['Книга','Book'],
   gear:['Снаряжение','Gear'], spellbook:['Книга заклинаний','Spellbook'], wearable:['Носимый предмет','Wearable'],
-  animal:['Питомец','Pet'], item:['Предмет','Item']
+  animal:['Питомец','Pet'], item:['Предмет','Item'], magic:['Волшебный предмет','Magic item'],
+  treasure:['Ценность','Treasure'], materials:['Материал','Material']
 });
 const stats = {
   Knife:{kind:'attack',modifiers: ['agility','strength'], melee:1,ranged:5,tiers:[null,2,4]},
@@ -38,9 +40,22 @@ const stats = {
 };
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const aliases={'Quill and ink pot':'Quill and inkpot'};
+const starterById=new Map([...byStarterKey.keys()].filter(key=>!Object.hasOwn(aliases,key)).map(key=>['crow-pt3-item-'+slug(key),key]));
+export const crowItemStarterKey=id=>starterById.get(id);
+export const crowManualIcons=Object.freeze({
+  'wooden-crate':['Ящик','Crate'], 'bowie-knife':['Клинок','Blade'],'round-shield':['Щит','Shield'],
+  'book-cover':['Книга','Book'],'health-potion':['Флакон','Bottle'],'rope-coil':['Верёвка','Rope'],
+  'lantern':['Фонарь','Lantern'],'emerald':['Самоцвет','Gem'],'shiny-purse':['Кошель','Purse']
+});
+export const isCrowManualIcon=id=>typeof id==='string'&&Object.hasOwn(crowManualIcons,id)&&Object.hasOwn(crowItemIconPaths,id);
+const kindIcons={weapon:'broadsword',armor:'armor-vest',shield:'round-shield',spellbook:'sparkles',book:'book-cover',
+  ammunition:'quiver',alchemy:'round-bottom-flask',supply:'bread',money:'shiny-purse',light:'lantern',
+  wearable:'round-shield',magic:'sparkles',treasure:'emerald',materials:'wooden-crate'};
+
 export function crowItemView(row,ru){
-  const key=row?.catalogue??row?.gear?.catalogue;
-  const kind=byStarterKey.get(key);
+  const source=crowPT3BaseItemById(row?.gear?.itemId);
+  const key=source?crowItemStarterKey(source.id):row?.catalogue??row?.gear?.catalogue;
+  const kind=source?.kind??byStarterKey.get(key);
   const known=kind||row?.card?.crowsEquipment==='armor'&&'armor'||
       row?.card?.crowsEquipment==='wearable'&&'wearable'||row?.gear?.coinPurse===true&&'money'||'item';
   const i=ru?0:1, effect=stats[key]; let short;
@@ -52,13 +67,15 @@ export function crowItemView(row,ru){
     short=ru?'Чары: лечение · Р0 · 1 КИ':'Cast: healing · R0 · 1 UD';
   } else if(effect?.kind==='protection'){
     short=(ru?'Защита до ':'Protection up to ')+effect.maximumAD+' AD';
-  } else if(kind==='spellbook'){
-    short=ru?'Сотворить заклинание':'Cast spell';
-  }
+  } else if(source?.brief)short=source.brief[i];
+  else if(source?.attack)short=(ru?'Атака ':'Attack ')+(ru?source.attack.replace('d','к').replace('A or S','Л или С').replace('A','Л').replace('S','С'):source.attack);
+  else if(kind==='spellbook'){
+    short=source?(ru?'Чары · Ранг ':'Cast · Rank ')+source.rank:(ru?'Сотворить заклинание':'Cast spell');
+  } else if(source?.usageDice)short=(ru?'КИ ':'UD ')+source.usageDice;
   return {kind:known,type:types[known]?.[i]??types.item[i],
-    ...(kind&&{id:'crow-pt3-item-'+slug(aliases[key]??key)}),
+    ...(source?{id:source.id}:kind?{id:'crow-pt3-item-'+slug(aliases[key]??key)}:{}),
     ...(short&&{short}),
-    icon:crowItemIconIds[key]??crowItemIconIds['@custom'],
+    icon:(!source&&isCrowManualIcon(row?.gear?.iconId)?row.gear.iconId:undefined)??crowItemIconIds[key]??kindIcons[known]??crowItemIconIds['@custom'],
     ...(effect&&{effect:structuredClone(effect)})};
 }
 

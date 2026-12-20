@@ -1,3 +1,5 @@
+import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
+import {crowItemStarterKey,isCrowManualIcon} from './crow-item-catalogue.mjs';
 import {canReadReferencePart} from '../vtt-static/reference-library.mjs';
 import {crowAvailablePlaces,crowPlaceField,crowPlacement,crowPlaces,fitCrowStock,setCrowPlace} from './crow-packing.mjs';
 
@@ -25,9 +27,12 @@ function readChange(action) {
   if (!isQuantity(action.quantity) || action.quantity === 0) return null;
   switch (action.kind) {
     case 'inventory-add': {
-      const name = nameOf(action.name);
+      const item=action.itemId!==undefined?crowPT3BaseItemById(action.itemId):undefined;
+      if(action.itemId!==undefined&&(!item?.stack||!item?.slots||action.quantity>item.stack||action.iconId!==undefined)||
+        action.iconId!==undefined&&!isCrowManualIcon(action.iconId))return null;
+      const name = nameOf(item?item.en:action.name);
       return name && typeof action.holder === 'string'
-        ? [action.kind, action.holder, name, action.quantity, ...(place ? [place] : [])]
+        ? [action.kind, action.holder, name, action.quantity, ...(place ? [place] : []), ...(item?[['item',item.id]]:action.iconId?[['icon',action.iconId]]:[])]
         : null;
     }
     case 'inventory-spend':
@@ -63,14 +68,23 @@ export function readStoredInventory(value, heroCards) {
         !holders.has(entry.holder) || !isQuantity(entry.quantity) ||
         (entry.cardId !== undefined && !isCardId(entry.cardId))) throw new Error('Invalid saved inventory entry');
     const gear = entry.gear;
+    if(gear?.itemId!==undefined){
+      const base=crowPT3BaseItemById(gear.itemId);
+      if(!base?.stack||!base?.slots||gear.stack!==base.stack||gear.width!==base.slots||entry.quantity>base.stack||
+        gear.catalogue!==crowItemStarterKey(base.id)||Boolean(gear.coinPurse)!==(base.id==='crow-pt3-item-coin-purse')||gear.iconId!==undefined)
+        throw new Error('Invalid public Crows item');
+    }
+    if(gear?.iconId!==undefined&&(!isCrowManualIcon(gear.iconId)||gear.catalogue!==undefined||gear.coinPurse!==undefined))
+      throw new Error('Invalid custom Crows icon');
     if (gear !== undefined && (!gear || !Number.isInteger(gear.width) || gear.width<1 ||
         gear.width>10 || !isQuantity(gear.stack) || gear.stack<1 || gear.stack>500 ||
-        (gear.coinPurse !== undefined && gear.coinPurse !== true))) throw new Error('Invalid Crows gear');
+        (gear.coinPurse !== undefined && gear.coinPurse !== true) ||
+        (gear.usageDice !== undefined && (gear.usageDice!==0 || gear.stack!==1 || gear.catalogue!=='Spellbook · minor healing')))) throw new Error('Invalid Crows gear');
     if (entry.containedIn !== undefined && (!isId(entry.containedIn) || entry.name!=='gc'))
       throw new Error('Invalid purse contents');
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
-      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.coinPurse && {coinPurse:true}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
+      ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
       ...(entry.containedIn && {containedIn:entry.containedIn})};
   });
   for(const entry of entries) if(entry.containedIn) {
@@ -204,7 +218,7 @@ export function reconcileCrowCargo(cards,inventory,before,after,library) {
 
 export function applyInventoryAction(inventory = emptyInventory, action, actor, heroCards, canManage, revision, library, crows=false, available = entry=>entry.quantity) {
   const change = readChange(action);
-  if (!change || (!crows && (action.kind==='inventory-place' || action.place!==undefined))) return null;
+  if (!change || (!crows && (action.kind==='inventory-place' || action.place!==undefined || action.itemId!==undefined || action.iconId!==undefined))) return null;
   if (action.kind === 'inventory-link' && actor !== 'master') return null;
 
   const encoded = JSON.stringify(change);
@@ -244,8 +258,14 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
   if (adding || (placing&&!placingWhole) || (transferring && !(crows && quantity===entry.quantity))) {
     if (entries.some(({id}) => id === requestId)) return null;
     const name = adding ? change[2] : entry.name;
+    const base=adding&&action.itemId&&crowPT3BaseItemById(action.itemId);
+    const starter=base&&crowItemStarterKey(base.id);
+    // Custom icons are appearance only; no rule/type tag follows the icon.
+    const gear=base?{width:base.slots,stack:base.stack,itemId:base.id,...(starter&&{catalogue:starter}),
+      ...(base.id==='crow-pt3-item-coin-purse'&&{coinPurse:true})}
+      :adding&&action.iconId?{width:1,stack:500,iconId:action.iconId}:entry?.gear;
     entries = [...entries, {id:requestId, holder:action.holder, name, quantity,
-      ...(entry?.cardId && {cardId:entry.cardId}), ...(entry?.gear && {gear:entry.gear})}];
+      ...(entry?.cardId && {cardId:entry.cardId}), ...(gear&&{gear})}];
   }
   return {version:1, entries, receipts:[...inventory.receipts, {id:requestId, actor, source, change:encoded}]};
 }

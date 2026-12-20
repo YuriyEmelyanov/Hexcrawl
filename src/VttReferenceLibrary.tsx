@@ -6,7 +6,8 @@ import {exportReferenceTables, getReferenceTableCandidates, readReferenceTablesF
 } from '../scripts/vtt-static/reference-library.mjs';
 import './vtt-reference-library.css';
 import {baseCompendium} from './vttCompendium';
-import {crowPT3ReferenceLibrary, crowPT3TableIds} from '../scripts/vtt-preview/crow-reference-catalog.mjs';
+import {crowPT3ReferenceLibrary, crowPT3TableIds, crowPT3ItemSource} from '../scripts/vtt-preview/crow-reference-catalog.mjs';
+import {createCrowPT3SourceView} from '../scripts/vtt-preview/crow-pt3-reference-view.mjs';
 
 const referenceLabels = {
   ru: {
@@ -145,6 +146,18 @@ function tableValidationIssue(error: unknown, rows: readonly IssueRow[], t: Labe
   return affected.length > 1
     ? `${t.conflict}: ${affected.join(', ')}`
     : `${t.invalidTable} ${t.row} ${affected[0]}.`;
+}
+
+function CrowItemOriginal({id,language}:{id:string;language:'ru'|'en'}){
+  const parent=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const source=crowPT3ItemSource(id,language), host=parent.current;
+    if(!source||!host)return;
+    const viewer=createCrowPT3SourceView(language==='ru','catalogue-item');
+    host.append(viewer.node);viewer.show(source);
+    return ()=>{viewer.show(undefined);viewer.node.remove();};
+  },[id,language]);
+  return <div ref={parent}/>;
 }
 
 function ReferenceEntries({table, cards, t, tableLink, openCard, selected, choose}: {
@@ -524,6 +537,7 @@ function audience(ids: string[] = [], open: boolean, id?: string) {
 export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, crows}: ReferenceProps) {
   const t = referenceLabels[language];
   const [selectedId, selectTable] = useState('');
+  const [itemQuery,setItemQuery]=useState('');
   const [lookupChoice, selectLookupChoice] = useState<{tableId: string; version: number; rowId: string}>();
   const tablePicker = useRef<HTMLSelectElement>(null);
   const newTableButton = useRef<HTMLButtonElement>(null);
@@ -579,6 +593,11 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   };
   const table = matches.find(item => tableKey(item) === selectedId) ?? matches[0];
   const systemTable = Boolean(table && systemTables.has(table));
+  const itemTable=systemTable&&table?.id===crowPT3TableIds.starterItems;
+  const itemKey=itemQuery.trim().toLocaleLowerCase(language);
+  const visibleTable=itemTable&&table&&itemKey?{...table,rows:table.rows.filter(row=>
+    [row.text,crowPT3ItemSource(row.id,language==='ru'?'en':'ru')?.name].some(value=>value?.toLocaleLowerCase(language).includes(itemKey))
+  )}:table;
   const chosenRow = table?.usage && lookupChoice?.tableId === tableKey(table) && lookupChoice.version === table.version
     ? table.rows.find(row => row.id === lookupChoice.rowId) : undefined;
   const preview = library.tables.find(item => item.id === previewTableId);
@@ -710,9 +729,13 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
             {failedRoll?.tableId === table.id && <button type="button" disabled={locked} className="secondary"
               onClick={() => void roll(failedRoll)}>{t.retryRoll}</button>}
           </div>}
-          <ReferenceEntries table={table} cards={library.cards} t={t} tableLink={tableLink} openCard={openCard}
+          {itemTable && <label>{language==='ru'?'Поиск вещей':'Find an item'}
+            <input type="search" value={itemQuery} onChange={event=>setItemQuery(event.currentTarget.value)}/>
+          </label>}
+          <ReferenceEntries table={visibleTable??table} cards={library.cards} t={t} tableLink={tableLink} openCard={openCard}
             selected={chosenRow?.id} choose={table.usage ? rowId => selectLookupChoice({tableId:tableKey(table), version:table.version, rowId}) : undefined}/>
           {chosenRow && <output>{chosenRow.text}</output>}
+          {itemTable&&chosenRow&&<CrowItemOriginal id={chosenRow.id} language={language}/>}
           {!systemTable && <div className="vtt-reference-actions">
             <button type="button" className="secondary" disabled={locked} onClick={() => setTableForm(table)}>{t.editTable}</button>
             <button type="button" className="secondary" disabled={locked}

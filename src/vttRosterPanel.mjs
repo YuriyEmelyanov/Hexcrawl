@@ -137,7 +137,7 @@ function cargoForm(t,roster,vehicleName,petName,disabled,submit) {
   return form;
 }
 
-function petPanel(t,roster,cards,language,petName,vehicleName,disabled,submit) {
+function petPanel(t,roster,cards,language,petName,vehicleName,disabled,submit,draft) {
   const panel = document.createElement('div');
   const master = roster.passengerSlots !== undefined;
   const suitable = roster.vehicles.filter(vehicle => 'draftUnits' in crowsVehicleCatalog[vehicle.type]);
@@ -178,6 +178,12 @@ function petPanel(t,roster,cards,language,petName,vehicleName,disabled,submit) {
   owner.append(...cards.map(card => new Option(card.name,card.id)));
   type.append(...Object.entries(crowsPetCatalog).map(([id,pet]) => new Option(pet.name[language],id)));
   add.textContent = t.addPet;
+  if(cards.some(card=>card.id===draft.owner))owner.value=draft.owner;
+  if(Object.hasOwn(crowsPetCatalog,draft.type))type.value=draft.type;
+  name.value=draft.name??'';
+  owner.onchange=()=>{draft.owner=owner.value;};
+  type.onchange=()=>{draft.type=type.value;};
+  name.oninput=()=>{draft.name=name.value;};
   for (const control of [owner,type,name,add]) control.disabled = disabled;
   form.onsubmit = event => {
     event.preventDefault();
@@ -212,6 +218,7 @@ export function createRosterPanel(toggleHost, host, send, language) {
   let settingsOpen = false;
   let cargoOpen = false;
   let petsOpen = false;
+  const petDraft={};
 
   function setOpen(value) {
     open = value;
@@ -236,7 +243,10 @@ export function createRosterPanel(toggleHost, host, send, language) {
     rejected = undefined;
     render();
     try {
-      if (await send({...action,requestId})) pending = undefined;
+      if (await send({...action,requestId})) {
+        pending = undefined;
+        if(action.kind==='roster-add-pet'&&petDraft.name===action.label)delete petDraft.name;
+      }
       else rejected = action;
     } catch {
       rejected = action;
@@ -348,7 +358,7 @@ export function createRosterPanel(toggleHost, host, send, language) {
       pets.ontoggle = () => {petsOpen = pets.open;};
       const heading = document.createElement('summary');
       heading.textContent = t.pets;
-      pets.append(heading,petPanel(t,roster,cards,language,petName,vehicleName,isBusy,submit));
+      pets.append(heading,petPanel(t,roster,cards,language,petName,vehicleName,isBusy,submit,petDraft));
       fields.append(pets);
     }
     if ((roster.vehicles.length || roster.pets?.length) && roster.cargoStock.length) {

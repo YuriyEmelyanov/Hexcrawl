@@ -8,6 +8,7 @@ export type Crow = {version:1; edition:'PT3'; rolls?:number[]; generatedText?:nu
   [key:string]:string | number | number[] | WornItems | CrowRules | undefined};
 const stats = ['mind','strength','agility'];
 const textKeys = ['background','feature','trait','skills','village','npc','relationship','benefit','notes'];
+export const crowProgressionFields = ['level','restedXP'];
 const fields = ['stamina','maxStamina','effort','maxEffort','speed','xp','wearables','ad','maxAd'];
 const conditions = ['Blessed','Grabbed','Prone','Vulnerable','Unconscious','Weakened'];
 export const crowSlotEntry = /^slotEntry(10|[1-9])$/;
@@ -51,6 +52,10 @@ export function readCrow(value:unknown): Crow | null {
       out[k] = v;
       continue;
     }
+    if(k==='xp'||crowProgressionFields.includes(k)){
+      if(typeof v!=='number'||!Number.isSafeInteger(v)||v<(k==='level'?1:0))return null;
+      out[k]=v;continue;
+    }
     const max = conditions.includes(k) || /^item(10|[1-9])$/.test(k) ? 1 :
       /^wound(10|[1-9])$/.test(k) ? 3 : fields.includes(k) || stats.includes(k) ? 9999 : -1;
     if (typeof v !== 'number' || !Number.isInteger(v) || v < (stats.includes(k) ? -1 : 0) || v > max) return null;
@@ -87,7 +92,7 @@ export function rollCrow(ru:boolean, random = Math.random, usedNames:ReadonlySet
   const available=names.filter(name=>!usedNames.has(name));
   const name=pick(available.length?available:names);
   const crow:Crow = {version:1, edition:'PT3', rolls, generatedText:generatedProfileMask, background:row.name, trait:row.trait, skills:row.canonicalSkills,
-    [high]:2,[left]:l,[right]:r, stamina:row.stamina,maxStamina:row.stamina,speed:5,effort:2,maxEffort:2,
+    [high]:2,[left]:l,[right]:r, stamina:row.stamina,maxStamina:row.stamina,speed:5,effort:2,maxEffort:2,xp:0,level:1,restedXP:0,
     feature:pick(crowFeatures)[ru?1:0],
     npc:pick(names.filter(n => n !== name)), relationship:pick(crowRelationships)[ru?1:0]};
   const benefit=pick(crowNpcBenefits);

@@ -38,7 +38,7 @@ try {
   const {panel,context} = await openReference(true);
   const picker = panel.locator('[data-vtt-reference-tables]');
   await picker.locator('option[value^="system:"]').first().waitFor({state:'attached'});
-  assert.equal(await picker.locator('option[value^="system:"]').count(),4);
+  assert.equal(await picker.locator('option[value^="system:"]').count(),5);
   await panel.locator('.vtt-reference-filters summary').click();
   await panel.getByLabel('Игра',{exact:true}).selectOption('crows');
   await panel.getByLabel('Тип',{exact:true}).selectOption('backgrounds');
@@ -57,6 +57,21 @@ try {
   await panel.getByLabel('Тип',{exact:true}).selectOption('specializations');
   assert.equal(await picker.inputValue(),'system:'+crowPT3TableIds.expertises);
   assert.equal(await selected.locator('[data-vtt-reference-entry]').count(),29);
+  await panel.getByLabel('Тип',{exact:true}).selectOption('items');
+  assert.equal(await picker.inputValue(),'system:'+crowPT3TableIds.starterItems);
+  assert.equal(await selected.locator('[data-vtt-reference-entry]').count(),207);
+  await selected.getByRole('searchbox',{name:'Поиск вещей'}).fill('Minor Healing Book');
+  const healing = selected.locator('[data-vtt-reference-entry]');
+  assert.equal(await healing.count(),1);
+  await healing.getByRole('button',{name:'Выбрать строку'}).click();
+  await selected.getByText('Полное правило',{exact:true}).click();
+  await selected.getByText('Книга: Малое исцеление · Inventory Cards · стр. 6').waitFor();
+  if(process.env.CROWS_INVENTORY_PDF){
+    await selected.locator('[data-crow-rule-source=catalogue-item] input[type=file]').setInputFiles(process.env.CROWS_INVENTORY_PDF);
+    await selected.locator('[data-crow-original-text]').getByText(/Minor Healing Book.*Benefaction/).waitFor();
+    assert.doesNotMatch(await selected.locator('[data-crow-original-text]').textContent(),/Minor Ward Book|Minor Blessing Book/);
+  }
+  await panel.getByLabel('Тип',{exact:true}).selectOption('specializations');
   await panel.locator('[data-vtt-reference-new-table]').click();
   const editor=panel.locator('[data-vtt-reference-table-form]');
   await editor.getByLabel('Название',{exact:true}).fill('Проверка кампании');

@@ -13291,7 +13291,7 @@ export function App() {
         signal: AbortSignal.timeout(5000)});
       const action = {kind, revision: vttView.revision, ...options};
       let reply = await postAction(action).catch(error => {
-        if (kind !== 'edit-hero' || !('crowChange' in options)) throw error;
+        if (kind!=='crow-progression' && kind!=='crow-activate-item' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
         return postAction(action);
       });
       let problem = reference && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
@@ -16681,6 +16681,7 @@ export function App() {
         inventory={staticVtt ? {rows:vttView.inventory ?? [], revision:vttView.revision,
           links:(vttView.referenceLibrary?.cards ?? []).filter(card => card.type === 'item')} : undefined}
         inventoryAction={({kind, ...action}) => sendVttAction(kind, action)}
+        progressionAction={(id,cardRevision,change)=>sendVttAction('crow-progression',{id,cardRevision,requestId:crypto.randomUUID(),...change})}
         stashAction={action=>sendVttAction('expedition',action)}
         disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
       </div>

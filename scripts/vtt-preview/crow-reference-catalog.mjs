@@ -1,5 +1,4 @@
-import {crowKnownItemKeys,crowItemView} from './crow-item-catalogue.mjs';
-import {starterGear,localCrowStock} from './crow-packing.mjs';
+import {crowPT3BaseItems,crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {backgrounds, crowExpertises, crowNpcBenefits} from './crow-pt3.mjs';
 import {generatedProfileMask, localCrowProfile,crowStarterRuleId} from './crow-profile-locale.mjs';
 
@@ -59,20 +58,43 @@ export function crowPT3ReferenceLibrary(lang = 'en') {
     const [first,second] = indexToDice(index);
     return {id:crowStarterRuleId('starter-trait',first,second),text:starterLabel(definition,first,second,lang,'trait')};
   });
-  const itemRows = [...new Map(crowKnownItemKeys.filter(key=>!['Dog','Goat','gc'].includes(key)).map(key=>{
-    const ru=lang==='ru', gear={...starterGear(key),catalogue:key};
-    const row={name:key,gear}, display=crowItemView(row,ru);
-    const space=ru?'Мест: ':'Slots: ',stack=ru?'Стопка: ':'Stack: ';
-    return [display.id,{id:display.id,text:[localCrowStock(row,ru),display.type,display.short,space+gear.width,stack+gear.stack].filter(Boolean).join(' · ')}];
-  })).values()];
+  const itemRows=crowPT3BaseItems.map(item=>({id:item.id,text:crowPT3ItemText(item,lang)}));
   return {version:1,cards:[],results:[],tables:[
     {...base,id:crowPT3TableIds.backgrounds,title:backgroundTitle,kindId:'backgrounds',
       method:'pair',usage:'dual',sides:[6,6],rows:backgroundRows},
     lookup(crowPT3TableIds.expertises,expertiseTitle,'specializations',expertiseRows),
     lookup(crowPT3TableIds.benefits,benefitTitle,'relationships',benefitRows),
     lookup(crowPT3TableIds.starterTraits,traitTitle,'traits',traitRows),
-    lookup(crowPT3TableIds.starterItems,lang==='ru'?'Crows PT3: Стартовые вещи':'Crows PT3: Starter items','items',itemRows)
+    lookup(crowPT3TableIds.starterItems,lang==='ru'?'Crows PT3: Вещи':'Crows PT3: Items','items',itemRows)
   ]};
+}
+
+const itemTypes={
+  weapon:['Оружие','Weapon'], ammunition:['Боеприпасы','Ammunition'], shield:['Щит','Shield'], armor:['Броня','Armor'],
+  alchemy:['Алхимия','Alchemy'], supply:['Расходник','Supply'], light:['Свет','Light'], book:['Книга','Book'],
+  money:['Деньги','Money'], magic:['Волшебный предмет','Magic item'], wearable:['Носимый предмет','Wearable'],
+  treasure:['Ценность','Treasure'], materials:['Материал','Material'], placeholder:['Шаблон','Template'],
+  spellbook:['Книга заклинаний','Spellbook'], gear:['Снаряжение','Gear']
+};
+const schools={Alteration:'Преображение',Benefaction:'Благодеяние',Conjuration:'Призыв',Elemental:'Стихии',
+  Illusion:'Иллюзия',Necromancy:'Некромантия'};
+const castTimes={Act:['действие','action'],Man:['манёвр','maneuver'],Attk:['атака','attack'],React:['реакция','reaction'],OoC:['вне боя','out of combat']};
+function crowPT3ItemText(item,lang){
+  const ru=lang==='ru', i=ru?0:1, tr=(r,e)=>ru?r:e;
+  const attack=item.attack&&(ru?item.attack.replace('d','к').replace('A or S','Л или С').replace('A','Л').replace('S','С'):item.attack);
+  return [item[lang],itemTypes[item.kind][i],item.brief?.[i],
+    item.rank!==undefined?tr('Ранг ','Rank ')+item.rank:undefined,
+    item.school&&(ru?schools[item.school]:item.school),castTimes[item.timing]?.[i],
+    attack&&tr('Атака ','Attack ')+attack,item.melee!==undefined?tr('Ближ. ','Melee ')+item.melee:undefined,
+    item.ranged!==undefined?tr('Дальн. ','Range ')+item.ranged:undefined,
+    item.usageDice!==undefined?tr('КИ ','UD ')+item.usageDice:undefined,
+    item.slots===undefined?tr('Размещение по конкретному предмету','Packing depends on the item'):tr('Мест: ','Slots: ')+item.slots,
+    item.stack===undefined?undefined:tr('Стопка: ','Stack: ')+item.stack,
+    item.price===undefined?undefined:item.price+tr(' зм',' gc')].filter(Boolean).join(' · ');
+}
+export function crowPT3ItemSource(id,lang='en'){
+  const item=crowPT3BaseItemById(id);
+  return item&&{id:item.id,book:'inventory',name:item[lang==='ru'?'ru':'en'],page:item.page,regions:[item.region]};
 }
 
 // Browser-native view of a built-in table; no campaign table or matching title is accepted.

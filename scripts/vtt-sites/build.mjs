@@ -19,6 +19,7 @@ await mkdir(client, {recursive: true});
 for (const [from, to] of [
   ['scripts/vtt-preview/index.html', 'vtt-room.page'],
   ['scripts/vtt-preview/hero-player-ui.mjs', 'hero-player-ui.mjs'],
+  ['scripts/vtt-preview/crow-pt3-base-items.mjs', 'crow-pt3-base-items.mjs'],
   ['scripts/vtt-preview/crow-reference-catalog.mjs', 'crow-reference-catalog.mjs'],
   ['scripts/vtt-preview/crow-pt3-reference-view.mjs', 'crow-pt3-reference-view.mjs'],
   ['scripts/vtt-preview/crow-pt3-trait-effects.mjs', 'crow-pt3-trait-effects.mjs'],
@@ -30,6 +31,7 @@ for (const [from, to] of [
   ['node_modules/pdfjs-dist/LICENSE', 'crow-pdf-license.txt'],
   ['scripts/vtt-preview/crow-profile-locale.mjs', 'crow-profile-locale.mjs'],
   ['scripts/vtt-preview/crow-pt3.mjs', 'crow-pt3.mjs'],
+  ['scripts/vtt-preview/crow-advancement.mjs', 'crow-advancement.mjs'],
   ['scripts/vtt-preview/crow-sheet.mjs', 'crow-sheet.mjs'],
   ['scripts/vtt-preview/crow-packing.mjs', 'crow-packing.mjs'],
   ['scripts/vtt-preview/crow-sheet-edit.mjs', 'crow-sheet-edit.mjs'],
@@ -47,6 +49,7 @@ for (const [from, to] of [
 }
 for (const [from, to] of [
   ['src/rendering/mapPng.ts', 'map-png.mjs'],
+  ['src/crowsTransport.ts', 'crow-pet-catalog.mjs'],
   ['src/rendering/terrainNames.ts', 'terrain-names.mjs'],
   ['src/vttPlayerArchive.ts', 'vtt-player-archive.mjs'],
   ['src/vttMapCache.ts', 'vtt-map-cache.mjs'],

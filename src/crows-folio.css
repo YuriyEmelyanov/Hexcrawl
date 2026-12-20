@@ -198,3 +198,14 @@
 .crow-pet-card label,.crow-pet-add{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .crow-pet-edit{border:0;border-bottom:1px dotted currentColor;padding:0 .2rem;background:none;color:inherit}
 .crow-pet-stats input{width:3.2em}
+.crow-position-actions .crow-source-view{flex:1 0 100%;min-width:0}
+.crow-progression:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.22rem .45rem;margin:.25rem 0}
+.crow-progression [data-crow-level][data-ready=true]{border:2px solid currentColor;font-weight:750;text-decoration:underline}
+.crow-progression [data-crow-level][data-ready=true]::before{content:'▲ ';color:var(--ink-highlight,currentColor)}
+.crow-progression p{margin:0;font-size:.81rem}
+.crow-progression-choices{display:flex;flex-wrap:wrap;gap:.35rem}
+.crow-item-suggestions{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;width:100%}
+.crow-item-suggestions:empty{display:none}
+.crow-item-suggestions button,.crow-custom-item-icon{display:inline-flex;align-items:center;gap:.28rem}
+.crow-custom-item-icon[hidden]{display:none}
+.crow-item-suggestions svg,.crow-custom-item-icon svg{width:1.35rem;height:1.35rem;flex:none}

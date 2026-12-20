@@ -6,14 +6,18 @@ import {guestChatCapacity, guestChatEventId, guestChatRetentionMs} from './vttCh
 type ChatProfile = {role:string; number?:number; name?:string; color?:string};
 type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
+type ItemActivation={hero:string;item:'Knife'|'Spellbook · minor healing';role:string;
+  effect:'healing'|'backlash'|'damage'|'miss';mode?:'melee'|'ranged';amount?:number;applied?:number;
+  tier:number;critical:boolean;doom:boolean;remainingUsageDice?:0|1};
 type HistoryEvent = {kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
   places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]}
-    | {rolls:DiceRoll[]; visibility:string}
+    | {rolls:DiceRoll[]; visibility:string; activation?:ItemActivation}
     | {reference:{formula:string; faces:number[]; text?:string; fallback?:'missing-row'|'card-unavailable'}; visibility:string});
 type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
   count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]; rolls?:InlineRoll[];
+  activation?:ItemActivation; itemRolls?:DiceRoll[];
   referenceLabel?:'no-row'|'card-unavailable'};
 type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string;
   delivery?:'queued'|'accepted'|'unknown'};
@@ -299,6 +303,20 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (event.visibility === 'gm') return master ? label('Игроку и мастеру','Player and GM') : label('Мастеру и мне','GM and me');
     return '';
   }
+  function itemActivationText(action:ItemActivation,rolls:DiceRoll[]) {
+    const knife=action.item==='Knife';
+    const used=knife?(action.mode==='ranged'?label('метает нож','throws a knife'):label('атакует ножом','attacks with a knife')):
+      label('применяет «Малое исцеление» на себя','casts Minor Healing on themself');
+    const result=action.effect==='damage'?label('Урон','Damage')+': '+action.amount:
+      action.effect==='miss'?(action.mode==='melee'?label('Промах. Возможна контратака','Miss. A counter is possible'):
+        label('Промах. Если рядом с целью союзники, проверь случайное попадание','Miss. Check for friendly fire if allies are next to the target')):
+      action.effect==='healing'?label('Восстановлено выносливости','Stamina restored')+': '+action.applied:
+      label('Магическая отдача. Эффект определяет ведущий','Magical backlash. GM resolves the effect');
+    const fortune=action.critical?(knife?label('Крит: ещё одно действие','Crit: one extra action'):label('Крит','Crit')):
+      action.doom?label('Рок','Doom'):'';
+    return [action.hero+' '+used,label('Ступень','Tier')+' '+action.tier,fortune,result,
+      action.remainingUsageDice===0?label('Книга исчерпана','Book depleted'):'',...rolls.map(rollText)].filter(Boolean).join(' · ');
+  }
   function rollText(event: Pick<ChatEvent, 'formula'|'groups'|'faces'|'sides'|'count'|'modifier'|'total'>) {
     if (!event.groups) {
       const faces = event.faces?.map(value => faceText(value, event.sides)).join(', ');
@@ -549,10 +567,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
                 const result = text ?? (fallback === 'missing-row' ? label('Нет строки','No matching row')
                   : label('Карточка недоступна','Card unavailable'));
                 content = [label('Таблица','Table'),draw,result].filter(Boolean).join(' · ');
-              } else content = event.rolls.map(rollText).join(' · ');
+              } else content = event.activation ? itemActivationText(event.activation,event.rolls) : event.rolls.map(rollText).join(' · ');
               if (event.visibility === 'gm') content += ' · ' + label('Закрытый','Private');
             }
-            row.textContent = [event.date,who,content,names].filter(Boolean).join(' · ');
+            row.textContent = [event.date,('activation' in event&&event.activation)?undefined:who,content,names].filter(Boolean).join(' · ');
           }
           return row;
         });
@@ -659,8 +677,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const author = document.createElement('strong');
       author.textContent = actor(event.author,event.role);
       if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
-      row.append(author, ': ');
-      if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' : rollText(event));
+      if(!event.activation)row.append(author, ': ');
+      if(event.activation)row.append(itemActivationText(event.activation,event.itemRolls??[]));
+      else if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' : rollText(event));
       else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
       else if (event.kind === 'reference') {
         const value = event.faces?.join(' → ');

@@ -1,5 +1,5 @@
 import {keepCrowProfileSource,readCrowRuleIds,crowRuleFields} from './crowsProfileLocale.ts';
-import {readCrow, type Crow} from './crowsHero.ts';
+import {crowProgressionFields,readCrow, type Crow} from './crowsHero.ts';
 export type HeroCardFields = {name: string; description: string};
 export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; archived?:true; crowEdit?:CrowEditLedger};
 export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>;rules?:Record<string,string[]>};
@@ -83,7 +83,7 @@ function readCrowEdit(value:unknown, revision:number):CrowEditLedger | null | un
 }
 
 export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:string,
-  valid:(next:Crow,previous:Crow | undefined,changed:Record<string,unknown>)=>boolean): HeroCard[] | null {
+  valid:(next:Crow,previous:Crow | undefined,changed:Record<string,unknown>)=>boolean,authorizedProgression=false): HeroCard[] | null {
   const previous = cards.find(card => card.id === action.id);
   const {requestId,cardRevision} = action;
   if (!previous || previous.archived || !requestId || !uuid.test(requestId) || typeof cardRevision !== 'number' ||
@@ -116,6 +116,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
     }
     const key = crowKey.exec(field)?.[1];
     if (!key || ['version','edition','rolls','generatedText','rules','wornItems','constructor','prototype'].includes(key)) return null;
+    if(!authorizedProgression&&crowProgressionFields.includes(key))return null;
     if (slotKey.test(key) && (!own(positions,key) || positions[key] !== (next[key] ?? null))) return null;
     // Clearing an ordinary optional field is explicit; validate its type/name too.
     if (value === null) {
@@ -140,6 +141,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
   }
   if(Object.keys(rules).length)next.rules=rules;
   else delete next.rules;
+  if(own(values,'crow.xp')&&typeof next.restedXP==='number')next.restedXP=Math.min(next.restedXP,Number(next.xp??0));
   keepCrowProfileSource(previous.crow,next as Crow,Object.keys(values).map(field=>field.slice(5)));
   const crow = readCrow(next);
   if (!normalized || !crow || !valid(crow,previous.crow,values)) return null;

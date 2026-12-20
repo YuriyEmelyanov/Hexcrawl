@@ -21,6 +21,19 @@ function readRoll(value) {
   return reconstructed.total === value.total ? reconstructed : null;
 }
 
+function readActivation(row) {
+  const a=row.activation;
+  if(!a||row.visibility!=='public'||!digestPattern.test(row.activationRequest)||typeof a.hero!=='string'||
+    !a.hero||a.hero.length>80||!['master','player'].includes(a.role)||typeof a.critical!=='boolean'||typeof a.doom!=='boolean'||
+    ![1,2,3].includes(a.tier)||!Object.keys(a).every(k=>['hero','item','role','effect','tier','critical','doom','mode','amount','applied','remainingUsageDice'].includes(k)))return null;
+  const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=202;
+  if(a.item==='Knife')return ['damage','miss'].includes(a.effect)&&['melee','ranged'].includes(a.mode)&&
+    (a.effect==='damage'?amount(a.amount):a.amount===undefined)&&a.applied===undefined&&a.remainingUsageDice===undefined?a:null;
+  if(a.item!=='Spellbook · minor healing'||a.mode!==undefined||![0,1].includes(a.remainingUsageDice))return null;
+  return (a.effect==='healing'&&amount(a.amount)&&amount(a.applied)&&a.applied<=a.amount)||
+     (a.effect==='backlash'&&a.amount===undefined&&a.applied===undefined)?a:null;
+}
+
 export function readRollHistory(value) {
   if (!Array.isArray(value)) return null;
   const ids = new Set();
@@ -33,10 +46,12 @@ export function readRollHistory(value) {
         !Array.isArray(row.rolls) || !row.rolls.length) return null;
     const rolls = row.rolls.map(readRoll);
     if (rolls.some(roll => !roll)) return null;
+    const activation=row.activation!==undefined&&readActivation(row);
+    if(row.activation!==undefined&&!activation||row.activation===undefined&&row.activationRequest!==undefined)return null;
     ids.add(row.id);
     rows.push({id:row.id,at:row.at,visibility:row.visibility,
       ...(row.author && {author:row.author}), ...(row.verifiedAuthor && {verifiedAuthor:row.verifiedAuthor}),
-      ...(row.context && {context:readHistoryContext(row.context)}),rolls});
+      ...(row.context && {context:readHistoryContext(row.context)}),...(activation&&{activation,activationRequest:row.activationRequest}),rolls});
   }
   return rows;
 }
@@ -62,7 +77,7 @@ export function rollHistoryPage(history, before, master, audience, limit = 30, w
       continue;
     }
     if (rows.length === limit) return {rows,before:rows.at(-1).id};
-    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility,...(withContext && row.context && {context:row.context})});
+    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility,...(row.activation&&{activation:row.activation}),...(withContext && row.context && {context:row.context})});
   }
   return {rows,before:null};
 }
