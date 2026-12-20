@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-152144-kickstarter-nadac-controls",
+  "stage": "Kickstarter 2009–2023: годовые контрольные объёмы через публичный SDA NADAC",
+  "status": "checkpoint_saved_new_kickstarter_2016_native_id",
+  "started_at": "2026-12-20T15:21:44Z",
+  "completed_at": "2026-12-20T15:45:40Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-nadac-controls.json",
+  "last_successful_step": "Сопоставлены выборки Map Kickstarter и Kickstarter Project Statistics. Для 102 неразрешённых URL октябрьского среза проверен Wayback; из 27 сохранённых карточек восстановлены 27 native ID и даты, в том числе один новый запуск 2016.",
+  "failed_operation": "GET NADAC study 38050 /summary (Analyze Online SDA); GET 9 публичных первичных адресов Kickstarter из октябрьского списка.",
+  "observed_error": "NADAC HTTP 403, страница «Just a moment…». Девять прямых карточек Kickstarter HTTP 403. В Wayback проверено 102 точных адреса, для 75 нет доступного снимка по запросу availability.",
+  "cause_status": "unknown",
+  "stop_reason": "Год остаётся открытым. По официальным 57 515 стартам уникальных датированных подтверждено 57 383, арифметический остаток 132. Один найденный запуск относится к технике, подтверждённая НРИ по нему отсутствует. 2017: по-прежнему 52 631 уникальный ID, точного итога по всем категориям отчёт PBC не даёт.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Год остаётся открытым. По официальным 57 515 стартам уникальных датированных подтверждено 57 383, арифметический остаток 132. Один найденный запуск относится к технике, подтверждённая НРИ по нему отсутствует. 2017: по-прежнему 52 631 уникальный ID, точного итога по всем категориям отчёт PBC не даёт.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-152144-kickstarter-nadac-controls.json",
+      "next": "Kickstarter 2016: использовать список 75 непроверенных URL из октябрьского среза и искать независимый снимок иные месяцы/источник с native ID и датой. При появлении SDA/NADAC доступа использовать открытый агрегат как контроль, имена и URL проверять только из разрешённых открытых источников. В текущей очереди проверить датированные годовые источники Gamefound 2023, не повторяя известные неполные выдачи.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-kickstarter-nadac-controls.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Kickstarter 2016: использовать список 75 непроверенных URL из октябрьского среза и искать независимый снимок иные месяцы/источник с native ID и датой. При появлении SDA/NADAC доступа использовать открытый агрегат как контроль, имена и URL проверять только из разрешённых открытых источников. В текущей очереди проверить датированные годовые источники Gamefound 2023, не повторяя известные неполные выдачи."
+    }
+  }
+}
