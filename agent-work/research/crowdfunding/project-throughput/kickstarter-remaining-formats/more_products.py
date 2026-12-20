@@ -1,0 +1,50 @@
+"""Affirmative non-RPG project formats for a pass on the still-pending rows."""
+import re
+from review import KS, tidy
+from extended import RG
+
+PROTECTED = re.compile(r'''(?ix)\b(?:ttrpg|rpg|rpgs|rpg[-\s]*system|spielbuch|dungeon\s*master|d\s*&\s*d|dnd\w*|d20|5e|dungeon\s*world|zinequest|shadowdark|dolmenwood|golarion|pathfinder|fantasy\s+grounds|foundry\s+vtt|adventure\s+module|pen\s+and\s+paper|system[\s-]*agnostic|compatible\s+with\s+(?:ose|knave|m[oö]rk\s*borg)|map\s*(?:editor|generator|maker|tool)|hex\s*map|(?:exploration|wilderness|travel|campaign|role-playing)\s+(?:procedure|rules|system)|world\s*creation|hex\s*crawl|setting\s+generator|terrain\s+generation|character\s+sheet|mini\s+hexcrawl)\b|\b(?:jdr|jdrs|jdr\s+papier|spielrunde)\b|[гх]екс|jeu\s+de\s+rôle|juego\s+de\s+rol|桌上角色扮演|テーブルトーク''')
+GROUPS={
+ 'for-film':('film & video', r'''\b(?:film(?:s|ing|maker|making|ic)?|docu[\s-]*series|(?:short|feature|animated)\s+(?:film|thriller|documentary|comedy|drama|romance|movie)|(?:court|long)[\s-]*m[ée]trage|(?:nuestra|un|una)\s+pel[íi]cula|cortometraje|largometraje|documental|spielfilm|kurzfilm|kinofilm|dokumentarfilm|regie\s+von|written\s+and\s+directed\s+by|written\s+for\s+the\s+screen|television\s+(?:series|show)|TV\s+(?:series|show|pilot)|(?:game|talk|comedy|reality)\s+show|filmar|tournage|documentario|animat(?:ed|ion)\s+(?:film|series|short|music\s+video)|comedy\s+sketch)\b'''),
+ 'physical-design':('design', r'''\b(?:phone\s+case|(?:iphone|ipad|android)[\s\w]{0,20}\bcase|phone\s+stand|silicone\s+gloves?|cooking\s+gloves?|BBQ|garden\s+planter|hydroponic\s+planter|coffee\s+(?:mug|grinder|maker)|espresso\s+(?:machine|grinder)|wine\s+(?:container|cooler|stopper|glass|bottle)|metal\s+prints?|(?:collapsible|portable|reusable|insulated)\s+(?:cup|flask|bottle|tumbler)|drums?|percussion\s+instrument|plush\w*|enamel\s+pins?|acrylic\s+keychains?|wall\s+flags?|dinnerware|tableware|cookware|cooler\s+bag|food\s+(?:container|storage)|smartwatch|bike\s+lights?|bicycle\s+lights?|razors?|lapel\s+pins?|cooking\s+utensils|bottles?|work\s+lamp|water\s+filters?|curtain|bed\s+(?:linen|sheet|frame)|(?:compression|storage)\s+bag|knife\s+block|kitchen\s+knife|reusable\s+straws?|key\s+organizer|stove|clothing\s+rack|shower\s+(?:head|curtain)|shoelaces|bedding|toy\s+(?:robot|car)|dog\s+(?:leash|harness|bed))\b'''),
+ 'app-other-use':('technology', r'''\b(?:wine\s+and\s+food\s+pairing|clinical\s+record|expediente\s+cl[íi]nico|electronic\s+health\s+record|food\s+delivery|dating\s+app|language\s+learning\s+app|app\s+for\s+(?:drivers|dentists|nurses|restaurants|patients|photographers|farmers)|app\s+that\s+(?:tracks?\s+(?:your\s+)?(?:weight|health|exercise|calories|sleep|menstrual)|helps?\s+you\s+(?:shop|travel|cook|learn\s+languages))|ride[\s-]*(?:sharing|hailing)|expense\s+track\w*|budget\s+track\w*|weather\s+forecast|meal\s+plann\w*|speed\s+dating|booking\s+(?:platform|app)|billing\s+software|accounting\s+software|pet\s+tracking|fitness\s+(?:tracker|app|training)|banking\s+app|tax\s+return|school\s+attendance|parenting\s+app|podcast\s+(?:mobile\s+)?app|grocery\s+(?:list|delivery)|patient\s+records)\b'''),
+ 'device-other-use':('technology', r'''\b(?:power\s+plants?|algae\s+bio|hydroponic\s+(?:system|gardening)|light[\s-]*emitting\s+(?:diodes?|outlets?)|LED\s+(?:lights?|lamps?|bulbs?)|wall\s+(?:outlets?|sockets?)|(?:USB|computer)\s+hub|digital\s+jump\s+rope|desktop\s+computers?|personal\s+computers?|home\s+server|smart\s+doorbell|pet\s+feeder|hearing\s+aids?|air\s+purifier|sundial|air\s+quality\s+(?:sensor|monitor)|water\s+quality\s+(?:sensor|monitor)|robotic\s+vacuum|engine\s+monitoring|vehicle\s+(?:tracking|diagnostics)|personal\s+transportation|wireless\s+earbuds|wired\s+earbuds|electric\s+scooter|flight\s+controller|quadcopters?|wireless\s+microphones?|microphone\s+preamp|guitar\s+pedal)\b'''),
+ 'art-format':('art', r'''\b(?:enamel\s+pins?|acrylic\s+keychains?|stained\s+glass|tattoo\s+flash|tattoo\s+art|photo\s+series|art\s+book|artist\s+books?|paintings?|hand\s+drawn\s+(?:portraits?|illustrations?)|canvas\s+prints?|hand[\s-]*(?:painted|printed|embroidered)|ceramics?|pottery|concertina\s+book|plush\w*|gallery\s+open\w*|sculpture|wood\s+carving|enamel\s+badges?|embroidery\s+patterns?|hand\s+fans?|jewell?ery|portfolio\s+of\s+art(?:work)?|nude\s+photography|screen\s+printed\s+poster|decorative\s+(?:artwork|panel))\b'''),
+ 'suit-deck':('games,art,design,crafts', r'''\b(?:standard\s+(?:deck\s+of\s+)?(?:playing\s+cards|poker\s+cards)|(?:52|54)[\s-]*(?:card\s+decks?|playing\s+cards|cards\s+with\s+(?:four\s+suits|jokers))|poker[\s-]*(?:deck|cards)|(?:USPCC|United\s+States\s+Playing\s+Card\s+Company)|(?:bridge|poker)\s+size(?:d)?|a\s+(?:set|pack|deck)\s+of\s+playing\s+cards|decks?\s+of\s+playing\s+cards|Bicycle\s+.{0,30}\bplaying\s+cards|tarot\s+(?:cards?|decks?|readings?)|(?:78|79|80)[\s-]*card\s+tarot)\b'''),
+ 'ordinary-print':('publishing,comics', r'''\b(?:e[\s-]*magazine|anthology\s+of\s+(?:poem\w*|stor\w*|essays?|photograph\w*)|poetry\s+collected|crowd[\s-]*compiled\s+ebook|(?:photo|pictorial|illustrated\s+travel)\s+book|(?:kids['’]?|childre[n'’]+s?)\s+story\s*book|novela\s+gr[áa]fica|c[óo]mic\s+digital|bande\s+dessin[ée]e|comic[\s-]*b[üu]cher|sachbuch|bilderbuch|roman\s+(?:graphique|historique|fantasy|d['’]amour)|livre\s+(?:pour\s+enfants|de\s+(?:cuisine|po[ée]sie|photographies))|self[\s-]*published\s+(?:story|poetry)|cook(?:ing|book)|deluxe\s+omnibus|memoir|poems?|poetry|nonfiction\s+book|(?:fiction|fantasy|romance)\s+(?:novel|book\s+series)|(?:graphic|comic)\s+(?:anthology|serial)|comic\s+issue|radio\s+programme|series\s+of\s+podcasts)\b'''),
+ 'food-format':('food', r'''\b(?:coffee|c[ao]fet[ée]ria|repost[ée]ria|restauraci[óo]n|repas|gastronom\w*|cocktails?|frozen\s+yogurt|ice\s+cream|yogurts?|chef|catering|restaurant\w*|town\s+pub|brunch\s+pub|home\s+cook\w*|meal\s+prep|pastry|dessert|macarons?|cookies?|hot\s+dogs?|burgers?|crisps?|soup|chili|noodles?|pasta|sweeteners?|donuts?|doughnuts?|pizza|taco\w*|ale|lager|liqueurs?|cider|hydroponic\w*|caf[ée]s?|meals?|breads?|bistros?|brewpub)\b'''),
+ 'fashion-format':('fashion', r'''\b(?:hoodies?|sweaters?|gloves?|hats?|scarves|scarfs?|lingerie|menswear|womenswear|streetwear|toddler\s+clothing|sportswear|chaussures|v[êe]tements?|ropa|zapatos|calzado|schmuck|taschen|leggings?|bras?|bikinis?|handbags?|wallets?|sunglasses|eyewear|fashion\s+brand|fashion\s+label|enamel\s+pins?|cotton\s+tee|beanies?|t[\s-]*shirts?|jewell?ery|bow[\s-]*ties?|dog\s+clothes|rain\s+coats?)\b'''),
+ 'music-format':('music', r'''\b(?:CDs?|EPs?|LPs?|vinyl|albums?|chamber\s+music|battle\s+of\s+the\s+bands|bandcamp|instrumental|concierto|m[uú]sica|musique|musik|konzert\w*|alben|festival\s+de\s+musique|fonograma|pop\s+music|rock\s+band|debut\s+record|choral|drum\s+kit|new\s+tracks?|vocalist|music\s+video)\b'''),
+ 'craft-format':('crafts', r'''\b(?:laser[\s-]*cut\s+(?:jewellery|ornaments?|decorations?)|leathercraft|knitting|sewing|ceramics?|mugs?|stained\s+glass|puzzles?\s+of\s+real\s+cities|postcards?|embroidery|jewell?ery|textiles?|hand[\s-]*poured\s+candles?|floral\s+design|handmade\s+(?:paper|soap|clothes)|cookware|wooden\s+lamp|furniture|needlepoint|wooden\s+boxes?|ink\s+pens?)\b'''),
+}
+COMPILED={k:(set(r.split(',')),re.compile(p,re.I))for k,(r,p) in GROUPS.items()}
+VIDEO_GAME = re.compile(r'(?i)\b(?:Unreal\s+Engine|Unity3D|RPG\s+Maker|8-bit\s+platformer|side[\s-]*scroll\w*|Steam\s+Greenlight|video\s+game|console\s+game|game\s+for\s+(?:PC|VR|the\s+PlayStation|Xbox|iOS|Android)|mobile\s+(?:game|app)|first[\s-]*person\s+shooter|virtual\s+reality\s+(?:game|app)|FPS\s+(?:game|shooter)|Metroidvania|keyboard\s+and\s+mouse|digital\s+video\s+game|Nintendo\s+Switch\s+game)\b')
+BOARD_GAME = re.compile(r'(?i)\b(?:board[\s-]*game|party\s+card\s+game|deck[\s-]*build(?:ing|er)|collectible\s+card\s+game|trading\s+card\s+game)\b')
+BOARD_MECH = re.compile(r'(?i)\b(?:family\s+board\s+game|party\s+game|players?\s+compete|compete\s+to\s+(?:win|rule|be\s+the\s+first)|victory\s+points|area\s+control|worker\s+placement|trick[\s-]*taking|hand\s+management|fast[\s-]*paced\s+party|skirmish\s+(?:board\s+game|miniatures\s+game)|first\s+to\s+(?:win|score|collect|reach)|deck[\s-]*building|deduction\s+(?:board|card)\s+game|co[\s-]*operative\s+board\s+game)\b')
+MINI = re.compile(r'(?i)\b(?:STL\s+files?|miniatures?|figurine\w*)\b')
+MINI_SPEC = re.compile(r'(?i)\b(?:28|32|35|54|75)\s*mm\b|\b(?:figurines?|resin\s+miniatures|display\s+model|unpainted\s+sculpt\w*|statue\s+for\s+3D)\b')
+
+def classify_extra(title, blurb, category, url):
+    t,b,c=tidy(title),tidy(blurb),tidy(category).lower()
+    if not url or not KS.match(url) or len(t)<3 or len(b)<14 or len(re.findall(r'[^\W\d_]+',b))<3:
+        return None
+    root=c.split('/')[0].strip()
+    txt=t+' '+b
+    if sum(ord(x)>127 and x.isalpha() for x in txt)>sum(x.isalpha() for x in txt)*.22:
+        return None
+    if PROTECTED.search(txt):
+        return None
+    if c.startswith(('games/video games','games/mobile games')) and VIDEO_GAME.search(txt) and not re.search(r'(?i)\b(?:table[\s-]*top|board[\s-]*game|card[\s-]*game|pen\s*(?:and|&)\s*paper|physical\s+(?:rules|edition))\b',txt):
+        return 'L:video-software'
+    if c.startswith('games/tabletop games') and BOARD_GAME.search(txt) and BOARD_MECH.search(txt) and not re.search(r'(?i)\b(?:hex(?:es|agonal)?|hexcrawl|role[\s-]*play|campaign\s+book|campaign\s+setting|adventure\s+system|wilderness|sandbox)\b',txt):
+        return 'L:explicit-board-or-card-game'
+    if root in ('art','design','crafts','games') and MINI.search(txt) and MINI_SPEC.search(txt) and not re.search(r'(?i)\b(?:map\w*|terrain|region\w*|hex\w*|world\s*build|rules|campaign\s+setting|quest\s+book|adventure\s+module|RPG)\b',txt):
+        return 'L:miniature-model'
+    if RG.search(txt):
+        return None
+    for code,(roots,pattern) in COMPILED.items():
+        if root in roots and pattern.search(txt):
+            if code=='suit-deck' and ('tarot' not in txt.lower() and c.startswith('games/tabletop games')):
+                continue
+            return 'L:'+code
+    return None
