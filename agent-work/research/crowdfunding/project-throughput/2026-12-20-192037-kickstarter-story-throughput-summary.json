@@ -1,0 +1,1355 @@
+{
+  "run_id": "2026-12-20-192037-kickstarter-story-throughput",
+  "status": "checkpoint_saved",
+  "start_utc": "2026-12-20T19:20:37Z",
+  "base_sha": "fef3ce6336fbdfa5381775e21c0ab24d885b1e5a",
+  "recorded_at": "2026-12-20T20:19:45Z",
+  "stage": "deduplicated campaign-level crowdfunding review",
+  "last_successful_step": "Verify persisted campaign verdicts against platform-native ID and previously adjudicated union, and verify exact saved continuation.",
+  "failed_operation": [
+    {
+      "instrument": "HTTP Range, Common Crawl public index",
+      "locator": "https://data.commoncrawl.org/cc-index/collections/CC-MAIN-2020-34/indexes/cluster.idx",
+      "observed_error": "HTTP Error 403: Forbidden",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "action": "Other public collections produced exact native-route joins. This index and electronically blocked rows remain pending."
+    },
+    {
+      "instrument": "HTTP Range, Common Crawl WARC source",
+      "locator": "Exact public offsets in the saved WARC ledgers",
+      "observed_error": "HTTP Error 403: Forbidden / unexpected public archive range HTTP 403",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "action": "Retain unresolved rows separately; retry only with independently available source capture."
+    }
+  ],
+  "stop_reason": "Research contract execution time limit for this run; saved exact cursor and verified the committed result before exit.",
+  "budget_deadline_utc": "2026-12-20T20:20:37Z",
+  "cause_status": "confirmed",
+  "needs_owner_action": false,
+  "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-summary.json",
+  "last_batch_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1119-1527/manifest.json",
+  "automation_checks": [
+    {
+      "id": "Automation_7690c42b2a7881919aaca4103dcd338f",
+      "title": "Исследователь HexCrawl",
+      "enabled": true,
+      "state": "active"
+    },
+    {
+      "id": "Automation_fa23ada24c3481919a8d3c29ea9712da",
+      "title": "Команда HexCrawl",
+      "enabled": false,
+      "state": "paused"
+    }
+  ],
+  "throughput": {
+    "reviewed_unique": 340151,
+    "new_reviewed_unique": 15684,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-summary.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-20T20:19:45Z"
+  },
+  "next": {
+    "batch": "23,440 exact original Kickstarter creator story joins from later Common Crawl captures",
+    "largest_verified_remaining_batch": 17576,
+    "early_warc": {
+      "batch": "Common Crawl Kickstarter creator stories 2010–2018",
+      "largest_verified_remaining_batch": 15252,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/kickstarter-archived-creator-story3/story-resume-plan.json.gz",
+      "cursor_total": 16452,
+      "skip_attempted_refs": [
+        "agent-work/research/crowdfunding/project-throughput/kickstarter-archived-creator-story3/story3-final.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-1-1800/warc-1-1800-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-1801-3900/warc-1801-3900-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-3901-5700/warc-3901-5700-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-5701-7800/warc-5701-7800-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-7801-10200/warc-7801-10200-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-10201-11800/warc-10201-11800-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-11801-13000/warc-11801-13000-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-1-350/earlytail-bulk-1-350-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-351-519/earlytail-bulk-351-519-ledger.json.gz"
+      ],
+      "carry_partial_selected_first": 0,
+      "method": "Read exact saved WARC ranges and check canonical campaign identity. Filter the completed native IDs from the cursor. Resume the initially selected unattempted IDs before later positions. Treat completed-but-undetermined records as pending, re-fetch only with materially different evidence.",
+      "subsequent": "Use independent present-day archives only after comparing likely additional reproducible judgments. Ulule's 2015–2025 aggregate data is available by request; current pages did not yield line-level records.",
+      "remaining_unique": 1733,
+      "current_run_completed_attempts": 13519,
+      "tracked_pending_statuses": "All U:* outcomes remain undecided; next source pass retries only with independent evidence.",
+      "raw_recovered_log_cursor": 519,
+      "recovered_tail_cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-1-350/earlytail-plan.json.gz"
+    },
+    "recent_warc": {
+      "batch": "23,440 exact original Kickstarter creator story joins from later Common Crawl captures",
+      "total_original_pool": 23440,
+      "remaining_unique": 17576,
+      "attempted_unique": 5864,
+      "raw_pass_cursor": 4355,
+      "pass": "recent-bulk",
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
+      "skip_attempted_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-pilot-1-240-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-1-1300/recent-bulk-1-1300-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-1301-3000/recent-bulk-1301-3000-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-3001-4100/recent-bulk-3001-4100-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-4101-4355/recent-bulk-4101-4355-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-1-550/recent-resume-1-550-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-551-1000/recent-resume-551-1000-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-1001-1352/recent-resume-1001-1352-ledger.json.gz"
+      ],
+      "soft_rows": "U:short_story and U:story_container_unavailable from the 240-row pilot may be retried once through independently identified creator story markup; W rows remain excluded.",
+      "raw_resume_log_cursor": 1352
+    },
+    "extra_warc": {
+      "batch": "Kickstarter creator stories joined through eight additional public Common Crawl indices",
+      "total_original_pool": 19855,
+      "remaining_unique": 16259,
+      "attempted_unique": 3596,
+      "raw_pass_cursor": 2069,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-plan.json.gz",
+      "skip_attempted_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-bulk-1-500-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-501-1600/extra-bulk-501-1600-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1601-2069/extra-bulk-1601-2069-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1-500/extra-resume-1-500-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-501-1100/extra-resume-501-1100-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1101-1118/extra-resume-1101-1118-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1119-1527/extra-resume-1119-1527-ledger.json.gz"
+      ],
+      "raw_resume_log_cursor": 1527
+    },
+    "early_markup_recovery": {
+      "batch": "Recover explicit creator-story markup from Kickstarter captures previously missing the story container",
+      "total_original_pool": 1048,
+      "remaining_unique": 340,
+      "attempted_unique": 708,
+      "raw_pass_cursor": 708,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-replay-bulk-1-708/replay-plan.json.gz",
+      "skip_attempted_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-replay-bulk-1-708/replay-bulk-1-708-ledger.json.gz"
+      ]
+    }
+  },
+  "source_scope": {
+    "platforms": [
+      "Kickstarter",
+      "BackerKit",
+      "Gamefound",
+      "Crowdfundr",
+      "Game On Tabletop",
+      "CrowdRepublic",
+      "Ulule",
+      "Planeta.ru",
+      "Boomstarter"
+    ],
+    "launch_years": [
+      2010,
+      2026
+    ],
+    "years_inclusive": true,
+    "outcomes": "all in agreed scope",
+    "period_start_utc": "2010-01-01T00:00:00Z",
+    "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+    "latest_year_partial": true
+  },
+  "strict_annual_matrix": {
+    "closed": 65,
+    "total": 153,
+    "types": {
+      "documented_bounded": 67,
+      "before_independent_launch": 49,
+      "verified_no_eligible_campaigns": 10,
+      "verified_complete": 6,
+      "open": 21
+    },
+    "ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+    "prior_closed": 65,
+    "as_reference_only": true
+  },
+  "initial_reviewed_unique": 324467,
+  "original_denominator": {
+    "kind": "unknown",
+    "value": null,
+    "evidence_ref": null,
+    "verified_minimum": 696470,
+    "conservative_maximum_reviewed_percent": 48.83928956021078,
+    "minimum_source": "Deduplicated observed Kickstarter native IDs plus distinct reviewed original campaigns on other platforms, which provide a conservative lower bound on all in-scope launches.",
+    "explanation": "No exact all-outcome denominator or proven upper bound across nine platforms was available. The archive denominator below is an observed union for Kickstarter."
+  },
+  "sprint_target": {
+    "percentage": 50,
+    "proved": false
+  },
+  "kickstarter": {
+    "reviewed_unique": 337591,
+    "observed_unique": 693910,
+    "initial_reviewed_unique": 321918,
+    "new_reviewed_unique": 15673,
+    "unresolved_unique": 356319,
+    "share_in_saved_archive_percent": 48.65054545978585,
+    "initial_share_in_saved_archive_percent": 46.39189520254788,
+    "change_in_percentage_points": 2.2586502572379703,
+    "by_year": {
+      "2010": {
+        "observed_unique": 10710,
+        "unresolved_unique": 2611,
+        "reviewed_unique": 8099,
+        "new_reviewed_unique_this_run": 342,
+        "share_in_saved_archive_percent": 75.62091503267973
+      },
+      "2011": {
+        "observed_unique": 26730,
+        "reviewed_unique": 20103,
+        "unresolved_unique": 6627,
+        "new_reviewed_unique_this_run": 1160,
+        "share_in_saved_archive_percent": 75.20763187429854
+      },
+      "2012": {
+        "observed_unique": 41560,
+        "reviewed_unique": 30102,
+        "unresolved_unique": 11458,
+        "new_reviewed_unique_this_run": 2847,
+        "share_in_saved_archive_percent": 72.43022136669875
+      },
+      "2013": {
+        "observed_unique": 46057,
+        "reviewed_unique": 30229,
+        "unresolved_unique": 15828,
+        "new_reviewed_unique_this_run": 1974,
+        "share_in_saved_archive_percent": 65.63388844258202
+      },
+      "2014": {
+        "observed_unique": 68695,
+        "reviewed_unique": 36516,
+        "unresolved_unique": 32179,
+        "new_reviewed_unique_this_run": 1302,
+        "share_in_saved_archive_percent": 53.15670718392896
+      },
+      "2015": {
+        "observed_unique": 75415,
+        "reviewed_unique": 36131,
+        "unresolved_unique": 39284,
+        "new_reviewed_unique_this_run": 1250,
+        "share_in_saved_archive_percent": 47.90956706225552
+      },
+      "2016": {
+        "observed_unique": 56697,
+        "reviewed_unique": 27050,
+        "unresolved_unique": 29647,
+        "new_reviewed_unique_this_run": 1234,
+        "share_in_saved_archive_percent": 47.709755366245126
+      },
+      "2017": {
+        "observed_unique": 51981,
+        "unresolved_unique": 26901,
+        "reviewed_unique": 25080,
+        "new_reviewed_unique_this_run": 1432,
+        "share_in_saved_archive_percent": 48.248398453281006
+      },
+      "2018": {
+        "observed_unique": 43804,
+        "reviewed_unique": 21905,
+        "unresolved_unique": 21899,
+        "new_reviewed_unique_this_run": 1192,
+        "share_in_saved_archive_percent": 50.006848689617385
+      },
+      "2019": {
+        "observed_unique": 41512,
+        "reviewed_unique": 18419,
+        "unresolved_unique": 23093,
+        "new_reviewed_unique_this_run": 898,
+        "share_in_saved_archive_percent": 44.37030256311428
+      },
+      "2020": {
+        "observed_unique": 37759,
+        "unresolved_unique": 22712,
+        "reviewed_unique": 15047,
+        "new_reviewed_unique_this_run": 550,
+        "share_in_saved_archive_percent": 39.85010196244604
+      },
+      "2021": {
+        "observed_unique": 35298,
+        "unresolved_unique": 20904,
+        "reviewed_unique": 14394,
+        "new_reviewed_unique_this_run": 308,
+        "share_in_saved_archive_percent": 40.77851436342002
+      },
+      "2022": {
+        "observed_unique": 32648,
+        "reviewed_unique": 12269,
+        "unresolved_unique": 20379,
+        "new_reviewed_unique_this_run": 282,
+        "share_in_saved_archive_percent": 37.579637343788285
+      },
+      "2023": {
+        "observed_unique": 34335,
+        "unresolved_unique": 22150,
+        "reviewed_unique": 12185,
+        "new_reviewed_unique_this_run": 244,
+        "share_in_saved_archive_percent": 35.488568516091455
+      },
+      "2024": {
+        "observed_unique": 35000,
+        "unresolved_unique": 23217,
+        "reviewed_unique": 11783,
+        "new_reviewed_unique_this_run": 211,
+        "share_in_saved_archive_percent": 33.66571428571429
+      },
+      "2025": {
+        "observed_unique": 35314,
+        "unresolved_unique": 23873,
+        "reviewed_unique": 11441,
+        "new_reviewed_unique_this_run": 252,
+        "share_in_saved_archive_percent": 32.397915840743046
+      },
+      "2026": {
+        "observed_unique": 20395,
+        "unresolved_unique": 13557,
+        "reviewed_unique": 6838,
+        "new_reviewed_unique_this_run": 195,
+        "share_in_saved_archive_percent": 33.52782544741358
+      }
+    },
+    "corpus_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-172507-launch-summary.json",
+    "same_annual_archive_coverage_note": "These rates are reviewed rows of the existing sampled source union. For verified catalog completeness and comparable official annual totals see the referenced earlier benchmark, unchanged in this run."
+  },
+  "other_platforms": {
+    "BackerKit": {
+      "reviewed": 0,
+      "new": 0,
+      "kind": "none_evidenced",
+      "previous_run_new": 0
+    },
+    "Gamefound": {
+      "reviewed": 89,
+      "new": 5,
+      "previous_run_new": 78
+    },
+    "Crowdfundr": {
+      "reviewed": 1,
+      "new": 0,
+      "previous_run_new": 1
+    },
+    "Game On Tabletop": {
+      "reviewed": 16,
+      "new": 0,
+      "previous_run_new": 12
+    },
+    "CrowdRepublic": {
+      "reviewed": 446,
+      "new": 0,
+      "previous_run_new": 0
+    },
+    "Ulule": {
+      "reviewed": 26,
+      "new": 0,
+      "previous_run_new": 25
+    },
+    "Planeta.ru": {
+      "reviewed": 1882,
+      "new": 6,
+      "previous_run_new": 1876
+    },
+    "Boomstarter": {
+      "reviewed": 100,
+      "new": 0,
+      "previous_run_new": 100
+    }
+  },
+  "other_platforms_delta_manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-gamefound-planeta-primary-purpose/manifest.json",
+  "by_ledger_and_utc_year": {
+    "offline-ledger.json.gz": {
+      "2010": 8,
+      "2011": 19,
+      "2012": 16,
+      "2013": 22,
+      "2014": 32,
+      "2015": 47,
+      "2016": 37,
+      "2017": 26,
+      "2018": 19,
+      "2019": 15,
+      "2020": 11,
+      "2021": 12,
+      "2022": 10,
+      "2023": 7,
+      "2025": 1,
+      "2026": 1
+    },
+    "games-ledger.json.gz": {
+      "2010": 1,
+      "2011": 1,
+      "2012": 2,
+      "2013": 7,
+      "2014": 20,
+      "2015": 13,
+      "2016": 16,
+      "2017": 18,
+      "2018": 17,
+      "2019": 15,
+      "2020": 29,
+      "2021": 18,
+      "2022": 17,
+      "2023": 10,
+      "2024": 24,
+      "2025": 10,
+      "2026": 4
+    },
+    "media-ledger.json.gz": {
+      "2010": 48,
+      "2011": 136,
+      "2012": 103,
+      "2013": 158,
+      "2014": 255,
+      "2015": 291,
+      "2016": 251,
+      "2017": 279,
+      "2018": 224,
+      "2019": 248,
+      "2020": 233,
+      "2021": 184,
+      "2022": 174,
+      "2023": 170,
+      "2024": 138,
+      "2025": 186,
+      "2026": 70
+    },
+    "catalog-ledger.json.gz": {
+      "2011": 1,
+      "2012": 4,
+      "2013": 7,
+      "2014": 18,
+      "2015": 28,
+      "2016": 28,
+      "2017": 44,
+      "2018": 47,
+      "2019": 46,
+      "2020": 44,
+      "2021": 27,
+      "2022": 28,
+      "2023": 12,
+      "2024": 7,
+      "2025": 16,
+      "2026": 8
+    },
+    "reward-purpose-ledger.json.gz": {
+      "2011": 3,
+      "2013": 4,
+      "2014": 4,
+      "2015": 5,
+      "2016": 5,
+      "2017": 8,
+      "2018": 3,
+      "2019": 1
+    },
+    "deliverable-pairs-ledger.json.gz": {
+      "2011": 3,
+      "2013": 1,
+      "2014": 2,
+      "2015": 1,
+      "2016": 9,
+      "2017": 12,
+      "2018": 16,
+      "2019": 9,
+      "2020": 7,
+      "2021": 4,
+      "2022": 8,
+      "2023": 7,
+      "2024": 8,
+      "2025": 5
+    },
+    "physical-game-accessories-ledger.json.gz": {
+      "2020": 4,
+      "2021": 8,
+      "2022": 6,
+      "2023": 5,
+      "2024": 5,
+      "2025": 3,
+      "2026": 2
+    },
+    "explicit-pitch-ledger.json.gz": {
+      "2010": 3,
+      "2011": 5,
+      "2012": 10,
+      "2013": 24,
+      "2014": 23,
+      "2015": 60,
+      "2016": 106,
+      "2017": 62,
+      "2018": 50,
+      "2019": 48,
+      "2020": 46,
+      "2021": 51,
+      "2022": 35,
+      "2023": 33,
+      "2024": 27,
+      "2025": 23,
+      "2026": 6
+    },
+    "creator-pitch-ledger.json.gz": {
+      "2017": 1
+    },
+    "video-catalog-ledger.json.gz": {
+      "2013": 4,
+      "2014": 15,
+      "2015": 19,
+      "2016": 25,
+      "2017": 28,
+      "2018": 18
+    },
+    "snapshot-pitches-ledger.json.gz": {
+      "2017": 1,
+      "2018": 1,
+      "2019": 2,
+      "2026": 103
+    },
+    "primary-verified-0.json": {
+      "2018": 1,
+      "2020": 2,
+      "2021": 4,
+      "2022": 3,
+      "2024": 2,
+      "2025": 4,
+      "2026": 1
+    },
+    "primary-verified-1.json": {
+      "2019": 1,
+      "2020": 1,
+      "2022": 1,
+      "2025": 4
+    },
+    "warc-1-1800-ledger.json.gz": {
+      "2010": 46,
+      "2011": 155,
+      "2012": 408,
+      "2013": 238,
+      "2014": 57,
+      "2015": 5,
+      "2016": 2
+    },
+    "warc-10201-11800-ledger.json.gz": {
+      "2010": 15,
+      "2011": 47,
+      "2012": 197,
+      "2013": 108,
+      "2014": 34,
+      "2015": 2,
+      "2016": 2
+    },
+    "warc-11801-13000-ledger.json.gz": {
+      "2010": 1,
+      "2011": 4,
+      "2012": 29,
+      "2013": 38,
+      "2014": 7
+    },
+    "warc-1801-3900-ledger.json.gz": {
+      "2010": 48,
+      "2011": 184,
+      "2012": 476,
+      "2013": 289,
+      "2014": 55,
+      "2015": 4,
+      "2016": 4
+    },
+    "warc-3901-5700-ledger.json.gz": {
+      "2010": 35,
+      "2011": 145,
+      "2012": 413,
+      "2013": 240,
+      "2014": 50,
+      "2015": 3
+    },
+    "warc-5701-7800-ledger.json.gz": {
+      "2010": 54,
+      "2011": 190,
+      "2012": 496,
+      "2013": 263,
+      "2014": 59,
+      "2015": 1,
+      "2016": 2
+    },
+    "warc-7801-10200-ledger.json.gz": {
+      "2010": 56,
+      "2011": 198,
+      "2012": 532,
+      "2013": 321,
+      "2014": 82,
+      "2015": 1,
+      "2016": 4
+    },
+    "recent-bulk-1-1300-ledger.json.gz": {
+      "2010": 2,
+      "2011": 10,
+      "2012": 15,
+      "2013": 21,
+      "2014": 71,
+      "2015": 105,
+      "2016": 111,
+      "2017": 122,
+      "2018": 126,
+      "2019": 62,
+      "2020": 23
+    },
+    "recent-bulk-1301-3000-ledger.json.gz": {
+      "2010": 3,
+      "2011": 6,
+      "2012": 16,
+      "2013": 40,
+      "2014": 99,
+      "2015": 140,
+      "2016": 142,
+      "2017": 164,
+      "2018": 177,
+      "2019": 73,
+      "2020": 44
+    },
+    "recent-bulk-3001-4100-ledger.json.gz": {
+      "2010": 3,
+      "2011": 4,
+      "2013": 12,
+      "2014": 57,
+      "2015": 92,
+      "2016": 91,
+      "2017": 98,
+      "2018": 121,
+      "2019": 45,
+      "2020": 23
+    },
+    "recent-bulk-4101-4355-ledger.json.gz": {
+      "2010": 1,
+      "2012": 1,
+      "2013": 3,
+      "2014": 10,
+      "2015": 15,
+      "2016": 12,
+      "2017": 28,
+      "2018": 16,
+      "2019": 10,
+      "2020": 3
+    },
+    "recent-pilot-1-240-ledger.json.gz": {
+      "2014": 7,
+      "2015": 19,
+      "2016": 15,
+      "2017": 23,
+      "2018": 17
+    },
+    "recent-resume-1-550-ledger.json.gz": {
+      "2012": 1,
+      "2013": 10,
+      "2014": 29,
+      "2015": 58,
+      "2016": 44,
+      "2017": 65,
+      "2018": 54,
+      "2019": 23,
+      "2020": 9
+    },
+    "recent-resume-1001-1352-ledger.json.gz": {
+      "2011": 1,
+      "2012": 1,
+      "2013": 4,
+      "2014": 25,
+      "2015": 32,
+      "2016": 24,
+      "2017": 39,
+      "2018": 40,
+      "2019": 9,
+      "2020": 8
+    },
+    "recent-resume-551-1000-ledger.json.gz": {
+      "2012": 5,
+      "2013": 2,
+      "2014": 26,
+      "2015": 44,
+      "2016": 39,
+      "2017": 48,
+      "2018": 52,
+      "2019": 15,
+      "2020": 10
+    },
+    "extra-bulk-1-500-ledger.json.gz": {
+      "2010": 5,
+      "2011": 4,
+      "2012": 13,
+      "2013": 13,
+      "2014": 39,
+      "2015": 41,
+      "2016": 42,
+      "2017": 39,
+      "2018": 22,
+      "2019": 31,
+      "2020": 5
+    },
+    "extra-bulk-1601-2069-ledger.json.gz": {
+      "2010": 2,
+      "2011": 6,
+      "2012": 10,
+      "2013": 15,
+      "2014": 33,
+      "2015": 20,
+      "2016": 31,
+      "2017": 44,
+      "2018": 23,
+      "2019": 34,
+      "2020": 2
+    },
+    "extra-bulk-501-1600-ledger.json.gz": {
+      "2010": 5,
+      "2011": 19,
+      "2012": 28,
+      "2013": 34,
+      "2014": 63,
+      "2015": 73,
+      "2016": 65,
+      "2017": 99,
+      "2018": 52,
+      "2019": 82,
+      "2020": 19
+    },
+    "extra-resume-1-500-ledger.json.gz": {
+      "2011": 4,
+      "2012": 2,
+      "2013": 13,
+      "2014": 30,
+      "2015": 51,
+      "2016": 47,
+      "2017": 59,
+      "2018": 32,
+      "2019": 42,
+      "2020": 10
+    },
+    "extra-resume-1101-1118-ledger.json.gz": {
+      "2014": 2,
+      "2017": 2,
+      "2019": 2
+    },
+    "extra-resume-1119-1527-ledger.json.gz": {
+      "2010": 3,
+      "2011": 1,
+      "2012": 3,
+      "2013": 13,
+      "2014": 16,
+      "2015": 39,
+      "2016": 27,
+      "2017": 56,
+      "2018": 24,
+      "2019": 40,
+      "2020": 7
+    },
+    "extra-resume-501-1100-ledger.json.gz": {
+      "2010": 3,
+      "2011": 5,
+      "2012": 4,
+      "2013": 15,
+      "2014": 48,
+      "2015": 41,
+      "2016": 52,
+      "2017": 67,
+      "2018": 40,
+      "2019": 45,
+      "2020": 10
+    },
+    "replay-bulk-1-708-ledger.json.gz": {
+      "2014": 7,
+      "2016": 1
+    },
+    "earlytail-bulk-1-350-ledger.json.gz": {
+      "2011": 5,
+      "2012": 42,
+      "2013": 34,
+      "2014": 19
+    },
+    "earlytail-bulk-351-519-ledger.json.gz": {
+      "2011": 4,
+      "2012": 20,
+      "2013": 21,
+      "2014": 8
+    }
+  },
+  "other_platforms_prior_annual_manifests": [
+    "agent-work/research/crowdfunding/project-throughput/planeta-charity-2012-2020/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/gamefound-original-2021-2023/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/crowdrepublic-and-gameon-original/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/ulule-boomstarter-early-cards/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/game-on-primary-story-and-archipelia/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/crowdfundr-2022-native-phase-check/manifest.json"
+  ],
+  "batch_refs": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-explicit-deliverables/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-1-1800/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-game-format-decisions/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-publisher-case-review/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-1801-3900/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-media-item-identities/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-3901-5700/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-catalog/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-5701-7800/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-1-1300/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-7801-10200/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-gamefound-planeta-primary-purpose/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-reward-purpose/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-publisher-regional-maps/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-1301-3000/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-10201-11800/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-501-1600/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-deliverable-pairs/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-3001-4100/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-11801-13000/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-4101-4355/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1601-2069/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-replay-bulk-1-708/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-physical-game-accessories/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-explicit-pitch/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-creator-pitch/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-video-catalog/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1-500/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-1-550/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-snapshot-pitches/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-1-350/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-551-1000/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-501-1100/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1101-1118/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-351-519/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-1001-1352/manifest.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1119-1527/manifest.json"
+  ],
+  "previous_summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-172507-launch-summary.json",
+  "script_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-verify_increment.py",
+  "findings": {
+    "catalogue_candidates_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-catalogue-candidates.json",
+    "standalone_candidates": [
+      {
+        "native_id": 955042221,
+        "platform": "Kickstarter",
+        "year": 2021,
+        "name": "12 Years",
+        "native_url": "https://www.kickstarter.com/projects/moonmax/12-years",
+        "decision": "include",
+        "product_type": "standalone game",
+        "basis": "Solo or group wilderness hexcrawl and dungeon crawling. The publisher's description states that terrain and encounters are generated during travel, giving a concrete region creation and play loop. Exact native first-edition cadence awaits rules.",
+        "source_launch_utc": "2021-02-01T06:02:14+00:00",
+        "observed_archive_sponsors": "237",
+        "observed_primary_sponsors": 237,
+        "primary_product_url": "https://lfosr.com/product/twelve-years/"
+      },
+      {
+        "native_id": 868892876,
+        "platform": "Kickstarter",
+        "year": 2020,
+        "name": "Science Vessel of Dr. Uaerom",
+        "native_url": "https://www.kickstarter.com/projects/nconsola/science-vessel-of-dr-uaerom",
+        "decision": "include",
+        "product_type": "standalone game",
+        "basis": "Creator frames the funded title as a solo tabletop sandbox hexcrawl for space survival. Strong evidence for a distinct setting/application of hexcrawl. Exact generation and traversal rules await public text.",
+        "source_launch_utc": "2020-02-15T20:30:11+00:00",
+        "observed_archive_sponsors": "58",
+        "observed_primary_sponsors": 58,
+        "primary_product_url": null
+      }
+    ],
+    "other_confirmed_materials": [
+      {
+        "native_id": 1458701903,
+        "platform": "Kickstarter",
+        "year": 2022,
+        "name": "Marlo's Mire & Hot Springs Island: RPG Hexcrawl Adventures",
+        "native_url": "https://www.kickstarter.com/projects/pandesmos/marlos-mire-and-hot-springs-island",
+        "decision": "include",
+        "product_type": "campaign with reprint plus new regional supplement",
+        "basis": "System-neutral keyed regional island. The earlier product provides the referee's island hex key, paths and encounter material. This launch funds a reprint and a distinct new island, with no division of backers by component.",
+        "source_launch_utc": "2022-06-14T16:00:10+00:00",
+        "observed_archive_sponsors": "1306",
+        "observed_primary_sponsors": 1306,
+        "primary_product_url": "https://swordfishislands.itch.io/the-dark-of-hot-springs-island"
+      },
+      {
+        "native_id": 1230915782,
+        "platform": "Kickstarter",
+        "year": 2020,
+        "name": "Spirit of Adventure - Hex Crawl",
+        "native_url": "https://www.kickstarter.com/projects/spirit-of-adventure/spirit-of-adventure-hex-crawl",
+        "decision": "include",
+        "product_type": "ready campaign region",
+        "basis": "Creator pitches a zine of maps to traverse as a hexcrawl. Composition of individual regional hexes awaits the finished publication.",
+        "source_launch_utc": "2020-02-04T15:44:21+00:00",
+        "observed_archive_sponsors": "65",
+        "observed_primary_sponsors": 65,
+        "primary_product_url": null
+      },
+      {
+        "native_id": 1508352694,
+        "platform": "Kickstarter",
+        "year": 2021,
+        "name": "The Island of the Excellent: A Hexcrawl Zine",
+        "native_url": "https://www.kickstarter.com/projects/malcolminspace/the-island-of-the-excellent-a-hexcrawl-zine-0?ref=discovery_category_newest",
+        "decision": "include",
+        "product_type": "system-neutral ready campaign region",
+        "basis": "Creator offers an island to traverse as a hexcrawl for an existing tabletop RPG. Keyed-hex count awaits further rules evidence.",
+        "source_launch_utc": "2021-02-01T16:44:31+00:00",
+        "observed_archive_sponsors": null,
+        "observed_primary_sponsors": 134,
+        "primary_product_url": null
+      },
+      {
+        "native_id": 92490482,
+        "platform": "Kickstarter",
+        "year": 2024,
+        "name": "Gods of the Forbidden North: Volume 2",
+        "native_url": "https://www.kickstarter.com/projects/pulphummock/gods-of-the-forbidden-north-volume-2",
+        "decision": "include",
+        "product_type": "ready OSE campaign and megadungeon",
+        "basis": "Creator describes arctic-frontier sandbox with a large hexcrawl and megadungeon. This funds Volume 2 of the trilogy.",
+        "source_launch_utc": "2024-02-27T14:01:36+00:00",
+        "observed_archive_sponsors": "1196",
+        "observed_primary_sponsors": 1196,
+        "primary_product_url": null
+      },
+      {
+        "native_id": 1514306902,
+        "platform": "Kickstarter",
+        "year": 2025,
+        "name": "Witch-Lords of Skull Mountain #Zinequest",
+        "native_url": "https://www.kickstarter.com/projects/mysticbull/witch-lords-of-skull-mountain",
+        "decision": "include",
+        "product_type": "multisystem campaign supplement",
+        "basis": "Prepared sword-and-sorcery hexcrawl. Necrotic Gnome lists one village base and four adventure sites. Supports ready scenarios for OSE, Shadowdark and DCC.",
+        "source_launch_utc": "2025-02-01T10:16:22+00:00",
+        "observed_archive_sponsors": "372",
+        "observed_primary_sponsors": 372,
+        "primary_product_url": "https://necroticgnome.com/blogs/news/necrotic-gnome-development-news-dolmenwood-character-creator-ose-zines-on-kickstarter"
+      },
+      {
+        "native_id": 833603978,
+        "platform": "Kickstarter",
+        "year": 2022,
+        "name": "BIG SWORD: Graves & Groves - DCC Compatible Zine",
+        "native_url": "https://www.kickstarter.com/projects/bigswordzine/big-sword-graves-and-groves-dcc-compatible-zine",
+        "decision": "include",
+        "product_type": "DCC procedural supplement",
+        "basis": "Zine provides an explicit wilderness-hexcrawl survival rule package. Exact time/resource increments still require the rules.",
+        "source_launch_utc": "2022-08-01T07:44:38+00:00",
+        "observed_archive_sponsors": "371",
+        "observed_primary_sponsors": 371,
+        "primary_product_url": null
+      },
+      {
+        "native_id": 1763413297,
+        "platform": "Kickstarter",
+        "year": 2026,
+        "name": "The Amethyst Alcove: A Mörk Borg Scenario",
+        "native_url": "https://www.kickstarter.com/projects/portaljester/the-amethyst-alcove",
+        "decision": "include",
+        "product_type": "Mörk Borg campaign supplement",
+        "basis": "Creator offers a Kergüs tundra hexcrawl with an A3 map and 48-page zine. Current campaign page shows 369 backers, the earlier archive shows 330, preserved as separate observations.",
+        "source_launch_utc": "2026-03-12T12:41:30+00:00",
+        "observed_archive_sponsors": "330",
+        "observed_primary_sponsors": 369,
+        "primary_product_url": null
+      },
+      {
+        "native_id": 1773175588,
+        "platform": "Kickstarter",
+        "year": 2024,
+        "name": "Desecrated - A Cursed Offering for Mörk Borg",
+        "native_url": "https://www.kickstarter.com/projects/therolledstandard/desecrated-a-cursed-offering-for-mork-borg",
+        "decision": "include",
+        "product_type": "Mörk Borg campaign supplement",
+        "basis": "Creator advertises a forest hexcrawl bundled with classes, creatures and relics. Attributable readiness of the exact hex key awaits a rules excerpt.",
+        "source_launch_utc": "2024-02-01T14:00:21+00:00",
+        "observed_archive_sponsors": "262",
+        "observed_primary_sponsors": 262,
+        "primary_product_url": null
+      },
+      {
+        "native_id": 1351380045,
+        "platform": "Kickstarter",
+        "year": 2025,
+        "name": "BËNTHIC: The Scattered Seafloor",
+        "native_url": "https://www.kickstarter.com/projects/thomasz/benthic-the-scattered-seafloor",
+        "decision": "include",
+        "product_type": "hexcrawl supplement and early rules preview",
+        "basis": "The creator confirms four ready seafloor sections and an ashcan for a larger system. Evidence supports running an underwater prepared region. Keep partial rulebook status and no independent scale estimate.",
+        "source_launch_utc": "2025-08-19T18:00:27+00:00",
+        "observed_archive_sponsors": "235",
+        "observed_primary_sponsors": 235,
+        "primary_product_url": "https://thomaszitkevitz.itch.io/benthic-the-scattered-seafloor"
+      },
+      {
+        "native_id": 1982775699,
+        "platform": "Kickstarter",
+        "year": 2025,
+        "name": "The Wanting Wizard - A DCC-Compatible Zine",
+        "native_url": "https://www.kickstarter.com/projects/rugby-melee-games/the-wanting-wizard-a-dcc-compatible-zine",
+        "decision": "include",
+        "product_type": "DCC campaign supplement",
+        "basis": "Creator states the group starts the adventure by hexcrawling to locate it. Prepared onboarding path for DCC campaigns.",
+        "source_launch_utc": "2025-02-04T21:00:02+00:00",
+        "observed_archive_sponsors": "149",
+        "observed_primary_sponsors": 149,
+        "primary_product_url": null
+      },
+      {
+        "native_id": 844359900,
+        "platform": "Kickstarter",
+        "year": 2022,
+        "name": "Modular Hex Tiles for Tabletop Role-Playing Games",
+        "native_url": "https://www.kickstarter.com/projects/jfsenay/modular-hex-tiles-for-tabletop-role-playing-games",
+        "decision": "include",
+        "product_type": "physical map preparation kit",
+        "basis": "Modular physical regional hex tiles assemble a tabletop hexcrawl or West Marches map. Campaign interest is for the tiles across compatible games.",
+        "source_launch_utc": "2022-08-03T14:01:11+00:00",
+        "observed_archive_sponsors": "149",
+        "observed_primary_sponsors": 149,
+        "primary_product_url": null
+      },
+      {
+        "platform": "Kickstarter",
+        "native_id": 1781694183,
+        "year": 2022,
+        "launched_at": "2022-09-03T14:34:44+00:00",
+        "title": "Bergen Chrypt",
+        "primary_native_url": "https://www.kickstarter.com/projects/eichhorn/bergen-chrypt",
+        "decision": "include",
+        "source_status": "successful",
+        "backers": 494,
+        "kind": "third_party_campaign_supplement",
+        "system": "Mörk Borg",
+        "review": "Региональный гекскроул по горному массиву. Авторское описание текущего издания подтверждает комплект гексов и объясняет случайную выкладку. Число спонсоров относится к Kickstarter 2022, процедура подтверждена отдельно по поздней редакции.",
+        "market": "Свидетельство спроса на сторонний регион для Mörk Borg и пригодности сборки региона из тайлов. Масштаб аудитории системы неизвестен.",
+        "references": [
+          "https://pittrapshop.com/products/bergen-chrypt",
+          "https://christianeichhorn.itch.io/bergen-chrypt"
+        ]
+      },
+      {
+        "platform": "Kickstarter",
+        "native_id": 1029731437,
+        "year": 2025,
+        "launched_at": "2025-08-08T13:06:12+00:00",
+        "title": "Witch-Lords of Skull Mountain #2: Malkova Wilds #Zinequest",
+        "primary_native_url": "https://www.kickstarter.com/projects/mysticbull/witch-lords-of-skull-mountain-the-malkova-wilds-zinequest",
+        "decision": "include",
+        "source_status": "successful",
+        "backers": 245,
+        "kind": "adventure_installment",
+        "system": "DCC / Shadowdark / OSR",
+        "review": "Авторская карточка редакции DCC подтверждает три региона, готовую цветную карту и таблицы случайных столкновений. Наличие других редакций следует из заявки Kickstarter.",
+        "market": "Дополнительный сигнал спроса на готовое приключение. Пересечение со спонсорами первого выпуска не измерено.",
+        "references": [
+          "https://www.mysticbull.com/product-page/witch-lords-of-skull-mountain-2-malkova-wilds-dungeon-crawl-classics-rpg"
+        ]
+      },
+      {
+        "platform": "Kickstarter",
+        "native_id": 1604479450,
+        "year": 2020,
+        "launched_at": "2020-07-25T17:45:30+00:00",
+        "title": "Hex Tile content Add-Ons for MapForge mapmaking software",
+        "primary_native_url": "https://www.kickstarter.com/projects/battlegrounds/hex-tile-content-add-ons-for-mapforge-mapmaking-software",
+        "decision": "include",
+        "source_status": "successful",
+        "backers": 69,
+        "kind": "software_add_on",
+        "system": null,
+        "review": "Отдельный датированный запуск 2020 для тайлов с горизонтальными сторонами. Разработчик отдельно зафиксировал старт Kickstarter и реализацию привязки к такому виду сетки в 1.1.8.",
+        "market": "69 спонсоров дополнения, дополнительный сигнал по редактору. Аудитория редактора и пересечение с кампанией 2019 неизвестны.",
+        "references": [
+          "https://www.mapforge-software.com/news/",
+          "https://www.mapforge-software.com/",
+          "https://teylen.blog/2020/07/26/crowdfunding-collection-146/"
+        ]
+      },
+      {
+        "platform": "Kickstarter",
+        "native_id": 12846160,
+        "year": 2019,
+        "launched_at": "2019-02-26T15:04:03+00:00",
+        "title": "Hex Tile content Add-Ons for MapForge map-making software",
+        "primary_native_url": "https://www.kickstarter.com/projects/battlegrounds/hex-tile-content-add-ons-for-mapforge-map-making-s",
+        "decision": "include",
+        "source_status": "successful",
+        "backers": null,
+        "kind": "software_add_on",
+        "system": null,
+        "review": "Собственная новостная лента разработчика подтверждает цель февральского запуска 2019, сборку региональных гекс-карт в MapForge. Точная кампания и её старт закреплены датированным нативным ID.",
+        "market": "Развитие сценария создания карты в существующем инструменте.",
+        "references": [
+          "https://www.mapforge-software.com/news/",
+          "https://www.mapforge-software.com/product/hex-tiles/"
+        ]
+      },
+      {
+        "platform": "Kickstarter",
+        "native_id": 901168979,
+        "year": 2025,
+        "launched_at": "2025-03-01T18:57:23+00:00",
+        "title": "Renegade Realms: Blackthorn Loch",
+        "primary_native_url": "https://www.kickstarter.com/projects/bolvverk/renegade-realms-blackthorn-loch",
+        "decision": "include",
+        "source_status": "successful",
+        "backers": 310,
+        "kind": "system_neutral_regional_toolkit",
+        "system": null,
+        "review": "Сборка региональной карты из стыкуемых гекс-плиток. Издатель описывает масштаб около 600 кв. миль и минимум 6 подготовленных мест на плитке.",
+        "market": "Подтверждён прикладной сценарий сборки и наполнения региона. Похожие кампании имеют общего издателя; уникальная аудитория неизвестна.",
+        "references": [
+          "https://www.bolvverk.com/product-lines",
+          "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/510621-sample.pdf#page=12"
+        ]
+      },
+      {
+        "platform": "Kickstarter",
+        "native_id": 459996364,
+        "year": 2025,
+        "launched_at": "2025-05-01T17:59:56+00:00",
+        "title": "Renegade Realms: Gallebrann's Desolation",
+        "primary_native_url": "https://www.kickstarter.com/projects/bolvverk/renegade-realms-gallebranns-desolation",
+        "decision": "include",
+        "source_status": "successful",
+        "backers": 288,
+        "kind": "system_neutral_regional_toolkit",
+        "system": null,
+        "review": "Сборка региональной карты из стыкуемых гекс-плиток. Издатель описывает масштаб около 600 кв. миль и минимум 6 подготовленных мест на плитке.",
+        "market": "Подтверждён прикладной сценарий сборки и наполнения региона. Похожие кампании имеют общего издателя; уникальная аудитория неизвестна.",
+        "references": [
+          "https://www.bolvverk.com/product-lines",
+          "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/510621-sample.pdf#page=12"
+        ]
+      },
+      {
+        "platform": "Kickstarter",
+        "native_id": 1772264375,
+        "year": 2025,
+        "launched_at": "2025-01-02T19:00:59+00:00",
+        "title": "Renegade Realms: Raven's Reach (5e / OSR compatible)",
+        "primary_native_url": "https://www.kickstarter.com/projects/bolvverk/renegade-realms-ravens-reach-5e-osr-compatible",
+        "decision": "include",
+        "source_status": "successful",
+        "backers": 284,
+        "kind": "system_neutral_regional_toolkit",
+        "system": null,
+        "review": "Сборка региональной карты из стыкуемых гекс-плиток. Издатель описывает масштаб около 600 кв. миль и минимум 6 подготовленных мест на плитке.",
+        "market": "Подтверждён прикладной сценарий сборки и наполнения региона. Похожие кампании имеют общего издателя; уникальная аудитория неизвестна.",
+        "references": [
+          "https://www.bolvverk.com/product-lines",
+          "https://d1vzi28wh99zvq.cloudfront.net/pdf_previews/510621-sample.pdf#page=12"
+        ]
+      }
+    ],
+    "source_case_manifests": [
+      "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-publisher-case-review/manifest.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-publisher-regional-maps/manifest.json"
+    ],
+    "audience_interpretation": "Campaign backers measure launch support. Backers across launches may overlap. The corpus alone does not measure activity or market rankings."
+  },
+  "source_breaks": [
+    {
+      "instrument": "HTTP Range, Common Crawl public index",
+      "locator": "https://data.commoncrawl.org/cc-index/collections/CC-MAIN-2020-34/indexes/cluster.idx",
+      "observed_error": "HTTP Error 403: Forbidden",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "action": "Other public collections produced exact native-route joins. This index and electronically blocked rows remain pending."
+    },
+    {
+      "instrument": "HTTP Range, Common Crawl WARC source",
+      "locator": "Exact public offsets in the saved WARC ledgers",
+      "observed_error": "HTTP Error 403: Forbidden / unexpected public archive range HTTP 403",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "action": "Retain unresolved rows separately; retry only with independently available source capture."
+    },
+    {
+      "instrument": "HTTP Range, Common Crawl public index and WARC ranges",
+      "locator": "Previously successful cluster index and exact WARC byte range controls",
+      "observed_error": "403 ERROR / Request blocked.",
+      "error_code": 403,
+      "request_id": "EQj8zVIDPRX-Looz3AbsDpQ7St_JqVFiF0WujbVhA1oHQYNjK4nBPw==",
+      "cause_status": "unknown",
+      "last_successful_step": "Preserved early, recent, additional and early markup ledger prefixes; exact unattempted source cursors persisted.",
+      "recovery": "Independent status 206 controls later restored access. Resumed the two largest queues with committed native-ID skip sets. Excluded transport-only blocked suffixes from the processed cursors so they remain available."
+    },
+    {
+      "instrument": "HTTP Range, additional Common Crawl cluster indices",
+      "locator": "CC-MAIN-2017-17, 2017-26, 2017-34, 2017-47, 2018-05, 2018-30, 2018-43, 2019-43",
+      "observed_error": "HTTP Error 403: Forbidden",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "action": "Independent candidate pool not established during the incident and not used as a known remainder."
+    },
+    {
+      "instrument": "HTTP Range on native Kickstarter archived campaign WARC",
+      "locator": "Exact public pointers in recent-resume, extra-resume and earlytail ledgers",
+      "observed_error": "unexpected public archive range HTTP 403",
+      "error_code": 403,
+      "cause_status": "unknown",
+      "last_successful_step": "Recovered eligible creator text through saved recent, extra and early archive cursors after HTTP 206 checks; following blocked transport-only suffixes remain outstanding."
+    }
+  ],
+  "archive_recovery_controls": [
+    {
+      "status": 206,
+      "locator": "https://data.commoncrawl.org/cc-index/collections/CC-MAIN-2018-13/indexes/cluster.idx",
+      "range": "bytes 0-511/159643976"
+    },
+    {
+      "status": 206,
+      "locator": "https://data.commoncrawl.org/crawl-data/CC-MAIN-2020-24/segments/1590347419593.76/warc/CC-MAIN-20200601180335-20200601210335-00492.warc.gz",
+      "range": "bytes 769820635-769828826/970212864"
+    },
+    {
+      "source": "recent",
+      "status": 206,
+      "range": "bytes 748549419-748629427/939651766",
+      "locator": "https://data.commoncrawl.org/crawl-data/CC-MAIN-2020-50/segments/1606141733122.72/warc/CC-MAIN-20201204040803-20201204070803-00221.warc.gz",
+      "native_id": 1536001583
+    },
+    {
+      "source": "extra",
+      "status": 206,
+      "range": "bytes 770347248-770431664/970524642",
+      "locator": "https://data.commoncrawl.org/crawl-data/CC-MAIN-2020-24/segments/1590347407289.35/warc/CC-MAIN-20200530040743-20200530070743-00222.warc.gz",
+      "native_id": 711490472
+    }
+  ],
+  "other_sources_checked": {
+    "duplicate_pitch_search": {
+      "rule": "Same dated publisher, exact title and pitch, distinct verified native slug and nonoverlapping campaign intervals",
+      "new_verified": 0
+    },
+    "external_data_check": "The public OSF supplement for Ignorance is bliss is an experimental data workbook, without campaign pitches; no project decisions were taken from it.",
+    "other_platform_denominator": "No exact comparable all-outcome denominator or upper bound was located."
+  },
+  "run_result_ref": "agent-work/research/runs/2026-12-20-192037-kickstarter-story-throughput.json",
+  "remaining": {
+    "batch": "23,440 exact original Kickstarter creator story joins from later Common Crawl captures",
+    "largest_verified_remaining_batch": 17576,
+    "early_warc": {
+      "batch": "Common Crawl Kickstarter creator stories 2010–2018",
+      "largest_verified_remaining_batch": 15252,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/kickstarter-archived-creator-story3/story-resume-plan.json.gz",
+      "cursor_total": 16452,
+      "skip_attempted_refs": [
+        "agent-work/research/crowdfunding/project-throughput/kickstarter-archived-creator-story3/story3-final.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-1-1800/warc-1-1800-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-1801-3900/warc-1801-3900-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-3901-5700/warc-3901-5700-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-5701-7800/warc-5701-7800-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-7801-10200/warc-7801-10200-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-10201-11800/warc-10201-11800-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-warc-11801-13000/warc-11801-13000-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-1-350/earlytail-bulk-1-350-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-351-519/earlytail-bulk-351-519-ledger.json.gz"
+      ],
+      "carry_partial_selected_first": 0,
+      "method": "Read exact saved WARC ranges and check canonical campaign identity. Filter the completed native IDs from the cursor. Resume the initially selected unattempted IDs before later positions. Treat completed-but-undetermined records as pending, re-fetch only with materially different evidence.",
+      "subsequent": "Use independent present-day archives only after comparing likely additional reproducible judgments. Ulule's 2015–2025 aggregate data is available by request; current pages did not yield line-level records.",
+      "remaining_unique": 1733,
+      "current_run_completed_attempts": 13519,
+      "tracked_pending_statuses": "All U:* outcomes remain undecided; next source pass retries only with independent evidence.",
+      "raw_recovered_log_cursor": 519,
+      "recovered_tail_cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-1-350/earlytail-plan.json.gz"
+    },
+    "recent_warc": {
+      "batch": "23,440 exact original Kickstarter creator story joins from later Common Crawl captures",
+      "total_original_pool": 23440,
+      "remaining_unique": 17576,
+      "attempted_unique": 5864,
+      "raw_pass_cursor": 4355,
+      "pass": "recent-bulk",
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
+      "skip_attempted_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-pilot-1-240-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-1-1300/recent-bulk-1-1300-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-1301-3000/recent-bulk-1301-3000-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-3001-4100/recent-bulk-3001-4100-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-bulk-4101-4355/recent-bulk-4101-4355-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-1-550/recent-resume-1-550-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-551-1000/recent-resume-551-1000-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-resume-1001-1352/recent-resume-1001-1352-ledger.json.gz"
+      ],
+      "soft_rows": "U:short_story and U:story_container_unavailable from the 240-row pilot may be retried once through independently identified creator story markup; W rows remain excluded.",
+      "raw_resume_log_cursor": 1352
+    },
+    "extra_warc": {
+      "batch": "Kickstarter creator stories joined through eight additional public Common Crawl indices",
+      "total_original_pool": 19855,
+      "remaining_unique": 16259,
+      "attempted_unique": 3596,
+      "raw_pass_cursor": 2069,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-plan.json.gz",
+      "skip_attempted_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-bulk-1-500-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-501-1600/extra-bulk-501-1600-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1601-2069/extra-bulk-1601-2069-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1-500/extra-resume-1-500-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-501-1100/extra-resume-501-1100-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1101-1118/extra-resume-1101-1118-ledger.json.gz",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-resume-1119-1527/extra-resume-1119-1527-ledger.json.gz"
+      ],
+      "raw_resume_log_cursor": 1527
+    },
+    "early_markup_recovery": {
+      "batch": "Recover explicit creator-story markup from Kickstarter captures previously missing the story container",
+      "total_original_pool": 1048,
+      "remaining_unique": 340,
+      "attempted_unique": 708,
+      "raw_pass_cursor": 708,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-replay-bulk-1-708/replay-plan.json.gz",
+      "skip_attempted_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-replay-bulk-1-708/replay-bulk-1-708-ledger.json.gz"
+      ]
+    }
+  },
+  "known_unattempted_source_cursors": [
+    {
+      "source": "early_warc",
+      "remaining_unique": 1733,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-earlytail-bulk-1-350/earlytail-plan.json.gz"
+    },
+    {
+      "source": "recent_warc",
+      "remaining_unique": 17576,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz"
+    },
+    {
+      "source": "extra_warc",
+      "remaining_unique": 16259,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-plan.json.gz"
+    },
+    {
+      "source": "early_markup_recovery",
+      "remaining_unique": 340,
+      "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-replay-bulk-1-708/replay-plan.json.gz"
+    }
+  ]
+}
