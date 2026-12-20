@@ -19,7 +19,7 @@ const fields = [
   ['ad','Защита брони','Armor defense',0], ['maxAd','Макс. защита брони','Max armor defense',0],
   ['village','Деревня','Village'], ['npc','Житель','Villager'],
   ['relationship','Отношение','Relationship'], ['benefit','Выгода связи','Relationship benefit'],
-  ['notes','Заметки','Notes']
+  ['notes','Описание','Description']
 ];
 const conditions = [
   ['Blessed','Благословлён'], ['Grabbed','Схвачен'], ['Prone','Сбит с ног'],
@@ -70,6 +70,8 @@ export function createCrowSheet(host, ru) {
   const statbar=document.createElement('div');statbar.className='crow-statbar';
   const story=document.createElement('div');story.className='crow-story';
   const identitySlot=document.createElement('div');identitySlot.className='crow-about-identity';
+  const identityCaption=document.createElement('span');identityCaption.className='crow-compact-caption';
+  identityCaption.textContent=ru?'Имя':'Name';identityCaption.hidden=true;identitySlot.append(identityCaption);
   let legacyDescription='';
   const inventoryEquipment=document.createElement('div');
   const armorSummary=document.createElement('p');armorSummary.dataset.crowArmorSummary='';
@@ -333,7 +335,7 @@ export function createCrowSheet(host, ru) {
   }
   const effortPips=document.createElement('span');
   effortPips.className='crow-effort-pips';effortPips.dataset.crowEffortPips='';
-  effortPips.setAttribute('role','group');
+  effortPips.setAttribute('role','group');effortPips.tabIndex=-1;
   const spendEffort=()=>{
     const input=inputs.get('effort'),amount=input.valueAsNumber;
     if(!playing||!Number.isInteger(amount)||amount<1||input.disabled)return;
@@ -361,7 +363,10 @@ export function createCrowSheet(host, ru) {
       pip.setAttribute('aria-label',filled?tr('Потратить одно Усилие','Spend one Effort'):tr('Потрачено','Spent'));
       effortPips.append(pip);
     }
-    if(focusIndex>=0&&amount)effortPips.children[Math.min(focusIndex,amount-1)]?.focus({preventScroll:true});
+    if(focusIndex>=0){
+      const next=amount?effortPips.children[Math.min(focusIndex,amount-1)]:effortPips;
+      next?.focus({preventScroll:true});
+    }
   }
   const writtenVillage = inputs.get('village');
   const writtenVillageLabel = writtenVillage.parentElement;
@@ -1009,7 +1014,7 @@ export function createCrowSheet(host, ru) {
     identitySlot,
     folio(existing) {
       if(foliated===existing)return;
-      foliated=existing;playing=existing;sections.hidden=false;source.hidden=true;placesNav.hidden=existing;
+      foliated=existing;playing=existing;identityCaption.hidden=!existing;sections.hidden=false;source.hidden=true;placesNav.hidden=existing;
       sections.querySelector('[data-section=home]').hidden=!existing;
       if(existing){
         section='sheet';

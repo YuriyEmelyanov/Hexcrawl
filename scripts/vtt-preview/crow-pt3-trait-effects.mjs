@@ -15,6 +15,7 @@ export function crowPT3TraitSource(id,ru){
 // Summaries in our own words, with timing. They are reminders, not live modifiers.
 const situational={
   'Archery: Point Blank':['При атаке из лука соседний враг не даёт помеху.','An adjacent enemy doesn’t penalize your bow attack.'],
+  'Camping: Hearty Meals':['Во время отдыха кухонной утварью можно превратить обычный рацион в сытный.','As a rest activity, cook an ordinary ration into a hearty one using cook’s utensils.'],
   'Camping: Song of Rest':['Если играешь на инструменте во время отдыха, отдыхавшие вместе союзники получают Благословение.','Playing an instrument as your rest activity blesses allies who rest with you.'],
   'Benefaction: Enhanced Healing':['Если заклинание Помощи восстанавливает выносливость, добавь к лечению свой Разум (минимум 1).','Add your Mind (at least 1) to Stamina restored by a Benefaction spell.'],
   'Conjuration: Jumper':['Дальность телепортации через заклинание Призывания увеличивается на Разум (минимум 1).','Conjuration teleports go extra squares equal to your Mind (at least 1).'],

@@ -157,7 +157,7 @@ async function run(english) {
   await sheet(guest).locator('[data-crow-slot="10"]').getByText('Верёвка походная',{exact:true}).waitFor();
   assert.equal(await guestSave.isVisible(),false,'opening a clean sheet from the roster does not show Save');
   await openEditor(guest);
-  const note=guestField(tr('Заметки','Notes'));
+  const note=guestField(tr('Описание','Description'));
   await guest.setViewportSize({width:320,height:760});
   await guest.locator('[data-crow-edit-field=notes]').tap();
   await note.pressSequentially('Draft survived the viewport change');

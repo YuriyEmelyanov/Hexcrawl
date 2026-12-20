@@ -104,6 +104,9 @@ try{
  assert.equal(await guestForm.locator('[data-crow-edit-field=xp]').isVisible(),false);
  assert.equal(await guestForm.locator('[data-crow-field=description]').isVisible(),false);
  assert.equal(await guestForm.locator('[data-crow-edit-field=notes]').isVisible(),true);
+ assert.equal(await guestForm.getByRole('button',{name:'Изменить: Описание',exact:true}).isVisible(),true);
+ assert.equal(await guestForm.getByText('Заметки',{exact:true}).isVisible(),false);
+ assert.equal(await guestForm.locator('.crow-about-identity .crow-compact-caption').textContent(),'Имя');
  assert.equal(await guestForm.locator('[data-crow-edit-field=feature]').isVisible(),true);
  assert.equal(await guestForm.locator('.crow-condition-choices').isVisible(),false);
  const traitRule=guestForm.locator('[data-crow-rule-source=trait]');
@@ -152,6 +155,13 @@ try{
  await tab(gm,'characters');
  await gm.getByRole('button',{name:'Трисс Р1',exact:true}).click();
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.effort"]','1');
+ await guestForm.locator('[data-section=sheet]').click();
+ await pips.getByRole('button',{name:'Потратить одно Усилие',exact:true}).press('Enter');
+ await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.effort"]','0');
+ assert.equal(await pips.locator('button:enabled').count(),0);
+ assert.equal(await pips.evaluate(node=>document.activeElement===node),true);
+ await guestForm.locator('[data-section=about]').click();
+
  assert.equal(await guestForm.locator('button[type=submit]').isVisible(),false);
  for(const field of ['strength','agility','mind'])assert.equal(await guestForm.locator(`[data-crow-edit-field="${field}"]`).isVisible(),true);
  await shot(guest,'first-screen-390.png');await shot(gm,'first-screen-desktop.png');
@@ -226,6 +236,7 @@ try{
  await guest.reload();
  await tab(guest,'characters');
  await guest.locator('#assigned-heroes').getByRole('button',{name:'Трисс Р1',exact:true}).click();
+ assert.equal(await pips.locator('button:enabled').count(),0,'spent Effort stays empty after reconnect');
  await guestForm.locator('[data-section=about]').click();
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
  await guestForm.locator('[data-section=sheet]').click();
@@ -342,7 +353,7 @@ try{
    assert.equal(after?.y,before.y,'the pinned plus stays on the same row');
  }
  assert.deepEqual(pageErrors,[]);
- console.log('Crows: one native create menu; inline name/stat/wound; one multiline notes field survives guest reload and the master reads each commit.');
+ console.log('Crows: one native create menu; inline name/stat/wound; one multiline description survives guest reload and the master reads each commit.');
 }finally{
  await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));
 }
