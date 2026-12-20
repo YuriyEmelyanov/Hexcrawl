@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "program_id": "HX-RSR-001",
+  "run_id": "2026-12-20-152144-boomstarter-2012-2018-kiprin",
+  "stage": "Boomstarter × 2012–2018: сверка независимого массива кампаний Kiprin et al.",
+  "status": "checkpoint",
+  "started_at": "2026-12-20T15:21:44Z",
+  "completed_at": "2026-12-20T15:30:56Z",
+  "result_ref": "agent-work/research/crowdfunding/2026-12-20-152144-boomstarter-2012-2018-kiprin.json",
+  "last_successful_step": "Проверены методология и таблица переменных Kiprin et al., отдельно проверена публичная выгрузка Kadetova и объём исследования Zambalaeva.",
+  "failed_operation": "Поиск по названию исследования и авторам, чтение Proceedings TAKE 2018, pp.106–118 и проверка публичного GitHub-дерева Liza-Kadetova/Crowdfunding_project.",
+  "observed_error": "В Proceedings отсутствуют открытое приложение с кампаниями и ссылка на скачивание исходных строк. У Kadetova файл data/Dobro_boom.tsv содержит 10 строк, из них 5 ссылок на Boomstarter; поля только text/link.",
+  "cause_status": "confirmed",
+  "stop_reason": "Исследование Kiprin охватывает приблизительно 70% проектов, считает завершившиеся в сентябре 2012 — марте 2018 и не документирует поле оригинальной даты запуска в таблице переменных. Ни календарное разбитие, ни полный поимённый список с датами из этих источников вывести нельзя.",
+  "needs_owner_action": false,
+  "completion": {
+    "crowdfunding": {
+      "coverage_status": "incomplete",
+      "result_status": "awaiting_interim_target",
+      "checkpoint_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+      "result_ref": null,
+      "closed": 65,
+      "total": 153,
+      "blocker": "Исследование Kiprin охватывает приблизительно 70% проектов, считает завершившиеся в сентябре 2012 — марте 2018 и не документирует поле оригинальной даты запуска в таблице переменных. Ни календарное разбитие, ни полный поимённый список с датами из этих источников вывести нельзя.",
+      "closed_statuses": [
+        "before_independent_launch",
+        "verified_no_eligible_campaigns",
+        "verified_complete"
+      ],
+      "last_result_ref": "agent-work/research/runs/2026-12-20-152144-boomstarter-2012-2018-kiprin.json",
+      "next": "Boomstarter: отложить повтор тех же архивов до доступа к календарному кассовому или календарному поимённому журналу нативных стартов по всем статусам; выход сырого набора Kiprin позволит проверить пропуски, но потребует отдельного источника дат запуска. Дальше искать иной первичный архив с малой годовой выборкой, начиная с открытых ранних ячеек Game On Tabletop или наименее неполного Kickstarter.",
+      "source_checkpoint_ref": "agent-work/research/crowdfunding/2026-12-20-152144-boomstarter-2012-2018-kiprin.json",
+      "closed_before_launch": 65,
+      "delta": 0,
+      "interim_target": 77
+    }
+  },
+  "next": {
+    "crowdfunding": {
+      "step": "Boomstarter: отложить повтор тех же архивов до доступа к календарному кассовому или календарному поимённому журналу нативных стартов по всем статусам; выход сырого набора Kiprin позволит проверить пропуски, но потребует отдельного источника дат запуска. Дальше искать иной первичный архив с малой годовой выборкой, начиная с открытых ранних ячеек Game On Tabletop или наименее неполного Kickstarter."
+    }
+  }
+}
