@@ -112,8 +112,14 @@ try {
   await gmRest.getByText(/3\/3/).waitFor();
   assert.ok(await sameEntry(gm).evaluate(node=>document.activeElement===node),'Escape returns keyboard focus to the actual item');
   assert.match(await guestRest.textContent(),/3\/3/,'Escape never shares the cancelled count');
-  await wearer.fill('0');await wearer.press('Enter');
+  await wearer.fill('0');
+  // The guest hides Rest for the local draft; the fully worn card already
+  // disappeared on 4 → 3. Neither guest predicate confirms the room has 0.
   await guestRest.waitFor({state:'hidden'});
+  assert.equal(await gmField.inputValue(),'3','unsent zero stays local to the guest');
+  await wearer.press('Enter');
+  await gmRest.waitFor({state:'hidden'});
+  assert.equal(await gmField.inputValue(),'0','the host received the saved zero before reload');
   await magic.waitFor({state:'detached'});
   assert.equal(await sameEntry(guest).count(),1);
   await guest.reload();await tab(guest,'characters');
