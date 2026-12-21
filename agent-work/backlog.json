@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-21T05:21:15Z",
+  "updated_at": "2026-12-21T05:32:10Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -24063,6 +24063,61 @@
         "scope": "Выпуск закрыт. Профильное доказательство учтено в D01, общий критерий B не закрыт.",
         "general_followup_task_ids": [
           "HX-BL-208"
+        ]
+      }
+    },
+    {
+      "task_id": "HX-BL-247",
+      "title": "Общая оболочка персонажей для Classic: вкладки, правка и архив",
+      "type": "feature",
+      "feature_scope": "universal",
+      "depends_on": [
+        "HX-BL-085",
+        "HX-BL-088"
+      ],
+      "related_task_ids": [
+        "HX-BL-159",
+        "HX-BL-191"
+      ],
+      "status": "спецификация",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-21-HX-BL-247-classic-hero-shell.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-21-HX-BL-247-classic-hero-shell.json",
+      "approved_at": "2026-12-21T05:30:19Z",
+      "updated_at": "2026-12-21T05:32:10Z",
+      "spec_ref": "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
+      "requirements": [
+        "Одна общая оболочка списка персонажей на основе Crows: именные вкладки, видимая активная вкладка, «+» после последней, на пустом списке «Добавить персонажа». В Classic видны только его собственные данные и команды.",
+        "Правка имени и описания по клику на явно выделенное значение; сохранять без отдельной общей кнопки сохранения карточки, Escape отменяет, ошибки не теряют введённое. После сохранения остаётся выбран тот же герой.",
+        "Обратимый архив/восстановление с тем же ID, правами и имуществом. Не добавлять окончательное удаление в Classic. Сохранить существующий VTT, форматы и права. Не включать профиль PT3, поля, генератор, экипировку, перенос файла героя и кампанийные действия в эту задачу."
+      ],
+      "acceptance_outline": [
+        "Мастер и гость с назначенным героем: создать двух героев, переключить, изменить имя и описание, отменить правку, повторно открыть и проверить сохранение. Пользователь без доступа не может менять чужое. Пустое имя не принимается.",
+        "На 320–390 px и ПК меню помещается в доступной области, длинные имена и много вкладок не закрывают «+». Проверить RU/EN, мышь/клавиатуру и мобильное касание.",
+        "Архив и восстановление: один UUID, прежние права, имущество и история, архивный герой неактивен, возрождение не запускает выдачу инвентаря и не добавляет в отряд. Отозванный/чужой доступ не раскрывает архив. Старые JSON, Crows и Classic проверены на регрессии. Только владелец видит тестовый стенд; прод отдельно."
+      ],
+      "execution_state": "implementation_in_progress",
+      "next_role": "programmer",
+      "next_step": "Реализовать только общую оболочку Classic по F1 и передать точный SHA на независимые техническую и продуктовую проверки.",
+      "ready_for_development": true,
+      "implementation_authorized": true,
+      "release_authorized": false,
+      "branch": "feature/hx-bl-247-classic-hero-shell",
+      "execution_gate": {
+        "status": "open",
+        "ref": "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
+        "condition": "Прямое поручение владельца; слияние в main и прод не разрешены."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "implementation",
+        "evidence_refs": [
+          "agent-work/decisions/owner-2026-12-21-HX-BL-247-classic-hero-shell.json",
+          "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md"
         ]
       }
     }
