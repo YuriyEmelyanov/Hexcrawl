@@ -573,3 +573,17 @@
 .crow-position-actions .crow-wearable-edit input{
   box-sizing:border-box;width:6ch;min-width:0;font-variant-numeric:tabular-nums;
 }
+
+/* Classic reuses the hero strip typography, not the Crows rules layout. */
+.classic-hero-identity:not([hidden]){display:grid;gap:.45rem}
+.classic-hero-field{display:grid;grid-template-columns:minmax(5rem,auto) minmax(0,1fr);align-items:start;gap:.3rem .6rem}
+.classic-hero-field-title{padding-block:.3rem}
+.classic-hero-field :is(button,input,textarea)[hidden],.classic-hero-feedback[hidden]{display:none}
+.classic-hero-field .crow-edit-value{width:fit-content;font-size:1rem;white-space:pre-wrap;padding:.25rem .4rem}
+.classic-hero-field :is(input,textarea){min-width:0;width:100%;box-sizing:border-box}
+.classic-hero-field textarea{resize:vertical}
+.classic-hero-feedback{grid-column:2;display:flex;align-items:center;gap:.3rem}
+.classic-hero-strip .crow-hero-tabs button{max-inline-size:min(12rem,50vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.classic-hero-field .classic-hero-done{grid-column:2;justify-self:start}
+.classic-hero-strip .crow-roster-icon-trash{--crow-roster-action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 4h16v5H4zM5 9v11h14V9M10 13h4'/%3E%3C/svg%3E")}
+.vtt-panel-section:has(.classic-hero-strip){min-inline-size:0;grid-template-columns:minmax(0,1fr)}

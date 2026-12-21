@@ -16659,7 +16659,7 @@ export function App() {
       <div {...vttTabPanel('characters')}>
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
-        accessRevision={vttView.heroAccessRevision} portable={crowPortableActions} lifecycle={changeCrowLifecycle} archivedCards={vttView.archivedHeroCards} roster={vttView.roster} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
+        accessRevision={vttView.heroAccessRevision} portable={crowPortableActions} lifecycle={changeCrowLifecycle} archivedCards={vttView.archivedHeroCards} roster={vttView.roster} sharedControl={staticVtt} classicShell={staticVtt && vttView.mapMode === 'classic'} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
         villages={vttView.heroVillages?.map(village=>({...village,name:village.names?.[language]??village.name}))}
         actionRecords={vttView.crowItemActivations} tradeRecipients={vttView.inventoryTradeRecipients} openChat={() => setVttTab('chat')}
         backToMap={() => setVttTab('hexcrawl')}

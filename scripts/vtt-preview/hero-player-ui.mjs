@@ -1,3 +1,4 @@
+import {createHeroIdentity,revealHeroTab} from './hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
 import {createCrowSheet, focusCrowName,readCrowHeroFile} from './crow-sheet.mjs';
@@ -52,6 +53,7 @@ export function setupHeroAccess(path, headers, fragment, {
   bindCrowCreateMenuLayout(createMenu);
   const rosterActions=document.createElement('div');rosterActions.className='crow-roster-actions';rosterActions.hidden=true;
   rosterStrip.append(rosterActions);
+  const classicTabButtons=new Map();let revealedClassicTab;
   const activeTab=document.createElement('span');activeTab.className='crow-active-hero';
   const activeButton=document.createElement('button');activeButton.type='button';activeButton.className='secondary';
   const renameButton=document.createElement('button');renameButton.type='button';renameButton.className='crow-edit-value';
@@ -70,7 +72,7 @@ export function setupHeroAccess(path, headers, fragment, {
   createToggle.onclick=event=>showRosterMenu(rosterMenu==='closed'?'add':'closed',event.detail===0);
   restoreMenu.onclick=()=>{archiveNotice.textContent='';showRosterMenu('archive',true);};
   restoreBack.onclick=()=>showRosterMenu('add',true);
-  creation.addEventListener('click',event=>{if(crows&&event.target.closest('button')&&event.target!==restoreMenu)showRosterMenu('closed',false);});
+  creation.addEventListener('click',event=>{if(heroShell()&&event.target.closest('button')&&event.target!==restoreMenu&&event.target!==restoreBack)showRosterMenu('closed',false);});
   createMenu.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&rosterMenu!=='closed'){event.stopPropagation();showRosterMenu('closed',true);}
   });
@@ -130,7 +132,8 @@ export function setupHeroAccess(path, headers, fragment, {
   let registration;
   let pendingCheck = 0;
   let authorized = false;
-  let crows = false;
+  let crows = false, classicShell=false;
+  const heroShell=()=>crows||classicShell;
   let cards = [];
   let player;
   let players = [];
@@ -239,7 +242,9 @@ export function setupHeroAccess(path, headers, fragment, {
     return originalCard.name === card.name && originalCard.description === card.description &&
       JSON.stringify(otherFields) === JSON.stringify(card.crow ?? {});
   }
-  form.after(inventoryHost);
+  const classicIdentityHost=document.createElement('div');classicIdentityHost.className='classic-hero-identity';classicIdentityHost.hidden=true;
+  let classicIdentity;
+  form.after(classicIdentityHost,inventoryHost);
   const inventory = createInventoryPanel(inventoryHost, action =>
     submitAction(action, applyProjection, '', ''));
   const roster = mountRoster?.(action => submitAction({...action,revision}, applyProjection, '', ''));
@@ -338,7 +343,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   function selectCard(card,keyboard=false,trigger) {
         const sameCard = card.id === currentCard?.id;
-        if (crows && sameCard && !canRecoverVillageDraft(card)) {
+        if (heroShell() && sameCard && !canRecoverVillageDraft(card)) {
           return;
         }
         if (!sameCard) {parkDraft();identityEditor.open=false;editingName=false;}
@@ -379,11 +384,11 @@ export function setupHeroAccess(path, headers, fragment, {
       credentialsAnchor.after(exportButton,accessLabel,fileInput,credentials);credentials.hidden=true;
     }
     portableButtons.hidden=portableButtons.inert=!crows||!authorized||!selfRegistration;
-    rosterActions.hidden=!crows||!authorized||!selfRegistration||!currentCard||Boolean(newCardId);
+    rosterActions.hidden=!heroShell()||!authorized||!selfRegistration||!currentCard||Boolean(newCardId);
     if(rosterActions.hidden||removalCard!==currentCard?.id){trashPanel.hidden=true;trash.setAttribute('aria-expanded','false');}
     removalCard=currentCard?.id;
     trash.disabled=archiveButton.disabled=busy;
-    trash.setAttribute('aria-label',tr('Управление удалением персонажа','Manage character removal'));
+    trash.setAttribute('aria-label',crows?tr('Управление удалением персонажа','Manage character removal'):tr('Архивировать персонажа','Archive character'));
     trash.title=tr('Архивировать персонажа','Archive character');
     archiveButton.textContent=tr('Убрать в архив','Move to archive');
     archiveCancel.textContent=tr('Отменить','Cancel');
@@ -403,7 +408,7 @@ export function setupHeroAccess(path, headers, fragment, {
       return button;
     }):[Object.assign(document.createElement('small'),{textContent:tr('Архив пуст.','The archive is empty.')})]),
       restoreBack,archiveNotice);
-    portableOpen.hidden=restoreMenu.hidden=!crows;
+    portableOpen.hidden=portableSave.hidden=!crows;restoreMenu.hidden=!heroShell();
     portableOpen.disabled=portableSave.disabled=portableRetry.disabled=busy;
     portableOpen.textContent=tr('Загрузить','Load');
     portableSave.setAttribute('aria-label',tr('Выгрузить героя','Export character'));
@@ -412,11 +417,11 @@ export function setupHeroAccess(path, headers, fragment, {
     portableInput.setAttribute('aria-label',tr('Файл персонажа','Character file'));
     rosterHeading.textContent=tr('Персонажи','Characters');
     createToggle.setAttribute('aria-label',tr('Добавить персонажа','Add character'));
-    createToggle.textContent=crows&&!cards.length?tr('Добавить персонажа','Add character'):'+';
+    createToggle.textContent=heroShell()&&!cards.length?tr('Добавить персонажа','Add character'):'+';
     createToggle.disabled=busy;
-    rosterHeading.hidden=!crows;
-    createToggle.hidden=!crows;
-    if(!crows)showRosterMenu(authorized?'add':'closed');
+    rosterHeading.hidden=!heroShell();
+    createToggle.hidden=!heroShell();
+    if(!heroShell())showRosterMenu(authorized?'add':'closed');
     heroSearch.setAttribute('aria-label',tr('Найти героя','Find hero'));
     heroSearch.placeholder=tr('Найти героя','Find hero');
     nameLabel.firstChild.textContent=tr('Имя','Name');
@@ -427,28 +432,36 @@ export function setupHeroAccess(path, headers, fragment, {
     identity.textContent = player ? tr('Вы: ', 'You: ') + player.name : '';
     createButton.hidden = !selfRegistration || !authorized || Boolean(newCardId);
     createButton.disabled = busy;
-    createButton.textContent = crows ? tr('Добавить вручную', 'Add manually') : tr('Создать героя','Create hero');
+    createButton.textContent = crows ? tr('Добавить вручную', 'Add manually') : classicShell?tr('Новый персонаж','New character'):tr('Создать героя','Create hero');
     generateButton.hidden = createButton.hidden || !crows;
     createMenu.hidden=createButton.hidden;
     identity.hidden=crows||identity.hidden;
     generateButton.disabled = busy;
     generateButton.textContent = pendingCrowId && !busy
       ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать' : 'Generate');
-    heroSearch.hidden = !crows || cards.length <= 4;
+    heroSearch.hidden = !heroShell() || cards.length <= 4;
     if (heroSearch.hidden) heroSearch.value = '';
     const query = heroSearch.value.trim().toLocaleLowerCase();
-    rosterStrip.className=crows?'crow-hero-strip':'';
-    cardsList.classList.toggle('crow-hero-tabs',crows);
-    cardsList.querySelectorAll(':scope > button').forEach(button=>button.remove());
+    rosterStrip.className=classicShell?'crow-hero-strip classic-hero-strip':heroShell()?'crow-hero-strip':'';
+    cardsList.classList.toggle('crow-hero-tabs',heroShell());
+    if(!classicShell) {
+      cardsList.querySelectorAll(':scope > button').forEach(button=>button.remove());
+      classicTabButtons.clear();
+    }
+    const visibleCards=cards.filter(card=>currentCard?.id===card.id||card.name.toLocaleLowerCase().includes(query));
+    if(classicShell)for(const [id,button] of classicTabButtons) {
+      if(!visibleCards.some(card=>card.id===id)){button.remove();classicTabButtons.delete(id);}
+    }
     const playing=Boolean(crows&&currentCard&&!newCardId);
     activeTab.hidden=!playing;
     if(!playing){delete activeButton.dataset.crowHeroTab;activeButton.removeAttribute("aria-pressed");}
     if((!playing||!crowSheet)&&nameLabel.parentElement!==form){form.insertBefore(nameLabel,crowProfile);nameLabel.hidden=false;}
-    cards.filter(card=>playing&&card.id===currentCard.id||card.name.toLocaleLowerCase().includes(query)).forEach((card,index)=>{
+    (classicShell?visibleCards:cards.filter(card=>playing&&card.id===currentCard.id||card.name.toLocaleLowerCase().includes(query))).forEach((card,index)=>{
       const active=playing&&currentCard.id===card.id;
-      const button=active?activeButton:document.createElement('button');
+      const button=active?activeButton:(classicShell?classicTabButtons.get(card.id):undefined)??document.createElement('button');
+      if(classicShell)classicTabButtons.set(card.id,button);
       button.type='button';button.className='secondary';button.textContent=card.name;button.disabled=busy;
-      if(crows)button.dataset.crowHeroTab=card.id;
+      if(heroShell())button.dataset.crowHeroTab=card.id;
       button.setAttribute('aria-pressed',String(currentCard?.id===card.id));
       button.onclick=event=>selectCard(card,event.detail===0,button);
       if(active){
@@ -456,11 +469,25 @@ export function setupHeroAccess(path, headers, fragment, {
         renameButton.setAttribute('aria-label',tr('Переименовать','Rename'));
         renameButton.textContent=card.name;
         renameButton.disabled=busy;
-      }else{button.style.order=String(index);cardsList.append(button);}
+      }else{button.style.order=String(index);if(button.parentElement!==cardsList)cardsList.append(button);}
     });
+    if(classicShell&&revealedClassicTab!==currentCard?.id){
+      revealedClassicTab=currentCard?.id;
+      revealHeroTab(cardsList,classicTabButtons.get(revealedClassicTab));
+    }
     get('assigned-heroes-empty').hidden = crows||!authorized||selfRegistration||cards.length>0;
     if(crows)get('assigned-heroes-empty').textContent=tr('Пока нет персонажей.','No characters yet.');
-    form.hidden = !currentCard && !newCardId;
+    form.hidden = (!currentCard||classicShell) && !newCardId;
+    if (classicShell && currentCard && !newCardId) {
+      classicIdentity??=createHeroIdentity(classicIdentityHost,(card,key,value)=>submitAction(
+        {kind:'edit-assigned-hero',id:card.id,cardRevision:card.revision,card:{name:card.name,description:card.description,[key]:value}},
+        applyProjection,'','',true));
+      classicIdentity.update(cards.find(card=>card.id===currentCard.id),ru,busy);
+    } else if(classicIdentity) {
+      classicIdentity.update(undefined,ru,busy);
+      classicIdentityHost.replaceChildren();
+      classicIdentity=undefined;
+    }
     if (crows && !form.hidden) {
       const nextMode=Boolean(newCardId);
       if(mobileMode!==nextMode){disposeMobileEdit?.();disposeMobileEdit=undefined;mobileMode=nextMode;}
@@ -546,7 +573,7 @@ export function setupHeroAccess(path, headers, fragment, {
       token = undefined;
       forgetCachedAccess(attempted);
       authorized = false;
-      crows = false;
+      crows = classicShell = false;
       onChatAccess?.(undefined);
       cards = [];
       archivedHeroCards=[];showRosterMenu('closed');
@@ -581,29 +608,36 @@ export function setupHeroAccess(path, headers, fragment, {
     }
     const allowedIds = new Set(data.cards.map(card => card.id));
     for (const id of parkedDrafts.keys()) if (!allowedIds.has(id)) parkedDrafts.delete(id);
-    if (currentCard && !data.cards.some(card => card.id === currentCard.id)) {
-      currentCard = undefined;
-      draftEdited = false;
-      notify(tr('Назначение этой карточки изменилось.', 'Access to this card has changed.'));
+    if (currentCard && !allowedIds.has(currentCard.id)) {
+      const wasArchived=classicShell&&data.archivedHeroCards?.some(card=>card.id===currentCard.id);
+      if(wasArchived){
+        const index=cards.findIndex(card=>card.id===currentCard.id);
+        currentCard=data.cards.find(card=>card.id===cards[index+1]?.id)
+          ??data.cards.find(card=>card.id===cards[index-1]?.id)??data.cards[0];
+      }else{
+        currentCard=undefined;
+        notify(tr('Назначение этой карточки изменилось.', 'Access to this card has changed.'));
+      }
+      draftEdited=false;
     }
     const nextPlayers = data.players ?? [];
     const nextAssignments = data.assignments ?? {};
-    const nextCrows = data.crows === true;
+    const nextCrows = data.crows === true, nextClassic=data.classicHeroShell===true;
     const nextVillages=data.heroVillages??[];
     const nextArchive=data.archivedHeroCards??[];
-    const changed = resetDraft || exportButton.hidden || crows !== nextCrows || JSON.stringify(cards) !== JSON.stringify(data.cards) ||
+    const changed = resetDraft || exportButton.hidden || crows !== nextCrows || classicShell!==nextClassic || JSON.stringify(cards) !== JSON.stringify(data.cards) ||
       JSON.stringify(player) !== JSON.stringify(data.player) || JSON.stringify(players) !== JSON.stringify(nextPlayers) ||
       JSON.stringify(assignments) !== JSON.stringify(nextAssignments)||JSON.stringify(heroVillages)!==JSON.stringify(nextVillages)||JSON.stringify(archivedHeroCards)!==JSON.stringify(nextArchive);
     cards = data.cards;
     heroVillages=nextVillages;actionRecords=data.crowItemActivations??[];
     archivedHeroCards=nextArchive;
-    crows = nextCrows;
+    crows = nextCrows;classicShell=nextClassic;
     if (player?.id !== data.player?.id) onPlayer?.(data.player?.id ?? null);
     player = data.player;
     players = nextPlayers;
     assignments = nextAssignments;
     inventoryRows = data.inventory ?? [];
-    if (crows && currentCard && !draftEdited) {
+    if (heroShell() && currentCard && !draftEdited) {
       const confirmed = cards.find(card => card.id === currentCard.id);
       if (confirmed && confirmed.revision !== currentCard.revision) {
         originalCard = currentCard = confirmed;
@@ -785,7 +819,9 @@ export function setupHeroAccess(path, headers, fragment, {
     const result=await submitAction({kind:'archive-crow-hero',id,revision},data=>{
       applyProjection(data);notify('');trashPanel.hidden=true;createToggle.focus({preventScroll:true});
     },'','',true);
-    if(!result)archiveError.textContent=tr('Не удалось архивировать. Проверьте транспорт и груз.','Could not archive. Check transport and cargo.');
+    if(!result)archiveError.textContent=crows
+      ?tr('Не удалось архивировать. Проверьте транспорт и груз.','Could not archive. Check transport and cargo.')
+      :tr('Не удалось архивировать персонажа.','Could not archive the character.');
   };
   portableOpen.onclick=()=>portableInput.click();
   portableInput.onchange=async()=>{
@@ -873,7 +909,7 @@ export function setupHeroAccess(path, headers, fragment, {
     draftEdited = false;
     notify('');
     renderCards();
-    createButton.focus();
+    (heroShell()?createToggle:createButton).focus();
   });
 
   async function submitAction(action, apply, conflict, unavailable,inline=false) {
@@ -941,7 +977,7 @@ export function setupHeroAccess(path, headers, fragment, {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if ((crows&&!newCardId)||(!currentCard&&!newCardId)||!syncCrowEditActions(form,needsActions()))return;
+    if ((heroShell()&&!newCardId)||(!currentCard&&!newCardId)||!syncCrowEditActions(form,needsActions()))return;
     const profile = crowSheet?.read();
     const card = {name:name.value, description:description.value, ...(profile && {crow:profile})};
     const creating = Boolean(newCardId);

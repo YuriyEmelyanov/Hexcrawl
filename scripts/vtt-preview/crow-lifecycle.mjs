@@ -1,5 +1,6 @@
 import {nextPlaybackRevision} from './room.mjs';
-import {withNewCrowAtBase} from './expedition.mjs';
+import {emptyExpedition,withNewCrowAtBase} from './expedition.mjs';
+import {palette} from '../../src/expedition.ts';
 
 export const isCrowLifecycle=kind=>kind==='archive-crow-hero'||kind==='restore-crow-hero'||kind==='delete-crow-hero';
 export const activeHeroCards=room=>(room.heroCards??[]).filter(card=>!card.archived);
@@ -11,10 +12,11 @@ export function inactiveHeroHolders(room){
 export function changeCrowLifecycle(room,action){
   const fail=reason=>({reason:'crow-lifecycle-'+reason});
   const permanent=action.kind==='delete-crow-hero';
-  if(room.state.mapMode!=='crows'||!isCrowLifecycle(action.kind)||Object.keys(action).some(k=>
+  const classic=room.state.mapMode==='classic';
+  if((room.state.mapMode!=='crows'&&(!classic||permanent))||!isCrowLifecycle(action.kind)||Object.keys(action).some(k=>
     !['kind','id','revision',...(permanent?['confirm']:[])].includes(k)))
     return fail('unavailable');
-  const card=room.heroCards?.find(row=>row.crow&&row.id===action.id);
+  const card=room.heroCards?.find(row=>(classic||row.crow)&&row.id===action.id);
   if(!card)return fail('unavailable');
   if(permanent){
     if(action.confirm!=='delete-crow-hero'||action.revision!==room.state.revision)return fail('stale');
@@ -42,6 +44,18 @@ export function changeCrowLifecycle(room,action){
   const archive=action.kind==='archive-crow-hero';
   if(Boolean(card.archived)===archive)return {room};
   if(action.revision!==room.state.revision||card.revision>=Number.MAX_SAFE_INTEGER)return fail('stale');
+  if(classic){
+    const {archived:_archived,...previous}=card;
+    const updated={...previous,...(archive&&{archived:true}),revision:card.revision+1};
+    const expedition=room.expedition??emptyExpedition();
+    const profile=expedition.profiles.find(row=>row.id===card.id);
+    // An unconfigured Classic hero is in the party by default. Keep the hero
+    // out after restoration without touching stock, stores or any Crows fields.
+    const profiles=profile ? expedition.profiles.map(row=>row===profile?{...row,away:true}:row)
+      : [...expedition.profiles,{id:card.id,pace:5,load:0,limit:10,away:true,color:palette[room.heroCards.indexOf(card)%palette.length]}];
+    return {room:{...room,expedition:{...expedition,profiles},heroCards:room.heroCards.map(row=>row===card?updated:row),
+      state:nextPlaybackRevision(room.state)}};
+  }
   const roster=room.roster;
   const member=roster?.members.find(row=>row.heroId===card.id);
   if(archive&&member?.mode==='driver'&&roster.members.some(row=>row.vehicleId===member.vehicleId&&row.mode==='passenger'))

@@ -19,6 +19,7 @@ await mkdir(client, {recursive: true});
 for (const [from, to] of [
   ['scripts/vtt-preview/index.html', 'vtt-room.page'],
   ['scripts/vtt-preview/hero-player-ui.mjs', 'hero-player-ui.mjs'],
+  ['scripts/vtt-preview/hero-identity.mjs', 'hero-identity.mjs'],
   ['scripts/vtt-preview/crow-pt3-base-items.mjs', 'crow-pt3-base-items.mjs'],
   ['scripts/vtt-preview/crow-reference-catalog.mjs', 'crow-reference-catalog.mjs'],
   ['scripts/vtt-preview/crow-pt3-reference-view.mjs', 'crow-pt3-reference-view.mjs'],
