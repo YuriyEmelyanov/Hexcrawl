@@ -71,6 +71,9 @@ try {
   const query=panel.getByLabel(/^(?:Поиск таблиц|Search tables)$/,{exact:true});
   const options=panel.locator('[data-vtt-reference-tables] option');
   await query.fill('пещера');
+  await game.selectOption('current');
+  assert.deepEqual(await options.allTextContents(),['Пещера Общая']);
+  await game.selectOption('');
   assert.equal(await options.count(),2);
   await game.selectOption('common');
   assert.deepEqual(await options.allTextContents(),['Пещера Общая']);

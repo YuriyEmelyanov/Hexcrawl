@@ -79,7 +79,7 @@ const itemTypes={
 const schools={Alteration:'Преображение',Benefaction:'Благодеяние',Conjuration:'Призыв',Elemental:'Стихии',
   Illusion:'Иллюзия',Necromancy:'Некромантия'};
 const castTimes={Act:['действие','action'],Man:['манёвр','maneuver'],Attk:['атака','attack'],React:['реакция','reaction'],OoC:['вне боя','out of combat']};
-function crowPT3ItemText(item,lang){
+export function crowPT3ItemText(item,lang){
   const ru=lang==='ru', i=ru?0:1, tr=(r,e)=>ru?r:e;
   const attack=item.attack&&(ru?item.attack.replace('d','к').replace('A or S','Л или С').replace('A','Л').replace('S','С'):item.attack);
   return [item[lang],itemTypes[item.kind][i],item.brief?.[i],

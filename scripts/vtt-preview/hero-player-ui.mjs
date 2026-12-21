@@ -6,7 +6,7 @@ import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange
 
 export function setupHeroAccess(path, headers, fragment, {
   heroAccessFile, isHeroAccessToken, newHeroAccess, readHeroAccessFile, readVttHeroInvitation,
-  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster, openCharacters, backToMap, openChat, openVillage
+  request: requestRoom, selfRegistration = false, roomIdentity, onPlayer, onChatAccess, mountRoster, mountClassicStock, classicCardBundle, readClassicCardBundle, openCharacters, backToMap, openChat, openVillage
 }) {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
@@ -138,7 +138,7 @@ export function setupHeroAccess(path, headers, fragment, {
   let player;
   let players = [];
   let assignments = {};
-  let inventoryRows = [];
+  let inventoryRows = [],classicInventory;
   let inventoryRecipients = [],inventoryTradeRecipients=[];
   let rosterView, expedition;
   let currentCard;
@@ -242,11 +242,14 @@ export function setupHeroAccess(path, headers, fragment, {
     return originalCard.name === card.name && originalCard.description === card.description &&
       JSON.stringify(otherFields) === JSON.stringify(card.crow ?? {});
   }
-  const classicIdentityHost=document.createElement('div');classicIdentityHost.className='classic-hero-identity';classicIdentityHost.hidden=true;
+  const classicIdentityHost=document.createElement('div');classicIdentityHost.className='crow-play-sheet classic-hero-identity';classicIdentityHost.hidden=true;
   let classicIdentity;
   form.after(classicIdentityHost,inventoryHost);
   const inventory = createInventoryPanel(inventoryHost, action =>
     submitAction(action, applyProjection, '', ''));
+  const classicHost=document.createElement('div');classicHost.className='classic-play-inventory';
+  inventoryHost.after(classicHost);
+  const classicSlots=mountClassicStock?.(classicHost);
   const roster = mountRoster?.(action => submitAction({...action,revision}, applyProjection, '', ''));
 
   function renderInventory() {
@@ -255,11 +258,16 @@ export function setupHeroAccess(path, headers, fragment, {
       act:action=>submitAction(action,applyProjection,'',''),petAct:action=>submitAction(action,applyProjection,'',''),
       stashAct:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','')}:undefined);
     crowSheet?.setActionResult(actionRecords.find(record=>record.heroId===currentCard?.id),openChat);
-    inventory.update({enabled:!crows && selfRegistration && authorized, disabled:busy,
+    const useClassic=Boolean(classicSlots&&classicShell&&classicInventory);
+    classicSlots?.update(useClassic&&currentCard?{hero:currentCard.id,holders:classicInventory,revision,disabled:busy,recipients:[...inventoryRecipients,{id:'shared',name:tr('Общий схрон','Shared stash')}],
+      language:document.documentElement.lang === 'en' ? 'en' : 'ru',
+      openChat,expedition:action=>submitAction({kind:'expedition',...action,revision},applyProjection,'','',true),
+      submit:action=>submitAction(action,applyProjection,'','',true)}:undefined);
+    inventory.update({enabled:!crows && !useClassic && selfRegistration && authorized, disabled:busy,
       language:document.documentElement.lang === 'en' ? 'en' : 'ru', revision,
       hero:currentCard && inventoryRecipients.find(holder => holder.id === currentCard.id),
       recipients:inventoryRecipients, rows:inventoryRows});
-    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,current:currentCard?.id} : undefined);
+    roster?.update(authorized && expedition ? {expedition,roster:rosterView,cards,partyHeroes:expedition.heroes,disabled:busy,classicFolio:classicShell,current:currentCard?.id} : undefined);
   }
 
   function readCache(key = cacheKey) {
@@ -329,13 +337,14 @@ export function setupHeroAccess(path, headers, fragment, {
   function renderSharing() {
     const controlling = selfRegistration && currentCard && player && assignments[currentCard.id];
     const names = controlling ? players.filter(entry => controlling.includes(entry.id)).map(entry => entry.name) : [];
-    controllers.hidden = crows || names.length === 0;
+    controllers.hidden = heroShell() || names.length === 0;
     controllers.textContent = names.length ? tr('Управляют: ', 'Controlled by: ') + names.join(', ') : '';
     const candidates = controlling ? players.filter(entry => !controlling.includes(entry.id)) : [];
     const selected = sharePlayer.value;
     sharePlayer.replaceChildren(new Option(tr('Выберите игрока', 'Choose a player'), ''),
       ...candidates.map(entry => new Option(entry.name, entry.id)));
     sharePlayer.value = candidates.some(entry => entry.id === selected) ? selected : '';
+    if(classicShell&&settings&&shareForm.parentElement!==credentials)credentials.append(shareForm);
     shareForm.hidden = candidates.length === 0;
     sharePlayer.disabled = busy;
     shareButton.disabled = busy || !sharePlayer.value;
@@ -377,13 +386,14 @@ export function setupHeroAccess(path, headers, fragment, {
     credentialsTitle.textContent=tr('Доступ игрока','Player access');
     exportButton.textContent=tr('Сохранить JSON доступа','Save access JSON');
     accessLabel.textContent=tr('Открыть JSON доступа','Open access JSON');
-    if(crows&&exportButton.parentElement!==credentials){
+    if(heroShell()&&exportButton.parentElement!==credentials){
       if(settings)settings.append(credentials);
       credentials.hidden=false;credentials.open=false;credentials.append(exportButton,accessLabel,fileInput);
-    }else if(!crows&&authorized&&exportButton.parentElement===credentials){
+    }else if(!heroShell()&&authorized&&exportButton.parentElement===credentials){
       credentialsAnchor.after(exportButton,accessLabel,fileInput,credentials);credentials.hidden=true;
     }
-    portableButtons.hidden=portableButtons.inert=!crows||!authorized||!selfRegistration;
+    const portableClassic=classicShell&&classicCardBundle&&readClassicCardBundle;
+    portableButtons.hidden=portableButtons.inert=!(crows||portableClassic)||!authorized||!selfRegistration;
     rosterActions.hidden=!heroShell()||!authorized||!selfRegistration||!currentCard||Boolean(newCardId);
     if(rosterActions.hidden||removalCard!==currentCard?.id){trashPanel.hidden=true;trash.setAttribute('aria-expanded','false');}
     removalCard=currentCard?.id;
@@ -408,11 +418,11 @@ export function setupHeroAccess(path, headers, fragment, {
       return button;
     }):[Object.assign(document.createElement('small'),{textContent:tr('Архив пуст.','The archive is empty.')})]),
       restoreBack,archiveNotice);
-    portableOpen.hidden=portableSave.hidden=!crows;restoreMenu.hidden=!heroShell();
+    portableOpen.hidden=portableSave.hidden=!(crows||portableClassic);restoreMenu.hidden=!heroShell();
     portableOpen.disabled=portableSave.disabled=portableRetry.disabled=busy;
     portableOpen.textContent=tr('Загрузить','Load');
     portableSave.setAttribute('aria-label',tr('Выгрузить героя','Export character'));
-    portableSave.title=tr('Выгрузить персонажа','Export character');
+    portableSave.title=classicShell?tr('Выгрузить карточку персонажа','Export character card'):tr('Выгрузить персонажа','Export character');
     portableRetry.textContent=tr('Повторить загрузку','Retry import');
     portableInput.setAttribute('aria-label',tr('Файл персонажа','Character file'));
     rosterHeading.textContent=tr('Персонажи','Characters');
@@ -435,7 +445,7 @@ export function setupHeroAccess(path, headers, fragment, {
     createButton.textContent = crows ? tr('Добавить вручную', 'Add manually') : classicShell?tr('Новый персонаж','New character'):tr('Создать героя','Create hero');
     generateButton.hidden = createButton.hidden || !crows;
     createMenu.hidden=createButton.hidden;
-    identity.hidden=crows||identity.hidden;
+    identity.hidden=heroShell()||identity.hidden;
     generateButton.disabled = busy;
     generateButton.textContent = pendingCrowId && !busy
       ? (ru ? 'Повторить генерацию' : 'Retry generation') : (ru ? 'Сгенерировать' : 'Generate');
@@ -478,10 +488,11 @@ export function setupHeroAccess(path, headers, fragment, {
     get('assigned-heroes-empty').hidden = crows||!authorized||selfRegistration||cards.length>0;
     if(crows)get('assigned-heroes-empty').textContent=tr('Пока нет персонажей.','No characters yet.');
     form.hidden = (!currentCard||classicShell) && !newCardId;
+    inventoryHost.classList.toggle('classic-play-inventory',classicShell);
     if (classicShell && currentCard && !newCardId) {
       classicIdentity??=createHeroIdentity(classicIdentityHost,(card,key,value)=>submitAction(
         {kind:'edit-assigned-hero',id:card.id,cardRevision:card.revision,card:{name:card.name,description:card.description,[key]:value}},
-        applyProjection,'','',true));
+        applyProjection,'','',true),section=>classicSlots?.setSection(section));
       classicIdentity.update(cards.find(card=>card.id===currentCard.id),ru,busy);
     } else if(classicIdentity) {
       classicIdentity.update(undefined,ru,busy);
@@ -582,7 +593,7 @@ export function setupHeroAccess(path, headers, fragment, {
       player = undefined;
       players = [];
       assignments = {};
-      inventoryRows = [];
+      inventoryRows = [];classicInventory=undefined;
       inventoryRecipients = [];inventoryTradeRecipients=[];
       rosterView = expedition = undefined;
       currentCard = undefined;
@@ -636,7 +647,7 @@ export function setupHeroAccess(path, headers, fragment, {
     player = data.player;
     players = nextPlayers;
     assignments = nextAssignments;
-    inventoryRows = data.inventory ?? [];
+    inventoryRows = data.inventory ?? [];classicInventory=data.classicInventory;
     if (heroShell() && currentCard && !draftEdited) {
       const confirmed = cards.find(card => card.id === currentCard.id);
       if (confirmed && confirmed.revision !== currentCard.revision) {
@@ -793,13 +804,13 @@ export function setupHeroAccess(path, headers, fragment, {
     portableStatus.textContent=message;portableStatus.hidden=!message;
   }
   async function sendPortable(){
-    if(!crows||!selfRegistration||!authorized||busy||!portablePending)return;
+    if(!heroShell()||!selfRegistration||!authorized||busy||!portablePending)return;
     const pending=portablePending;
     portableRetry.hidden=true;
     portableNotice('');
-    const outcome=await submitAction(pending,data=>{
+    const outcome=await submitAction(pending.kind==='create-player-hero'?{...pending,revision}:pending,data=>{
       applyProjection(data);
-      const imported=cards.find(card=>card.id===data.importedHeroId);
+      const imported=cards.find(card=>card.id===(pending.id??data.importedHeroId));
       if(imported)selectCard(imported);
     },'','',true);
     if(pending!==portablePending)return;
@@ -828,6 +839,20 @@ export function setupHeroAccess(path, headers, fragment, {
     const file=portableInput.files?.[0];
     portableInput.value='';
     if(!file)return;
+    if(classicShell&&readClassicCardBundle){
+      let card;
+      try{
+        const list=file.size<=48*1024&&readClassicCardBundle(JSON.parse(await file.text()))?.cards;
+        if(list?.length===1)card=list[0];
+      }catch{}
+      if(!card||!authorized){portableNotice(tr('Выберите JSON одной карточки персонажа.','Choose a single character card JSON.'));return;}
+      if(portablePending?.kind==='create-player-hero'&&JSON.stringify(portablePending.card)!==JSON.stringify(card)){
+        portableNotice(tr('Сначала повторите предыдущую загрузку.','Retry the previous import first.'));return;
+      }
+      portablePending??={kind:'create-player-hero',id:crypto.randomUUID(),card};
+      await sendPortable();
+      return;
+    }
     const access=token,bundle=await readCrowHeroFile(file);
     if(token!==access||!authorized)return;
     if(bundle===undefined){
@@ -839,7 +864,15 @@ export function setupHeroAccess(path, headers, fragment, {
   };
   portableRetry.onclick=()=>void sendPortable();
   portableSave.onclick=async()=>{
-    if(!crows||!selfRegistration||!authorized||!token||!currentCard||busy)return;
+    if(!selfRegistration||!authorized||!token||!currentCard||busy)return;
+    if(classicShell&&classicCardBundle){
+      const card=cards.find(row=>row.id===currentCard.id);if(!card)return;
+      const blob=new Blob([JSON.stringify(classicCardBundle([card]))],{type:'application/json'});
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='hexcrawl-character-card.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      return;
+    }
+    if(!crows)return;
     const access=token,id=currentCard.id;
     try{
       const response=await requestRoom('/state?view=heroes',{
@@ -916,13 +949,14 @@ export function setupHeroAccess(path, headers, fragment, {
     if (!authorized || !token || busy) return inline?false:undefined;
     const access = token;
     const attempt = ++generation;
+    const classicInventoryAction=action.kind.startsWith('classic-inventory-')||action.kind==='classic-use-item';
     const inventoryAction = action.kind.startsWith('inventory-');
     const rosterAction = action.kind.startsWith('roster-');
     busy = true;
     renderCards();
     try {
       const data = await request(access, action).catch(error => {
-        if (action.kind!=='crow-progression' && !inventoryAction && !rosterAction && action.kind!=='crow-activate-item' && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
+        if (action.kind!=='crow-progression' && !inventoryAction && !classicInventoryAction && !rosterAction && action.kind!=='crow-activate-item' && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.
@@ -938,8 +972,9 @@ export function setupHeroAccess(path, headers, fragment, {
         notify(conflict);
         const fresh = await request(access);
         if (attempt !== generation || access !== token) return;
-        if (inventoryAction && fresh.authorized && fresh.revision > action.revision &&
-            JSON.stringify(fresh.inventory) === JSON.stringify(inventoryRows) &&
+        if ((inventoryAction||action.kind.startsWith('classic-inventory-')) && fresh.authorized && fresh.revision > action.revision &&
+            (inventoryAction?JSON.stringify(fresh.inventory) === JSON.stringify(inventoryRows)
+              :JSON.stringify(fresh.classicInventory) === JSON.stringify(classicInventory)) &&
             JSON.stringify(fresh.inventoryRecipients) === JSON.stringify(inventoryRecipients)) {
           // Other room actions can advance the revision without changing this inventory form.
           const retried = await request(access, {...action, revision:fresh.revision});
@@ -968,6 +1003,8 @@ export function setupHeroAccess(path, headers, fragment, {
       }
       if(inline)return false; // a reply, not a transport timeout, rejected the operation
     } catch {
+      // A transport failure is unconfirmed, not a server rejection. The
+      // inline editor relies on undefined to retry the same operation ID.
       if (attempt === generation) notify(unavailable);
     } finally {
       busy = false;

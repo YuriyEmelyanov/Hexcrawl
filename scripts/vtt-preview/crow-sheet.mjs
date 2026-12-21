@@ -1,3 +1,4 @@
+import {paintItemPosition} from './item-position.mjs';
 import {createCrowTradePicker} from './crow-trade-ui.mjs';
 import {crowItemActivationText} from './crow-item-activation-text.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
@@ -14,6 +15,7 @@ import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} fr
 import {crowStoreContents,crowStoreLabel,localCrowStock} from './crow-packing.mjs';
 import {clearCrowPlace,crowAvailablePlaces,crowFootprint,crowGroups,crowPlacement,crowSwapPlacement,setCrowPlace} from './crow-packing.mjs';
 import {crowItemView,createCrowItemIcon} from './crow-item-catalogue.mjs';
+import {createCompendiumItemDetail} from './compendium-item.mjs';
 import {crowInlineChange,crowUnifiedNotes} from './crow-sheet-edit.mjs';
 import {crowWalking} from './crow-walking.mjs';
 import {crowRestBlocked, crowWearableLimit, crowWornCount} from './crow-wearables.mjs';
@@ -1290,30 +1292,14 @@ export function createCrowSheet(host, ru) {
       container.push(actions);
     }
     function renderCell(button,row,label,value,continuation=false){
-      const number=document.createElement('span');number.className='crow-position-number';number.textContent=label;
-      const item=document.createElement('span');item.className='crow-position-item';item.textContent=value;
-      item.title=item.textContent;
-      button.append(number);
-      if(row&&!continuation){
-        const view=crowItemView(row,ru),graphic=createCrowItemIcon(view);
-        const protection=currentProtection(row);
-        const isWorn=row.holder===id&&confirmed?.armorEntry===row.id;
-        const wornUnits=row.holder===id?(confirmed?.wornItems?.[row.id]??0):0;
-        const wornLabel=isWorn?tr('Надето','Worn'):wornUnits?tr('Надето: ','Worn: ')+wornUnits+' / '+row.quantity:'';
-        const short=protection?tr('Защита ','Defense ')+protection.remaining+' / '+protection.limit:view.short;
-        button.dataset.crowItemKind=view.kind;
-        if(wornLabel)button.dataset.crowWorn='';
-        const info=document.createElement('span');info.className='crow-item-info';
-        item.title=[item.textContent,view.type,short,wornLabel].filter(Boolean).join(' · ');
-        button.setAttribute('aria-label',item.title);
-        info.append(item);
-        if(short||wornLabel){
-          const meaning=document.createElement('small');meaning.className='crow-item-meaning';
-          if(wornLabel){const tag=document.createElement('b');tag.className='crow-worn-marker';tag.textContent=wornLabel;meaning.append(tag,document.createTextNode(short?' · ':''));}
-          meaning.append(short??'');meaning.title=meaning.textContent;info.append(meaning);
-        }
-        button.append(graphic,info);
-      }else button.append(item);
+      if(!row||continuation){paintItemPosition(button,{label,value});return;}
+      const view=crowItemView(row,ru);
+      const protection=currentProtection(row);
+      const isWorn=row.holder===id&&confirmed?.armorEntry===row.id;
+      const wornUnits=row.holder===id?(confirmed?.wornItems?.[row.id]??0):0;
+      const worn=isWorn?tr('Надето','Worn'):wornUnits?tr('Надето: ','Worn: ')+wornUnits+' / '+row.quantity:'';
+      const detail=protection?tr('Защита ','Defense ')+protection.remaining+' / '+protection.limit:view.short;
+      paintItemPosition(button,{label,value,view,worn,detail});
     }
     const sendCargo=async action=>{
         const submit=carrying?.petAct;
@@ -1656,13 +1642,13 @@ export function createCrowSheet(host, ru) {
       }));
       function renderSuggestions(){
         const item=crowPT3BaseItemById(draftItemId);
-        const preview=crowItemView({gear:item?{itemId:item.id}:undefined},ru);
         const max=item?(typeof adding==='string'&&adding.startsWith('hand:')?1:item.stack):undefined;
         if(max)qty.max=String(max);else qty.removeAttribute('max');
         hints.replaceChildren();
         if(item){
-          const status=document.createElement('small');status.textContent=tr('Из справочника: ','From catalogue: ')+item[ru?'ru':'en'];
-          hints.append(createCrowItemIcon(preview),status);return;
+          const selected = createCompendiumItemDetail(item.id,'crows',ru?'ru':'en');
+          if (selected) hints.append(selected);
+          return;
         }
         const query=name.value.trim().toLocaleLowerCase(ru?'ru':'en');
         if(!query)return;

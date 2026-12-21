@@ -286,11 +286,33 @@ try{
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.mind"]','6');
  const gmMind=gmForm.locator('[data-crow-field="crow.mind"]');
  await fillField(gmMind,'2');await gmMind.press('Enter');
+ // The retry must run after the GM's newer change is committed, not just
+ // typed in the editor. Race injection controls reply delivery, not IDB order.
+ await gm.waitForFunction(()=>new Promise((resolve,reject)=>{
+  const opening=indexedDB.open('hexcrawl-vtt-rooms',1);
+  opening.onerror=()=>reject(opening.error);
+  opening.onsuccess=()=>{
+   const db=opening.result;
+   const rooms=db.transaction('roomSnapshots').objectStore('roomSnapshots').getAll();
+   rooms.onerror=()=>{db.close();reject(rooms.error);};
+   rooms.onsuccess=()=>{db.close();resolve(rooms.result.some(room=>(room.heroCards??[]).some(card=>card.crow?.mind===2)));};
+  };
+ }));
+ const manualReplay=loopback.holdNextResponse(({view,body})=>{
+  if(view!=='heroes'||!body)return false;
+  const command=JSON.parse(body);
+  if(command.crowChange?.values?.['crow.mind']!==6)return false;
+  replayBodies.push(command);
+  return true;
+ });
  await retry.click();
+ try {
+  assert.equal(await manualReplay.arrived,200);
+  assert.deepEqual(replayBodies,[replayBodies[0],replayBodies[0],replayBodies[0]]);
+ } finally {manualReplay.release();}
  await retry.waitFor({state:'hidden',timeout:30000});
  await waitValue(guest,'#assigned-hero-form [data-crow-field="crow.mind"]','2');
  assert.equal(await gmMind.inputValue(),'2');
- assert.deepEqual(replayBodies.slice(0,2),[replayBodies[0],replayBodies[0]]);
  await guestForm.locator('[data-section=about]').click();
  const notes=guestForm.locator('[data-crow-field="crow.notes"]');
  await fillField(notes,'Самостоятельная заметка');

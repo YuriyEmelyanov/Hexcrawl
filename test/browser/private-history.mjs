@@ -52,7 +52,7 @@ try {
   assert.equal(await other.locator('html').getAttribute('lang'),'en');
   for (const page of [guest,other]) {
     await tab(page,'characters');
-    await page.locator('#hero-player-name').waitFor();
+    await page.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/}).waitFor({state:'attached'});
   }
   for(const page of [guest,other,master]) await tab(page,'chat');
   const chat=guest.locator('.vtt-chat');
@@ -377,7 +377,9 @@ try {
   console.log('Direct search finds an older roll and recent text without losing the draft.');
 
   const personalLink = async page => {
-    await tab(page,'characters');
+    await tab(page,'settings');
+    const recovery=page.locator('details').filter({has:page.locator('#hero-access-export')});
+    if(!await recovery.evaluate(node=>node.open))await recovery.locator(':scope > summary').click();
     const [download] = await Promise.all([page.waitForEvent('download'),page.locator('#hero-access-export').click()]);
     const {token} = JSON.parse(await readFile(await download.path()));
     const url = new URL(invite);
@@ -388,12 +390,12 @@ try {
   };
   const [first,second] = await Promise.all([personalLink(guest),personalLink(other)]);
   const [originalPlayer,secondPlayer] = await Promise.all([guest,other].map(async page =>
-    (await page.locator('#hero-player-name').innerText()).match(/\d+$/)[0]));
+    (await page.locator('#hero-player-name').textContent()).match(/\d+$/)[0]));
   assert.notEqual(originalPlayer,secondPlayer);
   const switched = await guest.context().newPage();
   await switched.goto(second);
   await tab(switched,'characters');
-  await switched.locator('#hero-player-name').filter({hasText:new RegExp(secondPlayer+'$')}).waitFor();
+  await switched.locator('#hero-player-name').filter({hasText:new RegExp(secondPlayer+'$')}).waitFor({state:'attached'});
   await tab(switched,'chat');
   const switchedChat = switched.locator('.vtt-chat');
   const switchedLog = switchedChat.locator(':scope > ol');
@@ -405,7 +407,7 @@ try {
 
   await switched.goto(first);
   await tab(switched,'characters');
-  await switched.locator('#hero-player-name').filter({hasText:new RegExp(originalPlayer+'$')}).waitFor();
+  await switched.locator('#hero-player-name').filter({hasText:new RegExp(originalPlayer+'$')}).waitFor({state:'attached'});
   await tab(switched,'chat');
   await switchedChat.getByRole('searchbox').fill('1d17+43');
   await switchedLog.getByText('1d17+43',{exact:false}).waitFor();

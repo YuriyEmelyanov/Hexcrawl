@@ -1,0 +1,275 @@
+import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
+import {crowItemView} from './crow-item-catalogue.mjs';
+import {classicItemActionText} from './classic-inventory.mjs';
+import {paintItemPosition} from './item-position.mjs';
+
+const el=(tag,cls)=>Object.assign(document.createElement(tag),cls?{className:cls}:{});
+
+/** Pure presentation of server-projected holders. pick(holder, slot) opens the common catalog. */
+export function mountClassicInventory(host, makePicker) {
+  let selected,model,busy=false,pickerId,viewKey,expandedEntry,sectionName='play';
+  const collapsed=new Set();
+  const manage=el('div','crow-places');
+  let createKind,lastAction;
+  host.classList.add('crow-position-pack');
+  const ru=()=>model?.language!=='en';
+  const msg=(r,e)=>ru()?r:e;
+  const status=el('output','crow-move-status');status.hidden=true;
+  status.setAttribute('aria-live','polite');
+  const grid=el('div','crow-position-grid');
+  const picker=el('div','classic-slot-picker');
+  picker.hidden=true;
+  host.replaceChildren(status,manage,picker,grid);host.hidden=true;
+  function closePicker(){picker.hidden=true;picker.replaceChildren();pickerId=undefined;}
+  function pick(holder,slot){
+    if(model.pick){model.pick(holder,slot);return;}
+    if(!makePicker)return;
+    const id=pickerId={holder,slot};
+    const choose=makePicker(model.language,definitionId=>{
+      if(pickerId!==id)return;
+      void send({kind:'classic-inventory-add',holder,slot,definitionId});
+    });
+    const close=button(msg('Закрыть выбор','Close picker'),()=>closePicker());
+    const custom=el('details','classic-custom-item');
+    const summary=el('summary');summary.textContent=msg('Свой предмет','Custom item');
+    const form=el('form');form.dataset.inventoryAction='classic-add-custom';
+    const title=el('input');title.required=true;title.maxLength=80;
+    const label=el('label');label.append(msg('Название','Name'),title);
+    const quantity=el('input');quantity.type='number';quantity.min='1';quantity.step='1';quantity.value='1';quantity.required=true;
+    const amount=el('label');amount.append(msg('Количество','Quantity'),quantity);
+    const save=button(msg('Сохранить','Save'),()=>{});save.type='submit';
+    form.append(label,amount,save);custom.append(summary,form);
+    form.onsubmit=event=>{event.preventDefault();if(pickerId===id&&form.reportValidity())
+      void send({kind:'classic-inventory-add',holder,slot,name:title.value,quantity:Number(quantity.value)});};
+    picker.replaceChildren(choose,custom,close);
+    picker.hidden=false;
+    choose.open=true;
+    picker.querySelector('input')?.focus();
+  }
+  async function send(action){
+    if(busy||model?.disabled)return;
+    busy=true;
+    const issued=model;
+    const outcome=await Promise.resolve().then(()=>model.submit({...action,requestId:crypto.randomUUID(),revision:model.revision}))
+      .catch(()=>false);
+    busy=false;
+    if(outcome===true&&action.kind==='classic-use-item'&&issued.hero===model?.hero){
+      const pack=issued.holders.find(h=>h.id===issued.hero);
+      const entry=pack?.slots.find(({entry})=>entry.id===action.entryId)?.entry;
+      if(entry?.definitionId)lastAction={hero:pack.name,definition:entry.definitionId};
+    }
+    if(outcome===true) {selected=undefined;expandedEntry=undefined;status.textContent='';closePicker();}
+    else if(outcome===false)status.textContent=msg('Изменение не сохранено','Change could not be saved');
+    else status.textContent=msg('Сохранение не подтверждено','Save not confirmed');
+    status.hidden=!status.textContent;render();
+  }
+  function move(holder,slot){
+    if(!selected)return;
+    if(selected.holder===holder&&selected.slot===slot){
+      selected=undefined;render();return;
+    }
+    void send({kind:'classic-inventory-move',entryId:selected.id,holder,slot});
+  }
+  function button(label,fn,cls){
+    const node=el('button',cls); node.type='button';node.textContent=label;
+    node.disabled=busy||Boolean(model?.disabled);node.onclick=fn;
+    return node;
+  }
+  function details(label, available, selectLabel, onSubmit, quantity){
+    const wrapper=el('details','classic-inventory-menu'),summary=el('summary');summary.textContent=label;
+    const form=el('form'),targets=el('select');targets.required=true;targets.setAttribute('aria-label',selectLabel);
+    for(const entry of available){
+      const option=el('option');option.value=entry.id;option.textContent=entry.name;targets.append(option);
+    }
+    const save=button(msg('Сохранить','Save'),()=>{});save.type='submit';
+    const amount=el('input');
+    if(quantity>1){
+      amount.type='number';amount.required=true;amount.min='1';amount.max=String(quantity);
+      amount.value=String(quantity);amount.setAttribute('aria-label',msg('Количество','Quantity'));
+    }
+    form.append(targets,...(quantity>1?[amount]:[]),save);
+    form.onsubmit=event=>{event.preventDefault();if(form.reportValidity())onSubmit(targets.value,quantity>1?Number(amount.value):1);};
+    wrapper.append(summary,form);return wrapper;
+  }
+  async function manageHolder(change){
+    if(busy||model?.disabled||!model?.expedition)return;
+    const hero=model.hero;busy=true;
+    for(const input of manage.querySelectorAll('button,input,select'))input.disabled=true;
+    const ok=await model.expedition(change).catch(()=>false);
+    busy=false;
+    if(model?.hero!==hero)return;
+    if(ok===true)createKind=undefined;
+    status.textContent=ok===true?'':msg('Изменение не сохранено','Change could not be saved');
+    status.hidden=!status.textContent;render();
+  }
+  function management(kind){
+    if(!model.expedition||!kind)return;
+    const add=button(kind==='stash'?msg('+ Схрон','+ Stash'):msg('＋ Питомец','＋ Pet'),()=>{
+      createKind=kind;render();manage.querySelector('input')?.focus();
+    });
+    if(createKind!==kind){manage.append(add);return;}
+    const form=el('form',kind==='stash'?'crow-stash-editor':'crow-pet-add');
+    const name=el('input');name.required=true;name.maxLength=80;
+    const nameLabel=kind==='stash'?msg('Название схрона','Stash name'):msg('Имя питомца','Pet name');
+    name.setAttribute('aria-label',nameLabel);name.placeholder=nameLabel;
+    const save=button(msg('Добавить','Add'),()=>{});save.type='submit';
+    const cancel=button(msg('Отмена','Cancel'),()=>{createKind=undefined;render();add.focus();});
+    form.append(name,save,cancel);
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const title=name.value.trim();if(!title)return;
+      void manageHolder(kind==='stash'?{op:'store',storeId:crypto.randomUUID(),hero:model.hero,name:title}:
+        {op:'add',holder:model.hero,type:'pet',name:title,speed:0,seats:0});
+    };
+    manage.append(form);
+  }
+  function render(){
+    const draft=manage.querySelector('input');
+    const draftValue=draft?.value,restoreDraft=draft===document.activeElement;
+    manage.replaceChildren();
+    grid.replaceChildren();
+    host.hidden=!model||sectionName==='about';
+    if(host.hidden)return;
+    management(sectionName==='stashes'?'stash':sectionName==='pets'?'pet':undefined);
+    const newDraft=manage.querySelector('input');
+    if(newDraft&&draftValue!==undefined){newDraft.value=draftValue;if(restoreDraft)newDraft.focus({preventScroll:true});}
+    const visibleParent=new Set([model.hero,'shared',...model.holders.filter(h=>h.kind==='stash'&&(!h.owner||h.owner===model.hero)).map(h=>h.id)]);
+    let hasHolder=false;
+    for(const holder of model.holders){
+      if(holder.kind==='pack'&&holder.id!==model.hero)continue;
+      if(holder.owner&&holder.kind==='stash'&&holder.owner!==model.hero)continue;
+      if(holder.kind==='pet'&&!visibleParent.has(holder.owner))continue;
+      if(sectionName==='play'&&(holder.kind==='stash'||holder.kind==='pet'&&holder.owner!==model.hero))continue;
+      if(sectionName==='stashes'&&(holder.kind==='pack'||holder.kind==='pet'&&holder.owner===model.hero))continue;
+      if(sectionName==='pets'&&holder.kind!=='pet')continue;
+      hasHolder=true;
+      const section=el('article','crow-carry-zone');
+      section.dataset.classicHolder=holder.id;
+      const caption=holder.kind==='pack'?msg('Рюкзак','Backpack'):holder.name||msg('Общий схрон','Shared stash');
+      const header=el('div',holder.kind==='pack'?'classic-slot-heading':'crow-storage-heading');
+      const addSlot=button('+',()=>send({kind:'classic-inventory-resize',holder:holder.id}));
+      addSlot.setAttribute('aria-label',msg('+ Слот','+ Slot'));addSlot.title=msg('Добавить слот','Add slot');
+      const content=el('div',holder.kind==='pet'?'crow-pet-cargo-content':'crow-stash-content');
+      if(holder.kind==='pack'){
+        const title=el('h5');title.textContent=caption; header.append(title,addSlot);
+      }else{
+        section.classList.add(holder.kind==='pet'?'crow-pet-cargo-card':'crow-stash-card');
+        const title=button(caption,()=>{
+          if(collapsed.has(holder.id))collapsed.delete(holder.id);else collapsed.add(holder.id);
+          content.hidden=collapsed.has(holder.id);title.setAttribute('aria-expanded',String(!content.hidden));
+        });
+        content.hidden=collapsed.has(holder.id);
+        title.setAttribute('aria-expanded',String(!content.hidden));header.append(title,addSlot);
+      }
+      section.append(header,content);
+      if(sectionName==='pets'&&holder.kind==='pet'&&model.expedition){
+        const location=el('label','crow-pet-compact');
+        const options=el('select');options.disabled=busy||model.disabled;
+        options.setAttribute('aria-label',msg('Место питомца · ','Pet location · ')+caption);
+        for(const target of model.holders.filter(h=>h.kind==='pack'||h.kind==='stash'&&(!h.owner||h.owner===model.hero))){
+          options.append(new Option(target.name||msg('Общий схрон','Shared stash'),target.id));
+        }
+        options.value=holder.owner;
+        options.onchange=()=>void manageHolder({op:'move',asset:holder.id,holder:options.value});
+        location.append(msg('Где находится ','Location '),options);content.append(location);
+        if(!holder.slots.length){
+          const remove=button(msg('Удалить питомца','Remove pet'),()=>{
+            const confirm=button(msg('Подтвердить удаление','Confirm removal'),()=>void manageHolder({op:'remove',asset:holder.id}));
+            remove.replaceWith(confirm);confirm.focus();
+          });
+          content.append(remove);
+        }
+      }
+      const slots=el('div',holder.kind==='pet'?'crow-position-grid crow-pet-cargo-grid':'crow-position-grid');
+      const occupied=new Map(holder.slots.map(({slot,entry})=>[slot,entry]));
+      for(let index=0;index<holder.slotCount;index++){
+        const entry=occupied.get(index),active=selected?.id===entry?.id&&Boolean(selected);
+        const shown=entry?.id===expandedEntry&&Boolean(entry);
+        const tile=button('',()=>{
+          if(selected){move(holder.id,index);return;}
+          if(!entry){pick(holder.id,index);return;}
+          expandedEntry=shown?undefined:entry.id;render();
+          [...grid.querySelectorAll('[data-entry]')].find(node=>node.dataset.entry===entry.id)?.focus({preventScroll:true});
+        },'crow-position-card');
+        const label=holder.kind==='pack'?String(index+1).padStart(2,'0'):'';
+        tile.dataset.slot=String(index);tile.dataset.crowEmpty=String(!entry);
+        if(label)tile.dataset.crowPlace='pack:'+String(index+1);
+        tile.setAttribute('aria-pressed',String(active||shown));
+        tile.ondragover=event=>{if(selected){event.preventDefault();tile.dataset.crowDrop=entry?'swap':'move';}};
+        tile.ondragleave=()=>{delete tile.dataset.crowDrop;};
+        tile.ondrop=event=>{event.preventDefault();delete tile.dataset.crowDrop;move(holder.id,index);};
+        if(!entry){
+          tile.classList.add('crow-empty-cell');
+          tile.setAttribute('aria-label',selected?msg('Сюда','Here'):msg('+ Предмет','+ Item'));
+          paintItemPosition(tile,{label,value:msg('＋ Свободно','＋ Empty')});
+          const remove=button('−',()=>send({kind:'classic-inventory-resize',holder:holder.id,slot:index}),'classic-remove-slot');
+          remove.setAttribute('aria-label',msg('Убрать пустой слот','Remove empty slot'));
+          const position=el('div','classic-position-with-control');
+          position.append(tile,remove);slots.append(position);continue;
+        }
+        const item=crowPT3BaseItemById(entry.definitionId);
+        const title=(item?.[ru()?'ru':'en']??entry.name)+(entry.quantity>1?' ×'+entry.quantity:'');
+        const kind=item?.kind;
+        tile.dataset.entry=entry.id;
+        const view=crowItemView({gear:{itemId:item?.id},card:entry.card},ru());
+        paintItemPosition(tile,{label,view,value:title,linkedTitle:entry.card?.title,
+          worn:entry.worn?msg('Надето','Worn'):undefined});
+        tile.draggable=!busy&&!model.disabled;
+        tile.ondragstart=event=>{
+          selected={id:entry.id,holder:holder.id,slot:index};
+          if(event.dataTransfer){event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',entry.id);}
+        };
+        tile.ondragend=()=>{selected=undefined;render();};
+        const quick=el('div','classic-slot-quick');
+        if(kind==='armor'&&holder.kind==='pack')quick.append(button(entry.worn?msg('Снять','Take off'):msg('Надеть','Wear'),
+          ()=>send({kind:'classic-inventory-wear',entryId:entry.id,worn:!entry.worn})));
+        if(holder.kind==='pack'&&['weapon','spellbook','alchemy','light','magic','gear','supply'].includes(kind))
+          quick.append(button(kind==='weapon'?msg('Атаковать','Attack'):kind==='spellbook'?msg('Применить','Cast'):msg('Использовать','Use'),
+            ()=>send({kind:'classic-use-item',entryId:entry.id,language:model.language})));
+        if(quick.childElementCount){
+          const position=el('div','classic-position-with-control');
+          position.append(tile,quick);slots.append(position);
+        }else slots.append(tile);
+        if(!shown)continue;
+        const controls=el('div','crow-position-actions');controls.dataset.classicEntryControls=entry.id;
+        const transfer=button(active?msg('Отмена','Cancel'):msg('Перенести','Move'),()=>{
+          if(selected){move(holder.id,index);return;}
+          selected={id:entry.id,holder:holder.id,slot:index};render();
+        });
+        transfer.setAttribute('aria-pressed',String(active));controls.append(transfer);
+        const recipients=(model.recipients??[]).filter(row=>row.id!==holder.id);
+        if(recipients.length)controls.append(details(msg('Передать','Transfer'),recipients,msg('Получатель','Recipient'),
+          (target,quantity)=>send({kind:'classic-inventory-transfer',entryId:entry.id,holder:target,quantity}),entry.quantity));
+        if(model.links?.length||entry.cardId)controls.append(details(msg('Связать с карточкой','Link item card'),
+          [{id:'-',name:msg('Без ссылки','No link')},...(model.links??[]).map(card=>({id:card.id,name:card.title}))],
+          msg('Карточка предмета','Item card'),target=>send({kind:'inventory-link',entryId:entry.id,cardId:target==='-'?null:target})));
+        controls.append(details(msg('Списать','Spend'),[{id:'yes',name:msg('Списать из ячейки','Spend from slot')}],
+          msg('Ячейка','Slot'),(_key,quantity)=>send({kind:'inventory-spend',entryId:entry.id,quantity}),entry.quantity));
+        slots.append(controls);
+      }
+      content.append(slots);
+      if(lastAction&&holder.kind==='pack'){
+        const result=el('div','crow-hand-result'),announcement=el('span');
+        announcement.setAttribute('role','status');
+        announcement.textContent=classicItemActionText(lastAction.hero,crowPT3BaseItemById(lastAction.definition),model.language);
+        result.append(announcement);
+        if(model.openChat)result.append(button(msg('Чат','Chat'),model.openChat));
+        content.append(result);
+      }
+      grid.append(section);
+    }
+    if(!hasHolder&&sectionName==='pets'){const empty=el('p','crow-carry-zone');empty.textContent=msg('Питомцев нет','No pets');grid.append(empty);}
+  }
+  return {setSection(next){
+    if(sectionName===next)return;
+    sectionName=next;createKind=undefined;closePicker();render();
+  },update(next){
+    if(next?.hero!==model?.hero){selected=undefined;expandedEntry=undefined;createKind=undefined;lastAction=undefined;closePicker();}
+    model=next;
+    // Polls refresh revision and callbacks, but must not erase a focused
+    // quantity field or collapse a menu when the actual stock is unchanged.
+    const key=next&&JSON.stringify([next.hero,next.holders,next.language,next.disabled,next.recipients,next.links]);
+    if(key===viewKey)return;
+    viewKey=key;render();
+  }};
+}
