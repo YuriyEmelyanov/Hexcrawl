@@ -10,6 +10,11 @@ export function createLocalVttRoomStore() {
     if (!connection) {
       connection = new Promise((resolve, reject) => {
         const request = indexedDB.open(databaseName, 1);
+        let blocked = false;
+        request.onblocked = () => {
+          blocked = true;
+          reject(new Error('Room storage upgrade blocked'));
+        };
         request.onupgradeneeded = () => {
           const db = request.result;
           const headers = db.createObjectStore(headersName, {keyPath: 'masterKey'});
@@ -21,6 +26,7 @@ export function createLocalVttRoomStore() {
         request.onerror = () => reject(request.error);
         request.onsuccess = () => {
           const db = request.result;
+          if (blocked) {db.close(); return;}
           db.onclose = () => { connection = undefined; };
           db.onversionchange = () => { connection = undefined; db.close(); };
           resolve(db);

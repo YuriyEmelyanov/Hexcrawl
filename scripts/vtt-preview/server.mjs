@@ -44,6 +44,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
   const storage = storagePath ? await roomStorage(storagePath) : null;
   const assets = new Map(await Promise.all([
     ['/hero-player-ui.mjs', 'text/javascript; charset=utf-8', './hero-player-ui.mjs'],
+    ['/hero-identity.mjs', 'text/javascript; charset=utf-8', './hero-identity.mjs'],
     ['/crow-pt3-base-items.mjs', 'text/javascript; charset=utf-8', './crow-pt3-base-items.mjs'],
     ['/crow-reference-catalog.mjs', 'text/javascript; charset=utf-8', './crow-reference-catalog.mjs'],
     ['/crow-pt3-reference-view.mjs', 'text/javascript; charset=utf-8', './crow-pt3-reference-view.mjs'],

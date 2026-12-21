@@ -30,6 +30,7 @@ async function openPage(viewport) {
 async function createHero(guest, name) {
   await tab(guest, 'characters');
   await guest.locator('#hero-player-name').waitFor();
+  await guest.locator('.crow-create-toggle').click();
   await guest.locator('#create-assigned-hero').click();
   await guest.locator('#assigned-hero-name').fill(name);
   await guest.locator('#save-assigned-hero').click();

@@ -559,11 +559,12 @@ export function roomView(room, master, linkOrigin, playerId) {
       ...(room.routeHistoryPartial && {
       routeHistoryPartial:true, routeKnownThrough:lastKnownRouteOrder(room.routeJournal)
     }),
-      expedition,heroCards:active, ...(state.mapMode === 'crows' && {
+      expedition,heroCards:active, ...(['classic','crows'].includes(state.mapMode)&&{
+        archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived).map(({id,name})=>({id,name})),
+      }), ...(state.mapMode === 'crows' && {
         crowItemActivations:lastCrowItemActivations(room.rollHistory,active),
         inventoryTradeRecipients:crowTradeRecipients(room),
         roster:rosterView(roster, active, true, inventory, expedition.stores),
-        archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived).map(({id,name})=>({id,name})),
         heroVillages:crowVillages(room).map(point => {
           const names=linkedVillageNames(room,point);
           return {id:noteIdOf(point),name:point.authorFields?.name||point.label||`${point.q}, ${point.r}`,q:point.q,r:point.r,

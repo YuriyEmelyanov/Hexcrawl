@@ -50,7 +50,7 @@ export function readStoredHeroCards(value: unknown): HeroCard[] | null {
         !Number.isSafeInteger(item.revision) || item.revision < 0) return null;
     ids.add(item.id);
     const crow = item.crow === undefined ? undefined : readCrow(item.crow);
-    if (crow === null || (item.archived !== undefined && (item.archived !== true || !crow))) return null;
+    if (crow === null || (item.archived !== undefined && item.archived !== true)) return null;
     const crowEdit = readCrowEdit(item.crowEdit,item.revision);
     if (crowEdit === null) return null;
     cards.push({...fields, ...(crow && {crow}), ...(item.archived === true && {archived:true as const}), ...(crowEdit && {crowEdit}), id:item.id, revision:item.revision});

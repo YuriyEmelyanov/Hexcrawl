@@ -52,13 +52,14 @@ export function clearVttRoomHandoff(key: string, revision: number): void {
 function openMapCache(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(databaseName, 2);
+    let blocked = false;
     request.onupgradeneeded = event => {
       if (event.oldVersion === 0) request.result.createObjectStore(mapStore);
       request.result.createObjectStore(roomStore);
     };
-    request.onblocked = () => reject(new Error('VTT storage upgrade blocked'));
+    request.onblocked = () => {blocked = true; reject(new Error('VTT storage upgrade blocked'));};
     request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => blocked ? request.result.close() : resolve(request.result);
   });
 }
 
@@ -161,11 +162,11 @@ export function readVttMapEdit(origin: string, key: string): Promise<VttMapEdit 
   return cacheTransaction(mapStore, 'readonly', store => store.get(editKey(origin, key)));
 }
 
-export async function withVttMapEditLock<T>(origin: string, key: string, work: () => Promise<T>): Promise<T> {
+export async function withVttMapEditLock<T>(origin: string, key: string, work: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   // Reloading a copied editor tab must not settle an edit its opener is
   // still sending. A closed tab releases the lock, so recovery can proceed.
   if (!navigator.locks) return work();
-  return await navigator.locks.request(`hexcrawl-vtt-edit:${origin}:${key}`, work);
+  return await navigator.locks.request(`hexcrawl-vtt-edit:${origin}:${key}`, {signal}, work);
 }
 
 export async function stageVttMapEdit(origin: string, key: string, edit: VttMapEdit): Promise<boolean> {
