@@ -971,3 +971,13 @@ button[aria-pressed=true] {
 .crow-carry-zone { grid-column:1/-1; margin:.4rem 0 0; }
 .crow-position-actions select { max-width:100%; min-width:0; }
 .crow-places button[aria-pressed="true"] { border-color:var(--ink-accent); }
+
+/* Only controls unique to Classic need their own layout. All actual tiles,
+   spacing, colors and artwork inherit Crows' position presentation. */
+.classic-slot-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.classic-slot-heading h5{margin:0;font:700 1rem Georgia,serif}
+.classic-position-with-control{position:relative;min-width:0}
+.classic-position-with-control .crow-position-card{padding-inline-end:3.1rem}
+.classic-position-with-control:has(.classic-slot-quick) .crow-position-card{padding-inline-end:5.8rem}
+.classic-position-with-control > :is(.classic-slot-quick,.classic-remove-slot){position:absolute;inset:auto .15rem 50% auto;transform:translateY(50%);margin:0}
+.classic-slot-quick button,.classic-remove-slot{margin:0;min-height:44px;font-size:.8rem}

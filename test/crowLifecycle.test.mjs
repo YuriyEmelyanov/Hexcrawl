@@ -61,3 +61,52 @@ test('owned archives are private and reversible; only GM deletes an empty hero w
  assert.deepEqual(deleted.heroAccess.assignments,{});
  assert.equal(deleted.cells,restored.cells);
 });
+
+test('Classic archives survive persisted card readback and keep canonical stock, history and permissions',async()=>{
+ const {nextRoom,roomHeroView,roomView}=await import('../scripts/vtt-preview/room-model.mjs');
+ const {readStoredHeroCards}=await import('../src/vttHeroCards.ts');
+ const {expeditionView,readExpedition}=await import('../scripts/vtt-preview/expedition.mjs');
+ const id=crypto.randomUUID()+':0', owner={id:crypto.randomUUID(),name:'Дозорный',digest:'a'.repeat(64)};
+ const other={id:crypto.randomUUID(),name:'Другой',digest:'b'.repeat(64)};
+ const opts=(player=owner)=>({sharedHeroControl:true,heroAccessToken:'c'.repeat(64),digestMap:async()=>player.digest});
+ const at={q:0,r:0},initial={state:{mapMode:'classic',position:at,revision:0},
+  heroCards:[{id,name:'Мира',description:'Нить пути',revision:4}],
+  heroAccess:{revision:1,players:[owner,other],assignments:{[id]:[owner.id]}},
+  inventory:{version:1,entries:[{holder:id,id:crypto.randomUUID(),quantity:1,name:'Верёвка'}],receipts:[]},
+  cells:new Map([['0,0',{...at,height:1}]]),pois:new Map(),marks:[],routes:[],history:['0,0'],
+  rollHistory:[{heroId:id}]};
+ const action={kind:'archive-crow-hero',id,revision:0};
+ assert.equal(await nextRoom(initial,action,false,opts(other)),null);
+ assert.equal(await nextRoom(initial,{...action,revision:1},true,opts()),null);
+ assert.equal(await nextRoom(initial,{...action,kind:'delete-crow-hero',confirm:'delete-crow-hero'},true,opts()),null);
+ const archive=await nextRoom(initial,action,false,opts());
+ assert.ok(archive);
+ assert.equal(await nextRoom(archive,action,false,opts()),archive);
+ assert.equal(archive.inventory,initial.inventory);
+ assert.equal(archive.heroAccess,initial.heroAccess);
+ assert.equal(archive.rollHistory,initial.rollHistory);
+ assert.equal(archive.heroCards[0].crow,undefined);
+ assert.equal(archive.heroCards[0].crowEdit,undefined);
+ assert.ok(archive.heroCards[0].archived);
+ assert.equal(readExpedition(archive.expedition,archive.heroCards).stores.length,0);
+ assert.deepEqual(expeditionView(archive).heroes,[]);
+ const projection=(room,player)=>roomHeroView(room,opts(player).heroAccessToken,opts(player).digestMap,true);
+ assert.deepEqual((await projection(archive,owner)).archivedHeroCards,[{id,name:'Мира'}]);
+ assert.deepEqual((await projection(archive,other)).archivedHeroCards,[]);
+ assert.deepEqual((await projection(archive,owner)).inventory,[]);
+ assert.deepEqual((await projection(archive,owner)).cards,[]);
+ const full=roomView(archive,true,'https://example.test');
+ assert.deepEqual(full.archivedHeroCards,[{id,name:'Мира'}]);
+ assert.deepEqual(full.heroCards,[]);
+ const restore={...action,kind:'restore-crow-hero',revision:archive.state.revision};
+ assert.equal(await nextRoom(archive,restore,false,opts(other)),null);
+ const readback=readStoredHeroCards(JSON.parse(JSON.stringify(archive.heroCards)));
+ assert.deepEqual(readback,archive.heroCards);
+ const restored=await nextRoom({...archive,heroCards:readback},restore,false,opts());
+ assert.deepEqual(restored.heroCards,[{...initial.heroCards[0],revision:6}]);
+ assert.equal(restored.inventory,initial.inventory);
+ assert.equal(restored.heroAccess,initial.heroAccess);
+ assert.equal(expeditionView(restored).heroes[0].away,true);
+ assert.equal((await projection(restored,owner)).cards[0].id,id);
+ assert.equal((await projection(restored,owner)).inventory[0].holder,id);
+});

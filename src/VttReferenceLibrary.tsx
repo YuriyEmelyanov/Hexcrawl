@@ -5,7 +5,7 @@ import {exportReferenceTables, getReferenceTableCandidates, readReferenceTablesF
   type ReferenceAction, type ReferenceCard, type ReferenceLibrary, type ReferenceResult, type ReferenceRow, type ReferenceTable,
 } from '../scripts/vtt-static/reference-library.mjs';
 import './vtt-reference-library.css';
-import {baseCompendium} from './vttCompendium';
+import {baseCompendium, createCompendiumItems, createCompendiumItemDetail} from './vttCompendium';
 import {crowPT3ReferenceLibrary, crowPT3TableIds, crowPT3ItemSource} from '../scripts/vtt-preview/crow-reference-catalog.mjs';
 import {createCrowPT3SourceView} from '../scripts/vtt-preview/crow-pt3-reference-view.mjs';
 
@@ -13,7 +13,7 @@ const referenceLabels = {
   ru: {
     systemTable: 'Системная / только чтение', generatorTable: 'Эти же строки использует генератор героя Crows.',
     lookup: 'Только выбор строки', dualMode: 'Также разрешить выбор строки', readForPlayers: 'Разрешить текст в выборках для игроков', chooseEntry: 'Выбрать строку',
-    tableSearch: 'Поиск таблиц', tableFilters: 'Поиск и фильтры', game: 'Игра', tableType: 'Тип', allGames: 'Все игры', allTypes: 'Все типы', noGame: 'Игра не указана', noType: 'Тип не указан', noTables: 'Нет подходящих таблиц.',
+    tableSearch: 'Поиск таблиц', tableFilters: 'Поиск и фильтры', game: 'Игра', tableType: 'Тип', allGames: 'Все игры', currentGame: 'Текущий режим и общие', allTypes: 'Все типы', noGame: 'Игра не указана', noType: 'Тип не указан', noTables: 'Нет подходящих таблиц.',
     tables: 'Таблицы', newTable: 'Новая таблица', editTable: 'Изменить таблицу', removeTable: 'Удалить таблицу',
     selectTable: 'Выбрать таблицу', cards: 'Карточки', selectCard: 'Выбрать карточку', newCard: 'Новая карточка',
     editCard: 'Изменить карточку', removeCard: 'Удалить карточку', item: 'Предмет', creature: 'Существо', rule: 'Правило',
@@ -40,7 +40,7 @@ const referenceLabels = {
   en: {
     systemTable: 'System table / read-only', generatorTable: 'Crows character generation uses these same rows.',
     lookup: 'Choose a row only', dualMode: 'Also allow choosing a row', readForPlayers: 'Allow row text in player lookups', chooseEntry: 'Choose row',
-    tableSearch: 'Search tables', tableFilters: 'Search and filters', game: 'Game', tableType: 'Type', allGames: 'All games', allTypes: 'All types', noGame: 'Game not specified', noType: 'Type not specified', noTables: 'No matching tables.',
+    tableSearch: 'Search tables', tableFilters: 'Search and filters', game: 'Game', tableType: 'Type', allGames: 'All games', currentGame: 'Current mode and shared', allTypes: 'All types', noGame: 'Game not specified', noType: 'Type not specified', noTables: 'No matching tables.',
     tables: 'Tables', newTable: 'New table', editTable: 'Edit table', removeTable: 'Delete table',
     selectTable: 'Select a table', cards: 'Cards', selectCard: 'Select a card', newCard: 'New card',
     editCard: 'Edit card', removeCard: 'Delete card', item: 'Item', creature: 'Creature', rule: 'Rule',
@@ -81,6 +81,7 @@ type ReferenceProps = {
   disabled?: boolean;
   requestedCard?: {id: string};
   crows?: boolean;
+  classic?: boolean;
   onAction: (action: ReferenceAction) => Promise<boolean | undefined>;
   download: (blob: Blob, fileName: string) => void;
 };
@@ -146,6 +147,19 @@ function tableValidationIssue(error: unknown, rows: readonly IssueRow[], t: Labe
   return affected.length > 1
     ? `${t.conflict}: ${affected.join(', ')}`
     : `${t.invalidTable} ${t.row} ${affected[0]}.`;
+}
+
+function CompendiumItems({language,itemId}:{language:'ru'|'en';itemId?:string}) {
+  const parent=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const host=parent.current;
+    if (!host) return;
+    const element = itemId ? createCompendiumItemDetail(itemId,'crows',language) : createCompendiumItems('classic',language);
+    if (!element) return;
+    host.replaceChildren(element);
+    return () => element.remove();
+  },[itemId,language]);
+  return <div ref={parent}/>;
 }
 
 function CrowItemOriginal({id,language}:{id:string;language:'ru'|'en'}){
@@ -534,7 +548,7 @@ function audience(ids: string[] = [], open: boolean, id?: string) {
   return {readable:false, readerIds:[...next]};
 }
 
-export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, crows}: ReferenceProps) {
+export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, crows, classic}: ReferenceProps) {
   const t = referenceLabels[language];
   const [selectedId, selectTable] = useState('');
   const [itemQuery,setItemQuery]=useState('');
@@ -557,14 +571,17 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   const openedRequest = useRef<ReferenceProps['requestedCard']>();
   const locked = disabled || requestPending;
   const [query, setQuery] = useState('');
-  const [gameFilter, setGameFilter] = useState('');
+  const currentGame: ReferenceTable['gameId'] = crows ? 'crows' : classic ? 'classic' : undefined;
+  const [gameFilter, setGameFilter] = useState(currentGame ? 'current' : '');
+  const compatible = (item: ReferenceTable) =>
+    !currentGame || !item.gameId || item.gameId === 'common' || item.gameId === currentGame;
   const [typeFilter, setTypeFilter] = useState('');
   const systemTables = useMemo(() => new Set(crows ? crowPT3ReferenceLibrary(language).tables : []), [crows, language]);
   // Keep the system table namespace separate even if an imported campaign reuses an ID.
   const browseTables = [...library.tables, ...systemTables];
   const tableKey = (item: ReferenceTable) => (systemTables.has(item) ? 'system:' : 'campaign:') + item.id;
   const matches = browseTables.filter(item =>
-    (!gameFilter || gameFilter === (item.gameId ?? 'unspecified')) &&
+    (!gameFilter || (gameFilter === 'current' ? compatible(item) : gameFilter === (item.gameId ?? 'unspecified'))) &&
     (!typeFilter || typeFilter === (item.kindId ?? 'unspecified')) &&
     item.title.toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language)));
   useEffect(() => {
@@ -666,6 +683,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
 
   return <div className="vtt-reference-library" data-vtt-reference-library aria-busy={requestPending}>
     <div className="vtt-reference-content" hidden={Boolean(card || cardForm || preview)}>
+      {classic && !tableForm && <CompendiumItems language={language}/> }
       <div className="vtt-reference-actions vtt-reference-picker">
         <label>{t.tables}
           <select ref={tablePicker} aria-label={t.tables} value={table ? tableKey(table) : ''} disabled={locked || Boolean(tableForm) || matches.length === 0}
@@ -680,12 +698,13 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
         <button ref={newTableButton} type="button" disabled={locked || Boolean(tableForm)} data-vtt-reference-new-table onClick={() => setTableForm('new')}>{t.newTable}</button>
       </div>
       <details className="vtt-reference-filters" hidden={Boolean(tableForm)}>
-        <summary>{t.tableFilters}{(query || gameFilter || typeFilter) && ' · ' +
-          [query, gameFilter && (gameFilter === 'unspecified' ? t.noGame : gameLabel(gameFilter as ReferenceTable['gameId'])),
+        <summary>{t.tableFilters}{(query || (gameFilter && gameFilter !== 'current') || typeFilter) && ' · ' +
+          [query, gameFilter && gameFilter !== 'current' && (gameFilter === 'unspecified' ? t.noGame : gameLabel(gameFilter as ReferenceTable['gameId'])),
             typeFilter && (typeFilter === 'unspecified' ? t.noType : typeLabel(typeFilter as ReferenceTable['kindId']))].filter(Boolean).join(' · ')}</summary>
       <div className="vtt-reference-actions vtt-reference-filter-fields">
         <label>{t.tableSearch}<input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)}/></label>
         <label>{t.game}<select aria-label={t.game} value={gameFilter} onChange={event => setGameFilter(event.currentTarget.value)}>
+          {currentGame && <option value="current">{t.currentGame}</option>}
           <option value="">{t.allGames}</option><option value="unspecified">{t.noGame}</option>
           {referenceTableGames.map((id,i) => <option value={id} key={id}>{games[language][i]}</option>)}
         </select></label>
@@ -703,7 +722,9 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
           if (ok) {
             selectTable('campaign:' + saved.id);
             if (!saved.title.toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language))) setQuery('');
-            if (gameFilter && gameFilter !== (saved.gameId ?? 'unspecified')) setGameFilter('');
+            if (gameFilter === 'current') {
+              if (!compatible(saved)) setGameFilter(saved.gameId ?? 'unspecified');
+            } else if (gameFilter && gameFilter !== (saved.gameId ?? 'unspecified')) setGameFilter('');
             if (typeFilter && typeFilter !== (saved.kindId ?? 'unspecified')) setTypeFilter('');
             finishTableForm();
           }
@@ -734,7 +755,8 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
           </label>}
           <ReferenceEntries table={visibleTable??table} cards={library.cards} t={t} tableLink={tableLink} openCard={openCard}
             selected={chosenRow?.id} choose={table.usage ? rowId => selectLookupChoice({tableId:tableKey(table), version:table.version, rowId}) : undefined}/>
-          {chosenRow && <output>{chosenRow.text}</output>}
+           {chosenRow && !itemTable && <output>{chosenRow.text}</output>}
+          {chosenRow && itemTable && <CompendiumItems language={language} itemId={chosenRow.id}/>}
           {itemTable&&chosenRow&&<CrowItemOriginal id={chosenRow.id} language={language}/>}
           {!systemTable && <div className="vtt-reference-actions">
             <button type="button" className="secondary" disabled={locked} onClick={() => setTableForm(table)}>{t.editTable}</button>

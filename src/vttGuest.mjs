@@ -1,3 +1,5 @@
+import {heroCardBundle,readHeroCardBundle} from './vttHeroCards.ts';
+import {mountClassicInventory} from '../scripts/vtt-preview/classic-inventory-ui.mjs';
 import './crows-folio.css';
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
@@ -23,7 +25,7 @@ import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
 import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS} from './vttTabs.ts';
 import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel.ts';
-import {mountCompendium} from './vttCompendium.ts';
+import {mountCompendium,createCompendiumItems} from './vttCompendium.ts';
 import './vtt-reference-library.css';
 
 function makePanelIcon(pathData) {
@@ -330,7 +332,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
     heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,
-      onChatAccess:setChatAccess,mountRoster,openCharacters:workspace.openCharacters,backToMap:workspace.backToMap,openChat:workspace.openChat}, catalog,
+      onChatAccess:setChatAccess,mountRoster,classicCardBundle:heroCardBundle,readClassicCardBundle:readHeroCardBundle,mountClassicStock:host=>mountClassicInventory(host,
+        (locale,onPick)=>createCompendiumItems('classic',locale,{onPick})),openCharacters:workspace.openCharacters,backToMap:workspace.backToMap,openChat:workspace.openChat}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

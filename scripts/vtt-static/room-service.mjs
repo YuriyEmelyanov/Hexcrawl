@@ -274,6 +274,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const cutoff=chat.now()-chatRetentionMs;
       for(const entry of (room.rollHistory??[]).filter(row=>row.activation&&row.at>cutoff).sort((a,b)=>a.at-b.at))
         chat.itemActivation(roomKey,entry);
+      for(const row of (room.inventory?.receipts??[]).filter(row=>row.announcement?.at>cutoff).sort((a,b)=>a.announcement.at-b.announcement.at))
+        chat.classicItemAction(roomKey,row);
       const profile = chat.profile(roomKey, role, client);
       if (!profile) return answer(409, {error:'Chat profile unavailable'});
       const proposal = proposalAuthors.get(roomKey);
@@ -457,6 +459,15 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     }
     else if (master && (action.kind === 'propose' || action.kind === 'propose-route')) {
       shareChatUpdate?.(roomKey, {kind:'proposal', revision:next.state.proposalRevision});
+    }
+    if(local&&action.kind==='classic-use-item'){
+      const row=next.inventory?.receipts.find(row=>row.id===action.requestId);
+      if(row?.announcement) {
+        try {
+          chat.classicItemAction(roomKey,row);
+          shareChatSnapshot(roomKey);
+        } catch { /* The committed plain message is replayed on next chat read. */ }
+      }
     }
     if (action.kind === 'confirm') {
       // The room write has committed. Chat delivery must not change its result.
@@ -670,7 +681,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
       let rejectedCode;
       const next = lifecycle?.room??await nextRoom(room, action, Boolean(key), {
-        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true,
+        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
         rejected:code=>{rejectedCode=code;},
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });

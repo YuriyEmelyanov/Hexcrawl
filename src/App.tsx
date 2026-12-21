@@ -12854,7 +12854,7 @@ export function App() {
     heroVillages?: import('../scripts/vtt-preview/crow-sheet.mjs').CrowVillage[];
     lastRouteTurn?: RouteTurn; routeExpeditionId?: string; routeArchiveCount?: number; routeHistoryPartial?: boolean;
     routeKnownThrough?: number; routeLineageId?: string;
-    heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[]; roster?: RosterView; expedition?:Journey;
+    heroAssignments?: HeroAssignments; heroAccessRevision?: number; inventory?: InventoryRow[]; classicInventory?: import('../scripts/vtt-preview/classic-inventory-ui.mjs').ClassicInventoryHolder[]; roster?: RosterView; expedition?:Journey;
     visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
@@ -16659,7 +16659,7 @@ export function App() {
       <div {...vttTabPanel('characters')}>
       {!vttAsPlayer && vttView && <VttHeroCardPanel key={vttKey} cards={vttView.heroCards ?? []} language={language}
         players={vttView.heroPlayers ?? []} assignments={vttView.heroAssignments ?? {}} playerUrl={vttView.playerUrl}
-        accessRevision={vttView.heroAccessRevision} portable={crowPortableActions} lifecycle={changeCrowLifecycle} archivedCards={vttView.archivedHeroCards} roster={vttView.roster} sharedControl={staticVtt} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
+        accessRevision={vttView.heroAccessRevision} portable={crowPortableActions} lifecycle={changeCrowLifecycle} archivedCards={vttView.archivedHeroCards} roster={vttView.roster} sharedControl={staticVtt} classicShell={staticVtt && vttView.mapMode === 'classic'} crows={staticVtt && vttView.mapMode === 'crows'} journey={vttView.expedition}
         villages={vttView.heroVillages?.map(village=>({...village,name:village.names?.[language]??village.name}))}
         actionRecords={vttView.crowItemActivations} tradeRecipients={vttView.inventoryTradeRecipients} openChat={() => setVttTab('chat')}
         backToMap={() => setVttTab('hexcrawl')}
@@ -16681,6 +16681,7 @@ export function App() {
               viewport.scrollTop + target.y + target.height / 2 - bounds.y - bounds.height / 2);
           });
         }}
+        classicInventory={vttView.classicInventory}
         inventory={staticVtt ? {rows:vttView.inventory ?? [], revision:vttView.revision,
           links:(vttView.referenceLibrary?.cards ?? []).filter(card => card.type === 'item')} : undefined}
         inventoryAction={({kind, ...action}) => sendVttAction(kind, action)}
@@ -16690,7 +16691,7 @@ export function App() {
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>
         {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language} crows={vttView.mapMode === 'crows'}
-          library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
+          classic={vttView.mapMode === 'classic'} library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
           requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
           disabled={!vttReady || vttCommandBusy}
           onAction={({kind, ...action}) => sendVttAction(kind, action)} download={downloadBlob}/>}

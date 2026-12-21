@@ -17,7 +17,10 @@ const loopback = createVttLoopbackFixture();
 const origin = server.resolvedUrls.local[0];
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
 const editor = page => page.locator('.vtt-crow-sheet');
-const sheet = page => page.locator('.crow-position-pack');
+// The shared tile styling also applies to the Classic inventory host, even
+// while it is hidden. Scope interactions and readbacks to the native Crows form.
+const crowsPackSelector = 'form.vtt-hero-card .crow-position-pack';
+const sheet = page => page.locator(crowsPackSelector);
 const panel = page => page.locator('[data-vtt-section=heroes]');
 const roster = page => page.getByRole('dialog',{name:/^(Отряд|Party)$/});
 const openEditor = async page => {
@@ -204,11 +207,11 @@ async function run(english) {
   await Promise.all([guest,gm].map(async (page)=>{
     const label=purseLabel(page);
     // Each viewer may have a different locale for the same purse.
-    await page.waitForFunction(({id,balance})=>[...document.querySelectorAll('.crow-position-pack [data-inventory-entry][data-crow-anchor=true]')].some(card=>{
+    await page.waitForFunction(({id,balance,packSelector})=>[...document.querySelectorAll(packSelector+' [data-inventory-entry][data-crow-anchor=true]')].some(card=>{
       if(card.dataset.inventoryEntry!==id)return false;
       const title=card.querySelector('.crow-position-item')?.textContent;
       return Boolean(title)&&Number(title.match(/ · (\d+) gc$/)?.[1]??0)===balance;
-    }),{id:purseId,balance:expectedBalance}).catch(async error=>{
+    }),{id:purseId,balance:expectedBalance,packSelector:crowsPackSelector}).catch(async error=>{
       console.error('Crows money readback',expectedBalance,await label.allTextContents(),await page.locator('.crow-move-status').allTextContents());
       throw error;
     });
@@ -221,7 +224,7 @@ async function run(english) {
     await carried.first().click({position:{x:12,y:12}});
     await stock.getByRole('button',{name:/^(Переложить|Move item)$/}).click();
     await stock.locator('button.crow-position-destination').filter({hasText:/^(Дом |Home )/}).first().click();
-    await gm.waitForFunction(count=>document.querySelectorAll('.crow-position-pack [data-crow-place][data-inventory-entry][data-crow-anchor=true]').length<count,n);
+    await gm.waitForFunction(({count,packSelector})=>document.querySelectorAll(packSelector+' [data-crow-place][data-inventory-entry][data-crow-anchor=true]').length<count,{count:n,packSelector:crowsPackSelector});
   }
   await gm.locator('[data-section=home]').click();
   await iconShare(gm,purseIn(gm),'stash GM');

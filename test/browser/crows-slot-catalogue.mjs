@@ -50,6 +50,11 @@ try {
   };
   const editor=await createItem('Knife');
   await editor.getByRole('button',{name:'Нож',exact:true}).click();
+  const selected=editor.locator('[data-compendium-item-id="crow-pt3-item-knife"]');
+  await selected.getByRole('heading',{name:'Нож',exact:true}).waitFor();
+  assert.match(await selected.innerText(),/Мест: 1/);
+  assert.match(await selected.innerText(),/парирование 2/);
+  assert.equal(await selected.locator('svg').getAttribute('data-crow-item-icon'),'bowie-knife');
   await editor.getByRole('button',{name:'Добавить вещь'}).click();
   const knife=pack.locator('[data-crow-place="pack:1"]');
   await knife.filter({hasText:/Нож.*Атака/}).waitFor();

@@ -359,7 +359,8 @@
 .crow-play-sheet[data-folio-section=sheet]>.crow-play-stats{margin:.12rem 0;gap:.12rem .58rem}
 .crow-play-sheet[data-folio-section=sheet]>.crow-resource-pairs{margin:.14rem 0;gap:.18rem .55rem}
 .crow-play-sheet[data-folio-section=sheet]>.crow-progression{margin:.1rem 0}
-.crow-play-sheet[data-folio-section=sheet]>.crow-position-pack{margin:.22rem 0 .26rem;padding:.28rem}
+.crow-play-sheet[data-folio-section=sheet]>.crow-position-pack,
+.classic-hero-identity[data-folio-section=sheet]~.crow-position-pack{margin:.22rem 0 .26rem;padding:.28rem}
 .crow-position-pack .crow-position-grid .crow-position-card{min-height:44px;height:auto;padding-block:2px}
 .crow-position-pack .crow-position-grid{gap:2px 4px}
 .crow-position-pack h4{margin-bottom:.14rem}
@@ -573,3 +574,29 @@
 .crow-position-actions .crow-wearable-edit input{
   box-sizing:border-box;width:6ch;min-width:0;font-variant-numeric:tabular-nums;
 }
+
+/* Classic uses the same folio layout and visual language without Crows rules. */
+.classic-hero-identity:not([hidden]){min-width:0}
+.classic-hero-identity[hidden]{display:none}
+.classic-play-field{display:flex;flex-wrap:wrap;gap:.12rem .32rem;align-items:baseline}
+.classic-play-field .crow-game-caption{flex:none}
+.classic-play-text{min-inline-size:0;overflow-wrap:anywhere}
+.classic-parameter-pair.crow-compact-field{display:flex;flex-wrap:nowrap;align-items:baseline}
+.classic-hero-field{display:grid;grid-template-columns:minmax(5rem,auto) minmax(0,1fr);align-items:start;gap:.3rem .6rem}
+.classic-hero-field-title{padding-block:.3rem}
+.classic-hero-field :is(button,input,textarea)[hidden],.classic-hero-feedback[hidden]{display:none}
+.classic-hero-field .crow-edit-value{width:fit-content;font-size:1rem;white-space:pre-wrap;padding:.25rem .4rem}
+.classic-hero-field :is(input,textarea){min-width:0;width:100%;box-sizing:border-box}
+.classic-hero-field textarea{resize:vertical}
+.classic-hero-feedback{grid-column:2;display:flex;align-items:center;gap:.3rem}
+.classic-hero-strip .crow-hero-tabs button{max-inline-size:min(12rem,50vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.classic-hero-field .classic-hero-done{grid-column:2;justify-self:start}
+.vtt-panel-section:has(.classic-hero-strip){min-inline-size:0;grid-template-columns:minmax(0,1fr)}
+
+.classic-hero-identity .crow-about-group>h4{margin:.14rem 0}
+.classic-parameter-actions,.classic-parameter-pair{display:flex;align-items:center;gap:.25rem;overflow-wrap:anywhere;min-width:0}
+.classic-parameter-editor{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;min-width:0}
+.classic-parameter-editor :is(input,select){max-width:100%;margin:0}
+.classic-parameter-editor [inputmode=decimal]{width:8ch}
+.classic-parameter-editor [role=status]:empty{display:none}
+.classic-hero-parameters .classic-hero-field>span{overflow-wrap:anywhere}

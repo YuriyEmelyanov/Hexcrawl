@@ -514,7 +514,7 @@ export function setupRoomView({
     lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
     view = next;
     if (!master) {
-      updateCompendium?.(next.referenceReading);
+      updateCompendium?.(next.referenceReading, next.mapMode);
       noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? roomPath) + ':';
       if (firstView && heroAccess.onPlayer) restoreWorkspaceSelection();
       exportArchive.disabled = !connected;

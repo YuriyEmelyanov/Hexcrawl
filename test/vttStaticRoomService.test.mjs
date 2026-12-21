@@ -1377,3 +1377,99 @@ test('Crows pet allocation removes physical occupancy, splits counts, survives r
  assert.ok(!returned.roster.cargo.some(row=>row.entryId===rope.id));
  assert.equal(returned.inventory.filter(row=>row.id===rope.id).length,1);
 });
+
+test('Classic dedicated slots move the same gear through authorized stash and pet, preserving saves', async ()=>{
+  const request=service(memoryRoomStore());
+  const {key}=await openRoom(request);
+  const readMaster=()=>request('/state',{key}).then(r=>r.json());
+  const invite=(await readMaster()).playerPath;
+  const first={invite,heroToken:'7'.repeat(64)}, second={invite,heroToken:'8'.repeat(64)};
+  const guest=(side,body)=>request('/state?view=heroes',{...side,...(body&&{method:'POST',body})});
+  const readGuest=side=>guest(side).then(r=>r.json());
+  const act=async(side,body)=>guest(side,{revision:(await readMaster()).revision,...body});
+  const a=crypto.randomUUID(),b=crypto.randomUUID(),stash=crypto.randomUUID(),entryId=crypto.randomUUID();
+  await guest(first,{kind:'register-hero-player'});await guest(second,{kind:'register-hero-player'});
+  assert.equal((await guest(first,{kind:'create-player-hero',id:a,card:{name:'Fox',description:''}})).status,200);
+  assert.equal((await guest(second,{kind:'create-player-hero',id:b,card:{name:'Owl',description:''}})).status,200);
+  assert.equal((await act(first,{kind:'expedition',op:'store',hero:a,storeId:stash,name:'Chest'})).status,200);
+  assert.equal((await act(first,{kind:'expedition',op:'add',type:'pet',holder:stash,name:'Donkey',seats:0,speed:5})).status,200);
+  const pet=(await readGuest(first)).classicInventory.find(h=>h.kind==='pet').id;
+  assert.equal((await act(first,{kind:'classic-inventory-add',definitionId:'crow-pt3-item-heavy-armor',holder:a,slot:0,requestId:entryId})).status,200);
+  const move=(side,holder)=>act(side,{kind:'classic-inventory-move',entryId,holder,slot:0,requestId:crypto.randomUUID()});
+  assert.equal((await move(second,'shared')).status,409);
+  assert.equal((await move(first,b)).status,409);
+  assert.equal((await move(first,stash)).status,200);
+  assert.equal((await move(first,pet)).status,200);
+  const owner=await readGuest(first),outsider=await readGuest(second);
+  const [tile]=owner.classicInventory.find(h=>h.id===pet).slots;
+  assert.equal(tile.entry.id,entryId);
+  assert.equal(tile.entry.gear,undefined);
+  assert.equal(outsider.classicInventory.some(h=>[a,stash,pet].includes(h.id)),false);
+  assert.equal((await act(first,{kind:'expedition',op:'remove',asset:pet})).status,409);
+  assert.equal((await move(first,a)).status,200);
+  assert.equal((await act(first,{kind:'expedition',op:'remove',asset:pet})).status,200);
+  const reopened=await readMaster();
+  assert.equal(reopened.classicInventory.some(h=>h.id===pet),false);
+  assert.equal(reopened.classicInventory.find(h=>h.id===a).slots[0].entry.id,entryId);
+  const custom=crypto.randomUUID();
+  assert.equal((await act(first,{kind:'classic-inventory-add',holder:a,slot:1,name:'Pencils',quantity:2,requestId:custom})).status,200);
+  const give=(id,quantity,holder=b)=>act(first,{kind:'classic-inventory-transfer',entryId:id,requestId:crypto.randomUUID(),holder,quantity});
+  assert.equal((await give(custom,1,stash)).status,200);
+  assert.equal((await give(entryId,1)).status,200);
+  const recipient=await readGuest(second);
+  assert.equal(recipient.classicInventory.find(h=>h.id===b).slots[0].entry.id,entryId);
+  assert.equal((await readGuest(first)).classicInventory.find(h=>h.id===a).slots[0].entry.quantity,1);
+});
+
+test('Classic item action is an authorized, committed plain chat line, not a dice roll',async()=>{
+  const store=memoryRoomStore();
+  const open=service(store);
+  const {key}=await openRoom(open);
+  const master=()=>open('/state',{key}).then(r=>r.json());
+  const invite=(await master()).playerPath;
+  const first={invite,heroToken:'7'.repeat(64)},second={invite,heroToken:'8'.repeat(64)};
+  const guest=(side,body,api=open)=>api('/state?view=heroes',{...side,method:'POST',body});
+  const a=crypto.randomUUID(),id=crypto.randomUUID();
+  await guest(first,{kind:'register-hero-player'});await guest(second,{kind:'register-hero-player'});
+  const name='Лис [[2d10]]';
+  assert.equal((await guest(first,{kind:'create-player-hero',id:a,card:{name,description:''}})).status,200);
+  assert.equal((await guest(first,{kind:'classic-inventory-add',definitionId:'crow-pt3-item-sword',holder:a,slot:0,requestId:id,
+    revision:(await master()).revision})).status,200);
+  const act={kind:'classic-use-item',entryId:id,requestId:crypto.randomUUID(),language:'ru',revision:(await master()).revision};
+  assert.equal((await guest(second,act)).status,409);
+  assert.equal((await guest(first,act)).status,200);
+  assert.equal((await guest(first,act)).status,200);
+  const chat=async(api,side)=>api('/state?view=chat',{...side,chatClient:crypto.randomUUID()}).then(r=>r.json());
+  const expected=name+' атакует мечом';
+  for(const [api,side] of [[open,{key}],[open,second],[service(store),second]]){
+    const events=(await chat(api,side)).events.filter(row=>row.text===expected);
+    assert.equal(events.length,1);
+    assert.equal(events[0].kind,'message');
+    assert.equal(events[0].rolls,undefined);
+    assert.equal(events[0].total,undefined);
+  }
+  assert.equal(store.master(key).snapshot.rollHistory?.length??0,0);
+});
+
+test('legacy Classic transfer cannot write into an unmanaged unregistered hero pack',async()=>{
+  const send=service(memoryRoomStore());
+  const {key}=await openRoom(send);
+  const read=()=>send('/state',{key}).then(r=>r.json());
+  const invite=(await read()).playerPath;
+  const first={invite,heroToken:'7'.repeat(64)},second={invite,heroToken:'8'.repeat(64)};
+  const guest=(side,body)=>send('/state?view=heroes',{...side,method:'POST',body});
+  const a=crypto.randomUUID(),b=crypto.randomUUID(),locked=crypto.randomUUID(),entryId=crypto.randomUUID();
+  await guest(first,{kind:'register-hero-player'}); await guest(second,{kind:'register-hero-player'});
+  assert.equal((await guest(first,{kind:'create-player-hero',id:a,card:{name:'Fox',description:''}})).status,200);
+  assert.equal((await guest(second,{kind:'create-player-hero',id:b,card:{name:'Owl',description:''}})).status,200);
+  const gm=async body=>send('/state',{key,method:'POST',body:{...body,revision:(await read()).revision}});
+  assert.equal((await gm({kind:'create-hero',id:locked,card:{name:'Private GM hero',description:''}})).status,200);
+  const act=async body=>guest(first,{...body,revision:(await read()).revision});
+  assert.equal((await act({kind:'inventory-add',holder:a,name:'Pencil',quantity:1,requestId:entryId})).status,200);
+  const before=await read();
+  const give=holder=>act({kind:'inventory-transfer',entryId,holder,quantity:1,requestId:crypto.randomUUID()});
+  assert.equal((await give(locked)).status,409);
+  assert.deepEqual((await read()).inventory,before.inventory);
+  assert.equal((await give(b)).status,200);
+  assert.ok((await read()).inventory.some(item=>item.holder===b&&item.name==='Pencil'));
+});

@@ -1,3 +1,4 @@
+import {readClassicEntry,readClassicSlotMetadata} from './classic-inventory.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {crowSpellbookRecipe} from './crow-item-activation.mjs';
 import {crowAmmoCapacity} from './crow-weapon-recipes.mjs';
@@ -69,7 +70,7 @@ function holdersFor(heroCards) {
   return new Set([sharedHolder, ...heroCards.map(({id}) => id)]);
 }
 
-export function readStoredInventory(value, heroCards) {
+export function readStoredInventory(value, heroCards, classic=false) {
   if (value === undefined) return undefined;
   if (value?.version !== 1 || !Array.isArray(value.entries) || !Array.isArray(value.receipts)) {
     throw new Error('Invalid saved inventory');
@@ -103,7 +104,7 @@ export function readStoredInventory(value, heroCards) {
     entryIds.add(entry.id);
     return {id:entry.id, holder:entry.holder, name, quantity:entry.quantity, ...(entry.cardId && {cardId:entry.cardId}),
       ...(gear && {gear:{width:gear.width,stack:gear.stack,...(gear.itemId&&{itemId:gear.itemId}),...(gear.iconId&&{iconId:gear.iconId}),...(gear.coinPurse && {coinPurse:true}),...(gear.usageDice===0&&{usageDice:0}),...(gear.ammoRemaining!==undefined&&{ammoRemaining:gear.ammoRemaining}),...(gear.defenseRemaining!==undefined&&{defenseRemaining:gear.defenseRemaining}),...(typeof gear.catalogue==='string'&&gear.catalogue.length<=100&&{catalogue:gear.catalogue})}}),
-      ...(entry.containedIn && {containedIn:entry.containedIn})};
+      ...(entry.containedIn && {containedIn:entry.containedIn}), ...readClassicEntry(entry,classic)};
   });
   for(const entry of entries) if(entry.containedIn) {
     const purse=entries.find(row=>row.id===entry.containedIn && row.holder===entry.holder && row.gear?.coinPurse);
@@ -114,11 +115,17 @@ export function readStoredInventory(value, heroCards) {
   const receipts = value.receipts.map(receipt => {
     if (!isId(receipt?.id) || receiptIds.has(receipt.id) ||
         (receipt.actor !== 'master' && !isId(receipt.actor)) ||
-        !holders.has(receipt.source) || typeof receipt.change !== 'string') throw new Error('Invalid saved inventory receipt');
+        !holders.has(receipt.source) && !(classic&&isId(receipt.source)) || typeof receipt.change !== 'string') throw new Error('Invalid saved inventory receipt');
     receiptIds.add(receipt.id);
-    return {id:receipt.id, actor:receipt.actor, source:receipt.source, change:receipt.change};
+    const line=receipt.announcement;
+    if(line!==undefined&&(!classic||!line||typeof line.text!=='string'||!line.text||line.text.length>300||
+      !Number.isSafeInteger(line.at)||line.at<0||line.role!==(receipt.actor==='master'?'master':'player')))
+      throw Error('Invalid Classic item announcement');
+    return {id:receipt.id, actor:receipt.actor, source:receipt.source, change:receipt.change,
+      ...(line&&{announcement:{text:line.text,at:line.at,role:line.role}})};
   });
-  return {version:1, entries, receipts};
+  const slots=classic?readClassicSlotMetadata(value.slots,holders,entries):undefined;
+  return {version:1, entries, receipts,...(slots&&{slots})};
 }
 
 export function inventoryRows(inventory, heroCards, library, readerId) {
@@ -318,7 +325,7 @@ export function applyInventoryAction(inventory = emptyInventory, action, actor, 
     entries = [...entries, {id:requestId, holder:action.holder, name, quantity,
       ...(entry?.cardId && {cardId:entry.cardId}), ...(gear&&{gear})}];
   }
-  return {version:1, entries, receipts:[...inventory.receipts, {id:requestId, actor, source, change:encoded}]};
+  return {...inventory,version:1, entries, receipts:[...inventory.receipts, {id:requestId, actor, source, change:encoded}]};
 }
 
 // Crows item custody and position are updated as one room transition.

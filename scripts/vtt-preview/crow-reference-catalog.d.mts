@@ -1,4 +1,5 @@
 import type {backgrounds} from './crow-pt3.mjs';
+import type {CrowPT3BaseItem} from './crow-pt3-base-items.mjs';
 import type {ReferenceLibrary} from '../vtt-static/reference-library.mjs';
 
 export const crowPT3TableIds: Readonly<{
@@ -14,3 +15,5 @@ export function crowPT3ReferenceLibrary(lang?: 'ru'|'en'): ReferenceLibrary;
 export function crowPT3LookupRows(tableId: string, lang?: 'ru'|'en'): Array<{id:string; text:string}>;
 
 export function crowPT3ItemSource(id:string,lang?:'ru'|'en'): {id:string;book:'inventory';name:string;page:number;regions:[number,number,number,number][]}|undefined;
+
+export function crowPT3ItemText(item: Readonly<CrowPT3BaseItem>, lang: 'ru'|'en'): string;

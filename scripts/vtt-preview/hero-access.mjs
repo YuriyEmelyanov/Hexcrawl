@@ -1,3 +1,4 @@
+import {classicHolders, classicInventoryProjection} from './classic-inventory.mjs';
 import {lastCrowItemActivations} from './roll-history.mjs';
 import {expeditionView} from './expedition.mjs';
 import {isHeroAccessToken} from '../../src/vttHeroAccess.ts';
@@ -73,8 +74,13 @@ export async function assignedHeroView(room, token, digestToken, sharedControl =
   if (!player || !sharedControl) return view;
   const crows = room.state.mapMode === 'crows';
   const expedition=expeditionView(room,cards,canSeeStashLocation);
-  return {...view, ...(crows && {crows:true,crowItemActivations:lastCrowItemActivations(room.rollHistory,cards),archivedHeroCards:(room.heroCards??[])
-      .filter(card=>card.archived&&controlsHero(access,card.id,player.id)).map(({id,name})=>({id,name})),heroVillages:[...(villages?.values()??[])],inventoryTradeRecipients:crowTradeRecipients(room,player.id,new Map(expedition.heroes.map(({id,name})=>[id,name]))),roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores)}),
+  const classic=room.state.mapMode==='classic';
+  const slots=classic?classicInventoryProjection(room,cards,
+    inventoryRows(room.inventory,classicHolders(cards,room.expedition),room.referenceLibrary,player.id)):undefined;
+  return {...view, ...(classic&&{classicHeroShell:true,classicInventory:slots}),
+    ...((crows||room.state.mapMode==='classic')&&{archivedHeroCards:(room.heroCards??[])
+      .filter(card=>card.archived&&controlsHero(access,card.id,player.id)).map(({id,name})=>({id,name}))}),
+    ...(crows && {crows:true,crowItemActivations:lastCrowItemActivations(room.rollHistory,cards),heroVillages:[...(villages?.values()??[])],inventoryTradeRecipients:crowTradeRecipients(room,player.id,new Map(expedition.heroes.map(({id,name})=>[id,name]))),roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores)}),
     expedition, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
     inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : cards, room.referenceLibrary, crows ? player.id : undefined),

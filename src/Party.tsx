@@ -242,9 +242,9 @@ export function mountPartyGuest(target:HTMLElement,send:Send,language:string){
  const shortcut=document.createElement('button')
  shortcut.type='button';shortcut.className='secondary';shortcut.hidden=true
  document.querySelector('#assigned-hero-form')?.after(shortcut)
- return {update(data?:{expedition:Journey,current?:string,disabled:boolean}){
+ return {update(data?:{expedition:Journey,current?:string,disabled:boolean,classicFolio?:boolean}){
  const ru=language==='ru'
- shortcut.hidden=Boolean(data?.expedition.day)||!data?.current;shortcut.textContent=ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'
+ shortcut.hidden=Boolean(data?.expedition.day||data?.classicFolio)||!data?.current;shortcut.textContent=ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'
  if(data?.current)for(const a of data.expedition.assets)if(a.holder===data.current&&a.kind!=='pack')shortcut.textContent+=' · '+localCrowStock(a,ru)
  shortcut.onclick=()=>openParty(data?.current)
  root.render(data?<><button className="secondary" onClick={()=>openParty()}>{ru?'Отряд':'Party'}</button>{map&&createPortal(<Party disabled={data.disabled} ru={ru} j={data.expedition} send={a=>send({kind:'expedition',...a})}/>,map)}</>:null)

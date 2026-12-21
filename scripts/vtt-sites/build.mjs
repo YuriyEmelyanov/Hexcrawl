@@ -19,6 +19,7 @@ await mkdir(client, {recursive: true});
 for (const [from, to] of [
   ['scripts/vtt-preview/index.html', 'vtt-room.page'],
   ['scripts/vtt-preview/hero-player-ui.mjs', 'hero-player-ui.mjs'],
+  ['scripts/vtt-preview/hero-identity.mjs', 'hero-identity.mjs'],
   ['scripts/vtt-preview/crow-pt3-base-items.mjs', 'crow-pt3-base-items.mjs'],
   ['scripts/vtt-preview/crow-reference-catalog.mjs', 'crow-reference-catalog.mjs'],
   ['scripts/vtt-preview/crow-pt3-reference-view.mjs', 'crow-pt3-reference-view.mjs'],
@@ -26,6 +27,9 @@ for (const [from, to] of [
   ['scripts/vtt-preview/crow-pt3-page-bounds.mjs', 'crow-pt3-page-bounds.mjs'],
   ['scripts/vtt-preview/crow-item-activation-text.mjs', 'crow-item-activation-text.mjs'],
   ['scripts/vtt-preview/crow-item-catalogue.mjs', 'crow-item-catalogue.mjs'],
+  ['scripts/vtt-preview/item-position.mjs', 'item-position.mjs'],
+  ['scripts/vtt-preview/compendium-item.mjs', 'compendium-item.mjs'],
+  ['scripts/vtt-preview/crow-pt3-item-notes.mjs', 'crow-pt3-item-notes.mjs'],
   ['scripts/vtt-preview/crow-equipment.mjs', 'crow-equipment.mjs'],
   ['scripts/vtt-preview/crow-trade-ui.mjs', 'crow-trade-ui.mjs'],
   ['scripts/vtt-preview/crow-item-activation.mjs', 'crow-item-activation.mjs'],

@@ -279,7 +279,7 @@ try {
   await Promise.all([guest.goto(invite),other.goto(invite)]);
   for (const page of [guest,other]) {
     await tab(page,'characters');
-    await page.locator('#hero-player-name').waitFor();
+    await page.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/}).waitFor({state:'attached'});
   }
   assert.equal(await root(other).getAttribute('data-panel-side'),'left');
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
