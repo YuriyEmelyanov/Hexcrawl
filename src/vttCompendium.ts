@@ -3,6 +3,7 @@ import {crowPT3BaseItems} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
 import {createCompendiumItemDetail} from '../scripts/vtt-preview/compendium-item.mjs';
 export {compendiumItem, createCompendiumItemDetail} from '../scripts/vtt-preview/compendium-item.mjs';
 import './vtt-reference-library.css';
+import type {WorkspaceNavigation} from './workspaceNavigation';
 
 export const baseCompendium = {
   ru: [{id:'base:party-movement', title:'Перемещение отряда',
@@ -18,14 +19,18 @@ export function mountCompendium(host: HTMLElement, language: keyof typeof baseCo
 
   let mode: ItemMode | undefined;
   let catalogue: {key:string; node:HTMLDetailsElement} | undefined;
+  let navigation: WorkspaceNavigation | undefined;
+  let restoring = false;
   const update = (shared: ReferenceReadingCard[] = [], roomMode?: string) => {
     cards = shared;
     mode = roomMode === 'classic' || roomMode === 'crows' ? roomMode : undefined;
     const next = JSON.stringify([language,mode,shared]);
     if (revision === next) return;
     revision = next;
-    const expanded = new Set([...host.querySelectorAll<HTMLDetailsElement>('details[open]')]
-      .map(details => details.dataset.referenceReadingId));
+    const expanded = new Set(restoring
+      ? navigation?.reference()?.reading ?? []
+      : [...host.querySelectorAll<HTMLDetailsElement>('details[open]')].map(details => details.dataset.referenceReadingId));
+    restoring = false;
     const active = document.activeElement?.closest<HTMLDetailsElement>('details[data-reference-reading-id]');
     const records = [...baseCompendium[language], ...shared].map(({id, title, text, sections}: ReferenceReadingCard) => {
       const details = document.createElement('details');
@@ -35,6 +40,12 @@ export function mountCompendium(host: HTMLElement, language: keyof typeof baseCo
       const summary = document.createElement('summary');
       summary.textContent = title;
       details.append(summary);
+      details.addEventListener('toggle',event => {
+        if (!event.isTrusted || !details.isConnected || !navigation) return;
+        const reading = [...host.querySelectorAll<HTMLDetailsElement>('[data-reference-reading-id][open]')]
+          .map(element => element.dataset.referenceReadingId).filter((value): value is string => !!value);
+        navigation.setReference({...navigation.reference(),reading});
+      });
       if (text !== undefined) {
         const paragraph = document.createElement('p');
         paragraph.className = 'vtt-reference-text';
@@ -66,7 +77,15 @@ export function mountCompendium(host: HTMLElement, language: keyof typeof baseCo
         ?.querySelector('summary')?.focus();
     }
   };
-  return Object.assign(update,{setLanguage(next: keyof typeof baseCompendium){
+  return Object.assign(update,{setNavigation(next: WorkspaceNavigation | undefined){
+    if (navigation === next) return;
+    navigation = next;
+    restoring = true;
+    revision = '';
+    catalogue?.node.remove();
+    catalogue = undefined;
+    update(cards,mode);
+  },setLanguage(next: keyof typeof baseCompendium){
     if(language!==next){language=next;update(cards,mode);}
   }});
 }

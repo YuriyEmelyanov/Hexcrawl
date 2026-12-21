@@ -77,9 +77,9 @@ function verifyRouteBounds(view) {
   }
 }
 
-const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
 const invite = page => page.getByRole('link', {name: /^(Ссылка игроков|Player link)$/});
-const mapTools = page => page.getByRole('button', {name: /^(Создание карты|Map tools)$/});
+const mapTools = page => page.getByRole('button', {name: /^(Создание карты|Map tools|К редактору|Map editor)$/});
 
 // The inline panel proves entry and cache ownership. The older room view is
 // opened explicitly here to compare the stored guest artwork with its paired
@@ -115,7 +115,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const {editorUrl, roomUrl} = preview;
     const editor = await openPage({width: 1120, height: 720});
     await editor.goto(editorUrl);
-    const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     await launch.waitFor();
     assert.ok(await launch.isDisabled(), 'the empty editor cannot start a room');
     await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
@@ -636,7 +636,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       await reopenedEditor.reload();
       await reopenedEditor.getByRole('alert').filter({hasText:/Не удалось проверить комнату|Unable to check the room/}).waitFor();
       await reopenedEditor.unroute('**/open', pendingEditorCheck);
-      const continueGame = reopenedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+      const continueGame = reopenedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
       const restoredLegacyMaster = await openArtworkComparison(reopenedEditor, preview.roomUrl, continueGame);
       await restoredLegacyMaster.locator('#join').waitFor();
       assert.equal(await restoredLegacyMaster.locator('#join').getAttribute('href'), previousLink);
@@ -680,7 +680,7 @@ async function verifyEditorRestore(browser) {
     const second = await secondContext.newPage();
     await editor.goto(preview.editorUrl);
     const seed = editor.getByRole('textbox', {name: /^(World seed|Seed мира)$/i});
-    const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     await seed.fill('42');
     await seed.press('Tab');
     await editor.locator('polygon.hex.candidate').first().dispatchEvent('click');
@@ -701,7 +701,7 @@ async function verifyEditorRestore(browser) {
       } else {
         await launch.click();
       }
-      await editor.locator('.vtt-game-controls').waitFor();
+      await editor.getByRole('region',{name:/^(Игра Hexcrawl|Hexcrawl game)$/}).waitFor();
       if (live) await invite(editor).waitFor();
       assert.equal(editor.url(), location);
       return editor;
@@ -716,7 +716,13 @@ async function verifyEditorRestore(browser) {
       clickVttEntry(editor, launch)
     ]);
     await editor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
-    assert.equal(await editor.locator('.vtt-game-controls').count(), 0);
+    await editor.getByRole('region',{name:/^(Игра Hexcrawl|Hexcrawl game)$/}).waitFor({state:'hidden'});
+    assert.equal(await editor.getByRole('tab',{name:/^(Чат|Chat|Персонажи|Characters|Справочник|Reference library)$/}).count(),0,
+      'a failed launch does not expose room-only controls');
+    assert.equal(await editor.locator('[data-vtt-position]').count(),0,
+      'a failed launch must not display an active party position');
+    assert.equal(await selected.getAttribute('data-selected-hex'), selection,
+      'failed activation retains the selected editor hex');
     await masterContext.unroute(activate);
     const firstRoom = JSON.parse(await readFile(storagePath, 'utf8'));
     await editor.reload();
@@ -889,7 +895,7 @@ async function verifyLakeStartAndMove(browser) {
     await editor.locator('input[type=file]').setInputFiles({name: 'lake-map.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(save))});
     await editor.locator(`[data-selected-hex="${lake}"]`).waitFor({state: 'attached'});
-    const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     const master = await openArtworkComparison(editor, preview.roomUrl, launch);
     await master.locator('#join').waitFor();
     const playerUrl = await master.locator('#join').getAttribute('href');
@@ -1047,7 +1053,7 @@ async function verifyTrailFerry(browser, duplicateTrail = false) {
     await editor.locator('input[type=file]').setInputFiles({name: 'trail-ferry.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(fixture))});
     await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
-    const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     const master = await openArtworkComparison(editor, preview.roomUrl, launch);
     await master.locator('#join').waitFor();
     const native = editor.locator('.river-crossing--ferry');
@@ -1129,7 +1135,7 @@ async function verifyLegacyFord(browser) {
         await editor.locator('input[type=file]').setInputFiles({name: 'legacy-ford.json', mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify(fixture))});
         await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
-        const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+        const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
         const master = await openArtworkComparison(editor, preview.roomUrl, launch);
         const invite = master.locator('#join');
         await invite.waitFor();

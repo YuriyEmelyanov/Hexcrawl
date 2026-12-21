@@ -43,7 +43,7 @@ function makePanelIcon(pathData) {
   return icon;
 }
 
-function createPlayerTabs(roomScope) {
+function createPlayerTabs(roomScope, navigationChanged) {
   const room = document.querySelector('.vtt-room-card');
   const sidebar = room.querySelector('.side-panel');
   const controls = sidebar.querySelector('.vtt-game-controls');
@@ -120,7 +120,10 @@ function createPlayerTabs(roomScope) {
 
   const list = document.createElement('div');
   list.setAttribute('role', 'tablist');
-  list.setAttribute('aria-orientation',matchMedia('(max-width:900px)').matches ? 'horizontal' : 'vertical');
+  const narrow = matchMedia('(max-width:900px)');
+  const setOrientation = () => list.setAttribute('aria-orientation',narrow.matches ? 'horizontal' : 'vertical');
+  narrow.addEventListener('change',setOrientation);
+  setOrientation();
   list.setAttribute('aria-label', toolbarLabels.panel);
   list.className = 'vtt-tab-bar';
   const connectionStatus = document.createElement('p');
@@ -232,11 +235,12 @@ function createPlayerTabs(roomScope) {
     openChat() {select('chat'); setCollapsed(false);list.querySelector('[aria-selected=true]')?.focus();},
     backToMap() {select('hexcrawl'); list.querySelector('[aria-selected=true]')?.focus();},
     onPlayer(id) {
-      const epoch = ++playerEpoch;
       if (id && id === playerId) return;
+      const epoch = ++playerEpoch;
       const wasVerified = !!playerId;
       playerId = id;
       navigation = undefined;
+      navigationChanged(undefined);
       applyPreferences(layout.setScope(id ? 'player:' + id : 'guest'));
       if (!id || wasVerified) {
         explicitTab = false;
@@ -246,6 +250,7 @@ function createPlayerTabs(roomScope) {
       void roomScope.then(opaqueId => {
         if (epoch !== playerEpoch || !opaqueId) return;
         navigation = workspaceNavigation('guest:' + opaqueId + ':' + id, VTT_PLAYER_TABS);
+        navigationChanged(navigation);
         if (explicitTab) navigation.select(activeTab);
         select(explicitTab ? activeTab : navigation.active(), false);
       });
@@ -296,7 +301,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   };
   const chatHost = document.createElement('div');
   chatHost.className = 'vtt-chat-host';
-  const workspace = createPlayerTabs(vttRoomCacheKey(host + ':' + invite).catch(() => undefined));
+  const workspace = createPlayerTabs(vttRoomCacheKey(host + ':' + invite).catch(() => undefined),
+    navigation => updateCompendium.setNavigation(navigation));
   const updateCompendium = mountCompendium(workspace.compendium, document.documentElement.lang === 'en' ? 'en' : 'ru');
   updateCompendium();
   window.addEventListener('vtt-locale-change',event=>{

@@ -26,7 +26,7 @@ function fixture(base,count){
 }
 try{
  await serve(4182,'dist');if(process.env.LARGE_BASELINE)await serve(4183,process.env.LARGE_BASELINE);
- browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const base=JSON.parse(await fs.readFile(root+'test/fixtures/terrain-display-map.json','utf8')),rows=[],artworks=new Map(),pngs=new Map();
  const configs=process.env.LARGE_BASELINE?[{label:'baseline',port:4183},{label:'optimized',port:4182}]:[{label:process.env.LARGE_VALIDATE?'optimized':'current',port:4182}];
  for(const count of process.env.LARGE_VALIDATE?[3]:[1,3,6])for(const config of configs){
@@ -41,7 +41,8 @@ try{
     throw Error('Import failed: '+JSON.stringify(errors)+' '+await p.locator('.map-viewport').innerText());
    }
   }
-  await p.goto(`http://127.0.0.1:${config.port}/`);await fileInput.waitFor({state:'attached'});const russianToggle=p.getByRole('button',{name:'Переключить на русский',exact:true});if(await russianToggle.count())await russianToggle.click();
+  await p.goto(`http://127.0.0.1:${config.port}/?lang=ru`);await fileInput.waitFor({state:'attached'});
+  assert.equal(await p.locator('html').getAttribute('lang'),'ru','test starts in Russian');
   await importMap(input,count*400);
   const toggle=p.locator('.biome-display-toggle');
   const legacy=await toggle.count()>0;

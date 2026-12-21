@@ -11,7 +11,7 @@ const simulateRtc = process.env.VTT_TEST_MOCK_RTC === '1';
 assert.ok(!liveRelays || !simulateRtc, 'Use real WebRTC when testing the public relays.');
 const contextOptions = {viewport:{width:980, height:760}, acceptDownloads:true};
 const playerLink = page => page.getByRole('link', {name:/^(Ссылка игроков|Player link)$/});
-const vttEntry = page => page.getByRole('button', {name:/^(Гекскроул|Hexcrawl)$/});
+const vttEntry = page => page.getByRole('button', {name:/^(Гекскроул|Hexcrawl|В игру|Play)$/});
 const waitPosition = (page, position) => page.waitForFunction(coordinate =>
   (document.querySelector('[data-vtt-position]')?.textContent ?? document.querySelector('#position')?.value) === coordinate,
 position, {timeout:30000});
@@ -39,10 +39,9 @@ async function openTab(page, name) {
 
 async function checkTabs(page) {
   const nav = page.getByRole('tablist');
-  await nav.waitFor();
+  await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
   assert.equal(await nav.getByRole('tab').count(), 5);
   assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
-  await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Персонажи|Characters)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Справочник|Reference library)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Настройки|Settings)$/}).waitFor();
@@ -57,7 +56,11 @@ async function checkTabs(page) {
   assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
   assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
   await tab(page, 'chat').press('Home');
-  assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
+  assert.equal(await tab(page, 'settings').getAttribute('aria-selected'), 'true',
+    'Home goes to the common Settings tab at the start of the rail');
+  await tab(page, 'settings').press('End');
+  assert.equal(await tab(page, 'reference').getAttribute('aria-selected'), 'true', 'End goes to Reference');
+  await openTab(page, 'hexcrawl');
   await page.locator('.map-viewport').waitFor();
 }
 
@@ -633,12 +636,12 @@ try {
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   await vttEntry(master).click();
-  await checkTabs(master);
   const starting = master.locator('[data-vtt-start]');
   await starting.getByRole('status').filter({hasText:/Выберите стартовый гекс|Select a starting hex/}).waitFor();
   assert.equal(await starting.locator('[data-vtt-start-pick]').isVisible(), false);
   assert.ok(await starting.locator('[data-vtt-start-confirm]').isDisabled(), 'the editor selection does not commit the start hex');
   await chooseVttStart(master);
+  await checkTabs(master);
   const invitation = await openInvite(master);
   assert.match(invitation, /\/vtt-play\.html#room=[A-Za-z0-9_-]{22}&host=[a-f0-9]{64}$/);
 

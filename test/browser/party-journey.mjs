@@ -71,6 +71,8 @@ try{
  await D.locator('.jr-row').filter({hasText:'Седой'}).click();
  await D.locator('.jr-destination').filter({hasText:'Ива'}).click();await val('5 гексов/день')
  await btn('Закрыть');await p.reload();await val('5 гексов/день')
+ await p.locator('[data-vtt-tab=chat][aria-selected=true]').waitFor();
+ await p.locator('[data-vtt-tab=hexcrawl]').click();
  await p.locator('[data-vtt-confirm]').click();await p.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});await val('Пройдено 1')
 
  await p.reload();await val('Пройдено 1');await val('осталось 4')

@@ -566,7 +566,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     {!heroShell && sharedControl && inventoryHero && journey && <button className="secondary" type="button" onClick={()=>openParty(inventoryHero)}>{ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'}{journey.assets.filter(a=>a.holder===inventoryHero&&a.kind!=='pack').map(a=><span key={a.id}> · {a.name}</span>)}</button>}
     {crows && assignmentPanel}
     {!crows && <div ref={inventoryHost} className={classicShell?'classic-play-inventory':undefined}/>}
-    {classicShell?document.getElementById('vtt-panel-settings')&&createPortal(assignmentPanel,document.getElementById('vtt-panel-settings')!):!crows&&assignmentPanel}
+    {classicShell?document.getElementById('vtt-settings-player-assignment')&&createPortal(assignmentPanel,document.getElementById('vtt-settings-player-assignment')!):!crows&&assignmentPanel}
   </details>;
 }
 

@@ -675,12 +675,12 @@ try {
   await editor.locator('input[type=file]').setInputFiles({name: 'classic-map.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fixture))});
   await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
-  const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+  const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
   assert.ok(await launch.isVisible(), 'production build exposes the VTT entry');
-  const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+  const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
   const invite = page => page.getByRole('link', {name: /^(Ссылка игроков|Player link)$/});
-  const tools = page => page.getByRole('button', {name: /^(Создание карты|Map tools)$/});
-  const game = page => page.locator('.vtt-game-controls');
+  const tools = page => page.getByRole('button', {name: /^(Создание карты|Map tools|К редактору|Map editor)$/});
+  const game = page => page.getByRole('region',{name:/^(Игра Hexcrawl|Hexcrawl game)$/});
   const openRoom = async (page, trigger = gameEntry(page)) => {
     const url = page.url();
     await clickVttEntry(page, trigger);
@@ -750,12 +750,43 @@ try {
   assert.equal(await desert.getAttribute('fill'), '#D5B980');
   assert.equal(await desert.locator('..').locator('image[data-engraving]').count(), 0);
 
-  // F22-R02: the painted river and road overlap in hex 0,0 at this point.
-  // The river is closer to the pointer even though the road is painted above it.
+  // F22-R02: find a painted overlap on the same river edge, at the
+  // current panel geometry. A nominal fixed screen pixel no longer hits it
+  // when the author workspace narrows.
   const chooseObjects = master.locator('[data-vtt-visibility-select]');
-  const overlap = {x: 808, y: 464};
   const overlapRiver = master.locator('[data-vtt-selected="river:1:0,28_24d249,14"]');
   await chooseObjects.click();
+  const overlap = await master.evaluate(() => {
+    const river = [...document.querySelectorAll('.rivers-layer > polyline[data-river-id="1"]')]
+      .find(line => line.dataset.sourceEdge.replaceAll('.', 'd').replaceAll('|', '_') === '0,28_24d249,14');
+    if (!river) return null;
+    const roads = [...document.querySelectorAll('.roads-layer :is(.road-line,.trail-line,.bridge-rail,.trail-ferry-mark)')];
+    const hit = (shape, point) => shape.isPointInStroke(point.matrixTransform(shape.getScreenCTM().inverse()));
+    // Sample the painted river centreline; require the sampled click to be
+    // inside both strokes and strictly closer to the river than the road.
+    const roadsOnScreen = roads.map(shape => {
+      const length = shape.getTotalLength();
+      const matrix = shape.getScreenCTM();
+      const n = Math.max(1, Math.ceil(length * 4));
+      const points = Array.from({length:n+1}, (_,i) =>
+        shape.getPointAtLength(i/n*length).matrixTransform(matrix));
+      return {shape,points};
+    });
+    const map = river.closest('.map-viewport');
+    for (let distance = .125; distance < river.getTotalLength(); distance += .125) {
+      const centre = river.getPointAtLength(distance).matrixTransform(river.getScreenCTM());
+      const point = new DOMPoint(Math.round(centre.x), Math.round(centre.y));
+      if (!map?.contains(document.elementFromPoint(point.x,point.y))) continue;
+      if (!hit(river,point)) continue;
+      const paintedRoads = roadsOnScreen.filter(({shape}) => hit(shape, point));
+      if (paintedRoads.length && paintedRoads.every(({points}) => points.every(p =>
+        Math.hypot(p.x-point.x,p.y-point.y) > Math.hypot(centre.x-point.x,centre.y-point.y) + .25))) {
+        return {x:point.x,y:point.y};
+      }
+    }
+    return null;
+  });
+  assert.ok(overlap, 'fixture contains a visible shared river and road stroke with a closer river');
   await master.mouse.click(overlap.x, overlap.y);
   assert.ok(await overlapRiver.count(), 'overlapping strokes select the nearest river');
   assert.equal(await master.locator('[data-vtt-selected^="road:"]').count(), 0);
@@ -1898,7 +1929,7 @@ try {
     const [reserved] = await Promise.all([
       resumedEditor.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
         response.request().method() === 'POST' && response.ok()),
-      clickVttEntry(resumedEditor, resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}))
+      clickVttEntry(resumedEditor, resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/}))
     ]);
     await resumedEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     const abandonedKey = (await reserved.json()).masterPath.split('#')[1];
@@ -1920,7 +1951,7 @@ try {
       }
       return route.continue();
     };
-    const retry = recoveringEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const retry = recoveringEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     await recoveringEditor.route('**/open', failRecovery);
     await clickVttEntry(recoveringEditor, retry);
     await recoveringEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
@@ -1943,7 +1974,7 @@ try {
   async function testExpiredFirstReservation() {
     const context = await browser.newContext({ignoreHTTPSErrors: true});
     const initial = await context.newPage();
-    const start = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const start = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     const startResponse = page => page.waitForResponse(response =>
       new URL(response.url()).pathname === '/open' && response.request().method() === 'POST' && response.ok());
     try {

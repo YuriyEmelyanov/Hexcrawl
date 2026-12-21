@@ -321,7 +321,9 @@ button:disabled,select:disabled { opacity:.55; cursor:not-allowed; }
 .knave-profile-row label { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; }
 .knave-profile-row input { width:1rem; height:1rem; accent-color:var(--ink-accent); }
 .knave-properties { min-width:0; }
-.knave-properties > .direct-line > label { display:flex; flex-wrap:wrap; align-items:center; column-gap:.25em; min-height:44px; }
+.knave-properties > .direct-line > label { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); align-items:center; gap:.25em; min-height:44px; }
+.knave-properties > .direct-line > label > span { min-inline-size:0; overflow-wrap:anywhere; }
+.knave-properties > .direct-line > label > select { inline-size:100%; }
 .knave-clue { display:block; font-size:.9em; }
 .knave-clue textarea { box-sizing:border-box; display:block; width:100%; min-width:0; resize:vertical; font:inherit; color:inherit; background:var(--ink-canvas); border:1px solid var(--ink-border); border-radius:5px; padding:.35rem; }
 .knave-clue-text { white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -357,7 +359,19 @@ button:disabled,select:disabled { opacity:.55; cursor:not-allowed; }
 
 .obstacle-editor { display:flex; flex-direction:column; gap:.35rem; margin-top:.5rem; }
 .obstacle-editor button, .obstacle-row .secondary { min-height:44px; overflow-wrap:anywhere; }
-.obstacle-row { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+.obstacle-row { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; container-type:inline-size; }
+.obstacle-action b { display:none; }
+@container (max-width:320px) {
+  .obstacle-row .obstacle-main { flex:1 1 60px; min-inline-size:0; overflow-wrap:anywhere; }
+  .obstacle-row :is(.obstacle-action,[data-obstacle-name-empty]) { flex:0 0 44px; inline-size:44px; padding:0; text-align:center; }
+  .obstacle-row .obstacle-action span,
+  .obstacle-row [data-obstacle-name-empty] strong { display:none; }
+  .obstacle-row .obstacle-action b { display:inline; }
+  .obstacle-row [data-obstacle-name-empty]::before { content:"✎"; }
+  .obstacle-row [data-name-key]:not([data-obstacle-name-empty]) {
+    max-inline-size:min(75px, 30%); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+}
 
 .obstacle-map-target { cursor:pointer; }
 .obstacle-map-target:focus-visible { outline:none; stroke:#7dd3fc; stroke-width:2px; }

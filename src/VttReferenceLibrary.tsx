@@ -577,6 +577,8 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   const openedRequest = useRef<ReferenceProps['requestedCard']>();
   const locked = disabled || requestPending;
   const [query, setQuery] = useState('');
+  const [filtersOpen,setFiltersOpen] = useState(false);
+  const listTop = useRef<number>();
   const currentGame: ReferenceTable['gameId'] = crows ? 'crows' : classic ? 'classic' : undefined;
   const [gameFilter, setGameFilter] = useState(currentGame ? 'current' : '');
   const compatible = (item: ReferenceTable) =>
@@ -630,15 +632,25 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
     restoredFrom.current = navigation;
     const saved = navigation.reference();
     if (saved?.table && browseTables.some(item => tableKey(item) === saved.table)) selectTable(saved.table);
+    if (saved?.disclosure) setFiltersOpen(true);
+    if (saved?.game && (['current','unspecified', ...referenceTableGames] as string[]).includes(saved.game)) setGameFilter(saved.game);
+    if (saved?.game === '') setGameFilter('');
+    if (saved?.kind && (['unspecified', ...referenceTablePurposes] as string[]).includes(saved.kind)) setTypeFilter(saved.kind);
+    if (saved?.query) setQuery(saved.query);
+    if (saved?.itemQuery) setItemQuery(saved.itemQuery);
+    listTop.current = saved?.listTop;
     if (!requestedCard && saved?.card && library.cards.some(item => item.id === saved.card)) setOpenCardId(saved.card);
     setRestoredNavigation(navigation);
   }, [navigation]);
   useEffect(() => {
     if (navigation && restoredNavigation === navigation) {
       const allowedTable = browseTables.some(item => tableKey(item) === selectedId);
-      navigation.setReference(allowedTable ? selectedId : undefined, card?.id);
+      navigation.setReference({table: allowedTable ? selectedId : undefined, card:card?.id,
+        game:gameFilter, kind:typeFilter, disclosure:filtersOpen, listTop:listTop.current,
+        query:query.trim() || undefined,
+        itemQuery:itemTable && visibleTable?.rows.length ? itemQuery.trim() : undefined});
     }
-  }, [navigation,restoredNavigation,selectedId,card?.id,table?.id]);
+  }, [navigation,restoredNavigation,selectedId,card?.id,table?.id,gameFilter,typeFilter,query,itemQuery,filtersOpen]);
   const result = systemTable ? undefined : library.results.reduce<ReferenceResult | undefined>((latest, item) =>
     item.tableId === table?.id ? item : latest, undefined);
   const resultCard = result?.cardId ? library.cards.find(item => item.id === result.cardId) : undefined;
@@ -685,6 +697,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
     resultOrigin.current = origin;
     const element = origin.closest<HTMLElement>('.side-panel');
     resultViewport.current = element ? {element, top:element.scrollTop} : undefined;
+    if (element) listTop.current = element.scrollTop;
     setOpenCardId(id);
     setCardForm(undefined);
   };
@@ -703,6 +716,10 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
     requestAnimationFrame(() => {
       const viewport = resultViewport.current;
       if (viewport) viewport.element.scrollTop = viewport.top;
+      else {
+        const panel = tablePicker.current?.closest<HTMLElement>('.side-panel');
+        if (panel && listTop.current !== undefined) panel.scrollTop = listTop.current;
+      }
       resultOrigin.current?.focus({preventScroll: true});
     });
   };
@@ -723,7 +740,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
         </label>
         <button ref={newTableButton} type="button" disabled={locked || Boolean(tableForm)} data-vtt-reference-new-table onClick={() => setTableForm('new')}>{t.newTable}</button>
       </div>
-      <details className="vtt-reference-filters" hidden={Boolean(tableForm)}>
+      <details className="vtt-reference-filters" open={filtersOpen} onToggle={event => setFiltersOpen(event.currentTarget.open)} hidden={Boolean(tableForm)}>
         <summary>{t.tableFilters}{(query || (gameFilter && gameFilter !== 'current') || typeFilter) && ' · ' +
           [query, gameFilter && gameFilter !== 'current' && (gameFilter === 'unspecified' ? t.noGame : gameLabel(gameFilter as ReferenceTable['gameId'])),
             typeFilter && (typeFilter === 'unspecified' ? t.noType : typeLabel(typeFilter as ReferenceTable['kindId']))].filter(Boolean).join(' · ')}</summary>

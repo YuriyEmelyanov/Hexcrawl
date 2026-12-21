@@ -4,7 +4,6 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
 
 const server = await preview({
   ...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),
@@ -426,13 +425,28 @@ try {
   };
   const sharedPositions = async () => ([await toggle(master).boundingBox(),
     await master.locator('[data-vtt-tab=settings]').boundingBox()]);
+  await tab(master,'settings');
+  await toggle(master).click();
   const editorPositions = await sharedPositions();
   const editorModeAnchor = await modeAnchor('right');
   await modeAction.click();
-  await chooseVttStart(master);
   await master.locator('[data-vtt-map-edit]').waitFor();
+  await master.locator('[data-vtt-start]').waitFor({state:'attached'});
+  await master.locator('polygon.hex[data-hex-key="0,1"]:not(.candidate)').click();
+  await master.locator('[data-vtt-start-confirm]').click();
+  await master.locator('[data-vtt-party]').waitFor({state:'attached'});
+  assert.equal(await toggle(master).getAttribute('aria-expanded'),'false');
   assert.equal(await modeAnchor('right'),editorModeAnchor);
   assert.deepEqual(await sharedPositions(),editorPositions);
+  await tab(master,'settings');
+  await master.locator('#vtt-settings-player-assignment').waitFor();
+  await modeAction.click();
+  await master.locator('[data-vtt-map-edit]').waitFor({state:'detached'});
+  assert.equal(await master.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
+  await master.locator('#vtt-settings-player-assignment').waitFor({state:'hidden'});
+  await modeAction.click();
+  await master.locator('[data-vtt-map-edit]').waitFor();
+  await master.locator('#vtt-settings-player-assignment').waitFor();
   await tab(master,'chat');
   const roundTripDraft = master.locator('.vtt-chat [name=message]');
   await roundTripDraft.fill('Round trip draft');

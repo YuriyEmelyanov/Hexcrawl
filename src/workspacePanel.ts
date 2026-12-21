@@ -64,6 +64,7 @@ function mapAnchor(root: HTMLElement) {
 export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initialScope: string, onDock: (side: Side) => void) {
   let scope = initialScope;
   let preferences = readWorkspacePanel(scope);
+  let visualCollapse: boolean | undefined;
   const mobile = window.matchMedia(narrowScreen);
   let resizing: {id:number;start:number;size:number;sign:number} | undefined;
   let frame = 0;
@@ -142,7 +143,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
   root.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || drag || resizing) return;
     ignoreClick = false;
-    if (mobile.matches || preferences.collapsed || !(event.target instanceof Element)) return;
+    if (mobile.matches || (visualCollapse ?? preferences.collapsed) || !(event.target instanceof Element)) return;
     const target = event.target.closest<HTMLElement>('.side-panel-toggle') ??
       (event.target.matches('.vtt-panel-header,.side-panel,.map-toolbar') ? event.target as HTMLElement : null);
     const panel = root.querySelector<HTMLElement>('.side-panel');
@@ -193,7 +194,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     }
   },{signal,capture:true});
   const restoreSize = () => {
-    if (resizing || drag || preferences.collapsed) return;
+    if (resizing || drag || (visualCollapse ?? preferences.collapsed)) return;
     change(mobile.matches ? {height:undefined} : {width:undefined});
     save();
   };
@@ -278,7 +279,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
       }
       return {...preferences};
     },
-    setCollapsed(collapsed: boolean) { preferences = {...preferences,collapsed}; save(); },
+    setCollapsed(collapsed: boolean, visibleAs = collapsed) { preferences = {...preferences,collapsed}; visualCollapse = visibleAs; save(); },
     anchor: () => mapAnchor(root),
     disconnect() { observer.disconnect(); cancelDrag(); listeners.abort(); if (frame) cancelAnimationFrame(frame); }
   };

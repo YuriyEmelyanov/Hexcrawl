@@ -12386,7 +12386,13 @@ export function App() {
   const renderDetails = !kingdomJob && detailedRenderReady;
   const [showHexCoordinates, setShowHexCoordinates] = useState(false);
   const [mapToolbarHeight, setMapToolbarHeight] = useState(0);
-  const [isSidePanelCollapsed, setIsSidePanelCollapsed] = useState(() => readWorkspacePanel('author').collapsed);
+  const [personalPanelCollapsed, setPersonalPanelCollapsed] = useState(() => readWorkspacePanel('author').collapsed);
+  const [startControlsRevealed, setStartControlsRevealed] = useState(false);
+  const isSidePanelCollapsed = personalPanelCollapsed && !startControlsRevealed;
+  const setIsSidePanelCollapsed = (value: boolean | ((current: boolean) => boolean)) => {
+    setStartControlsRevealed(false);
+    setPersonalPanelCollapsed(typeof value === 'function' ? value(isSidePanelCollapsed) : value);
+  };
   const [workspaceSide, setWorkspaceSide] = useState(() => readWorkspacePanel('author').side);
   const workspaceRoot = useRef<HTMLDivElement>(null);
   const workspaceGrip = useRef<HTMLDivElement>(null);
@@ -12408,10 +12414,10 @@ export function App() {
     return () => {binding.disconnect(); workspacePanel.current = undefined;};
   }, []);
   useLayoutEffect(() => {
-    workspacePanel.current?.setCollapsed(isSidePanelCollapsed);
+    workspacePanel.current?.setCollapsed(personalPanelCollapsed, isSidePanelCollapsed);
     restorePanelAnchor.current?.();
     restorePanelAnchor.current = undefined;
-  }, [isSidePanelCollapsed]);
+  }, [isSidePanelCollapsed,personalPanelCollapsed]);
   const coarseTerrain = useMemo(() => {
     const regionBiomes = new Map(regions.map(region => [region.id, region.biomeId]));
     return new Map(positionedHexes.hexes.filter(hex => hex.kind !== 'candidate').map(hex => {
@@ -12918,7 +12924,12 @@ export function App() {
   }, [editorTab,vttPlay,isSidePanelCollapsed]);
   const [vttStartDeferred, setVttStartDeferred] = useState(false);
   const [vttStartChoice, setVttStartChoice] = useState<AxialHex>();
+  const hideTemporaryStartControls = () => {
+    if (startControlsRevealed) restorePanelAnchor.current = workspacePanel.current?.anchor();
+    setStartControlsRevealed(false);
+  };
   const clearVttStart = () => {
+    hideTemporaryStartControls();
     setVttStartDeferred(false);
     setVttStartChoice(undefined);
   };
@@ -14764,7 +14775,7 @@ export function App() {
     </span>;
 
     const canReroll = !!target.generator && canRerollMapNames;
-    const name = editMode ? (!target.generator || target.ru || target.en) && <button type="button" className="direct-value" data-name-key={key}
+    const name = editMode ? (!target.generator || target.ru || target.en) && <button type="button" className="direct-value" data-name-key={key} data-obstacle-name-empty={key.startsWith('obstacle:') && !target[language] || undefined}
       aria-label={`${language === 'ru' ? 'Название' : 'Name'}: ${target[language]||target.fallback?.[language]||''}`}
       onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{target[language]||(language==='ru'?'Назвать объект':'Name object')}</strong></button>
       : target[language] ? <strong>{target[language]}</strong> : null;
@@ -14809,7 +14820,7 @@ export function App() {
   const difficultyLabels:Record<Difficulty,string>=language==='ru'?{unspecified:'Не задана',normal:'Обычная',difficult:'Трудная'}:{unspecified:'Unspecified',normal:'Normal',difficult:'Difficult'};
   const discoveryLabels:Record<Discovery,string>=language==='ru'?{passage:'При прохождении',exploration:'При исследовании',interaction:'Секретное место'}:{passage:'On passage',exploration:'By exploration',interaction:'Secret place'};
   const knavePanel=generationMode==='classic'&&(knave||knaveDiscoveryKey)&&selectedHexKey&&knaveMapContext(captureMap()).hexes.has(selectedHexKey)?<div data-knave-panel className="knave-properties" onFocusCapture={e=>{if(e.target instanceof HTMLElement)knaveFocusReturn.current=e.target;}}>
-    {knave&&!isSelectedLake&&!isSelectedSea&&<div className="direct-line"><label>{language==='ru'?'Проходимость: ':'Difficulty: '}{editMode?<select aria-label={language==='ru'?'Проходимость':'Difficulty'} value={knaveDifficulty} disabled={knaveControlsBlocked} onChange={e=>changeKnaveDraft({difficulty:e.target.value as Difficulty},knaveDraft)}>{Object.entries(difficultyLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select>:difficultyLabels[knaveDifficulty]}</label></div>}
+    {knave&&!isSelectedLake&&!isSelectedSea&&<div className="direct-line"><label><span>{language==='ru'?'Проходимость: ':'Difficulty: '}</span>{editMode?<select aria-label={language==='ru'?'Проходимость':'Difficulty'} value={knaveDifficulty} disabled={knaveControlsBlocked} onChange={e=>changeKnaveDraft({difficulty:e.target.value as Difficulty},knaveDraft)}>{Object.entries(difficultyLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select>:<span>{difficultyLabels[knaveDifficulty]}</span>}</label></div>}
     {selectedPoiLocators.flatMap(key=>{
       const content=knave?.content?.byPoi[key];
       const mode=knaveDraft&&knaveDraft.poiKey===key?knaveDraft.mode:discoveries.current[key]??'passage';
@@ -14820,10 +14831,10 @@ export function App() {
       const discoveryLabel=(language==='ru'?'Обнаружение':'Discovery')+(shared?` · ${classLabel}${poiLabel?` · ${poiLabel}`:''}`:'');
       return [
         content?<div key={`${key}:content`} className="knave-results"><KnaveContentRow content={content} owner={key} language={language} disabled={knaveControlsBlocked||!!knaveDraft||activeTagDraftCount>0||notesEditorKey!==null} animation={tagAnimations[`knave:${key}`]} onRoll={part=>mutateKnaveContent(key,part)}/></div>:null,
-        <div key={key} className="direct-line" data-poi-discovery={key}><label>{discoveryLabel}: {editMode?<select aria-label={discoveryLabel} value={mode}
+        <div key={key} className="direct-line" data-poi-discovery={key}><label><span>{discoveryLabel}: </span>{editMode?<select aria-label={discoveryLabel} value={mode}
           disabled={knaveControlsBlocked||!!knaveDraft&&knaveDraft.poiKey!==key} onChange={e=>changeKnaveDraft({mode:e.target.value as Discovery},knaveDraft,key)}>
           {Object.entries(discoveryLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
-        </select>:discoveryLabels[mode]}</label></div>,
+        </select>:<span>{discoveryLabels[mode]}</span>}</label></div>,
       ];
     })}
     {knaveError&&<p id="knave-clue-error" className="direct-error" role="alert">{knaveError}</p>}
@@ -16561,6 +16572,7 @@ export function App() {
                 if (vttStartHex && await sendVttAction('place-party', {position:vttStartHex})) clearVttStart();
               }}>{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
             <button type="button" className="secondary" data-vtt-start-cancel disabled={vttCommandBusy} onClick={() => {
+              hideTemporaryStartControls();
               setVttStartChoice(undefined);
               setVttStartDeferred(true);
             }}>
@@ -16764,9 +16776,10 @@ export function App() {
 
     </section>
   );
-  const workspaceSettings = <div className="vtt-tab-panel vtt-game-controls" id="vtt-panel-settings"
+  const workspaceSettings = <div className="vtt-tab-panel workspace-settings-panel" id="vtt-panel-settings"
     role="tabpanel" aria-labelledby="vtt-tab-settings" hidden={(!vttPlay || vttTabs) && workspaceActiveTab !== 'settings'}>
     {languageSetting}
+    <div id="vtt-settings-player-assignment" hidden={!vttPlay || vttAsPlayer || !vttReady}/>
     {vttPlay && <>
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
@@ -16874,7 +16887,7 @@ export function App() {
             aria-label={panelLabels.size} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
           <div className="vtt-panel-header" data-workspace-shell>
             {sidePanelToggle}
-            <div role="tablist" aria-orientation={matchMedia('(max-width:900px)').matches ? 'horizontal' : 'vertical'} className="vtt-tab-bar" aria-label={VTT_TOOLBAR_LABELS[language].panel}
+            <div role="tablist" aria-orientation={isMobileLayout ? 'horizontal' : 'vertical'} className="vtt-tab-bar" aria-label={VTT_TOOLBAR_LABELS[language].panel}
               onKeyDown={event => navigateVttTabs(event.currentTarget, event)}>
               {workspaceTabs.map(tab => <button key={tab} type="button" role="tab" id={'vtt-tab-' + tab} data-vtt-tab={tab}
                 aria-controls={tab === 'settings' || vttPlay ? 'vtt-panel-' + tab : 'editor-panel-' + tab}
@@ -16939,13 +16952,13 @@ export function App() {
           </div>
           {vttAvailable && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
-              {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {
+              {vttPlay ? <button type="button" data-vtt-map-edit title={language === 'ru' ? 'Перейти из игры к редактированию текущей карты' : 'Switch from play to editing this map'} onClick={() => {
                 setVttRelocation(undefined);
                 clearVttStart();
                 setVttPlay(false);
               }}>
                 {language === 'ru' ? 'Создание карты' : 'Map tools'}
-              </button> : <button type="button" disabled={(!vttKey && !firstVttHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
+              </button> : <button type="button" title={language === 'ru' ? 'Перейти из редактора карты в игру' : 'Switch from map editing to play'} disabled={(!vttKey && !firstVttHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
                 onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
                 {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
               </button>}
@@ -16953,7 +16966,9 @@ export function App() {
                 disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
                 onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
             </div>
-            {vttCacheStatus === 'restored' && <p role="status">{language === 'ru'
+            {(!vttPlay && (vttLaunchStatus === 'pending' || vttCommandBusy)) && <p role="status">
+              {language === 'ru' ? 'Открываем игру…' : 'Opening game…'}</p>}
+            {vttCacheStatus === 'restored'  && <p role="status">{language === 'ru'
               ? 'Карта игры восстановлена.' : 'Game map restored.'}</p>}
             {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'
               ? 'Не удалось восстановить карту игры из браузера.' : 'Unable to restore the game map from this browser.'}</p>}
@@ -17302,9 +17317,9 @@ export function App() {
                           return <div className="nearby-river-row" key={`nearby-river-${river.id}`}><p><span className="nearby-river-marker" aria-hidden="true">→</span>{hasRapids ? <span className="nearby-river-marker" aria-hidden="true">|||</span> : null}{hasWaterfall ? <img className="nearby-waterfall-marker" src="/waterfall-color.svg" alt="" aria-hidden="true" /> : null} {editMode?<button type="button" className="direct-value river-choice" data-river-choice={river.id} aria-label={`${language==='ru'?'Выбрать реку':'Select river'} ${nameTargets.find(target=>target.key===`river:${river.id}`)?.[language]??river.id}`} aria-pressed={riverFeatureTarget?.riverId===river.id&&riverFeatureTarget.hexKey===selectedHexKey} onClick={()=>chooseRiverFeatureTarget({riverId:river.id,hexKey:selectedHexKey!})}>{t.river}</button>:t.river} {renderToponym(`river:${river.id}`)}{riverFeatures.length > 0 ? ` (${riverFeatures.join(', ')})` : ''}{renderTags({kind:'river',id:river.id},'river')}</p>{stableNameObjects.filter(o=>(o.type==='rapid'&&o.riverId===river.id&&!!o.edgeKey&&selectedHexEdgeKeys.has(o.edgeKey))||(o.type==='waterfall'&&o.riverId===river.id&&!!o.vertexKey&&selectedHexVertexKeys.has(o.vertexKey))).map(o=><div key={o.key}>{nameTypeLabels[o.type]} {renderName(o.key,'nearby-feature')}</div>)}{riverFeaturePanel(river)}</div>;
                         })}
                         {selectedObstacles.map(o=><div key={o.id} className="obstacle-row" data-obstacle-id={o.id}>
-                          {editMode?<button type="button" className="direct-value" aria-label={`${language==='ru'?'Выбрать препятствие':'Select barrier'} ${o.id}: ${hexKey(o.hex)} → ${hexKey(o.neighborHex)}`} aria-pressed={selectedObstacleId===o.id} onClick={()=>chooseObstacle(o.id)}>━ {language==='ru'?'Препятствие':'Barrier'} · {hexKey(o.hex)===selectedHexKey?hexKey(o.neighborHex):hexKey(o.hex)}</button>:<span>━ {language==='ru'?'Препятствие':'Barrier'} ({hexKey(o.hex)===selectedHexKey?hexKey(o.neighborHex):hexKey(o.hex)})</span>}
+                          {editMode?<button type="button" className="direct-value obstacle-main" aria-label={`${language==='ru'?'Выбрать препятствие':'Select barrier'} ${o.id}: ${hexKey(o.hex)} → ${hexKey(o.neighborHex)}`} aria-pressed={selectedObstacleId===o.id} onClick={()=>chooseObstacle(o.id)}>━ {language==='ru'?'Препятствие':'Barrier'} · {hexKey(o.hex)===selectedHexKey?hexKey(o.neighborHex):hexKey(o.hex)}</button>:<span className="obstacle-main">━ {language==='ru'?'Препятствие':'Barrier'} · {hexKey(o.hex)===selectedHexKey?hexKey(o.neighborHex):hexKey(o.hex)}</span>}
                           {renderName(`obstacle:${o.id}`)}
-                          {editMode&&selectedObstacleId===o.id&&!obstacleDraft&&<><button type="button" className="secondary" onClick={()=>startObstacleChoice(o.id)}>{language==='ru'?'Перенести':'Move'}</button><button type="button" className="secondary" onClick={()=>editObstacleDocument({type:'remove',id:o.id})}>{language==='ru'?'Удалить':'Delete'}</button></>}
+                          {editMode&&selectedObstacleId===o.id&&!obstacleDraft&&<><button type="button" className="secondary obstacle-action" aria-label={language==='ru'?'Перенести':'Move'} title={language==='ru'?'Перенести':'Move'} onClick={()=>startObstacleChoice(o.id)}><span>{language==='ru'?'Перенести':'Move'}</span><b aria-hidden="true">↗</b></button><button type="button" className="secondary obstacle-action" aria-label={language==='ru'?'Удалить':'Delete'} title={language==='ru'?'Удалить':'Delete'} onClick={()=>editObstacleDocument({type:'remove',id:o.id})}><span>{language==='ru'?'Удалить':'Delete'}</span><b aria-hidden="true">×</b></button></>}
                         </div>)}
                         {selectedHexCrossings.map((crossing) => <p key={`selected-crossing-${crossing.key}`}>{crossing.kind === 'bridge' ? '🌉' : crossing.kind === 'ferry' ? '⛴️' : '🌊'} {t[crossing.kind]} {renderName(`crossing:${crossing.key}`)}</p>)}
                         {nearbyLakeIds.map((lakeId) => <p key={`nearby-lake-${lakeId}`}>💧 {t.lake} {renderToponym(`lake:${lakeId}`, 'nearby')}{renderTags({kind:'lake',id:lakeId},'lake')}</p>)}
@@ -17535,7 +17550,7 @@ export function App() {
                   setSelectedHex(start);
                   if (isSidePanelCollapsed) {
                     restorePanelAnchor.current = workspacePanel.current?.anchor();
-                    setIsSidePanelCollapsed(false);
+                    setStartControlsRevealed(true);
                   }
                 }
                 return;
