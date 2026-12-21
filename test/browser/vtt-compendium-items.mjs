@@ -42,6 +42,7 @@ try {
     const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
     invite.searchParams.set('lang','ru');
     await guest.goto(invite.href);
+    await guest.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/}).waitFor({state:'attached'});
     const before=await readInventory(gm);
     await Promise.all([tab(gm,'reference'),tab(guest,'reference')]);
     const catalogue=panel(guest).locator('[data-compendium-items="'+mode+'"]');
@@ -76,9 +77,46 @@ try {
       await master.getByRole('button',{name:'Выбрать строку'}).click();
       await master.locator('[data-compendium-item-id="crow-pt3-item-heavy-armor"]').getByText('Защита 15',{exact:true}).waitFor();
     }
+    for (const [phrase, result] of [['Heavy Armor','Тяжёлая броня'],['Нет такого предмета 172','Ничего не найдено']]) {
+      await search.fill(phrase);
+      await guest.reload();
+      await guest.locator('[data-vtt-tab=reference][aria-selected=true]').waitFor();
+      await catalogue.locator('summary').waitFor();
+      assert.equal(await catalogue.evaluate(el=>el.open),true);
+      assert.equal(await search.inputValue(),phrase);
+      await catalogue.getByText(result,{exact:true}).waitFor();
+      if(mode==='crows') {
+        const master=panel(gm).locator('[data-vtt-reference-table]');
+        const gmSearch=master.getByRole('searchbox',{name:'Поиск вещей'});
+        await gmSearch.fill(phrase);
+        await gm.reload();
+        const resume=gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+        await resume.or(gm.locator('[data-vtt-map-edit]')).first().waitFor();
+        if(await resume.isVisible()) await resume.click();
+        await gm.locator('[data-vtt-tab=reference][aria-selected=true]').waitFor();
+        await gmSearch.waitFor();
+        assert.equal(await gmSearch.inputValue(),phrase);
+        if(phrase==='Heavy Armor') await master.getByText(result,{exact:false}).first().waitFor();
+        else assert.equal(await master.getByRole('button',{name:'Выбрать строку'}).count(),0);
+      }
+    }
     assert.deepEqual(await readInventory(gm),before,'viewing an item never mutates inventory');
+    if(mode==='classic') {
+      await gm.locator('[data-vtt-map-edit]').click();
+      await gm.getByRole('button',{name:/^(Новая игра|New game)$/}).click();
+      await chooseVttStart(gm);
+      await tab(gm,'settings');
+      const otherInvite=await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+      assert.notEqual(otherInvite,invite.href);
+      await guest.goto(otherInvite);
+      await guest.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/}).waitFor({state:'attached'});
+      await tab(guest,'reference');
+      assert.equal(await catalogue.evaluate(el=>el.open),false);
+      await catalogue.locator('summary').click();
+      assert.equal(await search.inputValue(),'');
+    }
     await Promise.all([gmCtx.close(),guestCtx.close()]);
   }
-  console.log('PASS direct built-in item lookup: mobile guest and desktop master, Classic/Crows stable art and IDs, Crows PT3 facts, empty inventory unchanged.');
+  console.log('PASS direct built-in item lookup: mobile guest and desktop master, Classic/Crows stable art and IDs, Crows PT3 facts, search with and without results survives reload, new room resets, inventory unchanged.');
 } finally {await browser.close();await new Promise(r=>site.httpServer.close(r));}
 

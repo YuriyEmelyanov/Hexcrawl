@@ -64,7 +64,16 @@ export function mountCompendium(host: HTMLElement, language: keyof typeof baseCo
     });
     if (mode) {
       const key = mode + ':' + language;
-      if (catalogue?.key !== key) catalogue = {key,node:createCompendiumItems(mode,language)};
+      if (catalogue?.key !== key) {
+        const scope = navigation;
+        const reading = scope?.reference();
+        catalogue = {key,node:createCompendiumItems(mode,language,undefined,{
+          query:reading?.itemQuery,open:reading?.itemOpen,
+          change:(query, open) => {
+            if (scope && scope === navigation) scope.setReference({...scope.reference(),itemQuery:query.trim() || undefined,itemOpen:open});
+          }
+        })};
+      }
       host.prepend(catalogue.node);
     } else {
       catalogue?.node.remove();
@@ -93,11 +102,13 @@ export function mountCompendium(host: HTMLElement, language: keyof typeof baseCo
 type ItemMode = 'classic' | 'crows';
 type Locale = keyof typeof baseCompendium;
 
-export function createCompendiumItems(mode: ItemMode, language: Locale, options?: {onPick: (id:string) => void}) {
+export function createCompendiumItems(mode: ItemMode, language: Locale, options?: {onPick: (id:string) => void},
+  navigation?: {query?: string; open?: boolean; change: (query:string, open:boolean) => void}) {
   const ru = language === 'ru';
   const root = document.createElement('details');
   root.className = 'vtt-reference-panel vtt-compendium-items';
   root.dataset.compendiumItems = mode;
+  root.open = navigation?.open === true;
   const summary = document.createElement('summary');
   summary.textContent = ru ? 'Предметы' : 'Items';
   const label = document.createElement('label');
@@ -105,6 +116,7 @@ export function createCompendiumItems(mode: ItemMode, language: Locale, options?
   const search = document.createElement('input');
   search.type = 'search';
   search.maxLength = 100;
+  search.value = (navigation?.query ?? '').slice(0, search.maxLength);
   label.append(search);
   const results = document.createElement('ul');
   results.className = 'vtt-compendium-item-results';
@@ -141,8 +153,16 @@ export function createCompendiumItems(mode: ItemMode, language: Locale, options?
       return row;
     }) : [empty]));
   }
-  root.addEventListener('toggle', () => {if(root.open && !results.childElementCount) draw();});
-  search.addEventListener('input',draw);
+  root.addEventListener('toggle', () => {
+    if (!root.isConnected) return;
+    if (root.open && !results.childElementCount) draw();
+    navigation?.change(search.value,root.open);
+  });
+  search.addEventListener('input',() => {
+    draw();
+    navigation?.change(search.value,root.open);
+  });
   root.append(summary,label,detail,results);
+  if (root.open) draw();
   return root;
 }

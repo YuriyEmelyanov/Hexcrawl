@@ -1,7 +1,7 @@
 import {VTT_TABS, type VttTab} from './vttTabs.ts';
 
 type ReferenceNavigation = {
-  table?: string; card?: string; query?: string; itemQuery?: string;
+  table?: string; card?: string; query?: string; itemQuery?: string; itemOpen?: boolean;
   game?: string; kind?: string; disclosure?: boolean; listTop?: number; reading?: string[];
 };
 type Navigation = {tab: VttTab; offsets: Partial<Record<VttTab, number>>; reference?: ReferenceNavigation};
@@ -14,6 +14,7 @@ const parseReference = (value: unknown): ReferenceNavigation => {
   const raw = value as ReferenceNavigation | undefined;
   return {table:referenceId(raw?.table), card:referenceId(raw?.card),
     query:textFilter(raw?.query), itemQuery:textFilter(raw?.itemQuery),
+    itemOpen:typeof raw?.itemOpen === 'boolean' ? raw.itemOpen : undefined,
     game:raw?.game === '' ? '' : referenceId(raw?.game), kind:referenceId(raw?.kind),
     disclosure:typeof raw?.disclosure === 'boolean' ? raw.disclosure : undefined,
     listTop:Number.isFinite(raw?.listTop) && raw!.listTop! >= 0 ? raw!.listTop : undefined,

@@ -648,7 +648,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
       navigation.setReference({table: allowedTable ? selectedId : undefined, card:card?.id,
         game:gameFilter, kind:typeFilter, disclosure:filtersOpen, listTop:listTop.current,
         query:query.trim() || undefined,
-        itemQuery:itemTable && visibleTable?.rows.length ? itemQuery.trim() : undefined});
+        itemQuery:itemQuery.trim() || undefined});
     }
   }, [navigation,restoredNavigation,selectedId,card?.id,table?.id,gameFilter,typeFilter,query,itemQuery,filtersOpen]);
   const result = systemTable ? undefined : library.results.reduce<ReferenceResult | undefined>((latest, item) =>

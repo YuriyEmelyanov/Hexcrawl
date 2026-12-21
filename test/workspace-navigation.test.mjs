@@ -13,12 +13,12 @@ test('workspace keeps only presentation state in the current room and role scope
     assert.equal(master.select('reference'),'reference');
     master.capture('reference',64);
     master.setReference({table:'campaign:audit-fen',card:'review-crane',query:'Audit Fen',game:'',kind:'event',
-      disclosure:true,listTop:56,authorization:'never-save',invalidDraft:'never-save'});
+      disclosure:true,listTop:56,itemQuery:'no matching item',itemOpen:true,authorization:'never-save',invalidDraft:'never-save'});
     const restored = workspaceNavigation('master:room-a');
     assert.equal(restored.active(),'reference');
     assert.equal(restored.offset('reference'),64);
     assert.deepEqual(restored.reference(),{table:'campaign:audit-fen',card:'review-crane',query:'Audit Fen',
-      itemQuery:undefined,game:'',kind:'event',disclosure:true,listTop:56,reading:undefined});
+      itemQuery:'no matching item',itemOpen:true,game:'',kind:'event',disclosure:true,listTop:56,reading:undefined});
     assert.equal([...values.values()].some(value => value.includes('never-save')),false);
     assert.equal(workspaceNavigation('master:room-b').active(),'hexcrawl');
     assert.equal(workspaceNavigation('guest:room-a:player').reference(),undefined);
