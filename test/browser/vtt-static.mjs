@@ -504,13 +504,24 @@ async function verifyChatAfterMasterReturns(master, guest, other, pending) {
 
 async function openPlayerHeroes(page) {
   const panel = await openTab(page, 'characters');
-  const identity = panel.locator('#hero-player-name');
-  await identity.waitFor();
+  // The Classic folio hides the redundant player banner. The registration
+  // result still carries the actual identity used by the sharing picker.
+  const identity = panel.locator('#hero-player-name').filter({hasText:/^Вы: .+/});
+  await identity.waitFor({state:'attached'});
   const name = (await identity.textContent()).replace(/^Вы: /, '');
   assert.ok(name);
   return name;
 }
 
+async function shareHeroWith(page, playerName) {
+  const settings = await openTab(page, 'settings');
+  const sharing = settings.locator('details').filter({has:page.locator('#assigned-hero-share-player')});
+  if (!await sharing.evaluate(node => node.open)) await sharing.locator(':scope > summary').click();
+  await sharing.locator('#assigned-hero-share-player').selectOption({label:playerName});
+  await sharing.locator('#share-assigned-hero').click();
+}
+
+const aboutHero = page => page.getByRole('button',{name:/^(О персонаже|About)$/}).click();
 const guestHero = (page, name) => page.locator('#assigned-heroes').getByRole('button', {name, exact:true});
 
 async function exerciseSharedHero(master, [creator, collaborator, third]) {
@@ -530,6 +541,7 @@ async function exerciseSharedHero(master, [creator, collaborator, third]) {
   assert.equal(await guestHero(third, heroName).count(), 0);
 
   await masterHero.click();
+  await aboutHero(masterHeroes);
   const descriptionButton = page=>page.getByRole('button',{name:/^(Изменить описание|Edit description)$/});
   const descriptionEditor = page=>page.getByRole('textbox',{name:/^(Изменить описание|Edit description)$/});
   await descriptionButton(masterHeroes).getByText('Лист создал игрок',{exact:true}).waitFor();
@@ -539,9 +551,10 @@ async function exerciseSharedHero(master, [creator, collaborator, third]) {
   await descriptionButton(masterHeroes).getByText('Лист отредактировал мастер',{exact:true}).waitFor();
 
   await guestHero(creator, heroName).click();
-  await creator.locator('#assigned-hero-share-player').selectOption({label:players[1]});
-  await creator.locator('#share-assigned-hero').click();
+  await shareHeroWith(creator, players[1]);
+  await openTab(collaborator, 'characters');
   await guestHero(collaborator, heroName).click();
+  await aboutHero(collaborator);
   await descriptionButton(collaborator).getByText('Лист отредактировал мастер',{exact:true}).waitFor();
   assert.equal(await guestHero(third, heroName).count(), 0);
 
@@ -550,14 +563,16 @@ async function exerciseSharedHero(master, [creator, collaborator, third]) {
   await descriptionEditor(collaborator).press('Tab');
   await descriptionButton(collaborator).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   await guestHero(collaborator, heroName).click();
-  await collaborator.locator('#assigned-hero-share-player').selectOption({label:players[2]});
-  await collaborator.locator('#share-assigned-hero').click();
+  await shareHeroWith(collaborator, players[2]);
+  await openTab(third, 'characters');
   await guestHero(third, heroName).click();
+  await aboutHero(third);
   await descriptionButton(third).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
 
   await creator.reload();
   assert.equal(await openPlayerHeroes(creator), players[0]);
   await guestHero(creator, heroName).click();
+  await aboutHero(creator);
   await descriptionButton(creator).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   assert.equal(await masterHero.count(), 1, 'all controllers use the same sheet');
   await masterHero.click();
@@ -774,6 +789,7 @@ try {
   await waitPosition(guest, '0,0');
   assert.equal(await openPlayerHeroes(guest), creatorName);
   await guestHero(guest, 'Мира').click();
+  await aboutHero(guest);
   await guest.getByRole('button',{name:/^(Изменить описание|Edit description)$/}).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   await openTab(guest, 'hexcrawl');
   await clickVttNeighbor(guest, 5);
@@ -797,6 +813,7 @@ try {
   await setChatOpen(guest, false);
   assert.equal(await openPlayerHeroes(guest), creatorName);
   await guestHero(guest, 'Мира').click();
+  await aboutHero(guest);
   await guest.getByRole('button',{name:/^(Изменить описание|Edit description)$/}).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   await guestProgress(other, 'Доступ по этой ссылке закрыт').waitFor({timeout:15000});
   assert.ok(await other.locator('#movement').isDisabled());

@@ -70,6 +70,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/crow-advancement.mjs', 'text/javascript; charset=utf-8', './crow-advancement.mjs'],
     ['/crow-pet-catalog.mjs', 'text/javascript; charset=utf-8', '../../src/crowsTransport.ts'],
     ['/crow-sheet.mjs', 'text/javascript; charset=utf-8', './crow-sheet.mjs'],
+    ['/item-position.mjs', 'text/javascript; charset=utf-8', './item-position.mjs'],
     ['/crow-packing.mjs', 'text/javascript; charset=utf-8', './crow-packing.mjs'],
     ['/crow-sheet-edit.mjs', 'text/javascript; charset=utf-8', './crow-sheet-edit.mjs'],
     ['/crow-mobile-edit.mjs', 'text/javascript; charset=utf-8', './crow-mobile-edit.mjs'],

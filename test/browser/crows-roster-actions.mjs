@@ -61,18 +61,23 @@ try {
   assert.equal(await guest.getByRole('button',{name:'Переименовать'}).isVisible(),false);
   const [file]=await Promise.all([guest.waitForEvent('download'),guest.getByRole('button',{name:'Выгрузить героя',exact:true}).click()]);
   assert.equal(file.suggestedFilename(),'crows-hero.json');
+  await tab(gm,'characters');
+  const gmHero=gm.locator('[data-crow-hero-tab="'+id+'"]');
+  await gmHero.waitFor();
   await trash(guest).click();
   assert.equal(await guest.getByRole('button',{name:'Удалить навсегда'}).count(),0);
   await guest.getByRole('button',{name:'Убрать в архив',exact:true}).click();
   await guest.locator('[data-crow-hero-tab]').waitFor({state:'detached'});
+  // The host polls independently. Observe the actual archive before restoring:
+  // seeing the original active tab is not proof the host has the new revision.
+  await gmHero.waitFor({state:'detached'});
   await plus(guest).getByText('Добавить персонажа',{exact:true}).waitFor();
   await plus(guest).click();
   await menu(guest).getByRole('button',{name:'Вернуть из архива'}).click();
   await menu(guest).getByRole('button',{name:'Мира',exact:true}).click();
   await guest.locator('[data-crow-hero-tab="'+id+'"]').waitFor();
 
-  await tab(gm,'characters');
-  await gm.getByRole('button',{name:'Мира',exact:true}).click();
+  await gmHero.click();
   const tabs=await gm.locator('.crow-hero-tabs').boundingBox();
   const add=await plus(gm).boundingBox();
   const management=await gm.locator('.crow-roster-actions').boundingBox();
