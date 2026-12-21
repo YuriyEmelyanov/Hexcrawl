@@ -387,8 +387,19 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   await folio(guest);
   await folio(master);
   const masterRest = master.locator('[data-crow-rest-status]');
-  await personal(guest).locator('button[data-crow-anchor=true][data-inventory-entry]').filter({hasText:ringName}).click();
-  await enter(worn,'3');
+  const guestRing=personal(guest).locator('button[data-crow-anchor=true][data-inventory-entry]').filter({hasText:ringName});
+  const wearablePath='crow.wornItems.'+await ring.getAttribute('data-inventory-entry');
+  const setWorn=async amount=>{
+    // The guest can see the stock tile before the master's linked reference
+    // arrives. Once wearable, the editor lives in the item's disclosure, not
+    // behind the character sheet's data-crow-edit-field button.
+    await field(guest,wearablePath).waitFor({state:'attached'});
+    if(await guestRing.getAttribute('aria-pressed')!=='true')await guestRing.click();
+    await worn.waitFor();
+    await worn.fill(amount);
+    await worn.press('Enter');
+  };
+  await setWorn('3');
   const rest = guest.locator('[data-crow-rest-status]');
   await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
   await masterRest.getByText(/3\/3/).waitFor();
@@ -412,7 +423,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   if (!await masterWorn.isVisible()) await personal(master).locator('[data-crow-magic-worn]').filter({hasText:ringName}).click();
   assert.equal(await masterWorn.inputValue(),'4');
   await masterWorn.focus();
-  await enter(worn,'3');
+  await setWorn('3');
   await rest.getByText('Магические предметы: 3/3',{exact:true}).waitFor();
   await masterRest.getByText(/3\/3/).waitFor();
   assert.equal(await masterWorn.inputValue(),'3');
