@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-21T05:37:40Z",
+  "updated_at": "2026-12-21T05:39:21Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -24101,7 +24101,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-21-HX-BL-247-classic-hero-shell.json",
       "approved_at": "2026-12-21T05:30:19Z",
-      "updated_at": "2026-12-21T05:32:10Z",
+      "updated_at": "2026-12-21T05:39:21Z",
       "spec_ref": "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
       "final_spec_ref": "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
       "requirements": [
@@ -24114,9 +24114,9 @@
         "На 320–390 px и ПК меню помещается в доступной области, длинные имена и много вкладок не закрывают «+». Проверить RU/EN, мышь/клавиатуру и мобильное касание.",
         "Архив и восстановление: один UUID, прежние права, имущество и история, архивный герой неактивен, возрождение не запускает выдачу инвентаря и не добавляет в отряд. Отозванный/чужой доступ не раскрывает архив. Старые JSON, Crows и Classic проверены на регрессии. Только владелец видит тестовый стенд; прод отдельно."
       ],
-      "execution_state": "implementation_in_progress",
-      "next_role": "programmer",
-      "next_step": "Реализовать только общую оболочку Classic по F1 и передать точный SHA на независимые техническую и продуктовую проверки.",
+      "execution_state": "independent_technical_review_pending",
+      "next_role": "reviewer",
+      "next_step": "Оценить точное дерево PR #564 после успешного Check и независимой проверки. Затем только приватный стенд, без merge/main и прод.",
       "ready_for_development": true,
       "implementation_authorized": true,
       "release_authorized": false,
@@ -24129,12 +24129,22 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "technical_review",
         "evidence_refs": [
           "agent-work/decisions/owner-2026-12-21-HX-BL-247-classic-hero-shell.json",
-          "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md"
+          "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
+          "agent-work/results/20261221T053210Z-manual-HX-BL-247.json",
+          "agent-work/handoffs/20261221-HX-BL-247-independent-review.json"
         ]
-      }
+      },
+      "pr": 564,
+      "head_sha": "6b34c40bc315fc1de945283890be0e26b76ee643",
+      "tree_sha": "4b165c45dfa1cc9e1ccdb9a347b2dccfc1448073",
+      "check_status": "in_progress",
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50736819886",
+      "check_run_id": 50736819886,
+      "next_handoff_ref": "agent-work/handoffs/20261221-HX-BL-247-independent-review.json",
+      "latest_result_ref": "agent-work/results/20261221T053210Z-manual-HX-BL-247.json"
     }
   ],
   "retired_pr_packages": {
