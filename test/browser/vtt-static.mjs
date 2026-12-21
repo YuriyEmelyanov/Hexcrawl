@@ -48,10 +48,12 @@ async function checkTabs(page) {
   await nav.getByRole('tab', {name:/^(Настройки|Settings)$/}).waitFor();
   const collapse = page.locator('.vtt-panel-header .side-panel-toggle');
   const [tabsBounds, collapseBounds] = await Promise.all([nav.boundingBox(), collapse.boundingBox()]);
-  assert.ok(tabsBounds && collapseBounds &&
-    Math.abs(tabsBounds.y + tabsBounds.height / 2 - collapseBounds.y - collapseBounds.height / 2) <= 1,
-  'the VTT tabs align with the panel toggle');
-  await tab(page, 'hexcrawl').press('ArrowRight');
+  const vertical = await nav.getAttribute('aria-orientation') === 'vertical';
+  assert.ok(tabsBounds && collapseBounds && (vertical
+    ? Math.abs(tabsBounds.x + tabsBounds.width / 2 - collapseBounds.x - collapseBounds.width / 2) <= 1
+    : Math.abs(tabsBounds.y + tabsBounds.height / 2 - collapseBounds.y - collapseBounds.height / 2) <= 1),
+  'the VTT tabs align with the panel toggle along their navigation axis');
+  await tab(page, 'hexcrawl').press(vertical ? 'ArrowDown' : 'ArrowRight');
   assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
   assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
   await tab(page, 'chat').press('Home');
@@ -502,13 +504,24 @@ async function verifyChatAfterMasterReturns(master, guest, other, pending) {
 
 async function openPlayerHeroes(page) {
   const panel = await openTab(page, 'characters');
-  const identity = panel.locator('#hero-player-name');
-  await identity.waitFor();
+  // The Classic folio hides the redundant player banner. The registration
+  // result still carries the actual identity used by the sharing picker.
+  const identity = panel.locator('#hero-player-name').filter({hasText:/^(?:Вы|You): .+/});
+  await identity.waitFor({state:'attached'});
   const name = (await identity.textContent()).replace(/^(?:Вы|You): /, '');
   assert.ok(name);
   return name;
 }
 
+async function shareHeroWith(page, playerName) {
+  const settings = await openTab(page, 'settings');
+  const sharing = settings.locator('details').filter({has:page.locator('#assigned-hero-share-player')});
+  if (!await sharing.evaluate(node => node.open)) await sharing.locator(':scope > summary').click();
+  await sharing.locator('#assigned-hero-share-player').selectOption({label:playerName});
+  await sharing.locator('#share-assigned-hero').click();
+}
+
+const aboutHero = page => page.getByRole('button',{name:/^(О персонаже|About)$/}).click();
 const guestHero = (page, name) => page.locator('#assigned-heroes').getByRole('button', {name, exact:true});
 
 async function exerciseSharedHero(master, [creator, collaborator, third]) {
@@ -518,6 +531,7 @@ async function exerciseSharedHero(master, [creator, collaborator, third]) {
   const masterHeroes = (await openTab(master, 'characters')).locator('[data-vtt-section="heroes"]');
   const masterHero = masterHeroes.getByRole('button', {name:heroName, exact:true});
 
+  await creator.locator('.crow-create-toggle').click();
   await creator.locator('#create-assigned-hero').click();
   await creator.locator('#assigned-hero-name').fill(heroName);
   await creator.locator('#assigned-hero-description').fill('Лист создал игрок');
@@ -527,41 +541,47 @@ async function exerciseSharedHero(master, [creator, collaborator, third]) {
   assert.equal(await guestHero(third, heroName).count(), 0);
 
   await masterHero.click();
-  const masterDescription = masterHeroes.getByRole('textbox', {name:/^(Описание|Description)$/});
-  assert.equal(await masterDescription.inputValue(), 'Лист создал игрок');
-  await masterDescription.fill('Лист отредактировал мастер');
-  await masterHeroes.getByRole('button', {name:/^(Сохранить героя|Save hero)$/}).click();
-  await masterDescription.waitFor({state:'detached'});
+  await aboutHero(masterHeroes);
+  const descriptionButton = page=>page.getByRole('button',{name:/^(Изменить описание|Edit description)$/});
+  const descriptionEditor = page=>page.getByRole('textbox',{name:/^(Изменить описание|Edit description)$/});
+  await descriptionButton(masterHeroes).getByText('Лист создал игрок',{exact:true}).waitFor();
+  await descriptionButton(masterHeroes).click();
+  await descriptionEditor(masterHeroes).fill('Лист отредактировал мастер');
+  await descriptionEditor(masterHeroes).press('Control+Enter');
+  await descriptionButton(masterHeroes).getByText('Лист отредактировал мастер',{exact:true}).waitFor();
 
   await guestHero(creator, heroName).click();
-  await creator.locator('#assigned-hero-share-player').selectOption({label:players[1]});
-  await creator.locator('#share-assigned-hero').click();
+  await shareHeroWith(creator, players[1]);
+  await openTab(collaborator, 'characters');
   await guestHero(collaborator, heroName).click();
-  assert.equal(await collaborator.locator('#assigned-hero-description').inputValue(), 'Лист отредактировал мастер');
+  await aboutHero(collaborator);
+  await descriptionButton(collaborator).getByText('Лист отредактировал мастер',{exact:true}).waitFor();
   assert.equal(await guestHero(third, heroName).count(), 0);
 
-  await collaborator.locator('#assigned-hero-description').fill('Лист отредактировал второй игрок');
-  await collaborator.locator('#save-assigned-hero').click();
-  await collaborator.locator('#assigned-hero-form').waitFor({state:'hidden'});
+  await descriptionButton(collaborator).click();
+  await descriptionEditor(collaborator).fill('Лист отредактировал второй игрок');
+  await descriptionEditor(collaborator).press('Tab');
+  await descriptionButton(collaborator).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   await guestHero(collaborator, heroName).click();
-  await collaborator.locator('#assigned-hero-share-player').selectOption({label:players[2]});
-  await collaborator.locator('#share-assigned-hero').click();
+  await shareHeroWith(collaborator, players[2]);
+  await openTab(third, 'characters');
   await guestHero(third, heroName).click();
-  assert.equal(await third.locator('#assigned-hero-description').inputValue(), 'Лист отредактировал второй игрок');
+  await aboutHero(third);
+  await descriptionButton(third).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
 
   await creator.reload();
   assert.equal(await openPlayerHeroes(creator), players[0]);
   await guestHero(creator, heroName).click();
-  assert.equal(await creator.locator('#assigned-hero-description').inputValue(), 'Лист отредактировал второй игрок');
+  await aboutHero(creator);
+  await descriptionButton(creator).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   assert.equal(await masterHero.count(), 1, 'all controllers use the same sheet');
   await masterHero.click();
-  assert.equal(await masterDescription.inputValue(), 'Лист отредактировал второй игрок');
-  await masterHeroes.getByRole('button', {name:/^(Отмена|Cancel)$/}).click();
+  await descriptionButton(masterHeroes).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   await Promise.all([master, creator, collaborator, third].map(page => openTab(page, 'hexcrawl')));
   return players[0];
 }
 
-const site = await preview({preview:{host:'127.0.0.1', port:0}});
+const site = await preview({...(process.env.VTT_DIST_DIR && {build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1', port:0}});
 const origin = `http://127.0.0.1:${site.httpServer.address().port}`;
 let browser;
 let pages = [];
@@ -574,6 +594,25 @@ try {
   const newContext = async () => {
     const context = await browser.newContext(contextOptions);
     if (!liveRelays) await loopback.attach(context, {simulateRtc});
+    await context.addInitScript(() => {
+      const readJson = Response.prototype.json;
+      const trace = [];
+      window.vttProposalTrace = trace;
+      Response.prototype.json = async function (...args) {
+        const data = await readJson.apply(this, args);
+        const state = data?.view ?? data;
+        if (Number.isSafeInteger(state?.revision) && Object.hasOwn(state, 'proposal')) {
+          trace.push({revision:state.revision, proposal:state.proposal, route:state.proposedRoute, status:this.status});
+        } else if (data?.profile && Array.isArray(data.events)) {
+          const author = data.proposalAuthor;
+          trace.push({author:author && {role:author.role, number:author.number, name:author.name}});
+        } else if (data?.error === 'Action not applied') {
+          trace.push({status:this.status, rejected:true});
+        }
+        if (trace.length > 36) trace.shift();
+        return data;
+      };
+    });
     context.on('request', request => requests.push(new URL(request.url())));
     context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
     return context;
@@ -681,16 +720,25 @@ try {
   assert.equal(new Set(rolls).size, 1, 'all tabs see the same roll from the second master tab');
   const proposalAuthor = chat(master).locator('[data-chat-proposal-author]');
   await proposalAuthor.filter({hasText:/Ведущий|GM/}).waitFor();
+  const guestProposalStatus = guest.locator('#progress');
+  assert.equal(await guestProposalStatus.isVisible(),false,'movement status stays off the Chat panel');
+  await setChatOpen(guest, false);
+  await guestProposalStatus.filter({hasText:/^Ход предложен$/}).waitFor();
   await setChatOpen(secondMaster, false);
   await secondMaster.getByRole('button', {name:/Отменить ход|Cancel move/}).click();
   await proposalAuthor.waitFor({state:'hidden'});
 
   await Promise.all([guest, other].map(page => setChatOpen(page, false)));
+  // The guest builds the next path and its optimistic revision from the
+  // locally rendered proposal, which may lag behind the master's view.
+  await guestProposalStatus.waitFor({state:'hidden'});
   await clickVttNeighbor(guest, 2);
   const firstMove = /\(0, 1\) → \(0, 0\)/;
   await setChatOpen(secondMaster, true);
   await proposalAuthor.filter({hasText:playerChatName}).waitFor();
   await chat(secondMaster).locator('[data-chat-proposal-author]').filter({hasText:playerChatName}).waitFor();
+  console.log('Proposal handover:', await Promise.all([master, secondMaster, guest].map(page =>
+    page.evaluate(() => window.vttProposalTrace.slice(-12)))));
   assert.equal(await chatRow(master, firstMove).count(), 0, 'a movement proposal is not a confirmed move');
   await Promise.all([master, secondMaster].map(page => setChatOpen(page, false)));
   await secondMaster.getByRole('button', {name:/Подтвердить ход|Confirm move/}).click();
@@ -741,7 +789,8 @@ try {
   await waitPosition(guest, '0,0');
   assert.equal(await openPlayerHeroes(guest), creatorName);
   await guestHero(guest, 'Мира').click();
-  assert.equal(await guest.locator('#assigned-hero-description').inputValue(), 'Лист отредактировал второй игрок');
+  await aboutHero(guest);
+  await guest.getByRole('button',{name:/^(Изменить описание|Edit description)$/}).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   await openTab(guest, 'hexcrawl');
   await clickVttNeighbor(guest, 5);
   await master.getByRole('button', {name:/Подтвердить ход|Confirm move/}).click();
@@ -764,7 +813,8 @@ try {
   await setChatOpen(guest, false);
   assert.equal(await openPlayerHeroes(guest), creatorName);
   await guestHero(guest, 'Мира').click();
-  assert.equal(await guest.locator('#assigned-hero-description').inputValue(), 'Лист отредактировал второй игрок');
+  await aboutHero(guest);
+  await guest.getByRole('button',{name:/^(Изменить описание|Edit description)$/}).getByText('Лист отредактировал второй игрок',{exact:true}).waitFor();
   await guestProgress(other, 'Доступ по этой ссылке закрыт').waitFor({timeout:15000});
   assert.ok(await other.locator('#movement').isDisabled());
 
@@ -871,7 +921,9 @@ try {
     chatStatus: document.querySelector('.vtt-chat > [role="status"]')?.textContent,
     title: document.title
   })).catch(() => undefined)));
-  console.error('VTT browser states:', states, 'page errors:', errors);
+  const traces = await Promise.all(pages.map(page => page.isClosed() ? undefined :
+    page.evaluate(() => window.vttProposalTrace?.slice(-12)).catch(() => undefined)));
+  console.error('VTT browser states:', states, 'proposal traces:', traces, 'page errors:', errors);
   throw error;
 } finally {
   await browser?.close();

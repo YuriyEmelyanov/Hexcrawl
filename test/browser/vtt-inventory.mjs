@@ -14,42 +14,57 @@ const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECU
 const loopback = createVttLoopbackFixture();
 const origin = server.resolvedUrls.local[0];
 const tab = (page, name) => page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
-const supplies = page => page.locator('[data-inventory-holder="shared"]');
-const personal = page => page.locator('[data-inventory-holder]:not([data-inventory-holder="shared"])');
-const item = (holder, name) => holder.locator('[data-inventory-entry]').filter({hasText:name});
-const amount = (holder, name, value) => item(holder, name).locator('.vtt-inventory__quantity')
-  .getByText(String(value), {exact:true}).waitFor();
+const supplies = page => page.locator('[data-classic-holder="shared"]');
+const personal = page => page.locator('[data-classic-holder]:not([data-classic-holder="shared"])');
+const item = (holder, name) => holder.locator('[data-entry]').filter({hasText:name});
+const amount = async (holder, name, value) => {
+  const tile=item(holder,name);
+  if(value===0)return tile.waitFor({state:'hidden'});
+  await tile.waitFor();
+  if(value>1)await tile.getByText('×'+value,{exact:false}).first().waitFor();
+};
 const send = form => form.getByRole('button', {name:/^(Сохранить|Save)$/}).click();
 
 async function openPage(viewport) {
   const context = await browser.newContext({viewport, acceptDownloads:true});
   await loopback.attach(context);
-  return context.newPage();
+  const page=await context.newPage();page.setDefaultTimeout(12_500);return page;
 }
 
 async function createHero(guest, name) {
   await tab(guest, 'characters');
-  await guest.locator('#hero-player-name').waitFor();
+  await guest.locator('#hero-player-name').waitFor({state:'attached'});
+  await guest.locator('.crow-create-toggle').click();
   await guest.locator('#create-assigned-hero').click();
   await guest.locator('#assigned-hero-name').fill(name);
   await guest.locator('#save-assigned-hero').click();
   await guest.locator('#assigned-heroes').getByRole('button', {name, exact:true}).waitFor();
-  await personal(guest).getByText(name, {exact:false}).first().waitFor();
+  await personal(guest).getByRole('heading', {name:/^(Рюкзак|Backpack)$/}).waitFor();
 }
 
 async function addItem(holder, name, quantity) {
-  await holder.getByRole('button', {name:/^(Добавить|Add)$/}).click();
-  const form = holder.locator('[data-inventory-action="inventory-add"]');
+  await holder.getByRole('button', {name:/^\+ (Предмет|Item)$/}).first().click();
+  const panel=holder.page().locator('.classic-slot-picker');
+  await panel.getByText(/^(Свой предмет|Custom item)$/).click();
+  const form = panel.locator('[data-inventory-action="classic-add-custom"]');
   await form.getByRole('textbox').fill(name);
   await form.getByRole('spinbutton').fill(String(quantity));
   await send(form);
 }
-
+async function openItemForm(holder,name,title) {
+  const tile=item(holder,name); const id=await tile.getAttribute('data-entry');
+  const controls=holder.locator('[data-classic-entry-controls="'+id+'"]');
+  if(!await controls.isVisible())await tile.click();
+  const menu=controls.locator('details').filter({has:holder.page().locator('summary').filter({hasText:title})});
+  await menu.locator('summary').click();
+  return menu.locator('form');
+}
 async function transfer(holder, name, target) {
-  await item(holder, name).getByRole('button', {name:/^(Передать|Transfer)$/}).click();
-  const form = holder.locator('[data-inventory-action="inventory-transfer"]');
+  const form=await openItemForm(holder,name,/^(Передать|Transfer)$/);
   await form.getByRole('combobox').locator(`option[value="${target}"]`).waitFor({state:'attached'});
   await form.getByRole('combobox').selectOption(target);
+  const quantity=form.getByRole('spinbutton');
+  if(await quantity.count())await quantity.fill('1');
   await send(form);
 }
 
@@ -80,7 +95,7 @@ try {
   await Promise.all([first.goto(invite),second.goto(invite)]);
   await createHero(first,'Мира');
   await createHero(second,'Рен');
-  const recipient = await personal(second).getAttribute('data-inventory-holder');
+  const recipient = await personal(second).getAttribute('data-classic-holder');
   assert.ok(recipient);
 
   await tab(master,'reference');
@@ -97,20 +112,22 @@ try {
   await master.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();
   await addItem(personal(master), ration, 2);
   await amount(personal(first), ration, 2);
-  await item(personal(master), ration).getByRole('button',{name:/^(Связать с карточкой|Link item card)$/}).click();
-  const linkForm = personal(master).locator('[data-inventory-action="inventory-link"]');
+  const linkForm=await openItemForm(personal(master),ration,/^(Связать с карточкой|Link item card)$/);
   await linkForm.getByRole('combobox').selectOption({label:'Рецепт только для мастера'});
   await send(linkForm);
-  await item(personal(master), ration).getByText('Рецепт только для мастера',{exact:true}).waitFor();
+  await item(personal(master), ration).locator('small').getByText('Рецепт только для мастера',{exact:true}).waitFor();
   assert.doesNotMatch(await personal(first).textContent(), /Рецепт только для мастера|Закрытые детали рациона/);
 
   await transfer(personal(first), ration, recipient);
   await amount(personal(first), ration, 1);
   await amount(personal(second), ration, 1);
   await transfer(personal(second), ration, 'shared');
+  const stashes = page=>page.getByRole('button',{name:/^(Схроны|Stashes)$/}).click();
+  const play = page=>page.getByRole('button',{name:/^(Игра|Play)$/}).click();
+  await Promise.all([stashes(first),stashes(second),stashes(master)]);
   await amount(supplies(first), ration, 1);
   await amount(supplies(second), ration, 1);
-  const entryId = await item(supplies(second), ration).getAttribute('data-inventory-entry');
+  const entryId = await item(supplies(second), ration).getAttribute('data-entry');
   let spendId;
   const dropped = loopback.dropNextResponse(({view, body}) => {
     if (view !== 'heroes' || !body) return false;
@@ -119,14 +136,14 @@ try {
     spendId = action.requestId;
     return true;
   });
-  await item(supplies(second), ration).getByRole('button',{name:/^(Списать|Spend)$/}).click();
-  const spendForm = supplies(second).locator('[data-inventory-action="inventory-spend"]');
+  const spendForm=await openItemForm(supplies(second),ration,/^(Списать|Spend)$/);
   await send(spendForm);
   await amount(supplies(first), ration, 0);
   assert.equal(dropped.status, 200, 'the master committed the operation before the reply was lost');
   await spendForm.waitFor({state:'hidden',timeout:8500});
   await amount(supplies(second), ration, 0);
   await amount(supplies(master), ration, 0);
+  await play(master);
   await amount(personal(master), ration, 1);
 
   for (const page of [master,second]) {
@@ -142,7 +159,7 @@ try {
 
   const game = await readGameFile(master);
   const previous = JSON.parse(game);
-  assert.equal(previous.vttMaster.snapshot.recovery.inventory.entries.length, 3);
+  assert.equal(previous.vttMaster.snapshot.recovery.inventory.entries.length, 2);
   const spendReceipts = previous.vttMaster.snapshot.recovery.inventory.receipts
     .filter(({change}) => JSON.parse(change)[0] === 'inventory-spend');
   assert.deepEqual(spendReceipts.map(({id}) => id), [spendId]);
@@ -153,12 +170,32 @@ try {
   await tab(restored,'characters');
   await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();
   await amount(personal(restored),ration,1);
-  await amount(supplies(restored),ration,0);
-  await item(personal(restored),ration).getByText('Рецепт только для мастера',{exact:true}).waitFor();
+  await stashes(restored);await amount(supplies(restored),ration,0);await play(restored);
+  await item(personal(restored),ration).locator('small').getByText('Рецепт только для мастера',{exact:true}).waitFor();
   const recovered = JSON.parse(await readGameFile(restored));
   assert.notEqual(recovered.vttMaster.masterKey, previous.vttMaster.masterKey);
   assert.deepEqual(recovered.vttMaster.snapshot.recovery.inventory.entries,
     previous.vttMaster.snapshot.recovery.inventory.entries);
+  // The slot picker is not the standalone Compendium: inspecting has no
+  // side effect, and adding writes the same canonical ID to exactly one tile.
+  await tab(restored,'characters');
+  await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();
+  const pack=personal(restored);
+  await pack.getByRole('button',{name:/^\+ (Предмет|Item)$/}).first().click();
+  const picker=restored.locator('.classic-slot-picker');
+  await picker.getByRole('searchbox').fill('Heavy Armor');
+  await picker.getByRole('button',{name:/^(Тяжёлая броня|Heavy Armor)$/}).click();
+  const canonical=picker.locator('[data-compendium-item-id]');
+  await canonical.waitFor();
+  assert.equal(await canonical.getAttribute('data-compendium-item-id'),'crow-pt3-item-heavy-armor');
+  assert.equal(await item(pack,/Тяжёлая броня|Heavy Armor/).count(),0);
+  await canonical.getByRole('button',{name:/^(Добавить|Add)$/}).click();
+  const armor=item(pack,/Тяжёлая броня|Heavy Armor/);
+  await armor.waitFor();
+  assert.equal(await armor.count(),1);
+  assert.equal(await armor.locator('svg path').count(),1);
+  await pack.getByRole('button',{name:/^(Надеть|Wear)$/}).click();
+  await pack.getByRole('button',{name:/^(Снять|Take off)$/}).waitFor();
   console.log('Inventory browser flow: master and two players, transfer, shared spend with a lost reply and exactly one receipt, private reference and clean-profile recovery.');
 } finally {
   await browser.close();

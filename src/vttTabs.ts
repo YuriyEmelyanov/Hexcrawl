@@ -26,9 +26,10 @@ export function navigateVttTabs(list: HTMLElement, event: Pick<KeyboardEvent, 'k
   const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role=tab]:not([disabled],[aria-disabled=true],[hidden])'));
   const index = tabs.findIndex(tab => tab === event.target);
   if (index < 0) return;
+  const vertical = list.getAttribute('aria-orientation') === 'vertical';
   const targets: Record<string, HTMLButtonElement | undefined> = {
-    ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
-    ArrowRight: tabs[(index + 1) % tabs.length],
+    [vertical ? 'ArrowUp' : 'ArrowLeft']: tabs[(index - 1 + tabs.length) % tabs.length],
+    [vertical ? 'ArrowDown' : 'ArrowRight']: tabs[(index + 1) % tabs.length],
     Home: tabs[0],
     End: tabs[tabs.length - 1],
   };

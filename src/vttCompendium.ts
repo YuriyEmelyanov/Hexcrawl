@@ -1,4 +1,8 @@
 import type {ReferenceReadingCard} from '../scripts/vtt-static/reference-library.mjs';
+import {crowPT3BaseItems} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
+import {createCompendiumItemDetail} from '../scripts/vtt-preview/compendium-item.mjs';
+export {compendiumItem, createCompendiumItemDetail} from '../scripts/vtt-preview/compendium-item.mjs';
+import './vtt-reference-library.css';
 
 export const baseCompendium = {
   ru: [{id:'base:party-movement', title:'Перемещение отряда',
@@ -10,9 +14,14 @@ export const baseCompendium = {
 export function mountCompendium(host: HTMLElement, language: keyof typeof baseCompendium) {
   host.classList.add('vtt-reference-library');
   let revision = '';
+  let cards: ReferenceReadingCard[] = [];
 
-  return (shared: ReferenceReadingCard[] = []) => {
-    const next = JSON.stringify(shared);
+  let mode: ItemMode | undefined;
+  let catalogue: {key:string; node:HTMLDetailsElement} | undefined;
+  const update = (shared: ReferenceReadingCard[] = [], roomMode?: string) => {
+    cards = shared;
+    mode = roomMode === 'classic' || roomMode === 'crows' ? roomMode : undefined;
+    const next = JSON.stringify([language,mode,shared]);
     if (revision === next) return;
     revision = next;
     const expanded = new Set([...host.querySelectorAll<HTMLDetailsElement>('details[open]')]
@@ -42,10 +51,79 @@ export function mountCompendium(host: HTMLElement, language: keyof typeof baseCo
       }
       return details;
     });
-    host.replaceChildren(...records);
+    if (mode) {
+      const key = mode + ':' + language;
+      if (catalogue?.key !== key) catalogue = {key,node:createCompendiumItems(mode,language)};
+      host.prepend(catalogue.node);
+    } else {
+      catalogue?.node.remove();
+      catalogue = undefined;
+    }
+    for (const previous of [...host.children]) if (previous !== catalogue?.node) previous.remove();
+    host.append(...records);
     if (active && !host.closest('[hidden]')) {
       (records.find(details => details.dataset.referenceReadingId === active.dataset.referenceReadingId) ?? records[0])
         ?.querySelector('summary')?.focus();
     }
   };
+  return Object.assign(update,{setLanguage(next: keyof typeof baseCompendium){
+    if(language!==next){language=next;update(cards,mode);}
+  }});
+}
+
+type ItemMode = 'classic' | 'crows';
+type Locale = keyof typeof baseCompendium;
+
+export function createCompendiumItems(mode: ItemMode, language: Locale, options?: {onPick: (id:string) => void}) {
+  const ru = language === 'ru';
+  const root = document.createElement('details');
+  root.className = 'vtt-reference-panel vtt-compendium-items';
+  root.dataset.compendiumItems = mode;
+  const summary = document.createElement('summary');
+  summary.textContent = ru ? 'Предметы' : 'Items';
+  const label = document.createElement('label');
+  label.textContent = ru ? 'Поиск предметов' : 'Find items';
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.maxLength = 100;
+  label.append(search);
+  const results = document.createElement('ul');
+  results.className = 'vtt-compendium-item-results';
+  const detail = document.createElement('div');
+  detail.setAttribute('aria-live','polite');
+  const catalogue = [...crowPT3BaseItems].sort((a,b) => a[language].localeCompare(b[language],language));
+  function draw() {
+    const key = search.value.trim().toLocaleLowerCase(language);
+    const matches = catalogue.filter(item => [item.ru,item.en].some(name => name.toLocaleLowerCase(language).includes(key)));
+    const empty = document.createElement('li');
+    empty.textContent = ru ? 'Ничего не найдено' : 'No items found';
+    detail.replaceChildren();
+    results.replaceChildren(...(matches.length ? matches.map(item => {
+      const row = document.createElement('li');
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'secondary';
+      open.textContent = item[language];
+      open.addEventListener('click', () => {
+        const card = createCompendiumItemDetail(item.id,mode,language);
+        if (!card) return;
+        if (options) {
+          const add = document.createElement('button');
+          add.type = 'button';
+          add.textContent = ru ? 'Добавить' : 'Add';
+          add.addEventListener('click', () => options.onPick(item.id));
+          card.append(add);
+        }
+        detail.replaceChildren(card);
+        const title = card.querySelector('h3');
+        if (title) {title.tabIndex = -1; title.focus();}
+      });
+      row.append(open);
+      return row;
+    }) : [empty]));
+  }
+  root.addEventListener('toggle', () => {if(root.open && !results.childElementCount) draw();});
+  search.addEventListener('input',draw);
+  root.append(summary,label,detail,results);
+  return root;
 }

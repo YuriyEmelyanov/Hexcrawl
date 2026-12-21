@@ -1,12 +1,14 @@
+import {changeCrowLifecycle,isCrowLifecycle} from '../vtt-preview/crow-lifecycle.mjs';
+import {crowCarriedInventory,retainCrowEquipment} from '../vtt-preview/inventory.mjs';
 import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
 import {
   activeTravel, applyMasterBackup, canOpenRoom, candidateRoom, captureHistoryContext, chatMovement, confirmedMasterBackup, confirmedMasterView,
-  confirmedRoomSnapshot, currentMasterDocument, editedRoom, guestTravelReplay, hydratePointDescriptions,
+  confirmedRoomSnapshot, currentMasterDocument, editedRoom, exportCrowHero, guestTravelReplay, importedCrowHeroId, hydratePointDescriptions,
   initialiseRoomWidgets, isEditId, isEditRecovery, isRoomMapVersion, maxRoomActionBytes, needsPointDescriptions,
   nextRoom, projectHistoryContext, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion,
-  roomView, serialiseRoom, travelFrameView, withNotesRoomId
+  roomHeroView, roomView, serialiseRoom, travelFrameView, withNotesRoomId
 } from '../vtt-preview/room-model.mjs';
-import {assignedHeroView, findHeroPlayer} from '../vtt-preview/hero-access.mjs';
+import {findHeroPlayer} from '../vtt-preview/hero-access.mjs';
 import {travelResponse} from '../vtt-preview/room-playback.mjs';
 import {movementHistoryPage, routeArchivePage} from '../vtt-preview/confirmed-route.mjs';
 import {archivedRoll, rollHistoryPage} from '../vtt-preview/roll-history.mjs';
@@ -268,6 +270,12 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const after = url.searchParams.get('after');
       if (after && after.length > 128) return answer(400, {error:'Invalid chat cursor'});
       const version = chat.version(roomKey);
+      // Rehydrate recent committed item actions when the relay moved or restarted.
+      const cutoff=chat.now()-chatRetentionMs;
+      for(const entry of (room.rollHistory??[]).filter(row=>row.activation&&row.at>cutoff).sort((a,b)=>a.at-b.at))
+        chat.itemActivation(roomKey,entry);
+      for(const row of (room.inventory?.receipts??[]).filter(row=>row.announcement?.at>cutoff).sort((a,b)=>a.announcement.at-b.announcement.at))
+        chat.classicItemAction(roomKey,row);
       const profile = chat.profile(roomKey, role, client);
       if (!profile) return answer(409, {error:'Chat profile unavailable'});
       const proposal = proposalAuthors.get(roomKey);
@@ -452,6 +460,15 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     else if (master && (action.kind === 'propose' || action.kind === 'propose-route')) {
       shareChatUpdate?.(roomKey, {kind:'proposal', revision:next.state.proposalRevision});
     }
+    if(local&&action.kind==='classic-use-item'){
+      const row=next.inventory?.receipts.find(row=>row.id===action.requestId);
+      if(row?.announcement) {
+        try {
+          chat.classicItemAction(roomKey,row);
+          shareChatSnapshot(roomKey);
+        } catch { /* The committed plain message is replayed on next chat read. */ }
+      }
+    }
     if (action.kind === 'confirm') {
       // The room write has committed. Chat delivery must not change its result.
       try {
@@ -502,7 +519,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         ? Object.fromEntries(Object.entries(room.placeReferences).filter(([,id]) => id !== action.cardId))
         : room.placeReferences;
       const next = applied.library === library ? room :
-        {...room, referenceLibrary:applied.library, placeReferences, state:nextPlaybackRevision(room.state)};
+        {...room, referenceLibrary:applied.library, placeReferences,
+          ...(room.state.mapMode === 'crows' && room.heroCards &&
+            {heroCards:retainCrowEquipment(room.heroCards,crowCarriedInventory(room.inventory,room.roster),applied.library)}),
+          state:nextPlaybackRevision(room.state)};
       if (next !== room && !await store.update(row, serialiseRoom(next))) continue;
       await recordReferencePublication(room.masterKey, applied.result);
       const current = applied.result?.publication ? await stored(await store.master(key)) : undefined;
@@ -619,11 +639,16 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const checkingHeroes = !key && mode === 'heroes';
     const heroAccessToken = !key ? request.headers.get('x-vtt-hero-access') : undefined;
     const view = async room => {
-      if (checkingHeroes) return assignedHeroView(room, heroAccessToken, digestMap, true);
+      if (checkingHeroes) return roomHeroView(room, heroAccessToken, digestMap, true);
       if (key && mode !== 'player') return masterView(room);
       const player = await findHeroPlayer(room.heroAccess, heroAccessToken, digestMap);
       return playerView(room, player?.id);
     };
+    if (mode === 'crow-portable' && key && request.method === 'GET') {
+      const room=await stored(await lookup());
+      const bundle=room&&await exportCrowHero(room,url.searchParams.get('hero'),true,undefined,digestMap);
+      return bundle?answer(200,bundle):missing();
+    }
     let action;
     if (request.method === 'POST') {
       try {
@@ -633,6 +658,14 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         return answer(400, {error:'Invalid action'});
       }
     }
+    if(action?.kind==='export-crow-hero'){
+      if(!checkingHeroes||!heroAccessToken||Object.keys(action).some(k=>!['kind','id'].includes(k)))return missing();
+      const room=await stored(await lookup());
+      const bundle=room&&await exportCrowHero(room,action.id,false,heroAccessToken,digestMap);
+      return bundle?answer(200,bundle):missing();
+    }
+    const result=async room=>({ok:true,view:await view(room),
+      ...(action.kind==='import-crow-hero'&&{importedHeroId:importedCrowHeroId(room,action.requestId)})});
     for (let attempt = 0; attempt < maxWriteAttempts; attempt++) {
       const row = await lookup();
       const room = await stored(row);
@@ -644,15 +677,19 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         return replay ? playTravel(playerPath, replay, heroAccessToken) : answer(200, await view(room));
       }
       const proposal = action.kind === 'confirm' ? proposalAuthors.get(room.masterKey) : undefined;
-      const next = await nextRoom(room, action, Boolean(key), {
-        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true,
+      const lifecycle=key&&isCrowLifecycle(action.kind)?changeCrowLifecycle(room,action):null;
+      if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
+      let rejectedCode;
+      const next = lifecycle?.room??await nextRoom(room, action, Boolean(key), {
+        newPlayerPath, digestMap, heroAccessToken:checkingHeroes ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
+        rejected:code=>{rejectedCode=code;},
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });
-      if (!next) return answer(409, {error:'Action not applied'});
-      if (next === room) return answer(200, {ok:true, view:await view(next)});
+      if (!next) return answer(409, {error:'Action not applied',...(rejectedCode&&{code:rejectedCode})});
+      if (next === room) return answer(200, await result(next));
       if (await store.update(row, serialiseRoom(next))) {
         recordChatAction(room, next, action, Boolean(key));
-        return answer(200, {ok:true, view:await view(next)});
+        return answer(200, await result(next));
       }
     }
     return changed();

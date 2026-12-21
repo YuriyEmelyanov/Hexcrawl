@@ -60,7 +60,9 @@ async function verifyToolbar(page, language) {
     assert.equal(await button.locator('svg').getAttribute('aria-hidden'),'true');
   }
   await list.getByRole('tab',{name:names[0],exact:true}).click();
-  for (const [key,index] of [['ArrowLeft',4],['ArrowRight',0],['ArrowRight',1],['End',4],['Home',0]]) {
+  const vertical = await list.getAttribute('aria-orientation') === 'vertical';
+  const [previous,next] = vertical ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];
+  for (const [key,index] of [[previous,4],[next,0],[next,1],['End',4],['Home',0]]) {
     await page.keyboard.press(key);
     const selected = list.getByRole('tab',{selected:true});
     const button = list.getByRole('tab',{name:names[index],exact:true});
@@ -70,12 +72,28 @@ async function verifyToolbar(page, language) {
     assert.equal(await button.getAttribute('tabindex'),'0');
     assert.equal(await page.getByRole('tabpanel',{name:names[index],exact:true}).count(),1);
   }
+  // Use real buttons in the rail, but simulate disabled/hidden states so the
+  // navigation contract remains testable even when the room exposes every tab.
+  await tabs.nth(1).evaluate(element => {element.disabled=true;});
+  await tabs.nth(2).evaluate(element => element.setAttribute('aria-disabled','true'));
+  await tabs.nth(3).evaluate(element => {element.hidden=true;});
+  await tabs.first().press(next);
+  assert.equal(await tabs.last().getAttribute('aria-selected'),'true');
+  await tabs.last().press(next);
+  assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
+  const all = list.locator('[role=tab]');
+  await all.nth(1).evaluate(element => {element.disabled=false;});
+  await all.nth(2).evaluate(element => element.removeAttribute('aria-disabled'));
+  await all.nth(3).evaluate(element => {element.hidden=false;});
   const collapse = page.getByRole('button',{name:russian ? 'Свернуть панель' : 'Collapse panel',exact:true});
   await collapse.press('Space');
   const expand = page.getByRole('button',{name:russian ? 'Развернуть панель' : 'Expand panel',exact:true});
   assert.equal(await expand.getAttribute('aria-expanded'),'false');
+  assert.equal(await expand.evaluate(element=>element===document.activeElement),true);
+  assert.equal(await list.getByRole('tab',{selected:true}).getAttribute('data-vtt-tab'),'hexcrawl');
   await expand.press('Enter');
   assert.equal(await collapse.getAttribute('aria-expanded'),'true');
+  assert.equal(await collapse.evaluate(element=>element===document.activeElement),true);
   const dice = page.getByRole('button',{name:russian ? 'Кубики' : 'Dice',exact:true});
   const picked = () => page.evaluate(() => document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party') ??
     document.querySelector('#position')?.value);
@@ -108,11 +126,34 @@ async function verifyToolbar(page, language) {
   await dice.press('Escape');
   assert.equal(await dice.getAttribute('aria-expanded'),'false');
   await input.fill(previousDraft);
-  await list.getByRole('tab',{name:names[1],exact:true}).press('ArrowRight');
+  await list.getByRole('tab',{name:names[1],exact:true}).press(next);
   const characters = list.getByRole('tab',{name:names[2],exact:true});
   assert.equal(await characters.getAttribute('aria-selected'),'true');
   assert.equal(await characters.evaluate(element => element === document.activeElement),true);
   assert.equal(await picked(),coordinate);
+}
+
+async function checkRail(page, side) {
+  const hasRail = async collapsed => assert.ok(await page.evaluate(({side,collapsed}) => {
+    const rail = document.querySelector('.vtt-panel-header');
+    const panel = document.querySelector('.side-panel').getBoundingClientRect();
+    const box = rail.getBoundingClientRect();
+    const expected = side === 'left' ? (collapsed ? 0 : panel.right) : (collapsed ? innerWidth : panel.left);
+    return rail.querySelector('[role=tablist]').getAttribute('aria-orientation') === 'vertical' &&
+      rail.querySelectorAll('[role=tab]').length === 5 && box.height > box.width &&
+      Math.abs((side === 'left' ? box.left : box.right) - expected) < 3;
+  },{side,collapsed}), 'desktop rail stays on the map-facing seam or collapsed edge');
+  await hasRail(false);
+  await toggle(page).click();
+  await hasRail(true);
+  await toggle(page).click();
+  const tabs = page.locator('.vtt-tab-bar [role=tab]');
+  await tabs.first().press('ArrowDown');
+  assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
+  await tabs.nth(1).press('End');
+  assert.equal(await tabs.last().getAttribute('aria-selected'),'true');
+  await tabs.last().press('Home');
+  assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
 }
 
 async function dragPanel(page, side, cancel = false, header = false) {
@@ -395,8 +436,13 @@ try {
   await audience.selectOption('gm');
   await master.locator('[data-die="6"]').click();
   const otherLanguage = masterLanguage === 'ru' ? 'en' : 'ru';
-  await master.locator('.language-toggle').click();
-  await master.locator('html[lang="'+otherLanguage+'"]').waitFor({state:'attached'});
+  const setMasterLanguage = async locale => {
+    await tab(master,'settings');
+    await master.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
+    await master.locator('html[lang="'+locale+'"]').waitFor({state:'attached'});
+    await tab(master,'chat');
+  };
+  await setMasterLanguage(otherLanguage);
   await master.locator('[data-vtt-dice-toggle][aria-expanded=true]').waitFor();
   await master.waitForFunction(() => document.querySelector('.vtt-chat [name=message]')?.value === 'Secret check 1d17');
   assert.equal(await master.locator('[role=tab][aria-selected=true]').getAttribute('data-vtt-tab'),'chat');
@@ -404,8 +450,10 @@ try {
   await screenshot(master,'master-language-with-open-dice');
   await master.locator('[data-vtt-dice-toggle]').press('Escape');
   await verifyToolbar(master,otherLanguage);
-  await master.locator('.language-toggle').click();
+  await setMasterLanguage(masterLanguage);
   await checkPrivate();
+  await tab(master,'settings');
+  await checkRail(master,'right');
   await tab(master,'settings');
   await verifyDateWithRightPanel(master);
   await verifyEffectsResize(master);
@@ -449,12 +497,13 @@ try {
   }
   for (const page of [guest,other]) {
     await tab(page,'characters');
-    await page.locator('#hero-player-name').waitFor();
+    await page.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/}).waitFor({state:'attached'});
   }
   assert.equal(await root(other).getAttribute('data-panel-side'),'left');
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
   for (const side of ['right','left']) {
     await dragPanel(other,side);
+    await checkRail(other,side);
     const widgets = await other.locator('.vtt-map-widgets').boundingBox();
     const panel = await other.locator('.side-panel').boundingBox();
     assert.ok(side === 'right' ? widgets.x + widgets.width <= panel.x : widgets.x >= panel.x + panel.width,
@@ -462,6 +511,18 @@ try {
     await screenshot(other,'player-panel-' + side);
   }
   await screenshot(master,'master-docked');
+  assert.equal(await guest.locator('.vtt-tab-bar').getAttribute('aria-orientation'),'horizontal');
+  await verifyToolbar(guest,'en');
+  const guestUrl = guest.url();
+  await tab(guest,'settings');
+  for (const locale of ['en','ru']) {
+    await guest.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
+    assert.equal(await guest.locator('html').getAttribute('lang'),locale);
+    assert.equal(await guest.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
+    assert.equal(guest.url(),guestUrl,'settings language change does not reload guest navigation');
+  }
+  await tab(guest,'characters');
+
   const before = await height(guest);
   const originalScale = await guest.locator('#map').evaluate(svg => svg.getScreenCTM().a);
   const touch = await guest.context().newCDPSession(guest);
@@ -492,7 +553,10 @@ try {
   for (const page of [guest,master,other]) assert.equal(await page.locator('.workspace-panel-settings').count(),0);
   await master.locator('.vtt-map-widgets .vtt-calendar-widget').waitFor();
   for (const lang of ['ru','en']) {
-    if (await master.locator('html').getAttribute('lang') !== lang) await master.locator('.language-toggle').click();
+    if (await master.locator('html').getAttribute('lang') !== lang) {
+      await tab(master,'settings');
+      await master.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(lang);
+    }
     await verifyLandscapeDice(master);
     await tab(master,'settings');
     for (const [w,h] of [[320,640],[360,800],[390,844],[412,915],[430,932]]) {

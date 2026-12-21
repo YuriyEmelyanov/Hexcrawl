@@ -75,7 +75,13 @@ for(const lang of ['ru','en']){
    await tab(p,key);await scan(p,role,key,lang);
   }
   if(role==='guest'){
-   for(const [id,ru,en] of [['movement','Маршрут','Route'],['create-assigned-hero','Создать героя','Create hero'],['export-player-archive','Выгрузить JSON','Export JSON']]){
+   const create = p.locator('#create-assigned-hero');
+   const isClassicFolio = await p.locator('.classic-hero-strip').count() > 0;
+   const isCrows = !isClassicFolio && await p.locator('.crow-hero-strip').count() > 0;
+   const names = isClassicFolio ? ['Новый персонаж','New character'] : isCrows ? ['Добавить вручную','Add manually'] : ['Создать героя','Create hero'];
+   const createName = await create.textContent();
+   if(createName!==names[lang==='ru'?0:1])failures.push([lang,'create-assigned-hero',createName]);
+   for(const [id,ru,en] of [['movement','Маршрут','Route'],['export-player-archive','Выгрузить JSON','Export JSON']]){
     const label=await p.locator('#'+id).textContent();
     if(label!==(lang==='ru'?ru:en))failures.push([lang,id,label]);
    }

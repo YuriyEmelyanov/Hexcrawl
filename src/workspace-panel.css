@@ -43,9 +43,22 @@
   [data-workspace-panel][data-panel-side="right"].is-panel-collapsed.map-card { grid-template-columns:minmax(0,1fr) 0; }
   [data-workspace-panel][data-panel-side="right"] > .side-panel { grid-column:2; }
   [data-workspace-panel][data-panel-side="right"]:not(.is-panel-collapsed) > .map-viewport { grid-column:1; }
-  [data-workspace-panel] > .vtt-panel-header { width:var(--workspace-width); }
-  [data-workspace-panel].is-panel-collapsed > .vtt-panel-header { width:max-content; }
-  [data-workspace-panel][data-panel-side="right"] > .vtt-panel-header { left:auto; right:0; }
+  [data-workspace-panel].vtt-has-panel-header > .side-panel { margin-block-start:0; }
+  [data-workspace-panel] > .vtt-panel-header,
+  [data-workspace-panel].is-panel-collapsed > .vtt-panel-header {
+    inset:0 auto auto var(--workspace-width);
+    flex-direction:column; width:3.25rem; max-height:100%;
+    overflow:auto; scrollbar-width:thin;
+    padding:.35rem; box-sizing:border-box; border:0;
+    border-radius:0 0 .75rem 0;
+  }
+  [data-workspace-panel][data-panel-side="right"] > .vtt-panel-header {
+    left:auto; right:var(--workspace-width); border-radius:0 0 0 .75rem;
+  }
+  [data-workspace-panel].is-panel-collapsed > .vtt-panel-header { left:0; }
+  [data-workspace-panel][data-panel-side="right"].is-panel-collapsed > .vtt-panel-header { left:auto; right:0; }
+  [data-workspace-panel] .vtt-tab-bar { flex-direction:column; overflow:visible; flex:none; }
+  [data-workspace-panel] .vtt-panel-header > .side-panel-toggle { width:100%; }
   .map-card[data-workspace-panel] > .side-panel-toggle { left:var(--workspace-width); transition:none; }
   .map-card[data-workspace-panel].is-panel-collapsed > .side-panel-toggle { left:0; }
   .map-card[data-workspace-panel][data-panel-side="right"] > .side-panel-toggle {
@@ -74,6 +87,8 @@
   }
   [data-workspace-panel][data-panel-side="right"] > .workspace-panel-grip { left:auto; right:calc(var(--workspace-width) - 6px); }
   [data-workspace-panel] > .workspace-panel-grip::after { inset:42% 4px; }
+  [data-workspace-panel].vtt-has-panel-header > .workspace-panel-grip { top:0; left:calc(var(--workspace-width) - 12px); }
+  [data-workspace-panel].vtt-has-panel-header[data-panel-side="right"] > .workspace-panel-grip { left:auto; right:calc(var(--workspace-width) - 12px); }
 }
 
 @media (max-width:900px) and (orientation:portrait) {

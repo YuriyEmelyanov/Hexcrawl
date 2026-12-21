@@ -1,6 +1,8 @@
+import {classicHolders, classicInventoryProjection} from './classic-inventory.mjs';
+import {lastCrowItemActivations} from './roll-history.mjs';
 import {expeditionView} from './expedition.mjs';
 import {isHeroAccessToken} from '../../src/vttHeroAccess.ts';
-import {inventoryRows} from './inventory.mjs';
+import {inventoryRows,projectCrowCarriedInventory} from './inventory.mjs';
 import {rosterView} from './roster.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -56,18 +58,55 @@ export async function findHeroPlayer(access = emptyAccess, token, digestToken) {
   return access.players.find(player => player.digest === digest);
 }
 
-export async function assignedHeroView(room, token, digestToken, sharedControl = false) {
+export async function assignedHeroView(room, token, digestToken, sharedControl = false, villagesForPlayer, canSeeStashLocation) {
   const access = room.heroAccess ?? emptyAccess;
   const player = await findHeroPlayer(access, token, digestToken);
-  const cards = player ? (room.heroCards ?? []).filter(card => controlsHero(access, card.id, player.id)) : [];
+  const assigned = player ? (room.heroCards ?? []).filter(card => !card.archived && controlsHero(access, card.id, player.id)) : [];
+  const villages = player ? villagesForPlayer?.(player.id) : undefined;
+  const cards = assigned.map(({crowEdit: _operationReceipt, ...card}) => {
+    if (!card.crow?.villageId) return card;
+    const {villageId, village, ...crow} = card.crow;
+    const visible = villages?.get(villageId);
+    return {...card,crow,readOnlyFields:['village'],...(visible&&{villageName:visible.name,...(sharedControl&&{villageChoiceId:villageId}),
+      ...(visible.names&&{villageNames:visible.names})})};
+  });
   const view = {authorized:Boolean(player), revision:room.state.revision, cards};
   if (!player || !sharedControl) return view;
-  return {...view, expedition:expeditionView(room,cards), player:{id:player.id, name:player.name},
-    ...(room.state.mapMode === 'crows' && {roster:rosterView(room.roster, cards, false, room.inventory)}),
+  const crows = room.state.mapMode === 'crows';
+  const expedition=expeditionView(room,cards,canSeeStashLocation);
+  const classic=room.state.mapMode==='classic';
+  const slots=classic?classicInventoryProjection(room,cards,
+    inventoryRows(room.inventory,classicHolders(cards,room.expedition),room.referenceLibrary,player.id)):undefined;
+  return {...view, ...(classic&&{classicHeroShell:true,classicInventory:slots}),
+    ...((crows||room.state.mapMode==='classic')&&{archivedHeroCards:(room.heroCards??[])
+      .filter(card=>card.archived&&controlsHero(access,card.id,player.id)).map(({id,name})=>({id,name}))}),
+    ...(crows && {crows:true,crowItemActivations:lastCrowItemActivations(room.rollHistory,cards),heroVillages:[...(villages?.values()??[])],inventoryTradeRecipients:crowTradeRecipients(room,player.id,new Map(expedition.heroes.map(({id,name})=>[id,name]))),roster:rosterView(room.roster, cards, false, room.inventory, expedition.stores)}),
+    expedition, player:{id:player.id, name:player.name},
     players:access.players.filter(entry => entry.digest !== null).map(({id, name}) => ({id, name})),
-    inventory:inventoryRows(room.inventory, cards, room.referenceLibrary),
+    inventory:inventoryRows(crows ? projectCrowCarriedInventory(room.inventory,room.roster) : room.inventory, crows ? [...cards,...expedition.stores] : cards, room.referenceLibrary, crows ? player.id : undefined),
     inventoryRecipients:inventoryRecipients(room, player.id),
     assignments:Object.fromEntries(cards.map(({id}) => [id, heroControllers(access.assignments[id])]))};
+}
+
+// Only registered players and active Crows assignments. Reuse names already
+// disclosed by Party, or the inventory directory's privacy-safe player alias.
+export function crowTradeRecipients(room, senderId, visibleNames) {
+  const access=room.heroAccess??emptyAccess;
+  const cards=(room.heroCards??[]).filter(card=>!card.archived&&card.crow?.edition==='PT3');
+  if(senderId&&!cards.some(card=>controlsHero(access,card.id,senderId)))return [];
+  const counts=new Map();
+  const players=new Map(access.players.filter(player=>player.digest!==null).map(player=>[player.id,player.name]));
+  return cards.flatMap(card=>{
+    return heroControllers(access.assignments[card.id]).filter(id=>players.has(id)).flatMap(playerId=>{
+      const slot=(counts.get(playerId)??0)+1;
+      counts.set(playerId,slot);
+      if(playerId===senderId)return [];
+      const playerName=players.get(playerId);
+      const heroName=!senderId||controlsHero(access,card.id,senderId)
+        ?card.name:visibleNames?.get(card.id)??playerName+' · '+slot;
+      return [{id:card.id,playerId,playerName,heroName}];
+    });
+  });
 }
 
 export function inventoryRecipients(room, playerId) {
@@ -75,7 +114,7 @@ export function inventoryRecipients(room, playerId) {
   const players = new Map((heroAccess?.players ?? []).filter(player => player.digest !== null)
     .map(player => [player.id, player.name]));
   const counts = new Map();
-  return (room.heroCards ?? []).flatMap(({id, name}) => {
+  return (room.heroCards ?? []).filter(card=>!card.archived).flatMap(({id, name}) => {
     const controllers = heroControllers(heroAccess?.assignments[id]).filter(key => players.has(key));
     const controller = controllers[0];
     if (!controller) return [];

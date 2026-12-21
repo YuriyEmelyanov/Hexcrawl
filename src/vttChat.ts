@@ -1,3 +1,5 @@
+import {crowItemActivationText,type ItemActivation} from '../scripts/vtt-preview/crow-item-activation-text.mjs';
+export type {CrowItemActivationRecord} from '../scripts/vtt-preview/crow-item-activation-text.mjs';
 import {privateHistory, type PrivateRollEntry} from './vttPrivateHistory.ts';
 import {hasInvalidInlineChatDice, parseChatDice, parseInlineChatDice, rollChatDice,
   type DiceRoll, type DiceRollGroup, type DiceSides} from './vttDice.ts';
@@ -8,12 +10,13 @@ type Point = {q:number; r:number};
 type Step = {from:Point; to:Point; direction:number; road?:string; river?:boolean; crossing?:string};
 type HistoryEvent = {kind:'movement'|'roll'; date?:string; actor?:ChatProfile;
   places:{q:number; r:number; names:string[]}[]} & ({steps:Step[]}
-    | {rolls:DiceRoll[]; visibility:string}
+    | {rolls:DiceRoll[]; visibility:string; activation?:ItemActivation}
     | {reference:{formula:string; faces:number[]; text?:string; fallback?:'missing-row'|'card-unavailable'}; visibility:string});
 type InlineRoll = DiceRoll & {start:number; end:number};
 type ChatEvent = {sequence:number; role:string; kind:string; at:number; author?:ChatProfile; text?:string;
   formula?:string; groups?:DiceRollGroup[]; visibility?:string; total?:number; eventId?:string;
   count?:number; sides?:DiceSides; faces?:number[]; modifier?:number; steps?:Step[]; rolls?:InlineRoll[];
+  activation?:ItemActivation; itemRolls?:DiceRoll[];
   referenceLabel?:'no-row'|'card-unavailable'};
 type CachedChatEvent = ChatEvent & {stream?:string; receivedAt?:number; localId?:string;
   delivery?:'queued'|'accepted'|'unknown'};
@@ -305,6 +308,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (event.visibility === 'gm') return master ? label('Игроку и мастеру','Player and GM') : label('Мастеру и мне','GM and me');
     return '';
   }
+  const itemActivationText=(action:ItemActivation,rolls:DiceRoll[])=>crowItemActivationText(action,rolls,language,rollText);
   function rollText(event: Pick<ChatEvent, 'formula'|'groups'|'faces'|'sides'|'count'|'modifier'|'total'>) {
     if (!event.groups) {
       const faces = event.faces?.map(value => faceText(value, event.sides)).join(', ');
@@ -588,10 +592,10 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
                 const result = text ?? (fallback === 'missing-row' ? label('Нет строки','No matching row')
                   : label('Карточка недоступна','Card unavailable'));
                 content = [label('Таблица','Table'),draw,result].filter(Boolean).join(' · ');
-              } else content = event.rolls.map(rollText).join(' · ');
+              } else content = event.activation ? itemActivationText(event.activation,event.rolls) : event.rolls.map(rollText).join(' · ');
               if (event.visibility === 'gm') content += ' · ' + label('Закрытый','Private');
             }
-            row.textContent = [event.date,who,content,names].filter(Boolean).join(' · ');
+            row.textContent = [event.date,('activation' in event&&event.activation)?undefined:who,content,names].filter(Boolean).join(' · ');
           }
           return row;
         });
@@ -698,8 +702,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const author = document.createElement('strong');
       author.textContent = actor(event.author,event.role);
       if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
-      row.append(author, ': ');
-      if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' : rollText(event));
+      if(!event.activation)row.append(author, ': ');
+      if(event.activation)row.append(itemActivationText(event.activation,event.itemRolls??[]));
+      else if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' : rollText(event));
       else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
       else if (event.kind === 'reference') {
         const value = event.faces?.join(' → ');

@@ -190,3 +190,20 @@ test('PT3 pets carry independent cargo, occupy one role and set land vehicle spe
   assert.equal(view(unhitched).pets.find(pet=>pet.id===horse).freeSlots,11);
   assert.equal(view(unhitched).vehicles[0].speed,undefined);
 });
+
+test('owned pet stats are editable in a stash but hidden from foreign hero and Party',()=>{
+  const [owner,foreign,stash,pet,actor]=Array.from({length:5},()=>crypto.randomUUID());
+  const cards=[{id:owner},{id:foreign}];
+  const roster=readStoredRoster({version:1,passengerSlots:10,vehicles:[],members:[],cargo:[],receipts:[],
+    pets:[{id:pet,heroId:owner,type:'donkey',label:'Private name',stamina:5,stashId:stash}]},cards);
+  const action={kind:'roster-set-pet-stamina',petId:pet,stamina:3,revision:0,requestId:crypto.randomUUID()};
+  assert.equal(applyRosterAction(roster,action,actor,cards,id=>id===foreign,0),null);
+  const updated=applyRosterAction(roster,action,actor,cards,id=>id===owner,0);
+  const ownerView=rosterView(updated,[cards[0]],false,undefined,[{id:stash}]);
+  assert.equal(ownerView.pets.length,0);
+  assert.equal(ownerView.petSheets[0].stamina,3);
+  assert.equal(ownerView.petSheets[0].stashId,stash);
+  assert.equal(rosterView(updated,[cards[0]]).petSheets[0].locationUnavailable,true);
+  assert.equal(rosterView(updated,[cards[0]]).petSheets[0].stashId,undefined);
+  assert.deepEqual(rosterView(updated,[cards[1]]).petSheets,[]);
+});

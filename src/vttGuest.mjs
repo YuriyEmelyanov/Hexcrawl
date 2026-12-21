@@ -1,5 +1,8 @@
 import {setGuestLabels} from './guestLabels.ts';
 import {localPoiType} from './poiDetails.ts';
+import {heroCardBundle,readHeroCardBundle} from './vttHeroCards.ts';
+import {mountClassicInventory} from '../scripts/vtt-preview/classic-inventory-ui.mjs';
+import './crows-folio.css';
 import roomMarkup from '../scripts/vtt-preview/index.html?raw';
 import {setupRoomView} from '../scripts/vtt-preview/room-view.mjs';
 import {setupHeroAccess} from '../scripts/vtt-preview/hero-player-ui.mjs';
@@ -24,7 +27,7 @@ import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
 import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS, VTT_TOOLBAR_LABELS} from './vttTabs.ts';
 import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels, workspacePanelToggle} from './workspacePanel.ts';
-import {mountCompendium} from './vttCompendium.ts';
+import {mountCompendium,createCompendiumItems} from './vttCompendium.ts';
 import './vtt-reference-library.css';
 
 function makePanelIcon(pathData) {
@@ -40,7 +43,6 @@ function makePanelIcon(pathData) {
 }
 
 function createPlayerTabs() {
-  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
   const room = document.querySelector('.vtt-room-card');
   const sidebar = room.querySelector('.side-panel');
   const controls = sidebar.querySelector('.vtt-game-controls');
@@ -118,12 +120,17 @@ function createPlayerTabs() {
 
   const list = document.createElement('div');
   list.setAttribute('role', 'tablist');
+  list.setAttribute('aria-orientation',matchMedia('(max-width:900px)').matches ? 'horizontal' : 'vertical');
   list.setAttribute('aria-label', toolbarLabels.panel);
   list.className = 'vtt-tab-bar';
+  const connectionStatus = document.createElement('p');
+  connectionStatus.id = 'vtt-connection-status';
+  connectionStatus.setAttribute('role','status');
+  controls.before(connectionStatus);
   const movement = controls.querySelector('#movement').closest('section');
   const heroes = controls.querySelector('#player-heroes');
   const contents = {
-    hexcrawl: [movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
+    hexcrawl: [controls.querySelector('#progress'), movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
     chat: [],
     characters: [heroes],
     reference: [],
@@ -155,6 +162,36 @@ function createPlayerTabs() {
     });
     return {key, tab, panel};
   });
+  const languageLabel = document.createElement('label');
+  const languageCaption = document.createElement('span');
+  const languagePicker = document.createElement('select');
+  languagePicker.append(new Option('Русский','ru'), new Option('English','en'));
+  languageLabel.append(languageCaption,languagePicker);
+  controls.querySelector('#vtt-panel-settings').prepend(languageLabel);
+  function relabel() {
+    const ru = language === 'ru';
+    const localized = VTT_TOOLBAR_LABELS[language];
+    diceToggle.setAttribute('aria-label',localized.dice);
+    diceToggle.title = localized.dice;
+    list.setAttribute('aria-label',localized.panel);
+    grip.setAttribute('aria-label',workspacePanelLabels[language].size);
+    languageCaption.textContent = ru ? 'Язык интерфейса' : 'Interface language';
+    languagePicker.setAttribute('aria-label',languageCaption.textContent);
+    languagePicker.value = language;
+    for (const {key,tab} of tabs) {
+      tab.setAttribute('aria-label',VTT_TAB_LABELS[language][key]);
+      tab.title = VTT_TAB_LABELS[language][key];
+    }
+    updateToggle(room.classList.contains('is-panel-collapsed'));
+  }
+  relabel();
+  languagePicker.addEventListener('change', () => {
+    language = languagePicker.value === 'en' ? 'en' : 'ru';
+    document.documentElement.lang = language;
+    try {localStorage.setItem('hexcrawl-ui-language',language);} catch { /* change applies until next navigation */ }
+    relabel();
+    window.dispatchEvent(new CustomEvent('vtt-locale-change',{detail:language}));
+  });
   function select(key) {
     for (const entry of tabs) {
       const active = entry.key === key;
@@ -164,12 +201,17 @@ function createPlayerTabs() {
     }
   }
   list.addEventListener('keydown', event => navigateVttTabs(list, event));
-  select('hexcrawl');
+  const opensCharacters = new URLSearchParams(location.search).get('panel') === 'characters';
+  select(opensCharacters ? 'characters' : 'hexcrawl');
+  if (opensCharacters) setCollapsed(false,false);
   heroes.open = true;
   return {
     showPoint() { select('hexcrawl'); setCollapsed(false); },
     chat:controls.querySelector('#vtt-panel-chat'),
     compendium:controls.querySelector('#vtt-panel-reference'),
+    openCharacters() {select('characters'); setCollapsed(false);},
+    openChat() {select('chat'); setCollapsed(false);list.querySelector('[aria-selected=true]')?.focus();},
+    backToMap() {select('hexcrawl'); list.querySelector('[aria-selected=true]')?.focus();},
     onPlayer(id) {
       applyPreferences(layout.setScope(id ? 'player:' + id : 'guest'));
     }
@@ -177,7 +219,8 @@ function createPlayerTabs() {
 }
 
 const fragment = new URLSearchParams(location.hash.slice(1));
-const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
+let language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
+try {const saved = localStorage.getItem('hexcrawl-ui-language'); if (saved === 'en' || saved === 'ru') language = saved;} catch { /* use URL fallback */ }
 document.documentElement.lang = language;
 const invite = fragment.get('room');
 const host = fragment.get('host');
@@ -222,6 +265,9 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const workspace = createPlayerTabs();
   const updateCompendium = mountCompendium(workspace.compendium, document.documentElement.lang === 'en' ? 'en' : 'ru');
   updateCompendium();
+  window.addEventListener('vtt-locale-change',event=>{
+    if(event.detail==='en'||event.detail==='ru') updateCompendium.setLanguage(event.detail);
+  });
   workspace.chat.append(chatHost);
   const movement = document.getElementById('movement');
   const movementControls = document.createElement('div');
@@ -294,7 +340,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
     heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,showPoint:workspace.showPoint,
-      onChatAccess:setChatAccess,mountRoster}, catalog,
+      onChatAccess:setChatAccess,mountRoster,classicCardBundle:heroCardBundle,readClassicCardBundle:readHeroCardBundle,mountClassicStock:host=>mountClassicInventory(host,
+        (locale,onPick)=>createCompendiumItems('classic',locale,{onPick})),openCharacters:workspace.openCharacters,backToMap:workspace.backToMap,openChat:workspace.openChat}, catalog,
     roomPath, master: false, request, updateCompendium,
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

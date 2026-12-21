@@ -828,6 +828,11 @@ button:disabled,select:disabled { opacity:.55; cursor:not-allowed; }
   width: 100%;
 }
 
+/* Native selects size to their longest option unless the whole slot can shrink. */
+.vtt-crow-sheet :is(fieldset, label, select) { min-width: 0; }
+.vtt-crow-sheet select { max-width: 100%; }
+.vtt-crow-sheet label[hidden], .vtt-hero-card .direct-value[hidden] { display:none; }
+
 .vtt-hero-card__selection {
   display: flex;
   align-items: center;
@@ -973,25 +978,39 @@ button[aria-pressed=true] {
 .place-card svg { background:none; flex:none; }
 .place-link button:first-child { display:flex; align-items:center; gap:.45rem; }
 
-/* State markers do not change the control's hit area or the map viewport. */
-:is(#root,.vtt-room-page,.jr-dialog) button[aria-pressed=true]:not(.place-eye) {
+/* Mark shared controls without restyling the released Classic/Crows folios. */
+:is(.map-toolbar,.vtt-map-widgets,.jr-dialog,.vtt-player-archive) button[aria-pressed=true]:not(.place-eye) {
   text-decoration:underline;
   text-underline-offset:.18em;
   box-shadow:inset 0 -3px currentColor;
 }
-:is(#root,.vtt-room-page,.jr-dialog) button[aria-pressed=true]:focus-visible {
+:is(.map-toolbar,.vtt-map-widgets,.jr-dialog,.vtt-player-archive) button[aria-pressed=true]:focus-visible {
   outline:2px dashed currentColor;
   outline-offset:-4px;
 }
-:is(.jr-dialog,.vtt-player-archive,.vtt-game-controls) :is(input,select,textarea,summary,button):focus-visible {
+:is(.jr-dialog,.vtt-player-archive,#vtt-panel-hexcrawl) :is(input,select,textarea,summary,button):focus-visible {
   outline:2px dashed currentColor;
   outline-offset:-3px;
 }
-:is(.vtt-panel-section,.vtt-hero-card,.jr-dialog) :is(h3,summary,label) {
+:is(.vtt-panel-section,.jr-dialog) :is(h3,summary,label):not(#vtt-panel-characters *) {
   overflow-wrap:anywhere;
 }
-:is(.vtt-game-controls,.jr-dialog) :is(select,input,textarea) {
+:is(#vtt-panel-hexcrawl,.jr-dialog) :is(select,input,textarea) {
   min-width:0;
   max-width:100%;
   box-sizing:border-box;
 }
+.crow-position-card[data-crow-empty="true"]:disabled { cursor:default; }
+.crow-carry-zone { grid-column:1/-1; margin:.4rem 0 0; }
+.crow-position-actions select { max-width:100%; min-width:0; }
+.crow-places button[aria-pressed="true"] { border-color:var(--ink-accent); }
+
+/* Only controls unique to Classic need their own layout. All actual tiles,
+   spacing, colors and artwork inherit Crows' position presentation. */
+.classic-slot-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.classic-slot-heading h5{margin:0;font:700 1rem Georgia,serif}
+.classic-position-with-control{position:relative;min-width:0}
+.classic-position-with-control .crow-position-card{padding-inline-end:3.1rem}
+.classic-position-with-control:has(.classic-slot-quick) .crow-position-card{padding-inline-end:5.8rem}
+.classic-position-with-control > :is(.classic-slot-quick,.classic-remove-slot){position:absolute;inset:auto .15rem 50% auto;transform:translateY(50%);margin:0}
+.classic-slot-quick button,.classic-remove-slot{margin:0;min-height:44px;font-size:.8rem}

@@ -223,6 +223,29 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     return true;
   }
 
+  // A committed Classic use is already authoritative plain text. Never
+  // pass it to the inline-roll parser, even when a hero is named "2d10".
+  function classicItemAction(room,{id,announcement}){
+    const current=now(),at=announcement?.at;
+    if(!isChatClient(id)||!announcement||!Number.isSafeInteger(at)||
+        at>current||current-at>=chatRetentionMs)return;
+    const buffer=bufferFor(room);
+    const key='classic-item:'+id;
+    if(buffer.receipts.has(key))return;
+    const event=append(buffer,{kind:'message',role:announcement.role,eventId:id,text:announcement.text},at);
+    buffer.receipts.set(key,{at:current,sequence:event.sequence});
+  }
+
+  function itemActivation(room, {id, at, activation, rolls}) {
+    const current=now();
+    if(!activation || at>current || current-at>=chatRetentionMs)return;
+    const buffer=bufferFor(room);
+    const key='crow-item:'+id;
+    if(buffer.receipts.has(key))return;
+    const event=append(buffer,{kind:'crow-item',role:activation.role,eventId:id,activation,itemRolls:rolls},at);
+    buffer.receipts.set(key,{at:current,sequence:event.sequence});
+  }
+
   function movement(room, steps, guestSteps = [], eventId) {
     const buffer = bufferFor(room);
     const current = now();
@@ -268,5 +291,5 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     cleanup = undefined;
   }
 
-  return {now, view, accept, profile, movement, referencePublication, version, snapshot, restore, clear, dispose};
+  return {now, view, accept, profile, movement, referencePublication, itemActivation, classicItemAction, version, snapshot, restore, clear, dispose};
 }
