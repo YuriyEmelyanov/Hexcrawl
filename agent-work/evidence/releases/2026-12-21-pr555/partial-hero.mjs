@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {nextRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {readStoredHeroCards} from '../src/vttHeroCards.ts';
+const id=crypto.randomUUID(), card={name:'Мира',description:''};
+const apply=(room,action)=>nextRoom(room,{revision:room.state.revision,...action},true,{sharedHeroControl:true});
+let room=await apply({state:{mapMode:'crows',revision:0}},{kind:'create-hero',id,card});
+assert.deepEqual(room.heroCards[0].crow,{version:1,edition:'PT3'});
+room=await apply(room,{kind:'edit-hero',id,requestId:crypto.randomUUID(),cardRevision:room.heroCards[0].revision,
+  crowChange:{positions:{},values:{'crow.mind':0}}});
+const expected={version:1,edition:'PT3',mind:0};
+room={...room,heroCards:readStoredHeroCards(JSON.parse(JSON.stringify(room.heroCards)))};
+assert.deepEqual(room.heroCards[0].crow,expected);
+console.log('PASS B09.1/4: only Mind = 0 survives room readback; other numeric fields and speed are unset.');
+const added=await apply(room,{kind:'inventory-add',requestId:crypto.randomUUID(),holder:id,place:'pack:1',name:'Rope',quantity:1});
+assert.ok(added);
+const stock=added.inventory.entries.find(x=>x.holder===id&&x.name==='Rope');
+assert.equal(stock.quantity,1);
+assert.equal(added.heroCards[0].crow.speed,undefined);
+const moved=await apply(added,{kind:'inventory-transfer',requestId:crypto.randomUUID(),holder:added.expedition.stores[0].id,entryId:stock.id,quantity:1});
+assert.equal(moved.inventory.entries.find(x=>x.id===stock.id).holder,added.expedition.stores[0].id);
+assert.equal(moved.heroCards[0].crow.speed,undefined);
+console.log('PASS B09.1/5: direct pack add and transfer to Home succeed without a speed value.');
+const genId=crypto.randomUUID();
+const generated=await apply(room,{kind:'create-hero',id:genId,generateCrow:true,ru:false});
+const base=generated.heroCards.find(c=>c.id===genId);
+const edited=await apply(generated,{kind:'edit-hero',id:genId,requestId:crypto.randomUUID(),cardRevision:base.revision,
+  crowChange:{positions:{},values:{'crow.mind':6}}});
+const reviewed=edited.heroCards.find(c=>c.id===genId);
+assert.deepEqual(reviewed.crow,{...base.crow,mind:6});
+assert.deepEqual(edited.inventory,generated.inventory);
+assert.deepEqual(edited.expedition,generated.expedition);
+console.log('PASS B09.3/5: changing one generated stat leaves the rest, the same gear ledger, and party unchanged.');

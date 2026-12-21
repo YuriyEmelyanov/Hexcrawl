@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-19T22:42:24.058Z",
+  "updated_at": "2026-12-21T05:05:00Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -8124,7 +8124,7 @@
         "Одна фича — один PR — одна публикация на прод. Исходные 20 разделов служат картой покрытия."
       ],
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T15:50:32Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "start_authorized": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -8226,7 +8226,13 @@
         "summary": true,
         "section_gap": 8.864285714286
       },
-      "party_scope_ref": "agent-work/specs/HX-BL-089-party-R2/audit.md"
+      "party_scope_ref": "agent-work/specs/HX-BL-089-party-R2/audit.md",
+      "latest_related_release": {
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md",
+        "summary": "Лист героя и общий модуль таблиц опубликованы; полный цикл и реальные столы A–J остаются открыты."
+      }
     },
     {
       "task_id": "HX-BL-081",
@@ -8774,7 +8780,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-11T21:33:23.254Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Пользовательские карточки предметов, существ и правил, таблицы и броски по ним."
       ],
@@ -8858,6 +8864,12 @@
         "common": "Таблицы, ссылки, выбор и выдача",
         "profile": "Содержимое PT3",
         "verify": "Открыть пользовательскую таблицу без каталога игры."
+      },
+      "latest_related_release": {
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md",
+        "summary": "Расширение таблиц опубликовано как HX-BL-246; существующий справочник не заменён."
       }
     },
     {
@@ -8882,7 +8894,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-12T22:06:24Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Вещи героя и кампании, получение, передача, расход и сохранение."
       ],
@@ -8988,6 +9000,12 @@
         "common": "Держатель, перенос, стеки и права. Расширить в 089",
         "profile": "Пределы слотов, особые вещи",
         "verify": "Две одноимённые лошади в разных листах, закрытый и общий схроны."
+      },
+      "latest_related_release": {
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md",
+        "summary": "Crows присоединил размещение, схроны, груз и обмен к действующему учёту; базовый выпуск #552 не переоценивается."
       }
     },
     {
@@ -9008,14 +9026,14 @@
         "HX-BL-086",
         "HX-BL-087"
       ],
-      "status": "разработана",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-19T22:42:24.058Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре.",
         "Правки разных полей сохраняются независимо. В одном поле действует последняя сохранённая правка с действующим правом редактирования. Не добавлять диалог, выбор между значениями, подтверждение, отдельное согласование мастером или кнопки «назад/вперёд» в этот выпуск. Мастер может редактировать лист, но обычно его ведёт игрок."
@@ -9024,11 +9042,11 @@
         "Создать и перенести героев, проверить данные листов и реальные записи инвентаря.",
         "Два участника с правами меняют разные поля одного листа: обе правки остаются. Затем меняют одно поле: после синхронизации и повторного входа остаётся последнее сохранённое значение. Нет выбора между значениями, дополнительных подтверждений, повторного выбора героя или кнопок истории. Недоступные правки по-прежнему отклоняются."
       ],
-      "next_role": "owner",
-      "next_step": "Личная приёмка владельцем на v89: в Crows проверить «Персонажи», активное имя, «Справочник → Таблицы», рюкзак/перенос. Слияние и прод только после отдельного решения.",
-      "ready_for_development": true,
-      "implementation_authorized": true,
-      "release_authorized": false,
+      "next_role": null,
+      "next_step": null,
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": true,
       "reserve_draft_ref": "agent-work/specs/HX-BL-088-reserve-draft.md",
       "reserve_last_result_ref": "agent-work/results/20261212T004014Z-business_analyst-HX-BL-088.json",
       "latest_analyst_reserve": {
@@ -9043,8 +9061,8 @@
       "reserve_source_version": "R4",
       "reserve_material_input_ref": "agent-work/specs/HX-BL-087-campaign-inventory-F0.9.md",
       "reserve_updated_at": "2026-12-12T00:40:54Z",
-      "latest_result_ref": "agent-work/results/20261219T080809Z-business_analyst-HX-BL-088.json",
-      "last_result_ref": "agent-work/results/20261219T080809Z-business_analyst-HX-BL-088.json",
+      "latest_result_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+      "last_result_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
       "draft_spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-owner-clarification.md",
       "draft_spec_version": "D2",
       "current_interview_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
@@ -9055,82 +9073,35 @@
         "agent-work/evidence/HX-BL-088/crows-sheet-390-comparison-20261219.svg",
         "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html"
       ],
-      "execution_state": "awaiting_owner_private_acceptance",
+      "execution_state": "published_score_accounted",
       "execution_gate": {
-        "status": "open",
-        "ref": "agent-work/handoffs/20261219T193740Z-programmer-HX-BL-088-locale-profile-rework.json",
-        "condition": "Стенд удержан до покрытия локализации профиля; 75e7b57 не выкладывать."
+        "status": "completed",
+        "ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md",
+        "condition": "Опубликовано в составе проверенного PR #555; стенд v89 исторический."
       },
-      "next_handoff_ref": "agent-work/handoffs/20261219T223855Z-programmer-HX-BL-088-R6-stand-owner.json",
+      "next_handoff_ref": null,
       "latest_owner_feedback_ref": "agent-work/interviews/HX-BL-088/CROW-HERO/round-004.json",
       "acceptance_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0.acceptance.json",
       "ui_preview_ref": "agent-work/evidence/HX-BL-088/crows-sheet-before-after-20261219.html",
       "branch": "feature/hx-bl-088-crows-hero",
       "pr": 555,
-      "model_B_followup": [
-        {
-          "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
-          "criterion_id": "B09.1",
-          "open": [
-            "B09.1/4",
-            "B09.1/5"
-          ],
-          "verify": "Добавить одно необязательное число. Оставить прочие пустыми, сохранить ноль отдельно от пустого значения. Запрашивать скорость только для зависимого расчёта.",
-          "scope": "Повторная оценка общего сценария после текущей задачи. Без изменения согласованного объёма Crows. Остаток вернуть в HX-BL-191."
-        },
-        {
-          "ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
-          "criterion_id": "B09.3",
-          "open": [
-            "B09.3/1",
-            "B09.3/2",
-            "B09.3/3",
-            "B09.3/4",
-            "B09.3/5"
-          ],
-          "verify": "Выбрать профиль, создать допустимый лист со стартовым инвентарём. Исправить одно поле без изменения других и повторной выдачи вещей.",
-          "scope": "Повторная оценка общего сценария после текущей задачи. Без изменения согласованного объёма Crows. Остаток вернуть в HX-BL-191."
-        }
-      ],
+      "model_B_followup": [],
       "integration_analysis_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
       "model_2": {
         "gain": 4.2,
         "criteria": {
           "B09.1": {
-            "current": 1.8,
+            "current": 3,
             "max": 3,
             "gain": 1.2
           },
           "B09.3": {
-            "current": 0,
+            "current": 3,
             "max": 3,
             "gain": 3
-          },
-          "D01.3": {
-            "current": 0.04,
-            "max": 2,
-            "gain": 0,
-            "owner": [
-              "HX-BL-238"
-            ]
-          },
-          "D01.4": {
-            "current": 0,
-            "max": 2,
-            "gain": 0,
-            "owner": [
-              "HX-BL-236"
-            ]
-          },
-          "D01.5": {
-            "current": 0.02,
-            "max": 2,
-            "gain": 0,
-            "owner": [
-              "HX-BL-239"
-            ]
           }
-        }
+        },
+        "assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
       },
       "integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
       "party_scope_review": {
@@ -9146,7 +9117,7 @@
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "implementation",
+        "stage": "completed",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-088-reanalysis.json",
@@ -9593,23 +9564,25 @@
           "agent-work/evidence/HX-BL-088/20261219-75e7b57-R5-acceptance/scope.json",
           "agent-work/handoffs/20261219-75e7b57-HX-BL-088-private-stand.json",
           "agent-work/results/20261219T193640Z-programmer-HX-BL-088-R5-private-stand.json",
-          "agent-work/handoffs/20261219T193740Z-programmer-HX-BL-088-locale-profile-rework.json"
+          "agent-work/handoffs/20261219T193740Z-programmer-HX-BL-088-locale-profile-rework.json",
+          "agent-work/evidence/releases/2026-12-21-pr555/report.md",
+          "agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
         ],
         "prior_material_only": false,
-        "last_stage": "private_stand"
+        "last_stage": "release_accounting"
       },
-      "head_sha": "921c80b72986ef0ce47237dcc25e7e6c58a94e8a",
+      "head_sha": "0075a01fafe5b683a3ac91bb4ea009f29bc06be6",
       "ui_preview_status": "proposal_presented",
       "ui_preview_pending": false,
       "spec_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F2.0.md",
       "final_spec_ref": "agent-work/specs/HX-BL-088-sheet-R6-system-20261220.md",
       "spec_version": "F2.1",
       "final_spec_version": "F2.1",
-      "tree_sha": "9b806a5c7cf823b50f846414841fbc50b9cdafcf",
+      "tree_sha": "5fa643944e4202c2c668aa01818ab13bff0a2df9",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
       "check_status": "success",
       "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50533442407",
-      "check_run_id": 50547211315,
+      "check_run_id": 50681267721,
       "evidence_refs": [
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-followup-self-review.md",
         "agent-work/evidence/HX-BL-088/20261215T161218Z-programmer-HX-BL-088/hero-range-fix.mjs",
@@ -9671,7 +9644,7 @@
         ]
       },
       "check_id": 50482819039,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50547211315",
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50681267721",
       "prior_product_score": 81,
       "implementation_approval_ref": "agent-work/decisions/owner-2026-12-19-HX-BL-088-programmer-start.json",
       "previous_candidate_review": {
@@ -9694,7 +9667,7 @@
         "product_review_ref": "agent-work/evidence/HX-BL-088/20261217T153200Z-product_designer-HX-BL-088/report.json",
         "product_score": 59
       },
-      "current_result_ref": "agent-work/results/20261219T223855Z-programmer-HX-BL-088-R6-stand.json",
+      "current_result_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
       "previous_mobile_candidate_review": {
         "status": "technical_changes_requested",
         "model_version": "1.3-rc8",
@@ -9736,7 +9709,17 @@
       },
       "private_stand_version": 89,
       "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "recovery_checkpoint_ref": "agent-work/results/20261220-HX-BL-088-recovery-checkpoints.json"
+      "recovery_checkpoint_ref": "agent-work/results/20261220-HX-BL-088-recovery-checkpoints.json",
+      "owner_acceptance_pending": false,
+      "publication_verified": true,
+      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+      "release_tree_sha": "5fa643944e4202c2c668aa01818ab13bff0a2df9",
+      "published_at": "2026-12-20T22:21:52Z",
+      "publication_ref": "https://app.hexcrawl.ru/",
+      "deploy_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50683415316",
+      "score_assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+      "score_update_status": "completed",
+      "delivered_scope": "Лист Crows: генерация, перенос и архив, стартовое снаряжение, рюкзак, Дом и схроны, питомцы и груз, обмен, атаки и часть магии из ячейки, броня, повышение уровня."
     },
     {
       "task_id": "HX-BL-089",
@@ -9759,7 +9742,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T20:50:18Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Общее управление во всех режимах. Участие героя переносит всё имущество листа в расчёт отряда. Транспорт, питомцы и вещи находятся на листе или в одном из нескольких личных и общих схронов.",
         "Рассчитывать скорость по группе, пригодным средствам и нагрузке без выбора конкретных всадников. Видимость виджета в настройках, автоматический расчёт скорости и ход времени переключаются независимо.",
@@ -9937,6 +9920,12 @@
         "limits": "Суммарные места в Crows, при дефиците минимум скорости по группе. Груз транспорта напрямую не меняет дневной ход.",
         "review_ref": "agent-work/evidence/HX-BL-089/20261214T193103Z-HX-BL-089-owner-release/review.md",
         "release_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990"
+      },
+      "latest_related_release": {
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md",
+        "summary": "Состав использует лист и канонические Дом, питомцев и груз; базовый выпуск #556 не переоценивается."
       }
     },
     {
@@ -10248,7 +10237,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Темп, запас пути, EN, нагрузка, транспорт, дороги и переправы. Спецификация определяет пересчёт при смене темпа, ранении или пересадке посреди дня."
       ],
@@ -10256,7 +10245,7 @@
         "Пройти сухой маршрут и переправу, изменить условия посреди дня, исправить ход и восстановить состояние."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сыграй дорожный день после #556. Сверь дневной ход, выбор маршрута и навигацию. Выдели незакрытые правила и убери дублирующий расчёт.",
+      "next_step": "Проверить темп, бюджет переходов, поправки дороги, воды и переправ, ориентирование и фактическое использование нагрузки на следующем участке.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -10348,7 +10337,15 @@
         ],
         "prior_material_only": true
       },
-      "reserve_result_ref": "agent-work/results/20261217T174200Z-business_analyst-HX-BL-092.json"
+      "reserve_result_ref": "agent-work/results/20261217T174200Z-business_analyst-HX-BL-092.json",
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Скорость, нагрузка, раны и состав берутся из действующего листа и отряда.",
+        "remaining": "Проверить темп, бюджет переходов, поправки дороги, воды и переправ, ориентирование и фактическое использование нагрузки на следующем участке.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
+      }
     },
     {
       "task_id": "HX-BL-093",
@@ -11262,7 +11259,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-15T09:33:47Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Условия укрытия, восстановление и последствия миазмы на действующих листах и состоянии вылазки.",
         "Рассчитать и применить последствия Crows внутри единой процедуры R4, включая встречи, голод, восстановление и Миазму. Без второго подтверждения. До подтверждения показать мастеру план бросков с возможностью отключения и выбора аудитории, без бросков и исходов. После подтверждения отмечать начало и конец в чате. Случайные события между ними. Броски автоматически в чат мастера или мастера и игроков в момент выполнения. Эффекты отдыха и финальные проверки только после завершения."
@@ -11273,7 +11270,7 @@
         "Проверить с мастером и двумя игроками. Передать Азуву рацион и назначить дозор при открытой заявке. Проверить обновление без повторного запуска. Отключить одну проверку, затем все. Для отключённых проверок нет вызовов и записей бросков. Для оставшихся проверить обе аудитории, порядок чата, отсутствие дублей и утечек. При нападении со срывом через два часа нет отметки завершения, восстановления и финальных проверок. В успешной ночёвке эффекты появляются только после завершения."
       ],
       "next_role": "business_analyst",
-      "next_step": "Рассчитать и применить последствия Crows внутри единой процедуры R4, включая встречи, голод, восстановление и Миазму. Без второго подтверждения. До подтверждения показать мастеру план бросков с возможностью отключения и выбора аудитории, без бросков и исходов. После подтверждения отмечать начало и конец в чате. Случайные события между ними. Броски автоматически в чат мастера или мастера и игроков в момент выполнения. Эффекты отдыха и финальные проверки только после завершения.",
+      "next_step": "Довести единую процедуру лагеря: укрытие, маяк, миазма, восстановление, расход, голод, встречи и однократное применение итогов только завершённого отдыха.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -11353,7 +11350,15 @@
         "prior_material_only": true
       },
       "owner_update_ref": "agent-work/specs/HX-BL-096-097-auto-rest-R4.md",
-      "reserve_result_ref": "agent-work/results/20261217T174447Z-business_analyst-HX-BL-097.json"
+      "reserve_result_ref": "agent-work/results/20261217T174447Z-business_analyst-HX-BL-097.json",
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Есть состояние усилий, ран и опыта, обработчики завершённого отдыха для развития и перезарядки носимых книг.",
+        "remaining": "Довести единую процедуру лагеря: укрытие, маяк, миазма, восстановление, расход, голод, встречи и однократное применение итогов только завершённого отдыха.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
+      }
     },
     {
       "task_id": "HX-BL-098",
@@ -11620,7 +11625,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Проверки магии, эффекты и последствия для героев и мест с необходимыми справочными данными."
       ],
@@ -11628,7 +11633,7 @@
         "Провести проверку и применить эффект и последствия к сохранённому герою или месту."
       ],
       "next_role": "business_analyst",
-      "next_step": "Пройди применение магии вне боя с листа героя, расход и исправление ошибки.",
+      "next_step": "Переиспользовать действие и протокол журнала. Довести сценарии применения вне боя: выбор цели/места, остальные заклинания, сроки и последствия по правилам.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -11697,7 +11702,15 @@
         ],
         "prior_material_only": true
       },
-      "reserve_result_ref": "agent-work/results/20261217T174655Z-business_analyst-HX-BL-100.json"
+      "reserve_result_ref": "agent-work/results/20261217T174655Z-business_analyst-HX-BL-100.json",
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Из ячейки действуют отдельные книги заклинаний; исход в чате, подходящее лечение применяется к самому герою.",
+        "remaining": "Переиспользовать действие и протокол журнала. Довести сценарии применения вне боя: выбор цели/места, остальные заклинания, сроки и последствия по правилам.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
+      }
     },
     {
       "task_id": "HX-BL-101",
@@ -11727,7 +11740,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Полноценные листы, карточки противников, действия, реакции, эффекты в раундах, перенос итогов в вылазку. Общий механизм эффектов с магией вне боя."
       ],
@@ -11735,7 +11748,7 @@
         "Провести бой до конца и проверить итоговые раны, эффекты и состояние отряда."
       ],
       "next_role": "business_analyst",
-      "next_step": "Разбери один раунд с магией и последствия после боя. Сверь права и объём ручного учёта.",
+      "next_step": "Довести боевую сцену: противники, раунды, цели, манёвры, реакции и боевая магия, автоматическое применение последствий и возврат в вылазку. Переиспользовать действия, броню и эффекты листа.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -11811,7 +11824,15 @@
         ],
         "prior_material_only": true
       },
-      "reserve_result_ref": "agent-work/results/20261217T174752Z-business_analyst-HX-BL-101.json"
+      "reserve_result_ref": "agent-work/results/20261217T174752Z-business_analyst-HX-BL-101.json",
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Из листа работают атаки, запись исхода, часть расхода и индивидуальная защита экипировки.",
+        "remaining": "Довести боевую сцену: противники, раунды, цели, манёвры, реакции и боевая магия, автоматическое применение последствий и возврат в вылазку. Переиспользовать действия, броню и эффекты листа.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
+      }
     },
     {
       "task_id": "HX-BL-102",
@@ -11837,7 +11858,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Продвижение и черты в действующем листе, выбытие, замена через модуль создания."
       ],
@@ -11845,7 +11866,7 @@
         "Продвинуть героя и заменить выбывшего, проверить состав следующей вылазки."
       ],
       "next_role": "business_analyst",
-      "next_step": "Сыграй развитие и смену героя. Проверь имущество, историю и состав после замены.",
+      "next_step": "Довести и проверить игровое выбытие, назначение преемника, сохранение прежних достижений и ссылок журнала по ID, судьбу имущества/питомцев и состав следующей вылазки. Повышение уровня заново не реализовывать.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -11930,7 +11951,15 @@
         ],
         "prior_material_only": true
       },
-      "reserve_result_ref": "agent-work/results/20261217T174838Z-business_analyst-HX-BL-102.json"
+      "reserve_result_ref": "agent-work/results/20261217T174838Z-business_analyst-HX-BL-102.json",
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Уровень и опыт уже в листе. Работают повышение при выполнении условий PT3 и выбор улучшений. Обратимый архив не равен игровому выбытию.",
+        "remaining": "Довести и проверить игровое выбытие, назначение преемника, сохранение прежних достижений и ссылок журнала по ID, судьбу имущества/питомцев и состав следующей вылазки. Повышение уровня заново не реализовывать.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
+      }
     },
     {
       "task_id": "HX-BL-103",
@@ -11959,7 +11988,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-14T21:35:38Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "requirements": [
         "Закупки, ремесло, NPC, события, учреждения и процветание. Итоги переходят в инвентарь, листы и подготовку следующей вылазки."
       ],
@@ -11967,7 +11996,7 @@
         "Завершить деревенский цикл и начать вылазку с обновлённым состоянием."
       ],
       "next_role": "business_analyst",
-      "next_step": "Проведи завершение и подготовку следующей вылазки через деревню. Сверь хранилища и героев.",
+      "next_step": "Провести закупку, ремесло, события, учреждения и процветание через существующие деревню, схрон, кошель, лист и следующий выход.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -12038,7 +12067,15 @@
         ],
         "prior_material_only": true
       },
-      "reserve_result_ref": "agent-work/results/20261217T174925Z-business_analyst-HX-BL-103.json"
+      "reserve_result_ref": "agent-work/results/20261217T174925Z-business_analyst-HX-BL-103.json",
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Есть Дом как канонический схрон, доступная домашняя деревня, значимый человек и выгода.",
+        "remaining": "Провести закупку, ремесло, события, учреждения и процветание через существующие деревню, схрон, кошель, лист и следующий выход.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
+      }
     },
     {
       "task_id": "HX-BL-104",
@@ -19638,7 +19675,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T00:52:35Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -19666,11 +19703,6 @@
           "action": "доработка"
         },
         {
-          "id": "B06.5/3",
-          "expected": "Подключаются таблицы по выбранной игре без файла",
-          "action": "доработка"
-        },
-        {
           "id": "B06.5/4",
           "expected": "Настройки региона выбирают нужный набор",
           "action": "доработка"
@@ -19692,16 +19724,16 @@
         "B06.5/5 · Повторный запуск не требует ручной подготовки комплекта"
       ],
       "next_role": "business_analyst",
-      "next_step": "Определить ID набора, допустимость повторного подключения, обновление версии и различие между установкой и импортом копии. Использовать текущую перенумерацию ссылок.",
+      "next_step": "Остались проверки B06.5/2, /4 и /5: зависимые карточки комплекта, выбор набора по региону и повторный запуск полного комплекта без ручной подготовки и дублей.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
-        "gain": 4,
+        "gain": 3,
         "criteria": {
           "B06.5": {
-            "current": 1,
+            "current": 2,
             "max": 5,
-            "gain": 4
+            "gain": 3
           }
         }
       },
@@ -19724,6 +19756,14 @@
           "agent-work/evidence/HX-BL-208/20261215T005156Z-business_analyst-HX-BL-208/baseline.json",
           "agent-work/results/20261215T005156Z-business_analyst-HX-BL-208.json"
         ]
+      },
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "B06.5/3 подтверждён: системные таблицы Crows доступны в чистой комнате без файла.",
+        "remaining": "Остались проверки B06.5/2, /4 и /5: зависимые карточки комплекта, выбор набора по региону и повторный запуск полного комплекта без ручной подготовки и дублей.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
       }
     },
     {
@@ -22861,7 +22901,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-15T02:47:00Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -22910,7 +22950,7 @@
         "D01.4/5b · У места есть улика, риск, содержимое, награда и адресат в деревне. Ссылки разрешаются в копии кампании"
       ],
       "next_role": "business_analyst",
-      "next_step": "В чистом профиле на принятой версии листа HX-BL-088 сверить 36 ключей и комплекты, затем на HX-BL-104 провести одну целую подготовленную игру. Отдельно проверять происхождение и разрешённый объём каждой поставляемой записи.",
+      "next_step": "Использовать опубликованный каталог; сверить происхождение и права на поставку и закрыть остаток: прочие предметы и связи, встречи/существа, полные процедуры и готовый регион.",
       "model_2": {
         "gain": 2,
         "criteria": {
@@ -22945,6 +22985,14 @@
           "agent-work/evidence/HX-BL-236/20261215T024612Z-business_analyst-HX-BL-236/baseline.json",
           "agent-work/specs/HX-BL-236-pt3-package-provenance-and-completeness-F1.0.md"
         ]
+      },
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Уже поставляются связанные с генератором 36 предысторий PT3, специализации, выгоды связи, каталог стартового снаряжения и часть данных животных.",
+        "remaining": "Использовать опубликованный каталог; сверить происхождение и права на поставку и закрыть остаток: прочие предметы и связи, встречи/существа, полные процедуры и готовый регион.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
       }
     },
     {
@@ -22959,7 +23007,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-15T02:48:20Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -23004,7 +23052,7 @@
         "D01.2/5b · Сменить среду и роль разведчика. На фиксированном исходе проверить допустимость встречи и выданную улику"
       ],
       "next_role": "business_analyst",
-      "next_step": "На принятых HX-BL-092 и HX-BL-095 пройти фиксированные броски ориентирования и встреч, включая скрытую истинную позицию и один расход хода. Использовать текущие движок и склад.",
+      "next_step": "Проверить полный сценарий D01.2 со сверкой вместимости, темпа, переправ, ориентирования, раскрытия и встречи. Переиспользовать данные #555.",
       "model_2": {
         "gain": 1.96,
         "criteria": {
@@ -23043,6 +23091,14 @@
           "agent-work/evidence/HX-BL-237/20261215T024727Z-business_analyst-HX-BL-237/baseline.json",
           "agent-work/specs/HX-BL-237-crows-travel-connected-branches-F1.0.md"
         ]
+      },
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Есть единый состав и перенос питомца с грузом. Это не зачёт полной контрольной ветки четырёх героев и четырёх лошадей.",
+        "remaining": "Проверить полный сценарий D01.2 со сверкой вместимости, темпа, переправ, ориентирования, раскрытия и встречи. Переиспользовать данные #555.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
       }
     },
     {
@@ -23057,7 +23113,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-15T02:49:25Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -23114,7 +23170,7 @@
         "D01.3/5b · Вернуться, развить героя и заменить выбывшего. Обновить доступные возможности по H"
       ],
       "next_role": "business_analyst",
-      "next_step": "После точного результата HX-BL-088 пройти нового героя через HX-BL-097/099, затем добавить риск и замену по HX-BL-101/102. При каждом шаге сохранять фактический результат и следующий вход.",
+      "next_step": "Продолжить с независимого сквозного прогона слотов/ран, отдыха/миазмы, подземелья, боевых последствий и замены героя. Ранее закрытые начисления не повторять.",
       "model_2": {
         "gain": 1.96,
         "criteria": {
@@ -23149,6 +23205,14 @@
           "agent-work/evidence/HX-BL-238/20261215T024843Z-business_analyst-HX-BL-238/baseline.json",
           "agent-work/specs/HX-BL-238-crows-hero-rest-exploration-and-replacement-F1.0.md"
         ]
+      },
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "В D01.3 уже учтён лист, частично имущество; есть начальные активации, броня и повышение уровня.",
+        "remaining": "Продолжить с независимого сквозного прогона слотов/ран, отдыха/миазмы, подземелья, боевых последствий и замены героя. Ранее закрытые начисления не повторять.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
       }
     },
     {
@@ -23163,7 +23227,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-crows-2.json",
       "approved_at": "2026-12-14T11:40:09Z",
-      "updated_at": "2026-12-15T02:50:21Z",
+      "updated_at": "2026-12-21T05:05:00Z",
       "release_authorized": false,
       "implementation_authorized": false,
       "ready_for_development": false,
@@ -23215,7 +23279,7 @@
         "D01.5/5b · Из приватной копии на другом устройстве начать следующий ход с прежними ранами, грузом, открытиями и заказами"
       ],
       "next_role": "business_analyst",
-      "next_step": "Взять первую непройденную стрелку из листа HX-BL-088 в поход; затем с точными HX-BL-097/103/104 проверить ночь, продажу и следующее утро без повторного ввода.",
+      "next_step": "Проверить точные стрелки D01.5: шесть рационов ровно один раз в вылазке, пересчёт нагрузки после обмена, рана → следующий переход, ночь, продажа, следующий день и перенос на другое устройство.",
       "model_2": {
         "gain": 1.98,
         "criteria": {
@@ -23254,6 +23318,14 @@
           "agent-work/evidence/HX-BL-239/20261215T024949Z-business_analyst-HX-BL-239/baseline.json",
           "agent-work/specs/HX-BL-239-crows-information-flow-contract-F1.0.md"
         ]
+      },
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 555,
+        "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+        "verified_delivered": "Герой, Дом, питомец и груз сохраняются; есть свидетельство отдельных действий и возвращения, но не полный зачтённый переход D01.5.",
+        "remaining": "Проверить точные стрелки D01.5: шесть рационов ровно один раз в вылазке, пересчёт нагрузки после обмена, рана → следующий переход, ночь, продажа, следующий день и перенос на другое устройство.",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
       }
     },
     {
@@ -23897,17 +23969,17 @@
       "depends_on": [
         "HX-BL-086"
       ],
-      "status": "Согласована",
+      "status": "опубликована",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-20-standard-table-module.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-20-standard-table-module.json",
       "approved_at": "2026-12-19T21:24:52.364Z",
-      "updated_at": "2026-12-19T22:42:24.058Z",
-      "execution_state": "awaiting_owner_private_acceptance",
-      "next_role": "owner",
-      "next_handoff_ref": "agent-work/handoffs/20261219T223855Z-programmer-HX-BL-088-R6-stand-owner.json",
+      "updated_at": "2026-12-21T05:05:00Z",
+      "execution_state": "published_score_accounted",
+      "next_role": null,
+      "next_handoff_ref": null,
       "final_spec_ref": "agent-work/specs/HX-BL-246-standard-tables-20261220.md",
       "requirements": [
         "Расширить действующее «Справочник → Таблицы», без второго редактора или хранилища.",
@@ -23919,18 +23991,61 @@
         "Бросаемая таблица ведёт себя как раньше; ручной выбор не бросает и не пишет в чат; 2d6 и ручной выбор Crows используют одни строки.",
         "Обе независимые проверки и точный GitHub Check. Только приватный тестовый стенд; прод без отдельного разрешения."
       ],
-      "current_result_ref": "agent-work/results/20261220-HX-BL-246-combined-v89-stand.json",
-      "next_step": "На v89 «Справочник → Таблицы»: фильтры, одноимённые названия, выбор и бросок. Слияние/прод не разрешены.",
-      "head_sha": "e79ca4e9adb4bcd89b1214590d4fc6835004d609",
-      "tree_sha": "428b688c27ddadf0c6f42ceb8b78b02181b1348c",
+      "current_result_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+      "next_step": null,
+      "head_sha": "0075a01fafe5b683a3ac91bb4ea009f29bc06be6",
+      "tree_sha": "5fa643944e4202c2c668aa01818ab13bff0a2df9",
       "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "pr": 563,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50544039007",
-      "check_run_id": 50544039007,
+      "pr": 555,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50681267721",
+      "check_run_id": 50681267721,
       "check_status": "success",
-      "combined_candidate_head_sha": "921c80b72986ef0ce47237dcc25e7e6c58a94e8a",
+      "combined_candidate_head_sha": "0075a01fafe5b683a3ac91bb4ea009f29bc06be6",
       "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-      "private_stand_version": 89
+      "private_stand_version": 89,
+      "ready_for_development": false,
+      "implementation_authorized": false,
+      "release_authorized": true,
+      "owner_acceptance_pending": false,
+      "publication_verified": true,
+      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
+      "release_tree_sha": "5fa643944e4202c2c668aa01818ab13bff0a2df9",
+      "published_at": "2026-12-20T22:21:52Z",
+      "publication_ref": "https://app.hexcrawl.ru/",
+      "deploy_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50683415316",
+      "latest_result_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+      "last_result_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+      "score_assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+      "score_update_status": "completed",
+      "delivered_scope": "Общий справочник: игра, назначение, фильтры, ручной выбор и бросок; единый источник строк Crows; чтение v1 и перенос метаданных v2.",
+      "execution_gate": {
+        "status": "completed",
+        "ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md",
+        "condition": "Опубликовано в составе проверенного PR #555; стенд v89 исторический."
+      },
+      "product_cycle": {
+        "version": 1,
+        "category": "product",
+        "stage": "completed",
+        "last_stage": "release_accounting",
+        "evidence_refs": [
+          "agent-work/evidence/releases/2026-12-21-pr555/report.md",
+          "agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
+        ]
+      },
+      "source_pr": 563,
+      "original_pr": 563,
+      "model_2": {
+        "gain": 1,
+        "criteria": {
+          "B06.5": {
+            "current": 2,
+            "max": 5,
+            "gain": 1
+          }
+        },
+        "assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
+      }
     }
   ],
   "retired_pr_packages": {
@@ -23967,6 +24082,8 @@
     "as_of": "2026-12-14",
     "reference": "agent-work/strategy/score-2.0-draft/task-points.md",
     "source": "agent-work/strategy/score-2.0-draft/current.json",
-    "updated_at": "2026-12-14T11:45:38Z"
+    "updated_at": "2026-12-14T11:45:38Z",
+    "assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+    "active_release_snapshot": "agent-work/strategy/score-2.0-draft/current-pr555-2026-12-21.json"
   }
 }
