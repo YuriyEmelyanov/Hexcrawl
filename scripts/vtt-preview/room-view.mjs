@@ -8,7 +8,7 @@ export function setupRoomView({
   roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus, updateCompendium
 }) {
   const {HEX_SIZE, toPixel, hexPoints, getHexWidth} = geometry;
-  const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
+  let language = document.documentElement.lang === 'en' ? 'en' : 'ru';
 
   const modeLabels = {
     classic: 'Classic',
@@ -39,15 +39,16 @@ export function setupRoomView({
   const calendarSummary = get('calendar-summary');
   const publicEffects = get('public-effects');
   const effectSummary = publicEffects.querySelector('summary');
-  const effectsLabel = language === 'ru' ? 'Эффекты' : 'Effects';
-  if (language === 'en') {
-    publicEffects.setAttribute('aria-label', effectsLabel);
-    publicEffects.querySelector('section').setAttribute('aria-label', effectsLabel);
-    get('close-public-effects').setAttribute('aria-label', 'Close effects');
+  const effectsLabel = () => language === 'ru' ? 'Эффекты' : 'Effects';
+  function relabelEffects() {
+    publicEffects.setAttribute('aria-label', effectsLabel());
+    publicEffects.querySelector('section').setAttribute('aria-label', effectsLabel());
+    get('close-public-effects').setAttribute('aria-label', language === 'ru' ? 'Закрыть эффекты' : 'Close effects');
     const resize = get('resize-public-effects');
-    resize.title = 'Resize effects window';
+    resize.title = language === 'ru' ? 'Изменить размер окна эффектов' : 'Resize effects window';
     resize.setAttribute('aria-label', resize.title);
   }
+  relabelEffects();
   const effectList = publicEffects.querySelector('[data-vtt-active-effects]');
   const effectArchive = publicEffects.querySelector('.vtt-effect-archive');
   const archivedEffectList = effectArchive.querySelector('[data-vtt-archived-effects]');
@@ -73,7 +74,6 @@ export function setupRoomView({
     const calendar = toggleVttCalendarPart(readVttCalendar(view?.calendar), input.dataset.calendarPart);
     if (calendar) void action('set-calendar', {calendar});
   });
-  const calendarLabels = VTT_CALENDAR_LABELS[language];
   const join = get('join');
   const rotateLink = get('rotate-link');
   const closeAccess = get('close-access');
@@ -544,6 +544,7 @@ export function setupRoomView({
     map.dataset.visibilityMode = next.visibilityMode ?? 'current';
     position.value = next.position ? key(next.position) : '—';
     const calendar = readVttCalendar(next.calendar);
+    const calendarLabels = VTT_CALENDAR_LABELS[language];
     const compactCalendar = next.calendarDisplay ? compactVttCalendarDisplay(next.calendarDisplay, language)
       : calendar && compactVttCalendar(calendar, language);
     calendarSummary.children[0].textContent = compactCalendar?.date ?? '';
@@ -563,10 +564,10 @@ export function setupRoomView({
     if (!effects.length) resetPublicEffects();
     const active = effects.filter(effect => !effect.expired && !effect.pending);
     const archived = effects.filter(effect => effect.expired || effect.pending);
-    effectSummary.children[0].textContent = active[0]?.name ?? effectsLabel;
+    effectSummary.children[0].textContent = active[0]?.name ?? effectsLabel();
     effectSummary.children[1].hidden = active.length < 2;
     effectSummary.children[1].textContent = '+' + (active.length - 1);
-    publicEffects.querySelector('header strong').textContent = active.length ? effectsLabel + ' · ' + active.length : effectsLabel;
+    publicEffects.querySelector('header strong').textContent = active.length ? effectsLabel() + ' · ' + active.length : effectsLabel();
     effectList.hidden = !active.length;
     effectList.replaceChildren(...active.map(effectRow));
     effectArchive.hidden = !archived.length;
@@ -1035,6 +1036,13 @@ export function setupRoomView({
     }
     if (!revoked) setTimeout(followRoom, 200);
   }
+  if (!master) window.addEventListener('vtt-locale-change', event => {
+    const nextLanguage = event.detail;
+    if ((nextLanguage !== 'ru' && nextLanguage !== 'en') || nextLanguage === language) return;
+    language = nextLanguage;
+    relabelEffects();
+    if (view) draw(view);
+  });
   if (joiningStatus) connectionStatus.textContent = joiningStatus.waiting;
   void followRoom();
   return personalAccess;

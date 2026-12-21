@@ -514,12 +514,25 @@ try {
   assert.equal(await guest.locator('.vtt-tab-bar').getAttribute('aria-orientation'),'horizontal');
   await verifyToolbar(guest,'en');
   const guestUrl = guest.url();
-  await tab(guest,'settings');
-  for (const locale of ['en','ru']) {
+  const guestPosition = await guest.locator('#position').textContent();
+  const guestViewport = await guest.locator('#map').getAttribute('viewBox');
+  for (const locale of ['ru','en','ru']) {
+    const inRussian = locale === 'ru';
+    await tab(guest,'settings');
     await guest.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
     assert.equal(await guest.locator('html').getAttribute('lang'),locale);
     assert.equal(await guest.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
     assert.equal(guest.url(),guestUrl,'settings language change does not reload guest navigation');
+    assert.equal(await guest.locator('#position').textContent(),guestPosition);
+    assert.equal(await guest.locator('#map').getAttribute('viewBox'),guestViewport);
+    assert.equal(await guest.locator('#map').getAttribute('aria-label'),inRussian?'Карта гекскроула':'Hexcrawl map');
+    assert.equal(await guest.locator('#calendar-summary').getAttribute('aria-label'),inRussian?'Дата':'Date');
+    assert.equal(await guest.locator('#public-effects').getAttribute('aria-label'),inRussian?'Эффекты':'Effects');
+    assert.match(await guest.locator('#weather').getAttribute('aria-label'),inRussian?/^[А-ЯЁ]/:/^[A-Z]/);
+    await tab(guest,'hexcrawl');
+    await guest.getByRole('heading',{name:inRussian?'Перемещение':'Movement',exact:true}).waitFor();
+    assert.equal(await guest.getByRole('button',{name:inRussian?'Маршрут':'Route',exact:true}).getAttribute('aria-pressed'),'false');
+    assert.equal(await guest.locator('#master-controls').isVisible(),false);
   }
   await tab(guest,'characters');
 

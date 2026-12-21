@@ -1,4 +1,4 @@
-import {setGuestLabels} from './guestLabels.ts';
+import {setGuestLabels, setGuestSharedLabels} from './guestLabels.ts';
 import {localPoiType} from './poiDetails.ts';
 import {heroCardBundle,readHeroCardBundle} from './vttHeroCards.ts';
 import {mountClassicInventory} from '../scripts/vtt-preview/classic-inventory-ui.mjs';
@@ -47,8 +47,6 @@ function createPlayerTabs() {
   const sidebar = room.querySelector('.side-panel');
   const controls = sidebar.querySelector('.vtt-game-controls');
   sidebar.id = 'vtt-side-panel';
-  sidebar.setAttribute('aria-label',language === 'ru' ? 'Управление картой' : 'Map controls');
-  room.querySelector('#map').setAttribute('aria-label',language === 'ru' ? 'Карта гекскроула' : 'Hexcrawl map');
   room.classList.add('vtt-has-panel-header');
   room.dataset.vttPanelRoot = '';
 
@@ -190,6 +188,7 @@ function createPlayerTabs() {
     document.documentElement.lang = language;
     try {localStorage.setItem('hexcrawl-ui-language',language);} catch { /* change applies until next navigation */ }
     relabel();
+    setGuestSharedLabels(document,language);
     window.dispatchEvent(new CustomEvent('vtt-locale-change',{detail:language}));
   });
   function select(key) {
