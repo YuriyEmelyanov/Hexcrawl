@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-21T06:01:00Z",
+  "updated_at": "2026-12-21T06:01:27.958622+00:00",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -24115,14 +24115,14 @@
         "HX-BL-159",
         "HX-BL-191"
       ],
-      "status": "спецификация",
+      "status": "разработана",
       "source": {
         "kind": "owner",
         "decision_ref": "agent-work/decisions/owner-2026-12-21-HX-BL-247-classic-hero-shell.json"
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-21-HX-BL-247-classic-hero-shell.json",
       "approved_at": "2026-12-21T05:30:19Z",
-      "updated_at": "2026-12-21T05:39:21Z",
+      "updated_at": "2026-12-21T06:01:27.958622+00:00",
       "spec_ref": "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
       "final_spec_ref": "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
       "requirements": [
@@ -24135,37 +24135,41 @@
         "На 320–390 px и ПК меню помещается в доступной области, длинные имена и много вкладок не закрывают «+». Проверить RU/EN, мышь/клавиатуру и мобильное касание.",
         "Архив и восстановление: один UUID, прежние права, имущество и история, архивный герой неактивен, возрождение не запускает выдачу инвентаря и не добавляет в отряд. Отозванный/чужой доступ не раскрывает архив. Старые JSON, Crows и Classic проверены на регрессии. Только владелец видит тестовый стенд; прод отдельно."
       ],
-      "execution_state": "independent_technical_review_pending",
-      "next_role": "reviewer",
-      "next_step": "Оценить точное дерево PR #564 после успешного Check и независимой проверки. Затем только приватный стенд, без merge/main и прод.",
-      "ready_for_development": true,
+      "execution_state": "awaiting_owner_private_acceptance",
+      "next_role": "owner",
+      "next_step": "Готовый результат на приватном стенде v99. Слияние и прод не разрешены.",
+      "ready_for_development": false,
       "implementation_authorized": true,
       "release_authorized": false,
       "branch": "feature/hx-bl-247-classic-hero-shell",
       "execution_gate": {
-        "status": "open",
-        "ref": "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
-        "condition": "Прямое поручение владельца; слияние в main и прод не разрешены."
+        "status": "waiting_owner",
+        "ref": "agent-work/results/20261221-HX-BL-247-private-stand-v99.json",
+        "condition": "Стенд готов и проверен; отдельное согласование перед слиянием или продом."
       },
       "product_cycle": {
         "version": 1,
         "category": "product",
-        "stage": "technical_review",
+        "stage": "private_stand",
         "evidence_refs": [
           "agent-work/decisions/owner-2026-12-21-HX-BL-247-classic-hero-shell.json",
           "agent-work/specs/HX-BL-247-classic-hero-shell-F1.md",
           "agent-work/results/20261221T053210Z-manual-HX-BL-247.json",
-          "agent-work/handoffs/20261221-HX-BL-247-independent-review.json"
+          "agent-work/handoffs/20261221-HX-BL-247-independent-review.json",
+          "agent-work/results/20261221-HX-BL-247-private-stand-v99.json"
         ]
       },
       "pr": 564,
       "head_sha": "6b34c40bc315fc1de945283890be0e26b76ee643",
       "tree_sha": "4b165c45dfa1cc9e1ccdb9a347b2dccfc1448073",
-      "check_status": "in_progress",
+      "check_status": "success",
       "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50736819886",
       "check_run_id": 50736819886,
-      "next_handoff_ref": "agent-work/handoffs/20261221-HX-BL-247-independent-review.json",
-      "latest_result_ref": "agent-work/results/20261221T053210Z-manual-HX-BL-247.json"
+      "next_handoff_ref": "agent-work/results/20261221-HX-BL-247-private-stand-v99.json",
+      "latest_result_ref": "agent-work/results/20261221-HX-BL-247-private-stand-v99.json",
+      "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "private_stand_version": 99,
+      "private_stand_ref": "agent-work/results/20261221-HX-BL-247-private-stand-v99.json"
     }
   ],
   "retired_pr_packages": {
