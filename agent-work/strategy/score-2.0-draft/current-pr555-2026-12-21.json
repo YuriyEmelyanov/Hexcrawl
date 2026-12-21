@@ -3713,10 +3713,9 @@
       "fact": "B06.5/3",
       "condition": "Подключаются таблицы по выбранной игре без файла",
       "weight": 0.2,
-      "value": 1,
-      "evidence": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/browser/crows-reference-browse.mjs",
-      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-      "check": "В чистом Crows появляются встроенные таблицы; в Classic их нет."
+      "value": 0,
+      "task_id": "HX-BL-208",
+      "evidence": "доработка · B06.5 · strategy/score-2.0-draft/B/acceptance-2026-12-14/README.md"
     },
     {
       "id": "B06.5",
@@ -4280,20 +4279,18 @@
       "fact": "B09.1/4",
       "condition": "Внести одно пропущенное числовое поле без остальных",
       "weight": 0.2,
-      "value": 1,
-      "evidence": "../../evidence/releases/2026-12-21-pr555/partial-hero.mjs",
-      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-      "check": "Одно поле Разум = 0 переживает чтение комнаты; прочие поля и скорость не заполнены."
+      "value": 0,
+      "task_id": "HX-BL-191",
+      "evidence": "Открыто для Classic/общей реализации; профиль Crows учтён отдельно. agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
     },
     {
       "id": "B09.1",
       "fact": "B09.1/5",
       "condition": "Неопределённая скорость не мешает независимым действиям",
       "weight": 0.2,
-      "value": 1,
-      "evidence": "../../evidence/releases/2026-12-21-pr555/partial-hero.mjs",
-      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-      "check": "При пустой скорости предмет можно добавить в рюкзак и переложить в Дом."
+      "value": 0,
+      "task_id": "HX-BL-191",
+      "evidence": "Открыто для Classic/общей реализации; профиль Crows учтён отдельно. agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
     },
     {
       "id": "B09.2",
@@ -4352,50 +4349,45 @@
       "fact": "B09.3/1",
       "condition": "Выбрать профиль генерации",
       "weight": 0.2,
-      "value": 1,
-      "evidence": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/browser/crows-folio.mjs",
-      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-      "check": "Режим Crows на карте включает профиль генерации Crows."
+      "value": 0,
+      "task_id": "HX-BL-191",
+      "evidence": "Открыто для Classic/общей реализации; профиль Crows учтён отдельно. agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/2",
       "condition": "Одной командой получить характеристики",
       "weight": 0.2,
-      "value": 1,
-      "evidence": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsHero.test.mjs",
-      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-      "check": "Одна команда создаёт героя с характеристиками PT3."
+      "value": 0,
+      "task_id": "HX-BL-191",
+      "evidence": "Открыто для Classic/общей реализации; профиль Crows учтён отдельно. agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/3",
       "condition": "Получить разрешённые особенности",
       "weight": 0.2,
-      "value": 1,
-      "evidence": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsReferenceCatalog.test.mjs",
-      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-      "check": "Все 36 упорядоченных пар выбирают профиль со стабильным ID из одного справочника."
+      "value": 0,
+      "task_id": "HX-BL-191",
+      "evidence": "Открыто для Classic/общей реализации; профиль Crows учтён отдельно. agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/4",
       "condition": "Стартовые вещи сразу в инвентаре",
       "weight": 0.2,
-      "value": 1,
-      "evidence": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsHero.test.mjs",
-      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-      "check": "Стартовый комплект сразу разложен по реальным местам, повтор не начисляет запас."
+      "value": 0,
+      "task_id": "HX-BL-191",
+      "evidence": "Открыто для Classic/общей реализации; профиль Crows учтён отдельно. agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
     },
     {
       "id": "B09.3",
       "fact": "B09.3/5",
       "condition": "Исправить поле без переброса остальных",
       "weight": 0.2,
-      "value": 1,
-      "evidence": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsSheetEdit.test.mjs",
-      "release_sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-      "check": "Правка меняет отдельное поле и не повторяет генерацию/выдачу."
+      "value": 0,
+      "task_id": "HX-BL-191",
+      "evidence": "Открыто для Classic/общей реализации; профиль Crows учтён отдельно. agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
     },
     {
       "id": "B09.4",
@@ -8692,16 +8684,9 @@
   "baseline_ref": "current.json",
   "last_release_assessment_ref": "../../evidence/releases/2026-12-21-pr555/accounting.json",
   "release_by_criterion_overrides": {
-    "B09.1/4": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-    "B09.1/5": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-    "B09.3/1": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-    "B09.3/2": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-    "B09.3/3": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-    "B09.3/4": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-    "B09.3/5": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-    "B06.5/3": "b0fa6afcb2557925403c676eac81243c85ef2acc",
     "D01.3/CROWS/sheet": "b0fa6afcb2557925403c676eac81243c85ef2acc",
     "D01.3/CROWS/gear": "b0fa6afcb2557925403c676eac81243c85ef2acc",
     "D01.4/CROWS/backgrounds": "b0fa6afcb2557925403c676eac81243c85ef2acc"
-  }
+  },
+  "general_function_scope": "Полный зачёт общей функции B требует подтверждения в Classic или как общей для всех применимых игровых профилей. Проверка только в Crows не доказывает общий критерий. Изолированное свидетельство Crows остаётся в D01; дробного зачёта B без согласованного правила не вводим."
 }

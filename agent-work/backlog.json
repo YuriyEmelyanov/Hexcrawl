@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-21T05:05:00Z",
+  "updated_at": "2026-12-21T05:21:15Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -9033,7 +9033,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-21T05:05:00Z",
+      "updated_at": "2026-12-21T05:21:15Z",
       "requirements": [
         "Один лист для созданного и перенесённого героя: данные для дороги, проверок и боя, черты, состояния, стартовое снаряжение в действующем инвентаре.",
         "Правки разных полей сохраняются независимо. В одном поле действует последняя сохранённая правка с действующим правом редактирования. Не добавлять диалог, выбор между значениями, подтверждение, отдельное согласование мастером или кнопки «назад/вперёд» в этот выпуск. Мастер может редактировать лист, но обычно его ведёт игрок."
@@ -9088,20 +9088,12 @@
       "model_B_followup": [],
       "integration_analysis_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
       "model_2": {
-        "gain": 4.2,
-        "criteria": {
-          "B09.1": {
-            "current": 3,
-            "max": 3,
-            "gain": 1.2
-          },
-          "B09.3": {
-            "current": 3,
-            "max": 3,
-            "gain": 3
-          }
-        },
-        "assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
+        "gain": 0,
+        "assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+        "scope": "Выпуск закрыт. Профильное доказательство учтено в D01, общий критерий B не закрыт.",
+        "general_followup_task_ids": [
+          "HX-BL-191"
+        ]
       },
       "integration_ref": "agent-work/specs/HX-BL-088-CROW-HERO-F1.0-integration.md",
       "party_scope_review": {
@@ -17155,7 +17147,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-17T06:15:48Z",
+      "updated_at": "2026-12-21T05:21:15Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "feature_ids": [
@@ -17513,7 +17505,32 @@
         },
         "summary": true,
         "section_gap": 174.531915435816
-      }
+      },
+      "model_B_followup": [
+        {
+          "criterion_id": "B09.1",
+          "open": [
+            "B09.1/4",
+            "B09.1/5"
+          ],
+          "ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+          "scope": "Полный зачёт общей функции B требует подтверждения в Classic или как общей для всех применимых игровых профилей. Проверка только в Crows не доказывает общий критерий. Изолированное свидетельство Crows остаётся в D01; дробного зачёта B без согласованного правила не вводим.",
+          "verify": "В Classic или на общей реализации ввести одно число в неполный лист; ноль отличим от пустого. При неопределённой скорости проверить независимые действия с вещами."
+        },
+        {
+          "criterion_id": "B09.3",
+          "open": [
+            "B09.3/1",
+            "B09.3/2",
+            "B09.3/3",
+            "B09.3/4",
+            "B09.3/5"
+          ],
+          "ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+          "scope": "Полный зачёт общей функции B требует подтверждения в Classic или как общей для всех применимых игровых профилей. Проверка только в Crows не доказывает общий критерий. Изолированное свидетельство Crows остаётся в D01; дробного зачёта B без согласованного правила не вводим.",
+          "verify": "Проверить пять условий автоматического создания на Classic или общем механизме: профиль, характеристики, особенности, стартовые вещи и точечная правка без повторной выдачи. Переиспользовать Crows как профиль, а не заново реализовывать его."
+        }
+      ]
     },
     {
       "task_id": "HX-BL-192",
@@ -19675,7 +19692,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-21T05:05:00Z",
+      "updated_at": "2026-12-21T05:21:15Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -19703,6 +19720,11 @@
           "action": "доработка"
         },
         {
+          "id": "B06.5/3",
+          "expected": "Подключаются таблицы по выбранной игре без файла",
+          "action": "доработка"
+        },
+        {
           "id": "B06.5/4",
           "expected": "Настройки региона выбирают нужный набор",
           "action": "доработка"
@@ -19724,16 +19746,16 @@
         "B06.5/5 · Повторный запуск не требует ручной подготовки комплекта"
       ],
       "next_role": "business_analyst",
-      "next_step": "Остались проверки B06.5/2, /4 и /5: зависимые карточки комплекта, выбор набора по региону и повторный запуск полного комплекта без ручной подготовки и дублей.",
+      "next_step": "Проверить B06.5/2–5 на Classic или общем механизме: зависимые карточки, автоматический выбор таблиц по профилю без файла, регион и повторный запуск полного комплекта без ручной подготовки и дублей.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
-        "gain": 3,
+        "gain": 4,
         "criteria": {
           "B06.5": {
-            "current": 2,
+            "current": 1,
             "max": 5,
-            "gain": 3
+            "gain": 4
           }
         }
       },
@@ -19761,8 +19783,8 @@
         "state": "partial",
         "pr": 555,
         "sha": "b0fa6afcb2557925403c676eac81243c85ef2acc",
-        "verified_delivered": "B06.5/3 подтверждён: системные таблицы Crows доступны в чистой комнате без файла.",
-        "remaining": "Остались проверки B06.5/2, /4 и /5: зависимые карточки комплекта, выбор набора по региону и повторный запуск полного комплекта без ручной подготовки и дублей.",
+        "verified_delivered": "Встроенные таблицы Crows загружаются без файла; Classic не получает таблицы Crows. Общая автозагрузка другими профилями не подтверждена.",
+        "remaining": "Проверить B06.5/2–5 на Classic или общем механизме: зависимые карточки, автоматический выбор таблиц по профилю без файла, регион и повторный запуск полного комплекта без ручной подготовки и дублей.",
         "evidence_ref": "agent-work/evidence/releases/2026-12-21-pr555/report.md"
       }
     },
@@ -23976,7 +23998,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-20-standard-table-module.json",
       "approved_at": "2026-12-19T21:24:52.364Z",
-      "updated_at": "2026-12-21T05:05:00Z",
+      "updated_at": "2026-12-21T05:21:15Z",
       "execution_state": "published_score_accounted",
       "next_role": null,
       "next_handoff_ref": null,
@@ -24036,15 +24058,12 @@
       "source_pr": 563,
       "original_pr": 563,
       "model_2": {
-        "gain": 1,
-        "criteria": {
-          "B06.5": {
-            "current": 2,
-            "max": 5,
-            "gain": 1
-          }
-        },
-        "assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json"
+        "gain": 0,
+        "assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
+        "scope": "Выпуск закрыт. Профильное доказательство учтено в D01, общий критерий B не закрыт.",
+        "general_followup_task_ids": [
+          "HX-BL-208"
+        ]
       }
     }
   ],

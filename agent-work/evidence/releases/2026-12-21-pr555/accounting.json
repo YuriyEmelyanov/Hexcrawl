@@ -45,8 +45,8 @@
       "remaining": "Провести закупку, ремесло, события, учреждения и процветание через существующие деревню, схрон, кошель, лист и следующий выход."
     },
     "HX-BL-208": {
-      "delivered": "B06.5/3 подтверждён: системные таблицы Crows доступны в чистой комнате без файла.",
-      "remaining": "Остались проверки B06.5/2, /4 и /5: зависимые карточки комплекта, выбор набора по региону и повторный запуск полного комплекта без ручной подготовки и дублей."
+      "delivered": "Встроенные таблицы Crows загружаются без файла; Classic не получает таблицы Crows. Общая автозагрузка другими профилями не подтверждена.",
+      "remaining": "Проверить B06.5/2–5 на Classic или общем механизме: зависимые карточки, автоматический выбор таблиц по профилю без файла, регион и повторный запуск полного комплекта без ручной подготовки и дублей."
     },
     "HX-BL-236": {
       "delivered": "Уже поставляются связанные с генератором 36 предысторий PT3, специализации, выгоды связи, каталог стартового снаряжения и часть данных животных.",
@@ -106,65 +106,77 @@
     "updates_official_score": false,
     "baseline_ref": "agent-work/strategy/score-2.0-draft/current.json",
     "snapshot_ref": "agent-work/strategy/score-2.0-draft/current-pr555-2026-12-21.json",
-    "delta": 5.83,
-    "B_delta": 5.2,
+    "delta": 0.63,
+    "B_delta": 0,
     "D_delta": 0.63,
     "Crows_D01": {
       "before": 1.135714285714,
       "after": 1.765714285714
     },
     "confirmed_before_display": 284.97,
-    "confirmed_after_display": 290.8,
-    "provisional_C3_included": 24
+    "confirmed_after_display": 285.6,
+    "provisional_C3_included": 24,
+    "without_provisional_C3": 261.6,
+    "general_function_scope": "Полный зачёт общей функции B требует подтверждения в Classic или как общей для всех применимых игровых профилей. Проверка только в Crows не доказывает общий критерий. Изолированное свидетельство Crows остаётся в D01; дробного зачёта B без согласованного правила не вводим.",
+    "accounting_corrected_at": "2026-12-21T05:21:15Z",
+    "supersedes": "Первичный зачёт B +5,20 исключён: проверки были только в Crows."
   },
   "checks": [
     {
       "fact": "B09.1/4",
-      "points": 0.6,
+      "points": 0,
       "note": "Одно поле Разум = 0 переживает чтение комнаты; прочие поля и скорость не заполнены.",
-      "ref": "agent-work/evidence/releases/2026-12-21-pr555/partial-hero.mjs"
+      "ref": "agent-work/evidence/releases/2026-12-21-pr555/partial-hero.mjs",
+      "disposition": "Доказательство только в Crows, не зачтено в B."
     },
     {
       "fact": "B09.1/5",
-      "points": 0.6,
+      "points": 0,
       "note": "При пустой скорости предмет можно добавить в рюкзак и переложить в Дом.",
-      "ref": "agent-work/evidence/releases/2026-12-21-pr555/partial-hero.mjs"
+      "ref": "agent-work/evidence/releases/2026-12-21-pr555/partial-hero.mjs",
+      "disposition": "Доказательство только в Crows, не зачтено в B."
     },
     {
       "fact": "B09.3/1",
-      "points": 0.6,
+      "points": 0,
       "note": "Режим Crows на карте включает профиль генерации Crows.",
-      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/browser/crows-folio.mjs"
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/browser/crows-folio.mjs",
+      "disposition": "Доказательство только в Crows, не зачтено в B."
     },
     {
       "fact": "B09.3/2",
-      "points": 0.6,
+      "points": 0,
       "note": "Одна команда создаёт героя с характеристиками PT3.",
-      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsHero.test.mjs"
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsHero.test.mjs",
+      "disposition": "Доказательство только в Crows, не зачтено в B."
     },
     {
       "fact": "B09.3/3",
-      "points": 0.6,
+      "points": 0,
       "note": "Все 36 упорядоченных пар выбирают профиль со стабильным ID из одного справочника.",
-      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsReferenceCatalog.test.mjs"
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsReferenceCatalog.test.mjs",
+      "disposition": "Доказательство только в Crows, не зачтено в B."
     },
     {
       "fact": "B09.3/4",
-      "points": 0.6,
+      "points": 0,
       "note": "Стартовый комплект сразу разложен по реальным местам, повтор не начисляет запас.",
-      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsHero.test.mjs"
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsHero.test.mjs",
+      "disposition": "Доказательство только в Crows, не зачтено в B."
     },
     {
       "fact": "B09.3/5",
-      "points": 0.6,
+      "points": 0,
       "note": "Правка меняет отдельное поле и не повторяет генерацию/выдачу.",
-      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsSheetEdit.test.mjs"
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsSheetEdit.test.mjs",
+      "disposition": "Доказательство только в Crows, не зачтено в B."
     },
     {
       "fact": "B06.5/3",
-      "points": 1,
+      "points": 0,
       "note": "В чистом Crows появляются встроенные таблицы; в Classic их нет.",
-      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/browser/crows-reference-browse.mjs"
+      "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/browser/crows-reference-browse.mjs",
+      "disposition": "Доказательство только в Crows, не зачтено в B."
     },
     {
       "fact": "D01.3/CROWS/sheet",
@@ -184,5 +196,31 @@
       "note": "75% от 0,40 за профильный комплект предысторий: 36 исходов, связи с генерацией и стартовыми записями. Не полный комплект PT3 и не новая построчная сверка книг.",
       "ref": "https://github.com/YuriyEmelyanov/Hexcrawl/blob/b0fa6afcb2557925403c676eac81243c85ef2acc/test/crowsReferenceCatalog.test.mjs"
     }
-  ]
+  ],
+  "accounting_correction": {
+    "at": "2026-12-21T05:21:15Z",
+    "rule": "Полный зачёт общей функции B требует подтверждения в Classic или как общей для всех применимых игровых профилей. Проверка только в Crows не доказывает общий критерий. Изолированное свидетельство Crows остаётся в D01; дробного зачёта B без согласованного правила не вводим.",
+    "excluded_general_points": 5.2,
+    "not_reopened": [
+      "HX-BL-088",
+      "HX-BL-246"
+    ],
+    "open": {
+      "HX_BL_191": [
+        "B09.1/4",
+        "B09.1/5",
+        "B09.3/1",
+        "B09.3/2",
+        "B09.3/3",
+        "B09.3/4",
+        "B09.3/5"
+      ],
+      "HX_BL_208": [
+        "B06.5/2",
+        "B06.5/3",
+        "B06.5/4",
+        "B06.5/5"
+      ]
+    }
+  }
 }
