@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
@@ -56,7 +57,7 @@ try {
   page.on('request', request => { if (request.resourceType() === 'fetch') imageFetches.push(request.url()); });
   await page.route(/mc\.yandex/, route => route.abort());
   await page.goto('http://127.0.0.1:4174/');
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
+  await setWorkspaceLanguage(page,'ru');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
   await page.locator('input[type=file]').setInputFiles({ name: 'poi-display.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(savedMap)) });
@@ -132,13 +133,13 @@ try {
   const savedAfter = JSON.parse((await download('JSON')).toString());
   assert.deepEqual(savedAfter.map.regions, savedMap.map.regions);
   assert.deepEqual(savedAfter.map.waterPoiByHexKey, savedMap.map.waterPoiByHexKey);
-  await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
+  await setWorkspaceLanguage(page,'en');
   assert.equal(await page.locator('.hex-coordinate-toggle').getByText('Coordinates',{exact:true}).count(),1);
   await download('PNG');
   const englishLegend = await page.evaluate(() => window.exportedLegend.labels);
   assert.ok(englishLegend.includes('Lowland deciduous forest') && englishLegend.includes('Shipwreck'));
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
+  await setWorkspaceLanguage(page,'ru');
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.locator('.controls--display').scrollIntoViewIfNeeded();
@@ -183,7 +184,7 @@ try {
   assert.ok(rgb[1][0] > rgb[0][0] && rgb[1][0] < rgb[2][0] && rgb[2][0] < rgb[3][0], `Both sides of the boundary blend gradually: ${rgb}`);
   assert.ok(Math.abs(rgb[3][0] - 198) <= 2, `Dry center keeps palette colour: ${rgb}`);
   assert.ok(rgb[4].every((v,i)=>Math.abs(v-[93,145,156][i])<=2), `Lake center reaches the deep water plateau: ${rgb[4]}`);
-  await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
+  await setWorkspaceLanguage(page,'en');
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   if (process.env.POI_QA_SCREENSHOT) await page.locator('.controls--display').screenshot({ path: process.env.POI_QA_SCREENSHOT });
   const riverMap = JSON.parse(await fs.readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url)));

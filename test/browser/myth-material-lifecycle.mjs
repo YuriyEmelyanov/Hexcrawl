@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage,toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -34,7 +35,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  const fresh=async handler=>{
   await page.unroute(modulePattern);if(handler)await page.route(modulePattern,handler);
   await page.setViewportSize({width:1500,height:1100});await page.reload();
-  const ru=page.getByRole('button',{name:'Переключить на русский',exact:true});if(await ru.count())await ru.click();
+  await setWorkspaceLanguage(page,'ru');
   await load(data);await select(a);
  };
  const immutable=async(before,message)=>assert.deepEqual(await snapshot(),before,message);
@@ -61,7 +62,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  await page.setViewportSize({width:1500,height:1100});await toggle(a).click();await immutable(production,'reading production material must preserve the complete accepted document');
  assert.deepEqual({undo:await button('Отменить').isDisabled(),redo:await button('Повторить').isDisabled()},productionHistory,'reading preserves existing history availability');
 
- await page.locator('.language-toggle').click();await collapsed(a);await ready(a);
+ await toggleWorkspaceLanguage(page);await collapsed(a);await ready(a);
  const englishOmens=material(a).getByRole('region',{name:'Omens',exact:true}),englishRoles=material(a).getByRole('region',{name:'Roles',exact:true});
  assert.deepEqual(await englishOmens.locator('details p').allTextContents(),actual.locales.en.omens.map(o=>o.text));
  assert.deepEqual(await englishRoles.locator('details p').allTextContents(),actual.locales.en.roles.map(r=>r.text));
@@ -137,11 +138,11 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  await immutable(draftBefore,'all protected drafts preserve accepted document and redo');await closeMenu();
 
  // Locale and mode are transient reference contexts; both reset disclosure.
- await page.locator('.language-toggle').click();await collapsed(a);await open(a);
+ await toggleWorkspaceLanguage(page);await collapsed(a);await open(a);
  await material(a).getByText('Material for this myth is not available',{exact:true}).waitFor();
  assert.doesNotMatch(await material(a).textContent(),/[\u0400-\u04ff]/u,'missing English material must not expose Russian fallback');
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
- await page.locator('.language-toggle').click();await collapsed(a);
+ await toggleWorkspaceLanguage(page);await collapsed(a);
  await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
  const group=page.locator('.info-block--hex details.tag-mode').filter({has:row(a)});await group.locator('summary').first().click();await collapsed(a);await ready(a);
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();

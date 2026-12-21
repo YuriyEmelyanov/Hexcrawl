@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage,toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -10,7 +11,7 @@ import {knaveContentFixture} from '../helpers/knave-fixture.mjs';
 // import case checks transaction data; this checks native controls and gates.
 export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  const out=new URL('reports/HX-BL-041/KNAVE2-CLASSIC1/',root);await fs.mkdir(out,{recursive:true});
- await page.reload();await page.getByRole('button',{name:'Переключить на русский',exact:true}).click();
+ await page.reload();await setWorkspaceLanguage(page,'ru');
  const checkbox=page.getByRole('checkbox',{name:'Knave 2e',exact:true});
  const empty=await snapshot();await checkbox.check();const chosen=await snapshot();
  assert.deepEqual(chosen.generation,empty.generation);assert.ok(chosen.map.knave);
@@ -49,7 +50,7 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await page.getByRole('button',{name:'Отменить',exact:true}).click();assert.deepEqual(await snapshot(),initialRoll);await page.getByRole('button',{name:'Повторить',exact:true}).click();assert.deepEqual(await snapshot(),rerolled);
  await page.waitForTimeout(350);await traitDie.focus();await page.keyboard.press('Shift+F10');await page.getByRole('menuitem',{name:'Перебросить оба',exact:true}).click();const pair=await snapshot();assert.equal(pair.map.knave.content.rollCounters[key].primary,initialCounter.primary+1);assert.equal(pair.map.knave.content.rollCounters[key].trait,initialCounter.trait+2);assert.equal(pair.map.knave.content.rollCounters[key].category,initialCounter.category);
  await page.getByRole('button',{name:'Отменить',exact:true}).click();assert.deepEqual(await snapshot(),rerolled,'both actions share one Undo');await page.getByRole('button',{name:'Повторить',exact:true}).click();assert.deepEqual(await snapshot(),pair);
- await page.locator('.language-toggle').click();assert.equal(await page.locator('.language-toggle').innerText(),'EN');assert.match(await trait.locator('.tag-label').innerText(),/Place trait/);assert.doesNotMatch(await trait.innerText(),/RU|[А-Яа-яЁё]/);assert.doesNotMatch(await panel.innerText(),/Source|compatible pool|↻ pick/);assert.deepEqual(await snapshot(),pair,'language switch does not reroll');await page.locator('.language-toggle').click();assert.equal(await page.locator('.language-toggle').innerText(),'RU');assert.match(await trait.locator('.tag-label').innerText(),/Особенность места/);
+ await toggleWorkspaceLanguage(page);assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'EN');assert.match(await trait.locator('.tag-label').innerText(),/Place trait/);assert.doesNotMatch(await trait.innerText(),/RU|[А-Яа-яЁё]/);assert.doesNotMatch(await panel.innerText(),/Source|compatible pool|↻ pick/);assert.deepEqual(await snapshot(),pair,'language switch does not reroll');await toggleWorkspaceLanguage(page);assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'RU');assert.match(await trait.locator('.tag-label').innerText(),/Особенность места/);
  const before=await snapshot();await page.getByRole('button',{name:'Редактировать',exact:true}).click();
  const discovery=panel.getByRole('combobox',{name:'Обнаружение',exact:true});
  await discovery.focus();await discovery.selectOption('interaction');assert.equal(await traitDie.isDisabled(),true,'dirty Knave draft blocks reroll');assert.equal(await pick.isDisabled(),true);

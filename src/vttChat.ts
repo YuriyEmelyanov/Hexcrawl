@@ -144,7 +144,7 @@ export type ChatDiceView = {open: boolean; audience: string; selection?: DiceSel
 export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
   identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest,
   transportReady?: () => boolean, initialDice?: ChatDiceView) {
-  const ru = language === 'ru';
+  let ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
   panel.className = 'vtt-chat';
@@ -200,7 +200,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   let key = '';
   let client = '';
   let signedProfile: ChatProfile | undefined;
-  const panelRoot = host.closest('[data-vtt-panel-root]');
+  const panelRoot = host.closest('[data-author-workspace], [data-vtt-panel-root]');
   const diceHost = panelRoot?.querySelector<HTMLElement>('[data-vtt-dice-host]');
   const diceToggle = panelRoot?.querySelector<HTMLButtonElement>('[data-vtt-dice-toggle]');
   const diceVisibility = document.createElement('select');
@@ -683,6 +683,12 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   };
   function render() {
     if (reading) return;
+    const previousTop = log.scrollTop;
+    const following = !log.clientHeight || log.scrollHeight - previousTop - log.clientHeight <= 4;
+    const logTop = log.getBoundingClientRect().top;
+    const anchor = following ? undefined : Array.from(log.children).find(row =>
+      row.getBoundingClientRect().bottom > logTop) as HTMLElement | undefined;
+    const anchorOffset = anchor ? anchor.getBoundingClientRect().top - logTop : 0;
     ++readGeneration;
     pendingFeed = false;
     liveUntil = cache.events[0]?.at;
@@ -699,6 +705,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         visibleIds.add(event.eventId);
       }
       const row = document.createElement('li');
+      row.dataset.chatScrollKey = event.eventId ?? event.localId ?? (event.stream ?? '') + ':' + event.sequence;
       const author = document.createElement('strong');
       author.textContent = actor(event.author,event.role);
       if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
@@ -723,7 +730,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       return row;
     });
     log.replaceChildren(...rows);
-    log.scrollTop = log.scrollHeight;
+    if (following) log.scrollTop = log.scrollHeight;
+    else {
+      const restored = rows.find(row=>row.dataset.chatScrollKey === anchor?.dataset.chatScrollKey);
+      log.scrollTop = restored ? log.scrollTop + restored.getBoundingClientRect().top - logTop - anchorOffset : previousTop;
+    }
     lastScrollTop = log.scrollTop;
   }
   async function poll() {
@@ -1030,6 +1041,38 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     statusUpdate();
     void poll();
   }).catch(()=>{notice = label('Чат недоступен','Chat unavailable');statusUpdate();});
+  function changeLanguage(event: Event) {
+    const next = (event as CustomEvent).detail;
+    if ((next !== 'ru' && next !== 'en') || (next === 'ru') === ru) return;
+    ru = next === 'ru';
+    const aria = (element: HTMLElement, text: string) => element.setAttribute('aria-label',text);
+    get('summary').textContent = label('Чат','Chat');
+    aria(input,label('Сообщение','Message'));
+    input.placeholder = label('Сообщение или бросок','Message or roll');
+    for (const select of [visibility,diceVisibility]) {
+      const before = select.value;
+      select.replaceChildren();
+      setupVisibility(select);
+      select.value = before;
+    }
+    aria(name,label('Имя игрока','Player name'));
+    aria(color,label('Цвет игрока','Player color'));
+    colorNames.forEach(([r,e],i)=>{color.options[i].text = label(r,e);});
+    profileButton.textContent = label('Сохранить имя и цвет','Save name and color');
+    aria(historyKind,label('Тип событий','Event type'));
+    [label('Все события','All events'),label('Перемещения','Movement'),label('Броски в чате','Chat rolls'),label('Личные броски','Private rolls')]
+      .forEach((name,index)=>{historyKind.options[index].text = name;});
+    query.placeholder = label('Поиск в чате','Search chat');
+    aria(query,query.placeholder);
+    historyButton.title = label('В чат','Back to chat');
+    aria(historyButton,historyButton.title);
+    diceTray?.setLanguage(next);
+    updateHistoryControls();
+    // Do not discard an active search or lose its exact scroll location.
+    if (!reading) render();
+    statusUpdate();
+  }
+  window.addEventListener('vtt-locale-change', changeLanguage, {signal:abort.signal});
   return () => {
     active = false;
     clearTimeout(searchTimer);

@@ -1,3 +1,4 @@
+import {toggleWorkspaceLanguage} from './workspace-language.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -47,7 +48,7 @@ export async function runRegionLifecycle({page,load,snapshot,ensureEdit,button,s
   const cell=page.locator('[data-region-draft-cell="2,0"]'),base=page.locator('polygon.hex[data-hex-key="2,0"]');
   for(let i=0;i<2;i++){await page.locator('.rotate-map-button').click();await base.scrollIntoViewIfNeeded();await base.hover({force:true});await page.mouse.wheel(0,i?-80:80);await page.waitForTimeout(100);const delta=await page.evaluate(()=>{const a=document.querySelector('[data-region-draft-cell="2,0"]'),b=document.querySelector('polygon.hex[data-hex-key="2,0"]');return Math.max(...Array.from(a.points).map((p,i)=>{const x=p.matrixTransform(a.getScreenCTM()),y=b.points[i].matrixTransform(b.getScreenCTM());return Math.hypot(x.x-y.x,x.y-y.y);}));});assert.ok(delta<1,`draft follows rotation/wheel geometric vertices: ${delta}`);}
   assert.deepEqual((await snapshot()).map,after.map,'navigation does not apply draft');await closeMenu();await page.keyboard.press('Escape');
-  if(mode==='classic'){if(await page.locator('.header-links').evaluate(e=>e.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await page.locator('.language-toggle').click();assert.equal(await page.getByRole('button',{name:/^Region height /}).count(),1);await capture('english',390);await page.locator('.language-toggle').click();}
+  if(mode==='classic'){if(await page.locator('.header-links').evaluate(e=>e.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await toggleWorkspaceLanguage(page);assert.equal(await page.getByRole('button',{name:/^Region height /}).count(),1);await capture('english',390);await toggleWorkspaceLanguage(page);}
  }
  // R1-F01/F04: a separate ambiguity fixture isolates equal names and overlapping
  // physical44px hits. It reuses this runner, page and export observer.

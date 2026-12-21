@@ -1,3 +1,4 @@
+import {toggleWorkspaceLanguage} from './workspace-language.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -44,7 +45,7 @@ export async function runPoiLifecycle({page,load,snapshot,ensureEdit,button,sele
  const wet=structuredClone(named);wet.map.terrainByHexKey['4,0']={terrainOverride:'sea'};wet.map.terrainByHexKey['5,0']={terrainOverride:'sea'};wet.map.seas.push({id:wet.map.nextSeaId++,hexKeys:['4,0','5,0']});wet.map.waterPoiByHexKey={'4,0':'rocks'};wet.map.editorNames={'waterPoi:4,0':{ru:'Чёрные скалы',en:'Black rocks'}};wet.ui.selectedHex={q:4,r:0};
  await page.setViewportSize({width:1500,height:1100});await load(wet);await select('4,0');await closeMenu();await ensureEdit();await page.locator('[data-poi-move]').click();await target('5','0');await button('Готово').click();const water=await snapshot();assert.equal(water.map.waterPoiByHexKey['5,0'],'rocks');assert.equal(water.map.editorNames['waterPoi:5,0'].en,'Black rocks');assert.deepEqual(water.map.terrainByHexKey,wet.map.terrainByHexKey);await closeMenu();
  // English narrow shows the same accepted object and native target controls.
- await ensureEdit();if(await page.locator('.header-links').evaluate(e=>e.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await page.locator('.language-toggle').click();await page.locator('[data-poi-move]').click();await target('4','0');await capture('ui-english',390);await page.keyboard.press('Escape');await page.locator('.language-toggle').click();await closeMenu();
+ await ensureEdit();if(await page.locator('.header-links').evaluate(e=>e.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await toggleWorkspaceLanguage(page);await page.locator('[data-poi-move]').click();await target('4','0');await capture('ui-english',390);await page.keyboard.press('Escape');await toggleWorkspaceLanguage(page);await closeMenu();
  // A central point remains editable by name,but has no position command.
  const central=regionFixture();central.map.regions[0].suppressCentralPoi=false;central.map.regions[0].centralPoiKind='lair';await load(central);await select('0,0');await closeMenu();await ensureEdit();assert.equal(await page.locator('[data-poi-move]').count(),0);assert.equal(await page.locator('[data-poi-panel]').count(),0,'central point has no empty location panel or explanatory note');assert.equal(await page.locator('[data-name-key="poi:1:0,0"]').count(),1,'central point name remains editable');assert.equal(await button('Редактировать точку интереса').count(),1,'central point type remains editable');
  // Valid Mythic point:existing game profile,without a random quota repair.

@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {adjacentSeaGrowthFixture} from '../helpers/sea-fixture.mjs';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -42,7 +43,7 @@ try {
     };
   });
   await page.goto('http://127.0.0.1:4175/');
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
+  await setWorkspaceLanguage(page,'ru');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
   const fixture=JSON.parse(await fs.readFile(new URL('../fixtures/terrain-display-map.json',import.meta.url),'utf8'));
@@ -206,10 +207,7 @@ try {
   };
   await checkNarrow('ru');
   await page.setViewportSize({width:1440, height:1000});
-  const langToggle = page.getByRole('button', {name:'Switch to English', exact:true});
-  const expandHeader = page.getByRole('button', {name:'Показать кнопки языка и соцсетей', exact:true});
-  if (await expandHeader.isVisible()) await expandHeader.click();
-  await langToggle.click();
+  await setWorkspaceLanguage(page,'en');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
     assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.en);
   }

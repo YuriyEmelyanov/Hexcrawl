@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {runEntityNameLifecycle} from './entity-name-lifecycle.mjs';
 import {runPoiLifecycle} from './poi-lifecycle.mjs';
@@ -38,7 +39,7 @@ try {
    };
  });
  await page.goto('http://127.0.0.1:4181/');
- await page.getByRole('button',{name:'Переключить на русский',exact:true}).click();
+ await setWorkspaceLanguage(page,'ru');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
  const button=name=>page.getByRole('button',{name,exact:true});
@@ -76,7 +77,7 @@ try {
  for(const name of ['Сбросить','Отменить','Повторить','Загрузить JSON'])assert.ok(await button(name).isDisabled(),name+' blocked by draft');
  await button('Готово').click();assert.equal(await button('Готово').count(),1,'invalid draft blocks Done');
  if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
- await button('Switch to English').click();assert.equal(await button('Switch to English').count(),1,'invalid draft blocks language');
+ await setWorkspaceLanguage(page,'en');assert.equal(await page.locator('html').getAttribute('lang'),'ru','invalid draft blocks language');
  assert.deepEqual(await snapshot(),before,'JSON excludes draft and leaves it open');assert.equal(await page.locator('[data-editor-only="river-draft"]').count(),1);
  assert.deepEqual(await png(),confirmedPng,'PNG excludes draft targets and path overlays');
  const start='-24.249,14',end='-24.249,-14';
@@ -135,7 +136,7 @@ try {
  // A physical junction has more than one 44px hit; an explicit list selects it.
  const overlap=structuredClone(editorFixture),joined=structuredClone(overlap.map.rivers[0]);joined.id=2;joined.vertexPath=[joined.vertexPath[1],{x:0,y:28,key:'0,28'}];const joinedEdge=joined.vertexPath.map(v=>v.key).sort().join('|');joined.sectors=joined.sectors.map(s=>({...s,id:'overlap:2',riverId:2,vertexPath:joined.vertexPath,edgeKeys:[joinedEdge],startVertexKey:joined.vertexPath[0].key,endVertexKey:joined.vertexPath[1].key}));overlap.map.rivers.push(joined);overlap.counters.nextRiverId=3;overlap.ui.mapScale=1.5;await page.setViewportSize({width:1500,height:1100});await load(overlap);await ensureEdit();
  const edgeTarget=page.locator('[data-river-map-edge]').first();await edgeTarget.scrollIntoViewIfNeeded();const joint=await edgeTarget.evaluate(n=>{const {x,y}=n.getPointAtLength(n.getTotalLength()).matrixTransform(n.getScreenCTM());return {x,y};});await page.mouse.click(joint.x,joint.y);assert.ok(await page.locator('[data-river-hit-choice]').count()>=2,'overlap must present all physical river hits');await page.locator('[data-river-hit-choice]').last().press('Enter');assert.equal(await page.locator('[data-river-command-editor="2"]').count(),1,'explicit overlap choice identifies river2');
- await page.setViewportSize({width:390,height:1100});await load(editorFixture);await select('0,0');await findRiver();if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await button('Switch to English').click();await page.locator('[data-river-choice="1"]').click();await page.locator('[data-river-edge-choice]').first().click();await page.locator('[data-river-command-editor]').scrollIntoViewIfNeeded();await screen('edit-en-390');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await button('Переключить на русский').click();await page.setViewportSize({width:1500,height:1100});
+ await page.setViewportSize({width:390,height:1100});await load(editorFixture);await select('0,0');await findRiver();if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await setWorkspaceLanguage(page,'en');await page.locator('[data-river-choice="1"]').click();await page.locator('[data-river-edge-choice]').first().click();await page.locator('[data-river-command-editor]').scrollIntoViewIfNeeded();await screen('edit-en-390');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await setWorkspaceLanguage(page,'ru');await page.setViewportSize({width:1500,height:1100});
  if(await button('Найти объект').getAttribute('aria-expanded')==='true')await button('Найти объект').click();
  console.log('E5 full editor: Classic/Mythic, Find/map/rotation, native F, deep ford and marker choices both directions, reverse/replacement/delete, PNG/JSON exclusion, roundtrip/undo, RU/EN1500/390 passed.');
  }
@@ -208,7 +209,7 @@ try {
  const openNamed=async type=>{await namesSection.getByRole('combobox',{name:/^(Тип объекта|Object type)$/}).selectOption(type);const result=namesSection.locator('[data-target-key]:enabled').first(),key=await result.getAttribute('data-target-key');await result.click();await page.waitForFunction(()=>document.activeElement?.matches('.info-block--hex'));assert.equal(await namesSection.locator('input:not([type=search])').count(),0);const before=await snapshot();await info.locator(`[data-name-key="${key}"]`).first().click();await input().waitFor();return before;};
  for(const type of ['region','settlement','river','lake','kingdom']) {
    for(const locale of ['ru','en']) {
-     if(locale==='en')await button('Switch to English').click();
+     if(locale==='en')await setWorkspaceLanguage(page,'en');
      const before=await openNamed(type);const value=(locale==='ru'?'Автор ':'Author ')+type;
      await input().fill(value);await input().press('Enter');
      const after=await snapshot(),expected=structuredClone(before);
@@ -217,7 +218,7 @@ try {
      assert.deepEqual(after,expected,'single locale '+type+'/'+locale);
      await button(locale==='ru'?'Отменить':'Undo').click();assert.deepEqual(await snapshot(),before);
      await button(locale==='ru'?'Повторить':'Redo').click();assert.deepEqual(await snapshot(),after);
-     if(locale==='en')await button('Переключить на русский').click();
+     if(locale==='en')await setWorkspaceLanguage(page,'ru');
    }
  }
  // Invalid input blocks departure, stays inline; Escape/no-op keep both stacks.
@@ -267,10 +268,10 @@ try {
  await touch('touchend',0);assert.equal(await touch('touchmove',1),false,'invalid native touch scroll cancelled');
  await input().press('Escape');assert.deepEqual(await documentWithoutZoom(),before);
  // Language changes complete the OLD captured locale, not the new one.
- await openNamed('region');await input().fill('Смена языка');await button('Switch to English').click();
+ await openNamed('region');await input().fill('Смена языка');await setWorkspaceLanguage(page,'en');
  const switched=await snapshot(),changed=Object.keys(switched.map.toponyms.names).find(k=>switched.map.toponyms.names[k].ru!==before.map.toponyms.names[k].ru);
  assert.equal(switched.map.toponyms.names[changed].ru,'Смена языка');assert.equal(switched.map.toponyms.names[changed].en,before.map.toponyms.names[changed].en);
- await button('Переключить на русский').click();
+ await setWorkspaceLanguage(page,'ru');
  await button('Найти объект').click();
  // Region edit is the region value, not a scope radio or a separate panel.
  await info.getByRole('button',{name:'Местность региона',exact:true}).click();
@@ -284,8 +285,8 @@ try {
  await page.setViewportSize({width:390,height:1000});await info.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('narrow-edit.png',out))});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'390 no overflow');
  if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
- await button('Switch to English').click();await info.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('narrow-en.png',out))});
- await button('Переключить на русский').click();await page.setViewportSize({width:1500,height:1100});
+ await setWorkspaceLanguage(page,'en');await info.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('narrow-en.png',out))});
+ await setWorkspaceLanguage(page,'ru');await page.setViewportSize({width:1500,height:1100});
  console.log('HX023 direct edit: five types/two locales, legacy preservation, Enter/Escape/invalid/fault, language completion, actual desktop/390 passed.');
  }
  // HX-BL-024: one bounded real-React editor lifecycle, reusing import/select/export helpers.
@@ -332,12 +333,12 @@ try {
  await button('Отменить').click();assert.deepEqual(await snapshot(),savedNotes);
  await openNotes();await notes.dispatchEvent('compositionstart');await notes.fill(noteText+'中');await page.waitForTimeout(550);await notes.fill(noteText+'中文');await notes.dispatchEvent('compositionend');
  await button('Отменить').click();assert.deepEqual(await snapshot(),savedNotes);
- await openNotes();await button('Switch to English').click();await page.locator('.gm-notes .direct-value').click();await notes.scrollIntoViewIfNeeded();
+ await openNotes();await setWorkspaceLanguage(page,'en');await page.locator('.gm-notes .direct-value').click();await notes.scrollIntoViewIfNeeded();
  await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/desktop-en.png',root))});
  await page.setViewportSize({width:390,height:844});await notes.scrollIntoViewIfNeeded();
  await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/narrow-en.png',root))});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=390),true);
- await page.setViewportSize({width:1500,height:1100});await button('Переключить на русский').click();await openNotes();
+ await page.setViewportSize({width:1500,height:1100});await setWorkspaceLanguage(page,'ru');await openNotes();
  await page.evaluate(()=>window.__delayRead=true);
  await page.locator('input[type=file]').setInputFiles({name:'notes.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(savedNotes))});
  await page.waitForFunction(()=>window.__releaseRead!==undefined);
@@ -367,11 +368,11 @@ try {
  assert.deepEqual(await snapshot(),conflictBefore,'notes-loss refusal preserves whole map and RNG');
  await conflictAlert.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/conflict-ru.png',root))});
  if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
- await button('Switch to English').click();
+ await setWorkspaceLanguage(page,'en');
  const conflictEnglish=page.getByRole('alert').filter({hasText:'Move or clear the notes first'});
  await conflictEnglish.waitFor();assert.match(await conflictEnglish.textContent(),/\(19\)/);
  await conflictEnglish.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/conflict-en.png',root))});
- await button('Переключить на русский').click();await load(fixture);
+ await setWorkspaceLanguage(page,'ru');await load(fixture);
  // COMP-03/04: the whole corpus, including real bug maps, not a subset.
  for(const entry of manifest.entries){
    const data=JSON.parse(await fs.readFile(new URL(entry.path,root)));await load(data);const saved=await snapshot();
@@ -853,7 +854,7 @@ try {
  }
  await runEntityNameLifecycle({page,load,snapshot,ensureEdit,button,select,root});
  if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
- await button('Switch to English').click();assert.equal(await button('Undo').count(),1);assert.equal(await button('Redo').count(),1);
+ await setWorkspaceLanguage(page,'en');assert.equal(await button('Undo').count(),1);assert.equal(await button('Redo').count(),1);
  assert.deepEqual(errors,[]);assert.equal(alerts.length,5,'only intentional invalid imports');
  console.log(`Save/history acceptance passed in ${browser.version()}: full corpus, manual families, 100 mixed UI undo/redo, failures, serialization, classic/Mythic checkpoints, RU/EN.`);
 } finally {if(browser)await browser.close();server.kill();}

@@ -58,7 +58,8 @@ import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttS
 import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
 import {preferCachedRouteRecovery} from './vttRouteRecovery';
 import {chatClientIdentity, mountVttChat, type ChatDiceView} from './vttChat';
-import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS, VTT_TOOLBAR_LABELS, type VttTab} from './vttTabs';
+import {EDITOR_WORKSPACE_TABS, navigateVttTabs, readWorkspaceLanguage, saveWorkspaceLanguage, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TABS, VTT_TOOLBAR_LABELS, WORKSPACE_LANGUAGES, workspaceLanguageLabel, workspaceTabLabel, type VttTab} from './vttTabs';
+import {workspaceNavigation, type WorkspaceNavigation} from './workspaceNavigation';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -497,9 +498,9 @@ function geometryCommandError(error:unknown,language:Language):string|null{
 
 const UI_TEXT = {
   ru: {
-    languageName: 'Русский', switchLanguage: 'Switch to English', reset: 'Сбросить', regenerateRegion: 'Перегенерировать регион', deleteLastRegion: 'Удалить последний регион', export: 'Выгрузить', importJson: 'Загрузить JSON', debug: 'Отладка', controlsLabel: 'Управление картой', genParamsLabel: 'Параметры генерации', size: 'Размер', type: 'Тип', biome: 'Биом', coast: 'Берег', auto: 'Авто', settled: 'Освоенный', wild: 'Дикий', coastOption: 'Побережье', mainland: 'Материк', closeNotice: 'Закрыть уведомление', mapAria: 'Карта: перетаскивайте пальцем или мышью, стрелки клавиатуры перемещают область просмотра', rotateMap: 'Повернуть карту на 90 градусов', rotateMapTitle: 'Повернуть карту на 90°', unrotateMap: 'Вернуть исходный поворот карты', showTiles: 'Включить тайлы', showTilesTitle: 'Показывать гексы тайлами', hexesDisplay: 'Гексы', pointsDisplay: 'Точки интереса', iconsMode: 'Значки', showPoiEmojiTitle: 'Показывать точки интереса эмоджи', showPoiIconsTitle: 'Показывать точки интереса значками', tilesMode: 'Тайлы', emojiMode: 'Эмоджи', showEmoji: 'Включить эмоджи', showEmojiTitle: 'Показывать гексы эмоджи', hexCoordinatesMode: 'Координаты', showHexCoordinates: 'Показать координаты гексов', showHexCoordinatesTitle: 'Показать или скрыть координаты гексов', startPrompt: 'Нажми на стартовый гекс', candidatePrompt: 'Выберите гекс-кандидат для добавления региона', selectedHexInfo: 'Информация о выбранном гексе', candidateForRegion: 'Кандидат для нового региона', noHexSelected: 'Гекс не выбран', lake: 'Озеро', settledRegion: 'Освоенный регион', wildArea: 'Дикая местность', centralPoi: 'Центральная точка интереса', poi: 'Точка интереса', addPoi: 'Добавить точку интереса', choosePoi: 'Выберите точку интереса', editPoi: 'Редактировать точку интереса', deletePoi: 'Удалить точку интереса', road: 'Дорога', trail: 'Тропа', nearby: 'Рядом:', river: 'Река', rapids: 'пороги', bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', sea: 'Море', debugInfo: 'Отладочная информация', regions: 'Регионов', lastRegion: 'Последний регион', regionSize: 'Размер региона', height: 'Высота', targetSize: 'Целевой размер', finalSize: 'Фактический размер региона', poiCount: 'Точек интереса', selectedHex: 'Координаты гекса', selectedRegionHeight: 'Высота выбранного региона', selectedRegionSize: 'Размер выбранного региона', yes: 'да', no: 'нет', roadNumbers: 'Номера дорог', trailNumbers: 'Номера троп', regionPoiCount: 'Точек интереса в регионе', regionRoads: 'Дорог региона', regionTrails: 'Троп региона', regionRivers: 'Реки региона', riverSectors: 'Речные сектора:', sector: 'сектор', fullness: 'полноводность', confluences: 'Слияния:', flowsInto: 'впадает в', regionLakes: 'Озёра региона', selectRegionHex: 'Выберите региональный гекс.', noRiverInRegion: 'В выбранном регионе нет реки для подробной отладки.', pngExportError: 'Не удалось выгрузить PNG-файл.', jsonImportError: 'Не удалось загрузить JSON-файл.', youtubeLabel: 'YouTube канал', telegramLabel: 'Telegram канал', showHeaderLinks: 'Показать кнопки языка и соцсетей', hideHeaderLinks: 'Скрыть кнопки языка и соцсетей', editHexBiome: 'Изменить биом гекса', resetHexBiome: 'Сбросить биом гекса' },
+    languageName: 'Русский', switchLanguage: 'Switch to English', reset: 'Сбросить', regenerateRegion: 'Перегенерировать регион', deleteLastRegion: 'Удалить последний регион', export: 'Выгрузить', importJson: 'Загрузить JSON', debug: 'Отладка', controlsLabel: 'Управление картой', genParamsLabel: 'Параметры генерации', size: 'Размер', type: 'Тип', biome: 'Биом', coast: 'Берег', auto: 'Авто', settled: 'Освоенный', wild: 'Дикий', coastOption: 'Побережье', mainland: 'Материк', closeNotice: 'Закрыть уведомление', mapAria: 'Карта: перетаскивайте пальцем или мышью, стрелки клавиатуры перемещают область просмотра', rotateMap: 'Повернуть карту на 90 градусов', rotateMapTitle: 'Повернуть карту на 90°', unrotateMap: 'Вернуть исходный поворот карты', showTiles: 'Включить тайлы', showTilesTitle: 'Показывать гексы тайлами', hexesDisplay: 'Гексы', pointsDisplay: 'Точки интереса', iconsMode: 'Значки', showPoiEmojiTitle: 'Показывать точки интереса эмоджи', showPoiIconsTitle: 'Показывать точки интереса значками', tilesMode: 'Тайлы', emojiMode: 'Эмоджи', showEmoji: 'Включить эмоджи', showEmojiTitle: 'Показывать гексы эмоджи', hexCoordinatesMode: 'Координаты', showHexCoordinates: 'Показать координаты гексов', showHexCoordinatesTitle: 'Показать или скрыть координаты гексов', startPrompt: 'Нажми на стартовый гекс', candidatePrompt: 'Выберите гекс-кандидат для добавления региона', selectedHexInfo: 'Информация о выбранном гексе', candidateForRegion: 'Кандидат для нового региона', noHexSelected: 'Гекс не выбран', lake: 'Озеро', settledRegion: 'Освоенный регион', wildArea: 'Дикая местность', centralPoi: 'Центральная точка интереса', poi: 'Точка интереса', addPoi: 'Добавить точку интереса', choosePoi: 'Выберите точку интереса', editPoi: 'Редактировать точку интереса', deletePoi: 'Удалить точку интереса', road: 'Дорога', trail: 'Тропа', nearby: 'Рядом:', river: 'Река', rapids: 'пороги', bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', sea: 'Море', debugInfo: 'Отладочная информация', regions: 'Регионов', lastRegion: 'Последний регион', regionSize: 'Размер региона', height: 'Высота', targetSize: 'Целевой размер', finalSize: 'Фактический размер региона', poiCount: 'Точек интереса', selectedHex: 'Координаты гекса', selectedRegionHeight: 'Высота выбранного региона', selectedRegionSize: 'Размер выбранного региона', yes: 'да', no: 'нет', roadNumbers: 'Номера дорог', trailNumbers: 'Номера троп', regionPoiCount: 'Точек интереса в регионе', regionRoads: 'Дорог региона', regionTrails: 'Троп региона', regionRivers: 'Реки региона', riverSectors: 'Речные сектора:', sector: 'сектор', fullness: 'полноводность', confluences: 'Слияния:', flowsInto: 'впадает в', regionLakes: 'Озёра региона', selectRegionHex: 'Выберите региональный гекс.', noRiverInRegion: 'В выбранном регионе нет реки для подробной отладки.', pngExportError: 'Не удалось выгрузить PNG-файл.', jsonImportError: 'Не удалось загрузить JSON-файл.', youtubeLabel: 'YouTube канал', telegramLabel: 'Telegram канал', showHeaderLinks: 'Показать ссылки на соцсети', hideHeaderLinks: 'Скрыть ссылки на соцсети', editHexBiome: 'Изменить биом гекса', resetHexBiome: 'Сбросить биом гекса' },
   en: {
-    languageName: 'English', switchLanguage: 'Переключить на русский', reset: 'Reset', regenerateRegion: 'Regenerate region', deleteLastRegion: 'Delete last region', export: 'Export', importJson: 'Load JSON', debug: 'Debug', controlsLabel: 'Map controls', genParamsLabel: 'Generation parameters', size: 'Size', type: 'Type', biome: 'Biome', coast: 'Coast', auto: 'Auto', settled: 'Settled', wild: 'Wild', coastOption: 'Coast', mainland: 'Mainland', closeNotice: 'Close notice', mapAria: 'Map: drag with touch or mouse; keyboard arrows move the viewport', rotateMap: 'Rotate map 90 degrees', rotateMapTitle: 'Rotate map 90°', unrotateMap: 'Restore original map rotation', showTiles: 'Show tiles', showTilesTitle: 'Show hexes as tiles', hexesDisplay: 'Hexes', pointsDisplay: 'Points of interest', iconsMode: 'Icons', showPoiEmojiTitle: 'Show points of interest as emoji', showPoiIconsTitle: 'Show points of interest as icons', tilesMode: 'Tiles', emojiMode: 'Emoji', showEmoji: 'Show emoji', showEmojiTitle: 'Show hexes as emoji', hexCoordinatesMode: 'Coordinates', showHexCoordinates: 'Show hex coordinates', showHexCoordinatesTitle: 'Show or hide hex coordinates', startPrompt: 'Click the starting hex', candidatePrompt: 'Select a candidate hex to add a region', selectedHexInfo: 'Selected hex information', candidateForRegion: 'Candidate for a new region', noHexSelected: 'No hex selected', lake: 'Lake', settledRegion: 'Settled region', wildArea: 'Wild area', centralPoi: 'Central point of interest', poi: 'Point of interest', addPoi: 'Add point of interest', choosePoi: 'Choose a point of interest', editPoi: 'Edit point of interest', deletePoi: 'Delete point of interest', road: 'Road', trail: 'Trail', nearby: 'Nearby:', river: 'River', rapids: 'rapids', bridge: 'Bridge', ferry: 'Ferry', ford: 'Ford', sea: 'Sea', debugInfo: 'Debug information', regions: 'Regions', lastRegion: 'Last region', regionSize: 'Region size', height: 'Height', targetSize: 'Target size', finalSize: 'Final region size', poiCount: 'Points of interest', selectedHex: 'Hex coordinates', selectedRegionHeight: 'Selected region height', selectedRegionSize: 'Selected region size', yes: 'yes', no: 'no', roadNumbers: 'Road numbers', trailNumbers: 'Trail numbers', regionPoiCount: 'Points of interest in region', regionRoads: 'Region roads', regionTrails: 'Region trails', regionRivers: 'Region rivers', riverSectors: 'River sectors:', sector: 'sector', fullness: 'fullness', confluences: 'Confluences:', flowsInto: 'flows into', regionLakes: 'Region lakes', selectRegionHex: 'Select a region hex.', noRiverInRegion: 'The selected region has no river for detailed debugging.', pngExportError: 'Failed to export PNG file.', jsonImportError: 'Failed to load JSON file.', youtubeLabel: 'YouTube channel', telegramLabel: 'Telegram channel', showHeaderLinks: 'Show language and social buttons', hideHeaderLinks: 'Hide language and social buttons', editHexBiome: 'Edit hex biome', resetHexBiome: 'Reset hex biome' }
+    languageName: 'English', switchLanguage: 'Переключить на русский', reset: 'Reset', regenerateRegion: 'Regenerate region', deleteLastRegion: 'Delete last region', export: 'Export', importJson: 'Load JSON', debug: 'Debug', controlsLabel: 'Map controls', genParamsLabel: 'Generation parameters', size: 'Size', type: 'Type', biome: 'Biome', coast: 'Coast', auto: 'Auto', settled: 'Settled', wild: 'Wild', coastOption: 'Coast', mainland: 'Mainland', closeNotice: 'Close notice', mapAria: 'Map: drag with touch or mouse; keyboard arrows move the viewport', rotateMap: 'Rotate map 90 degrees', rotateMapTitle: 'Rotate map 90°', unrotateMap: 'Restore original map rotation', showTiles: 'Show tiles', showTilesTitle: 'Show hexes as tiles', hexesDisplay: 'Hexes', pointsDisplay: 'Points of interest', iconsMode: 'Icons', showPoiEmojiTitle: 'Show points of interest as emoji', showPoiIconsTitle: 'Show points of interest as icons', tilesMode: 'Tiles', emojiMode: 'Emoji', showEmoji: 'Show emoji', showEmojiTitle: 'Show hexes as emoji', hexCoordinatesMode: 'Coordinates', showHexCoordinates: 'Show hex coordinates', showHexCoordinatesTitle: 'Show or hide hex coordinates', startPrompt: 'Click the starting hex', candidatePrompt: 'Select a candidate hex to add a region', selectedHexInfo: 'Selected hex information', candidateForRegion: 'Candidate for a new region', noHexSelected: 'No hex selected', lake: 'Lake', settledRegion: 'Settled region', wildArea: 'Wild area', centralPoi: 'Central point of interest', poi: 'Point of interest', addPoi: 'Add point of interest', choosePoi: 'Choose a point of interest', editPoi: 'Edit point of interest', deletePoi: 'Delete point of interest', road: 'Road', trail: 'Trail', nearby: 'Nearby:', river: 'River', rapids: 'rapids', bridge: 'Bridge', ferry: 'Ferry', ford: 'Ford', sea: 'Sea', debugInfo: 'Debug information', regions: 'Regions', lastRegion: 'Last region', regionSize: 'Region size', height: 'Height', targetSize: 'Target size', finalSize: 'Final region size', poiCount: 'Points of interest', selectedHex: 'Hex coordinates', selectedRegionHeight: 'Selected region height', selectedRegionSize: 'Selected region size', yes: 'yes', no: 'no', roadNumbers: 'Road numbers', trailNumbers: 'Trail numbers', regionPoiCount: 'Points of interest in region', regionRoads: 'Region roads', regionTrails: 'Region trails', regionRivers: 'Region rivers', riverSectors: 'River sectors:', sector: 'sector', fullness: 'fullness', confluences: 'Confluences:', flowsInto: 'flows into', regionLakes: 'Region lakes', selectRegionHex: 'Select a region hex.', noRiverInRegion: 'The selected region has no river for detailed debugging.', pngExportError: 'Failed to export PNG file.', jsonImportError: 'Failed to load JSON file.', youtubeLabel: 'YouTube channel', telegramLabel: 'Telegram channel', showHeaderLinks: 'Show social links', hideHeaderLinks: 'Hide social links', editHexBiome: 'Edit hex biome', resetHexBiome: 'Reset hex biome' }
 } as const;
 
 const SIZE_LABELS: Record<Language, Record<Region['sizeCategory'], string>> = {
@@ -9977,10 +9978,12 @@ export function App() {
   const mapToolbarRef = useRef<HTMLDivElement | null>(null);
   const jsonImportInputRef = useRef<HTMLInputElement | null>(null);
   const [language, setLanguage] = useState<Language>(() => {
-    try {const saved = localStorage.getItem('hexcrawl-ui-language'); if (saved === 'en' || saved === 'ru') return saved;} catch { /* use URL fallback */ }
-    return new URLSearchParams(window.location.search).get('lang') === 'ru' ? 'ru' : 'en';
+    return readWorkspaceLanguage(new URLSearchParams(window.location.search).get('lang') === 'ru' ? 'ru' : 'en');
   });
-  useLayoutEffect(() => {document.documentElement.lang = language;}, [language]);
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+    window.dispatchEvent(new CustomEvent('vtt-locale-change',{detail:language}));
+  }, [language]);
   const t = UI_TEXT[language];
   const [generationMode, setGenerationMode] = useState<GenerationMode>('classic');
   const [kingdoms, setKingdoms] = useState<Kingdom[]>([]);
@@ -11486,6 +11489,7 @@ export function App() {
       requiresFineAdaptation:false,generationHistory: [], selectedHex: START_HEX, isMapRotated: false, generationMode:nextMode??before.generationMode,knaveEnabled:false,crowsEnabled:false,oneMileView:false };
     recordTransaction(before,after,{replaceMap:true}); applyDocument(after); setEditMode(false); setGenerationError(null);
     void detachVttEditorRoom();
+    replaceEditorNavigation(undefined);
   };
 
   const resetMap = () => resetMapToMode();
@@ -12820,7 +12824,56 @@ export function App() {
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
-  const [vttTab, setVttTab] = useState<VttTab>('hexcrawl');
+  const [vttTab, updateVttTab] = useState<VttTab>('hexcrawl');
+  const [referenceNavigation, setReferenceNavigation] = useState<{key:string; state: WorkspaceNavigation}>();
+  const vttNavigation = useRef<{key: string; state: WorkspaceNavigation}>();
+  const lastVttTab = useRef<VttTab>('hexcrawl');
+  const pendingVttTab = useRef<VttTab>();
+  const gameScroll = () => mapToolbarRef.current?.closest<HTMLElement>('.side-panel');
+  const setVttTab = (tab: VttTab) => {
+    const entry = vttNavigation.current;
+    const sidebar = gameScroll();
+    if (entry?.key === activeVttKey.current && entry) {
+      if (sidebar) entry.state.capture(lastVttTab.current, sidebar.scrollTop);
+      tab = entry.state.select(tab);
+    } else {
+      pendingVttTab.current = tab;
+    }
+    lastVttTab.current = tab;
+    updateVttTab(tab);
+  };
+  useEffect(() => {
+    if (!vttKey) return;
+    let active = true;
+    void vttRoomCacheKey(vttKey).then(id => {
+      if (!active || activeVttKey.current !== vttKey) return;
+      const state = workspaceNavigation('master:' + id);
+      vttNavigation.current = {key:vttKey,state};
+      setReferenceNavigation({key:vttKey,state});
+      const next = pendingVttTab.current ? state.select(pendingVttTab.current) : state.active();
+      pendingVttTab.current = undefined;
+      lastVttTab.current = next;
+      updateVttTab(next);
+      requestAnimationFrame(() => {
+        if (vttNavigation.current?.state !== state || lastVttTab.current !== next) return;
+        const sidebar = gameScroll();
+        if (sidebar && !sidebar.closest('.is-panel-collapsed')) sidebar.scrollTop = state.offset(next);
+      });
+    }).catch(() => { /* Keep current in-memory selection. */ });
+    return () => {active = false;};
+  }, [vttKey]);
+  useLayoutEffect(() => {
+    const entry = vttNavigation.current;
+    const sidebar = gameScroll();
+    if (!vttPlay || vttAsPlayer || isSidePanelCollapsed || !vttKey || !sidebar || entry?.key !== vttKey) return;
+    sidebar.scrollTop = entry.state.offset(vttTab);
+    const save = () => {
+      if (vttNavigation.current === entry && lastVttTab.current === vttTab)
+        entry.state.capture(vttTab, sidebar.scrollTop);
+    };
+    sidebar.addEventListener('scroll', save, {passive:true});
+    return () => sidebar.removeEventListener('scroll', save);
+  }, [vttKey,vttTab,vttPlay,vttAsPlayer,isSidePanelCollapsed]);
   useEffect(() => {
     if (!vttPlay) return;
     const open = () => {setVttTab('characters'); setIsSidePanelCollapsed(false);};
@@ -12828,9 +12881,41 @@ export function App() {
     return () => window.removeEventListener('crows-open-hero',open);
   },[vttPlay]);
 
-  useEffect(() => {
-    if (!vttPlay) setVttTab('hexcrawl');
-  }, [vttPlay]);
+  const [editorTab, setEditorTab] = useState<(typeof EDITOR_WORKSPACE_TABS)[number]>('hexcrawl');
+  const editorNavigation = useRef<WorkspaceNavigation>();
+  const editorNavigationEpoch = useRef(0);
+  const pendingEditorTab = useRef<(typeof EDITOR_WORKSPACE_TABS)[number]>();
+  const replaceEditorNavigation = (authoritativeMap: unknown) => {
+    const epoch = ++editorNavigationEpoch.current;
+    editorNavigation.current = undefined;
+    pendingEditorTab.current = undefined;
+    setEditorTab('hexcrawl');
+    if (!authoritativeMap) return;
+    void vttMapFingerprint(authoritativeMap).then(fingerprint => {
+      if (epoch !== editorNavigationEpoch.current) return;
+      editorNavigation.current = workspaceNavigation('editor:' + fingerprint, EDITOR_WORKSPACE_TABS);
+      const next = pendingEditorTab.current ? editorNavigation.current.select(pendingEditorTab.current) : editorNavigation.current.active();
+      pendingEditorTab.current = undefined;
+      setEditorTab(next === 'settings' ? next : 'hexcrawl');
+    }).catch(() => { /* Keep in-memory editor navigation. */ });
+  };
+  const vttMapFingerprint = (value: unknown) => vttDigest(JSON.stringify(value, (_key, field) => field instanceof Map ? Array.from(field.entries()) : field));
+  const selectEditorTab = (next: (typeof EDITOR_WORKSPACE_TABS)[number]) => {
+    const sidebar = mapToolbarRef.current?.closest<HTMLElement>('.side-panel');
+    if (sidebar) editorNavigation.current?.capture(editorTab,sidebar.scrollTop);
+    if (!editorNavigation.current) pendingEditorTab.current = next;
+    editorNavigation.current?.select(next);
+    setEditorTab(next);
+  };
+  useLayoutEffect(() => {
+    const sidebar = mapToolbarRef.current?.closest<HTMLElement>('.side-panel');
+    const navigation = editorNavigation.current;
+    if (vttPlay || isSidePanelCollapsed || !sidebar || !navigation) return;
+    sidebar.scrollTop = navigation.offset(editorTab);
+    const save = () => {if (editorNavigation.current === navigation) navigation.capture(editorTab, sidebar.scrollTop);};
+    sidebar.addEventListener('scroll', save, {passive:true});
+    return () => sidebar.removeEventListener('scroll', save);
+  }, [editorTab,vttPlay,isSidePanelCollapsed]);
   const [vttStartDeferred, setVttStartDeferred] = useState(false);
   const [vttStartChoice, setVttStartChoice] = useState<AxialHex>();
   const clearVttStart = () => {
@@ -12851,7 +12936,7 @@ export function App() {
   const vttChatOrigin = vttPreview?.url;
   useEffect(() => {
     const host = vttChatHost.current;
-    if (!staticVtt || !vttPlay || vttAsPlayer || !vttKey || !vttChatOrigin || !host) {
+    if (!staticVtt || vttAsPlayer || !vttKey || !vttChatOrigin || !host) {
       vttDiceView.current = undefined;
       return;
     }
@@ -12861,7 +12946,7 @@ export function App() {
     return () => {
       vttDiceView.current = {key:vttKey,view:unmount()};
     };
-  }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
+  }, [vttAsPlayer, vttKey, vttChatOrigin]);
   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
   const vttRoomRevision = vttView?.revision;
   const [vttConfirmReady, setVttConfirmReady] = useState<{key: string; revision: number}>();
@@ -12953,7 +13038,10 @@ export function App() {
     if (activeVttKey.current !== key) {
       activeVttKey.current = key;
       clearVttStart();
-      setVttTab('hexcrawl');
+      vttNavigation.current = undefined;
+      pendingVttTab.current = undefined;
+      lastVttTab.current = 'hexcrawl';
+      updateVttTab('hexcrawl');
       setVttPreviewRequested(false);
       setVttProjection(undefined);
       setVttProjectionError(false);
@@ -14121,6 +14209,7 @@ export function App() {
       setUndoHistory(current=>[...current,transaction].slice(-100));
       setRedoHistory([]);
     }
+    replaceEditorNavigation(prepared.map);
     if(scene)preparedAutomaticSceneRef.current={map:prepared.map,state:scene};
     applyPreparedDocument(prepared);
     setEditMode(false);
@@ -16062,9 +16151,6 @@ export function App() {
   const vttReady = vttConnected && !vttMapOutdated;
   const vttNeedsStart = vttPlay && vttReady && !vttAsPlayer && vttView?.position === null;
   const vttStartRequest = vttNeedsStart && !vttStartDeferred && vttTab === 'hexcrawl';
-  useEffect(() => {
-    if (vttNeedsStart) setIsSidePanelCollapsed(false);
-  }, [vttNeedsStart]);
   const playerProjection = vttReady && vttProjection?.key === vttKey &&
     vttProjection?.view.revision === vttView?.revision ? vttProjection?.view : undefined;
   const projectionRevision = vttView?.revision;
@@ -16374,6 +16460,26 @@ export function App() {
   const weatherOnMap = vttAsPlayer ? projectedWeather : vttWeather?.enabled ? vttWeather.current : undefined;
   const vttTabs = staticVtt && !vttAsPlayer;
   const showVttPanelTabs = vttTabs && vttPlay && Boolean(vttKey || vttOffline);
+  const editorSettingsOpen = !vttPlay && editorTab === 'settings';
+  const workspaceTabs = showVttPanelTabs ? VTT_TABS : EDITOR_WORKSPACE_TABS;
+  const workspaceActiveTab = vttPlay ? (showVttPanelTabs || vttTab === 'settings' ? vttTab : 'hexcrawl') : editorTab;
+  const changeWorkspaceLanguage = (selected: Language) => {
+    if (selected === language) return;
+    if (!vttPlay) {
+      if (!finishPathDrafts() || !finishInlineName()) return;
+      finishNotesGroup(); clearNotesDraft(); closeEditors();
+      trackGoal('lang_switch');
+      setTagAnnouncement('');
+    }
+    saveWorkspaceLanguage(selected);
+    setLanguage(selected);
+  };
+  const languageSetting = <label className="workspace-language-setting">{workspaceLanguageLabel(language)}
+    <select aria-label={workspaceLanguageLabel(language)} value={language}
+      onChange={event => changeWorkspaceLanguage(event.currentTarget.value as Language)}>
+      {WORKSPACE_LANGUAGES.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+    </select>
+  </label>;
   const sidePanelToggle = (
     <button
       type="button"
@@ -16397,8 +16503,8 @@ export function App() {
     id: 'vtt-panel-' + tab,
     ...(vttTabs && {role: 'tabpanel', 'aria-labelledby': 'vtt-tab-' + tab, hidden: vttTab !== tab}),
   });
-  const vttControls = vttPlay && (vttKey || vttOffline) && (
-    <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
+  const vttControls = (vttKey || (vttPlay && vttOffline)) && (
+    <section className="control-block vtt-game-controls" hidden={!vttPlay || (!showVttPanelTabs && workspaceActiveTab === 'settings')} aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       {confirmedVtt && <output hidden data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output>}
       {!vttConnected && <p role="status">{confirmedVtt
         ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
@@ -16650,21 +16756,18 @@ export function App() {
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>
         {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language} crows={vttView.mapMode === 'crows'}
-          classic={vttView.mapMode === 'classic'} library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
+          classic={vttView.mapMode === 'classic'} navigation={referenceNavigation?.key === vttKey ? referenceNavigation?.state : undefined} library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
           requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
           disabled={!vttReady || vttCommandBusy}
           onAction={({kind, ...action}) => sendVttAction(kind, action)} download={downloadBlob}/>}
       </div>}
-      <div {...vttTabPanel('settings')}>
-      <label>{language === 'ru' ? 'Язык интерфейса' : 'Interface language'}
-        <select aria-label={language === 'ru' ? 'Язык интерфейса' : 'Interface language'} value={language} onChange={event => {
-          const selected = event.currentTarget.value as Language;
-          try {localStorage.setItem('hexcrawl-ui-language', selected);} catch { /* change still applies to this page */ }
-          setLanguage(selected);
-        }}>
-          <option value="ru">Русский</option><option value="en">English</option>
-        </select>
-      </label>
+
+    </section>
+  );
+  const workspaceSettings = <div className="vtt-tab-panel vtt-game-controls" id="vtt-panel-settings"
+    role="tabpanel" aria-labelledby="vtt-tab-settings" hidden={(!vttPlay || vttTabs) && workspaceActiveTab !== 'settings'}>
+    {languageSetting}
+    {vttPlay && <>
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
         {vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
@@ -16724,9 +16827,9 @@ export function App() {
               onClick={handleImportJsonClick}>{t.importJson}</button>
           </div>
         </VttHeroCardFiles>}
-      </div>
-    </section>
-  );
+
+    </>}
+  </div>;
   return (
     <EngravingLoading.Provider value={engravingLoading}>
     {playerArchive && <dialog ref={playerArchiveDialog} className="vtt-player-archive" aria-labelledby="editor-player-archive-title"
@@ -16766,26 +16869,31 @@ export function App() {
       {knaveExitRequest&&<div className="poi-exit-backdrop" data-knave-exit-dialog><section role="alertdialog" aria-modal="true" aria-labelledby="knave-exit-title"><h2 id="knave-exit-title">{language==='ru'?'Есть несохранённые свойства':'Unsaved properties'}</h2><p>{language==='ru'?'Сохранить, отбросить или остаться здесь?':'Save, discard, or stay here?'}</p>{knaveError&&<p role="alert">{knaveError}</p>}<button type="button" onClick={()=>resolveKnaveExit('finish')}>{language==='ru'?'Сохранить':'Save'}</button><button type="button" onClick={()=>resolveKnaveExit('discard')}>{language==='ru'?'Отбросить':'Discard'}</button><button type="button" autoFocus onClick={()=>resolveKnaveExit('stay')}>{language==='ru'?'Остаться':'Stay'}</button></section></div>}
       {poiExitRequest&&<div className="poi-exit-backdrop" data-poi-exit-dialog><section role="alertdialog" aria-modal="true" aria-labelledby="poi-exit-title"><h2 id="poi-exit-title">{language==='ru'?'Есть незавершённый перенос':'Point move in progress'}</h2><p>{language==='ru'?'Завершить перенос, отбросить его или остаться здесь?':'Finish the move, discard it,or stay here?'}</p><button type="button" disabled={!poiPreview?.plan} onClick={()=>resolvePoiExit('finish')}>{language==='ru'?'Завершить перенос':'Finish move'}</button><button type="button" onClick={()=>resolvePoiExit('discard')}>{language==='ru'?'Отбросить':'Discard'}</button><button type="button" autoFocus onClick={()=>resolvePoiExit('stay')}>{language==='ru'?'Остаться':'Stay'}</button></section></div>}
       <section className="content">
-        <div ref={workspaceRoot} className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''}${showVttPanelTabs ? ' vtt-has-panel-header' : ''}`} data-vtt-panel-root={showVttPanelTabs || undefined} style={mapCardStyle}>
+        <div ref={workspaceRoot} className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''} vtt-has-panel-header`} data-vtt-panel-root={showVttPanelTabs || undefined} data-author-workspace style={mapCardStyle}>
           <div ref={workspaceGrip} className="workspace-panel-grip" data-workspace-controls role="separator" aria-controls="side-panel-controls"
             aria-label={panelLabels.size} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
-          {showVttPanelTabs ? <div className="vtt-panel-header">
+          <div className="vtt-panel-header" data-workspace-shell>
             {sidePanelToggle}
             <div role="tablist" aria-orientation={matchMedia('(max-width:900px)').matches ? 'horizontal' : 'vertical'} className="vtt-tab-bar" aria-label={VTT_TOOLBAR_LABELS[language].panel}
               onKeyDown={event => navigateVttTabs(event.currentTarget, event)}>
-              {VTT_TABS.map(tab => <button key={tab} type="button" role="tab" id={'vtt-tab-' + tab} data-vtt-tab={tab}
-                aria-controls={'vtt-panel-' + tab} aria-selected={vttTab === tab} tabIndex={vttTab === tab ? 0 : -1}
-                aria-label={VTT_TAB_LABELS[language][tab]} title={VTT_TAB_LABELS[language][tab]}
-                onClick={() => {setVttTab(tab); setIsSidePanelCollapsed(false);}}>
+              {workspaceTabs.map(tab => <button key={tab} type="button" role="tab" id={'vtt-tab-' + tab} data-vtt-tab={tab}
+                aria-controls={tab === 'settings' || vttPlay ? 'vtt-panel-' + tab : 'editor-panel-' + tab}
+                aria-selected={workspaceActiveTab === tab} tabIndex={workspaceActiveTab === tab ? 0 : -1}
+                aria-label={workspaceTabLabel(tab,language,!vttPlay)} title={workspaceTabLabel(tab,language,!vttPlay)}
+                onClick={() => {
+                  if (vttPlay) setVttTab(tab);
+                  else if (tab === 'settings' || tab === 'hexcrawl') selectEditorTab(tab);
+                  setIsSidePanelCollapsed(false);
+                }}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_TAB_ICON_PATHS[tab]}/></svg>
               </button>)}
             </div>
-            <button type="button" data-vtt-dice-toggle aria-expanded="false" aria-controls="vtt-dice-panel"
+            {(showVttPanelTabs || (staticVtt && vttKey)) && <button type="button" hidden={!showVttPanelTabs} data-vtt-dice-toggle aria-expanded="false" aria-controls="vtt-dice-panel"
               aria-label={VTT_TOOLBAR_LABELS[language].dice} title={VTT_TOOLBAR_LABELS[language].dice}
               onClick={() => setIsSidePanelCollapsed(false)}>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_DICE_ICON_PATH}/></svg>
-            </button>
-          </div> : sidePanelToggle}
+            </button>}
+          </div>
           <div className="workspace-map-overlay">
           <div className={`header-links${isHeaderLinksCollapsed ? ' is-collapsed' : ''}`} aria-label="Social links">
             <button
@@ -16802,21 +16910,6 @@ export function App() {
               <span className="visually-hidden">{headerLinksToggleLabel}</span>
             </button>
             <div id="header-links-actions" className="header-links__actions">
-              {!showVttPanelTabs && <button
-                type="button"
-                className="language-toggle"
-                onClick={() => {
-                  if (!finishPathDrafts() || !finishInlineName()) return;
-                  finishNotesGroup(); clearNotesDraft(); closeEditors();
-                  trackGoal('lang_switch');
-                  setTagAnnouncement('');
-                  setLanguage((value) => (value === 'ru' ? 'en' : 'ru'));
-                }}
-                aria-label={t.switchLanguage}
-                title={t.switchLanguage}
-              >
-                {language === 'ru' ? 'RU' : 'EN'}
-              </button>}
               <a
                 className="social-link social-link--telegram"
                 href={TELEGRAM_URL}
@@ -16922,9 +17015,12 @@ export function App() {
           </div>
           <div className="side-panel">
           <div id="side-panel-controls" ref={mapToolbarRef} className="map-toolbar" aria-label={t.controlsLabel}>
-            {showVttPanelTabs && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
+            {(showVttPanelTabs || (staticVtt && vttKey)) && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
             {vttControls}
-            <div style={{display: vttPlay ? 'none' : 'contents'}}>
+            {workspaceSettings}
+            <div id="editor-panel-hexcrawl" role={!vttPlay ? 'tabpanel' : undefined}
+              aria-labelledby={!vttPlay ? 'vtt-tab-hexcrawl' : undefined}
+              hidden={vttPlay || editorSettingsOpen} style={{display: vttPlay || editorSettingsOpen ? 'none' : 'contents'}}>
             {regions.length === 0 ? (
               <div className="info-block info-block--prompt map-toolbar__prompt" role="status">{t.startPrompt}</div>
             ) : regions.length <= 2 && candidateHexes.length > 0 ? (
@@ -17110,7 +17206,7 @@ export function App() {
           </div>
           </div>
 
-          <aside id="side-panel-info" className="roll-card" hidden={vttPlay} style={vttPlay ? {display: 'none'} : undefined}>
+          <aside id="side-panel-info" className="roll-card" hidden={vttPlay || editorSettingsOpen} style={vttPlay || editorSettingsOpen ? {display: 'none'} : undefined}>
             <div className="info-body">
               {regions.length > 0 || hexTerrainByKey.size > 0 ? <>
               {fineActive&&editError&&!fineDraft&&<p role="alert" className="direct-error">{editError}</p>}
@@ -17437,6 +17533,10 @@ export function App() {
                 if (start) {
                   setVttStartChoice(start);
                   setSelectedHex(start);
+                  if (isSidePanelCollapsed) {
+                    restorePanelAnchor.current = workspacePanel.current?.anchor();
+                    setIsSidePanelCollapsed(false);
+                  }
                 }
                 return;
               }

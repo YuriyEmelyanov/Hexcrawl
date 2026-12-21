@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
@@ -36,7 +37,7 @@ try{
     return {error,stroke};
   };});
   await page.goto(`http://127.0.0.1:${port}/`);
-  await page.locator('input[type=file]').waitFor({state:'attached'});const russianToggle=page.getByRole('button',{name:'Переключить на русский',exact:true});if(await russianToggle.count())await russianToggle.click();
+  await page.locator('input[type=file]').waitFor({state:'attached'});await setWorkspaceLanguage(page,'ru');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
   await page.locator('input[type=file]').setInputFiles({name:'navigation.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});

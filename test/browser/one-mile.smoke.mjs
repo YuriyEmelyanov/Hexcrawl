@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 // ONE-MILE1 UI contract: one fixed existing world, no statistical generation series.
 import {spawn,execFileSync} from 'node:child_process';
 import {chromium} from 'playwright';
@@ -76,7 +77,7 @@ try{
  const snap=async()=>{await page.evaluate(()=>window.__oneExport=null);const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__oneExport!==null);return page.evaluate(()=>{const d=window.__oneExport;delete d.savedAt;return d;});};
  const shot=async(name)=>{await page.evaluate(()=>document.fonts.ready);const bytes=await page.screenshot({path:new URL(name,out).pathname,type:'jpeg',quality:75,fullPage:true});manifest.screenshots.push({name,viewport:page.viewportSize(),mode:await page.locator('[data-fine-step]').inputValue()});};
  let locale='en';
- const lang=async next=>{if(locale===next)return;const show=button(locale==='en'?'Show language and social buttons':'Показать кнопки языка и соцсетей');if(await show.count())await show.click();await button(locale==='en'?'Переключить на русский':'Switch to English').click();locale=next;};
+ const lang=async next=>{if(locale===next)return;await setWorkspaceLanguage(page,next);locale=next;};
  const step=page.locator('[data-fine-step]');
  // HX-BL-059 AC05/07/08: replace the old classic42 manual-activation witness
  // with the owner's automatic path, on that same saved map and real renderer.
@@ -255,11 +256,7 @@ try{
    const profiles=[];
    for(const [version,source] of [['before',baselinePage],['after',candidatePage]]){
      const control=source.locator('[data-fine-step]');
-     const toggle=source.locator('.language-toggle');
-     if(await toggle.getAttribute('aria-label')==='Переключить на русский'){
-       if(!await toggle.isVisible())await source.locator('[aria-controls="header-links-actions"]').click();
-       await toggle.click();
-     }
+     await setWorkspaceLanguage(source,'ru');
      for(const width of [1280,390,320]){
        await source.setViewportSize({width,height:850});
        const panel=source.locator('.controls--display');

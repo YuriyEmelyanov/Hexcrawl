@@ -74,7 +74,10 @@ type Labels = typeof referenceLabels.ru;
 type Roll = Extract<ReferenceAction, {kind: 'reference-roll'}>;
 type BindingSource = Extract<ReferenceAction, {kind: 'reference-bind-table'}>['source'];
 type TableLink = NonNullable<ReferenceCard['tableLink']>;
+import type {WorkspaceNavigation} from './workspaceNavigation';
+
 type ReferenceProps = {
+  navigation?: WorkspaceNavigation;
   players?: HeroPlayer[];
   language: keyof typeof referenceLabels;
   library: ReferenceLibrary;
@@ -548,8 +551,10 @@ function audience(ids: string[] = [], open: boolean, id?: string) {
   return {readable:false, readerIds:[...next]};
 }
 
-export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, crows, classic}: ReferenceProps) {
+export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, crows, classic, navigation}: ReferenceProps) {
   const t = referenceLabels[language];
+  const restoredFrom = useRef<WorkspaceNavigation>();
+  const [restoredNavigation, setRestoredNavigation] = useState<WorkspaceNavigation>();
   const [selectedId, selectTable] = useState('');
   const [itemQuery,setItemQuery]=useState('');
   const [lookupChoice, selectLookupChoice] = useState<{tableId: string; version: number; rowId: string}>();
@@ -565,6 +570,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   const [requestPending, setRequestPending] = useState(false);
   const [operationError, setOperationError] = useState<'operationError' | 'cardConflict'>();
   const resultOrigin = useRef<HTMLElement>();
+  const resultViewport = useRef<{element: HTMLElement; top: number}>();
   const linkOrigin = useRef<HTMLElement>();
   const detailTitle = useRef<HTMLHeadingElement>(null);
   const previewTitle = useRef<HTMLHeadingElement>(null);
@@ -619,6 +625,20 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
     ? table.rows.find(row => row.id === lookupChoice.rowId) : undefined;
   const preview = library.tables.find(item => item.id === previewTableId);
   const card = library.cards.find(item => item.id === openCardId);
+  useEffect(() => {
+    if (!navigation || restoredFrom.current === navigation) return;
+    restoredFrom.current = navigation;
+    const saved = navigation.reference();
+    if (saved?.table && browseTables.some(item => tableKey(item) === saved.table)) selectTable(saved.table);
+    if (!requestedCard && saved?.card && library.cards.some(item => item.id === saved.card)) setOpenCardId(saved.card);
+    setRestoredNavigation(navigation);
+  }, [navigation]);
+  useEffect(() => {
+    if (navigation && restoredNavigation === navigation) {
+      const allowedTable = browseTables.some(item => tableKey(item) === selectedId);
+      navigation.setReference(allowedTable ? selectedId : undefined, card?.id);
+    }
+  }, [navigation,restoredNavigation,selectedId,card?.id,table?.id]);
   const result = systemTable ? undefined : library.results.reduce<ReferenceResult | undefined>((latest, item) =>
     item.tableId === table?.id ? item : latest, undefined);
   const resultCard = result?.cardId ? library.cards.find(item => item.id === result.cardId) : undefined;
@@ -663,6 +683,8 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
 
   const openCard = (id: string, origin: HTMLElement) => {
     resultOrigin.current = origin;
+    const element = origin.closest<HTMLElement>('.side-panel');
+    resultViewport.current = element ? {element, top:element.scrollTop} : undefined;
     setOpenCardId(id);
     setCardForm(undefined);
   };
@@ -678,7 +700,11 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   const closeCard = () => {
     setOpenCardId(undefined);
     setCardForm(undefined);
-    requestAnimationFrame(() => resultOrigin.current?.focus());
+    requestAnimationFrame(() => {
+      const viewport = resultViewport.current;
+      if (viewport) viewport.element.scrollTop = viewport.top;
+      resultOrigin.current?.focus({preventScroll: true});
+    });
   };
 
   return <div className="vtt-reference-library" data-vtt-reference-library aria-busy={requestPending}>
@@ -775,6 +801,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
           <button type="button" className="secondary" disabled={locked} data-vtt-reference-new-card
             onClick={event => {
               resultOrigin.current = event.currentTarget;
+              resultViewport.current = undefined;
               setCardForm('new');
             }}>{t.newCard}</button>
         </div>

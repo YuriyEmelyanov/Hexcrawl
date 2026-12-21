@@ -11,7 +11,7 @@ type TrayOptions = {
   onRoll: (formula: string) => unknown;
 };
 
-export type VttDiceTray = HTMLElement & {snapshot: () => DiceSelection; setRollAvailable: (available: boolean) => void};
+export type VttDiceTray = HTMLElement & {snapshot: () => DiceSelection; setRollAvailable: (available: boolean) => void; setLanguage: (language: 'ru'|'en') => void};
 
 const translations = {
   ru: {
@@ -32,7 +32,7 @@ const translations = {
 
 /** Mount in either VTT role. The host can insert audience controls in [data-vtt-dice-controls]. */
 export function createVttDiceTray({language, onRoll, selection: initial}: TrayOptions): VttDiceTray {
-  const labels = translations[language === 'ru' ? 'ru' : 'en'];
+  let labels = translations[language === 'ru' ? 'ru' : 'en'];
   const counts = new Map<number, number>(initial?.counts);
   let modifier = initial?.modifier ?? 0;
   let available = true;
@@ -143,6 +143,30 @@ export function createVttDiceTray({language, onRoll, selection: initial}: TrayOp
     snapshot: () => ({counts: new Map(counts), modifier, keep: keep.value}),
     setRollAvailable(next: boolean) {
       available = next;
+      render();
+    },
+    setLanguage(next: 'ru'|'en') {
+      const wasFailed = status.textContent === labels.failed;
+      labels = translations[next];
+      tray.setAttribute('aria-label', labels.tray);
+      const describe = (element: HTMLElement, label: string) => {
+        element.setAttribute('aria-label',label);
+        element.title = label;
+      };
+      for (const {kind,add,remove} of diceControls) {
+        describe(add,`${labels.add} ${kind}`);
+        describe(remove,`${labels.remove} ${kind}`);
+      }
+      keep.setAttribute('aria-label',labels.keep);
+      keep.title = labels.keepTitle;
+      [labels.sum,labels.highest,labels.lowest].forEach((label,index) => {keep.options[index].text = label;});
+      modifierGroup.setAttribute('aria-label',labels.modifier);
+      preview.setAttribute('aria-label',labels.formula);
+      describe(decrease,labels.subtract);
+      describe(increase,labels.increase);
+      describe(reset,labels.reset);
+      roll.textContent = labels.roll;
+      if (wasFailed) status.textContent = labels.failed;
       render();
     }
   });

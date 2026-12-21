@@ -1,3 +1,4 @@
+import {toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -27,7 +28,7 @@ try {
   fixture.ui.selectedHex={q:0,r:0};
 
   await gm.goto(origin);
-  await gm.locator('.language-toggle').click(); // switch initial editor to RU before opening VTT
+  await toggleWorkspaceLanguage(gm); // switch initial editor to RU before opening VTT
   await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
   await gm.locator('input[type=file]').first().setInputFiles({name:'village.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});

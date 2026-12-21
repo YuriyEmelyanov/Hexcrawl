@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {createGenerationState} from '../../src/worldRandom.ts';
 import { spawn } from 'node:child_process';
@@ -70,7 +71,7 @@ try {
   });
   await page.goto('http://127.0.0.1:4173/');
   assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 1, 'A fresh page starts in English');
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
+  await setWorkspaceLanguage(page,'ru');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
   assert.equal(await page.getByRole('region', { name: 'Генератор названий' }).count(), 0);
@@ -151,9 +152,9 @@ try {
   const regionName = current.map.toponyms.names['region:1'];
   assert.ok((await page.locator('.info-block--hex').allTextContents()).some(text => text.includes(regionName.ru)));
   assert.ok(!(await page.locator('svg text').allTextContents()).includes(regionName.ru));
-  await page.getByRole('button', { name: 'Switch to English' }).click();
+  await setWorkspaceLanguage(page,'en');
   assert.ok((await page.locator('.info-block--hex').allTextContents()).some(text => text.includes(regionName.en)));
-  await page.getByRole('button', { name: 'Переключить на русский' }).click();
+  await setWorkspaceLanguage(page,'ru');
   assert.ok((await page.locator('.info-block--hex').allTextContents()).some(text => text.includes(regionName.ru)));
   const count = current.map.regions.length;
   const previousDialogs = dialogMessages.length;
@@ -520,7 +521,7 @@ try {
     await probe.close();
   }
   await page.goto('http://127.0.0.1:4173/');
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
+  await setWorkspaceLanguage(page,'ru');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
   await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
   await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');

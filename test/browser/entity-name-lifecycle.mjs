@@ -1,3 +1,4 @@
+import {toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {seaFixture} from '../helpers/sea-fixture.mjs';
@@ -53,6 +54,6 @@ export async function runEntityNameLifecycle({page,load,snapshot,ensureEdit,butt
  await button('Удалить весь выделенный путь').click();const confirmation=page.getByRole('group',{name:'Подтверждение удаления',exact:true});assert.match(await confirmation.textContent(),/Старый тракт/);assert.match(await confirmation.textContent(),/Старый мост/);await capture('actual-deletion',1500);await capture('actual-deletion',390);await page.setViewportSize({width:1500,height:1100});await confirmation.getByRole('button',{name:'Отмена',exact:true}).click();assert.deepEqual(await snapshot(),beforeRemoval);await closeMenu();
  await button('Удалить весь выделенный путь').click();await confirmation.getByRole('button',{name:'Удалить',exact:true}).click();const removed=await snapshot();assert.deepEqual(removed.map.editorNames,{});assert.equal(removed.map.roads.length,0);await closeMenu();await button('Отменить').click();assert.deepEqual(await snapshot(),beforeRemoval);await closeMenu();
  // Same common card in English and on a narrow screen,without a design gate.
- if(await page.locator('.header-links').evaluate(e=>e.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await page.locator('.language-toggle').click();await page.locator('[data-name-key="road:1"]').first().click();await capture('actual-english',390);await page.keyboard.press('Escape');await page.locator('.language-toggle').click();await closeMenu();await page.setViewportSize({width:1500,height:1100});
+ if(await page.locator('.header-links').evaluate(e=>e.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await toggleWorkspaceLanguage(page);await page.locator('[data-name-key="road:1"]').first().click();await capture('actual-english',390);await page.keyboard.press('Escape');await toggleWorkspaceLanguage(page);await closeMenu();await page.setViewportSize({width:1500,height:1100});
  console.log('E8.2 stable entity names UI passed: six physical families plus Sea split/merge consent,RU/EN,Find,exact history/reload,feature refusal,crossing kind,and named road deletion confirmation.');
 }

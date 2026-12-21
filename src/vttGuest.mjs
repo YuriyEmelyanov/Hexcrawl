@@ -25,7 +25,8 @@ import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts
 import * as heroAccess from './vttHeroAccess.ts';
 import {VttP2pGuest} from './vttPeerTransport.ts';
 import {chatClientIdentity, mountVttChat} from './vttChat.ts';
-import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_PLAYER_TABS, VTT_TOOLBAR_LABELS} from './vttTabs.ts';
+import {navigateVttTabs, readWorkspaceLanguage, saveWorkspaceLanguage, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_PLAYER_TABS, VTT_TOOLBAR_LABELS, WORKSPACE_LANGUAGES, workspaceLanguageLabel, workspaceTabLabel} from './vttTabs.ts';
+import {workspaceNavigation} from './workspaceNavigation.ts';
 import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels, workspacePanelToggle} from './workspacePanel.ts';
 import {mountCompendium,createCompendiumItems} from './vttCompendium.ts';
 import './vtt-reference-library.css';
@@ -42,7 +43,7 @@ function makePanelIcon(pathData) {
   return icon;
 }
 
-function createPlayerTabs() {
+function createPlayerTabs(roomScope) {
   const room = document.querySelector('.vtt-room-card');
   const sidebar = room.querySelector('.side-panel');
   const controls = sidebar.querySelector('.vtt-game-controls');
@@ -52,6 +53,7 @@ function createPlayerTabs() {
 
   const header = document.createElement('div');
   header.className = 'vtt-panel-header';
+  header.dataset.workspaceShell = '';
   const collapse = document.createElement('button');
   collapse.type = 'button';
   collapse.className = 'side-panel-toggle';
@@ -142,8 +144,8 @@ function createPlayerTabs() {
     tab.type = 'button';
     tab.id = 'vtt-tab-' + key;
     tab.dataset.vttTab = key;
-    tab.setAttribute('aria-label', VTT_TAB_LABELS[language][key]);
-    tab.title = VTT_TAB_LABELS[language][key];
+    tab.setAttribute('aria-label', workspaceTabLabel(key,language));
+    tab.title = workspaceTabLabel(key,language);
     tab.append(makePanelIcon(VTT_TAB_ICON_PATHS[key]));
     tab.setAttribute('role', 'tab');
     panel.id = 'vtt-panel-' + key;
@@ -161,24 +163,24 @@ function createPlayerTabs() {
     return {key, tab, panel};
   });
   const languageLabel = document.createElement('label');
+  languageLabel.className = 'workspace-language-setting';
   const languageCaption = document.createElement('span');
   const languagePicker = document.createElement('select');
-  languagePicker.append(new Option('Русский','ru'), new Option('English','en'));
+  languagePicker.append(...WORKSPACE_LANGUAGES.map(([value, name]) => new Option(name, value)));
   languageLabel.append(languageCaption,languagePicker);
   controls.querySelector('#vtt-panel-settings').prepend(languageLabel);
   function relabel() {
-    const ru = language === 'ru';
     const localized = VTT_TOOLBAR_LABELS[language];
     diceToggle.setAttribute('aria-label',localized.dice);
     diceToggle.title = localized.dice;
     list.setAttribute('aria-label',localized.panel);
     grip.setAttribute('aria-label',workspacePanelLabels[language].size);
-    languageCaption.textContent = ru ? 'Язык интерфейса' : 'Interface language';
+    languageCaption.textContent = workspaceLanguageLabel(language);
     languagePicker.setAttribute('aria-label',languageCaption.textContent);
     languagePicker.value = language;
     for (const {key,tab} of tabs) {
-      tab.setAttribute('aria-label',VTT_TAB_LABELS[language][key]);
-      tab.title = VTT_TAB_LABELS[language][key];
+      tab.setAttribute('aria-label',workspaceTabLabel(key,language));
+      tab.title = workspaceTabLabel(key,language);
     }
     updateToggle(room.classList.contains('is-panel-collapsed'));
   }
@@ -186,22 +188,40 @@ function createPlayerTabs() {
   languagePicker.addEventListener('change', () => {
     language = languagePicker.value === 'en' ? 'en' : 'ru';
     document.documentElement.lang = language;
-    try {localStorage.setItem('hexcrawl-ui-language',language);} catch { /* change applies until next navigation */ }
+    saveWorkspaceLanguage(language);
     relabel();
     setGuestSharedLabels(document,language);
     window.dispatchEvent(new CustomEvent('vtt-locale-change',{detail:language}));
   });
-  function select(key) {
+  let activeTab = 'hexcrawl';
+  let navigation;
+  let playerEpoch = 0;
+  let playerId;
+  let explicitTab = false;
+  function select(key, remember = true) {
+    if (remember) {
+      explicitTab = true;
+      navigation?.capture(activeTab, sidebar.scrollTop);
+      key = navigation?.select(key) ?? key;
+    }
+    activeTab = key;
     for (const entry of tabs) {
       const active = entry.key === key;
       entry.tab.setAttribute('aria-selected', String(active));
       entry.tab.tabIndex = active ? 0 : -1;
       entry.panel.hidden = !active;
     }
+    const scoped = navigation;
+    const offset = scoped?.offset(activeTab) ?? 0;
+    requestAnimationFrame(() => {
+      if (scoped === navigation && key === activeTab) sidebar.scrollTop = offset;
+    });
   }
+  sidebar.addEventListener('scroll', () => navigation?.capture(activeTab, sidebar.scrollTop), {passive:true});
   list.addEventListener('keydown', event => navigateVttTabs(list, event));
   const opensCharacters = new URLSearchParams(location.search).get('panel') === 'characters';
-  select(opensCharacters ? 'characters' : 'hexcrawl');
+  select(opensCharacters ? 'characters' : 'hexcrawl', false);
+  explicitTab = opensCharacters;
   if (opensCharacters) setCollapsed(false,false);
   heroes.open = true;
   return {
@@ -212,14 +232,29 @@ function createPlayerTabs() {
     openChat() {select('chat'); setCollapsed(false);list.querySelector('[aria-selected=true]')?.focus();},
     backToMap() {select('hexcrawl'); list.querySelector('[aria-selected=true]')?.focus();},
     onPlayer(id) {
+      const epoch = ++playerEpoch;
+      if (id && id === playerId) return;
+      const wasVerified = !!playerId;
+      playerId = id;
+      navigation = undefined;
       applyPreferences(layout.setScope(id ? 'player:' + id : 'guest'));
+      if (!id || wasVerified) {
+        explicitTab = false;
+        select('hexcrawl', false);
+      }
+      if (!id) return;
+      void roomScope.then(opaqueId => {
+        if (epoch !== playerEpoch || !opaqueId) return;
+        navigation = workspaceNavigation('guest:' + opaqueId + ':' + id, VTT_PLAYER_TABS);
+        if (explicitTab) navigation.select(activeTab);
+        select(explicitTab ? activeTab : navigation.active(), false);
+      });
     }
   };
 }
 
 const fragment = new URLSearchParams(location.hash.slice(1));
-let language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru';
-try {const saved = localStorage.getItem('hexcrawl-ui-language'); if (saved === 'en' || saved === 'ru') language = saved;} catch { /* use URL fallback */ }
+let language = readWorkspaceLanguage(new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ru');
 document.documentElement.lang = language;
 const invite = fragment.get('room');
 const host = fragment.get('host');
@@ -261,7 +296,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   };
   const chatHost = document.createElement('div');
   chatHost.className = 'vtt-chat-host';
-  const workspace = createPlayerTabs();
+  const workspace = createPlayerTabs(vttRoomCacheKey(host + ':' + invite).catch(() => undefined));
   const updateCompendium = mountCompendium(workspace.compendium, document.documentElement.lang === 'en' ? 'en' : 'ru');
   updateCompendium();
   window.addEventListener('vtt-locale-change',event=>{

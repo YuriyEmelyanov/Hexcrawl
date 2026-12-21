@@ -47,11 +47,11 @@ async function screenshot(page, name) {
 
 async function verifyToolbar(page, language) {
   const russian = language === 'ru';
-  const list = page.getByRole('tablist', {name:russian ? 'Панель игры' : 'Game panel'});
+  const list = page.getByRole('tablist', {name:russian ? 'Рабочая панель' : 'Workspace panel'});
   const tabs = list.getByRole('tab');
   const names = russian
-    ? ['Гекскроул','Чат','Персонажи','Справочник','Настройки']
-    : ['Hexcrawl','Chat','Characters','Reference library','Settings'];
+    ? ['Настройки','Гекскроул','Чат','Персонажи','Справочник']
+    : ['Settings','Hexcrawl','Chat','Characters','Reference library'];
   assert.equal(await tabs.count(),names.length);
   for (const [index,name] of names.entries()) {
     const button = list.getByRole('tab',{name,exact:true});
@@ -85,6 +85,7 @@ async function verifyToolbar(page, language) {
   await all.nth(1).evaluate(element => {element.disabled=false;});
   await all.nth(2).evaluate(element => element.removeAttribute('aria-disabled'));
   await all.nth(3).evaluate(element => {element.hidden=false;});
+  await tab(page,'hexcrawl');
   const collapse = page.getByRole('button',{name:russian ? 'Свернуть панель' : 'Collapse panel',exact:true});
   await collapse.press('Space');
   const expand = page.getByRole('button',{name:russian ? 'Развернуть панель' : 'Expand panel',exact:true});
@@ -98,7 +99,7 @@ async function verifyToolbar(page, language) {
   const picked = () => page.evaluate(() => document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party') ??
     document.querySelector('#position')?.value);
   const coordinate = await picked();
-  await list.getByRole('tab',{name:names[1],exact:true}).click();
+  await list.getByRole('tab',{name:names[2],exact:true}).click();
   await dice.press('Enter');
   assert.equal(await dice.getAttribute('aria-expanded'),'true');
   assert.equal(await list.getByRole('tab',{selected:true}).getAttribute('data-vtt-tab'),'chat');
@@ -126,8 +127,8 @@ async function verifyToolbar(page, language) {
   await dice.press('Escape');
   assert.equal(await dice.getAttribute('aria-expanded'),'false');
   await input.fill(previousDraft);
-  await list.getByRole('tab',{name:names[1],exact:true}).press(next);
-  const characters = list.getByRole('tab',{name:names[2],exact:true});
+  await list.getByRole('tab',{name:names[2],exact:true}).press(next);
+  const characters = list.getByRole('tab',{name:names[3],exact:true});
   assert.equal(await characters.getAttribute('aria-selected'),'true');
   assert.equal(await characters.evaluate(element => element === document.activeElement),true);
   assert.equal(await picked(),coordinate);
@@ -308,10 +309,11 @@ async function verifyLandscapeDice(page) {
     const neighbours = page.locator('.vtt-map-widgets :is(.vtt-calendar-widget,.vtt-weather-widget,.jr-widget,.vtt-effect-trigger), .vtt-panel-header button');
     for (const widget of await neighbours.all()) {
       if (!await widget.isVisible()) continue;
-      assert.ok(await widget.evaluate(el => {
+      assert.equal(await widget.evaluate(el => {
         const b = el.getBoundingClientRect();
-        return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
-      }), 'Widget or tab covered at '+width);
+        const hit = document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+        return el.contains(hit) || [el.outerHTML.slice(0,200), hit?.outerHTML.slice(0,200), b.y,b.height];
+      }), true, 'Widget or tab covered at '+width);
     }
     for (const sides of [12,20,100]) {
       const die = tray.locator('[data-die="'+sides+'"]');
@@ -417,8 +419,46 @@ try {
   assert.ok(Math.abs(await width(master) - editorWidth) < 2);
   await assertSelectedInMap(master,'0,1');
   await screenshot(master,'editor-restored');
-  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  const modeAction = master.locator('.vtt-preview-entry__actions > button').first();
+  const modeAnchor = async side => {
+    const rect = await modeAction.boundingBox();
+    return side === 'right' ? rect.x : rect.x + rect.width;
+  };
+  const sharedPositions = async () => ([await toggle(master).boundingBox(),
+    await master.locator('[data-vtt-tab=settings]').boundingBox()]);
+  const editorPositions = await sharedPositions();
+  const editorModeAnchor = await modeAnchor('right');
+  await modeAction.click();
   await chooseVttStart(master);
+  await master.locator('[data-vtt-map-edit]').waitFor();
+  assert.equal(await modeAnchor('right'),editorModeAnchor);
+  assert.deepEqual(await sharedPositions(),editorPositions);
+  await tab(master,'chat');
+  const roundTripDraft = master.locator('.vtt-chat [name=message]');
+  await roundTripDraft.fill('Round trip draft');
+  for (const side of ['right','left']) {
+    if (side === 'left') await dragPanel(master,'left');
+    const before = await sharedPositions();
+    const beforeAnchor = await modeAnchor(side);
+    const roomLocation = await master.evaluate(() => location.href);
+    const beforeWidth = await width(master);
+    if (side === 'left') await toggle(master).click();
+    const expanded = await toggle(master).getAttribute('aria-expanded');
+    await modeAction.click();
+    await master.locator('[data-vtt-map-edit]').waitFor({state:'detached'});
+    assert.equal(await modeAnchor(side),beforeAnchor);
+    assert.equal(await toggle(master).getAttribute('aria-expanded'),expanded);
+    assert.equal(await master.evaluate(() => location.href),roomLocation);
+    await modeAction.click();
+    await master.locator('[data-vtt-map-edit]').waitFor();
+    assert.equal(await toggle(master).getAttribute('aria-expanded'),expanded);
+    if (side === 'left') await toggle(master).click();
+    assert.deepEqual(await sharedPositions(),before);
+    assert.equal(await width(master),beforeWidth);
+    await master.locator('[data-vtt-tab=chat][aria-selected=true]').waitFor();
+    assert.equal(await roundTripDraft.inputValue(),'Round trip draft');
+  }
+  await dragPanel(master,'right');
   const masterLanguage = await master.locator('html').getAttribute('lang');
   await verifyToolbar(master,masterLanguage);
   await tab(master,'chat');
@@ -515,16 +555,37 @@ try {
   await verifyToolbar(guest,'en');
   const guestUrl = guest.url();
   const guestPosition = await guest.locator('#position').textContent();
-  const guestViewport = await guest.locator('#map').getAttribute('viewBox');
+  const camera = () => guest.locator('#map').evaluate(async svg => {
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const {x,y,width,height} = svg.viewBox.baseVal;
+    return {x:x+width/2,y:y+height/2,scale:svg.getScreenCTM().a};
+  });
+  const stable = (a,b, label) => {
+    assert.ok(Math.abs(a.x-b.x) < 1 && Math.abs(a.y-b.y) < 1 &&
+      Math.abs(a.scale-b.scale) < .02, label + ': ' + JSON.stringify({a,b}));
+  };
+  await tab(guest,'hexcrawl');
+  const original = await camera();
+  const mapBox = await guest.locator('#map').boundingBox();
+  await guest.mouse.move(mapBox.x+mapBox.width/2,mapBox.y+mapBox.height/2);
+  await guest.mouse.wheel(0,-95);
+  await guest.mouse.down();
+  await guest.mouse.move(mapBox.x+mapBox.width/2+24,mapBox.y+mapBox.height/2+16,{steps:5});
+  await guest.mouse.up();
+  const panned = await camera();
+  assert.ok(Math.abs(original.scale-panned.scale) > .02,'camera must actually be zoomed before the locale test');
   for (const locale of ['ru','en','ru']) {
     const inRussian = locale === 'ru';
+    const beforeTab = await camera();
     await tab(guest,'settings');
+    const beforeLanguage = await camera();
+    stable(beforeTab,beforeLanguage,'transition to settings preserves center and scale');
     await guest.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
     assert.equal(await guest.locator('html').getAttribute('lang'),locale);
     assert.equal(await guest.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
     assert.equal(guest.url(),guestUrl,'settings language change does not reload guest navigation');
     assert.equal(await guest.locator('#position').textContent(),guestPosition);
-    assert.equal(await guest.locator('#map').getAttribute('viewBox'),guestViewport);
+    stable(beforeLanguage,await camera(),'same Settings tab after locale change preserves center and scale');
     assert.equal(await guest.locator('#map').getAttribute('aria-label'),inRussian?'Карта гекскроула':'Hexcrawl map');
     assert.equal(await guest.locator('#calendar-summary').getAttribute('aria-label'),inRussian?'Дата':'Date');
     assert.equal(await guest.locator('#public-effects').getAttribute('aria-label'),inRussian?'Эффекты':'Effects');

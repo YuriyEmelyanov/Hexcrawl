@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
@@ -20,7 +21,7 @@ try{
    const read=FileReader.prototype.readAsText;FileReader.prototype.readAsText=function(file){if(window.__delayRead){window.__delayRead=false;window.__releaseRead=()=>read.call(this,file);}else read.call(this,file);};
   });
   await page.goto('http://127.0.0.1:4182/?generationDebug=1');
-  await page.getByRole('button',{name:'Переключить на русский',exact:true}).click();
+  await setWorkspaceLanguage(page,'ru');
   const seedField=page.getByRole('textbox',{name:'Seed мира',exact:true});await seedField.fill(String(seed));await seedField.press('Tab');
   await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption(mode);
   if(mode==='classic'){await page.locator('.gen-params select').nth(0).selectOption('locality');await page.locator('.gen-params select').nth(3).selectOption('mainland');}
@@ -77,7 +78,7 @@ try{
   try{
    const before=await a.unit();assert.deepEqual(await b.unit(),before);
    await a.page.locator('.hex-coordinate-toggle').click();await a.page.locator('.hex-coordinate-toggle').click();
-   await a.button('Switch to English').click();await a.button('Переключить на русский').click();
+   await setWorkspaceLanguage(a.page,'en');await setWorkspaceLanguage(a.page,'ru');
    await a.page.locator('.rotate-map-button').click();await a.page.locator('.rotate-map-button').click();
    await a.page.evaluate(async()=>{
     const v=document.querySelector('.map-viewport'),r=v.getBoundingClientRect(),next=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));

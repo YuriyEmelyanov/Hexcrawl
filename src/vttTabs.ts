@@ -1,6 +1,23 @@
-export const VTT_TABS = ['hexcrawl', 'chat', 'characters', 'reference', 'settings'] as const;
+export const VTT_TABS = ['settings', 'hexcrawl', 'chat', 'characters', 'reference'] as const;
 export type VttTab = typeof VTT_TABS[number];
 export const VTT_PLAYER_TABS = VTT_TABS;
+export const EDITOR_WORKSPACE_TABS = ['settings', 'hexcrawl'] as const;
+export type WorkspaceLanguage = 'ru' | 'en';
+export const WORKSPACE_LANGUAGES = [['ru','Русский'], ['en','English']] as const;
+export const workspaceLanguageLabel = (language: WorkspaceLanguage) => language === 'ru' ? 'Язык интерфейса' : 'Interface language';
+export const workspaceTabLabel = (tab: VttTab, language: WorkspaceLanguage, editor = false) =>
+  editor && tab === 'hexcrawl' ? (language === 'ru' ? 'Карта' : 'Map') : VTT_TAB_LABELS[language][tab];
+export function readWorkspaceLanguage(fallback: WorkspaceLanguage): WorkspaceLanguage {
+  try {
+    const saved = localStorage.getItem('hexcrawl-ui-language');
+    if (saved === 'en' || saved === 'ru') return saved;
+  } catch { /* Optional local preferences. */ }
+  return fallback;
+}
+export function saveWorkspaceLanguage(language: WorkspaceLanguage) {
+  try { localStorage.setItem('hexcrawl-ui-language', language); }
+  catch { /* The preference still applies in this page. */ }
+}
 
 export const VTT_TAB_LABELS = {
   ru: {hexcrawl: 'Гекскроул', chat: 'Чат', characters: 'Персонажи', reference: 'Справочник', settings: 'Настройки'},
@@ -8,8 +25,8 @@ export const VTT_TAB_LABELS = {
 };
 
 export const VTT_TOOLBAR_LABELS = {
-  ru: {panel: 'Панель игры', dice: 'Кубики'},
-  en: {panel: 'Game panel', dice: 'Dice'},
+  ru: {panel: 'Рабочая панель', dice: 'Кубики'},
+  en: {panel: 'Workspace panel', dice: 'Dice'},
 };
 
 export const VTT_TAB_ICON_PATHS: Record<VttTab, string> = {

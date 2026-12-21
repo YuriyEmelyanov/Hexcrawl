@@ -1,3 +1,4 @@
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -36,8 +37,7 @@ try {
   });
   await page.route(/mc\.yandex/, route => route.abort());
   await page.goto(url);
-  const toRussian = page.getByRole('button', { name: 'Переключить на русский', exact: true });
-  if (await toRussian.count()) await toRussian.click();
+  await setWorkspaceLanguage(page,'ru');
   const map = page.locator('.map-viewport .map-stage > svg[data-render-phase]');
   const button = name => page.getByRole('button', { name, exact: true });
   async function importMap(target, name, data) {
@@ -142,11 +142,9 @@ try {
   for (const width of [1280, 320, 390]) {
     await page.setViewportSize({ width, height:844 });
     await assertSizeField();
-    const languageButton = page.locator('.language-toggle');
-    if (!await languageButton.isVisible()) await page.locator('[aria-controls="header-links-actions"]').click();
-    await languageButton.click();
+    await setWorkspaceLanguage(page,'en');
     await assertSizeField('en');
-    await languageButton.click();
+    await setWorkspaceLanguage(page,'ru');
   }
   await page.screenshot({ path:fileURLToPath(new URL('terrain-v2-hx060-classic-6-mile-narrow.png', output)) });
   if(process.env.HEXCRAWL_ONE_MILE_DRAFT==='1'){
@@ -210,7 +208,7 @@ try {
   await page.screenshot({path:fileURLToPath(new URL('terrain-v2-hx060-classic-1-mile-desktop.png',output))});
   // The fresh recovery tab starts in English. Compare PNGs in the same
   // language so the localized legend is identical on both exports.
-  await button('Switch to English').click();
+  await setWorkspaceLanguage(page,'en');
   const finePng=await download('PNG');
   assert.equal(finePng.subarray(1,4).toString(),'PNG');
   await fs.writeFile(new URL('terrain-v2-hx060-classic-1-mile-export.png',output),finePng);
