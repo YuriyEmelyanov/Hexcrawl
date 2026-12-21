@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-21T06:01:27.958622+00:00",
+  "updated_at": "2026-12-21T06:06:55Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -11377,7 +11377,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-21T06:01:00Z",
+      "updated_at": "2026-12-21T06:06:55Z",
       "requirements": [
         "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
       ],
@@ -11508,7 +11508,7 @@
       },
       "generator_slice": {
         "title": "Генератор батлмапов: Данж, Местность и стены",
-        "status": "scope_confirmed_design_pending",
+        "status": "dungeon_domain_design_first",
         "draft_spec_ref": "agent-work/specs/HX-BL-098-battlemap-generator-D1.md",
         "scope": "Два режима: Данж и Местность, со стенами. Местность автоматически использует биом выбранного регионального гекса. Мастер может отметить существующие локальные детали карты: реку, мост, берег соседнего озера, дорогу, тропу и другие релевантные элементы. Отмеченные объекты сохраняют свои стороны света относительно исходного гекса. В «Данже» мастер управляет количеством этажей и комнат.",
         "depends_on_stage": "HX-BL-098/F1",
@@ -11517,7 +11517,9 @@
           "Число этажей",
           "Число комнат"
         ],
-        "research_ref": "agent-work/specs/HX-BL-098-dungeon-generation-research-20261221.md"
+        "research_ref": "agent-work/specs/HX-BL-098-dungeon-generation-research-20261221.md",
+        "dungeon_logic_ref": "agent-work/specs/HX-BL-098-dungeon-logic-D1.md",
+        "dungeon_next_step": "Сначала спроектировать и проверить модель комнат, дверей, коридоров, скрытых проходов и переходов между этажами на одном ручном примере. Только затем выбирать и реализовывать генерацию. Исследование алгоритмов остаётся входом, не заданием на код."
       },
       "elevation_view_slice": {
         "title": "3D-вид батлмапа и высоты",
