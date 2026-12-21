@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-21T05:32:10Z",
+  "updated_at": "2026-12-21T05:37:40Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -11377,7 +11377,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-17T11:23:32.492Z",
+      "updated_at": "2026-12-21T05:37:40Z",
       "requirements": [
         "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
       ],
@@ -11385,7 +11385,7 @@
         "Открыть сцену, расставить токены, сохранить, восстановить и вернуться на карту."
       ],
       "next_role": "business_analyst",
-      "next_step": "После ответа владельца зафиксировать варианты LOCAL-Q01–Q05, сценарий без POI и допуск объёма, затем оформить чистовую спецификацию.",
+      "next_step": "Сверить предложенную архитектуру узкого батлмапа D1 с владельцем. При допуске подготовить F1 на существующем VTT без порядка ходов, карты-фона и боевых правил. Полную 098 не закрывать.",
       "ready_for_development": false,
       "implementation_authorized": false,
       "release_authorized": false,
@@ -11445,8 +11445,8 @@
       "execution_state": "alignment",
       "execution_gate": {
         "status": "waiting_owner",
-        "ref": "agent-work/handoffs/20261217T112237Z-interviewer-HX-BL-098-interviewer.json",
-        "condition": "Ответ владельца по LOCAL-Q01–Q05 и подтверждение границ реализации. До ответа карточка ждёт владельца."
+        "ref": "agent-work/specs/HX-BL-098-battlemap-first-slice-D1.md",
+        "condition": "Согласование предложенной архитектуры первого среза. LOCAL-Q01–Q05 остаются историей и входом для последующих частей; не запрашивать все пять для простого батлмапа."
       },
       "next_handoff_ref": "agent-work/handoffs/20261217T112237Z-interviewer-HX-BL-098-interviewer.json",
       "product_cycle": {
@@ -11490,7 +11490,22 @@
         "LOCAL-Q04",
         "LOCAL-Q05"
       ],
-      "reserve_result_ref": "agent-work/results/20261217T181940Z-business_analyst-HX-BL-098.json"
+      "reserve_result_ref": "agent-work/results/20261217T181940Z-business_analyst-HX-BL-098.json",
+      "first_slice": {
+        "id": "HX-BL-098/F1",
+        "title": "Общий батлмап: квадратная сетка, токены героев и NPC, размещение и перемещение",
+        "status": "architecture_proposed",
+        "scope_ref": "agent-work/decisions/owner-2026-12-21-HX-BL-098-battlemap-scope.json",
+        "draft_spec_ref": "agent-work/specs/HX-BL-098-battlemap-first-slice-D1.md",
+        "acceptance": "Одинаковый сценарий Classic и Crows: двое героев, NPC, перемещение и восстановление позиций. Региональный гекс, время и маршрут неизменны.",
+        "deferred": [
+          "Ручной порядок действий и текущий участник; инициатива и боевые правила не входят.",
+          "Фон карты, калибровка сетки и геометрия, размеры токенов, специальные правила движения.",
+          "Привязка к POI, несколько сцен, отдельные виды участников, скрытый слой и дополнительная интеграция с журналом. Не считать полную HX-BL-098 выпущенной после F1."
+        ],
+        "implementation_authorized": false,
+        "release_authorized": false
+      }
     },
     {
       "task_id": "HX-BL-099",
