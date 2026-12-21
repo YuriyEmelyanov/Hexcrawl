@@ -20,6 +20,7 @@ import {createLocalVttRoomStore} from './room-store.mjs';
 import {guestChatEventId, isGuestChatReplayAge} from '../../src/vttChatEvent.ts';
 import {parseInlineChatDice} from '../../src/vttDice.ts';
 import {projectVttCalendar} from '../../src/vttCalendar.ts';
+import poiArtworkCatalog from '../../public/poi/v2/manifest.json' with {type:'json'};
 
 const playerPathPattern = /^\/play\/[\w-]{22}$/;
 const maxWriteAttempts = 3;
@@ -64,29 +65,16 @@ async function readJson(request, limit) {
   }
 }
 
-async function builtInPoiPaths() {
-  const response = await fetch(new URL('./poi/v2/manifest.json', document.baseURI));
-  if (!response.ok) throw new Error('Point-of-interest artwork is unavailable');
-  const catalog = await response.json();
-  const files = [catalog.fallback, ...Object.values(catalog.land), ...Object.values(catalog.water)].map(icon => icon.file);
-  // Knave uses these two built-in symbols outside the generic export catalog.
-  return new Set([...files, 'land/natural_place.svg', 'land/structure.svg'].map(file => '/poi/v2/' + file));
-}
+const files = [poiArtworkCatalog.fallback, ...Object.values(poiArtworkCatalog.land),
+  ...Object.values(poiArtworkCatalog.water)].map(icon => icon.file);
+// Knave uses these two built-in symbols outside the generic export catalog.
+const builtInPoiPaths = new Set([...files, 'land/natural_place.svg', 'land/structure.svg'].map(file => '/poi/v2/' + file));
 
-export function createLocalVttRoomService({makePlayerUrl, store = createLocalVttRoomStore(), poiPaths,
+export function createLocalVttRoomService({makePlayerUrl, store = createLocalVttRoomStore(), poiPaths = builtInPoiPaths,
   chat = createChatRelay(), ownsChat = () => true, shareChatUpdate} = {}) {
   let cached;
-  let artwork;
   const proposalAuthors = new Map();
-
-  function getPoiPaths() {
-    if (poiPaths) return poiPaths;
-    artwork ??= builtInPoiPaths().catch(error => {
-      artwork = undefined;
-      throw error;
-    });
-    return artwork;
-  }
+  const getPoiPaths = () => poiPaths;
 
   async function stored(row) {
     if (!active(row)) return null;

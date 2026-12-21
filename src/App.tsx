@@ -12831,10 +12831,10 @@ export function App() {
     const dialog = playerArchiveDialog.current;
     if (dialog && playerArchive && !dialog.open) dialog.showModal();
   }, [playerArchive]);
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'timeout' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
-  const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
+  const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number; newGame?: boolean}>();
   const vttRecoveryTarget = useRef<{
     sourceIdentity: string; save: HexcrawlSaveData; masterKey: string; stagedKeyAtSelection?: string;
   }>();
@@ -13270,9 +13270,10 @@ export function App() {
     launch: ReturnType<typeof parseVttLaunch>, status: Awaited<ReturnType<typeof checkVttRoom>> | undefined) =>
     launch && (status === 'active' || status === 'unavailable' || !confirmed) ? launch : confirmed;
 
-  const activateVttRoom = async (url: string, masterKey: string) => {
+  const activateVttRoom = async (url: string, masterKey: string, signal?: AbortSignal) => {
+    const timeout = AbortSignal.timeout(5000);
     const reply = await fetchVttRoom(new URL('/activate', url), {method: 'POST',
-      headers: {authorization: 'Bearer ' + masterKey}, signal: AbortSignal.timeout(5000)});
+      headers: {authorization: 'Bearer ' + masterKey}, signal: signal ? AbortSignal.any([signal, timeout]) : timeout});
     if (!reply.ok) throw new Error('Unable to activate room');
   };
 
@@ -13390,18 +13391,28 @@ export function App() {
     }
   };
 
+  const vttOpenDeadlineMs = 15000;
   const returnToVtt = async () => {
     if (!vttPreview || !vttKey || !renderDetails || vttCommand.current || mutationBlocked()) return;
     const save = saveForVttRoom(vttCachedRoom.current?.identity);
     const identity = vttMapIdentity(save);
     const revision = documentRevision.current;
-    const isCurrent = () => activeVttKey.current === vttKey && documentRevision.current === revision;
+    const controller = new AbortController();
+    const isCurrent = () => !controller.signal.aborted && activeVttKey.current === vttKey && documentRevision.current === revision;
     vttCommand.current = true;
+    setVttLaunchStatus('pending');
+    const deadline = setTimeout(() => {
+      controller.abort();
+      vttCommand.current = false;
+      setVttCommandBusy(false);
+      if (activeVttKey.current === vttKey) setVttLaunchStatus('timeout');
+    }, vttOpenDeadlineMs);
     setVttCommandBusy(true);
     setVttCommandError(false);
     try {
       const url = vttPreview.url;
       await withVttMapEditLock(url, vttKey, async () => {
+        if (!isCurrent()) return;
         const recovered = await recoverVttMapEdit(url, vttKey, isCurrent);
         if (!isCurrent()) return;
         if (recovered) {
@@ -13426,7 +13437,10 @@ export function App() {
           setVttPlay(true);
           return;
         }
-        if ((!vttConnected && !recovered) || !view || !editBase) return;
+        if ((!vttConnected && !recovered) || !view || !editBase) {
+          setVttLaunchStatus('room-check-unavailable');
+          return;
+        }
         const {revision: roomRevision, position} = view;
         const edit = {id:crypto.randomUUID(), hasReceipt:true as const, save, before:confirmedVttSnapshot(view)};
         if (!await stageVttMapEdit(url, vttKey, edit)) throw new Error('Another map edit is awaiting confirmation');
@@ -13434,12 +13448,15 @@ export function App() {
           await finishVttMapEdit(url, vttKey, edit.id);
           return;
         }
-        const reply = await requestVttRoom(url, save, position, vttKey, {editRevision:roomRevision, editBase, editId:edit.id});
+        const reply = await requestVttRoom(url, save, position, vttKey, {editRevision:roomRevision, editBase, editId:edit.id,
+          signal:AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])});
+        if (!isCurrent()) return;
         if (!reply.ok) {
           if ([400, 409, 413].includes(reply.status)) {
             await finishVttMapEdit(url, vttKey, edit.id);
-            if (activeVttKey.current !== vttKey) return;
+            if (!isCurrent()) return;
             const failure = await reply.json().catch(() => undefined);
+            if (!isCurrent()) return;
             setVttCommandError(failure?.code === 'map-changed' ? 'map-changed' : reply.status === 409 ? true : 'invalid-edit');
             return;
           }
@@ -13449,22 +13466,29 @@ export function App() {
         if (masterPath !== '/master#' + vttKey || confirmedView?.revision !== roomRevision + 1 ||
             typeof confirmedView.mapVersion !== 'string' ||
             confirmedView.rotated !== (save.ui.isMapRotated === true)) throw new Error('Unexpected map edit confirmation');
+        if (!isCurrent()) return;
         if (!await finishVttMapEdit(url, vttKey, edit.id, confirmedView.revision)) throw new Error('Map edit was checked in another tab');
+        if (!isCurrent()) return;
         acceptVttView(vttKey, confirmedView);
         if (activeVttKey.current === vttKey) vttCachedRoom.current = {identity, masterKey:vttKey, mapVersion:confirmedView.mapVersion};
         if (isCurrent()) setVttPlay(true);
-      });
+      }, controller.signal);
     } catch {
-      if (activeVttKey.current === vttKey) setVttCommandError(true);
+      if (isCurrent()) setVttCommandError(true);
     } finally {
-      vttCommand.current = false;
-      setVttCommandBusy(false);
+      clearTimeout(deadline);
+      if (!controller.signal.aborted) {
+        vttCommand.current = false;
+        setVttCommandBusy(false);
+        setVttLaunchStatus(status => status === 'pending' ? 'idle' : status);
+      }
     }
   };
 
   const openVttPreview = async (newGame=false) => {
     if (!vttPreview || !vttAvailable || !firstVttHex || !renderDetails || documentBusy() || vttRoomLaunch.current || vttLaunchStatus === 'pending') return;
     const launch = Symbol();
+    const controller = new AbortController();
     const revision = documentRevision.current;
     vttRoomLaunch.current = launch;
     const isCurrent = () => vttRoomLaunch.current === launch && documentRevision.current === revision;
@@ -13475,6 +13499,12 @@ export function App() {
       return true;
     };
     setVttLaunchStatus('pending');
+    const deadline = setTimeout(() => {
+      if (vttRoomLaunch.current !== launch) return;
+      vttRoomLaunch.current = undefined;
+      controller.abort();
+      setVttLaunchStatus(documentRevision.current === revision ? 'timeout' : 'idle');
+    }, vttOpenDeadlineMs);
     try {
       const cached = vttCachedRoom.current;
       const staged = vttStagedRoom.current;
@@ -13531,7 +13561,7 @@ export function App() {
           vttStagedRoom.current = undefined;
           await clearVttMapDraft(vttPreview.url).catch(() => {});
         }
-      } else if (!newGame && staged) {
+      } else if (staged && (!newGame || staged.newGame && staged.identity === identity)) {
         const status = await checkVttRoom(vttPreview.url, staged.masterKey);
         if (discardSupersededLaunch()) return;
         if (status === 'absent') {
@@ -13572,7 +13602,7 @@ export function App() {
             if (!replacement && isVttSnapshot(pending?.before)) return {offline:pending.before};
             throw error;
           }
-        });
+        }, controller.signal);
         if (discardSupersededLaunch()) return;
         if (recovered && 'offline' in recovered) {
           // A live snapshot may already refer to the unconfirmed map. Show
@@ -13592,7 +13622,10 @@ export function App() {
           return;
         }
       }
-      const response = await requestVttRoom(vttPreview.url, save, null, masterKey, {verifyOnly:Boolean(replacement)}).catch(() => undefined);
+      const response = await requestVttRoom(vttPreview.url, save, null, masterKey, {
+        verifyOnly:Boolean(replacement), signal:replacement
+          ? AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]) : controller.signal
+      }).catch(() => undefined);
       if (response?.status === 409) {
         if (discardSupersededLaunch()) return;
         const conflict = await response.json().catch(() => null);
@@ -13635,7 +13668,7 @@ export function App() {
       }
       if (masterKey && response?.status === 404 && pendingUntil !== undefined) {
         if (discardSupersededLaunch()) return;
-        await activateVttRoom(vttPreview.url, masterKey);
+        await activateVttRoom(vttPreview.url, masterKey, controller.signal);
         if (discardSupersededLaunch()) return;
         if (profileRecovery) vttStagedRoom.current = undefined;
         await cacheVttMap(save, masterKey, isCurrent);
@@ -13654,15 +13687,15 @@ export function App() {
       if (!masterKey && Number.isSafeInteger(activationExpiresAt)) {
         // Persist before activation, so a fresh editor can recover the
         // reservation if the page or connection closes mid-launch.
+        // Before any further await, keep the known reservation in this editor.
+        // If a write/activation stalls, retry checks this same key.
+        vttStagedRoom.current = {identity, masterKey:openedKey, expiresAt:activationExpiresAt, newGame};
+        unclaimedKey = undefined;
         await writeVttLaunchDraft(vttPreview.url, {save, vttLaunch:{masterKey:openedKey, activationExpiresAt}}, isCurrent).catch(() => {
           if (isCurrent()) setVttCacheStatus('write-error');
         });
         if (discardSupersededLaunch()) return;
-        vttStagedRoom.current = {identity, masterKey:openedKey, expiresAt:activationExpiresAt};
-        // A missing activation reply cannot tell us whether the room went live.
-        // Keep its durable reservation for the next open to reconcile.
-        unclaimedKey = undefined;
-        await activateVttRoom(vttPreview.url, openedKey);
+        await activateVttRoom(vttPreview.url, openedKey, controller.signal);
         if (discardSupersededLaunch()) return;
       }
       unclaimedKey = undefined;
@@ -13691,6 +13724,7 @@ export function App() {
       if (discardSupersededLaunch()) return;
       setVttLaunchStatus('error');
     } finally {
+      clearTimeout(deadline);
       if (unclaimedKey) {
         // Only unactivated creations are eligible for deletion. The server
         // expires them if the reply or this best-effort cancellation is lost.
@@ -16900,6 +16934,11 @@ export function App() {
                 disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
                 onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
             </div>
+            {vttLaunchStatus === 'pending' && <p role="status" data-vtt-opening>{language === 'ru'
+              ? 'Открываем игру…' : 'Opening the game…'}</p>}
+            {vttLaunchStatus === 'timeout' && <p role="alert" data-vtt-opening-timeout>{language === 'ru'
+              ? 'Игра пока не открылась. Карта осталась в редакторе. Нажмите ещё раз, чтобы повторить.'
+              : 'The game did not open yet. Your map is still in the editor. Click again to retry.'}</p>}
             {vttCacheStatus === 'restored' && <p role="status">{language === 'ru'
               ? 'Карта игры восстановлена.' : 'Game map restored.'}</p>}
             {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'
