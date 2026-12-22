@@ -4,6 +4,8 @@ import {battleHeroQuick} from './battleHeroActions.mjs';
 import {crowPT3Opponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
 import {heroAvatarSource} from '../scripts/vtt-preview/hero-identity.mjs';
 import './battle-scene.css';
+import './vtt-battle-toast.css';
+import {mountBattleToast} from './vttBattleToast';
 import {gmEntityNoteLimit, readGmNote, retainGmNotes, validGmNoteLayers, writeGmNote, type GmEntityNotes, type GmNoteTarget} from './gmEntityNotes';
 import {EditIcon} from './EditIcon';
 import { CENTRAL_POI_DETAILS, POI_DETAILS, WATER_POI_DETAILS } from './poiDetails';
@@ -13031,6 +13033,7 @@ export function App() {
   }, [vttKey, activePlayerPath]);
   useEffect(() => vttKey ? retainVttChat(vttKey) : undefined, [vttKey]);
   const vttChatHost = useRef<HTMLDivElement>(null);
+  const battleToast=useRef<ReturnType<typeof mountBattleToast>>();
   const vttDiceView = useRef<{key:string; view:ChatDiceView}>();
   const vttChatOrigin = vttPreview?.url;
   useEffect(() => {
@@ -13041,8 +13044,10 @@ export function App() {
     }
     const previous = vttDiceView.current;
     const unmount = mountVttChat(host, vttChatOrigin, {authorization:'Bearer ' + vttKey},
-      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey ? previous.view : undefined);
+      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey ? previous.view : undefined,
+      events=>battleToast.current?.show(events));
     return () => {
+      battleToast.current?.clear();
       vttDiceView.current = {key:vttKey,view:unmount()};
     };
   }, [vttAsPlayer, vttKey, vttChatOrigin]);
@@ -16464,8 +16469,10 @@ export function App() {
         details:{participantId:participant.id,actionId:action.id,requestId:crypto.randomUUID()}
       })
     });
+    const toast=vttChatHost.current&&mountBattleToast(battleBoardHost.current,vttChatHost.current,()=>battleChat.current());
+    battleToast.current=toast||undefined;
     battleUi.current=controller;
-    return ()=>{controller.dispose();battleUi.current=undefined;};
+    return ()=>{toast?.dispose();battleToast.current=undefined;controller.dispose();battleUi.current=undefined;};
   },[vttPlay,vttKey,vttPreview]);
   const vttParty = confirmedVtt?.position;
   const rosterToggleHost = useRef<HTMLSpanElement>(null);
@@ -17255,6 +17262,7 @@ export function App() {
   }
   useLayoutEffect(()=>{
     const scene=vttAsPlayer?playerProjection?.battleScene:vttView?.battleScene;
+    battleToast.current?.setScene(vttReady&&!vttAsPlayer?scene?.id:undefined);
     battleUi.current?.update({language,scene,enabled:vttReady&&(!vttAsPlayer||!!playerProjection),
       canCreateBlank:gmInspectionEnabled?!!gmHex:Boolean(vttView?.position),master:!vttAsPlayer,scope:vttKey,heroRevision:vttView?.revision,
       ...(gmInspectionEnabled&&{inspector:{open:gmDetail==='battle',hex:gmHex,partyHex:vttView?.position??undefined,

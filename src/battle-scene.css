@@ -213,3 +213,36 @@
 /* Vertical dock drag is ours; horizontal dock scroll stays native on touch. */
 .battle-scene-portraits,.battle-scene-portrait[draggable=true] {touch-action:pan-x}
 .battle-scene-stage[data-battle-touch-drag] .battle-scene-cursor {outline-style:solid}
+
+/* The tactical tools and the selected token work without opening the workspace rail.
+   Reserve their own rows: there is no invisible hitbox lying on top of a map cell. */
+.map-viewport.battle-scene-board {grid-template-rows:auto minmax(0,1fr) auto auto}
+.battle-field-tools {display:grid;min-width:0;gap:.22rem;z-index:5}
+.battle-field-toolbar {display:flex;flex-wrap:wrap;align-items:center;gap:.2rem;min-width:0}
+.battle-field-toolbar>.battle-scene-mark-tools {gap:.2rem;flex:0 0 auto;flex-wrap:nowrap}
+.battle-field-toolbar button,.battle-field-quick button,.battle-field-quick input,.battle-field-tools input,.battle-field-tools select {box-sizing:border-box;min-height:44px;min-width:0}
+.battle-field-toolbar button {min-width:44px;padding:.2rem .4rem;font-size:.88rem}
+.battle-field-toolbar>.battle-scene-mark-tools button {width:44px;padding:0;font-size:1.04rem}
+.battle-field-toolbar>.battle-scene-mark-text-form,.battle-field-toolbar>.battle-scene-mark-tools+ .battle-scene-strip:not(.battle-scene-mark-tools) {flex:1 0 100%;min-width:0}
+.battle-field-toolbar>.battle-scene-mark-text-form label>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.battle-field-picker {overflow:auto;max-height:min(28dvh,15rem);border:1px solid var(--ink-border);border-radius:.5rem;padding:.3rem;background:var(--ink-surface);overscroll-behavior:contain}
+.battle-field-picker .battle-scene-sources {gap:.22rem}
+.battle-field-picker .battle-scene-source-list {max-height:8rem}
+.battle-field-picker .battle-scene-source-list button {min-height:44px;padding:.2rem .4rem}
+.battle-field-picker .battle-scene-field {display:flex;align-items:center;gap:.35rem}
+.battle-field-picker .battle-scene-field>span{white-space:nowrap}
+.battle-field-quick {min-width:0;z-index:5;max-height:36dvh;overflow:auto;overscroll-behavior:contain;background:var(--ink-surface);border-radius:.45rem}
+.battle-field-quick[hidden]{display:none!important}
+.battle-field-quick>.battle-selected {border-top:0;padding:.25rem .4rem;gap:.12rem}
+.battle-field-quick .battle-selected-head {gap:.15rem;flex-wrap:nowrap}
+.battle-field-quick .battle-selected-head strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battle-field-quick .battle-selected-head button {min-height:44px;padding:.25rem}
+.battle-field-quick .battle-selected-actions {gap:.22rem}
+.battle-field-quick .battle-selected-actions button {padding:.25rem .45rem}
+.battle-field-quick .battle-selected-resources {gap:.22rem .45rem}
+.battle-field-quick .battle-scene-inline-form input {width:5rem;max-width:100%}
+.battle-field-quick .battle-scene-inline-form {max-width:100%}
+.battle-field-quick .battle-scene-hint {padding-inline:.4rem}
+.battle-field-tools:empty {display:none}
+/* Hidden controls for a restricted player consume no row. */
+.battle-field-toolbar:empty {display:none}

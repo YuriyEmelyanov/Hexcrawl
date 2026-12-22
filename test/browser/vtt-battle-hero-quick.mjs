@@ -121,6 +121,27 @@ try {
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/quick-gm-320.png'});
 
  if(process.env.BATTLE_SCREENSHOT_DIR)await guest.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/quick-guest.png'});
+ // Assigned hero's actions and editable stamina are reachable directly from the field while the workspace rail is closed.
+ const fieldQuick=p=>p.locator('.battle-field-quick [data-battle-selected]');
+ for(const p of [gm,guest,other]){
+  await p.locator('.side-panel-toggle').click();await p.locator('.map-card.is-panel-collapsed').waitFor();
+  // Selection toggles; ensure selected via physical token click/tap.
+  const t=token(p,heroID);if(await t.getAttribute('aria-pressed')!=='true')await t.click();
+  await fieldQuick(p).waitFor();
+ }
+ assert.equal(await fieldQuick(other).locator('[data-battle-edit-value],.battle-selected-actions button').count(),0,'closed panel never exposes another player’s hero controls');
+ const activeGuest=fieldQuick(guest);
+ await guest.setViewportSize({width:768,height:1024});
+ assert.ok(await activeGuest.getByRole('button',{name:/^Атака:.*нож.*вблизи/i}).isVisible(),'tablet closed side retains abilities');
+ await guest.setViewportSize({width:390,height:844});
+ await activeGuest.locator('button[data-battle-edit-value=hero-stamina]').tap();
+ await activeGuest.locator('input[data-battle-edit-value=hero-stamina]').fill('5');
+ await activeGuest.getByRole('button',{name:'Применить',exact:true}).tap();
+ for(const p of [guest,gm])await fieldQuick(p).locator('button[data-battle-edit-value=hero-stamina]').filter({hasText:'5'}).waitFor();
+ await activeGuest.getByRole('button',{name:/^Атака:.*нож.*вблизи/i}).tap();
+ for(const p of [gm,guest,other])assert.equal(await p.locator('.map-card.is-panel-collapsed').count(),1);
+ for(const p of [gm,guest,other]){await p.locator('.side-panel-toggle').click();await tab(p,'chat');await rows(p).nth(2).waitFor();}
+
  console.log('Selected Crows token master + controller quick stamina persisted 2 → 4 → 6; assigned attacks each delivered one exact chat effect to every participant, third guest controls hidden.');
 } catch(error){for(const [i,p] of [gm,guest,other].entries()){if(process.env.BATTLE_SCREENSHOT_DIR)await p.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/quick-fail-'+i+'.png'}).catch(()=>{});console.error(i,await p.locator('.battle-scene-panel').allTextContents(),await p.locator('.battle-scene-stage').count(),await p.locator('[data-battle-token]').count(),(await p.locator('#vtt-panel-chat .vtt-chat li').allTextContents()).slice(-6));}throw error;}
 finally {await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));}

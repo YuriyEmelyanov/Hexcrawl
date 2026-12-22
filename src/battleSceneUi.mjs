@@ -7,7 +7,7 @@ const M = {
  ru: {
 savedScenes:'Бои на этом гексе', noSavedScenes:'Здесь пока нет боёв.', newScene:'Новый бой', sceneName:'Название боя',
 rename:'Переименовать', deleteScene:'Удалить', deleteSceneConfirm:'Удалить бой', cancelEdit:'Отмена',
-sceneList:'К списку боёв', sharedBattle:'У игроков', shareBattle:'Показать игрокам', hideBattle:'Скрыть от игроков', more:'Подробнее', moreTools:'Разметка и настройка', storageFull:'Лимит сохранённых боёв исчерпан. Удалите ненужный бой.', mapDoesNotFit:'Расстановка не помещается на новой карте. Выберите более крупное поле или переместите токены.',
+sceneList:'К списку боёв', sharedBattle:'У игроков', shareBattle:'Показать игрокам', hideBattle:'Скрыть от игроков', more:'Подробнее', moreTools:'Настройки поля', storageFull:'Лимит сохранённых боёв исчерпан. Удалите ненужный бой.', mapDoesNotFit:'Расстановка не помещается на новой карте. Выберите более крупное поле или переместите токены.',
 
 selectTool:'Токены', pencilTool:'Карандаш', textTool:'Текст', eraseTool:'Удалить свою метку',
 eraseToolAll:'Удалить метку', textOnMap:'Текст на карте', addText:'Поставить текст',
@@ -33,7 +33,7 @@ rows:'Клеток по вертикали', createBlank:'Создать пол�
  en: {
 savedScenes:'Battles in this hex', noSavedScenes:'No saved battles in this hex.', newScene:'New battle', sceneName:'Battle name',
 rename:'Rename', deleteScene:'Delete', deleteSceneConfirm:'Delete battle', cancelEdit:'Cancel',
-sceneList:'Battle list', sharedBattle:'Shared', shareBattle:'Show to players', hideBattle:'Hide from players', more:'Details', moreTools:'Annotations and setup', storageFull:'Saved battle storage is full. Delete an unused battle.', mapDoesNotFit:'The token placement does not fit the new map. Choose a larger field or move the tokens.',
+sceneList:'Battle list', sharedBattle:'Shared', shareBattle:'Show to players', hideBattle:'Hide from players', more:'Details', moreTools:'Field settings', storageFull:'Saved battle storage is full. Delete an unused battle.', mapDoesNotFit:'The token placement does not fit the new map. Choose a larger field or move the tokens.',
 
 selectTool:'Tokens', pencilTool:'Pencil', textTool:'Text', eraseTool:'Delete your mark',
 eraseToolAll:'Delete a mark', textOnMap:'Map text', addText:'Place text',
@@ -99,7 +99,7 @@ async function readImage(file) {
 /** UI state is local and disposable; room state remains authoritative. */
 export function mountBattleScene(board, panel, options) {
  let current;
- let editingField=null,zoom=1;
+ let editingField=null,zoom=1,fieldSource='';
  let chosen = null, page = 'regional', search = '', filter = 'all', source = '', orderOpen = false, gridOpen = false;
  let busy = false, status = '', error = false, cursor = null, lastView = '', disposed = false;
  let assetKey = '', assetUrl = '', imageRequest;
@@ -117,13 +117,20 @@ export function mountBattleScene(board, panel, options) {
  const tokens = el('div','battle-scene-tokens');
  const cursorNode = el('div','battle-scene-cursor');
  const boardMessage = el('p','battle-scene-board-message');
+ const fieldTools=el('div','battle-field-tools');
+ const fieldQuick=el('div','battle-field-quick');
+ fieldQuick.hidden=true;
+ const fieldOnly=()=>Boolean(root?.classList.contains('is-panel-collapsed')||panel.closest('[role=tabpanel][hidden]'));
+ const editorHost=()=>fieldOnly()?fieldQuick:panel;
+ const focusEditor=key=>editorHost().querySelector('[data-battle-edit-value="'+key+'"]')?.focus({preventScroll:true});
+
  const marksSvg=svgEl('svg'), existingMarks=svgEl('g'), previewMark=svgEl('path');
  marksSvg.classList.add('battle-scene-marks');
  marksSvg.setAttribute('aria-hidden','true');
  previewMark.classList.add('battle-scene-mark-preview');
  marksSvg.append(existingMarks,previewMark);
  let tool='select', markDraft=null, textPoint=null, markText='';
- const allowedMarks=()=>visible()&&active()&&(master()||current?.scene?.canAnnotate===true);
+ const allowedMarks=()=>visible()&&(master()||(active()&&current?.scene?.canAnnotate===true));
  function drawMarks() {
    const a=asset(); if (!a) return;
    marksSvg.setAttribute('viewBox','0 0 '+a.width+' '+a.height);
@@ -165,8 +172,7 @@ export function mountBattleScene(board, panel, options) {
    markDraft=null;textPoint=null;markText='';previewMark.removeAttribute('d');
  }
  function selectTool(next) {
-   tool=next;chosen=null;clearDraft();draw();
-   if (next==='text') panel.querySelector('[data-battle-mark-text]')?.focus({preventScroll:true});
+   tool=next;chosen=null;fieldSource='';editingField=null;clearDraft();draw();
  }
  function textSave() {
    const value=markText.trim(),point=textPoint;
@@ -186,7 +192,7 @@ export function mountBattleScene(board, panel, options) {
      b.dataset.battleMarkTool=id;group.append(b);
    }
    section.append(group);
-   if(tool==='text') {
+   if(tool==='text'&&textPoint) {
      const form=el('form','battle-scene-strip battle-scene-mark-text-form');
      const input=el('input'); input.type='text';input.maxLength=160;input.required=true;
      input.dataset.battleMarkText=''; input.value=markText; input.placeholder=textPoint?x.typeForText:x.tapForText;
@@ -209,7 +215,7 @@ export function mountBattleScene(board, panel, options) {
  }
  cursorNode.hidden = true;
  stage.append(mapImage,grid,marksSvg,tokens,cursorNode);
- canvas.append(stage,boardMessage); board.append(canvas);
+ canvas.append(stage,boardMessage); board.append(fieldTools,canvas,fieldQuick);
  const boardActors=el('nav','battle-scene-actor-strip');boardActors.hidden=true;board.append(boardActors);
  const zoomBar=el('div','battle-scene-zoom');
  const zoomOut=button('−',()=>changeZoom(zoom/1.5));
@@ -361,6 +367,17 @@ export function mountBattleScene(board, panel, options) {
  const paintingBlocked=()=>dragInProgress||!!touchDrag||!!pinch||Boolean(pan?.dragged);
  function finishGesture(){if(!paintingBlocked()&&deferredPaint){deferredPaint=false;syncBoard();draw();}}
  const observer = new ResizeObserver(resize); observer.observe(canvas);
+ const toolbarObserver=new ResizeObserver(()=>{
+  const h=fieldTools.getBoundingClientRect().bottom-board.getBoundingClientRect().top;
+  board.style.setProperty('--battle-tools-height',Math.max(0,h)+'px');
+ });toolbarObserver.observe(fieldTools);
+ let prevFieldOnly=fieldOnly();
+ const panelObserver=new MutationObserver(()=>{
+  const next=fieldOnly();if(next===prevFieldOnly)return;
+  prevFieldOnly=next;fieldSource='';if(current)draw();
+ });
+ if(root)panelObserver.observe(root,{attributes:true,attributeFilter:['class']});
+ const sidePanel=panel.closest('.side-panel');if(sidePanel)panelObserver.observe(sidePanel,{attributes:true,subtree:true,attributeFilter:['hidden']});
  function touchDestination(e){
   const area=canvas.getBoundingClientRect();
   return e.clientX>=area.left&&e.clientX<area.right&&e.clientY>=area.top&&e.clientY<area.bottom?hit(e):undefined;
@@ -414,14 +431,14 @@ export function mountBattleScene(board, panel, options) {
   bindTouchDrag(node,item);
  };
  function choose(item) {
-  editingField=null;actorMore=false;
+  editingField=null;actorMore=false;fieldSource='';
   chosen = chosen?.type === item.type && chosen?.id === item.id ? null : item;
   draw();
  }
  function selectToken(p) {
-  if(panel.parentElement?.closest('[role=tabpanel][hidden]'))options.openBattle?.();
+  if(!root?.classList.contains('is-panel-collapsed')&&panel.parentElement?.closest('[role=tabpanel][hidden]'))options.openBattle?.();
   choose({type:'participant',id:p.id});
-  if(selected()?.id===p.id)requestAnimationFrame(()=>{
+  if(!fieldOnly()&&selected()?.id===p.id)requestAnimationFrame(()=>{
    const selection=panel.querySelector('[data-battle-selected]');
    const action=selection?.querySelector('.battle-selected-actions');
    const resources=selection?.querySelector('.battle-selected-resources');
@@ -506,7 +523,7 @@ stage.addEventListener('click',e=>{
  if(tool!=='text'||!allowedMarks()||blocked())return;
  textPoint=nativePoint(e);
  if (markText.trim()) textSave();
- else {draw();panel.querySelector('[data-battle-mark-text]')?.focus({preventScroll:true});}
+ else {draw();fieldTools.querySelector('[data-battle-mark-text]')?.focus({preventScroll:true});}
 });
 stage.addEventListener('pointerdown',e=>{
  if(tool!=='pencil'||!allowedMarks()||blocked()||!e.isPrimary||e.button!==0) return;
@@ -561,12 +578,11 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
  });
  function setPage(value) {
   editingField=null;
-  page = value; chosen = null; source = ''; error = false; status = ''; tool='select'; clearDraft();
+  page = value; chosen = null; source = ''; fieldSource=''; error = false; status = ''; tool='select'; clearDraft();
   syncBoard(); draw();
  }
  function updateStatus() {
-  const node = panel.querySelector('[data-battle-status]');
-  if (node) {node.textContent = status; node.toggleAttribute('data-error',error);}
+  for(const node of [panel,fieldQuick].map(host=>host.querySelector('[data-battle-status]')))if(node){node.textContent = status; node.toggleAttribute('data-error',error);}
  }
  let draftFile, draftColumns=20, draftRows=15, draftBlankColumns=20, draftBoardSource='image';
  function upload(section,replacing) {
@@ -661,10 +677,10 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   });
   details.append(form); section.append(details);
  }
- function renderSources(section, fromCompendium=false,only,hidePicker=false) {
+ function renderSources(section, fromCompendium=false,only,hidePicker=false,fieldPicker=false) {
   if (!master()) return;
   const x=labels(), controls=el('div','battle-scene-strip');
-  const currentSource=fromCompendium?'opponents':source;
+  const currentSource=fieldPicker?fieldSource:fromCompendium?'opponents':source;
   for (const kind of fromCompendium?[]:only??['heroes',...(current.catalog?.length?['opponents']:[]),'blank']) {
    const b = button(x[kind],()=>{source = source === kind ? '' : kind; draw();});
    b.setAttribute('aria-expanded',String(source===kind)); controls.append(b);
@@ -684,13 +700,13 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    const row = el('li');
    const b = button('',()=>choose(item),fromCompendium&&!visible());
    b.className = 'secondary battle-scene-source';
-   if(fromCompendium){b.dataset.battleCatalogPick=id;if(visible())b.title=x.catalogPlace;}
+   if(fromCompendium||fieldPicker){b.dataset.battleCatalogPick=id;if(visible())b.title=x.catalogPlace;}
    b.setAttribute('aria-pressed',String(chosen?.type===type&&chosen?.id===id));
    const ico=el('span','battle-scene-chip'); portrait(ico,name,options.tokenUrl?.(token,type==='catalog'?id:undefined));
    b.append(ico,el('span','',name)); if (!fromCompendium||visible()) beginDrag(b,item);row.append(b);
    if (!fromCompendium||visible()) {
-    const add = button(fromCompendium?x.reserve:'+',()=>void refToPlacement(item,undefined),blocked());
-    add.title=fromCompendium?x.reserveHint:x.addToList;
+    const add = button(fromCompendium||fieldPicker?x.reserve:'+',()=>void refToPlacement(item,undefined),blocked());
+    add.title=fromCompendium||fieldPicker?x.reserveHint:x.addToList;
     add.setAttribute('aria-label',add.title+': '+name);row.append(add);
    }
    if(fromCompendium && type==='catalog') {
@@ -712,7 +728,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    const types = el('select');
    for (const value of ['all','monster','animal','human']) types.add(new Option(x[value],value));
    types.value=filter;
-   if(fromCompendium&&visible()){
+   if((fromCompendium||fieldPicker)&&visible()){
     const hint=el('small','battle-scene-hint',chosen?.type==='catalog'?x.place:x.catalogPlace);
     hint.dataset.battleCatalogHint='';hint.setAttribute('role','status');area.append(hint);
    }
@@ -735,7 +751,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    form.append(inputLabel(x.name,name),submit);
    form.addEventListener('submit',e=>{
     e.preventDefault();
-    if (name.value.trim()) void go('battle-add-opponent',{name:name.value.trim()}).then(ok=>{if(ok){source='';draw();}});
+    if (name.value.trim()) void go('battle-add-opponent',{name:name.value.trim()}).then(ok=>{if(ok){source='';fieldSource='';draw();}});
    });
    area.append(form);
   }
@@ -751,8 +767,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   const currentLabel=String(value??'—');
   const limiter=()=> {if(maxDisplay!==undefined&&maxDisplay!==null)wrap.append(el('small','battle-scene-max',' / '+maxDisplay));};
   function restoreFocus() {
-   const node=panel.querySelector('[data-battle-edit-value="'+key+'"]');
-   node?.focus({preventScroll:true});
+   focusEditor(key);
   }
   if(editingField?.id!==p.id || editingField?.key!==key) {
    const b=button(currentLabel,()=>{
@@ -937,7 +952,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   boardActors.hidden=!visible();
   boardActors.replaceChildren(items);
  }
- function drawSelected(section) {
+ function drawSelected(section,compact=false) {
   const p=selected(),x=labels();
   if(!p){
    if(chosen)section.append(el('small','battle-scene-hint',x.place));
@@ -948,7 +963,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const heading=el('div','battle-scene-strip battle-selected-head');
   heading.append(el('strong','',cardName(p)));
   if(master()){
-   const remove=button('×',async()=>{if(await go('battle-remove',{id:p.id})){chosen=null;draw();}},blocked());
+   const remove=button('',async()=>{if(await go('battle-remove',{id:p.id})){chosen=null;draw();}},blocked());
+   remove.classList.add('crow-roster-icon-trash');
    remove.setAttribute('aria-label',x.remove+': '+cardName(p));remove.title=x.remove;heading.append(remove);
   }
   quick.append(heading);
@@ -988,7 +1004,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   }
   if(actions.childElementCount)quick.append(actions);
   if(resources.childElementCount)quick.append(resources);
-  if(master()&&p.kind==='opponent'){
+  if(!compact&&master()&&p.kind==='opponent'){
    const details=el('details','battle-scene-settings');
    details.open=actorMore;
    details.addEventListener('toggle',()=>{if(details.isConnected)actorMore=details.open;});
@@ -1003,7 +1019,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if(editingField?.id!==p.id||editingField?.key!==key){
    const b=button(String(currentValue),()=>{
     editingField={id:p.id,key,base:currentValue,draft:String(currentValue)};
-    draw();panel.querySelector('[data-battle-edit-value="'+key+'"]')?.focus({preventScroll:true});
+    draw();focusEditor(key);
    },blocked());b.className='crow-edit-value';b.dataset.battleEditValue=key;b.setAttribute('aria-label',label);
    wrap.append(b,max);return wrap;
   }
@@ -1106,6 +1122,39 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   },blocked(),false);
   add.dataset.battleNewScene='';section.append(add);
  }
+ function drawFieldControls() {
+  fieldTools.replaceChildren();fieldQuick.replaceChildren();fieldQuick.hidden=true;
+  if(!visible())return;
+  const x=labels(),only=fieldOnly();
+  prevFieldOnly=only;
+  const top=el('div','battle-field-toolbar');
+  // Annotation tools remain independent from the side panel, including for a private GM scene.
+  drawAnnotationControls(top);
+  if(only&&master()){
+   const shareLabel=active()?x.hideBattle:x.shareBattle;
+   if(isScoped()){
+    const share=button(active()?'◉':'◌',()=>void go(active()?'battle-pause':'battle-open'),blocked());
+    share.title=shareLabel;share.setAttribute('aria-label',shareLabel);share.setAttribute('aria-pressed',String(active()));top.append(share);
+   }
+   if(current.catalog?.length){
+    const b=button(x.bestiaryShort,()=>{fieldSource=fieldSource==='opponents'?'':'opponents';tool='select';chosen=null;editingField=null;clearDraft();draw();},blocked());
+    b.setAttribute('aria-label',x.bestiary);b.setAttribute('aria-expanded',String(fieldSource==='opponents'));b.dataset.battleFieldCatalog='';top.append(b);
+   }
+   const b=button(x.customShort,()=>{fieldSource=fieldSource==='blank'?'':'blank';tool='select';chosen=null;editingField=null;clearDraft();draw();},blocked());
+   b.setAttribute('aria-label',x.blank);b.setAttribute('aria-expanded',String(fieldSource==='blank'));b.dataset.battleFieldNPC='';top.append(b);
+  }
+  if(only&&options.openChat){const b=button('💬',options.openChat);b.title=x.chat;b.setAttribute('aria-label',x.chat);top.append(b);}
+  fieldTools.append(top);
+  if(only&&master()&&fieldSource){
+   const picker=el('div','battle-field-picker');
+   renderSources(picker,false,[],true,true);fieldTools.append(picker);
+  }
+  if(only){
+   drawSelected(fieldQuick,true);
+   if(error&&status){const p=el('p','battle-scene-status',status);p.dataset.battleStatus='';p.dataset.error='';p.setAttribute('role','status');fieldQuick.append(p);}
+   fieldQuick.hidden=!fieldQuick.childElementCount;
+  }
+ }
  function draw() {
   if(paintingBlocked()){deferredPaint=true;return;}
   drawCompendium();
@@ -1114,7 +1163,12 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if (!current?.enabled) {panel.hidden=true;boardActors.hidden=true;worldHidden(false);return;}
   renderParticipants();
   panel.hidden = (!master() && !active()) || (isScoped()&&!current.inspector.open);
-  if (panel.hidden) return;
+  const focused=document.activeElement;
+  const focusHost=[panel,fieldTools,fieldQuick].find(host=>host.contains(focused));
+  const focusSelector=focusHost?(focused.hasAttribute('data-battle-mark-text')?'[data-battle-mark-text]':focused.hasAttribute('data-battle-edit-value')?'[data-battle-edit-value="'+focused.dataset.battleEditValue+'"]':null):null;
+  const selection=focusSelector&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;
+  drawFieldControls();
+  if (panel.hidden) {if(focusSelector)focusHost.querySelector(focusSelector)?.focus({preventScroll:true});return;}
   const x=labels();
   stage.setAttribute('aria-label',x.board+' · '+x.keyboard);
   const content=el('section','vtt-panel-section battle-scene-section');
@@ -1162,11 +1216,10 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if (page==='setup' && master()) upload(content,false);
   if (visible()) {
    if(master()&&source==='blank')renderSources(content,false,['blank'],true);
-   drawSelected(content);
+   if(!fieldOnly())drawSelected(content);
    const settings=el('details','battle-scene-settings battle-scene-advanced');
    settings.open=settingsOpen;settings.addEventListener('toggle',()=>{if(settings.isConnected)settingsOpen=settings.open;});
-   settings.append(el('summary','',master()?x.moreTools:x.annotationTools));
-   drawAnnotationControls(settings);
+   settings.append(el('summary','',x.moreTools));
    if (master()) {
     gridAdjust(settings);
     const wasReplaceOpen=Boolean(panel.querySelector('[data-battle-map-replace]')?.open);
@@ -1177,15 +1230,9 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   }
   const statusNode=el('p','battle-scene-status',status);statusNode.setAttribute('role','status');
   statusNode.dataset.battleStatus='';statusNode.toggleAttribute('data-error',error);content.append(statusNode);
-  const focused=document.activeElement;
-  const focusSelector=panel.contains(focused)
-    ? focused.hasAttribute('data-battle-mark-text')?'[data-battle-mark-text]':
-      focused.hasAttribute('data-battle-edit-value')?'[data-battle-edit-value="'+focused.dataset.battleEditValue+'"]':null
-    :null;
-  const selection=focusSelector&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;
   panel.replaceChildren(content);
   if(focusSelector) {
-    const next=panel.querySelector(focusSelector);next?.focus({preventScroll:true});
+    const next=focusHost.querySelector(focusSelector);next?.focus({preventScroll:true});
     if(selection)try{next?.setSelectionRange(...selection);}catch{}
   }
   drawTokens();drawMarks();
@@ -1201,7 +1248,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
       (current.scene?.id===requestedScene||sceneUpload||(active()&&(scopeChanged||!prev?.inspector)));
     if(enter){sceneUpload=false;requestedScene=null;}
     dragInProgress=false;pinch=null;pan=null;touchDrag=null;cursor=null;deferredPaint=false;delete canvas.dataset.panning;delete stage.dataset.battleTouchDrag;
-    editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';status='';error=false;tool='select';clearDraft();
+    editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';fieldSource='';status='';error=false;tool='select';clearDraft();
    } else if (!master() && prev?.scene?.status!==current.scene?.status) page=active()?'battle':'regional';
    if (!current.scene && page==='battle') page='regional';
    const nextView = JSON.stringify([current.enabled,current.master,current.language,current.scope,current.heroRevision,current.canCreateBlank,current.inspector,current.scene,current.heroes,current.catalog?.length]);
@@ -1209,7 +1256,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    lastView=nextView; syncBoard(); draw();
   },
   dispose() {
-   disposed=true;observer.disconnect();imageRequest?.abort();
+   disposed=true;observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();imageRequest?.abort();
    if (assetUrl) URL.revokeObjectURL(assetUrl);
    worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();
   }

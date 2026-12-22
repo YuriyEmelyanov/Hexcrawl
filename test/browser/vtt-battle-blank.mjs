@@ -71,6 +71,31 @@ try{
  await attack.click();
  await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).waitFor();
  assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),1);
+ // Classic control: the same roll-free action remains usable with both workspaces
+ // collapsed, and its temporary feed remains audience-projected and durable.
+ await tab(guest,'hexcrawl');
+ await gm.setViewportSize({width:320,height:844});
+ const gmToggle=gm.locator('.side-panel-toggle');const guestToggle=guest.locator('.side-panel-toggle');
+ await gmToggle.click();await guestToggle.tap();
+ await gm.waitForFunction(()=>document.querySelector('.side-panel-toggle')?.getAttribute('aria-expanded')==='false');
+ await guest.waitForFunction(()=>document.querySelector('.side-panel-toggle')?.getAttribute('aria-expanded')==='false');
+ const fieldActions=gm.locator('.battle-field-quick [data-battle-selected]');
+ if(!await fieldActions.isVisible())await field(gm).getByRole('button',{name:'Страж',exact:true}).click();
+ const fieldAttack=fieldActions.locator('.battle-selected-actions').getByRole('button',{name:'Атакует',exact:true});
+ await fieldAttack.waitFor();
+ assert.ok(await fieldAttack.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'closed 320px field action visible');
+ await fieldAttack.click();
+ for(const page of [gm,guest]){
+  const notice=page.locator('[data-battle-chat-notice]').filter({hasText:/Страж.*Атакует/});
+  await notice.waitFor();
+  assert.equal(await page.locator('.side-panel-toggle').getAttribute('aria-expanded'),'false');
+ }
+ if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/blank-closed-320.png'});
+ await gmToggle.click();await guestToggle.tap();
+ await tab(gm,'hexcrawl');await tab(guest,'chat');
+ await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).nth(1).waitFor();
+ assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),2);
+ await gm.setViewportSize({width:1363,height:936});
  await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
  await field(guest).waitFor({state:'hidden'});
  await battle(gm).locator('[data-battle-open-scene]').filter({hasText:'Дозор'}).click();await field(gm).waitFor();await field(guest).waitFor({state:'hidden'});await battle(gm).locator('[data-battle-share]').click();

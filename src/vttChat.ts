@@ -142,9 +142,32 @@ export async function chatClientIdentity(scope: string, previousRoomScope?: stri
 }
 
 export type ChatDiceView = {open: boolean; audience: string; selection?: DiceSelection};
+export type LiveChatNotice = {text:string; color?:string};
+
+// A fresh, continuous relay response is the only source of battlefield notices.
+// A restored cache, a reconnect/gap, offline replay, or a duplicate receipt
+// must not look like a new event. The relay has already projected the audience.
+export function freshChatEvents(after: string|undefined, cursor: string, events: ChatEvent[],
+  previous: CachedChatEvent[], live: boolean, gap: boolean, authorityNow: number, master: boolean) {
+  if (!live || !after || after === cursor || gap || chatStream(after) !== chatStream(cursor)) return [];
+  const stream=chatStream(cursor);
+  const start=Number(after.slice(stream.length+1)),end=Number(cursor.slice(stream.length+1));
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start)return [];
+  const seen=new Set(previous.filter(event=>!event.localId).map(event=>event.eventId ?? `${event.stream ?? ''}:${event.sequence}`));
+  return events.filter(event=>{
+    if(!Number.isSafeInteger(event.sequence)||event.sequence<=start||event.sequence>end)return false;
+    const id=event.eventId ?? `${stream}:${event.sequence}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    // Never present a GM-only private result to a guest, even if a future
+    // relay mistakenly includes that entry. Player/GM messages are projected.
+    if (!master && event.visibility==='gm' && event.role==='master') return false;
+    return Number.isFinite(event.at) && event.at<=authorityNow+1000 && authorityNow-event.at<=10000;
+  });
+}
 export function mountVttChat(host: HTMLElement, origin: string, headers: Record<string,string>,
   identity: Promise<ClientIdentity>, language: 'ru'|'en', master: boolean, roomRequest: RoomRequest,
-  transportReady?: () => boolean, initialDice?: ChatDiceView) {
+  transportReady?: () => boolean, initialDice?: ChatDiceView, onLiveNotices?: (events:LiveChatNotice[])=>void) {
   let ru = language === 'ru';
   const label = (r:string,e:string) => ru?r:e;
   const panel = document.createElement('details');
@@ -184,6 +207,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   const abort = new AbortController();
   let active = true;
   let connected = false;
+  let lastLivePollAt = -Infinity;
   let canQueue = false;
   let canReplay = false;
   let busy = false;
@@ -323,7 +347,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     if (event.visibility === 'gm') return master ? label('Игроку и мастеру','Player and GM') : label('Мастеру и мне','GM and me');
     return '';
   }
-  const itemActivationText=(action:ItemActivation,rolls:DiceRoll[])=>crowItemActivationText(action,rolls,language,rollText);
+  const itemActivationText=(action:ItemActivation,rolls:DiceRoll[])=>crowItemActivationText(action,rolls,ru?'ru':'en',rollText);
   function rollText(event: Pick<ChatEvent, 'formula'|'groups'|'faces'|'sides'|'count'|'modifier'|'total'>) {
     if (!event.groups) {
       const faces = event.faces?.map(value => faceText(value, event.sides)).join(', ');
@@ -609,7 +633,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
                   : label('Карточка недоступна','Card unavailable'));
                 content = [label('Таблица','Table'),draw,result].filter(Boolean).join(' · ');
               } else content = event.activation ? itemActivationText(event.activation,event.rolls) :
-                event.opponentAction ? battleOpponentActionText(event.opponentAction,event.rolls,language,rollText) : event.rolls.map(rollText).join(' · ');
+                event.opponentAction ? battleOpponentActionText(event.opponentAction,event.rolls,ru?'ru':'en',rollText) : event.rolls.map(rollText).join(' · ');
               if (event.visibility === 'gm') content += ' · ' + label('Закрытый','Private');
             }
             row.textContent = [event.date,('activation' in event&&event.activation)||('opponentAction' in event&&event.opponentAction)?undefined:who,content,names].filter(Boolean).join(' · ');
@@ -698,6 +722,38 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     updateHistoryControls();
     void showPage(true);
   };
+  // Shared text and audience presentation for the full chat and its short
+  // battlefield preview. The latter omits only the detailed dice faces;
+  // the action's actual result/tier remains the same canonical text.
+  function appendEvent(row: HTMLLIElement, event: CachedChatEvent, compact=false) {
+    const author = document.createElement('strong');
+    author.textContent = actor(event.author,event.role);
+    if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
+    if(!event.activation&&!event.opponentAction)row.append(author, ': ');
+    if(event.activation)row.append(itemActivationText(event.activation,compact?[]:event.itemRolls??[]));
+    else if(event.opponentAction)row.append(battleOpponentActionText(event.opponentAction,compact?[]:event.itemRolls??[],ru?'ru':'en',rollText));
+    else if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' :
+      compact && event.formula && event.total!==undefined ? `${event.formula} = ${event.total}` : rollText(event));
+    else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
+    else if (event.kind === 'reference') {
+      const value = event.faces?.join(' → ');
+      const text = event.text ?? (event.referenceLabel === 'no-row' ? label('Нет строки','No matching row')
+        : label('Карточка недоступна','Card unavailable'));
+      row.append(value ? value + ' · ' + text : text);
+    } else appendMessage(row,event);
+    const audience = audienceText(event);
+    if (audience) row.append(' · ' + audience);
+  }
+  function publishNotices(events: ChatEvent[]) {
+    if (!onLiveNotices || !events.length) return;
+    const notices=events.flatMap(event=>{
+      const row=document.createElement('li');
+      appendEvent(row,event,true);
+      const text=row.textContent?.trim();
+      return text ? [{text,color:event.author?.color&&colors.includes(event.author.color)?event.author.color:undefined}] : [];
+    });
+    if (notices.length) onLiveNotices(notices);
+  }
   function render() {
     if (reading) return;
     const previousTop = log.scrollTop;
@@ -723,23 +779,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       }
       const row = document.createElement('li');
       row.dataset.chatScrollKey = event.eventId ?? event.localId ?? (event.stream ?? '') + ':' + event.sequence;
-      const author = document.createElement('strong');
-      author.textContent = actor(event.author,event.role);
-      if (event.author?.color && colors.includes(event.author.color)) author.style.color = event.author.color;
-      if(!event.activation&&!event.opponentAction)row.append(author, ': ');
-      if(event.activation)row.append(itemActivationText(event.activation,event.itemRolls??[]));
-      else if(event.opponentAction)row.append(battleOpponentActionText(event.opponentAction,event.itemRolls??[],language,rollText));
-      else if (event.kind === 'roll') row.append(event.delivery && event.total === undefined ? event.formula ?? '' : rollText(event));
-      else if (event.kind === 'movement') row.append(event.steps?.map(stepText).join(' / ') ?? '');
-      else if (event.kind === 'reference') {
-        const value = event.faces?.join(' → ');
-        const text = event.text ?? (event.referenceLabel === 'no-row' ? label('Нет строки','No matching row')
-          : label('Карточка недоступна','Card unavailable'));
-        row.append(value ? value + ' · ' + text : text);
-      }
-      else appendMessage(row, event);
-      const audience = audienceText(event);
-      if (audience) row.append(' · ' + audience);
+      appendEvent(row,event);
       if (event.delivery === 'queued') {
         row.append(' · ' + (event.eventId && outbox.has(event.eventId)
           ? label('Ожидает мастера','Waiting for the GM') : label('Не доставлено','Not delivered')));
@@ -775,6 +815,11 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
       const next = await response.json() as {cursor:string; events:ChatEvent[]; gap:boolean; profile?:ChatProfile;
         proposalAuthor?:ChatProfile; guestChatClock?:number; movementHistoryRevision?:number};
       if (!active) return;
+      const received=performance.now();
+      const liveNotices=onLiveNotices?freshChatEvents(after,next.cursor,next.events,cache.events,
+        connected && document.visibilityState==='visible' && received-lastLivePollAt<=5000 && (transportReady?.()??true),
+        next.gap,next.guestChatClock??Date.now(),master):[];
+      lastLivePollAt=received;
       connected = true;
       if (Number.isSafeInteger(next.movementHistoryRevision) && next.movementHistoryRevision !== historyVersion) {
         historyVersion = next.movementHistoryRevision;
@@ -802,6 +847,9 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
         else render();
       }
       gap ||= hasUnrecoveredChatGap(after, next.cursor, next.gap, availableEvents);
+      // Notices are independent of history scrolling/search and are never
+      // sourced from cached rows or a local queued roll.
+      try {publishNotices(liveNotices);} catch { /* A preview cannot disrupt chat delivery. */ }
       if (!master && next.profile) {
         profile.hidden = false;
         if (!signedProfile) {

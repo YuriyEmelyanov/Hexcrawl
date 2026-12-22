@@ -1,6 +1,8 @@
 import {battleTokenUrl,mountBattleScene} from './battleSceneUi.mjs';
 import {battleHeroQuick} from './battleHeroActions.mjs';
 import './battle-scene.css';
+import './vtt-battle-toast.css';
+import {mountBattleToast} from './vttBattleToast.ts';
 import {setGuestLabels, setGuestSharedLabels} from './guestLabels.ts';
 import {localPoiType} from './poiDetails.ts';
 import {heroCardBundle,readHeroCardBundle} from './vttHeroCards.ts';
@@ -299,7 +301,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   loading.replaceWith(...Array.from(template.body.children).filter(element => element.tagName !== 'SCRIPT'));
   guest = new VttP2pGuest(invite, host);
   const roomPath = '/play/' + invite;
-  let chatIdentity, chatAccess, stopChat, chatScope;
+  let chatIdentity, chatAccess, stopChat, chatScope, battleToast;
   let chatSelection = 0;
   const request = async (path, options) => {
     const url = new URL(path, location.origin);
@@ -350,16 +352,18 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   const mountChat = scope => {
     if (chatScope === scope) return;
     stopChat?.();
+    battleToast?.clear();
     chatScope = scope;
     chatIdentity = chatClientIdentity(scope,host);
     stopChat = mountVttChat(chatHost, location.origin, {'x-preview-room':roomPath}, chatIdentity, language, false, request,
-      () => guest.connected);
+      () => guest.connected,undefined,events=>battleToast?.show(events));
   };
   const setChatAccess = (access, verifiedPlayer) => {
     if (chatSelection && access === chatAccess && !verifiedPlayer) return;
     const selection = ++chatSelection;
     if (access !== chatAccess) {
       stopChat?.();
+      battleToast?.clear();
       stopChat = chatScope = chatIdentity = undefined;
       chatAccess = access;
     }
@@ -405,7 +409,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
       board.hidden=panel.hidden=true;
       world.before(board);
       document.getElementById('vtt-panel-hexcrawl').prepend(panel);
-      return mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openChat:workspace.openChat,openBattle:workspace.backToMap,
+      const controller=mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openChat:workspace.openChat,openBattle:workspace.backToMap,
         heroQuick:participant=>{
           if(participant.kind!=='hero'||!participant.canMove||!participant.heroId)return undefined;
           const context=heroContext?.();
@@ -413,6 +417,10 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
           const card=context.cards.find(card=>card.id===participant.heroId);
           return battleHeroQuick(card,context.inventory,language,context.classicInventory,{master:false,revision:context.revision,send:sendHero});
         }});
+      const toast=mountBattleToast(board,chatHost,workspace.openChat);
+      battleToast=toast;
+      return {update(input){toast.setScene(input.enabled?input.scene?.id:undefined);controller.update(input);},
+        dispose(){toast.dispose();if(battleToast===toast)battleToast=undefined;controller.dispose();}};
     },
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',
