@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-21T13:20:22Z",
+  "updated_at": "2026-12-22T13:04:36Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -13099,9 +13099,9 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-18T06:56:59.898Z",
-      "status": "спецификация",
-      "release_authorized": false,
+      "updated_at": "2026-12-22T13:04:36Z",
+      "status": "опубликована",
+      "release_authorized": true,
       "task_id": "HX-BL-159",
       "title": "Единые иконки и элементы управления",
       "type": "feature",
@@ -13109,8 +13109,8 @@
       "release_order": 2,
       "depends_on": [],
       "implementation_authorized": true,
-      "next_role": "owner",
-      "next_step": "Личная проверка владельцем на v85. Сохранять паузу, не сливать в main и не выпускать без отдельного решения.",
+      "next_role": null,
+      "next_step": null,
       "requirements": [
         "HX-BL-110 · Единые пиктограммы",
         "HX-BL-152 · Единообразие элементов управления"
@@ -13157,16 +13157,15 @@
       "shared_acceptance_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json#/shared_acceptance",
       "design_mockup_ref": "agent-work/design/HX-BL-106/HexCrawl-Ink-Workspace.html",
       "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
-      "execution_state": "owner_review",
+      "execution_state": "published_score_accounted",
       "execution_gate": {
-        "status": "waiting_owner",
-        "condition": "Личная проверка владельцем на v85. Сохранять паузу, не сливать в main и не выпускать без отдельного решения.",
-        "ref": "agent-work/handoffs/20261218T065430Z-programmer-HX-BL-159-owner.json"
+        "status": "published",
+        "ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json"
       },
-      "ready_for_development": true,
-      "next_handoff_ref": "agent-work/handoffs/20261218T065430Z-programmer-HX-BL-159-owner.json",
-      "last_result_ref": "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
-      "latest_result_ref": "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
+      "ready_for_development": false,
+      "next_handoff_ref": null,
+      "last_result_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+      "latest_result_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
       "ui_preview_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.md",
       "pr": 557,
       "pull_request": 557,
@@ -13196,7 +13195,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "owner_review",
+        "stage": "published",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-159-reanalysis.json",
@@ -13638,98 +13637,144 @@
           "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope-check.log",
           "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope.json",
           "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
-          "agent-work/evidence/HX-BL-159/20261218T065430Z-programmer-HX-BL-159/deployment.json"
+          "agent-work/evidence/HX-BL-159/20261218T065430Z-programmer-HX-BL-159/deployment.json",
+          "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51056355613",
+          "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+          "agent-work/evidence/releases/2026-12-22-pr557/accounting.json"
         ],
-        "prior_material_only": true,
-        "last_stage": "private_stand"
+        "prior_material_only": false,
+        "last_stage": "published"
       },
-      "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+      "head_sha": "2cb4081ef63adae5245803789d625ebbf364a044",
       "open_question_ids": [],
-      "spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
-      "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
-      "spec_version": "F2.0",
-      "final_spec_version": "F2.0",
-      "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-      "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
-      "check_run_id": 50239318471,
+      "spec_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "spec_version": "R1",
+      "final_spec_version": "R1",
+      "base_sha": "7e9b8c26445c88586d7f44c19ede7925ae240b56",
+      "tree_sha": "4c75610a0a7c04506a67ce2cf5683ee08a6d1bcb",
+      "check_run_id": 51036768353,
       "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
-      "check_id": 50239318471,
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
-      "technical_review_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
+      "check_id": 51036768353,
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
+      "technical_review_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
       "technical_review": "accepted",
-      "product_review_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
+      "product_review_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
       "product_review": "accepted",
-      "score_assessment": {
-        "model": "1.3-rc8",
-        "level": "L1",
-        "criteria": [
-          "S04-C02",
-          "S04-C05"
-        ],
-        "before": 236.8245900781324,
-        "after": 236.8245900781324,
-        "delta": 0,
-        "model_2": {
-          "C02.2": [
-            0,
-            0
-          ],
-          "C04.5": [
-            1,
-            1
-          ]
-        },
-        "sha": "42160b088cd76065d5e1993415b39342e32d72e6",
-        "method": "Сопоставление 23 ID, 201 файлов, клавиатуры, прав и геометрии на одной карте. Независимый агент tech42160.",
-        "limitations": "Отдельные баллы до учёта выпуска не начислены.",
-        "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
-      },
-      "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+      "merge_sha": "b1202660934da0264ccedc2ec645eb8be1022848",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
       "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-159.json",
-      "product_review_score": 93,
-      "private_stand": {
-        "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
-        "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
-        "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
-        "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
-        "check_id": 50239318471,
-        "check_status": "success",
+      "stand_owner_acceptance_pending": false,
+      "scope_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "source_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/tree/27a39b6d57568b16e23d3f68fb39e2e53dbc6c78/agent-work/",
+      "merge_commit_sha": "b1202660934da0264ccedc2ec645eb8be1022848",
+      "previous_release_evidence": {
+        "status": "спецификация",
+        "execution_state": "owner_review",
         "pr": 557,
-        "task_id": "HX-BL-159",
-        "task_ids": [
-          "HX-BL-159"
-        ],
-        "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
-        "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
-        "deployment_id": "appgdep_6b24d90bdf1c8191b100224b37243527",
-        "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_e9fca671556c8191b3faf7efc7760682",
-        "version": 85,
-        "site_source_sha": "0a8c4e0290b28d7bca1f914066e7fb1d928cf95e",
-        "artifact_hash": "sha256:8877cc42382f4f5c309c09c7a3b855716336b1b51d25d968e81ffd291fbecdee",
-        "manifest_sha256": "099256430ccead4c0b37ab24b45d5306b072309258e478aa9771ecb2963b1915",
-        "access": "owner_private",
-        "deployment_status": "succeeded",
-        "source_verified_at": "2026-12-18T06:56:59.898Z",
+        "pull_request": 557,
+        "branch": "feature/hx-bl-159-consistent-controls",
+        "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+        "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+        "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
+        "check_run_id": 50239318471,
+        "check_id": 50239318471,
+        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+        "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
         "technical_review_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
         "product_review_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
         "product_review_score": 93,
-        "result_ref": "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
-        "stand_owner_acceptance_pending": true,
-        "release_authorized": false,
-        "status": "waiting_owner",
+        "score_assessment": {
+          "model": "1.3-rc8",
+          "level": "L1",
+          "criteria": [
+            "S04-C02",
+            "S04-C05"
+          ],
+          "before": 236.8245900781324,
+          "after": 236.8245900781324,
+          "delta": 0,
+          "model_2": {
+            "C02.2": [
+              0,
+              0
+            ],
+            "C04.5": [
+              1,
+              1
+            ]
+          },
+          "sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+          "method": "Сопоставление 23 ID, 201 файлов, клавиатуры, прав и геометрии на одной карте. Независимый агент tech42160.",
+          "limitations": "Отдельные баллы до учёта выпуска не начислены.",
+          "evidence_ref": "agent-work/evidence/HX-BL-159/20261218T063537Z-reviewer-HX-BL-159/review.md"
+        },
+        "private_stand": {
+          "head_sha": "42160b088cd76065d5e1993415b39342e32d72e6",
+          "tree_sha": "a49495f6f578b0dcd0d4498fe0baf6d6db86f308",
+          "base_sha": "9c415b906caa75c1bd4c67387545012dd4cec084",
+          "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+          "check_id": 50239318471,
+          "check_status": "success",
+          "pr": 557,
+          "task_id": "HX-BL-159",
+          "task_ids": [
+            "HX-BL-159"
+          ],
+          "project_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff",
+          "url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+          "deployment_id": "appgdep_6b24d90bdf1c8191b100224b37243527",
+          "version_id": "appgprj_6b0da18a2e488191a7d35fa8a597e3ff~appgver_e9fca671556c8191b3faf7efc7760682",
+          "version": 85,
+          "site_source_sha": "0a8c4e0290b28d7bca1f914066e7fb1d928cf95e",
+          "artifact_hash": "sha256:8877cc42382f4f5c309c09c7a3b855716336b1b51d25d968e81ffd291fbecdee",
+          "manifest_sha256": "099256430ccead4c0b37ab24b45d5306b072309258e478aa9771ecb2963b1915",
+          "access": "owner_private",
+          "deployment_status": "succeeded",
+          "source_verified_at": "2026-12-18T06:56:59.898Z",
+          "technical_review_ref": "agent-work/results/20261218T063537Z-reviewer-HX-BL-159.json",
+          "product_review_ref": "agent-work/results/20261218T064212Z-product_designer-HX-BL-159.json",
+          "product_review_score": 93,
+          "result_ref": "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
+          "stand_owner_acceptance_pending": true,
+          "release_authorized": false,
+          "status": "waiting_owner",
+          "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
+          "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
+          "archive_sha256": "644eac913e1099911c4ed3c5ad600d63b29b921f57bb0ceb3f7ef3c9773004a1",
+          "deployed_at": "2026-12-18T06:56:21.459413+00:00",
+          "manifest_matches": 201,
+          "scope_ref": "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope.json"
+        },
+        "scope_ref": "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope.json",
+        "merge_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
         "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338",
-        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/50239318471",
-        "archive_sha256": "644eac913e1099911c4ed3c5ad600d63b29b921f57bb0ceb3f7ef3c9773004a1",
-        "deployed_at": "2026-12-18T06:56:21.459413+00:00",
-        "manifest_matches": 201,
-        "scope_ref": "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope.json"
+        "spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+        "final_spec_ref": "agent-work/specs/HX-BL-159-controls-F2.0.md",
+        "spec_version": "F2.0",
+        "final_spec_version": "F2.0",
+        "last_result_ref": "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
+        "latest_result_ref": "agent-work/results/20261218T065430Z-programmer-HX-BL-159.json",
+        "acceptance_ref": "agent-work/specs/HX-BL-159-consistent-controls-F1.0.acceptance.json",
+        "source_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/tree/27a39b6d57568b16e23d3f68fb39e2e53dbc6c78/agent-work/"
       },
-      "stand_owner_acceptance_pending": true,
-      "scope_ref": "agent-work/evidence/HX-BL-159/20261218T064212Z-product_designer-HX-BL-159/scope.json",
-      "source_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/tree/27a39b6d57568b16e23d3f68fb39e2e53dbc6c78/agent-work/",
-      "merge_commit_sha": "43d228a80d823a8f05e239a925fd27e3b8d96338"
+      "release_tree_sha": "d54b6e1f7dc3d2939641fcca1349287cfd29bf43",
+      "score_assessment_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+      "release_sha": "3fcba2a3c114219f0dd5aa0642019ad1a3303c03",
+      "published_at": "2026-12-22T12:54:15Z",
+      "verification_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "private_stand_version": 110,
+      "private_stand_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "release_limits": [
+        "Физический Android/iOS телефон и две независимые интернет-сети не тестировались; мобильные сценарии проверены эмуляцией Chromium, включая уменьшенный visualViewport и касание.",
+        "Проверка навигационных и форматных критериев не равна измерению успешности реальных пользователей. C02.2, C04.5, C06.1, S04-C02 и S04-C05 не повышены.",
+        "HX-BL-162 и PR #562 (размещение виджетов) отдельно; эпик HX-BL-157 остаётся открытым.",
+        "PR #558 функционально заменён #557. Прежняя точная проверка шрифта DejaVu Sans и измерения длины истории при открытой мобильной клавиатуре не повторена в её старой формулировке; приняты соответствующие сценарии новой реализации."
+      ]
     },
     {
       "source": {
@@ -13738,9 +13783,9 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-17T21:18:37.371Z",
-      "status": "спецификация",
-      "release_authorized": false,
+      "updated_at": "2026-12-22T13:04:36Z",
+      "status": "опубликована",
+      "release_authorized": true,
       "task_id": "HX-BL-160",
       "title": "Разделы редактора и игры, компактность панели",
       "type": "feature",
@@ -13750,8 +13795,8 @@
         "HX-BL-158"
       ],
       "implementation_authorized": true,
-      "next_role": "programmer",
-      "next_step": "В существующем #558 сверить конфликт с актуальным main 9c415b9 и обновить ветку. Проверить объединённое дерево, новый Check, оба режима изменения видимой области в браузере и восстановление JSON. Передать на независимую техническую приёмку.",
+      "next_role": null,
+      "next_step": null,
       "requirements": [
         "HX-BL-107 · Архитектура интерфейса генератора",
         "HX-BL-108 · Архитектура интерфейса VTT",
@@ -13870,19 +13915,18 @@
         "agent-work/evidence/HX-BL-160/20261214T082606Z-business_analyst-HX-BL-160/guest-compact-mock.jpg"
       ],
       "open_question_ids": [],
-      "ready_for_development": true,
-      "execution_state": "implementation",
-      "latest_result_ref": "agent-work/results/20261215T082838Z-programmer-HX-BL-160.json",
-      "last_result_ref": "agent-work/results/20261215T082838Z-programmer-HX-BL-160.json",
-      "next_handoff_ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-160-programmer.json",
+      "ready_for_development": false,
+      "execution_state": "published_score_accounted",
+      "latest_result_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+      "last_result_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+      "next_handoff_ref": null,
       "execution_gate": {
-        "status": "ready",
-        "condition": "В существующем #558 сверить конфликт с актуальным main 9c415b9 и обновить ветку. Проверить объединённое дерево, новый Check, оба режима изменения видимой области в браузере и восстановление JSON. Передать на независимую техническую приёмку.",
-        "ref": "agent-work/handoffs/20261217T211655Z-strategist-HX-BL-160-programmer.json"
+        "status": "published",
+        "ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json"
       },
-      "pr": 558,
-      "pull_request": 558,
-      "branch": "feature/hx-bl-160-compact-layout",
+      "pr": 557,
+      "pull_request": 557,
+      "branch": "feature/hx-bl-159-consistent-controls",
       "model_2": {
         "gain": 0,
         "criteria": {
@@ -13905,7 +13949,7 @@
       "product_cycle": {
         "version": 1,
         "category": "interface",
-        "stage": "implementation",
+        "stage": "published",
         "decision_ref": "agent-work/decisions/owner-2026-12-15-product-cycle.json",
         "evidence_refs": [
           "agent-work/handoffs/20261215-HX-BL-160-reanalysis.json",
@@ -13927,21 +13971,26 @@
           "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-visual-offset.png",
           "agent-work/results/20261215T065439Z-programmer-HX-BL-160.json",
           "agent-work/evidence/HX-BL-160/20261215T082838Z-programmer-HX-BL-160/room-hydration.md",
-          "agent-work/results/20261215T082838Z-programmer-HX-BL-160.json"
+          "agent-work/results/20261215T082838Z-programmer-HX-BL-160.json",
+          "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51056355613",
+          "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+          "agent-work/evidence/releases/2026-12-22-pr557/accounting.json"
         ],
-        "prior_material_only": true,
-        "last_stage": "implementation"
+        "prior_material_only": false,
+        "last_stage": "published"
       },
-      "head_sha": "241b36e36279228120cfd82d0da360055e5c38e6",
-      "spec_ref": "agent-work/specs/HX-BL-160-layout-F2.0.md",
-      "final_spec_ref": "agent-work/specs/HX-BL-160-layout-F2.0.md",
-      "spec_version": "F2.0",
-      "final_spec_version": "F2.0",
-      "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
-      "tree_sha": "e249c757a207da53c81282b16f6b19b85f2dbe9f",
-      "check_run_id": 49497946417,
+      "head_sha": "2cb4081ef63adae5245803789d625ebbf364a044",
+      "spec_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "spec_version": "R1",
+      "final_spec_version": "R1",
+      "base_sha": "7e9b8c26445c88586d7f44c19ede7925ae240b56",
+      "tree_sha": "4c75610a0a7c04506a67ce2cf5683ee08a6d1bcb",
+      "check_run_id": 51036768353,
       "check_status": "success",
-      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49497946417",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
       "evidence_refs": [
         "agent-work/evidence/HX-BL-160/20261215T082838Z-programmer-HX-BL-160/room-hydration.md",
         "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/self-check.md",
@@ -13951,9 +14000,55 @@
         "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-layout-resize.png",
         "agent-work/evidence/HX-BL-160/20261215T065439Z-programmer-HX-BL-160/guest-chat-visual-offset.png"
       ],
-      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49497946417",
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
       "mobile_input_decision_ref": "agent-work/decisions/owner-2026-12-18-mobile-input.json",
-      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-160.json"
+      "mobile_input_result_ref": "agent-work/results/20261217T211655Z-strategist-HX-BL-160.json",
+      "previous_release_evidence": {
+        "status": "спецификация",
+        "execution_state": "implementation",
+        "pr": 558,
+        "pull_request": 558,
+        "branch": "feature/hx-bl-160-compact-layout",
+        "head_sha": "241b36e36279228120cfd82d0da360055e5c38e6",
+        "base_sha": "b6cbe66437ee1048b93c3373dfb4bc500edaf990",
+        "tree_sha": "e249c757a207da53c81282b16f6b19b85f2dbe9f",
+        "check_run_id": 49497946417,
+        "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49497946417",
+        "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/49497946417",
+        "spec_ref": "agent-work/specs/HX-BL-160-layout-F2.0.md",
+        "final_spec_ref": "agent-work/specs/HX-BL-160-layout-F2.0.md",
+        "spec_version": "F2.0",
+        "final_spec_version": "F2.0",
+        "last_result_ref": "agent-work/results/20261215T082838Z-programmer-HX-BL-160.json",
+        "latest_result_ref": "agent-work/results/20261215T082838Z-programmer-HX-BL-160.json",
+        "acceptance_ref": "agent-work/specs/HX-BL-160-editor-vtt-layout-F1.0.acceptance.json"
+      },
+      "release_tree_sha": "d54b6e1f7dc3d2939641fcca1349287cfd29bf43",
+      "check_id": 51036768353,
+      "technical_review": "accepted",
+      "technical_review_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "product_review": "accepted",
+      "product_review_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "score_assessment_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+      "release_sha": "3fcba2a3c114219f0dd5aa0642019ad1a3303c03",
+      "merge_sha": "b1202660934da0264ccedc2ec645eb8be1022848",
+      "merge_commit_sha": "b1202660934da0264ccedc2ec645eb8be1022848",
+      "published_at": "2026-12-22T12:54:15Z",
+      "verification_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "scope_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "private_stand_version": 110,
+      "private_stand_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "stand_owner_acceptance_pending": false,
+      "release_limits": [
+        "Физический Android/iOS телефон и две независимые интернет-сети не тестировались; мобильные сценарии проверены эмуляцией Chromium, включая уменьшенный visualViewport и касание.",
+        "Проверка навигационных и форматных критериев не равна измерению успешности реальных пользователей. C02.2, C04.5, C06.1, S04-C02 и S04-C05 не повышены.",
+        "HX-BL-162 и PR #562 (размещение виджетов) отдельно; эпик HX-BL-157 остаётся открытым.",
+        "PR #558 функционально заменён #557. Прежняя точная проверка шрифта DejaVu Sans и измерения длины истории при открытой мобильной клавиатуре не повторена в её старой формулировке; приняты соответствующие сценарии новой реализации."
+      ],
+      "superseded_prs": [
+        558
+      ]
     },
     {
       "source": {
@@ -13962,9 +14057,9 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-12T09:34:02.373Z",
-      "status": "Согласована",
-      "release_authorized": false,
+      "updated_at": "2026-12-22T13:04:36Z",
+      "status": "опубликована",
+      "release_authorized": true,
       "task_id": "HX-BL-161",
       "title": "Вкладки, переходы и восстановление контекста",
       "type": "feature",
@@ -13974,8 +14069,8 @@
         "HX-BL-160"
       ],
       "implementation_authorized": true,
-      "next_role": "business_analyst",
-      "next_step": "Подготовить единую спецификацию блока по всем пунктам scope_items. Проверить блок целиком в одном PR.",
+      "next_role": null,
+      "next_step": null,
       "requirements": [
         "HX-BL-129 · Единая навигация по вкладкам",
         "HX-BL-130 · Навигация внутри разделов",
@@ -14080,7 +14175,75 @@
       },
       "reserve_draft_ref": "agent-work/specs/HX-BL-161-reserve-draft.md",
       "reserve_updated_at": "2026-12-17T17:52:26.313Z",
-      "reserve_result_ref": "agent-work/results/20261217T175118Z-business_analyst-HX-BL-161.json"
+      "reserve_result_ref": "agent-work/results/20261217T175118Z-business_analyst-HX-BL-161.json",
+      "previous_release_evidence": {
+        "status": "Согласована"
+      },
+      "ready_for_development": false,
+      "next_handoff_ref": null,
+      "execution_state": "published_score_accounted",
+      "execution_gate": {
+        "status": "published",
+        "ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json"
+      },
+      "last_result_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+      "latest_result_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+      "pr": 557,
+      "pull_request": 557,
+      "branch": "feature/hx-bl-159-consistent-controls",
+      "head_sha": "2cb4081ef63adae5245803789d625ebbf364a044",
+      "base_sha": "7e9b8c26445c88586d7f44c19ede7925ae240b56",
+      "tree_sha": "4c75610a0a7c04506a67ce2cf5683ee08a6d1bcb",
+      "release_tree_sha": "d54b6e1f7dc3d2939641fcca1349287cfd29bf43",
+      "check_run_id": 51036768353,
+      "check_id": 51036768353,
+      "check_status": "success",
+      "check_url": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
+      "technical_review": "accepted",
+      "technical_review_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "product_review": "accepted",
+      "product_review_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "score_assessment_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+      "release_sha": "3fcba2a3c114219f0dd5aa0642019ad1a3303c03",
+      "merge_sha": "b1202660934da0264ccedc2ec645eb8be1022848",
+      "merge_commit_sha": "b1202660934da0264ccedc2ec645eb8be1022848",
+      "published_at": "2026-12-22T12:54:15Z",
+      "verification_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "scope_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "spec_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "final_spec_ref": "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+      "spec_version": "R1",
+      "final_spec_version": "R1",
+      "open_question_ids": [],
+      "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "private_stand_version": 110,
+      "private_stand_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+      "stand_owner_acceptance_pending": false,
+      "release_limits": [
+        "Физический Android/iOS телефон и две независимые интернет-сети не тестировались; мобильные сценарии проверены эмуляцией Chromium, включая уменьшенный visualViewport и касание.",
+        "Проверка навигационных и форматных критериев не равна измерению успешности реальных пользователей. C02.2, C04.5, C06.1, S04-C02 и S04-C05 не повышены.",
+        "HX-BL-162 и PR #562 (размещение виджетов) отдельно; эпик HX-BL-157 остаётся открытым.",
+        "PR #558 функционально заменён #557. Прежняя точная проверка шрифта DejaVu Sans и измерения длины истории при открытой мобильной клавиатуре не повторена в её старой формулировке; приняты соответствующие сценарии новой реализации."
+      ],
+      "product_cycle": {
+        "version": 1,
+        "category": "interface",
+        "stage": "published",
+        "last_stage": "published",
+        "prior_material_only": false,
+        "evidence_refs": [
+          "agent-work/specs/HX-BL-159-160-161-unified-workspace-R1.md",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51036768353",
+          "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51056355613",
+          "agent-work/evidence/releases/2026-12-22-pr557/report.md",
+          "agent-work/evidence/releases/2026-12-22-pr557/accounting.json"
+        ]
+      },
+      "remaining_model_checks": [
+        "C06.1/retest",
+        "C06.1/field"
+      ]
     },
     {
       "source": {
@@ -17185,7 +17348,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-21T13:20:22Z",
+      "updated_at": "2026-12-22T13:04:36Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "feature_ids": [
@@ -17307,7 +17470,7 @@
             "gain": 0
           },
           "B03.4": {
-            "current": 3.28631578947,
+            "current": 3.433684210523,
             "max": 7,
             "gain": 0
           },
@@ -17442,7 +17605,7 @@
             "gain": 0
           },
           "B09.1": {
-            "current": 1.8,
+            "current": 2.4,
             "max": 3,
             "gain": 0
           },
@@ -17543,7 +17706,7 @@
           }
         },
         "summary": true,
-        "section_gap": 174.531915435816
+        "section_gap": 173.78454701476332
       },
       "model_B_followup": [
         {
@@ -17570,6 +17733,43 @@
           "ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
           "scope": "Полный зачёт общей функции B требует подтверждения в Classic или как общей для всех применимых игровых профилей. Проверка только в Crows не доказывает общий критерий. Изолированное свидетельство Crows остаётся в D01; дробного зачёта B без согласованного правила не вводим.",
           "verify": "Проверить пять условий автоматического создания на Classic или общем механизме: профиль, характеристики, особенности, стартовые вещи и точечная правка без повторной выдачи. Переиспользовать Crows как профиль, а не заново реализовывать его."
+        },
+        {
+          "criterion_id": "B03.4",
+          "open": [
+            "B03.4/DEP-03",
+            "B03.4/DEP-04",
+            "B03.4/DEP-05",
+            "B03.4/DEP-11",
+            "B03.4/DEP-13",
+            "B03.4/DEP-14",
+            "B03.4/DEP-15",
+            "B03.4/RER-02",
+            "B03.4/RER-06",
+            "B03.4/RER-07",
+            "B03.4/RER-08",
+            "B03.4/RER-09",
+            "B03.4/RER-10",
+            "B03.4/RER-11",
+            "B03.4/RER-12a",
+            "B03.4/RER-12b",
+            "B03.4/RER-13",
+            "B03.4/RER-14",
+            "B03.4/RER-15",
+            "B03.4/RER-17",
+            "B03.4/RER-18",
+            "B03.4/RER-19",
+            "B03.4/RER-20",
+            "B03.4/RER-21",
+            "B03.4/RER-22",
+            "B03.4/RER-23",
+            "B03.4/RER-24"
+          ],
+          "delivered": [
+            "B03.4/DEP-08"
+          ],
+          "ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+          "scope": "Общий редактор Classic; не зачтены остальные 27 проверок."
         }
       ]
     },
@@ -18476,7 +18676,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-15T00:37:57Z",
+      "updated_at": "2026-12-22T13:04:36Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "criterion_ids": [
@@ -18513,11 +18713,6 @@
         {
           "id": "B03.4/DEP-05",
           "expected": "Вода → суша. Ручная смена поверхности применяется. Точка остаётся на прежнем гексе с прежним типом, видимостью, данными и связями. Undo/Redo и повторное открытие JSON сохраняют ожидаемое состояние.",
-          "action": "контроль"
-        },
-        {
-          "id": "B03.4/DEP-08",
-          "expected": "Учитываются затронутые данные, заметки оставшейся территории сохраняются, Undo возвращает удалённое.",
           "action": "контроль"
         },
         {
@@ -18680,12 +18875,12 @@
       "ready_for_development": false,
       "implementation_authorized": false,
       "model_2": {
-        "gain": 3.71368421053,
+        "gain": 3.566315789477,
         "criteria": {
           "B03.4": {
-            "current": 3.28631578947,
+            "current": 3.433684210523,
             "max": 7,
-            "gain": 3.71368421053
+            "gain": 3.566315789477
           }
         }
       },
@@ -18708,7 +18903,18 @@
           "agent-work/evidence/HX-BL-200/20261215T003652Z-business_analyst-HX-BL-200/baseline.json",
           "agent-work/results/20261215T003652Z-business_analyst-HX-BL-200.json"
         ]
-      }
+      },
+      "completed_checks": [
+        {
+          "id": "B03.4/DEP-08",
+          "expected": "Учитываются затронутые данные, заметки оставшейся территории сохраняются, Undo возвращает удалённое.",
+          "action": "контроль",
+          "pr": 557,
+          "release_sha": "3fcba2a3c114219f0dd5aa0642019ad1a3303c03",
+          "evidence_ref": "agent-work/evidence/releases/2026-12-22-pr557/report.md#dep-08",
+          "verified_at": "2026-12-22T13:04:36Z"
+        }
+      ]
     },
     {
       "task_id": "HX-BL-201",
@@ -24226,8 +24432,8 @@
     "as_of": "2026-12-14",
     "reference": "agent-work/strategy/score-2.0-draft/task-points.md",
     "source": "agent-work/strategy/score-2.0-draft/current.json",
-    "updated_at": "2026-12-14T11:45:38Z",
-    "assessment_ref": "agent-work/evidence/releases/2026-12-21-pr555/accounting.json",
-    "active_release_snapshot": "agent-work/strategy/score-2.0-draft/current-pr555-2026-12-21.json"
+    "updated_at": "2026-12-22T13:04:36Z",
+    "assessment_ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
+    "active_release_snapshot": "agent-work/strategy/score-2.0-draft/current-pr557-2026-12-22.json"
   }
 }
