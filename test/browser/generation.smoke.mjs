@@ -1,4 +1,4 @@
-import {openEditorTab} from './editor-tabs.mjs';
+import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {createGenerationState} from '../../src/worldRandom.ts';
@@ -73,8 +73,7 @@ try {
   await page.goto('http://127.0.0.1:4173/');
   assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 1, 'A fresh page starts in English');
   await setWorkspaceLanguage(page,'ru');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   assert.equal(await page.getByRole('region', { name: 'Генератор названий' }).count(), 0);
   assert.equal(await page.locator('.info-block--debug').count(), 0, 'Ordinary import/generation must not depend on service diagnostics');
   const selectSize = async () => {await openEditorTab(page,'generation');return page.locator('.gen-params select').nth(0).selectOption('locality');};
@@ -130,9 +129,7 @@ try {
     if (current) await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
     if(mode==='mainland'){
       // Fixed expansion that also exercises lake loss in the experimental build.
-      const seedField=page.getByRole('textbox',{name:'Seed мира',exact:true});
-      await seedField.fill('1257875020');
-      await seedField.press('Tab');
+      await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('1257875020');await field.press('Tab');});
     }
     await selectSize();
     for (let i = 0; i < 6; i++) {
@@ -528,8 +525,7 @@ try {
   }
   await page.goto('http://127.0.0.1:4173/');
   await setWorkspaceLanguage(page,'ru');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
   assert.equal(await page.locator('.gen-params').count(),0);
   await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
@@ -546,7 +542,7 @@ try {
   assert.equal(kingdomSave.map.obstacles.length,24);
   assert.ok(await page.locator('.kingdom-boundaries line').count()>0);
   assert.ok((await page.locator('#side-panel-info').innerText()).includes('Королевство'));
-  await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
+  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.equal(await page.locator('.obstacles-layer').getAttribute('transform'),await page.locator('.map-rotation-layer').getAttribute('transform'));
   await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
   assert.deepEqual((await snapshot()).map,kingdomSave.map);
@@ -567,8 +563,7 @@ try {
     await coast.selectOption('coast');
     await biome.selectOption('great_lake');
     assert.match(await lakePage.locator('.gen-params label').first().textContent(), /^Lake size/);
-    await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).fill('8');
-    await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).press('Tab');
+    await openEditorSetting(lakePage,'.world-seed-control input',async field=>{await field.fill('8');await field.press('Tab');});
     await openEditorTab(lakePage,'generation');await lakePage.locator('.gen-params select').first().selectOption('locality');
     const clickHint = lakePage.getByText('Click Me!', { exact: true });
     assert.equal(await clickHint.getAttribute('data-hex-key'), '0,0');

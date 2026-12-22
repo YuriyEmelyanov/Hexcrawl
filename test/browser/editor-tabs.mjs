@@ -27,3 +27,18 @@ export async function uploadEditorMap(page, file) {
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'), transfer.click()]);
   await chooser.setFiles(file);
 }
+
+export async function openEditorDetail(page, key) {
+  await openEditorTab(page,'hexcrawl');
+  const tab=page.locator(`[data-editor-detail="${key}"]`);
+  if(await tab.count()&&await tab.getAttribute('aria-selected')!=='true')await tab.click();
+}
+
+export async function openEditorSetting(page, selector, action) {
+  const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+  const control=page.locator(selector);
+  if(!await control.isVisible())await openEditorTab(page,'settings');
+  const result=await action(control);
+  if(prior)await openEditorTab(page,prior);
+  return result;
+}

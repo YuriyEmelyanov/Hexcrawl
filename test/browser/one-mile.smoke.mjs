@@ -1,4 +1,4 @@
-import {openEditorTab,editorAction} from './editor-tabs.mjs';
+import {openEditorTab,editorAction,openEditorSetting,openEditorDetail} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 // ONE-MILE1 UI contract: one fixed existing world, no statistical generation series.
 import {spawn,execFileSync} from 'node:child_process';
@@ -76,11 +76,21 @@ try{
   const [chooser]=await Promise.all([target.waitForEvent('filechooser'),target.locator('.controls--transfer > button').click()]);
   await chooser.setFiles(file);
  };
- const snap=async()=>{await page.evaluate(()=>window.__oneExport=null);await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__oneExport!==null);return page.evaluate(()=>{const d=window.__oneExport;delete d.savedAt;return d;});};
+ const snap=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await page.evaluate(()=>window.__oneExport=null);await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__oneExport!==null);const data=await page.evaluate(()=>{const d=window.__oneExport;delete d.savedAt;return d;});if(prior)await openEditorTab(page,prior);return data;};
  const shot=async(name)=>{await page.evaluate(()=>document.fonts.ready);const bytes=await page.screenshot({path:new URL(name,out).pathname,type:'jpeg',quality:75,fullPage:true});manifest.screenshots.push({name,viewport:page.viewportSize(),mode:await page.locator('[data-fine-step]').inputValue()});};
  let locale='en';
  const lang=async next=>{if(locale===next)return;await setWorkspaceLanguage(page,next);locale=next;};
  const step=page.locator('[data-fine-step]');
+ const selectStep=async(value,target=page)=>{
+   await openEditorTab(target,'settings');
+   const selector=target.locator('[data-fine-step]');
+   if(await selector.inputValue()===value){await openEditorDetail(target,'hex');return;}
+   await selector.selectOption(value);
+   assert.equal(await target.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab'),'hexcrawl','changing scale shows the Map detail');
+ };
+ const scaleControl={selectOption:selectStep,isEnabled:()=>step.isEnabled()};
+ const rotate=()=>openEditorSetting(page,'.rotate-map-button',control=>control.click());
+ const clickPng=async()=>{await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();return button('PNG').click();};
  // HX-BL-059 AC05/07/08: replace the old classic42 manual-activation witness
  // with the owner's automatic path, on that same saved map and real renderer.
  await importOnStart(page,new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url).pathname);
@@ -94,19 +104,21 @@ try{
  // F-R08: the real worker leaves the old whole scene intact. Cancel must
  // also reject a reply already in flight, and a fresh retry must succeed.
  await page.evaluate(()=>{window.__holdFineScene=true;window.__releaseFineScene=null;});
- await step.selectOption('1');await page.locator('[data-fine-scene-preparing]').waitFor();
+ await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor();
  assert.equal(await page.locator('[data-fine-world]').count(),0);
+ await openEditorTab(page,'files');
  assert.equal(await button('PNG').isDisabled(),true,'unfinished fine scene cannot be exported');
  await page.waitForFunction(()=>!!window.__releaseFineScene);
  await shot('automatic-preparing-1500.jpg');
  await page.setViewportSize({width:390,height:1000});await lang('ru');
  assert.match(await page.locator('[data-fine-scene-preparing]').textContent(),/Подготовка одномильной карты/);await shot('automatic-preparing-390-ru.jpg');
+ await openEditorDetail(page,'hex');
  await button('Отмена').click();await page.evaluate(()=>{window.__holdFineScene=false;window.__releaseFineScene();});
  await page.waitForTimeout(50);assert.equal(await page.locator('[data-fine-world]').count(),0);assert.equal(await step.inputValue(),'6');
  assert.deepEqual((await snap()).map,classicSource.map,'cancel and late reply preserve accepted source');
  manifest.cases.push({id:'HX059-worker-busy-cancel-late-reply',status:'pass',viewports:[1500,390],locales:['en','ru'],sourceWrites:false});
  await lang('en');await page.setViewportSize({width:1500,height:1000});
- await step.selectOption('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();
+ await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();
  await assertScaleOnly(page,'en');
  assert.equal(await page.locator('[data-fine-crossing]').count(),2);
  assert.ok(await page.locator('[data-refined-river]').count()>0);
@@ -115,21 +127,21 @@ try{
  const classicSignature=(target=page)=>target.locator('[data-fine-world]').evaluate(el=>({rivers:[...el.querySelectorAll('[data-refined-river]')].map(n=>[n.getAttribute('data-refined-river'),n.getAttribute('data-source-edge'),n.getAttribute('points'),n.getAttribute('stroke-width')]),roads:[...el.querySelectorAll('[data-refined-road]')].map(n=>[n.getAttribute('data-refined-road'),[...n.querySelectorAll('line,polyline')].map(p=>['x1','y1','x2','y2','points','opacity','stroke-width','stroke-dasharray'].map(k=>p.getAttribute(k)))])}));
  const classicVisible=await classicSignature();await shot('classic42-1mi-after.jpg');
  assert.deepEqual(await Promise.all(['Undo','Redo'].map(name=>button(name).isEnabled())),classicHistory);
- await page.evaluate(()=>window.__oneSvg=null);const [classicPng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);await fs.copyFile(await classicPng.path(),new URL('classic42-automatic.png',out));
+ await page.evaluate(()=>window.__oneSvg=null);const [classicPng]=await Promise.all([page.waitForEvent('download'),clickPng()]);await fs.copyFile(await classicPng.path(),new URL('classic42-automatic.png',out));
  const classicExport=await page.evaluate(()=>{const el=new DOMParser().parseFromString(window.__oneSvg,'image/svg+xml').querySelector('[data-fine-world]');return {rivers:[...el.querySelectorAll('[data-refined-river]')].map(n=>[n.getAttribute('data-refined-river'),n.getAttribute('data-source-edge'),n.getAttribute('points'),n.getAttribute('stroke-width')]),roads:[...el.querySelectorAll('[data-refined-road]')].map(n=>[n.getAttribute('data-refined-road'),[...n.querySelectorAll('line,polyline')].map(p=>['x1','y1','x2','y2','points','opacity','stroke-width','stroke-dasharray'].map(k=>p.getAttribute(k)))])};});
  assert.deepEqual(classicExport,classicVisible,'screen and PNG use one complete scene');
  const routeLabels=await page.evaluate(()=>[...new DOMParser().parseFromString(window.__oneSvg,'image/svg+xml')
   .querySelectorAll('[data-map-legend] [data-legend-entry]')].map(entry=>entry.getAttribute('data-legend-entry'))
   .filter(label=>label==='Road'||label==='Trail').sort());
  assert.deepEqual(routeLabels,['Road','Trail'],'the one-mile PNG legend includes the visible road and trail once each');
- await step.selectOption('6');
+ await selectStep('6');
  const roundTripSvg=page.locator('svg[data-render-phase]');
  assert.equal(await roundTripSvg.evaluate(coastTexture,lakeKey),coarseCoast,'Returning to 6 miles keeps the original visible lake blend');
  await shot('classic42-6mi-after.jpg');assert.deepEqual(await snap(),classicSource);
  assert.deepEqual(await Promise.all(['Undo','Redo'].map(name=>button(name).isEnabled())),classicHistory);
- await button('PNG').and(page.locator('button:enabled')).waitFor();
+ await openEditorTab(page,'files');await button('PNG').and(page.locator('button:enabled')).waitFor();
  await page.evaluate(()=>window.__oneSvg=null);
- const [coarsePng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);
+ const [coarsePng]=await Promise.all([page.waitForEvent('download'),clickPng()]);
  await coarsePng.saveAs(new URL('classic42-6mi-return.png',out).pathname);
  const coarseExport=await page.evaluate(key=>{
    const svg=new DOMParser().parseFromString(window.__oneSvg,'image/svg+xml');
@@ -137,6 +149,7 @@ try{
  },lakeKey);
  assert.equal(coarseExport,coarseCoast,'PNG after the 6 → 1 → 6 round trip keeps the same lake blend');
  await lang('ru');
+ await openEditorTab(page,'settings');
  await page.locator('.hex-coordinate-toggle').focus();
  await page.keyboard.press('Tab');
  assert.ok(await step.evaluate(node=>node===document.activeElement));
@@ -160,7 +173,7 @@ try{
  await cold.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  const zoom=target=>target.locator('svg[data-render-phase]').evaluate(n=>new DOMMatrix(getComputedStyle(n).transform).a);
  assert.equal(await zoom(cold),classicSource.ui.mapScale,'cold source view uses source camera scale');
- await cold.locator('[data-fine-step]').selectOption('1');await cold.locator('[data-fine-world]').waitFor();
+ await selectStep('1',cold);await cold.locator('[data-fine-world]').waitFor();
  assert.equal(await zoom(cold),classicSource.ui.mapScale*6,'cold automatic view applies exactly one camera conversion');
  assert.deepEqual(await classicSignature(cold),classicVisible,'cold load reconstructs the same complete river and road scene');
  await cold.screenshot({path:new URL('classic42-cold-390.jpg',out).pathname,type:'jpeg',quality:75,fullPage:true});await cold.close();
@@ -169,9 +182,9 @@ try{
  // One distinct logical case: the original fixtures have no proven river
  // requirement. Exercise this legal declared variant through public JSON,
  // actual pick/renderer and PNG rather than accepting the pure planner alone.
- await step.selectOption('6');await page.locator('input[type=file]').setInputFiles({name:'declared-riverside-mill.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(requiredFixture))});
+ await selectStep('6');await page.locator('input[type=file]').setInputFiles({name:'declared-riverside-mill.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(requiredFixture))});
  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);const requiredSource=await snap();await shot('required-bank-6mi-before.jpg');
- await step.selectOption('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();
+ await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();
  assert.equal(await page.locator('[data-fine-scene-error]').count(),0);
  const requiredCell=requiredMove.footprint.cells[0],requiredKey=`${requiredCell.q},${requiredCell.r}`,requiredMarker=page.locator(`[data-fine-pois] [data-poi-id="${requiredMove.poiId}"] image`);
  assert.equal(await requiredMarker.count(),1);
@@ -188,25 +201,25 @@ try{
  const requiredSignature=await classicSignature(),markerSignature=await requiredMarker.evaluate(n=>['x','y','width','height'].map(k=>n.getAttribute(k)));
  const centerRequired=()=>page.locator(`[data-fine-key="${requiredKey}"] polygon`).first().evaluate((el,point)=>{const svg=el.ownerSVGElement,v=document.querySelector('.map-viewport'),p=svg.createSVGPoint();p.x=point.x;p.y=point.y;const c=p.matrixTransform(el.getScreenCTM()),r=v.getBoundingClientRect();v.scrollLeft+=c.x-r.left-v.clientWidth/2;v.scrollTop+=c.y-r.top-v.clientHeight/2;},markerPosition);
  await centerRequired();await shot('required-bank-1500.jpg');await snap();await page.evaluate(()=>window.__oneSvg=null);
- const [requiredPng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);await fs.copyFile(await requiredPng.path(),new URL('required-bank.png',out));
+ const [requiredPng]=await Promise.all([page.waitForEvent('download'),clickPng()]);await fs.copyFile(await requiredPng.path(),new URL('required-bank.png',out));
  const requiredExport=await page.evaluate(id=>{const el=new DOMParser().parseFromString(window.__oneSvg,'image/svg+xml').querySelector('[data-fine-world]'),marker=el.querySelector(`[data-poi-id="${id}"] image`);return {marker:['x','y','width','height'].map(k=>marker.getAttribute(k)),rivers:[...el.querySelectorAll('[data-refined-river]')].map(n=>[n.getAttribute('data-refined-river'),n.getAttribute('data-source-edge'),n.getAttribute('points'),n.getAttribute('stroke-width')]),roads:[...el.querySelectorAll('[data-refined-road]')].map(n=>[n.getAttribute('data-refined-road'),[...n.querySelectorAll('line,polyline')].map(p=>['x1','y1','x2','y2','points','opacity','stroke-width','stroke-dasharray'].map(k=>p.getAttribute(k)))])};},requiredMove.poiId);
  assert.deepEqual(requiredExport,{marker:markerSignature,...requiredSignature},'required site, rivers and roads share exact screen/PNG geometry');assert.deepEqual((await snap()).map,requiredSource.map);
  await page.setViewportSize({width:390,height:1000});await centerRequired();await shot('required-bank-390.jpg');await page.setViewportSize({width:1500,height:1000});
  manifest.cases.push({id:'HX059-required-POI-pick-PNG',status:'pass',source:'declared legal Knave structures96 variant of road-entry-zigzags',poiId:requiredMove.poiId,owner:requiredRiverOwner,riverId:requiredMove.contact.riverId,anchor:requiredMove.newAnchor,pickCell:requiredKey,viewports:[1500,390],attachedRoads:requiredMove.routeEntries.length,sourceWrites:false});
  await page.locator('input[type=file]').setInputFiles({name:'classic42-mixed-growth.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mixedFixture))});
  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
- await step.selectOption('6');const mixedSource=await snap();await shot('mixed42-6mi-before.jpg');
- await step.selectOption('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();assert.equal(await page.locator('[data-fine-scene-error]').count(),0);
+ await selectStep('6');const mixedSource=await snap();await shot('mixed42-6mi-before.jpg');
+ await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();assert.equal(await page.locator('[data-fine-scene-error]').count(),0);
  for(const edge of mixedNewEdges)assert.equal(await page.locator(`[data-refined-river="${edge.id}"][data-source-edge=${JSON.stringify(edge.edge)}]`).count(),1,'every new ordinary source edge is in the complete scene');
  const mixedVisible=await classicSignature();await shot('mixed42-1mi-after.jpg');assert.deepEqual((await snap()).map,mixedSource.map);
- await page.evaluate(()=>window.__oneSvg=null);const [mixedPng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);await fs.copyFile(await mixedPng.path(),new URL('mixed42-automatic.png',out));
+ await page.evaluate(()=>window.__oneSvg=null);const [mixedPng]=await Promise.all([page.waitForEvent('download'),clickPng()]);await fs.copyFile(await mixedPng.path(),new URL('mixed42-automatic.png',out));
  const mixedExport=await page.evaluate(()=>{const el=new DOMParser().parseFromString(window.__oneSvg,'image/svg+xml').querySelector('[data-fine-world]');return {rivers:[...el.querySelectorAll('[data-refined-river]')].map(n=>[n.getAttribute('data-refined-river'),n.getAttribute('data-source-edge'),n.getAttribute('points'),n.getAttribute('stroke-width')]),roads:[...el.querySelectorAll('[data-refined-road]')].map(n=>[n.getAttribute('data-refined-road'),[...n.querySelectorAll('line,polyline')].map(p=>['x1','y1','x2','y2','points','opacity','stroke-width','stroke-dasharray'].map(k=>p.getAttribute(k)))])};});
  assert.deepEqual(mixedExport,mixedVisible,'mixed rivers and roads in PNG match the displayed scene');
  await page.setViewportSize({width:390,height:1000});await shot('mixed42-1mi-after-390.jpg');
  await page.locator('input[type=file]').setInputFiles({name:'mixed-source-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mixedSource))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  assert.deepEqual(await classicSignature(),mixedVisible);assert.deepEqual((await snap()).map,mixedSource.map);
  manifest.cases.push({id:'HX059-mixed-growth-retained-paths-PNG',status:'pass',retainedPaths:34,newPaths:12,viewports:[1500,390],sourceWrites:false});
- await step.selectOption('6');await page.setViewportSize({width:1500,height:1000});
+ await selectStep('6');await page.setViewportSize({width:1500,height:1000});
  await page.locator('input[type=file]').setInputFiles({name:'one-mile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await step.waitFor();await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  assert.match(await page.locator('details.export-menu small').textContent(),/JSON v15/);await shot('desktop-6.jpg');
  const riverPaint=nodes=>nodes.map(n=>['x1','y1','x2','y2','stroke-width'].map(k=>n.getAttribute(k)));
@@ -269,7 +282,7 @@ try{
    manifest.base_scale_comparison={baseline:baselineSha,profiles};
  }
  manifest.native6_baseline={sha:baselineSha,fixture:'same explicitF2ford variant',profiles:baselineProfiles,png:{pixelIdentical:beforePng.equals(afterPng),raster:pngRaster}};await baselinePage.close();await candidatePage.close();}
- await step.selectOption('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();
+ await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();
  const fineRiverPaint=await page.locator('[data-fine-world] .river-polyline').evaluateAll(nodes=>nodes.map(n=>({geometry:n.getAttribute('points'),width:Number(n.getAttribute('stroke-width')),fullness:Number(n.getAttribute('data-river-fullness'))})));
  const fineHexWidth=await page.locator('[data-fine-key] polygon').first().evaluate(n=>Math.max(...[...n.points].map(p=>p.x))-Math.min(...[...n.points].map(p=>p.x)));assert.ok(Math.abs(sourceHexWidth/fineHexWidth-6)<1e-9);
  assert.ok(fineRiverPaint.length);for(let i=0;i<fineRiverPaint.length;i++){assert.ok(fineRiverPaint[i].geometry?.length,'automatic fine river is a prepared edge chain');const actual=fineRiverPaint[i].width/fineHexWidth,expected=fineRiverPaint[i].fullness/10;assert.ok(Math.abs(actual-expected)<1e-6,JSON.stringify({message:`F${fineRiverPaint[i].fullness} visible fraction`,actual,expected,width:fineRiverPaint[i].width,fineHexWidth,index:i}));}
@@ -291,20 +304,20 @@ try{
  await shot('desktop-1.jpg');
  assert.equal(await page.locator('button.biome-display-toggle,button.poi-display-toggle').count(),0);
  assert.ok(await page.locator('[data-fine-pois] [data-engraved-poi] circle').count());
- await page.getByRole('button',{name:/^Rotate map/}).click();assert.match(await page.locator('[data-fine-world]').getAttribute('transform'),/rotate/);assert.match(await page.locator('[data-fine-cells] image[data-engraving]').first().getAttribute('transform'),/rotate\(-90/);await page.getByRole('button',{name:'Restore original map rotation'}).click();
- await checkFineCamera({page,step,snap,manifest});await pick('0,0');await panel.hover();
+ await rotate();assert.match(await page.locator('[data-fine-world]').getAttribute('transform'),/rotate/);assert.match(await page.locator('[data-fine-cells] image[data-engraving]').first().getAttribute('transform'),/rotate\(-90/);await rotate();
+ await checkFineCamera({page,step:scaleControl,snap,manifest});await pick('0,0');await panel.hover();
  manifest.cases.push({id:'UI-grid-local-read',status:'pass',fineCells:keys.length,candidates:candidates.length});
  await panel.getByRole('button',{name:'Edit',exact:true}).click();await page.getByLabel('Hex name',{exact:true}).dispatchEvent('compositionstart');await page.getByLabel('Hex name',{exact:true}).fill('Fine cell');await page.getByLabel('Hex name',{exact:true}).press('Enter');assert.equal(await page.locator('[data-fine-editor]').count(),1,'IME Enter does not save');await page.getByLabel('Hex name',{exact:true}).dispatchEvent('compositionend');await page.getByLabel('Hex note',{exact:true}).fill('One-mile note');
- await step.selectOption('6');await page.locator('[data-fine-exit]').waitFor();await page.locator('[data-fine-exit]').getByRole('button',{name:'Stay',exact:true}).click();assert.equal(await step.inputValue(),'1');assert.equal(await page.getByLabel('Hex note',{exact:true}).inputValue(),'One-mile note');
+ await selectStep('6');await page.locator('[data-fine-exit]').waitFor();await page.locator('[data-fine-exit]').getByRole('button',{name:'Stay',exact:true}).click();assert.equal(await step.inputValue(),'1');assert.equal(await page.getByLabel('Hex note',{exact:true}).inputValue(),'One-mile note');
  await page.getByLabel('Hex name',{exact:true}).press('Escape');assert.equal(await page.locator('[data-fine-editor]').count(),0);
- await panel.getByRole('button',{name:'Edit',exact:true}).click();await page.getByLabel('Hex note',{exact:true}).fill('Discard this draft');await step.selectOption('6');await page.locator('[data-fine-exit]').getByRole('button',{name:'Discard',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-fine-world]'));assert.equal(await step.inputValue(),'6');await step.selectOption('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();await panel.hover();assert.doesNotMatch(await panel.innerText(),/Discard this draft/);
+ await panel.getByRole('button',{name:'Edit',exact:true}).click();await page.getByLabel('Hex note',{exact:true}).fill('Discard this draft');await selectStep('6');await page.locator('[data-fine-exit]').getByRole('button',{name:'Discard',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-fine-world]'));assert.equal(await step.inputValue(),'6');await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();await panel.hover();assert.doesNotMatch(await panel.innerText(),/Discard this draft/);
  const before=await snap();assert.deepEqual(before.map.physicalGrid.fineCellEdits,{});
  await panel.getByRole('button',{name:'Edit',exact:true}).click();await page.getByLabel('Hex name',{exact:true}).fill('Fine cell');await page.getByLabel('Hex note',{exact:true}).fill('One-mile note');await page.evaluate(()=>window.__failFineSave=true);await page.locator('[data-fine-editor]').getByRole('button',{name:'Save',exact:true}).click();assert.match(await page.locator('[data-fine-editor] [role=alert]').innerText(),/Injected fine/);await shot('desktop-fine-error.jpg');await page.locator('[data-fine-editor]').getByRole('button',{name:'Save',exact:true}).click();
  await page.waitForFunction(()=>!document.querySelector('[data-fine-editor]'));assert.match(await panel.innerText(),/Fine cell/);
  const saved=await snap();assert.deepEqual(saved.generation,before.generation);const only=structuredClone(before);only.map.physicalGrid=saved.map.physicalGrid;assert.deepEqual(saved,only,'local Save has no source-six or RNG effects');assert.equal(saved.map.physicalGrid.fineCellEdits['0,0'].note,'One-mile note');
  await button('Undo').click();assert.doesNotMatch(await panel.innerText(),/Fine cell/);await button('Redo').click();assert.match(await panel.innerText(),/Fine cell/);
- await panel.getByRole('button',{name:'Edit',exact:true}).click();await page.getByLabel('Hex note',{exact:true}).fill('Saved before switching');await step.selectOption('6');await page.locator('[data-fine-exit]').getByRole('button',{name:'Save',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-fine-world]'));assert.equal(await step.inputValue(),'6');
- await step.selectOption('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();assert.equal(await page.locator('[data-fine-selected]').getAttribute('data-fine-selected'),'0,0');await panel.hover();assert.match(await panel.innerText(),/Saved before switching/);manifest.cases.push({id:'UI-pinned-editor-exit-and-undo',status:'pass'});
+ await panel.getByRole('button',{name:'Edit',exact:true}).click();await page.getByLabel('Hex note',{exact:true}).fill('Saved before switching');await selectStep('6');await page.locator('[data-fine-exit]').getByRole('button',{name:'Save',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-fine-world]'));assert.equal(await step.inputValue(),'6');
+ await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();assert.equal(await page.locator('[data-fine-selected]').getAttribute('data-fine-selected'),'0,0');await panel.hover();assert.match(await panel.innerText(),/Saved before switching/);manifest.cases.push({id:'UI-pinned-editor-exit-and-undo',status:'pass'});
  for(const width of [390,320]){await page.setViewportSize({width,height:1000});await page.locator('.map-viewport').scrollIntoViewIfNeeded();await pick('0,0');await lang('en');await shot(`narrow-${width}-en-read.jpg`);
    await panel.getByRole('button',{name:'Edit',exact:true}).click();await page.getByLabel('Hex note',{exact:true}).fill('English draft');await shot(`narrow-${width}-en-edit.jpg`);await page.locator('[data-fine-editor]').getByRole('button',{name:'Cancel',exact:true}).click();
    const target=page.locator('[data-fine-key="1,0"]');await target.press('Space');assert.equal(await page.locator('[data-fine-selected]').getAttribute('data-fine-selected'),'1,0');await pick('0,0');const touchTarget=page.locator('[data-fine-key="2,0"]');await touchTarget.scrollIntoViewIfNeeded();const box=await touchTarget.boundingBox();assert.ok(box.width>=44&&box.height>=44);const touch=await page.context().newCDPSession(page);await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForFunction(()=>document.querySelector('[data-fine-selected]')?.getAttribute('data-fine-selected')==='2,0');await touch.send('Emulation.setTouchEmulationEnabled',{enabled:false});await touch.detach();await pick('0,0');(manifest.touch_selection??=[]).push({width,key:'2,0',keyboard:'Space on1,0',touch:'native CDP touchStart/end',status:'passed'});await lang('ru');
@@ -316,17 +329,17 @@ try{
    assert.ok(await page.locator('[data-fine-world]').count());assert.equal(await page.locator('[data-fine-key][aria-disabled=true]').count(),keys.length);const pinned=await page.locator('[data-fine-selected]').getAttribute('data-fine-selected');await page.locator('[data-fine-key="1,0"]').dispatchEvent('keydown',{key:'Enter',bubbles:true});await page.locator('[data-fine-candidate]').first().dispatchEvent('keydown',{key:'Enter',bubbles:true});assert.equal(await page.locator('[data-fine-selected]').getAttribute('data-fine-selected'),pinned);await shot(`narrow-${width}-busy-import.jpg`);await page.evaluate(()=>{window.__releaseFineImport();delete window.__releaseFineImport;});await page.waitForFunction(()=>!document.querySelector('[data-fine-step]').disabled);assert.deepEqual(await snap(),stable,'same document import retains accepted fine world');
  }
  manifest.cases.push({id:'UI-responsive-390-320-RU-EN',status:'pass'});
- await lang('en');await page.setViewportSize({width:1500,height:1000});await checkFineObjectsAndPng({page,step,snap,shot,button,manifest,out,oracle});await lang('ru');await page.setViewportSize({width:320,height:1000});
+ await lang('en');await page.setViewportSize({width:1500,height:1000});await checkFineObjectsAndPng({page,step:scaleControl,snap,shot,button,manifest,out,oracle});await lang('ru');await page.setViewportSize({width:320,height:1000});
  // F5 above is an isolated display witness added after the accepted fine-grid
  // snapshot. Restore the fixture's original F3 before exercising generation;
  // otherwise that deliberately stale variant is not a valid lifecycle input.
  const lifecycleFixture=await snap(),restoredSector=lifecycleFixture.map.rivers.flatMap(r=>r.sectors).find(s=>s.id===f5Sector.id);assert.equal(restoredSector?.fullness,5);restoredSector.fullness=3;
- await page.locator('input[type=file]').setInputFiles({name:'one-mile-lifecycle.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(lifecycleFixture))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);await step.selectOption('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();manifest.width_projection.lifecycleSourceRestored=true;
+ await page.locator('input[type=file]').setInputFiles({name:'one-mile-lifecycle.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(lifecycleFixture))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);await selectStep('1');await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});await page.locator('[data-fine-world]').waitFor();manifest.width_projection.lifecycleSourceRestored=true;
  const beforeGen=await snap(),candidate=page.locator('[data-fine-candidate]').first(),target=await candidate.getAttribute('data-fine-candidate');await candidate.dblclick();await page.waitForFunction(()=>document.querySelector('svg[data-render-phase]')?.getAttribute('data-render-phase')==='ready');const afterGen=await snap();
  if(afterGen.map.regions.length>beforeGen.map.regions.length){assert.equal(afterGen.map.regions.length,beforeGen.map.regions.length+1,'double click gives one ordinary Classic unit');assert.equal(`${afterGen.map.physicalGrid.selectedCell.q},${afterGen.map.physicalGrid.selectedCell.r}`,target);await button('Отменить').click();assert.deepEqual(await snap(),beforeGen,'one Undo restores the whole ordinary unit');manifest.cases.push({id:'UI-ordinary-candidate-unit',status:'pass',outcome:'accepted_and_undo_exact'});}
  else {assert.deepEqual(afterGen,beforeGen,'failed ordinary generation is atomic');manifest.cases.push({id:'UI-ordinary-candidate-unit',status:'pass',outcome:'bounded_refusal_no_success_claim'});}
  await checkFineModeCandidates({page,snap,shot,button,manifest});
- await checkGeometryRefinement({page,step,snap,button,lang,shot,manifest,out,fixture:geometryLegacySave});
+ await checkGeometryRefinement({page,step:scaleControl,snap,button,lang,shot,manifest,out,fixture:geometryLegacySave});
  // A supported pair on the same imported real Classic map is rendered,
  // persisted and exported by the production handlers, including history.
  await lang('en');
@@ -337,7 +350,7 @@ try{
    await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  };
  const showOneMile=async()=>{
-   await step.selectOption('1');
+   await selectStep('1');
    await page.locator('[data-fine-scene-preparing]').waitFor({state:'detached'});
    await page.locator('[data-fine-world]').waitFor();
  };
@@ -363,8 +376,8 @@ try{
    await lakeCell(cell).scrollIntoViewIfNeeded();
    await lakeCell(cell).press('Enter');
    const beforeBlockedLake=await snap();
-   if(await exportMenu.getAttribute('open')!==null)await exportMenu.locator('summary').click();
-   await button('Add small lake').click();
+   await openEditorTab(page,'files');if(await exportMenu.getAttribute('open')!==null)await exportMenu.locator('summary').click();
+   await openEditorDetail(page,'hex');await button('Add small lake').click();
    for(const extra of otherCells)await lakeCell(extra).press('Enter');
    const blockedLake=page.locator('[data-small-lake-conflict]'),message=await blockedLake.innerText();
    assert.match(message,expected);
@@ -373,7 +386,7 @@ try{
    await shot(screenshot);
    await page.locator('[data-small-lake-editor]').getByRole('button',{name:'Cancel',exact:true}).click();
    assert.deepEqual(await snap(),beforeBlockedLake);
-   if(await exportMenu.getAttribute('open')!==null)await exportMenu.locator('summary').click();
+   await openEditorTab(page,'files');if(await exportMenu.getAttribute('open')!==null)await exportMenu.locator('summary').click();
    return {cell,message,documentUnchanged:true};
  };
  const roadConflict=await checkBlockedLake('0,0',/crosses road or trail #1/,'small-lake-road-conflict.jpg');
@@ -424,7 +437,7 @@ try{
  await lakeCell('-4,-28').press('Enter');
  const beforeLakeRivers=(await classicSignature()).rivers;
  await shot('small-lake-before.jpg');
- await button('Add small lake').click();
+ await openEditorDetail(page,'hex');await button('Add small lake').click();
  assert.match(await page.locator('[data-small-lake-editor]').innerText(),/Selected hexes: 1/);
  await page.locator('[data-editor-only="small-lake-draft"] polygon[data-small-lake-shore-cell]').waitFor();
  const disconnected='-4,-25';
@@ -467,7 +480,7 @@ try{
  await openEditorTab(page,'files');
  const pngMenu=page.locator('details.export-menu');
  if(await pngMenu.getAttribute('open')===null)await pngMenu.locator('summary').click();
- const [smallLakePng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);
+ const [smallLakePng]=await Promise.all([page.waitForEvent('download'),clickPng()]);
  const smallLakeBytes=await fs.readFile(await smallLakePng.path());
  assert.equal(smallLakeBytes.subarray(1,4).toString(),'PNG');
  await fs.writeFile(new URL('small-lake-export.png',out),smallLakeBytes);
@@ -476,23 +489,23 @@ try{
  assert.ok(renderedLakeSvg.includes(lakePath)&&renderedLakeSvg.includes('data-small-lake="1"')&&!renderedLakeSvg.includes('small-lake-draft'));
  assert.match(renderedLakeSvg,/data-small-lake-river-mask/);
  assert.match(renderedLakeSvg,/mask="url\(#[^"]+-small-lake-rivers\)"/);
- await page.getByRole('button',{name:/^Rotate map/}).click();
+ await rotate();
  assert.match(await page.locator('[data-fine-world]').getAttribute('transform'),/rotate/);
  assert.deepEqual(await throughLakeSamples(smallLake,1),manualPass);
  await lakeCell('-4,-28').scrollIntoViewIfNeeded();
  await shot('small-lake-river-rotated.jpg');
  await page.evaluate(()=>window.__oneSvg=null);
- const [rotatedLakePng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);
+ const [rotatedLakePng]=await Promise.all([page.waitForEvent('download'),clickPng()]);
  await fs.copyFile(await rotatedLakePng.path(),new URL('small-lake-river-rotated.png',out));
  await page.waitForFunction(()=>typeof window.__oneSvg==='string');
  assert.match(await page.evaluate(()=>window.__oneSvg),/data-small-lake-river-mask/);
- await page.getByRole('button',{name:'Restore original map rotation'}).click();
+ await rotate();
  await button('Undo').click();
  await smallLake.waitFor({state:'detached'});
  await button('Redo').click();
  await smallLake.waitFor();
  assert.equal(await smallLake.locator('[data-small-lake-shore-cell]').first().getAttribute('points'),lakePath);
- await step.selectOption('6');
+ await selectStep('6');
  await smallLake.waitFor({state:'detached'});
  await loadWorld(Buffer.from(JSON.stringify(savedLakeWorld)));
  await showOneMile();
@@ -501,7 +514,7 @@ try{
  assert.deepEqual(await smallLake.locator('[data-small-lake-shore-cell]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-small-lake-shore-cell'))),visibleLakeCells);
  assert.deepEqual(await throughLakeSamples(smallLake,1),manualPass);
  await lakeCell('-4,-28').press('Enter');
- await button('Remove small lake').click();
+ await openEditorDetail(page,'hex');await button('Remove small lake').click();
  await smallLake.waitFor({state:'detached'});
  assert.deepEqual((await snap()).map.physicalGrid.smallLakes,{nextId:2,lakes:[]});
  await button('Undo').click();
@@ -515,9 +528,9 @@ try{
  await lakeCell('10,-9').scrollIntoViewIfNeeded();
  await lakeCell('10,-9').press('Enter');
  const shoreBefore=await snap();
- if(await exportMenu.getAttribute('open')!==null)await exportMenu.locator('summary').click();
+ await openEditorTab(page,'files');if(await exportMenu.getAttribute('open')!==null)await exportMenu.locator('summary').click();
  await shot('small-lake-spill-before.jpg');
- await button('Add small lake').click();
+ await openEditorDetail(page,'hex');await button('Add small lake').click();
  const maskCells=async lake=>lake.locator('[data-small-lake-shore-cell]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-small-lake-shore-cell')));
  const fringe=['10,-9'];
  assert.deepEqual(await maskCells(page.locator('[data-editor-only="small-lake-draft"]')),fringe);
@@ -540,7 +553,7 @@ try{
  await lakeExample('example-near-large-lake.png','10,-9');
  if(await exportMenu.getAttribute('open')===null)await exportMenu.locator('summary').click();
  await page.evaluate(()=>window.__oneSvg=null);
- const [spillDownload]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);
+ const [spillDownload]=await Promise.all([page.waitForEvent('download'),clickPng()]);
  await fs.copyFile(await spillDownload.path(),new URL('small-lake-spill.png',out));
  await page.waitForFunction(()=>typeof window.__oneSvg==='string');
  const spillSvg=await page.evaluate(()=>window.__oneSvg);
@@ -562,7 +575,7 @@ try{
 
  // This dry neighbour used to be reserved by a decorative shoreline.
  await lakeCell('11,-10').press('Enter');
- await button('Add small lake').click();
+ await openEditorDetail(page,'hex');await button('Add small lake').click();
  assert.equal(await saveLake.isEnabled(),true);
  await page.locator('[data-small-lake-editor]').getByRole('button',{name:'Cancel',exact:true}).click();
 
@@ -574,14 +587,14 @@ try{
  conflictingLake.shoreCells=[];
  await lakeCell('10,-9').scrollIntoViewIfNeeded();
  await lakeCell('10,-9').press('Enter');
- await button('Remove small lake').click();
+ await openEditorDetail(page,'hex');await button('Remove small lake').click();
  await smallLake.waitFor({state:'detached'});
  const lakeRemoved=await snap();
  await button('Undo').click();
  await smallLake.waitFor();
  let importRefusal='';
  for(const scale of ['1','6']){
-  await step.selectOption(scale);
+  await selectStep(scale);
   const original=await snap(), alertsBefore=alerts.length;
   assert.equal(await button('Redo').isEnabled(),true);
   await loadWorld(Buffer.from(JSON.stringify(invalidLake)));
@@ -608,7 +621,7 @@ try{
  const areaPoi=page.locator('[data-poi-id]').filter({has:page.locator('[data-engraved-poi="-20,13"]')});
  assert.ok(await areaPoi.locator('[data-engraved-poi]').count()>1);
  await lakeCell(poiCell).press('Enter');
- await button('Add small lake').click();
+ await openEditorDetail(page,'hex');await button('Add small lake').click();
  await saveLake.click();
  await smallLake.waitFor();
  assert.equal(await page.locator('[data-engraved-poi="-20,13"]').count(),0);
@@ -617,17 +630,17 @@ try{
  await loadWorld(waterEditorWorld);
  await showOneMile();
  await lakeCell('0,0').press('Enter');
- await button('Add small lake').click();
+ await openEditorDetail(page,'hex');await button('Add small lake').click();
  await saveLake.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
  await saveLake.click();
  await smallLake.waitFor();
- await step.selectOption('6');
+ await selectStep('6');
  await smallLake.waitFor({state:'detached'});
  const sourceHex=page.locator('polygon.hex[data-hex-key="0,0"]');
  await sourceHex.dispatchEvent('click');
  if(await button('Edit').count())await button('Edit').click();
  const beforeWaterEdit=await snap();
- if(await pngMenu.getAttribute('open')!==null)await pngMenu.locator('summary').click();
+ await openEditorDetail(page,'hex');
  await page.getByRole('combobox',{name:'Surface',exact:true}).selectOption('lake');
  await page.locator('[data-water-finish]').click();
  const afterWaterEdit=await snap();
@@ -643,8 +656,10 @@ try{
  manifest.cases.push({id:'HX056-source-water-removes-small-lake',status:'pass',sourceHex:'0,0',appliedOnFinish:true,undoRedoExact:true});
 
  await page.reload();
+ await openEditorTab(page,'settings');
  const seed=page.getByRole('textbox',{name:'World seed',exact:true});
  await seed.fill('42');await seed.press('Tab');
+ await openEditorTab(page,'generation');
  const generationSize=page.getByRole('combobox',{name:'Size',exact:true});
  await generationSize.selectOption('small_region');
  await page.locator('polygon.hex.candidate[data-hex-key="0,0"]').dispatchEvent('click');
@@ -654,20 +669,20 @@ try{
  const lakeCells=['-21,19','1,1'];
  for(const key of lakeCells){
    await lakeCell(key).press('Enter');
-   await button('Add small lake').click();
+   await openEditorDetail(page,'hex');await button('Add small lake').click();
    await saveLake.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
    await saveLake.click();
    await page.locator('[data-small-lake-controls]').waitFor();
  }
  await lakeCell(lakeCells[0]).scrollIntoViewIfNeeded();
  await shot('small-lake-regeneration-before.jpg');
- await step.selectOption('6');
+ await selectStep('6');
  const beforeRegeneration=await snap();
  const priorLakes=beforeRegeneration.map.physicalGrid.smallLakes;
  const manualLakes=priorLakes.lakes.filter(lake=>lake.origin==='manual');
  assert.deepEqual(manualLakes.map(lake=>lake.cells.map(cell=>`${cell.q},${cell.r}`)),lakeCells.map(cell=>[cell]));
  const [lostLake,retainedLake]=manualLakes;
- if(await pngMenu.getAttribute('open')!==null)await pngMenu.locator('summary').click();
+ await openEditorTab(page,'files');if(await pngMenu.getAttribute('open')!==null)await pngMenu.locator('summary').click();
  await editorAction(page,()=>button('Regenerate region').click());
  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  const afterRegeneration=await snap();
@@ -712,7 +727,7 @@ try{
  if(await pngMenu.getAttribute('open')===null)await pngMenu.locator('summary').click();
  await shot('automatic-small-lakes-after.jpg');
  await page.evaluate(()=>window.__oneSvg=null);
- const [autoPng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);
+ const [autoPng]=await Promise.all([page.waitForEvent('download'),clickPng()]);
  await fs.copyFile(await autoPng.path(),new URL('automatic-small-lakes.png',out));
  await page.waitForFunction(()=>typeof window.__oneSvg==='string');
  const autoSvg=await page.evaluate(()=>window.__oneSvg);
@@ -720,7 +735,7 @@ try{
  assert.doesNotMatch(autoSvg,/small-lake-draft/);
 
  await loadWorld(Buffer.from(JSON.stringify(classicSource)));
- await step.selectOption('6');
+ await selectStep('6');
  await page.locator(`polygon.hex.candidate[data-hex-key="${autoAnchor}"]`).dispatchEvent('click');
  await settleGeneration();
  const fromCoarse=await snap();
@@ -744,7 +759,7 @@ try{
  // Another ordinary candidate on the same seed rolls a lake over real road 6.
  // It must skip that component without dropping its siblings or an existing lake.
  await loadWorld(Buffer.from(JSON.stringify(savedLakeWorld)));
- await step.selectOption('6');
+ await selectStep('6');
  const isolationBefore=await snap();
  const isolationAnchor=page.locator('polygon.hex.candidate[data-hex-key="-1,0"]');
  await isolationAnchor.dispatchEvent('click');
@@ -766,7 +781,7 @@ try{
  await lakeCell(blockedCells[0]).scrollIntoViewIfNeeded();
  await shot('automatic-small-lake-conflict-isolation.jpg');
  await loadWorld(Buffer.from(JSON.stringify(isolationBefore)));
- await step.selectOption('6');
+ await selectStep('6');
  await isolationAnchor.dispatchEvent('click');
  await settleGeneration();
  const isolationRepeat=await snap();

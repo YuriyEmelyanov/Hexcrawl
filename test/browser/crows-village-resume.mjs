@@ -33,11 +33,11 @@ async function capture(page,file){
 }
 async function setLocale(page,locale){
   await tab(page,'settings');
-  const picker=page.getByLabel(/^(Язык интерфейса|Interface language)$/);
-  await picker.selectOption(locale);
-  const applied=page.getByLabel(locale==='ru'?'Язык интерфейса':'Interface language',{exact:true});
-  await applied.waitFor();
-  assert.equal(await applied.inputValue(),locale);
+  const picker=page.getByRole('group',{name:/^(Язык интерфейса|Interface language)$/});
+  await picker.locator(`[data-workspace-language="${locale}"]`).click();
+  const applied=page.getByRole('group',{name:locale==='ru'?'Язык интерфейса':'Interface language',exact:true});
+  await applied.locator(`[data-workspace-language="${locale}"][aria-pressed=true]`).waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'),locale);
 }
 
 async function roomInvite(){
@@ -148,6 +148,9 @@ try {
   await guestPicker.locator('option').filter({hasText:'Вторая деревня'}).waitFor({state:'attached'});
   if(await clear.isVisible())await clear.click();
   await gm.locator('[data-vtt-map-edit]').click();
+  await tab(gm,'hexcrawl');
+  const poiDetail=gm.locator('[role=tab][data-editor-detail=poi]');
+  if (await poiDetail.count()) await poiDetail.click();
   const edit=gm.getByRole('button',{name:'Редактировать',exact:true});
   if(await edit.isVisible())await edit.click();
   const nameControl=gm.locator('[data-name-key="poi:1:0,0"],[data-name-key="settlement:1:0,0"]').filter({has:gm.locator('strong')});

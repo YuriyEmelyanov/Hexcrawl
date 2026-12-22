@@ -165,11 +165,24 @@ function createPlayerTabs(roomScope, navigationChanged) {
     });
     return {key, tab, panel};
   });
-  const languageLabel = document.createElement('label');
+  const languageLabel = document.createElement('div');
   languageLabel.className = 'workspace-language-setting';
   const languageCaption = document.createElement('span');
-  const languagePicker = document.createElement('select');
-  languagePicker.append(...WORKSPACE_LANGUAGES.map(([value, name]) => new Option(name, value)));
+  const languagePicker = document.createElement('div');
+  languagePicker.className = 'workspace-language-switch';
+  languagePicker.setAttribute('role','group');
+  const languageButtons = WORKSPACE_LANGUAGES.map(([value, name]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.dataset.workspaceLanguage = value;
+    button.lang = value;
+    button.title = name;
+    button.textContent = value.toUpperCase();
+    button.addEventListener('click', () => selectLanguage(value));
+    languagePicker.append(button);
+    return [value,button];
+  });
   languageLabel.append(languageCaption,languagePicker);
   controls.querySelector('#vtt-panel-settings').prepend(languageLabel);
   function relabel() {
@@ -180,7 +193,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
     grip.setAttribute('aria-label',workspacePanelLabels[language].size);
     languageCaption.textContent = workspaceLanguageLabel(language);
     languagePicker.setAttribute('aria-label',languageCaption.textContent);
-    languagePicker.value = language;
+    for (const [value,button] of languageButtons) button.setAttribute('aria-pressed',String(value === language));
     for (const {key,tab} of tabs) {
       tab.setAttribute('aria-label',workspaceTabLabel(key,language));
       tab.title = workspaceTabLabel(key,language);
@@ -188,14 +201,15 @@ function createPlayerTabs(roomScope, navigationChanged) {
     updateToggle(room.classList.contains('is-panel-collapsed'));
   }
   relabel();
-  languagePicker.addEventListener('change', () => {
-    language = languagePicker.value === 'en' ? 'en' : 'ru';
+  function selectLanguage(value) {
+    if (language === value) return;
+    language = value;
     document.documentElement.lang = language;
     saveWorkspaceLanguage(language);
     relabel();
     setGuestSharedLabels(document,language);
     window.dispatchEvent(new CustomEvent('vtt-locale-change',{detail:language}));
-  });
+  }
   let activeTab = 'hexcrawl';
   let navigation;
   let playerEpoch = 0;

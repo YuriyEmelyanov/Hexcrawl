@@ -26,6 +26,21 @@ async function openPage(viewport, hasTouch = false) {
 const out=process.env.CONTROL_EVIDENCE;
 const screens=[[1363,936],[936,1363],[768,1024],[1024,768],[390,844],[844,390],[320,640]];
 const failures=[];
+async function verifyLanguage(page,lang) {
+ const label=locale=>locale==='ru'?'Язык интерфейса':'Interface language';
+ const group=page.getByRole('group',{name:label(lang),exact:true});
+ const choice=locale=>page.locator(`[data-workspace-language="${locale}"]`);
+ assert.equal(await group.getByRole('button').count(),2);
+ assert.equal(await choice(lang).getAttribute('aria-pressed'),'true');
+ const other=lang==='ru'?'en':'ru';
+ await choice(other).press('Enter');
+ await page.getByRole('group',{name:label(other),exact:true}).waitFor();
+ assert.equal(await choice(other).getAttribute('aria-pressed'),'true');
+ assert.equal(await choice(lang).getAttribute('aria-pressed'),'false');
+ assert.equal(await page.locator('html').getAttribute('lang'),other);
+ await choice(lang).click();
+ assert.equal(await page.locator('html').getAttribute('lang'),lang);
+}
 async function scan(page,role,state,lang) {
  const result=await page.evaluate(()=>{
   const data=[];
@@ -64,7 +79,7 @@ for(const lang of ['ru','en']){
  }
  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
- for(const key of ['generation','files','settings','hexcrawl']){await openEditorTab(master,key);await scan(master,'editor',key,lang);}
+ for(const key of ['generation','files','settings','hexcrawl']){await openEditorTab(master,key);if(key==='settings')await verifyLanguage(master,lang);await scan(master,'editor',key,lang);}
  const edit=master.locator('.direct-mode:enabled').first();
  if(await edit.isVisible()){await edit.click();await scan(master,'editor','edit',lang);await edit.click()}
  await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
@@ -75,7 +90,7 @@ for(const lang of ['ru','en']){
  await guest.locator('#weather:not([hidden])').waitFor();
  for(const [role,p] of [['master',master],['guest',guest]]){
   for(const key of await p.locator('[role=tab][data-vtt-tab]').evaluateAll(ls=>ls.map(e=>e.dataset.vttTab))){
-   await tab(p,key);await scan(p,role,key,lang);
+   await tab(p,key);if(key==='settings')await verifyLanguage(p,lang);await scan(p,role,key,lang);
   }
   if(role==='guest'){
    const create = p.locator('#create-assigned-hero');

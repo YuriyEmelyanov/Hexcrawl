@@ -220,7 +220,9 @@
 /* The first tab is Settings in every workspace. With a 320px viewport, all
    seven 44px game controls still fit: 308px targets + 6 gaps + 4px gutter. */
 .workspace-language-setting { display:grid; gap:.3rem; justify-items:start; }
-.workspace-language-setting > select { max-inline-size:100%; min-block-size:2.75rem; }
+.workspace-language-switch { display:inline-flex; align-items:stretch; gap:.25rem; }
+.workspace-language-switch > button { min-inline-size:2.75rem; min-block-size:2.75rem; margin:0; }
+.workspace-language-switch > button[aria-pressed="true"] { background:var(--ink-accent); color:var(--ink-canvas); border-color:var(--ink-accent); }
 .vtt-game-controls[hidden], .workspace-settings-panel[hidden], #vtt-settings-player-assignment[hidden] { display:none; }
 @media (max-width:900px) {
   [data-workspace-shell].vtt-panel-header,
@@ -329,3 +331,126 @@
 
 .workspace-edit-in-progress{display:flex;align-items:center;justify-content:space-between;gap:.45rem;color:var(--ink-muted);font-size:.875rem}
 .workspace-edit-in-progress .direct-mode-row{margin:0;flex:none}
+
+/* Author controls live opposite the side panel, not inside its tool sections. */
+.workspace-map-commands { display:flex; flex-wrap:wrap; gap:.3rem; pointer-events:auto; }
+.workspace-map-commands :is(.controls--history,.controls--region-management) {
+  display:flex; flex-wrap:nowrap; gap:.25rem; margin:0; padding:0; border:0; background:none;
+}
+.workspace-map-commands button { inline-size:44px; min-inline-size:44px; block-size:44px; padding:0; font-size:1.35rem; line-height:1; }
+.workspace-map-commands button[data-destructive] { color:var(--ink-danger-text,var(--ink-text)); }
+.workspace-editor-settings { display:grid; gap:.6rem; }
+.workspace-about div { display:flex; gap:1rem; padding:.45rem 0; }
+[data-author-workspace] .side-panel > .map-names:not([hidden]) {
+  position:sticky; bottom:0; z-index:12; display:flex; align-items:center; flex-wrap:wrap;
+  gap:.35rem; background:var(--ink-surface); padding:.45rem; border-top:1px solid var(--ink-border);
+}
+.side-panel .map-names__search { flex:1 1 0; inline-size:auto; }
+.map-names__search::-webkit-search-cancel-button { display:none; }
+.map-names__close { flex:none; inline-size:44px; block-size:44px; padding:0; }
+.side-panel #map-names-catalog {
+  position:absolute; inset:auto 0 100%; max-height:min(32dvh,15rem); overflow:auto;
+  padding:.45rem; background:var(--ink-surface); border:1px solid var(--ink-border);
+  border-radius:.45rem .45rem 0 0; box-shadow:0 -4px 14px #0005;
+}
+.side-panel #map-names-catalog .map-names__list { max-height:none; overflow:visible; }
+.editor-detail-tabs {
+  display:flex; overflow:auto; gap:.35rem; margin:.1rem 0 .45rem; scrollbar-width:thin;
+  border-bottom:1px solid var(--ink-border); min-inline-size:0;
+}
+.editor-detail-tabs [role=tab] {
+  flex:none; min-block-size:44px; border:0; border-bottom:2px solid transparent; border-radius:0;
+  background:none; color:var(--ink-muted); padding:.25rem .4rem; white-space:nowrap; box-shadow:none;
+}
+.editor-detail-tabs [aria-selected=true] { border-bottom-color:var(--ink-accent); color:var(--ink-text); font-weight:700; }
+.editor-detail-panel:not([hidden]) { display:contents; }
+.editor-detail-label { font-weight:700; margin-block:.3rem; }
+/* Keep author actions in one normal-flow group: no overlapping fixed rows. */
+.workspace-top-actions:not([data-editor-actions]) { display:contents; }
+.workspace-top-actions[data-editor-actions] {
+  display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:flex-end;
+  gap:.35rem; min-inline-size:0; pointer-events:none;
+}
+.workspace-top-actions[data-editor-actions] .vtt-preview-entry {
+  position:static; inset:auto; margin:0; max-width:100%; pointer-events:auto;
+}
+.workspace-top-actions .workspace-map-commands {
+  position:static; display:flex; flex-wrap:wrap; gap:.3rem; max-inline-size:100%;
+}
+.workspace-map-commands > :is(.controls--history,.controls--region-management) { flex:0 0 auto; }
+@media (min-width:901px) {
+  [data-author-workspace] .workspace-top-actions[data-editor-actions] {
+    position:absolute; top:1rem; right:1rem; z-index:23;
+    max-inline-size:calc(100% - var(--workspace-width) - 5rem);
+  }
+  [data-author-workspace][data-panel-side="right"] .workspace-top-actions[data-editor-actions] {
+    left:1rem; right:auto; flex-direction:row-reverse;
+  }
+  [data-author-workspace][data-panel-side="right"] .workspace-top-actions .vtt-preview-entry { left:1rem; right:auto; }
+}
+@media (max-width:900px) {
+  [data-workspace-panel] .workspace-map-overlay .workspace-top-actions > .vtt-preview-entry {
+    position:static; inset:auto; grid-column:2; justify-self:end; pointer-events:auto;
+  }
+  .workspace-top-actions[data-editor-actions] {
+    grid-column:1 / -1; justify-content:space-between; inline-size:100%;
+  }
+}
+[data-author-workspace] > .side-panel:has(#side-panel-info:not([hidden])) {
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; overflow:clip;
+}
+[data-author-workspace] #side-panel-info:not([hidden]) { overflow:auto; overscroll-behavior:contain; }
+[data-author-workspace] > .side-panel > .map-names:not([hidden]) { position:relative; }
+@media (max-width:900px) {
+  .side-panel #map-names-catalog { max-block-size:min(40dvh,calc(var(--workspace-height) - 48px)); }
+}
+.editor-detail-tabs { clear:both; flex-wrap:wrap; overflow:visible; column-gap:.2rem; row-gap:0; }
+.editor-detail-tabs [role=tab] { padding-inline:.25rem; font-size:.94rem; }
+.side-panel #map-names-catalog { max-block-size:min(40dvh,15rem); overscroll-behavior:contain; }
+.side-panel .map-names__list > li { display:block; margin:0; }
+.side-panel .map-names__list .map-name-result {
+  display:flex; flex-wrap:wrap; align-content:center; align-items:baseline; gap:.2rem .35rem;
+  inline-size:100%; min-block-size:44px;
+}
+.side-panel .map-name-result > small { flex:0 1 auto; }
+@media (min-width:901px) {
+  [data-author-workspace] .workspace-top-actions:not([data-editor-actions]) > .vtt-preview-entry {
+    top:1rem; bottom:auto;
+  }
+}
+.workspace-editor-heading { display:flex; align-items:center; justify-content:space-between; gap:.3rem; }
+.workspace-editor-heading > .direct-mode-row { float:none; margin:0; flex:none; }
+.editor-detail-tabs [role=tab] { flex:1 0 auto; }
+[data-author-workspace] > .side-panel:has(#side-panel-info:not([hidden])) > .map-toolbar { grid-row:1; }
+[data-author-workspace] > .side-panel > #side-panel-info:not([hidden]) { grid-row:2; }
+[data-author-workspace] > .side-panel > .map-names:not([hidden]) { grid-row:3; }
+@media (max-width:900px) {
+  .side-panel > .map-names #map-names-catalog { max-block-size:min(40dvh,calc(var(--workspace-height) - 48px)); }
+}
+@media (max-width:900px) and (orientation:landscape) {
+  [data-author-workspace]:has(#side-panel-info:not([hidden])) {
+    --workspace-panel-min:min(190px,52dvh);
+    --workspace-panel-default:max(190px,48dvh);
+  }
+  [data-author-workspace] > .side-panel:has(#side-panel-info:not([hidden])) > :is(.map-toolbar,#side-panel-info) {
+    padding-block:.35rem;
+  }
+}
+@media (max-width:900px) {
+  /* Keep the same footer above a native keyboard that shrinks only visualViewport. */
+  [data-author-workspace].map-card[style*="--editor-search-visual-height"] {
+    height:var(--editor-search-visual-height); min-height:0;
+    --workspace-panel-min:min(190px, 72 * var(--editor-search-visual-height) / 100);
+    --workspace-panel-max:calc(var(--editor-search-visual-height) - 48px);
+    --workspace-map-height:calc(var(--editor-search-visual-height) - var(--workspace-height));
+  }
+}
+/* Fit all five compact values on regular panels; narrow personal widths fall back to 3 + 2. */
+[data-author-workspace] .info-block--hex { container:editor-map-levels / inline-size; }
+.editor-detail-tabs { flex-wrap:nowrap; column-gap:.12rem; }
+.editor-detail-tabs [role=tab] { padding-inline:.12rem; font-size:.9rem; }
+@container editor-map-levels (max-width:220px) {
+  .editor-detail-tabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .editor-detail-tabs [role=tab] { grid-column:span 2; }
+  .editor-detail-tabs [role=tab]:nth-child(n+4) { grid-column:span 3; }
+}

@@ -1690,7 +1690,7 @@ try {
           assert.equal(await mapCell(second).count(), 0, 'polling advances the room view while the editor map stays stale');
 
           await tools(second).click();
-          await openEditorTab(second,'hexcrawl');await second.locator('button.rotate-map-button').click();
+          await openEditorTab(second,'settings');await second.locator('button.rotate-map-button').click();
           await clickVttEntry(second, gameEntry(second), {expectFailure:true});
           const staleAlert = second.getByRole('alert').filter({hasText: /Карта комнаты уже изменилась|The room map changed/});
           await staleAlert.waitFor();
@@ -1713,7 +1713,7 @@ try {
           await assertProjection(guests, link, revision + 1, icon, null);
 
           await tools(second).click();
-          await openEditorTab(second,'hexcrawl');await second.locator('button.rotate-map-button').click();
+          await openEditorTab(second,'settings');await second.locator('button.rotate-map-button').click();
           let committed;
           await second.route('**/open', async route => {
             if (!isEdit(route.request())) return route.continue();

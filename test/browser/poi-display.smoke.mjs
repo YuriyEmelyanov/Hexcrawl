@@ -1,4 +1,4 @@
-import {openEditorTab} from './editor-tabs.mjs';
+import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -59,8 +59,7 @@ try {
   await page.route(/mc\.yandex/, route => route.abort());
   await page.goto('http://127.0.0.1:4174/');
   await setWorkspaceLanguage(page,'ru');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   await page.locator('input[type=file]').setInputFiles({ name: 'poi-display.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(savedMap)) });
   await page.waitForFunction(() => document.querySelectorAll('image.poi-marker').length === 39);
   const svgPois = page.locator('image.poi-marker');
@@ -94,7 +93,7 @@ try {
   const markerPosition = () => capital.evaluate(node => ({ x: +node.getAttribute('x') + +node.getAttribute('width') / 2, y: +node.getAttribute('y') + +node.getAttribute('height') / 2 }));
   const before = await markerPosition();
   const mapHeight = await page.locator('.map-viewport .map-stage > svg[data-render-phase]').evaluate(node => node.viewBox.baseVal.height);
-  await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
+  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   const after = await markerPosition();
   assert.ok(Math.abs(after.x - (mapHeight - before.y)) < 0.001);
   assert.ok(Math.abs(after.y - before.x) < 0.001);
@@ -144,6 +143,7 @@ try {
   assert.ok(englishLegend.includes('Lowland deciduous forest') && englishLegend.includes('Shipwreck'));
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   await setWorkspaceLanguage(page,'ru');
+  await openEditorTab(page,'settings');
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.locator('.controls--display').scrollIntoViewIfNeeded();
@@ -200,7 +200,7 @@ try {
       buffer:Buffer.from(JSON.stringify(riverMap))});
     await page.waitForFunction(() => !document.querySelector('.controls--transfer > button').disabled);
     if (draft && await page.locator('[data-fine-step]').inputValue() !== '1') {
-      await page.locator('[data-fine-step]').selectOption('1');
+      await openEditorSetting(page,'[data-fine-step]',control=>control.selectOption('1'));
     }
     await fineMap.waitFor();
     await waterfall.waitFor({state:state==='on'?'attached':'detached'});

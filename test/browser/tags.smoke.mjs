@@ -1,4 +1,4 @@
-import {openEditorTab} from './editor-tabs.mjs';
+import {openEditorDetail,openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
@@ -45,6 +45,7 @@ try{
  await page.getByRole('button',{name:'Заполнить недостающие теги',exact:true}).click();
  const filled=await snapshot();assert.ok(filled.map.tags.instances.length>30);
  await page.getByRole('button',{name:'Готово',exact:true}).click();
+ await openEditorDetail(page,'poi');
  const row=info.locator('[data-tag="mb.monument"]'),die=row.locator('[data-tag-slot="0"]');
  assert.ok((await row.locator('.tag-label').innerText()).trim(),'visible monument purpose');
  assert.equal(await row.evaluate(el=>{const label=el.querySelector('.tag-label'),action=el.querySelector('.tag-die');return !!(label.compareDocumentPosition(action)&Node.DOCUMENT_POSITION_FOLLOWING);}),true,'MB purpose precedes dice');

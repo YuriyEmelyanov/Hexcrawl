@@ -1,4 +1,4 @@
-import {openEditorTab} from './editor-tabs.mjs';
+import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -217,7 +217,7 @@ try {
   const finePng=await download('PNG');
   assert.equal(finePng.subarray(1,4).toString(),'PNG');
   await fs.writeFile(new URL('terrain-v2-hx060-classic-1-mile-export.png',output),finePng);
-  await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
+  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.match(await fineArt.getAttribute('transform'),/rotate\(-90/);
   const rotated=await download('PNG');
   assert.equal(rotated.subarray(1,4).toString(),'PNG');

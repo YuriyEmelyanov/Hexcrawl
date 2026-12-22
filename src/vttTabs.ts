@@ -1,7 +1,7 @@
-export const VTT_TABS = ['settings', 'hexcrawl', 'chat', 'characters', 'reference'] as const;
+export const VTT_TABS = ['hexcrawl', 'chat', 'characters', 'reference', 'settings'] as const;
 export type VttTab = typeof VTT_TABS[number];
 export const VTT_PLAYER_TABS = VTT_TABS;
-export const EDITOR_WORKSPACE_TABS = ['settings', 'hexcrawl', 'generation', 'files'] as const;
+export const EDITOR_WORKSPACE_TABS = ['generation', 'hexcrawl', 'files', 'settings'] as const;
 export type WorkspaceLanguage = 'ru' | 'en';
 export const WORKSPACE_LANGUAGES = [['ru','Русский'], ['en','English']] as const;
 export const workspaceLanguageLabel = (language: WorkspaceLanguage) => language === 'ru' ? 'Язык интерфейса' : 'Interface language';

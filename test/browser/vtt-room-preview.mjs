@@ -557,6 +557,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       const draft = process.env.HEXCRAWL_ONE_MILE_DRAFT === '1';
       const step = editor.locator('[data-fine-step]');
       if (draft) {
+        await openEditorTab(editor,'settings');
         await step.selectOption('1');
         await editor.locator('[data-fine-world]').waitFor({state: 'attached'});
         assert.equal(await launch.count(), 0, 'one-mile editor view cannot open a game');
@@ -582,6 +583,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
           return select?.value === '1' && !select.disabled;
         });
         assert.equal(await launch.count(), 0);
+        await openEditorTab(editor,'settings');
         await step.selectOption('6');
       }
       await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});

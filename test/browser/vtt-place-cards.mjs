@@ -41,7 +41,7 @@ const identity = page => page.locator('#hero-player-name').filter({hasText:/^(В
 async function setLocale(page,locale) {
   const before=page.url();
   await tab(page,'settings');
-  await page.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
+  await page.locator(`[data-workspace-language="${locale}"]`).click();
   assert.equal(page.url(),before);
   assert.equal(await page.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
   await tab(page,'characters');
@@ -559,6 +559,9 @@ async function openMapEditor(master) {
   const clear = master.getByRole('button',{name:/^(Снять выделение|Clear selection)$/});
   if (await clear.isVisible()) await clear.click();
   await master.locator('[data-vtt-map-edit]').click();
+  await tab(master,'hexcrawl');
+  const poiDetail=master.locator('[role=tab][data-editor-detail=poi]');
+  if (await poiDetail.count()) await poiDetail.click();
   const edit = master.getByRole('button',{name:/^(Редактировать|Edit)$/});
   if (await edit.isVisible()) await edit.click();
 }

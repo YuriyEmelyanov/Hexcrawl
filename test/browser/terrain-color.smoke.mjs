@@ -1,4 +1,4 @@
-import {openEditorTab} from './editor-tabs.mjs';
+import {openEditorDetail,openEditorSetting,openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {adjacentSeaGrowthFixture} from '../helpers/sea-fixture.mjs';
 import { spawn } from 'node:child_process';
@@ -45,8 +45,7 @@ try {
   });
   await page.goto('http://127.0.0.1:4175/');
   await setWorkspaceLanguage(page,'ru');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   const fixture=JSON.parse(await fs.readFile(new URL('../fixtures/terrain-display-map.json',import.meta.url),'utf8'));
   fixture.ui.mapScale=1;
   const importMap=async save=>{
@@ -89,7 +88,7 @@ try {
   const saved=JSON.parse((await download('JSON')).toString());
   for(const layer of ['regions','rivers','roads','terrainByHexKey'])assert.deepEqual(saved.map[layer],fixture.map[layer],layer);
   await importMap(saved);assert.deepEqual(await overlays(),before,'JSON reload preserves engravings');
-  await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
+  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.deepEqual(await overlays(),before);
   assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001),'Artwork remains upright');
   await download('PNG');
@@ -144,8 +143,7 @@ try {
   const evidence = (name) => new URL('../../reports/terrain-v2-f1-' + name, import.meta.url);
   await openEditorTab(page,'generation');
   await page.getByRole('button', {name:'Сбросить', exact:true}).click();
-  await page.getByRole('textbox', {name:'Seed мира', exact:true}).fill('42');
-  await page.getByRole('textbox', {name:'Seed мира', exact:true}).press('Tab');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   const choices = page.locator('.gen-biome-field select');
   assert.equal(await choices.inputValue(), 'auto');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
@@ -168,6 +166,7 @@ try {
   const key = dryHex.q + ',' + dryHex.r;
   await page.locator('polygon.hex[data-hex-key="' + key + '"]').dispatchEvent('click');
   await page.getByRole('button', {name:'Редактировать', exact:true}).click();
+  await openEditorDetail(page,'biome');
   await page.getByRole('button', {name:'Изменить биом гекса', exact:true}).click();
   await page.getByRole('combobox', {name:'Изменить биом гекса', exact:true}).selectOption('savanna');
   const edited = JSON.parse(await download('JSON'));
@@ -275,7 +274,7 @@ try {
     if (draft && await scale.inputValue() !== miles) await scale.selectOption(miles);
     if (miles === '1') await page.locator('[data-fine-world]').waitFor({timeout:60000});
     for (const orientation of ['initial', 'rotated']) {
-      if (orientation === 'rotated') {await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();}
+      if (orientation === 'rotated') {await openEditorSetting(page,'.rotate-map-button',control=>control.click());}
       await page.waitForFunction(() => document.querySelector('svg[data-render-phase="ready"] image.terrain-engraving'));
       const {biomeIds, layers: scene} = await svg.evaluate(readScene, {exported:false, sourceLakeKeys});
       for (const id of ['open_plains', 'snow_plains', 'desert', 'semi_desert', 'lake', 'sea']) {
@@ -300,7 +299,7 @@ try {
       assert.deepEqual(afterExport.generation, mixedStart.generation);
       assert.deepEqual(await history(), originalHistory);
     }
-    await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
+    await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   }
   if(draft)await scale.selectOption('6');
   await page.locator('[data-fine-world]').waitFor({state:'detached'});

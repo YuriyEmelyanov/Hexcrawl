@@ -377,7 +377,7 @@ try{
  assert.equal(await stamina.inputValue(),'999');
  const sameUrl=guest.url();
  await tab(guest,'settings');
- await guest.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
+ await guest.locator('[data-workspace-language="en"]').click();
  assert.equal(guest.url(),sameUrl,'locale is an in-place preference, not navigation');
  await tab(guest,'characters');
  assert.equal(await notes.inputValue(),'Самостоятельная заметка');
@@ -396,7 +396,7 @@ try{
  await guestForm.locator('[data-section=home]').click();
  await manual.waitFor();
  await tab(guest,'settings');
- await guest.getByRole('combobox',{name:'Interface language'}).selectOption('ru');
+ await guest.locator('[data-workspace-language="ru"]').click();
  await tab(guest,'characters');
  await manual.waitFor(); // arbitrary user wording is not translated by a text match
  await guestForm.locator('[data-section=about]').click();
@@ -431,12 +431,12 @@ try{
  await guestForm.locator('[data-crow-profile-rule=benefit]').getByText(/отдых у него дома.*процветании 6\+/).waitFor();
  await chips.filter({hasText:'Знание магии'}).waitFor();
  await tab(guest,'settings');
- await guest.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
+ await guest.locator('[data-workspace-language="en"]').click();
  await tab(guest,'characters');
  await chips.filter({hasText:'Magic Lore'}).waitFor();
  assert.equal(await guestForm.locator('[data-crow-field="crow.benefit"]').inputValue(),'Caretaker');
  await tab(guest,'settings');
- await guest.getByRole('combobox',{name:'Interface language'}).selectOption('ru');
+ await guest.locator('[data-workspace-language="ru"]').click();
  await tab(guest,'characters');
  await chips.filter({hasText:'Знание магии'}).waitFor();
  await tab(gm,'characters');

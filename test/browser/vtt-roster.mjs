@@ -269,7 +269,7 @@ try {
   // Settings already provide the invitation. In EN it opens an EN guest
   // panel without replacing the room identity or the guest's cached access.
   await tab(master,'settings');
-  await master.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
+  await master.locator('[data-workspace-language="en"]').click();
   await master.waitForFunction(()=>document.documentElement.lang==='en');
   await tab(master,'settings');
   const englishLink=await master.getByRole('link',{name:'Player link',exact:true}).getAttribute('href');

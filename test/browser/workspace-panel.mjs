@@ -51,8 +51,8 @@ async function verifyToolbar(page, language) {
   const list = page.getByRole('tablist', {name:russian ? 'Рабочая панель' : 'Workspace panel'});
   const tabs = list.getByRole('tab');
   const names = russian
-    ? ['Настройки','Гекскроул','Чат','Персонажи','Справочник']
-    : ['Settings','Hexcrawl','Chat','Characters','Reference library'];
+    ? ['Гекскроул','Чат','Персонажи','Справочник','Настройки']
+    : ['Hexcrawl','Chat','Characters','Reference library','Settings'];
   assert.equal(await tabs.count(),names.length);
   for (const [index,name] of names.entries()) {
     const button = list.getByRole('tab',{name,exact:true});
@@ -100,7 +100,7 @@ async function verifyToolbar(page, language) {
   const picked = () => page.evaluate(() => document.querySelector('[data-vtt-party]')?.getAttribute('data-vtt-party') ??
     document.querySelector('#position')?.value);
   const coordinate = await picked();
-  await list.getByRole('tab',{name:names[2],exact:true}).click();
+  await tab(page,'chat');
   await dice.press('Enter');
   assert.equal(await dice.getAttribute('aria-expanded'),'true');
   assert.equal(await list.getByRole('tab',{selected:true}).getAttribute('data-vtt-tab'),'chat');
@@ -340,7 +340,7 @@ async function verifyLandscapeDice(page) {
 
 async function verifyNoOverlap(page) {
   return page.evaluate(() => {
-    const controls = [...document.querySelectorAll('.workspace-map-overlay :is(.social-link,.language-toggle,.header-links-toggle,.vtt-preview-entry button,.vtt-calendar-widget)')]
+    const controls = [...document.querySelectorAll('.workspace-map-overlay :is(.workspace-map-commands button,.vtt-preview-entry button,.vtt-calendar-widget)')]
       .filter(control => getComputedStyle(control).visibility === 'visible' && control.getClientRects().length);
     for (const [index, control] of controls.entries()) {
       const {x,y,width,height,right,bottom} = control.getBoundingClientRect();
@@ -428,15 +428,23 @@ try {
   };
   const sharedPositions = async () => ([await toggle(master).boundingBox(),
     await master.locator('[data-vtt-tab=settings]').boundingBox()]);
+  const tabsInOrder = () => master.locator('[role=tab][data-vtt-tab]').evaluateAll(tabs=>tabs.map(tab=>tab.dataset.vttTab));
+  assert.deepEqual(await tabsInOrder(),['generation','hexcrawl','files','settings']);
   await tab(master,'settings');
   await toggle(master).click();
   const editorPositions = await sharedPositions();
   const editorModeAnchor = await modeAnchor('right');
+  assert.deepEqual(await verifyNoOverlap(master),[],'collapsed desktop editor map commands and Play must have distinct hit targets');
   await modeAction.click();
   await master.locator('[data-vtt-map-edit]').waitFor();
   assert.equal(await toggle(master).getAttribute('aria-expanded'),'false');
   assert.equal(await modeAnchor('right'),editorModeAnchor);
-  assert.deepEqual(await sharedPositions(),editorPositions);
+  const [gameToggle,gameSettings] = await sharedPositions();
+  const [editorToggle,editorSettings] = editorPositions;
+  assert.deepEqual(gameToggle,editorToggle,'collapse button stays in its exact slot');
+  assert.deepEqual([gameSettings.x,gameSettings.width,gameSettings.height],
+    [editorSettings.x,editorSettings.width,editorSettings.height],'Settings stays on the same rail with the same hit area');
+  assert.deepEqual(await tabsInOrder(),['hexcrawl','chat','characters','reference','settings']);
   // Start selection is in the game tab; first verify the collapsed transition.
   await tab(master,'hexcrawl');
   await chooseVttStart(master);
@@ -495,14 +503,14 @@ try {
   const otherLanguage = masterLanguage === 'ru' ? 'en' : 'ru';
   const setMasterLanguage = async locale => {
     await tab(master,'settings');
-    await master.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
+    await master.locator(`[data-workspace-language="${locale}"]`).click();
     await master.locator('html[lang="'+locale+'"]').waitFor({state:'attached'});
     await tab(master,'chat');
   };
   await setMasterLanguage(otherLanguage);
   await master.locator('[data-vtt-dice-toggle][aria-expanded=true]').waitFor();
   await master.waitForFunction(() => document.querySelector('.vtt-chat [name=message]')?.value === 'Secret check 1d17');
-  assert.equal(await master.locator('[role=tab][aria-selected=true]').getAttribute('data-vtt-tab'),'chat');
+  assert.equal(await master.locator('[role=tab][data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab'),'chat');
   await checkPrivate();
   await screenshot(master,'master-language-with-open-dice');
   await master.locator('[data-vtt-dice-toggle]').press('Escape');
@@ -597,7 +605,7 @@ try {
     await tab(guest,'settings');
     const beforeLanguage = await camera();
     stable(beforeTab,beforeLanguage,'transition to settings preserves center and scale');
-    await guest.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
+    await guest.locator(`[data-workspace-language="${locale}"]`).click();
     assert.equal(await guest.locator('html').getAttribute('lang'),locale);
     assert.equal(await guest.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
     assert.equal(guest.url(),guestUrl,'settings language change does not reload guest navigation');
@@ -646,21 +654,24 @@ try {
   for (const lang of ['ru','en']) {
     if (await master.locator('html').getAttribute('lang') !== lang) {
       await tab(master,'settings');
-      await master.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(lang);
+      await master.locator(`[data-workspace-language="${lang}"]`).click();
     }
     await verifyLandscapeDice(master);
     await tab(master,'settings');
     for (const [w,h] of [[320,640],[360,800],[390,844],[412,915],[430,932]]) {
       await master.setViewportSize({width:w,height:h});
-      const links = master.locator('.header-links-toggle');
-      for (const expanded of ['true','false']) {
-        assert.equal(await links.getAttribute('aria-expanded'),expanded);
-        assert.deepEqual(await verifyNoOverlap(master),[],`${lang} ${w}×${h} links expanded=${expanded}`);
-        await toggle(master).click();
-        assert.deepEqual(await verifyNoOverlap(master),[],`${lang} folded ${w}×${h} links expanded=${expanded}`);
-        await toggle(master).click();
-        await links.click();
-      }
+      assert.equal(await master.locator('.header-links-toggle,.language-toggle,.social-link').count(),0,'social links and language toggle are absent from map chrome');
+      assert.deepEqual(await verifyNoOverlap(master),[],`${lang} expanded game ${w}×${h}`);
+      await toggle(master).click();
+      assert.deepEqual(await verifyNoOverlap(master),[],`${lang} folded game ${w}×${h}`);
+      await toggle(master).click();
+      await master.locator('[data-vtt-map-edit]').click();
+      assert.deepEqual(await verifyNoOverlap(master),[],`${lang} expanded editor ${w}×${h}`);
+      await toggle(master).click();
+      assert.deepEqual(await verifyNoOverlap(master),[],`${lang} folded editor ${w}×${h}`);
+      await toggle(master).click();
+      await master.locator('[data-vtt-enter-game]').click();
+      await master.locator('[data-vtt-map-edit]').waitFor();
     }
   }
   await screenshot(master,'master-controls-430');

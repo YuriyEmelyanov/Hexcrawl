@@ -1,4 +1,4 @@
-import {openEditorTab,editorAction} from './editor-tabs.mjs';
+import {openEditorSetting,openEditorTab,editorAction} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {spawn} from 'node:child_process';
@@ -23,7 +23,7 @@ try{
   });
   await page.goto('http://127.0.0.1:4182/?generationDebug=1');
   await setWorkspaceLanguage(page,'ru');
-  const seedField=page.getByRole('textbox',{name:'Seed мира',exact:true});await seedField.fill(String(seed));await seedField.press('Tab');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill(String(seed));await field.press('Tab');});
   await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption(mode);
   if(mode==='classic'){await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('locality');await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(3).selectOption('mainland');}
   // Product RNG is never replaced by a seeded Math.random. Unexpected fallback is a failure.
@@ -79,9 +79,9 @@ try{
   try{
    const before=await a.unit();assert.deepEqual(await b.unit(),before);
    await openEditorTab(a.page,'hexcrawl');
-   await a.page.locator('.hex-coordinate-toggle').click();await a.page.locator('.hex-coordinate-toggle').click();
+   await openEditorSetting(a.page,'.hex-coordinate-toggle',control=>control.click());await openEditorSetting(a.page,'.hex-coordinate-toggle',control=>control.click());
    await setWorkspaceLanguage(a.page,'en');await setWorkspaceLanguage(a.page,'ru');
-   await a.page.locator('.rotate-map-button').click();await a.page.locator('.rotate-map-button').click();
+   await openEditorSetting(a.page,'.rotate-map-button',control=>control.click());await openEditorSetting(a.page,'.rotate-map-button',control=>control.click());
    await a.page.evaluate(async()=>{
     const v=document.querySelector('.map-viewport'),r=v.getBoundingClientRect(),next=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const left=v.scrollLeft,top=v.scrollTop;
@@ -122,6 +122,7 @@ try{
  }
  const invalidSeed=await open(0,'classic');
  try{
+  await openEditorTab(invalidSeed.page,'settings');
   const before=await invalidSeed.snapshot(),field=invalidSeed.page.getByRole('textbox',{name:'Seed мира',exact:true});
   for(const value of ['', '-1','0.5','NaN','4294967296']){await field.fill(value);await field.press('Tab');await invalidSeed.page.locator('polygon.hex.candidate').first().dispatchEvent('click');assert.deepEqual(await invalidSeed.snapshot(),before);}
   await field.fill('0');await field.press('Tab');await invalidSeed.unit();await invalidSeed.button('Отменить').click();const emptyRedo=await invalidSeed.snapshot();await field.fill('0');await field.press('Tab');assert.deepEqual(await invalidSeed.snapshot(),emptyRedo);assert.equal(await invalidSeed.button('Повторить').isEnabled(),true);

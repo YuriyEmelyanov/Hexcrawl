@@ -75,6 +75,7 @@ try {
       await gm.locator(`[data-selected-hex="${coordinate}"]`).waitFor({state:'attached'});
       const editorMarker = gm.locator(`.emoji-layer > [data-engraved-poi="${coordinate}"]`);
       await tab(gm,'hexcrawl');
+      await gm.locator('[data-editor-detail=poi]').click();
       await assertPair(editorMarker,gm.locator('.info-block--hex .workspace-point-pictogram').first(),expected);
       await screenshot(gm.locator('.info-block--hex'),mode,'editor');
       await gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl|В игру|Play|Начать игру|Start game|Новая игра|New game)$/}).first().click();

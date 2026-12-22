@@ -1,4 +1,4 @@
-import {mapSearch,openEditorSearch,closeEditorSearch,openEditorTab,editorAction} from './editor-tabs.mjs';
+import {openEditorDetail,openEditorSetting,mapSearch,openEditorSearch,closeEditorSearch,openEditorTab,editorAction} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {runEntityNameLifecycle} from './entity-name-lifecycle.mjs';
@@ -41,8 +41,7 @@ try {
  });
  await page.goto('http://127.0.0.1:4181/');
  await setWorkspaceLanguage(page,'ru');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
  const button=name=>page.getByRole('button',{name,exact:true});
  async function snapshot(){
    await page.evaluate(()=>window.__exported=null);
@@ -53,9 +52,9 @@ try {
  async function load(data){await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});await page.locator('.controls--transfer > button').waitFor({state:'attached'});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);}
  const select=async key=>page.locator(`polygon.hex[data-hex-key="${key}"]`).dispatchEvent('click');
  async function ensureEdit(){const edit=button('Редактировать');if(await edit.count())await edit.click();}
- async function biome(kind){await ensureEdit();await button('Изменить биом гекса').click();await page.getByRole('combobox',{name:'Изменить биом гекса',exact:true}).selectOption(kind);}
+ async function biome(kind){await openEditorDetail(page,'biome');await ensureEdit();await button('Изменить биом гекса').click();await page.getByRole('combobox',{name:'Изменить биом гекса',exact:true}).selectOption(kind);}
  async function poi(kind){
-   await ensureEdit();await button('Редактировать точку интереса').first().click();
+   await ensureEdit();await openEditorDetail(page,'poi');await button('Редактировать точку интереса').first().click();
    await page.getByRole('combobox',{name:'Выберите точку интереса',exact:true}).selectOption(kind);
  }
  async function addRegion(){
@@ -80,7 +79,7 @@ try {
  }
  await openEditorTab(page,'hexcrawl');
  await button('Готово').click();assert.equal(await button('Готово').count(),1,'invalid draft blocks Done');
- if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
+
  await setWorkspaceLanguage(page,'en');assert.equal(await page.locator('html').getAttribute('lang'),'ru','invalid draft blocks language');
  assert.deepEqual(await snapshot(),before,'JSON excludes draft and leaves it open');assert.equal(await page.locator('[data-editor-only="river-draft"]').count(),1);
  assert.deepEqual(await png(),confirmedPng,'PNG excludes draft targets and path overlays');
@@ -109,9 +108,9 @@ try {
    await findRiver();
    const line=page.locator('[data-river-map-edge]').first();await line.press('Enter');assert.equal(await page.locator('[data-river-command-editor="1"]').count(),1,'keyboard map selection');
    // Physical pointer uses the current transform, including rotation and zoom.
-   await button('Повернуть карту на 90 градусов').click();
+   await openEditorSetting(page,'.rotate-map-button',control=>control.click());
    const point=await line.evaluate(node=>{const {x,y}=node.getPointAtLength(node.getTotalLength()/2).matrixTransform(node.getScreenCTM());return {x,y};});
-   await page.mouse.click(point.x,point.y);assert.ok(await page.locator('[data-river-road-hit-choice]').count(),'crossing does not hide the road target');await page.locator('[data-river-hit-choice]').first().press('Enter');assert.equal(await page.locator('[data-river-command-editor="1"]').count(),1);await button('Вернуть исходный поворот карты').click();
+   await page.mouse.click(point.x,point.y);assert.ok(await page.locator('[data-river-road-hit-choice]').count(),'crossing does not hide the road target');await page.locator('[data-river-hit-choice]').first().press('Enter');assert.equal(await page.locator('[data-river-command-editor="1"]').count(),1);await openEditorSetting(page,'.rotate-map-button',control=>control.click());
    if(mode==='classic')for(const width of [1500,390]){await page.setViewportSize({width,height:1100});await page.locator('[data-river-command-editor]').scrollIntoViewIfNeeded();await screen(`edit-ru-${width}`);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
    const before=await snapshot();await page.getByRole('combobox',{name:'Полноводность',exact:true}).selectOption('3');assert.equal(await page.locator('[data-river-preview]').count(),1);assert.ok(await page.locator('[data-river-confirm]').isDisabled());assert.deepEqual(await snapshot(),before,'unresolved ford preview has no document write');
    assert.match(await page.locator('[data-river-preview]').innerText(),/2 → 3/);
@@ -140,7 +139,7 @@ try {
  // A physical junction has more than one 44px hit; an explicit list selects it.
  const overlap=structuredClone(editorFixture),joined=structuredClone(overlap.map.rivers[0]);joined.id=2;joined.vertexPath=[joined.vertexPath[1],{x:0,y:28,key:'0,28'}];const joinedEdge=joined.vertexPath.map(v=>v.key).sort().join('|');joined.sectors=joined.sectors.map(s=>({...s,id:'overlap:2',riverId:2,vertexPath:joined.vertexPath,edgeKeys:[joinedEdge],startVertexKey:joined.vertexPath[0].key,endVertexKey:joined.vertexPath[1].key}));overlap.map.rivers.push(joined);overlap.counters.nextRiverId=3;overlap.ui.mapScale=1.5;await page.setViewportSize({width:1500,height:1100});await load(overlap);await ensureEdit();
  const edgeTarget=page.locator('[data-river-map-edge]').first();await edgeTarget.scrollIntoViewIfNeeded();const joint=await edgeTarget.evaluate(n=>{const {x,y}=n.getPointAtLength(n.getTotalLength()).matrixTransform(n.getScreenCTM());return {x,y};});await page.mouse.click(joint.x,joint.y);assert.ok(await page.locator('[data-river-hit-choice]').count()>=2,'overlap must present all physical river hits');await page.locator('[data-river-hit-choice]').last().press('Enter');assert.equal(await page.locator('[data-river-command-editor="2"]').count(),1,'explicit overlap choice identifies river2');
- await page.setViewportSize({width:390,height:1100});await load(editorFixture);await select('0,0');await findRiver();if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await setWorkspaceLanguage(page,'en');await page.locator('[data-river-choice="1"]').click();await page.locator('[data-river-edge-choice]').first().click();await page.locator('[data-river-command-editor]').scrollIntoViewIfNeeded();await screen('edit-en-390');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await setWorkspaceLanguage(page,'ru');await page.setViewportSize({width:1500,height:1100});
+ await page.setViewportSize({width:390,height:1100});await load(editorFixture);await select('0,0');await findRiver();await setWorkspaceLanguage(page,'en');await page.locator('[data-river-choice="1"]').click();await page.locator('[data-river-edge-choice]').first().click();await page.locator('[data-river-command-editor]').scrollIntoViewIfNeeded();await screen('edit-en-390');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await setWorkspaceLanguage(page,'ru');await page.setViewportSize({width:1500,height:1100});
  await closeEditorSearch(page);
  console.log('E5 full editor: Classic/Mythic, Find/map/rotation, native F, deep ford and marker choices both directions, reverse/replacement/delete, PNG/JSON exclusion, roundtrip/undo, RU/EN1500/390 passed.');
  }
@@ -155,36 +154,39 @@ try {
  assert.equal(await info.locator('button').filter({hasText:/✎|✏|🗑/}).count(),0,'no scattered tools in read mode');
  // Owner panel correction: one desktop scroll surface, compact accessible edit control.
  for (const width of [1500,390]) {
-  await page.setViewportSize({width,height:1100});await info.scrollIntoViewIfNeeded();
+  await page.setViewportSize({width,height:1100});await openEditorDetail(page,'world');await info.scrollIntoViewIfNeeded();
   const layout=await info.evaluate(el=>{
-   const button=el.querySelector('.direct-mode'), first=el.querySelector(':scope > [data-world-info] > summary');
+   const button=document.querySelector('.workspace-editor-heading .direct-mode'), first=el.querySelector('[data-world-info]');
    const b=button.getBoundingClientRect(), p=first.getBoundingClientRect();
    return {label:button.getAttribute('aria-label'),title:button.title,text:button.textContent.trim(),
     width:b.width,height:b.height,firstTop:p.top,buttonTop:b.top,
-    worldFirst:first.parentElement===button.parentElement.nextElementSibling,
+    worldFirst:!!first.closest('#editor-detail-world'),
     infoOverflow:getComputedStyle(document.querySelector('.roll-card')).overflowY,
     controlsOverflow:getComputedStyle(document.querySelector('.map-toolbar')).overflowY,
     fits:document.documentElement.scrollWidth<=innerWidth};
   });
   assert.equal(layout.label,'Редактировать');assert.equal(layout.title,'Редактировать');assert.equal(layout.text,'');
   assert.ok(layout.width>=44&&layout.height>=44);assert.ok(layout.worldFirst,'world is the first information item');
-  assert.ok(layout.firstTop<layout.buttonTop+layout.height/2,'world title starts beside edit control');
-  assert.equal(layout.infoOverflow,'visible');assert.equal(layout.controlsOverflow,'visible');assert.ok(layout.fits);
+  assert.ok(layout.firstTop>=layout.buttonTop+layout.height,'map edit stays in the heading, above World content');
+  assert.equal(layout.infoOverflow,'auto');assert.equal(layout.controlsOverflow,'visible');assert.ok(layout.fits);
  }
  // The slimmer Map tab may fit the taller fixture entirely. At typical laptop height
  // the same real content overflows, exercising the shared desktop scroll surface.
  await page.setViewportSize({width:1500,height:620});
- const scroll=await page.locator('.side-panel').evaluate(el=>{
-  const controls=el.querySelector('.map-toolbar'),info=el.querySelector('.roll-card');el.scrollTop=0;
-  const before=[controls.getBoundingClientRect().top,info.getBoundingClientRect().top];el.scrollTop=150;
-  return {amount:el.scrollTop,controls:controls.getBoundingClientRect().top-before[0],info:info.getBoundingClientRect().top-before[1]};
+ await openEditorDetail(page,'hex');
+ await ensureEdit();
+ const scroll=await page.locator('#side-panel-info').evaluate(el=>{
+  const footer=el.parentElement.querySelector('.map-names'),content=el.querySelector('.info-body');el.scrollTop=0;
+  const before=[footer.getBoundingClientRect().top,content.getBoundingClientRect().top];el.scrollTop=80;
+  return {amount:el.scrollTop,footer:footer.getBoundingClientRect().top-before[0],info:content.getBoundingClientRect().top-before[1]};
  });
- assert.ok(scroll.amount>0);assert.equal(scroll.controls,scroll.info,'controls and information scroll together');
+ assert.ok(scroll.amount>0);assert.equal(scroll.footer,0,'search footer does not scroll with map details');assert.equal(scroll.info,-scroll.amount,'one details scroll surface');
+ await button('Готово').click();
  await page.setViewportSize({width:1500,height:1100});
  assert.equal(await mapSearch(page).getAttribute('aria-expanded'),'false');
- assert.ok(await namesSection.evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('#side-panel-info'))&Node.DOCUMENT_POSITION_FOLLOWING)),'search precedes selected object');
+ assert.ok(await namesSection.evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('#side-panel-info'))&Node.DOCUMENT_POSITION_PRECEDING)),'search follows the selected object as a fixed footer');
  // Owner correction01.11: mode toggle must preserve existing information-row geometry.
- const rowGeometry=()=>info.evaluate(el=>{const top=el.getBoundingClientRect().top;return [...el.children].filter(x=>x.matches('p,.direct-line')).map(x=>{const r=x.getBoundingClientRect();return {top:r.top-top,height:r.height};});});
+ const rowGeometry=()=>info.evaluate(el=>{const top=el.getBoundingClientRect().top;return [...el.querySelectorAll('.editor-detail-panel:not([hidden]) > :is(p,.direct-line)')].map(x=>{const r=x.getBoundingClientRect();return {top:r.top-top,height:r.height};});});
  for(const width of [1500,390,320]) {
   await page.setViewportSize({width,height:1100});
   for(const spacing of ['normal','1.5px']){
@@ -199,10 +201,10 @@ try {
    await style?.evaluate(element=>element.remove());
   }
  }
- await ensureEdit();assert.equal(await info.locator('.direct-mode').count(),1);
+ await openEditorDetail(page,'region');await ensureEdit();assert.equal(await page.locator('.workspace-editor-heading .direct-mode').count(),1);
  assert.equal(await info.locator('.direct-value').count()>0,true);
  // Inline text follows the owner's compact row layout; standalone mode control stays44px.
- assert.equal(await info.locator('.direct-mode').evaluate(e=>e.getBoundingClientRect().height>=44),true);
+ assert.equal(await page.locator('.workspace-editor-heading .direct-mode').evaluate(e=>e.getBoundingClientRect().height>=44),true);
  // HX023-DE-R2: a valid one-character name must retain its effective hit area.
  const beforeShortName=await snapshot(),shortName=info.locator('[data-name-key^="region:"]').first();
  await shortName.click();await input().fill('Я');await input().press('Enter');
@@ -217,10 +219,10 @@ try {
    await input().press('Escape');
  }
  await button('Отменить').click();assert.deepEqual(await snapshot(),beforeShortName,'short-name fixture restored');
- await info.locator('[data-name-key]').first().click();await input().fill('Незавершено');await input().press('Escape');
+ await info.locator('#editor-detail-region [data-name-key]').first().click();await input().fill('Незавершено');await input().press('Escape');
  assert.equal(await input().count(),0);assert.equal(await namesSection.locator('.map-names__list').count(),0,'direct editing does not open catalog');
  await openEditorSearch(page);
- const openNamed=async type=>{await namesSection.getByRole('combobox',{name:/^(Тип объекта|Object type)$/}).selectOption(type);const result=namesSection.locator('[data-target-key]:enabled').first(),key=await result.getAttribute('data-target-key');await result.click();await page.waitForFunction(()=>document.activeElement?.matches('.info-block--hex'));assert.equal(await namesSection.locator('input:not([type=search])').count(),0);const before=await snapshot();await info.locator(`[data-name-key="${key}"]`).first().click();await input().waitFor();return before;};
+ const openNamed=async type=>{await openEditorSearch(page);await namesSection.getByRole('combobox',{name:/^(Тип объекта|Object type)$/}).selectOption(type);const result=namesSection.locator('[data-target-key]:enabled').first(),key=await result.getAttribute('data-target-key');await result.click();await page.waitForFunction(()=>document.activeElement?.matches('.info-block--hex'));assert.equal(await namesSection.locator('input:not([type=search])').count(),0);const before=await snapshot();await info.locator(`[data-name-key="${key}"]`).first().click();await input().waitFor();return before;};
  for(const type of ['region','settlement','river','lake','kingdom']) {
    for(const locale of ['ru','en']) {
      if(locale==='en')await setWorkspaceLanguage(page,'en');
@@ -288,9 +290,9 @@ try {
  await setWorkspaceLanguage(page,'ru');
  await openEditorSearch(page);
  // Region edit is the region value, not a scope radio or a separate panel.
- await info.getByRole('button',{name:'Местность региона',exact:true}).click();
+ await openEditorDetail(page,'biome');await info.getByRole('button',{name:'Местность региона',exact:true}).click();
  const options=await info.getByRole('combobox',{name:'Местность региона',exact:true}).locator('option').evaluateAll(es=>es.map(e=>({value:e.value,disabled:e.disabled})));
- assert.ok([8,18].includes(options.length));await info.getByRole('combobox',{name:'Местность региона',exact:true}).press('Escape');await info.locator('.direct-mode').click();
+ assert.ok([8,18].includes(options.length));await info.getByRole('combobox',{name:'Местность региона',exact:true}).press('Escape');await page.locator('.workspace-editor-heading .direct-mode').click();
  const saved=await snapshot();await load(saved);assert.deepEqual(await snapshot(),saved);
  // Actual UI evidence: read/edit/active at desktop and390px, RU/EN.
  await info.scrollIntoViewIfNeeded();await page.locator('#side-panel-info').screenshot({path:fileURLToPath(new URL('desktop-view.png',out))});
@@ -298,7 +300,7 @@ try {
  await info.locator('[data-name-key]').first().click();await page.locator('#side-panel-info').screenshot({path:fileURLToPath(new URL('desktop-input.png',out))});await input().press('Escape');
  await page.setViewportSize({width:390,height:1000});await info.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('narrow-edit.png',out))});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'390 no overflow');
- if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
+
  await setWorkspaceLanguage(page,'en');await info.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('narrow-en.png',out))});
  await setWorkspaceLanguage(page,'ru');await page.setViewportSize({width:1500,height:1100});
  console.log('HX023 direct edit: five types/two locales, legacy preservation, Enter/Escape/invalid/fault, language completion, actual desktop/390 passed.');
@@ -364,8 +366,7 @@ try {
  await load(fixture);
  // HIST-05 / HX024-R1: extend editor lifecycle with the natural reviewer reproduction.
  await editorAction(page,()=>button('Сбросить').click());
- await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
- await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+ await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
  await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('region');
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
  await editorAction(page,()=>button('Перегенерировать регион').waitFor());
@@ -381,7 +382,7 @@ try {
  assert.match(conflictText,/\(19\)/);assert.match(conflictText,/-?\d+,-?\d+/);assert(!conflictText.includes('Можно повторить попытку'));
  assert.deepEqual(await snapshot(),conflictBefore,'notes-loss refusal preserves whole map and RNG');
  await conflictAlert.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/conflict-ru.png',root))});
- if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
+
  await setWorkspaceLanguage(page,'en');
  const conflictEnglish=page.getByRole('alert').filter({hasText:'Move or clear the notes first'});
  await conflictEnglish.waitFor();assert.match(await conflictEnglish.textContent(),/\(19\)/);
@@ -752,7 +753,7 @@ try {
  await page.waitForFunction(old=>document.querySelector('.map-viewport svg').getAttribute('style')!==old,oldScale);
  assert.ok(await edgeTargets.count()>=2,'zoom retains choice');
  for(const target of await edgeTargets.all()){const box=await target.boundingBox();assert.ok(box.width>=43.9&&box.height>=43.9,'E4 zoomed edge44px');}
- await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();assert.ok(await edgeTargets.count()>=2,'rotation retains choice');
+ await openEditorSetting(page,'.rotate-map-button',control=>control.click());assert.ok(await edgeTargets.count()>=2,'rotation retains choice');
  barrierBefore=await snapshot();await button('Добавить препятствие').click();
  await edgeTargets.first().press('Enter');
  await page.waitForFunction(()=>document.activeElement?.closest('[data-obstacle-id]'));
@@ -869,7 +870,7 @@ try {
    console.log('HX076 retained authored land-on-water and water-on-land POI through browser import and re-open.');
  }
  await runEntityNameLifecycle({page,load,snapshot,ensureEdit,button,select,root});
- if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
+
  await setWorkspaceLanguage(page,'en');assert.equal(await button('Undo').count(),1);assert.equal(await button('Redo').count(),1);
  assert.deepEqual(errors,[]);assert.equal(alerts.length,5,'only intentional invalid imports');
  console.log(`Save/history acceptance passed in ${browser.version()}: full corpus, manual families, 100 mixed UI undo/redo, failures, serialization, classic/Mythic checkpoints, RU/EN.`);

@@ -1,11 +1,13 @@
-import {openEditorTab} from './editor-tabs.mjs';
+import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 export async function assertScaleOnly(page,locale) {
  const selector=page.getByRole('combobox',{name:locale==='ru'?'Размер гекса':'Hex size',exact:true});
- assert.equal(await selector.inputValue(),'1');
- assert.equal(await selector.isVisible(),true);
+ await openEditorSetting(page,'[data-fine-step]',async()=>{
+   assert.equal(await selector.inputValue(),'1');
+   assert.equal(await selector.isVisible(),true);
+ });
  assert.equal(await page.getByRole('button',{name:/^(Уточнить геометрию|Refine geometry|Apply|Применить)$/}).count(),0);
  assert.equal(await page.locator('[data-fine-preview],[data-geometry-preview],[data-geometry-preview-overlay]').count(),0);
 }
@@ -52,7 +54,7 @@ export async function checkGeometryRefinement({page,step,snap,button,lang,shot,m
   pngs.push(label);
  };
  await saveRefinedPng('geo2-engraved');await shot('geo2-engraved.jpg');
- await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();await saveRefinedPng('geo2-rotated');await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
+ await openEditorSetting(page,'.rotate-map-button',control=>control.click());await saveRefinedPng('geo2-rotated');await openEditorSetting(page,'.rotate-map-button',control=>control.click());
  assert.deepEqual(await signature(),expected,'style and rotation preserve accepted choices');manifest.geo2_png=pngs;
  await page.locator('input[type=file]').setInputFiles({name:'geo2-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(await snap()))});
  assert.deepEqual((await snap()).map.physicalGrid.geometryRefinement,g);assert.deepEqual(await signature(),expected);
