@@ -17571,7 +17571,7 @@ export function App() {
                 {crowsMiasma !== undefined && <p data-crows-miasma={crowsMiasma ? 'present' : 'clear'}>
                   {language === 'ru' ? (crowsMiasma ? 'Миазма' : 'Нет Миазмы') : (crowsMiasma ? 'Miasma' : 'No miasma')}
                 </p>}
-{!selectedSurfaceIsWater&&waterPanel}{knaveHex}{!isSelectedCandidate && selectedRegion && !isSelectedGreatLake ? <>                    {selectedHexRoadIds.map((roadId) => <p key={`selected-road-${roadId}`}>▬ {t.road} {roadId} {renderName(`road:${roadId}`,'selected-road')}</p>)}
+{knaveHex}{!isSelectedCandidate && selectedRegion && !isSelectedGreatLake ? <>                    {selectedHexRoadIds.map((roadId) => <p key={`selected-road-${roadId}`}>▬ {t.road} {roadId} {renderName(`road:${roadId}`,'selected-road')}</p>)}
                     {selectedHexTrailIds.map((trailId) => <p key={`selected-trail-${trailId}`}>⋯ {t.trail} {trailId} {selectedHexRoadIds.includes(trailId)?null:renderName(`road:${trailId}`,'selected-road')}</p>)}
                     {editMode || selectedObstacles.length > 0 || nearbyRivers.length > 0 || selectedHexCrossings.length > 0 || nearbyLakeIds.length > 0 || hasNearbySea&&!isSelectedSea ? (
                       <div>
@@ -17603,6 +17603,7 @@ export function App() {
                     ) : null}
                   </>
                 : null}
+                {!selectedSurfaceIsWater&&waterPanel}
                 {obstaclePanel}
                 {riverAmbiguityPanel}{riverPreviewPanel}{roadResolutionPanel}{riverDraftPanel}
                 {roadDraftPanel}

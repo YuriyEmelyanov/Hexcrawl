@@ -1,4 +1,4 @@
-import {openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
+import {openEditorDetail, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
 import {chooseVttStart, clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
@@ -114,7 +114,8 @@ try {
   await editor.waitForFunction(n=>document.querySelectorAll('.hex[data-hex-key]:not(.candidate)').length > n,count,{timeout:35000});
   await editor.locator('polygon.hex[data-hex-key="-1,1"]').dispatchEvent('click');
   await editor.locator('[data-poi-done]').click();
-  await editor.getByRole('button',{name:/Редактировать точку интереса|Edit point/,exact:true}).click();
+  await openEditorDetail(editor, 'poi');
+  await editor.getByRole('button', {name:/^(Добавить точку интереса|Add point of interest|Редактировать точку интереса|Edit point of interest)$/}).filter({visible:true}).click();
   await editor.getByRole('combobox', {name: /Выберите точку интереса|Choose a point/, exact: true}).selectOption({index: 1});
   await editor.locator('[data-poi-done]').click();
   if (evidence) await editor.screenshot({path: join(evidence, 'edit.jpg'), quality: 80});

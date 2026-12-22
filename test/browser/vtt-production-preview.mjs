@@ -1628,7 +1628,9 @@ try {
       await page.locator(`polygon.hex[data-hex-key="${start}"]`).dispatchEvent('click');
       await page.locator('[data-poi-done]').click();
       await openEditorDetail(page,'poi');
-      await page.getByRole('button', {name: /^(Редактировать точку интереса|Edit point of interest)$/}).click();
+      // A generated region can leave this hex empty or give it a point. Use
+      // the matching toolbar action, then run the same point selection.
+      await page.getByRole('button', {name: /^(Добавить точку интереса|Add point of interest|Редактировать точку интереса|Edit point of interest)$/}).filter({visible:true}).click();
       await page.getByRole('combobox', {name: /^(Выберите точку интереса|Choose a point of interest)$/}).selectOption({index: 1});
       await page.locator('[data-poi-done]').click();
       return masterPoi(page).getAttribute('href');
@@ -2232,7 +2234,7 @@ try {
     await type.selectOption('');
     await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'detached'});
     await openEditorDetail(roomEditor,'poi');
-    await editPoint.click();
+    await roomEditor.getByRole('button', {name:/^(Добавить точку интереса|Add point of interest)$/}).click();
     await type.selectOption(previousType);
     await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'attached'});
     await roomEditor.locator('[data-poi-done]').click();
