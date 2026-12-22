@@ -14851,9 +14851,16 @@ export function App() {
     </span>;
 
     const canReroll = !!target.generator && canRerollMapNames;
-    const name = editMode ? (!target.generator || target.ru || target.en) && <button type="button" className="direct-value" data-name-key={key} data-obstacle-name-empty={key.startsWith('obstacle:') && !target[language] || undefined}
-      aria-label={`${language === 'ru' ? 'Название' : 'Name'}: ${target[language]||target.fallback?.[language]||''}`}
-      onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{target[language]||(language==='ru'?'Назвать объект':'Name object')}</strong></button>
+    // A selected road label keeps the same intrinsic line box in view and edit.
+    // The short placeholder avoids reserving an otherwise meaningless second line.
+    const selectedRoadName = surface === 'selected-road';
+    const prompt = language === 'ru' ? 'Назвать объект' : 'Name object';
+    const displayedName = target[language] || (selectedRoadName ? '—' : prompt);
+    const name = editMode ? (!target.generator || target.ru || target.en) && <button type="button" className={selectedRoadName ? 'direct-value selected-road-name' : 'direct-value'} data-name-key={key} data-obstacle-name-empty={key.startsWith('obstacle:') && !target[language] || undefined}
+      aria-label={selectedRoadName && !target[language] ? prompt : `${language === 'ru' ? 'Название' : 'Name'}: ${target[language]||target.fallback?.[language]||''}`}
+      title={selectedRoadName && !target[language] ? prompt : undefined}
+      onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{displayedName}</strong></button>
+      : selectedRoadName ? <span className="selected-road-name"><strong>{displayedName}</strong></span>
       : target[language] ? <strong>{target[language]}</strong> : null;
     if (!canReroll || (!editMode && !name)) return name;
 

@@ -185,12 +185,19 @@ try {
  assert.ok(await namesSection.evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('#side-panel-info'))&Node.DOCUMENT_POSITION_FOLLOWING)),'search precedes selected object');
  // Owner correction01.11: mode toggle must preserve existing information-row geometry.
  const rowGeometry=()=>info.evaluate(el=>{const top=el.getBoundingClientRect().top;return [...el.children].filter(x=>x.matches('p,.direct-line')).map(x=>{const r=x.getBoundingClientRect();return {top:r.top-top,height:r.height};});});
- for(const width of [1500,390]) {
+ for(const width of [1500,390,320]) {
   await page.setViewportSize({width,height:1100});
-  const before=await rowGeometry();await ensureEdit();const after=await rowGeometry();
-  assert.deepEqual(after,before,'edit/view row spacing must match at '+width);
-  assert.equal(await info.locator('[data-name-reroll]').count(),0,'legacy kingdom owners cannot reroll names through Classic controls');
-  await button('Готово').click();
+  for(const spacing of ['normal','1.5px']){
+   // Exercise actual browser wrapping under differing font metrics; the two
+   // unnamed roads previously gained an extra row only in edit mode.
+   const style=spacing==='normal'?null:await page.addStyleTag({content:'.info-block--hex,.info-block--hex .direct-value{letter-spacing:'+spacing+'}'});
+   const before=await rowGeometry();await ensureEdit();const after=await rowGeometry();
+   assert.deepEqual(after,before,`edit/view row spacing must match at ${width} (${spacing} spacing)`);
+   assert.equal(await info.locator('[data-name-reroll]').count(),0,'legacy kingdom owners cannot reroll names through Classic controls');
+   assert.ok(await info.locator('button.selected-road-name').evaluateAll(nodes=>nodes.length===2&&nodes.every(node=>node.getBoundingClientRect().width>=44)),'unnamed roads retain usable name controls');
+   await button('Готово').click();
+   await style?.evaluate(element=>element.remove());
+  }
  }
  await ensureEdit();assert.equal(await info.locator('.direct-mode').count(),1);
  assert.equal(await info.locator('.direct-value').count()>0,true);
