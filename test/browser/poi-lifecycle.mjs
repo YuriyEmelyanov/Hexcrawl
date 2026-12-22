@@ -1,4 +1,4 @@
-import {openEditorSearch,openEditorTab} from './editor-tabs.mjs';
+import {mapSearch,openEditorTab} from './editor-tabs.mjs';
 import {toggleWorkspaceLanguage} from './workspace-language.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
@@ -23,11 +23,13 @@ export async function runPoiLifecycle({page,load,snapshot,ensureEdit,button,sele
  // A rejected candidate click must clear a previous valid target,not let Done reuse it.
  await page.locator('polygon.hex.candidate[data-hex-key]').first().click({force:true});assert.equal(await button('Готово').isDisabled(),true);assert.equal(await page.getByRole('textbox',{name:'Новый гекс q',exact:true}).inputValue(),'');await target('3','0');
  // Global ready actions are reachable through the same transition gate.
- for(const label of ['Отменить','Сбросить','Загрузить JSON']){assert.equal(await button(label).isEnabled(),true);await button(label).click();assert.equal(await page.getByRole('alertdialog').count(),1);await button('Остаться').click();}
+ for(const [tab,label] of [['hexcrawl','Отменить'],['generation','Сбросить'],['files','Загрузить JSON']]){await openEditorTab(page,tab);assert.equal(await button(label).isEnabled(),true);await button(label).click();assert.equal(await page.getByRole('alertdialog').count(),1);await button('Остаться').click();}
+ await openEditorTab(page,'generation');
  const mode=page.getByRole('combobox',{name:'Режим',exact:true});assert.equal(await mode.isEnabled(),true);await mode.selectOption('mythic');assert.equal(await page.getByRole('alertdialog').count(),1);await button('Остаться').click();assert.equal(await mode.inputValue(),'classic');
+ await openEditorTab(page,'hexcrawl');
  for(const width of [1500,390,320])await capture('ui-move-preview',width);
- await openEditorSearch(page);assert.equal(await page.getByRole('alertdialog').count(),1);assert.equal(await button('Остаться').evaluate(e=>document.activeElement===e),true);await page.keyboard.press('Tab');assert.equal(await button('Завершить перенос').evaluate(e=>document.activeElement===e),true);await page.keyboard.press('Shift+Tab');await button('Остаться').click();assert.equal(await page.locator('[data-poi-draft-cell]').count(),2);
- await openEditorSearch(page);await button('Отбросить').click();await page.waitForTimeout(30);assert.equal(await page.locator('[data-poi-draft-cell]').count(),0);assert.deepEqual(await snapshot(),named);await closeMenu();
+ await mapSearch(page).click();assert.equal(await page.getByRole('alertdialog').count(),1);assert.equal(await button('Остаться').evaluate(e=>document.activeElement===e),true);await page.keyboard.press('Tab');assert.equal(await button('Завершить перенос').evaluate(e=>document.activeElement===e),true);await page.keyboard.press('Shift+Tab');await button('Остаться').click();assert.equal(await page.locator('[data-poi-draft-cell]').count(),2);
+ await mapSearch(page).click();await button('Отбросить').click();await page.waitForTimeout(30);assert.equal(await page.locator('[data-poi-draft-cell]').count(),0);assert.deepEqual(await snapshot(),named);await closeMenu();
  await page.locator('[data-poi-move]').click();await target('3','0');await button('Готово').click();const moved=await snapshot();assert.deepEqual(moved.map.regions[1].pointsOfInterest,[{q:3,r:0}]);assert.equal(moved.map.toponyms.names['settlement:2:3,0'].ru,'Эйкбю');assert.deepEqual(moved.map.gmNotesByHexKey,named.map.gmNotesByHexKey);assert.deepEqual(moved.generation,named.generation);assert.deepEqual(moved.counters,named.counters);await closeMenu();
  await capture('ui-moved',1500);await capture('ui-moved',390);await capture('ui-moved',320);
  // PR490-F01: the same ordinary object remains editable at an empty center.
@@ -38,7 +40,7 @@ export async function runPoiLifecycle({page,load,snapshot,ensureEdit,button,sele
  // Reload has its own empty history; restore the original history for the exact move undo/redo assertion.
  await load(named);await select('2,0');await ensureEdit();await page.locator('[data-poi-move]').click();await target('3','0');await button('Готово').click();assert.deepEqual(await snapshot(),moved);await closeMenu();await button('Отменить').click();assert.deepEqual(await snapshot(),named);await closeMenu();await button('Повторить').click();assert.deepEqual(await snapshot(),moved);await closeMenu();
  // Finish is a real transition action,not an extra permanent Save toolbar.
- await ensureEdit();await page.locator('[data-poi-move]').click();await target('2','0');await openEditorSearch(page);await button('Завершить перенос').click();await page.waitForTimeout(30);assert.equal(await page.locator('[data-poi-draft-cell]').count(),0);const returned=await snapshot();assert.deepEqual(returned.map.regions[0].pointsOfInterest,[{q:2,r:0}]);await closeMenu();
+ await ensureEdit();await page.locator('[data-poi-move]').click();await target('2','0');await mapSearch(page).click();await button('Завершить перенос').click();await page.waitForTimeout(30);assert.equal(await page.locator('[data-poi-draft-cell]').count(),0);const returned=await snapshot();assert.deepEqual(returned.map.regions[0].pointsOfInterest,[{q:2,r:0}]);await closeMenu();
  // A linked path is an actionable refusal,not an implicit random reroute.
  const blocked=structuredClone(named);blocked.map.roads=[{id:89,regionId:1,segments:[{from:{q:1,r:0},to:{q:2,r:0},kind:'trail'}]}];blocked.counters.nextRoadId=90;
  await page.setViewportSize({width:1500,height:1100});await load(blocked);await select('2,0');await closeMenu();await ensureEdit();await page.locator('[data-poi-move]').click();await target('3','0');assert.match(await page.locator('[data-poi-panel] [role=alert]').textContent(),/путь.*89/);assert.equal(await button('Готово').isDisabled(),true);await capture('ui-blocked',320);await page.getByRole('button',{name:'Посмотреть путь #89',exact:true}).click();await button('Отбросить').click();await page.waitForTimeout(30);assert.equal(await page.locator('[data-poi-draft-cell]').count(),0);const unchanged=await snapshot();assert.deepEqual(unchanged.map,blocked.map);await closeMenu();

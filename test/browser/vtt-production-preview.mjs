@@ -422,6 +422,8 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       const {masterPath} = await opened.json();
       const readMaster = async () => (await context.request.get(new URL('/state', opened.url()).href,
         {headers:{authorization:'Bearer ' + masterPath.slice('/master#'.length)}})).json();
+      await page.locator('[data-vtt-map-edit]').waitFor({state:'attached'});
+      await openEditorTab(page,'hexcrawl');
       await page.locator('[data-vtt-start] [role=status]').waitFor();
       const starting = await readMaster();
       assert.equal(starting.position,null);
@@ -683,9 +685,9 @@ try {
   const invite = page => page.getByRole('link', {name: /^(Ссылка игроков|Player link)$/});
   const tools = page => page.getByRole('button', {name: /^(Создание карты|Map tools|К редактору|Map editor)$/});
   const game = page => page.getByRole('region',{name:/^(Игра Hexcrawl|Hexcrawl game)$/});
-  const openRoom = async (page, trigger = gameEntry(page)) => {
+  const openRoom = async (page, trigger = gameEntry(page), options) => {
     const url = page.url();
-    await clickVttEntry(page, trigger);
+    await clickVttEntry(page, trigger, options);
     await invite(page).waitFor();
     assert.equal(page.url(), url, 'the game opens in the current editor tab');
     return page;
@@ -1413,7 +1415,11 @@ try {
     editor.evaluate(() => { window.open(location.href, '_blank'); })
   ]);
   await secondEditor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
-  await secondEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  // window.open clones this tab's session marker. Observe the same game
+  // before explicitly moving only the copy to the editor for a new map.
+  await waitVttResume(secondEditor, await vttSelectedTab(editor));
+  assert.equal(await invite(secondEditor).getAttribute('href'), playerLink);
+  await tools(secondEditor).click();
   const secondFixture = structuredClone(fixture);
   secondFixture.ui.selectedHex = {q: 1, r: 1};
   await uploadEditorMap(secondEditor, {name: 'second-map.json',
@@ -1685,9 +1691,9 @@ try {
 
           await tools(second).click();
           await openEditorTab(second,'hexcrawl');await second.locator('button.rotate-map-button').click();
-          await clickVttEntry(second, gameEntry(second));
+          await clickVttEntry(second, gameEntry(second), {expectFailure:true});
           const staleAlert = second.getByRole('alert').filter({hasText: /Карта комнаты уже изменилась|The room map changed/});
-          await staleAlert.or(invite(second)).first().waitFor();
+          await staleAlert.waitFor();
           assert.ok(await staleAlert.isVisible(), 'editing from the stale map must be rejected');
           await second.screenshot({path:join(evidenceDir, 'stale-editor-conflict.jpg'), quality:76});
           await assertProjection(guests, link, revision + 1, icon, null);
@@ -1715,7 +1721,7 @@ try {
             await route.abort();
           });
           const lost = second.waitForEvent('requestfailed', {predicate:isEdit});
-          await clickVttEntry(second, gameEntry(second));
+          await gameEntry(second).click();
           await lost;
           assert.equal(committed, 200);
           await assertProjection(guests, link, revision + 2, icon, null);
@@ -1745,7 +1751,7 @@ try {
             }
             return route.continue();
           });
-          await clickVttEntry(roomEditor, gameEntry(roomEditor));
+          await clickVttEntry(roomEditor, gameEntry(roomEditor), {expectFailure:true});
           const failure = roomEditor.getByRole('alert').filter({hasText: fault === 'rejected-edit'
             ? /Сервис отклонил правку карты|The service rejected the map edit/
             : /Не удалось подтвердить изменение|Could not confirm the change/});
@@ -1827,6 +1833,7 @@ try {
         if (fault === 'lost-reply') {
           await roomEditor.reload();
           await roomEditor.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          assert.equal(await tools(roomEditor).count(),0,'refresh keeps the unresolved edit in the editor');
           await gameEntry(roomEditor).click();
           await roomEditor.getByText(/Показано последнее сохранённое положение|Showing the last saved position/).waitFor();
           await waitPosition(roomEditor, start);
@@ -2563,7 +2570,7 @@ try {
     const sourceInvite = await invite(mobileMaster).getAttribute('href');
     const priorToken = invitation => new URLSearchParams(new URL(invitation).hash.slice(1)).get('hero-access');
     const oldPersonalToken = priorToken(await link.inputValue());
-    const upload = file => mobileMaster.locator('input[type=file][accept="application/json,.json"]').setInputFiles({
+    const upload = file => uploadEditorMap(mobileMaster, {
       name:'private-campaign.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(file))
     });
     await tools(mobileMaster).click();
@@ -2580,8 +2587,9 @@ try {
     const invalidBackup = structuredClone(backupFile);
     invalidBackup.vttMaster.snapshot.recovery.heroes.cards[0].name = 'Недопустимая правка';
     await upload(invalidBackup);
-    await mobileMaster.getByRole('alert').filter({hasText:/Не удалось загрузить резерв игры|The game backup could not be loaded/}).waitFor();
-    await openRoom(mobileMaster);
+    const rejectedBackup = /^(Не удалось загрузить резерв игры\. Текущая игра сохранена\.|The game backup could not be loaded\. Your current game is intact\.)$/;
+    await mobileMaster.getByRole('alert').filter({hasText:rejectedBackup}).waitFor();
+    await openRoom(mobileMaster, gameEntry(mobileMaster), {acknowledgedAlert:rejectedBackup});
     assert.equal(await invite(mobileMaster).getAttribute('href'), sourceInvite);
     assert.deepEqual(await readMaster(), source);
 
@@ -2624,7 +2632,9 @@ try {
     assert.deepEqual((await viewByToken(oldPersonalToken)).cards, []);
     assert.equal((await viewByToken(oldPersonalToken)).authorized,false);
 
+    await openEditorTab(mobileMaster,'characters');
     const ownerSection = mobileMaster.locator('[data-vtt-section="heroes"]');
+    await ownerSection.waitFor();
     if (await ownerSection.getAttribute('open') === null) await ownerSection.locator(':scope > summary').click();
     if (await assignments.getAttribute('open') === null) await assignments.locator('summary').click();
     for (const id of [alenaId,borisId]) {

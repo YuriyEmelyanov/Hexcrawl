@@ -39,15 +39,20 @@ export async function chooseVttStart(page) {
   await party(page).and(page.locator(`[data-vtt-party="${key}"]`)).waitFor({state:'attached'});
 }
 
-export async function clickVttEntry(page, trigger, {expectFailure=false}={}) {
+export async function clickVttEntry(page, trigger, {expectFailure=false, acknowledgedAlert}={}) {
+  const allErrors = launchError(page);
+  if (acknowledgedAlert) await allErrors.filter({hasText:acknowledgedAlert}).first().waitFor();
+  // A prior rejected import can leave its notice visible while Play returns
+  // to the unchanged live room. Ignore only the test's already verified text.
+  const errors = acknowledgedAlert ? allErrors.filter({hasNotText:acknowledgedAlert}) : allErrors;
   const creating = /Новая игра|New game/.test(await trigger.textContent());
   await trigger.click();
   if (expectFailure) {
-    await launchError(page).first().waitFor();
+    await errors.first().waitFor();
     return;
   }
-  const ready = creating ? startedOrError(page) : startBlock(page).or(party(page)).or(launchError(page)).first();
+  const ready = creating ? startBlock(page).or(errors).first() : startBlock(page).or(party(page)).or(errors).first();
   await ready.waitFor({state:'attached'});
-  if (await launchError(page).count()) throw new Error(await launchError(page).first().innerText());
+  if (await errors.count()) throw new Error(await errors.first().innerText());
   if (await startBlock(page).count()) await chooseVttStart(page);
 }

@@ -804,7 +804,7 @@ try {
    for(const [key,name] of [['0,1','Деревня на сваях'],['1,0','Крушение на суше']]){
      await page.locator(`[data-engraved-poi="${key}"] .poi-marker`).waitFor();
      await select(key);
-     assert.ok(await page.getByText(name,{exact:true}).isVisible());
+     assert.ok(await page.locator('.info-block--hex').getByText(name,{exact:true}).isVisible());
    }
    const exported = await snapshot();
    await load(exported);
@@ -824,8 +824,8 @@ try {
    const water=page.locator('[data-poi-discovery="waterPoi:1,0"]');
    await ensureEdit();
    assert.deepEqual(await cell.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),['Деревня']);
-   assert.ok(await page.getByText('Деревня у обломков',{exact:true}).isVisible());
-   assert.ok(await page.getByText('Крушение на суше',{exact:true}).isVisible());
+   assert.ok(await page.locator('.info-block--hex').getByText('Деревня у обломков',{exact:true}).isVisible());
+   assert.ok(await page.locator('.info-block--hex').getByText('Крушение на суше',{exact:true}).isVisible());
    assert.match(await land.textContent(),/Деревня у обломков/);
    assert.match(await water.textContent(),/Крушение на суше/);
    assert.equal(await land.getByRole('combobox').inputValue(),'exploration');
