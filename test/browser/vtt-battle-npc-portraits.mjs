@@ -54,7 +54,7 @@ const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
  const original=await guard.locator('img').getAttribute('src');assert.match(original,mode==='classic'?/hero-\d+\.webp$/:/crows\/opponents\/commoner\.webp$/);
  assert.equal(await guest.locator('[data-battle-participant]').count(),0);
  await guard.getByRole('button',{name:'Страж',exact:true}).click();
- const guardCard=battle(gm).locator('[data-battle-selected]');
+ const guardCard=battle(gm).locator('[data-battle-advanced-participant]');
  const stage=field(gm),bounds=await stage.boundingBox();
  await stage.click({position:{x:Math.round(bounds.width*.4),y:Math.round(bounds.height*.4)}});
  const token=p=>field(p).locator(`[data-battle-token="${id}"] img`);
@@ -66,9 +66,9 @@ const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
  await picker.getByRole('button',{name:'Сменить портрет'}).click();await picker.locator(`[data-avatar="${selected}"]`).click();
  await guard.locator(`img[src$="${selected}.webp"]`).waitFor();
  if(mode==='crows'){
-  await guardCard.locator('.battle-selected-actions').getByRole('button',{name:'Удар без оружия'}).waitFor();
+  await gm.locator('.battle-field-quick .battle-selected-actions').getByRole('button',{name:'Удар без оружия'}).waitFor();
   await guardCard.getByLabel('Боевой профиль',{exact:true}).selectOption('warrior-pike-power-10');
-  await guardCard.locator('.battle-selected-actions').getByRole('button',{name:'Пика',exact:true}).waitFor();
+  await gm.locator('.battle-field-quick .battle-selected-actions').getByRole('button',{name:'Пика',exact:true}).waitFor();
   await guard.locator(`img[src$="${selected}.webp"]`).waitFor();
  }
  await guard.locator(`img[src$="${selected}.webp"]`).waitFor();

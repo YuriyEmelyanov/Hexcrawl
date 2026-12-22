@@ -62,7 +62,7 @@ try {
  const name=battle(gm).getByLabel('Название боя',{exact:true});if(await name.isVisible())await name.fill('Брод');
  await battle(gm).locator('[data-battle-board-source=blank]').click();
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('8');
- await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('6');
+ await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('24');
  await battle(gm).getByRole('button',{name:/^(Создать поле|Создать)$/}).click();
  await field(gm).waitFor();
  const heroSource=gm.locator('[data-battle-hero-source]').getByRole('button',{name:'Мира',exact:true});
@@ -74,8 +74,20 @@ try {
  assert.equal(await field(guest).isVisible(),false,'private board not shown on creation');
  assert.equal(await field(other).isVisible(),false);
  // A GM can rehearse her own placed hero's action, privately, before sharing.
+ const desktopBefore=await field(gm).boundingBox();
+ await heroToken.hover();
+ await gm.locator('.battle-field-quick .battle-selected-resources').waitFor();
+ const desktopHover=await field(gm).boundingBox();
+ assert.deepEqual(desktopHover,desktopBefore,'hover preserves map camera');
+ // Click the editable resource itself from hover, without opening another panel.
+ await gm.locator('.battle-field-quick button[data-battle-edit-value=hero-stamina]').click();
+ const hoverInput=gm.locator('.battle-field-quick input[data-battle-edit-value=hero-stamina]');
+ assert.equal(await hoverInput.inputValue(),'2');await hoverInput.press('Escape');
+ await heroToken.click(); // deselect after edit
  await heroToken.click();
- const privateAttack=battle(gm).locator('[data-battle-selected]').getByRole('button',{name:/^Атака:.*нож.*вблизи/i});
+ const desktopSelected=await field(gm).boundingBox();
+ assert.deepEqual(desktopSelected,desktopBefore,'desktop selection preserves map camera');
+ const privateAttack=gm.locator('.battle-field-quick [data-battle-selected]').getByRole('button',{name:/^Атака:.*нож.*вблизи/i});
  await privateAttack.waitFor();
  assert.equal(await privateAttack.isEnabled(),true,'GM private preparation must not disable a held knife');
  await privateAttack.click();
@@ -99,10 +111,10 @@ try {
  await gm.locator('[data-battle-share][aria-pressed=true]').waitFor();console.log('Shared confirmation');
  for(const [i,p] of [guest,other].entries()){await tab(p,'hexcrawl');await token(p,heroID).waitFor();console.log('Guest sees board',i);}
  await token(other,heroID).tap();
- assert.equal(await battle(other).getByRole('button',{name:/^(Атака|Выносливость)/}).count(),0);
+ assert.equal(await other.locator('.battle-field-quick').getByRole('button',{name:/^(Атака|Выносливость)/}).count(),0);
  await token(guest,heroID).tap();
  if(await token(gm,heroID).getAttribute('aria-pressed')!=='true')await token(gm,heroID).click();
- const quick=p=>battle(p).locator('[data-battle-selected]');
+ const quick=p=>p.locator('.battle-field-quick [data-battle-selected]');
  const stamina=p=>quick(p).locator('button[data-battle-edit-value=hero-stamina]');
  const attack=p=>quick(p).getByRole('button',{name:/^Атака:.*нож.*вблизи/i});
  for(const p of [gm,guest])await attack(p).waitFor();
@@ -152,6 +164,14 @@ try {
   // Selection toggles; ensure selected via physical token click/tap.
   const t=token(p,heroID);if(await t.getAttribute('aria-pressed')!=='true')await t.click();
   await fieldQuick(p).waitFor();
+  const geometry=()=>field(p).evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,cell:parseFloat(e.style.getPropertyValue('--battle-size'))}));
+  const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  await settle();const selected=await geometry(); const chip=p.locator('.battle-field-quick .battle-selected-resources'); if(p!==other){const a=await chip.boundingBox(),b=await t.boundingBox(); assert.ok(a.y+a.height<=b.y+0.5,'resource chips above token');}
+  await t.click();await p.mouse.move(0,0);await fieldQuick(p).waitFor({state:'hidden'});await settle();const deselected=await geometry();
+  console.log('Selection dimensions',await p.evaluate(()=>innerWidth),selected,deselected);
+  assert.ok(Math.abs(selected.cell-deselected.cell)<0.01,'selection does not resize grid cells');
+  assert.ok(Math.abs(selected.width-deselected.width)<0.1&&Math.abs(selected.height-deselected.height)<0.1,'selection does not resize physical map');
+  await t.click();await fieldQuick(p).waitFor();
  }
  assert.equal(await fieldQuick(other).locator('[data-battle-edit-value],.battle-selected-actions button').count(),0,'closed panel never exposes another player’s hero controls');
  const activeGuest=fieldQuick(guest);

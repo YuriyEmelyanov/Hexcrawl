@@ -19,7 +19,7 @@ const battle=p=>p.locator('#vtt-panel-hexcrawl .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
 const tools=p=>p.locator('.battle-field-tools');
 const row=(p,id)=>p.locator(`[data-battle-participant="${id}"]`);
-const selected=(p,id)=>battle(p).locator(`[data-battle-selected="${id}"]`);
+const selected=(p,id)=>p.locator(`[data-battle-selected="${id}"]`);
 const heroSourceFor=(p,prettyName)=>p.locator('[data-battle-hero-source]').getByRole('button',{name:prettyName,exact:true});
 const token=(p,id)=>field(p).locator(`[data-battle-token="${id}"]`);
 const getPosition=async(p,id)=>token(p,id).evaluate(el=>[el.style.left,el.style.top]);
@@ -86,6 +86,13 @@ try {
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('8');
  await battle(gm).getByRole('button',{name:'Загрузить карту',exact:true}).click();
  await field(gm).waitFor();
+ const settings=battle(gm).locator('.battle-scene-advanced');
+ await settings.locator('summary').click();
+ assert.equal(await settings.locator('details').count(),0,'field settings have no nested disclosures');
+ assert.equal(await settings.locator('.battle-scene-setting-group form').count(),2,'grid and map replacement displayed directly');
+ assert.ok(await settings.locator('.battle-scene-setting-group form').first().getByLabel('Клеток по горизонтали',{exact:true}).isVisible());
+ assert.ok(await settings.locator('[data-battle-map-replace] input[type=file]').isVisible());
+ await settings.locator('summary').click();
  await Promise.all([tab(guest,'hexcrawl'),tab(other,'hexcrawl')]);await Promise.all([field(guest).waitFor({state:'hidden'}),field(other).waitFor({state:'hidden'})]);
  // Independent product path: named opponent, no preparatory exposure to players.
  const bestiary=battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true});
@@ -404,11 +411,12 @@ try {
  const blankMonster=field(gm).locator('[data-side=opponent]').first();
  await blankMonster.waitFor();
  await touchGM(blankMonster);
- const quickAttack=battle(gm).locator('[data-battle-selected] .battle-selected-actions button').first();
+ assert.equal(await gm.locator('[role=tab][data-vtt-tab=reference]').getAttribute('aria-selected'),'true','token selection does not switch workspace tabs');
+ const quickAttack=gm.locator('.battle-field-quick [data-battle-selected] .battle-selected-actions button').first();
  await quickAttack.waitFor();
  const physicalTarget=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
  assert.ok(await physicalTarget(quickAttack),'first attack visible and clickable without scrolling');
- assert.ok(await physicalTarget(battle(gm).locator('[data-battle-selected] button[data-battle-edit-value=stamina]')),'current health directly clickable after selecting token');
+ assert.ok(await physicalTarget(gm.locator('.battle-field-quick [data-battle-selected] button[data-battle-edit-value=stamina]')),'current health directly clickable after selecting token');
  assert.equal(await gm.locator('.battle-scene-zoom').count(),0);
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/gm-320-quick-actions.png'});
  // Closed, full-screen map: touch selection, attack and input, bestiary placement, removal.
@@ -445,6 +453,7 @@ try {
 
  await gmMobile.detach();
  await gm.setViewportSize({width:1363,height:936});
+ await tab(gm,'hexcrawl');
  await token(guest,blankHero).waitFor();
  await token(guest,blankHero).tap();
  await tapCell(guest,.8,.7);

@@ -102,7 +102,7 @@ async function readImage(file) {
 export function mountBattleScene(board, panel, options) {
  let current;
  let editingField=null,zoom=1,fieldSource='';
- let chosen = null, page = 'regional', search = '', filter = 'all', source = '', orderOpen = false, gridOpen = false;
+ let chosen = null, page = 'regional', search = '', filter = 'all', source = '', orderOpen = false;
  let busy = false, status = '', error = false, cursor = null, lastView = '', disposed = false;
  let assetKey = '', assetUrl = '', imageRequest;
  const world = options.world;
@@ -123,8 +123,9 @@ export function mountBattleScene(board, panel, options) {
  const fieldQuick=el('div','battle-field-quick');
  fieldQuick.hidden=true;
  const fieldOnly=()=>Boolean(root?.classList.contains('is-panel-collapsed')||panel.closest('[role=tabpanel][hidden]'));
- const editorHost=()=>fieldOnly()?fieldQuick:panel;
- const focusEditor=key=>editorHost().querySelector('[data-battle-edit-value="'+key+'"]')?.focus({preventScroll:true});
+ let hoveredId=null,hoverTimer=0;
+ const editorHost=()=>selected()?.position||fieldOnly()?fieldQuick:panel;
+ const focusEditor=key=>(editorHost().querySelector('[data-battle-edit-value="'+key+'"]')??panel.querySelector('[data-battle-edit-value="'+key+'"]'))?.focus({preventScroll:true});
 
  const marksSvg=svgEl('svg'), existingMarks=svgEl('g'), previewMark=svgEl('path');
  marksSvg.classList.add('battle-scene-marks');
@@ -270,7 +271,7 @@ export function mountBattleScene(board, panel, options) {
  cursorNode.hidden = true;
  stage.append(mapImage,grid,marksSvg,tokens,cursorNode,textEditor);
  canvas.append(stage,boardMessage); board.append(fieldTools,canvas,fieldQuick);
- canvas.addEventListener('scroll',positionTextEditor,{passive:true});
+ canvas.addEventListener('scroll',()=>{positionTextEditor();positionQuick();},{passive:true});
  window.visualViewport?.addEventListener('resize',positionTextEditor);
  const boardActors=el('nav','battle-scene-actor-strip');boardActors.hidden=true;board.append(boardActors);
  const bothTouches=e=>{
@@ -292,17 +293,17 @@ export function mountBattleScene(board, panel, options) {
    canvas.scrollLeft+=next.x+next.width*x-target.x;
    canvas.scrollTop+=next.y+next.height*y-target.y;
  }
- canvas.addEventListener('wheel',e=>{
-   if(stage.hidden||e.deltaY===0)return;
+ board.addEventListener('wheel',e=>{
+   if(stage.hidden||e.deltaY===0||!(canvas.contains(e.target)||(fieldQuick.hasAttribute('data-token-local')&&fieldQuick.contains(e.target))))return;
    e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.18:1/1.18),{x:e.clientX,y:e.clientY});
  },{passive:false});
- canvas.addEventListener('touchstart',e=>{
-   const touches=bothTouches(e);if(!touches||stage.hidden)return;
+ board.addEventListener('touchstart',e=>{
+   const touches=bothTouches(e);if(!touches||stage.hidden||!(canvas.contains(e.target)||(fieldQuick.hasAttribute('data-token-local')&&fieldQuick.contains(e.target))))return;
    e.preventDefault();pinch=touches;pan=null;
    if(touchDrag)cancelTouchDrag();
    markDraft=null;previewMark.removeAttribute('d');
  },{passive:false});
- canvas.addEventListener('touchmove',e=>{
+ board.addEventListener('touchmove',e=>{
    const next=bothTouches(e);if(!pinch||!next)return;
    e.preventDefault();changeZoom(zoom*next.distance/Math.max(1,pinch.distance),next,pinch);pinch=next;
  },{passive:false});
@@ -310,8 +311,8 @@ export function mountBattleScene(board, panel, options) {
    if(!pinch||e.touches.length>=2)return;
    pinch=null;suppressClicksUntil=performance.now()+240;finishGesture();
  };
- canvas.addEventListener('touchend',endPinch);
- canvas.addEventListener('touchcancel',endPinch);
+ board.addEventListener('touchend',endPinch);
+ board.addEventListener('touchcancel',endPinch);
  canvas.addEventListener('pointerdown',e=>{
    if(stage.hidden||zoom===1||tool!=='select'||pinch||!e.isPrimary||e.button!==0||e.target.closest('[data-battle-token]'))return;
    pan={id:e.pointerId,x:e.clientX,y:e.clientY,left:canvas.scrollLeft,top:canvas.scrollTop,dragged:false};
@@ -328,8 +329,8 @@ export function mountBattleScene(board, panel, options) {
    pan=null;delete canvas.dataset.panning;finishGesture();
  };
  for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,endPan);
- canvas.addEventListener('click',e=>{
-   if(performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
+ board.addEventListener('click',e=>{
+   if((canvas.contains(e.target)||fieldQuick.contains(e.target))&&performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  const labels = () => M[current?.language ?? 'en'];
  const local = value => textOf(value,current?.language ?? 'en');
@@ -408,7 +409,7 @@ export function mountBattleScene(board, panel, options) {
   Object.assign(grid.style,{inset:'auto',left:g.x*ratio+'px',top:g.y*ratio+'px',
     width:g.cell*g.cols*ratio+'px',height:g.cell*g.rows*ratio+'px',backgroundPosition:'0 0'});
 
-  drawCursor();positionTextEditor();
+  drawCursor();positionTextEditor();positionQuick();
  }
  let dragInProgress=false,deferredPaint=false,actorMore=false,settingsOpen=false;
  const paintingBlocked=()=>dragInProgress||!!touchDrag||!!pinch||Boolean(pan?.dragged);
@@ -483,9 +484,10 @@ export function mountBattleScene(board, panel, options) {
   draw();
  }
  function selectToken(p) {
-  if(!root?.classList.contains('is-panel-collapsed')&&panel.parentElement?.closest('[role=tabpanel][hidden]'))options.openBattle?.();
+  hoveredId=null;clearTimeout(hoverTimer);
+  if(!p.position&&!root?.classList.contains('is-panel-collapsed')&&panel.parentElement?.closest('[role=tabpanel][hidden]'))options.openBattle?.();
   choose({type:'participant',id:p.id});
-  if(!fieldOnly()&&selected()?.id===p.id)requestAnimationFrame(()=>{
+  if(!p.position&&!fieldOnly()&&selected()?.id===p.id)requestAnimationFrame(()=>{
    const selection=panel.querySelector('[data-battle-selected]');
    const action=selection?.querySelector('.battle-selected-actions');
    const resources=selection?.querySelector('.battle-selected-resources');
@@ -513,6 +515,15 @@ export function mountBattleScene(board, panel, options) {
    node.style.top = (g.y + g.cell * p.position.row) / ref.height * 100 + '%';
    node.style.width = node.style.height = 'calc(var(--battle-size) * ' + (p.size ?? 1) + ' - var(--battle-token-inset) * 2)';
    portrait(node, name, options.tokenUrl?.(p.token,p.profileId,p.avatarId));
+   node.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse'||tool!=='select'||selected()||chosen)return;
+    clearTimeout(hoverTimer);hoveredId=p.id;drawQuick();
+   });
+   node.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse'&&hoveredId===p.id)deferHoverClose();
+   });
+   node.addEventListener('focus',()=>{if(!selected()&&!chosen&&tool==='select'){hoveredId=p.id;drawQuick();}});
+   node.addEventListener('blur',()=>{if(hoveredId===p.id)deferHoverClose();});
    if (movable(p)) beginDrag(node,{type:'participant',id:p.id});
    tokens.append(node);
   }
@@ -708,9 +719,8 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
  }
  function gridAdjust(section) {
   const x=labels(), g=geom(), ref=asset(); if (!g || !ref || ref.kind==='blank') return;
-  const details=el('details','battle-scene-settings');
-  details.open=gridOpen; details.addEventListener('toggle',()=> {if (details.isConnected) gridOpen=details.open;});
-  details.append(el('summary','',x.grid));
+  const details=el('section','battle-scene-setting-group');
+  details.append(el('strong','',x.grid));
   const form=el('form','battle-scene-form'), cols=numberInput(g.cols,1,160);
   const scale=numberInput(g.cell,1,ref.width); scale.step='any';
   const left=numberInput(g.x,0,ref.width-1), top=numberInput(g.y,0,ref.height-1);
@@ -824,6 +834,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   }
   if(editingField?.id!==p.id || editingField?.key!==key) {
    const b=button(currentLabel,()=>{
+    if(selected()?.id!==p.id){chosen={type:'participant',id:p.id};hoveredId=null;}
     editingField={id:p.id,key,base:value,draft:value==null?'':String(value)};
     draw();restoreFocus();
    },blocked());
@@ -1032,8 +1043,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   boardActors.hidden=!visible();
   boardActors.replaceChildren(items);
  }
- function drawSelected(section,compact=false) {
-  const p=selected(),x=labels();
+ function drawSelected(section,compact=false,p=selected(),resourcesOnly=false) {
+  const x=labels();
   if(!p){
    if(chosen)section.append(el('small','battle-scene-hint',x.place));
    return;
@@ -1082,22 +1093,26 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    }
    if(!active()&&actions.childElementCount)heading.append(el('small','battle-action-scope',x.privateRoll));
   }
-  if(actions.childElementCount)quick.append(actions);
+  if(resourcesOnly)heading.hidden=true;
+  if(!resourcesOnly&&actions.childElementCount)quick.append(actions);
   if(resources.childElementCount)quick.append(resources);
-  if(!compact&&master()&&p.kind==='opponent'){
-   const details=el('details','battle-scene-settings');
-   details.open=actorMore;
-   details.addEventListener('toggle',()=>{if(details.isConnected)actorMore=details.open;});
-   details.append(el('summary','',x.more));renderParticipantDetails(details,p,false,true);quick.append(details);
-  }
+  if(resourcesOnly&&!resources.childElementCount)return;
+  if(!compact&&master()&&p.kind==='opponent')drawAdvanced(quick,p);
   if(!p.position&&movable(p))quick.append(el('small','battle-scene-hint',x.place));
   section.append(quick);
+ }
+ function drawAdvanced(host,p){
+  const details=el('details','battle-scene-settings');
+  details.dataset.battleAdvancedParticipant=p.id;details.open=actorMore;
+  details.addEventListener('toggle',()=>{if(details.isConnected)actorMore=details.open;});
+  details.append(el('summary','',labels().more));renderParticipantDetails(details,p,false,true);host.append(details);
  }
  function heroResource(p,key,label,item){
   const currentValue=item.current, wrap=el('span','battle-scene-edit-value');
   const max=el('small','battle-scene-max',' / '+item.max);
   if(editingField?.id!==p.id||editingField?.key!==key){
    const b=button(String(currentValue),()=>{
+    if(selected()?.id!==p.id){chosen={type:'participant',id:p.id};hoveredId=null;}
     editingField={id:p.id,key,base:currentValue,draft:String(currentValue)};
     draw();focusEditor(key);
    },blocked());b.className='crow-edit-value';b.dataset.battleEditValue=key;b.setAttribute('aria-label',label);
@@ -1202,6 +1217,55 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   },blocked(),false);
   add.dataset.battleNewScene='';section.append(add);
  }
+ function deferHoverClose(){
+  clearTimeout(hoverTimer);
+  hoverTimer=setTimeout(()=>{if(!selected()){hoveredId=null;drawQuick();}},220);
+ }
+ fieldQuick.addEventListener('pointerenter',()=>clearTimeout(hoverTimer));
+ fieldQuick.addEventListener('pointerleave',()=>{if(hoveredId)deferHoverClose();});
+ fieldQuick.addEventListener('focusin',()=>clearTimeout(hoverTimer));
+ function positionQuick(){
+  if(fieldQuick.hidden||!fieldQuick.hasAttribute('data-token-local'))return;
+  const target=fieldQuick.querySelector('[data-battle-selected]'),id=target?.dataset.battleSelected;
+  const token=Array.from(tokens.children).find(node=>node.dataset.battleToken===id);
+  if(!token){fieldQuick.style.visibility='hidden';return;}
+  const b=board.getBoundingClientRect(),c=canvas.getBoundingClientRect(),t=token.getBoundingClientRect();
+  const shown=t.right>c.left&&t.left<c.right&&t.bottom>c.top&&t.top<c.bottom;
+  fieldQuick.style.visibility=shown?'':'hidden';if(!shown)return;
+  const head=target.querySelector('.battle-selected-head'),resources=target.querySelector('.battle-selected-resources'),actions=target.querySelector('.battle-selected-actions');
+  const gap=4,x=(t.left+t.right)/2;
+  const rows=[resources,head&&!head.hidden?head:null,actions].filter(Boolean);
+  for(const row of rows)row.style.maxWidth=Math.max(0,c.width-8)+'px';
+  const position=(row,y)=>{
+   if(!row)return;
+   const w=row.offsetWidth,h=row.offsetHeight;
+   row.style.left=Math.max(c.left+4,Math.min(x-w/2,c.right-w-4))-b.left+'px';
+   row.style.top=Math.max(c.top,Math.min(y,c.bottom-h))-b.top+'px';
+  };
+  if(resources){
+   const h=resources.offsetHeight;
+   position(resources,t.top-h-gap>=c.top?t.top-h-gap:t.bottom+gap);
+  }
+  const lower=[head&&!head.hidden?head:null,actions].filter(Boolean);
+  const height=lower.reduce((sum,row)=>sum+row.offsetHeight+gap,0);
+  let y=t.bottom+gap;
+  if(resources&&t.top-resources.offsetHeight-gap<c.top)y+=resources.offsetHeight+gap;
+  if(y+height>c.bottom)y=t.top-height-gap-(resources&&t.top-resources.offsetHeight-gap>=c.top?resources.offsetHeight+gap:0);
+  for(const row of lower){position(row,y);y+=row.offsetHeight+gap;}
+ }
+ function drawQuick(){
+  fieldQuick.replaceChildren();fieldQuick.hidden=true;fieldQuick.style.visibility='';
+  if(!visible()||tool!=='select')return;
+  const p=selected()??(!chosen?list().find(p=>p.id===hoveredId):undefined);
+  const local=Boolean(p?.position);
+  fieldQuick.toggleAttribute('data-token-local',local);
+  if(local){drawSelected(fieldQuick,true,p,!selected());}
+  else if(fieldOnly()){drawSelected(fieldQuick,true);}
+  if(error&&status&&fieldOnly()&&!local){const n=el('p','battle-scene-status',status);n.dataset.battleStatus='';n.dataset.error='';n.setAttribute('role','status');fieldQuick.append(n);}
+  if(error&&status&&local){const head=fieldQuick.querySelector('.battle-selected-head');if(head&&!head.hidden){const msg=el('small','battle-scene-status',status);msg.dataset.battleStatus='';msg.dataset.error='';msg.setAttribute('role','status');head.append(msg);}}
+  fieldQuick.hidden=!fieldQuick.childElementCount;
+  positionQuick();
+ }
  function drawFieldControls() {
   fieldTools.replaceChildren();fieldQuick.replaceChildren();fieldQuick.hidden=true;
   if(!visible())return;
@@ -1243,11 +1307,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    const picker=el('div','battle-field-picker');
    renderSources(picker,false,[],true,true);fieldTools.append(picker);
   }
-  if(only){
-   drawSelected(fieldQuick,true);
-   if(error&&status){const p=el('p','battle-scene-status',status);p.dataset.battleStatus='';p.dataset.error='';p.setAttribute('role','status');fieldQuick.append(p);}
-   fieldQuick.hidden=!fieldQuick.childElementCount;
-  }
+  drawQuick();
  }
  function draw() {
   if(paintingBlocked()){deferredPaint=true;return;}
@@ -1304,15 +1364,17 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if (page==='setup' && master()) upload(content,false);
   if (visible()) {
    if(master()&&source==='blank')renderSources(content,false,['blank'],true);
-   if(!fieldOnly())drawSelected(content);
+   if(!fieldOnly()){
+    if(!selected()?.position)drawSelected(content);
+    else if(master()&&selected()?.kind==='opponent')drawAdvanced(content,selected());
+   }
    const settings=el('details','battle-scene-settings battle-scene-advanced');
    settings.open=settingsOpen;settings.addEventListener('toggle',()=>{if(settings.isConnected)settingsOpen=settings.open;});
    settings.append(el('summary','',x.moreTools));
    if (master()) {
     gridAdjust(settings);
-    const wasReplaceOpen=Boolean(panel.querySelector('[data-battle-map-replace]')?.open);
-    const replace=el('details','battle-scene-settings');replace.dataset.battleMapReplace='';replace.open=wasReplaceOpen;
-    replace.append(el('summary','',x.replace));upload(replace,true);settings.append(replace);
+    const replace=el('section','battle-scene-setting-group');replace.dataset.battleMapReplace='';
+    replace.append(el('strong','',x.replace));upload(replace,true);settings.append(replace);
    }
    if(settings.childElementCount>1)content.append(settings);
   }
@@ -1323,7 +1385,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const next=focusHost.querySelector(focusSelector);next?.focus({preventScroll:true});
     if(selection)try{next?.setSelectionRange(...selection);}catch{}
   }
-  drawTokens();drawMarks();
+  drawTokens();drawMarks();positionQuick();
  }
  return {
   update(input) {
@@ -1336,7 +1398,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
       (current.scene?.id===requestedScene||sceneUpload||(active()&&(scopeChanged||!prev?.inspector)));
     if(enter){sceneUpload=false;requestedScene=null;}
     dragInProgress=false;pinch=null;pan=null;touchDrag=null;cursor=null;deferredPaint=false;delete canvas.dataset.panning;delete stage.dataset.battleTouchDrag;
-    editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';fieldSource='';status='';error=false;tool='select';clearDraft();
+    hoveredId=null;clearTimeout(hoverTimer);editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';fieldSource='';status='';error=false;tool='select';clearDraft();
    } else if (!master() && prev?.scene?.status!==current.scene?.status) page=active()?'battle':'regional';
    if (!current.scene && page==='battle') page='regional';
    const nextView = JSON.stringify([current.enabled,current.master,current.language,current.scope,current.heroRevision,current.canCreateBlank,current.inspector,current.scene,current.heroes,current.catalog?.length]);
@@ -1344,7 +1406,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    lastView=nextView; syncBoard(); draw();
   },
   dispose() {
-   disposed=true;window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();imageRequest?.abort();
+   disposed=true;clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();imageRequest?.abort();
    if (assetUrl) URL.revokeObjectURL(assetUrl);
    worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();
   }

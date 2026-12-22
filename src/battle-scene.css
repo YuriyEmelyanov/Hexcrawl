@@ -247,3 +247,21 @@
 .battle-field-toolbar>[data-battle-share] {display:inline-flex;align-items:center;gap:.32rem;white-space:nowrap;min-width:44px;min-height:44px;font-size:.875rem;padding-inline:.5rem}
 .battle-field-toolbar>[data-battle-share] svg {flex:none;width:24px;height:24px}
 .battle-field-toolbar>[data-battle-share][aria-pressed=true] {border-color:var(--ink-accent);color:var(--ink-accent)}
+
+/* Token-local controls are a floating HUD; selecting a token never resizes the map. */
+.battle-field-quick[data-token-local] {position:absolute;inset:0;max-height:none;overflow:visible;background:none;pointer-events:none;border-radius:0}
+.battle-field-quick[data-token-local]>.battle-selected {position:absolute;inset:0;display:block;padding:0;pointer-events:none}
+.battle-field-quick[data-token-local] .battle-selected-head,
+.battle-field-quick[data-token-local] .battle-selected-resources,
+.battle-field-quick[data-token-local] .battle-selected-actions {position:absolute;width:max-content;max-width:100%;margin:0;pointer-events:auto}
+.battle-field-quick[data-token-local] .battle-selected-head[hidden] {display:none!important}
+.battle-field-quick[data-token-local] .battle-selected-resources {background:none;gap:.22rem;flex-wrap:wrap}
+.battle-field-quick[data-token-local] .battle-selected-field {padding:.12rem .32rem;background:var(--ink-surface);border:1px solid var(--ink-border);border-radius:.35rem;white-space:nowrap;pointer-events:auto}
+.battle-field-quick[data-token-local] .battle-selected-head,
+.battle-field-quick[data-token-local] .battle-selected-actions {background:var(--ink-surface);border-radius:.35rem;padding:.15rem .25rem;border:1px solid var(--ink-border)}
+.battle-field-quick[data-token-local] .battle-selected-actions {overflow-x:auto;max-width:100%}
+.battle-field-quick[data-token-local] .battle-selected-head strong {min-width:0}
+.battle-field-quick[data-token-local] .battle-selected-resources {pointer-events:none}
+.battle-field-quick[data-token-local] {z-index:6;touch-action:none}
+.battle-field-quick[data-token-local] .battle-selected-head .battle-scene-status {white-space:normal;margin:0}
+.battle-scene-setting-group {display:grid;min-width:0;gap:.3rem;margin-top:.4rem;padding-top:.45rem;border-top:1px solid var(--ink-border)}

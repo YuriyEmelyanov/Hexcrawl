@@ -77,7 +77,7 @@ try {
  async function readyChat(p){await p.waitForFunction(()=>{
   const b=document.querySelector('#vtt-panel-chat [data-message] button');return b&& !b.disabled;
  });}
- const quick=p=>baseline?battle(p).locator('[data-battle-selected]'):p.locator('.battle-field-quick [data-battle-selected]');
+ const quick=p=>p.locator('.battle-field-quick [data-battle-selected]');
  await Promise.all([gm,guest,other].map(readyChat));
  // The private setup is a real battle: only the master can see this action.
  const bestiary=battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true});
@@ -120,7 +120,7 @@ try {
   const box=el.getBoundingClientRect();return !el.closest('[data-battle-chat-toast]').contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
  }),'preview text must not intercept field taps');
  if(!baseline){
-  const toolBox=await gm.locator('.battle-field-tools').boundingBox(),noticeBox=await toast(gm).boundingBox(),actionBox=await gm.locator('.battle-field-quick').boundingBox();
+  const toolBox=await gm.locator('.battle-field-tools').boundingBox(),noticeBox=await toast(gm).boundingBox(),actionBox=await gm.locator('.battle-field-quick .battle-selected-actions').boundingBox();
   assert.ok(toolBox&&noticeBox&&actionBox&&noticeBox.y>=toolBox.y+toolBox.height-1&&noticeBox.y+noticeBox.height<=actionBox.y,'toast clears field controls');
  }
  await attack(guest).tap();
