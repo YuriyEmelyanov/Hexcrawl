@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 from review_join import normalize
 from review_new_native_snapshots import load_registry
 from review_professional_source_purposes import classify as action_classifier
+from review_full_story_funded_offer import exclusion as full_funded_offer
 
 REF = ("https://github.com/jtman8/kickstarter-campaign-analysis/blob/"
        "4a5b15fe6baad8a697237f11039f95a7eb584a54/kickstarter_updated_with_scraping.csv.zip")
@@ -332,6 +333,8 @@ def main():
             status,basis=outcome(name,blurb,story,rewards,category)
             if status is None:
                 status,basis=action_classifier(name,blurb,story,category)
+            if status is None:
+                status,basis=full_funded_offer(name,blurb,story,rewards,category)
             if status is None:
                 reason="no_confirmed_offer_rule" if readable else "short_or_missing_story_and_no_decisive_blurb"
                 all_open.append([native,year,line,reason])
