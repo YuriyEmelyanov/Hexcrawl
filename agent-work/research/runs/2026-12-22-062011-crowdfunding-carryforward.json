@@ -1,0 +1,155 @@
+{
+  "status": "checkpoint",
+  "run_id": "2026-12-22-062011-crowdfunding-carryforward",
+  "task_id": "HX-RSR-001",
+  "stage": "crowdfunding_project_throughput",
+  "started_at": "2026-12-22T06:20:11Z",
+  "recorded_at": "2026-12-22T07:17:24Z",
+  "initial_sha": "3eb9cbc336e03c32d3f5f2a013756f3ce21989b4",
+  "last_successful_step": "Read back the immutable verdict batches, deduplicated the new decisions and linked the exact continuation.",
+  "failed_operation": {
+    "tool": "curl",
+    "action": "HTTP Range GET for exact saved Common Crawl archival records",
+    "locator": "https://data.commoncrawl.org/ (saved range coordinates in Kickstarter archive manifests)"
+  },
+  "observed_error": "curl: (28) Connection timed out after 12002 milliseconds",
+  "error_code": 28,
+  "stop_reason": "Completed the dated public preview queues and left a checkpoint within the launch budget. Higher-volume archival story bytes were unavailable after exact-range timeouts. Remaining files contain missing text, inconclusive preview content or candidate-specific primary evidence gaps.",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "source_coverage_status": "strict_archive_cells_65_of_153; full_project_denominator_unknown",
+  "target_result_status": "below_50_percent_under_the_verified_population_minimum",
+  "baseline_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-summary.json",
+  "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-summary.json",
+  "latest_verified_batch": "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-marmoreal-tomb-wilderness-expansion/manifest.json",
+  "project_throughput": {
+    "reviewed_unique": 355816,
+    "new_reviewed_unique": 5188,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-summary.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-22T07:17:24Z"
+  },
+  "next": {
+    "largest_original_archive": {
+      "queue": "recent_warc",
+      "all_remaining": 9044,
+      "remaining_by_original_reason": {
+        "original_index_preview_unavailable_or_different_route": 6427,
+        "usable_date_but_product_not_resolved_by_this_pass": 2538,
+        "original_funding_start_missing_or_mismatched": 79
+      },
+      "description_start_position": 11889,
+      "description_unattempted_after_pilot": 0,
+      "first_upcoming_native_ids": [],
+      "exact_original_source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
+      "original_unresolved_ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/remaining-primary-previews.json.gz",
+      "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz"
+    },
+    "largest_available_public_previews": null,
+    "protected_description_progress": [
+      "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-kickstarter-publisher-description-ordered-a/attempts.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-kickstarter-publisher-description-ordered-b/attempts.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-kickstarter-publisher-description-ordered-c/attempts.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-kickstarter-publisher-description-ordered-d/attempts.json",
+      "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-kickstarter-publisher-description-ordered-e/attempts.json"
+    ],
+    "reference_pilot": "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-kickstarter-publisher-description-pilot/attempts.json",
+    "queues": [
+      {
+        "queue": "recent_warc",
+        "all_remaining": 9044,
+        "remaining_by_original_reason": {
+          "original_index_preview_unavailable_or_different_route": 6427,
+          "usable_date_but_product_not_resolved_by_this_pass": 2538,
+          "original_funding_start_missing_or_mismatched": 79
+        },
+        "description_start_position": 11889,
+        "description_unattempted_after_pilot": 0,
+        "first_upcoming_native_ids": [],
+        "exact_original_source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
+        "original_unresolved_ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/remaining-primary-previews.json.gz",
+        "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz"
+      },
+      {
+        "queue": "extra_warc",
+        "all_remaining": 8629,
+        "remaining_by_original_reason": {
+          "original_index_preview_unavailable_or_different_route": 7219,
+          "usable_date_but_product_not_resolved_by_this_pass": 1386,
+          "original_funding_start_missing_or_mismatched": 24
+        },
+        "description_start_position": 10571,
+        "description_unattempted_after_pilot": 0,
+        "first_upcoming_native_ids": [],
+        "exact_original_source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-plan.json.gz",
+        "original_unresolved_ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/remaining-primary-previews.json.gz",
+        "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz"
+      }
+    ],
+    "preferred_read": "The known /description route queues are exhausted. Check fresh throughput and scoped claims. Resume the largest deduplicated recent Kickstarter creator-story archive at the saved native IDs when byte-range delivery is available, or choose the largest independent first-party corpus with full descriptions. When the archive remains unavailable, reuse dated campaign leads with exact different evidence URLs, and avoid reissuing completed preview routes.",
+    "other_candidates": {
+      "dated_author_metadata_pending_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-dated-pending/manifest.json",
+      "unresolved_scope": "Exact launch metadata is recorded. Read the actual creators' rules or a materially richer description before deciding."
+    },
+    "sources_with_exact_remaining": [
+      {
+        "queue": "recent_warc",
+        "all_remaining": 9044,
+        "exact_original_source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz"
+      },
+      {
+        "queue": "extra_warc",
+        "all_remaining": 8629,
+        "exact_original_source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-plan.json.gz"
+      },
+      {
+        "queue": "dated_source_decision_pending",
+        "lookup_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-dated-pending/manifest.json",
+        "supplemental_publisher_subpage_pending_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-062011-crowdfunding-carryforward-dated-pending/publisher-subpage-pending.json"
+      }
+    ]
+  },
+  "automations": {
+    "end_check": [
+      {
+        "role": "research_agent",
+        "enabled": true,
+        "schedule_status": "active",
+        "last_recorded_status": "in_progress",
+        "checked": true
+      },
+      {
+        "role": "team",
+        "enabled": false,
+        "schedule_status": "paused",
+        "last_recorded_status": "completed",
+        "checked": true
+      }
+    ],
+    "initial_check_record": "Research automation active; team checked independently and paused. This run made no schedule changes."
+  }
+}
