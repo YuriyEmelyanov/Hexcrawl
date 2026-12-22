@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-22-072443-crowdfunding-independent-text",
+  "status": "checkpoint_external_source_limit",
+  "stage": "Crowdfunding project adjudication across the original 9 platforms.",
+  "started_at": "2026-12-22T07:24:43Z",
+  "completed_at": "2026-12-22T08:18:27Z",
+  "initial_sha": "a08e4fb3821b6cdbd0c6ec7c3f23a8aaa3db1235",
+  "result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/summary.json",
+  "claim_ref": "agent-work/claims/2026-12-22-072443-crowdfunding-independent-text.json",
+  "scope_coverage_status": "incomplete",
+  "target_result_status": "below_50_percent_on_verified_scope_minimum",
+  "project_throughput": {
+    "reviewed_unique": 357875,
+    "new_reviewed_unique": 2059,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/summary.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-22T08:18:27Z"
+  },
+  "reviewed_by_platform": {
+    "BackerKit": 4,
+    "Gamefound": 470,
+    "Crowdfundr": 1,
+    "Game On Tabletop": 32,
+    "CrowdRepublic": 513,
+    "Ulule": 26,
+    "Planeta.ru": 1882,
+    "Boomstarter": 100,
+    "Kickstarter": 354847
+  },
+  "last_successful_step": "Remote read-back and unique-ID reconciliation of immutable campaign verdicts, including explicit regional geometry and excluded products.",
+  "failed_operation": {
+    "tool": "curl",
+    "action": "HTTP Range request for saved Kickstarter WARC original campaign HTML",
+    "target": "data.commoncrawl.org; recent_warc native 1794734410, extra_warc native 1736339078",
+    "returned_http_status": 0
+  },
+  "observed_error": "curl: (28) Connection timed out after 5002 milliseconds",
+  "error_code": 28,
+  "stop_reason": "Largest remaining exact author-text pools still returned HTTP Range timeout after retry. The independent archival and publisher passes were exhausted for reproducible decisions without materially new evidence. Target not met.",
+  "cause_status": "unknown",
+  "needs_owner_action": false,
+  "next": {
+    "largest_original_archive": {
+      "queue": "recent_warc",
+      "remaining_unique": 8378,
+      "groups": {
+        "original_index_preview_unavailable_or_different_route": 6250,
+        "usable_date_but_product_not_resolved_by_this_pass": 2049,
+        "original_funding_start_missing_or_mismatched": 79
+      },
+      "first_starting_native_id": 1794734410,
+      "first_source_plan_position": 1,
+      "source_plan_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
+      "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
+      "archive_sha256": "ffb0c41c3e41d93817cb7e0cd70543c102220ae6a8f1b10372946764cbd65e05",
+      "size": 108580,
+      "state": "parked_on_archive_transfer_timeout",
+      "raw_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-recent_warc.json.gz"
+    },
+    "queues": [
+      {
+        "queue": "recent_warc",
+        "remaining_unique": 8378,
+        "groups": {
+          "original_index_preview_unavailable_or_different_route": 6250,
+          "usable_date_but_product_not_resolved_by_this_pass": 2049,
+          "original_funding_start_missing_or_mismatched": 79
+        },
+        "first_starting_native_id": 1794734410,
+        "first_source_plan_position": 1,
+        "source_plan_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
+        "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
+        "archive_sha256": "ffb0c41c3e41d93817cb7e0cd70543c102220ae6a8f1b10372946764cbd65e05",
+        "size": 108580,
+        "state": "parked_on_archive_transfer_timeout",
+        "raw_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-recent_warc.json.gz"
+      },
+      {
+        "queue": "extra_warc",
+        "remaining_unique": 8302,
+        "groups": {
+          "original_index_preview_unavailable_or_different_route": 7086,
+          "usable_date_but_product_not_resolved_by_this_pass": 1192,
+          "original_funding_start_missing_or_mismatched": 24
+        },
+        "first_starting_native_id": 1736339078,
+        "first_source_plan_position": 0,
+        "source_plan_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-plan.json.gz",
+        "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
+        "archive_sha256": "c8b86ffbf8ef066b53e6a76fe0aa436d60fcbf2c615fcc88eed26db0ca2e68d7",
+        "size": 107343,
+        "state": "parked_on_archive_transfer_timeout",
+        "raw_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-extra_warc.json.gz"
+      }
+    ],
+    "independent_alternatives": [
+      {
+        "queue": "Gamefound 2025–2026 exact remaining archived routes",
+        "trigger": "Native start and original phase for the 657 historical route occurrences lacking a native join, or a full rules source for still-open 2021–2023 and 2025–2026 RPG bundles.",
+        "volume_note": "657 route occurrences, pre-dedup, excluding no arbitrary years. Available known-date publisher passes added most immediately resolvable decisions.",
+        "source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/gamefound-publisher-campaigns-2025-2026-manifest.json"
+      },
+      {
+        "queue": "Kickstarter archived early cohort with new independent primary texts",
+        "trigger": "Require unseen written campaign pitch or printable creator rule, and verify exact dates where conflicting.",
+        "source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/plans/manifest.json"
+      },
+      {
+        "queue": "CrowdRepublic native editions",
+        "remaining_unique": 96,
+        "trigger": "Existing native dates, use exact publisher pledge materials or full public maps with visible geometry.",
+        "source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/crowdrepublic-exact-publisher-contents-attempts.json",
+        "reopened_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/crowdrepublic-publisher-format-reconciliation-attempts.json"
+      },
+      {
+        "queue": "Planeta full descriptions",
+        "trigger": "Open the complete data file using provided public read access and verify whether it contains non-overlapping native original-launch IDs and dates. The exact unique prospective gain is unknown.",
+        "source_url": "https://github.com/Liza-Kadetova/Crowdfunding_project/blob/master/data/planeta_full.txt",
+        "file_size_bytes_approx": 30760000
+      }
+    ],
+    "selection_rule": "Read the fresh total and scoped claims. Resume the biggest dated author-text batch by remaining unique native IDs. Skip tried Kickstarter routes and require new product evidence for ambiguous archived rows. Ask for no duplicate claim."
+  }
+}
