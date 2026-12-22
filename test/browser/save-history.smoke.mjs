@@ -303,7 +303,7 @@ try {
  const switched=await snapshot(),changed=Object.keys(switched.map.toponyms.names).find(k=>switched.map.toponyms.names[k].ru!==before.map.toponyms.names[k].ru);
  assert.equal(switched.map.toponyms.names[changed].ru,'Смена языка');assert.equal(switched.map.toponyms.names[changed].en,before.map.toponyms.names[changed].en);
  await setWorkspaceLanguage(page,'ru');
- await openEditorSearch(page);
+ await closeEditorSearch(page);
  // Region edit is the region value, not a scope radio or a separate panel.
  await openEditorDetail(page,'biome');await info.getByRole('button',{name:'Местность региона',exact:true}).click();
  const options=await info.getByRole('combobox',{name:'Местность региона',exact:true}).locator('option').evaluateAll(es=>es.map(e=>({value:e.value,disabled:e.disabled})));
@@ -828,7 +828,7 @@ try {
    assert.deepEqual(accepted.map.poiDiscovery,imported.map.poiDiscovery);
    for(const [key,name] of [['0,1','Деревня на сваях'],['1,0','Крушение на суше']]){
      await page.locator(`[data-engraved-poi="${key}"] .poi-marker`).waitFor();
-     await select(key);
+     await select(key);await openEditorDetail(page,'poi');
      assert.ok(await page.locator('.info-block--hex').getByText(name,{exact:true}).isVisible());
    }
    const exported = await snapshot();
@@ -847,7 +847,7 @@ try {
    const cell=page.locator('[data-engraved-poi="1,0"] .poi-marker');
    const land=page.locator('[data-poi-discovery="poi:1:1,0"]');
    const water=page.locator('[data-poi-discovery="waterPoi:1,0"]');
-   await ensureEdit();
+   await ensureEdit();await openEditorDetail(page,'poi');
    assert.deepEqual(await cell.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),['Деревня']);
    assert.ok(await page.locator('.info-block--hex').getByText('Деревня у обломков',{exact:true}).isVisible());
    assert.ok(await page.locator('.info-block--hex').getByText('Крушение на суше',{exact:true}).isVisible());
@@ -877,7 +877,7 @@ try {
    await load(reopenedPair);
    assert.deepEqual(await snapshot(),reopenedPair);
    await select('1,0');
-   await ensureEdit();
+   await ensureEdit();await openEditorDetail(page,'poi');
    await land.getByRole('combobox').selectOption('passage');
    assert.equal(await water.getByRole('combobox').isDisabled(),true);
    await button('Готово').click();

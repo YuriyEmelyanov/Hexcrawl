@@ -11,14 +11,24 @@ fixture.ui.selectedHex={q:0,r:1};
 const tab=(page,name)=>page.locator(`[role=tab][data-vtt-tab="${name}"]`);
 const party=(page,key)=>page.locator(`[data-vtt-party="${key}"]`).or(page.locator("#position").filter({hasText:key}));
 const form='.vtt-chat [data-message]';
-async function touch(page,loc,stage) {
+async function touch(page,loc,stage,{settle=0}={}) {
   await loc.waitFor({state:'attached'});
-  const p=await loc.evaluate(el=>{
+  const inspect=()=>loc.evaluate(el=>{
     const r=el.getBoundingClientRect(),v=window.visualViewport;
     const x=r.x+r.width/2,y=r.y+r.height/2;
     return {x,y,top:document.elementFromPoint(x,y)?.outerHTML?.slice(0,200),hit:el.contains(document.elementFromPoint(x,y)),
       fully:r.left>=0&&r.right<=innerWidth&&r.top>=(v?.offsetTop||0)&&r.bottom<=(v?.offsetTop||0)+(v?.height||innerHeight)};
   });
+  let p=await inspect();
+  // Opening Dice can reveal its top in the sidebar's next animation frame.
+  // Wait only for a real tap target, without scrolling or forcing the tap.
+  const limit=Date.now()+settle;
+  const waiting=settle>0&&!(p.hit&&p.fully);
+  while(!(p.hit&&p.fully)&&Date.now()<limit){
+    await new Promise(resolve=>setTimeout(resolve,16));
+    p=await inspect();
+  }
+  if(waiting&&p.hit&&p.fully) console.log(stage+' became reachable after layout settled');
   assert.ok(p.hit&&p.fully,`${stage}: not reachable without scroll ${JSON.stringify(p)}`);
   await page.touchscreen.tap(p.x,p.y);
 }
@@ -114,8 +124,8 @@ try {
     else await guest.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));});
   }
   await touch(guest,guest.getByRole('button',{name:/^(Кубики|Dice)$/}),'dice');
-  await touch(guest,guest.getByRole('button',{name:/^(d20|Добавить d20|Add d20)$/}),'d20');
-  await touch(guest,guest.getByRole('button',{name:/^(Бросить|Roll)$/}),'roll');
+  await touch(guest,guest.getByRole('button',{name:/^(d20|Добавить d20|Add d20)$/}),'d20',{settle:900});
+  await touch(guest,guest.getByRole('button',{name:/^(Бросить|Roll)$/}),'roll',{settle:900});
   await other.locator('.vtt-chat li').filter({hasText:/d20/}).waitFor();
   await tab(master,'hexcrawl').click();
   await master.locator('[data-vtt-confirm]:enabled').click();

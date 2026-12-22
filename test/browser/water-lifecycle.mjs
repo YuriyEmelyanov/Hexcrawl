@@ -1,4 +1,4 @@
-import {openEditorTab} from './editor-tabs.mjs';
+import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 // Focused E6 addition to save-history's existing browser/context/corpus runner.
 // It is one lifecycle, not another copy of the broad suite.
@@ -42,7 +42,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
   const viewport=page.locator('.map-viewport');await viewport.scrollIntoViewIfNeeded();const box=await viewport.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.wheel(0,-300);await page.waitForTimeout(80);
   const alignment=await page.evaluate(()=>{const a=document.querySelector('polygon.hex[data-hex-key="0,0"]').getBoundingClientRect(),b=document.querySelector('[data-water-draft-cell="0,0"]').getBoundingClientRect();return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height));});assert.ok(alignment<.5,`water mask tracks wheel (${alignment}px)`);
   await page.mouse.move(box.x+box.width*.6,box.y+box.height*.5);await page.mouse.down();await page.mouse.move(box.x+box.width*.6+35,box.y+box.height*.5+25);await page.mouse.up();assert.equal(await page.locator('[data-water-draft-cell]').count(),2,'pan must not paint water');
-  await button('Повернуть карту на 90 градусов').click();assert.equal(await page.locator('[data-water-draft-cell]').count(),2);await button('Вернуть исходный поворот карты').click();
+  await openEditorSetting(page,'.rotate-map-button',()=>button('Повернуть карту на 90 градусов').click());assert.equal(await page.locator('[data-water-draft-cell]').count(),2);await openEditorSetting(page,'.rotate-map-button',()=>button('Вернуть исходный поворот карты').click());
   if(mode==='classic'){await capture('draft');await capture('draft',390);}
   const beforeCommit=await snapshot();assert.deepEqual(beforeCommit.map,before.map);assert.deepEqual(beforeCommit.generation,before.generation);
   assert.equal(await button('Готово').isEnabled(),true,'common Done completes an active water draft');await button('Готово').click();assert.equal(await page.locator('[data-water-draft]').count(),0);assert.equal(await button('Редактировать').count(),1,'safe Done exits common Edit');const after=await snapshot();assert.ok(after.map.terrainByHexKey['0,0'].lakeId);assert.equal(after.map.terrainByHexKey['0,0'].lakeId,after.map.terrainByHexKey['1,0'].lakeId);assert.deepEqual(after.generation,before.generation);assert.equal(after.map.biomeOverrideByHexKey['0,0'],before.map.biomeOverrideByHexKey['0,0']);assert.equal(after.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
