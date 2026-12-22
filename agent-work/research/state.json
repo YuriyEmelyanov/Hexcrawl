@@ -9769,9 +9769,9 @@
       "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
       "latest_year_partial": true
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-kickstarter-publisher-web-recent-explicit-tail/manifest.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-summary.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-22T06:11:51Z",
+    "recorded_at": "2026-12-22T06:12:23Z",
     "batch_refs": [
       "agent-work/research/crowdfunding/project-throughput/berkeley-v2/manifest.json",
       "agent-work/research/crowdfunding/project-throughput/berkeley-v2-more/manifest.json",
@@ -10025,7 +10025,7 @@
           ],
           "tried": 11890,
           "method": "Use original campaign previews with exactly matching archive route, UTC launch year and a specific product. An unavailable or inconclusive primary preview stays eligible for the WARC queue.",
-          "unresolved_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/pending-primary-previews-2930.json.gz"
+          "unresolved_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/remaining-primary-previews.json.gz"
         },
         "additional_verified_rows": [
           {
@@ -10130,7 +10130,8 @@
             10571
           ],
           "tried": 10571,
-          "method": "Use original campaign previews with exactly matching archive route, UTC launch year and a specific product. An unavailable or inconclusive primary preview stays eligible for the WARC queue."
+          "method": "Use original campaign previews with exactly matching archive route, UTC launch year and a specific product. An unavailable or inconclusive primary preview stays eligible for the WARC queue.",
+          "unresolved_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/remaining-primary-previews.json.gz"
         }
       },
       "early_markup_recovery": {
@@ -10179,7 +10180,15 @@
           "166": "Verify actual funded package beyond the ongoing play series"
         }
       },
-      "exact_starting_cursor_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz"
+      "exact_starting_cursor_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
+      "primary_next_batch": {
+        "queue": "recent_warc",
+        "remaining_unique": 10027,
+        "source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
+        "normalized_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
+        "unresolved_preview_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/remaining-primary-previews.json.gz",
+        "preferred_read": "Fetch original Common Crawl story byte ranges when available. Start with the unadjudicated native IDs from the larger deduplicated plan. If unavailable, prioritize previously unseen primary text answers or independent saved dated descriptions."
+      }
     },
     "run_id": "2026-12-22-051422-kickstarter-resume",
     "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-summary.json",
@@ -10324,7 +10333,7 @@
         }
       }
     },
-    "status": "running_checkpoint",
-    "last_run_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-progress-record.json"
+    "status": "checkpoint",
+    "last_run_result_ref": "agent-work/research/runs/2026-12-22-051422-kickstarter-resume.json"
   }
 }
