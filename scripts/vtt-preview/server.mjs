@@ -6,6 +6,7 @@ import {createHash, randomBytes} from 'node:crypto';
 import {readdir, readFile} from 'node:fs/promises';
 import {battleSceneAsset,isBattleSceneWrite,isGuestBattleSceneWrite,maxBattleUploadBytes} from "./battle-scene.mjs";
 import {getCrowOpponent} from './crow-opponents-catalog.mjs';
+import {isCrowRasterArtId} from './crow-item-catalogue.mjs';
 import {findHeroPlayer} from "./hero-access.mjs";
 import {applyMasterBackup, currentMasterDocument, candidateRoom, confirmedMasterBackup, confirmedMasterView, confirmedRoomSnapshot, initialiseRoomWidgets, activeTravel, editedRoom, guestTravelReplay, canOpenRoom, isEditId, isEditRecovery, isRoomMapVersion, nextRoom, maxRoomActionBytes, recoverMasterBackup, reopenedRoom, resolveRoomEdit, restoreRoom, roomLaunchLifetimeMs, roomMapVersion, roomHeroView, roomView, travelFrameView, withNotesRoomId} from './room-model.mjs';
 import {roomStorage} from './room-storage.mjs';
@@ -343,10 +344,12 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       const heroPortrait = /^\/tokens\/heroes\/hero-(?:0[1-9]|[1-3][0-9]|40)\.webp$/.test(path);
       const opponentPortrait=path.match(/^\/crows\/opponents\/([a-z0-9-]+)\.webp$/)?.[1];
       const validOpponent=opponentPortrait&&getCrowOpponent(opponentPortrait);
-      if (engravingPaths.has(path) || poiPaths.has(path) || heroPortrait || validOpponent) {
+      const itemArt=path.match(/^\/crows\/items\/([a-z0-9-]+)\.webp$/)?.[1];
+      const validItemArt=isCrowRasterArtId(itemArt);
+      if (engravingPaths.has(path) || poiPaths.has(path) || heroPortrait || validOpponent || validItemArt) {
         try {
           const body = await readFile(new URL('../../public' + path, import.meta.url));
-          return send(res, 200, (heroPortrait || validOpponent) ? 'image/webp' : poiPaths.has(path) ? 'image/svg+xml' : 'image/png', body);
+          return send(res, 200, (heroPortrait || validOpponent || validItemArt) ? 'image/webp' : poiPaths.has(path) ? 'image/svg+xml' : 'image/png', body);
         } catch {
           return json(res, 404, {error: 'Artwork unavailable'});
         }

@@ -150,6 +150,7 @@ try{
  await picker.getByRole('button',{name:'Heavy Armor',exact:true}).tap();
  await picker.locator('[data-compendium-item-id="crow-pt3-item-heavy-armor"]').getByRole('button',{name:'Add',exact:true}).tap();
  await slots.first().getByText('Heavy Armor',{exact:true}).waitFor();
+ assert.equal(await slots.first().locator('svg image').getAttribute('href'),'/crows/items/crow-pt3-item-heavy-armor.webp');
  const armor=await slots.first().getAttribute('data-entry');
  assert.ok(armor);
  assert.equal(await pack.locator('[data-entry]').count(),1);

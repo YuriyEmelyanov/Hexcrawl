@@ -52,8 +52,9 @@ try {
     await catalogue.getByRole('button',{name:'Тяжёлая броня',exact:true}).click();
     const card=catalogue.locator('[data-compendium-item-id="crow-pt3-item-heavy-armor"]');
     await card.getByRole('heading',{name:'Тяжёлая броня'}).waitFor();
-    const art=await card.locator('svg path').getAttribute('d');
-    assert.ok(art);
+    const art=await card.locator('svg image').getAttribute('href');
+    assert.equal(art,'/crows/items/crow-pt3-item-heavy-armor.webp');
+    assert.equal(await card.locator('svg image').evaluate(async node=>{const img=new Image();img.src=node.getAttribute('href');await img.decode();return img.naturalWidth}),256);
     if(mode==='classic'){
       armorArt=art;
       assert.doesNotMatch(await card.innerText(),/Защита|Мест:|600/);
