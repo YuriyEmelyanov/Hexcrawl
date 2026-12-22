@@ -31,6 +31,7 @@
  outline:2px solid var(--ink-accent);outline-offset:-2px;z-index:1;
 }
 .battle-scene-token img,.battle-scene-chip img {width:100%;height:100%;object-fit:contain;display:block}
+.battle-scene-token img {pointer-events:none}
 .battle-scene-cursor {
  position:absolute;width:var(--battle-size);height:var(--battle-size);pointer-events:none;
  outline:2px dashed var(--ink-accent);outline-offset:-2px;
@@ -195,8 +196,11 @@
 .battle-scene-heading {flex-wrap:nowrap;gap:.22rem}
 .battle-scene-heading>strong {flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .battle-scene-heading button {flex:0 0 auto}
-.battle-scene-heading:has([data-battle-share]) {display:grid;grid-template-columns:repeat(5,minmax(0,44px));justify-content:start}
-.battle-scene-heading:has([data-battle-share])>strong {grid-column:1/-1;max-width:100%}
+.battle-scene-heading:has([data-battle-share]) {flex-wrap:wrap;justify-content:start;column-gap:.15rem}
+.battle-scene-heading:has([data-battle-share])>strong {flex:0 0 100%;max-width:100%}
+.battle-scene-heading .battle-labeled-action {font-size:.875rem;white-space:nowrap;min-width:44px;padding-inline:.25rem}
+.battle-action-scope {color:var(--ink-muted);font-size:.76rem;white-space:nowrap}
+
 .battle-scene-actor-strip {min-height:44px;width:calc(100% - 8.15rem)}
 .battle-scene-zoom {top:auto;bottom:.65rem;left:auto;right:.7rem}
 @media(max-width:900px){
@@ -205,3 +209,7 @@
  .battle-scene-zoom {top:auto;bottom:calc(2.75rem + 11px);left:auto;right:.4rem}
  .battle-scene-zoom button {min-width:44px;min-height:44px}
 }
+
+/* Vertical dock drag is ours; horizontal dock scroll stays native on touch. */
+.battle-scene-portraits,.battle-scene-portrait[draggable=true] {touch-action:pan-x}
+.battle-scene-stage[data-battle-touch-drag] .battle-scene-cursor {outline-style:solid}

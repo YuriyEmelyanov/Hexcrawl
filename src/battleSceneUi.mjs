@@ -20,7 +20,7 @@ rows:'Клеток по вертикали', createBlank:'Создать пол�
   cols:'Клеток по горизонтали', import:'Загрузить карту', uploading:'Загружаем карту…', invalid:'Нужен файл PNG, JPEG или WebP до 2 МБ.',
   failed:'Действие не применилось. Проверьте текущее состояние и повторите.', badImage:'Не удалось открыть карту боя.',
   participants:'Участники', heroes:'Герои', add:'Добавить участника', opponents:'Противники', search:'Поиск по названию',
-  bestiary:'Бестиарий Crows', all:'Все', monster:'Монстры', animal:'Животные', human:'NPC', blank:'Свой противник', name:'Имя противника', addToList:'Добавить в список',
+  bestiary:'Бестиарий Crows', bestiaryShort:'Бестиарий', customShort:'+ NPC', reserve:'В запас', reserveHint:'Добавить в запас, не ставя на поле', catalogPlace:'Перетащите существо на поле или нажмите и выберите клетку.', privateRoll:'Только мастер', privateResult:'Результат в чате мастера.', all:'Все', monster:'Монстры', animal:'Животные', human:'NPC', blank:'Свой противник', name:'Имя противника', addToList:'Добавить в список',
   noMatches:'Ничего не найдено.', noHeroes:'Нет доступных героев.', unplaced:'Не на поле', place:'Выберите клетку на карте.',
   grid:'Настройка сетки', scale:'Размер клетки, пикс.', x:'Сдвиг X, пикс.', y:'Сдвиг Y, пикс.', save:'Применить',
   turn:'Ход', noTurn:'Не назначен', next:'Следующий', phase:'Фаза', order:'Порядок хода', up:'Выше', down:'Ниже',
@@ -45,7 +45,7 @@ rows:'Cells down', createBlank:'Create field', blankNeedsParty:'Place the party 
   cols:'Cells across', import:'Upload map', uploading:'Uploading map…', invalid:'Choose a PNG, JPEG, or WebP file up to 2 MB.',
   failed:'The action was not applied. Check the current state and try again.', badImage:'Could not load the battle map.',
   participants:'Participants', heroes:'Heroes', add:'Add participant', opponents:'Opponents', search:'Search by name',
-  bestiary:'Crows bestiary', all:'All', monster:'Monsters', animal:'Animals', human:'NPCs', blank:'Custom opponent', name:'Opponent name', addToList:'Add to list',
+  bestiary:'Crows bestiary', bestiaryShort:'Bestiary', customShort:'+ NPC', reserve:'Reserve', reserveHint:'Add to reserve without placing on the map', catalogPlace:'Drag a creature onto the map, or tap it and choose a cell.', privateRoll:'GM only', privateResult:'Result in GM chat.', all:'All', monster:'Monsters', animal:'Animals', human:'NPCs', blank:'Custom opponent', name:'Opponent name', addToList:'Add to list',
   noMatches:'No matches.', noHeroes:'No available heroes.', unplaced:'Off the map', place:'Choose a cell on the map.',
   grid:'Grid settings', scale:'Cell size, px', x:'X offset, px', y:'Y offset, px', save:'Apply',
   turn:'Turn', noTurn:'Not assigned', next:'Next', phase:'Phase', order:'Turn order', up:'Earlier', down:'Later',
@@ -222,7 +222,7 @@ export function mountBattleScene(board, panel, options) {
    return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,
      distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
  };
- let pinch=null,pan=null,suppressClicksUntil=0;
+ let pinch=null,pan=null,touchDrag=null,suppressClicksUntil=0;
  function changeZoom(value,anchor,source=anchor) {
    if(stage.hidden)return;
    const previous=stage.getBoundingClientRect(),scroll=canvas.getBoundingClientRect();
@@ -242,6 +242,7 @@ export function mountBattleScene(board, panel, options) {
  canvas.addEventListener('touchstart',e=>{
    const touches=bothTouches(e);if(!touches||stage.hidden)return;
    e.preventDefault();pinch=touches;pan=null;
+   if(touchDrag)cancelTouchDrag();
    markDraft=null;previewMark.removeAttribute('d');
  },{passive:false});
  canvas.addEventListener('touchmove',e=>{
@@ -357,9 +358,50 @@ export function mountBattleScene(board, panel, options) {
   drawCursor();
  }
  let dragInProgress=false,deferredPaint=false,actorMore=false,settingsOpen=false;
- const paintingBlocked=()=>dragInProgress||!!pinch||Boolean(pan?.dragged);
+ const paintingBlocked=()=>dragInProgress||!!touchDrag||!!pinch||Boolean(pan?.dragged);
  function finishGesture(){if(!paintingBlocked()&&deferredPaint){deferredPaint=false;syncBoard();draw();}}
  const observer = new ResizeObserver(resize); observer.observe(canvas);
+ function touchDestination(e){
+  const area=canvas.getBoundingClientRect();
+  return e.clientX>=area.left&&e.clientX<area.right&&e.clientY>=area.top&&e.clientY<area.bottom?hit(e):undefined;
+ }
+ function cancelTouchDrag(){
+  if(!touchDrag)return;
+  if(touchDrag.moved){suppressClicksUntil=performance.now()+180;cursor=null;drawCursor();}
+  touchDrag=null;delete stage.dataset.battleTouchDrag;finishGesture();
+ }
+ function bindTouchDrag(node,item){
+  // Do not install on Compendium results: the reference list must keep normal scrolling.
+  if(!node.matches('.battle-scene-token,.battle-scene-portrait'))return;
+  const dock=node.matches('.battle-scene-portrait');
+  node.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='touch'||!e.isPrimary||e.button!==0||tool!=='select'||blocked()||pinch||stage.hidden)return;
+   touchDrag={id:e.pointerId,item,x:e.clientX,y:e.clientY,moved:false,dock};
+  });
+  node.addEventListener('pointermove',e=>{
+   const t=touchDrag;
+   if(!t||t.id!==e.pointerId||pinch)return;
+   const dx=e.clientX-t.x,dy=e.clientY-t.y;
+   if(!t.moved){
+    if(Math.hypot(dx,dy)<9)return;
+    if(t.dock&&Math.abs(dx)>Math.abs(dy)*1.15){cancelTouchDrag();return;}
+    t.moved=true;stage.dataset.battleTouchDrag='';
+    try{node.setPointerCapture(e.pointerId);}catch{}
+   }
+   e.preventDefault();cursor=touchDestination(e)??null;drawCursor();
+  });
+  node.addEventListener('pointerup',e=>{
+   const t=touchDrag;if(!t||t.id!==e.pointerId)return;
+   const destination=t.moved&&!pinch?touchDestination(e):undefined;
+   cancelTouchDrag();if(destination)void place(t.item,destination);
+  });
+  for(const name of ['pointercancel','lostpointercapture'])node.addEventListener(name,e=>{
+   if(touchDrag?.id===e.pointerId&&(name!=='lostpointercapture'||e.target===node))cancelTouchDrag();
+  });
+  node.addEventListener('click',e=>{
+   if(performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
+  },true);
+ }
  const beginDrag = (node,item) => {
   node.draggable = true;
   node.addEventListener('dragstart', e => {
@@ -369,6 +411,7 @@ export function mountBattleScene(board, panel, options) {
    e.dataTransfer.setData('application/x-hexcrawl-battle',JSON.stringify(item));
   });
   node.addEventListener('dragend',()=>{dragInProgress=false;finishGesture();});
+  bindTouchDrag(node,item);
  };
  function choose(item) {
   editingField=null;actorMore=false;
@@ -641,12 +684,14 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    const row = el('li');
    const b = button('',()=>choose(item),fromCompendium&&!visible());
    b.className = 'secondary battle-scene-source';
+   if(fromCompendium){b.dataset.battleCatalogPick=id;if(visible())b.title=x.catalogPlace;}
    b.setAttribute('aria-pressed',String(chosen?.type===type&&chosen?.id===id));
    const ico=el('span','battle-scene-chip'); portrait(ico,name,options.tokenUrl?.(token,type==='catalog'?id:undefined));
    b.append(ico,el('span','',name)); if (!fromCompendium||visible()) beginDrag(b,item);row.append(b);
    if (!fromCompendium||visible()) {
-    const add = button('+',()=>void refToPlacement(item,undefined),blocked());
-    add.title=x.addToList;add.setAttribute('aria-label',x.addToList+': '+name);row.append(add);
+    const add = button(fromCompendium?x.reserve:'+',()=>void refToPlacement(item,undefined),blocked());
+    add.title=fromCompendium?x.reserveHint:x.addToList;
+    add.setAttribute('aria-label',add.title+': '+name);row.append(add);
    }
    if(fromCompendium && type==='catalog') {
     const info=button('i',()=>{
@@ -667,6 +712,10 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    const types = el('select');
    for (const value of ['all','monster','animal','human']) types.add(new Option(x[value],value));
    types.value=filter;
+   if(fromCompendium&&visible()){
+    const hint=el('small','battle-scene-hint',chosen?.type==='catalog'?x.place:x.catalogPlace);
+    hint.dataset.battleCatalogHint='';hint.setAttribute('role','status');area.append(hint);
+   }
    area.append(inputLabel(x.search,searchField),inputLabel(x.opponents,types));
    const update = () => {
     choices.replaceChildren();
@@ -762,7 +811,11 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if(!current.catalog?.length) localKeys.stamina=current.language==='ru'?'Здоровье':'Health';
   const display = (value, depth=0) => {
    if (typeof value==='number') return Number.isFinite(value)?String(value):'';
-   if (typeof value==='string') return localKeys[value]??value;
+   if (typeof value==='string') {
+    if(current.language==='ru')value=value.replace(/\bmelee (?=\d)/gi,'ближний ').replace(/\branged (?=\d)/gi,'дальний ')
+      .replace(/\b2 targets\b/gi,'2 цели');
+    return localKeys[value]??value;
+   }
    if (value==null||depth>3) return '';
    if (Array.isArray(value)) return value.map(v=>display(v,depth+1)).filter(Boolean).join(' · ');
    if (typeof value==='boolean') return value?(current.language==='ru'?'да':'yes'):'';
@@ -771,7 +824,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    if (typeof translated==='string'&&translated) return translated;
    return Object.entries(value).flatMap(([k,v])=>{
     const rendered=display(v,depth+1);
-    const caption=localKeys[k]??k; return rendered?[(caption?caption+' ':'')+rendered]:[];
+    const caption=k==='text'?'':localKeys[k]??k; return rendered?[(caption?caption+' ':'')+rendered]:[];
    }).join(' · ');
   };
   const gmStats=p.stats??{};
@@ -913,22 +966,25 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    if(hero?.stamina)direct(stamina,heroResource(p,'hero-stamina',stamina,hero.stamina));
    for(const [i,item] of (hero?.defense??[]).entries())direct(defense,heroResource(p,'hero-defense-'+(item.id??i),item.label,item));
    for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
-   if(p.position&&active())for(const item of hero?.actions??[]){
-    const b=button(item.label,()=>void runQuick(item.run,x.actionSent),blocked()||Boolean(item.block),false);
+   if(p.position)for(const item of hero?.actions??[]){
+    const b=button(item.label,()=>{if(active())void runQuick(item.run,x.actionSent);},blocked()||!active()||Boolean(item.block),false);
     if(item.block)b.title=(current.language==='ru'?{ammo:'Нет боеприпасов',depleted:'Нет использований',unconfigured:'Не настроено'}:{ammo:'Out of ammo',depleted:'No uses left',unconfigured:'Not configured'})[item.block]??item.block;
+    if(!active())b.title=x.shareBattle;
     actions.append(b);
    }
+   if(!active()&&actions.childElementCount)heading.append(el('small','battle-action-scope',x.shareBattle));
   } else if(master()){
    const c=profile(p), cap=c?.stamina, armor=c?.ad, value=p.stats?.stamina??cap, remaining=p.stats?.ad??armor;
    if(value!==undefined||!c)direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health));
    if(remaining!==undefined||!c)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense));
-   if(p.position&&active()&&options.activate)for(const a of p.actions?.length?p.actions:c?.actions??[]){
+   if(p.position&&options.activate)for(const a of p.actions?.length?p.actions:c?.actions??[]){
     const b=button(local(a.name??a.title)||x.actions,()=>{
      const request=options.activate(p,a,current.scene);
-     if(request)void go(request.kind,request.details,x.actionSent);
+     if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
     },blocked(),false);
     actions.append(b);
    }
+   if(!active()&&actions.childElementCount)heading.append(el('small','battle-action-scope',x.privateRoll));
   }
   if(actions.childElementCount)quick.append(actions);
   if(resources.childElementCount)quick.append(resources);
@@ -981,7 +1037,13 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const visibleHere=master()&&current.enabled&&Boolean(current.catalog?.length);
   compendium.hidden=!visibleHere;
   const key=visibleHere?JSON.stringify([current.language,visible(),current.scope]):'';
-  if(key===lastCompendiumKey) return;
+  if(key===lastCompendiumKey) {
+   const pending=chosen?.type==='catalog'?chosen.id:undefined;
+   for(const node of compendium.querySelectorAll('[data-battle-catalog-pick]'))node.setAttribute('aria-pressed',String(node.dataset.battleCatalogPick===pending));
+   const hint=compendium.querySelector('[data-battle-catalog-hint]');
+   if(hint)hint.textContent=pending?labels().place:labels().catalogPlace;
+   return;
+  }
   lastCompendiumKey=key;
   const open=compendium.querySelector('details')?.open??false;
   compendium.replaceChildren();
@@ -1085,12 +1147,15 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     share.title=shareLabel;share.setAttribute('aria-label',shareLabel);share.setAttribute('aria-pressed',String(active()));
     share.dataset.battleShare='';header.append(share);
    }
-   if(visible()&&master()){
-    const add=button('+',()=>{source=source==='blank'?'':'blank';draw();},blocked());
-    add.title=x.blank;add.setAttribute('aria-label',x.blank);add.setAttribute('aria-expanded',String(source==='blank'));
-    add.classList.add('battle-icon');header.append(add);
+   if(visible()&&master()&&current.catalog?.length&&options.openCompendium){
+    const b=button(x.bestiaryShort,()=>{const details=compendium?.querySelector('details.vtt-reference-panel');if(details)details.open=true;options.openCompendium();});
+    b.title=x.bestiary;b.setAttribute('aria-label',x.bestiary);b.classList.add('battle-labeled-action');header.append(b);
    }
-   if(visible()&&master()&&current.catalog?.length&&options.openCompendium){const b=button('▤',()=>{const details=compendium?.querySelector('details.vtt-reference-panel');if(details)details.open=true;options.openCompendium();});b.title=x.bestiary;b.setAttribute('aria-label',x.bestiary);b.classList.add('battle-icon');header.append(b);}
+   if(visible()&&master()){
+    const add=button(x.customShort,()=>{source=source==='blank'?'':'blank';draw();},blocked());
+    add.title=x.blank;add.setAttribute('aria-label',x.blank);add.setAttribute('aria-expanded',String(source==='blank'));
+    add.classList.add('battle-labeled-action');header.append(add);
+   }
    if(options.openChat&&visible()){const chat=button('💬',options.openChat);chat.title=x.chat;chat.setAttribute('aria-label',x.chat);chat.classList.add('battle-icon');header.append(chat);}
   }
   if(header.childElementCount)content.append(header);
@@ -1135,7 +1200,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const enter=!isScoped()?active():sameHex(current.scene?.hex,current.inspector.hex)&&
       (current.scene?.id===requestedScene||sceneUpload||(active()&&(scopeChanged||!prev?.inspector)));
     if(enter){sceneUpload=false;requestedScene=null;}
-    dragInProgress=false;pinch=null;pan=null;deferredPaint=false;delete canvas.dataset.panning;
+    dragInProgress=false;pinch=null;pan=null;touchDrag=null;cursor=null;deferredPaint=false;delete canvas.dataset.panning;delete stage.dataset.battleTouchDrag;
     editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';status='';error=false;tool='select';clearDraft();
    } else if (!master() && prev?.scene?.status!==current.scene?.status) page=active()?'battle':'regional';
    if (!current.scene && page==='battle') page='regional';

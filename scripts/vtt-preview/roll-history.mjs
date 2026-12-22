@@ -46,7 +46,7 @@ function readOpponentAction(row) {
   const value=row.opponentAction;
   const localized=(entry,limit)=>entry&&Object.keys(entry).length===2&&
     ['ru','en'].every(lang=>typeof entry[lang]==='string'&&entry[lang].trim()&&entry[lang].length<=limit);
-  if(!value||row.visibility!=='public'||!digestPattern.test(row.opponentRequest)||
+  if(!value||!digestPattern.test(row.opponentRequest)||
       !Object.keys(value).every(k=>['actor','action','effect','tier','doom','critical','extraAction'].includes(k))||
       !localized(value.actor,100)||!localized(value.action,180)||!localized(value.effect,4096))return null;
   if(row.rolls.length) {
@@ -72,7 +72,7 @@ export function readRollHistory(value) {
     if(row.activation!==undefined&&!activation||row.activation===undefined&&row.activationRequest!==undefined||
         row.activationHeroId!==undefined&&(!activation||typeof row.activationHeroId!=='string'||!activationHeroPattern.test(row.activationHeroId)))return null;
     const opponentAction=row.opponentAction!==undefined&&readOpponentAction(row);
-    if(row.opponentAction!==undefined&&(!opponentAction||activation)||row.opponentAction===undefined&&row.opponentRequest!==undefined)return null;
+    if(row.opponentAction!==undefined&&(!opponentAction||activation||row.author!==undefined)||row.opponentAction===undefined&&row.opponentRequest!==undefined)return null;
     ids.add(row.id);
     rows.push({id:row.id,at:row.at,visibility:row.visibility,
       ...(row.author && {author:row.author}), ...(row.verifiedAuthor && {verifiedAuthor:row.verifiedAuthor}),

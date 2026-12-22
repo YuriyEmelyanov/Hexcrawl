@@ -93,7 +93,7 @@ export async function activateBattleOpponentAction(room,action,master,{digestMap
     rejected?.('battle-scene-changed');
     return null;
   }
-  if(scene.status!=='active')return null;
+  if(scene.status!=='active'&&scene.status!=='paused')return null;
   const actor=scene.participants.find(p=>p.id===action.participantId&&p.kind==='opponent');
   if(!actor?.position)return null;
   const profile=room.state.mapMode==='crows'&&getCrowOpponent(actor.profileId);
@@ -106,7 +106,7 @@ export async function activateBattleOpponentAction(room,action,master,{digestMap
     {rolls:[],effect:typeof source.effect==='string'?pair(source.effect,source.effect):source.effect??pair('Действие выполняется без броска','Action resolved without a roll')};
   if(!outcome)return null;
   const {rolls,...result}=outcome;
-  const row=readRollHistory([{id:eventId,at:now(),visibility:'public',rolls,context:{actor:{role:'master'},calendar:room.calendar},
+  const row=readRollHistory([{id:eventId,at:now(),visibility:scene.status==='active'?'public':'gm',rolls,context:{actor:{role:'master'},calendar:room.calendar},
     opponentAction:{actor:actor.nameI18n??pair(actor.name,actor.name),action:name,...result},opponentRequest:change}])?.[0];
   if(!row)return null;
   return {...room,state:nextPlaybackRevision(room.state),rollHistory:[...(room.rollHistory??[]),row]};

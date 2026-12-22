@@ -39,8 +39,7 @@ try{
  await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();
  await field(gm).waitFor();await tab(guest,'hexcrawl');await field(guest).waitFor({state:'hidden'});
  assert.equal(await battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true}).count(),0);
- await battle(gm).locator('[data-battle-share]').click();await field(guest).waitFor();
- for(const p of [gm,guest]){
+ for(const p of [gm]){
   assert.equal(await field(p).getAttribute('data-battle-blank'),'');
   assert.equal(await field(p).evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(153, 144, 123)');
   assert.equal(await field(p).locator('.battle-scene-image').isVisible(),false);
@@ -55,14 +54,23 @@ try{
  const guardCard=battle(gm).locator('[data-battle-selected]');
  const stage=field(gm),bounds=await stage.boundingBox();
  await stage.click({position:{x:Math.round(bounds.width*.4),y:Math.round(bounds.height*.4)}});
- await field(guest).locator('[data-battle-token]').waitFor();
+ await field(guest).waitFor({state:'hidden'});
  await guardCard.getByText('Подробнее',{exact:true}).click();
  await guardCard.getByLabel('Новое действие',{exact:true}).fill('Атакует');
  await guardCard.getByRole('button',{name:'Добавить действие'}).click();
- const attack=guardCard.locator('.battle-selected-actions').getByRole('button',{name:'Атакует',exact:true});await attack.waitFor();await attack.click();
+ const attack=guardCard.locator('.battle-selected-actions').getByRole('button',{name:'Атакует',exact:true});
+ await attack.waitFor();assert.equal(await attack.isEnabled(),true);
+ await guardCard.getByText('Только мастер',{exact:true}).waitFor();
+ await attack.click();
  await battle(gm).getByRole('button',{name:'Чат',exact:true}).click();
  await gm.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).waitFor();
+ await tab(guest,'chat');
+ assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),0);
  await tab(gm,'hexcrawl');
+ await battle(gm).locator('[data-battle-share]').click();await field(guest).waitFor();
+ await attack.click();
+ await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).waitFor();
+ assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),1);
  await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
  await field(guest).waitFor({state:'hidden'});
  await battle(gm).locator('[data-battle-open-scene]').filter({hasText:'Дозор'}).click();await field(gm).waitFor();await field(guest).waitFor({state:'hidden'});await battle(gm).locator('[data-battle-share]').click();

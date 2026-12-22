@@ -85,7 +85,38 @@ try {
  await battle(gm).getByRole('button',{name:'Загрузить карту',exact:true}).click();
  await field(gm).waitFor();
  await Promise.all([tab(guest,'hexcrawl'),tab(other,'hexcrawl')]);await Promise.all([field(guest).waitFor({state:'hidden'}),field(other).waitFor({state:'hidden'})]);
+ // Independent product path: named opponent, no preparatory exposure to players.
+ const bestiary=battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true});
+ assert.match(await bestiary.innerText(),/Бестиарий/);
+ await bestiary.click();
+ const catalog=gm.locator('#vtt-panel-reference .battle-scene-panel');
+ const monsterSearch=catalog.locator('input[type=search]');
+ await monsterSearch.fill('Демон G');
+ const demon=catalog.locator('button[data-battle-catalog-pick]').filter({hasText:'Демон G'});
+ assert.equal(await demon.count(),1);
+ await dropCell(gm,demon,.30,.30);
+ const demonToken=field(gm).getByRole('button',{name:'Демон G',exact:true});await demonToken.waitFor();
+ const demonId=await demonToken.getAttribute('data-battle-token');
+ await dropCell(gm,demonToken,.55,.42);
+ await waitPosition(gm,demonId,['50%','33.3333%']);
+ await demonToken.click();
+ const privateAttack=selected(gm,demonId).getByRole('button',{name:'Лезвие',exact:true});
+ assert.equal(await privateAttack.isEnabled(),true);
+ assert.match(await selected(gm,demonId).innerText(),/Только мастер/);
+ await privateAttack.click();
+ await battle(gm).getByRole('button',{name:'Чат',exact:true}).click();
+ await gm.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G.*Лезвие/}).waitFor();
+ await tab(gm,'hexcrawl');
+ await selected(gm,demonId).getByRole('button',{name:/Убрать из участников боя/}).click();
+ await demonToken.waitFor({state:'detached'});
  await battle(gm).locator('[data-battle-share]').click();await Promise.all([field(guest).waitFor(),field(other).waitFor()]);
+ for(const p of [guest,other]){
+  await tab(p,'chat');
+  assert.equal(await p.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G|Лезвие/}).count(),0,'private prepared roll never disclosed after sharing');
+  await tab(p,'hexcrawl');
+ }
+ // Clear catalogue search before the existing general catalogue placement test.
+ await bestiary.click();await monsterSearch.fill('');await tab(gm,'hexcrawl');
  assert.equal(await battle(gm).locator('.battle-scene-turn').count(),0);
  const heroSource=heroSourceFor(gm,prettyName);
  await dropCell(gm,heroSource,0.2,0.2);
@@ -255,11 +286,26 @@ try {
   await gmMobile.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  }
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/gm-320-portraits.png'});
- await touchGM(heroSourceFor(gm,prettyName));
- await touchGM(field(gm),{x:.22,y:.22});
+ async function dragGM(source,target,ratio){
+  const first=await source.boundingBox(),last=await target.boundingBox();
+  const x0=first.x+first.width*.5,y0=first.y+first.height*.5;
+  const x1=last.x+last.width*ratio.x,y1=last.y+last.height*ratio.y;
+  await gmMobile.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(x0),y:Math.round(y0),id:1}]});
+  for(let i=1;i<=12;i++)await gmMobile.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{
+   x:Math.round(x0+(x1-x0)*i/12),y:Math.round(y0+(y1-y0)*i/12),id:1
+  }]});
+  await gmMobile.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ }
+ await dragGM(heroSourceFor(gm,prettyName),field(gm),{x:.22,y:.22});
  const blankRow=gm.locator('[data-battle-participant][data-side=hero]').first();
  await blankRow.waitFor();const blankHero=await blankRow.getAttribute('data-battle-participant');
- await touchGM(battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true}));
+ await waitPosition(guest,blankHero,['11.1111%','16.6667%']);
+ await dragGM(token(gm,blankHero),field(gm),{x:.4,y:.26});
+ await waitPosition(guest,blankHero,['33.3333%','16.6667%']);
+ const bestiaryButton=battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true});
+ assert.equal(await bestiaryButton.innerText(),'Бестиарий');
+ await touchGM(bestiaryButton);
+ await gm.locator('[data-battle-catalog-hint]').getByText(/Перетащите существо/).waitFor();
  await touchGM(gm.locator('#vtt-panel-reference .battle-scene-source-list button.battle-scene-source').first());
  await touchGM(field(gm),{x:.55,y:.22});
  const blankMonster=field(gm).locator('[data-side=opponent]').first();

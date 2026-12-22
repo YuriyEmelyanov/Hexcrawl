@@ -480,8 +480,8 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     if (action.kind === 'battle-opponent-action') {
       const row=next.rollHistory?.at(-1);
       if(row?.opponentAction)try {
-        const {id,at,opponentAction,rolls}=row;
-        const update={kind:'battle-opponent',entry:{id,at,opponentAction,rolls}};
+        const {id,at,visibility,opponentAction,rolls}=row;
+        const update={kind:'battle-opponent',entry:{id,at,visibility,opponentAction,rolls}};
         if(local)receiveChatUpdate(roomKey,update);
         else shareChatUpdate?.(roomKey,update);
       } catch { /* Replay from committed history on next chat read. */ }

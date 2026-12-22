@@ -15,7 +15,7 @@ export type ChatUpdate =
   | {kind: 'movement'; steps: {master: unknown[]; guest: unknown[]}}
   | {kind: 'proposal'; revision: number}
   | {kind: 'reference-publication'; resultId: string; eventId: string}
-  | {kind: 'battle-opponent'; entry:{id:string; at:number; opponentAction:BattleOpponentActionRecord; rolls:DiceRoll[]}}
+  | {kind: 'battle-opponent'; entry:{id:string; at:number; visibility:'gm'|'public'; opponentAction:BattleOpponentActionRecord; rolls:DiceRoll[]}}
   | {kind: 'chat-snapshot-request'}
   | {kind: 'chat-snapshot'; backup?: object; proposal?: object};
 type RoomStore = {

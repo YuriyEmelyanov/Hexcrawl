@@ -335,3 +335,37 @@ test('explicit private preparation on the party hex is not published until GM op
   room=await write(room,{kind:'battle-open'});
   assert.equal(projectBattleScene(room,false,ownerId).participants[0].heroId,heroId);
 });
+
+test('private prepared action stays private through service commit, retry, show and chat rehydration',async()=>{
+  const base=await testRoom();
+  const crowsSave={...save,ui:{...save.ui,crowsEnabled:true}};
+  const crows={...base,...await candidateRoom({save:crowsSave,position:{q:0,r:0},routes:[],marks:[],pois:[]},digest,pathSet),
+    mapDigest:digest(['crows',crowsSave.map])};
+  let room=await write(crows,{...create,private:true});
+  room=await write(room,{kind:'battle-add-opponent',profileId:'warrior-pike-power-10',position:{col:1,row:1}});
+  let row={...room,snapshot:serialiseRoom(room),writeId:0};
+  const store={master:key=>key===roomKey?row:undefined,guest:path=>path===invite?row:undefined,revoked:()=>false,
+    update:(previous,next)=>{if(previous.writeId!==row.writeId)return false;row={...next,snapshot:next,writeId:row.writeId+1};return true;}};
+  let service=createLocalVttRoomService({store,poiPaths:pathSet});
+  const rq=(query,headers={},data)=>service.request(new Request('https://battle.example/state'+query,{
+    headers,method:data?'POST':'GET',body:data?JSON.stringify(data):undefined}));
+  const guest={'x-preview-room':invite,'x-vtt-hero-access':ownerToken,'x-vtt-chat-client':crypto.randomUUID()};
+  const master={authorization:'Bearer '+roomKey,'x-vtt-chat-client':crypto.randomUUID()};
+  const command={kind:'battle-opponent-action',sceneId:room.battleScene.id,revision:room.battleScene.revision,
+    participantId:room.battleScene.participants[0].id,actionId:'pike',requestId:crypto.randomUUID()};
+  assert.equal((await rq('?view=battle-scene',guest,command)).status,404);
+  assert.equal((await rq('?view=battle-scene',master,command)).status,200);
+  let privateEvent=(await (await rq('?view=chat',master)).json()).events.find(e=>e.kind==='battle-opponent');
+  assert.equal(privateEvent.visibility,'gm');
+  assert.equal(privateEvent.itemRolls.length,1);
+  assert.equal((await (await rq('?view=chat',guest)).json()).events.length,0);
+  assert.equal((await (await rq('?view=roll-history',guest)).json()).rows.length,0);
+  assert.equal((await rq('?view=battle-scene',master,{kind:'battle-open',sceneId:command.sceneId,revision:command.revision})).status,200);
+  assert.equal((await rq('?view=battle-scene',master,command)).status,200);
+  service=createLocalVttRoomService({store,poiPaths:pathSet});
+  assert.equal((await (await rq('?view=chat',guest)).json()).events.length,0);
+  assert.equal((await (await rq('?view=roll-history',guest)).json()).rows.length,0);
+  const reopened=(await (await rq('?view=chat',master)).json()).events.filter(e=>e.kind==='battle-opponent');
+  assert.equal(reopened.length,1);
+  assert.equal(reopened[0].eventId,privateEvent.eventId);
+});

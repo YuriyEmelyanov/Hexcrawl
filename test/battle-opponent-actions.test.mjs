@@ -74,7 +74,6 @@ test('master only, matches active scene, placed opponent, uses canonical action 
   assert.equal(await activateBattleOpponentAction(s,{...action,formula:'1d100'},true,options),null);
   assert.equal(await activateBattleOpponentAction(s,{...action,revision:6},true,options),null);
   assert.equal(await activateBattleOpponentAction(s,{...action,actionId:'unknown'},true,options),null);
-  assert.equal(await activateBattleOpponentAction({...s,battleScene:{...s.battleScene,status:'paused'}},action,true,options),null);
   const token=s.battleScene.participants[0];
   const replaceToken=patch=>({...s,battleScene:{...s.battleScene,participants:[{...token,...patch}]}});
   assert.equal(await activateBattleOpponentAction(replaceToken({position:null}),action,true,options),null);
@@ -115,4 +114,48 @@ test('a roll-free result persists and is delivered once to each chat feed, inclu
   const [published]=handover.view(s.masterKey,undefined,'player',guest).events;
   assert.equal(published.opponentAction.action.en,'Fire bomb');
   assert.equal(handover.view(s.masterKey,undefined,'player',guest).events.length,1);
+});
+
+
+test('a prepared canonical opponent action stays GM-only across retries, relay handover, and opening the scene',async()=>{
+  const profile=getCrowOpponent('warrior-pike-power-10');
+  const prepared=room(profile);
+  prepared.battleScene.status='paused';
+  const action=click(prepared,'pike');
+  const opts={digestMap,now:()=>1000,roll:dice(['2d10+3',9,9])};
+  assert.equal(await activateBattleOpponentAction(prepared,action,false,{...opts,roll:noRoll}),null);
+  const updated=await activateBattleOpponentAction(prepared,action,true,opts);
+  assert.equal(updated.battleScene,prepared.battleScene);
+  const rows=readRollHistory(JSON.parse(JSON.stringify(updated.rollHistory)));
+  const [receipt]=rows;
+  assert.equal(receipt.visibility,'gm');
+  assert.equal(receipt.author,undefined);
+  assert.equal(receipt.verifiedAuthor,undefined);
+  assert.match(receipt.opponentAction.effect.en,/Damage: 20/);
+  assert.equal(receipt.rolls.length,1);
+  assert.equal(readRollHistory([{...receipt,author:'a'.repeat(64)}]),null);
+  const reopened={...updated,rollHistory:rows,battleScene:{...updated.battleScene,status:'active',revision:20}};
+  assert.equal(await activateBattleOpponentAction(reopened,action,true,{...opts,roll:noRoll}),reopened);
+  assert.equal(rollHistoryPage(rows,null,true).rows.length,1);
+  assert.deepEqual(rollHistoryPage(rows,null,false,{author:'a'.repeat(64),verifiedAuthor:'b'.repeat(64)}).rows,[]);
+  const relay=createChatRelay({now:()=>1000,periodic:false});
+  const guest=crypto.randomUUID();
+  relay.profile(prepared.masterKey,'player',guest);
+  relay.battleOpponentAction(prepared.masterKey,receipt);
+  assert.equal(relay.view(prepared.masterKey,undefined,'master').events[0].visibility,'gm');
+  assert.equal(relay.view(prepared.masterKey,undefined,'player',guest).events.length,0);
+  const restarted=createChatRelay({now:()=>1000,periodic:false});
+  restarted.restore(prepared.masterKey,relay.snapshot(prepared.masterKey));
+  restarted.battleOpponentAction(prepared.masterKey,receipt);
+  assert.equal(restarted.view(prepared.masterKey,undefined,'master').events.length,1);
+  assert.equal(restarted.view(prepared.masterKey,undefined,'player',guest).events.length,0);
+  const afterOpen=await activateBattleOpponentAction(reopened,click(reopened,'pike'),true,{...opts,roll:dice(['2d10+3',9,9])});
+  restarted.battleOpponentAction(prepared.masterKey,afterOpen.rollHistory.at(-1));
+  assert.equal(restarted.view(prepared.masterKey,undefined,'master').events.length,2);
+  assert.equal(restarted.view(prepared.masterKey,undefined,'player',guest).events.length,1);
+  const custom=room(profile,{profileId:undefined,actions:[{id:'pike',kind:'fixed',name:'Custom'}]});
+  custom.battleScene.status='paused';
+  const narrated=await activateBattleOpponentAction(custom,click(custom,'pike'),true,{...opts,roll:noRoll});
+  assert.equal(narrated.rollHistory[0].visibility,'gm');
+  assert.deepEqual(narrated.rollHistory[0].rolls,[]);
 });
