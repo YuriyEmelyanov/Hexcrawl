@@ -29,7 +29,7 @@ try{
   // Product RNG is never replaced by a seeded Math.random. Unexpected fallback is a failure.
   await page.evaluate(()=>{Math.random=()=>{throw Error('Unexpected production Math.random');};});
   const button=name=>page.getByRole('button',{name,exact:true});
-  const snapshot=async()=>{await page.evaluate(()=>window.__exported=null);const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);const data=await page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});if(prior)await openEditorTab(page,prior);return data;};
+  const snapshot=async()=>{await page.evaluate(()=>window.__exported=null);const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);const data=await page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;};
   const load=async data=>{await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);};
   const unit=async()=>{const before=await snapshot();const anchor=before.map.candidateHexes[0]??{q:0,r:0};console.log('action',mode,seed,anchor,before.generation.streams);await page.locator(`polygon.hex.candidate[data-hex-key="${anchor.q},${anchor.r}"]`).dispatchEvent('click');await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')?.textContent.includes('Создание королевства'),null,{timeout:180000});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);const alert=page.getByRole('alert');assert.equal(await alert.count(),0,await alert.allTextContents());assert.deepEqual(errors,[]);return snapshot();};
   return {context,page,button,snapshot,load,unit};
@@ -78,6 +78,7 @@ try{
   const a=await open(0,mode),b=await open(0,mode);
   try{
    const before=await a.unit();assert.deepEqual(await b.unit(),before);
+   await openEditorTab(a.page,'hexcrawl');
    await a.page.locator('.hex-coordinate-toggle').click();await a.page.locator('.hex-coordinate-toggle').click();
    await setWorkspaceLanguage(a.page,'en');await setWorkspaceLanguage(a.page,'ru');
    await a.page.locator('.rotate-map-button').click();await a.page.locator('.rotate-map-button').click();
@@ -94,6 +95,8 @@ try{
    // Match the resulting view exactly in the control to avoid treating a
    // floating-point roundoff in the wheel transform as a world difference.
    await b.load({...before,ui:observed.ui});
+   await openEditorTab(a.page,'files');
+   await a.page.locator('details.export-menu summary').click();
    const png=a.button('PNG');await png.waitFor();await a.page.waitForFunction(()=>!document.querySelector('details.export-menu button').disabled);
    const download=a.page.waitForEvent('download');await png.click();assert.ok((await download).suggestedFilename().endsWith('.png'));
    assert.deepEqual((await a.snapshot()).generation,before.generation);
@@ -136,6 +139,7 @@ try{
     await a.page.evaluate(()=>window.__exported=null);
     await openEditorTab(a.page,'files');const menu=a.page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
     await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
+    await menu.locator('summary').click();
     assert.equal(await a.button('Отменить').isDisabled(),true);
     await a.page.evaluate(()=>{window.__holdKingdom=false;window.__kingdomTick();});
    }
@@ -144,15 +148,17 @@ try{
    await a.button('Отменить').click();assert.equal((await a.snapshot()).map.regions.length,0);await a.button('Повторить').click();assert.deepEqual(await a.snapshot(),one);
    if(mode==='mythic'){
     await a.page.evaluate(()=>{window.__holdKingdom=true;window.__kingdomTick=null;});await editorAction(a.page,()=>a.button('Перегенерировать регион').click());
-    await a.page.waitForFunction(()=>!!window.__kingdomTick);await a.page.evaluate(()=>window.__exported=null);await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
+    await a.page.waitForFunction(()=>!!window.__kingdomTick);await openEditorTab(a.page,'files');const menu=a.page.locator('details.export-menu');await menu.locator('summary').click();await a.page.evaluate(()=>window.__exported=null);await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);await menu.locator('summary').click();
     await a.page.evaluate(()=>{window.__holdKingdom=false;const tick=window.__kingdomTick;tick();tick();});
     await editorAction(b.page,()=>b.button('Перегенерировать регион').click());
     for(const target of [a,b])await target.page.waitForFunction(()=>!document.querySelector('.kingdom-progress'),null,{timeout:180000});
     const regenerated=await a.snapshot();assert.deepEqual(regenerated,await b.snapshot(),'duplicate real pending/kingdom effect');
     await a.button('Отменить').click();assert.deepEqual(await a.snapshot(),one);await a.button('Повторить').click();assert.deepEqual(await a.snapshot(),regenerated);await a.button('Отменить').click();
    }
-   await a.page.evaluate(()=>window.__delayRead=true);await a.page.locator('input[type=file]').setInputFiles({name:'delayed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(one))});
+   await openEditorTab(a.page,'files');await a.page.evaluate(()=>window.__delayRead=true);await a.page.locator('input[type=file]').setInputFiles({name:'delayed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(one))});
+   const menu=a.page.locator('details.export-menu');await menu.locator('summary').click();
    await a.page.evaluate(()=>window.__exported=null);await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
+   await menu.locator('summary').click();
    await a.page.locator('polygon.hex.candidate').first().dispatchEvent('click');await a.page.evaluate(()=>window.__releaseRead());await a.page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
    assert.deepEqual(await a.snapshot(),one);
    console.log(`AC09 ${mode}: double click, busy export, delayed import, exact one-transaction undo/redo passed`);

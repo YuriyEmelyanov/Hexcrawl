@@ -36,6 +36,10 @@ try{
   await openEditorTab(p,'generation');await openEditorTab(p,'hexcrawl');
   assert.equal(await draft.inputValue(),'Draft across tabs');await draft.press('Escape');
   await openEditorTab(p,'files');assert.equal(await p.locator('.gen-params').isVisible(),false);
+  const finish=p.getByRole('button',{name:lang==='ru'?'Готово':'Done',exact:true});await finish.waitFor();
+  const play=p.locator('[data-vtt-enter-game]');await play.waitFor();assert.equal(await play.isDisabled(),true);
+  await finish.click();await p.waitForFunction(()=>!document.querySelector('[data-vtt-enter-game]')?.disabled);
+
   await p.locator('.export-menu summary').click();const [download]=await Promise.all([p.waitForEvent('download'),p.locator('[data-export="map"]').click()]);
   const data=await readFile(await download.path());assert.equal(JSON.parse(data).map.regions.length,1);
   const [file]=await Promise.all([p.waitForEvent('filechooser'),p.locator('.controls--transfer > button').click()]);await file.setFiles({name:'roundtrip.json',mimeType:'application/json',buffer:data});
@@ -45,7 +49,7 @@ try{
   const authored=await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url));
   await p.locator('.controls--transfer input[type=file]').setInputFiles({name:'six-regions.json',mimeType:'application/json',buffer:authored});
   await p.locator('[data-selected-hex="-1,-5"]').waitFor({state:'attached'});
-  const selectedIcon=p.locator('#side-panel-info .selected-poi-icon').first();
+  const selectedIcon=p.locator('#side-panel-info .workspace-point-pictogram').first();
   await selectedIcon.waitFor();const src=await selectedIcon.getAttribute('src');
   assert.equal(src,await p.locator('[data-engraved-poi="-1,-5"] image.poi-marker').getAttribute('href'));
   await openEditorSearch(p);

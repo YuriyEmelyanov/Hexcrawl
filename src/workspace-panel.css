@@ -4,7 +4,7 @@
 @property --workspace-panel-max { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
 [data-workspace-panel] {
-  --workspace-width:clamp(248px, var(--workspace-panel-width, 320px), 52vw);
+  --workspace-width:clamp(248px, var(--workspace-panel-width, 300px), 52vw);
   --workspace-panel-min:min(140px, 45dvh);
   --workspace-panel-max:65dvh;
   --workspace-panel-default:calc(100dvh / 3);
@@ -326,3 +326,6 @@
 @media (max-width:900px) and (min-width:480px) and (max-height:269px) and (orientation:landscape) {
   [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) .vtt-map-widgets > .jr-widget { display:none; }
 }
+
+.workspace-edit-in-progress{display:flex;align-items:center;justify-content:space-between;gap:.45rem;color:var(--ink-muted);font-size:.875rem}
+.workspace-edit-in-progress .direct-mode-row{margin:0;flex:none}

@@ -1,3 +1,4 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -37,7 +38,7 @@ try{
  fixture.ui.selectedHex={q:0,r:1};fixture.ui.crowsEnabled=false;
  await gm.goto(origin);
  await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
- await gm.locator('input[type=file]').first().setInputFiles({name:'classic-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+ await uploadEditorMap(gm, {name:'classic-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
  await gm.getByRole('button',{name:GM}).click();
  await chooseVttStart(gm);

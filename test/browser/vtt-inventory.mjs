@@ -1,3 +1,4 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -84,7 +85,7 @@ try {
   fixture.ui.selectedHex = {q:0,r:1};
   await master.goto(origin);
   await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await master.locator('input[type=file]').first().setInputFiles({name:'inventory-map.json', mimeType:'application/json',
+  await uploadEditorMap(master, {name:'inventory-map.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
@@ -166,7 +167,7 @@ try {
   const restored = await openPage(desktop);
   await restored.goto(origin);
   await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await restored.locator('input[type=file]').first().setInputFiles({name:'master-game.json', mimeType:'application/json',buffer:game});
+  await uploadEditorMap(restored, {name:'master-game.json', mimeType:'application/json',buffer:game});
   await tab(restored,'characters');
   await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();
   await amount(personal(restored),ration,1);

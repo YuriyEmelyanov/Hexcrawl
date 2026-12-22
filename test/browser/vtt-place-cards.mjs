@@ -1,3 +1,4 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -466,7 +467,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     restored.setDefaultTimeout(12000);
     await restored.goto(origin);
     await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-    await restored.locator('input[type=file]').first().setInputFiles({name:'crows-game.json',
+    await uploadEditorMap(restored, {name:'crows-game.json',
       mimeType:'application/json',buffer:game});
     await tab(restored,'characters');
     await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
@@ -598,7 +599,7 @@ try {
       fixture.map.vttPoiSourceIds = {'poi:1:2,0':'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
       await master.goto(origin);
       await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-      await master.locator('input[type=file]').first().setInputFiles({name:'mill.json',mimeType:'application/json',
+      await uploadEditorMap(master, {name:'mill.json',mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify(fixture))});
       await master.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
       const entry = master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});

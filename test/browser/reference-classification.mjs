@@ -1,9 +1,10 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart, waitVttResume} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
 const server = await preview({
@@ -28,7 +29,7 @@ try {
   for (const page of [master,guest,other]) page.setDefaultTimeout(15000);
   await master.goto(new URL('?lang=ru',origin).href);
   await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
+  await uploadEditorMap(master, {name:'workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
@@ -108,9 +109,7 @@ try {
   await panel.locator('[data-vtt-reference-result]').getByText('Пещера Крауз result',{exact:false}).first().waitFor();
   assert.equal(await guest.locator('[data-vtt-reference-new-table]').count(),0);
   await master.reload();
-  const resume = master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
-  await resume.or(master.locator('[data-vtt-map-edit]')).first().waitFor();
-  if (await resume.isVisible()) await resume.click();
+  await waitVttResume(master, 'reference');
   await panel.locator('[data-vtt-reference-result]').first().waitFor();
   assert.equal(await master.locator('[data-vtt-tab=reference]').getAttribute('aria-selected'),'true');
   assert.equal(await filters.evaluate(el=>el.open),true);
@@ -154,8 +153,7 @@ try {
   await query.fill('Ненайденная переправа');
   await panel.getByText(/^(?:Нет подходящих таблиц.|No matching tables.)$/,{exact:true}).waitFor();
   await master.reload();
-  await resume.or(master.locator('[data-vtt-map-edit]')).first().waitFor();
-  if (await resume.isVisible()) await resume.click();
+  await waitVttResume(master, 'reference');
   await query.waitFor();
   assert.equal(await query.inputValue(),'Ненайденная переправа');
   assert.equal(await game.inputValue(),'crows');

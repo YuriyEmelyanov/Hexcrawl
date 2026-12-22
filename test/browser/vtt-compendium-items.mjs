@@ -1,9 +1,10 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium,devices} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart, waitVttResume} from './vtt-start.mjs';
 
 const site=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,
@@ -34,8 +35,7 @@ try {
     const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
     fixture.ui.selectedHex={q:0,r:1}; fixture.ui.crowsEnabled=mode==='crows';
     await gm.goto(origin);
-    await gm.locator('.controls--transfer > button:not([disabled])').first().waitFor();
-    await gm.locator('input[type=file]').first().setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+    await uploadEditorMap(gm, {name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
     await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
     await chooseVttStart(gm);
     await tab(gm,'settings');
@@ -90,10 +90,7 @@ try {
         const gmSearch=master.getByRole('searchbox',{name:'Поиск вещей'});
         await gmSearch.fill(phrase);
         await gm.reload();
-        const resume=gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
-        await resume.or(gm.locator('[data-vtt-map-edit]')).first().waitFor();
-        if(await resume.isVisible()) await resume.click();
-        await gm.locator('[data-vtt-tab=reference][aria-selected=true]').waitFor();
+        await waitVttResume(gm, 'reference');
         await gmSearch.waitFor();
         assert.equal(await gmSearch.inputValue(),phrase);
         if(phrase==='Heavy Armor') await master.getByText(result,{exact:false}).first().waitFor();

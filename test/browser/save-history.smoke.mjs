@@ -48,7 +48,7 @@ try {
    await page.evaluate(()=>window.__exported=null);
    const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
    await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);
-   const data=await page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});if(prior)await openEditorTab(page,prior);return data;
+   const data=await page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;
  }
  async function load(data){await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});await page.locator('.controls--transfer > button').waitFor({state:'attached'});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);}
  const select=async key=>page.locator(`polygon.hex[data-hex-key="${key}"]`).dispatchEvent('click');
@@ -71,7 +71,7 @@ try {
  { // E5-02: extend this same browser lifecycle; no second corpus/runner.
  await load(fixture);await select('0,0');await ensureEdit();
  const before=await snapshot();
- const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await (await got).path());if(prior)await openEditorTab(page,prior);return data;};
+ const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await (await got).path());await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;};
  const confirmedPng=await png();
  await button('Добавить реку').click();
  assert.equal(await page.locator('[data-editor-only="river-draft"]').count(),1);
@@ -100,7 +100,7 @@ try {
  const editorFixture=JSON.parse(await fs.readFile(new URL('../fixtures/e5-river-editor.json',import.meta.url)));
  const out=process.env.HX_E5_EVIDENCE_DIR||fileURLToPath(new URL('reports/HX-BL-023-E5/',root));await fs.mkdir(out,{recursive:true});
  const screen=async name=>{const menu=page.locator('details.export-menu');await menu.evaluate(el=>{el.open=false;});await page.screenshot({path:`${out}/${name}.png`});};
- const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await (await got).path());if(prior)await openEditorTab(page,prior);return data;};
+ const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await (await got).path());await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;};
  const findRiver=async()=>{await ensureEdit();await openEditorSearch(page);await page.locator('[data-target-key="river:1"]').click();assert.equal(await page.locator('[data-river-command-editor="1"]').count(),1,'Find selects the exact river');await page.locator('[data-river-edge-choice]').first().click();};
  for(const mode of ['classic','mythic']){
    const data=structuredClone(editorFixture);data.ui.generationMode=mode;
@@ -171,13 +171,16 @@ try {
   assert.ok(layout.firstTop<layout.buttonTop+layout.height/2,'world title starts beside edit control');
   assert.equal(layout.infoOverflow,'visible');assert.equal(layout.controlsOverflow,'visible');assert.ok(layout.fits);
  }
- await page.setViewportSize({width:1500,height:1100});
+ // The slimmer Map tab may fit the taller fixture entirely. At typical laptop height
+ // the same real content overflows, exercising the shared desktop scroll surface.
+ await page.setViewportSize({width:1500,height:620});
  const scroll=await page.locator('.side-panel').evaluate(el=>{
   const controls=el.querySelector('.map-toolbar'),info=el.querySelector('.roll-card');el.scrollTop=0;
   const before=[controls.getBoundingClientRect().top,info.getBoundingClientRect().top];el.scrollTop=150;
   return {amount:el.scrollTop,controls:controls.getBoundingClientRect().top-before[0],info:info.getBoundingClientRect().top-before[1]};
  });
  assert.ok(scroll.amount>0);assert.equal(scroll.controls,scroll.info,'controls and information scroll together');
+ await page.setViewportSize({width:1500,height:1100});
  assert.equal(await mapSearch(page).getAttribute('aria-expanded'),'false');
  assert.ok(await namesSection.evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('#side-panel-info'))&Node.DOCUMENT_POSITION_FOLLOWING)),'search precedes selected object');
  // Owner correction01.11: mode toggle must preserve existing information-row geometry.
@@ -466,6 +469,7 @@ try {
      assert.equal(await editorAction(page,()=>button('Сбросить').count()), 0);
    }
    await load(regionlessEmpty);
+   await openEditorTab(page,'generation');
    const knaveProfile = page.getByRole('checkbox',{name:'Knave 2e',exact:true});
    await knaveProfile.check();
    assert.ok(await editorAction(page,()=>button('Сбросить').isVisible()));
@@ -485,7 +489,7 @@ try {
    const draft=process.env.HEXCRAWL_ONE_MILE_DRAFT==='1';
    const resetScale = page.locator('[data-fine-step]');
    const firstHex = page.locator('polygon.hex.candidate[data-hex-key="0,0"]');
-   if(draft)await resetScale.selectOption('1');
+   if(draft){await openEditorTab(page,'hexcrawl');await resetScale.selectOption('1');}
    if(draft)await page.locator('[data-fine-world]').waitFor();
    const oldMap = await snapshot();
    await editorAction(page,()=>button('Сбросить').click());

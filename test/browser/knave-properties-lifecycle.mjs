@@ -25,12 +25,14 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  data.map.regions[0].pointOfInterestKinds['2,0']='ruins';data.map.knave.content=knaveContentFixture('poi:1:2,0');
  await page.locator('input[type=file]').setInputFiles({name:'knave-v10.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
  await page.waitForFunction(()=>document.querySelector('input[aria-label="Knave 2e"]')?.checked&&!document.querySelector('input[aria-label="Knave 2e"]')?.disabled);
+ await openEditorTab(page,'generation');
  assert.equal(await checkbox.isChecked(),true);assert.equal(await checkbox.isDisabled(),false);
  assert.equal(await page.locator('.knave-profile-help').count(),0);
  const beforeProfile=await snapshot();await checkbox.uncheck();const plainProfile=await snapshot();assert.deepEqual(plainProfile.map,beforeProfile.map,'profile choice retains saved point content');assert.deepEqual(plainProfile.generation,beforeProfile.generation);assert.equal(plainProfile.ui.knaveEnabled,false);await checkbox.check();
  const beforeMode=await snapshot();await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
  const afterMode=await snapshot();assert.deepEqual(afterMode.map,beforeMode.map,'mode switch preserves accepted content and map');assert.deepEqual(afterMode.generation,beforeMode.generation);
  await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.deepEqual(await snapshot(),beforeMode);
+ await openEditorTab(page,'hexcrawl');
  const info=page.locator('.info-block--hex'),panel=info.locator('[data-knave-panel]');
  assert.match(await panel.innerText(),/При прохождении/);
  assert.equal(await panel.locator('.knave-result').count(),2);assert.equal(await panel.locator('.knave-source, .knave-result summary').count(),0);

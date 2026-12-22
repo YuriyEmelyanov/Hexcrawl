@@ -1,6 +1,6 @@
-import {openEditorTab} from './editor-tabs.mjs';
+import {openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
 import {compactVttCalendarDisplay, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
-import {clickVttEntry} from './vtt-start.mjs';
+import {clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
 import assert from 'node:assert/strict';
@@ -128,9 +128,10 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     save.map.poiDiscovery = mode === 'mythic' ? {'poi:1:0,1': 'passage'} : {
       'poi:1:0,1': 'interaction', 'poi:1:0,0': 'passage', 'poi:2:1,1': 'exploration'
     };
-    await editor.locator('input[type=file]').setInputFiles({name: 'classic-map.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save))});
+    await uploadEditorMap(editor, {name: 'classic-map.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save))});
     await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
     if (addOn) {
+      await openEditorTab(editor,'generation');
       const checkbox = editor.getByRole('checkbox', {name: addOn});
       await checkbox.check();
       assert.ok(await checkbox.isChecked());
@@ -573,7 +574,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       legacyFine.map.physicalGrid.viewStep = 1;
       legacyFine.ui.selectedHex = {q: 0, r: 0};
       legacyFine.ui.mapScale = 6;
-      await editor.locator('input[type=file]').setInputFiles({name: 'saved-one-mile.json',
+      await uploadEditorMap(editor, {name: 'saved-one-mile.json',
         mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(legacyFine))});
       if (draft) {
         await editor.waitForFunction(() => {
@@ -610,7 +611,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
         assert.equal(activated.status(), 204);
         await route.fulfill({status: 503, headers: {'access-control-allow-origin': editorUrl}});
       });
-      await clickVttEntry(editor, launch);
+      await clickVttEntry(editor, launch, {expectFailure:true});
       await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
       await editor.unroute('**/activate');
       const stored = JSON.parse(await readFile(storagePath, 'utf8'));
@@ -715,7 +716,7 @@ async function verifyEditorRestore(browser) {
     await masterContext.route(activate, interruptedActivation);
     const [firstOpen] = await Promise.all([
       editor.waitForRequest(request => request.url() === preview.roomUrl + '/open' && request.method() === 'POST'),
-      clickVttEntry(editor, launch)
+      clickVttEntry(editor, launch, {expectFailure:true})
     ]);
     await editor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     await editor.getByRole('region',{name:/^(Игра Hexcrawl|Hexcrawl game)$/}).waitFor({state:'hidden'});
@@ -780,13 +781,25 @@ async function verifyEditorRestore(browser) {
     await screenshot(player, 'player-before-service-restart');
 
     const restoreEditor = async (live = true) => {
+      const expectedTab = await vttSelectedTab(editor);
       await editor.reload();
       await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+      if (live) {
+        await waitVttResume(editor, expectedTab);
+        master = editor;
+      } else {
+        // The live room was intentionally removed. F5 must not create one;
+        // explicit Play here tests the read-only saved fallback.
+        await launch.waitFor();
+        assert.equal(await editor.locator('[data-vtt-map-edit]').count(),0);
+      }
       assert.equal(await selected.getAttribute('data-selected-hex'), selection);
-      assert.equal(await seed.inputValue(), '42');
+      assert.equal(await editor.locator('input[aria-label="Seed мира"], input[aria-label="World seed"]').inputValue(), '42');
       assert.deepEqual(await editor.evaluate(terrainSnapshot), geography);
-      master = await openRoom(live);
-      if (!live) return;
+      if (!live) {
+        master = await openRoom(false);
+        return;
+      }
       assert.equal(await invite(master).getAttribute('href'), originalLink);
       assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
       assert.equal(player.url(), playerUrl);
@@ -894,7 +907,7 @@ async function verifyLakeStartAndMove(browser) {
     assert.equal(save.map.terrainByHexKey[lake], undefined);
     save.map.terrainByHexKey[lake] = {terrainOverride: 'lake', lakeId: save.counters.nextLakeId++};
     save.ui.selectedHex = {q: -2, r: 12};
-    await editor.locator('input[type=file]').setInputFiles({name: 'lake-map.json', mimeType: 'application/json',
+    await uploadEditorMap(editor, {name: 'lake-map.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(save))});
     await editor.locator(`[data-selected-hex="${lake}"]`).waitFor({state: 'attached'});
     const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
@@ -988,7 +1001,7 @@ async function verifyPairedPois(browser) {
         save.ui.selectedHex = {q: -3, r: 11};
         save.ui.isMapRotated = rotated;
         save.map.poiDiscovery = {'poi:17:-3,11': discover[0], 'waterPoi:-3,11': discover[1]};
-        await editor.locator('input[type=file]').setInputFiles({name: 'lake-map.json', mimeType: 'application/json',
+        await uploadEditorMap(editor, {name: 'lake-map.json', mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify(save))});
         await editor.locator('[data-selected-hex="-3,11"]').waitFor({state: 'attached'});
         await editor.locator('[data-engraved-poi="-3,11"] > image').waitFor({state: 'attached'});
@@ -1052,7 +1065,7 @@ async function verifyTrailFerry(browser, duplicateTrail = false) {
     if (duplicateTrail) fixture.map.roads[0].segments.push({...trail, from: trail.to, to: trail.from});
     fixture.map.crossings[0].kind = 'ferry';
     fixture.map.terrainByHexKey['2,0'] = {terrainOverride: 'lake', lakeId: fixture.counters.nextLakeId++};
-    await editor.locator('input[type=file]').setInputFiles({name: 'trail-ferry.json', mimeType: 'application/json',
+    await uploadEditorMap(editor, {name: 'trail-ferry.json', mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(fixture))});
     await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
     const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
@@ -1134,7 +1147,7 @@ async function verifyLegacyFord(browser) {
         if (reverseCopy) segments.push({...segment, from: segment.to, to: segment.from});
         await editor.goto(preview.editorUrl);
         await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-        await editor.locator('input[type=file]').setInputFiles({name: 'legacy-ford.json', mimeType: 'application/json',
+        await uploadEditorMap(editor, {name: 'legacy-ford.json', mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify(fixture))});
         await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});
         const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});

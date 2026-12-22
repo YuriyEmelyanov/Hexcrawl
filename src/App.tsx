@@ -17053,6 +17053,9 @@ export function App() {
               </a>
             </div>
           </div>
+          {!vttAvailable && vttPreview && !fineActive && !automaticFinePreparing && editMode && !vttPlay && <div className="vtt-preview-entry">
+            <div className="vtt-preview-entry__actions"><button type="button" data-vtt-enter-game disabled title={language==='ru'?'Сначала завершите редактирование карты':'Finish map editing first'}>{language==='ru'?'В игру':'Play'}</button></div>
+          </div>}
           {vttAvailable && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
               {vttPlay ? <button type="button" data-vtt-map-edit title={language === 'ru' ? 'Перейти из игры к редактированию текущей карты' : 'Switch from play to editing this map'} onClick={() => {
@@ -17137,6 +17140,10 @@ export function App() {
             {(showVttPanelTabs || (staticVtt && vttKey)) && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
             {vttControls}
             {!vttPlay && <h2 className="workspace-editor-title" data-editor-section-title>{workspaceTabLabel(editorTab,language,true)}</h2>}
+            {!vttPlay && !editorMapOpen && editMode && !fineActive && <div className="workspace-edit-in-progress">
+              <span>{language==='ru'?'Редактирование карты':'Editing map'}</span>{infoEditControl}
+            </div>}
+
             {workspaceSettings}
             {generationError && (
               <div className="coast-notice" role="alert">
@@ -17357,7 +17364,7 @@ export function App() {
               {fineActive&&editError&&!fineDraft&&<p role="alert" className="direct-error">{editError}</p>}
               {fineActive&&fineDisplay?.geometryRefinement&&fineSummary?.pois.some(p=>fineDisplay.geometryRefinement!.pois.pois.some(fp=>fp.poiId===p.poiId))&&<p data-refined-position>{language==='ru'?'Уточнённое положение в пределах исходного гекса 6 миль.':'Detailed position within the original six-mile hex.'}</p>}
               {fineActive?(busyFineView?.panel??finePanel):<section ref={infoFocusRef} tabIndex={-1} className={`info-block info-block--hex${editMode ? ' is-editing' : ''}`} aria-label={t.selectedHexInfo}>
-                {infoEditControl}
+                {editorMapOpen && infoEditControl}
                 <MapWorldInfo world={world} language={language} editing={editMode} onEditField={editWorldField} />
                 {selectedKingdom ? <p>{language === 'ru' ? 'Королевство' : 'Kingdom'}: {renderName(`kingdom:${selectedKingdom.id}`)}</p> : null}
                 {selectedRegion && !isSelectedGreatLake ? <>
@@ -17641,7 +17648,7 @@ export function App() {
                 </div>
               </details>}
               </> : <section className="info-block info-block--hex" aria-label={language === 'ru' ? 'Информация о мире' : 'World information'}>
-                {infoEditControl}
+                {editorMapOpen && infoEditControl}
                 <MapWorldInfo world={world} language={language} editing={editMode} onEditField={editWorldField} />
               </section>}
             </div>

@@ -16,7 +16,7 @@ let browser;
 try{
  await serve(4180);
  if(process.env.NAV_BASELINE)await serve(4181,process.env.NAV_BASELINE);
- browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const save=JSON.parse(await fs.readFile(new URL('../fixtures/terrain-display-map.json',import.meta.url),'utf8'));
  const hexes=[];for(let q=0;q<20;q++)for(let r=0;r<20;r++)hexes.push({q,r});
  save.map.kingdoms=[];save.map.obstacles=[];save.map.rivers=[];save.map.roads=[];save.map.crossings=[];save.map.terrainByHexKey={};save.map.waterPoiByHexKey={};save.map.biomeOverrideByHexKey={};save.map.candidateHexes=[];

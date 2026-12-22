@@ -1,5 +1,5 @@
-import {openEditorTab} from './editor-tabs.mjs';
-import {chooseVttStart, clickVttEntry} from './vtt-start.mjs';
+import {openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
+import {chooseVttStart, clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
@@ -21,7 +21,7 @@ try {
   save.ui.selectedHex = {q:-1,r:1};
   await editor.goto(editorUrl);
   await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await editor.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
+  await uploadEditorMap(editor, {name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
   await editor.locator('[data-selected-hex="-1,1"]').waitFor({state:'attached'});
   const launch = editor.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
   const inUpperRight = async button => {
@@ -74,12 +74,14 @@ try {
   const backupPage = await browser.newPage(options);
   await backupPage.goto(editorUrl);
   await backupPage.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await backupPage.locator('input[type=file]').setInputFiles(await unplacedBackup.path());
+  await uploadEditorMap(backupPage, await unplacedBackup.path());
   await backupPage.locator('[data-vtt-start] [role=status]').waitFor();
   assert.equal(await backupPage.locator('[data-vtt-position]').textContent(), '—');
   assert.equal(await backupPage.getByRole('link',{name:/Ссылка игроков|Player link/}).getAttribute('href'), link);
   await backupPage.close();
   await editor.reload();
+  await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+  assert.equal(await editor.locator('[data-vtt-map-edit]').count(),0,'refresh after switching to editor keeps the editor');
   await launch.click();
   await invite.waitFor();
   assert.equal(await invite.getAttribute('href'), link);
@@ -131,8 +133,9 @@ try {
   assert.equal(editor.url(),originalUrl);
   await editor.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
   const committedCount = await editor.locator('.hex[data-hex-key]:not(.candidate)').count();
+  const playTab = await vttSelectedTab(editor);
   await editor.reload();
-  await clickVttEntry(editor, launch);
+  await waitVttResume(editor, playTab);
   await editor.locator('[data-vtt-party="0,1"]').waitFor({state: 'attached'});
   assert.equal(await invite.getAttribute('href'), link);
   assert.equal(await editor.locator('.hex[data-hex-key]:not(.candidate)').count(), committedCount);
@@ -146,7 +149,7 @@ try {
   const restored = await browser.newPage(options);
   await restored.goto(editorUrl);
   await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await restored.locator('input[type=file]').setInputFiles(await contents.path());
+  await uploadEditorMap(restored, await contents.path());
   await restored.locator('[data-vtt-party="0,1"]').waitFor({state: 'attached'});
   assert.equal(restored.url(), originalUrl);
   assert.equal(await restored.getByRole('link', {name: /Ссылка игроков|Player link/}).getAttribute('href'), link);
@@ -171,8 +174,9 @@ try {
   await guests[0].locator('[data-visibility-mode="remembered"]').waitFor();
   assert.equal((await state()).cells.some(cell => cell.q === 0 && cell.r === 1), true);
   assert.equal(await restored.getByRole('link', {name: /Ссылка игроков|Player link/}).getAttribute('href'), link);
+  const restoredTab = await vttSelectedTab(restored);
   await restored.reload();
-  await clickVttEntry(restored, restored.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}));
+  await waitVttResume(restored, restoredTab);
   await restored.locator('[data-vtt-party="4,-2"]').waitFor({state:'attached'});
   if (evidence) await restored.screenshot({path: join(evidence, 'relocation.jpg'), quality: 82});
   console.log('Classic mobile: explicit start, two guests, move, cache and private JSON restoration, distant master relocation and both visibility modes.');

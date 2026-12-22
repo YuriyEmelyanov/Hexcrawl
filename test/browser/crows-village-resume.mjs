@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart,waitVttResume,vttSelectedTab} from './vtt-start.mjs';
 
 const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
@@ -164,9 +164,10 @@ try {
   await guestName(revised).waitFor({state:"attached"});
 
   await setLocale(gm,'en');
+  const beforeReloadTab=await vttSelectedTab(gm);
   await gm.reload();
   await gm.waitForFunction(()=>localStorage.getItem('hexcrawl-ui-language')==='en');
-  await existing().click();
+  await waitVttResume(gm,beforeReloadTab);
   await marker().waitFor({state:'attached'});
   assert.equal((await roomInvite()).hash,room);
   await checkMaster(english,villageId);

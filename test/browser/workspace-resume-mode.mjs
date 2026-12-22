@@ -1,3 +1,4 @@
+import {chooseVttStart, waitVttResume} from './vtt-start.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -19,7 +20,6 @@ try {
       await loopback.attach(ctx);
       const page=await ctx.newPage();
       const game=page.locator('[data-vtt-map-edit]');
-      const selectHex=key=>page.locator(`polygon.hex[data-hex-key="${key}"]:not(.candidate)`).click();
       const url=new URL(server.resolvedUrls.local[0]);url.searchParams.set('lang',locale);
       await page.goto(url.href);
       await tab(page,'files');
@@ -29,8 +29,7 @@ try {
       await page.locator('.vtt-preview-entry__actions > button').first().click();
       await game.waitFor();
       await tab(page,'hexcrawl');
-      await selectHex('3,-1');
-      await page.locator('[data-vtt-start-confirm]').click();
+      await chooseVttStart(page);
       await party(page,'3,-1');
       await clickVttNeighbor(page,3);
       await page.locator('[data-vtt-confirm]:enabled').waitFor();
@@ -53,8 +52,7 @@ try {
       await tab(page,'characters');
       await page.waitForFunction(()=>!!sessionStorage.getItem('hexcrawl:resume-master-screen:v1'));
       await page.reload();
-      await game.waitFor();
-      await page.locator('[data-vtt-tab="characters"][aria-selected="true"]').waitFor();
+      await waitVttResume(page, 'characters');
       await party(page,'2,-1');
       assert.equal(await page.locator('html').getAttribute('lang'),locale);
       assert.equal(await calendar.first().textContent(),date);

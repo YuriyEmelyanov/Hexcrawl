@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {chooseVttStart} from './vtt-start.mjs';
+import {uploadEditorMap} from './editor-tabs.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
@@ -54,9 +55,15 @@ async function waitForRouteBackup(page, expected = {order:2}) {
 }
 
 const entryButton = page => page.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
+async function waitForRecoveredEditor(page) {
+  // A fresh editor CTA can be present before the IndexedDB restore and room
+  // check finish. Do not race recovery using the file input.
+  await page.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+  await entryButton(page).and(page.locator('button:enabled')).waitFor();
+  assert.equal(await page.locator('[data-vtt-map-edit]').count(),0);
+}
 const at = (page, position) => page.locator('[data-vtt-party="' + position + '"]').waitFor({state:'attached'});
-const importFile = (page, name, buffer) => page.locator('input[type=file]').first()
-  .setInputFiles({name, mimeType:'application/json', buffer});
+const importFile = (page, name, buffer) => uploadEditorMap(page, {name, mimeType:'application/json', buffer});
 
 async function exportBackup(page) {
   await page.locator('[data-vtt-tab="settings"]').click();
@@ -159,7 +166,9 @@ try {
       }
       await clearRoomStorage(page);
       await page.reload();
-      await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      // The room was deliberately removed. Automatic resume must not silently
+      // create a replacement; this recovery continues only after explicit Play.
+      await waitForRecoveredEditor(page);
       await entryButton(page).click();
       await at(page,'0,0');
 
@@ -185,11 +194,10 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const entry = entryButton(page);
-    const fileInput = page.locator('input[type=file]').first();
     const journal = page.locator('[data-vtt-route-journal]');
     await page.goto(server.resolvedUrls.local[0]);
     await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-    await fileInput.setInputFiles({name:'route-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+    await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
     await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await entry.click();
     await chooseVttStart(page);
@@ -205,8 +213,8 @@ try {
     await waitForRouteBackup(page);
     await clearRoomStorage(page);
     await page.reload();
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-    if (withFile) await fileInput.setInputFiles({name:'older-game.json',mimeType:'application/json',buffer:olderFile});
+    await waitForRecoveredEditor(page);
+    if (withFile) await importFile(page,'older-game.json',olderFile);
     else await entry.click();
     await page.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
     await journal.getByText(/^(Последний ход|Last move)/).click();
@@ -257,7 +265,7 @@ try {
     if (abortCacheWrite) assert.equal(await page.evaluate(() => window.routeBackupAborts), 1);
     await clearRoomStorage(page);
     await page.reload();
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await waitForRecoveredEditor(page);
     if (withFile) await importFile(page,'selected-branch.json',selected);
     else await entryButton(page).click();
     await at(page,'0,1');

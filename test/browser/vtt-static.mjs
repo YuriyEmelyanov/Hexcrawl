@@ -1,10 +1,11 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
-import {chooseVttStart, clickVttEntry} from './vtt-start.mjs';
+import {chooseVttStart, clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
 
 const liveRelays = process.env.VTT_TEST_LIVE_RELAYS === '1';
 const simulateRtc = process.env.VTT_TEST_MOCK_RTC === '1';
@@ -632,7 +633,7 @@ try {
   fixture.map.gmNotesByHexKey['0,1'] = 'Заметка только мастера';
   await master.goto(origin);
   await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await master.locator('input[type=file]').setInputFiles({name:'map.json', mimeType:'application/json',
+  await uploadEditorMap(master, {name:'map.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   await vttEntry(master).click();
@@ -784,8 +785,9 @@ try {
   assert.equal(await chatRow(guest, missedDuringHandover).count(), 1);
   await setChatOpen(guest, false);
 
+  const beforeMasterReload = await vttSelectedTab(master);
   await master.reload();
-  await clickVttEntry(master, vttEntry(master));
+  await waitVttResume(master, beforeMasterReload);
   await waitPosition(master, '0,0');
   assert.equal(await openInvite(master), invitation);
   await guest.reload();
@@ -870,7 +872,7 @@ try {
     await differentMaster.clock.install({time: new Date(await guest.evaluate(() => Date.now()))});
     await differentMaster.goto(origin);
     await differentMaster.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-    await differentMaster.locator('input[type=file]').setInputFiles({name:'different-map.json', mimeType:'application/json',
+    await uploadEditorMap(differentMaster, {name:'different-map.json', mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(fixture))});
     await differentMaster.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await clickVttEntry(differentMaster, vttEntry(differentMaster));

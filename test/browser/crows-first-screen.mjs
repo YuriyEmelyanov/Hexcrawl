@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
@@ -84,8 +84,14 @@ try{
    await tab(guest,'settings');
    const pendingAccess=guest.locator('#vtt-panel-settings').getByText('Доступ игрока',{exact:true});
    await pendingAccess.click();
-   assert.equal(await guest.locator('#hero-access-file').isEnabled(),true,'access recovery is not gated by unreceived hero authorization');
-   assert.equal(await guest.locator('#hero-access-file').isVisible(),true);
+   const openAccess=guest.locator('#open-hero-access-file');
+   assert.equal(await openAccess.isEnabled(),true,'access recovery is not gated by unreceived hero authorization');
+   assert.equal(await openAccess.isVisible(),true);
+   assert.equal(await guest.locator('#hero-access-file').isVisible(),false,'the native input is not a second visible control');
+   assert.equal(await guest.locator('#hero-access-export').isVisible(),false,'the held authorization still gates access export');
+   const [pendingChooser]=await Promise.all([guest.waitForEvent('filechooser'),openAccess.click()]);
+   assert.equal(await pendingChooser.element().getAttribute('id'),'hero-access-file');
+   await pendingChooser.setFiles([]);
    await pendingAccess.click();
    await tab(guest,'characters');
  } finally {held.release();}
@@ -95,7 +101,27 @@ try{
  assert.deepEqual(await heroPage.locator('button:visible, summary:visible').allTextContents(),['Добавить персонажа']);
  await tab(guest,'settings');
  const access=guest.locator('#vtt-panel-settings').getByText('Доступ игрока',{exact:true});
- await access.click();await guest.getByText('Открыть JSON доступа',{exact:true}).waitFor();await access.click();
+ await access.click();
+ const openAccess=guest.getByRole('button',{name:'Открыть JSON доступа',exact:true});
+ await openAccess.waitFor();
+ const [accessDownload]=await Promise.all([guest.waitForEvent('download'),guest.locator('#hero-access-export').click()]);
+ const accessBytes=await readFile(await accessDownload.path());
+ const accessToken=JSON.parse(accessBytes).token;
+ const removedCachedAccess=await guest.evaluate(token=>{
+   const keys=Object.keys(localStorage).filter(key=>localStorage.getItem(key)===token);
+   for(const key of keys)localStorage.removeItem(key);
+   return keys;
+ },accessToken);
+ assert.ok(removedCachedAccess.length>0,'registration had saved its access for reuse');
+ const [accessChooser]=await Promise.all([guest.waitForEvent('filechooser'),openAccess.click()]);
+ const imported=loopback.holdNextResponse(({view,body})=>view==='heroes'&&!body);
+ try {
+   await accessChooser.setFiles({name:'hexcrawl-hero-access.json',mimeType:'application/json',buffer:accessBytes});
+   assert.equal(await imported.arrived,200,'the native chooser sends the access check to the room');
+ } finally {imported.release();}
+ await guest.waitForFunction(({keys,token})=>keys.some(key=>localStorage.getItem(key)===token),
+   {keys:removedCachedAccess,token:accessToken});
+ await access.click();
  await tab(guest,'characters');
  await menu.locator('.crow-create-toggle').click();
  await menu.getByRole('button',{name:'Сгенерировать',exact:true}).waitFor().catch(async error=>{

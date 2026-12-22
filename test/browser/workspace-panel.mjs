@@ -1,3 +1,5 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
+import {chooseVttStart} from './vtt-start.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -181,7 +183,7 @@ async function verifySelectedAtResponsiveSizes(page) {
   source.ui.selectedHex = file ? {q:3,r:-1} : {q:0,r:1};
   await page.goto(origin);
   await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await page.locator('input[type=file]').first().setInputFiles({name:'panel-selection.json',mimeType:'application/json',
+  await uploadEditorMap(page, {name:'panel-selection.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(source))});
   await assertSelectedInMap(page,coordinate);
   const selected = await page.locator(`[data-selected-hex="${coordinate}"]`).boundingBox();
@@ -373,10 +375,11 @@ try {
   await editor.context().close();
   await master.goto(origin);
   await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
+  await uploadEditorMap(master, {name:'workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   const editorWidth = await width(master);
+  assert.ok(Math.abs(editorWidth - 300) < 2, `fresh desktop panel must use the compact 300px default, got ${editorWidth}`);
   const editorScale = await map(master).locator('.map-stage > svg').first().evaluate(svg => svg.style.transform);
   await screenshot(master,'drag-start');
   await dragPanel(master,'right',true);
@@ -409,7 +412,7 @@ try {
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
   assert.ok(Math.abs(await width(master) - preferredWidth) < 2);
   await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  await master.locator('input[type=file]').first().setInputFiles({name:'same-workspace-map.json',mimeType:'application/json',
+  await uploadEditorMap(master, {name:'same-workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   assert.equal(await master.locator('.workspace-panel-settings').count(),0);
@@ -431,13 +434,13 @@ try {
   const editorModeAnchor = await modeAnchor('right');
   await modeAction.click();
   await master.locator('[data-vtt-map-edit]').waitFor();
-  await master.locator('[data-vtt-start]').waitFor({state:'attached'});
-  await master.locator('polygon.hex[data-hex-key="0,1"]:not(.candidate)').click();
-  await master.locator('[data-vtt-start-confirm]').click();
-  await master.locator('[data-vtt-party]').waitFor({state:'attached'});
   assert.equal(await toggle(master).getAttribute('aria-expanded'),'false');
   assert.equal(await modeAnchor('right'),editorModeAnchor);
   assert.deepEqual(await sharedPositions(),editorPositions);
+  // Start selection is in the game tab; first verify the collapsed transition.
+  await tab(master,'hexcrawl');
+  await chooseVttStart(master);
+  await master.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
   await tab(master,'settings');
   await master.locator('#vtt-settings-player-assignment').waitFor();
   await modeAction.click();

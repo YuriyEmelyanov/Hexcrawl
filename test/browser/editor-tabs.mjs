@@ -17,3 +17,13 @@ export async function closeEditorSearch(page) {
   const search=mapSearch(page);
   if(await search.getAttribute('aria-expanded')==='true')await search.press('Escape');
 }
+
+export async function uploadEditorMap(page, file) {
+  const files=page.locator('[role=tab][data-vtt-tab="files"]');
+  const transfer=page.locator('.controls--transfer > button:not([disabled])').first();
+  // Older comparative builds keep the same transfer control on their only tab.
+  await files.or(transfer).filter({visible:true}).first().waitFor();
+  if (await files.isVisible()) await openEditorTab(page,'files');
+  const [chooser]=await Promise.all([page.waitForEvent('filechooser'), transfer.click()]);
+  await chooser.setFiles(file);
+}

@@ -94,16 +94,26 @@ try {
       const guestGlyph = guest.locator('#point-pictogram');
       assert.equal(await guestMarker.count(),0,'hidden room point has no guest marker');
       assert.equal(await guestGlyph.getAttribute('src'),null);
+      await guest.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/}).waitFor({state:'attached'});
       await tab(gm,'hexcrawl');
       await reselect(gm);
+      // Wait until the GM has observed the guest’s asynchronous registration
+      // before submitting revision-checked visibility commands.
+      await point.locator('[data-vtt-point-audience="description"]:enabled').waitFor();
       await gm.locator('[data-vtt-visibility-show]').click();
       await point.waitFor({state:'hidden'});
       await guestMarker.locator('circle').click();
       await assertPair(guestMarker,guestGlyph,expected);
       await screenshot(guestGlyph.locator('..'),mode,'guest');
-      await guest.locator('#personal-note').fill('My authorized point note');
-      assert.equal(await guest.locator('#point-description').isVisible(),false,'identity does not grant description');
+      const note = guest.locator('#personal-note');
+      const description = guest.locator('#point-description');
+      assert.equal(await description.isVisible(),false,'identity does not grant description');
+      await note.fill('My authorized point note');
       await reselect(gm);
+      const grantDescription = point.locator('[data-vtt-point-field="description"]');
+      await grantDescription.click();
+      await point.locator('[data-vtt-point-field="description"][aria-pressed=true]').waitFor();
+      await description.filter({hasText:'Private fixture note'}).waitFor();
       await gm.locator('[data-vtt-visibility-hide]').click();
       await point.waitFor({state:'hidden'});
       await editorMarker.and(gm.locator('[data-vtt-object-visibility="hidden"]')).waitFor({state:'attached'});
@@ -111,7 +121,11 @@ try {
       await guestGlyph.waitFor({state:'hidden'});
       assert.equal(await guestGlyph.getAttribute('src'),null);
       assert.equal(await guestGlyph.evaluate(node=>node.style.backgroundColor),'');
-      console.log(`${mode}/${locale}: editor, GM, authorized guest card asset+fill matched map; private description stayed private; revoke cleared pictogram.`);
+      await description.waitFor({state:'hidden'});
+      assert.equal(await description.textContent(),'','revoked description must be removed, not merely hidden');
+      assert.equal(await guest.locator('#point-title').textContent(),locale==='en'?'Personal note':'Личная заметка');
+      assert.equal(await note.inputValue(),'My authorized point note','visibility revocation preserves the player’s own note');
+      console.log(`${mode}/${locale}: map and three card surfaces matched; explicit grant showed description; accepted hide removed marker, glyph, tint and text but kept the player’s note.`);
     } finally {
       if (!smallChromium) await Promise.all([gmContext.close(),guestContext.close()]);
     }

@@ -142,6 +142,7 @@ try {
   // HX-BL-021: use the actual selector and generator, then export and re-open
   // the new biome. The existing atlas only covers the old map variants.
   const evidence = (name) => new URL('../../reports/terrain-v2-f1-' + name, import.meta.url);
+  await openEditorTab(page,'generation');
   await page.getByRole('button', {name:'Сбросить', exact:true}).click();
   await page.getByRole('textbox', {name:'Seed мира', exact:true}).fill('42');
   await page.getByRole('textbox', {name:'Seed мира', exact:true}).press('Tab');
@@ -177,6 +178,7 @@ try {
   await page.getByRole('button', {name:'Повторить', exact:true}).click();
   assert.deepEqual(JSON.parse(await download('JSON')).map, edited.map);
   const checkNarrow = async (locale) => {
+    await openEditorTab(page,'generation');
     for (const width of [390, 320]) {
       await page.setViewportSize({width, height:950});
       const row = page.locator('.gen-params');

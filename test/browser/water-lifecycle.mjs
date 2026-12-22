@@ -10,7 +10,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
  const out=new URL('reports/HX-BL-023-E6/',root);await fs.mkdir(out,{recursive:true});
  const metrics=[];
  const capture=async(name,width=1500)=>{await closeMenu();await page.setViewportSize({width,height:1100});await page.locator('[data-water-panel]').scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL(`${name}-${width}.png`,out))});};
- const png=async()=>{await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();return fs.readFile(await(await got).path());};
+ const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await(await got).path());await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;};
  const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
  const checkWaterViews=async(lakes,seaKey)=>{
   const water=page.locator('polygon.hex[data-hex-key]');
