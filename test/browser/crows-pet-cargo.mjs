@@ -18,12 +18,33 @@ const pack=guestForm.locator('.crow-position-pack');
 const animals=pack.locator('[data-crow-pet-cargo]');
 const hero='Хозяин слона', pet='Большой слон', ration='Грузовой паёк';
 async function dragMouse(from,to){
-  const first=await from.boundingBox(),last=await to.boundingBox();
-  assert.ok(first&&last);
-  const a={x:first.x+first.width/2,y:first.y+first.height/2};
-  const b={x:last.x+last.width/2,y:last.y+last.height/2};
-  const h=guest.viewportSize().height;
-  assert.ok(a.y>0&&a.y<h&&b.y>0&&b.y<h,'drag starts and ends inside the visible desktop panel');
+  const center=el=>{
+    const r=el.getBoundingClientRect();
+    const x=r.left+r.width/2,y=r.top+r.height/2;
+    return {x,y,hits:el.contains(document.elementFromPoint(x,y))};
+  };
+  let [a,b]=await Promise.all([from.evaluate(center),to.evaluate(center)]);
+  const panel=guest.locator('#vtt-side-panel');
+  if(!a.hits||!b.hits){
+    // Compact layouts put pet cargo below the fold. Use the actual panel's
+    // wheel scrolling, keeping both drag endpoints in view at the same time.
+    const {x,y,top,bottom,scrollTop,maxScroll}=await panel.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      const top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
+      return {x:r.left+r.width/2,y:(top+bottom)/2,top,bottom,
+        scrollTop:el.scrollTop,maxScroll:el.scrollHeight-el.clientHeight};
+    });
+    const first=Math.max(0,Math.ceil(scrollTop+Math.max(a.y,b.y)-bottom+24));
+    const last=Math.min(maxScroll,Math.floor(scrollTop+Math.min(a.y,b.y)-top-24));
+    assert.ok(first<=last,'both drag endpoints fit in one visible scroll position');
+    const target=Math.max(first,Math.min(last,scrollTop));
+    assert.notEqual(target,scrollTop,'an obscured endpoint must be reachable by scrolling');
+    await guest.mouse.move(x,y);
+    await guest.mouse.wheel(0,target-scrollTop);
+    await guest.waitForFunction(target=>Math.abs(document.querySelector('#vtt-side-panel').scrollTop-target)<=1,target);
+    [a,b]=await Promise.all([from.evaluate(center),to.evaluate(center)]);
+  }
+  assert.ok(a.hits&&b.hits,`drag endpoints must hit both visible controls: ${JSON.stringify({a,b})}`);
   await guest.mouse.move(a.x,a.y);
   await guest.mouse.down();
   // Start the HTML drag over the source before moving to the destination.
