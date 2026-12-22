@@ -9769,9 +9769,9 @@
       "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
       "latest_year_partial": true
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/backerkit-pocketopia-2025-explicit-remaining-cards-manifest.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/summary.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-22T09:17:39Z",
+    "recorded_at": "2026-12-22T09:18:06Z",
     "batch_refs": [
       "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/game-on-tabletop-specific-deliverables-manifest.json",
       "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/planeta-charity-primary-text-reconciliation-manifest.json",
@@ -10159,7 +10159,7 @@
       "observed_error": "curl: (28) Connection timed out after 12002 milliseconds"
     },
     "run_id": "2026-12-22-081952-crowdfunding-independent-sources",
-    "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/backerkit-pocketopia-2025-explicit-remaining-cards-manifest.json",
+    "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/summary.json",
     "last_run_ref": "agent-work/research/runs/2026-12-22-072443-crowdfunding-independent-text.json",
     "scope_denominator_minimum": 755043,
     "available_archive": {
@@ -10309,92 +10309,52 @@
         }
       }
     },
-    "status": "in_progress",
-    "last_run_result_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/backerkit-pocketopia-2025-explicit-remaining-cards-manifest.json",
+    "status": "checkpoint",
+    "last_run_result_ref": "agent-work/research/runs/2026-12-22-081952-crowdfunding-independent-sources.json",
     "verified_minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-b/population-minimum.json",
     "scope_coverage_status": "incomplete",
     "target_result_status": "below_50_percent_on_verified_scope_minimum",
     "next": {
-      "largest_original_archive": {
-        "queue": "recent_warc",
-        "remaining_unique": 8378,
-        "groups": {
-          "original_index_preview_unavailable_or_different_route": 6250,
-          "usable_date_but_product_not_resolved_by_this_pass": 2049,
-          "original_funding_start_missing_or_mismatched": 79
-        },
-        "first_starting_native_id": 1794734410,
-        "first_source_plan_position": 1,
-        "source_plan_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
-        "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
-        "archive_sha256": "ffb0c41c3e41d93817cb7e0cd70543c102220ae6a8f1b10372946764cbd65e05",
-        "size": 108580,
-        "state": "parked_on_archive_transfer_timeout",
-        "raw_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-recent_warc.json.gz"
+      "primary_accessible": {
+        "name": "BackerKit Pocketopia 2025",
+        "remaining_candidate_upper_count": 48,
+        "calculation": "61 original published in operator event, minus 13 independently known native IDs. Other cross-event matches must be removed.",
+        "event_source": "https://www.backerkit.com/c/events/pocketopia-2025",
+        "catalog_sources": [
+          "https://www.backerkit.com/c/events/pocketopia-2025/projects",
+          "https://www.backerkit.com/c/events/pocketopia-2025/projects?category=tabletop-games&sort_by=most_funded",
+          "https://www.backerkit.com/c/events/pocketopia-2025/projects?category=tabletop-games&sort_by=most_backers"
+        ],
+        "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/backerkit-pocketopia-2025-explicit-remaining-cards-manifest.json",
+        "follow": "Reply with native-card project decisions or leave an unresolved reason. Read larger Kickstarter author data first if usable original stories become available."
       },
-      "queues": [
-        {
-          "queue": "recent_warc",
-          "remaining_unique": 8378,
-          "groups": {
-            "original_index_preview_unavailable_or_different_route": 6250,
-            "usable_date_but_product_not_resolved_by_this_pass": 2049,
-            "original_funding_start_missing_or_mismatched": 79
+      "second_accessible": {
+        "name": "BackerKit Zinetopia 2026",
+        "remaining_candidate_upper_count": 48,
+        "event_source": "https://www.backerkit.com/c/events/zinetopia-2026",
+        "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/backerkit-zinetopia-2026-specific-scopes-manifest.json"
+      },
+      "larger_unresolved_kickstarter": {
+        "total_unique": 67595,
+        "early": 38995,
+        "mid": 28600,
+        "intersection": 0,
+        "prerequisite": "Existing short pitches have been screened; richer author text or unambiguous product information is required for substantive new decisions.",
+        "verified_original_story_cursors": [
+          {
+            "name": "recent_warc",
+            "remaining": 8378,
+            "pending_manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-recent_warc.json.gz",
+            "first_platform_id": 1794734410
           },
-          "first_starting_native_id": 1794734410,
-          "first_source_plan_position": 1,
-          "source_plan_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
-          "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
-          "archive_sha256": "ffb0c41c3e41d93817cb7e0cd70543c102220ae6a8f1b10372946764cbd65e05",
-          "size": 108580,
-          "state": "parked_on_archive_transfer_timeout",
-          "raw_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-recent_warc.json.gz"
-        },
-        {
-          "queue": "extra_warc",
-          "remaining_unique": 8302,
-          "groups": {
-            "original_index_preview_unavailable_or_different_route": 7086,
-            "usable_date_but_product_not_resolved_by_this_pass": 1192,
-            "original_funding_start_missing_or_mismatched": 24
-          },
-          "first_starting_native_id": 1736339078,
-          "first_source_plan_position": 0,
-          "source_plan_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-plan.json.gz",
-          "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
-          "archive_sha256": "c8b86ffbf8ef066b53e6a76fe0aa436d60fcbf2c615fcc88eed26db0ca2e68d7",
-          "size": 107343,
-          "state": "parked_on_archive_transfer_timeout",
-          "raw_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-extra_warc.json.gz"
-        }
-      ],
-      "independent_alternatives": [
-        {
-          "queue": "Gamefound 2025–2026 exact remaining archived routes",
-          "trigger": "Native start and original phase for the 657 historical route occurrences lacking a native join, or a full rules source for still-open 2021–2023 and 2025–2026 RPG bundles.",
-          "volume_note": "657 route occurrences, pre-dedup, excluding no arbitrary years. Available known-date publisher passes added most immediately resolvable decisions.",
-          "source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/gamefound-publisher-campaigns-2025-2026-manifest.json"
-        },
-        {
-          "queue": "Kickstarter archived early cohort with new independent primary texts",
-          "trigger": "Require unseen written campaign pitch or printable creator rule, and verify exact dates where conflicting.",
-          "source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/plans/manifest.json"
-        },
-        {
-          "queue": "CrowdRepublic native editions",
-          "remaining_unique": 96,
-          "trigger": "Existing native dates, use exact publisher pledge materials or full public maps with visible geometry.",
-          "source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/crowdrepublic-exact-publisher-contents-attempts.json",
-          "reopened_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/crowdrepublic-publisher-format-reconciliation-attempts.json"
-        },
-        {
-          "queue": "Planeta full descriptions",
-          "trigger": "Open the complete data file using provided public read access and verify whether it contains non-overlapping native original-launch IDs and dates. The exact unique prospective gain is unknown.",
-          "source_url": "https://github.com/Liza-Kadetova/Crowdfunding_project/blob/master/data/planeta_full.txt",
-          "file_size_bytes_approx": 30760000
-        }
-      ],
-      "selection_rule": "Read the fresh total and scoped claims. Resume the biggest dated author-text batch by remaining unique native IDs. Skip tried Kickstarter routes and require new product evidence for ambiguous archived rows. Ask for no duplicate claim."
+          {
+            "name": "extra_warc",
+            "remaining": 8302,
+            "pending_manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-extra_warc.json.gz",
+            "first_platform_id": 1736339078
+          }
+        ]
+      }
     }
   }
 }
