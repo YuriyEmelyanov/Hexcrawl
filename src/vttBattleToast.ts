@@ -23,7 +23,8 @@ export function mountBattleToast(board:HTMLElement, chatHost:HTMLElement, openCh
   const chatVisible=()=>!root?.classList.contains('is-panel-collapsed') && !chatPanel?.hidden &&
     chatHost.getClientRects().length>0 && getComputedStyle(chatHost).visibility!=='hidden';
   const visible=()=>!disposed&&!!scene&&board.isConnected&&!board.hidden&&!chatVisible()&&document.visibilityState==='visible';
-  function clear(){clearTimeout(timer);timer=undefined;count=0;expired=false;host.replaceChildren();card=text=button=marker=undefined;}
+  const layout=()=>board.dispatchEvent(new Event('battle-toast-layout'));
+  function clear(){clearTimeout(timer);timer=undefined;count=0;expired=false;host.replaceChildren();card=text=button=marker=undefined;layout();}
   const check=()=>{if(!visible())clear();};
   const observer=new MutationObserver(check);
   observer.observe(board,{attributes:true,attributeFilter:['hidden']});
@@ -57,6 +58,7 @@ export function mountBattleToast(board:HTMLElement, chatHost:HTMLElement, openCh
       else card.style.removeProperty('--battle-chat-color');
       text.textContent=newest.text;
       marker.textContent=count>1?`+${count-1}`:'';
+      layout();
       // Do not steal focus or remove the control while a keyboard user has
       // deliberately focused it; it expires as soon as focus leaves.
       timer=setTimeout(()=>{if(document.activeElement===button)expired=true;else clear();},6000);
