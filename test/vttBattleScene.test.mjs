@@ -1,0 +1,320 @@
+import {createHash} from 'node:crypto';
+import {deflateSync} from 'node:zlib';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {getHeroAvatarId} from '../scripts/vtt-preview/hero-identity.mjs';
+import {listCrowOpponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
+import {battleSceneAsset,changeBattleScene,projectBattleScene} from '../scripts/vtt-preview/battle-scene.mjs';
+import {candidateRoom,confirmedMasterBackup,confirmedRoomSnapshot,recoverMasterBackup,restoreRoom,roomView,serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
+import {createLocalVttRoomService} from '../scripts/vtt-static/room-service.mjs';
+
+const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const ownerToken='a'.repeat(64),wrongToken='b'.repeat(64);
+const ownerId='d80268c5-bc00-47a6-9ef0-9493240d1365';
+const roomKey='c'.repeat(32),invite='/play/'+'d'.repeat(22),heroId='a80268c5-bc00-47a6-9ef0-9493240d1365';
+const save={schema:'hexcrawl-map',version:10,counters:{},ui:{generationMode:'classic',isMapRotated:false},
+  map:{regions:[{biomeId:'forest',heightLevel:1,hexes:[{q:0,r:0}]}],terrainByHexKey:{},biomeOverrideByHexKey:{}}};
+const pathSet=new Set();
+function createAsset(width,height) {
+  function chunk(type,bytes) {
+    const length=Buffer.alloc(4), checksum=Buffer.alloc(4);
+    length.writeUInt32BE(bytes.length);
+    const inner=Buffer.concat([Buffer.from(type),bytes]);
+    let c=0xffffffff;
+    for(const n of inner){c^=n;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}
+    checksum.writeUInt32BE((c^0xffffffff)>>>0);
+    return Buffer.concat([length,inner,checksum]);
+  }
+  const header=Buffer.alloc(13);
+  header.writeUInt32BE(width);header.writeUInt32BE(height,4);header[8]=8;header[9]=6;
+  const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),
+    chunk('IDAT',deflateSync(Buffer.alloc((width*4+1)*height))),chunk('IEND',Buffer.alloc(0))]);
+  return {mime:'image/png',width,height,data:png.toString('base64')};
+}
+const asset=createAsset(80,40);
+const create={kind:'battle-create',grid:{columns:8},asset};
+const write=(room,action,master=true,heroAccessToken=undefined)=>changeBattleScene(room,{
+  sceneId:room.battleScene?.id,revision:room.battleScene?.revision,...action
+},master,{digestMap:digest,heroAccessToken});
+const testRoom=async () => ({...await candidateRoom({save,position:{q:0,r:0},routes:[],marks:[],pois:[]},digest,pathSet),
+  masterKey:roomKey,playerPath:invite,mapDigest:digest(['classic',save.map]),retiredPlayerKeys:[],
+  heroCards:[{id:heroId,name:'Лис',description:'',revision:0,avatarId:'hero-01'}],
+  heroAccess:{revision:1,players:[{id:ownerId,name:'Юрий',digest:digest(ownerToken)}],assignments:{[heroId]:[ownerId]}}});
+
+test('battle scene authority, current controller, optimistic revision, footprint, and pause/resume',async()=>{
+  const base=await testRoom();
+  assert.equal(await write(base,create,false,ownerToken),null);
+  for(const payload of [{...asset,mime:'image/svg+xml'},{...asset,width:81},{...asset,data:'===='}]) {
+    assert.equal(await write(base,{...create,asset:payload}),null);
+  }
+  let room=await write(base,create);
+  assert.deepEqual(room.battleScene.grid,{columns:8,rows:4,cellSize:10,offsetX:0,offsetY:0});
+  assert.equal(room.cells,base.cells);assert.equal(room.heroCards,base.heroCards);
+  assert.equal(await write(room,{...create,replace:{sceneId:crypto.randomUUID(),revision:0}}),null);
+  room=await write(room,{kind:'battle-add-hero',heroId,position:{col:3,row:0}});
+  const hero=room.battleScene.participants[0];
+  const add={kind:'battle-add-opponent',name:'Волк',stats:{stamina:5},size:2};
+  for(const position of [{col:7,row:1},{col:2,row:0},{col:3,row:-1},{col:0.5,row:0}]) {
+    assert.equal(await write(room,{...add,position}),null);
+  }
+  room=await write(room,{...add,position:{col:0,row:0}});
+  const wolf=room.battleScene.participants[1];
+  assert.equal(projectBattleScene(room,false,ownerId).participants[0].avatarId,getHeroAvatarId(base.heroCards[0]));
+  assert.equal(projectBattleScene(room,false,ownerId).participants[0].canMove,true);
+  assert.equal(projectBattleScene(room,false,'two').participants[0].canMove,false);
+  assert.equal(projectBattleScene(room,false,ownerId).participants[1].stats,undefined);
+  assert.equal(projectBattleScene(room,true).participants[1].stats.stamina,5);
+  assert.equal(projectBattleScene(room,true).mapAsset.data,undefined);
+  const move={kind:'battle-move',id:hero.id,position:{col:5,row:3}};
+  assert.equal(await write(room,move,false,wrongToken),null);
+  assert.equal(await write({...room,heroAccess:{...room.heroAccess,assignments:{}}},move,false,ownerToken),null);
+  assert.equal(await write(room,{...move,id:wolf.id},false,ownerToken),null);
+  assert.equal(await write(room,{...move,revision:0},false,ownerToken),null);
+  room=await write(room,move,false,ownerToken);
+  assert.deepEqual(room.battleScene.participants[0].position,move.position);
+  room=await write(room,{kind:'battle-order',order:[wolf.id,hero.id]});
+  room=await write(room,{kind:'battle-turn',phase:'turns'});
+  room=await write(room,{kind:'battle-turn',next:true});
+  room=await write(room,{kind:'battle-turn',next:true});
+  assert.equal(room.battleScene.round,2);assert.equal(room.battleScene.activeParticipantId,wolf.id);
+  const before=room.battleScene;
+  room=await write(room,{kind:'battle-pause'});
+  assert.equal(projectBattleScene(room,false,ownerId),undefined);
+  assert.equal(battleSceneAsset(room,false,before.mapAsset.id),undefined);
+  assert.equal(await write(room,move,false,ownerToken),null);
+  room=await write(room,{kind:'battle-open'});
+  assert.deepEqual(room.battleScene,{...before,revision:before.revision+2});
+  const replacement=await write(room,{...create,replace:{sceneId:before.id,revision:room.battleScene.revision}});
+  assert.equal(replacement.battleScene.id,before.id);
+  assert.deepEqual(replacement.battleScene.participants,before.participants);
+  assert.equal(battleSceneAsset(replacement,true,before.mapAsset.id),undefined);
+});
+
+test('scene and protected raster round-trip room snapshots and private master backups only',async()=>{
+  let room=await write(await testRoom(),create);
+  room=await write(room,{kind:'battle-pause'});
+  assert.deepEqual(restoreRoom(serialiseRoom(room),pathSet).battleScene,room.battleScene);
+  assert.equal(confirmedRoomSnapshot(room).battleScene,undefined);
+  assert.equal(confirmedRoomSnapshot(room).recovery,undefined);
+  const saved=await confirmedMasterBackup(room,digest);
+  const restored=await recoverMasterBackup(roomKey,{snapshot:saved,save:room.authorSave},digest,pathSet);
+  assert.deepEqual(restored.battleScene,room.battleScene);
+});
+
+test('static room asset GET requires live room link, active scene and exact asset ID',async()=>{
+  const room=await write(await testRoom(),create);
+  let row={...room,snapshot:serialiseRoom(room),writeId:0};
+  const store={master:key=>key===roomKey?row:undefined,guest:path=>path===invite?row:undefined,revoked:()=>false,
+    update:(previous,next)=>{if(previous.writeId!==row.writeId)return false;row={...next,snapshot:next,writeId:row.writeId+1};return true;}};
+  const authority=createLocalVttRoomService({store,poiPaths:pathSet});
+  const rq=(query,headers={},data)=>authority.request(new Request('https://battle.example/state'+query,{
+    headers,method:data?'POST':'GET',body:data?JSON.stringify(data):undefined}));
+  const guest={'x-preview-room':invite,'x-vtt-hero-access':ownerToken};
+  const master={authorization:'Bearer '+roomKey};
+  const query='?view=battle-scene-asset&asset='+room.battleScene.mapAsset.id;
+  assert.equal((await rq(query)).status,404);
+  assert.equal((await rq(query+'x',guest)).status,404);
+  const image=await rq(query,guest);
+  assert.equal(image.headers.get('content-type'),asset.mime);
+  assert.equal(Buffer.from(await image.arrayBuffer()).toString('base64'),asset.data);
+  const view=await rq('',guest);
+  assert.equal((await view.json()).battleScene.mapAsset.data,undefined);
+  const anno={kind:'battle-mark-add',sceneId:room.battleScene.id,revision:0,mark:{kind:'text',x:1,y:1,text:'Trap'}};
+  assert.equal((await rq('?view=heroes',guest,anno)).status,404);
+  assert.equal((await rq('?view=battle-scene',{...guest,'x-vtt-hero-access':wrongToken},anno)).status,409);
+  const marked=await rq('?view=battle-scene',guest,anno);
+  assert.equal(marked.status,200);
+  assert.equal((await marked.json()).view.battleScene.marks[0].text,'Trap');
+  const pause={kind:'battle-pause',sceneId:room.battleScene.id,revision:1};
+  assert.equal((await rq('?view=battle-scene-upload',guest,create)).status,404);
+  assert.equal((await rq('?view=battle-scene',guest,pause)).status,404);
+  assert.equal((await rq('?view=battle-scene',master,pause)).status,200);
+  assert.equal((await rq(query,guest)).status,404);
+  assert.equal((await rq(query,master)).status,200);
+});
+
+test('battle marks preserve author palette, only owner or GM can remove; paused scene and raster bounds are enforced',async()=>{
+  const base=await testRoom();
+  const otherId='f80268c5-bc00-47a6-9ef0-9493240d1365';
+  base.heroAccess.players.push({id:otherId,name:'Other',digest:digest(wrongToken)});
+  let room=await write(base,create);
+  assert.equal(projectBattleScene(room,false).canAnnotate,false);
+  assert.equal(projectBattleScene(room,false,ownerId).canAnnotate,true);
+  const mark={kind:'stroke',points:[{x:0,y:0},{x:19.25,y:2.6}],author:'master',color:'#f00'};
+  const add={kind:'battle-mark-add',mark};
+  assert.equal(await write(room,add,false),null);
+  for(const bad of [{...mark,points:[{x:1,y:1},{x:81,y:0}]},{kind:'text',x:0,y:0,text:'g'.repeat(161)},
+    {kind:'text',x:0,y:0,text:'x\ny'},{kind:'text',x:-1,y:0,text:'x'},{...mark,points:[{x:1,y:1},{x:1,y:1}]}]) {
+    assert.equal(await write(room,{...add,mark:bad},false,ownerToken),null);
+  }
+  room=await write(room,add,false,ownerToken);
+  const saved=room.battleScene.marks[0];
+  const remove={kind:'battle-mark-remove',id:saved.id};
+  assert.equal(saved.author,ownerId);
+  assert.equal(saved.color,'#ff947b');
+  assert.equal(saved.authorName,'Юрий');
+  assert.deepEqual(saved.points,[{x:0,y:0},{x:19.3,y:2.6}]);
+  assert.equal(await write(room,remove,false,wrongToken),null);
+  assert.equal(projectBattleScene(room,false,ownerId).marks[0].canDelete,true);
+  assert.equal(projectBattleScene(room,false,otherId).marks[0].canDelete,false);
+  assert.equal(projectBattleScene(room,false,otherId).marks[0].author,undefined);
+  assert.equal((await write(room,remove,false,ownerToken)).battleScene.marks.length,0);
+  assert.equal((await write(room,remove)).battleScene.marks.length,0);
+  const note={kind:'text',x:1,y:3,text:'Колонна'};
+  const priorRevision=room.battleScene.revision-1;
+  room=await write(room,{...add,mark:note,revision:priorRevision});
+  assert.equal((await write(room,{...remove,id:room.battleScene.marks[1].id})).battleScene.marks.length,1);
+  room=await write(room,{kind:'battle-pause'});
+  assert.equal(await write(room,add,false,ownerToken),null);
+  assert.deepEqual(restoreRoom(serialiseRoom(room),pathSet).battleScene.marks,room.battleScene.marks);
+  const backup=await confirmedMasterBackup(room,digest);
+  const recovered=await recoverMasterBackup(roomKey,{snapshot:backup,save:room.authorSave},digest,pathSet);
+  assert.deepEqual(recovered.battleScene.marks,room.battleScene.marks);
+});
+
+test('all 117 sourced Crows profiles persist canonical actions, traits, stats and tokens; only GM sees private data', async()=>{
+  const base=await testRoom();
+  const crowsSave={...save,ui:{...save.ui,crowsEnabled:true}};
+  const crows={...base,...await candidateRoom({save:crowsSave,position:{q:0,r:0},routes:[],marks:[],pois:[]},digest,pathSet),
+    mapDigest:digest(['crows',crowsSave.map])};
+  const profiles=listCrowOpponents();
+  assert.equal(profiles.length,117);
+  assert.equal(new Set(profiles.map(profile=>profile.id)).size,117);
+  let room=await write(crows,create);
+  for(const profile of profiles){
+    const imported=await write(room,{kind:'battle-add-opponent',profileId:profile.id,name:'Forged',size:8,position:{col:0,row:0},
+      stats:{stamina:99999},actions:[{id:'forged'}]});
+    assert.ok(imported,profile.id);
+    room=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(imported))),pathSet);
+    const gm=projectBattleScene(room,true).participants[0];
+    const guest=projectBattleScene(room,false,ownerId).participants[0];
+    assert.equal(gm.profileId,profile.id);
+    assert.deepEqual(gm.nameI18n,profile.name);
+    assert.equal(gm.size,profile.size);
+    assert.equal(gm.token,profile.token);
+    assert.deepEqual(gm.actions,profile.actions);
+    assert.deepEqual(gm.traits,profile.traits??[]);
+    assert.deepEqual(gm.source,profile.source);
+    assert.equal(gm.stats.stamina,profile.stamina);
+    assert.equal(gm.stats.ad,profile.ad);
+    for(const prop of ['profileId','stats','actions','traits','source','sizeClass','category']) assert.equal(guest[prop],undefined,profile.id+':'+prop);
+    assert.equal(guest.token,profile.token);
+    const {stamina,...stats}=gm.stats;
+    const updated=await write(room,{kind:'battle-update-opponent',id:gm.id,changes:{stats:{...stats,stamina:(stamina??0)+1}}});
+    const recovered=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(updated))),pathSet);
+    const edited=projectBattleScene(recovered,true).participants[0];
+    assert.equal(edited.stats.stamina,(stamina??0)+1,profile.id);
+    assert.deepEqual(edited.actions,profile.actions);
+    assert.deepEqual(edited.traits,profile.traits??[]);
+    room=await write(recovered,{kind:'battle-remove',id:gm.id});
+  }
+});
+
+test('blank battle uses exact party hex artwork color, dimensions, and no persisted or served image',async()=>{
+  const base=await testRoom();
+  const cell=base.cells.get('0,0');
+  base.cells=new Map(base.cells).set('0,0',{...cell,biome:'open_hills'});
+  const request={kind:'battle-create',blank:{columns:13,rows:7,color:'#ff0000'}};
+  assert.equal(await write(base,request,false,ownerToken),null);
+  for(const rows of [0,161,0.5,'7']) assert.equal(await write(base,{...request,blank:{columns:13,rows}}),null);
+  assert.equal(await write(base,{...request,asset}),null);
+  let rejection;
+  assert.equal(await changeBattleScene({...base,state:{...base.state,position:null}},request,true,{rejected:code=>{rejection=code;}}),null);
+  assert.equal(rejection,'battle-no-party-hex');
+  let room=await write(base,request);
+  assert.deepEqual(room.battleScene.grid,{columns:13,rows:7,cellSize:24,offsetX:0,offsetY:0});
+  assert.deepEqual(room.battleScene.mapAsset,{kind:'blank',id:room.battleScene.mapAsset.id,width:312,height:168,color:'#B49C62'});
+  assert.equal(battleSceneAsset(room,true,room.battleScene.mapAsset.id),undefined);
+  assert.deepEqual(projectBattleScene(room,false).mapAsset,room.battleScene.mapAsset);
+  room=await write(room,{kind:'battle-add-hero',heroId,position:{col:12,row:6}});
+  assert.equal(await write(room,{kind:'battle-grid',grid:{columns:2,rows:3}}),null);
+  const mark={kind:'text',x:312,y:168,text:'K'};
+  room=await write(room,{kind:'battle-mark-add',mark});
+  assert.equal(room.battleScene.marks[0].text,'K');
+  room=await write(room,{kind:'battle-pause'});
+  const recovered=await recoverMasterBackup(roomKey,{snapshot:await confirmedMasterBackup(room,digest),save:room.authorSave},digest,pathSet);
+  assert.deepEqual(recovered.battleScene,room.battleScene);
+});
+
+test('named encounters at the same or another hex are isolated, private until opened, and restore from private backup',async()=>{
+  const base=await testRoom();
+  const camp={q:0,r:0},bridge={q:1,r:0};
+  const enlarged={...save,map:{...save.map,regions:[{...save.map.regions[0],hexes:[camp,bridge]}]}};
+  const expanded=await candidateRoom({save:enlarged,position:camp,routes:[],marks:[],pois:[]},digest,pathSet);
+  let room={...base,...expanded,mapDigest:digest(['classic',enlarged.map])};
+  room=await write(room,{...create,name:'Ambush',hex:camp});
+  const first=room.battleScene.id;
+  const firstAsset=room.battleScene.mapAsset.id;
+  room=await write(room,{kind:'battle-add-opponent',name:'Reserve',stats:{stamina:5}});
+  const reserve=room.battleScene.participants[0].id;
+  room=await write(room,{kind:'battle-turn',phase:'turns'});
+  assert.equal(projectBattleScene(room,false).participants.length,0);
+  assert.deepEqual(projectBattleScene(room,false).order,[]);
+  assert.equal(projectBattleScene(room,false).activeParticipantId,null);
+  assert.equal(projectBattleScene(room,true).activeParticipantId,reserve);
+  const markRequest={kind:'battle-mark-add',mark:{kind:'text',x:10,y:10,text:'First encounter'}};
+  room=await write(room,markRequest);
+  room=await write(room,{...create,name:'Second fight',hex:camp});
+  const second=room.battleScene.id;
+  assert.notEqual(first,second);
+  assert.equal(room.battleSceneArchive[first].status,'paused');
+  assert.equal(room.battleSceneArchive[first].marks[0].text,'First encounter');
+  const secondView=roomView(room,false);
+  assert.equal(secondView.battleSceneIndex,undefined);
+  assert.equal(secondView.battleScene.name,'Second fight');
+  assert.equal(battleSceneAsset(room,false,firstAsset),undefined);
+  assert.equal(battleSceneAsset(room,true,firstAsset),undefined);
+  room=await write(room,{kind:'battle-create',blank:{columns:12,rows:8},name:'Bridge defense',hex:bridge});
+  const third=room.battleScene.id;
+  assert.deepEqual(room.state.position,camp);
+  assert.equal(room.battleScene.status,'paused');
+  assert.equal(roomView(room,false).battleScene,undefined);
+  assert.equal(roomView(room,true).battleSceneIndex.length,3);
+  assert.equal(await write(room,{kind:'battle-load',id:first,hex:bridge}),null);
+  assert.equal(await write(room,{kind:'battle-load',id:first,hex:camp,revision:99}),null);
+  assert.equal(await write(room,{kind:'battle-load',id:first,hex:camp},false,ownerToken),null);
+  room=await write(room,{kind:'battle-add-hero',heroId,position:{col:2,row:2}});
+  assert.equal(projectBattleScene(room,true).participants.length,1);
+  room=await write(room,{kind:'battle-rename',sceneId:second,revision:room.battleSceneArchive[second].revision,name:'Retreat'});
+  assert.equal(room.battleSceneArchive[second].name,'Retreat');
+  room=await write(room,{kind:'battle-load',id:first,hex:camp});
+  assert.equal(room.battleScene.id,first);
+  assert.equal(room.battleScene.status,'paused');
+  assert.equal(room.battleScene.activeParticipantId,reserve);
+  assert.equal(room.battleSceneArchive[third].participants.length,1);
+  assert.equal(battleSceneAsset(room,true,firstAsset).mime,asset.mime);
+  assert.equal(battleSceneAsset(room,false,firstAsset),undefined);
+  room=await write(room,{kind:'battle-open'});
+  room=await write(room,{kind:'battle-move',id:reserve,position:{col:2,row:1}});
+  assert.equal(projectBattleScene(room,false).participants[0].id,reserve);
+  assert.deepEqual(projectBattleScene(room,false).order,[reserve]);
+  assert.equal(projectBattleScene(room,false).activeParticipantId,reserve);
+  assert.equal(battleSceneAsset(room,false,firstAsset).mime,asset.mime);
+  assert.equal(await write(room,{kind:'battle-delete',sceneId:second,revision:0}),null);
+  room=await write(room,{kind:'battle-delete',sceneId:second,revision:room.battleSceneArchive[second].revision});
+  assert.equal(room.battleSceneArchive[second],undefined);
+  assert.equal(room.battleScene.id,first);
+  assert.equal(confirmedRoomSnapshot(room).battleSceneArchive,undefined);
+  const exported=await confirmedMasterBackup(room,digest);
+  const recovered=await recoverMasterBackup(roomKey,{snapshot:exported,save:room.authorSave},digest,pathSet);
+  assert.deepEqual(recovered.battleScene,room.battleScene);
+  assert.deepEqual(recovered.battleSceneArchive,room.battleSceneArchive);
+  room=await write(room,{kind:'battle-delete'});
+  assert.equal(room.battleScene,undefined);
+  const loaded=await write(room,{kind:'battle-load',id:third,hex:bridge});
+  assert.equal(loaded.battleScene.id,third);
+});
+
+test('legacy single battle state binds to the current hex when restored, without altering the map',async()=>{
+  const original=await write(await testRoom(),create);
+  const snapshot=serialiseRoom(original);
+  delete snapshot.battleScene.hex;
+  delete snapshot.battleScene.name;
+  const restored=restoreRoom(snapshot,pathSet);
+  const view=roomView(restored,true);
+  assert.deepEqual(view.battleScene.hex,original.state.position);
+  assert.equal(view.battleScene.name,'');
+  assert.equal(view.battleSceneIndex.length,1);
+  assert.equal(view.battleSceneIndex[0].id,original.battleScene.id);
+  assert.deepEqual(restored.state,original.state);
+});

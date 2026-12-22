@@ -42,6 +42,20 @@ function readActivation(row) {
   return a.effect===(spell.timing==='Attk'&&a.tier===1?'spell-miss':'cast')&&a.amount===undefined&&a.applied===undefined?a:null;
 }
 
+function readOpponentAction(row) {
+  const value=row.opponentAction;
+  const localized=(entry,limit)=>entry&&Object.keys(entry).length===2&&
+    ['ru','en'].every(lang=>typeof entry[lang]==='string'&&entry[lang].trim()&&entry[lang].length<=limit);
+  if(!value||row.visibility!=='public'||!digestPattern.test(row.opponentRequest)||
+      !Object.keys(value).every(k=>['actor','action','effect','tier','doom','critical','extraAction'].includes(k))||
+      !localized(value.actor,100)||!localized(value.action,180)||!localized(value.effect,4096))return null;
+  if(row.rolls.length) {
+    if(![1,2,3].includes(value.tier)||typeof value.doom!=='boolean'||typeof value.critical!=='boolean'||
+        (value.extraAction!==undefined&&(!value.critical||value.extraAction!==false))||(value.doom&&value.tier!==1)||(value.critical&&value.tier!==3))return null;
+  } else if(value.tier!==undefined||value.doom!==undefined||value.critical!==undefined||value.extraAction!==undefined)return null;
+  return value;
+}
+
 export function readRollHistory(value) {
   if (!Array.isArray(value)) return null;
   const ids = new Set();
@@ -51,16 +65,19 @@ export function readRollHistory(value) {
         !['public','gm'].includes(row.visibility) ||
         (row.author !== undefined && (row.visibility !== 'gm' || !digestPattern.test(row.author))) ||
         (row.verifiedAuthor !== undefined && (!row.author || !digestPattern.test(row.verifiedAuthor))) ||
-        !Array.isArray(row.rolls) || !row.rolls.length) return null;
+        !Array.isArray(row.rolls) || (!row.rolls.length && row.opponentAction===undefined)) return null;
     const rolls = row.rolls.map(readRoll);
     if (rolls.some(roll => !roll)) return null;
     const activation=row.activation!==undefined&&readActivation(row);
     if(row.activation!==undefined&&!activation||row.activation===undefined&&row.activationRequest!==undefined||
         row.activationHeroId!==undefined&&(!activation||typeof row.activationHeroId!=='string'||!activationHeroPattern.test(row.activationHeroId)))return null;
+    const opponentAction=row.opponentAction!==undefined&&readOpponentAction(row);
+    if(row.opponentAction!==undefined&&(!opponentAction||activation)||row.opponentAction===undefined&&row.opponentRequest!==undefined)return null;
     ids.add(row.id);
     rows.push({id:row.id,at:row.at,visibility:row.visibility,
       ...(row.author && {author:row.author}), ...(row.verifiedAuthor && {verifiedAuthor:row.verifiedAuthor}),
-      ...(row.context && {context:readHistoryContext(row.context)}),...(activation&&{activation,activationRequest:row.activationRequest}),...(row.activationHeroId&&{activationHeroId:row.activationHeroId}),rolls});
+      ...(row.context && {context:readHistoryContext(row.context)}),...(activation&&{activation,activationRequest:row.activationRequest}),...(row.activationHeroId&&{activationHeroId:row.activationHeroId}),
+      ...(opponentAction&&{opponentAction,opponentRequest:row.opponentRequest}),rolls});
   }
   return rows;
 }
@@ -86,7 +103,7 @@ export function rollHistoryPage(history, before, master, audience, limit = 30, w
       continue;
     }
     if (rows.length === limit) return {rows,before:rows.at(-1).id};
-    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility,...(row.activation&&{activation:row.activation}),...(withContext && row.context && {context:row.context})});
+    rows.push({id:row.id,at:row.at,rolls:row.rolls,visibility:row.visibility,...(row.activation&&{activation:row.activation}),...(row.opponentAction&&{opponentAction:row.opponentAction}),...(withContext && row.context && {context:row.context})});
   }
   return {rows,before:null};
 }

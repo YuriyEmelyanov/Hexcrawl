@@ -246,6 +246,16 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     buffer.receipts.set(key,{at:current,sequence:event.sequence});
   }
 
+  function battleOpponentAction(room, {id, at, opponentAction, rolls}) {
+    const current=now();
+    if(!opponentAction||!Number.isSafeInteger(at)||at>current||current-at>=chatRetentionMs)return;
+    const buffer=bufferFor(room);
+    const key='battle-opponent:'+id;
+    if(buffer.receipts.has(key))return;
+    const event=append(buffer,{kind:'battle-opponent',role:'master',eventId:id,opponentAction,itemRolls:rolls},at);
+    buffer.receipts.set(key,{at:current,sequence:event.sequence});
+  }
+
   function movement(room, steps, guestSteps = [], eventId) {
     const buffer = bufferFor(room);
     const current = now();
@@ -291,5 +301,5 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     cleanup = undefined;
   }
 
-  return {now, view, accept, profile, movement, referencePublication, itemActivation, classicItemAction, version, snapshot, restore, clear, dispose};
+  return {now, view, accept, profile, movement, referencePublication, itemActivation, classicItemAction, battleOpponentAction, version, snapshot, restore, clear, dispose};
 }

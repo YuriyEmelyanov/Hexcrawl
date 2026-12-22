@@ -1,0 +1,1025 @@
+const svgEl = tag => document.createElementNS('http://www.w3.org/2000/svg',tag);
+const markLimit=256;
+function mapMarkPath(points) {
+ return points.map((point,index)=>(index?'L':'M')+point.x+' '+point.y).join(' ');
+}
+const M = {
+ ru: {
+savedScenes:'Бои на этом гексе', noSavedScenes:'Здесь пока нет боёв.', newScene:'Новый бой', sceneName:'Название боя',
+rename:'Переименовать', deleteScene:'Удалить', deleteSceneConfirm:'Удалить бой', cancelEdit:'Отмена',
+sceneList:'К списку боёв', sharedBattle:'У игроков', shareBattle:'Начать бой', storageFull:'Лимит сохранённых боёв исчерпан. Удалите ненужный бой.', mapDoesNotFit:'Расстановка не помещается на новой карте. Выберите более крупное поле или переместите токены.',
+
+selectTool:'Токены', pencilTool:'Карандаш', textTool:'Текст', eraseTool:'Удалить свою метку',
+eraseToolAll:'Удалить метку', textOnMap:'Текст на карте', addText:'Поставить текст',
+tapForText:'Нажмите на карту, чтобы поставить текст.', typeForText:'Введите текст метки.', annotationTools:'Разметка карты',
+markSaved:'Метка на карте', markRemoved:'Метка удалена', annotation:'Метка',
+
+  boardSource:'Основа карты', rasterBoard:'Изображение', blankBoard:'Пустое поле',
+rows:'Клеток по вертикали', createBlank:'Создать поле', blankNeedsParty:'Сначала поставьте отряд на карту мира.',
+  battle:'Бой', regional:'К карте мира', resume:'Продолжить бой', setup:'Подготовить бой', image:'Изображение карты',
+  cols:'Клеток по горизонтали', import:'Загрузить карту', uploading:'Загружаем карту…', invalid:'Нужен файл PNG, JPEG или WebP до 2 МБ.',
+  failed:'Действие не применилось. Проверьте текущее состояние и повторите.', badImage:'Не удалось открыть карту боя.',
+  participants:'Участники', heroes:'Герои', add:'Добавить участника', opponents:'Противники', search:'Поиск по названию',
+  bestiary:'Бестиарий Crows', all:'Все', monster:'Монстры', animal:'Животные', human:'NPC', blank:'Свой противник', name:'Имя противника', addToList:'Добавить в список',
+  noMatches:'Ничего не найдено.', noHeroes:'Нет доступных героев.', unplaced:'Не на поле', place:'Выберите клетку на карте.',
+  grid:'Настройка сетки', scale:'Размер клетки, пикс.', x:'Сдвиг X, пикс.', y:'Сдвиг Y, пикс.', save:'Применить',
+  turn:'Ход', noTurn:'Не назначен', next:'Следующий', phase:'Фаза', order:'Порядок хода', up:'Выше', down:'Ниже',
+  remove:'Убрать из участников боя', unplace:'Снять с поля', chat:'Чат', actions:'Действия', stats:'Параметры',
+  keyboard:'Стрелки выбирают клетку; Enter размещает токен.', board:'Карта боя', cell:'Клетка', needMap:'Мастер ещё не открыл карту боя.',
+  actionSent:'Результат действия в чате.', viewStatus:'Сцена сохранена.', stamina:'Выносливость', ad:'Защита', speed:'Скорость',
+  strength:'Сила', agility:'Ловкость', mind:'Разум', power:'Мощь', size:'Размер', replace:'Заменить карту',
+  replaceWarning:'Заменить основу карты этой сцены? Расстановка сохранится, если помещается.', ready:'Готов', loading:'Загрузка карты…'
+ },
+ en: {
+savedScenes:'Battles in this hex', noSavedScenes:'No saved battles in this hex.', newScene:'New battle', sceneName:'Battle name',
+rename:'Rename', deleteScene:'Delete', deleteSceneConfirm:'Delete battle', cancelEdit:'Cancel',
+sceneList:'Battle list', sharedBattle:'Shared', shareBattle:'Start battle', storageFull:'Saved battle storage is full. Delete an unused battle.', mapDoesNotFit:'The token placement does not fit the new map. Choose a larger field or move the tokens.',
+
+selectTool:'Tokens', pencilTool:'Pencil', textTool:'Text', eraseTool:'Delete your mark',
+eraseToolAll:'Delete a mark', textOnMap:'Map text', addText:'Place text',
+tapForText:'Tap the map to place the text.', typeForText:'Enter the annotation text.', annotationTools:'Map annotations',
+markSaved:'Mark added', markRemoved:'Mark deleted', annotation:'Mark',
+  boardSource:'Battle map source', rasterBoard:'Image', blankBoard:'Blank field',
+rows:'Cells down', createBlank:'Create field', blankNeedsParty:'Place the party on the world map first.',
+  battle:'Battle', regional:'World map', resume:'Resume battle', setup:'Set up battle', image:'Map image',
+  cols:'Cells across', import:'Upload map', uploading:'Uploading map…', invalid:'Choose a PNG, JPEG, or WebP file up to 2 MB.',
+  failed:'The action was not applied. Check the current state and try again.', badImage:'Could not load the battle map.',
+  participants:'Participants', heroes:'Heroes', add:'Add participant', opponents:'Opponents', search:'Search by name',
+  bestiary:'Crows bestiary', all:'All', monster:'Monsters', animal:'Animals', human:'NPCs', blank:'Custom opponent', name:'Opponent name', addToList:'Add to list',
+  noMatches:'No matches.', noHeroes:'No available heroes.', unplaced:'Off the map', place:'Choose a cell on the map.',
+  grid:'Grid settings', scale:'Cell size, px', x:'X offset, px', y:'Y offset, px', save:'Apply',
+  turn:'Turn', noTurn:'Not assigned', next:'Next', phase:'Phase', order:'Turn order', up:'Earlier', down:'Later',
+  remove:'Remove from battle', unplace:'Remove from map', chat:'Chat', actions:'Actions', stats:'Stats',
+  keyboard:'Use arrow keys to select a cell; Enter places the token.', board:'Battle map', cell:'Cell', needMap:'The GM has not opened a battle map.',
+  actionSent:'Action result posted in chat.', viewStatus:'Scene saved.', stamina:'Stamina', ad:'Defense', speed:'Speed',
+  strength:'Strength', agility:'Agility', mind:'Mind', power:'Power', size:'Size', replace:'Replace map',
+  replaceWarning:'Replace this scene’s map? Tokens stay placed if they still fit.', ready:'Ready', loading:'Loading map…'
+ }
+};
+const el = (tag, cls, value) => {
+ const node = document.createElement(tag);
+ if (cls) node.className = cls;
+ if (value !== undefined) node.textContent = value;
+ return node;
+};
+const button = (label, fn, disabled = false, secondary = true) => {
+ const b = el('button', secondary ? 'secondary' : '', label);
+ b.type = 'button'; b.disabled = disabled; b.addEventListener('click', fn); return b;
+};
+const inputLabel = (label, input) => {
+ const labelNode = el('label', 'battle-scene-field'); labelNode.append(el('span', '', label), input); return labelNode;
+};
+const numberInput = (value, min, max) => {
+ const n = el('input'); n.type = 'number'; n.inputMode = 'numeric'; n.min = min; n.max = max; n.value = value; n.required = true; return n;
+};
+const textOf = (value, lang) => typeof value === 'string' ? value : value?.[lang] ?? value?.en ?? value?.ru ?? '';
+const norm = value => String(value).normalize('NFKC').toLowerCase().trim();
+const supportedImages = new Set(['image/png','image/jpeg','image/webp']);
+function portrait(node, label, url) {
+ const text = el('span','battle-scene-initials', Array.from(label.trim()).slice(0,2).join('').toLocaleUpperCase() || '•');
+ text.setAttribute('aria-hidden','true');
+ if (!url) { node.append(text); return; }
+ const img = el('img');
+ img.alt = ''; img.draggable = false; img.loading = 'lazy'; img.src = url;
+ img.addEventListener('error', () => img.replaceWith(text), {once:true}); node.append(img);
+}
+async function readImage(file) {
+ const mime = file.type || ({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'})[file.name.split('.').at(-1).toLowerCase()];
+ if (file.size > 2 * 1024 * 1024) throw new Error('size');
+ if (!supportedImages.has(mime)) throw new Error('type');
+ const bitmap = await createImageBitmap(file);
+ const {width,height} = bitmap; bitmap.close();
+ const data = await new Promise((resolve,reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = reject; reader.readAsDataURL(file);
+ });
+ return {mime,width,height,data};
+}
+
+/** UI state is local and disposable; room state remains authoritative. */
+export function mountBattleScene(board, panel, options) {
+ let current;
+ let editingField=null,zoom=1;
+ let chosen = null, page = 'regional', search = '', filter = 'all', source = '', orderOpen = false, gridOpen = false;
+ let busy = false, status = '', error = false, cursor = null, lastView = '', disposed = false;
+ let assetKey = '', assetUrl = '', imageRequest;
+ const world = options.world;
+ const compendium = options.compendium;
+ let lastCompendiumKey='';
+ let compendiumProfileId;
+ const root = board.closest('.map-card,.vtt-room-card');
+ board.classList.add('battle-scene-board');
+ panel.classList.add('battle-scene-panel');
+ const canvas = el('div','battle-scene-canvas');
+ const stage = el('div','battle-scene-stage');
+ const mapImage = el('img','battle-scene-image'); mapImage.alt = ''; mapImage.draggable = false;
+ const grid = el('div','battle-scene-grid');
+ const tokens = el('div','battle-scene-tokens');
+ const cursorNode = el('div','battle-scene-cursor');
+ const boardMessage = el('p','battle-scene-board-message');
+ const marksSvg=svgEl('svg'), existingMarks=svgEl('g'), previewMark=svgEl('path');
+ marksSvg.classList.add('battle-scene-marks');
+ marksSvg.setAttribute('aria-hidden','true');
+ previewMark.classList.add('battle-scene-mark-preview');
+ marksSvg.append(existingMarks,previewMark);
+ let tool='select', markDraft=null, textPoint=null, markText='';
+ const allowedMarks=()=>visible()&&active()&&(master()||current?.scene?.canAnnotate===true);
+ function drawMarks() {
+   const a=asset(); if (!a) return;
+   marksSvg.setAttribute('viewBox','0 0 '+a.width+' '+a.height);
+   existingMarks.replaceChildren();
+   for(const mark of current.scene?.marks||[]) {
+     const node=svgEl(mark.kind==='stroke'?'path':'text');
+     const color=/^#[0-9a-f]{6}$/i.test(mark.color)?mark.color:'#d09070';
+     node.classList.add('battle-scene-mark', 'battle-scene-mark-'+mark.kind);
+     node.style.setProperty('--battle-mark-color',color);
+     if (mark.kind==='stroke') {
+       const path=mapMarkPath(mark.points||[]);
+       const halo=svgEl('path');halo.classList.add('battle-scene-mark-outline');halo.setAttribute('d',path);
+       existingMarks.append(halo);node.setAttribute('d',path);
+     }
+     else {
+       if(mark.x>a.width*.72) node.setAttribute('text-anchor','end');
+       if(mark.y<Math.max(14,(geom()?.cell??32)*.62))node.setAttribute('dominant-baseline','hanging');
+       node.textContent=mark.text;
+       node.setAttribute('x',mark.x);node.setAttribute('y',mark.y);
+       node.setAttribute('font-size',String(Math.max(14,(geom()?.cell??32)*.62)));
+     }
+     if (tool==='erase'&&allowedMarks()&&mark.canDelete) {
+       node.classList.add('is-erasable');
+       node.addEventListener('click',e=>{e.stopPropagation();void go('battle-mark-remove',{id:mark.id},labels().markRemoved);});
+     }
+     existingMarks.append(node);
+   }
+   stage.dataset.battleTool=tool;
+ }
+ function nativePoint(e) {
+   const a=asset(),r=stage.getBoundingClientRect();
+   if (!a||!r.width||!r.height) return null;
+   return {
+     x:Math.max(0,Math.min(a.width-1,Math.round((e.clientX-r.left)*a.width/r.width))),
+     y:Math.max(0,Math.min(a.height-1,Math.round((e.clientY-r.top)*a.height/r.height)))
+   };
+ }
+ function clearDraft() {
+   markDraft=null;textPoint=null;markText='';previewMark.removeAttribute('d');
+ }
+ function selectTool(next) {
+   tool=next;chosen=null;clearDraft();draw();
+   if (next==='text') panel.querySelector('[data-battle-mark-text]')?.focus({preventScroll:true});
+ }
+ function textSave() {
+   const value=markText.trim(),point=textPoint;
+   if (!point||!value||blocked()) return;
+   void go('battle-mark-add',{mark:{kind:'text',x:point.x,y:point.y,text:value}},labels().markSaved)
+     .then(ok=>{if(ok){textPoint=null;markText='';draw();}});
+ }
+ function drawAnnotationControls(section) {
+   if (!allowedMarks()) return;
+   const x=labels(), group=el('div','battle-scene-strip battle-scene-mark-tools');
+   group.setAttribute('role','group');group.setAttribute('aria-label',x.annotationTools);
+   const anyDelete=current.scene.marks?.some(m=>m.canDelete);
+   for(const [id,name,glyph] of [['select',x.selectTool,'↔'],['pencil',x.pencilTool,'✎'],['text',x.textTool,'T'],
+    ...(anyDelete?[['erase',master()?x.eraseToolAll:x.eraseTool,'⌫']]:[])]) {
+     const b=button(glyph,()=>selectTool(id),blocked());
+     b.title=name;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(tool===id));
+     b.dataset.battleMarkTool=id;group.append(b);
+   }
+   section.append(group);
+   if(tool==='text') {
+     const form=el('form','battle-scene-strip battle-scene-mark-text-form');
+     const input=el('input'); input.type='text';input.maxLength=160;input.required=true;
+     input.dataset.battleMarkText=''; input.value=markText; input.placeholder=textPoint?x.typeForText:x.tapForText;
+     const save=button(x.addText,()=>{},!textPoint||blocked());save.type='submit';
+     input.addEventListener('input',()=>{markText=input.value;});
+     form.addEventListener('submit',e=>{e.preventDefault();textSave();});
+     form.append(inputLabel(x.textOnMap,input),save);section.append(form);
+   }
+   if(tool==='erase'&&anyDelete) {
+     // Keyboard alternative to selecting the mark directly on the field. Only modifiable marks are listed here.
+     const text = el('select'), group=el('div','battle-scene-strip');
+     for(const m of current.scene.marks.filter(m=>m.canDelete)) {
+       const coordinate=m.kind==='text'?{x:m.x,y:m.y}:m.points?.[0];
+       text.add(new Option((m.authorName||x.annotation)+' · '+(m.text||x.annotation)+' · '+(coordinate?coordinate.x+', '+coordinate.y:''),m.id));
+     }
+     group.append(inputLabel(x.annotation,text),button('×',()=>void go('battle-mark-remove',{id:text.value},x.markRemoved),blocked()));
+     group.lastChild.setAttribute('aria-label',master()?x.eraseToolAll:x.eraseTool);
+     section.append(group);
+   }
+ }
+ cursorNode.hidden = true;
+ stage.append(mapImage,grid,marksSvg,tokens,cursorNode);
+ canvas.append(stage,boardMessage); board.append(canvas);
+ const zoomBar=el('div','battle-scene-zoom');
+ const zoomOut=button('−',()=>changeZoom(zoom/1.5));
+ const zoomFit=button('1:1',()=>changeZoom(1));
+ const zoomIn=button('+',()=>changeZoom(zoom*1.5));
+ zoomBar.append(zoomOut,zoomFit,zoomIn);board.append(zoomBar);
+ function changeZoom(value) {
+   const previous=stage.getBoundingClientRect(),scroll=canvas.getBoundingClientRect();
+   const x=(scroll.x+scroll.width/2-previous.x)/Math.max(1,previous.width);
+   const y=(scroll.y+scroll.height/2-previous.y)/Math.max(1,previous.height);
+   zoom=Math.max(1,Math.min(16,value));resize();
+   const next=stage.getBoundingClientRect();
+   canvas.scrollLeft+=next.x+next.width*x-(scroll.x+scroll.width/2);
+   canvas.scrollTop+=next.y+next.height*y-(scroll.y+scroll.height/2);
+ }
+ canvas.addEventListener('wheel',e=>{
+   if(!e.ctrlKey)return;e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.2:1/1.2));
+ },{passive:false});
+ const labels = () => M[current?.language ?? 'en'];
+ const local = value => textOf(value,current?.language ?? 'en');
+ const list = () => current?.scene?.participants || [];
+
+ const asset = () => current?.scene?.mapAsset;
+ const isScoped=()=>Boolean(current?.master&&current.inspector);
+ const sameHex=(a,b)=>a?.q!==undefined&&b?.q!==undefined&&a.q===b.q&&a.r===b.r;
+ let requestedScene=null, newSceneName='', renameScene=null, sceneUpload=false;
+ const active = () => current?.scene?.status === 'active';
+ const master = () => Boolean(current?.master);
+ const blocked = () => busy || !current?.enabled;
+ const visible = () => page === 'battle' && Boolean(current?.scene) && (master() || active()) &&
+  (!isScoped()||(current.inspector.open&&sameHex(current.scene.hex,current.inspector.hex)));
+ const selected = () => chosen?.type === 'participant' ? list().find(x => x.id === chosen.id) : undefined;
+ const movable = p => Boolean(p && (master() || p.canMove));
+ const cardName = p => local(p.nameI18n ?? p.name) || current?.heroes?.find(h=>h.id===p.heroId)?.name || '—';
+ const profile = p => (current?.catalog || []).find(c => c.id === p?.profileId);
+ const worldHidden = value => {
+  board.hidden = !value;
+  board.classList.toggle('map-viewport',value);
+  if (world) world.hidden = value;
+  root?.toggleAttribute('data-battle-open', value);
+ };
+ function syncBoard() {
+  const ref = asset();
+  const retained=Boolean(current?.enabled&&assetKey&&isScoped()&&!current.inspector.open&&sameHex(current.scene?.hex,current.inspector.hex));
+  const key = (visible()||retained) && ref?.id ? ref.id : '';
+  if (assetKey !== key) {
+   assetKey = key; imageRequest?.abort();
+   if (assetUrl) URL.revokeObjectURL(assetUrl);
+   assetUrl = ''; mapImage.removeAttribute('src'); mapImage.hidden=true; stage.hidden=true;
+   stage.style.removeProperty('--battle-blank-tint');
+   stage.removeAttribute('data-battle-blank');
+   boardMessage.textContent = key ? labels().loading : labels().needMap;
+   if(key&&ref.kind==='blank') {
+     if (!/^#[\da-f]{6}$/i.test(ref.color)) {
+       boardMessage.textContent=labels().badImage;
+     } else {
+       stage.dataset.battleBlank='';
+       stage.style.setProperty('--battle-blank-tint',ref.color);
+       stage.hidden=false;boardMessage.textContent='';
+     }
+   } else if (key) {
+    const controller = new AbortController(); imageRequest = controller;
+    void options.loadImage(key,controller.signal).then(blob => {
+     if (!blob?.size || !supportedImages.has(blob.type)) throw new Error('image');
+     if (disposed || controller.signal.aborted) return;
+     assetUrl = URL.createObjectURL(blob); mapImage.src = assetUrl; mapImage.hidden=false;
+     boardMessage.textContent = ''; stage.hidden = false; resize();
+    }).catch(() => {
+     if (!disposed && !controller.signal.aborted) boardMessage.textContent = labels().badImage;
+    });
+   }
+  }
+  worldHidden(visible());
+  drawTokens(); resize(); drawMarks();
+ }
+ function geom() {
+  const ref = asset(), g = current?.scene?.grid;
+  if (!ref || !g || !g.columns || !g.rows) return null;
+  return {cell:g.cellSize, x:g.offsetX || 0, y:g.offsetY || 0, cols:g.columns, rows:g.rows};
+ }
+ function resize() {
+  if (board.hidden || !asset() || !geom()) return;
+  const {width,height} = asset();
+  const spaceW = canvas.clientWidth, spaceH = canvas.clientHeight;
+  if (!spaceW || !spaceH) return;
+  const ratio = Math.min(spaceW / width,spaceH / height)*zoom;
+  const ru=current.language==='ru';
+  zoomOut.title=ru?'Отдалить':'Zoom out';zoomFit.title=ru?'Вписать карту':'Fit map';zoomIn.title=ru?'Приблизить':'Zoom in';
+  for(const node of [zoomOut,zoomFit,zoomIn])node.setAttribute('aria-label',node.title);
+  zoomOut.disabled=zoom<=1;zoomIn.disabled=zoom>=16;
+  zoomFit.textContent=Math.round(zoom*100)+'%';
+  stage.style.width = width * ratio + 'px'; stage.style.height = height * ratio + 'px';
+  const g = geom();
+  stage.style.setProperty('--battle-size',g.cell*ratio+'px');
+  Object.assign(grid.style,{inset:'auto',left:g.x*ratio+'px',top:g.y*ratio+'px',
+    width:g.cell*g.cols*ratio+'px',height:g.cell*g.rows*ratio+'px',backgroundPosition:'0 0'});
+
+  drawCursor();
+ }
+ const observer = new ResizeObserver(resize); observer.observe(canvas);
+ const beginDrag = (node,item) => {
+  node.draggable = true;
+  node.addEventListener('dragstart', e => {
+   if (blocked() || !e.dataTransfer) {e.preventDefault();return;}
+   e.dataTransfer.effectAllowed = 'move';
+   e.dataTransfer.setData('application/x-hexcrawl-battle',JSON.stringify(item));
+  });
+ };
+ function choose(item) {
+  editingField=null;
+  chosen = chosen?.type === item.type && chosen?.id === item.id ? null : item;
+  draw();
+ }
+ function selectToken(p) { choose({type:'participant',id:p.id}); }
+ function drawTokens() {
+  tokens.replaceChildren();
+  const g = geom(), ref = asset();
+  if (!g || !ref) return;
+  for (const p of list()) {
+   if (!p.position) continue;
+   const node = button('',e => {e.stopPropagation(); selectToken(p);});
+   const name = cardName(p); node.className = 'battle-scene-token';
+   node.dataset.battleToken = p.id;
+   node.dataset.side = p.kind === 'hero' ? 'hero' : 'opponent';
+   node.dataset.active = String(current.scene.activeParticipantId===p.id);
+   node.setAttribute('aria-pressed',String(selected()?.id===p.id));
+   node.setAttribute('aria-label',name); node.title = name;
+   node.style.left = (g.x + g.cell * p.position.col) / ref.width * 100 + '%';
+   node.style.top = (g.y + g.cell * p.position.row) / ref.height * 100 + '%';
+   node.style.width = node.style.height = 'calc(var(--battle-size) * ' + (p.size ?? 1) + ')';
+   portrait(node, name, options.tokenUrl?.(p.token,p.profileId,p.avatarId));
+   if (movable(p)) beginDrag(node,{type:'participant',id:p.id});
+   tokens.append(node);
+  }
+ }
+ function hit(event) {
+  const g = geom(), ref = asset(), r = stage.getBoundingClientRect();
+  if (!g || !ref || !r.width || !r.height || stage.hidden) return;
+  const col = Math.floor(((event.clientX - r.left)*ref.width/r.width - g.x)/g.cell);
+  const row = Math.floor(((event.clientY - r.top)*ref.height/r.height - g.y)/g.cell);
+  if (col >= 0 && col < g.cols && row >= 0 && row < g.rows) return {col,row};
+ }
+ function drawCursor() {
+  const g = geom(), ref = asset();
+  cursorNode.hidden = !cursor || !g || !ref;
+  if (cursorNode.hidden) return;
+  cursorNode.style.left = (g.x + cursor.col*g.cell)/ref.width*100+'%';
+  cursorNode.style.top = (g.y + cursor.row*g.cell)/ref.height*100+'%';
+ }
+ async function go(kind, details={}, okStatus = '') {
+  if (blocked()) return false;
+  const s = current.scene;
+  busy = true; error = false; status = ''; updateStatus();
+  try {
+   const r = await options.send(kind, kind === 'battle-create' ? details : {sceneId:s?.id,revision:s?.revision,...details});
+   if (r!==true) {
+    const code=typeof r==='object'&&r?r.code:undefined;
+    if(code==='battle-storage-full'||code==='battle-map-does-not-fit') {
+     status=code==='battle-storage-full'?labels().storageFull:labels().mapDoesNotFit;error=true;return false;
+    }
+    throw new Error('request');
+   }
+   status = okStatus; return true;
+  } catch {
+   error = true; status = labels().failed; return false;
+  } finally {busy = false; if (!disposed) draw();}
+ }
+ function refToPlacement(item, position) {
+  if (item?.type==='participant') {
+   const p = list().find(x=>x.id===item.id);
+   if (movable(p)) return go('battle-move',{id:item.id,position});
+  } else if (master() && item?.type==='hero' && current.heroes?.some(h=>h.id===item.id)) {
+   return go('battle-add-hero',{heroId:item.id,position});
+  } else if (master() && item?.type==='catalog' && current.catalog?.some(h=>h.id===item.id)) {
+   return go('battle-add-opponent',{profileId:item.id,position});
+  }
+ }
+ async function place(item,position) {
+  if (!position || !item || blocked()) return;
+  const ok = await refToPlacement(item,position);
+  if (ok && item.type!=='participant') { chosen = null; draw(); }
+ }
+ function placeAt(position) { void place(chosen,position); }
+stage.addEventListener('click',e=>{
+ if(tool==='select') {placeAt(hit(e));return;}
+ if(tool!=='text'||!allowedMarks()||blocked())return;
+ textPoint=nativePoint(e);
+ if (markText.trim()) textSave();
+ else {draw();panel.querySelector('[data-battle-mark-text]')?.focus({preventScroll:true});}
+});
+stage.addEventListener('pointerdown',e=>{
+ if(tool!=='pencil'||!allowedMarks()||blocked()||!e.isPrimary||e.button!==0) return;
+ const point=nativePoint(e); if (!point) return;
+ e.preventDefault(); stage.setPointerCapture(e.pointerId);
+ markDraft={pointerId:e.pointerId,points:[point]};
+});
+stage.addEventListener('pointermove',e=>{
+ if(markDraft?.pointerId!==e.pointerId||markDraft.points.length>=markLimit) return;
+ const point=nativePoint(e),last=markDraft.points.at(-1);
+ if(!point||Math.hypot(last.x-point.x,last.y-point.y)<2)return;
+ markDraft.points.push(point);previewMark.setAttribute('d',mapMarkPath(markDraft.points));
+});
+stage.addEventListener('pointerup',e=>{
+ if (markDraft?.pointerId!==e.pointerId) return;
+ const points=markDraft.points;markDraft=null;previewMark.removeAttribute('d');
+ const last=nativePoint(e);
+ if(last && points.length<markLimit && (last.x!==points.at(-1).x||last.y!==points.at(-1).y)) points.push(last);
+ if(points.length>=2) void go('battle-mark-add',{mark:{kind:'stroke',points}},labels().markSaved);
+});
+for (const event of ['pointercancel','lostpointercapture']) stage.addEventListener(event,e=>{
+ if (markDraft?.pointerId===e.pointerId) {markDraft=null;previewMark.removeAttribute('d');}
+});
+ stage.addEventListener('dragover', e => {
+  if (tool==='select' && e.dataTransfer?.types.includes('application/x-hexcrawl-battle') && hit(e)) {
+   e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  }
+ });
+ stage.addEventListener('drop', e => {
+  if(tool!=='select')return;
+  try {
+   const item = JSON.parse(e.dataTransfer?.getData('application/x-hexcrawl-battle'));
+   e.preventDefault(); void place(item,hit(e));
+  } catch { /* Other drag types do not belong to this board. */ }
+ });
+ stage.tabIndex = 0;
+ stage.addEventListener('focus', () => {
+  if (!cursor) cursor = selected()?.position ?? {col:0,row:0};
+  drawCursor();
+ });
+ stage.addEventListener('blur', () => {cursor = null; drawCursor();});
+ stage.addEventListener('keydown', e => {
+  if (e.target !== stage || tool!=='select') return;
+  const g = geom(); if (!g) return;
+  const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if (delta) {
+   e.preventDefault();
+   const c = cursor ?? {col:0,row:0};
+   cursor = {col: Math.max(0,Math.min(g.cols-1,c.col+delta[0])),row:Math.max(0,Math.min(g.rows-1,c.row+delta[1]))};
+   stage.setAttribute('aria-label',labels().board+' · '+labels().cell+' '+(cursor.col+1)+', '+(cursor.row+1)); drawCursor();
+  } else if (e.key==='Enter'||e.key===' ') { e.preventDefault(); placeAt(cursor); }
+ });
+ function setPage(value) {
+  editingField=null;
+  page = value; chosen = null; source = ''; error = false; status = ''; tool='select'; clearDraft();
+  syncBoard(); draw();
+ }
+ function updateStatus() {
+  const node = panel.querySelector('[data-battle-status]');
+  if (node) {node.textContent = status; node.toggleAttribute('data-error',error);}
+ }
+ let draftFile, draftColumns=20, draftRows=15, draftBlankColumns=20, draftBoardSource='image';
+ function upload(section,replacing) {
+  const x=labels(), form=el('form','battle-scene-form');
+  const mode=el('div','battle-scene-strip battle-scene-board-source');
+  mode.setAttribute('role','group');mode.setAttribute('aria-label',x.boardSource);
+  const fromImage=draftBoardSource==='image';
+  for(const [kind,label] of [['image',x.rasterBoard],['blank',x.blankBoard]]) {
+   const b=button(label,()=>{
+    if(draftBoardSource!==kind){draftBoardSource=kind;draw();
+     panel.querySelector('[data-battle-board-source="'+kind+'"]')?.focus({preventScroll:true});}
+   },blocked());
+   b.dataset.battleBoardSource=kind;b.setAttribute('aria-pressed',String(draftBoardSource===kind));mode.append(b);
+  }
+  form.append(mode);
+  const sceneName=el('input');sceneName.required=true;sceneName.maxLength=80;sceneName.value=newSceneName;
+  sceneName.addEventListener('input',()=>{newSceneName=sceneName.value;});
+  if(isScoped()&&!replacing)form.append(inputLabel(x.sceneName,sceneName));
+  const columns=numberInput(fromImage?draftColumns:draftBlankColumns,1,160);
+  const rows=fromImage?null:numberInput(draftRows,1,160);
+  const blankUnavailable=!fromImage&&current.canCreateBlank===false;
+  const submit=button(fromImage?x.import:x.createBlank,()=>{},blocked()||(fromImage&&!draftFile)||blankUnavailable,false);
+  submit.type='submit';
+  if(fromImage) {
+   const file=el('input'); file.type='file';file.accept='image/png,image/jpeg,image/webp';
+   const filename=el('small','',draftFile?.name||'');
+   file.addEventListener('change',()=>{
+    draftFile=file.files?.[0];filename.textContent=draftFile?.name||'';submit.disabled=blocked()||!draftFile;
+   });
+   form.append(inputLabel(x.image,file),filename);
+  }
+  columns.addEventListener('input',()=>{
+   if(fromImage)draftColumns=columns.value;
+   else draftBlankColumns=columns.value;
+  });
+  form.append(inputLabel(x.cols,columns));
+  if(rows) {
+   rows.addEventListener('input',()=>{draftRows=rows.value;});
+   form.append(inputLabel(x.rows,rows));
+  }
+  form.append(submit);
+  if(blankUnavailable)form.append(el('small','',x.blankNeedsParty));
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();
+   if(blocked()||(fromImage&&!draftFile)||blankUnavailable||(isScoped()&&!replacing&&!sceneName.value.trim()))return;
+   if(replacing&&!window.confirm(x.replaceWarning))return;
+   const scene=current.scene;
+   const replace=replacing&&scene?{replace:{sceneId:scene.id,revision:scene.revision}}:{};
+   let creation;
+   if(fromImage) {
+    let decoded;
+    busy=true;error=false;status=x.uploading;updateStatus();
+    try {decoded=await readImage(draftFile);}
+    catch {status=x.invalid;error=true;updateStatus();return;}
+    finally {busy=false;}
+    creation={asset:decoded,grid:{columns:Number(columns.value)}};
+   } else creation={blank:{columns:Number(columns.value),rows:Number(rows.value)}};
+   if(disposed||scene?.id!==current.scene?.id)return;
+   const context=isScoped()?{hex:current.inspector.hex,...(!replacing&&{name:sceneName.value.trim()})}:{};
+   sceneUpload=true;
+   const ok=await go('battle-create',{...creation,...replace,...context});
+   if(ok){
+    draftFile=undefined;
+    // The host may acknowledge the write before React applies the new scene.
+    // Keep the pending entry flag until the new ID is observed, even on the same hex.
+    if(!isScoped()||replacing||(current.scene?.id!==scene?.id&&sameHex(current.scene?.hex,current.inspector.hex))){
+     sceneUpload=false;setPage('battle');
+    }
+   }
+   else sceneUpload=false;
+  });
+  section.append(form);
+ }
+ function gridAdjust(section) {
+  const x=labels(), g=geom(), ref=asset(); if (!g || !ref || ref.kind==='blank') return;
+  const details=el('details','battle-scene-settings');
+  details.open=gridOpen; details.addEventListener('toggle',()=> {if (details.isConnected) gridOpen=details.open;});
+  details.append(el('summary','',x.grid));
+  const form=el('form','battle-scene-form'), cols=numberInput(g.cols,1,160);
+  const scale=numberInput(g.cell,1,ref.width); scale.step='any';
+  const left=numberInput(g.x,0,ref.width-1), top=numberInput(g.y,0,ref.height-1);
+  cols.addEventListener('change',()=> {scale.value=String((ref.width-Number(left.value))/Number(cols.value));});
+  form.append(inputLabel(x.cols,cols),inputLabel(x.scale,scale),inputLabel(x.x,left),inputLabel(x.y,top));
+  const submit=button(x.save,()=>{},blocked());submit.type='submit';form.append(submit);
+  form.addEventListener('submit',e=>{
+   e.preventDefault();
+   const offsetX=Number(left.value),offsetY=Number(top.value);
+   const cellSize=Number(scale.value);
+   const columns=Math.min(Number(cols.value),Math.floor((ref.width-offsetX+1e-8)/cellSize));
+   if (columns<1||cellSize>ref.height-offsetY) {error=true;status=x.failed;updateStatus();return;}
+   void go('battle-grid',{grid:{columns,cellSize,offsetX,offsetY}});
+  });
+  details.append(form); section.append(details);
+ }
+ function renderSources(section, fromCompendium=false) {
+  if (!master()) return;
+  const x=labels(), controls=el('div','battle-scene-strip');
+  const currentSource=fromCompendium?'opponents':source;
+  for (const kind of fromCompendium?[]:['heroes',...(current.catalog?.length?['opponents']:[]),'blank']) {
+   const b = button(x[kind],()=>{source = source === kind ? '' : kind; draw();});
+   b.setAttribute('aria-expanded',String(source===kind)); controls.append(b);
+  }
+  if (!fromCompendium) section.append(controls);
+  if (!currentSource) return;
+  const area=el('div','battle-scene-sources');
+  const choices=el('ul','battle-scene-source-list');
+  const spec=el('div','battle-scene-source-stat');
+  const drawSpec=()=>{
+   spec.replaceChildren();if (!fromCompendium) return;
+   const c=current.catalog?.find(c=>c.id===compendiumProfileId);
+   if(c) renderParticipantDetails(spec,{nameI18n:c.name,profileId:c.id},true);
+  };
+  const candidate = (type,id,name,token) => {
+   const item = {type,id};
+   const row = el('li');
+   const b = button('',()=>choose(item),fromCompendium&&!visible());
+   b.className = 'secondary battle-scene-source';
+   b.setAttribute('aria-pressed',String(chosen?.type===type&&chosen?.id===id));
+   const ico=el('span','battle-scene-chip'); portrait(ico,name,options.tokenUrl?.(token,type==='catalog'?id:undefined));
+   b.append(ico,el('span','',name)); if (!fromCompendium||visible()) beginDrag(b,item);row.append(b);
+   if (!fromCompendium||visible()) {
+    const add = button('+',()=>void refToPlacement(item,undefined),blocked());
+    add.title=x.addToList;add.setAttribute('aria-label',x.addToList+': '+name);row.append(add);
+   }
+   if(fromCompendium && type==='catalog') {
+    const info=button('i',()=>{
+      compendiumProfileId=compendiumProfileId===id?null:id;
+      drawSpec();
+      for(const btn of choices.querySelectorAll('[data-battle-stat-disclosure]')) btn.setAttribute('aria-expanded',String(btn.dataset.battleStatDisclosure===compendiumProfileId));
+    });
+    info.setAttribute('aria-label',x.stats+': '+name);info.dataset.battleStatDisclosure=id;info.setAttribute('aria-expanded',String(compendiumProfileId===id));row.append(info);
+   }
+   choices.append(row);
+  };
+  if (currentSource==='heroes') {
+   const candidates=(current.heroes || []).filter(h=>!list().some(p=>p.heroId===h.id));
+   for (const h of candidates) candidate('hero',h.id,h.name,h.token);
+   if (!candidates.length) choices.append(el('li','',x.noHeroes));
+  } else if (currentSource==='opponents') {
+   const searchField = el('input');searchField.type='search';searchField.value=search; searchField.placeholder=x.search;
+   const types = el('select');
+   for (const value of ['all','monster','animal','human']) types.add(new Option(x[value],value));
+   types.value=filter;
+   area.append(inputLabel(x.search,searchField),inputLabel(x.opponents,types));
+   const update = () => {
+    choices.replaceChildren();
+    const term=norm(search);
+    for (const p of current.catalog || []) {
+     if ((filter==='all'||p.category===filter) && (!term || [p.name?.en,p.name?.ru,p.id].some(n=>norm(n ?? '').includes(term)))) {
+      candidate('catalog',p.id,local(p.name),p.token);
+     }
+    }
+    if (!choices.children.length) choices.append(el('li','',x.noMatches));
+   };
+   searchField.addEventListener('input',()=>{search=searchField.value;update();});
+   types.addEventListener('change',()=>{filter=types.value;update();});update();
+  } else {
+   const form=el('form','battle-scene-form'), name=el('input');name.required=true;name.maxLength=80;
+   const submit=button(x.addToList,()=>{},blocked(),false);submit.type='submit';
+   form.append(inputLabel(x.name,name),submit);
+   form.addEventListener('submit',e=>{
+    e.preventDefault();
+    if (name.value.trim()) void go('battle-add-opponent',{name:name.value.trim()});
+   });
+   area.append(form);
+  }
+  if (choices.children.length || currentSource!=='blank') area.append(choices);
+  if(fromCompendium) {area.append(spec);drawSpec();}
+  section.append(area);
+ }
+ function renderTurns(section) {
+  const x=labels(), s=current.scene;
+  const controls=el('div','battle-scene-strip battle-scene-turn');
+  const p=list().find(p=>p.id===s.activeParticipantId);
+  if (!master()) {
+   controls.append(el('span','',x.turn+': '+(p?cardName(p):x.noTurn)),el('small','',s.phase==='turns'?String(s.round):x.setup));
+  } else {
+   const phase=el('select'); phase.add(new Option(x.setup,'setup')); phase.add(new Option(x.turn,'turns'));
+   phase.value=s.phase; phase.disabled=blocked();
+   phase.addEventListener('change',()=>void go('battle-turn',{phase:phase.value}));
+   const activeSelect=el('select');
+   activeSelect.add(new Option(x.noTurn,''));
+   for (const id of s.order || []) {
+    const member=list().find(p=>p.id===id);
+    if (member) activeSelect.add(new Option(cardName(member),id));
+   }
+   activeSelect.value=s.activeParticipantId??'';activeSelect.disabled=blocked();
+   activeSelect.addEventListener('change',()=>void go('battle-turn',{activeParticipantId:activeSelect.value||null}));
+   controls.append(inputLabel(x.phase,phase),inputLabel(x.turn,activeSelect),
+    button(x.next,()=>void go('battle-turn',{next:true}),blocked()||!s.order?.length||s.phase!=='turns'),
+    button(x.order,()=>{orderOpen=!orderOpen;draw();}));
+  }
+  section.append(controls);
+ }
+ function editableNumberOrName(p,key,value,limits,maxDisplay,label) {
+  const x=labels(), names=current.language==='ru'
+    ? {edit:'Редактировать',done:'Готово',cancel:'Отмена',conflict:'Значение уже изменилось. Откройте редактирование заново.'}
+    : {edit:'Edit',done:'Done',cancel:'Cancel',conflict:'The value already changed. Reopen the editor.'};
+  const wrap=el('span','battle-scene-edit-value');
+  const currentLabel=String(value??'—');
+  const limiter=()=> {if(maxDisplay!==undefined&&maxDisplay!==null)wrap.append(el('small','battle-scene-max',' / '+maxDisplay));};
+  function restoreFocus() {
+   const node=panel.querySelector('[data-battle-edit-value="'+key+'"]');
+   node?.focus({preventScroll:true});
+  }
+  if(editingField?.id!==p.id || editingField?.key!==key) {
+   const b=button(currentLabel,()=>{
+    editingField={id:p.id,key,base:value,draft:value==null?'':String(value)};
+    draw();restoreFocus();
+   },blocked());
+   b.className='crow-edit-value';b.dataset.battleEditValue=key;
+   b.setAttribute('aria-label',names.edit+': '+label+' '+currentLabel);
+   wrap.append(b);limiter();return wrap;
+  }
+  const editing=editingField;
+  const form=el('form','battle-scene-inline-form');
+  const input=limits?numberInput(editing.draft,limits[0],limits[1]):el('input');
+  if(!limits){input.type='text';input.required=true;input.maxLength=80;input.value=editing.draft;}
+  input.dataset.battleEditValue=key;input.setAttribute('aria-label',label);
+  input.addEventListener('input',()=>{editing.draft=input.value;});
+  wrap.append(input);limiter();form.append(wrap);
+  const close=()=>{editingField=null;draw();restoreFocus();};
+  const saveButton=button('✓',()=>{},blocked());saveButton.type='submit';saveButton.setAttribute('aria-label',names.done);
+  const cancel=button('×',close,blocked());cancel.setAttribute('aria-label',names.cancel);
+  form.append(saveButton,cancel);
+  form.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();if(blocked()||!input.value.trim())return;
+   if(value!==editing.base){error=true;status=names.conflict;updateStatus();return;}
+   const next=limits?Number(input.value):input.value.trim();
+   if(next===value){close();return;}
+   const changes=key==='size'||key==='name'?{[key]:next}:{stats:{...(p.stats??{}),[key]:next}};
+   if(await go('battle-update-opponent',{id:p.id,changes}))close();
+   else if(editingField===editing)restoreFocus();
+  });
+  return form;
+ }
+ function renderParticipantDetails(section,p,reference=false) {
+  const x=labels(), c=profile(p);
+  const localKeys = current.language==='ru' ? {
+   stamina:'Выносливость',ad:'Защита',speed:'Скорость',power:'Мощь',variantPower:'Вариант мощности',slots:'Ячейки',
+   sizeClass:'Размер',strength:'Сила',agility:'Ловкость',mind:'Разум',walk:'пешком',fly:'полёт',swim:'плавание',
+   climb:'лазание',burrow:'рытьё',modifier:'Модификатор',reaction:'Реакция',passive:'Пассивное',
+   melee:'ближний',ranged:'дальний',sight:'в пределах видимости',range:'Дальность',crit:'Критический эффект',
+   effect:'Эффект', traits:'Особенности',resist:'Сопротивление',fixed:'Действие',spellbook:'Заклинание',other:'Действие',
+   name:'Имя',size:'Занимает клеток',reactionCount:'Реакций',unrestrictedClimb:'без ограничений',climbUnrestricted:'без ограничений',
+amount:'',piercing:'пробивает броню',secondaryFormula:'доп. бросок',actionTiming:'Когда',timing:'Когда',
+rank:'Ранг',ammoPerUse:'Боеприпасы за действие',usesInitial:'Изначально использований',
+   'holy-shit':'колоссальный',spell:'Заклинание',attack:'Атака', tiny:'крошечный',small:'маленький',medium:'средний',large:'большой',huge:'огромный',gargantuan:'громадный'
+  } : {
+   stamina:'Stamina',ad:'Defense',speed:'Speed',power:'Power',variantPower:'Variant power',slots:'Slots',
+   sizeClass:'Size',strength:'Strength',agility:'Agility',mind:'Mind',walk:'walk',fly:'fly',swim:'swim',
+   climb:'climb',burrow:'burrow',modifier:'Modifier',reaction:'Reaction',passive:'Passive',
+   melee:'melee',ranged:'ranged',sight:'line of sight',range:'Range',crit:'Critical effect',
+   name:'Name',size:'Cells occupied',reactionCount:'Reactions',unrestrictedClimb:'unrestricted climb',climbUnrestricted:'unrestricted climb',
+amount:'',piercing:'piercing',secondaryFormula:'additional roll',actionTiming:'Timing',timing:'Timing',
+rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
+   'holy-shit':'colossal',spell:'Spell',effect:'Effect',traits:'Traits',resist:'Resistance',fixed:'Action',spellbook:'Spell',other:'Action',attack:'Attack'
+  };
+  if(!current.catalog?.length) localKeys.stamina=current.language==='ru'?'Здоровье':'Health';
+  const display = (value, depth=0) => {
+   if (typeof value==='number') return Number.isFinite(value)?String(value):'';
+   if (typeof value==='string') return localKeys[value]??value;
+   if (value==null||depth>3) return '';
+   if (Array.isArray(value)) return value.map(v=>display(v,depth+1)).filter(Boolean).join(' · ');
+   if (typeof value==='boolean') return value?(current.language==='ru'?'да':'yes'):'';
+   if (typeof value!=='object') return '';
+   const translated=local(value);
+   if (typeof translated==='string'&&translated) return translated;
+   return Object.entries(value).flatMap(([k,v])=>{
+    const rendered=display(v,depth+1);
+    const caption=localKeys[k]??k; return rendered?[(caption?caption+' ':'')+rendered]:[];
+   }).join(' · ');
+  };
+  const gmStats=p.stats??{};
+  const fieldSource=c??{};
+  const canEdit=master()&&!reference;
+  const fields={
+   stamina:gmStats.stamina??p.stamina??fieldSource.stamina,ad:gmStats.ad??p.ad??fieldSource.ad,
+   speed:gmStats.speed??p.speed??fieldSource.speed,power:gmStats.power??p.power??fieldSource.power,
+   variantPower:gmStats.variantPower??fieldSource.variantPower,slots:gmStats.slots??p.slots??fieldSource.slots,
+   sizeClass:gmStats.sizeClass??fieldSource.sizeClass,
+   reactionCount:typeof (p.reactions??c?.reactions)==='number'?p.reactions??c?.reactions:undefined,
+   ...Object.fromEntries(['strength','agility','mind'].map(k=>[k,gmStats[k]??fieldSource.stats?.[k]]))
+  };
+  const detail=el('section','battle-scene-member-details');
+  detail.setAttribute('aria-label',cardName(p)+' · '+x.stats);
+  const dl=el('dl','battle-scene-stats');
+  const addPair=(key,node)=>{
+   dl.append(el('dt','',localKeys[key]??key),el('dd'));
+   dl.lastElementChild.append(node);
+  };
+  if(canEdit) {
+   addPair('name',editableNumberOrName(p,'name',cardName(p),null,undefined,localKeys.name));
+   addPair('size',editableNumberOrName(p,'size',p.size,[1,8],undefined,localKeys.size));
+  }
+  for(const [k,value] of Object.entries(fields)) {
+   if(canEdit && ((['stamina','ad'].includes(k)&&(typeof value==='number'||!c)) ||
+       (k==='speed'&&!c&&(value===undefined||typeof value==='number')))) {
+    const maximum=typeof c?.[k]==='number'?c[k]:undefined;
+    addPair(k,editableNumberOrName(p,k,value,[k==='stamina'?-1e7:0,maximum??1e7],maximum,localKeys[k]));
+   } else {
+    const v=display(value);
+    if(v) addPair(k,document.createTextNode(v));
+   }
+  }
+  if(dl.childElementCount) detail.append(dl);
+  const entries = (actions,kind,canRun=false) => {
+   if(!Array.isArray(actions)||!actions.length)return;
+   const box=el('div','battle-scene-action-details');
+   box.append(el('strong','',kind));
+   for(const a of actions) {
+    const row=el('article','battle-scene-action-detail');
+    const name=local(a.name??a.title)||'';const heading=el('div','battle-scene-strip');
+   if(canRun) heading.append(button(name||localKeys[a.kind]||kind,()=>{
+    const request=options.activate(p,a,current.scene);
+    if(request) void go(request.kind,request.details,x.actionSent);
+   },blocked()));
+    if(!heading.children.length&&name) heading.append(el('b','',name));
+    if(canEdit&&!c&&kind===x.actions) {
+     const del=button('×',()=>void go('battle-update-opponent',{id:p.id,changes:{actions:(p.actions??[]).filter(other=>other.id!==a.id)}}),blocked());
+     del.setAttribute('aria-label',(current.language==='ru'?'Удалить действие: ':'Remove action: ')+name);heading.append(del);
+    }
+    row.append(heading);
+    const range=display(a.range), effect=display(a.effect??a.text??a.description), critical=display(a.crit??a.critical);
+    const m=display(a.modifier), tier2=display(a.tier2??a.tiers?.II??a.tiers?.['2']), tier3=display(a.tier3??a.tiers?.III??a.tiers?.['3']);
+    const flags=[range&&localKeys.range+': '+range,m&&localKeys.modifier+': '+m,tier2&&'II: '+tier2,tier3&&'III: '+tier3].filter(Boolean).join(' · ');
+    if(flags) row.append(el('small','',flags));
+    if(effect) row.append(el('p','',effect));
+    if(critical) row.append(el('small','',localKeys.crit+': '+critical));
+    if(row.textContent) box.append(row);
+   }
+   if(box.childElementCount>1)detail.append(box);
+  };
+  entries(p.actions?.length?p.actions:c?.actions,x.actions,!reference&&p.position&&active()&&Boolean(options.activate));
+  if(canEdit&&!c) {
+   const form=el('form','battle-scene-strip battle-scene-manual-action');
+   const input=el('input');input.type='text';input.required=true;input.maxLength=80;
+   input.placeholder=current.language==='ru'?'Новое действие':'New action';input.setAttribute('aria-label',input.placeholder);
+   const submit=button('+',()=>{},blocked());submit.type='submit';submit.setAttribute('aria-label',current.language==='ru'?'Добавить действие':'Add action');
+   form.append(input,submit);
+   form.addEventListener('submit',e=>{e.preventDefault();if(!input.value.trim())return;
+     void go('battle-update-opponent',{id:p.id,changes:{actions:[...(p.actions??[]),{id:crypto.randomUUID(),kind:'fixed',name:input.value.trim()}]}});
+   });detail.append(form);
+  }
+  entries(p.traits??c?.traits??c?.passives,localKeys.traits);
+  entries(p.reactions??c?.reactions,localKeys.reaction);
+  if(detail.childElementCount)section.append(detail);
+ }
+ function renderParticipants(section) {
+  const x=labels(), s=current.scene, ordered=s.order||[];
+  const items = el('ul','battle-scene-participants');
+  items.setAttribute('aria-label',x.participants);
+  if (master()) {
+   items.addEventListener('dragover',e=>{
+    if (e.dataTransfer?.types.includes('application/x-hexcrawl-battle')) e.preventDefault();
+   });
+   items.addEventListener('drop',e=>{
+    try {
+     const item=JSON.parse(e.dataTransfer?.getData('application/x-hexcrawl-battle'));
+     if (item.type!=='participant') {e.preventDefault();void refToPlacement(item,undefined);}
+    } catch { /* Ignore unrelated drops. */ }
+   });
+  }
+  const orderedMembers=[...list()].sort((a,b)=>
+   (ordered.includes(a.id)?ordered.indexOf(a.id):ordered.length)-(ordered.includes(b.id)?ordered.indexOf(b.id):ordered.length));
+  for (const p of orderedMembers) {
+   const row=el('li','battle-scene-member'); row.dataset.battleParticipant=p.id;
+   const name=cardName(p), b=button('',()=>selectToken(p));
+   b.className='secondary battle-scene-source battle-scene-participant';
+   b.setAttribute('aria-pressed',String(selected()?.id===p.id));
+   const thumb=el('span','battle-scene-chip');
+   portrait(thumb,name,options.tokenUrl?.(p.token,p.profileId,p.avatarId)); b.append(thumb,el('span','',name));
+   if (!p.position) b.append(el('small','',x.unplaced));
+   if (p.id===s.activeParticipantId) b.dataset.current='';
+   if (movable(p)) beginDrag(b,{type:'participant',id:p.id});
+   row.append(b);
+   if (master() && orderOpen) {
+    for (const [delta,label,char] of [[-1,x.up,'↑'],[1,x.down,'↓']]) {
+     const index=ordered.indexOf(p.id), target=index+delta;
+     const c=button(char,()=>{
+      const order=[...ordered]; [order[index],order[target]]=[order[target],order[index]];
+      void go('battle-order',{order});
+     },blocked()||index<0||target<0||target>=ordered.length);
+     c.title=label;c.setAttribute('aria-label',label+': '+name);row.append(c);
+    }
+   } else if (master() && p.id===selected()?.id) {
+    if (p.position) {
+     const unplace=button('−',()=>void go('battle-unplace',{id:p.id}),blocked());
+     unplace.setAttribute('aria-label',x.unplace); unplace.title=x.unplace;row.append(unplace);
+    }
+    const remove=button('×',async()=>{if(await go('battle-remove',{id:p.id})){chosen=null;draw();}},blocked());
+    remove.setAttribute('aria-label',x.remove+': '+name);remove.title=x.remove;row.append(remove);
+   }
+   if (master() && p.id===selected()?.id && p.kind==='opponent') renderParticipantDetails(row,p);
+   items.append(row);
+  }
+  section.append(items);
+ }
+ function drawCompendium() {
+  if (!compendium) return;
+  const visibleHere=master()&&current.enabled&&Boolean(current.catalog?.length);
+  compendium.hidden=!visibleHere;
+  const key=visibleHere?JSON.stringify([current.language,visible(),current.scope]):'';
+  if(key===lastCompendiumKey) return;
+  lastCompendiumKey=key;
+  const open=compendium.querySelector('details')?.open??false;
+  compendium.replaceChildren();
+  if(!visibleHere) return;
+  const details=el('details','vtt-reference-panel'); details.open=open;
+  details.append(el('summary','',labels().bestiary));
+  renderSources(details,true);compendium.append(details);
+ }
+ function useScene(entry) {
+  if(blocked())return;
+  requestedScene=entry.id;
+  if(current.scene?.id===entry.id){setPage('battle');return;}
+  void go('battle-load',{id:entry.id,hex:entry.hex}).then(ok=>{
+   if(!ok){requestedScene=null;return;}
+   if(current.scene?.id===entry.id)setPage('battle');
+  });
+ }
+ function drawSceneIndex(section) {
+  const x=labels(), here=current.inspector?.hex;
+  if(!here)return;
+  const listForHex=(current.inspector.index??[]).filter(entry=>sameHex(entry.hex,here));
+  const rows=el('ul','battle-scene-participants battle-scene-saved-list');
+  rows.setAttribute('aria-label',x.savedScenes);
+  const renameForm=entry=>{
+   const form=el('form','battle-scene-inline-form');
+   const name=el('input');name.required=true;name.maxLength=80;
+   name.value=renameScene?.draft??entry.name;name.setAttribute('aria-label',x.sceneName);
+   name.addEventListener('input',()=>{renameScene.draft=name.value;});
+   const save=button(x.save,()=>{},blocked());save.type='submit';
+   form.append(name,save,button(x.cancelEdit,()=>{renameScene=null;draw();}));
+   form.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();renameScene=null;draw();}});
+   form.addEventListener('submit',async e=>{
+    e.preventDefault();const value=name.value.trim();if(!value||blocked())return;
+    if(await go('battle-rename',{sceneId:entry.id,revision:entry.revision,name:value})) {renameScene=null;draw();}
+   });
+   return form;
+  };
+  for(const entry of listForHex) {
+   const row=el('li','battle-scene-member');row.dataset.savedBattleId=entry.id;
+   if(renameScene?.id===entry.id)row.append(renameForm(entry));
+   else {
+    const play=button(entry.name||x.battle,()=>useScene(entry),blocked(),false);
+    play.classList.add('battle-scene-source');play.dataset.battleOpenScene='';
+    if(entry.status==='active')play.append(el('small','',x.sharedBattle));
+    const rename=button('✎',()=>{renameScene={id:entry.id,draft:entry.name};draw();panel.querySelector('[data-saved-battle-id] input')?.focus();},blocked());
+    const remove=button('×',()=>{if(window.confirm(x.deleteSceneConfirm+' '+(entry.name||x.battle)+'?'))
+      void go('battle-delete',{sceneId:entry.id,revision:entry.revision});},blocked());
+    rename.title=x.rename;rename.setAttribute('aria-label',x.rename);remove.title=x.deleteScene;remove.setAttribute('aria-label',x.deleteScene);
+    row.append(play,rename,remove);
+   }
+   rows.append(row);
+  }
+  section.append(el('strong','',x.savedScenes));
+  if(listForHex.length)section.append(rows);
+  else section.append(el('p','battle-scene-hint',x.noSavedScenes));
+  const add=button(x.newScene,()=>{
+   let n=1;
+   while(listForHex.some(entry=>norm(entry.name)===norm(x.battle+' '+n)))n++;
+   newSceneName=x.battle+' '+n;setPage('setup');
+  },blocked(),false);
+  add.dataset.battleNewScene='';section.append(add);
+ }
+ function draw() {
+  drawCompendium();
+  if (!allowedMarks()) {tool='select';clearDraft();}
+  else if (tool==='erase' && !current.scene.marks?.some(m=>m.canDelete)) tool='select';
+  if (!current?.enabled) {panel.hidden=true;worldHidden(false);return;}
+  panel.hidden = (!master() && !active()) || (isScoped()&&!current.inspector.open);
+  if (panel.hidden) return;
+  const x=labels();
+  stage.setAttribute('aria-label',x.board+' · '+x.keyboard);
+  const content=el('section','vtt-panel-section battle-scene-section');
+  const header=el('div','battle-scene-strip battle-scene-heading');
+  if (isScoped()&&page==='regional') {
+   drawSceneIndex(content);
+  } else if (isScoped()&&page==='setup') {
+   header.append(button(x.sceneList,()=>setPage('regional'),blocked()));
+  } else if (page==='regional') {
+   const launch=button(current.scene ? (active()?x.battle:x.resume):x.battle,async()=>{
+    if (master() && current.scene && !active()) {
+     if (await go('battle-open')) setPage('battle');
+    } else setPage(current.scene?'battle':'setup');
+   },blocked(),false);
+   launch.dataset.battleEntry='';
+   header.append(launch);
+  } else {
+   header.append(el('strong','',current.scene?.name||x.battle),button(isScoped()?x.sceneList:x.regional,async()=>{
+    if (master() && active()) {
+     if (!await go('battle-pause')) return;
+    }
+    setPage('regional');
+   },blocked()));
+   if (isScoped()&&visible()&&!active()) header.append(button(x.shareBattle,()=>void go('battle-open'),blocked(),false));
+   if (options.openChat && visible()) header.append(button(x.chat,options.openChat));
+  }
+  if(header.childElementCount)content.append(header);
+  if (page==='setup' && master()) upload(content,false);
+  if (visible()) {
+   drawAnnotationControls(content);
+   renderTurns(content);
+   renderParticipants(content);
+   if (master()) {
+    renderSources(content);
+    gridAdjust(content);
+    const wasReplaceOpen=Boolean(panel.querySelector('[data-battle-map-replace]')?.open);
+    const replace=el('details','battle-scene-settings');replace.dataset.battleMapReplace='';replace.open=wasReplaceOpen;
+    replace.append(el('summary','',x.replace));upload(replace,true);content.append(replace);
+   }
+   if (chosen && (chosen.type!=='participant'||movable(selected()))) content.append(el('small','battle-scene-hint',x.place));
+  }
+  const statusNode=el('p','battle-scene-status',status);statusNode.setAttribute('role','status');
+  statusNode.dataset.battleStatus='';statusNode.toggleAttribute('data-error',error);content.append(statusNode);
+  const focused=document.activeElement;
+  const focusSelector=panel.contains(focused)
+    ? focused.hasAttribute('data-battle-mark-text')?'[data-battle-mark-text]':
+      focused.hasAttribute('data-battle-edit-value')?'[data-battle-edit-value="'+focused.dataset.battleEditValue+'"]':null
+    :null;
+  const selection=focusSelector&&typeof focused.selectionStart==='number'?[focused.selectionStart,focused.selectionEnd]:null;
+  panel.replaceChildren(content);
+  if(focusSelector) {
+    const next=panel.querySelector(focusSelector);next?.focus({preventScroll:true});
+    if(selection)try{next?.setSelectionRange(...selection);}catch{}
+  }
+  drawTokens();drawMarks();
+ }
+ return {
+  update(input) {
+   const prev=current;
+   current=input;
+   const scopeChanged=prev?.scope!==current.scope;
+   const inspectedChanged=isScoped()&&Boolean(prev?.inspector?.hex||current.inspector.hex)&&!sameHex(prev?.inspector?.hex,current.inspector.hex);
+   if (prev?.scene?.id!==current.scene?.id || scopeChanged || inspectedChanged) {
+    const enter=!isScoped()?active():sameHex(current.scene?.hex,current.inspector.hex)&&
+      (current.scene?.id===requestedScene||sceneUpload||(active()&&(scopeChanged||!prev?.inspector)));
+    if(enter){sceneUpload=false;requestedScene=null;}
+    editingField=null;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';status='';error=false;tool='select';clearDraft();
+   } else if (!master() && prev?.scene?.status!==current.scene?.status) page=active()?'battle':'regional';
+   if (!current.scene && page==='battle') page='regional';
+   const nextView = JSON.stringify([current.enabled,current.master,current.language,current.scope,current.canCreateBlank,current.inspector,current.scene,current.heroes,current.catalog?.length]);
+   if (nextView===lastView) return;
+   lastView=nextView; syncBoard(); draw();
+  },
+  dispose() {
+   disposed=true;observer.disconnect();imageRequest?.abort();
+   if (assetUrl) URL.revokeObjectURL(assetUrl);
+   worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();
+  }
+ };
+}
+
+/** Accept only known same-origin app portraits, never use arbitrary instance URLs. */
+export function battleTokenUrl(token, profileId, avatarId) {
+ const hero = /^hero-(?:0[1-9]|[1-3]\d|40)$/;
+ if (typeof avatarId==='string' && hero.test(avatarId)) return '/tokens/heroes/'+avatarId+'.webp';
+ const relative=typeof token==='string'?token.replace(/^\.?\//,''):'';
+ if (/^tokens\/heroes\/hero-(?:0[1-9]|[1-3]\d|40)\.webp$/.test(relative)) return '/'+relative;
+ const candidate=relative || (typeof profileId==='string'&&/^[a-z0-9][a-z0-9-]*$/.test(profileId)
+  ? 'crows/opponents/'+profileId+'.webp' : '');
+ return /^crows\/opponents\/[a-z0-9][a-z0-9-]*\.(?:webp|svg|png)$/.test(candidate)?'/'+candidate:undefined;
+}

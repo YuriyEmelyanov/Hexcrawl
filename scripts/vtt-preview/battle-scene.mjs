@@ -1,0 +1,418 @@
+import terrainCatalog from '../../src/rendering/engravingCatalog.json' with {type:'json'};
+import {palette} from '../../src/expedition.ts';
+import {getHeroAvatarId} from './hero-identity.mjs';
+import {activeHeroCards} from './crow-lifecycle.mjs';
+import {controlsHero, findHeroPlayer} from './hero-access.mjs';
+import {nextPlaybackRevision} from './room.mjs';
+import {getCrowOpponent} from './crow-opponents-catalog.mjs';
+
+const maxAssetBytes = 2 * 1024 * 1024;
+export const maxBattleUploadBytes = Math.ceil(maxAssetBytes / 3) * 4 + 4096;
+const maxDimension = 4096;
+const blankCellSize = 24;
+const maxWorkspaceBytes=6*1024*1024;
+const sceneBudgetFloor=8*1024;
+const encoder=new TextEncoder();
+const maxParticipants = 64;
+const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
+const int = (value,min,max) => Number.isSafeInteger(value) && value >= min && value <= max;
+const cleanName = value => typeof value === 'string' && value.trim().length <= 120 && value.trim();
+const kinds = new Set(['battle-create','battle-grid','battle-open','battle-pause','battle-add-hero','battle-add-opponent',
+  'battle-move','battle-unplace','battle-remove','battle-update-opponent','battle-order','battle-turn','battle-mark-add','battle-mark-remove','battle-load','battle-rename','battle-delete']);
+export const isGuestBattleSceneWrite=kind=>kind==='battle-move'||kind==='battle-mark-add'||kind==='battle-mark-remove';
+export const isBattleSceneWrite = kind => kinds.has(kind) || kind === 'battle-opponent-action';
+const decode = data => Uint8Array.from(atob(data), c => c.charCodeAt(0));
+const code = (b, i, s) => [...s].every((c,j) => b[i+j] === c.charCodeAt(0));
+
+function dimensions(bytes,mime) {
+  const b = bytes, d = new DataView(b.buffer,b.byteOffset,b.byteLength);
+  if (mime === 'image/png' && b.length >= 33 && b[0] === 137 && code(b,1,'PNG\r\n\x1a\n') &&
+      d.getUint32(8) === 13 && code(b,12,'IHDR')) return [d.getUint32(16),d.getUint32(20)];
+  if (mime === 'image/webp' && b.length >= 26 && code(b,0,'RIFF') && code(b,8,'WEBP') && d.getUint32(4,true) + 8 === b.length) {
+    if (b.length >= 30 && code(b,12,'VP8X')) return [1+b[24]+(b[25]<<8)+(b[26]<<16),1+b[27]+(b[28]<<8)+(b[29]<<16)];
+    if (code(b,12,'VP8L') && b[20] === 47) return [1+b[21]+((b[22]&63)<<8),1+(b[22]>>6)+(b[23]<<2)+((b[24]&15)<<10)];
+    if (b.length >= 30 && code(b,12,'VP8 ') && b[23] === 157 && b[24] === 1 && b[25] === 42)
+      return [d.getUint16(26,true)&16383,d.getUint16(28,true)&16383];
+  }
+  if (mime === 'image/jpeg' && b.length >= 11 && b[0] === 255 && b[1] === 216 && b.at(-2) === 255 && b.at(-1) === 217) {
+    for (let i=2;i+4<b.length;) {
+      if (b[i++] !== 255) return;
+      while (b[i] === 255) i++;
+      const marker=b[i++];
+      if (marker === 218 || i+2 > b.length) return;
+      const len=d.getUint16(i);
+      if (len < 2 || i+len>b.length) return;
+      if ([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker) && len >= 8) return [d.getUint16(i+5),d.getUint16(i+3)];
+      i+=len;
+    }
+  }
+}
+
+function readAsset(input,id) {
+  if (!input || !uuid(id) || !['image/png','image/jpeg','image/webp'].includes(input.mime) ||
+      typeof input.data !== 'string' || input.data.length > Math.ceil(maxAssetBytes/3)*4 || input.data.length % 4 ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(input.data)) return;
+  const bytes=decode(input.data);
+  if (bytes.length > maxAssetBytes) return;
+  const [width,height]=dimensions(bytes,input.mime) ?? [];
+  if (!int(width,1,maxDimension) || !int(height,1,maxDimension) || width !== input.width || height !== input.height) return;
+  return {id,mime:input.mime,width,height,data:input.data};
+}
+
+function blankAsset(cell,shape,id) {
+  const {columns,rows}=shape??{};
+  if (!int(columns,1,160)||!int(rows,1,160)) return;
+  if (!cell) return;
+  // Match createRoomArtwork's canonical regional map base fill, including water.
+  const key=cell.water??cell.biome;
+  const color=(key&&Object.hasOwn(terrainCatalog,key)?terrainCatalog[key]:terrainCatalog.plain_deciduous_forest).color;
+  return {kind:'blank',id,width:columns*blankCellSize,height:rows*blankCellSize,color};
+}
+function readBlankAsset(input) {
+  if (!uuid(input.id)||!int(input.width,1,maxDimension)||!int(input.height,1,maxDimension)||!int(input.width/blankCellSize,1,160)||!int(input.height/blankCellSize,1,160)||
+      typeof input.color!=='string'||!/^#[0-9a-f]{6}$/i.test(input.color)) return;
+  return {kind:'blank',id:input.id,width:input.width,height:input.height,color:input.color};
+}
+
+function readGrid(input,asset) {
+  if (asset.kind==='blank') return {columns:asset.width/blankCellSize,rows:asset.height/blankCellSize,
+    cellSize:blankCellSize,offsetX:0,offsetY:0};
+  const {columns,offsetX=0,offsetY=0}=input??{};
+  if (!int(columns,1,160) || !int(offsetX,0,asset.width-1) || !int(offsetY,0,asset.height-1)) return;
+  const cellSize=input.cellSize ?? (asset.width-offsetX)/columns;
+  const rows=Math.floor((asset.height-offsetY)/cellSize + 1e-8);
+  if (typeof cellSize!=='number' || !Number.isFinite(cellSize) || cellSize < 1 || columns*cellSize+offsetX > asset.width+1e-8 || !int(rows,1,160)) return;
+  return {columns,rows,cellSize,offsetX,offsetY};
+}
+
+const validPosition = (p,g,s) => p && int(p.col,0,g.columns-s) && int(p.row,0,g.rows-s);
+const overlaps = (a,b) => a.position && b.position && a.position.col < b.position.col+b.size &&
+  b.position.col < a.position.col+a.size && a.position.row < b.position.row+b.size && b.position.row < a.position.row+a.size;
+const validBoard = (participants,grid) => participants.every((p,i) => (!p.position || validPosition(p.position,grid,p.size)) &&
+  !participants.slice(0,i).some(other => overlaps(p,other)));
+const positionOf = p => p && Number.isSafeInteger(p.col) && Number.isSafeInteger(p.row) ? {col:p.col,row:p.row} : null;
+const activeCard = (room,id) => activeHeroCards(room).find(card => card.id === id);
+const sameWrite = (scene,action) => scene && scene.id === action.sceneId && scene.revision === action.revision;
+const readHex = hex => hex && int(hex.q,-1e7,1e7) && int(hex.r,-1e7,1e7) ? {q:hex.q,r:hex.r} : null;
+const coord = hex => hex ? `${hex.q},${hex.r}` : null;
+const labelsFor = scene => ({id:scene.id,hex:scene.hex??null,name:scene.name??'',status:scene.status,revision:scene.revision});
+const nullScenePointer = action => action.sceneId===undefined && action.revision===undefined;
+const pause = scene => scene.status==='paused'?scene:{...scene,status:'paused',revision:scene.revision+1};
+const sceneSize = ({mapAsset:{data,...mapAsset},...scene}) => Math.max(sceneBudgetFloor,
+  (data?.length??0)+encoder.encode(JSON.stringify({...scene,mapAsset})).byteLength);
+const fitsWorkspace = (current,archive) => {
+  const values=Object.values(archive);
+  return (values.length+Number(Boolean(current)))*sceneBudgetFloor<=maxWorkspaceBytes &&
+    (current?sceneSize(current):0)+values.reduce((sum,scene)=>sum+sceneSize(scene),0)<=maxWorkspaceBytes;
+};
+function modified(room,battleScene,battleSceneArchive=room.battleSceneArchive??{},rejected) {
+  if (!fitsWorkspace(battleScene,battleSceneArchive)) { rejected?.('battle-storage-full');return null; }
+  const {battleScene:_current,battleSceneArchive:_archive,...retained}=room;
+  return {...retained,...(battleScene&&{battleScene}),battleSceneArchive,
+    state:nextPlaybackRevision(room.state)};
+}
+
+export const projectBattleSceneIndex = room => [room.battleScene,...Object.values(room.battleSceneArchive??{})]
+  .filter(Boolean).map(labelsFor);
+
+// Allow bounded game metadata on GM-only custom cards, not HTML or opaque serialized objects.
+function safeData(value,depth=0) {
+  if (depth>4) return false;
+  if (typeof value === 'number') return Number.isFinite(value) && Math.abs(value)<=1e7;
+  if (typeof value === 'string') return value.length<=600;
+  if (value === null || typeof value === 'boolean') return true;
+  if (Array.isArray(value)) return value.length<=32 && value.every(v=>safeData(v,depth+1));
+  if (!value || typeof value !== 'object') return false;
+  const entries=Object.entries(value);
+  return entries.length<=32 && entries.every(([k,v])=>/^[a-zA-Z0-9_-]{1,48}$/.test(k) &&
+    !['__proto__','constructor','prototype'].includes(k) && safeData(v,depth+1));
+}
+function readStats(value) { return value && !Array.isArray(value) && typeof value === 'object' && safeData(value) && JSON.stringify(value).length<=4500; }
+function readActions(value) { return Array.isArray(value) && safeData(value) && JSON.stringify(value).length<=6000; }
+const catalogToken = (token,profileId) => typeof token === 'string' && /^[\w-]{1,100}$/.test(profileId) &&
+  ['/crows/opponents/','crows/opponents/','./crows/opponents/'].some(prefix => ['svg','webp','png'].some(ext=>token===prefix+profileId+'.'+ext));
+
+function addOpponent(room,action) {
+  if (action.profileId !== undefined) {
+    if (room.state.mapMode !== 'crows' || typeof action.profileId!=='string') return;
+    const profile=getCrowOpponent(action.profileId);
+    if (!profile || !int(profile.size,1,8)) return;
+    const names=profile.name;
+    return {name:typeof names === 'string'?names:names.ru??names.en, nameI18n:typeof names==='object'?names:undefined,
+      profileId:profile.id,size:profile.size,stats:{...profile.stats, ...Object.fromEntries(["power","variantPower","stamina","ad","speed","slots"].filter(key=>profile[key]!==undefined).map(key=>[key,profile[key]]))},actions:profile.actions,traits:profile.traits??[],sizeClass:profile.sizeClass,category:profile.category,source:profile.source,
+      ...(catalogToken(profile.token,profile.id) && {token:profile.token})};
+  }
+  if (!cleanName(action.name) || !int(action.size??1,1,8) ||
+      (action.stats !== undefined && !readStats(action.stats)) || (action.actions !== undefined && !readActions(action.actions)) ||
+      (action.sourceCardId !== undefined && (typeof action.sourceCardId!=='string'||action.sourceCardId.length>128))) return;
+  return {name:cleanName(action.name),size:action.size??1,stats:action.stats??{},actions:action.actions??[],
+    ...(action.sourceCardId && {sourceCardId:action.sourceCardId})};
+}
+
+const markLimit=128;
+const markPointLimit=256;
+const scenePointLimit=4096;
+const masterMarkColor='#e3c4a4';
+const safeLabel=(value,max) => typeof value==='string' && value.trim().length<=max &&
+  !/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(value) && value.trim();
+function markPosition(p,asset) {
+  if (!p || typeof p.x!=='number' || typeof p.y!=='number' || !Number.isFinite(p.x) || !Number.isFinite(p.y) ||
+      p.x<0 || p.y<0 || p.x>asset.width || p.y>asset.height) return;
+  return {x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
+}
+function readMarkBody(mark,asset) {
+  if (mark?.kind==='text') {
+    const position=markPosition(mark,asset);
+    const text=safeLabel(mark.text,160);
+    return position && text ? {kind:'text',...position,text}:undefined;
+  }
+  if (mark?.kind!=='stroke' || !Array.isArray(mark.points) || !int(mark.points.length,2,markPointLimit)) return;
+  const points=mark.points.map(p=>markPosition(p,asset));
+  return points.every(Boolean) && points.some(p=>p.x!==points[0].x || p.y!==points[0].y) ? {kind:'stroke',points}:undefined;
+}
+const pointCount=marks=>marks.reduce((total,m)=>total+(m.points?.length??0),0);
+function markAuthor(room,master,player) {
+  if (master) return {author:'master',authorName:'',color:masterMarkColor};
+  const cards=activeHeroCards(room);
+  const controlled=cards.findIndex(card=>controlsHero(room.heroAccess,card.id,player.id));
+  const heroColor=controlled>=0?room.expedition?.profiles?.find(profile=>profile.id===cards[controlled].id)?.color:undefined;
+  const registryIndex=room.heroAccess.players.findIndex(row=>row.id===player.id);
+  return {author:player.id,authorName:safeLabel(player.name,64)||'Player',
+    color:palette.includes(heroColor)?heroColor:palette[(controlled>=0?controlled:registryIndex)%palette.length]};
+}
+function readMarks(value,asset) {
+  if (value===undefined) return [];
+  if (!Array.isArray(value)||value.length>markLimit) return;
+  const ids=new Set();
+  const marks=[];
+  for(const entry of value) {
+    const body=readMarkBody(entry,asset);
+    if (!body||!uuid(entry.id)||ids.has(entry.id)||!(entry.author==='master'||uuid(entry.author))||
+        (entry.author==='master'?entry.authorName!=='':!safeLabel(entry.authorName,64))||
+        (entry.author==='master'?entry.color!==masterMarkColor:!palette.includes(entry.color))) return;
+    ids.add(entry.id);
+    marks.push({...body,id:entry.id,author:entry.author,authorName:entry.authorName,color:entry.color});
+  }
+  if (pointCount(marks)<=scenePointLimit) return marks;
+}
+
+export async function changeBattleScene(room,action,master,{digestMap,heroAccessToken,rejected}={}) {
+  const scene=room.battleScene;
+  if (!master && !isGuestBattleSceneWrite(action.kind)) return null;
+  const archive=room.battleSceneArchive??{};
+  const newWorkspace=(current,saved=archive) => modified(room,current,saved,rejected);
+  const stale=() => { rejected?.('battle-scene-changed');return null; };
+  if (action.kind === 'battle-create') {
+    const replacing=action.replace!==undefined;
+    if (replacing && !sameWrite(scene,action.replace??{})) return stale();
+    if (action.blank!==undefined && (action.asset!==undefined||action.grid!==undefined))return null;
+    const hex=readHex(action.hex===undefined?(replacing?scene.hex:room.state.position):action.hex);
+    const cell=hex&&room.cells.get(coord(hex));
+    if (!cell) { rejected?.('battle-no-party-hex');return null; }
+    if (replacing && coord(scene.hex)!==coord(hex)) return null;
+    const name=action.name===undefined?(replacing?scene.name??'':''):safeLabel(action.name,100);
+    if (name===false) return null;
+    const id=crypto.randomUUID();
+    const mapAsset=action.blank===undefined?readAsset(action.asset,id):blankAsset(cell,action.blank,id);
+    const grid=mapAsset && readGrid(action.grid,mapAsset);
+    if (!grid) return null;
+    if (replacing) {
+      if (!validBoard(scene.participants,grid) || !readMarks(scene.marks,mapAsset)) {
+        rejected?.('battle-map-does-not-fit');return null;
+      }
+      return newWorkspace({...scene,name,mapAsset,grid,mapRevision:scene.revision+1,revision:scene.revision+1});
+    }
+    const status=coord(hex)===coord(room.state.position)?'active':'paused';
+    const created={id:crypto.randomUUID(),revision:0,status,phase:'setup',hex,name,
+      activeParticipantId:null,order:[],round:0,grid,mapAsset,participants:[],marks:[]};
+    return newWorkspace(created,scene?{...archive,[scene.id]:pause(scene)}:archive);
+  }
+  if (action.kind==='battle-load') {
+    if (scene ? !sameWrite(scene,action) : !nullScenePointer(action)) return stale();
+    if (!uuid(action.id) || (action.hex!==null&&!readHex(action.hex))) return null;
+    const target=scene?.id===action.id?scene:archive[action.id];
+    if (!target || coord(target.hex)!==coord(action.hex))return null;
+    if (target===scene)return room;
+    const {[target.id]:_loaded,...saved}=archive;
+    if (scene)saved[scene.id]=pause(scene);
+    return newWorkspace(pause(target),saved);
+  }
+  if (action.kind==='battle-rename'||action.kind==='battle-delete') {
+    if (!uuid(action.sceneId)) return null;
+    const target=scene?.id===action.sceneId?scene:archive[action.sceneId];
+    if (!sameWrite(target,action)) return stale();
+    if (action.kind==='battle-delete') {
+      if (target===scene) return newWorkspace(undefined);
+      const {[target.id]:_deleted,...saved}=archive;
+      return newWorkspace(scene,saved);
+    }
+    const name=safeLabel(action.name,100);
+    if (!name)return null;
+    if (name===target.name)return room;
+    const renamed={...target,name,revision:target.revision+1};
+    return target===scene?newWorkspace(renamed):newWorkspace(scene,{...archive,[target.id]:renamed});
+  }
+  // Mark additions/removals are non-overlapping edits identified by scene/mark ID.
+  // Concurrent token moves or another player's annotation must not discard a stroke.
+  const markEdit=action.kind==='battle-mark-add'||action.kind==='battle-mark-remove';
+  const sameMarkScene=markEdit&&scene&&scene.id===action.sceneId&&int(action.revision,scene.mapRevision??0,scene.revision);
+  if (!sameWrite(scene,action)&&!sameMarkScene) {
+    rejected?.('battle-scene-changed');
+    return null;
+  }
+  if (!scene || !kinds.has(action.kind)) return null;
+  const commit = patch => newWorkspace({...scene,...patch,revision:scene.revision+1});
+  if (action.kind === 'battle-open' || action.kind === 'battle-pause') {
+    const status=action.kind==='battle-open'?'active':'paused';
+    return scene.status===status?room:commit({status});
+  }
+  if (scene.status !== 'active' && !master) return null;
+  const index=scene.participants.findIndex(p=>p.id===action.id);
+  const target=scene.participants[index];
+  if (action.kind==='battle-move' && target?.kind==='hero' && !activeCard(room,target.heroId)) return null;
+  const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+  if (!master && (!player || (action.kind==='battle-move' &&
+      (target?.kind!=='hero' || !controlsHero(room.heroAccess,target.heroId,player.id))))) return null;
+  const setParticipant = patch => {
+    const participants=scene.participants.map((p,i)=>i===index?{...p,...patch}:p);
+    return validBoard(participants,scene.grid)?commit({participants}):null;
+  };
+  switch (action.kind) {
+    case 'battle-mark-add': {
+      const marks=scene.marks??[];
+      const body=readMarkBody(action.mark,scene.mapAsset);
+      if (!body || marks.length>=markLimit || pointCount([...marks,body])>scenePointLimit) return null;
+      return commit({marks:[...marks,{...body,id:crypto.randomUUID(),...markAuthor(room,master,player)}]});
+    }
+    case 'battle-mark-remove': {
+      const marks=scene.marks??[];
+      const mark=marks.find(mark=>mark.id===action.id);
+      if (!mark || (!master&&mark.author!==player.id)) return null;
+      return commit({marks:marks.filter(item=>item!==mark)});
+    }
+    case 'battle-grid': {
+      if (scene.mapAsset.kind==='blank')return null;
+      const grid=readGrid(action.grid,scene.mapAsset);
+      return grid && validBoard(scene.participants,grid)?commit({grid}):null;
+    }
+    case 'battle-add-hero':
+    case 'battle-add-opponent': {
+      if (scene.participants.length>=maxParticipants) return null;
+      let profile;
+      const kind=action.kind==='battle-add-hero'?'hero':'opponent';
+      if (kind==='hero') {
+        const card=activeCard(room,action.heroId);
+        if (!card || scene.participants.some(p=>p.heroId===card.id)) return null;
+        profile={heroId:card.id,name:card.name,size:1};
+      } else profile=addOpponent(room,action);
+      const position=positionOf(action.position);
+      if (!profile || (action.position!=null && !position)) return null;
+      const p={...profile,id:crypto.randomUUID(),kind,position};
+      const participants=[...scene.participants,p];
+      return validBoard(participants,scene.grid)?commit({participants,order:[...scene.order,p.id]}):null;
+    }
+    case 'battle-move': {
+      const position=positionOf(action.position);
+      return target && position?setParticipant({position}):null;
+    }
+    case 'battle-unplace': return target?setParticipant({position:null}):null;
+    case 'battle-remove': {
+      if (!target) return null;
+      const order=scene.order.filter(id=>id!==target.id);
+      const activeParticipantId=scene.activeParticipantId===target.id ? order[scene.order.indexOf(target.id)]??order[0]??null : scene.activeParticipantId;
+      return commit({participants:scene.participants.filter(p=>p!==target),order,activeParticipantId,
+        ...(!order.length&&{phase:'setup',round:0})});
+    }
+    case 'battle-update-opponent': {
+      const {name,size,stats,actions}=action.changes??{};
+      const validManualActions=actions===undefined||(!target?.profileId&&readActions(actions)&&
+        new Set(actions.map(a=>a.id)).size===actions.length&&actions.every(a=>a&&uuid(a.id)&&cleanName(a.name)&&a.kind==='fixed'&&
+          Object.keys(a).every(k=>['id','kind','name','effect'].includes(k))&&(a.effect===undefined||typeof a.effect==='string'&&a.effect.length<=600)));
+      if (target?.kind!=='opponent' || (name!==undefined&&!cleanName(name)) || (size!==undefined&&!int(size,1,8)) ||
+          (stats!==undefined&&!readStats(stats))||!validManualActions) return null;
+      return setParticipant({...(name!==undefined&&{name:cleanName(name),nameI18n:undefined}),
+        ...(size!==undefined&&{size}),...(stats!==undefined&&{stats}),...(actions!==undefined&&{actions})});
+    }
+    case 'battle-order': {
+      const order=action.order;
+      return Array.isArray(order)&&order.length===scene.participants.length&&new Set(order).size===order.length&&
+        order.every(id=>scene.participants.some(p=>p.id===id))?commit({order:[...order]}):null;
+    }
+    case 'battle-turn': {
+      if (action.phase==='setup' && action.next!==true && action.activeParticipantId==null)
+        return commit({phase:'setup',activeParticipantId:null,round:0});
+      if (!scene.order.length || (action.phase!==undefined&&action.phase!=='turns')) return null;
+      const i=scene.order.indexOf(scene.activeParticipantId);
+      if (action.next===true && action.activeParticipantId!==undefined) return null;
+      const id=action.next===true ? scene.order[(i+1)%scene.order.length] : action.activeParticipantId??scene.activeParticipantId??scene.order[0];
+      if (!scene.order.includes(id)) return null;
+      return commit({phase:'turns',activeParticipantId:id,round:Math.max(1,scene.round+(action.next===true&&i===scene.order.length-1?1:0))});
+    }
+    default: return null;
+  }
+}
+
+export function projectBattleScene(room,master,playerId) {
+  const scene=room.battleScene;
+  if (!scene || (!master && scene.status!=='active')) return;
+  const {id,revision,status,phase,activeParticipantId,order,round,grid,mapAsset:{data,...mapAsset},participants}=scene;
+  const visible=master?participants:participants.filter(p=>p.kind!=='opponent'||p.position!==null);
+  const visibleIds=new Set(visible.map(p=>p.id));
+  const canAnnotate=master || Boolean(playerId&&room.heroAccess?.players.some(player=>player.id===playerId)) && status==='active';
+  const marks=(scene.marks??[]).map(({author,...mark})=>({...mark,canDelete:canAnnotate&&(master||author===playerId)}));
+  return {id,revision,status,phase,hex:scene.hex??null,name:scene.name??'',
+    activeParticipantId:visibleIds.has(activeParticipantId)?activeParticipantId:null,order:order.filter(id=>visibleIds.has(id)),
+    round,grid,mapAsset,canAnnotate,marks,participants:visible.map(p=>{
+    const card=p.kind==='hero'?activeCard(room,p.heroId):undefined;
+    const name=card?.name??p.name;
+    const canMove=master || Boolean(card && playerId && controlsHero(room.heroAccess,p.heroId,playerId));
+    const avatarId=card ? getHeroAvatarId(card) : undefined;
+    if (master) return {...p,name,canMove,...(avatarId&&{avatarId})};
+    const {id,kind,size,position,token,nameI18n}=p;
+    return {id,kind,name,size,position,canMove,...(token&&{token}),...(nameI18n&&{nameI18n}),...(avatarId&&{avatarId})};
+  })};
+}
+
+export function battleSceneAsset(room,master,id) {
+  const scene=room.battleScene;
+  if (!scene || scene.mapAsset.kind==='blank' || (!master && scene.status!=='active') || id!==scene.mapAsset.id) return;
+  return {mime:scene.mapAsset.mime,bytes:decode(scene.mapAsset.data)};
+}
+
+export function readBattleScene(value) {
+  if (value===undefined) return;
+  const bad=()=>{throw new Error('Invalid saved VTT battle scene');};
+  if (!value || !uuid(value.id) || !int(value.revision,0,Number.MAX_SAFE_INTEGER) || !['active','paused'].includes(value.status) ||
+      !['setup','turns'].includes(value.phase) || !int(value.round,0,Number.MAX_SAFE_INTEGER) ||
+      (value.hex!=null&&!readHex(value.hex)) || (value.name!==undefined&&value.name!==''&&!safeLabel(value.name,100)) ||
+      (value.mapRevision!==undefined&&!int(value.mapRevision,0,value.revision))) return bad();
+  const mapAsset=value.mapAsset?.kind==='blank'?readBlankAsset(value.mapAsset):readAsset(value.mapAsset,value.mapAsset?.id);
+  const grid=mapAsset&&readGrid(value.grid,mapAsset);
+  const {participants,order,activeParticipantId}=value;
+  if (!grid||!Array.isArray(participants)||participants.length>maxParticipants||!Array.isArray(order) || order.length!==participants.length ||
+      participants.some(p=>!p||!uuid(p.id)||!['hero','opponent'].includes(p.kind)||!cleanName(p.name)||!int(p.size,1,8)||
+      (p.kind==='hero'&&typeof p.heroId!=='string')||(p.token&&!catalogToken(p.token,p.profileId)) ||
+      (p.position!==null&&!validPosition(p.position,grid,p.size))) || new Set(order).size!==order.length ||
+      !order.every(id=>participants.some(p=>p.id===id)) || !validBoard(participants,grid) ||
+      (value.phase==='setup'?(activeParticipantId!==null||value.round!==0):(!order.includes(activeParticipantId)||value.round<1))) return bad();
+  const marks=readMarks(value.marks,mapAsset);
+  if (!marks) return bad();
+  return {...value,mapAsset,grid,...(value.marks!==undefined&&{marks})};
+}
+
+export function readBattleWorkspace(current,saved,partyPosition) {
+  if (current===undefined&&saved===undefined)return {};
+  let battleScene=readBattleScene(current);
+  if (battleScene&&battleScene.hex===undefined)battleScene={...battleScene,hex:readHex(partyPosition)};
+  if (saved!==undefined && (!saved||typeof saved!=='object'||Array.isArray(saved))) throw new Error('Invalid saved VTT battle archive');
+  const indices=Object.entries(saved??{});
+  if (indices.length>maxWorkspaceBytes/sceneBudgetFloor)throw new Error('Invalid saved VTT battle archive');
+  const battleSceneArchive=Object.fromEntries(indices.map(([id,value])=>{
+    const archived=readBattleScene(value);
+    if (!archived||!uuid(id)||archived.id!==id||id===battleScene?.id||archived.status!=='paused')
+      throw new Error('Invalid saved VTT battle archive');
+    return [id,archived];
+  }));
+  if (!fitsWorkspace(battleScene,battleSceneArchive))throw new Error('Saved VTT battles exceed capacity');
+  return {...(battleScene&&{battleScene}),...(saved!==undefined&&{battleSceneArchive})};
+}

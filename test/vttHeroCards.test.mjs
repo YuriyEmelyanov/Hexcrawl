@@ -3,6 +3,7 @@ import test from 'node:test';
 import {createHash} from 'node:crypto';
 import {nextRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {masterHeroAccess, readStoredHeroAccess} from '../scripts/vtt-preview/hero-access.mjs';
+import {getHeroAvatarId} from '../scripts/vtt-preview/hero-identity.mjs';
 import {applyHeroCardAction, heroCardBundle, readHeroCardBundle, readStoredHeroCards} from '../src/vttHeroCards.ts';
 import {linkWithVttHeroAccess, readVttHeroInvitation} from '../src/vttHeroAccess.ts';
 
@@ -28,7 +29,7 @@ test('a personal hero link preserves browser-only room credentials when created 
 
 test('portable hero cards contain only the selected field values', () => {
   const file = heroCardBundle([{...mira,id:first,revision:3,assignment:'private-account'}, ren]);
-  assert.deepEqual(file,{schema:'hexcrawl-hero-cards',version:1,cards:[mira,ren]});
+  assert.deepEqual(file,{schema:'hexcrawl-hero-cards',version:1,cards:[{...mira,avatarId:getHeroAvatarId({id:first})},ren]});
   assert.deepEqual(readHeroCardBundle(file),file);
   assert.equal(readHeroCardBundle({...file,version:2}),null);
   assert.equal(readHeroCardBundle({...file,cards:[mira,{name:' ',description:''}]}),null);
@@ -54,7 +55,7 @@ test('card edits require the version loaded by the editor', () => {
   assert.equal(accepted[0].revision,1);
   assert.equal(applyHeroCardAction(accepted,action),accepted);
   assert.equal(applyHeroCardAction(accepted,{...action,card:ren}),null);
-  assert.deepEqual(original[0],{...mira,id:first,revision:0});
+  assert.deepEqual(original[0],{...mira,id:first,revision:0,avatarId:getHeroAvatarId({id:first})});
 });
 
 test('hero access has its own revision and preserves conflicts between master tabs', async () => {

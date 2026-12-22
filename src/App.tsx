@@ -1,3 +1,7 @@
+import {battleTokenUrl,mountBattleScene,type BattleSceneView,type BattleSceneIndexEntry} from './battleSceneUi.mjs';
+import {crowPT3Opponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
+import {heroAvatarSource} from '../scripts/vtt-preview/hero-identity.mjs';
+import './battle-scene.css';
 import {gmEntityNoteLimit, readGmNote, retainGmNotes, validGmNoteLayers, writeGmNote, type GmEntityNotes, type GmNoteTarget} from './gmEntityNotes';
 import {EditIcon} from './EditIcon';
 import { CENTRAL_POI_DETAILS, POI_DETAILS, WATER_POI_DETAILS } from './poiDetails';
@@ -12869,6 +12873,7 @@ export function App() {
   }>();
   const vttRoomLaunch = useRef<symbol>();
   type LiveRoomView = {
+    battleScene?: BattleSceneView; battleSceneIndex?: BattleSceneIndexEntry[];
     position: AxialHex | null; revision: number; proposal: number | null; proposedRoute?: number[]; confirmWaitMs?: number;
     confirmedTravel?: {from: AxialHex; steps: number[]; revision: number;
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
@@ -12887,10 +12892,11 @@ export function App() {
     visibility?: Record<string, VttVisibilityStatus>; history: string[]; playerPath: string | null; playerUrl?: string; detachedRecords?: VttDetachedRecord[];
   };
   const [vttKey, setVttKey] = useState<string>();
+  const [gmMapInspect,setGmMapInspect]=useState<{room:string;hex?:AxialHex;detail:GameMapDetail}>();
   const activeVttKey = useRef<string>();
   const [vttPreviewRequested, setVttPreviewRequested] = useState(false);
   const vttAsPlayer = vttPlay && vttPreviewRequested;
-  type PlayerProjection = RoomArtwork & {revision: number; calendar?: VttCalendar; calendarDisplay?: VttCalendarDisplay;
+  type PlayerProjection = RoomArtwork & {battleScene?: BattleSceneView; revision: number; calendar?: VttCalendar; calendarDisplay?: VttCalendarDisplay;
     timedEffects?: PublicVttEffect[]; weather?: VttWeatherId; weatherFormat?: VttWeatherFormat};
   const [vttProjection, setVttProjection] = useState<{key: string; view: PlayerProjection}>();
   const [vttProjectionError, setVttProjectionError] = useState(false);
@@ -12955,6 +12961,7 @@ export function App() {
 
   const [editorTab, setEditorTab] = useState<(typeof EDITOR_WORKSPACE_TABS)[number]>(() => regions.length ? 'hexcrawl' : 'generation');
   type EditorMapDetail = 'world'|'realm'|'region'|'hex'|'poi';
+  type GameMapDetail = EditorMapDetail|'battle';
   const [editorMapDetail, setEditorMapDetail] = useState<EditorMapDetail>('hex');
   const editorNavigation = useRef<WorkspaceNavigation<(typeof EDITOR_WORKSPACE_TABS)[number]>>();
   const editorNavigationEpoch = useRef(0);
@@ -13109,6 +13116,7 @@ export function App() {
   const [pendingCalendar, setPendingCalendar] = useState<{key: typeof vttKey; calendar: VttCalendar}>();
   const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit'>(false);
   const vttCommand = useRef(false);
+  const battleCommandProblem=useRef<string>();
   const acceptVttView = (key: string, view: LiveRoomView) => {
     if (activeVttKey.current !== key) return;
     setVttView(previous => {
@@ -13433,20 +13441,21 @@ export function App() {
     if (!vttPreview || !vttKey || activeVttKey.current !== vttKey || !vttView || !vttConnected || vttCommand.current) return;
     if (vttView.mapVersion !== vttCachedRoom.current?.mapVersion) return;
     const reference = kind.startsWith('reference-');
-    if (reference && (!staticVtt || vttAsPlayer)) return;
+    const battle = kind.startsWith('battle-');
+    if ((reference || battle) && (!staticVtt || vttAsPlayer)) return;
     vttCommand.current = true;
     setVttCommandBusy(true);
     setVttCommandError(false);
     try {
       const stateUrl = new URL('/state', vttPreview.url);
-      const actionUrl = reference ? new URL('?view=reference', stateUrl) : stateUrl;
+      const actionUrl = reference ? new URL('?view=reference', stateUrl) : battle ? new URL(kind==='battle-create'?'?view=battle-scene-upload':'?view=battle-scene',stateUrl) : stateUrl;
       const postAction = (action: object) => fetchVttRoom(actionUrl, {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
         body: JSON.stringify(action),
-        signal: AbortSignal.timeout(5000)});
+        signal: AbortSignal.timeout(kind==='battle-create'?20000:5000)});
       const action = {kind, revision: vttView.revision, ...options};
       let reply = await postAction(action).catch(error => {
-        if (kind!=='crow-progression' && kind!=='crow-activate-item' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
+        if (kind!=='battle-opponent-action' && kind!=='crow-progression' && kind!=='crow-activate-item' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
         return postAction(action);
       });
       let problem = reference && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
@@ -13466,6 +13475,14 @@ export function App() {
           }
         }
       }
+      if (battle && !reply.ok) {
+        const body=await reply.json().catch(()=>undefined);
+        if(typeof body?.code==='string')battleCommandProblem.current=body.code;
+        const current = await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},
+          signal:AbortSignal.timeout(2500)}).then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
+        if(current && activeVttKey.current===vttKey && current.mapVersion===vttView.mapVersion) acceptVttView(vttKey,current);
+        return false;
+      }
       if (reply.status === 409 && kind.startsWith('roster-')) return false;
       if (kind==='edit-hero'&&'crowChange' in options&&[400,403,404,409].includes(reply.status))return false;
 
@@ -13477,6 +13494,7 @@ export function App() {
       return true;
     } catch (error) {
       if (activeVttKey.current !== vttKey) return;
+      if (battle) return false;
       if (reference) throw error;
       if (kind === 'place-party') {
         // A lost response can follow a committed start, including one made in another tab.
@@ -16392,6 +16410,40 @@ export function App() {
   };
 
   const confirmedVtt = vttMapOutdated ? undefined : vttView ?? vttOffline;
+  const battleBoardHost=useRef<HTMLDivElement>(null),battlePanelHost=useRef<HTMLDivElement>(null);
+  const battleCompendiumHost=useRef<HTMLDivElement>(null);
+  const battleUi=useRef<ReturnType<typeof mountBattleScene>>();
+  const executeBattle=useRef(sendVttAction);
+  executeBattle.current=sendVttAction;
+  const battleChat=useRef(()=>{setVttTab('chat');setIsSidePanelCollapsed(false);});
+  battleChat.current=()=>{setVttTab('chat');setIsSidePanelCollapsed(false);};
+  useLayoutEffect(()=>{
+    if(!staticVtt||!vttPlay||!vttKey||!vttPreview||!battleBoardHost.current||!battlePanelHost.current||!mapViewportRef.current) return;
+    const controller=mountBattleScene(battleBoardHost.current,battlePanelHost.current,{
+      world:mapViewportRef.current,
+      compendium:battleCompendiumHost.current??undefined,
+      send:async(kind,details)=>{
+        battleCommandProblem.current=undefined;
+        const ok=await executeBattle.current(kind,details);
+        return ok || (battleCommandProblem.current?{code:battleCommandProblem.current}:undefined);
+      },
+      loadImage:async(id,signal)=>{
+        const url=new URL('/state?view=battle-scene-asset',vttPreview.url);
+        url.searchParams.set('asset',id);
+        const response=await fetchVttRoom(url,{headers:{authorization:'Bearer '+vttKey},
+          signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])});
+        if(!response.ok) throw new Error('Battle map unavailable');
+        return response.blob();
+      },
+      tokenUrl:battleTokenUrl, openChat:()=>battleChat.current(),
+      activate:(participant,action)=>({
+        kind:'battle-opponent-action',
+        details:{participantId:participant.id,actionId:action.id,requestId:crypto.randomUUID()}
+      })
+    });
+    battleUi.current=controller;
+    return ()=>{controller.dispose();battleUi.current=undefined;};
+  },[vttPlay,vttKey,vttPreview]);
   const vttParty = confirmedVtt?.position;
   const rosterToggleHost = useRef<HTMLSpanElement>(null);
   const rosterHost = useRef<HTMLDivElement>(null);
@@ -16729,7 +16781,7 @@ export function App() {
     id: 'vtt-panel-' + tab,
     ...(vttTabs && {role: 'tabpanel', 'aria-labelledby': 'vtt-tab-' + tab, hidden: vttTab !== tab}),
   });
-  const vttControls = (vttKey || (vttPlay && vttOffline)) && (
+  const vttControls = () => (vttKey || (vttPlay && vttOffline)) && (
     <section className="control-block vtt-game-controls" hidden={!vttPlay || (!showVttPanelTabs && workspaceActiveTab === 'settings')} aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       {confirmedVtt && <output hidden data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output>}
       {!vttConnected && <p role="status">{confirmedVtt
@@ -16745,6 +16797,8 @@ export function App() {
         ? 'Открыто актуальное состояние комнаты. Файл содержит более ранний снимок.'
         : 'The game uses the current room state. The file contains an older snapshot.'}</p>}
       <div {...vttTabPanel('hexcrawl')}>
+        {gmInspectionEnabled&&renderGmInspection()}
+        {staticVtt&&vttPlay&&<div ref={battlePanelHost} hidden id="vtt-detail-battle" role="tabpanel" aria-labelledby={gmInspectionEnabled?'vtt-detail-tab-battle':undefined}/>}
       {vttBackupChoice && vttBackupChoice.layer.masterKey === vttKey && <fieldset className="control-block vtt-backup-choice" data-vtt-backup-choice>
         <legend>{language === 'ru' ? 'Применить старое сохранение' : 'Apply older save'}</legend>
         <label><input type="radio" name="vtt-restore-policy" checked={vttRestorePolicy === 'replace-all'}
@@ -16904,52 +16958,7 @@ export function App() {
           <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
         </div>}
       </div>}
-      {selectedVttPoint?.noteId && <section key={selectedVttPoint.noteId} className="place-card" data-vtt-point-fields
-        aria-label={pointRu ? 'Карточка точки' : 'Point details'}>
-        <h3 className="workspace-point-heading">
-          {renderPoiPictogram(pointPictogram(selectedVttPoint.icon, selectedVttPoint.fill))}
-          <span>{selectedVttPoint.label}</span>
-        </h3>
-        {(['name','description'] as const).map(field=>{
-          const text=selectedVttFields[field];
-          if (!text && field==='name') return null;
-          return <div key={field}>
-            {text && <FieldAccess field={field} ru={pointRu} disabled={pointLocked}
-              label={field==='name' ? (pointRu?'Название':'Name') : (pointRu?'Описание':'Description')}
-              players={pointPlayers} ids={selectedVttPoint.personalFields?.[field] ?? []}
-              all={!!selectedVttPoint.openFields?.includes(field)}
-              change={(open,playerId)=>void sendVttAction('set-poi-fields',{
-                noteId:selectedVttPoint.noteId,fields:[field],open,...(playerId && {playerId})
-              })}/>}
-            {field==='name' ? <p>{text}</p> : <VttPlaceDescription description={text}
-              language={language} disabled={pointLocked}
-              save={description=>sendVttAction('edit-poi-description',{noteId:selectedVttPoint.noteId,description})}/>}
-          </div>;
-        })}
-        {selectedVttPoint.referenceCard && vttKey && <div className="place-link">
-          <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
-            const pointKey = selectedVttPoint.visibilityKey;
-            if (!pointKey) return;
-            setVttPointReference({key:vttKey,id:selectedVttPoint.referenceCard!.id,pointKey});
-            setVttTab('reference');
-          }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M3 13L13 3M4 3H13V12"/>
-            </svg>
-            {selectedVttPoint.referenceCard.title}
-          </button>
-          <button type="button" className="secondary" disabled={pointLocked} data-place-unlink
-            aria-label={pointRu?'Отвязать карточку':'Unlink card'}
-            onClick={()=>void sendVttAction('link-poi-reference',{noteId:selectedVttPoint.noteId,cardId:null})}>×</button>
-        </div>}
-        {staticVtt && !!vttView?.referenceLibrary?.cards.length &&
-          <details data-vtt-place-reference key={selectedVttPoint.referenceCard?.id ?? ''}>
-            <summary>{selectedVttPoint.referenceCard ? (pointRu?'Сменить карточку':'Change card')
-              : (pointRu?'Связать со справочником':'Link reference card')}</summary>
-            <CardSearch cards={vttView.referenceLibrary.cards} ru={pointRu} disabled={pointLocked}
-              choose={cardId=>void sendVttAction('link-poi-reference',{noteId:selectedVttPoint.noteId,cardId})}/>
-          </details>}
-      </section>}
+      {selectedVttPoint && !(gmInspectionEnabled&&gmDetail==='poi'&&gmPoints.some(point=>point.noteId===selectedVttPoint.noteId)) && renderLivePoint(selectedVttPoint)}
       </details>}
       </div>
       {vttTabs && <div {...vttTabPanel('chat')}><div ref={vttChatHost} className="vtt-chat-host"/></div>}
@@ -16987,6 +16996,7 @@ export function App() {
         disabled={!vttReady || vttCommandBusy} action={sendVttAction}/>}
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>
+        {staticVtt&&vttPlay&&<div className="battle-scene-panel" ref={battleCompendiumHost} hidden/>}
         {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language} crows={vttView.mapMode === 'crows'}
           classic={vttView.mapMode === 'classic'} navigation={referenceNavigation?.key === vttKey ? referenceNavigation?.state : undefined} library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
           requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
@@ -17062,18 +17072,174 @@ export function App() {
           onClick={()=>openNotesEditor(noteContext)}>{privateNoteValue||(language==='ru'?'Добавить заметку':'Add note')}</button>}
     {notesError&&<p role="alert">{language==='ru'?'Не удалось изменить заметку':'The note could not be changed'}</p>}
   </section> : null;
-  const editorMapOutline = <div role="tablist" aria-label={language==='ru'?'Уровень карты':'Map detail'} className="editor-detail-tabs" data-workspace-controls
-    onKeyDown={event=>navigateVttTabs(event.currentTarget,event)}>
-    {(Object.keys(detailLabels) as EditorMapDetail[]).map(key=><button key={key} type="button" role="tab" id={`editor-detail-tab-${key}`}
-      disabled={!detailAvailable[key]} aria-selected={editorDetailActive===key} tabIndex={editorDetailActive===key?0:-1}
-      aria-label={detailLabels[key]} aria-controls={`editor-detail-${key}`} data-editor-detail={key} onClick={event=>{
-        setEditorMapDetail(key);
-        event.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});
-      }}>{key==='poi'?(language==='ru'?'Точка':'Point'):detailLabels[key]}</button>)}
-  </div>;
+  function renderMapDetailTabs<K extends GameMapDetail>(
+    scope:'editor'|'vtt', levels:readonly K[], active:K,
+    available:(key:K)=>boolean,onSelect:(key:K)=>void
+  ) {
+    return <div role="tablist" aria-label={language==='ru'?'Уровень карты':'Map detail'}
+      className="editor-detail-tabs" data-map-levels-mode={scope} data-workspace-controls
+      onKeyDown={event=>navigateVttTabs(event.currentTarget,event)}>
+      {levels.map(key=>{
+        const text=key==='battle'?(language==='ru'?'Бой':'Battle'):detailLabels[key as EditorMapDetail];
+        return <button key={key} type="button" role="tab" id={scope+'-detail-tab-'+key}
+          disabled={!available(key)} aria-selected={active===key} tabIndex={active===key?0:-1}
+          aria-label={text} aria-controls={scope+'-detail-'+key}
+          {...(scope==='editor'?{'data-editor-detail':key}:{'data-vtt-map-detail':key})}
+          onClick={event=>{onSelect(key);event.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>
+          {key==='poi'?(language==='ru'?'Точка':'Point'):text}
+        </button>;
+      })}
+    </div>;
+  }
+  const editorLevels=Object.keys(detailLabels) as EditorMapDetail[];
+  const editorMapOutline=renderMapDetailTabs('editor',editorLevels,editorDetailActive,key=>detailAvailable[key],setEditorMapDetail);
   const mapDetailPanel = (key:EditorMapDetail, children:React.ReactNode) =>
-    <div id={`editor-detail-${key}`} role="tabpanel" aria-labelledby={`editor-detail-tab-${key}`}
+    <div id={'editor-detail-'+key} role="tabpanel" aria-labelledby={'editor-detail-tab-'+key}
       className="editor-detail-panel" hidden={key!==editorDetailActive}>{children}</div>;
+  const gmInspectionEnabled=Boolean(staticVtt&&vttPlay&&vttReady&&!vttAsPlayer&&vttKey);
+  const gmState=gmMapInspect&&gmMapInspect.room===vttKey?gmMapInspect:undefined;
+  const gmActiveBattle=vttView?.battleScene?.status==='active'?vttView.battleScene:undefined;
+  const gmParty=vttView?.position??undefined;
+  const gmCandidate=gmState?.hex??gmActiveBattle?.hex??gmParty;
+  const gmHex=gmCandidate&&positionedHexes.hexes.some(p=>p.kind!=='candidate'&&p.key===hexKey(gmCandidate))?gmCandidate:undefined;
+  const gmKey=gmHex?hexKey(gmHex):undefined;
+  const gmRegionId=gmKey?metadataMap.get(gmKey)?.regionId:undefined;
+  const gmRegion=regions.find(region=>region.id===gmRegionId);
+  const gmRealm=gmRegion?kingdoms.find(kingdom=>kingdom.regionIds.includes(gmRegion.id)):undefined;
+  const gmTerrain=gmKey?hexTerrainByKey.get(gmKey):undefined;
+  const gmBiome=gmKey?biomeOverrideByHexKey.get(gmKey)??gmRegion?.biomeId:undefined;
+  const gmPoints=gmKey?vttView?.pois?.filter(point=>hexKey(point)===gmKey)??[]:[];
+  const gmPoint=gmPoints[0];
+  const gmAvailable:Record<GameMapDetail,boolean>={world:true,realm:!!gmRealm,region:!!gmRegion&&
+    !(gmTerrain?.terrainOverride==='lake'&&greatLakeFootprintId(gmRegion,hexTerrainByKey)===gmTerrain?.lakeId)&&
+    gmTerrain?.terrainOverride!=='sea',hex:!!gmHex,poi:!!gmHex,battle:!!gmHex};
+  const gmRequested=gmState?.detail??(gmActiveBattle?'battle':gmHex?'hex':'world');
+  const gmDetail:GameMapDetail=gmAvailable[gmRequested]?gmRequested:gmHex?'hex':'world';
+  const inspectDetail=(detail:GameMapDetail,hex=gmHex)=>{
+    if(vttKey)setGmMapInspect({room:vttKey,hex,detail});
+  };
+  type LiveMapPoint=NonNullable<LiveRoomView['pois']>[number];
+  const renderLivePoint=(point:LiveMapPoint)=>{
+    const fields=point.fields??{};
+    return (point?.noteId && <section key={point.noteId} className="place-card" data-vtt-point-fields
+        aria-label={pointRu ? 'Карточка точки' : 'Point details'}>
+        <h3 className="workspace-point-heading">
+          {renderPoiPictogram(pointPictogram(point.icon, point.fill))}
+          <span>{point.label}</span>
+        </h3>
+        {(['name','description'] as const).map(field=>{
+          const text=fields[field];
+          if (!text && field==='name') return null;
+          return <div key={field}>
+            {text && <FieldAccess field={field} ru={pointRu} disabled={pointLocked}
+              label={field==='name' ? (pointRu?'Название':'Name') : (pointRu?'Описание':'Description')}
+              players={pointPlayers} ids={point.personalFields?.[field] ?? []}
+              all={!!point.openFields?.includes(field)}
+              change={(open,playerId)=>void sendVttAction('set-poi-fields',{
+                noteId:point.noteId,fields:[field],open,...(playerId && {playerId})
+              })}/>}
+            {field==='name' ? <p>{text}</p> : <VttPlaceDescription description={text}
+              language={language} disabled={pointLocked}
+              save={description=>sendVttAction('edit-poi-description',{noteId:point.noteId,description})}/>}
+          </div>;
+        })}
+        {point.referenceCard && vttKey && <div className="place-link">
+          <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
+            const pointKey = point.visibilityKey;
+            if (!pointKey) return;
+            setVttPointReference({key:vttKey,id:point.referenceCard!.id,pointKey});
+            setVttTab('reference');
+          }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M3 13L13 3M4 3H13V12"/>
+            </svg>
+            {point.referenceCard.title}
+          </button>
+          <button type="button" className="secondary" disabled={pointLocked} data-place-unlink
+            aria-label={pointRu?'Отвязать карточку':'Unlink card'}
+            onClick={()=>void sendVttAction('link-poi-reference',{noteId:point.noteId,cardId:null})}>×</button>
+        </div>}
+        {staticVtt && !!vttView?.referenceLibrary?.cards.length &&
+          <details data-vtt-place-reference key={point.referenceCard?.id ?? ''}>
+            <summary>{point.referenceCard ? (pointRu?'Сменить карточку':'Change card')
+              : (pointRu?'Связать со справочником':'Link reference card')}</summary>
+            <CardSearch cards={vttView.referenceLibrary.cards} ru={pointRu} disabled={pointLocked}
+              choose={cardId=>void sendVttAction('link-poi-reference',{noteId:point.noteId,cardId})}/>
+          </details>}
+      </section>);
+  };
+  function renderGmInspection() {
+    const ru=language==='ru', levels:GameMapDetail[]=[...editorLevels,'battle'];
+    const map=captureMap();
+    const showNote=(target:GmNoteTarget)=>{
+      const note=readGmNote(map,target);
+      return note?<section className="gm-notes" aria-label={ru?'Заметки мастера':'GM notes'}>
+        <strong>{ru?'Заметки мастера':'GM notes'}</strong><p className="vtt-map-inspector-note">{note}</p>
+      </section>:null;
+    };
+    const gamePanel=(key:EditorMapDetail,children:React.ReactNode)=><div id={'vtt-detail-'+key} role="tabpanel"
+      aria-labelledby={'vtt-detail-tab-'+key} className="editor-detail-panel" hidden={gmDetail!==key}>{children}</div>;
+    const name=(key:string)=>nameTargets.find(target=>target.key===key)?.[language]||toponyms[key]?.[language];
+    const hexLabel=(hex:AxialHex)=>hex.q+'/'+hex.r;
+    const terrainLabel=gmTerrain?.terrainOverride==='lake'?(ru?'Озеро':'Lake')
+      :gmTerrain?.terrainOverride==='sea'?(ru?'Море':'Sea'):gmBiome?getBiomeLabel(gmBiome,language):'';
+    const hexNote=gmHex?('hex:'+gmHex.q+','+gmHex.r) as GmNoteTarget:undefined;
+    const waterTitle=gmTerrain?.lakeId==null?undefined:name('lake:'+gmTerrain.lakeId);
+    const chosenRivers=gmDetail==='hex'&&gmHex?getRiversOnHexEdges(gmHex,rivers):[];
+    const chosenEdges=gmHex?getHexEdgeKeys(gmHex):new Set<string>();
+    const routeNames=gmDetail==='hex'&&gmKey?roads.flatMap(road=>{
+      const kinds=new Set(road.segments.filter(segment=>hexKey(segment.from)===gmKey||hexKey(segment.to)===gmKey)
+        .map(segment=>segment.kind).filter(kind=>kind==='road'||kind==='trail'));
+      return [...kinds].map(kind=>({id:road.id,kind}));
+    }):[];
+    const currentPoint=selectedVttPoint&&gmPoints.find(point=>point.noteId===selectedVttPoint.noteId);
+    const point=currentPoint??gmPoint;
+    const pointLocator=point?.noteId&&Object.entries({...map.vttPoiSourceIds,...map.gmEntityNotePoiIds})
+      .find(([,id])=>id===point.noteId)?.[0];
+    return <section className="info-block info-block--hex vtt-map-inspector" data-vtt-map-inspector
+      aria-label={ru?'Информация о карте':'Map information'}>
+      {renderMapDetailTabs('vtt',levels,gmDetail,key=>gmAvailable[key],detail=>inspectDetail(detail))}
+      {gmHex&&gmParty&&hexKey(gmHex)!==hexKey(gmParty)&&<p className="vtt-map-inspector-context">
+        <span>{ru?'Гекс':'Hex'} {hexLabel(gmHex)} · {ru?'Отряд':'Party'} {hexLabel(gmParty)}</span>
+        <button type="button" className="secondary" onClick={()=>inspectDetail(gmDetail,gmParty)}>{ru?'К отряду':'Party hex'}</button>
+      </p>}
+      {gamePanel('world',gmDetail==='world'&&<><MapWorldInfo inline world={world} language={language} editing={false} onEditField={editWorldField}/>{showNote('world')}</>)}
+      {gamePanel('realm',gmDetail==='realm'&&gmRealm&&<><p>{detailLabels.realm}: <strong>{name('kingdom:'+gmRealm.id)||String(gmRealm.id)}</strong></p>
+        {showNote(('realm:'+gmRealm.id) as GmNoteTarget)}</>)}
+      {gamePanel('region',gmDetail==='region'&&gmRegion&&<>
+        <p><strong>{SIZE_LABELS[language][gmRegion.sizeCategory]}</strong>{gmRegion.splitNumber&&<> №{regionNumber(gmRegion)}</>} {name('region:'+gmRegion.id)}</p>
+        <p>{gmRegion.biomeLandType==='settled'?t.settledRegion:t.wildArea}</p>
+        <p>{getBiomeLabel(gmRegion.biomeId,language)}</p>
+        {showNote(('region:'+gmRegion.id) as GmNoteTarget)}
+      </>)}
+      {gamePanel('hex',gmDetail==='hex'&&gmHex&&<>
+        <p><strong>{t.selectedHex}:</strong> {hexLabel(gmHex)}</p>
+        {terrainLabel&&<p>{terrainLabel}{waterTitle&&<> · <strong>{waterTitle}</strong></>}</p>}
+        {routeNames.map(({id,kind})=><p key={kind+':'+id}>{kind==='road'?'▬':'⋯'} {kind==='road'?t.road:t.trail} {name('road:'+id)||String(id)}</p>)}
+        {chosenRivers.map(river=>{
+          const byEdge=getRiverSectorFullnessByEdge(river);
+          const fullness=[...new Set(river.vertexPath.slice(1).flatMap((v,i)=>{
+            const key=edgeKey(river.vertexPath[i],v);
+            return chosenEdges.has(key)?[byEdge.get(key)??getRiverFallbackFullness(river)]:[];
+          }))].sort((a,b)=>a-b);
+          return <p key={river.id}>→ {t.river} {name('river:'+river.id)}{fullness.length>0&&<> · {t.fullness}: {fullness.join(' / ')}</>}</p>;
+        })}
+        {hexNote&&showNote(hexNote)}
+      </>)}
+      {gamePanel('poi',gmDetail==='poi'&&<>{point?renderLivePoint(point):<p>{ru?'На гексе нет точки интереса.':'No point of interest on this hex.'}</p>}
+        {pointLocator&&showNote({pointLocator})}</>)}
+    </section>;
+  }
+  useLayoutEffect(()=>{
+    const scene=vttAsPlayer?playerProjection?.battleScene:vttView?.battleScene;
+    battleUi.current?.update({language,scene,enabled:vttReady&&(!vttAsPlayer||!!playerProjection),
+      canCreateBlank:gmInspectionEnabled?!!gmHex:Boolean(vttView?.position),master:!vttAsPlayer,scope:vttKey,
+      ...(gmInspectionEnabled&&{inspector:{open:gmDetail==='battle',hex:gmHex,partyHex:vttView?.position??undefined,
+        index:vttView?.battleSceneIndex??[]}}),
+      heroes:vttAsPlayer ? [] : vttView?.heroCards?.map(card=>({id:card.id,name:card.name,token:heroAvatarSource(card)})),
+      catalog:!vttAsPlayer&&vttView?.mapMode==='crows'?crowPT3Opponents:undefined
+    });
+  });
   const workspaceSettings = <div className="vtt-tab-panel workspace-settings-panel" id="vtt-panel-settings"
     role="tabpanel" aria-labelledby="vtt-tab-settings" hidden={(!vttPlay || vttTabs) && workspaceActiveTab !== 'settings'}>
     {!vttPlay && <div className="workspace-editor-settings">
@@ -17398,7 +17564,7 @@ export function App() {
           <div className="side-panel">
           <div id="side-panel-controls" ref={mapToolbarRef} className="map-toolbar" aria-label={t.controlsLabel}>
             {(showVttPanelTabs || (staticVtt && vttKey)) && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
-            {vttControls}
+            {vttControls()}
               {automaticFinePreparing&&<p role="status" data-fine-scene-preparing>{language==='ru'?'Подготовка одномильной карты…':'Preparing one-mile map…'} <button type="button" onClick={cancelAutomaticFinePreparation}>{language==='ru'?'Отмена':'Cancel'}</button></p>}
               {automaticFineError&&<p className="direct-error" role="alert" data-fine-scene-error>{automaticFineError}</p>}
             {!vttPlay && <div className="workspace-editor-heading"><h2 className="workspace-editor-title" data-editor-section-title>{workspaceTabLabel(editorTab,language,true)}</h2>{editorMapOpen&&!fineActive&&infoEditControl}</div>}
@@ -17851,6 +18017,7 @@ export function App() {
 
             </section>
           </div>
+          {staticVtt&&vttPlay&&<div ref={battleBoardHost} hidden/>}
           <div
             ref={mapViewportRef}
             className="map-viewport"
@@ -17876,7 +18043,11 @@ export function App() {
               if (vttAsPlayer) return;
               if (vttRelocation !== undefined) selectVttRelocation(event);
               else if (vttSelectionMode) pickVttFeature(event);
-              else extendVttRoute(event);
+              else if (vttRouteMode) extendVttRoute(event);
+              else if (gmInspectionEnabled && vttKey) {
+                const target=pickExistingVttHex(event);
+                if(target)setGmMapInspect({room:vttKey,hex:target,detail:gmDetail==='world'?'hex':gmDetail});
+              }
             }}
             onKeyDownCapture={event => {
               if (vttPlay && event.target !== event.currentTarget && ['Enter', ' '].includes(event.key)) {
@@ -18060,6 +18231,10 @@ export function App() {
                     <circle cx={vttRoutePoints[cutoff].x} cy={vttRoutePoints[cutoff].y} r={13} stroke="#ffdc85" strokeWidth={2} fill="none"/>
                   </g>}
                 </g>}
+                {gmInspectionEnabled&&gmKey&&gmKey!==(gmParty?hexKey(gmParty):undefined)&&!vttRouteMode&&!vttSelectionMode&&vttRelocation===undefined&&
+                  positionedHexes.hexes.filter(hex=>hex.key===gmKey).map(hex=><polygon key={hex.key}
+                    data-vtt-inspected-hex={hex.key} points={hexPoints(hex.x,hex.y,HEX_SIZE-2)} fill="none" stroke="#7dd3fc"
+                    strokeWidth={2} vectorEffect="non-scaling-stroke" pointerEvents="none"/>)}
                 {displayedPartyHex && <circle data-vtt-party={displayedPartyHex.key}
                   data-vtt-party-moving={playbackHex ? '' : undefined} cx={displayedPartyHex.x} cy={displayedPartyHex.y}
                   r={vttPartyHasPoi ? HEX_SIZE * .65 : 9} fill={vttPartyHasPoi ? 'none' : '#ffdc85'}

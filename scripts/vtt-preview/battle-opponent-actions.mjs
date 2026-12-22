@@ -1,0 +1,113 @@
+import {getCrowOpponent} from './crow-opponents-catalog.mjs';
+import {crowPT3ItemNotes} from './crow-pt3-item-notes.mjs';
+import {readRollHistory} from './roll-history.mjs';
+import {nextPlaybackRevision} from './room.mjs';
+import {parseChatDice,rollChatDice} from '../../src/vttDice.ts';
+
+const idPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const actionIdPattern=/^[a-zA-Z0-9._:-]{1,120}$/;
+const keys=new Set(['kind','sceneId','revision','participantId','actionId','requestId']);
+const pair=(ru,en)=>({ru,en});
+const parts=(...texts)=>Object.fromEntries(['ru','en'].map(lang=>[lang,texts.map(t=>t?.[lang]).filter(Boolean).join(' · ')]));
+const formula=(base,n)=>base+(n>0?'+'+n:n<0?String(n):'');
+const claim=(rolls,roll,expression)=> {
+  const result=roll(expression);
+  if(!result)return null;
+  rolls.push(result);
+  return result;
+};
+
+export function resolveBattleOpponentAction(action,stats,roll) {
+  const rolls=[];
+  const read=(expression)=>claim(rolls,roll,expression);
+  if (action.kind==='resist'||action.kind==='fixed') {
+    // A target's Resistance Roll is not the attacker's roll.
+    return {rolls,effect:action.effect??pair('Разрешает ведущий','GM resolves the effect')};
+  }
+  if (!['attack','spell'].includes(action.kind)||!Number.isSafeInteger(action.modifier)) return null;
+  const rolled=read(formula('2d10',action.modifier));
+  const faces=rolled?.groups?.[0]?.faces;
+  if(faces?.length!==2)return null;
+  const raw=faces[0]+faces[1];
+  const doom=raw<=3, critical=raw>=(action.crit?.minimumRaw??19);
+  const tier=doom?1:critical?3:rolled.total<=11?1:rolled.total<=16?2:3;
+  let usageEffect;
+  if(action.kind==='spell'||action.spellId){
+    const rank=action.rank;
+    if(!Number.isSafeInteger(rank)||rank<0||rank>5)return null;
+    const chaos=tier===1&&!doom?read(formula('1d10',rank)):undefined;
+    if(tier===1&&!doom&&!chaos)return null;
+    const backlash=doom||chaos?.total>=8;
+    if(backlash&&!read(formula('1d100',rank)))return null;
+    const usage=critical?null:read('1d6');
+    if(!critical&&!usage)return null;
+    usageEffect=usage?.total<=2?pair('Книга исчерпана: отметь вручную','Book depleted: mark manually'):undefined;
+    if(backlash)return {rolls,tier,doom,critical,effect:parts(
+      pair('Магическая отдача: сверь результат с таблицей','Magical backlash: consult the table'),usageEffect)};
+    if(action.kind==='spell') {
+      if(tier===1&&action.actionTiming==='Attk')return {rolls,tier,doom,critical,
+        effect:parts(pair('Промах заклинания','Spell attack misses'),usageEffect)};
+      const note=crowPT3ItemNotes[action.spellId];
+      const described=note&&pair(note.ru?.effect,note.en?.effect);
+      const effect=parts(action.effect,described);
+      return {rolls,tier,doom,critical,
+        ...(critical&&action.actionTiming!=='Attk'&&{extraAction:false}),
+        effect:parts(effect.ru&&effect.en?effect:pair('Эффект заклинания разрешает ведущий','GM resolves the spell'),usageEffect)};
+    }
+  }
+  const range=typeof action.range==='string'?action.range:'';
+  const melee=/\bMelee\b/i.test(range), ranged=/\bRanged\b/i.test(range);
+  const detail=tier===2?action.tier2:tier===3?action.tier3:undefined;
+  const override=critical?action.crit:undefined;
+  let amount=override?.amount??detail?.amount;
+  const conditional=action.conditionalDamage;
+  if(amount!==undefined&&conditional&&Number.isFinite(stats?.stamina)&&stats.stamina<=conditional.staminaAtMost)
+    amount+=conditional.bonus;
+  const damage=amount!==undefined?pair(`Урон: ${amount}`,`Damage: ${amount}`):undefined;
+  const piercing=detail?.piercing?pair('Пробивает броню','Ignores armor defense'):undefined;
+  const onMiss=tier===1?(melee&&ranged?pair(
+    'Промах. Вблизи возможна контратака; издали проверь случайное попадание, если рядом с целью союзники',
+    'Miss. In melee a counter is possible; at range check for friendly fire if allies are next to the target'):
+    melee?pair('Промах. Возможна контратака','Miss. A counter is possible'):
+    ranged?pair('Промах. Если рядом с целью союзники, проверь случайное попадание','Miss. Check for friendly fire if allies are next to the target'):
+    pair('Промах','Miss')):undefined;
+  // A secondary die applies separately to potentially several targets. The
+  // action identifies none; the exact per-target formula remains in the text.
+  const secondary=detail?.secondaryFormula&&!detail.text?pair(
+    'Доп. эффект: '+detail.secondaryFormula,'Secondary effect: '+detail.secondaryFormula):undefined;
+  const effect=parts(onMiss,damage,piercing,detail?.text,override?.text,secondary,tier>1?action.effect:undefined,usageEffect);
+  return {rolls,tier,doom,critical,effect:effect.ru&&effect.en?effect:pair('Эффект разрешает ведущий','GM resolves the effect')};
+}
+
+export async function activateBattleOpponentAction(room,action,master,{digestMap,now=Date.now,rejected,roll=(expr)=>rollChatDice(parseChatDice(expr))}) {
+  if(!master||action.kind!=='battle-opponent-action'||Object.keys(action).some(k=>!keys.has(k))||
+    ![action.sceneId,action.participantId,action.requestId].every(v=>typeof v==='string'&&idPattern.test(v))||
+    typeof action.actionId!=='string'||!actionIdPattern.test(action.actionId)||
+    !Number.isSafeInteger(action.revision)||action.revision<0)return null;
+  const eventId=await digestMap(['battle-opponent-action',action.requestId]);
+  const change=await digestMap([action.sceneId,action.participantId,action.actionId]);
+  const previous=room.rollHistory?.find(entry=>entry.id===eventId);
+  if(previous)return previous.opponentRequest===change?room:null;
+  const scene=room.battleScene;
+  if(scene?.id!==action.sceneId||scene.revision!==action.revision){
+    rejected?.('battle-scene-changed');
+    return null;
+  }
+  if(scene.status!=='active')return null;
+  const actor=scene.participants.find(p=>p.id===action.participantId&&p.kind==='opponent');
+  if(!actor?.position)return null;
+  const profile=room.state.mapMode==='crows'&&getCrowOpponent(actor.profileId);
+  // A built-in always uses canonical data, including after a room backup import.
+  const source=(profile?.actions??(!actor.profileId?actor.actions.filter(a=>a.kind==='fixed'):[]))
+    .find(a=>a.id===action.actionId);
+  if(!source)return null;
+  const name=typeof source.name==='string'?pair(source.name,source.name):source.name;
+  const outcome=profile?resolveBattleOpponentAction(source,actor.stats,roll):
+    {rolls:[],effect:typeof source.effect==='string'?pair(source.effect,source.effect):source.effect??pair('Действие выполняется без броска','Action resolved without a roll')};
+  if(!outcome)return null;
+  const {rolls,...result}=outcome;
+  const row=readRollHistory([{id:eventId,at:now(),visibility:'public',rolls,context:{actor:{role:'master'},calendar:room.calendar},
+    opponentAction:{actor:actor.nameI18n??pair(actor.name,actor.name),action:name,...result},opponentRequest:change}])?.[0];
+  if(!row)return null;
+  return {...room,state:nextPlaybackRevision(room.state),rollHistory:[...(room.rollHistory??[]),row]};
+}

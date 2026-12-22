@@ -1,0 +1,153 @@
+/* The battle board occupies the existing viewport slot, not a second map workspace. */
+.battle-scene-board[hidden], .battle-scene-panel[hidden], [data-battle-open]>.map-viewport[hidden],
+.battle-scene-stage[hidden], .battle-scene-cursor[hidden] {display:none!important}
+.map-viewport.battle-scene-board {
+ display:grid;place-items:stretch;overflow:hidden;padding:.65rem .65rem .65rem 3.5rem;
+ cursor:default;touch-action:pan-y;
+}
+[data-panel-side="right"]>.map-viewport.battle-scene-board {padding-inline:.65rem 3.5rem}
+[data-battle-open] .vtt-map-widgets {display:none}
+[data-battle-open] #vtt-panel-hexcrawl > :not(.battle-scene-panel) {display:none}
+.battle-scene-canvas {display:grid;place-items:center;position:relative;min-width:0;min-height:0;overflow:hidden}
+.battle-scene-stage {position:relative;isolation:isolate;overflow:hidden;--battle-size:1px;touch-action:pan-y}
+.battle-scene-stage:focus-visible {outline:2px solid var(--ink-accent);outline-offset:2px}
+.battle-scene-image,.battle-scene-grid,.battle-scene-tokens {position:absolute;inset:0;width:100%;height:100%}
+.battle-scene-image,.battle-scene-grid,.battle-scene-tokens {pointer-events:none}
+.battle-scene-grid {
+ background-image:linear-gradient(to right,#1a1718a6 1px,transparent 1px),linear-gradient(to bottom,#1a1718a6 1px,transparent 1px);
+ background-size:var(--battle-size) var(--battle-size);
+ filter:drop-shadow(0 1px #fff6);
+}
+.battle-scene-token {
+ position:absolute;pointer-events:auto;display:grid;place-items:center;overflow:hidden;
+ box-sizing:border-box;min-width:0;min-height:0;padding:0;border-radius:16%;line-height:1;
+ border:1px solid var(--ink-border);background:var(--ink-surface);color:var(--ink-text);
+ font-size:clamp(.45rem,calc(var(--battle-size) * .46),1.3rem);
+}
+.battle-scene-token[draggable=true], .battle-scene-source[draggable=true] {cursor:grab}
+.battle-scene-token[data-side=hero] {border-color:#9fc6dc}
+.battle-scene-token[data-side=opponent] {border-color:#d28387}
+.battle-scene-token[data-active=true], .battle-scene-token[aria-pressed=true] {
+ outline:2px solid var(--ink-accent);outline-offset:-2px;z-index:1;
+}
+.battle-scene-token img,.battle-scene-chip img {width:100%;height:100%;object-fit:contain;display:block}
+.battle-scene-cursor {
+ position:absolute;width:var(--battle-size);height:var(--battle-size);pointer-events:none;
+ outline:2px dashed var(--ink-accent);outline-offset:-2px;
+}
+.battle-scene-board-message,.battle-scene-hint {margin:.3rem 0;color:var(--ink-muted)}
+.battle-scene-section {padding-block:.35rem;display:grid;gap:.45rem;min-width:0}
+.battle-scene-strip {display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;min-width:0}
+.battle-scene-heading>strong {margin-inline-end:auto}
+.battle-scene-panel button,.battle-scene-panel select,.battle-scene-panel input {min-height:2.5rem;max-width:100%;box-sizing:border-box}
+.battle-scene-panel button {padding:.25rem .55rem}
+.battle-scene-panel label {margin:0}
+.battle-scene-field {display:grid;gap:.15rem;min-width:0}
+.battle-scene-field>span {font-size:.84em;color:var(--ink-muted)}
+.battle-scene-field :is(input,select) {width:100%;min-width:0}
+.battle-scene-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;align-items:end}
+.battle-scene-form label:has(input:is([type=file],[type=search])) {grid-column:1/-1}
+.battle-scene-form small:empty,.battle-scene-status:empty {display:none}
+.battle-scene-turn .battle-scene-field {flex:1 1 7rem;max-width:13rem}
+.battle-scene-participants,.battle-scene-source-list {list-style:none;margin:0;padding:0;display:grid;gap:.2rem;min-width:0}
+.battle-scene-source-list {max-height:12rem;overflow:auto;overscroll-behavior:contain}
+.battle-scene-participants {min-height:2rem;border-top:1px solid var(--ink-border);padding-top:.25rem}
+.battle-scene-source-list>li,.battle-scene-member {display:flex;gap:.25rem;min-width:0}
+.battle-scene-source {
+ flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.4rem;
+ text-align:left;overflow-wrap:anywhere;line-height:1.16;
+}
+.battle-scene-source>span:nth-child(2) {flex:1 1 auto;min-width:0}
+.battle-scene-source>small {font-size:.68em;color:var(--ink-muted);max-width:32%}
+.battle-scene-source[data-current],.battle-scene-source[aria-pressed=true] {border-color:var(--ink-accent)}
+.battle-scene-chip {width:1.8rem;height:1.8rem;flex:0 0 1.8rem;display:grid;place-items:center;overflow:hidden}
+.battle-scene-sources {display:grid;gap:.35rem;min-width:0}
+.battle-scene-settings>summary {cursor:pointer;padding:.35rem 0}
+.battle-scene-stats {display:grid;gap:.2rem .5rem;grid-template-columns:minmax(0,auto) minmax(0,1fr);margin:0}
+.battle-scene-stats dd {margin:0;overflow-wrap:anywhere}
+.battle-scene-status {margin:0;overflow-wrap:anywhere}
+.battle-scene-status[data-error] {color:var(--ink-danger-text)}
+@media(max-width:900px) {
+ [data-workspace-panel]>.map-viewport.battle-scene-board {padding:.45rem .45rem 1rem}
+ .battle-scene-panel :is(button,input,select) {min-height:44px}
+}
+.battle-scene-marks {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.battle-scene-stage[data-battle-tool]:not([data-battle-tool=select]) .battle-scene-token {pointer-events:none}
+.battle-scene-stage[data-battle-tool=pencil] {touch-action:none;cursor:crosshair}
+.battle-scene-stage[data-battle-tool=text] {cursor:text}
+.battle-scene-mark-stroke,.battle-scene-mark-preview {
+ fill:none;stroke:var(--battle-mark-color,#f0ddac);stroke-width:3px;vector-effect:non-scaling-stroke;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+.battle-scene-mark-preview {stroke-dasharray:3 2}
+.battle-scene-mark-text {fill:var(--battle-mark-color,#f0ddac);stroke:#121116;stroke-width:1px;paint-order:stroke;stroke-linejoin:round;font-weight:700}
+.battle-scene-mark-stroke.is-erasable {cursor:pointer;pointer-events:stroke;stroke-width:7px}
+.battle-scene-mark-text.is-erasable {cursor:pointer;pointer-events:all}
+.battle-scene-mark-tools button {min-width:2.5rem}
+.battle-scene-mark-tools button[aria-pressed=true] {border-color:var(--ink-accent);background:var(--ink-accent);color:var(--ink-on-accent,#171411)}
+.battle-scene-mark-text-form label {flex:1}
+
+.battle-scene-member-details,.battle-scene-action-details,.battle-scene-action-detail {display:grid;gap:.22rem;min-width:0}
+.battle-scene-member-details {padding:.4rem 0;border-top:1px solid var(--ink-border)}
+.battle-scene-action-detail small {color:var(--ink-muted)}
+.battle-scene-action-detail p {margin:0;line-height:1.28}
+
+
+.battle-scene-edit-value,.battle-scene-inline-form {display:flex;align-items:center;gap:.22rem;flex-wrap:wrap;min-width:0}
+.battle-scene-inline-form .battle-scene-edit-value {flex:1 1 4rem}
+.battle-scene-inline-form input {width:clamp(3.2rem,100%,9rem);min-width:0}
+.battle-scene-max {color:var(--ink-muted)}
+
+.battle-scene-grid {box-sizing:border-box;border-right:1px solid #1a1718a6;border-bottom:1px solid #1a1718a6}
+
+.battle-scene-member:has(.battle-scene-member-details){flex-wrap:wrap}
+.battle-scene-member>.battle-scene-member-details{flex:1 0 100%;min-width:0}
+/* Explicit painting order: imported raster, grid, tokens, annotations. */
+.battle-scene-stage {isolation:auto;z-index:1;background:#e4d5b6}
+.battle-scene-image {z-index:0}
+.battle-scene-grid {z-index:1;filter:none}
+.battle-scene-tokens {z-index:2}
+.battle-scene-marks {z-index:3}
+.battle-scene-cursor {z-index:4}
+/* The regional map's global SVG rule paints a solid canvas; marks must not obscure the battle raster. */
+.battle-scene-stage > .battle-scene-marks {background:transparent}
+
+.battle-scene-mark-outline {fill:none;stroke:#252322;stroke-width:5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* Fit first, then scroll/pan the same coordinate system when magnified. */
+.map-viewport.battle-scene-board {position:relative}
+.battle-scene-canvas {display:flex;align-items:flex-start;justify-content:flex-start;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}
+.battle-scene-stage {margin:auto;flex:0 0 auto;touch-action:pan-x pan-y}
+.battle-scene-board-message {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.battle-scene-board-message:empty {display:none}
+.battle-scene-zoom {display:flex;position:absolute;z-index:5;right:.7rem;bottom:.7rem;gap:.22rem}
+.battle-scene-zoom button {min-width:2.4rem;min-height:2.4rem;padding:.25rem .4rem;background:var(--ink-surface);font-size:.9rem}
+@media(max-width:900px){.battle-scene-zoom {right:.4rem;bottom:.5rem}.battle-scene-zoom button{min-width:44px;min-height:44px}}
+.map-viewport.battle-scene-board {touch-action:pan-x pan-y}
+
+.battle-scene-manual-action input{flex:1;min-width:0}
+/* Mobile workspace panel overlays the lower map; keep zoom controls on the unobstructed edge. */
+@media(max-width:900px){.battle-scene-zoom {top:.4rem;bottom:auto;left:.4rem;right:auto}}
+
+.battle-scene-stage[data-battle-blank] {background:var(--battle-blank-tint)}
+.battle-scene-image[hidden] {display:none!important}
+.battle-scene-board-source {grid-column:1/-1}
+.battle-scene-board-source [aria-pressed=true] {
+ border-color:var(--ink-accent);background:var(--ink-accent);color:var(--ink-on-accent,#171411);
+}
+
+/* The shared detail rail stays present when the battle occupies the map. */
+[data-battle-open] #vtt-panel-hexcrawl > :is(.battle-scene-panel,[data-vtt-map-inspector]) {display:block}
+[data-battle-open] #vtt-panel-hexcrawl > :not(.battle-scene-panel,[data-vtt-map-inspector]) {display:none}
+.vtt-map-inspector-note {white-space:pre-wrap;overflow-wrap:anywhere}
+.vtt-map-inspector-context {display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:.25rem 0}
+.vtt-map-inspector-context button {min-height:2.5rem}
+.battle-scene-saved-list > li {display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.battle-scene-saved-list .battle-scene-inline-form {grid-column:1/-1}
+.editor-detail-tabs[data-map-levels-mode=vtt] [role=tab]:nth-child(n) {grid-column:span 2}
+
+.battle-scene-saved-list > li {grid-template-columns:minmax(0,1fr) 2.5rem 2.5rem}
+.battle-scene-saved-list .battle-scene-source small {white-space:nowrap;max-width:none;font-size:.73em}
+.battle-scene-saved-list > li > button:not(.battle-scene-source) {padding:.25rem .4rem}
+@media(max-width:900px){.battle-scene-saved-list>li{grid-template-columns:minmax(0,1fr) 44px 44px}}
+.battle-scene-saved-list .battle-scene-source {width:100%;justify-content:space-between;justify-self:stretch}

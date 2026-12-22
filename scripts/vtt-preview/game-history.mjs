@@ -56,6 +56,9 @@ export function historyPage(rows, before, kind, field, query, limit = 30) {
     if (!pattern) return true;
     const matches = key => field === 'any' || field === key;
     if (matches('date') && row.date && contains(row.date)) return true;
+    const opponent=row.opponentAction;
+    if(matches('actor')&&opponent&&Object.values(opponent.actor).some(contains))return true;
+    if(field==='any'&&opponent&&[...Object.values(opponent.action),...Object.values(opponent.effect)].some(contains))return true;
     if (matches('actor') && row.actor && (row.actor.name ? contains(row.actor.name) : actorLabels(row.actor).some(contains))) return true;
     if (field === 'any' && (row.rolls?.some(roll => contains(roll.formula)) ||
         row.reference && (contains(row.reference.formula) || row.reference.text && contains(row.reference.text)))) return true;

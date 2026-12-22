@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
+import {chooseVttStart,waitVttResume} from './vtt-start.mjs';
+
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const loopback=createVttLoopbackFixture();
+const gmContext=await browser.newContext({viewport:{width:1363,height:936}});
+const guestContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+await Promise.all([gmContext,guestContext].map(context=>loopback.attach(context)));
+const [gm,guest]=await Promise.all([gmContext,guestContext].map(context=>context.newPage()));
+for(const page of [gm,guest])page.setDefaultTimeout(20000);
+const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
+const battle=p=>p.locator('#vtt-panel-hexcrawl .battle-scene-panel');
+const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
+try{
+ const file=regionFixture();file.ui.crowsEnabled=false;
+ await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
+ await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await gm.locator('input[type=file]').first().setInputFiles({name:'blank.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
+ await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
+ await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
+ await tab(gm,'settings');
+ const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
+ invite.searchParams.set('lang','en');
+ await guest.goto(invite.href);await tab(guest,'characters');
+ await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+ await tab(gm,'hexcrawl');
+ await gm.locator('[data-vtt-map-detail=battle]').click();
+ await battle(gm).locator('[data-battle-new-scene]').click();
+ await battle(gm).getByLabel('Название боя',{exact:true}).fill('Дозор');
+ await battle(gm).locator('[data-battle-board-source=blank]').click();
+ assert.equal(await battle(gm).locator('input[type=file]').count(),0);
+ await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('9');
+ await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('6');
+ await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();
+ await field(gm).waitFor();await tab(guest,'hexcrawl');await field(guest).waitFor();
+ for(const p of [gm,guest]){
+  assert.equal(await field(p).getAttribute('data-battle-blank'),'');
+  assert.equal(await field(p).evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(153, 144, 123)');
+  assert.equal(await field(p).locator('.battle-scene-image').isVisible(),false);
+  const a=await field(p).boundingBox();assert.ok(Math.abs(a.width/a.height-1.5)<.01);
+ }
+ await battle(gm).getByRole('button',{name:'Свой противник',exact:true}).click();
+ await battle(gm).getByLabel('Имя противника',{exact:true}).fill('Страж');
+ await battle(gm).getByRole('button',{name:'Добавить в список',exact:true}).click();
+ const guard=battle(gm).locator('[data-battle-participant]').filter({hasText:'Страж'});await guard.waitFor();
+ assert.equal(await battle(guest).locator('[data-battle-participant]').count(),0);
+ await guard.locator('.battle-scene-participant').click();
+ const stage=field(gm),bounds=await stage.boundingBox();
+ await stage.click({position:{x:Math.round(bounds.width*.4),y:Math.round(bounds.height*.4)}});
+ await field(guest).locator('[data-battle-token]').waitFor();
+ await guard.getByLabel('Новое действие',{exact:true}).fill('Атакует');
+ await guard.getByRole('button',{name:'Добавить действие'}).click();
+ const attack=guard.getByRole('button',{name:'Атакует',exact:true});await attack.waitFor();await attack.click();
+ await battle(gm).getByRole('button',{name:'Чат',exact:true}).click();
+ await gm.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).waitFor();
+ await tab(gm,'hexcrawl');
+ await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
+ await field(guest).waitFor({state:'hidden'});
+ await battle(gm).locator('[data-battle-open-scene]').filter({hasText:'Дозор'}).click();await battle(gm).getByRole('button',{name:'Начать бой',exact:true}).click();
+ await field(guest).waitFor();assert.equal(await field(guest).evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(153, 144, 123)');
+ await field(guest).locator('[data-battle-token]').waitFor();
+ if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/blank-gm.png'});
+ console.log('Blank Classic battle: exact current biome, 9×6, no image request/render, manual NPC, no-dice action and persistence on resume.');
+} catch(error){if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/blank-fail.png'}).catch(()=>{});throw error;}
+finally {await browser.close();await new Promise(resolve=>server.httpServer.close(resolve));}

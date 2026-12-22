@@ -1,7 +1,7 @@
 import {mountClassicInventory,type ClassicExpeditionAction,type ClassicInventoryAction,type ClassicInventoryHolder} from '../scripts/vtt-preview/classic-inventory-ui.mjs';
 import {createCompendiumItems} from './vttCompendium';
 import {createPortal} from 'react-dom';
-import {createHeroIdentity,revealHeroTab} from '../scripts/vtt-preview/hero-identity.mjs';
+import {createHeroIdentity,revealHeroTab,heroAvatarSource,mountHeroAvatarPicker} from '../scripts/vtt-preview/hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from '../scripts/vtt-preview/crow-mobile-edit.mjs';
 import {openParty} from './Party';
 import {bindCrowInline,crowInlineValue,crowInlinePersonalizable,crowInlineChange, crowSaveIntent, crowSheetChanges, type CrowSaveIntent} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
@@ -213,6 +213,17 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     if (draft.revision === undefined) paperDraft.current = saved;
     else parkedDrafts.current.set(draft.id,{draft:saved,baseline:baseline.current});
   };
+  const crowAvatarHost=useRef<HTMLSpanElement>(null);
+  const crowAvatar=useRef<ReturnType<typeof mountHeroAvatarPicker>>();
+  useLayoutEffect(()=>{
+    const host=crowAvatarHost.current;
+    if(!host)return;
+    crowAvatar.current=mountHeroAvatarPicker(host,(card,_key,value)=>classicSave.current('edit-hero',{
+      id:card.id,cardRevision:card.revision,requestId:crypto.randomUUID(),crowChange:{values:{avatarId:value},positions:{}}
+    }));
+    return ()=>{crowAvatar.current=undefined;host.replaceChildren();};
+  },[nameTarget,newHero]);
+  useLayoutEffect(()=>crowAvatar.current?.update(newHero?undefined:cards.find(card=>card.id===draftId),ru,disabled));
   useEffect(() => {
     if (!crows || !draftId || !crowHost.current) {setNameTarget(undefined);return;}
     const section=crowHost.current.dataset.folioSection;
@@ -408,7 +419,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
         return <span key={card.id} className={active?'crow-active-hero':undefined}>
           <button type="button" className="secondary" disabled={disabled} data-crow-hero-tab={heroShell?card.id:undefined}
             aria-pressed={draft?.id === card.id || (Boolean(inventory) && inventoryHero === card.id)}
-            onClick={()=>openHero(card)}>{card.name}</button>
+            onClick={()=>openHero(card)}>{heroShell&&<img className="hx-hero-avatar" src={heroAvatarSource(card)} alt="" draggable={false}/>}{card.name}</button>
         </span>;
       })}
       </div>
@@ -565,6 +576,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     </form>}
     {!heroShell && sharedControl && inventoryHero && journey && <button className="secondary" type="button" onClick={()=>openParty(inventoryHero)}>{ru?'Вылазка · транспорт и питомцы':'Expedition · transport and pets'}{journey.assets.filter(a=>a.holder===inventoryHero&&a.kind!=='pack').map(a=><span key={a.id}> · {a.name}</span>)}</button>}
     {crows && assignmentPanel}
+    {crows&&!newHero&&nameTarget&&createPortal(<span ref={crowAvatarHost} className="hx-crow-avatar-identity"/>,nameTarget)}
     {!crows && <div ref={inventoryHost} className={classicShell?'classic-play-inventory':undefined}/>}
     {classicShell?document.getElementById('vtt-settings-player-assignment')&&createPortal(assignmentPanel,document.getElementById('vtt-settings-player-assignment')!):!crows&&assignmentPanel}
   </details>;

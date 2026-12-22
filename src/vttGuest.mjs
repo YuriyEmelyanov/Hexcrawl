@@ -1,3 +1,5 @@
+import {battleTokenUrl,mountBattleScene} from './battleSceneUi.mjs';
+import './battle-scene.css';
 import {setGuestLabels, setGuestSharedLabels} from './guestLabels.ts';
 import {localPoiType} from './poiDetails.ts';
 import {heroCardBundle,readHeroCardBundle} from './vttHeroCards.ts';
@@ -397,6 +399,13 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
       onChatAccess:setChatAccess,mountRoster,classicCardBundle:heroCardBundle,readClassicCardBundle:readHeroCardBundle,mountClassicStock:host=>mountClassicInventory(host,
         (locale,onPick)=>createCompendiumItems('classic',locale,{onPick})),openCharacters:workspace.openCharacters,backToMap:workspace.backToMap,openChat:workspace.openChat}, catalog,
     roomPath, master: false, request, updateCompendium,
+    mountBattle({world,send,loadImage}) {
+      const board=document.createElement('div'), panel=document.createElement('div');
+      board.hidden=panel.hidden=true;
+      world.before(board);
+      document.getElementById('vtt-panel-hexcrawl').prepend(panel);
+      return mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openChat:workspace.openChat});
+    },
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',
       unavailable: 'Не удалось подключиться по этой ссылке. Проверьте, что мастер открыл игру, или попросите новую ссылку.'

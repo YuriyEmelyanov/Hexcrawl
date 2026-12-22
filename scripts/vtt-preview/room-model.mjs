@@ -1,3 +1,5 @@
+import {activateBattleOpponentAction} from './battle-opponent-actions.mjs';
+import {getHeroAvatarId} from './hero-identity.mjs';
 import {applyClassicInventory, classicHolders, classicInventoryProjection, classicItemAnnouncement, classicSlotView, isClassicInventoryAction} from './classic-inventory.mjs';
 import {crowEquipment} from './crow-equipment.mjs';
 import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activation-room.mjs';
@@ -7,6 +9,7 @@ import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
 import {poiNameLocators} from '../../src/manualPois.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
+import {changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace} from "./battle-scene.mjs";
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
@@ -542,7 +545,10 @@ export function roomView(room, master, linkOrigin, playerId) {
   const visibilityMode = room.visibilityMode ?? 'current';
   const calendarDisplay = master ? undefined : projectVttCalendar(room.calendar);
   const timedEffects = master ? room.timedEffects : projectVttEffects(room.timedEffects ?? []);
+  const battleScene=projectBattleScene(room,master,playerId);
   const view = {...viewOf(cells, state, master), visibilityMode,
+    ...(battleScene && {battleScene}),
+    ...(master && {battleSceneIndex:projectBattleSceneIndex(room)}),
     ...(master && room.calendar && {calendar:room.calendar}),
     ...(calendarDisplay && {calendarDisplay}),
     ...(timedEffects?.length && {timedEffects})};
@@ -672,6 +678,8 @@ export async function confirmedMasterBackup(room, digestMap) {
     recovery: {
       version: 1,
       mapDigest: room.mapDigest,
+      ...(room.battleScene && {battleScene:room.battleScene}),
+      ...(room.battleSceneArchive && {battleSceneArchive:room.battleSceneArchive}),
       mapMemory: room.mapMemory ?? {cells: {}, areas: {}},
       visibilityOverrides: room.visibilityOverrides ?? {},
       fieldPermissions: room.fieldPermissions ?? {},
@@ -719,6 +727,7 @@ async function readMasterBackup(masterKey, request, digestMap) {
       confirmed.recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return;
   try {
     if (!validAuthorNoteLayers(save.map)) return;
+    readBattleWorkspace(confirmed.recovery.battleScene,confirmed.recovery.battleSceneArchive,confirmed.position);
     if (confirmed.recovery.referenceLibrary !== undefined) readReferenceLibrary(confirmed.recovery.referenceLibrary);
     const route = confirmed.recovery.routeHistory;
     if (route !== undefined && (typeof route?.partial !== 'boolean' ||
@@ -773,7 +782,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
   // The opening path allocates new room and invitation keys before storing this room.
   return hydratePointDescriptions(restoreRoom({
     cells, pois, routes, marks, masterLines, crossingArtworkVersion, ...heroState, referenceLibrary:recoveredReferenceLibrary(recovery),
-    inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster,
+    inventory:recovery.inventory, expedition:recovery.expedition, roster:recovery.roster, battleScene:recovery.battleScene, battleSceneArchive:recovery.battleSceneArchive,
     ...recoveredRouteHistory(recovery), rollHistory:recovery.rollHistory, routeLineageId:crypto.randomUUID(),
     state, history:confirmed.history, masterKey, playerPath:null,
     mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
@@ -994,6 +1003,9 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
     notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory,
     weather:confirmed.weather ?? room.weather, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
+    ...(policy==='keep-newer'&&(room.battleScene||room.battleSceneArchive)
+      ? {battleScene:room.battleScene,battleSceneArchive:room.battleSceneArchive}
+      : {battleScene:recovery.battleScene,battleSceneArchive:recovery.battleSceneArchive}),
     expedition:policy === 'keep-newer' ? room.expedition : recovery.expedition, roster:policy === 'keep-newer' ? room.roster : recovery.roster,
     ...recoveredRouteHistory(recovery),
     rollHistory:policy === 'keep-newer' ? room.rollHistory ?? recovery.rollHistory : recovery.rollHistory,
@@ -1252,7 +1264,7 @@ export async function exportCrowHero(room,id,master,token,digestMap){
   if(physical.some(row=>!used.has(row.id)&&(crow.wornItems?.[row.id]??0)+
       (loaded.get(row.id)??0)<row.quantity))return null;
   return remapCrowPortable({schema:'hexcrawl-crows-hero',version:1,edition:'PT3',
-    hero:{name:card.name,description:card.description,crow},items,pets,cargo,...(companions.length&&{companions})});
+    hero:{name:card.name,description:card.description,crow,avatarId:getHeroAvatarId(card)},items,pets,cargo,...(companions.length&&{companions})});
 }
 
 export function importedCrowHeroId(room,requestId){
@@ -1316,6 +1328,8 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected, now=Date.now}) {
+  if(action.kind==='battle-opponent-action')return activateBattleOpponentAction(room,action,master,{digestMap,now,rejected});
+  if(isBattleSceneWrite(action.kind)) return changeBattleScene(room,action,master,{digestMap,heroAccessToken,rejected});
   if(isCrowLifecycle(action.kind)){
     if(!sharedHeroControl)return null;
     if(!master){
@@ -2005,7 +2019,8 @@ export function restoreRoom(snapshot, poiPaths) {
   const personalPointFields = retainPersonalFields(pois, snapshot.personalPointFields, heroAccess);
   const placeDescriptionEdits = retainPlaceDescriptionEdits(pois, snapshot.placeDescriptionEdits);
   const placeReferences = retainPlaceReferences(pois, snapshot.placeReferences);
-  const room = {state, cells, history, notesRoomId, fieldPermissions, ...(Object.keys(personalPointFields).length && {personalPointFields}),
+  const battleWorkspace=readBattleWorkspace(snapshot.battleScene,snapshot.battleSceneArchive,state.position);
+  const room = {state, cells, history, notesRoomId, fieldPermissions, ...battleWorkspace, ...(Object.keys(personalPointFields).length && {personalPointFields}),
     ...(Object.keys(placeDescriptionEdits).length && {placeDescriptionEdits}), ...(Object.keys(placeReferences).length && {placeReferences}),
     ...(referenceLibrary && {referenceLibrary}), ...(expedition && {expedition}), ...(heroCards.length && {heroCards}), ...(heroAccess && {heroAccess}), ...(inventory && {inventory}), ...(roster && {roster}), ...(calendar && {calendar}), ...(travelMemory && {travelMemory}), authorSave:snapshot.authorSave, detachedMasterRecords:snapshot.detachedMasterRecords, masterKey, playerPath, mapDigest, retiredPlayerKeys, activationExpiresAt, lastEditId, visibilityOverrides,
     ...(routeJournal && {routeJournal}), ...(routeLineageId && {routeLineageId}),

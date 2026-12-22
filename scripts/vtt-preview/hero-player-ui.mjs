@@ -1,4 +1,4 @@
-import {createHeroIdentity,revealHeroTab} from './hero-identity.mjs';
+import {createHeroIdentity,revealHeroTab,heroAvatarImage,mountHeroAvatarPicker} from './hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
 import {createCrowSheet, focusCrowName,readCrowHeroFile} from './crow-sheet.mjs';
@@ -185,7 +185,7 @@ export function setupHeroAccess(path, headers, fragment, {
   }
 
   const villageTitle=card=>card?.villageNames?.[ru?'ru':'en']??card?.villageName;
-  let crowSheet;
+  let crowSheet,crowAvatar;
   let loadedCard;
   let loadedNewCardId;
   let loadedPlaying;
@@ -472,7 +472,7 @@ export function setupHeroAccess(path, headers, fragment, {
       const button=active?activeButton:(classicShell?classicTabButtons.get(card.id):undefined)??document.createElement('button');
       if(classicShell)classicTabButtons.set(card.id,button);
       button.type='button';button.className='secondary';button.textContent=card.name;button.disabled=busy;
-      if(heroShell())button.dataset.crowHeroTab=card.id;
+      if(heroShell()){button.dataset.crowHeroTab=card.id;button.prepend(heroAvatarImage(card));}
       button.setAttribute('aria-pressed',String(currentCard?.id===card.id));
       button.onclick=event=>selectCard(card,event.detail===0,button);
       if(active){
@@ -521,11 +521,13 @@ export function setupHeroAccess(path, headers, fragment, {
     crowProfile.hidden = !crows || form.hidden;
     if (crowProfile.hidden) {
       if (crowSheet) crowProfile.replaceChildren();
+      crowAvatar=undefined;
       crowSheet = loadedCard = loadedNewCardId = undefined;
     } else {
       if (!crowSheet||loadedPlaying!==playing) {
         const last=loadedPlaying===playing?crowProfile.dataset.folioSection:undefined;
         loadedPlaying=playing;loadedCard=undefined;loadedNewCardId=undefined;
+        crowAvatar=undefined;
         crowSheet=createCrowSheet(crowProfile,ru);crowProfile.className='crow-play-sheet';
         crowSheet.folio(playing);
         if(last)crowSheet.setSection(last);
@@ -533,6 +535,11 @@ export function setupHeroAccess(path, headers, fragment, {
       crowSheet.folio(playing);
       if(playing){
         if(nameLabel.parentElement!==crowSheet.identitySlot)crowSheet.identitySlot.append(renameButton,nameLabel);
+        crowAvatar??=mountHeroAvatarPicker(crowSheet.identitySlot,(card,_key,value)=>{
+          const command=editAction(card,{values:{avatarId:value},positions:{}});
+          return submitAction(command,data=>{if(pendingEdit?.id===command.requestId)pendingEdit=undefined;applyProjection(data);},'','',true);
+        });
+        crowAvatar.update(cards.find(card=>card.id===currentCard.id),ru,busy);
         showNameEditor(editingName);
       }
 
