@@ -437,7 +437,10 @@
   [data-author-workspace].map-card[style*="--editor-search-visual-height"] {
     --workspace-visual-height:var(--editor-search-visual-height);
     height:var(--workspace-visual-height); min-height:0;
-    --workspace-panel-min:min(140px, var(--workspace-visual-height) * .35);
+    /* Allow a search row above the footer when there is enough room,
+       without taking the entire grip range on a very short viewport. */
+    --workspace-panel-min:max(min(140px, var(--workspace-visual-height) * .35),
+      min(120px, var(--workspace-visual-height) - 120px));
     --workspace-panel-max:min(var(--workspace-visual-height) * .65, var(--workspace-visual-height) - min(100px, var(--workspace-visual-height) * .52));
     --workspace-panel-default:calc(var(--workspace-visual-height) / 3);
     --workspace-map-height:calc(var(--workspace-visual-height) - var(--workspace-height));
