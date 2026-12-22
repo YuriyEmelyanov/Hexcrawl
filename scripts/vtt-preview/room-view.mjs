@@ -101,11 +101,13 @@ export function setupRoomView({
   const headers = master
     ? {authorization: 'Bearer ' + masterKey}
     : {'x-preview-room': roomPath};
-  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer, openVillage:focusReadableVillage});
+  const personalAccess = master ? () => undefined : setupHeroAccess(roomPath, headers, onboard, {...heroAccess, request, onPlayer:selectWorkspacePlayer, openVillage:focusReadableVillage, onBattleHeroes:refreshBattleHeroes});
   const withPersonalAccess = access => access ? {...headers, 'x-vtt-hero-access':access} : headers;
-  const battle = !master && mountBattle?.({
+  const battle = master ? undefined : mountBattle?.({
     world:map.parentElement,
     send:(kind,details)=>action(kind,details),
+    heroContext:()=>personalAccess()===lastViewAccess?personalAccess.battleContext?.():undefined,
+    sendHero:command=>personalAccess()===lastViewAccess?personalAccess.battleHeroAction?.(command):false,
     async loadImage(id,signal) {
       const access=personalAccess();
       const response=await request('/state?view=battle-scene-asset&asset='+encodeURIComponent(id),{
@@ -554,12 +556,16 @@ export function setupRoomView({
     return row;
   }
 
+  function refreshBattleHeroes() {
+    if (!master && battle && view && connected) battle.update({enabled:true,master:false,language,scope:lastViewAccess,scene:view.battleScene,heroRevision:personalAccess()===lastViewAccess?personalAccess.battleContext?.()?.revision:undefined});
+  }
+
   function draw(next) {
     const firstView = !view;
     const resetCamera = !view || view.rotated !== next.rotated;
     lastAppliedRevision = Math.max(lastAppliedRevision, next.revision);
     view = next;
-    battle?.update({enabled:connected,master:false,language,scope:lastViewAccess,scene:next.battleScene});
+    refreshBattleHeroes();
     if (!master) {
       updateCompendium?.(next.referenceReading, next.mapMode);
       noteScope ??= 'hex-vtt-notes:v1:' + (next.notesRoomId ?? roomPath) + ':';

@@ -61,6 +61,10 @@ test('battle scene authority, current controller, optimistic revision, footprint
   const wolf=room.battleScene.participants[1];
   assert.equal(projectBattleScene(room,false,ownerId).participants[0].avatarId,getHeroAvatarId(base.heroCards[0]));
   assert.equal(projectBattleScene(room,false,ownerId).participants[0].canMove,true);
+  assert.equal(projectBattleScene(room,false,ownerId).participants[0].heroId,heroId);
+  assert.equal(projectBattleScene(room,false,'two').participants[0].heroId,undefined);
+  assert.equal(projectBattleScene(room,false).participants[0].heroId,undefined);
+  assert.equal(projectBattleScene({...room,heroAccess:{...room.heroAccess,assignments:{}}},false,ownerId).participants[0].heroId,undefined);
   assert.equal(projectBattleScene(room,false,'two').participants[0].canMove,false);
   assert.equal(projectBattleScene(room,false,ownerId).participants[1].stats,undefined);
   assert.equal(projectBattleScene(room,true).participants[1].stats.stamina,5);
@@ -317,4 +321,17 @@ test('legacy single battle state binds to the current hex when restored, without
   assert.equal(view.battleSceneIndex.length,1);
   assert.equal(view.battleSceneIndex[0].id,original.battleScene.id);
   assert.deepEqual(restored.state,original.state);
+});
+
+
+test('explicit private preparation on the party hex is not published until GM opens it',async()=>{
+  let room=await write(await testRoom(),{...create,name:'Private ambush',private:true});
+  assert.equal(room.battleScene.status,'paused');
+  assert.equal(roomView(room,false).battleScene,undefined);
+  assert.equal(battleSceneAsset(room,false,room.battleScene.mapAsset.id),undefined);
+  room=await write(room,{kind:'battle-add-hero',heroId,position:{col:1,row:1}});
+  assert.equal(projectBattleScene(room,true).participants[0].heroId,heroId);
+  assert.equal(projectBattleScene(room,false,ownerId),undefined);
+  room=await write(room,{kind:'battle-open'});
+  assert.equal(projectBattleScene(room,false,ownerId).participants[0].heroId,heroId);
 });

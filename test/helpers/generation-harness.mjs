@@ -94,7 +94,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   const context = vm.createContext({ module, exports: module.exports, Math: seededMath, Map, Set, JSON, crypto: {getRandomValues(a){ a[0]=seed >>> 0; return a; }},
     console: Object.fromEntries(['log', 'warn', 'error'].map(level => [level, (...args) => logs.push({ level, args })])),
     require: name => name === './battle-scene.css' ? {}
-      : name === './battleSceneUi.mjs' ? localRequire(name)
+      : (name === './battleSceneUi.mjs' || name === './battleHeroActions.mjs') ? localRequire(name)
       : name === './drafts/oneMile' ? {...localRequire('./drafts/oneMile.ts'),oneMileEnabled:oneMileDraft}
       : name === './EditIcon' ? {EditIcon:()=>null}
       : name === './Party' ? {Party:()=>null,PartySettings:()=>null,Trip:()=>null,openParty:()=>{}}

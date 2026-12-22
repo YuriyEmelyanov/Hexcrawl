@@ -1,4 +1,6 @@
-import {battleTokenUrl,mountBattleScene,type BattleSceneView,type BattleSceneIndexEntry} from './battleSceneUi.mjs';
+import {sameCrowActivationInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
+import {battleTokenUrl,mountBattleScene,type BattleSceneView,type BattleSceneIndexEntry,type BattleParticipant} from './battleSceneUi.mjs';
+import {battleHeroQuick} from './battleHeroActions.mjs';
 import {crowPT3Opponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
 import {heroAvatarSource} from '../scripts/vtt-preview/hero-identity.mjs';
 import './battle-scene.css';
@@ -13454,8 +13456,10 @@ export function App() {
         body: JSON.stringify(action),
         signal: AbortSignal.timeout(kind==='battle-create'?20000:5000)});
       const action = {kind, revision: vttView.revision, ...options};
+      let replayedTransport=false;
       let reply = await postAction(action).catch(error => {
         if (kind!=='battle-opponent-action' && kind!=='crow-progression' && kind!=='crow-activate-item' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
+        replayedTransport=true;
         return postAction(action);
       });
       let problem = reference && !reply.ok ? await reply.json().catch(() => undefined) : undefined;
@@ -13473,6 +13477,15 @@ export function App() {
             reply = await postAction({...action, revision:fresh.revision});
             problem = !reply.ok ? await reply.json().catch(() => undefined) : undefined;
           }
+        }
+      }
+      if (!replayedTransport&&kind==='crow-activate-item'&&reply.status===409&&'id' in options&&typeof options.id==='string'&&activeVttKey.current===vttKey) {
+        const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
+          .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
+        if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&fresh.revision>action.revision&&
+            sameCrowActivationInputs(options.id,vttView.heroCards,vttView.inventory,fresh.heroCards,fresh.inventory)) {
+          acceptVttView(vttKey,fresh);
+          reply=await postAction({...action,revision:fresh.revision});
         }
       }
       if (battle && !reply.ok) {
@@ -16417,6 +16430,13 @@ export function App() {
   executeBattle.current=sendVttAction;
   const battleChat=useRef(()=>{setVttTab('chat');setIsSidePanelCollapsed(false);});
   battleChat.current=()=>{setVttTab('chat');setIsSidePanelCollapsed(false);};
+  const battleQuick=useRef<(participant:BattleParticipant)=>ReturnType<typeof battleHeroQuick>>(()=>undefined);
+  battleQuick.current=participant=>{
+    if(vttAsPlayer||!vttView||participant.kind!=='hero'||!participant.heroId)return undefined;
+    const card=vttView.heroCards?.find(card=>card.id===participant.heroId);
+    return battleHeroQuick(card,vttView.inventory??[],language,vttView.classicInventory,{master:true,revision:vttView.revision,
+      send:({kind,...details})=>executeBattle.current(kind,details)});
+  };
   useLayoutEffect(()=>{
     if(!staticVtt||!vttPlay||!vttKey||!vttPreview||!battleBoardHost.current||!battlePanelHost.current||!mapViewportRef.current) return;
     const controller=mountBattleScene(battleBoardHost.current,battlePanelHost.current,{
@@ -16436,6 +16456,9 @@ export function App() {
         return response.blob();
       },
       tokenUrl:battleTokenUrl, openChat:()=>battleChat.current(),
+      openCompendium:()=>{setVttTab('reference');setIsSidePanelCollapsed(false);},
+      openBattle:()=>{setVttTab('hexcrawl');setIsSidePanelCollapsed(false);},
+      heroQuick:participant=>battleQuick.current(participant),
       activate:(participant,action)=>({
         kind:'battle-opponent-action',
         details:{participantId:participant.id,actionId:action.id,requestId:crypto.randomUUID()}
@@ -17233,7 +17256,7 @@ export function App() {
   useLayoutEffect(()=>{
     const scene=vttAsPlayer?playerProjection?.battleScene:vttView?.battleScene;
     battleUi.current?.update({language,scene,enabled:vttReady&&(!vttAsPlayer||!!playerProjection),
-      canCreateBlank:gmInspectionEnabled?!!gmHex:Boolean(vttView?.position),master:!vttAsPlayer,scope:vttKey,
+      canCreateBlank:gmInspectionEnabled?!!gmHex:Boolean(vttView?.position),master:!vttAsPlayer,scope:vttKey,heroRevision:vttView?.revision,
       ...(gmInspectionEnabled&&{inspector:{open:gmDetail==='battle',hex:gmHex,partyHex:vttView?.position??undefined,
         index:vttView?.battleSceneIndex??[]}}),
       heroes:vttAsPlayer ? [] : vttView?.heroCards?.map(card=>({id:card.id,name:card.name,token:heroAvatarSource(card)})),

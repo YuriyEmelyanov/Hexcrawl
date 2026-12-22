@@ -7,7 +7,7 @@ const M = {
  ru: {
 savedScenes:'Бои на этом гексе', noSavedScenes:'Здесь пока нет боёв.', newScene:'Новый бой', sceneName:'Название боя',
 rename:'Переименовать', deleteScene:'Удалить', deleteSceneConfirm:'Удалить бой', cancelEdit:'Отмена',
-sceneList:'К списку боёв', sharedBattle:'У игроков', shareBattle:'Начать бой', storageFull:'Лимит сохранённых боёв исчерпан. Удалите ненужный бой.', mapDoesNotFit:'Расстановка не помещается на новой карте. Выберите более крупное поле или переместите токены.',
+sceneList:'К списку боёв', sharedBattle:'У игроков', shareBattle:'Показать игрокам', hideBattle:'Скрыть от игроков', more:'Подробнее', moreTools:'Разметка и настройка', storageFull:'Лимит сохранённых боёв исчерпан. Удалите ненужный бой.', mapDoesNotFit:'Расстановка не помещается на новой карте. Выберите более крупное поле или переместите токены.',
 
 selectTool:'Токены', pencilTool:'Карандаш', textTool:'Текст', eraseTool:'Удалить свою метку',
 eraseToolAll:'Удалить метку', textOnMap:'Текст на карте', addText:'Поставить текст',
@@ -33,7 +33,7 @@ rows:'Клеток по вертикали', createBlank:'Создать пол�
  en: {
 savedScenes:'Battles in this hex', noSavedScenes:'No saved battles in this hex.', newScene:'New battle', sceneName:'Battle name',
 rename:'Rename', deleteScene:'Delete', deleteSceneConfirm:'Delete battle', cancelEdit:'Cancel',
-sceneList:'Battle list', sharedBattle:'Shared', shareBattle:'Start battle', storageFull:'Saved battle storage is full. Delete an unused battle.', mapDoesNotFit:'The token placement does not fit the new map. Choose a larger field or move the tokens.',
+sceneList:'Battle list', sharedBattle:'Shared', shareBattle:'Show to players', hideBattle:'Hide from players', more:'Details', moreTools:'Annotations and setup', storageFull:'Saved battle storage is full. Delete an unused battle.', mapDoesNotFit:'The token placement does not fit the new map. Choose a larger field or move the tokens.',
 
 selectTool:'Tokens', pencilTool:'Pencil', textTool:'Text', eraseTool:'Delete your mark',
 eraseToolAll:'Delete a mark', textOnMap:'Map text', addText:'Place text',
@@ -210,23 +210,69 @@ export function mountBattleScene(board, panel, options) {
  cursorNode.hidden = true;
  stage.append(mapImage,grid,marksSvg,tokens,cursorNode);
  canvas.append(stage,boardMessage); board.append(canvas);
+ const boardActors=el('nav','battle-scene-actor-strip');boardActors.hidden=true;board.append(boardActors);
  const zoomBar=el('div','battle-scene-zoom');
  const zoomOut=button('−',()=>changeZoom(zoom/1.5));
  const zoomFit=button('1:1',()=>changeZoom(1));
  const zoomIn=button('+',()=>changeZoom(zoom*1.5));
  zoomBar.append(zoomOut,zoomFit,zoomIn);board.append(zoomBar);
- function changeZoom(value) {
+ const bothTouches=e=>{
+   if(e.touches.length!==2)return null;
+   const [a,b]=e.touches;
+   return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,
+     distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+ };
+ let pinch=null,pan=null,suppressClicksUntil=0;
+ function changeZoom(value,anchor,source=anchor) {
+   if(stage.hidden)return;
    const previous=stage.getBoundingClientRect(),scroll=canvas.getBoundingClientRect();
-   const x=(scroll.x+scroll.width/2-previous.x)/Math.max(1,previous.width);
-   const y=(scroll.y+scroll.height/2-previous.y)/Math.max(1,previous.height);
+   const target=anchor??{x:scroll.x+scroll.width/2,y:scroll.y+scroll.height/2};
+   const origin=source??target;
+   const x=(origin.x-previous.x)/Math.max(1,previous.width);
+   const y=(origin.y-previous.y)/Math.max(1,previous.height);
    zoom=Math.max(1,Math.min(16,value));resize();
    const next=stage.getBoundingClientRect();
-   canvas.scrollLeft+=next.x+next.width*x-(scroll.x+scroll.width/2);
-   canvas.scrollTop+=next.y+next.height*y-(scroll.y+scroll.height/2);
+   canvas.scrollLeft+=next.x+next.width*x-target.x;
+   canvas.scrollTop+=next.y+next.height*y-target.y;
  }
  canvas.addEventListener('wheel',e=>{
-   if(!e.ctrlKey)return;e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.2:1/1.2));
+   if(stage.hidden||e.deltaY===0)return;
+   e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.18:1/1.18),{x:e.clientX,y:e.clientY});
  },{passive:false});
+ canvas.addEventListener('touchstart',e=>{
+   const touches=bothTouches(e);if(!touches||stage.hidden)return;
+   e.preventDefault();pinch=touches;pan=null;
+   markDraft=null;previewMark.removeAttribute('d');
+ },{passive:false});
+ canvas.addEventListener('touchmove',e=>{
+   const next=bothTouches(e);if(!pinch||!next)return;
+   e.preventDefault();changeZoom(zoom*next.distance/Math.max(1,pinch.distance),next,pinch);pinch=next;
+ },{passive:false});
+ const endPinch=e=>{
+   if(!pinch||e.touches.length>=2)return;
+   pinch=null;suppressClicksUntil=performance.now()+240;finishGesture();
+ };
+ canvas.addEventListener('touchend',endPinch);
+ canvas.addEventListener('touchcancel',endPinch);
+ canvas.addEventListener('pointerdown',e=>{
+   if(stage.hidden||zoom===1||tool!=='select'||pinch||!e.isPrimary||e.button!==0||e.target.closest('[data-battle-token]'))return;
+   pan={id:e.pointerId,x:e.clientX,y:e.clientY,left:canvas.scrollLeft,top:canvas.scrollTop,dragged:false};
+ });
+ canvas.addEventListener('pointermove',e=>{
+   if(!pan||pan.id!==e.pointerId||pinch)return;
+   const dx=e.clientX-pan.x,dy=e.clientY-pan.y;
+   if(!pan.dragged&&Math.hypot(dx,dy)>6){pan.dragged=true;canvas.setPointerCapture(e.pointerId);canvas.dataset.panning='';}
+   if(pan.dragged){canvas.scrollLeft=pan.left-dx;canvas.scrollTop=pan.top-dy;}
+ });
+ const endPan=e=>{
+   if(!pan||pan.id!==e.pointerId)return;
+   if(pan.dragged)suppressClicksUntil=performance.now()+150;
+   pan=null;delete canvas.dataset.panning;finishGesture();
+ };
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,endPan);
+ canvas.addEventListener('click',e=>{
+   if(performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
+ },true);
  const labels = () => M[current?.language ?? 'en'];
  const local = value => textOf(value,current?.language ?? 'en');
  const list = () => current?.scene?.participants || [];
@@ -251,6 +297,7 @@ export function mountBattleScene(board, panel, options) {
   root?.toggleAttribute('data-battle-open', value);
  };
  function syncBoard() {
+  if(paintingBlocked()){deferredPaint=true;return;}
   const ref = asset();
   const retained=Boolean(current?.enabled&&assetKey&&isScoped()&&!current.inspector.open&&sameHex(current.scene?.hex,current.inspector.hex));
   const key = (visible()||retained) && ref?.id ? ref.id : '';
@@ -300,6 +347,7 @@ export function mountBattleScene(board, panel, options) {
   for(const node of [zoomOut,zoomFit,zoomIn])node.setAttribute('aria-label',node.title);
   zoomOut.disabled=zoom<=1;zoomIn.disabled=zoom>=16;
   zoomFit.textContent=Math.round(zoom*100)+'%';
+  stage.dataset.battleZoomed=String(zoom>1);
   stage.style.width = width * ratio + 'px'; stage.style.height = height * ratio + 'px';
   const g = geom();
   stage.style.setProperty('--battle-size',g.cell*ratio+'px');
@@ -308,21 +356,40 @@ export function mountBattleScene(board, panel, options) {
 
   drawCursor();
  }
+ let dragInProgress=false,deferredPaint=false,actorMore=false,settingsOpen=false;
+ const paintingBlocked=()=>dragInProgress||!!pinch||Boolean(pan?.dragged);
+ function finishGesture(){if(!paintingBlocked()&&deferredPaint){deferredPaint=false;syncBoard();draw();}}
  const observer = new ResizeObserver(resize); observer.observe(canvas);
  const beginDrag = (node,item) => {
   node.draggable = true;
   node.addEventListener('dragstart', e => {
    if (blocked() || !e.dataTransfer) {e.preventDefault();return;}
+   dragInProgress=true;
    e.dataTransfer.effectAllowed = 'move';
    e.dataTransfer.setData('application/x-hexcrawl-battle',JSON.stringify(item));
   });
+  node.addEventListener('dragend',()=>{dragInProgress=false;finishGesture();});
  };
  function choose(item) {
-  editingField=null;
+  editingField=null;actorMore=false;
   chosen = chosen?.type === item.type && chosen?.id === item.id ? null : item;
   draw();
  }
- function selectToken(p) { choose({type:'participant',id:p.id}); }
+ function selectToken(p) {
+  if(panel.parentElement?.closest('[role=tabpanel][hidden]'))options.openBattle?.();
+  choose({type:'participant',id:p.id});
+  if(selected()?.id===p.id)requestAnimationFrame(()=>{
+   const selection=panel.querySelector('[data-battle-selected]');
+   const action=selection?.querySelector('.battle-selected-actions');
+   const resources=selection?.querySelector('.battle-selected-resources');
+   const last=resources??action;
+   const scrollRegion=panel.closest('.side-panel');
+   if(!last||!scrollRegion||!last.getClientRects().length)return;
+   const edge=Math.min(innerHeight,scrollRegion.getBoundingClientRect().bottom);
+   const bottom=last.getBoundingClientRect().bottom;
+   if(bottom>edge-5)scrollRegion.scrollTop+=bottom-edge+5;
+  });
+ }
  function drawTokens() {
   tokens.replaceChildren();
   const g = geom(), ref = asset();
@@ -333,7 +400,6 @@ export function mountBattleScene(board, panel, options) {
    const name = cardName(p); node.className = 'battle-scene-token';
    node.dataset.battleToken = p.id;
    node.dataset.side = p.kind === 'hero' ? 'hero' : 'opponent';
-   node.dataset.active = String(current.scene.activeParticipantId===p.id);
    node.setAttribute('aria-pressed',String(selected()?.id===p.id));
    node.setAttribute('aria-label',name); node.title = name;
    node.style.left = (g.x + g.cell * p.position.col) / ref.width * 100 + '%';
@@ -518,7 +584,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    if(disposed||scene?.id!==current.scene?.id)return;
    const context=isScoped()?{hex:current.inspector.hex,...(!replacing&&{name:sceneName.value.trim()})}:{};
    sceneUpload=true;
-   const ok=await go('battle-create',{...creation,...replace,...context});
+   const ok=await go('battle-create',{...creation,...replace,...context,...(!replacing&&{private:true})});
    if(ok){
     draftFile=undefined;
     // The host may acknowledge the write before React applies the new scene.
@@ -552,15 +618,15 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   });
   details.append(form); section.append(details);
  }
- function renderSources(section, fromCompendium=false) {
+ function renderSources(section, fromCompendium=false,only,hidePicker=false) {
   if (!master()) return;
   const x=labels(), controls=el('div','battle-scene-strip');
   const currentSource=fromCompendium?'opponents':source;
-  for (const kind of fromCompendium?[]:['heroes',...(current.catalog?.length?['opponents']:[]),'blank']) {
+  for (const kind of fromCompendium?[]:only??['heroes',...(current.catalog?.length?['opponents']:[]),'blank']) {
    const b = button(x[kind],()=>{source = source === kind ? '' : kind; draw();});
    b.setAttribute('aria-expanded',String(source===kind)); controls.append(b);
   }
-  if (!fromCompendium) section.append(controls);
+  if (!fromCompendium&&!hidePicker) section.append(controls);
   if (!currentSource) return;
   const area=el('div','battle-scene-sources');
   const choices=el('ul','battle-scene-source-list');
@@ -620,37 +686,13 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    form.append(inputLabel(x.name,name),submit);
    form.addEventListener('submit',e=>{
     e.preventDefault();
-    if (name.value.trim()) void go('battle-add-opponent',{name:name.value.trim()});
+    if (name.value.trim()) void go('battle-add-opponent',{name:name.value.trim()}).then(ok=>{if(ok){source='';draw();}});
    });
    area.append(form);
   }
   if (choices.children.length || currentSource!=='blank') area.append(choices);
   if(fromCompendium) {area.append(spec);drawSpec();}
   section.append(area);
- }
- function renderTurns(section) {
-  const x=labels(), s=current.scene;
-  const controls=el('div','battle-scene-strip battle-scene-turn');
-  const p=list().find(p=>p.id===s.activeParticipantId);
-  if (!master()) {
-   controls.append(el('span','',x.turn+': '+(p?cardName(p):x.noTurn)),el('small','',s.phase==='turns'?String(s.round):x.setup));
-  } else {
-   const phase=el('select'); phase.add(new Option(x.setup,'setup')); phase.add(new Option(x.turn,'turns'));
-   phase.value=s.phase; phase.disabled=blocked();
-   phase.addEventListener('change',()=>void go('battle-turn',{phase:phase.value}));
-   const activeSelect=el('select');
-   activeSelect.add(new Option(x.noTurn,''));
-   for (const id of s.order || []) {
-    const member=list().find(p=>p.id===id);
-    if (member) activeSelect.add(new Option(cardName(member),id));
-   }
-   activeSelect.value=s.activeParticipantId??'';activeSelect.disabled=blocked();
-   activeSelect.addEventListener('change',()=>void go('battle-turn',{activeParticipantId:activeSelect.value||null}));
-   controls.append(inputLabel(x.phase,phase),inputLabel(x.turn,activeSelect),
-    button(x.next,()=>void go('battle-turn',{next:true}),blocked()||!s.order?.length||s.phase!=='turns'),
-    button(x.order,()=>{orderOpen=!orderOpen;draw();}));
-  }
-  section.append(controls);
  }
  function editableNumberOrName(p,key,value,limits,maxDisplay,label) {
   const x=labels(), names=current.language==='ru'
@@ -695,7 +737,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   });
   return form;
  }
- function renderParticipantDetails(section,p,reference=false) {
+ function renderParticipantDetails(section,p,reference=false,advanced=false) {
   const x=labels(), c=profile(p);
   const localKeys = current.language==='ru' ? {
    stamina:'Выносливость',ad:'Защита',speed:'Скорость',power:'Мощь',variantPower:'Вариант мощности',slots:'Ячейки',
@@ -755,6 +797,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    addPair('size',editableNumberOrName(p,'size',p.size,[1,8],undefined,localKeys.size));
   }
   for(const [k,value] of Object.entries(fields)) {
+   if(advanced&&(k==='stamina'||k==='ad'))continue;
    if(canEdit && ((['stamina','ad'].includes(k)&&(typeof value==='number'||!c)) ||
        (k==='speed'&&!c&&(value===undefined||typeof value==='number')))) {
     const maximum=typeof c?.[k]==='number'?c[k]:undefined;
@@ -792,7 +835,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    }
    if(box.childElementCount>1)detail.append(box);
   };
-  entries(p.actions?.length?p.actions:c?.actions,x.actions,!reference&&p.position&&active()&&Boolean(options.activate));
+  entries(p.actions?.length?p.actions:c?.actions,x.actions,!advanced&&!reference&&p.position&&active()&&Boolean(options.activate));
   if(canEdit&&!c) {
    const form=el('form','battle-scene-strip battle-scene-manual-action');
    const input=el('input');input.type='text';input.required=true;input.maxLength=80;
@@ -807,55 +850,131 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   entries(p.reactions??c?.reactions,localKeys.reaction);
   if(detail.childElementCount)section.append(detail);
  }
- function renderParticipants(section) {
-  const x=labels(), s=current.scene, ordered=s.order||[];
-  const items = el('ul','battle-scene-participants');
+ function renderParticipants() {
+  const x=labels(), items=el('ul','battle-scene-portraits');
   items.setAttribute('aria-label',x.participants);
-  if (master()) {
-   items.addEventListener('dragover',e=>{
-    if (e.dataTransfer?.types.includes('application/x-hexcrawl-battle')) e.preventDefault();
-   });
-   items.addEventListener('drop',e=>{
-    try {
-     const item=JSON.parse(e.dataTransfer?.getData('application/x-hexcrawl-battle'));
-     if (item.type!=='participant') {e.preventDefault();void refToPlacement(item,undefined);}
-    } catch { /* Ignore unrelated drops. */ }
-   });
-  }
-  const orderedMembers=[...list()].sort((a,b)=>
-   (ordered.includes(a.id)?ordered.indexOf(a.id):ordered.length)-(ordered.includes(b.id)?ordered.indexOf(b.id):ordered.length));
-  for (const p of orderedMembers) {
-   const row=el('li','battle-scene-member'); row.dataset.battleParticipant=p.id;
-   const name=cardName(p), b=button('',()=>selectToken(p));
-   b.className='secondary battle-scene-source battle-scene-participant';
-   b.setAttribute('aria-pressed',String(selected()?.id===p.id));
-   const thumb=el('span','battle-scene-chip');
-   portrait(thumb,name,options.tokenUrl?.(p.token,p.profileId,p.avatarId)); b.append(thumb,el('span','',name));
-   if (!p.position) b.append(el('small','',x.unplaced));
-   if (p.id===s.activeParticipantId) b.dataset.current='';
-   if (movable(p)) beginDrag(b,{type:'participant',id:p.id});
-   row.append(b);
-   if (master() && orderOpen) {
-    for (const [delta,label,char] of [[-1,x.up,'↑'],[1,x.down,'↓']]) {
-     const index=ordered.indexOf(p.id), target=index+delta;
-     const c=button(char,()=>{
-      const order=[...ordered]; [order[index],order[target]]=[order[target],order[index]];
-      void go('battle-order',{order});
-     },blocked()||index<0||target<0||target>=ordered.length);
-     c.title=label;c.setAttribute('aria-label',label+': '+name);row.append(c);
-    }
-   } else if (master() && p.id===selected()?.id) {
-    if (p.position) {
-     const unplace=button('−',()=>void go('battle-unplace',{id:p.id}),blocked());
-     unplace.setAttribute('aria-label',x.unplace); unplace.title=x.unplace;row.append(unplace);
-    }
-    const remove=button('×',async()=>{if(await go('battle-remove',{id:p.id})){chosen=null;draw();}},blocked());
-    remove.setAttribute('aria-label',x.remove+': '+name);remove.title=x.remove;row.append(remove);
+  const create=(item,name,url,extra)=>{
+   const li=el('li'), control=button('',()=>{const p=item.type==='participant'?list().find(p=>p.id===item.id):undefined;if(p)selectToken(p);else choose(item);},blocked());
+   control.className='secondary battle-scene-portrait';
+   control.title=name;
+   control.setAttribute('aria-label',name);
+   control.setAttribute('aria-pressed',String(chosen?.type===item.type&&chosen?.id===item.id));
+   portrait(control,name,url);li.append(control);
+   if(extra)extra(li,control);
+   return li;
+  };
+  if(master()){
+   const available=(current.heroes??[]).filter(hero=>!list().some(p=>p.heroId===hero.id));
+   for(const hero of available) {
+    const item={type:'hero',id:hero.id};
+    items.append(create(item,hero.name,options.tokenUrl?.(hero.token),(li,control)=>{
+     li.dataset.battleHeroSource=hero.id;li.dataset.reserve='';
+     beginDrag(control,item);
+    }));
    }
-   if (master() && p.id===selected()?.id && p.kind==='opponent') renderParticipantDetails(row,p);
-   items.append(row);
   }
-  section.append(items);
+  for(const p of list()) {
+   const item={type:'participant',id:p.id};
+   items.append(create(item,cardName(p),options.tokenUrl?.(p.token,p.profileId,p.avatarId),(li,control)=>{
+    li.dataset.battleParticipant=p.id;li.dataset.side=p.kind;
+    if(!p.position)li.dataset.reserve='';
+    if(movable(p))beginDrag(control,item);
+   }));
+  }
+  boardActors.hidden=!visible();
+  boardActors.replaceChildren(items);
+ }
+ function drawSelected(section) {
+  const p=selected(),x=labels();
+  if(!p){
+   if(chosen)section.append(el('small','battle-scene-hint',x.place));
+   return;
+  }
+  const quick=el('div','battle-selected');
+  quick.dataset.battleSelected=p.id;
+  const heading=el('div','battle-scene-strip battle-selected-head');
+  heading.append(el('strong','',cardName(p)));
+  if(master()){
+   const remove=button('×',async()=>{if(await go('battle-remove',{id:p.id})){chosen=null;draw();}},blocked());
+   remove.setAttribute('aria-label',x.remove+': '+cardName(p));remove.title=x.remove;heading.append(remove);
+  }
+  quick.append(heading);
+  const health=current.language==='ru'?'Здоровье':'Health';
+  const defense=current.language==='ru'?'Защита':'Defense';
+  const stamina=current.language==='ru'?'Выносливость':'Stamina';
+  const resources=el('div','battle-scene-strip battle-selected-resources');
+  const actions=el('div','battle-scene-strip battle-selected-actions');
+  const direct=(label,content)=>{
+   const row=el('span','battle-selected-field');
+   row.append(el('span','',label),content);resources.append(row);
+  };
+  if(p.kind==='hero'){
+   const hero=(master()||p.canMove)?options.heroQuick?.(p):undefined;
+   if(hero?.stamina)direct(stamina,heroResource(p,'hero-stamina',stamina,hero.stamina));
+   for(const [i,item] of (hero?.defense??[]).entries())direct(defense,heroResource(p,'hero-defense-'+(item.id??i),item.label,item));
+   for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
+   if(p.position&&active())for(const item of hero?.actions??[]){
+    const b=button(item.label,()=>void runQuick(item.run,x.actionSent),blocked()||Boolean(item.block),false);
+    if(item.block)b.title=(current.language==='ru'?{ammo:'Нет боеприпасов',depleted:'Нет использований',unconfigured:'Не настроено'}:{ammo:'Out of ammo',depleted:'No uses left',unconfigured:'Not configured'})[item.block]??item.block;
+    actions.append(b);
+   }
+  } else if(master()){
+   const c=profile(p), cap=c?.stamina, armor=c?.ad, value=p.stats?.stamina??cap, remaining=p.stats?.ad??armor;
+   if(value!==undefined||!c)direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health));
+   if(remaining!==undefined||!c)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense));
+   if(p.position&&active()&&options.activate)for(const a of p.actions?.length?p.actions:c?.actions??[]){
+    const b=button(local(a.name??a.title)||x.actions,()=>{
+     const request=options.activate(p,a,current.scene);
+     if(request)void go(request.kind,request.details,x.actionSent);
+    },blocked(),false);
+    actions.append(b);
+   }
+  }
+  if(actions.childElementCount)quick.append(actions);
+  if(resources.childElementCount)quick.append(resources);
+  if(master()&&p.kind==='opponent'){
+   const details=el('details','battle-scene-settings');
+   details.open=actorMore;
+   details.addEventListener('toggle',()=>{if(details.isConnected)actorMore=details.open;});
+   details.append(el('summary','',x.more));renderParticipantDetails(details,p,false,true);quick.append(details);
+  }
+  if(!p.position&&movable(p))quick.append(el('small','battle-scene-hint',x.place));
+  section.append(quick);
+ }
+ function heroResource(p,key,label,item){
+  const currentValue=item.current, wrap=el('span','battle-scene-edit-value');
+  const max=el('small','battle-scene-max',' / '+item.max);
+  if(editingField?.id!==p.id||editingField?.key!==key){
+   const b=button(String(currentValue),()=>{
+    editingField={id:p.id,key,base:currentValue,draft:String(currentValue)};
+    draw();panel.querySelector('[data-battle-edit-value="'+key+'"]')?.focus({preventScroll:true});
+   },blocked());b.className='crow-edit-value';b.dataset.battleEditValue=key;b.setAttribute('aria-label',label);
+   wrap.append(b,max);return wrap;
+  }
+  const form=el('form','battle-scene-inline-form');
+  const input=numberInput(editingField.draft,0,item.max);
+  if(key.startsWith('hero-vital-')){input.step='any';input.removeAttribute('min');input.removeAttribute('max');}
+  input.dataset.battleEditValue=key;input.setAttribute('aria-label',label);
+  input.addEventListener('input',()=>{editingField.draft=input.value;});
+  const save=button('✓',()=>{},blocked());save.type='submit';save.setAttribute('aria-label',labels().save);
+  const cancel=button('×',()=>{editingField=null;draw();},blocked());cancel.setAttribute('aria-label',labels().cancelEdit);
+  form.append(input,max,save,cancel);
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();if(blocked()||editingField?.base!==item.current)return;
+   const next=Number(input.value);
+   if(next===item.current||await runQuick(()=>item.save(next))){editingField=null;draw();}
+  });
+  form.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();editingField=null;draw();}});
+  return form;
+ }
+ async function runQuick(run,okStatus=''){
+  if(blocked())return false;
+  busy=true;status='';error=false;updateStatus();
+  try{
+   if(await run()!==true)throw new Error('request');
+   status=okStatus;return true;
+  }catch{error=true;status=labels().failed;return false;}
+  finally{busy=false;if(!disposed)draw();}
  }
  function drawCompendium() {
   if (!compendium) return;
@@ -926,10 +1045,12 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   add.dataset.battleNewScene='';section.append(add);
  }
  function draw() {
+  if(paintingBlocked()){deferredPaint=true;return;}
   drawCompendium();
   if (!allowedMarks()) {tool='select';clearDraft();}
   else if (tool==='erase' && !current.scene.marks?.some(m=>m.canDelete)) tool='select';
-  if (!current?.enabled) {panel.hidden=true;worldHidden(false);return;}
+  if (!current?.enabled) {panel.hidden=true;boardActors.hidden=true;worldHidden(false);return;}
+  renderParticipants();
   panel.hidden = (!master() && !active()) || (isScoped()&&!current.inspector.open);
   if (panel.hidden) return;
   const x=labels();
@@ -949,29 +1070,45 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    launch.dataset.battleEntry='';
    header.append(launch);
   } else {
-   header.append(el('strong','',current.scene?.name||x.battle),button(isScoped()?x.sceneList:x.regional,async()=>{
+   const title=el('strong','',current.scene?.name||x.battle);title.title=title.textContent;
+   const back=button('‹',async()=>{
     if (master() && active()) {
      if (!await go('battle-pause')) return;
     }
     setPage('regional');
-   },blocked()));
-   if (isScoped()&&visible()&&!active()) header.append(button(x.shareBattle,()=>void go('battle-open'),blocked(),false));
-   if (options.openChat && visible()) header.append(button(x.chat,options.openChat));
+   },blocked());
+   back.classList.add('battle-icon');back.title=isScoped()?x.sceneList:x.regional;back.setAttribute('aria-label',back.title);
+   header.append(title,back);
+   if(isScoped()&&visible()&&master()){
+    const shareLabel=active()?x.hideBattle:x.shareBattle;
+    const share=button(active()?'◉':'◌',()=>void go(active()?'battle-pause':'battle-open'),blocked());
+    share.title=shareLabel;share.setAttribute('aria-label',shareLabel);share.setAttribute('aria-pressed',String(active()));
+    share.dataset.battleShare='';header.append(share);
+   }
+   if(visible()&&master()){
+    const add=button('+',()=>{source=source==='blank'?'':'blank';draw();},blocked());
+    add.title=x.blank;add.setAttribute('aria-label',x.blank);add.setAttribute('aria-expanded',String(source==='blank'));
+    add.classList.add('battle-icon');header.append(add);
+   }
+   if(visible()&&master()&&current.catalog?.length&&options.openCompendium){const b=button('▤',()=>{const details=compendium?.querySelector('details.vtt-reference-panel');if(details)details.open=true;options.openCompendium();});b.title=x.bestiary;b.setAttribute('aria-label',x.bestiary);b.classList.add('battle-icon');header.append(b);}
+   if(options.openChat&&visible()){const chat=button('💬',options.openChat);chat.title=x.chat;chat.setAttribute('aria-label',x.chat);chat.classList.add('battle-icon');header.append(chat);}
   }
   if(header.childElementCount)content.append(header);
   if (page==='setup' && master()) upload(content,false);
   if (visible()) {
-   drawAnnotationControls(content);
-   renderTurns(content);
-   renderParticipants(content);
+   if(master()&&source==='blank')renderSources(content,false,['blank'],true);
+   drawSelected(content);
+   const settings=el('details','battle-scene-settings battle-scene-advanced');
+   settings.open=settingsOpen;settings.addEventListener('toggle',()=>{if(settings.isConnected)settingsOpen=settings.open;});
+   settings.append(el('summary','',master()?x.moreTools:x.annotationTools));
+   drawAnnotationControls(settings);
    if (master()) {
-    renderSources(content);
-    gridAdjust(content);
+    gridAdjust(settings);
     const wasReplaceOpen=Boolean(panel.querySelector('[data-battle-map-replace]')?.open);
     const replace=el('details','battle-scene-settings');replace.dataset.battleMapReplace='';replace.open=wasReplaceOpen;
-    replace.append(el('summary','',x.replace));upload(replace,true);content.append(replace);
+    replace.append(el('summary','',x.replace));upload(replace,true);settings.append(replace);
    }
-   if (chosen && (chosen.type!=='participant'||movable(selected()))) content.append(el('small','battle-scene-hint',x.place));
+   if(settings.childElementCount>1)content.append(settings);
   }
   const statusNode=el('p','battle-scene-status',status);statusNode.setAttribute('role','status');
   statusNode.dataset.battleStatus='';statusNode.toggleAttribute('data-error',error);content.append(statusNode);
@@ -998,10 +1135,11 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const enter=!isScoped()?active():sameHex(current.scene?.hex,current.inspector.hex)&&
       (current.scene?.id===requestedScene||sceneUpload||(active()&&(scopeChanged||!prev?.inspector)));
     if(enter){sceneUpload=false;requestedScene=null;}
-    editingField=null;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';status='';error=false;tool='select';clearDraft();
+    dragInProgress=false;pinch=null;pan=null;deferredPaint=false;delete canvas.dataset.panning;
+    editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';status='';error=false;tool='select';clearDraft();
    } else if (!master() && prev?.scene?.status!==current.scene?.status) page=active()?'battle':'regional';
    if (!current.scene && page==='battle') page='regional';
-   const nextView = JSON.stringify([current.enabled,current.master,current.language,current.scope,current.canCreateBlank,current.inspector,current.scene,current.heroes,current.catalog?.length]);
+   const nextView = JSON.stringify([current.enabled,current.master,current.language,current.scope,current.heroRevision,current.canCreateBlank,current.inspector,current.scene,current.heroes,current.catalog?.length]);
    if (nextView===lastView) return;
    lastView=nextView; syncBoard(); draw();
   },

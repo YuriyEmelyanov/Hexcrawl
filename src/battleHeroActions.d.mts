@@ -1,0 +1,29 @@
+import type {HeroCard,HeroCardFields,CrowSheetChange} from './vttHeroCards.ts';
+import type {InventoryRow,InventoryAction} from '../scripts/vtt-preview/inventory-ui.mjs';
+import type {ClassicInventoryHolder,ClassicInventoryAction} from '../scripts/vtt-preview/classic-inventory-ui.mjs';
+type Lang='ru'|'en';
+type NumberBase={id:string;label:string;current:number;max:number};
+type CrowStamina=NumberBase&{kind:'crow-stamina';card:HeroCard};
+type CrowDefense=NumberBase&{kind:'crow-defense';entryId:string};
+type ClassicVital=NumberBase&{kind:'classic-vital';card:HeroCard};
+type NumberControl=CrowStamina|CrowDefense|ClassicVital;
+type ActionBase={id:string;label:string;block?:'ammo'|'depleted'|'unconfigured'};
+type ActionControl=ActionBase&({kind:'crow-item';heroId:string;entryId:string;mode?:'melee'|'ranged';reloaded?:true}
+ |{kind:'classic-item';entryId:string;language:Lang});
+export type BattleHeroControls={stamina?:CrowStamina;defense:CrowDefense[];vitals:ClassicVital[];actions:ActionControl[]};
+export function battleHeroControls(card:HeroCard|undefined, inventory:readonly InventoryRow[],language:Lang,
+  classicInventory?:readonly ClassicInventoryHolder[]):BattleHeroControls|undefined;
+export type BattleHeroCommand=Extract<InventoryAction,{kind:'crow-activate-item'|'inventory-set-defense'}>|
+  Extract<ClassicInventoryAction,{kind:'classic-use-item'}>|
+  ({kind:'edit-hero'|'edit-assigned-hero';id:string;revision:number;cardRevision:number}&(
+    {requestId:string;crowChange:CrowSheetChange}|{card:HeroCardFields}
+  ));
+export function battleHeroCommand(control:NumberControl|ActionControl|undefined,value:number|undefined,
+  options:{master:boolean;revision:number;requestId?:string}):BattleHeroCommand|undefined;
+type QuickNumber={id:string;label:string;current:number;max:number;save(next:number):Promise<boolean|undefined>};
+type QuickAction={id:string;label:string;block?:ActionControl['block'];run():Promise<boolean|undefined>};
+export type BattleHeroQuick={stamina?:QuickNumber;defense:QuickNumber[];vitals:QuickNumber[];actions:QuickAction[]};
+export function battleHeroQuick(card:HeroCard|undefined,inventory:readonly InventoryRow[],language:Lang,
+  classicInventory:readonly ClassicInventoryHolder[]|undefined,options:{
+    master:boolean;revision:number;send(command:BattleHeroCommand):Promise<boolean|undefined>;
+  }):BattleHeroQuick|undefined;

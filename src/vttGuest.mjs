@@ -1,4 +1,5 @@
 import {battleTokenUrl,mountBattleScene} from './battleSceneUi.mjs';
+import {battleHeroQuick} from './battleHeroActions.mjs';
 import './battle-scene.css';
 import {setGuestLabels, setGuestSharedLabels} from './guestLabels.ts';
 import {localPoiType} from './poiDetails.ts';
@@ -399,12 +400,19 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
       onChatAccess:setChatAccess,mountRoster,classicCardBundle:heroCardBundle,readClassicCardBundle:readHeroCardBundle,mountClassicStock:host=>mountClassicInventory(host,
         (locale,onPick)=>createCompendiumItems('classic',locale,{onPick})),openCharacters:workspace.openCharacters,backToMap:workspace.backToMap,openChat:workspace.openChat}, catalog,
     roomPath, master: false, request, updateCompendium,
-    mountBattle({world,send,loadImage}) {
+    mountBattle({world,send,loadImage,heroContext,sendHero}) {
       const board=document.createElement('div'), panel=document.createElement('div');
       board.hidden=panel.hidden=true;
       world.before(board);
       document.getElementById('vtt-panel-hexcrawl').prepend(panel);
-      return mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openChat:workspace.openChat});
+      return mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openChat:workspace.openChat,openBattle:workspace.backToMap,
+        heroQuick:participant=>{
+          if(participant.kind!=='hero'||!participant.canMove||!participant.heroId)return undefined;
+          const context=heroContext?.();
+          if(!context)return undefined;
+          const card=context.cards.find(card=>card.id===participant.heroId);
+          return battleHeroQuick(card,context.inventory,language,context.classicInventory,{master:false,revision:context.revision,send:sendHero});
+        }});
     },
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

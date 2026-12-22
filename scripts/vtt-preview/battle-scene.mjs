@@ -222,7 +222,7 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       }
       return newWorkspace({...scene,name,mapAsset,grid,mapRevision:scene.revision+1,revision:scene.revision+1});
     }
-    const status=coord(hex)===coord(room.state.position)?'active':'paused';
+    const status=action.private!==true && coord(hex)===coord(room.state.position)?'active':'paused';
     const created={id:crypto.randomUUID(),revision:0,status,phase:'setup',hex,name,
       activeParticipantId:null,order:[],round:0,grid,mapAsset,participants:[],marks:[]};
     return newWorkspace(created,scene?{...archive,[scene.id]:pause(scene)}:archive);
@@ -369,7 +369,7 @@ export function projectBattleScene(room,master,playerId) {
     const avatarId=card ? getHeroAvatarId(card) : undefined;
     if (master) return {...p,name,canMove,...(avatarId&&{avatarId})};
     const {id,kind,size,position,token,nameI18n}=p;
-    return {id,kind,name,size,position,canMove,...(token&&{token}),...(nameI18n&&{nameI18n}),...(avatarId&&{avatarId})};
+    return {id,kind,name,size,position,canMove,...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&{nameI18n}),...(avatarId&&{avatarId})};
   })};
 }
 

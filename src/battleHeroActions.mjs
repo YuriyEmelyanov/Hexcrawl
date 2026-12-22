@@ -1,0 +1,96 @@
+import {crowEquipment} from '../scripts/vtt-preview/crow-equipment.mjs';
+import {crowItemActivationPlan,crowSpellbookRecipe} from '../scripts/vtt-preview/crow-item-activation.mjs';
+import {crowPlacement,localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs';
+import {crowInlineChange} from '../scripts/vtt-preview/crow-sheet-edit.mjs';
+import {crowAmmoCapacity,crowAmmoId,crowWeaponRecipe} from '../scripts/vtt-preview/crow-weapon-recipes.mjs';
+import {crowPT3BaseItemById} from '../scripts/vtt-preview/crow-pt3-base-items.mjs';
+import {classicItemActionText} from '../scripts/vtt-preview/classic-inventory.mjs';
+
+const or=(ru,a,b)=>ru?a:b;
+function classicControls(card,holders,language) {
+  const vitals=(card.classicFields??[]).flatMap(field=>field.kind==='maximum'?[{
+    kind:'classic-vital', id:field.id,label:field.name,current:field.current,max:field.maximum,card
+  }]:[]);
+  const pack=holders.find(holder=>holder.id===card.id&&holder.kind==='pack');
+  const actions=(pack?.slots??[]).flatMap(({entry})=>{
+    if(entry.holder!==card.id||entry.quantity<=0)return [];
+    const item=crowPT3BaseItemById(entry.definitionId);
+    if(!['weapon','spellbook','alchemy','light','magic','gear','supply'].includes(item?.kind))return [];
+    return [{kind:'classic-item',id:entry.id,entryId:entry.id,language,label:classicItemActionText(card.name,item,language)}];
+  });
+  return {vitals,defense:[],actions};
+}
+
+/** Uses only the already-authorized character sheet projection. This is not a
+ * permission check: the existing room handlers remain authoritative. */
+export function battleHeroControls(card,inventory,language,classicInventory) {
+  if(!card||card.archived)return;
+  if(classicInventory)return classicControls(card,classicInventory,language);
+  const crow=card.crow;
+  if(crow?.edition!=='PT3')return;
+  const ru=language==='ru';
+  const carried=inventory.filter(row=>row.holder===card.id&&row.quantity>0&&!row.containedIn);
+  const {anchors}=crowPlacement(crow,carried);
+  const stamina=Number.isSafeInteger(crow.stamina)&&Number.isSafeInteger(crow.maxStamina)?{
+    kind:'crow-stamina',id:card.id,label:or(ru,'Выносливость','Stamina'),current:crow.stamina,max:crow.maxStamina,card
+  }:undefined;
+  const defense=carried.flatMap(row=>{
+    const protection=crowEquipment(row.gear,row.card);
+    if(!Number.isSafeInteger(protection?.defense)||row.quantity!==1||
+      !(protection.kind==='shield'&&anchors.get(row.id)?.startsWith('hand:')||
+        protection.kind==='armor'&&crow.armorEntry===row.id&&anchors.get(row.id)?.startsWith('pack:')))return [];
+    return [{kind:'crow-defense',id:row.id,entryId:row.id,label:localCrowStock(row,ru),
+      current:row.gear?.defenseRemaining??protection.defense,max:protection.defense}];
+  });
+  const actions=carried.flatMap(row=>{
+    if(!anchors.get(row.id)?.startsWith('hand:'))return [];
+    const weapon=crowWeaponRecipe(row.gear),spell=crowSpellbookRecipe(row.gear);
+    if(!weapon&&!spell)return [];
+    const modes=weapon?['melee','ranged'].filter(mode=>weapon[mode]):[undefined];
+    return modes.map(mode=>{
+      const choice={entryId:row.id,...(mode&&{mode}),...(weapon?.reload&&{reloaded:true})};
+      const name=localCrowStock(row,ru);
+      const use=spell?or(ru,'Применить','Cast'):weapon.reload?or(ru,'Заряжен: атака','Loaded: attack'):or(ru,'Атака','Attack');
+      const qualifier=modes.length>1?' · '+(mode==='ranged'?or(ru,'дальняя','ranged'):or(ru,'вблизи','melee')):'';
+      const hasAmmo=!weapon?.ammo||carried.some(item=>anchors.get(item.id)?.startsWith('belt:')&&
+        crowAmmoId(item.gear)===weapon.ammo&&(item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
+      const block=!hasAmmo?'ammo':spell&&row.gear?.usageDice===0?'depleted':!crowItemActivationPlan(card,row,choice)?'unconfigured':undefined;
+      return {kind:'crow-item',id:row.id+':'+(mode??'cast'),heroId:card.id,...choice,label:use+': '+name+qualifier,...(block&&{block})};
+    });
+  });
+  return {stamina,defense,vitals:[],actions};
+}
+
+/** Same endpoints, envelopes and revision scopes as the character sheet. */
+export function battleHeroCommand(control,value,{master,revision,requestId=crypto.randomUUID()}) {
+  if(!control||control.block||!Number.isSafeInteger(revision)||revision<0)return;
+  const envelope={revision,requestId};
+  if(control.kind==='crow-item')return {kind:'crow-activate-item',...envelope,id:control.heroId,entryId:control.entryId,
+    ...(control.mode&&{mode:control.mode}),...(control.reloaded&&{reloaded:true})};
+  if(control.kind==='classic-item')return {kind:'classic-use-item',...envelope,entryId:control.entryId,language:control.language};
+  if(!Number.isFinite(value)||value===control.current)return;
+  const kind=master?'edit-hero':'edit-assigned-hero';
+  if(control.kind==='classic-vital') {
+    const {card}=control;
+    const classicFields=card.classicFields.map(field=>field.id===control.id&&field.kind==='maximum'?{...field,current:value}:field);
+    return {kind,revision,id:card.id,cardRevision:card.revision,card:{name:card.name,description:card.description,classicFields}};
+  }
+  if(!Number.isSafeInteger(value)||value<0||value>control.max)return;
+  if(control.kind==='crow-defense')return {kind:'inventory-set-defense',...envelope,entryId:control.entryId,remaining:value};
+  if(control.kind==='crow-stamina'){
+    const {card}=control;
+    return {kind,...envelope,id:card.id,cardRevision:card.revision,crowChange:crowInlineChange(card,card.crow,'crow.stamina',value)};
+  }
+}
+
+export function battleHeroQuick(card,inventory,language,classicInventory,{master,revision,send}){
+  const controls=battleHeroControls(card,inventory,language,classicInventory);
+  if(!controls)return;
+  async function submit(control,value){
+    const command=battleHeroCommand(control,value,{master,revision});
+    return command&&await send(command);
+  }
+  const field=({label,current,max,id,...details})=>({id,label,current,max,save:value=>submit({id,current,max,...details},value)});
+  return {stamina:controls.stamina&&field(controls.stamina),defense:controls.defense.map(field),vitals:controls.vitals.map(field),
+    actions:controls.actions.map(control=>({id:control.id,label:control.label,block:control.block,run:()=>submit(control)}))};
+}

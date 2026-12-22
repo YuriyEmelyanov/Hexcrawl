@@ -34,12 +34,12 @@ async function openTab(page, name) {
   const panel = page.locator(`[id="${await control.getAttribute('aria-controls')}"]`);
   assert.equal(await panel.getAttribute('role'), 'tabpanel');
   await panel.waitFor();
-  assert.equal(await page.getByRole('tabpanel').count(), 1);
+  assert.equal(await page.getByRole('tabpanel').and(page.locator('[aria-labelledby^="vtt-tab-"]')).count(), 1);
   return panel;
 }
 
 async function checkTabs(page) {
-  const nav = page.getByRole('tablist');
+  const nav = page.getByRole('tablist').filter({has:tab(page,'hexcrawl')});
   await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
   assert.equal(await nav.getByRole('tab').count(), 5);
   assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');

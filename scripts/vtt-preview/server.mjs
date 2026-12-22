@@ -60,6 +60,7 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
     ['/crow-equipment.mjs', 'text/javascript; charset=utf-8', './crow-equipment.mjs'],
     ['/crow-trade-ui.mjs', 'text/javascript; charset=utf-8', './crow-trade-ui.mjs'],
     ['/crow-item-activation.mjs', 'text/javascript; charset=utf-8', './crow-item-activation.mjs'],
+    ['/crow-activation-retry.mjs', 'text/javascript; charset=utf-8', './crow-activation-retry.mjs'],
     ['/crow-weapon-recipes.mjs', 'text/javascript; charset=utf-8', './crow-weapon-recipes.mjs'],
     ['/crow-item-icons.mjs', 'text/javascript; charset=utf-8', './crow-item-icons.mjs'],
     ['/crow-osr-item-art.mjs', 'text/javascript; charset=utf-8', './crow-osr-item-art.mjs'],
