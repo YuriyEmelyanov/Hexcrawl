@@ -9769,9 +9769,9 @@
       "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
       "latest_year_partial": true
     },
-    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-materials-and-production-manifest.json",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/summary.json",
     "denominator_evidence_ref": null,
-    "recorded_at": "2026-12-22T12:19:38Z",
+    "recorded_at": "2026-12-22T12:20:22Z",
     "batch_refs": [
       "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-title-and-creator-pitch-manifest.json",
       "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-native-snapshots-direct-manifest.json",
@@ -10165,7 +10165,7 @@
       "observed_error": "curl: (28) Connection timed out after 12002 milliseconds"
     },
     "run_id": "2026-12-22-112311-crowdfunding-original-offers",
-    "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-materials-and-production-manifest.json",
+    "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/summary.json",
     "last_run_ref": "agent-work/research/runs/2026-12-22-072443-crowdfunding-independent-text.json",
     "scope_denominator_minimum": 755043,
     "available_archive": {
@@ -10315,51 +10315,152 @@
         }
       }
     },
-    "status": "in_progress",
+    "status": "checkpoint_run_time_boundary",
     "last_run_result_ref": "agent-work/research/runs/2026-12-22-081952-crowdfunding-independent-sources.json",
     "verified_minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-212016-kickstarter-continuation-gamefound-2024-2026-native-archive-b/population-minimum.json",
-    "scope_coverage_status": "incomplete",
-    "target_result_status": "below_50_percent_on_verified_scope_minimum",
+    "scope_coverage_status": "in_progress",
+    "target_result_status": "below_target_even_at_verified_population_minimum",
     "next": {
-      "primary_accessible": {
-        "name": "BackerKit Pocketopia 2025",
-        "remaining_candidate_upper_count": 48,
-        "calculation": "61 original published in operator event, minus 13 independently known native IDs. Other cross-event matches must be removed.",
-        "event_source": "https://www.backerkit.com/c/events/pocketopia-2025",
-        "catalog_sources": [
-          "https://www.backerkit.com/c/events/pocketopia-2025/projects",
-          "https://www.backerkit.com/c/events/pocketopia-2025/projects?category=tabletop-games&sort_by=most_funded",
-          "https://www.backerkit.com/c/events/pocketopia-2025/projects?category=tabletop-games&sort_by=most_backers"
-        ],
-        "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/backerkit-pocketopia-2025-explicit-remaining-cards-manifest.json",
-        "follow": "Reply with native-card project decisions or leave an unresolved reason. Read larger Kickstarter author data first if usable original stories become available."
-      },
-      "second_accessible": {
-        "name": "BackerKit Zinetopia 2026",
-        "remaining_candidate_upper_count": 48,
-        "event_source": "https://www.backerkit.com/c/events/zinetopia-2026",
-        "cursor_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/backerkit-zinetopia-2026-specific-scopes-manifest.json"
-      },
-      "larger_unresolved_kickstarter": {
-        "total_unique": 67595,
-        "early": 38995,
-        "mid": 28600,
-        "intersection": 0,
-        "prerequisite": "Existing short pitches have been screened; richer author text or unambiguous product information is required for substantive new decisions.",
-        "verified_original_story_cursors": [
+      "largest_open_author_text": {
+        "queue": "Kickstarter 2010–2017 archived multi-source join",
+        "remaining_unique": 65572,
+        "remaining_by_subsets": [
           {
-            "name": "recent_warc",
-            "remaining": 8378,
-            "pending_manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-recent_warc.json.gz",
-            "first_platform_id": 1794734410
+            "period": "2010–2015",
+            "remaining": 37847,
+            "previous_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/kickstarter-early-competition-native-joined-pending.json.gz"
           },
           {
-            "name": "extra_warc",
-            "remaining": 8302,
-            "pending_manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-extra_warc.json.gz",
-            "first_platform_id": 1736339078
+            "period": "2015–2017",
+            "remaining": 27725,
+            "previous_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-081952-crowdfunding-independent-sources/kickstarter-mid-competition-native-joined-pending.json.gz"
           }
-        ]
+        ],
+        "action": "Subtract all exact decided IDs from both immutable queue shards. Use original creator stories, pledges, additional archives or independently confirmed author product descriptions for remaining records, with formal dispositions by scope. Completed native keys remain closed."
+      },
+      "secondary_verified_archives": {
+        "corpus": "Kickstarter 2022–2024 Parquet author text joined to separately validated launch dates",
+        "raw_native_keys": 63159,
+        "remaining_unique": 36397,
+        "without_verified_launch": 10956,
+        "remaining_with_dates_or_conflicts": 25441,
+        "packaged_queue_manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-and-all-outcome-dates-manifest.json",
+        "batch_refs": [
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-and-launch-join-part-1-manifest.json",
+            "commit": "ed0403bddaec4cc34e876120a4c180f514206052"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-and-launch-join-part-2-manifest.json",
+            "commit": "86e1590e7a76827f958976a1864793bf7d23395c"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-and-launch-join-part-3-manifest.json",
+            "commit": "bc13a904ebd53805851c6369ecedb371a5ec687a"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-and-launch-join-part-4-manifest.json",
+            "commit": "4f625b671d5a0d829a08ec5ebbdd26361ad45c26"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-and-all-outcome-dates-manifest.json",
+            "commit": "e05255bcb9a048d45e8d34eba6c08a488b0e17a0"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-ms-grab-native-historical-manifest.json",
+            "commit": "b51f90ad39161a1688bf365babc1dd4c0c1fffe0"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-hanyu-native-historical-manifest.json",
+            "commit": "93a124b2c54415d30cc9088fef1105bcbcf2fa49"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-specific-funding-offers-manifest.json",
+            "commit": "c75e36f3e17b77907c869939bdb1a34481c5309d"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-digital-and-equipment-manifest.json",
+            "commit": "440c4d0fd2ff1a44c6b5c9044829c128d61c9046"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-authored-print-media-manifest.json",
+            "commit": "aeaaecc1936162fe5f3cc1314d3648730b076d3a"
+          },
+          {
+            "manifest": "agent-work/research/crowdfunding/project-throughput/2026-12-22-112311-crowdfunding-original-offers/kickstarter-pinned-parquet-materials-and-production-manifest.json",
+            "commit": "1c3333f84974073f1875fcf350f7df0ba7758ac7"
+          }
+        ],
+        "action": "Require original launch evidence for undated records. Reuse joined dates and exact author text for still in-scope unresolved records. Subtract native decisions from linked batch manifests."
+      },
+      "potential_larger": {
+        "name": "Hugging Face bitmorse/kickstarter_2022-2021",
+        "published_row_count_approx": 203000,
+        "source_url": "https://huggingface.co/datasets/bitmorse/kickstarter_2022-2021",
+        "read_status": "Metadata exposes native ID, original launch timestamps, name, blurb and URL; data file listing, dataset rows endpoint and Parquet endpoint returned not accessible from the connector. Count is rows, overlap unknown.",
+        "next_action": "Use the publicly supplied dataset when bulk reads are available. Measure native intersections and source evidence first."
+      },
+      "other_independent_queues": {
+        "newer_webrobots_native": {
+          "remaining_native_utc_ids": 17666,
+          "method": "Deduplicated per platform native ID across 12 KSInsights files and December 2023 export, with resolved native IDs subtracted",
+          "manifests": [
+            "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-ksinsights-may-lines-1-4200-manifest.json",
+            "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-ksinsights-may-lines-1-9000-extended-manifest.json",
+            "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-ksinsights-may-lines-9001-18000-manifest.json",
+            "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-ksinsights-may-lines-18001-30340-manifest.json",
+            "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-later-daily-and-2023-export-manifest.json",
+            "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-ksinsights-nine-weekly-snapshots-manifest.json",
+            "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-pinned-2023-export-final-lines-manifest.json"
+          ],
+          "action": "Use when independent original body, product page or rulebook resolves protected or incomplete pitches.",
+          "confirmed_rpg_followup_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/kickstarter-pinned-snapshots-tabletop-product-triage-manifest.json"
+        },
+        "gamefound": {
+          "count": 170,
+          "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/gamefound-publisher-board-mechanics-and-regional-geometry-pending.json"
+        },
+        "warc": [
+          {
+            "queue": "recent_warc",
+            "remaining_unique": 8378,
+            "groups": {
+              "original_index_preview_unavailable_or_different_route": 6250,
+              "usable_date_but_product_not_resolved_by_this_pass": 2049,
+              "original_funding_start_missing_or_mismatched": 79
+            },
+            "first_starting_native_id": 1794734410,
+            "first_source_plan_position": 1,
+            "source_plan_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-recent-pilot-1-240/recent-plan.json.gz",
+            "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
+            "archive_sha256": "ffb0c41c3e41d93817cb7e0cd70543c102220ae6a8f1b10372946764cbd65e05",
+            "size": 108580,
+            "state": "parked_on_archive_transfer_timeout",
+            "raw_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-recent_warc.json.gz"
+          },
+          {
+            "queue": "extra_warc",
+            "remaining_unique": 8302,
+            "groups": {
+              "original_index_preview_unavailable_or_different_route": 7086,
+              "usable_date_but_product_not_resolved_by_this_pass": 1192,
+              "original_funding_start_missing_or_mismatched": 24
+            },
+            "first_starting_native_id": 1736339078,
+            "first_source_plan_position": 0,
+            "source_plan_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-20-192037-kickstarter-story-throughput-extra-bulk-1-500/extra-plan.json.gz",
+            "resume_order_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-051422-kickstarter-resume-checkpoints/normalized-archive-cursors.json.gz",
+            "archive_sha256": "c8b86ffbf8ef066b53e6a76fe0aa436d60fcbf2c615fcc88eed26db0ca2e68d7",
+            "size": 107343,
+            "state": "parked_on_archive_transfer_timeout",
+            "raw_manifest_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-072443-crowdfunding-independent-text/pending-extra_warc.json.gz"
+          }
+        ],
+        "ulule": {
+          "unqueried": 37,
+          "native_archive_curated_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/ulule-original-releases-two-catalogue-windows-manifest.json",
+          "supplementary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/ulule-original-publisher-creatives-2019-2020-manifest.json"
+        }
       }
     },
     "next_accessible": {
