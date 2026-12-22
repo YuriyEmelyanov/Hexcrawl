@@ -16667,16 +16667,24 @@ export function App() {
   const editorFilesOpen = !vttPlay && editorTab === 'files';
   useLayoutEffect(() => {
     const shell=workspaceRoot.current, viewport=window.visualViewport;
-    if(!editorMapOpen||!namesOpen||!shell||!viewport||innerWidth>900)return;
+    if(vttPlay||!shell||!viewport)return;
     const sync=()=>{
-      const viewportReduction=innerHeight-viewport.height;
-      if(viewportReduction>70&&viewport.scale<=1.05) shell.style.setProperty('--editor-search-visual-height',`${Math.floor(viewport.height)}px`);
-      else shell.style.removeProperty('--editor-search-visual-height');
+      // Browser controls and soft keyboards may shrink the visible area
+      // without changing layout. Do not treat pinch zoom as a pane resize.
+      const pixels=Math.floor(viewport.height);
+      if(innerWidth<=900&&innerHeight-pixels>2&&viewport.scale>=.95&&viewport.scale<=1.05) {
+        shell.style.setProperty('--editor-visual-height',`${pixels}px`);
+      } else shell.style.removeProperty('--editor-visual-height');
     };
     sync();
     viewport.addEventListener('resize',sync);
-    return ()=>{viewport.removeEventListener('resize',sync);shell.style.removeProperty('--editor-search-visual-height');};
-  },[editorMapOpen,namesOpen]);
+    window.addEventListener('resize',sync);
+    return ()=>{
+      viewport.removeEventListener('resize',sync);
+      window.removeEventListener('resize',sync);
+      shell.style.removeProperty('--editor-visual-height');
+    };
+  },[vttPlay]);
   const workspaceTabs = showVttPanelTabs ? VTT_TABS : EDITOR_WORKSPACE_TABS;
   const workspaceActiveTab = vttPlay ? (showVttPanelTabs || vttTab === 'settings' ? vttTab : 'hexcrawl') : editorTab;
   const changeWorkspaceLanguage = (selected: Language) => {

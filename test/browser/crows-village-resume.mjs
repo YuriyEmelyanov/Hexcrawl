@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart,waitVttResume,vttSelectedTab} from './vtt-start.mjs';
+import {chooseVttStart,clickVttEntry,waitVttResume,vttSelectedTab} from './vtt-start.mjs';
 
 const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
@@ -159,7 +159,10 @@ try {
   await nameInput.fill(revised);
   await nameInput.press('Enter');
   await gm.locator('[data-poi-done]').click();
-  await existing().click();
+  await clickVttEntry(gm,existing());
+  // The editor deliberately keeps the previous party marker while Play
+  // synchronizes the map. Wait for the live workspace before opening Settings.
+  await waitVttResume(gm);
   await marker().waitFor({state:'attached'});
   assert.equal((await roomInvite()).hash,room);
   await checkMaster(revised,villageId);

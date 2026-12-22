@@ -422,7 +422,7 @@
   .side-panel > .map-names #map-names-catalog { max-block-size:min(40dvh,calc(var(--workspace-height) - 48px)); }
 }
 @media (max-width:900px) and (orientation:landscape) {
-  [data-author-workspace]:not([style*="--editor-search-visual-height"]):has(#side-panel-info:not([hidden])) {
+  [data-author-workspace]:not([style*="--editor-visual-height"]):has(#side-panel-info:not([hidden])) {
     --workspace-panel-min:min(190px,52dvh);
     --workspace-panel-default:max(190px,48dvh);
   }
@@ -431,11 +431,10 @@
   }
 }
 @media (max-width:900px) {
-  /* A native keyboard can shorten only the visual viewport. Keep the search
-     footer above it without pinning the panel at full height or covering the
-     separator with the top map actions. */
-  [data-author-workspace].map-card[style*="--editor-search-visual-height"] {
-    --workspace-visual-height:var(--editor-search-visual-height);
+  /* Browser chrome or a keyboard can shorten only the visual viewport. Keep
+     the editor pane resumable without covering the separator or search. */
+  [data-author-workspace].map-card[style*="--editor-visual-height"] {
+    --workspace-visual-height:var(--editor-visual-height);
     height:var(--workspace-visual-height); min-height:0;
     /* Allow a search row above the footer when there is enough room,
        without taking the entire grip range on a very short viewport. */
@@ -445,17 +444,17 @@
     --workspace-panel-default:calc(var(--workspace-visual-height) / 3);
     --workspace-map-height:calc(var(--workspace-visual-height) - var(--workspace-height));
   }
-  [data-author-workspace][style*="--editor-search-visual-height"] > .side-panel:has(#side-panel-info:not([hidden])) {
+  [data-author-workspace][style*="--editor-visual-height"] > .side-panel:has(#side-panel-info:not([hidden])) {
     /* The footer remains visible in short landscape; the toolbar may scroll. */
     grid-template-rows:minmax(0,max-content) minmax(0,1fr) auto;
   }
-  [data-author-workspace][style*="--editor-search-visual-height"] > .side-panel > .map-toolbar {
+  [data-author-workspace][style*="--editor-visual-height"] > .side-panel > .map-toolbar {
     min-block-size:0; overflow:auto;
   }
-  [data-author-workspace].map-card[style*="--editor-search-visual-height"].is-panel-collapsed > .map-viewport {
+  [data-author-workspace].map-card[style*="--editor-visual-height"].is-panel-collapsed > .map-viewport {
     flex-basis:var(--workspace-visual-height); height:var(--workspace-visual-height); min-height:0;
   }
-  [data-author-workspace].map-card[style*="--editor-search-visual-height"].is-panel-collapsed > .vtt-panel-header {
+  [data-author-workspace].map-card[style*="--editor-visual-height"].is-panel-collapsed > .vtt-panel-header {
     top:calc(var(--workspace-visual-height) - 2.75rem);
   }
 }

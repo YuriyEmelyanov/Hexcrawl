@@ -16,11 +16,13 @@ const toggle = page => page.locator('.side-panel-toggle');
 
 // Desktop Chromium cannot raise an Android soft keyboard; replace only the
 // visualViewport height, leaving its real layout viewport and touch input.
-const visualSize = (page, height) => page.evaluate(height => {
-  if (height === undefined) delete visualViewport.height;
-  else Object.defineProperty(visualViewport,'height',{configurable:true,value:height});
+const visualSize = (page, height, scale) => page.evaluate(({height,scale}) => {
+  for (const [field,value] of Object.entries({height,scale})) {
+    if (value === undefined) delete visualViewport[field];
+    else Object.defineProperty(visualViewport,field,{configurable:true,value});
+  }
   visualViewport.dispatchEvent(new Event('resize'));
-}, height);
+}, {height,scale});
 async function fingerDrag(page, touch, delta) {
   const box = await grip(page).boundingBox();
   const finger = {x:Math.round(box.x + box.width / 2),y:Math.round(box.y + box.height / 2)};
@@ -33,8 +35,10 @@ async function fingerDrag(page, touch, delta) {
 async function mapAt(page, expected) {
   await page.waitForFunction(height => Math.abs(document.querySelector('.map-viewport').getBoundingClientRect().height - height) < 2,expected);
 }
+const viewports = [[390,844,650],[320,700,420],[844,390,190]];
 try {
-  for (const [width, height, visual] of [[390,844,650],[320,700,420],[844,390,190]]) {
+  const cases = ['search','generation'].flatMap(mode => viewports.map(size => [mode,...size]));
+  for (const [mode, width, height, visual] of cases) {
     const context = await browser.newContext({viewport:{width:430,height:1260},isMobile:true,hasTouch:true,deviceScaleFactor:2.4});
     try {
       const page = await context.newPage();
@@ -46,22 +50,36 @@ try {
       await grip(page).press('End');
       await page.setViewportSize({width,height});
       await uploadEditorMap(page,{name:'map.json',mimeType:'application/json',buffer:fixture});
-      await openEditorDetail(page,'world');
+      const mapTab = mode === 'search' ? 'hexcrawl' : 'generation';
       const search = page.locator('.map-names input[type=search]');
-      await search.tap();
-      await search.fill('a');
+      if (mode === 'search') {
+        await openEditorDetail(page,'world');
+        await search.tap();
+        await search.fill('a');
+      } else {
+        await openEditorTab(page,mapTab);
+        assert.equal(await search.isVisible(),false);
+      }
       await visualSize(page,visual);
       const boundary = await peek(page);
       assert.ok(boundary.height >= visual * .35 - 1, 'keep part of the map visible above a large saved size');
-      assert.ok((await search.boundingBox()).y + (await search.boundingBox()).height <= visual + 1,
-        'the search stays above the simulated keyboard');
+      if (mode === 'search') {
+        const field = await search.boundingBox();
+        assert.ok(field.y + field.height <= visual + 1, 'the search stays above the simulated keyboard');
+      } else {
+        for (const tab of ['files','settings',mapTab]) {
+          await openEditorTab(page,tab);
+          await mapAt(page,boundary.height);
+          assert.equal(await search.isVisible(),false);
+        }
+      }
       const delta = visual < 200 ? 20 : 60;
       await fingerDrag(page,touch,delta);
       await mapAt(page,boundary.height+delta);
       await fingerDrag(page,touch,-Math.floor(delta/2));
       await mapAt(page,boundary.height+delta-Math.floor(delta/2));
       const chosen = (await peek(page)).height;
-      assert.equal(await search.inputValue(),'a','resizing does not clear the map search');
+      if (mode === 'search') assert.equal(await search.inputValue(),'a','resizing does not clear the map search');
       await toggle(page).press('Enter');
       await page.locator('.side-panel-toggle[aria-expanded=false]').waitFor();
       await mapAt(page,visual);
@@ -70,14 +88,19 @@ try {
       await toggle(page).press('Enter');
       await page.locator('.side-panel-toggle[aria-expanded=true]').waitFor();
       await mapAt(page,chosen);
-      // The soft keyboard can close without blur; simulate another search
-      // focus and its resize event before dismissing the keyboard.
-      await search.focus();
+      // A soft keyboard can close without blurring the search field.
+      if (mode === 'search') await search.focus();
       await visualSize(page,undefined);
       const restored = await peek(page);
       assert.ok(restored.height > chosen,'the editor returns to the full visible viewport');
-      await page.locator('.map-names__close').click();
-      assert.equal(await search.getAttribute('aria-expanded'),'false');
+      if (mode === 'search') {
+        await page.locator('.map-names__close').click();
+        assert.equal(await search.getAttribute('aria-expanded'),'false');
+      } else {
+        await visualSize(page,visual,1.4);
+        await mapAt(page,restored.height);
+        await visualSize(page,undefined);
+      }
       await toggle(page).tap();
       await page.locator('.side-panel-toggle[aria-expanded=false]').waitFor();
       await mapAt(page,height);
@@ -85,14 +108,14 @@ try {
       await page.locator('.side-panel-toggle[aria-expanded=true]').waitFor();
       await mapAt(page,restored.height);
       await page.reload();
-      await openEditorTab(page,'hexcrawl');
+      await openEditorTab(page,mapTab);
       await mapAt(page,restored.height);
       assert.equal(await page.evaluate(()=>window.scrollY),0);
       assert.equal(await page.evaluate(()=>document.querySelector('[data-author-workspace]').scrollTop),0);
       await page.setViewportSize({width:height,height:width});
       await page.setViewportSize({width,height});
       await mapAt(page,restored.height);
-      console.log(width,height,'visual',visual,'map',boundary.height,'partly hidden',chosen,'reopened/F5',restored.height);
+      console.log(mode,width,height,'visual',visual,'map',boundary.height,'partly hidden',chosen,'reopened/F5',restored.height);
     } finally { await context.close(); }
   }
 } finally {
