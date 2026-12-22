@@ -90,9 +90,19 @@ try {
  if(!baseline){await gm.setViewportSize({width:320,height:844});await closePanel(gm);}
  await demon.tap();
  const privateAttack=quick(gm).getByRole('button',{name:'Лезвие',exact:true});await privateAttack.waitFor();
+ const cameraBefore=await field(gm).boundingBox();
  await privateAttack.tap();
  await toast(gm).filter({hasText:/Демон G.*Лезвие.*Только мне/}).waitFor();
- if(!baseline)await assertClosed(gm);
+ if(!baseline){
+  await assertClosed(gm);
+  const notice=await toast(gm).boundingBox();
+  assert.ok(notice);
+  for(const row of await quick(gm).locator('.battle-selected-head:visible,.battle-selected-resources:visible,.battle-selected-actions:visible').all()){
+   const rect=await row.boundingBox();
+   assert.ok(rect&&rect.y>=notice.y+notice.height-1,'private notice does not cover token controls');
+  }
+  assert.deepEqual(await field(gm).boundingBox(),cameraBefore,'notice does not change the battlefield camera');
+ }
  assert.equal(await toast(guest).count(),0);assert.equal(await toast(other).count(),0);
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/private-toast.png'});
  // The affordance (not the whole text card) is clickable; the chat retains all dice details.

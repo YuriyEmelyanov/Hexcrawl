@@ -1378,6 +1378,11 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if(!token){fieldQuick.style.visibility='hidden';return;}
   const b=board.getBoundingClientRect(),c=canvas.getBoundingClientRect(),t=token.getBoundingClientRect();
   const shown=t.right>c.left&&t.left<c.right&&t.bottom>c.top&&t.top<c.bottom;
+  // A transient chat preview must remain accessible without obscuring
+  // token menus. Reserve its vertical band for controls only, not the map.
+  const notice=board.querySelector('[data-battle-chat-toast]');
+  const noticeRect=notice?.getBoundingClientRect();
+  const top=noticeRect?.height?Math.max(c.top,Math.min(c.bottom-44,noticeRect.bottom+4)):c.top;
   fieldQuick.style.visibility=shown?'':'hidden';if(!shown)return;
   const head=target.querySelector('.battle-selected-head'),resources=target.querySelector('.battle-selected-resources'),actions=target.querySelector('.battle-selected-actions');
   const gap=4,x=(t.left+t.right)/2;
@@ -1391,16 +1396,16 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    if(!row)return;
    const w=row.offsetWidth,h=row.offsetHeight;
    row.style.left=Math.max(c.left+4,Math.min(x-w/2,c.right-w-4))-b.left+'px';
-   row.style.top=Math.max(c.top,Math.min(y,c.bottom-h))-b.top+'px';
+   row.style.top=Math.max(top,Math.min(y,c.bottom-h))-b.top+'px';
   };
   const resourceHeight=resources?.offsetHeight??0;
-  const resourceAbove=Boolean(resources&&t.top-resourceHeight-gap>=c.top);
+  const resourceAbove=Boolean(resources&&t.top-resourceHeight-gap>=top);
   if(resources)position(resources,resourceAbove?t.top-resourceHeight-gap:t.bottom+gap);
   const lower=[head&&!head.hidden?head:null,actions].filter(Boolean);
   if(!lower.length)return;
   // Try the side below the token first, but shrink the internal action viewport
   // before ever overlapping the resource controls or moving the map camera.
-  const above=Math.max(0,t.top-c.top-gap-(resourceAbove?resourceHeight+gap:0));
+  const above=Math.max(0,t.top-top-gap-(resourceAbove?resourceHeight+gap:0));
   const below=Math.max(0,c.bottom-t.bottom-gap-(resources&&!resourceAbove?resourceHeight+gap:0));
   const desired=lower.reduce((sum,row)=>sum+row.offsetHeight,0)+gap*(lower.length-1);
   const placeBelow=desired<=below||below>=above;
@@ -1414,6 +1419,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    t.top-gap-(resourceAbove?resourceHeight+gap:0)-height;
   for(const row of lower){position(row,y);y+=row.offsetHeight+gap;}
  }
+ board.addEventListener('battle-toast-layout',positionQuick);
  function drawQuick(){
   const previousActions=fieldQuick.querySelector('.battle-selected-actions');
   if(previousActions){abilityScrollId=previousActions.closest('[data-battle-selected]')?.dataset.battleSelected;abilityScrollTop=previousActions.scrollTop;}
@@ -1572,7 +1578,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    lastView=nextView; syncBoard(); draw();
   },
   dispose() {
-   disposed=true;if(abilityDialog.open)abilityDialog.close();clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();imageRequest?.abort();
+   disposed=true;if(abilityDialog.open)abilityDialog.close();clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();board.removeEventListener('battle-toast-layout',positionQuick);imageRequest?.abort();
    if (assetUrl) URL.revokeObjectURL(assetUrl);
    clearDragGhost();trails.replaceChildren();worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();
   }
