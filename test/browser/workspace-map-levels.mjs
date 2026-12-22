@@ -33,6 +33,31 @@ async function load(page,data,selection=true){
  if(selection&&cell)await page.locator(`[data-selected-hex="${cell.q},${cell.r}"]`).waitFor({state:'attached'});
  await openEditorTab(page,'hexcrawl');
 }
+async function pointCoordinatesOnlyInHex(page,key,lang,checkMove=false) {
+ const detail=pane(page,'poi'), direct=page.locator('.workspace-editor-heading .direct-mode');
+ if(await direct.getAttribute('aria-pressed')==='true')await direct.click();
+ const [q,r]=key.split(',');
+ const coordinates=`${q}/${r}`;
+ const exact=`${lang==='ru'?'Координаты гекса':'Hex coordinates'}: ${coordinates}`;
+ await openEditorDetail(page,'hex');
+ assert.equal(await pane(page,'hex').getByText(exact,{exact:true}).count(),1);
+ await openEditorDetail(page,'poi');
+ assert.equal(await detail.locator('[data-poi-panel]').count(),0,'read card does not mount location editor');
+ assert.equal((await detail.innerText()).includes(coordinates),false,'read card does not repeat coordinates');
+ if(checkMove){
+  await direct.click();
+  const move=detail.locator('[data-poi-move]');
+  assert.equal((await move.innerText()).trim(),coordinates+' ↗');
+  await move.click();
+  const targetQ=detail.getByRole('textbox',{name:/^(Новый гекс q|Target hex q)$/});
+  const targetR=detail.getByRole('textbox',{name:/^(Новый гекс r|Target hex r)$/});
+  assert.ok(await targetQ.isVisible());
+  assert.ok(await targetR.isVisible());
+  await targetQ.press('Escape');
+  assert.equal(await targetQ.count(),0);
+  await direct.click();
+ }
+}
 async function pointLifecycle(page,lang,input,game='classic') {
  const detail=pane(page,'poi');
  const direct=page.locator('.workspace-editor-heading .direct-mode');
@@ -119,6 +144,7 @@ try{
    assert.match(await page.locator('.gm-notes').innerText(),/Exact note/);
    await openEditorDetail(page,'poi');
    assert.doesNotMatch(await page.locator('.gm-notes').innerText(),/Exact note/,'Point does not inherit the adjacent Hex note');
+   await pointCoordinatesOnlyInHex(page,existing,lang,game==='classic');
    await choose(page,blank);
    await pointLifecycle(page,lang,touch?'touch':'keyboard',game);
    if(evidence)await page.screenshot({path:join(evidence,game+'-'+lang+'.png')});
@@ -143,10 +169,16 @@ try{
      assert.match(await pane(page,'hex').innerText(),terrain==='lake'?/озеро/i:/море/i);
      assert.doesNotMatch(await pane(page,'hex').innerText(),/Биом гекса/);
      await pointLifecycle(page,lang,'touch');
+     await pointCoordinatesOnlyInHex(page,key,lang,true);
      if(evidence)await page.screenshot({path:join(evidence,terrain+'.png')});
      console.log(terrain,'same Point tab and physical add/edit/delete/undo path');
     }
     const candidate=await canned('classic-six-regions-seed42');
+    candidate.ui.selectedHex={q:0,r:0};
+    await load(page,candidate);
+    await openEditorDetail(page,'poi');
+    assert.equal(await pane(page,'poi').locator('.workspace-point-pictogram').count(),1,'central point remains rendered');
+    await pointCoordinatesOnlyInHex(page,'0,0',lang);
     candidate.ui.selectedHex=candidate.map.candidateHexes[0];
     candidate.map.world={name:'Candidate fixture',description:'Ungenerated candidate'};
     await load(page,candidate,false);

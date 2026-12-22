@@ -110,7 +110,7 @@ test('Classic click and direct command preserve a manually named point through t
     assert.deepEqual(comparableMap(direct), comparableMap(after));
     assert.deepEqual(structuredClone(after.editorNames[owner]), name);
     assert.equal(after.regions.find(area => area.id === region.id).pointOfInterestKinds[siteKey], 'ruins');
-    assert.equal(after.gmNotesByHexKey[siteKey], 'Keep this note');
+    assert.equal(after.gmEntityNotes['hex:'+siteKey], 'Keep this note');
     states.push(structuredClone(after));
   }
 
@@ -263,7 +263,7 @@ test('sea recovery preserves a note-bearing hex or rejects the same turn in both
 
   const accepted = editor.render().captureDocument().map;
   assert.equal(accepted.hexTerrainByKey.get(noteKey).terrainOverride, 'sea');
-  assert.equal(accepted.gmNotesByHexKey[noteKey], note);
+  assert.equal(accepted.gmEntityNotes['hex:'+noteKey], note);
   const before = structuredClone(accepted);
   const history = structuredClone([editor.render().undoHistory, editor.render().redoHistory]);
   assert.ok(history[1].length > 0);
@@ -280,7 +280,7 @@ test('sea recovery preserves a note-bearing hex or rejects the same turn in both
 
   editor.render().redoMap();
   const withoutNote = editor.render().captureDocument().map;
-  assert.equal(withoutNote.gmNotesByHexKey[noteKey], undefined);
+  assert.equal(withoutNote.gmEntityNotes['hex:'+noteKey], '');
   const direct = command.buildRegion({accepted: withoutNote, anchorHex: next, options});
   assert.equal(direct.success, true);
   assert.equal(direct.proposal.map.hexTerrainByKey.has(noteKey), false);

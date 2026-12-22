@@ -399,17 +399,17 @@ test('notes autosave coalesces a series, preserves redo on no-op, and commits be
   const hex=fixture.map.regions[0].hexes[0],key=`${hex.q},${hex.r}`;
   h.render().setSelectedHex(hex);const before=stable(h.render()),count=h.render().undoHistory.length;
   for(const text of ['  🗝','  🗝 <b>text</b>','  🗝 <b>text</b>\nsecond  ']) h.render().changeNotesText(key,text);
-  const after=stable(h.render());assert.equal(after.map.gmNotesByHexKey[key],'  🗝 <b>text</b>\nsecond  ');
+  const after=stable(h.render());assert.equal(after.map.gmEntityNotes['hex:'+key],'  🗝 <b>text</b>\nsecond  ');
   assert.equal(h.render().undoHistory.length,count+1,'one entry for input series');
-  const without=d=>{d=structuredClone(d);delete d.map.gmNotesByHexKey;return d;};
+  const without=d=>{d=structuredClone(d);delete d.map.gmEntityNotes;return d;};
   assert.deepEqual(without(before),without(after));assertUndoRedo(h,before,after);
   h.render().undoMap();const redo=serial(h.render().redoHistory);
   h.render().changeNotesText(key,'temporary');h.render().changeNotesText(key,'');h.render().finishNotesGroup();
   assert.deepEqual(serial(h.render().redoHistory),redo,'net-noop restores prior redo');
   h.render().redoMap();h.render().changeNotesText(key,'');h.render().finishNotesGroup();
-  assert.equal(stable(h.render()).map.gmNotesByHexKey[key],undefined);h.render().undoMap();assert.deepEqual(stable(h.render()),after);
+  assert.equal(stable(h.render()).map.gmEntityNotes['hex:'+key],'');h.render().undoMap();assert.deepEqual(stable(h.render()),after);
   h.render().changeNotesText(key,'last character!');await load(h,fixture);h.render().undoMap();
-  assert.equal(stable(h.render()).map.gmNotesByHexKey[key],'last character!','import starts after latest text');
+  assert.equal(stable(h.render()).map.gmEntityNotes['hex:'+key],'last character!','import starts after latest text');
 });
 test('import replaces notes exactly and legacy imports clear them; malformed notes preserve full history',async()=>{
   const {h,alerts}=setup();const key=fixture.map.regions[0].hexes.map(h=>`${h.q},${h.r}`)[0];
@@ -657,7 +657,7 @@ test('delete retains latest surviving notes, confirms loss, undo restores; gener
   h.render().setSelectedHex(b);h.render().changeNotesText(bk,'second');h.render().finishNotesGroup();const before=stable(h.render());
   h.render().deleteLastRegion();assert.deepEqual(stable(h.render()),before);
   h.setWindow({alert(){},confirm:()=>true,matchMedia:()=>({matches:false})});h.render().deleteLastRegion();
-  assert.deepEqual(stable(h.render()).map.gmNotesByHexKey,{[ak]:'latest first'});assertUndoRedo(h,before,stable(h.render()));
+  assert.deepEqual(stable(h.render()).map.gmEntityNotes,{['hex:'+ak]:'latest first'});assertUndoRedo(h,before,stable(h.render()));
   const doc=h.render().captureDocument(),stacks=serial([h.render().undoHistory,h.render().redoHistory]);
   const map={...doc.map,regions:[],hexTerrainByKey:new Map()};
   assert.throws(()=>h.render().recordGenerated(doc.map,map,a,h.render().captureGenerationBackup()),/notes|заметк/);
@@ -1915,7 +1915,7 @@ test('Classic reroll preserves a new independent exterior lake and its water poi
   const lake = before.map.terrainByHexKey['0,0'];
   assert.equal(lake.terrainOverride,'lake');
   assert.equal(before.map.waterPoiByHexKey['0,0'],'underwater_ruins');
-  assert.equal(before.map.gmNotesByHexKey['0,0'],'Заметка у нового озера');
+  assert.equal(before.map.gmEntityNotes['hex:0,0'],'Заметка у нового озера');
   const warnings = [];
   h.setWindow({confirm:message=>{warnings.push(message);return true;}});
   app().regenerateLastRegion();
@@ -1927,7 +1927,7 @@ test('Classic reroll preserves a new independent exterior lake and its water poi
   assert.deepEqual(after.map.terrainByHexKey['0,0'],lake);
   assert.equal(after.map.waterPoiByHexKey['0,0'],'underwater_ruins');
   assert.deepEqual(after.map.editorNames[pointKey],before.map.editorNames[pointKey]);
-  assert.equal(after.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
+  assert.equal(after.map.gmEntityNotes['hex:0,0'],before.map.gmEntityNotes['hex:0,0']);
   assert.ok(after.counters.nextLakeId >= before.counters.nextLakeId);
   assert.ok(!warnings.some(message=>message.includes('вода и берег')));
   assertUndoRedo(h,before,after);

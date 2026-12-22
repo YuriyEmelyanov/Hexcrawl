@@ -764,7 +764,7 @@ test('Great Lake merges all touching lakes under the lowest number and preserves
   assert.equal(h.render().waterDraft, null);
   const rerolled = read();
   assert.equal(rerolled.map.terrainByHexKey['0,0'].lakeId, 2);
-  assert.equal(rerolled.map.gmNotesByHexKey['0,0'], 'Basin note');
+  assert.equal(rerolled.map.gmEntityNotes['hex:0,0'], 'Basin note');
   assert.notDeepEqual(rerolled.generation, beforeReroll.generation);
 
   h.setWindow({ confirm: () => true, alert: message => assert.fail(message) });

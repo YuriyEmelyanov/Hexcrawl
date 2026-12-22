@@ -27,7 +27,13 @@ const instrumented = prefix + `return {
   requestRiverCommand, confirmRiverCommand, cancelRiverCommand, riverCommandPreview, changeRiverPreview, riverPreviewPlan, chooseMapRiver, riverFeatureTarget, roadFeatureResolution, updateRoadResolution, editRiverDocument, editRiverFeatures, riverDirectionArrows, rapidRiverEdgeKeys, riverWaterfalls, tags, mutateTag, fillMissingTags, obstacleDraft, obstacleChoices, startObstacleChoice, editObstacleDocument,
   riverDraft, startRiverDraft, appendRiverDraft, finishRiverDraft, resetRiverDraft, finishPathDrafts, riverDraftVertices,
   requestRoadRemoval, confirmNamedRoadRemoval:()=>confirmRoadRemoval?editRoadDocument({type:"remove",roadId:confirmRoadRemoval.roadId,segmentKey:confirmRoadRemoval.segmentKey},undefined,[],undefined,roadRemovalNames(confirmRoadRemoval.roadId,confirmRoadRemoval.segmentKey).map(([key])=>key)):false,
-  roadDraft, startRoadDraft, appendRoadDraft, finishRoadDraft, resetRoadDraft, editRoadDocument, gmNotesByHexKey, changeNotesText, finishNotesGroup, openNotesEditor, toggleNotesEditor, recordGenerated, captureGenerationBackup,
+  roadDraft, startRoadDraft, appendRoadDraft, finishRoadDraft, resetRoadDraft, editRoadDocument, gmNotesByHexKey, finishNotesGroup, recordGenerated, captureGenerationBackup,
+  changeNotesText:(hex,text)=>{
+    if(notesSelectionRef.current!==hex)return;
+    const old=notesContextRef.current,key='hex:'+hex;
+    notesContextRef.current=key;
+    try{changeNotesText(key,key,text);}finally{notesContextRef.current=old;}
+  },
   generationRef, seedInput, setSeedInput, setGenCoastal, setGenBiome, setGenSizeCategory, applyWorldSeed, buildGenerationOptions, generateAt, growCoastalSea,
   regions, rivers, roads, candidateHexes, hexTerrainByKey, history, toponyms, toponymSeed, setToponyms,
   addFallbackTractToMap, safelyAddRegionToMap, createSaveData, restoreSnapshot: snapshot => restoreSnapshot({...snapshot, generation: snapshot.generation ?? cloneGenerationState(generationRef.current)}), deleteLastRegion,

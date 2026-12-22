@@ -1,4 +1,4 @@
-import {gmEntityNoteLimit, readGmNote, retainGmNotes, validGmNoteLayers, writeGmNote, type GmEntityNotes, type GmNoteTarget} from './gmEntityNotes.ts';
+import {gmEntityNoteLimit, readGmNote, retainGmNotes, validGmNoteLayers, writeGmNote, type GmEntityNotes, type GmNoteTarget} from './gmEntityNotes';
 import {EditIcon} from './EditIcon';
 import { CENTRAL_POI_DETAILS, POI_DETAILS, WATER_POI_DETAILS } from './poiDetails';
 import {Party,PartySettings,openParty,Trip,hexes} from './Party';
@@ -11043,7 +11043,7 @@ export function App() {
     const previousIds=new Set(previous?.regions.map(region=>region.id));
     const replaced=new Set(previous?before.map.regions.filter(region=>!previousIds.has(region.id)).map(region=>region.id):[]);
     map=retainGmNotes(before.map,map,new Map(),replaced);
-    if(previous)protectPrivateRegenerationNotes(before.map,map);
+    protectPrivateRegenerationNotes(before.map,map);
     const occupied = actualHexKeys(map);
     const missingNotes = Object.keys(before.map.gmNotesByHexKey).filter(key => !occupied.has(key));
     if (missingNotes.length) throw new NotesLossConflict(missingNotes);
@@ -11187,7 +11187,7 @@ export function App() {
     const replacedRealms=new Set(backup?.skipRegenerationConfirmation
       ? (before.map.kingdoms??[]).filter(realm=>!checkpointRealms.has(realm.id)).map(realm=>realm.id) : []);
     Object.assign(map,retainGmNotes(before.map,map,new Map(),replacedRegions,replacedRealms));
-    if(backup?.skipRegenerationConfirmation)protectPrivateRegenerationNotes(before.map,map);
+    protectPrivateRegenerationNotes(before.map,map);
     const notes = before.map.gmNotesByHexKey ?? gmNotesByHexKey;
     const missing = missingNoteHexKeys(map, notes);
     if (missing.length) throw new NotesLossConflict(missing);
@@ -11691,7 +11691,7 @@ export function App() {
       if (map) {
         assertGeneratedIds(map);
         map=retainGmNotes(before.map,map);
-        if(previous)protectPrivateRegenerationNotes(before.map,map);
+        protectPrivateRegenerationNotes(before.map,map);
         const occupied = actualHexKeys(map);
         const missingNotes = Object.keys(gmNotesByHexKey).filter(key => !occupied.has(key));
         if (missingNotes.length) throw new NotesLossConflict(missingNotes);
@@ -12054,9 +12054,12 @@ export function App() {
       map.crowsEnvironmentByHex=retainedCrowsEnvironment(map,crowsEnvironmentRef.current??{});
       map=retainGmNotes(before.map,map);
       const lostPrivateNotes=privateNoteLosses(before.map,map);
-      if(!restoresCoast&&lostPrivateNotes.length)warnings.push(language==='ru'
-        ? `Будут удалены личные заметки мастера (${lostPrivateNotes.length}).`
-        : `Private GM notes will be removed (${lostPrivateNotes.length}).`);
+      if(!restoresCoast&&lostPrivateNotes.length){
+        const hexes=lostPrivateNotes.filter(owner=>owner.startsWith('hex:')).map(owner=>owner.slice(4));
+        warnings.push(language==='ru'
+          ? `Будут удалены личные заметки мастера (${lostPrivateNotes.length})${hexes.length?' в гексах '+hexes.join('; '):''}.`
+          : `Private GM notes will be removed (${lostPrivateNotes.length})${hexes.length?' at '+hexes.join('; '):''}.`);
+      }
       // Check the roads and sites restored by the checkpoint as well as dry support.
       const prepared=map.physicalGrid?.smallLakes?.lakes.length?prepareGeneratedSmallLakes(exactLakeRollback?map:before.map,map,[]):null;
       if(!restoresCoast&&warnings.length){
@@ -15009,7 +15012,7 @@ export function App() {
       ];
     })}
   </div>:null;
-  const poiPanel=selectedPoiSource&&(poiDraft||editableCapital||!(selectedPoiSource.kind==='land'&&selectedHasCentralPoi))?<div data-poi-panel className="poi-move-panel">
+  const poiPanel=selectedPoiSource&&(poiDraft||editMode&&(editableCapital||!(selectedPoiSource.kind==='land'&&selectedHasCentralPoi)))?<div data-poi-panel className="poi-move-panel">
     {poiDraft?<>
       <p><strong>{language==='ru'?'Перенос точки':'Move point'}: {nameTargets.find(t=>t.poiLocator===poiLocatorKey(poiDraft.source))?.[language]||t.poi}</strong></p>
       <p>{language==='ru'?'Источник':'Source'}: {poiDraft.source.hexKey.replace(',','/')} → {poiDraft.q!==''&&poiDraft.r!==''?`${poiDraft.q}/${poiDraft.r}`:'…'}</p>
@@ -15019,7 +15022,7 @@ export function App() {
       {poiPreview?.plan&&<p role="status">{language==='ru'?'С точкой сохранятся имя, тип и теги. Заметки и местность обоих гексов останутся на своих местах.':'Name, type and tags move with the point. Both hexes keep their notes and terrain.'}</p>}
       {(editError||poiDraft.q!==''&&poiDraft.r!==''&&poiPreview?.error)&&<p role="alert" className="direct-error">{editError||poiPreview?.error}</p>}
       {poiPreview?.code==='poi_path_dependency'&&roads.filter(r=>r.segments.some(s=>hexKey(s.from)===poiDraft.source.hexKey||hexKey(s.to)===poiDraft.source.hexKey)).map(road=><button type="button" className="direct-value" key={road.id} onClick={()=>requestPoiExit(()=>{const segment=road.segments.find(s=>hexKey(s.from)===poiDraft.source.hexKey||hexKey(s.to)===poiDraft.source.hexKey)!;chooseRoadPair(normalizeRoadSegmentKey(segment.from,segment.to),road.id);})}>{language==='ru'?'Посмотреть путь':'View path'} #{road.id}</button>)}
-    </>:<p>{language==='ru'?'Расположение':'Location'}: {editMode?<button type="button" className="direct-value" data-poi-move onClick={()=>startPoiDraft(selectedPoiSource)}>{selectedPoiSource.hexKey.replace(',','/')} ↗</button>:selectedPoiSource.hexKey.replace(',','/')}</p>}
+    </>:<p>{language==='ru'?'Расположение':'Location'}: <button type="button" className="direct-value" data-poi-move onClick={()=>startPoiDraft(selectedPoiSource)}>{selectedPoiSource.hexKey.replace(',','/')} ↗</button></p>}
   </div>:null;
   const waterLossText=(loss:WaterLoss):string=>{
     const ru=language==='ru';

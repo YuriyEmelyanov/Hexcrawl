@@ -241,7 +241,7 @@ try {
   await page.locator('#gm-notes-text').press('Escape');
   await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
   assert.deepEqual((await snapshot()).map, {...beforeFailure.map,
-    gmNotesByHexKey:{...beforeFailure.map.gmNotesByHexKey, [noteKey]:noteText}});
+    gmEntityNotes:{...beforeFailure.map.gmEntityNotes, ['hex:'+noteKey]:noteText}});
   assert.equal(errors.length, 0, errors.join('\n'));
   assert.deepEqual(verboseLogs, [], 'ordinary mode must not emit debug console.log');
   // Regression: a sea-blocked pocket must generate atomically in the real UI.
@@ -380,14 +380,14 @@ try {
   await page.locator('#gm-notes-text').press('Escape');
   const editedCoast = await snapshot();
   assert.equal(editedCoast.map.editorNames['sea:12'].en, 'North Sea');
-  assert.equal(editedCoast.map.gmNotesByHexKey['2,3'], 'Заметка на новом морском гексе');
+  assert.equal(editedCoast.map.gmEntityNotes['hex:2,3'], 'Заметка на новом морском гексе');
   const coastalDocument = ({ map, counters, generation }) => ({ map, counters, generation });
-  const expectDirectCoastalRollback = async (edited, label) => {
+  const expectDirectCoastalRollback = async (edited, label, expected=coastBefore) => {
     const dialogs = dialogMessages.length;
     await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
     assert.equal(dialogMessages.length, dialogs, label);
     const deleted = coastalDocument(await snapshot());
-    assert.deepEqual(deleted, coastalDocument(coastBefore));
+    assert.deepEqual(deleted, coastalDocument(expected));
     await page.getByRole('button', { name: 'Отменить', exact: true }).click();
     assert.deepEqual(coastalDocument(await snapshot()), coastalDocument(edited));
     await page.getByRole('button', { name: 'Повторить', exact: true }).click();
@@ -404,8 +404,10 @@ try {
   await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   const notedCoast = await snapshot();
   assert.notDeepEqual(notedCoast.generation, coastAfter.generation, 'coastal reroll still works after a note edit');
-  assert.equal(notedCoast.map.gmNotesByHexKey['0,0'], 'Новая заметка на старом берегу');
-  await expectDirectCoastalRollback(notedCoast, 'replacing a previous note after reroll needs no confirmation');
+  assert.equal(notedCoast.map.gmEntityNotes['hex:0,0'], 'Новая заметка на старом берегу');
+  await expectDirectCoastalRollback(notedCoast, 'a private note on the surviving shore remains without a confirmation', {
+    ...coastBefore,map:{...coastBefore.map,gmEntityNotes:{'hex:0,0':'Новая заметка на старом берегу'}}
+  });
 
   // A subsequent land turn can reshape the coast without a marine checkpoint marker.
   await importCoast(coastalFixture);
