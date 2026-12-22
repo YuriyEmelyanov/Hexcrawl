@@ -7,7 +7,7 @@
 }
 [data-panel-side="right"]>.map-viewport.battle-scene-board {padding-inline:.65rem 3.5rem}
 [data-battle-open] .vtt-map-widgets {display:none}
-[data-battle-open] #vtt-panel-hexcrawl > :not(.battle-scene-panel) {display:none}
+[data-battle-open] #vtt-panel-world > :not(.battle-scene-panel) {display:none}
 .battle-scene-canvas {display:grid;place-items:center;position:relative;min-width:0;min-height:0;overflow:hidden}
 .battle-scene-stage {position:relative;isolation:isolate;overflow:hidden;--battle-size:1px;touch-action:pan-y}
 .battle-scene-stage:focus-visible {outline:2px solid var(--ink-accent);outline-offset:2px}
@@ -141,8 +141,8 @@
 }
 
 /* The shared detail rail stays present when the battle occupies the map. */
-[data-battle-open] #vtt-panel-hexcrawl > :is(.battle-scene-panel,[data-vtt-map-inspector]) {display:block}
-[data-battle-open] #vtt-panel-hexcrawl > :not(.battle-scene-panel,[data-vtt-map-inspector]) {display:none}
+[data-battle-open] #vtt-panel-world > :is(.battle-scene-panel,[data-vtt-map-inspector]) {display:block}
+[data-battle-open] #vtt-panel-world > :not(.battle-scene-panel,[data-vtt-map-inspector]) {display:none}
 .vtt-map-inspector-note {white-space:pre-wrap;overflow-wrap:anywhere}
 .vtt-map-inspector-context {display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:.25rem 0}
 .vtt-map-inspector-context button {min-height:2.5rem}
@@ -206,7 +206,7 @@
 
 .battle-scene-actor-strip {min-height:44px;width:100%}
 @media(max-width:900px){
- [data-battle-open] #vtt-panel-hexcrawl > [data-vtt-map-inspector] {padding:.15rem .3rem;margin-block:.1rem;box-shadow:none}
+ [data-battle-open] #vtt-panel-world > [data-vtt-map-inspector] {padding:.15rem .3rem;margin-block:.1rem;box-shadow:none}
 }
 
 /* Vertical dock drag is ours; horizontal dock scroll stays native on touch. */
@@ -301,3 +301,6 @@
 .battle-selected-actions>button {white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .battle-field-quick[data-token-local]:has(.battle-selected-actions) {touch-action:pan-y}
 .battle-field-quick[data-token-local] .battle-selected-actions {overflow-x:hidden;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+
+/* The guest World tab has a useful empty state without disclosing any hidden map information. */
+#vtt-panel-world:has(:is(#point-card,#personal-notes):not([hidden])) > [data-vtt-world-empty] {display:none}

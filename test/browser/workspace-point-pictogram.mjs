@@ -80,7 +80,7 @@ try {
       await screenshot(gm.locator('.info-block--hex'),mode,'editor');
       await gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl|В игру|Play|Начать игру|Start game|Новая игра|New game)$/}).first().click();
       await chooseVttStart(gm);
-      await tab(gm,'hexcrawl');
+      await tab(gm,'world');
       const point = await reselect(gm);
       await assertPair(editorMarker,point.locator('h3 .workspace-point-pictogram'),expected);
       await screenshot(point,mode,'gm');
@@ -90,13 +90,13 @@ try {
       const invite = new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
       invite.searchParams.set('lang',locale);
       await guest.goto(invite.href);
-      await tab(guest,'hexcrawl');
+      await tab(guest,'world');
       const guestMarker = guest.locator(`[data-poi="${coordinate}"]`);
       const guestGlyph = guest.locator('#point-pictogram');
       assert.equal(await guestMarker.count(),0,'hidden room point has no guest marker');
       assert.equal(await guestGlyph.getAttribute('src'),null);
       await guest.locator('#hero-player-name').filter({hasText:/^(Вы: |You: ).+/}).waitFor({state:'attached'});
-      await tab(gm,'hexcrawl');
+      await tab(gm,'world');
       await reselect(gm);
       // Wait until the GM has observed the guest’s asynchronous registration
       // before submitting revision-checked visibility commands.

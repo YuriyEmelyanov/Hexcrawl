@@ -41,7 +41,7 @@ async function openTab(page, name) {
 async function checkTabs(page) {
   const nav = page.getByRole('tablist').filter({has:tab(page,'hexcrawl')});
   await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
-  assert.equal(await nav.getByRole('tab').count(), 5);
+  assert.equal(await nav.getByRole('tab').count(), 6);
   assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
   await nav.getByRole('tab', {name:/^(Персонажи|Characters)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Справочник|Reference library)$/}).waitFor();
@@ -57,8 +57,8 @@ async function checkTabs(page) {
   assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
   assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
   await tab(page, 'chat').press('Home');
-  assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true', 'Home goes to Hexcrawl at the start of the rail');
-  await tab(page, 'hexcrawl').press('End');
+  assert.equal(await tab(page, 'world').getAttribute('aria-selected'), 'true', 'Home goes to World at the start of the rail');
+  await tab(page, 'world').press('End');
   assert.equal(await tab(page, 'settings').getAttribute('aria-selected'), 'true', 'End goes to the common Settings tab');
   await openTab(page, 'hexcrawl');
   await page.locator('.map-viewport').waitFor();
@@ -637,9 +637,10 @@ try {
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   await vttEntry(master).click();
   const starting = master.locator('[data-vtt-start]');
-  await starting.getByRole('status').filter({hasText:/Выберите стартовый гекс|Select a starting hex/}).waitFor();
+  await starting.getByRole('status').filter({hasText:/Стартовый гекс: 0,1|Starting hex: 0,1/}).waitFor({state:"attached"});
   assert.equal(await starting.locator('[data-vtt-start-pick]').isVisible(), false);
-  assert.ok(await starting.locator('[data-vtt-start-confirm]').isDisabled(), 'the editor selection does not commit the start hex');
+  assert.ok(await starting.locator('[data-vtt-start-confirm]').isEnabled(), 'editor selection is eligible for explicit confirmation');
+  assert.equal(await master.locator('[data-vtt-party]').count(),0,'selection alone never places the party');
   await chooseVttStart(master);
   await checkTabs(master);
   const invitation = await openInvite(master);

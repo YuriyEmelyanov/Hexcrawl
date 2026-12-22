@@ -1008,14 +1008,14 @@ button[aria-pressed=true] {
   outline:2px dashed currentColor;
   outline-offset:-4px;
 }
-:is(.jr-dialog,.vtt-player-archive,#vtt-panel-hexcrawl) :is(input,select,textarea,summary,button):focus-visible {
+:is(.jr-dialog,.vtt-player-archive,#vtt-panel-hexcrawl,#vtt-panel-world) :is(input,select,textarea,summary,button):focus-visible {
   outline:2px dashed currentColor;
   outline-offset:-3px;
 }
 :is(.vtt-panel-section,.jr-dialog) :is(h3,summary,label):not(#vtt-panel-characters *) {
   overflow-wrap:anywhere;
 }
-:is(#vtt-panel-hexcrawl,.jr-dialog) :is(select,input,textarea) {
+:is(#vtt-panel-hexcrawl,#vtt-panel-world,.jr-dialog) :is(select,input,textarea) {
   min-width:0;
   max-width:100%;
   box-sizing:border-box;

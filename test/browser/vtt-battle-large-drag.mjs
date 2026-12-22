@@ -14,7 +14,7 @@ await Promise.all([gmContext,guestContext].map(context=>loopback.attach(context)
 const [gm,guest]=await Promise.all([gmContext,guestContext].map(context=>context.newPage()));
 for(const page of [gm,guest])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
-const battle=p=>p.locator('#vtt-panel-hexcrawl .battle-scene-panel');
+const battle=p=>p.locator('#vtt-panel-world .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
 try{
  const file=regionFixture();file.ui.crowsEnabled=false;
@@ -28,7 +28,7 @@ try{
  invite.searchParams.set('lang','en');
  await guest.goto(invite.href);await tab(guest,'characters');
  await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
- await tab(gm,'hexcrawl');
+ await tab(gm,'world');
  await gm.locator('[data-vtt-map-detail=battle]').click();
  await battle(gm).locator('[data-battle-new-scene]').click();
  await battle(gm).getByLabel('Название боя',{exact:true}).fill('Дозор');
@@ -37,7 +37,7 @@ try{
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('9');
  await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('6');
  await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();
- await field(gm).waitFor();await tab(guest,'hexcrawl');await field(guest).waitFor({state:'hidden'});
+ await field(gm).waitFor();await tab(guest,'world');await field(guest).waitFor({state:'hidden'});
  assert.equal(await battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true}).count(),0);
  for(const p of [gm]){
   assert.equal(await field(p).getAttribute('data-battle-blank'),'');

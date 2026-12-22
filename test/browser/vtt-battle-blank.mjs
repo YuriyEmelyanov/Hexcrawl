@@ -14,7 +14,7 @@ await Promise.all([gmContext,guestContext].map(context=>loopback.attach(context)
 const [gm,guest]=await Promise.all([gmContext,guestContext].map(context=>context.newPage()));
 for(const page of [gm,guest])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
-const battle=p=>p.locator('#vtt-panel-hexcrawl .battle-scene-panel');
+const battle=p=>p.locator('#vtt-panel-world .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
 try{
  const file=regionFixture();file.ui.crowsEnabled=false;
@@ -28,7 +28,7 @@ try{
  invite.searchParams.set('lang','en');
  await guest.goto(invite.href);await tab(guest,'characters');
  await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
- await tab(gm,'hexcrawl');
+ await tab(gm,'world');
  await gm.locator('[data-vtt-map-detail=battle]').click();
  await battle(gm).locator('[data-battle-new-scene]').click();
  await battle(gm).getByLabel('Название боя',{exact:true}).fill('Дозор');
@@ -37,7 +37,7 @@ try{
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('9');
  await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('6');
  await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();
- await field(gm).waitFor();await tab(guest,'hexcrawl');await field(guest).waitFor({state:'hidden'});
+ await field(gm).waitFor();await tab(guest,'world');await field(guest).waitFor({state:'hidden'});
  assert.equal(await battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true}).count(),0);
  for(const p of [gm]){
   assert.equal(await field(p).getAttribute('data-battle-blank'),'');
@@ -67,14 +67,14 @@ try{
  await gm.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).waitFor();
  await tab(guest,'chat');
  assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),0);
- await tab(gm,'hexcrawl');
+ await tab(gm,'world');
  await gm.locator('.battle-field-toolbar [data-battle-share]').click();await field(guest).waitFor();
  await attack.click();
  await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).waitFor();
  assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),1);
  // Classic control: the same roll-free action remains usable with both workspaces
  // collapsed, and its temporary feed remains audience-projected and durable.
- await tab(guest,'hexcrawl');
+ await tab(guest,'world');
  await gm.setViewportSize({width:320,height:844});
  const gmToggle=gm.locator('.side-panel-toggle');const guestToggle=guest.locator('.side-panel-toggle');
  await gmToggle.click();await guestToggle.tap();
@@ -93,7 +93,7 @@ try{
  }
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/blank-closed-320.png'});
  await gmToggle.click();await guestToggle.tap();
- await tab(gm,'hexcrawl');await tab(guest,'chat');
+ await tab(gm,'world');await tab(guest,'chat');
  await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).nth(1).waitFor();
  assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),2);
  await gm.setViewportSize({width:1363,height:936});

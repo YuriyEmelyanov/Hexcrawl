@@ -137,8 +137,11 @@ function createPlayerTabs(roomScope, navigationChanged) {
   controls.before(connectionStatus);
   const movement = controls.querySelector('#movement').closest('section');
   const heroes = controls.querySelector('#player-heroes');
+  const worldEmpty = document.createElement('p');
+  worldEmpty.dataset.vttWorldEmpty = '';
   const contents = {
-    hexcrawl: [controls.querySelector('#progress'), movement, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
+    world: [worldEmpty, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
+    hexcrawl: [controls.querySelector('#progress'), movement],
     chat: [],
     characters: [heroes],
     reference: [],
@@ -192,6 +195,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
   controls.querySelector('#vtt-panel-settings').prepend(languageLabel);
   function relabel() {
     const localized = VTT_TOOLBAR_LABELS[language];
+    worldEmpty.textContent = language === 'ru' ? 'Выберите точку интереса на карте.' : 'Select a point of interest on the map.';
     diceToggle.setAttribute('aria-label',localized.dice);
     diceToggle.title = localized.dice;
     list.setAttribute('aria-label',localized.panel);
@@ -247,12 +251,12 @@ function createPlayerTabs(roomScope, navigationChanged) {
   if (opensCharacters) setCollapsed(false,false);
   heroes.open = true;
   return {
-    showPoint() { select('hexcrawl'); setCollapsed(false); },
+    showPoint() { select('world'); setCollapsed(false); },
     chat:controls.querySelector('#vtt-panel-chat'),
     compendium:controls.querySelector('#vtt-panel-reference'),
     openCharacters() {select('characters'); setCollapsed(false);},
     openChat() {select('chat'); setCollapsed(false);list.querySelector('[aria-selected=true]')?.focus();},
-    backToMap() {select('hexcrawl'); list.querySelector('[aria-selected=true]')?.focus();},
+    backToMap() {select('world'); list.querySelector('[aria-selected=true]')?.focus();},
     onPlayer(id) {
       if (id && id === playerId) return;
       const epoch = ++playerEpoch;
@@ -408,7 +412,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
       const board=document.createElement('div'), panel=document.createElement('div');
       board.hidden=panel.hidden=true;
       world.before(board);
-      document.getElementById('vtt-panel-hexcrawl').prepend(panel);
+      document.getElementById('vtt-panel-world').prepend(panel);
       const controller=mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openBattle:workspace.backToMap,
         heroQuick:(participant,scene)=>{
           if(participant.kind!=='hero'||!participant.canMove||!participant.heroId)return undefined;

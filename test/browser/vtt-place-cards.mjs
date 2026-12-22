@@ -315,7 +315,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
   assert.equal(await village.isVisible(),true);
   assert.equal(await village.inputValue(),toLink);
   await masterSheet.getByRole('button',{name:/^(Показать на карте|Show on map)$/}).click();
-  await master.locator('[data-vtt-tab="hexcrawl"][aria-selected="true"]').waitFor();
+  await master.locator('[data-vtt-tab="world"][aria-selected="true"]').waitFor();
   const itemName = 'Рацион из справочника Crows';
   await tab(master,'reference');
   const cardList = master.getByText(/^(Карточки|Cards)$/);
@@ -577,7 +577,7 @@ async function renamePlace(master, entry, name) {
   await target.getByText(name,{exact:true}).waitFor();
   await master.locator('[data-poi-done]').click();
   await entry.click();
-  await tab(master,'hexcrawl');
+  await tab(master,'world');
   await selectPoint(master,'2,0');
 }
 
@@ -609,7 +609,7 @@ try {
       await entry.click();
       const heroBeforeStart = mode === 'crows' ? await prepareCrowHero(master) : undefined;
       await chooseVttStart(master);
-      await tab(master,'hexcrawl');
+      await tab(master,'world');
       await selectPoint(master,'2,0');
       await master.locator('[data-vtt-visibility-show]').click();
       await master.locator('[data-vtt-point-fields]').waitFor({state:'hidden'});
@@ -705,12 +705,12 @@ try {
       await card.getByRole('button',{name:/^(Назад|Back)$/}).click();
       const originalLink = master.locator('[data-vtt-place-open-reference]');
       await originalLink.filter({hasText:cardTitle}).waitFor();
-      assert.equal(await master.locator('[data-vtt-tab="hexcrawl"]').getAttribute('aria-selected'),'true');
+      assert.equal(await master.locator('[data-vtt-tab="world"]').getAttribute('aria-selected'),'true');
       await master.waitForFunction(()=>document.activeElement?.hasAttribute('data-vtt-place-open-reference'));
       await originalLink.click();
       await card.getByRole('heading',{name:cardTitle}).waitFor();
       await checkCompendium(master,guest,other,card,linkedId,mode);
-      await tab(master,'hexcrawl');
+      await tab(master,'world');
       const description = master.locator('[data-vtt-point-field="description"]');
       async function disclose(field) {
         const menu=master.locator('[data-vtt-point-audience="'+field+'"]');
@@ -728,7 +728,7 @@ try {
       }
       await disclose('description');
       await master.locator('[data-vtt-point-field="description"][aria-pressed="true"]').waitFor();
-      await tab(guest,'hexcrawl');
+      await tab(guest,'world');
       await guest.locator('[data-poi="2,0"] circle').click();
       await guest.locator('#point-description').waitFor();
       assert.equal(await guest.locator('#point-description').textContent(),placeText);
@@ -746,7 +746,7 @@ try {
         assert.doesNotMatch(payload,/"(?:referenceCard|placeReferences)":/);
       }
       assert.equal(otherBefore.map.pois.find(entry => entry.noteId === point.noteId)?.fields?.description,undefined);
-      await tab(master,'hexcrawl');
+      await tab(master,'world');
       await master.locator('[data-vtt-place-description-edit]').click();
       const editor = master.locator('[data-vtt-place-description-form]');
       await editor.getByRole('textbox').fill(revisedText);
@@ -762,7 +762,7 @@ try {
       assert.equal((await exportGuest(guest)).map.pois.find(entry => entry.noteId === point.noteId)?.fields?.name,undefined);
       await disclose('name');
       await master.locator('[data-vtt-point-field="name"][aria-pressed="true"]').waitFor();
-      await tab(guest,'hexcrawl');
+      await tab(guest,'world');
       await guest.locator('[data-poi="2,0"] circle').click();
       await guest.getByText(disclosedName,{exact:true}).and(guest.locator('#point-title')).waitFor();
       await renamePlace(master,entry,revisedName);
@@ -778,14 +778,14 @@ try {
       await master.getByRole('textbox',{name:/^(Новый гекс r|Target hex r)$/}).fill('0');
       await master.locator('[data-poi-done]').click();
       await entry.click();
-      await tab(master,'hexcrawl');
+      await tab(master,'world');
       await selectPoint(master,'3,0');
       await master.locator('[data-vtt-visibility-show]').click();
       await master.locator('[data-vtt-point-fields]').waitFor({state:'hidden'});
       await selectPoint(master,'3,0');
       await master.locator('[data-vtt-point-fields]').getByText(revisedText,{exact:false}).waitFor();
       await guest.reload();
-      await tab(guest,'hexcrawl');
+      await tab(guest,'world');
       await guest.locator('[data-poi="3,0"] circle').click();
       await guest.getByText(revisedName,{exact:true}).and(guest.locator('#point-title')).waitFor();
       const after = await exportGuest(guest);
@@ -800,7 +800,7 @@ try {
         await mkdir(dir,{recursive:true});
         await master.locator('[data-vtt-point-fields]').scrollIntoViewIfNeeded();
         await master.screenshot({path:join(dir,`place-${mode}-master-980.png`)});
-        await tab(guest,'hexcrawl');
+        await tab(guest,'world');
         await guest.locator('[data-poi="3,0"] circle').click();
         await guest.locator('#point-description').waitFor();
         await guest.locator('#point-card').scrollIntoViewIfNeeded();
@@ -826,7 +826,7 @@ try {
       await master.locator('[data-vtt-place-open-reference]').click();
       await card.getByRole('button',{name:/^(Удалить карточку|Delete card)$/}).click();
       await card.waitFor({state:'hidden'});
-      await tab(master,'hexcrawl');
+      await tab(master,'world');
       assert.equal(await master.locator('[data-vtt-place-open-reference]').count(),0);
       console.log(`PLACE-AC13/17 ${mode}: separate compendium access, revoke and reload, place movement and private guest export.`);
     } catch (error) {

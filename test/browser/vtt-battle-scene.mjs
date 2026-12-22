@@ -15,7 +15,7 @@ await Promise.all([gmContext,guestContext,otherContext].map(context=>loopback.at
 const [gm,guest,other]=await Promise.all([gmContext,guestContext,otherContext].map(context=>context.newPage()));
 for(const page of [gm,guest,other])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
-const battle=p=>p.locator('#vtt-panel-hexcrawl .battle-scene-panel');
+const battle=p=>p.locator('#vtt-panel-world .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
 const tools=p=>p.locator('.battle-field-tools');
 const row=(p,id)=>p.locator(`[data-battle-participant="${id}"]`);
@@ -62,7 +62,7 @@ try {
  await heroButton.waitFor();
  const prettyName=(await heroButton.textContent()).trim();
  assert.ok(prettyName);
- await tab(gm,'hexcrawl');
+ await tab(gm,'world');
  assert.equal(await gm.locator('.map-viewport').count(),1);
  await gm.locator('[data-vtt-map-detail=world]').click();
  await gm.locator('#vtt-detail-world').waitFor();
@@ -93,7 +93,7 @@ try {
  assert.ok(await settings.locator('.battle-scene-setting-group form').first().getByLabel('Клеток по горизонтали',{exact:true}).isVisible());
  assert.ok(await settings.locator('[data-battle-map-replace] input[type=file]').isVisible());
  await settings.locator('summary').click();
- await Promise.all([tab(guest,'hexcrawl'),tab(other,'hexcrawl')]);await Promise.all([field(guest).waitFor({state:'hidden'}),field(other).waitFor({state:'hidden'})]);
+ await Promise.all([tab(guest,'world'),tab(other,'world')]);await Promise.all([field(guest).waitFor({state:'hidden'}),field(other).waitFor({state:'hidden'})]);
  // Independent product path: named opponent, no preparatory exposure to players.
  const bestiary=battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true});
  assert.match(await bestiary.innerText(),/Бестиарий/);
@@ -160,17 +160,17 @@ try {
  assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
  await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G.*Лезвие/}).waitFor();
- await tab(gm,'hexcrawl');
+ await tab(gm,'world');
  await selected(gm,demonId).getByRole('button',{name:/Убрать из участников боя/}).click();
  await demonToken.waitFor({state:'detached'});
  await gm.locator('.battle-field-toolbar [data-battle-share]').click();await Promise.all([field(guest).waitFor(),field(other).waitFor()]);
  for(const p of [guest,other]){
   await tab(p,'chat');
   assert.equal(await p.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G|Лезвие/}).count(),0,'private prepared roll never disclosed after sharing');
-  await tab(p,'hexcrawl');
+  await tab(p,'world');
  }
  // Clear catalogue search before the existing general catalogue placement test.
- await bestiary.click();await monsterSearch.fill('');await tab(gm,'hexcrawl');
+ await bestiary.click();await monsterSearch.fill('');await tab(gm,'world');
  assert.equal(await battle(gm).locator('.battle-scene-turn').count(),0);
  const heroSource=heroSourceFor(gm,prettyName);
  await dropCell(gm,heroSource,0.2,0.2);
@@ -185,7 +185,7 @@ try {
  await dropCell(gm,first,.50,.40);
  await field(gm).locator('[data-side=opponent]').first().waitFor();
  await dropCell(gm,first,.72,.40);
- await tab(gm,'hexcrawl');
+ await tab(gm,'world');
  const opponents=gm.locator('[data-battle-participant][data-side=opponent]');
  await opponents.nth(1).waitFor();
  const removed=await opponents.first().getAttribute('data-battle-participant');
@@ -264,7 +264,7 @@ try {
  assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
  await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat').getByText(new RegExp(attackName)).waitFor();
- await tab(gm,'hexcrawl');
+ await tab(gm,'world');
  // Real mouse stroke by GM, then guest text using native touch with the workspace panel closed.
  await guest.locator('.side-panel-toggle').tap();
  await guest.locator('.map-card.is-panel-collapsed').waitFor();
@@ -497,7 +497,7 @@ try {
 
  await gmMobile.detach();
  await gm.setViewportSize({width:1363,height:936});
- await tab(gm,'hexcrawl');
+ await tab(gm,'world');
  await token(guest,blankHero).waitFor();
  await token(guest,blankHero).tap();
  await tapCell(guest,.8,.7);
