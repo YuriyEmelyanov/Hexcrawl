@@ -52,9 +52,9 @@ try {
  async function load(data){await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});await page.locator('.controls--transfer > button').waitFor({state:'attached'});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);}
  const select=async key=>page.locator(`polygon.hex[data-hex-key="${key}"]`).dispatchEvent('click');
  async function ensureEdit(){const edit=button('Редактировать');if(await edit.count())await edit.click();}
- async function biome(kind){await openEditorDetail(page,'biome');await ensureEdit();await button('Изменить биом гекса').click();await page.getByRole('combobox',{name:'Изменить биом гекса',exact:true}).selectOption(kind);}
+ async function biome(kind){await openEditorDetail(page,'hex');await ensureEdit();await button('Изменить биом гекса').click();await page.getByRole('combobox',{name:'Изменить биом гекса',exact:true}).selectOption(kind);}
  async function poi(kind){
-   await ensureEdit();await openEditorDetail(page,'poi');await button('Редактировать точку интереса').first().click();
+   await ensureEdit();await openEditorDetail(page,'poi');await button('Редактировать точку интереса').or(button('Добавить точку интереса')).first().click();
    await page.getByRole('combobox',{name:'Выберите точку интереса',exact:true}).selectOption(kind);
  }
  async function addRegion(){
@@ -74,7 +74,7 @@ try {
  const confirmedPng=await png();
  await button('Добавить реку').click();
  assert.equal(await page.locator('[data-editor-only="river-draft"]').count(),1);
- for(const [tab,name] of [['generation','Сбросить'],['generation','Отменить'],['generation','Повторить'],['files','Загрузить JSON']]){
+ for(const [tab,name] of [['generation','Сбросить карту'],['generation','Отменить'],['generation','Повторить'],['files','Загрузить JSON']]){
    await openEditorTab(page,tab); assert.ok(await button(name).isDisabled(),name+' blocked by draft');
  }
  await openEditorTab(page,'hexcrawl');
@@ -305,7 +305,7 @@ try {
  await setWorkspaceLanguage(page,'ru');
  await closeEditorSearch(page);
  // Region edit is the region value, not a scope radio or a separate panel.
- await openEditorDetail(page,'biome');await info.getByRole('button',{name:'Местность региона',exact:true}).click();
+ await openEditorDetail(page,'region');await info.getByRole('button',{name:'Местность региона',exact:true}).click();
  const options=await info.getByRole('combobox',{name:'Местность региона',exact:true}).locator('option').evaluateAll(es=>es.map(e=>({value:e.value,disabled:e.disabled})));
  assert.ok([8,18].includes(options.length));await info.getByRole('combobox',{name:'Местность региона',exact:true}).press('Escape');await page.locator('.workspace-editor-heading .direct-mode').click();
  const saved=await snapshot();await load(saved);assert.deepEqual(await snapshot(),saved);
@@ -332,12 +332,12 @@ try {
    return page.locator('#gm-notes-text');
  }
  await load(waterOnly);await (await openNotes()).fill('Sea 🗝');
- assert.equal((await snapshot()).map.gmNotesByHexKey['-1,0'],'Sea 🗝');
+ assert.equal((await snapshot()).map.gmEntityNotes['hex:-1,0'],'Sea 🗝');
  await load(fixture);
  const noteHex=fixture.map.regions[0].hexes[0], noteKey=`${noteHex.q},${noteHex.r}`;
  const other=fixture.map.regions[0].hexes.find(h=>`${h.q},${h.r}`!==noteKey);
  await select(noteKey);assert.equal(await page.locator('#gm-notes-text').count(),0);
- await ensureEdit();await page.locator('.gm-notes .direct-value').scrollIntoViewIfNeeded();
+ await openEditorDetail(page,'hex');await ensureEdit();await page.locator('.gm-notes .direct-value').scrollIntoViewIfNeeded();
  await page.screenshot({path:fileURLToPath(new URL('reports/HX-BL-024/desktop-empty.png',root))});
  const cleanNotes=await snapshot(), noteText='  🗝 <b>Жрец пропал</b>\nСледы ведут к броду.  ';
  await openNotes();assert.equal(await page.locator('#gm-notes-text').evaluate(e=>e===document.activeElement),true);
@@ -349,8 +349,8 @@ try {
  // No debounce wait: selection/export must retain the final character.
  await select(`${other.q},${other.r}`);assert.equal(await page.locator('#gm-notes-text').count(),0);
  await select(noteKey);assert.equal(await page.locator('.gm-notes__text').textContent(),noteText);
- const savedNotes=await snapshot();assert.equal(savedNotes.version,10);assert.equal(savedNotes.map.gmNotesByHexKey[noteKey],noteText);
- const stripNotes=d=>{d=structuredClone(d);delete d.map.gmNotesByHexKey;return d;};
+ const savedNotes=await snapshot();assert.equal(savedNotes.version,10);assert.equal(savedNotes.map.gmEntityNotes['hex:'+noteKey],noteText);
+ const stripNotes=d=>{d=structuredClone(d);delete d.map.gmEntityNotes;return d;};
  assert.deepEqual(stripNotes(savedNotes),stripNotes(cleanNotes));
  assert.equal(await page.locator('svg').first().textContent().then(s=>s.includes('Жрец пропал')),false);
  assert.equal(await button('Сохранить').count(),0);assert.equal(await button('Отменить изменения').count(),0);
@@ -361,7 +361,7 @@ try {
  await button('Повторить').click();assert.deepEqual(await snapshot(),savedNotes);
  // Distinct500ms series undo as units. IME composition stays one history group.
  await openNotes();await notes.fill(noteText+'A');await page.waitForTimeout(550);await notes.fill(noteText+'AB');
- await button('Отменить').click();assert.equal((await snapshot()).map.gmNotesByHexKey[noteKey],noteText+'A');
+ await button('Отменить').click();assert.equal((await snapshot()).map.gmEntityNotes['hex:'+noteKey],noteText+'A');
  await button('Отменить').click();assert.deepEqual(await snapshot(),savedNotes);
  await openNotes();await notes.dispatchEvent('compositionstart');await notes.fill(noteText+'中');await page.waitForTimeout(550);await notes.fill(noteText+'中文');await notes.dispatchEvent('compositionend');
  await button('Отменить').click();assert.deepEqual(await snapshot(),savedNotes);
@@ -381,7 +381,7 @@ try {
  assert.deepEqual(await snapshot(),savedNotes);
  await load(fixture);
  // HIST-05 / HX024-R1: extend editor lifecycle with the natural reviewer reproduction.
- await editorAction(page,()=>button('Сбросить').click());
+ await editorAction(page,()=>button('Сбросить карту').click());
  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
  await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('region');
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
@@ -442,9 +442,9 @@ try {
  await transaction(()=>poi('ruins'));await transaction(()=>poi('lair'));await transaction(()=>poi(''));
  await select('0,0');await transaction(()=>poi('city'));
  await select('0,1');await transaction(()=>poi('underwater_ruins'));await transaction(()=>poi('rocks'));await transaction(()=>poi(''));
- await transaction(()=>load(fixture));await transaction(()=>editorAction(page,()=>button('Сбросить').click()));
+ await transaction(()=>load(fixture));await transaction(()=>editorAction(page,()=>button('Сбросить карту').click()));
  // HX-BL-076: a valid imported map can contain data even without regions.
- assert.equal(await editorAction(page,()=>button('Сбросить').count()),0);
+ assert.equal(await editorAction(page,()=>button('Сбросить карту').count()),0);
  const regionlessEmpty = await snapshot();
  const regionlessSave = structuredClone(regionlessEmpty);
  regionlessSave.map.terrainByHexKey['0,0']={terrainOverride:'lake',lakeId:1};
@@ -459,19 +459,19 @@ try {
  assert.deepEqual(acceptedWaterOnly.map.editorNames,regionlessSave.map.editorNames);
  assert.deepEqual(acceptedWaterOnly.map.gmNotesByHexKey,regionlessSave.map.gmNotesByHexKey);
  assert.deepEqual(acceptedWaterOnly.map.waterPoiByHexKey,regionlessSave.map.waterPoiByHexKey);
- assert.equal(await editorAction(page,()=>button('Сбросить').isVisible()),true);
+ assert.equal(await editorAction(page,()=>button('Сбросить карту').isVisible()),true);
  assert.equal(await editorAction(page,()=>button('Удалить последний регион').count()),0);
  assert.equal(await editorAction(page,()=>button('Перегенерировать регион').count()),0);
  const resetDialogs = [];
  const observeResetDialog = dialog=>resetDialogs.push(dialog.message());
  page.on('dialog',observeResetDialog);
  try {
-   const cleared = await transaction(()=>editorAction(page,()=>button('Сбросить').click()));
+   const cleared = await transaction(()=>editorAction(page,()=>button('Сбросить карту').click()));
    assert.deepEqual(cleared.map.terrainByHexKey,{});
    assert.deepEqual(cleared.map.waterPoiByHexKey,{});
    assert.deepEqual(cleared.map.editorNames,{});
    assert.deepEqual(cleared.map.gmNotesByHexKey,{});
-   assert.equal(await editorAction(page,()=>button('Сбросить').count()),0);
+   assert.equal(await editorAction(page,()=>button('Сбросить карту').count()),0);
    for (const [layer, objects] of [
      ['obstacles', [{"id":1,"hex":{"q":1,"r":0},"neighborHex":{"q":2,"r":0},"edgeKey":"72.746,-14|72.746,14"}]],
      ['kingdoms', [{"id":1,"origin":{"q":0,"r":0},"anchor":{"q":0,"r":0},"regionIds":[],"name":{"en":"Bergvang","ru":"Бергванг","kind":"region","model":"germanic","revision":0},"color":"hsl(138 65% 68%)"}]]
@@ -486,17 +486,17 @@ try {
      assert.deepEqual(accepted.map.regions, []);
      assert.deepEqual(accepted.map.terrainByHexKey, {});
      assert.equal(accepted.map.physicalGrid, undefined);
-     assert.equal(await editorAction(page,()=>button('Сбросить').isVisible()), true, layer + ' can be reset');
+     assert.equal(await editorAction(page,()=>button('Сбросить карту').isVisible()), true, layer + ' can be reset');
      assert.equal(await page.locator('.controls--region-management button').count(), 1);
-     const reset = await transaction(() => editorAction(page,()=>button('Сбросить').click()));
+     const reset = await transaction(() => editorAction(page,()=>button('Сбросить карту').click()));
      assert.deepEqual(reset.map[layer], [], layer + ' cleared');
-     assert.equal(await editorAction(page,()=>button('Сбросить').count()), 0);
+     assert.equal(await editorAction(page,()=>button('Сбросить карту').count()), 0);
    }
    await load(regionlessEmpty);
    await openEditorTab(page,'generation');
    const knaveProfile = page.getByRole('checkbox',{name:'Knave 2e',exact:true});
    await knaveProfile.check();
-   assert.ok(await editorAction(page,()=>button('Сбросить').isVisible()));
+   assert.ok(await editorAction(page,()=>button('Сбросить карту').isVisible()));
    await knaveProfile.uncheck();
    const profileOnly = await snapshot();
    assert.ok(profileOnly.map.knave);
@@ -505,9 +505,9 @@ try {
    await load(profileOnly);
    assert.deepEqual(await snapshot(),profileOnly);
    assert.equal(await page.locator('.controls--region-management button').count(),1);
-   const withoutProfile = await transaction(() => editorAction(page,()=>button('Сбросить').click()));
+   const withoutProfile = await transaction(() => editorAction(page,()=>button('Сбросить карту').click()));
    assert.equal(withoutProfile.map.knave,undefined);
-   assert.equal(await editorAction(page,()=>button('Сбросить').count()),0);
+   assert.equal(await editorAction(page,()=>button('Сбросить карту').count()),0);
 
    await load(fixture);
    const draft=process.env.HEXCRAWL_ONE_MILE_DRAFT==='1';
@@ -516,7 +516,7 @@ try {
    if(draft){await openEditorTab(page,'settings');await resetScale.selectOption('1');}
    if(draft)await page.locator('[data-fine-world]').waitFor();
    const oldMap = await snapshot();
-   await editorAction(page,()=>button('Сбросить').click());
+   await editorAction(page,()=>button('Сбросить карту').click());
    const newMap = await snapshot();
    assert.deepEqual(newMap.map.regions,[]);
    if(draft)assert.equal(await resetScale.inputValue(),'6');
@@ -551,7 +551,7 @@ try {
  // Slow file read: another file, reset, a map click, and undo are blocked at handlers.
  before=await snapshot();await page.evaluate(()=>window.__delayRead=true);
  await page.locator('input[type=file]').setInputFiles({name:'first.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
- assert.equal(await button('Отменить').isDisabled(),true);assert.equal(await editorAction(page,()=>button('Сбросить').isDisabled()),true);
+ assert.equal(await button('Отменить').isDisabled(),true);assert.equal(await editorAction(page,()=>button('Сбросить карту').isDisabled()),true);
  await page.locator('input[type=file]').setInputFiles({name:'second.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
  await page.evaluate(()=>window.__releaseRead());await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
@@ -598,7 +598,7 @@ try {
  assert.equal(withoutExteriorPoi.map.editorNames?.[exteriorPoiKey],undefined);
  await load(withoutExteriorPoi);assert.deepEqual((await snapshot()).map,withoutExteriorPoi.map);
  // 100 successful mixed UI mutations; navigation happens before each before-snapshot.
- await load(fixture);await editorAction(page,()=>button('Сбросить').click());const initial=await snapshot(),befores=[],afters=[];
+ await load(fixture);await editorAction(page,()=>button('Сбросить карту').click());const initial=await snapshot(),befores=[],afters=[];
  for(let i=0;i<100;i++){
    const step=i%20;
    if([1,2,3,4,5,16,17].includes(step))await select('1,0');
@@ -613,7 +613,7 @@ try {
    else if(step===6)await poi('city');else if(step===7)await poi('village');
    else if(step===8)await poi('underwater_ruins');else if(step===9)await poi('rocks');
    else if([11,19].includes(step))await addRegion();else if(step===12)await editorAction(page,()=>button('Удалить последний регион').click());
-   else if(step===13)await poi('town');else if([14,18].includes(step))await editorAction(page,()=>button('Сбросить').click());
+   else if(step===13)await poi('town');else if([14,18].includes(step))await editorAction(page,()=>button('Сбросить карту').click());
    else if(step===16)await biome('semi_desert');
    afters.push(await snapshot());assert.notDeepEqual(afters[i],befores[i],`successful mutation ${i}`);
  }
@@ -621,7 +621,7 @@ try {
  assert.deepEqual(await snapshot(),initial);
  for(let i=0;i<100;i++){await button('Повторить').click();assert.deepEqual(await snapshot(),afters[i],`redo ${i}`);}
  // Whole Mythic generation, manual edit, delete-last, undo/redo and regenerate.
- await editorAction(page,()=>button('Сбросить').click());await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ await editorAction(page,()=>button('Сбросить карту').click());await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
  await page.waitForFunction(()=>!document.querySelector('.kingdom-progress'),null,{timeout:120000});
  const kingdom=await snapshot();assert.equal(kingdom.map.kingdoms.length,1);const center=kingdom.map.regions[0].centerHex;

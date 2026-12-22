@@ -1,6 +1,6 @@
 import {openEditorSetting, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
 import {compactVttCalendarDisplay, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
-import {clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
+import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 // Exercise the shared room scenario for each supported editor profile.
 import assert from 'node:assert/strict';
@@ -625,7 +625,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       // during reload, even past the original reservation deadline.
       await editor.clock.setFixedTime(new Date(Date.now() + 6 * 60 * 1000));
       await editor.reload();
-      await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+      await vttMapRestored(editor).waitFor({state:'attached'});
       await editor.getByRole('alert').filter({hasText:/Не удалось проверить комнату|Unable to check the room/}).waitFor();
       await editor.locator('svg[data-render-phase="ready"]').waitFor();
       if (draft) assert.equal(await step.inputValue(), '6');
@@ -733,7 +733,7 @@ async function verifyEditorRestore(browser) {
     await masterContext.unroute(activate);
     const firstRoom = JSON.parse(await readFile(storagePath, 'utf8'));
     await editor.reload();
-    await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+    await vttMapRestored(editor).waitFor({state:'attached'});
     assert.equal(await selected.getAttribute('data-selected-hex'), selection);
     const [retry, revivedMaster] = await Promise.all([
       editor.waitForRequest(request => request.url() === preview.roomUrl + '/open' && request.method() === 'POST'),
@@ -787,7 +787,7 @@ async function verifyEditorRestore(browser) {
     const restoreEditor = async (live = true) => {
       const expectedTab = await vttSelectedTab(editor);
       await editor.reload();
-      await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+      await vttMapRestored(editor).waitFor({state:'attached'});
       if (live) {
         await waitVttResume(editor, expectedTab);
         master = editor;

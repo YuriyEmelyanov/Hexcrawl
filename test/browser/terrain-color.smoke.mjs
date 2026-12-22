@@ -142,7 +142,7 @@ try {
   // the new biome. The existing atlas only covers the old map variants.
   const evidence = (name) => new URL('../../reports/terrain-v2-f1-' + name, import.meta.url);
   await openEditorTab(page,'generation');
-  await page.getByRole('button', {name:'Сбросить', exact:true}).click();
+  await page.getByRole('button', {name:'Сбросить карту', exact:true}).click();
   await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   const choices = page.locator('.gen-biome-field select');
   assert.equal(await choices.inputValue(), 'auto');
@@ -166,7 +166,7 @@ try {
   const key = dryHex.q + ',' + dryHex.r;
   await page.locator('polygon.hex[data-hex-key="' + key + '"]').dispatchEvent('click');
   await page.getByRole('button', {name:'Редактировать', exact:true}).click();
-  await openEditorDetail(page,'biome');
+  await openEditorDetail(page,'hex');
   await page.getByRole('button', {name:'Изменить биом гекса', exact:true}).click();
   await page.getByRole('combobox', {name:'Изменить биом гекса', exact:true}).selectOption('savanna');
   const edited = JSON.parse(await download('JSON'));

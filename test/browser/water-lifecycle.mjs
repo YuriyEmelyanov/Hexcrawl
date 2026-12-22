@@ -9,7 +9,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
  const fixture=JSON.parse(await fs.readFile(new URL('../fixtures/e6-water-editor.json',import.meta.url)));
  const out=new URL('reports/HX-BL-023-E6/',root);await fs.mkdir(out,{recursive:true});
  const metrics=[];
- const capture=async(name,width=1500)=>{await closeMenu();await page.setViewportSize({width,height:1100});await page.locator('[data-water-panel]').scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL(`${name}-${width}.png`,out))});};
+ const capture=async(name,width=1500)=>{await closeMenu();await page.setViewportSize({width,height:1100});const panel=page.locator('[data-water-panel]');await (await panel.count()?panel:page.locator('#editor-detail-hex')).scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL(`${name}-${width}.png`,out))});};
  const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await(await got).path());await menu.locator('summary').click();if(prior)await openEditorTab(page,prior);return data;};
  const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
  const checkWaterViews=async(lakes,seaKey)=>{
@@ -29,9 +29,10 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
   const data=structuredClone(fixture);data.ui.generationMode=mode;data.map.regions[0].generationMode=mode;
   await page.setViewportSize({width:1500,height:1100});await load(data);await select('0,0');
   const before=await snapshot();await closeMenu();const originalPng=await png();await closeMenu();
-  const row=page.locator('[data-water-panel] > .direct-line'),readHeight=await row.evaluate(e=>e.getBoundingClientRect().height);
+  const row=page.locator('[data-water-panel] > .direct-line');
+  assert.equal(await row.count(),0,'dry hex does not show a second surface row');
   if(mode==='classic')await capture('before-read');await ensureEdit();
-  assert.equal(await row.evaluate(e=>e.getBoundingClientRect().height),readHeight,'E6 read/edit water row remains equally compact');
+  assert.equal(await row.getByRole('combobox',{name:'Поверхность',exact:true}).inputValue(),'land','Edit preserves the existing water-change selector');
   if(mode==='classic')await capture('edit');
   await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('lake');
   assert.equal(await page.locator('[data-water-draft-cell="0,0"]').count(),1);assert.deepEqual(await snapshot(),before,'water draft exports accepted document only');

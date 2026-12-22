@@ -23,7 +23,7 @@ export async function runPoiLifecycle({page,load,snapshot,ensureEdit,button,sele
  // A rejected candidate click must clear a previous valid target,not let Done reuse it.
  await page.locator('polygon.hex.candidate[data-hex-key]').first().click({force:true});assert.equal(await button('Готово').isDisabled(),true);assert.equal(await page.getByRole('textbox',{name:'Новый гекс q',exact:true}).inputValue(),'');await target('3','0');
  // Global ready actions are reachable through the same transition gate.
- for(const [tab,label] of [['hexcrawl','Отменить'],['generation','Сбросить'],['files','Загрузить JSON']]){await openEditorTab(page,tab);assert.equal(await button(label).isEnabled(),true);await button(label).click();assert.equal(await page.getByRole('alertdialog').count(),1);await button('Остаться').click();}
+ for(const [tab,label] of [['hexcrawl','Отменить'],['generation','Сбросить карту'],['files','Загрузить JSON']]){await openEditorTab(page,tab);assert.equal(await button(label).isEnabled(),true);await button(label).click();assert.equal(await page.getByRole('alertdialog').count(),1);await button('Остаться').click();}
  await openEditorTab(page,'generation');
  const mode=page.getByRole('combobox',{name:'Режим',exact:true});assert.equal(await mode.isEnabled(),true);await mode.selectOption('mythic');assert.equal(await page.getByRole('alertdialog').count(),1);await button('Остаться').click();assert.equal(await mode.inputValue(),'classic');
  await openEditorTab(page,'hexcrawl');

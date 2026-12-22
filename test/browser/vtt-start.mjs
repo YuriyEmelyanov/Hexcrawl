@@ -6,6 +6,12 @@ const activeTab = page => page.locator('[role=tab][data-vtt-tab][aria-selected=t
 
 export const vttSelectedTab = page => activeTab(page).getAttribute('data-vtt-tab');
 
+// The success announcement remains exposed to assistive technology even
+// when intentionally not painted as a second row over the map.
+export const vttMapRestored = page => page.locator('.vtt-preview-entry').getByRole('status')
+  .filter({hasText:/^(Карта игры восстановлена\.|Game map restored\.)$/});
+
+
 // Strict reload acceptance: no Play click and no tab change to get back into play.
 export async function waitVttResume(page, expectedTab) {
   await roomMode(page).waitFor({state:'attached'});

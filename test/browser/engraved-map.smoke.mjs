@@ -126,7 +126,7 @@ try {
   await cell.dispatchEvent('click');
   const edit = button('Редактировать');
   if (await edit.count()) await edit.click();
-  await openEditorDetail(page,'biome');
+  await openEditorDetail(page,'hex');
   await button('Изменить биом гекса').click();
   const next = 'open_plains';
   const assertPlainFill = async () => {

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart, vttMapRestored} from './vtt-start.mjs';
 import {uploadEditorMap} from './editor-tabs.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
@@ -31,34 +32,51 @@ async function clearRoomStorage(page) {
   }));
 }
 
-async function waitForRouteBackup(page, expected = {order:2}) {
-  await page.waitForFunction(expected => new Promise(resolve => {
-    const request = indexedDB.open('hexcrawl-vtt', 2);
-    request.onerror = () => resolve(false);
-    request.onsuccess = () => {
-      const db = request.result;
-      const rows = db.transaction('confirmed-rooms').objectStore('confirmed-rooms').getAll();
-      rows.onsuccess = () => {
-        db.close();
-        resolve(rows.result.some(row => {
-          const snapshot = row.snapshot;
-          const route = snapshot?.recovery?.routeHistory;
-          return route && (expected.order === undefined ||
-            route.journal?.active?.turns?.at(-1)?.order === expected.order) &&
+async function waitForConfirmedRoom(page, expected) {
+  // waitForFunction can stop at an async predicate's Promise, even when it
+  // resolves to false. Await the IDB read before testing its result so an
+  // early cache miss cannot authorize clearing the authoritative room.
+  const deadline = performance.now() + 15000;
+  let observed;
+  do {
+    observed = await page.evaluate(expected => new Promise((resolve, reject) => {
+      const request = indexedDB.open('hexcrawl-vtt', 2);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const rows = db.transaction('confirmed-rooms').objectStore('confirmed-rooms').getAll();
+        rows.onsuccess = () => {
+          db.close();
+          const summaries = rows.result.flatMap(row => {
+            const snapshot = expected.minimal ? (row.schema === 1 ? row : undefined) : row.snapshot;
+            const route = snapshot?.recovery?.routeHistory;
+            if (!snapshot || (!expected.minimal && !route)) return [];
+            return [{revision:snapshot.revision, position:snapshot.position, order:route?.journal?.active?.turns?.at(-1)?.order,
+              empty:route?.journal === null}];
+          });
+          resolve({summaries, matched:summaries.some(snapshot =>
+            (expected.order === undefined || snapshot.order === expected.order) &&
             (expected.revision === undefined || snapshot.revision >= expected.revision) &&
-            (expected.empty === undefined || (route.journal === null) === expected.empty);
-        }));
+            (expected.empty === undefined || snapshot.empty === expected.empty) &&
+            (expected.position === undefined ||
+              (snapshot.position?.q === expected.position.q && snapshot.position?.r === expected.position.r)))});
+        };
+        rows.onerror = () => { db.close(); reject(rows.error); };
       };
-      rows.onerror = () => { db.close(); resolve(false); };
-    };
-  }), expected);
+    }), expected);
+    if (observed.matched) return;
+    await delay(50);
+  } while (performance.now() < deadline);
+  assert.fail('Expected a committed room cache entry: ' + JSON.stringify({expected, observed:observed.summaries}));
 }
+
+const waitForRouteBackup = (page, expected = {order:2}) => waitForConfirmedRoom(page, expected);
 
 const entryButton = page => page.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
 async function waitForRecoveredEditor(page) {
   // A fresh editor CTA can be present before the IndexedDB restore and room
   // check finish. Do not race recovery using the file input.
-  await page.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+  await vttMapRestored(page).waitFor({state:'attached'});
   await entryButton(page).and(page.locator('button:enabled')).waitFor();
   assert.equal(await page.locator('[data-vtt-map-edit]').count(),0);
 }
@@ -148,19 +166,7 @@ try {
       assert.notDeepEqual(confirmed.snapshot.weather,before.snapshot.weather);
 
       if (blockFullBackup) {
-        await page.waitForFunction(revision => new Promise(resolve => {
-          const request = indexedDB.open('hexcrawl-vtt', 2);
-          request.onerror = () => resolve(false);
-          request.onsuccess = () => {
-            const db = request.result;
-            const rows = db.transaction('confirmed-rooms').objectStore('confirmed-rooms').getAll();
-            rows.onsuccess = () => {
-              db.close();
-              resolve(rows.result.some(row => row.schema === 1 && row.revision >= revision));
-            };
-            rows.onerror = () => {db.close(); resolve(false);};
-          };
-        }), confirmed.snapshot.revision);
+        await waitForConfirmedRoom(page, {minimal:true, revision:confirmed.snapshot.revision});
       } else {
         await waitForRouteBackup(page,{revision:confirmed.snapshot.revision,order:1});
       }
@@ -205,12 +211,18 @@ try {
     await page.locator('[data-vtt-confirm]').click();
     await journal.locator('[data-vtt-end-expedition]').waitFor();
     let olderFile;
-    if (withFile) olderFile = await exportBackup(page);
+    if (withFile) {
+      olderFile = await exportBackup(page);
+      const older = JSON.parse(olderFile).vttMaster.snapshot;
+      assert.deepEqual(older.position,{q:0,r:0},'the imported file predates the confirmed return');
+      assert.equal(older.recovery.routeHistory.journal.active.turns.at(-1).order,1);
+    }
     await journal.locator('[data-vtt-end-expedition]').click();
     await journal.locator('[data-vtt-end-expedition]').waitFor({state:'detached'});
     await clickVttNeighbor(page, 5);
     await page.locator('[data-vtt-confirm]').click();
-    await waitForRouteBackup(page);
+    await at(page,'0,1');
+    await waitForRouteBackup(page,{order:2,position:{q:0,r:1}});
     await clearRoomStorage(page);
     await page.reload();
     await waitForRecoveredEditor(page);

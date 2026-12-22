@@ -660,7 +660,7 @@ try {
     await tab(master,'settings');
     for (const [w,h] of [[320,640],[360,800],[390,844],[412,915],[430,932]]) {
       await master.setViewportSize({width:w,height:h});
-      assert.equal(await master.locator('.header-links-toggle,.language-toggle,.social-link').count(),0,'social links and language toggle are absent from map chrome');
+      assert.equal(await master.locator('.header-links-toggle,.language-toggle,.workspace-map-overlay .social-link').count(),0,'social links and language toggle are absent from map chrome');
       assert.deepEqual(await verifyNoOverlap(master),[],`${lang} expanded game ${w}×${h}`);
       await toggle(master).click();
       assert.deepEqual(await verifyNoOverlap(master),[],`${lang} folded game ${w}×${h}`);

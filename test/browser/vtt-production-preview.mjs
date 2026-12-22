@@ -1,5 +1,5 @@
 import {openEditorDetail, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
-import {clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
+import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
@@ -1414,7 +1414,7 @@ try {
     editor.waitForEvent('popup'),
     editor.evaluate(() => { window.open(location.href, '_blank'); })
   ]);
-  await secondEditor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+  await vttMapRestored(secondEditor).waitFor({state:'attached'});
   // window.open clones this tab's session marker. Observe the same game
   // before explicitly moving only the copy to the editor for a new map.
   await waitVttResume(secondEditor, await vttSelectedTab(editor));
@@ -1455,7 +1455,7 @@ try {
     const playing = await tools(page).count() > 0;
     const previousTab = playing ? await vttSelectedTab(page) : undefined;
     await page.reload();
-    await page.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+    await vttMapRestored(page).waitFor({state:'attached'});
     if (!playing) return openRoom(page);
     await waitVttResume(page, previousTab);
     await invite(page).waitFor({state:'attached'});
@@ -1673,7 +1673,7 @@ try {
         if (fault === 'stale-open-master') {
           const second = await context.newPage();
           await second.goto(editorOrigin);
-          await second.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          await vttMapRestored(second).waitFor({state:'attached'});
           await openRoom(second);
           assert.equal(await invite(second).getAttribute('href'), link);
           const nextPoll = second.waitForResponse(async response =>
@@ -1816,7 +1816,7 @@ try {
           await assertProjection(guests, link, revision, null, null);
           continueEdit.resolve();
           assert.equal((await editResult).status(), 200);
-          await second.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          await vttMapRestored(second).waitFor({state:'attached'});
           await openRoom(second);
           await waitPosition(second, start);
           assert.equal(await invite(second).getAttribute('href'), link);
@@ -1833,7 +1833,7 @@ try {
         await assertProjection(guests, link, observedRevision, fault === 'lost-reply' ? icon : null, proposal);
         if (fault === 'lost-reply') {
           await roomEditor.reload();
-          await roomEditor.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          await vttMapRestored(roomEditor).waitFor({state:'attached'});
           assert.equal(await tools(roomEditor).count(),0,'refresh keeps the unresolved edit in the editor');
           await gameEntry(roomEditor).click();
           await roomEditor.getByText(/Показано последнее сохранённое положение|Showing the last saved position/).waitFor();
@@ -1930,7 +1930,7 @@ try {
 
     const resumedEditor = await freshContext.newPage();
     await resumedEditor.goto(editorOrigin);
-    await resumedEditor.getByText(/^(Карта игры восстановлена.|Game map restored.)$/).waitFor();
+    await vttMapRestored(resumedEditor).waitFor({state:'attached'});
     const resumedRoom = await openRoom(resumedEditor);
     await waitPosition(resumedRoom, '0,1');
     assert.equal(await invite(resumedRoom).getAttribute('href'), playerLink,
@@ -2015,12 +2015,12 @@ try {
       });
       const recovered = await context.newPage();
       await recovered.goto(editorOrigin);
-      await recovered.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+      await vttMapRestored(recovered).waitFor({state:'attached'});
       await recovered.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
       await recovered.close();
       const reopened = await context.newPage();
       await reopened.goto(editorOrigin);
-      await reopened.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+      await vttMapRestored(reopened).waitFor({state:'attached'});
       await reopened.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
       assert.equal(expiryChecks, 1, 'later tabs recover the map without retrying the expired reservation');
       await context.unroute('**/open');
@@ -2087,7 +2087,7 @@ try {
   await editor.unroute('**/open');
   await editor.reload();
   await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
-  assert.equal(await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).count(), 0,
+  assert.equal(await vttMapRestored(editor).count(), 0,
     'a delayed new game does not put the replaced map back into the editor recovery cache');
   assert.equal(await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).count(), 0);
   await Promise.all([waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);

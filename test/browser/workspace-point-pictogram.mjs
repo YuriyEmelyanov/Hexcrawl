@@ -109,6 +109,8 @@ try {
       const note = guest.locator('#personal-note');
       const description = guest.locator('#point-description');
       assert.equal(await description.isVisible(),false,'identity does not grant description');
+      assert.equal(await guest.locator('.gm-notes,#gm-notes-text').count(),0,'guest has no editor for the master note');
+      assert.equal(await guest.getByText('Private fixture note',{exact:true}).count(),0,'master note is not exposed before the explicit description grant');
       await note.fill('My authorized point note');
       await reselect(gm);
       const grantDescription = point.locator('[data-vtt-point-field="description"]');

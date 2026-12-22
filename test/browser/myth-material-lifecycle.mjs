@@ -100,7 +100,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  assert.ok((await material(b).textContent()).includes('ВЫМЫШЛЕННЫЙ МАТЕРИАЛ B.'));assert.ok(!(await material(b).textContent()).includes('ВЫМЫШЛЕННЫЙ МАТЕРИАЛ A.'));
  await select(a);await collapsed(a);await ready(a);await ensureEdit();
  const land=page.locator(`[data-tag="mb.land"][data-tag-owner="region:${a.regionId}"]`);
- if(await land.count()===0){await openEditorDetail(page,'biome');await button('Земля +').click();await land.waitFor();await openEditorDetail(page,'poi');await collapsed(a);await ready(a);}
+ if(await land.count()===0){await openEditorDetail(page,'region');await button('Земля +').click();await land.waitFor();await openEditorDetail(page,'poi');await collapsed(a);await ready(a);}
  assert.ok((await material(a).textContent()).includes('ВЫМЫШЛЕННЫЙ МАТЕРИАЛ A.'));
 
  // Author text is an override of the row only. Real commit/Undo/Redo also
@@ -135,7 +135,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  await retainDraft(page.getByRole('textbox',{name:'Название',exact:true}),'НЕСОХРАНЁННЫЙ ЧЕРНОВИК ИМЕНИ','parent name draft');
  // MC1-F01: a different TagRow has a separate local editor but shares the
  // accepted document; its blur must not be committed by reference reading.
- await openEditorDetail(page,'biome');
+ await openEditorDetail(page,'region');
  await land.locator('.tag-text').first().click();
  const crossLevelDraft=land.getByRole('textbox');
  const crossLevelText='ВЫМЫШЛЕННЫЙ ЧЕРНОВИК ДРУГОГО ТЕГА';
@@ -149,7 +149,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  assert.equal(await toggle(a).isDisabled(),true,'material remains blocked by the cross-level tag draft');
  await pointer(toggle(a));
  assert.equal(await button('Повторить').isEnabled(),true,'material click with hidden unfinished tag preserves redo');
- await openEditorDetail(page,'biome');
+ await openEditorDetail(page,'region');
  assert.equal(await crossLevelDraft.inputValue(),crossLevelText,'changing Map levels does not commit or discard an unfinished tag');
  await crossLevelDraft.press('Escape');
  await openEditorDetail(page,'poi');

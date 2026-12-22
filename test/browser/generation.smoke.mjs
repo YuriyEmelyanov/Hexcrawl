@@ -126,7 +126,7 @@ try {
   let current;
   const completed = [];
   for (const mode of ['coast', 'auto', 'mainland']) {
-    if (current) await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    if (current) await page.getByRole('button', { name: 'Сбросить карту', exact: true }).click();
     if(mode==='mainland'){
       // Fixed expansion that also exercises lake loss in the experimental build.
       await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('1257875020');await field.press('Tab');});

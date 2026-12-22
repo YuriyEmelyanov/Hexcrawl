@@ -1,5 +1,5 @@
 import {openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
-import {chooseVttStart, clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
+import {chooseVttStart, clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
@@ -80,7 +80,7 @@ try {
   assert.equal(await backupPage.getByRole('link',{name:/Ссылка игроков|Player link/}).getAttribute('href'), link);
   await backupPage.close();
   await editor.reload();
-  await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
+  await vttMapRestored(editor).waitFor({state:'attached'});
   assert.equal(await editor.locator('[data-vtt-map-edit]').count(),0,'refresh after switching to editor keeps the editor');
   await launch.click();
   await invite.waitFor();

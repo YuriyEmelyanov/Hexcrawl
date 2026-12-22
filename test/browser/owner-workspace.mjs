@@ -32,7 +32,7 @@ try{
   assert.equal(await page.locator('button[data-workspace-language]').count(),2);
   assert.equal(await page.locator('.rotate-map-button').isVisible(),true);
   assert.equal(await page.locator('.hex-coordinate-toggle').isVisible(),true);
-  await page.locator('.workspace-about summary').click();assert.equal(await page.locator('.workspace-about a:visible').count(),2);
+  assert.equal(await page.locator('.workspace-about a:visible svg').count(),2);
   await openEditorTab(page,'generation');
   await page.locator('polygon.hex.candidate[data-hex-key]').first().click();
   await commands.locator('.controls--region-management button').last().waitFor();
@@ -45,14 +45,14 @@ try{
   await page.locator('[data-selected-hex="-1,-5"]').waitFor({state:'attached'});
   await openEditorTab(page,'hexcrawl');
   const footerY=(await search.boundingBox()).y;
-  for(const key of ['world','region','biome','hex','poi']) await hit(detail(key),'visible level '+key);
+  for(const key of ['world','realm','region','hex','poi']) await hit(detail(key),'visible level '+key);
   const levelRows=await page.locator('.editor-detail-tabs button').evaluateAll(nodes=>[...new Set(nodes.map(button=>button.getBoundingClientRect().top))]);
   assert.equal(levelRows.length,1,`${width} all five level labels fit the regular dock width`);
   if(process.env.OWNER_WORKSPACE_EVIDENCE){await mkdir(process.env.OWNER_WORKSPACE_EVIDENCE,{recursive:true});await page.screenshot({path:`${process.env.OWNER_WORKSPACE_EVIDENCE}/details-${width}.png`});}
   await detail('world').click();assert.equal(await page.locator('#editor-detail-world [data-world-info]').isVisible(),true);
   assert.ok(Math.abs((await search.boundingBox()).y-footerY)<2,'search stays at panel bottom when World is shorter');
   await detail('region').click();assert.equal(await page.locator('#editor-detail-region').getAttribute('hidden'),null);
-  await detail('biome').click();assert.equal(await page.locator('#editor-detail-biome').getAttribute('hidden'),null);
+  assert.equal(await detail('realm').isDisabled(),true,'Classic map has no invented Lands entity');
   await detail('hex').click();assert.equal(await page.locator('#editor-detail-hex').getAttribute('hidden'),null);
   await detail('poi').click();assert.equal(await page.locator('#editor-detail-poi .workspace-point-pictogram').first().isVisible(),true);
   assert.equal(await page.locator('[data-selected-hex="-1,-5"]').count(),1);
@@ -104,7 +104,7 @@ try{
   if(width===1363||width===320){
    const other=lang==='ru'?'en':'ru';
    await setWorkspaceLanguage(page,other);
-   for(const key of ['world','region','biome','hex','poi']) await hit(detail(key),'visible level '+key+' in '+other);
+   for(const key of ['world','realm','region','hex','poi']) await hit(detail(key),'visible level '+key+' in '+other);
    const otherRows=await page.locator('.editor-detail-tabs button').evaluateAll(nodes=>[...new Set(nodes.map(button=>button.getBoundingClientRect().top))]);
    assert.equal(otherRows.length,1,`${width} all five level labels fit in ${other}`);
    await setWorkspaceLanguage(page,lang);
@@ -136,7 +136,7 @@ try{
  await crows.locator('[data-editor-detail=world]').click();
  assert.ok(await crows.getByText('World details shown without another disclosure.',{exact:true}).isVisible());
  assert.equal(await crows.locator('#editor-detail-world details[data-world-info]').count(),0);
- await crows.locator('[data-editor-detail=biome]').click();
+ await crows.locator('[data-editor-detail=hex]').click();
  assert.ok(await crows.locator('[data-crows-environment]').isVisible());
  await crows.locator('.workspace-editor-heading .direct-mode').click();
  const checkbox=crows.locator('[data-crows-environment] input[type=checkbox]:enabled:not(:checked)').first();
@@ -150,7 +150,7 @@ try{
  await crows.locator('details.export-menu summary').click();
  const [item]=await Promise.all([crows.waitForEvent('download'),crows.locator('[data-export=map]').click()]);
  await load(await readFile(await item.path()));
- await crows.locator('[data-editor-detail=biome]').click();
+ await crows.locator('[data-editor-detail=hex]').click();
  assert.match(await crows.locator('[data-crows-environment]').innerText(),new RegExp(trait.trim()));
  await crows.close();console.log('Crows inline World and manual biome environment edit/JSON round-trip passed');
  const knave=await browser.newPage({viewport:{width:1363,height:936}});
@@ -162,6 +162,8 @@ try{
  await knave.locator('[data-selected-hex="-1,1"]').waitFor({state:'attached'});
  await openEditorTab(knave,'hexcrawl');await knave.locator('[data-editor-detail=hex]').click();
  assert.ok(await knave.locator('[data-knave-hex]').isVisible(),'ordinary dry hex exposes Knave difficulty outside the POI tab');
- assert.ok(await knave.locator('[data-editor-detail=poi]').isDisabled(),'no fake point on the ordinary hex');
+ await knave.locator('[data-editor-detail=poi]').click();
+ assert.ok(await knave.getByRole('button',{name:/^(Добавить точку интереса|Add point of interest)$/}).isVisible(),'ordinary hex offers point creation without inventing a point');
+ assert.equal(await knave.locator('#editor-detail-poi .workspace-point-pictogram').count(),0);
  await knave.close();console.log('Knave terrain difficulty stays available on a dry hex without POI');
 } finally {await browser.close();await new Promise(r=>server.httpServer.close(r));}
