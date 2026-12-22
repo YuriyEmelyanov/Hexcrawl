@@ -1,10 +1,13 @@
+import {gmEntityNoteLimit, readGmNote, retainGmNotes, validGmNoteLayers, writeGmNote, type GmEntityNotes, type GmNoteTarget} from './gmEntityNotes';
+import {EditIcon} from './EditIcon';
+import { CENTRAL_POI_DETAILS, POI_DETAILS, WATER_POI_DETAILS } from './poiDetails';
 import {Party,PartySettings,openParty,Trip,hexes} from './Party';
 import {reachablePrefix,travelDay} from './crowsDay';
 import {pace as partyPace,type Journey} from './expedition';
 import {VttWeatherWidget} from './VttWeatherWidget';
 import {VttCalendarWidget} from './VttCalendarWidget';
 import {VttEffectWidget} from './VttTimeControls';
-import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels} from './workspacePanel';
+import {bindWorkspacePanel, readWorkspacePanel, workspacePanelLabels, workspacePanelToggle} from './workspacePanel';
 import {readVttTimedEffects, type PublicVttEffect, type VttTimedEffect} from './vttTimedEffects';
 import {
   getRiversOnHexEdges, assignPointsOfInterestForRegion as assignPointsOfInterestForRegionImpl,
@@ -55,8 +58,9 @@ import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMap
 import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
 import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
 import {preferCachedRouteRecovery} from './vttRouteRecovery';
-import {chatClientIdentity, mountVttChat} from './vttChat';
-import {navigateVttTabs, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TAB_LABELS, VTT_TABS, type VttTab} from './vttTabs';
+import {chatClientIdentity, mountVttChat, type ChatDiceView} from './vttChat';
+import {EDITOR_WORKSPACE_TABS, navigateVttTabs, readWorkspaceLanguage, saveWorkspaceLanguage, VTT_DICE_ICON_PATH, VTT_TAB_ICON_PATHS, VTT_TABS, VTT_TOOLBAR_LABELS, WORKSPACE_LANGUAGES, workspaceLanguageLabel, workspaceTabLabel, type VttTab} from './vttTabs';
+import {workspaceNavigation, type WorkspaceNavigation} from './workspaceNavigation';
 import {isVttWeatherId, isVttWeatherState, VTT_WEATHER_PARTS, visibleVttWeatherParts, toggleVttWeatherPart, type VttWeatherId, type VttWeatherFormat, type VttWeatherState} from './vttWeather';
 import {assignDiscovery, reconcilePoiMetadata, type DiscoveryMap} from './poiDiscovery';
 import {routeClearance} from './routeClearance';
@@ -121,7 +125,7 @@ import {emptyReferenceLibrary, exportReferenceTables, readReferenceTablesFile,
 import type {HeroCard} from './vttHeroCards';
 import type {HeroAssignments, HeroPlayer} from './vttHeroAccess';
 import {isPlayerArchive, playerArchiveFrame, readPlayerArchive, type PlayerArchive} from './vttPlayerArchive';
-import {createRoomArtwork, type RoomArtwork} from './rendering/vttMapArtwork';
+import {createRoomArtwork, pointPictogram, type RoomArtwork} from './rendering/vttMapArtwork';
 import {ColorHexGrid} from './rendering/ColorHexGrid';
 import {forestFamily} from './rendering/forestStyle';
 import { MANUAL_BIOMES, manualBiome, type ManualBiomeId } from './rendering/manualBiomes';
@@ -293,56 +297,7 @@ type ChooseBiomeResult = {
 const SQRT3 = Math.sqrt(3);
 const SHOW_BIOME_EMOJI = true;
 const REGION_CENTER_EMOJI = '★';
-const CENTRAL_POI_DETAILS: Record<CentralPoiKind, { emoji: string; label: Record<Language, string> }> = {
-  ...MYTHIC_POI,
-  natural_place:{emoji:'◆',label:{ru:'Природное место',en:'Natural site'}},
-  structure:{emoji:'▣',label:{ru:'Постройка',en:'Structure'}},
-  dungeon:{emoji:'🕳️',label:{ru:'Подземелье',en:'Dungeon'}},
-  capital: { emoji: '👑', label: { ru: 'Столица', en: 'Capital' } },
-  city: { emoji: '🏰', label: { ru: 'Город', en: 'City' } },
-  town: { emoji: '🏘️', label: { ru: 'Городок', en: 'Town' } },
-  village: { emoji: '🛖', label: { ru: 'Деревня', en: 'Village' } },
-  lair: { emoji: '🐾', label: { ru: 'Логово', en: 'Lair' } },
-  ruins: { emoji: '🏚️', label: { ru: 'Руины', en: 'Ruins' } },
-  cursed_place: { emoji: '☠️', label: { ru: 'Проклятое место', en: 'Cursed place' } },
-  holy_place: { emoji: '✨', label: { ru: 'Святое место', en: 'Holy place' } }
-};
-const POI_DETAILS: Record<PoiKind, { emoji: string; label: Record<Language, string> }> = {
-  ...CENTRAL_POI_DETAILS,
-  dungeon: { emoji: '🕳️', label: { ru: 'Подземелье', en: 'Dungeon' } },
-  camp: { emoji: '⛺', label: { ru: 'Лагерь', en: 'Camp' } },
-  castle: { emoji: '🏯', label: { ru: 'Замок', en: 'Castle' } },
-  pasture: { emoji: '🐑', label: { ru: 'Пастбище', en: 'Pasture' } },
-  cave: { emoji: '🪨', label: { ru: 'Пещера', en: 'Cave' } },
-  graveyard: { emoji: '🪦', label: { ru: 'Кладбище', en: 'Graveyard' } },
-  fort: { emoji: '🛡️', label: { ru: 'Форт', en: 'Fort' } },
-  hut: { emoji: '🏚️', label: { ru: 'Хижина', en: 'Hut' } },
-  mine: { emoji: '⛏️', label: { ru: 'Рудник', en: 'Mine' } },
-  obelisk: { emoji: '🗿', label: { ru: 'Обелиск', en: 'Obelisk' } },
-  tavern: { emoji: '🍺', label: { ru: 'Таверна', en: 'Tavern' } },
-  tower: { emoji: '🗼', label: { ru: 'Башня', en: 'Tower' } },
-  portal: { emoji: '🌀', label: { ru: 'Портал', en: 'Portal' } },
-  mill: { emoji: '🌾', label: { ru: 'Мельница', en: 'Mill' } },
-  monastery: { emoji: '⛪', label: { ru: 'Монастырь', en: 'Monastery' } },
-  farm: { emoji: '🚜', label: { ru: 'Ферма', en: 'Farm' } },
-  statue: { emoji: '🗽', label: { ru: 'Статуя', en: 'Statue' } },
-  stronghold: { emoji: '🏰', label: { ru: 'Крепость', en: 'Stronghold' } },
-  brewery: { emoji: '🍻', label: { ru: 'Пивоварня', en: 'Brewery' } },
-  distillery: { emoji: '🥃', label: { ru: 'Винокурня', en: 'Distillery' } },
-  sawmill: { emoji: '🪚', label: { ru: 'Лесопилка', en: 'Sawmill' } },
-  stone_quarry: { emoji: '⛏️', label: { ru: 'Каменоломня', en: 'Stone quarry' } },
-  apiary: { emoji: '🐝', label: { ru: 'Пасека', en: 'Apiary' } },
-  quarry: { emoji: '🚧', label: { ru: 'Карьер', en: 'Quarry' } }
-};
 const WILD_CENTRAL_POI_KINDS: CentralPoiKind[] = ['lair', 'ruins', 'cursed_place', 'holy_place'];
-const WATER_POI_DETAILS: Record<WaterPoiKind, { emoji: string; label: Record<Language, string> }> = {
-  whirlpool: { emoji: '🌀', label: { ru: 'Водоворот', en: 'Whirlpool' } },
-  underwater_ruins: { emoji: '🏛️', label: { ru: 'Подводные руины', en: 'Underwater ruins' } },
-  lair: { emoji: '🐉', label: { ru: 'Логово', en: 'Lair' } },
-  rocks: { emoji: '🪨', label: { ru: 'Скалы', en: 'Rocks' } },
-  underwater_cave: { emoji: '🕳️', label: { ru: 'Подводная пещера', en: 'Underwater cave' } },
-  shipwreck: { emoji: '⛵', label: { ru: 'Кораблекрушение', en: 'Shipwreck' } }
-};
 const POI_EMOJI = '◆';
 const WATER_COLOR = 'var(--water-color)';
 // Море (прибрежные воды) — заметно темнее озёр и рек (BR-006).
@@ -452,6 +407,8 @@ type HexcrawlSaveData = OneMileArchive & {
     vttPoiSourceIds?: Record<string, string>;
     vttPoiDescriptionsById?: Record<string, string>;
     gmNotesByHexKey?: Record<string, string>;
+    gmEntityNotes?: GmEntityNotes;
+    gmEntityNotePoiIds?: Record<string, string>;
     terrainByHexKey: Record<string, HexTerrainData>;
     waterPoiByHexKey?: Record<string, WaterPoiKind>;
     biomeOverrideByHexKey?: HexBiomeOverrideByKey;
@@ -544,9 +501,9 @@ function geometryCommandError(error:unknown,language:Language):string|null{
 
 const UI_TEXT = {
   ru: {
-    languageName: 'Русский', switchLanguage: 'Switch to English', reset: 'Сбросить', regenerateRegion: 'Перегенерировать регион', deleteLastRegion: 'Удалить последний регион', export: 'Выгрузить', importJson: 'Загрузить JSON', debug: 'Отладка', controlsLabel: 'Управление картой', genParamsLabel: 'Параметры генерации', size: 'Размер', type: 'Тип', biome: 'Биом', coast: 'Берег', auto: 'Авто', settled: 'Освоенный', wild: 'Дикий', coastOption: 'Побережье', mainland: 'Материк', closeNotice: 'Закрыть уведомление', mapAria: 'Карта: перетаскивайте пальцем или мышью, стрелки клавиатуры перемещают область просмотра', rotateMap: 'Повернуть карту на 90 градусов', rotateMapTitle: 'Повернуть карту на 90°', unrotateMap: 'Вернуть исходный поворот карты', showTiles: 'Включить тайлы', showTilesTitle: 'Показывать гексы тайлами', hexesDisplay: 'Гексы', pointsDisplay: 'Точки интереса', iconsMode: 'Значки', showPoiEmojiTitle: 'Показывать точки интереса эмоджи', showPoiIconsTitle: 'Показывать точки интереса значками', tilesMode: 'Тайлы', emojiMode: 'Эмоджи', showEmoji: 'Включить эмоджи', showEmojiTitle: 'Показывать гексы эмоджи', hexCoordinatesMode: 'Координаты', showHexCoordinates: 'Показать координаты гексов', showHexCoordinatesTitle: 'Показать или скрыть координаты гексов', showPanel: 'Показать панель управления и информации', hidePanel: 'Скрыть панель управления и информации', startPrompt: 'Нажми на стартовый гекс', candidatePrompt: 'Выберите гекс-кандидат для добавления региона', selectedHexInfo: 'Информация о выбранном гексе', candidateForRegion: 'Кандидат для нового региона', noHexSelected: 'Гекс не выбран', lake: 'Озеро', settledRegion: 'Освоенный регион', wildArea: 'Дикая местность', centralPoi: 'Центральная точка интереса', poi: 'Точка интереса', addPoi: 'Добавить точку интереса', choosePoi: 'Выберите точку интереса', editPoi: 'Редактировать точку интереса', deletePoi: 'Удалить точку интереса', road: 'Дорога', trail: 'Тропа', nearby: 'Рядом:', river: 'Река', rapids: 'пороги', bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', sea: 'Море', debugInfo: 'Отладочная информация', regions: 'Регионов', lastRegion: 'Последний регион', regionSize: 'Размер региона', height: 'Высота', targetSize: 'Целевой размер', finalSize: 'Фактический размер региона', poiCount: 'Точек интереса', selectedHex: 'Координаты гекса', selectedRegionHeight: 'Высота выбранного региона', selectedRegionSize: 'Размер выбранного региона', yes: 'да', no: 'нет', roadNumbers: 'Номера дорог', trailNumbers: 'Номера троп', regionPoiCount: 'Точек интереса в регионе', regionRoads: 'Дорог региона', regionTrails: 'Троп региона', regionRivers: 'Реки региона', riverSectors: 'Речные сектора:', sector: 'сектор', fullness: 'полноводность', confluences: 'Слияния:', flowsInto: 'впадает в', regionLakes: 'Озёра региона', selectRegionHex: 'Выберите региональный гекс.', noRiverInRegion: 'В выбранном регионе нет реки для подробной отладки.', pngExportError: 'Не удалось выгрузить PNG-файл.', jsonImportError: 'Не удалось загрузить JSON-файл.', youtubeLabel: 'YouTube канал', telegramLabel: 'Telegram канал', showHeaderLinks: 'Показать кнопки языка и соцсетей', hideHeaderLinks: 'Скрыть кнопки языка и соцсетей', editHexBiome: 'Изменить биом гекса', resetHexBiome: 'Сбросить биом гекса' },
+    languageName: 'Русский', switchLanguage: 'Switch to English', reset: 'Сбросить', regenerateRegion: 'Перегенерировать регион', deleteLastRegion: 'Удалить последний регион', export: 'Выгрузить', importJson: 'Загрузить JSON', debug: 'Отладка', controlsLabel: 'Управление картой', genParamsLabel: 'Параметры генерации', size: 'Размер', type: 'Тип', biome: 'Биом', coast: 'Берег', auto: 'Авто', settled: 'Освоенный', wild: 'Дикий', coastOption: 'Побережье', mainland: 'Материк', closeNotice: 'Закрыть уведомление', mapAria: 'Карта: перетаскивайте пальцем или мышью, стрелки клавиатуры перемещают область просмотра', rotateMap: 'Повернуть карту на 90 градусов', rotateMapTitle: 'Повернуть карту на 90°', unrotateMap: 'Вернуть исходный поворот карты', showTiles: 'Включить тайлы', showTilesTitle: 'Показывать гексы тайлами', hexesDisplay: 'Гексы', pointsDisplay: 'Точки интереса', iconsMode: 'Значки', showPoiEmojiTitle: 'Показывать точки интереса эмоджи', showPoiIconsTitle: 'Показывать точки интереса значками', tilesMode: 'Тайлы', emojiMode: 'Эмоджи', showEmoji: 'Включить эмоджи', showEmojiTitle: 'Показывать гексы эмоджи', hexCoordinatesMode: 'Координаты', showHexCoordinates: 'Показать координаты гексов', showHexCoordinatesTitle: 'Показать или скрыть координаты гексов', startPrompt: 'Нажми на стартовый гекс', candidatePrompt: 'Выберите гекс-кандидат для добавления региона', selectedHexInfo: 'Информация о выбранном гексе', candidateForRegion: 'Кандидат для нового региона', noHexSelected: 'Гекс не выбран', lake: 'Озеро', settledRegion: 'Освоенный регион', wildArea: 'Дикая местность', centralPoi: 'Центральная точка интереса', poi: 'Точка интереса', addPoi: 'Добавить точку интереса', choosePoi: 'Выберите точку интереса', editPoi: 'Редактировать точку интереса', deletePoi: 'Удалить точку интереса', road: 'Дорога', trail: 'Тропа', nearby: 'Рядом:', river: 'Река', rapids: 'пороги', bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', sea: 'Море', debugInfo: 'Отладочная информация', regions: 'Регионов', lastRegion: 'Последний регион', regionSize: 'Размер региона', height: 'Высота', targetSize: 'Целевой размер', finalSize: 'Фактический размер региона', poiCount: 'Точек интереса', selectedHex: 'Координаты гекса', selectedRegionHeight: 'Высота выбранного региона', selectedRegionSize: 'Размер выбранного региона', yes: 'да', no: 'нет', roadNumbers: 'Номера дорог', trailNumbers: 'Номера троп', regionPoiCount: 'Точек интереса в регионе', regionRoads: 'Дорог региона', regionTrails: 'Троп региона', regionRivers: 'Реки региона', riverSectors: 'Речные сектора:', sector: 'сектор', fullness: 'полноводность', confluences: 'Слияния:', flowsInto: 'впадает в', regionLakes: 'Озёра региона', selectRegionHex: 'Выберите региональный гекс.', noRiverInRegion: 'В выбранном регионе нет реки для подробной отладки.', pngExportError: 'Не удалось выгрузить PNG-файл.', jsonImportError: 'Не удалось загрузить JSON-файл.', youtubeLabel: 'YouTube канал', telegramLabel: 'Telegram канал', showHeaderLinks: 'Показать ссылки на соцсети', hideHeaderLinks: 'Скрыть ссылки на соцсети', editHexBiome: 'Изменить биом гекса', resetHexBiome: 'Сбросить биом гекса' },
   en: {
-    languageName: 'English', switchLanguage: 'Переключить на русский', reset: 'Reset', regenerateRegion: 'Regenerate region', deleteLastRegion: 'Delete last region', export: 'Export', importJson: 'Load JSON', debug: 'Debug', controlsLabel: 'Map controls', genParamsLabel: 'Generation parameters', size: 'Size', type: 'Type', biome: 'Biome', coast: 'Coast', auto: 'Auto', settled: 'Settled', wild: 'Wild', coastOption: 'Coast', mainland: 'Mainland', closeNotice: 'Close notice', mapAria: 'Map: drag with touch or mouse; keyboard arrows move the viewport', rotateMap: 'Rotate map 90 degrees', rotateMapTitle: 'Rotate map 90°', unrotateMap: 'Restore original map rotation', showTiles: 'Show tiles', showTilesTitle: 'Show hexes as tiles', hexesDisplay: 'Hexes', pointsDisplay: 'Points of interest', iconsMode: 'Icons', showPoiEmojiTitle: 'Show points of interest as emoji', showPoiIconsTitle: 'Show points of interest as icons', tilesMode: 'Tiles', emojiMode: 'Emoji', showEmoji: 'Show emoji', showEmojiTitle: 'Show hexes as emoji', hexCoordinatesMode: 'Coordinates', showHexCoordinates: 'Show hex coordinates', showHexCoordinatesTitle: 'Show or hide hex coordinates', showPanel: 'Show controls and information panel', hidePanel: 'Hide controls and information panel', startPrompt: 'Click the starting hex', candidatePrompt: 'Select a candidate hex to add a region', selectedHexInfo: 'Selected hex information', candidateForRegion: 'Candidate for a new region', noHexSelected: 'No hex selected', lake: 'Lake', settledRegion: 'Settled region', wildArea: 'Wild area', centralPoi: 'Central point of interest', poi: 'Point of interest', addPoi: 'Add point of interest', choosePoi: 'Choose a point of interest', editPoi: 'Edit point of interest', deletePoi: 'Delete point of interest', road: 'Road', trail: 'Trail', nearby: 'Nearby:', river: 'River', rapids: 'rapids', bridge: 'Bridge', ferry: 'Ferry', ford: 'Ford', sea: 'Sea', debugInfo: 'Debug information', regions: 'Regions', lastRegion: 'Last region', regionSize: 'Region size', height: 'Height', targetSize: 'Target size', finalSize: 'Final region size', poiCount: 'Points of interest', selectedHex: 'Hex coordinates', selectedRegionHeight: 'Selected region height', selectedRegionSize: 'Selected region size', yes: 'yes', no: 'no', roadNumbers: 'Road numbers', trailNumbers: 'Trail numbers', regionPoiCount: 'Points of interest in region', regionRoads: 'Region roads', regionTrails: 'Region trails', regionRivers: 'Region rivers', riverSectors: 'River sectors:', sector: 'sector', fullness: 'fullness', confluences: 'Confluences:', flowsInto: 'flows into', regionLakes: 'Region lakes', selectRegionHex: 'Select a region hex.', noRiverInRegion: 'The selected region has no river for detailed debugging.', pngExportError: 'Failed to export PNG file.', jsonImportError: 'Failed to load JSON file.', youtubeLabel: 'YouTube channel', telegramLabel: 'Telegram channel', showHeaderLinks: 'Show language and social buttons', hideHeaderLinks: 'Hide language and social buttons', editHexBiome: 'Edit hex biome', resetHexBiome: 'Reset hex biome' }
+    languageName: 'English', switchLanguage: 'Переключить на русский', reset: 'Reset', regenerateRegion: 'Regenerate region', deleteLastRegion: 'Delete last region', export: 'Export', importJson: 'Load JSON', debug: 'Debug', controlsLabel: 'Map controls', genParamsLabel: 'Generation parameters', size: 'Size', type: 'Type', biome: 'Biome', coast: 'Coast', auto: 'Auto', settled: 'Settled', wild: 'Wild', coastOption: 'Coast', mainland: 'Mainland', closeNotice: 'Close notice', mapAria: 'Map: drag with touch or mouse; keyboard arrows move the viewport', rotateMap: 'Rotate map 90 degrees', rotateMapTitle: 'Rotate map 90°', unrotateMap: 'Restore original map rotation', showTiles: 'Show tiles', showTilesTitle: 'Show hexes as tiles', hexesDisplay: 'Hexes', pointsDisplay: 'Points of interest', iconsMode: 'Icons', showPoiEmojiTitle: 'Show points of interest as emoji', showPoiIconsTitle: 'Show points of interest as icons', tilesMode: 'Tiles', emojiMode: 'Emoji', showEmoji: 'Show emoji', showEmojiTitle: 'Show hexes as emoji', hexCoordinatesMode: 'Coordinates', showHexCoordinates: 'Show hex coordinates', showHexCoordinatesTitle: 'Show or hide hex coordinates', startPrompt: 'Click the starting hex', candidatePrompt: 'Select a candidate hex to add a region', selectedHexInfo: 'Selected hex information', candidateForRegion: 'Candidate for a new region', noHexSelected: 'No hex selected', lake: 'Lake', settledRegion: 'Settled region', wildArea: 'Wild area', centralPoi: 'Central point of interest', poi: 'Point of interest', addPoi: 'Add point of interest', choosePoi: 'Choose a point of interest', editPoi: 'Edit point of interest', deletePoi: 'Delete point of interest', road: 'Road', trail: 'Trail', nearby: 'Nearby:', river: 'River', rapids: 'rapids', bridge: 'Bridge', ferry: 'Ferry', ford: 'Ford', sea: 'Sea', debugInfo: 'Debug information', regions: 'Regions', lastRegion: 'Last region', regionSize: 'Region size', height: 'Height', targetSize: 'Target size', finalSize: 'Final region size', poiCount: 'Points of interest', selectedHex: 'Hex coordinates', selectedRegionHeight: 'Selected region height', selectedRegionSize: 'Selected region size', yes: 'yes', no: 'no', roadNumbers: 'Road numbers', trailNumbers: 'Trail numbers', regionPoiCount: 'Points of interest in region', regionRoads: 'Region roads', regionTrails: 'Region trails', regionRivers: 'Region rivers', riverSectors: 'River sectors:', sector: 'sector', fullness: 'fullness', confluences: 'Confluences:', flowsInto: 'flows into', regionLakes: 'Region lakes', selectRegionHex: 'Select a region hex.', noRiverInRegion: 'The selected region has no river for detailed debugging.', pngExportError: 'Failed to export PNG file.', jsonImportError: 'Failed to load JSON file.', youtubeLabel: 'YouTube channel', telegramLabel: 'Telegram channel', showHeaderLinks: 'Show social links', hideHeaderLinks: 'Hide social links', editHexBiome: 'Edit hex biome', resetHexBiome: 'Reset hex biome' }
 } as const;
 
 const SIZE_LABELS: Record<Language, Record<Region['sizeCategory'], string>> = {
@@ -781,6 +738,12 @@ function assertHexcrawlSaveData(value: unknown): asserts value is ValidatedHexcr
       new Set(Object.values(ids)).size !== Object.keys(ids).length) {
       throw new SaveValidationError('map.vttPoiSourceIds', 'invalid or missing point identity');
     }
+  }
+  if ((data.map.gmEntityNotes !== undefined || data.map.gmEntityNotePoiIds !== undefined) && !validGmNoteLayers({...data.map,
+    gmNotesByHexKey:data.map.gmNotesByHexKey??{},
+    hexTerrainByKey:new Map(Object.entries(data.map.terrainByHexKey)),
+    waterPoiByKey:new Map(Object.entries(data.map.waterPoiByHexKey??{}))})) {
+    throw new SaveValidationError('map.gmEntityNotes','invalid private note owner, point identity, or text');
   }
   if (data.map.vttPoiDescriptionsById !== undefined) {
     const descriptions = data.map.vttPoiDescriptionsById;
@@ -1804,6 +1767,7 @@ function retainCrowsSettlements(map: MapSnapshot, moves: ReadonlyMap<string, str
 
 function prepareSourceTransition(before:MapSnapshot,candidate:MapSnapshot,moves:ReadonlyMap<string,string|null>=new Map(),permittedScopeRemovals:GeometryScopeRemovalIntent={},creationMode?:GenerationMode,routeReplacement?:DetailRouteReplacement):MapSnapshot{
  candidate=retainCrowsSettlements(reconcilePoiMetadata(before,candidate,moves,creationMode),moves);
+ candidate=retainGmNotes(before,candidate,moves);
  if (candidate.crowsEnvironmentByHex) candidate={...candidate,crowsEnvironmentByHex:retainedCrowsEnvironment(candidate)};
  const layer=before.physicalGrid;
  if(!layer?.geometryRefinement)return candidate;
@@ -10024,10 +9988,12 @@ export function App() {
   const mapToolbarRef = useRef<HTMLDivElement | null>(null);
   const jsonImportInputRef = useRef<HTMLInputElement | null>(null);
   const [language, setLanguage] = useState<Language>(() => {
-    try {const saved = localStorage.getItem('hexcrawl-ui-language'); if (saved === 'en' || saved === 'ru') return saved;} catch { /* use URL fallback */ }
-    return new URLSearchParams(window.location.search).get('lang') === 'ru' ? 'ru' : 'en';
+    return readWorkspaceLanguage(new URLSearchParams(window.location.search).get('lang') === 'ru' ? 'ru' : 'en');
   });
-  useEffect(() => {document.documentElement.lang = language;}, [language]);
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+    window.dispatchEvent(new CustomEvent('vtt-locale-change',{detail:language}));
+  }, [language]);
   const t = UI_TEXT[language];
   const [generationMode, setGenerationMode] = useState<GenerationMode>('classic');
   const [kingdoms, setKingdoms] = useState<Kingdom[]>([]);
@@ -10143,13 +10109,20 @@ export function App() {
   const vttPoiSourceIds = useRef<Record<string, string>>({});
   const vttPoiDescriptionsById = useRef<Record<string, string>>({});
   const [gmNotesByHexKey, setGmNotesByHexKey] = useState<Record<string, string>>({});
+  const [gmEntityNotes, setGmEntityNotes] = useState<GmEntityNotes>();
+  const entityNotesRef = useRef(gmEntityNotes);
+  const privateNotePointIds = useRef<MapSnapshot['gmEntityNotePoiIds']>();
+  const notesContextRef = useRef<string|null>(null);
+  const notesSelectionRef = useRef<string|null>(null);
+  notesSelectionRef.current = selectedHex ? hexKey(selectedHex) : null;
   const notesMapRef = useRef(gmNotesByHexKey);
   notesMapRef.current = gmNotesByHexKey;
   const [notesEditorKey, setNotesEditorKey] = useState<string | null>(null);
   const notesTextRef = useRef<HTMLTextAreaElement | null>(null);
   const [notesError, setNotesError] = useState(false);
-  const notesSelectionRef = useRef<string | null>(null);
-  notesSelectionRef.current = selectedHex ? hexKey(selectedHex) : null;
+  // A map reset does not replace a confirmed campaign. Keep its reversible
+  // editor action separate from the room and its saved binding.
+  const protectedRoomReset = useRef<{key:string; resets:WeakMap<MapTransaction,symbol>; applied:Set<symbol>}>();
   const [undoHistory, setUndoHistory] = useState<MapTransaction[]>([]);
   const [redoHistory, setRedoHistory] = useState<MapTransaction[]>([]);
   const undoHistoryRef = useRef(undoHistory), redoHistoryRef = useRef(redoHistory);
@@ -10163,6 +10136,11 @@ export function App() {
   };
   const clearNotesDraft = () => { finishNotesGroup(); setNotesEditorKey(null); setNotesError(false); };
   const updateNotesMap = (notes: Record<string, string>) => { notesMapRef.current = notes; setGmNotesByHexKey(notes); };
+  const updatePrivateNotes = (map: Pick<MapSnapshot,'gmEntityNotes'|'gmEntityNotePoiIds'>) => {
+    entityNotesRef.current = map.gmEntityNotes;
+    privateNotePointIds.current = map.gmEntityNotePoiIds;
+    setGmEntityNotes(map.gmEntityNotes);
+  };
   useEffect(() => { finishNotesGroup(); setNotesEditorKey(null); setNotesError(false); }, [selectedHex?.q, selectedHex?.r]);
   useEffect(() => { if (notesEditorKey) notesTextRef.current?.focus(); }, [notesEditorKey]);
   useEffect(() => () => { if (notesTimerRef.current !== null) clearTimeout(notesTimerRef.current); }, []);
@@ -10245,6 +10223,18 @@ export function App() {
   const [nameDraft, setNameDraft] = useState<NameDraft | null>(null);
   const nameDraftRef = useRef(nameDraft); nameDraftRef.current = nameDraft;
   const [namesOpen, setNamesOpen] = useState(false);
+  const editorSearchRef = useRef<HTMLInputElement>(null);
+  const suppressSearchFocus = useRef(false);
+  const closeEditorNameSearch = () => {
+    setNamesOpen(false);
+    if(window.visualViewport && innerHeight-window.visualViewport.height>70){
+      editorSearchRef.current?.blur();
+      return;
+    }
+    suppressSearchFocus.current = true;
+    editorSearchRef.current?.focus({preventScroll:true});
+    suppressSearchFocus.current = false;
+  };
   const [nameQuery, setNameQuery] = useState('');
   const [nameType, setNameType] = useState('all');
   const [nameErrors, setNameErrors] = useState<{general?: string}>({});
@@ -10289,6 +10279,13 @@ export function App() {
   });
   const [coastNotice, setCoastNotice] = useState<string | null>(null);
   const [vttPlay, setVttPlay] = useState(false);
+  const vttPlayMarker = 'hexcrawl:resume-master-screen:v1';
+  const vttPlayMarkerEpoch = useRef(0);
+  const clearVttPlayMarker = () => {
+    vttPlayMarkerEpoch.current++;
+    try { sessionStorage.removeItem(vttPlayMarker); } catch { /* Optional personal state. */ }
+  };
+
 
   // Accepted frontier is derived without sea cells at generation/import.
   // Never mutate accepted terrain in an effect outside its document transaction.
@@ -10552,7 +10549,7 @@ export function App() {
     if (proposal) applyRegionProposal(proposal, anchor, options);
   };
 
-  const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,vttPoiDescriptionsById:vttPoiDescriptionsById.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
+  const captureMap = (): MapSnapshot => ({ poiDiscovery:discoveries.current,vttPoiSourceIds:vttPoiSourceIds.current,vttPoiDescriptionsById:vttPoiDescriptionsById.current,physicalGrid:physicalGridRef.current,world:worldRef.current,crowsSettlements:crowsSettlementsRef.current,crowsEnvironmentByHex:crowsEnvironmentRef.current,knave:knaveRef.current,...seaIdentityRef.current,editorNames:editorNamesRef.current,riverFeatures:riverFeatureOverrides,nextRiverId,tags:tagsRef.current, gmNotesByHexKey: notesMapRef.current,gmEntityNotes:entityNotesRef.current,gmEntityNotePoiIds:privateNotePointIds.current, generation: cloneGenerationState(generationRef.current), kingdoms, obstacles, nextObstacleId, regions, candidateHexes, rivers, roads, crossings,
     hexTerrainByKey, waterPoiByKey, biomeOverrideByHexKey, toponyms, toponymSeed, nextLakeId, nextRoadId });
   const archivedGrid=useRef<OneMileArchive>({oneMileDraft:undefined,oneMileDraftHistory:undefined});
   const importedReferenceTables = useRef<ReferenceTablesFile>();
@@ -10587,6 +10584,7 @@ export function App() {
     documentRevision.current++;
     setUndoHistory(current => [...current, transaction].slice(-100));
     setRedoHistory([]);
+    return transaction;
   };
   const applyExactMap = (map: MapSnapshot, oneMileView?: OneMileView | false) => {
     cancelAutomaticFinePreparation();
@@ -10612,7 +10610,7 @@ export function App() {
     updateEditorNames(map.editorNames??{});
     setRiverFeatureOverrides(map.riverFeatures);setNextRiverId(map.nextRiverId);
     updateTags(map.tags??emptyTags());
-    updateNotesMap({...map.gmNotesByHexKey}); clearNotesDraft();
+    updateNotesMap({...map.gmNotesByHexKey}); updatePrivateNotes(map); clearNotesDraft();
     restoreGeneration(map.generation);
     setKingdoms(map.kingdoms ?? []); setObstacles(map.obstacles ?? []);
     setRegions(map.regions); setCandidateHexes(map.candidateHexes); setRivers(map.rivers);
@@ -10653,30 +10651,30 @@ export function App() {
   };
   // Every input is already part of the document. Only history entries coalesce;
   // no timer may later write a pending value into another hex or imported world.
-  const changeNotesText = (key: string, text: string) => {
-    if (knaveDraftRef.current || poiDraftRef.current || regionDraftRef.current || waterDraftRef.current || riverDraftRef.current || roadDraftRef.current || documentBusy() || dirtyNameDraft() || notesSelectionRef.current !== key
-      || (!hexTerrainByKey.has(key) && !regions.some(r => r.hexes.some(h => hexKey(h) === key)))) return;
-    if (text === (notesMapRef.current[key] ?? '')) return;
+  const changeNotesText = (key: string, target: GmNoteTarget, text: string) => {
+    if (vttPlay || mutationBlocked(false) || obstacleDraftRef.current || notesContextRef.current !== key) return;
+    const current = captureDocument();
+    if (text === readGmNote(current.map,target)) return;
     if (notesGroupRef.current?.key !== key) finishNotesGroup();
-    const group = notesGroupRef.current ?? {key, before: copyDocument(captureDocument()),
-      undo: undoHistoryRef.current, redo: redoHistoryRef.current};
+    const group = notesGroupRef.current ?? {key,before:copyDocument(current),
+      undo:undoHistoryRef.current,redo:redoHistoryRef.current};
+    const noChange = text === readGmNote(group.before.map,target);
+    // Net-zero input within a single edit restores the exact former state,
+    // including the absence of an override/legacy point alias.
+    const map = noChange ? group.before.map : writeGmNote(current.map,target,text);
+    if(map===current.map)return;
+    const after=copyDocument({...current,map});
     notesGroupRef.current = group;
-    const notes = {...notesMapRef.current};
-    if (text === '') delete notes[key]; else notes[key] = text;
-    const after = copyDocument({...captureDocument(), map: {...captureMap(), gmNotesByHexKey: notes}});
-    const noChange = text === (group.before.map.gmNotesByHexKey[key] ?? '');
-    const undo = noChange ? group.undo : [...group.undo, {before: group.before, after}].slice(-100);
+    const undo = noChange ? group.undo : [...group.undo,{before:group.before,after}].slice(-100);
     const redo = noChange ? group.redo : [];
     documentRevision.current++;
-    undoHistoryRef.current = undo; redoHistoryRef.current = redo;
-    setUndoHistory(undo); setRedoHistory(redo); updateNotesMap(notes); setNotesError(false);
-    if (notesTimerRef.current !== null) clearTimeout(notesTimerRef.current);
-    if (!notesComposingRef.current) notesTimerRef.current = setTimeout(finishNotesGroup, 500);
+    undoHistoryRef.current=undo;redoHistoryRef.current=redo;
+    setUndoHistory(undo);setRedoHistory(redo);updatePrivateNotes(map);setNotesError(false);
+    if(notesTimerRef.current!==null)clearTimeout(notesTimerRef.current);
+    if(!notesComposingRef.current)notesTimerRef.current=setTimeout(finishNotesGroup,500);
   };
-  const openNotesEditor = (key: string) => { if (!mutationBlocked()) setNotesEditorKey(key); };
-  const toggleNotesEditor = (key: string) => {
-    if (mutationBlocked()) return;
-    setNotesEditorKey(current => current === key ? null : key);
+  const openNotesEditor = (key: string) => {
+    if(!vttPlay && !obstacleDraftRef.current && notesContextRef.current===key && !mutationBlocked())setNotesEditorKey(key);
   };
   // Preview is UI-only: no migration from import, no identity/RNG/history write.
   const previewOneMile = () => {
@@ -10784,6 +10782,8 @@ export function App() {
     const currentUndo = undoHistoryRef.current;
     const transaction = currentUndo[currentUndo.length - 1];
     applyDocument(transaction.before);
+    const protection=protectedRoomReset.current, reset=protection?.resets.get(transaction);
+    if(reset)protection?.applied.delete(reset);
     setUndoHistory(currentUndo.slice(0,-1)); setRedoHistory(current => [...current, transaction]);
   };
   const redoMap = () => {
@@ -10792,6 +10792,8 @@ export function App() {
     const currentRedo = redoHistoryRef.current;
     const transaction = currentRedo[currentRedo.length - 1];
     applyDocument(transaction.after);
+    const protection=protectedRoomReset.current, reset=protection?.resets.get(transaction);
+    if(reset)protection?.applied.add(reset);
     setRedoHistory(currentRedo.slice(0,-1)); setUndoHistory(current => [...current, transaction].slice(-100));
   };
   const tagCommandError=(error:unknown)=>error instanceof TagCapacityError
@@ -11023,6 +11025,13 @@ export function App() {
     const keys=connectedWaterBody(hexTerrainByKey,expected.originKey);
     return !!keys.length&&changeWaterDraft(expected,{edit:{target:expected.edit.target,hexKeys:[...new Set([...expected.edit.hexKeys,...keys])]},options:{},preview:false});
   };
+  const privateNoteLosses = (before:MapSnapshot,after:MapSnapshot) => Object.entries(before.gmEntityNotes??{})
+    .filter(([owner,value])=>value && !Object.prototype.hasOwnProperty.call(after.gmEntityNotes??{},owner))
+    .map(([owner])=>owner);
+  const protectPrivateRegenerationNotes = (before:MapSnapshot,after:MapSnapshot) => {
+    const losses=privateNoteLosses(before,after);
+    if(losses.length)throw new NotesLossConflict(losses.map(owner=>owner.startsWith('hex:')?owner.slice(4):owner));
+  };
   const greatLakeGenerationSource = (current: MapSnapshot, checkpoint?: GenerationCheckpoint): MapSnapshot => {
     if (!checkpoint) return current;
     const { greatLakeTurn, ...source } = checkpoint;
@@ -11031,6 +11040,10 @@ export function App() {
 
   const greatLakeDocument = (before: DocumentSnapshot, map: MapSnapshot, anchor: AxialHex, previous?: GenerationCheckpoint): DocumentSnapshot => {
     assertGeneratedIds(map);
+    const previousIds=new Set(previous?.regions.map(region=>region.id));
+    const replaced=new Set(previous?before.map.regions.filter(region=>!previousIds.has(region.id)).map(region=>region.id):[]);
+    map=retainGmNotes(before.map,map,new Map(),replaced);
+    protectPrivateRegenerationNotes(before.map,map);
     const occupied = actualHexKeys(map);
     const missingNotes = Object.keys(before.map.gmNotesByHexKey).filter(key => !occupied.has(key));
     if (missingNotes.length) throw new NotesLossConflict(missingNotes);
@@ -11167,6 +11180,14 @@ export function App() {
       updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);return map;
     } // Internal kingdom steps form one transaction at finish.
     const before = backup?.document ?? { ...captureDocument(), map: { ...captureMap(), generation: cloneGenerationState(checkpoint.generation) } };
+    const checkpointIds=new Set(checkpoint.regions.map(region=>region.id));
+    const replacedRegions=new Set(backup?.skipRegenerationConfirmation
+      ? before.map.regions.filter(region=>!checkpointIds.has(region.id)).map(region=>region.id) : []);
+    const checkpointRealms=new Set(checkpoint.kingdoms?.map(realm=>realm.id));
+    const replacedRealms=new Set(backup?.skipRegenerationConfirmation
+      ? (before.map.kingdoms??[]).filter(realm=>!checkpointRealms.has(realm.id)).map(realm=>realm.id) : []);
+    Object.assign(map,retainGmNotes(before.map,map,new Map(),replacedRegions,replacedRealms));
+    protectPrivateRegenerationNotes(before.map,map);
     const notes = before.map.gmNotesByHexKey ?? gmNotesByHexKey;
     const missing = missingNoteHexKeys(map, notes);
     if (missing.length) throw new NotesLossConflict(missing);
@@ -11210,7 +11231,7 @@ export function App() {
     const generationHistory = [...checkpoints, savedCheckpoint];
     recordTransaction(before, { ...captureDocument(), map, selectedHex: selection, generationHistory }, {preparedScene});
     setHistory(generationHistory);
-    fineGenerationTargetRef.current=null;updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};vttPoiDescriptionsById.current=map.vttPoiDescriptionsById??{};updateKnave(map.knave);updateCrowsSettlements(map.crowsSettlements);updateCrowsEnvironment(map.crowsEnvironmentByHex);updateTags(map.tags);updateNotesMap(map.gmNotesByHexKey);return map;
+    fineGenerationTargetRef.current=null;updateSeaIdentity(map);updatePhysicalGrid(map.physicalGrid);discoveries.current=map.poiDiscovery??{};vttPoiSourceIds.current=map.vttPoiSourceIds??{};vttPoiDescriptionsById.current=map.vttPoiDescriptionsById??{};updateKnave(map.knave);updateCrowsSettlements(map.crowsSettlements);updateCrowsEnvironment(map.crowsEnvironmentByHex);updateTags(map.tags);updateNotesMap(map.gmNotesByHexKey);updatePrivateNotes(map);return map;
   };
 
   const mutateKnaveContent=(owner:string,part:'primary'|'trait'|'both')=>{
@@ -11291,7 +11312,7 @@ export function App() {
     updateEditorNames(map.editorNames??{});
     setRiverFeatureOverrides(map.riverFeatures);setNextRiverId(map.nextRiverId);
     updateTags(map.tags??emptyTags());
-    updateNotesMap({...map.gmNotesByHexKey}); clearNotesDraft();
+    updateNotesMap({...map.gmNotesByHexKey}); updatePrivateNotes(map); clearNotesDraft();
     restoreGeneration(map.generation);
     setKingdoms(map.kingdoms ?? []);
     setObstacles(map.obstacles ?? []);
@@ -11509,7 +11530,7 @@ export function App() {
   }, [kingdomJob, detailedRenderReady]);
 
   const hasRegions = regions.length > 0;
-  const hasResettableMap = hasRegions || hexTerrainByKey.size > 0 || physicalGrid !== undefined
+  const hasResettableMap = hasRegions || hexTerrainByKey.size > 0 || physicalGrid !== undefined || Object.keys(gmEntityNotes??{}).length>0
     || obstacles.length > 0 || kingdoms.length > 0 || knave !== undefined || world !== undefined;
 
   const resetMapToMode = (nextMode?:GenerationMode) => {
@@ -11520,7 +11541,7 @@ export function App() {
       && !Object.keys(toponyms).length && nextLakeId===1 && nextRoadId===1 && nextObstacleId===1 && !isMapRotated
       && seaIdentityRef.current.nextSeaId===1 && !seaIdentityRef.current.seas.length
       && nextRiverId===1 && !riverFeatureOverrides.rapids.length && !riverFeatureOverrides.waterfalls.length
-      && !knaveRef.current && !worldRef.current && !crowsEnabled && !physicalGridRef.current && selectedHex?.q===START_HEX.q && selectedHex?.r===START_HEX.r) return;
+      && !knaveRef.current && !worldRef.current && !Object.keys(entityNotesRef.current??{}).length && !crowsEnabled && !physicalGridRef.current && selectedHex?.q===START_HEX.q && selectedHex?.r===START_HEX.r) return;
     const view = automaticFineSceneRef.current ?? physicalGridRef.current;
     const oneMileView = view?.viewStep === 1
       ? {selectedCell:view.selectedCell, selectedWorldPoint:view.selectedWorldPoint}
@@ -11531,8 +11552,22 @@ export function App() {
       rivers: [], roads: [], crossings: [], hexTerrainByKey: new Map(), waterPoiByKey: new Map(), biomeOverrideByHexKey: new Map(),
       toponyms: {}, toponymSeed: toponymSeedFor(newGeneration.masterSeed), nextLakeId: 1, nextRoadId: 1, nextObstacleId: 1 },
       requiresFineAdaptation:false,generationHistory: [], selectedHex: START_HEX, isMapRotated: false, generationMode:nextMode??before.generationMode,knaveEnabled:false,crowsEnabled:false,oneMileView:false };
-    recordTransaction(before,after,{replaceMap:true}); applyDocument(after); setEditMode(false); setGenerationError(null);
-    void detachVttEditorRoom();
+    const reset = recordTransaction(before,after,{replaceMap:true});
+    applyDocument(after); setEditMode(false); setGenerationError(null);
+    const roomKey = activeVttKey.current ?? vttCachedRoom.current?.masterKey;
+    if (roomKey) {
+      let protection = protectedRoomReset.current;
+      if (protection?.key !== roomKey) {
+        protection = {key:roomKey, resets:new WeakMap(), applied:new Set()};
+        protectedRoomReset.current = protection;
+      }
+      const token=Symbol();
+      protection.resets.set(reset,token);
+      protection.applied.add(token);
+    } else {
+      void detachVttEditorRoom();
+    }
+    replaceEditorNavigation(undefined);
   };
 
   const resetMap = () => resetMapToMode();
@@ -11590,7 +11625,7 @@ export function App() {
       } else if (map) {
         const after = greatLakeDocument(before, map, anchor, checkpoint);
         recordTransaction(before, after);
-        applyExactMap(map);
+        applyExactMap(after.map);
         setHistory(after.generationHistory);
         setSelectedHex(anchor);
         setEditError(null);
@@ -11640,7 +11675,7 @@ export function App() {
 
   const generationResultSignature = (document: DocumentSnapshot, map: MapSnapshot) => {
     const saved = createSaveData({ ...document, map });
-    const { gmNotesByHexKey, world, ...layers } = saved.map;
+    const { gmNotesByHexKey, gmEntityNotes, gmEntityNotePoiIds, world, ...layers } = saved.map;
     return JSON.stringify([layers, saved.counters]);
   };
 
@@ -11648,13 +11683,15 @@ export function App() {
     try {
       const source = previous ?? before.map;
       const { gmNotesByHexKey, world, generation } = before.map;
-      const map = prepareCoastalGrowth(
+      let map = prepareCoastalGrowth(
         { ...source, gmNotesByHexKey, world, generation },
         anchor,
         genSizeCategory === 'auto' ? 'vast_land' : genSizeCategory
       );
       if (map) {
         assertGeneratedIds(map);
+        map=retainGmNotes(before.map,map);
+        protectPrivateRegenerationNotes(before.map,map);
         const occupied = actualHexKeys(map);
         const missingNotes = Object.keys(gmNotesByHexKey).filter(key => !occupied.has(key));
         if (missingNotes.length) throw new NotesLossConflict(missingNotes);
@@ -11761,9 +11798,11 @@ export function App() {
     snapshot=deferFineRegeneration?{...snapshot,physicalGrid:undefined}:retainFineCheckpoint(snapshot);
     snapshot={...snapshot,world:worldRef.current,crowsSettlements:retainedCrowsCheckpoint(snapshot),crowsEnvironmentByHex:retainedCrowsEnvironment(snapshot,crowsEnvironmentRef.current??{})};
     snapshot={...snapshot,poiDiscovery:retainedDiscoveryCheckpoint(snapshot),knave:retainedKnaveCheckpoint(snapshot)};
+    snapshot=retainGmNotes(captureMap(),snapshot);
     checkedRiverMap(snapshot);
     if(exactWater){applyExactMap(snapshot);return;}
     updateSeaIdentity(snapshot);discoveries.current=snapshot.poiDiscovery??{};vttPoiSourceIds.current=snapshot.vttPoiSourceIds??{};vttPoiDescriptionsById.current=snapshot.vttPoiDescriptionsById??{};updateKnave(snapshot.knave);updateCrowsSettlements(snapshot.crowsSettlements);updateCrowsEnvironment(snapshot.crowsEnvironmentByHex);updatePhysicalGrid(snapshot.physicalGrid);
+    updatePrivateNotes(snapshot);
     const retainedPoiNames=retainPoiNames(snapshot,currentNames);
     updateTags(reconcileTags(tagsRef.current,snapshot,captureMap(),generationRef.current.masterSeed,false));
     restoreGeneration(snapshot.generation);
@@ -11937,6 +11976,10 @@ export function App() {
       map = retainFineCheckpoint(map,!regenerate,smallLakes);
       map = checkedRiverMap(prepareSourceTransition(original,map,new Map(),{
         riverIds:new Set(original.rivers.filter(river=>!map.rivers.some(item=>item.id===river.id)).map(river=>river.id))}));
+      if(regenerate){
+        map=retainGmNotes(original,map,new Map(),new Set([region.id]));
+        protectPrivateRegenerationNotes(original,map);
+      }
       validateEditedRiverNetwork(original.rivers,map.rivers,buildManualRiverGeometryContext(map),buildManualRiverGeometryContext(original));
       if (regenerate) map.editorNames = retainPoiNames(map, original.editorNames);
       const after = {...before,map,selectedHex:selection,generationHistory:[]};
@@ -12009,6 +12052,14 @@ export function App() {
       map.world=before.map.world;
       map.crowsSettlements=retainedCrowsCheckpoint(map);
       map.crowsEnvironmentByHex=retainedCrowsEnvironment(map,crowsEnvironmentRef.current??{});
+      map=retainGmNotes(before.map,map);
+      const lostPrivateNotes=privateNoteLosses(before.map,map);
+      if(!restoresCoast&&lostPrivateNotes.length){
+        const hexes=lostPrivateNotes.filter(owner=>owner.startsWith('hex:')).map(owner=>owner.slice(4));
+        warnings.push(language==='ru'
+          ? `Будут удалены личные заметки мастера (${lostPrivateNotes.length})${hexes.length?' в гексах '+hexes.join('; '):''}.`
+          : `Private GM notes will be removed (${lostPrivateNotes.length})${hexes.length?' at '+hexes.join('; '):''}.`);
+      }
       // Check the roads and sites restored by the checkpoint as well as dry support.
       const prepared=map.physicalGrid?.smallLakes?.lakes.length?prepareGeneratedSmallLakes(exactLakeRollback?map:before.map,map,[]):null;
       if(!restoresCoast&&warnings.length){
@@ -12134,8 +12185,6 @@ export function App() {
 
   const selectedHexKey = selectedHex ? hexKey(selectedHex) : null;
   const canEditNotes = !!selectedHexKey && (hexTerrainByKey.has(selectedHexKey) || regions.some(r => r.hexes.some(h => hexKey(h) === selectedHexKey)));
-  const notesValue = selectedHexKey ? gmNotesByHexKey[selectedHexKey] ?? '' : '';
-  const notesOpen = notesEditorKey === selectedHexKey;
   const selectedMeta = selectedHexKey ? metadataMap.get(selectedHexKey) : undefined;
   const selectedTerrain = selectedHexKey ? hexTerrainByKey.get(selectedHexKey) : undefined;
   const selectedWaterPoiKind = selectedHexKey ? waterPoiByKey.get(selectedHexKey) : undefined;
@@ -12429,20 +12478,23 @@ export function App() {
   const renderDetails = !kingdomJob && detailedRenderReady;
   const [showHexCoordinates, setShowHexCoordinates] = useState(false);
   const [mapToolbarHeight, setMapToolbarHeight] = useState(0);
-  const [isSidePanelCollapsed, setIsSidePanelCollapsed] = useState(() => readWorkspacePanel('author').collapsed);
+  const [personalPanelCollapsed, setPersonalPanelCollapsed] = useState(() => readWorkspacePanel('author').collapsed);
+  const [startControlsRevealed, setStartControlsRevealed] = useState(false);
+  const isSidePanelCollapsed = personalPanelCollapsed && !startControlsRevealed;
+  const setIsSidePanelCollapsed = (value: boolean | ((current: boolean) => boolean)) => {
+    setStartControlsRevealed(false);
+    setPersonalPanelCollapsed(typeof value === 'function' ? value(isSidePanelCollapsed) : value);
+  };
   const [workspaceSide, setWorkspaceSide] = useState(() => readWorkspacePanel('author').side);
   const workspaceRoot = useRef<HTMLDivElement>(null);
   const workspaceGrip = useRef<HTMLDivElement>(null);
   const workspacePanel = useRef<ReturnType<typeof bindWorkspacePanel>>();
   const restorePanelAnchor = useRef<() => void>();
-  const [isHeaderLinksCollapsed, setIsHeaderLinksCollapsed] = useState(false);
-  const headerLinksAutoCollapseTimerRef = useRef<number | null>(null);
   const displayMapWidth = busyFineView?.width ?? (isMapRotated ? positionedHexes.height : positionedHexes.width)+(fineDisplay?.viewStep===1?16:0);
   const displayMapHeight = busyFineView?.height ?? (isMapRotated ? positionedHexes.width : positionedHexes.height)+(fineDisplay?.viewStep===1?16:0);
   const mapRotationTransform = isMapRotated ? `translate(${positionedHexes.height} 0) rotate(90)` : undefined;
   const mapCardStyle = { '--map-toolbar-height': `${mapToolbarHeight}px` } as CSSProperties;
-  const sidePanelToggleLabel = isSidePanelCollapsed ? t.showPanel : t.hidePanel;
-  const headerLinksToggleLabel = isHeaderLinksCollapsed ? t.showHeaderLinks : t.hideHeaderLinks;
+  const panelToggle = workspacePanelToggle(workspaceSide, isSidePanelCollapsed, language);
   const panelLabels = workspacePanelLabels[language];
   useLayoutEffect(() => {
     if (!workspaceRoot.current || !workspaceGrip.current) return;
@@ -12451,10 +12503,10 @@ export function App() {
     return () => {binding.disconnect(); workspacePanel.current = undefined;};
   }, []);
   useLayoutEffect(() => {
-    workspacePanel.current?.setCollapsed(isSidePanelCollapsed);
+    workspacePanel.current?.setCollapsed(personalPanelCollapsed, isSidePanelCollapsed);
     restorePanelAnchor.current?.();
     restorePanelAnchor.current = undefined;
-  }, [isSidePanelCollapsed]);
+  }, [isSidePanelCollapsed,personalPanelCollapsed]);
   const coarseTerrain = useMemo(() => {
     const regionBiomes = new Map(regions.map(region => [region.id, region.biomeId]));
     return new Map(positionedHexes.hexes.filter(hex => hex.kind !== 'candidate').map(hex => {
@@ -12471,31 +12523,6 @@ export function App() {
       return id ? [{q:hex.q, r:hex.r, color:seaFrontier.deep.has(hex.key) ? WATER_PALETTE.deepSea : engravingFor(id)!.color}] : [];
     }),
   ), [renderDetails, fineActive, positionedHexes, coarseTerrain, seaFrontier.deep]);
-
-  useEffect(() => {
-    headerLinksAutoCollapseTimerRef.current = window.setTimeout(() => {
-      setIsHeaderLinksCollapsed(true);
-      headerLinksAutoCollapseTimerRef.current = null;
-    }, 120_000);
-
-    return () => {
-      if (headerLinksAutoCollapseTimerRef.current !== null) {
-        window.clearTimeout(headerLinksAutoCollapseTimerRef.current);
-        headerLinksAutoCollapseTimerRef.current = null;
-      }
-    };
-  }, []);
-
-  const toggleHeaderLinks = () => {
-    setIsHeaderLinksCollapsed((value) => {
-      const nextValue = !value;
-      if (nextValue && headerLinksAutoCollapseTimerRef.current !== null) {
-        window.clearTimeout(headerLinksAutoCollapseTimerRef.current);
-        headerLinksAutoCollapseTimerRef.current = null;
-      }
-      return nextValue;
-    });
-  };
 
   useEffect(() => {
     if (isMobileLayout) {
@@ -12798,6 +12825,8 @@ export function App() {
       ...(Object.keys(doc.map.poiDiscovery??{}).length?{poiDiscovery:{...doc.map.poiDiscovery}}:{}),
       ...savedVttPoiIdentities(doc.map),
       gmNotesByHexKey: {...doc.map.gmNotesByHexKey},
+      ...(Object.keys(doc.map.gmEntityNotes??{}).length ? {gmEntityNotes:{...doc.map.gmEntityNotes}} : {}),
+      ...(Object.keys(doc.map.gmEntityNotePoiIds??{}).length ? {gmEntityNotePoiIds:{...doc.map.gmEntityNotePoiIds}} : {}),
       kingdoms:doc.map.kingdoms, obstacles:doc.map.obstacles,
       regions:doc.map.regions,
       candidateHexes: doc.generationMode === 'classic'
@@ -12867,7 +12896,56 @@ export function App() {
   const [vttProjectionError, setVttProjectionError] = useState(false);
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
-  const [vttTab, setVttTab] = useState<VttTab>('hexcrawl');
+  const [vttTab, updateVttTab] = useState<VttTab>('hexcrawl');
+  const [referenceNavigation, setReferenceNavigation] = useState<{key:string; state: WorkspaceNavigation}>();
+  const vttNavigation = useRef<{key: string; state: WorkspaceNavigation}>();
+  const lastVttTab = useRef<VttTab>('hexcrawl');
+  const pendingVttTab = useRef<VttTab>();
+  const gameScroll = () => mapToolbarRef.current?.closest<HTMLElement>('.side-panel');
+  const setVttTab = (tab: VttTab) => {
+    const entry = vttNavigation.current;
+    const sidebar = gameScroll();
+    if (entry?.key === activeVttKey.current && entry) {
+      if (sidebar) entry.state.capture(lastVttTab.current, sidebar.scrollTop);
+      tab = entry.state.select(tab);
+    } else {
+      pendingVttTab.current = tab;
+    }
+    lastVttTab.current = tab;
+    updateVttTab(tab);
+  };
+  useEffect(() => {
+    if (!vttKey) return;
+    let active = true;
+    void vttRoomCacheKey(vttKey).then(id => {
+      if (!active || activeVttKey.current !== vttKey) return;
+      const state = workspaceNavigation('master:' + id);
+      vttNavigation.current = {key:vttKey,state};
+      setReferenceNavigation({key:vttKey,state});
+      const next = pendingVttTab.current ? state.select(pendingVttTab.current) : state.active();
+      pendingVttTab.current = undefined;
+      lastVttTab.current = next;
+      updateVttTab(next);
+      requestAnimationFrame(() => {
+        if (vttNavigation.current?.state !== state || lastVttTab.current !== next) return;
+        const sidebar = gameScroll();
+        if (sidebar && !sidebar.closest('.is-panel-collapsed')) sidebar.scrollTop = state.offset(next);
+      });
+    }).catch(() => { /* Keep current in-memory selection. */ });
+    return () => {active = false;};
+  }, [vttKey]);
+  useLayoutEffect(() => {
+    const entry = vttNavigation.current;
+    const sidebar = gameScroll();
+    if (!vttPlay || vttAsPlayer || isSidePanelCollapsed || !vttKey || !sidebar || entry?.key !== vttKey) return;
+    sidebar.scrollTop = entry.state.offset(vttTab);
+    const save = () => {
+      if (vttNavigation.current === entry && lastVttTab.current === vttTab)
+        entry.state.capture(vttTab, sidebar.scrollTop);
+    };
+    sidebar.addEventListener('scroll', save, {passive:true});
+    return () => sidebar.removeEventListener('scroll', save);
+  }, [vttKey,vttTab,vttPlay,vttAsPlayer,isSidePanelCollapsed]);
   useEffect(() => {
     if (!vttPlay) return;
     const open = () => {setVttTab('characters'); setIsSidePanelCollapsed(false);};
@@ -12875,12 +12953,62 @@ export function App() {
     return () => window.removeEventListener('crows-open-hero',open);
   },[vttPlay]);
 
-  useEffect(() => {
-    if (!vttPlay) setVttTab('hexcrawl');
-  }, [vttPlay]);
+  const [editorTab, setEditorTab] = useState<(typeof EDITOR_WORKSPACE_TABS)[number]>(() => regions.length ? 'hexcrawl' : 'generation');
+  type EditorMapDetail = 'world'|'realm'|'region'|'hex'|'poi';
+  const [editorMapDetail, setEditorMapDetail] = useState<EditorMapDetail>('hex');
+  const editorNavigation = useRef<WorkspaceNavigation<(typeof EDITOR_WORKSPACE_TABS)[number]>>();
+  const editorNavigationEpoch = useRef(0);
+  const editorOffsets = useRef<Partial<Record<(typeof EDITOR_WORKSPACE_TABS)[number], number>>>({});
+  const pendingEditorTab = useRef<(typeof EDITOR_WORKSPACE_TABS)[number]>();
+  const replaceEditorNavigation = (authoritativeMap: unknown) => {
+    const epoch = ++editorNavigationEpoch.current;
+    editorNavigation.current = undefined;
+    editorOffsets.current = {};
+    pendingEditorTab.current = undefined;
+    setEditorTab(authoritativeMap ? 'hexcrawl' : 'generation');
+    if (!authoritativeMap) return;
+    void vttMapFingerprint(authoritativeMap).then(fingerprint => {
+      if (epoch !== editorNavigationEpoch.current) return;
+      editorNavigation.current = workspaceNavigation('editor:' + fingerprint, EDITOR_WORKSPACE_TABS);
+      const next = pendingEditorTab.current ? editorNavigation.current.select(pendingEditorTab.current) : editorNavigation.current.active();
+      pendingEditorTab.current = undefined;
+      setEditorTab(next as (typeof EDITOR_WORKSPACE_TABS)[number]);
+    }).catch(() => { /* Keep in-memory editor navigation. */ });
+  };
+  const vttMapFingerprint = (value: unknown) => vttDigest(JSON.stringify(value, (_key, field) => field instanceof Map ? Array.from(field.entries()) : field));
+  const selectEditorTab = (next: (typeof EDITOR_WORKSPACE_TABS)[number]) => {
+    const panel = mapToolbarRef.current?.closest<HTMLElement>('.side-panel');
+    const sidebar = editorTab==='hexcrawl' ? panel?.querySelector<HTMLElement>('#side-panel-info') : panel;
+    if (sidebar) {
+      editorOffsets.current[editorTab] = sidebar.scrollTop;
+      editorNavigation.current?.capture(editorTab,sidebar.scrollTop);
+    }
+    if (!editorNavigation.current) pendingEditorTab.current = next;
+    editorNavigation.current?.select(next);
+    setEditorTab(next);
+  };
+  useLayoutEffect(() => {
+    const panel = mapToolbarRef.current?.closest<HTMLElement>('.side-panel');
+    const sidebar = editorTab==='hexcrawl' ? panel?.querySelector<HTMLElement>('#side-panel-info') : panel;
+    const navigation = editorNavigation.current;
+    if (vttPlay || isSidePanelCollapsed || !sidebar) return;
+    sidebar.scrollTop = editorOffsets.current[editorTab] ?? navigation?.offset(editorTab) ?? 0;
+    const save = () => {
+      if (editorNavigation.current !== navigation) return;
+      editorOffsets.current[editorTab] = sidebar.scrollTop;
+      navigation?.capture(editorTab, sidebar.scrollTop);
+    };
+    sidebar.addEventListener('scroll', save, {passive:true});
+    return () => sidebar.removeEventListener('scroll', save);
+  }, [editorTab,vttPlay,isSidePanelCollapsed]);
   const [vttStartDeferred, setVttStartDeferred] = useState(false);
   const [vttStartChoice, setVttStartChoice] = useState<AxialHex>();
+  const hideTemporaryStartControls = () => {
+    if (startControlsRevealed) restorePanelAnchor.current = workspacePanel.current?.anchor();
+    setStartControlsRevealed(false);
+  };
   const clearVttStart = () => {
+    hideTemporaryStartControls();
     setVttStartDeferred(false);
     setVttStartChoice(undefined);
   };
@@ -12894,12 +13022,21 @@ export function App() {
   }, [vttKey, activePlayerPath]);
   useEffect(() => vttKey ? retainVttChat(vttKey) : undefined, [vttKey]);
   const vttChatHost = useRef<HTMLDivElement>(null);
+  const vttDiceView = useRef<{key:string; view:ChatDiceView}>();
   const vttChatOrigin = vttPreview?.url;
   useEffect(() => {
-    if (!staticVtt || !vttPlay || vttAsPlayer || !vttKey || !vttChatOrigin || !vttChatHost.current) return;
-    return mountVttChat(vttChatHost.current, vttChatOrigin, {authorization:'Bearer ' + vttKey},
-      chatClientIdentity(vttKey), language, true, fetchVttRoom);
-  }, [vttPlay, vttAsPlayer, vttKey, vttChatOrigin, language]);
+    const host = vttChatHost.current;
+    if (!staticVtt || vttAsPlayer || !vttKey || !vttChatOrigin || !host) {
+      vttDiceView.current = undefined;
+      return;
+    }
+    const previous = vttDiceView.current;
+    const unmount = mountVttChat(host, vttChatOrigin, {authorization:'Bearer ' + vttKey},
+      chatClientIdentity(vttKey), language, true, fetchVttRoom, undefined, previous?.key === vttKey ? previous.view : undefined);
+    return () => {
+      vttDiceView.current = {key:vttKey,view:unmount()};
+    };
+  }, [vttAsPlayer, vttKey, vttChatOrigin]);
   const confirmWaitMs = vttView?.confirmWaitMs ?? 0;
   const vttRoomRevision = vttView?.revision;
   const [vttConfirmReady, setVttConfirmReady] = useState<{key: string; revision: number}>();
@@ -12989,9 +13126,13 @@ export function App() {
   };
   const attachVttRoom = (key: string) => {
     if (activeVttKey.current !== key) {
+      if (protectedRoomReset.current?.key !== key) protectedRoomReset.current = undefined;
       activeVttKey.current = key;
       clearVttStart();
-      setVttTab('hexcrawl');
+      vttNavigation.current = undefined;
+      pendingVttTab.current = undefined;
+      lastVttTab.current = 'hexcrawl';
+      updateVttTab('hexcrawl');
       setVttPreviewRequested(false);
       setVttProjection(undefined);
       setVttProjectionError(false);
@@ -13007,6 +13148,16 @@ export function App() {
     setVttPlay(true);
     setVttCommandError(false);
   };
+  useEffect(() => {
+    if (!vttPlay || !vttKey || !vttConnected) return;
+    let active = true;
+    const epoch = vttPlayMarkerEpoch.current;
+    void vttRoomCacheKey(vttKey).then(id => {
+      if (!active || activeVttKey.current !== vttKey || vttPlayMarkerEpoch.current !== epoch) return;
+      try { sessionStorage.setItem(vttPlayMarker, id); } catch { /* Optional personal state. */ }
+    }).catch(() => {});
+    return () => {active = false;};
+  }, [vttPlay, vttKey, vttConnected]);
   useEffect(() => {
     if (!vttPreview || !vttKey) return;
     const controller = new AbortController();
@@ -13076,6 +13227,8 @@ export function App() {
   };
   const vttAvailable = vttPreview && !fineActive && !automaticFinePreparing && (!editMode || !!vttKey);
   const firstVttHex = vttAvailable && positionedHexes.hexes.find(hex => hex.kind !== 'candidate');
+  const resetMustBeUndone = Boolean(protectedRoomReset.current?.applied.size &&
+    protectedRoomReset.current.key === (activeVttKey.current ?? vttCachedRoom.current?.masterKey));
   const vttStartHex = vttStartChoice && positionedHexes.hexes.some(hex =>
     hex.kind !== 'candidate' && hex.key === hexKey(vttStartChoice)) ? vttStartChoice : undefined;
 
@@ -13391,7 +13544,7 @@ export function App() {
   };
 
   const returnToVtt = async () => {
-    if (!vttPreview || !vttKey || !renderDetails || vttCommand.current || mutationBlocked()) return;
+    if (!vttPreview || !vttKey || !firstVttHex || resetMustBeUndone || !renderDetails || vttCommand.current || mutationBlocked()) return;
     const save = saveForVttRoom(vttCachedRoom.current?.identity);
     const identity = vttMapIdentity(save);
     const revision = documentRevision.current;
@@ -13463,7 +13616,7 @@ export function App() {
   };
 
   const openVttPreview = async (newGame=false) => {
-    if (!vttPreview || !vttAvailable || !firstVttHex || !renderDetails || documentBusy() || vttRoomLaunch.current || vttLaunchStatus === 'pending') return;
+    if (!vttPreview || !vttAvailable || !firstVttHex || (!newGame && resetMustBeUndone) || !renderDetails || documentBusy() || vttRoomLaunch.current || vttLaunchStatus === 'pending') return;
     const launch = Symbol();
     const revision = documentRevision.current;
     vttRoomLaunch.current = launch;
@@ -14135,6 +14288,7 @@ export function App() {
       oneMileDraft:imported.oneMileDraft,oneMileDraftHistory:imported.oneMileDraftHistory,referenceTables:imported.referenceTables,
       map:{physicalGrid:imported.map.physicalGrid,world:imported.map.world,crowsSettlements:imported.map.crowsSettlements,crowsEnvironmentByHex:imported.map.crowsEnvironmentByHex,
         vttPoiSourceIds:imported.map.vttPoiSourceIds,
+        gmEntityNotes:imported.map.gmEntityNotes,gmEntityNotePoiIds:imported.map.gmEntityNotePoiIds,
         vttPoiDescriptionsById:imported.map.vttPoiDescriptionsById,
         poiDiscovery:{...Object.fromEntries(Object.entries(imported.map.knave?.discoveryByPoi??{}).map(([key,value])=>[key,value.mode])),...imported.map.poiDiscovery},
         knave:imported.map.knave?{...imported.map.knave,discoveryByPoi:{}}:undefined,...riverData,...seaData,editorNames:imported.version>=8?structuredClone(imported.map.editorNames??{}):{},tags: imported.map.tags??emptyTags(),gmNotesByHexKey: Object.fromEntries(Object.entries(imported.map.gmNotesByHexKey ?? {}).filter(([,text]) => text !== '')), generation: imported.generation ?? createGenerationState(seed >>> 0), kingdoms:imported.map.kingdoms ?? [],...obstacleData,regions:imported.map.regions,
@@ -14159,6 +14313,7 @@ export function App() {
       setUndoHistory(current=>[...current,transaction].slice(-100));
       setRedoHistory([]);
     }
+    replaceEditorNavigation(prepared.map);
     if(scene)preparedAutomaticSceneRef.current={map:prepared.map,state:scene};
     applyPreparedDocument(prepared);
     setEditMode(false);
@@ -14211,6 +14366,7 @@ export function App() {
             rememberVttLaunchDraft(vttPreview.url, launch.masterKey, true);
           }
         }
+        let roomRecoveryFailed = false;
         if (record && !draft && !launch) {
           const masterKey = record.masterKey;
           try {
@@ -14221,6 +14377,7 @@ export function App() {
               await saveConfirmedVtt(masterKey, confirmedVttSnapshot(recovered.view));
             }
           } catch {
+            roomRecoveryFailed = true;
             if (!cancelled) setVttLaunchStatus('room-check-unavailable');
           }
           record = parseVttMapBinding(await readVttRoomMap(vttPreview.url, masterKey)) ?? record;
@@ -14246,6 +14403,29 @@ export function App() {
             vttCachedRoom.current = {identity:vttMapIdentity(roomSave), masterKey:record.masterKey, mapVersion};
             rememberVttMap(vttPreview.url, record.masterKey);
             if(bridgeJourney)attachVttRoom(record.masterKey);
+            else if (!draft && !launch && !roomRecoveryFailed) {
+              let previousScreen: string | null = null;
+              try { previousScreen = sessionStorage.getItem(vttPlayMarker); } catch { /* Editor fallback. */ }
+              const key = record.masterKey;
+              if (previousScreen && previousScreen === await vttRoomCacheKey(key) && !cancelled) {
+                // Restore only the same verified room, without entering the open/create command.
+                const revision = documentRevision.current;
+                try {
+                  const response = await fetchVttRoom(new URL('/state', vttPreview.url), {
+                    headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(4000)
+                  });
+                  if (!response.ok) throw new Error('Room unavailable');
+                  const view = await response.json() as LiveRoomView;
+                  if (cancelled || documentRevision.current !== revision) return;
+                  if (view.mapVersion !== mapVersion) throw new Error('Room or map changed');
+                  attachVttRoom(key);
+                  acceptVttView(key, view);
+                } catch {
+                  if (!cancelled && documentRevision.current === revision) setVttLaunchStatus('room-check-unavailable');
+                }
+              }
+            }
+
           } catch {
             // A stale confirmed map must not prevent recovery of the current draft.
           }
@@ -14271,6 +14451,8 @@ export function App() {
 
   // Replacing the editor map leaves the previous room and player link intact.
   const detachVttEditorRoom = async () => {
+    protectedRoomReset.current = undefined;
+    clearVttPlayMarker();
     vttRoomLaunch.current = undefined;
     activeVttKey.current = undefined;
     setVttKey(undefined);
@@ -14459,7 +14641,7 @@ export function App() {
   const poiClickGate=(event:React.MouseEvent<HTMLDivElement>)=>{
     if ((event.target as Element).closest('[data-workspace-controls]')) return;
     if(knaveDraftRef.current){
-      if((event.target as Element).closest('[data-knave-panel],[data-knave-exit-dialog],[data-poi-done],[data-poi-export],[data-poi-navigation],.side-panel-toggle'))return;
+      if((event.target as Element).closest('[data-knave-panel],[data-knave-hex],[data-knave-exit-dialog],.knave-cancel,[data-poi-done],[data-poi-export],[data-poi-navigation],.side-panel-toggle'))return;
       const target=(event.target as Element).closest<HTMLElement>('button,a,input,select,polygon.hex');
       if(target){event.preventDefault();event.stopPropagation();requestKnaveExit(()=>{if(target.isConnected)target.dispatchEvent(new MouseEvent('click',{bubbles:true}));});}return;
     }
@@ -14470,7 +14652,7 @@ export function App() {
   };
   const poiSelectGate=(event:React.FormEvent<HTMLDivElement>)=>{
     if ((event.target as Element).closest('[data-workspace-controls]')) return;
-    if(knaveDraftRef.current&&!(event.target as Element).closest('[data-knave-panel],[data-knave-exit-dialog]')&&event.target instanceof HTMLSelectElement){
+    if(knaveDraftRef.current&&!(event.target as Element).closest('[data-knave-panel],[data-knave-hex],[data-knave-exit-dialog]')&&event.target instanceof HTMLSelectElement){
       const target=event.target,value=target.value;event.preventDefault();event.stopPropagation();requestKnaveExit(()=>{if(target.isConnected){target.value=value;target.dispatchEvent(new Event('change',{bubbles:true}));}});return;
     }
     if(!poiDraftRef.current||(event.target as Element).closest('[data-poi-panel],[data-poi-exit-dialog]')||!(event.target instanceof HTMLSelectElement))return;
@@ -14567,6 +14749,26 @@ export function App() {
     return {targets, unavailable:false};
   }, [regions, rivers, hexTerrainByKey, toponyms, kingdoms,editorNames,waterPoiByKey,stableNameObjects]);
   const nameTargets = nameCatalog.targets;
+
+  const nameSearchRows = useMemo(() => {
+    const groups = new Map<string, number>();
+    const rows = nameTargets.map(target => {
+      const shownName = target[language] || target.fallback?.[language] || nameTypeLabels[target.type];
+      const signature = JSON.stringify([target.type, shownName, target.location]);
+      const index = (groups.get(signature) ?? 0) + 1;
+      groups.set(signature, index);
+      return {target, shownName, signature, index};
+    });
+    return rows.map(({target, shownName, signature, index}) => ({
+      target,
+      shownName: (groups.get(signature) ?? 0) > 1 ? `${shownName} №${index}` : shownName,
+    }));
+  }, [nameTargets, language]);
+  const filteredNameSearchRows = namesOpen ? nameSearchRows.filter(({target}) =>
+    (nameType === 'all' || target.type === nameType) &&
+    `${target.ru} ${target.en} ${target.fallback?.ru ?? ''} ${target.fallback?.en ?? ''}`.toLocaleLowerCase().includes(nameQuery.toLocaleLowerCase())
+  ) : [];
+
   const setLiveNameDraft = (draft: NameDraft | null) => { nameDraftRef.current = draft; setNameDraft(draft); };
   const restoreNameFocus = () => {
     const origin = nameReturnFocusRef.current;
@@ -14645,6 +14847,7 @@ export function App() {
     nameReturnFocusRef.current = origin ?? null;
     setLiveNameDraft({target:{...target}, revision:documentRevision.current, language, value:target[language],otherValue:target.editorLocator?target[language==='ru'?'en':'ru']:undefined, surface});
   };
+  const requestNameTarget = showNameTarget; // Existing editor harness entry.
   const nameNavigationRef=useRef<(key:string)=>boolean>(()=>false);
   const selectNameTarget=(key:string)=>nameNavigationRef.current(key);
   nameNavigationRef.current=key=>{
@@ -14653,12 +14856,14 @@ export function App() {
     if(documentBusy()||nameComposingRef.current||!finishPathDrafts()||!finishInlineName())return false;
     finishNotesGroup();clearNotesDraft();closeEditors();
     setSelectedHex({...hex});setNameStatus(null);
+    setNamesOpen(false);
+    setEditorMapDetail(current.type==='kingdom'?'realm':current.type==='region'?'region':
+      current.type==='poi'||current.type==='settlement'||current.type==='waterPoi'?'poi':'hex');
     const object=stableNameObjects.find(o=>o.key===key);
     if(editMode&&object){if(object.roadId!==undefined&&object.segmentKey)chooseRoadPair(object.segmentKey,object.roadId,object.type==='crossing'?object.key.slice('crossing:'.length):undefined);else if(object.type==='obstacle')chooseObstacle(Number(object.key.slice('obstacle:'.length)));else if(object.riverId!==undefined)setRiverFeatureTarget({riverId:object.riverId,hexKey:hexKey(hex),edgeKey:object.edgeKey,vertexKey:object.vertexKey});}
     if(editMode&&current.type==='river'){const river=rivers.find(r=>`river:${r.id}`===key);if(river)setRiverFeatureTarget({riverId:river.id,hexKey:hexKey(hex)});}
     setTimeout(()=>infoFocusRef.current?.focus(),0);return true;
   };
-  const requestNameTarget = showNameTarget;
   const changeNameDraft = (value: string, expected: NameDraft) => {
     if (nameDraftRef.current !== expected || expected.revision !== documentRevision.current || documentBusy()) return;
     setLiveNameDraft({...expected, value}); setNameErrors({}); setNameStatus(null);
@@ -14707,15 +14912,26 @@ export function App() {
         onKeyDown={e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); cancelNameDraft(); }
           else if (e.key === 'Tab') { if (!nameDraft.target.editorLocator&&!saveNameDraft(nameDraftRef.current)) e.preventDefault(); }
           else if (e.key === 'Enter' && !e.nativeEvent.isComposing && !nameComposingRef.current) { e.preventDefault(); saveNameDraft(nameDraftRef.current); } }}
-        onBlur={e => { if (!(e.relatedTarget as Element|null)?.closest('[data-inline-name]')&&nameDraftRef.current === nameDraft) saveNameDraft(nameDraft,false); }} />
-      {target.editorLocator&&nameDraft.language==='ru'&&<label className="poi-name-other">English<input aria-label="Название (English)" value={nameDraft.otherValue??''} maxLength={80} onChange={e=>changeOtherNameDraft(e.target.value,nameDraft)} onCompositionStart={()=>{nameComposingRef.current=true;}} onCompositionEnd={()=>{nameComposingRef.current=false;}} onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();cancelNameDraft();}else if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!nameComposingRef.current){e.preventDefault();saveNameDraft(nameDraftRef.current);}}} onBlur={e=>{if(!(e.relatedTarget as Element|null)?.closest('[data-inline-name]')&&nameDraftRef.current===nameDraft)saveNameDraft(nameDraft,false);}} /></label>}
+        onBlur={e => { if (!(e.relatedTarget as Element|null)?.closest('[data-inline-name],[data-workspace-controls]')&&nameDraftRef.current === nameDraft) saveNameDraft(nameDraft,false); }} />
+      {target.editorLocator&&nameDraft.language==='ru'&&<label className="poi-name-other">English<input aria-label="Название (English)" value={nameDraft.otherValue??''} maxLength={80} onChange={e=>changeOtherNameDraft(e.target.value,nameDraft)} onCompositionStart={()=>{nameComposingRef.current=true;}} onCompositionEnd={()=>{nameComposingRef.current=false;}} onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();cancelNameDraft();}else if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!nameComposingRef.current){e.preventDefault();saveNameDraft(nameDraftRef.current);}}} onBlur={e=>{if(!(e.relatedTarget as Element|null)?.closest('[data-inline-name],[data-workspace-controls]')&&nameDraftRef.current===nameDraft)saveNameDraft(nameDraft,false);}} /></label>}
+      <span className="workspace-inline-name-actions">
+        <button type="button" className="secondary" aria-label={language==='ru'?'Применить название':'Apply name'} onClick={()=>saveNameDraft(nameDraftRef.current)}>{language==='ru'?'Применить':'Apply'}</button>
+        <button type="button" className="secondary" aria-label={language==='ru'?'Отменить правку названия':'Cancel name edit'} onClick={()=>cancelNameDraft()}>{language==='ru'?'Отмена':'Cancel'}</button>
+      </span>
       {nameErrors.general && <span id="direct-name-error" role="alert" className="direct-error">{nameErrors.general}</span>}
     </span>;
 
     const canReroll = !!target.generator && canRerollMapNames;
-    const name = editMode ? (!target.generator || target.ru || target.en) && <button type="button" className="direct-value" data-name-key={key}
-      aria-label={`${language === 'ru' ? 'Название' : 'Name'}: ${target[language]||target.fallback?.[language]||''}`}
-      onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{target[language]||(language==='ru'?'Назвать объект':'Name object')}</strong></button>
+    // A selected road label keeps the same intrinsic line box in view and edit.
+    // The short placeholder avoids reserving an otherwise meaningless second line.
+    const selectedRoadName = surface === 'selected-road';
+    const prompt = language === 'ru' ? 'Назвать объект' : 'Name object';
+    const displayedName = target[language] || (selectedRoadName ? '—' : prompt);
+    const name = editMode ? (!target.generator || target.ru || target.en) && <button type="button" className={selectedRoadName ? 'direct-value selected-road-name' : 'direct-value'} data-name-key={key} data-obstacle-name-empty={key.startsWith('obstacle:') && !target[language] || undefined}
+      aria-label={selectedRoadName && !target[language] ? prompt : `${language === 'ru' ? 'Название' : 'Name'}: ${target[language]||target.fallback?.[language]||''}`}
+      title={selectedRoadName && !target[language] ? prompt : undefined}
+      onClick={e => showNameTarget(key, e.currentTarget, surface)}><strong>{displayedName}</strong></button>
+      : selectedRoadName ? <span className="selected-road-name"><strong>{displayedName}</strong></span>
       : target[language] ? <strong>{target[language]}</strong> : null;
     if (!canReroll || (!editMode && !name)) return name;
 
@@ -14733,12 +14949,27 @@ export function App() {
     </>;
   };
   const renderToponym = (key: string, surface = 'info') => renderName(key.startsWith('settlement:')?(nameTargets.find(t=>t.poiLocator==='poi:'+key.slice(11))?.key??key):key, surface);
-  const editableValue = (label: string, value: string, open: () => void) => editMode
+  const editableValue = (label: string, value: React.ReactNode, open: () => void) => editMode
     ? <button type="button" className="direct-value" aria-label={label} onClick={() => {if (!mutationBlocked()) { clearNotesDraft(); closeEditors(); open(); }}}>{value}</button>
     : <span>{value}</span>;
+  const renderPoiPictogram = (pictogram: ReturnType<typeof pointPictogram>) => pictogram &&
+    <img className="workspace-point-pictogram" src={pictogram.src} style={{backgroundColor:pictogram.backgroundColor}} alt=""/>;
+  const selectedPoiDisplay = (kind: CentralPoiKind | PoiKind | WaterPoiKind | undefined, label: string, water = false) => {
+    const terrain = selectedHexKey ? coarseTerrain.get(selectedHexKey) : undefined;
+    return <>{renderPoiPictogram(pointPictogram(getPoiSvgHref(kind, water), terrain ? engravingFor(terrain)?.poiColor : undefined))} {label}</>;
+  };
+  const openNewPoint = () => {
+    if (vttPlay || !selectedHexKey || !canEditNotes || isSelectedCandidate || mutationBlocked()) return;
+    clearNotesDraft();
+    closeEditors();
+    setEditMode(true);
+    setEditingPoiHexKey(selectedHexKey);
+  };
+  const addPointButton = <button type="button" className="direct-value" disabled={mutationBlocked(false)}
+    onClick={openNewPoint}>{t.addPoi}</button>;
   const renderWaterPoi = () => {
     const name = selectedWaterPoiKind ? <>{' '}{renderName(`waterPoi:${selectedHexKey}`)}</> : null;
-    const label = selectedWaterPoiKind ? `${getWaterPoiEmoji(selectedWaterPoiKind)} ${getWaterPoiLabel(selectedWaterPoiKind, language)}` : t.addPoi;
+    const label = selectedWaterPoiKind ? selectedPoiDisplay(selectedWaterPoiKind, getWaterPoiLabel(selectedWaterPoiKind, language), true) : t.addPoi;
     if (!selectedSurfaceIsWater) return selectedWaterPoiKind ? <><span>{label}</span>{name}</> : null;
     if (selectedLandPoi && !selectedWaterPoiKind) return null;
     return <>{isEditingSelectedPoi && editMode ? <select autoFocus aria-label={t.choosePoi}
@@ -14746,8 +14977,8 @@ export function App() {
       onChange={e => e.target.value ? setSelectedWaterPoiKind(e.target.value as WaterPoiKind) : deleteSelectedWaterPoi()}>
       <option value="">{language === 'ru' ? 'Нет точки' : 'No point'}</option>
       {waterPoiKindOrder.map(kind => <option key={kind} value={kind}>{WATER_POI_DETAILS[kind].emoji} {WATER_POI_DETAILS[kind].label[language]}</option>)}
-    </select> : selectedWaterPoiKind || (editMode && waterPoiKindOrder.length) ? editableValue(t.editPoi, label,
-      () => setEditingPoiHexKey(selectedHexKey)) : null}{name}</>;
+    </select> : selectedWaterPoiKind ? editableValue(t.editPoi, label,
+      () => setEditingPoiHexKey(selectedHexKey)) : waterPoiKindOrder.length ? addPointButton : null}{name}</>;
   };
   const selectedWaterPoi:PoiLocator|null=selectedHexKey&&selectedWaterPoiKind?{kind:'water',hexKey:selectedHexKey}:null;
   const selectedPoiSource=selectedWaterPoi??selectedLandPoi;
@@ -14757,8 +14988,13 @@ export function App() {
   const knaveControlsBlocked=!!poiDraft||!!regionDraft||!!waterDraft||!!riverDraft||!!roadDraft||!!obstacleDraft||!!riverCommandPreview||!!roadFeatureResolution||documentBusy()||dirtyNameDraft();
   const difficultyLabels:Record<Difficulty,string>=language==='ru'?{unspecified:'Не задана',normal:'Обычная',difficult:'Трудная'}:{unspecified:'Unspecified',normal:'Normal',difficult:'Difficult'};
   const discoveryLabels:Record<Discovery,string>=language==='ru'?{passage:'При прохождении',exploration:'При исследовании',interaction:'Секретное место'}:{passage:'On passage',exploration:'By exploration',interaction:'Secret place'};
-  const knavePanel=generationMode==='classic'&&(knave||knaveDiscoveryKey)&&selectedHexKey&&knaveMapContext(captureMap()).hexes.has(selectedHexKey)?<div data-knave-panel className="knave-properties" onFocusCapture={e=>{if(e.target instanceof HTMLElement)knaveFocusReturn.current=e.target;}}>
-    {knave&&!isSelectedLake&&!isSelectedSea&&<div className="direct-line"><label>{language==='ru'?'Проходимость: ':'Difficulty: '}{editMode?<select aria-label={language==='ru'?'Проходимость':'Difficulty'} value={knaveDifficulty} disabled={knaveControlsBlocked} onChange={e=>changeKnaveDraft({difficulty:e.target.value as Difficulty},knaveDraft)}>{Object.entries(difficultyLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select>:difficultyLabels[knaveDifficulty]}</label></div>}
+  const hasKnaveHex = generationMode==='classic' && (knave||knaveDiscoveryKey) &&
+    selectedHexKey && knaveMapContext(captureMap()).hexes.has(selectedHexKey);
+  const knaveHex = hasKnaveHex && knave && !isSelectedLake && !isSelectedSea
+    ? <div data-knave-hex className="knave-properties" onFocusCapture={e=>{if(e.target instanceof HTMLElement)knaveFocusReturn.current=e.target;}}>
+      <div className="direct-line"><label><span>{language==='ru'?'Проходимость: ':'Difficulty: '}</span>{editMode?<select aria-label={language==='ru'?'Проходимость':'Difficulty'} value={knaveDifficulty} disabled={knaveControlsBlocked} onChange={e=>changeKnaveDraft({difficulty:e.target.value as Difficulty},knaveDraft)}>{Object.entries(difficultyLabels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select>:<span>{difficultyLabels[knaveDifficulty]}</span>}</label></div>
+    </div> : null;
+  const knavePanel=hasKnaveHex&&selectedPoiLocators.length>0?<div data-knave-panel className="knave-properties" onFocusCapture={e=>{if(e.target instanceof HTMLElement)knaveFocusReturn.current=e.target;}}>
     {selectedPoiLocators.flatMap(key=>{
       const content=knave?.content?.byPoi[key];
       const mode=knaveDraft&&knaveDraft.poiKey===key?knaveDraft.mode:discoveries.current[key]??'passage';
@@ -14769,16 +15005,14 @@ export function App() {
       const discoveryLabel=(language==='ru'?'Обнаружение':'Discovery')+(shared?` · ${classLabel}${poiLabel?` · ${poiLabel}`:''}`:'');
       return [
         content?<div key={`${key}:content`} className="knave-results"><KnaveContentRow content={content} owner={key} language={language} disabled={knaveControlsBlocked||!!knaveDraft||activeTagDraftCount>0||notesEditorKey!==null} animation={tagAnimations[`knave:${key}`]} onRoll={part=>mutateKnaveContent(key,part)}/></div>:null,
-        <div key={key} className="direct-line" data-poi-discovery={key}><label>{discoveryLabel}: {editMode?<select aria-label={discoveryLabel} value={mode}
+        <div key={key} className="direct-line" data-poi-discovery={key}><label><span>{discoveryLabel}: </span>{editMode?<select aria-label={discoveryLabel} value={mode}
           disabled={knaveControlsBlocked||!!knaveDraft&&knaveDraft.poiKey!==key} onChange={e=>changeKnaveDraft({mode:e.target.value as Discovery},knaveDraft,key)}>
           {Object.entries(discoveryLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
-        </select>:discoveryLabels[mode]}</label></div>,
+        </select>:<span>{discoveryLabels[mode]}</span>}</label></div>,
       ];
     })}
-    {knaveError&&<p id="knave-clue-error" className="direct-error" role="alert">{knaveError}</p>}
-    {knaveDraft&&<button type="button" className="direct-value knave-cancel" onClick={()=>resetKnaveDraft(knaveDraft)}>{language==='ru'?'Отмена':'Cancel'}</button>}
   </div>:null;
-  const poiPanel=selectedPoiSource&&(poiDraft||editableCapital||!(selectedPoiSource.kind==='land'&&selectedHasCentralPoi))?<div data-poi-panel className="poi-move-panel">
+  const poiPanel=selectedPoiSource&&(poiDraft||editMode&&(editableCapital||!(selectedPoiSource.kind==='land'&&selectedHasCentralPoi)))?<div data-poi-panel className="poi-move-panel">
     {poiDraft?<>
       <p><strong>{language==='ru'?'Перенос точки':'Move point'}: {nameTargets.find(t=>t.poiLocator===poiLocatorKey(poiDraft.source))?.[language]||t.poi}</strong></p>
       <p>{language==='ru'?'Источник':'Source'}: {poiDraft.source.hexKey.replace(',','/')} → {poiDraft.q!==''&&poiDraft.r!==''?`${poiDraft.q}/${poiDraft.r}`:'…'}</p>
@@ -14788,7 +15022,7 @@ export function App() {
       {poiPreview?.plan&&<p role="status">{language==='ru'?'С точкой сохранятся имя, тип и теги. Заметки и местность обоих гексов останутся на своих местах.':'Name, type and tags move with the point. Both hexes keep their notes and terrain.'}</p>}
       {(editError||poiDraft.q!==''&&poiDraft.r!==''&&poiPreview?.error)&&<p role="alert" className="direct-error">{editError||poiPreview?.error}</p>}
       {poiPreview?.code==='poi_path_dependency'&&roads.filter(r=>r.segments.some(s=>hexKey(s.from)===poiDraft.source.hexKey||hexKey(s.to)===poiDraft.source.hexKey)).map(road=><button type="button" className="direct-value" key={road.id} onClick={()=>requestPoiExit(()=>{const segment=road.segments.find(s=>hexKey(s.from)===poiDraft.source.hexKey||hexKey(s.to)===poiDraft.source.hexKey)!;chooseRoadPair(normalizeRoadSegmentKey(segment.from,segment.to),road.id);})}>{language==='ru'?'Посмотреть путь':'View path'} #{road.id}</button>)}
-    </>:<p>{language==='ru'?'Расположение':'Location'}: {editMode?<button type="button" className="direct-value" data-poi-move onClick={()=>startPoiDraft(selectedPoiSource)}>{selectedPoiSource.hexKey.replace(',','/')} ↗</button>:selectedPoiSource.hexKey.replace(',','/')}</p>}
+    </>:<p>{language==='ru'?'Расположение':'Location'}: <button type="button" className="direct-value" data-poi-move onClick={()=>startPoiDraft(selectedPoiSource)}>{selectedPoiSource.hexKey.replace(',','/')} ↗</button></p>}
   </div>:null;
   const waterLossText=(loss:WaterLoss):string=>{
     const ru=language==='ru';
@@ -14876,12 +15110,12 @@ export function App() {
     }catch(error){return {map:null,error:regionCommandError(error),marks:null,ownerChanges:[],affectedRivers:[],exceptions:null};}
   })():null;
   const regionPanel=selectedRegion?<div data-region-editor>
-    <div className="direct-line">{language==='ru'?'Высота: ':'Height: '}
+    {editMode&&<div className="direct-line">{language==='ru'?'Высота: ':'Height: '}
       {regionDraft?.edit.type==='region_height'?<select autoFocus data-region-height aria-label={`${language==='ru'?'Высота региона':'Region height'} ${regionLabel(selectedRegion.id)}`} value={regionDraft.edit.heightLevel}
         onChange={e=>{const edit=regionDraft.edit;if(edit.type==='region_height')changeRegionDraft(regionDraft,{...edit,heightLevel:Number(e.target.value) as RegionHeightLevel,biomeId:Number(e.target.value)===selectedRegion.heightLevel?selectedRegion.biomeId:''});}}>
         {([1,2,3] as const).map(level=><option key={level} value={level}>{getRegionHeightLabel(level,language)}</option>)}
       </select>:editableValue(`${language==='ru'?'Высота региона':'Region height'} ${regionLabel(selectedRegion.id)}`,getRegionHeightLabel(selectedRegion.heightLevel,language),()=>startRegionDraft('region_height'))}
-    </div>
+    </div>}
     {regionDraft?.edit.type==='region_height'&&<div className="direct-line"><label>{language==='ru'?'Базовая местность: ':'Base terrain: '}
       <select data-region-height-biome aria-label={language==='ru'?'Местность новой высоты':'Terrain for new height'} value={regionDraft.edit.biomeId}
         onChange={e=>{const edit=regionDraft.edit;if(edit.type==='region_height')changeRegionDraft(regionDraft,{...edit,biomeId:e.target.value});}}>
@@ -14929,14 +15163,21 @@ export function App() {
       {(regionPreview?.error||editError)&&<p className="direct-error" data-region-error role="alert">{editError||regionPreview?.error}</p>}
     </div>}
   </div>:null;
-  const waterPanel=selectedHexKey&&!isSelectedCandidate&&(selectedRegion||isSelectedLake||isSelectedSea)?<div data-water-panel className="water-editor">
-    {selectedHexKey&&<div className="direct-line">{language==='ru'?'Поверхность: ':'Surface: '}{editMode?<select className="water-kind-value" aria-label={language==='ru'?'Поверхность':'Surface'} disabled={!!poiDraft || !!regionDraft || !!waterDraft}
-      value={waterKindAt(hexTerrainByKey,selectedHexKey)} onChange={e=>startWaterDraft(e.target.value as WaterKind)}>
-      {(['land','lake','sea'] as const).map(kind=><option value={kind} key={kind}>{waterKindLabel(kind)}</option>)}
-    </select>:<span>{waterKindLabel(waterKindAt(hexTerrainByKey,selectedHexKey))}</span>}
-    {isSelectedSea&&selectedHexKey?<>{' '}{renderName(`sea:${seaIdentity.seas.find(sea=>sea.hexKeys.includes(selectedHexKey))?.id}`)}</>:null}
-    {isSelectedLake&&selectedRegion&&selectedTerrain?.lakeId?<>{' '}{renderToponym(`lake:${selectedTerrain.lakeId}`)}{renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake')}</>:null}
-    {editMode&&!poiDraft&&!regionDraft&&!waterDraft&&(isSelectedLake||isSelectedSea)&&<>{' '}<button type="button" className="direct-value" data-water-shore onClick={()=>startWaterDraft(waterKindAt(hexTerrainByKey,selectedHexKey))}>{language==='ru'?'Изменить берег':'Change shore'}</button></>}
+  const selectedWaterKind = isSelectedLake ? 'lake' : isSelectedSea ? 'sea' : 'land';
+  const selectedWaterLabel = isSelectedGreatLake ? (language==='ru'?'Великое озеро':'Great Lake') : waterKindLabel(selectedWaterKind);
+  const selectedSeaId = isSelectedSea ? seaIdentity.seas.find(sea=>sea.hexKeys.includes(selectedHexKey!))?.id : undefined;
+  const waterPanel=selectedHexKey&&!isSelectedCandidate&&(selectedRegion||selectedSurfaceIsWater)&&(selectedSurfaceIsWater||editMode||waterDraft)?<div data-water-panel className="water-editor">
+    {(selectedSurfaceIsWater || editMode&&!poiDraft) && <div className="direct-line" data-hex-waterline={selectedSurfaceIsWater?selectedWaterKind:undefined}>
+      {selectedSurfaceIsWater && <span aria-hidden="true">{isSelectedLake?'💧':SEA_EMOJI}</span>}{selectedSurfaceIsWater?' ':null}
+      {editMode&&!poiDraft ? <>{!selectedSurfaceIsWater && (language==='ru'?'Поверхность: ':'Surface: ')}
+        <select className="water-kind-value" aria-label={language==='ru'?'Поверхность':'Surface'} disabled={!!regionDraft || !!waterDraft}
+          value={selectedWaterKind} onChange={e=>startWaterDraft(e.target.value as WaterKind)}>
+          {(['land','lake','sea'] as const).map(kind=><option value={kind} key={kind}>{kind===selectedWaterKind&&selectedSurfaceIsWater
+            ? selectedWaterLabel : waterKindLabel(kind)}</option>)}
+        </select></> : <strong>{selectedWaterLabel}</strong>}
+      {isSelectedLake&&selectedTerrain?.lakeId?<>{' '}{renderToponym(`lake:${selectedTerrain.lakeId}`)}{renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake')}</>:null}
+      {selectedSeaId!==undefined?<>{' '}{renderName(`sea:${selectedSeaId}`)}</>:null}
+      {editMode&&!poiDraft&&!regionDraft&&!waterDraft&&selectedSurfaceIsWater&&<>{' '}<button type="button" className="direct-value" data-water-shore onClick={()=>startWaterDraft(selectedWaterKind)}>{language==='ru'?'Изменить берег':'Change shore'}</button></>}
     </div>}
     {waterDraft&&<div data-water-draft>
       <p><label>{language==='ru'?'Изменить на':'Change to'} <select aria-label={language==='ru'?'Вода в черновике':'Draft water'} aria-describedby={waterPreview?.error||editError?'water-edit-error':undefined} aria-invalid={!!(waterPreview?.error||editError)} value={waterDraft.edit.target} onChange={e=>changeWaterDraft(waterDraft,{edit:{target:e.target.value as WaterKind,hexKeys:waterDraft.edit.hexKeys},options:{},preview:false})}>
@@ -14996,8 +15237,8 @@ export function App() {
   }
 
   // Artwork is independent of panel selection; candidate actions always use current options.
-  const mapHexClickRef = useRef<(hex: typeof positionedHexes.hexes[number],event?:MouseEvent<SVGGElement>) => void>(() => {});
-  mapHexClickRef.current = (hex,event) => {
+  const mapHexClickRef = useRef<(hex: typeof positionedHexes.hexes[number],event?:MouseEvent<SVGGElement>, detail?:EditorMapDetail) => void>(() => {});
+  mapHexClickRef.current = (hex,event,detail = 'hex') => {
     if (regionDraftRef.current!==regionDraft || documentBusy()||knaveDraftRef.current) return;
     if((poiDraftRef.current||regionDraftRef.current||waterDraftRef.current||riverDraftRef.current)&&riverDraftGesture.current?.moved&&event)return;
     const moving=poiDraftRef.current;
@@ -15034,6 +15275,8 @@ export function App() {
       finishNotesGroup(); closeEditors(); updateObstacleDraft(pendingObstacle); clearNotesDraft();
       setSelectedRoadPair(null); setSelectedRoadTarget(null); setConfirmRoadRemoval(null);
       setSelectedHex({ q: hex.q, r: hex.r });
+      setEditorMapDetail(detail);
+      if (!vttPlay && editorTab !== 'hexcrawl') selectEditorTab('hexcrawl');
     }
   };
   // A feature target is explicit and local to the selected hex. It never falls
@@ -15053,7 +15296,7 @@ export function App() {
     if(!editMode||poiDraftRef.current||regionDraftRef.current||documentBusy()||riverDraftRef.current||riverCommandPreviewRef.current||roadDraftRef.current||obstacleDraftRef.current||notesComposingRef.current||!finishInlineName())return false;
     const river=rivers.find(r=>r.id===target.riverId),hex=regions.flatMap(r=>r.hexes).find(h=>hexKey(h)===target.hexKey);
     if(!river||!hex||target.edgeKey&&!getHexEdgeKeys(hex).has(target.edgeKey))return false;
-    finishNotesGroup();clearNotesDraft();closeEditors();setSelectedHex({...hex});setRiverFeatureTarget(target);setIsSidePanelCollapsed(false);return true;
+    finishNotesGroup();clearNotesDraft();closeEditors();setSelectedHex({...hex});setEditorMapDetail('hex');if(!vttPlay&&editorTab!=='hexcrawl')selectEditorTab('hexcrawl');setRiverFeatureTarget(target);setIsSidePanelCollapsed(false);return true;
   };
   const riverMapTargets=editMode?rivers.flatMap(r=>r.vertexPath.slice(1).flatMap((b,i)=>{const a=r.vertexPath[i],key=edgeKey(a,b),hex=regions.flatMap(r=>r.hexes).find(h=>getHexEdgeKeys(h).has(key));return hex?[{riverId:r.id,hexKey:hexKey(hex),edgeKey:key,a,b}]:[];})):[];
   const riverEdgePoints = (id:number,a:RiverVertex,b:RiverVertex) => svgPoints(riverPaint.get(id+':'+edgeKey(a,b))
@@ -15189,7 +15432,7 @@ export function App() {
     if(documentBusy()||!finishPathDrafts()||!finishInlineName())return;
     const obstacle=obstacles.find(o=>o.id===id);if(!obstacle)return;
     finishNotesGroup();clearNotesDraft();closeEditors();setSelectedRoadPair(null);setSelectedRoadTarget(null);setConfirmRoadRemoval(null);
-    setIsSidePanelCollapsed(false);obstacleReturnFocus.current=id;setSelectedHex({...obstacle.hex});setSelectedObstacleId(id);
+    setIsSidePanelCollapsed(false);obstacleReturnFocus.current=id;setSelectedHex({...obstacle.hex});setEditorMapDetail('hex');setSelectedObstacleId(id);
   };
   // Resolve physical pointer geometry before trusting the browser's topmost target.
   // Explicit keyboard/assistive activation already identifies one focused target.
@@ -15407,6 +15650,7 @@ export function App() {
     setSelectedRoadPair(pair); setSelectedRoadTarget({roadId,crossingKey});
     const match = roads.find(r=>r.id===roadId)?.segments.find(s => normalizeRoadSegmentKey(s.from,s.to) === pair);
     if(match) setSelectedHex({...match.from});
+    if(!vttPlay){setEditorMapDetail('hex');if(editorTab!=='hexcrawl')selectEditorTab('hexcrawl');setIsSidePanelCollapsed(false);}
   };
   const roadChoices = roads.flatMap(road => road.segments.filter(segment =>
     selectedRoadPair ? normalizeRoadSegmentKey(segment.from,segment.to) === selectedRoadPair
@@ -15530,6 +15774,12 @@ export function App() {
     const element=target.closest('button,a,select,input,[role="button"]') as HTMLElement|null;
     const value=element instanceof HTMLSelectElement||element instanceof HTMLInputElement&&element.type!=='file'?element.value:null;
     const change=event.type==='change',clientX=event.clientX??0,clientY=event.clientY??0;
+    if(change&&element?.matches('[data-fine-step]')&&!vttPlay&&editorTab==='settings'){
+      // The confirmation belongs to the draft, not to the Settings control that requested it.
+      // Keep that draft visible when the player chooses Stay; Save/Discard still replay the change.
+      setEditorMapDetail('hex');
+      selectEditorTab('hexcrawl');
+    }
     setFineExit({revision:documentRevision.current,draft,action:()=>{
       if(!element?.isConnected)return;
       if(change){if(value!==null){if(element instanceof HTMLInputElement){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set?.call(element,value);element.dispatchEvent(new Event('input',{bubbles:true}));}else (element as HTMLSelectElement).value=value;}element.dispatchEvent(new Event('change',{bubbles:true}));}
@@ -15720,9 +15970,7 @@ export function App() {
                   title={editMode ? (language === 'ru' ? 'Готово' : 'Done') : (language === 'ru' ? 'Редактировать' : 'Edit')}
                   disabled={isImporting || !!pendingRegen || !!kingdomJob || !!poiDraft&&!poiPreview?.plan}
                   data-poi-done onClick={() => { if(knaveDraftRef.current){if(finishKnaveDraft())setEditMode(false);return;} if(poiDraftRef.current){if(finishPoiDraft())setEditMode(false);return;}if (!finishRegionDraft() || !finishPathDrafts() || !finishInlineName()) return; finishNotesGroup(); clearNotesDraft(); closeEditors(); setSelectedRoadPair(null); setSelectedRoadTarget(null); setConfirmRoadRemoval(null); setEditMode(!editMode); }}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-                    {editMode ? <path d="m5 12 4 4L19 6" /> : <><path d="m16 3 5 5-12 12-6 1 1-6Z" /><path d="m14 5 5 5" /></>}
-                  </svg>
+                  <EditIcon done={editMode}/>
                 </button></div>;
   const finePanel=<OneMilePanel worldInfo={<MapWorldInfo world={world} language={language} onEditField={editWorldField} />} classic={generationMode==='classic'} discoveryLabels={discoveryLabels} localPlace={fineValues?.localPlace} projectedPlaces={projectedPlaces} newPlaceMode={assignDiscovery('none',generationRef.current.masterSeed,'fine:'+ (fineReadCell?hexKey(fineReadCell):''))} language={fineDraft?.language??language} cell={fineReadCell} name={fineValues?.name?.[language]} biome={fineRow?.landBiomeId?getBiomeLabel((fineValues?.landBiomeId??fineRow.landBiomeId) as BiomeId,language):fineRow?.waterArea?fineWaterLabel:undefined} note={fineValues?.note}
     roads={(fineSummary?.routes??[]).map(r=>`${editorNames[`road:${r.id}`]?.[language]??`${r.kinds.map(k=>k==='road'?t.road:t.trail).join('/')} ${r.id}`}${r.boundaryOnly?(language==='ru'?' · у границы':' · at boundary'):''}`)}
@@ -15987,7 +16235,10 @@ export function App() {
                 const icon = getPoiSvgHref(presentation?.icon ?? kind, !land);
                 const target = vttPoiVisibilityKey(owner, icon);
                 const visibility = vttObjectVisibility?.[target];
-                return <g key={`poi-${hex.key}`} data-engraved-poi={hex.key} data-legend-label={title} pointerEvents="none"
+                return <g key={`poi-${hex.key}`} data-engraved-poi={hex.key} data-legend-label={title} pointerEvents={vttPlay?'none':'auto'}
+                  role={vttPlay?undefined:'button'} aria-label={vttPlay?undefined:title} tabIndex={vttPlay?undefined:0}
+                  onClick={vttPlay?undefined:event=>mapHexClickRef.current(hex,event,'poi')}
+                  onKeyDown={vttPlay?undefined:event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();mapHexClickRef.current(hex,undefined,'poi');}}}
                   data-vtt-poi-owner={vttPreview ? owner : undefined}
                   data-vtt-poi-target={vttPreview ? target : undefined}
                   data-vtt-object={visibility ? target : undefined} data-vtt-object-visibility={visibility}
@@ -16102,9 +16353,6 @@ export function App() {
   const vttReady = vttConnected && !vttMapOutdated;
   const vttNeedsStart = vttPlay && vttReady && !vttAsPlayer && vttView?.position === null;
   const vttStartRequest = vttNeedsStart && !vttStartDeferred && vttTab === 'hexcrawl';
-  useEffect(() => {
-    if (vttNeedsStart) setIsSidePanelCollapsed(false);
-  }, [vttNeedsStart]);
   const playerProjection = vttReady && vttProjection?.key === vttKey &&
     vttProjection?.view.revision === vttView?.revision ? vttProjection?.view : undefined;
   const projectionRevision = vttView?.revision;
@@ -16377,7 +16625,7 @@ export function App() {
     ? vttView?.pois?.find(point => point.visibilityKey === vttSelection[0])
     : undefined;
   const selectedVttFields = selectedVttPoint?.fields ?? {};
-  const [vttPointReference, setVttPointReference] = useState<{key: string; id: string}>();
+  const [vttPointReference, setVttPointReference] = useState<{key: string; id: string; pointKey: string}>();
   const pointPlayers = staticVtt ? vttView?.heroPlayers ?? [] : [];
   const pointLocked = !vttReady || vttCommandBusy;
   const pointRu = language === 'ru';
@@ -16414,6 +16662,50 @@ export function App() {
   const weatherOnMap = vttAsPlayer ? projectedWeather : vttWeather?.enabled ? vttWeather.current : undefined;
   const vttTabs = staticVtt && !vttAsPlayer;
   const showVttPanelTabs = vttTabs && vttPlay && Boolean(vttKey || vttOffline);
+  const editorMapOpen = !vttPlay && editorTab === 'hexcrawl';
+  const editorGenerationOpen = !vttPlay && editorTab === 'generation';
+  const editorFilesOpen = !vttPlay && editorTab === 'files';
+  useLayoutEffect(() => {
+    const shell=workspaceRoot.current, viewport=window.visualViewport;
+    if(vttPlay||!shell||!viewport)return;
+    const sync=()=>{
+      // Browser controls and soft keyboards may shrink the visible area
+      // without changing layout. Do not treat pinch zoom as a pane resize.
+      const pixels=Math.floor(viewport.height);
+      if(innerWidth<=900&&innerHeight-pixels>2&&viewport.scale>=.95&&viewport.scale<=1.05) {
+        shell.style.setProperty('--editor-visual-height',`${pixels}px`);
+      } else shell.style.removeProperty('--editor-visual-height');
+    };
+    sync();
+    viewport.addEventListener('resize',sync);
+    window.addEventListener('resize',sync);
+    return ()=>{
+      viewport.removeEventListener('resize',sync);
+      window.removeEventListener('resize',sync);
+      shell.style.removeProperty('--editor-visual-height');
+    };
+  },[vttPlay]);
+  const workspaceTabs = showVttPanelTabs ? VTT_TABS : EDITOR_WORKSPACE_TABS;
+  const workspaceActiveTab = vttPlay ? (showVttPanelTabs || vttTab === 'settings' ? vttTab : 'hexcrawl') : editorTab;
+  const changeWorkspaceLanguage = (selected: Language) => {
+    if (selected === language) return;
+    if (!vttPlay) {
+      if (!finishPathDrafts() || !finishInlineName()) return;
+      finishNotesGroup(); clearNotesDraft(); closeEditors();
+      trackGoal('lang_switch');
+      setTagAnnouncement('');
+    }
+    saveWorkspaceLanguage(selected);
+    setLanguage(selected);
+  };
+  const languageSetting = <div className="workspace-language-setting">
+    <span>{workspaceLanguageLabel(language)}</span>
+    <div className="workspace-language-switch" role="group" aria-label={workspaceLanguageLabel(language)}>
+      {WORKSPACE_LANGUAGES.map(([value, name]) => <button key={value} type="button" className="secondary"
+        data-workspace-language={value} lang={value} title={name} aria-pressed={language === value}
+        onClick={() => {if (language !== value) changeWorkspaceLanguage(value);}}>{value.toUpperCase()}</button>)}
+    </div>
+  </div>;
   const sidePanelToggle = (
     <button
       type="button"
@@ -16425,12 +16717,11 @@ export function App() {
       }}
       aria-expanded={!isSidePanelCollapsed}
       aria-controls="side-panel-controls side-panel-info"
-      aria-label={sidePanelToggleLabel}
-      title={isSidePanelCollapsed ? sidePanelToggleLabel : sidePanelToggleLabel + ' · ' + panelLabels.drag}
+      aria-label={panelToggle.label}
+      title={panelToggle.title}
     >
-      <span className="side-panel-toggle__desktop" aria-hidden="true">{isSidePanelCollapsed === (workspaceSide === 'left') ? '›' : '‹'}</span>
-      <span className="side-panel-toggle__mobile" aria-hidden="true">{isSidePanelCollapsed ? '⌃' : '⌄'}</span>
-      <span className="visually-hidden">{sidePanelToggleLabel}</span>
+      <span className="side-panel-toggle__desktop" aria-hidden="true">{panelToggle.desktopArrow}</span>
+      <span className="side-panel-toggle__mobile" aria-hidden="true">{panelToggle.mobileArrow}</span>
     </button>
   );
   const vttTabPanel = (tab: VttTab) => ({
@@ -16438,8 +16729,8 @@ export function App() {
     id: 'vtt-panel-' + tab,
     ...(vttTabs && {role: 'tabpanel', 'aria-labelledby': 'vtt-tab-' + tab, hidden: vttTab !== tab}),
   });
-  const vttControls = vttPlay && (vttKey || vttOffline) && (
-    <section className="control-block vtt-game-controls" aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
+  const vttControls = (vttKey || (vttPlay && vttOffline)) && (
+    <section className="control-block vtt-game-controls" hidden={!vttPlay || (!showVttPanelTabs && workspaceActiveTab === 'settings')} aria-label={language === 'ru' ? 'Игра Hexcrawl' : 'Hexcrawl game'}>
       {confirmedVtt && <output hidden data-vtt-position>{vttParty ? hexKey(vttParty) : '—'}</output>}
       {!vttConnected && <p role="status">{confirmedVtt
         ? (language === 'ru' ? 'Комната недоступна. Показано последнее сохранённое положение.' : 'Room unavailable. Showing the last saved position.')
@@ -16496,6 +16787,7 @@ export function App() {
                 if (vttStartHex && await sendVttAction('place-party', {position:vttStartHex})) clearVttStart();
               }}>{language === 'ru' ? 'Начать здесь' : 'Start here'}</button>
             <button type="button" className="secondary" data-vtt-start-cancel disabled={vttCommandBusy} onClick={() => {
+              hideTemporaryStartControls();
               setVttStartChoice(undefined);
               setVttStartDeferred(true);
             }}>
@@ -16614,7 +16906,10 @@ export function App() {
       </div>}
       {selectedVttPoint?.noteId && <section key={selectedVttPoint.noteId} className="place-card" data-vtt-point-fields
         aria-label={pointRu ? 'Карточка точки' : 'Point details'}>
-        <h3>{selectedVttPoint.label}</h3>
+        <h3 className="workspace-point-heading">
+          {renderPoiPictogram(pointPictogram(selectedVttPoint.icon, selectedVttPoint.fill))}
+          <span>{selectedVttPoint.label}</span>
+        </h3>
         {(['name','description'] as const).map(field=>{
           const text=selectedVttFields[field];
           if (!text && field==='name') return null;
@@ -16633,7 +16928,9 @@ export function App() {
         })}
         {selectedVttPoint.referenceCard && vttKey && <div className="place-link">
           <button type="button" className="secondary" data-vtt-place-open-reference onClick={()=>{
-            setVttPointReference({key:vttKey,id:selectedVttPoint.referenceCard!.id});
+            const pointKey = selectedVttPoint.visibilityKey;
+            if (!pointKey) return;
+            setVttPointReference({key:vttKey,id:selectedVttPoint.referenceCard!.id,pointKey});
             setVttTab('reference');
           }}>
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -16691,21 +16988,156 @@ export function App() {
       </div>
       {vttTabs && <div {...vttTabPanel('reference')}>
         {vttView && <VttReferenceLibrary players={pointPlayers} key={vttKey} language={language} crows={vttView.mapMode === 'crows'}
-          classic={vttView.mapMode === 'classic'} library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
+          classic={vttView.mapMode === 'classic'} navigation={referenceNavigation?.key === vttKey ? referenceNavigation?.state : undefined} library={vttView.referenceLibrary ?? emptyReferenceLibrary()}
           requestedCard={vttPointReference?.key === vttKey ? vttPointReference : undefined}
+          returnToOrigin={() => {
+            const origin = vttPointReference;
+            setVttPointReference(undefined);
+            if (!origin || origin.key !== vttKey || activeVttKey.current !== vttKey || vttAsPlayer ||
+              !vttView.pois?.some(point => point.visibilityKey === origin.pointKey && point.referenceCard?.id === origin.id)) return false;
+            setVttSelection([origin.pointKey]);
+            setVttTab('hexcrawl');
+            requestAnimationFrame(() => {
+              if (activeVttKey.current !== origin.key || lastVttTab.current !== 'hexcrawl') return;
+              gameScroll()?.querySelector<HTMLElement>('[data-vtt-place-open-reference]')?.focus({preventScroll:true});
+            });
+            return true;
+          }}
           disabled={!vttReady || vttCommandBusy}
           onAction={({kind, ...action}) => sendVttAction(kind, action)} download={downloadBlob}/>}
       </div>}
-      <div {...vttTabPanel('settings')}>
-      <label>{language === 'ru' ? 'Язык интерфейса' : 'Interface language'}
-        <select aria-label={language === 'ru' ? 'Язык интерфейса' : 'Interface language'} value={language} onChange={event => {
-          const selected = event.currentTarget.value as Language;
-          try {localStorage.setItem('hexcrawl-ui-language', selected);} catch { /* change still applies to this page */ }
-          setLanguage(selected);
-        }}>
-          <option value="ru">Русский</option><option value="en">English</option>
-        </select>
-      </label>
+
+    </section>
+  );
+  const detailLabels = language==='ru'
+    ? {world:'Мир',realm:generationMode==='mythic'?'Королевство':'Земли',region:'Регион',hex:'Гекс',poi:'Точка интереса'}
+    : {world:'World',realm:generationMode==='mythic'?'Kingdom':'Lands',region:'Region',hex:'Hex',poi:'Point of interest'};
+  const detailAvailable:Record<EditorMapDetail,boolean> = {
+    world:true,
+    realm:!fineActive && !!selectedKingdom && !isSelectedCandidate,
+    region:!fineActive && !!selectedRegion && !isSelectedGreatLake && !isSelectedSea,
+    hex:fineActive || !!selectedHex && (regions.length>0 || hexTerrainByKey.size>0),
+    poi:!fineActive && canEditNotes && !isSelectedCandidate,
+  };
+  const editorDetailActive = detailAvailable[editorMapDetail] ? editorMapDetail : detailAvailable.hex ? 'hex' : 'world';
+  const emptyPoint = !selectedLandPoi && !selectedWaterPoiKind && !selectedHasCentralPoi;
+  const canAddLandPoint = detailAvailable.poi && canEditSelectedPoi && editablePoiKinds.length>0;
+  const showWaterPoint = detailAvailable.poi && (!!selectedWaterPoiKind || selectedSurfaceIsWater && !selectedLandPoi);
+  const [privateNotePoint, setPrivateNotePoint] = useState<string>();
+  const pointNoteOptions = [
+    ...(selectedLandPoi ? [{locator:poiLocatorKey(selectedLandPoi),label:language==='ru'?'Наземная точка':'Land point'}] : []),
+    ...(selectedWaterPoi ? [{locator:poiLocatorKey(selectedWaterPoi),label:language==='ru'?'Водная точка':'Water point'}] : [])
+  ];
+  const privatePointLocator = pointNoteOptions.find(option=>option.locator===privateNotePoint)?.locator ?? pointNoteOptions[0]?.locator;
+  const noteTarget: GmNoteTarget|undefined = !editorMapOpen || fineActive ? undefined
+    : editorDetailActive==='world' ? 'world'
+    : editorDetailActive==='realm' && selectedKingdom ? `realm:${selectedKingdom.id}`
+    : editorDetailActive==='region' && selectedRegion ? `region:${selectedRegion.id}`
+    : editorDetailActive==='hex' && canEditNotes && selectedHex ? `hex:${selectedHex.q},${selectedHex.r}`
+    : editorDetailActive==='poi' && privatePointLocator ? {pointLocator:privatePointLocator}
+    : undefined;
+  const noteContext=typeof noteTarget==='string'?noteTarget:noteTarget?.pointLocator;
+  notesContextRef.current=noteContext??null;
+  useEffect(()=>{
+    finishNotesGroup();setNotesEditorKey(null);setNotesError(false);
+  },[noteContext]);
+  const privateNoteValue=noteTarget?readGmNote(captureMap(),noteTarget):'';
+  const entityNoteBlock = noteTarget&&noteContext ? <section className="gm-notes" aria-labelledby="gm-notes-label">
+    <strong id="gm-notes-label">{language==='ru'?'Заметки мастера':'GM notes'}</strong>
+    {editorDetailActive==='poi'&&pointNoteOptions.length>1&&<select value={privatePointLocator}
+      aria-label={language==='ru'?'Точка для заметки':'Point for note'}
+      onChange={event=>setPrivateNotePoint(event.currentTarget.value)}>
+      {pointNoteOptions.map(option=><option key={option.locator} value={option.locator}>{option.label}</option>)}
+    </select>}
+    {notesEditorKey===noteContext ? <textarea ref={notesTextRef} id="gm-notes-text" aria-labelledby="gm-notes-label"
+      rows={4} maxLength={gmEntityNoteLimit} value={privateNoteValue}
+      disabled={!!knaveDraft||!!poiDraft||!!regionDraft||!!waterDraft||!!obstacleDraft||!!roadFeatureResolution||
+        !!riverCommandPreview||!!riverDraft||!!roadDraft||isImporting||!!pendingRegen||!!kingdomJob}
+      onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){finishNotesGroup();setNotesEditorKey(null);}}}
+      onCompositionStart={()=>{notesComposingRef.current=true;if(notesTimerRef.current!==null)clearTimeout(notesTimerRef.current);}}
+      onCompositionEnd={event=>{notesComposingRef.current=false;changeNotesText(noteContext,noteTarget,event.currentTarget.value);notesTimerRef.current=setTimeout(finishNotesGroup,500);}}
+      onBlur={()=>{notesComposingRef.current=false;finishNotesGroup();setNotesEditorKey(null);}}
+      onChange={event=>changeNotesText(noteContext,noteTarget,event.currentTarget.value)} />
+      : <button type="button" className="direct-value gm-notes__text" disabled={mutationBlocked(false)||!!obstacleDraft}
+          onClick={()=>openNotesEditor(noteContext)}>{privateNoteValue||(language==='ru'?'Добавить заметку':'Add note')}</button>}
+    {notesError&&<p role="alert">{language==='ru'?'Не удалось изменить заметку':'The note could not be changed'}</p>}
+  </section> : null;
+  const editorMapOutline = <div role="tablist" aria-label={language==='ru'?'Уровень карты':'Map detail'} className="editor-detail-tabs" data-workspace-controls
+    onKeyDown={event=>navigateVttTabs(event.currentTarget,event)}>
+    {(Object.keys(detailLabels) as EditorMapDetail[]).map(key=><button key={key} type="button" role="tab" id={`editor-detail-tab-${key}`}
+      disabled={!detailAvailable[key]} aria-selected={editorDetailActive===key} tabIndex={editorDetailActive===key?0:-1}
+      aria-label={detailLabels[key]} aria-controls={`editor-detail-${key}`} data-editor-detail={key} onClick={event=>{
+        setEditorMapDetail(key);
+        event.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});
+      }}>{key==='poi'?(language==='ru'?'Точка':'Point'):detailLabels[key]}</button>)}
+  </div>;
+  const mapDetailPanel = (key:EditorMapDetail, children:React.ReactNode) =>
+    <div id={`editor-detail-${key}`} role="tabpanel" aria-labelledby={`editor-detail-tab-${key}`}
+      className="editor-detail-panel" hidden={key!==editorDetailActive}>{children}</div>;
+  const workspaceSettings = <div className="vtt-tab-panel workspace-settings-panel" id="vtt-panel-settings"
+    role="tabpanel" aria-labelledby="vtt-tab-settings" hidden={(!vttPlay || vttTabs) && workspaceActiveTab !== 'settings'}>
+    {!vttPlay && <div className="workspace-editor-settings">
+            <div className="control-block controls controls--display">
+              <button
+                type="button"
+                className="rotate-map-button" data-poi-navigation
+                disabled={isImporting} onClick={() => { if (!importInFlight.current) setIsMapRotated(value => !value); }}
+                aria-label={isMapRotated ? t.unrotateMap : t.rotateMap}
+                title={isMapRotated ? t.unrotateMap : t.rotateMapTitle}
+              >
+                <svg className="rotate-map-button__icon" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
+                  <polygon
+                    points={isMapRotated ? '32,4 56,16 56,32 32,44 8,32 8,16' : '20,4 44,4 56,24 44,44 20,44 8,24'}
+                    className="rotate-map-button__hex"
+                  />
+                  <text x="32" y="25" className="rotate-map-button__sign">{isMapRotated ? '↺' : '↻'}</text>
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className={`hex-coordinate-toggle${showHexCoordinates ? ' is-active' : ''}`}
+                onClick={() => setShowHexCoordinates((value) => !value)}
+                aria-pressed={showHexCoordinates}
+                aria-label={t.showHexCoordinates}
+                title={t.showHexCoordinatesTitle}
+              >
+                <span aria-hidden="true">#</span>
+                <span>{t.hexCoordinatesMode}</span>
+              </button>
+              {oneMileEnabled&&<label className="fine-step">
+                <select
+                  data-fine-step
+                  aria-labelledby="fine-step-label"
+                  value={automaticFinePreparing?1:fineDisplay?.viewStep??(busyFineView?1:6)}
+                  disabled={isImporting||!!pendingRegen||!!kingdomJob||!regions.length}
+                  onChange={e=>{
+                    switchFineStep(Number(e.target.value) as 1|6);
+                    setEditorMapDetail('hex');
+                    selectEditorTab('hexcrawl');
+                  }}
+                >
+                  <option value={1}>{language==='ru'?'1 миля':'1 mile'}</option>
+                  <option value={6}>{language==='ru'?'5–6 миль':'5–6 miles'}</option>
+                </select>
+                <span id="fine-step-label">{language==='ru'?'Размер гекса':'Hex size'}</span>
+              </label>}
+            </div>
+            <div className="control-block world-seed-control">
+              <label className="world-seed-control__row">
+                <span>{language === 'ru' ? 'Seed мира' : 'World seed'}</span>
+                <input aria-label={language === 'ru' ? 'Seed мира' : 'World seed'} inputMode="numeric" value={seedInput}
+                  aria-invalid={seedError || undefined} aria-describedby={seedError ? 'world-seed-error' : undefined}
+                  readOnly={!!regions.length || !!hexTerrainByKey.size || !!kingdoms.length}
+                  disabled={mutationBlocked(false)} onChange={e=>{if(!mutationBlocked(false)){setSeedInput(e.target.value);setSeedError(false);}}} onBlur={applyWorldSeed} />
+              </label>
+              {seedError ? <p id="world-seed-error" className="world-seed-control__error" role="alert">{language === 'ru' ? 'Seed: целое число от 0 до 4294967295.' : 'Seed: integer from 0 to 4294967295.'}</p> : null}
+              {legacyNotice ? <p className="world-seed-control__notice" role="status">{language === 'ru' ? 'Старая карта: seed задан для дальнейшего продолжения' : 'Legacy map: seed assigned for future continuation'}</p> : null}
+            </div>
+    </div>}
+    {languageSetting}
+    <div id="vtt-settings-player-assignment" hidden={!vttPlay || vttAsPlayer || !vttReady}/>
+    {vttPlay && <>
       {vttReady && !vttAsPlayer && <details open className="vtt-panel-section" data-vtt-section="access">
         <summary>{language === 'ru' ? 'Доступ игроков' : 'Player access'}</summary>
         {vttPlayerLink && <a className="vtt-game-controls__invite" href={vttPlayerLink} target="_blank" rel="noopener noreferrer">
@@ -16765,9 +17197,39 @@ export function App() {
               onClick={handleImportJsonClick}>{t.importJson}</button>
           </div>
         </VttHeroCardFiles>}
+
+    </>}
+    <section className="vtt-panel-section workspace-about" aria-labelledby="workspace-about-title">
+      <h3 id="workspace-about-title">{language==='ru'?'О проекте':'About the project'}</h3>
+      <div>
+        <a
+          className="social-link social-link--telegram"
+          href={TELEGRAM_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={t.telegramLabel}
+          title={t.telegramLabel}
+        >
+          <svg className="social-link__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M21.7 4.1c.3-1-.6-1.8-1.5-1.4L2.7 9.5c-1 .4-.9 1.8.1 2.1l4.5 1.4 1.7 5.5c.3.9 1.4 1.1 2 .4l2.5-2.6 4.8 3.5c.8.6 1.9.1 2.1-.9l3.3-14.8ZM8.2 12.2l8.8-5.4c.4-.2.8.3.4.6l-7.3 6.7-.3 3.1-1.6-5Z" />
+          </svg>
+        </a>
+        <a
+          className="social-link social-link--youtube"
+          href={YOUTUBE_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={t.youtubeLabel}
+          title={t.youtubeLabel}
+        >
+          <svg className="social-link__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9A28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8Z" />
+            <path className="social-link__cutout" d="m10 15.4 5.2-3.4L10 8.6v6.8Z" />
+          </svg>
+        </a>
       </div>
     </section>
-  );
+  </div>;
   return (
     <EngravingLoading.Provider value={engravingLoading}>
     {playerArchive && <dialog ref={playerArchiveDialog} className="vtt-player-archive" aria-labelledby="editor-player-archive-title"
@@ -16786,6 +17248,9 @@ export function App() {
     </dialog>}
 
     <div className="app" onClickCapture={e=>{if(fineGate(e))poiClickGate(e);}} onChangeCapture={e=>{if(fineGate(e))poiSelectGate(e);}} onPointerDownCapture={finishBeforePointer} onKeyDownCapture={e=>{
+      if(e.key==='Escape'&&namesOpen&&(e.target as Element).closest('.map-names')){
+        e.preventDefault();e.stopPropagation();closeEditorNameSearch();return;
+      }
       if(smallLakeDraft&&e.key==='Escape'){e.preventDefault();e.stopPropagation();setSmallLakeDraft(null);setEditError(null);return;}
       if(fineDraftRef.current&&e.key==='Escape'&&!e.nativeEvent.isComposing){e.preventDefault();e.stopPropagation();cancelFineDraft();return;}
       if(fineExit&&e.key==='Tab'){const buttons=[...e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-fine-exit] button')],first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}return;}
@@ -16807,102 +17272,70 @@ export function App() {
       {knaveExitRequest&&<div className="poi-exit-backdrop" data-knave-exit-dialog><section role="alertdialog" aria-modal="true" aria-labelledby="knave-exit-title"><h2 id="knave-exit-title">{language==='ru'?'Есть несохранённые свойства':'Unsaved properties'}</h2><p>{language==='ru'?'Сохранить, отбросить или остаться здесь?':'Save, discard, or stay here?'}</p>{knaveError&&<p role="alert">{knaveError}</p>}<button type="button" onClick={()=>resolveKnaveExit('finish')}>{language==='ru'?'Сохранить':'Save'}</button><button type="button" onClick={()=>resolveKnaveExit('discard')}>{language==='ru'?'Отбросить':'Discard'}</button><button type="button" autoFocus onClick={()=>resolveKnaveExit('stay')}>{language==='ru'?'Остаться':'Stay'}</button></section></div>}
       {poiExitRequest&&<div className="poi-exit-backdrop" data-poi-exit-dialog><section role="alertdialog" aria-modal="true" aria-labelledby="poi-exit-title"><h2 id="poi-exit-title">{language==='ru'?'Есть незавершённый перенос':'Point move in progress'}</h2><p>{language==='ru'?'Завершить перенос, отбросить его или остаться здесь?':'Finish the move, discard it,or stay here?'}</p><button type="button" disabled={!poiPreview?.plan} onClick={()=>resolvePoiExit('finish')}>{language==='ru'?'Завершить перенос':'Finish move'}</button><button type="button" onClick={()=>resolvePoiExit('discard')}>{language==='ru'?'Отбросить':'Discard'}</button><button type="button" autoFocus onClick={()=>resolvePoiExit('stay')}>{language==='ru'?'Остаться':'Stay'}</button></section></div>}
       <section className="content">
-        <div ref={workspaceRoot} className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''}${showVttPanelTabs ? ' vtt-has-panel-header' : ''}`} data-vtt-panel-root={showVttPanelTabs || undefined} style={mapCardStyle}>
+        <div ref={workspaceRoot} className={`map-card${isSidePanelCollapsed ? ' is-panel-collapsed' : ''} vtt-has-panel-header`} data-vtt-panel-root={showVttPanelTabs || undefined} data-author-workspace style={mapCardStyle}>
           <div ref={workspaceGrip} className="workspace-panel-grip" data-workspace-controls role="separator" aria-controls="side-panel-controls"
             aria-label={panelLabels.size} tabIndex={isSidePanelCollapsed ? -1 : 0}/>
-          {showVttPanelTabs ? <div className="vtt-panel-header">
+          <div className="vtt-panel-header" data-workspace-shell data-workspace-controls>
             {sidePanelToggle}
-            <div role="tablist" aria-orientation={matchMedia('(max-width:900px)').matches ? 'horizontal' : 'vertical'} className="vtt-tab-bar" aria-label={language === 'ru' ? 'Панель игры' : 'Game panel'}
+            <div role="tablist" aria-orientation={isMobileLayout ? 'horizontal' : 'vertical'} className="vtt-tab-bar" aria-label={VTT_TOOLBAR_LABELS[language].panel}
               onKeyDown={event => navigateVttTabs(event.currentTarget, event)}>
-              {VTT_TABS.map(tab => <button key={tab} type="button" role="tab" id={'vtt-tab-' + tab} data-vtt-tab={tab}
-                aria-controls={'vtt-panel-' + tab} aria-selected={vttTab === tab} tabIndex={vttTab === tab ? 0 : -1}
-                aria-label={VTT_TAB_LABELS[language][tab]} title={VTT_TAB_LABELS[language][tab]}
-                onClick={() => {setVttTab(tab); setIsSidePanelCollapsed(false);}}>
+              {workspaceTabs.map(tab => <button key={tab} type="button" role="tab" id={'vtt-tab-' + tab} data-vtt-tab={tab}
+                aria-controls={tab === 'settings' || vttPlay ? 'vtt-panel-' + tab : tab === 'hexcrawl' ? 'side-panel-info' : 'editor-panel-' + tab}
+                aria-selected={workspaceActiveTab === tab} tabIndex={workspaceActiveTab === tab ? 0 : -1}
+                aria-label={workspaceTabLabel(tab,language,!vttPlay)} title={workspaceTabLabel(tab,language,!vttPlay)}
+                onClick={() => {
+                  if (vttPlay && tab !== 'generation' && tab !== 'files') setVttTab(tab);
+                  else if (!vttPlay && (tab === 'settings' || tab === 'hexcrawl' || tab === 'generation' || tab === 'files')) selectEditorTab(tab);
+                  setIsSidePanelCollapsed(false);
+                }}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_TAB_ICON_PATHS[tab]}/></svg>
               </button>)}
             </div>
-            <button type="button" data-vtt-dice-toggle aria-expanded="false" aria-controls="vtt-dice-panel"
-              aria-label={language === 'ru' ? 'Кубики' : 'Dice'} title={language === 'ru' ? 'Кубики' : 'Dice'}
+            {(showVttPanelTabs || (staticVtt && vttKey)) && <button type="button" hidden={!showVttPanelTabs} data-vtt-dice-toggle aria-expanded="false" aria-controls="vtt-dice-panel"
+              aria-label={VTT_TOOLBAR_LABELS[language].dice} title={VTT_TOOLBAR_LABELS[language].dice}
               onClick={() => setIsSidePanelCollapsed(false)}>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={VTT_DICE_ICON_PATH}/></svg>
-            </button>
-          </div> : sidePanelToggle}
-          <div className="workspace-map-overlay">
-          <div className={`header-links${isHeaderLinksCollapsed ? ' is-collapsed' : ''}`} aria-label="Social links">
-            <button
-              type="button"
-              className="header-links-toggle"
-              onClick={toggleHeaderLinks}
-              aria-expanded={!isHeaderLinksCollapsed}
-              aria-controls="header-links-actions"
-              aria-label={headerLinksToggleLabel}
-              title={headerLinksToggleLabel}
-            >
-              <span className="header-links-toggle__desktop" aria-hidden="true">{isHeaderLinksCollapsed ? '‹' : '›'}</span>
-              <span className="header-links-toggle__mobile" aria-hidden="true">{isHeaderLinksCollapsed ? '⌄' : '⌃'}</span>
-              <span className="visually-hidden">{headerLinksToggleLabel}</span>
-            </button>
-            <div id="header-links-actions" className="header-links__actions">
-              {!showVttPanelTabs && <button
-                type="button"
-                className="language-toggle"
-                onClick={() => {
-                  if (!finishPathDrafts() || !finishInlineName()) return;
-                  finishNotesGroup(); clearNotesDraft(); closeEditors();
-                  trackGoal('lang_switch');
-                  setTagAnnouncement('');
-                  setLanguage((value) => (value === 'ru' ? 'en' : 'ru'));
-                }}
-                aria-label={t.switchLanguage}
-                title={t.switchLanguage}
-              >
-                {language === 'ru' ? 'RU' : 'EN'}
-              </button>}
-              <a
-                className="social-link social-link--telegram"
-                href={TELEGRAM_URL}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={t.telegramLabel}
-                title={t.telegramLabel}
-              >
-                <svg className="social-link__icon" viewBox="0 0 24 24" role="img" aria-hidden="true" focusable="false">
-                  <path d="M21.7 4.1c.3-1-.6-1.8-1.5-1.4L2.7 9.5c-1 .4-.9 1.8.1 2.1l4.5 1.4 1.7 5.5c.3.9 1.4 1.1 2 .4l2.5-2.6 4.8 3.5c.8.6 1.9.1 2.1-.9l3.3-14.8ZM8.2 12.2l8.8-5.4c.4-.2.8.3.4.6l-7.3 6.7-.3 3.1-1.6-5Z" />
-                </svg>
-              </a>
-              <a
-                className="social-link social-link--youtube"
-                href={YOUTUBE_URL}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={t.youtubeLabel}
-                title={t.youtubeLabel}
-              >
-                <svg className="social-link__icon" viewBox="0 0 24 24" role="img" aria-hidden="true" focusable="false">
-                  <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9A28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8Z" />
-                  <path className="social-link__cutout" d="m10 15.4 5.2-3.4L10 8.6v6.8Z" />
-                </svg>
-              </a>
-            </div>
+            </button>}
           </div>
-          {vttAvailable && <div className="vtt-preview-entry">
+          <div className="workspace-map-overlay">
+          <div className="workspace-top-actions">
+          {!vttPlay && <div className="workspace-map-commands" role="group" aria-label={language==='ru'?'Команды карты':'Map commands'}>
+            <div className="control-block controls controls--history">
+              <button type="button" className="secondary" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !undoHistory.length} onClick={undoMap} aria-label={language==='ru'?'Отменить':'Undo'} title={language==='ru'?'Отменить':'Undo'}><span aria-hidden="true">↶</span></button>
+              <button type="button" className="secondary" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !redoHistory.length} onClick={redoMap} aria-label={language==='ru'?'Повторить':'Redo'} title={language==='ru'?'Повторить':'Redo'}><span aria-hidden="true">↷</span></button>
+            </div>
+            {hasResettableMap ? (
+              <div className="control-block controls controls--region-management">
+                <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={resetMap} className="secondary" data-destructive aria-label={language==='ru'?'Сбросить карту':'Reset map'} title={language==='ru'?'Сбросить карту':'Reset map'}><span aria-hidden="true">×</span></button>
+                {hasRegions && <>
+                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={regenerateLastRegion} className="secondary" aria-label={t.regenerateRegion} title={t.regenerateRegion}><span aria-hidden="true">↻</span></button>
+                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={deleteLastRegion} className="secondary" data-destructive aria-label={t.deleteLastRegion} title={t.deleteLastRegion}><span aria-hidden="true">−</span></button>
+                </>}
+              </div>
+            ) : null}
+          </div>}
+          {(vttAvailable || vttPreview && !vttPlay && editMode && !fineActive && !automaticFinePreparing) && <div className="vtt-preview-entry">
             <div className="vtt-preview-entry__actions">
-              {vttPlay ? <button type="button" data-vtt-map-edit onClick={() => {
+              {vttPlay ? <button type="button" data-vtt-map-edit title={language === 'ru' ? 'Перейти из игры к редактированию текущей карты' : 'Switch from play to editing this map'} onClick={() => {
                 setVttRelocation(undefined);
                 clearVttStart();
+                clearVttPlayMarker();
                 setVttPlay(false);
               }}>
-                {language === 'ru' ? 'Создание карты' : 'Map tools'}
-              </button> : <button type="button" disabled={(!vttKey && !firstVttHex) || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
+                {language === 'ru' ? 'Создание карты' : 'Map editor'}
+              </button> : <button type="button" data-vtt-enter-game title={language === 'ru' ? 'Перейти из редактора карты в игру' : 'Switch from map editing to play'} disabled={!vttAvailable || !firstVttHex || resetMustBeUndone || !renderDetails || documentBusy() || isImporting || vttCommandBusy || vttLaunchStatus === 'pending' || !!vttPendingImport.current}
                 onClick={() => vttKey ? void returnToVtt() : void openVttPreview()}>
-                {language === 'ru' ? 'Гекскроул' : 'Hexcrawl'}
+                {language === 'ru' ? 'В игру' : 'Play'}
               </button>}
               {vttCachedRoom.current && <button type="button" className="secondary"
-                disabled={vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
+                disabled={!firstVttHex || vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
                 onClick={() => void openVttPreview(true)}>{language === 'ru' ? 'Новая игра' : 'New game'}</button>}
             </div>
-            {vttCacheStatus === 'restored' && <p role="status">{language === 'ru'
-              ? 'Карта игры восстановлена.' : 'Game map restored.'}</p>}
+            {(!vttPlay && (vttLaunchStatus === 'pending' || vttCommandBusy)) && <p role="status">
+              {language === 'ru' ? 'Открываем игру…' : 'Opening game…'}</p>}
+            <span className="visually-hidden" role="status">{vttCacheStatus === 'restored'
+              ? language === 'ru' ? 'Карта игры восстановлена.' : 'Game map restored.'
+              : ''}</span>
             {vttCacheStatus === 'restore-error' && <p role="alert">{language === 'ru'
               ? 'Не удалось восстановить карту игры из браузера.' : 'Unable to restore the game map from this browser.'}</p>}
             {vttCacheStatus === 'write-error' && <p role="alert">{language === 'ru'
@@ -16910,11 +17343,11 @@ export function App() {
             {vttLaunchStatus === 'different-map' && <p role="alert">{language === 'ru'
               ? 'В тестовой комнате уже открыта другая версия карты.' : 'The preview room already contains a different version of the map.'}</p>}
             {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
-              ? 'Комната обновляется. Нажмите «Гекскроул» ещё раз.'
-              : 'The room is updating. Click Hexcrawl again.'}</p>}
+              ? 'Комната обновляется. Попробуйте открыть игру ещё раз.'
+              : 'The room is updating. Try opening the game again.'}</p>}
             {vttLaunchStatus === 'room-check-unavailable' && <p role="alert">{language === 'ru'
-              ? 'Не удалось проверить комнату. Нажмите «Гекскроул», чтобы повторить подключение.'
-              : 'Unable to check the room. Click Hexcrawl to retry.'}</p>}
+              ? 'Не удалось проверить комнату. Попробуйте открыть игру ещё раз.'
+              : 'Unable to check the room. Try opening the game again.'}</p>}
             {vttLaunchStatus === 'invalid-save' && <p role="alert">{language === 'ru'
               ? 'Сохранение не даёт доступа к комнате. Карта открыта в редакторе.'
               : 'This save does not grant access to the room. The map is open in the editor.'}</p>}
@@ -16939,6 +17372,7 @@ export function App() {
             {!vttPlay && vttMapWarning && <p role="alert">{vttMapWarning}</p>}
             {!vttPlay && vttReloadButton}
           </div>}
+          </div>
           {vttPlay && <div className="vtt-map-widgets">
             {!vttAsPlayer && vttReady && vttView?.expedition && (vttParty || vttView.mapMode === 'crows') &&
               <Party key={'party-'+vttKey} j={vttView.expedition} ru={language==='ru'} disabled={vttCommandBusy}
@@ -16963,9 +17397,39 @@ export function App() {
           </div>
           <div className="side-panel">
           <div id="side-panel-controls" ref={mapToolbarRef} className="map-toolbar" aria-label={t.controlsLabel}>
-            {showVttPanelTabs && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
+            {(showVttPanelTabs || (staticVtt && vttKey)) && <div data-vtt-dice-host id="vtt-dice-panel" hidden/>}
             {vttControls}
-            <div style={{display: vttPlay ? 'none' : 'contents'}}>
+              {automaticFinePreparing&&<p role="status" data-fine-scene-preparing>{language==='ru'?'Подготовка одномильной карты…':'Preparing one-mile map…'} <button type="button" onClick={cancelAutomaticFinePreparation}>{language==='ru'?'Отмена':'Cancel'}</button></p>}
+              {automaticFineError&&<p className="direct-error" role="alert" data-fine-scene-error>{automaticFineError}</p>}
+            {!vttPlay && <div className="workspace-editor-heading"><h2 className="workspace-editor-title" data-editor-section-title>{workspaceTabLabel(editorTab,language,true)}</h2>{editorMapOpen&&!fineActive&&infoEditControl}</div>}
+            {!vttPlay && !editorMapOpen && editMode && !fineActive && <div className="workspace-edit-in-progress">
+              <span>{language==='ru'?'Редактирование карты':'Editing map'}</span>{infoEditControl}
+            </div>}
+
+            {workspaceSettings}
+            {generationError && (
+              <div className="coast-notice" role="alert">
+                <span>{generationError.notesLossHexKeys?.length
+                  ? (language === 'ru'
+                    ? `Генерация не применена: исчезли бы гексы с заметками (${generationError.notesLossHexKeys.length}): ${generationError.notesLossHexKeys.join('; ')}. Сначала перенесите или очистите заметки. Прежняя карта сохранена.`
+                    : `Generation was not applied: hexes with notes would disappear (${generationError.notesLossHexKeys.length}): ${generationError.notesLossHexKeys.join('; ')}. Move or clear the notes first. Your previous map is intact.`)
+                  : generationError.reason.startsWith('invalid_generated_ids:')
+                  ? (language === 'ru' ? 'Не удалось присвоить идентификаторы новым объектам. Прежняя карта сохранена.' : 'Could not assign IDs to the new objects. Your previous map is intact.')
+                  : generationError.kind === 'constraint-rejection'
+                  ? (language === 'ru' ? 'Не удалось разместить корректные истоки и устья рек. Прежняя карта сохранена. Попробуйте другой размер или соседний гекс.' : 'Could not place valid river sources and mouths. Your previous map is intact. Try another size or neighboring hex.')
+                  : language === 'ru'
+                  ? 'Не удалось создать регион из-за ошибки. Прежняя карта сохранена. Можно повторить попытку.'
+                  : 'An error prevented region generation. Your previous map is intact. You can try again.'}</span>
+                <button type="button" onClick={() => setGenerationError(null)} aria-label={t.closeNotice}>×</button>
+              </div>
+            )}
+            {coastNotice && (
+              <div className="coast-notice" role="status">
+                <span>{translateCoastNotice(coastNotice, language)}</span>
+                <button type="button" onClick={() => setCoastNotice(null)} aria-label={t.closeNotice}>×</button>
+              </div>
+            )}
+            <div id="editor-panel-generation" role="tabpanel" aria-labelledby="vtt-tab-generation" hidden={!editorGenerationOpen} style={{display: editorGenerationOpen ? 'contents' : 'none'}}>
             {regions.length === 0 ? (
               <div className="info-block info-block--prompt map-toolbar__prompt" role="status">{t.startPrompt}</div>
             ) : regions.length <= 2 && candidateHexes.length > 0 ? (
@@ -17020,63 +17484,8 @@ export function App() {
               </label>
             </div>
             : null}
-            {hasResettableMap ? (
-              <div className="control-block controls controls--region-management">
-                <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={resetMap} className="secondary">{t.reset}</button>
-                {hasRegions && <>
-                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={regenerateLastRegion} className="secondary">
-                    {t.regenerateRegion}
-                  </button>
-                  <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={deleteLastRegion} className="secondary">
-                    {t.deleteLastRegion}
-                  </button>
-                </>}
-              </div>
-            ) : null}
-            <div className="control-block controls controls--display">
-              <button
-                type="button"
-                className="rotate-map-button" data-poi-navigation
-                disabled={isImporting} onClick={() => { if (!importInFlight.current) setIsMapRotated(value => !value); }}
-                aria-label={isMapRotated ? t.unrotateMap : t.rotateMap}
-                title={isMapRotated ? t.unrotateMap : t.rotateMapTitle}
-              >
-                <svg className="rotate-map-button__icon" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
-                  <polygon
-                    points={isMapRotated ? '32,4 56,16 56,32 32,44 8,32 8,16' : '20,4 44,4 56,24 44,44 20,44 8,24'}
-                    className="rotate-map-button__hex"
-                  />
-                  <text x="32" y="25" className="rotate-map-button__sign">{isMapRotated ? '↺' : '↻'}</text>
-                </svg>
-              </button>
-
-              {automaticFinePreparing&&<p role="status" data-fine-scene-preparing>{language==='ru'?'Подготовка одномильной карты…':'Preparing one-mile map…'} <button type="button" onClick={cancelAutomaticFinePreparation}>{language==='ru'?'Отмена':'Cancel'}</button></p>}
-              {automaticFineError&&<p className="direct-error" role="alert" data-fine-scene-error>{automaticFineError}</p>}
-              <button
-                type="button"
-                className={`hex-coordinate-toggle${showHexCoordinates ? ' is-active' : ''}`}
-                onClick={() => setShowHexCoordinates((value) => !value)}
-                aria-pressed={showHexCoordinates}
-                aria-label={t.showHexCoordinates}
-                title={t.showHexCoordinatesTitle}
-              >
-                <span aria-hidden="true">#</span>
-                <span>{t.hexCoordinatesMode}</span>
-              </button>
-              {oneMileEnabled&&<label className="fine-step">
-                <select
-                  data-fine-step
-                  aria-labelledby="fine-step-label"
-                  value={automaticFinePreparing?1:fineDisplay?.viewStep??(busyFineView?1:6)}
-                  disabled={isImporting||!!pendingRegen||!!kingdomJob||!regions.length}
-                  onChange={e=>switchFineStep(Number(e.target.value) as 1|6)}
-                >
-                  <option value={1}>{language==='ru'?'1 миля':'1 mile'}</option>
-                  <option value={6}>{language==='ru'?'5–6 миль':'5–6 miles'}</option>
-                </select>
-                <span id="fine-step-label">{language==='ru'?'Размер гекса':'Hex size'}</span>
-              </label>}
             </div>
+            <div hidden={!editorMapOpen} style={{display: editorMapOpen ? 'contents' : 'none'}}>
             {visibleEngravingFailures.length > 0 && <div className="control-block" data-engraving-failure>
               <span role="alert" className="direct-error">
                 {language === 'ru' ? 'Не загрузились гравюры' : 'Engravings failed to load'}{' · '}
@@ -17086,10 +17495,8 @@ export function App() {
                 {language === 'ru' ? 'Повторить загрузку гравюр' : 'Retry loading engravings'}
               </button>
             </div>}
-            <div className="control-block controls controls--history">
-              <button type="button" className="secondary" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !undoHistory.length} onClick={undoMap}>{language==='ru'?'Отменить':'Undo'}</button>
-              <button type="button" className="secondary" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob || !redoHistory.length} onClick={redoMap}>{language==='ru'?'Повторить':'Redo'}</button>
             </div>
+            <div id="editor-panel-files" role="tabpanel" aria-labelledby="vtt-tab-files" hidden={!editorFilesOpen} style={{display: editorFilesOpen ? 'contents' : 'none'}}>
             <div className="control-block controls controls--transfer">
               <details className="export-menu">
                   <summary className="secondary">{t.export}</summary>
@@ -17113,55 +17520,24 @@ export function App() {
                 </details>
               <button type="button" disabled={!!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob} onClick={handleImportJsonClick} className="secondary">{t.importJson}</button>
               {(waterDraft||regionDraft||poiDraft)&&<span className="water-export-notice">{poiDraft?(language==='ru'?'Черновик переноса не входит в JSON и PNG.':'The point-move draft is excluded from JSON and PNG.'):regionDraft?(language==='ru'?'Черновик региона не входит в JSON и PNG.':'The region draft is excluded from JSON and PNG.'):(language==='ru'?'Черновик воды не входит в JSON и PNG.':'The water draft is excluded from JSON and PNG.')}</span>}
-              <input ref={jsonImportInputRef} className="visually-hidden" type="file" accept="application/json,.json" onChange={(event) => void handleImportJson(event)} />
+              <input ref={jsonImportInputRef} hidden aria-label={t.importJson} type="file" accept="application/json,.json" onChange={(event) => void handleImportJson(event)} />
             </div>
-            <div className="control-block world-seed-control">
-              <label className="world-seed-control__row">
-                <span>{language === 'ru' ? 'Seed мира' : 'World seed'}</span>
-                <input aria-label={language === 'ru' ? 'Seed мира' : 'World seed'} inputMode="numeric" value={seedInput}
-                  aria-invalid={seedError || undefined} aria-describedby={seedError ? 'world-seed-error' : undefined}
-                  readOnly={!!regions.length || !!hexTerrainByKey.size || !!kingdoms.length}
-                  disabled={mutationBlocked(false)} onChange={e=>{if(!mutationBlocked(false)){setSeedInput(e.target.value);setSeedError(false);}}} onBlur={applyWorldSeed} />
-              </label>
-              {seedError ? <p id="world-seed-error" className="world-seed-control__error" role="alert">{language === 'ru' ? 'Seed: целое число от 0 до 4294967295.' : 'Seed: integer from 0 to 4294967295.'}</p> : null}
-              {legacyNotice ? <p className="world-seed-control__notice" role="status">{language === 'ru' ? 'Старая карта: seed задан для дальнейшего продолжения' : 'Legacy map: seed assigned for future continuation'}</p> : null}
             </div>
-            {generationError && (
-              <div className="coast-notice" role="alert">
-                <span>{generationError.notesLossHexKeys?.length
-                  ? (language === 'ru'
-                    ? `Генерация не применена: исчезли бы гексы с заметками (${generationError.notesLossHexKeys.length}): ${generationError.notesLossHexKeys.join('; ')}. Сначала перенесите или очистите заметки. Прежняя карта сохранена.`
-                    : `Generation was not applied: hexes with notes would disappear (${generationError.notesLossHexKeys.length}): ${generationError.notesLossHexKeys.join('; ')}. Move or clear the notes first. Your previous map is intact.`)
-                  : generationError.reason.startsWith('invalid_generated_ids:')
-                  ? (language === 'ru' ? 'Не удалось присвоить идентификаторы новым объектам. Прежняя карта сохранена.' : 'Could not assign IDs to the new objects. Your previous map is intact.')
-                  : generationError.kind === 'constraint-rejection'
-                  ? (language === 'ru' ? 'Не удалось разместить корректные истоки и устья рек. Прежняя карта сохранена. Попробуйте другой размер или соседний гекс.' : 'Could not place valid river sources and mouths. Your previous map is intact. Try another size or neighboring hex.')
-                  : language === 'ru'
-                  ? 'Не удалось создать регион из-за ошибки. Прежняя карта сохранена. Можно повторить попытку.'
-                  : 'An error prevented region generation. Your previous map is intact. You can try again.'}</span>
-                <button type="button" onClick={() => setGenerationError(null)} aria-label={t.closeNotice}>×</button>
-              </div>
-            )}
-            {coastNotice && (
-              <div className="coast-notice" role="status">
-                <span>{translateCoastNotice(coastNotice, language)}</span>
-                <button type="button" onClick={() => setCoastNotice(null)} aria-label={t.closeNotice}>×</button>
-              </div>
-            )}
-          </div>
           </div>
 
-          <aside id="side-panel-info" className="roll-card" hidden={vttPlay} style={vttPlay ? {display: 'none'} : undefined}>
+          <aside id="side-panel-info" role={!vttPlay ? 'tabpanel' : undefined} aria-labelledby={!vttPlay ? 'vtt-tab-hexcrawl' : undefined} className="roll-card" hidden={!editorMapOpen} style={!editorMapOpen ? {display: 'none'} : undefined}>
             <div className="info-body">
               {regions.length > 0 || hexTerrainByKey.size > 0 ? <>
               {fineActive&&editError&&!fineDraft&&<p role="alert" className="direct-error">{editError}</p>}
               {fineActive&&fineDisplay?.geometryRefinement&&fineSummary?.pois.some(p=>fineDisplay.geometryRefinement!.pois.pois.some(fp=>fp.poiId===p.poiId))&&<p data-refined-position>{language==='ru'?'Уточнённое положение в пределах исходного гекса 6 миль.':'Detailed position within the original six-mile hex.'}</p>}
-              {fineActive?(busyFineView?.panel??finePanel):<section ref={infoFocusRef} tabIndex={-1} className={`info-block info-block--hex${editMode ? ' is-editing' : ''}`} aria-label={t.selectedHexInfo}>
-                {infoEditControl}
-                <MapWorldInfo world={world} language={language} editing={editMode} onEditField={editWorldField} />
-                {selectedKingdom ? <p>{language === 'ru' ? 'Королевство' : 'Kingdom'}: {renderName(`kingdom:${selectedKingdom.id}`)}</p> : null}
-                {selectedRegion && !isSelectedGreatLake ? <>
+              <section ref={infoFocusRef} tabIndex={-1} className={`info-block info-block--hex${editMode ? ' is-editing' : ''}`} aria-label={t.selectedHexInfo}>
+                {editorMapOutline}
+                {mapDetailPanel('world',<MapWorldInfo inline world={world} language={language} editing={editMode} onEditField={editWorldField} />)}
+                {mapDetailPanel('realm',selectedKingdom ? <p>{detailLabels.realm}: {renderName(`kingdom:${selectedKingdom.id}`)}</p> : null)}
+                {mapDetailPanel('region',<>{selectedRegion && !isSelectedGreatLake && <>
                   <p><strong>{SIZE_LABELS[language][selectedRegion.sizeCategory]}</strong>{selectedRegion.splitNumber && <span data-region-number={regionNumber(selectedRegion)}> №{regionNumber(selectedRegion)}</span>} {renderToponym(`region:${selectedRegion.id}`)}</p>
+                  {!poiDraft&&regionPanel}
+                  <p>{selectedRegion.biomeLandType === 'settled' ? t.settledRegion : t.wildArea}</p>
                   <div className="direct-line">{editMode && editingRegionBiomeId === selectedRegion.id ? <select autoFocus aria-label={language === 'ru' ? 'Местность региона' : 'Region terrain'}
                     value={selectedRegion.biomeId} onChange={e => setSelectedRegionBiome(e.target.value as BiomeId)} onBlur={() => setEditingRegionBiomeId(null)}>
                     {Object.values(BIOMES).filter(b => b.heightLevel === selectedRegion.heightLevel).map(b => {
@@ -17170,29 +17546,24 @@ export function App() {
                     })}</select> : editableValue(language === 'ru' ? 'Местность региона' : 'Region terrain',
                       `${BIOMES[selectedRegion.biomeId].primaryEmoji}${BIOMES[selectedRegion.biomeId].secondaryEmojis.join('')} ${getBiomeLabel(selectedRegion.biomeId, language)}`,
                       () => setEditingRegionBiomeId(selectedRegion.id))}{renderTags({kind:'region',id:selectedRegion.id},'region')}</div>
-                  {!poiDraft&&regionPanel}
-                </> : isSelectedLake ? <p><strong>💧 {isSelectedGreatLake ? language === 'ru' ? 'Великое озеро' : 'Great Lake' : t.lake}</strong> {renderToponym(`lake:${selectedTerrain?.lakeId}`)}{selectedTerrain?.lakeId?renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake'):null}</p>
-                  : isSelectedSea ? <><p><strong>{SEA_EMOJI} {t.sea}</strong></p><div className="direct-line">{renderWaterPoi()}</div></>
-                  : <p><strong>{isSelectedCandidate ? t.candidateForRegion : t.noHexSelected}</strong></p>}
+
+                </>}</>)}
+                {mapDetailPanel('hex',fineActive ? (busyFineView?.panel??finePanel) : <>
+                {isSelectedCandidate ? <p><strong>{t.candidateForRegion}</strong></p> : null}
+                {selectedSurfaceIsWater && waterPanel}
                 {selectedHex ? <p><strong>{t.selectedHex}:</strong> {selectedHex.q}/{selectedHex.r}</p> : null}
-                {crowsMiasma !== undefined && <p data-crows-miasma={crowsMiasma ? 'present' : 'clear'}>
-                  {language === 'ru' ? (crowsMiasma ? 'Миазма' : 'Нет Миазмы') : (crowsMiasma ? 'Miasma' : 'No miasma')}
-                </p>}
-                {!poiDraft&&waterPanel}{poiPanel}{knavePanel}
-                {!isSelectedCandidate && selectedRegion && !isSelectedGreatLake ? (
-                  <>
-                    {!isSelectedLake&&!isSelectedSea&&selectedEffectiveBiomeId ? <div className="direct-line">
-                      {language === 'ru' ? 'Местность: ' : 'Terrain: '}
+                  {selectedRegion&&!isSelectedCandidate&&!selectedSurfaceIsWater&&selectedEffectiveBiomeId ? <div className="direct-line">
+                      {language==='ru'?'Биом гекса: ':'Hex biome: '}
                       {isEditingSelectedHexBiome && editMode ? <select autoFocus aria-label={t.editHexBiome}
                         value={selectedHexBiomeOverride ?? ''} onChange={e => e.target.value ? setSelectedHexBiomeOverride(e.target.value as BiomeId) : resetSelectedHexBiomeOverride()}
                         onBlur={() => setEditingHexBiomeKey(null)}>
-                        <option value="">{language === 'ru' ? 'Как в регионе' : 'Inherit region'}</option>
+                        <option value="">{language==='ru'?'Как в регионе':'Inherit region'}</option>
                         {Object.values(BIOMES).map(b => <option key={b.id} value={b.id}>{getBiomeLabel(b.id, language)}</option>)}
                       </select> : editableValue(t.editHexBiome, selectedHexBiomeOverride
-                        ? `${getBiomeLabel(selectedHexBiomeOverride, language)}${selectedHexBiomeOverride === selectedRegion.biomeId ? (language === 'ru' ? ' · локально' : ' · local') : ''}`
-                        : (language === 'ru' ? 'как в регионе' : 'inherit region'), () => setEditingHexBiomeKey(selectedHexKey))}
-                    </div> : null}
-                    {crowsActive && selectedEffectiveBiomeId && !selectedSurfaceIsWater && <div data-crows-environment>
+                        ? `${getBiomeLabel(selectedHexBiomeOverride, language)}${editMode && selectedHexBiomeOverride === selectedRegion.biomeId ? (language === 'ru' ? ' · локально' : ' · local') : ''}`
+                        : getBiomeLabel(selectedEffectiveBiomeId,language), () => setEditingHexBiomeKey(selectedHexKey))}
+                    </div>:null}
+                    {crowsActive && !isSelectedCandidate && selectedEffectiveBiomeId && !selectedSurfaceIsWater && <div data-crows-environment>
                       <p><strong>{language === 'ru' ? 'Среда' : 'Environment'}</strong>: {visibleEnvironment.length
                         ? visibleEnvironment.map(trait=>CROWS_ENVIRONMENTS[trait][language]).join(' · ') : '—'}</p>
                       {editMode && <fieldset className="crows-environment-options">
@@ -17205,38 +17576,20 @@ export function App() {
                         </label>)}
                       </fieldset>}
                     </div>}
-                    <p>{selectedRegion.biomeLandType === 'settled' ? t.settledRegion : t.wildArea}</p>
-                    {selectedHasCentralPoi && !editableCapital ? <div className="direct-line">⭐ {isEditingSelectedCentralPoi && editMode ? <select autoFocus aria-label={t.choosePoi}
-                      value={selectedRegion.centralPoiKind ?? ''} onChange={e => e.target.value ? setSelectedCentralPoiKind(e.target.value as CentralPoiKind) : deleteSelectedPoi()} onBlur={() => setEditingCentralPoiRegionId(null)}>
-                      {Object.entries(CENTRAL_POI_DETAILS).filter(([kind]) => editableCentralKinds.includes(kind as MythicPoi)).map(([kind,details]) => <option key={kind} value={kind}>{details.emoji} {details.label[language]}</option>)}
-                    </select> : editableValue(t.editPoi, `${selectedCrowsPoi ? POI_DETAILS[selectedCrowsPoi.icon].emoji : getCentralPoiEmoji(selectedRegion)} ${selectedCrowsPoi?.label ?? getCentralPoiLabel(selectedRegion, language)}`, () => setEditingCentralPoiRegionId(selectedRegion.id))}
-                      {' '}{renderToponym(`settlement:${selectedRegion.id}:${hexKey(selectedRegion.centerHex)}`)}{renderTags({kind:'poi',regionId:selectedRegion.id,hexKey:hexKey(selectedRegion.centerHex)},selectedRegion.centralPoiKind??'')}</div> : null}
-                    {(canEditSelectedPoi || selectedLandPoi) && selectedHex && (!selectedHasCentralPoi || editableCapital) ? <div className="direct-line">
-                      {!canEditSelectedPoi && selectedLandPoi ? <span>{selectedPoiKind?POI_DETAILS[selectedPoiKind].emoji+' ':''}{getPoiLabelForHex(selectedRegion,selectedHex,language)}</span>
-                      : isEditingSelectedPoi && editMode ? <select autoFocus aria-label={t.choosePoi} value={selectedPoiKind ?? ''}
-                        onChange={e => e.target.value ? setSelectedPoiKind(e.target.value as PoiKind) : deleteSelectedPoi()} onBlur={() => setEditingPoiHexKey(null)}>
-                        <option value="">{language === 'ru' ? 'Нет точки' : 'No point'}</option>
-                        {editablePoiKinds.map(kind => <option key={kind} value={kind}>{POI_DETAILS[kind].emoji} {POI_DETAILS[kind].label[language]}</option>)}
-                      </select> : selectedLandPoi || editMode ? editableValue(t.editPoi, selectedPoiKind
-                        ? `${POI_DETAILS[selectedCrowsPoi?.icon ?? selectedPoiKind].emoji} ${selectedCrowsPoi?.label ?? POI_DETAILS[selectedPoiKind].label[language]}` : selectedLandPoi?t.poi:t.addPoi,
-                        () => setEditingPoiHexKey(selectedHexKey)) : null}
-                      {' '}{selectedLandPoi ? renderToponym(`settlement:${selectedRegion.id}:${selectedHexKey}`) : null}{selectedPoiKind?renderTags({kind:'poi',regionId:selectedRegion.id,hexKey:selectedHexKey!},selectedPoiKind):null}
-                    </div> : null}
-                    {selectedHasCentralPoi && selectedHasSecondaryPoi && selectedHex ? <div className="direct-line">
-                      {selectedPoiKind ? POI_DETAILS[selectedPoiKind].emoji + ' ' : ''}{getPoiLabelForHex(selectedRegion, selectedHex, language)}
-                    </div> : null}
-                    {selectedCrowsBuilding && <p data-crows-building={selectedCrowsBuilding.type}>
-                      {language === 'ru' ? 'Уровень' : 'Level'}: {selectedCrowsBuilding.level}
-                    </p>}
-                    {crowsVillageOwner && <CrowsVillageInfo village={selectedCrowsVillage} language={language} editing={editMode}
-                      disabled={mutationBlocked(false)} onHomeChange={setCrowsHome} onChange={editCrowsVillage} />}
-                    {selectedWaterPoiKind || (selectedSurfaceIsWater && !selectedLandPoi) ? <div className="direct-line">{renderWaterPoi()}</div> : null}
-                    {selectedHexRoadIds.map((roadId) => <p key={`selected-road-${roadId}`}>▬ {t.road} {roadId} {renderName(`road:${roadId}`,'selected-road')}</p>)}
+                {crowsMiasma !== undefined && <p data-crows-miasma={crowsMiasma ? 'present' : 'clear'}>
+                  {language === 'ru' ? (crowsMiasma ? 'Миазма' : 'Нет Миазмы') : (crowsMiasma ? 'Miasma' : 'No miasma')}
+                </p>}
+{knaveHex}{!isSelectedCandidate && selectedRegion && !isSelectedGreatLake ? <>                    {selectedHexRoadIds.map((roadId) => <p key={`selected-road-${roadId}`}>▬ {t.road} {roadId} {renderName(`road:${roadId}`,'selected-road')}</p>)}
                     {selectedHexTrailIds.map((trailId) => <p key={`selected-trail-${trailId}`}>⋯ {t.trail} {trailId} {selectedHexRoadIds.includes(trailId)?null:renderName(`road:${trailId}`,'selected-road')}</p>)}
-                    {editMode || selectedObstacles.length > 0 || nearbyRivers.length > 0 || selectedHexCrossings.length > 0 || nearbyLakeIds.length > 0 || hasNearbySea ? (
+                    {editMode || selectedObstacles.length > 0 || nearbyRivers.length > 0 || selectedHexCrossings.length > 0 || nearbyLakeIds.length > 0 || hasNearbySea&&!isSelectedSea ? (
                       <div>
                         <strong tabIndex={-1} data-obstacle-list>{t.nearby}</strong>
                         {nearbyRivers.map((river) => {
+                          const fullnessByEdge = getRiverSectorFullnessByEdge(river);
+                          const localFullness = [...new Set(river.vertexPath.slice(1).flatMap((vertex,index) => {
+                            const edge = edgeKey(river.vertexPath[index],vertex);
+                            return selectedHexEdgeKeys.has(edge) ? [fullnessByEdge.get(edge) ?? getRiverFallbackFullness(river)] : [];
+                          }))].sort((a,b)=>a-b);
                           const hasRapids = river.vertexPath.some((vertex, index) => index > 0
                             && selectedHexEdgeKeys.has(edgeKey(river.vertexPath[index - 1], vertex))
                             && rapidRiverEdgeKeys.has(edgeKey(river.vertexPath[index - 1], vertex)));
@@ -17244,42 +17597,65 @@ export function App() {
                             selectedHexVertexKeys.has(vertex.key) && waterfallRiverVertexKeys.has(vertex.key)
                           ));
                           const riverFeatures = [hasWaterfall ? waterfallLabel : null, hasRapids ? t.rapids : null].filter((feature): feature is string => feature !== null);
-                          return <div className="nearby-river-row" key={`nearby-river-${river.id}`}><p><span className="nearby-river-marker" aria-hidden="true">→</span>{hasRapids ? <span className="nearby-river-marker" aria-hidden="true">|||</span> : null}{hasWaterfall ? <img className="nearby-waterfall-marker" src="/waterfall-color.svg" alt="" aria-hidden="true" /> : null} {editMode?<button type="button" className="direct-value river-choice" data-river-choice={river.id} aria-label={`${language==='ru'?'Выбрать реку':'Select river'} ${nameTargets.find(target=>target.key===`river:${river.id}`)?.[language]??river.id}`} aria-pressed={riverFeatureTarget?.riverId===river.id&&riverFeatureTarget.hexKey===selectedHexKey} onClick={()=>chooseRiverFeatureTarget({riverId:river.id,hexKey:selectedHexKey!})}>{t.river}</button>:t.river} {renderToponym(`river:${river.id}`)}{riverFeatures.length > 0 ? ` (${riverFeatures.join(', ')})` : ''}{renderTags({kind:'river',id:river.id},'river')}</p>{stableNameObjects.filter(o=>(o.type==='rapid'&&o.riverId===river.id&&!!o.edgeKey&&selectedHexEdgeKeys.has(o.edgeKey))||(o.type==='waterfall'&&o.riverId===river.id&&!!o.vertexKey&&selectedHexVertexKeys.has(o.vertexKey))).map(o=><div key={o.key}>{nameTypeLabels[o.type]} {renderName(o.key,'nearby-feature')}</div>)}{riverFeaturePanel(river)}</div>;
+                          return <div className="nearby-river-row" key={`nearby-river-${river.id}`}><p><span className="nearby-river-marker" aria-hidden="true">→</span>{hasRapids ? <span className="nearby-river-marker" aria-hidden="true">|||</span> : null}{hasWaterfall ? <img className="nearby-waterfall-marker" src="/waterfall-color.svg" alt="" aria-hidden="true" /> : null} {editMode?<button type="button" className="direct-value river-choice" data-river-choice={river.id} aria-label={`${language==='ru'?'Выбрать реку':'Select river'} ${nameTargets.find(target=>target.key===`river:${river.id}`)?.[language]??river.id}`} aria-pressed={riverFeatureTarget?.riverId===river.id&&riverFeatureTarget.hexKey===selectedHexKey} onClick={()=>chooseRiverFeatureTarget({riverId:river.id,hexKey:selectedHexKey!})}>{t.river}</button>:t.river} {renderToponym(`river:${river.id}`)} <span data-nearby-river-fullness={river.id}>· {t.fullness}: {localFullness.length?localFullness.join(' / '):'—'}</span>{riverFeatures.length > 0 ? ` (${riverFeatures.join(', ')})` : ''}{renderTags({kind:'river',id:river.id},'river')}</p>{stableNameObjects.filter(o=>(o.type==='rapid'&&o.riverId===river.id&&!!o.edgeKey&&selectedHexEdgeKeys.has(o.edgeKey))||(o.type==='waterfall'&&o.riverId===river.id&&!!o.vertexKey&&selectedHexVertexKeys.has(o.vertexKey))).map(o=><div key={o.key}>{nameTypeLabels[o.type]} {renderName(o.key,'nearby-feature')}</div>)}{riverFeaturePanel(river)}</div>;
                         })}
                         {selectedObstacles.map(o=><div key={o.id} className="obstacle-row" data-obstacle-id={o.id}>
-                          {editMode?<button type="button" className="direct-value" aria-label={`${language==='ru'?'Выбрать препятствие':'Select barrier'} ${o.id}: ${hexKey(o.hex)} → ${hexKey(o.neighborHex)}`} aria-pressed={selectedObstacleId===o.id} onClick={()=>chooseObstacle(o.id)}>━ {language==='ru'?'Препятствие':'Barrier'} · {hexKey(o.hex)===selectedHexKey?hexKey(o.neighborHex):hexKey(o.hex)}</button>:<span>━ {language==='ru'?'Препятствие':'Barrier'} ({hexKey(o.hex)===selectedHexKey?hexKey(o.neighborHex):hexKey(o.hex)})</span>}
+                          {editMode?<button type="button" className="direct-value obstacle-main" aria-label={`${language==='ru'?'Выбрать препятствие':'Select barrier'} ${o.id}: ${hexKey(o.hex)} → ${hexKey(o.neighborHex)}`} aria-pressed={selectedObstacleId===o.id} onClick={()=>chooseObstacle(o.id)}>━ {language==='ru'?'Препятствие':'Barrier'} · {hexKey(o.hex)===selectedHexKey?hexKey(o.neighborHex):hexKey(o.hex)}</button>:<span className="obstacle-main">━ {language==='ru'?'Препятствие':'Barrier'} · {hexKey(o.hex)===selectedHexKey?hexKey(o.neighborHex):hexKey(o.hex)}</span>}
                           {renderName(`obstacle:${o.id}`)}
-                          {editMode&&selectedObstacleId===o.id&&!obstacleDraft&&<><button type="button" className="secondary" onClick={()=>startObstacleChoice(o.id)}>{language==='ru'?'Перенести':'Move'}</button><button type="button" className="secondary" onClick={()=>editObstacleDocument({type:'remove',id:o.id})}>{language==='ru'?'Удалить':'Delete'}</button></>}
+                          {editMode&&selectedObstacleId===o.id&&!obstacleDraft&&<><button type="button" className="secondary obstacle-action" aria-label={language==='ru'?'Перенести':'Move'} title={language==='ru'?'Перенести':'Move'} onClick={()=>startObstacleChoice(o.id)}><span>{language==='ru'?'Перенести':'Move'}</span><b aria-hidden="true">↗</b></button><button type="button" className="secondary obstacle-action" aria-label={language==='ru'?'Удалить':'Delete'} title={language==='ru'?'Удалить':'Delete'} onClick={()=>editObstacleDocument({type:'remove',id:o.id})}><span>{language==='ru'?'Удалить':'Delete'}</span><b aria-hidden="true">×</b></button></>}
                         </div>)}
                         {selectedHexCrossings.map((crossing) => <p key={`selected-crossing-${crossing.key}`}>{crossing.kind === 'bridge' ? '🌉' : crossing.kind === 'ferry' ? '⛴️' : '🌊'} {t[crossing.kind]} {renderName(`crossing:${crossing.key}`)}</p>)}
                         {nearbyLakeIds.map((lakeId) => <p key={`nearby-lake-${lakeId}`}>💧 {t.lake} {renderToponym(`lake:${lakeId}`, 'nearby')}{renderTags({kind:'lake',id:lakeId},'lake')}</p>)}
-                        {hasNearbySea ? <p>{t.sea}</p> : null}
+                        {hasNearbySea&&!isSelectedSea ? <p>{t.sea}</p> : null}
                       </div>
                     ) : null}
                   </>
-                ) : null}
-                <span className="visually-hidden" aria-live="polite">{tagAnnouncement}</span>
-                {editMode&&generationMode==='mythic'&&tagOwners(captureMap()).size>0?<button type="button" className="tag-add" onClick={fillMissingTags}>{language==='ru'?'Заполнить недостающие теги':'Fill missing tags'}</button>:null}
+                : null}
+                {!selectedSurfaceIsWater&&waterPanel}
                 {obstaclePanel}
                 {riverAmbiguityPanel}{riverPreviewPanel}{roadResolutionPanel}{riverDraftPanel}
                 {roadDraftPanel}
                 {roadPanel}
+
+</>)}
+                {mapDetailPanel('poi',<>
+                  {poiPanel}{knavePanel}
+                  {!isSelectedCandidate && selectedRegion && !isSelectedGreatLake ? <>                    {selectedHasCentralPoi && !editableCapital ? <div className="direct-line">{isEditingSelectedCentralPoi && editMode ? <select autoFocus aria-label={t.choosePoi}
+                      value={selectedRegion.centralPoiKind ?? ''} onChange={e => e.target.value ? setSelectedCentralPoiKind(e.target.value as CentralPoiKind) : deleteSelectedPoi()} onBlur={() => setEditingCentralPoiRegionId(null)}>
+                      {Object.entries(CENTRAL_POI_DETAILS).filter(([kind]) => editableCentralKinds.includes(kind as MythicPoi)).map(([kind,details]) => <option key={kind} value={kind}>{details.emoji} {details.label[language]}</option>)}
+                    </select> : editableValue(t.editPoi, selectedPoiDisplay(selectedCrowsPoi?.icon ?? selectedRegion.centralPoiKind, selectedCrowsPoi?.label ?? getCentralPoiLabel(selectedRegion, language)), () => setEditingCentralPoiRegionId(selectedRegion.id))}
+                      {' '}{renderToponym(`settlement:${selectedRegion.id}:${hexKey(selectedRegion.centerHex)}`)}{renderTags({kind:'poi',regionId:selectedRegion.id,hexKey:hexKey(selectedRegion.centerHex)},selectedRegion.centralPoiKind??'')}</div> : null}
+                    {(canEditSelectedPoi || selectedLandPoi) && selectedHex && (!selectedHasCentralPoi || editableCapital) ? <div className="direct-line">
+                      {!canEditSelectedPoi && selectedLandPoi ? <span>{selectedPoiDisplay(selectedCrowsPoi?.icon ?? selectedPoiKind, selectedCrowsPoi?.label ?? getPoiLabelForHex(selectedRegion,selectedHex,language))}</span>
+                      : isEditingSelectedPoi && editMode ? <select autoFocus aria-label={t.choosePoi} value={selectedPoiKind ?? ''}
+                        onChange={e => e.target.value ? setSelectedPoiKind(e.target.value as PoiKind) : deleteSelectedPoi()} onBlur={() => setEditingPoiHexKey(null)}>
+                        <option value="">{language === 'ru' ? 'Нет точки' : 'No point'}</option>
+                        {editablePoiKinds.map(kind => <option key={kind} value={kind}>{POI_DETAILS[kind].emoji} {POI_DETAILS[kind].label[language]}</option>)}
+                      </select> : selectedLandPoi ? editableValue(t.editPoi, selectedPoiKind
+                        ? selectedPoiDisplay(selectedCrowsPoi?.icon ?? selectedPoiKind, selectedCrowsPoi?.label ?? POI_DETAILS[selectedPoiKind].label[language]) : t.poi,
+                        () => setEditingPoiHexKey(selectedHexKey)) : canAddLandPoint ? addPointButton : null}
+                      {' '}{selectedLandPoi ? renderToponym(`settlement:${selectedRegion.id}:${selectedHexKey}`) : null}{selectedPoiKind?renderTags({kind:'poi',regionId:selectedRegion.id,hexKey:selectedHexKey!},selectedPoiKind):null}
+                    </div> : null}
+                    {selectedHasCentralPoi && selectedHasSecondaryPoi && selectedHex ? <div className="direct-line">
+                      {selectedPoiDisplay(selectedPoiKind, getPoiLabelForHex(selectedRegion, selectedHex, language))}
+                    </div> : null}
+                    {selectedCrowsBuilding && <p data-crows-building={selectedCrowsBuilding.type}>
+                      {language === 'ru' ? 'Уровень' : 'Level'}: {selectedCrowsBuilding.level}
+                    </p>}
+                    {crowsVillageOwner && <CrowsVillageInfo village={selectedCrowsVillage} language={language} editing={editMode}
+                      disabled={mutationBlocked(false)} onHomeChange={setCrowsHome} onChange={editCrowsVillage} />}
+                  </> : null}
+                  {showWaterPoint && <div className="direct-line">{renderWaterPoi()}</div>}
+                  {emptyPoint && !canAddLandPoint && !(showWaterPoint && waterPoiKindOrder.length>0) &&
+                    <p>{language==='ru'?'На гексе нет точки интереса.':'No point of interest on this hex.'}</p>}
+                </>)}
+                {entityNoteBlock}
+                <span className="visually-hidden" aria-live="polite">{tagAnnouncement}</span>
+                {editMode&&generationMode==='mythic'&&tagOwners(captureMap()).size>0?<button type="button" className="tag-add" onClick={fillMissingTags}>{language==='ru'?'Заполнить недостающие теги':'Fill missing tags'}</button>:null}
+    {knaveError&&<p id="knave-clue-error" className="direct-error" role="alert">{knaveError}</p>}
+    {knaveDraft&&<button type="button" className="direct-value knave-cancel" onClick={()=>resetKnaveDraft(knaveDraft)}>{language==='ru'?'Отмена':'Cancel'}</button>}
                 {editError && !poiDraft && !waterDraft && !regionDraft && <p className="direct-error" role="alert">{editError}</p>}
-                {canEditNotes && selectedHexKey && (notesValue || editMode) ? <div className="gm-notes">
-                  <strong id="gm-notes-label">{language === 'ru' ? 'Заметки мастера' : 'GM notes'}</strong>
-                  {notesOpen && editMode ? <textarea ref={notesTextRef} id="gm-notes-text" aria-labelledby="gm-notes-label" rows={4} value={notesValue}
-                    disabled={!!poiDraft || !!regionDraft || !!waterDraft || !!roadFeatureResolution || !!riverCommandPreview || !!riverDraft || !!roadDraft || isImporting || !!pendingRegen || !!kingdomJob}
-                    onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { finishNotesGroup(); setNotesEditorKey(null); } }}
-                    onCompositionStart={() => { notesComposingRef.current = true; if (notesTimerRef.current !== null) clearTimeout(notesTimerRef.current); }}
-                    onCompositionEnd={event => { notesComposingRef.current = false; changeNotesText(selectedHexKey, event.currentTarget.value); notesTimerRef.current = setTimeout(finishNotesGroup, 500); }}
-                    onBlur={() => { notesComposingRef.current = false; finishNotesGroup(); setNotesEditorKey(null); }}
-                    onChange={event => changeNotesText(selectedHexKey, event.target.value)} />
-                    : editMode ? <button type="button" className="direct-value gm-notes__text" onClick={() => openNotesEditor(selectedHexKey)}>
-                      {notesValue || (language === 'ru' ? 'Добавить заметку' : 'Add note')}</button>
-                      : <p className="gm-notes__text">{notesValue}</p>}
-                  {notesError && <p role="alert">{language === 'ru' ? 'Не удалось изменить заметку' : 'The note could not be changed'}</p>}
-                </div> : null}
-              </section>}
+              </section>
 
               {typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('debug')==='1'&&<details
                 className="info-block info-block--debug"
@@ -17441,27 +17817,39 @@ export function App() {
                 </div>
               </details>}
               </> : <section className="info-block info-block--hex" aria-label={language === 'ru' ? 'Информация о мире' : 'World information'}>
-                {infoEditControl}
-                <MapWorldInfo world={world} language={language} editing={editMode} onEditField={editWorldField} />
+                {editorMapOutline}
+                {mapDetailPanel('world',<MapWorldInfo inline world={world} language={language} editing={editMode} onEditField={editWorldField} />)}
+                {entityNoteBlock}
               </section>}
-            <section className="info-block map-names" aria-label={language === 'ru' ? 'Названия карты' : 'Map names'}>
-              <button type="button" className="secondary map-names__toggle" aria-expanded={namesOpen} aria-controls="map-names-catalog" onClick={() => {if(finishWaterDraft())namesOpen ? requestNameTarget(null) : setNamesOpen(true);}}>{language === 'ru' ? 'Найти объект' : 'Find object'}</button>
+            </div>
+          </aside>
+            <section hidden={!editorMapOpen} className="map-names" aria-label={language === 'ru' ? 'Названия карты' : 'Map names'}>
+              <input type="search" ref={editorSearchRef} className="map-names__search" aria-label={language === 'ru' ? 'Поиск по имени' : 'Search names'}
+                placeholder={language === 'ru' ? 'Найти объект…' : 'Find object…'}
+                data-workspace-controls aria-expanded={namesOpen} aria-controls="map-names-catalog" value={nameQuery}
+                onFocus={() => {if(!suppressSearchFocus.current)setNamesOpen(true);}}
+                onClick={() => setNamesOpen(true)}
+                onChange={event => {setNamesOpen(true);setNameQuery(event.target.value);}}
+                 />
+              {namesOpen && <button className="secondary map-names__close" type="button" data-workspace-controls
+                aria-label={language==='ru'?'Закрыть поиск':'Close search'} title={language==='ru'?'Закрыть поиск':'Close search'}
+                onClick={closeEditorNameSearch}><span aria-hidden="true">×</span></button>}
               <p role="status" aria-live="polite">{nameStatus === 'saved' ? (language === 'ru' ? 'Название сохранено' : 'Name saved') : nameStatus === 'stale' ? (language === 'ru' ? 'Карта изменилась. Выберите объект заново.' : 'The map changed. Select the object again.') : ''}</p>
               {namesOpen && <div id="map-names-catalog">
-                <label>{language === 'ru' ? 'Поиск по имени' : 'Search names'}<input type="search" value={nameQuery} onChange={e => setNameQuery(e.target.value)} /></label>
-                <label>{language === 'ru' ? 'Тип объекта' : 'Object type'}<select value={nameType} onChange={e => setNameType(e.target.value)}><option value="all">{language === 'ru' ? 'Все типы' : 'All types'}</option>{Object.entries(nameTypeLabels).map(([type,label]) => <option key={type} value={type}>{label}</option>)}</select></label>
-                <ul className="map-names__list">{nameTargets.filter(target => (nameType === 'all' || target.type === nameType) && `${target.ru} ${target.en} ${target.fallback?.ru??''} ${target.fallback?.en??''}`.toLocaleLowerCase().includes(nameQuery.toLocaleLowerCase())).map(target => <li key={target.key}>
-                  <span>{nameTypeLabels[target.type]} · <button type="button" className="direct-find" data-target-key={target.key} disabled={!target.location}
-                    aria-label={`${nameTypeLabels[target.type]}: ${target[language]} · ${target.location||'—'}`}
-                    onClick={()=>selectNameTarget(target.key)}>{target[language]||target.fallback?.[language]||nameTypeLabels[target.type]}</button></span><small>{target.location||'—'}</small>
+
+                <ul className="map-names__list">{filteredNameSearchRows.map(({target, shownName}) => <li key={target.key}>
+                  <button type="button" className="direct-find map-name-result" data-target-key={target.key} disabled={!target.location}
+                    aria-label={`${nameTypeLabels[target.type]}: ${shownName} · ${target.location||'—'}`}
+                    onClick={()=>selectNameTarget(target.key)}>
+                    <strong>{shownName}</strong><small>{nameTypeLabels[target.type]} · {target.location||'—'}</small>
+                  </button>
                 </li>)}</ul>
+                <label>{language === 'ru' ? 'Тип объекта' : 'Object type'}<select data-workspace-controls value={nameType} onChange={e => setNameType(e.target.value)}><option value="all">{language === 'ru' ? 'Все типы' : 'All types'}</option>{Object.entries(nameTypeLabels).map(([type,label]) => <option key={type} value={type}>{label}</option>)}</select></label>
                 {nameCatalog.unavailable ? <p role="alert">{language === 'ru' ? 'Список названий временно недоступен. Карта не изменена.' : 'The name list is temporarily unavailable. Your map is unchanged.'}</p> : !nameTargets.length && <p>{language === 'ru' ? 'На карте пока нет именованных объектов.' : 'There are no named objects on this map yet.'}</p>}
-                {!!nameTargets.length && !nameTargets.some(target => (nameType === 'all' || target.type === nameType) && `${target.ru} ${target.en} ${target.fallback?.ru??''} ${target.fallback?.en??''}`.toLocaleLowerCase().includes(nameQuery.toLocaleLowerCase())) && <p>{language === 'ru' ? 'Объекты не найдены.' : 'No matching objects.'}</p>}
+                {!!nameTargets.length && !filteredNameSearchRows.length && <p>{language === 'ru' ? 'Объекты не найдены.' : 'No matching objects.'}</p>}
               </div>}
 
             </section>
-            </div>
-          </aside>
           </div>
           <div
             ref={mapViewportRef}
@@ -17478,6 +17866,10 @@ export function App() {
                 if (start) {
                   setVttStartChoice(start);
                   setSelectedHex(start);
+                  if (isSidePanelCollapsed) {
+                    restorePanelAnchor.current = workspacePanel.current?.anchor();
+                    setStartControlsRevealed(true);
+                  }
                 }
                 return;
               }

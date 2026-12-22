@@ -1,3 +1,4 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -40,7 +41,7 @@ const identity = page => page.locator('#hero-player-name').filter({hasText:/^(В
 async function setLocale(page,locale) {
   const before=page.url();
   await tab(page,'settings');
-  await page.getByLabel(/^(Язык интерфейса|Interface language)$/).selectOption(locale);
+  await page.locator(`[data-workspace-language="${locale}"]`).click();
   assert.equal(page.url(),before);
   assert.equal(await page.locator('[data-vtt-tab=settings]').getAttribute('aria-selected'),'true');
   await tab(page,'characters');
@@ -465,8 +466,8 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     const restored = await restoredContext.newPage();
     restored.setDefaultTimeout(12000);
     await restored.goto(origin);
-    await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await restored.locator('input[type=file]').first().setInputFiles({name:'crows-game.json',
+    await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await uploadEditorMap(restored, {name:'crows-game.json',
       mimeType:'application/json',buffer:game});
     await tab(restored,'characters');
     await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:backupName,exact:true}).click();
@@ -558,6 +559,9 @@ async function openMapEditor(master) {
   const clear = master.getByRole('button',{name:/^(Снять выделение|Clear selection)$/});
   if (await clear.isVisible()) await clear.click();
   await master.locator('[data-vtt-map-edit]').click();
+  await tab(master,'hexcrawl');
+  const poiDetail=master.locator('[role=tab][data-editor-detail=poi]');
+  if (await poiDetail.count()) await poiDetail.click();
   const edit = master.getByRole('button',{name:/^(Редактировать|Edit)$/});
   if (await edit.isVisible()) await edit.click();
 }
@@ -597,11 +601,11 @@ try {
       fixture.map.gmNotesByHexKey = {'2,0':placeText,'3,0':hexText};
       fixture.map.vttPoiSourceIds = {'poi:1:2,0':'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
       await master.goto(origin);
-      await master.locator('.controls--transfer > button:not([disabled])').waitFor();
-      await master.locator('input[type=file]').first().setInputFiles({name:'mill.json',mimeType:'application/json',
+      await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await uploadEditorMap(master, {name:'mill.json',mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify(fixture))});
       await master.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
-      const entry = master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+      const entry = master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
       await entry.click();
       const heroBeforeStart = mode === 'crows' ? await prepareCrowHero(master) : undefined;
       await chooseVttStart(master);
@@ -641,7 +645,7 @@ try {
       await master.locator('[data-vtt-reference-card]').getByRole('heading',{name:cardTitle}).waitFor();
       // Start in the GM library before any association with a map marker.
       const detail = master.locator('[data-vtt-reference-card]');
-      const second = (await other.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
+      const second = (await other.locator('#hero-player-name').textContent()).replace(/^(?:Вы|You): /,'');
       assert.notEqual(recipient,second);
       for (const page of [guest,other]) await tab(page,'reference');
       const body = detail.locator('[data-vtt-reference-reading]');
@@ -698,6 +702,13 @@ try {
       await master.locator('[data-vtt-place-open-reference]').click();
       const card = master.locator('[data-vtt-reference-card]');
       await card.getByRole('heading',{name:cardTitle}).waitFor();
+      await card.getByRole('button',{name:/^(Назад|Back)$/}).click();
+      const originalLink = master.locator('[data-vtt-place-open-reference]');
+      await originalLink.filter({hasText:cardTitle}).waitFor();
+      assert.equal(await master.locator('[data-vtt-tab="hexcrawl"]').getAttribute('aria-selected'),'true');
+      await master.waitForFunction(()=>document.activeElement?.hasAttribute('data-vtt-place-open-reference'));
+      await originalLink.click();
+      await card.getByRole('heading',{name:cardTitle}).waitFor();
       await checkCompendium(master,guest,other,card,linkedId,mode);
       await tab(master,'hexcrawl');
       const description = master.locator('[data-vtt-point-field="description"]');
@@ -705,6 +716,10 @@ try {
         const menu=master.locator('[data-vtt-point-audience="'+field+'"]');
         await menu.click();
         const reader=master.locator('.place-readers').getByRole('checkbox',{name:recipient,exact:true});
+        await reader.press('Escape');
+        assert.equal(await menu.getAttribute('aria-expanded'),'false');
+        assert.ok(await menu.evaluate(b=>b===document.activeElement),'Escape returns focus to audience');
+        await menu.press('Enter');
         await reader.click();
         // This is a controlled checkbox. The room must acknowledge the change first.
         await master.locator('[data-vtt-point-field="'+field+'"][aria-pressed=true]:enabled').waitFor();

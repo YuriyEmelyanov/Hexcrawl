@@ -1,3 +1,5 @@
+import {openEditorDetail,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -16,14 +18,25 @@ try{
  page.on('pageerror',e=>errors.push(e.message));await page.route(/mc\.yandex/,r=>r.abort());
  await page.addInitScript(()=>{const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click,blobs=new Map();URL.createObjectURL=function(blob){const url=create.call(this,blob);if(blob.type.startsWith('application/json'))blobs.set(url,blob.text());return url;};HTMLAnchorElement.prototype.click=function(){if(blobs.has(this.href)){blobs.get(this.href).then(text=>window.__exported=JSON.parse(text));return;}return click.call(this);};});
  await page.goto('http://127.0.0.1:4188/');
- assert.equal(await page.locator('.language-toggle').innerText(),'EN');
- await page.getByRole('button',{name:'Переключить на русский',exact:true}).click();assert.equal(await page.locator('.language-toggle').innerText(),'RU');
+ assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'EN');
+ await setWorkspaceLanguage(page,'ru');assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'RU');
  const data=JSON.parse(await fs.readFile(new URL('../fixtures/import-v2/baseline-mythic.json',import.meta.url)));
- async function snapshot(){await page.evaluate(()=>window.__exported=null);const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported);return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});}
+ async function snapshot(){
+  const previous=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+  await page.evaluate(()=>window.__exported=null);
+  await openEditorTab(page,'files');
+  const menu=page.locator('details.export-menu');
+  if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
+  await page.locator('[data-export="map"]').click();
+  await page.waitForFunction(()=>window.__exported);
+  await menu.locator('summary').click();
+  if(previous)await openEditorTab(page,previous);
+  return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});
+ }
  await page.locator('input[type=file]').setInputFiles({name:'tags-legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  assert.equal((await snapshot()).map.tags.instances.length,0,'legacy open must not roll');
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
  const region=data.map.regions.find(r=>r.centralPoiKind==='monument'||Object.values(r.pointOfInterestKinds??{}).includes('monument'));
  const hex=region.centralPoiKind==='monument'?region.centerHex:region.pointsOfInterest.find(h=>region.pointOfInterestKinds[`${h.q},${h.r}`]==='monument');
  await page.locator(`polygon.hex[data-hex-key="${hex.q},${hex.r}"]`).dispatchEvent('click');
@@ -32,6 +45,7 @@ try{
  await page.getByRole('button',{name:'Заполнить недостающие теги',exact:true}).click();
  const filled=await snapshot();assert.ok(filled.map.tags.instances.length>30);
  await page.getByRole('button',{name:'Готово',exact:true}).click();
+ await openEditorDetail(page,'poi');
  const row=info.locator('[data-tag="mb.monument"]'),die=row.locator('[data-tag-slot="0"]');
  assert.ok((await row.locator('.tag-label').innerText()).trim(),'visible monument purpose');
  assert.equal(await row.evaluate(el=>{const label=el.querySelector('.tag-label'),action=el.querySelector('.tag-die');return !!(label.compareDocumentPosition(action)&Node.DOCUMENT_POSITION_FOLLOWING);}),true,'MB purpose precedes dice');

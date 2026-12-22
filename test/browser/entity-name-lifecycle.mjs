@@ -1,3 +1,5 @@
+import {openEditorSearch} from './editor-tabs.mjs';
+import {toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {seaFixture} from '../helpers/sea-fixture.mjs';
@@ -17,7 +19,7 @@ export async function runEntityNameLifecycle({page,load,snapshot,ensureEdit,butt
   await primary.waitFor();await primary.fill(`Имя ${i}`);await secondary.fill(`Name ${i}`);if(type==='road'){await capture('actual-name',1500);await capture('actual-name',390);await page.setViewportSize({width:1500,height:1100});}if(type==='sea'){await capture('sea-name',1500);await capture('sea-name',390);await capture('sea-name',320);await page.setViewportSize({width:1500,height:1100});}await secondary.press('Enter');
   const after=await snapshot();assert.deepEqual(after.map.editorNames,{[key]:{ru:`Имя ${i}`,en:`Name ${i}`}});assert.deepEqual(after.generation,before.generation);assert.deepEqual(after.counters,before.counters);await closeMenu();
   await button('Отменить').click();assert.deepEqual(await snapshot(),before);await closeMenu();await button('Повторить').click();assert.deepEqual(await snapshot(),after);await closeMenu();
-  await load(after);await ensureEdit();if(await button('Найти объект').getAttribute('aria-expanded')!=='true')await button('Найти объект').click();await page.getByRole('combobox',{name:'Тип объекта',exact:true}).selectOption('all');await page.getByRole('searchbox',{name:'Поиск по имени',exact:true}).fill(`Name ${i}`);
+  await load(after);await ensureEdit();await openEditorSearch(page);await page.getByRole('combobox',{name:'Тип объекта',exact:true}).selectOption('all');await page.getByRole('searchbox',{name:'Поиск по имени',exact:true}).fill(`Name ${i}`);
   const target=page.locator('[data-target-key]').filter({hasText:`Имя ${i}`});assert.equal(await target.count(),1);await target.click();assert.equal(await page.locator(`[data-name-key="${key}"]`).count()>0,true,'Find selects the physical object');
   if(type==='sea'){await select('3,3');assert.equal(await page.locator(`[data-name-key="${key}"]`).count(),1,'external Sea exposes the same single name target');await capture('sea-external',1500);await capture('sea-external',390);await page.setViewportSize({width:1500,height:1100});}
   if(type==='rapid'||type==='waterfall'){
@@ -53,6 +55,6 @@ export async function runEntityNameLifecycle({page,load,snapshot,ensureEdit,butt
  await button('Удалить весь выделенный путь').click();const confirmation=page.getByRole('group',{name:'Подтверждение удаления',exact:true});assert.match(await confirmation.textContent(),/Старый тракт/);assert.match(await confirmation.textContent(),/Старый мост/);await capture('actual-deletion',1500);await capture('actual-deletion',390);await page.setViewportSize({width:1500,height:1100});await confirmation.getByRole('button',{name:'Отмена',exact:true}).click();assert.deepEqual(await snapshot(),beforeRemoval);await closeMenu();
  await button('Удалить весь выделенный путь').click();await confirmation.getByRole('button',{name:'Удалить',exact:true}).click();const removed=await snapshot();assert.deepEqual(removed.map.editorNames,{});assert.equal(removed.map.roads.length,0);await closeMenu();await button('Отменить').click();assert.deepEqual(await snapshot(),beforeRemoval);await closeMenu();
  // Same common card in English and on a narrow screen,without a design gate.
- if(await page.locator('.header-links').evaluate(e=>e.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await page.locator('.language-toggle').click();await page.locator('[data-name-key="road:1"]').first().click();await capture('actual-english',390);await page.keyboard.press('Escape');await page.locator('.language-toggle').click();await closeMenu();await page.setViewportSize({width:1500,height:1100});
+ await toggleWorkspaceLanguage(page);await page.locator('[data-name-key="road:1"]').first().click();await capture('actual-english',390);await page.keyboard.press('Escape');await toggleWorkspaceLanguage(page);await closeMenu();await page.setViewportSize({width:1500,height:1100});
  console.log('E8.2 stable entity names UI passed: six physical families plus Sea split/merge consent,RU/EN,Find,exact history/reload,feature refusal,crossing kind,and named road deletion confirmation.');
 }

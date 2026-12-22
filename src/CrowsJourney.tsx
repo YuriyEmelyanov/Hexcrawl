@@ -31,7 +31,7 @@ export function DayWidget({j,ru}:Props){
  if(result.unknownPace&&!d.ready)return null
  const daily=hexes(d.total,ru)+(ru?'/день':'/day')
  return <span className={'jr-daily'+(d.excess?' cr-alert':'')}>
- {j.day!.manualRange!==null&&'✎ '}
+ {j.day!.manualRange!==null&&<span aria-hidden="true">✎ </span>}
  {j.day!.spent?<>{ru?'Ост. ':'Left '}{d.left}/{d.total}<span className="jr-access">{daily}</span></>:daily}
  </span>
 }
@@ -72,7 +72,7 @@ export function DayPanel({j,ru,busy,act,edit}:Panel&{edit:()=>void}){
  ].filter(Boolean).join(' · ')
  return <section className="cr-panel">
  <button className="cr-heading" disabled={!j.master} onClick={edit} aria-label={t('Настроить переход','Travel settings')}>
- <span className="cr-base">{day.base===null?<TravelSign j={j}/>:<span>✎ </span>}<b>{movementLabel(j,ru)}</b>{source&&' · '+source}{j.master?' ›':''}</span>
+ <span className="cr-base">{day.base===null?<TravelSign j={j}/>:<span aria-hidden="true">✎ </span>}<b>{movementLabel(j,ru)}</b>{source&&' · '+source}{j.master?' ›':''}</span>
  <Ridge/></button>
  {s.unknownPace&&!d.ready ? <small>{t('Заполните скорость в листе пешего героя или задайте ход вручную.','Set walking speed on the hero sheet or set the range manually.')}</small> : <>
  {!j.master&&<div>{label(day.mode,ru)} · {hexes(d.total,ru)}</div>}

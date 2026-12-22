@@ -1,3 +1,5 @@
+import {openEditorDetail,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage,toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -10,26 +12,30 @@ import {knaveContentFixture} from '../helpers/knave-fixture.mjs';
 // import case checks transaction data; this checks native controls and gates.
 export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  const out=new URL('reports/HX-BL-041/KNAVE2-CLASSIC1/',root);await fs.mkdir(out,{recursive:true});
- await page.reload();await page.getByRole('button',{name:'Переключить на русский',exact:true}).click();
+ await page.reload();await setWorkspaceLanguage(page,'ru');
  const checkbox=page.getByRole('checkbox',{name:'Knave 2e',exact:true});
  const empty=await snapshot();await checkbox.check();const chosen=await snapshot();
  assert.deepEqual(chosen.generation,empty.generation);assert.ok(chosen.map.knave);
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');assert.equal(await checkbox.count(),0);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');assert.equal(await checkbox.count(),0);
  assert.deepEqual((await snapshot()).map.knave,chosen.map.knave);
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.equal(await checkbox.isChecked(),true);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.equal(await checkbox.isChecked(),true);
  // The shared fixture is v7. Upgrade its complete required v9/v10 envelope,
  // including empty sea identities, before asking the real importer to load it.
  const data=regionFixture();data.version=10;data.generation=createGenerationState(42);data.map.seas=[];data.map.nextSeaId=1;data.map.editorNames={};data.map.knave=newKnaveLayer();
  data.map.regions[0].pointOfInterestKinds['2,0']='ruins';data.map.knave.content=knaveContentFixture('poi:1:2,0');
  await page.locator('input[type=file]').setInputFiles({name:'knave-v10.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
  await page.waitForFunction(()=>document.querySelector('input[aria-label="Knave 2e"]')?.checked&&!document.querySelector('input[aria-label="Knave 2e"]')?.disabled);
+ await openEditorTab(page,'generation');
  assert.equal(await checkbox.isChecked(),true);assert.equal(await checkbox.isDisabled(),false);
  assert.equal(await page.locator('.knave-profile-help').count(),0);
  const beforeProfile=await snapshot();await checkbox.uncheck();const plainProfile=await snapshot();assert.deepEqual(plainProfile.map,beforeProfile.map,'profile choice retains saved point content');assert.deepEqual(plainProfile.generation,beforeProfile.generation);assert.equal(plainProfile.ui.knaveEnabled,false);await checkbox.check();
- const beforeMode=await snapshot();await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ const beforeMode=await snapshot();await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
  const afterMode=await snapshot();assert.deepEqual(afterMode.map,beforeMode.map,'mode switch preserves accepted content and map');assert.deepEqual(afterMode.generation,beforeMode.generation);
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.deepEqual(await snapshot(),beforeMode);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.deepEqual(await snapshot(),beforeMode);
+ await openEditorDetail(page,'poi');
  const info=page.locator('.info-block--hex'),panel=info.locator('[data-knave-panel]');
+ const difficulty=info.locator('[data-knave-hex]').getByRole('combobox',{name:'Проходимость',exact:true});
+ const cancel=info.locator('.knave-cancel');
  assert.match(await panel.innerText(),/При прохождении/);
  assert.equal(await panel.locator('.knave-result').count(),2);assert.equal(await panel.locator('.knave-source, .knave-result summary').count(),0);
  assert.doesNotMatch(await panel.innerText(),/Источник|Source|совместимый пул|compatible pool|↻ pick|↻ выбор/);
@@ -49,7 +55,7 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await page.getByRole('button',{name:'Отменить',exact:true}).click();assert.deepEqual(await snapshot(),initialRoll);await page.getByRole('button',{name:'Повторить',exact:true}).click();assert.deepEqual(await snapshot(),rerolled);
  await page.waitForTimeout(350);await traitDie.focus();await page.keyboard.press('Shift+F10');await page.getByRole('menuitem',{name:'Перебросить оба',exact:true}).click();const pair=await snapshot();assert.equal(pair.map.knave.content.rollCounters[key].primary,initialCounter.primary+1);assert.equal(pair.map.knave.content.rollCounters[key].trait,initialCounter.trait+2);assert.equal(pair.map.knave.content.rollCounters[key].category,initialCounter.category);
  await page.getByRole('button',{name:'Отменить',exact:true}).click();assert.deepEqual(await snapshot(),rerolled,'both actions share one Undo');await page.getByRole('button',{name:'Повторить',exact:true}).click();assert.deepEqual(await snapshot(),pair);
- await page.locator('.language-toggle').click();assert.equal(await page.locator('.language-toggle').innerText(),'EN');assert.match(await trait.locator('.tag-label').innerText(),/Place trait/);assert.doesNotMatch(await trait.innerText(),/RU|[А-Яа-яЁё]/);assert.doesNotMatch(await panel.innerText(),/Source|compatible pool|↻ pick/);assert.deepEqual(await snapshot(),pair,'language switch does not reroll');await page.locator('.language-toggle').click();assert.equal(await page.locator('.language-toggle').innerText(),'RU');assert.match(await trait.locator('.tag-label').innerText(),/Особенность места/);
+ await toggleWorkspaceLanguage(page);assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'EN');assert.match(await trait.locator('.tag-label').innerText(),/Place trait/);assert.doesNotMatch(await trait.innerText(),/RU|[А-Яа-яЁё]/);assert.doesNotMatch(await panel.innerText(),/Source|compatible pool|↻ pick/);assert.deepEqual(await snapshot(),pair,'language switch does not reroll');await toggleWorkspaceLanguage(page);assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'RU');assert.match(await trait.locator('.tag-label').innerText(),/Особенность места/);
  const before=await snapshot();await page.getByRole('button',{name:'Редактировать',exact:true}).click();
  const discovery=panel.getByRole('combobox',{name:'Обнаружение',exact:true});
  await discovery.focus();await discovery.selectOption('interaction');assert.equal(await traitDie.isDisabled(),true,'dirty Knave draft blocks reroll');assert.equal(await pick.isDisabled(),true);
@@ -59,13 +65,15 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Обнаружение');
  assert.equal(await discovery.inputValue(),'interaction');assert.equal(await discovery.evaluate(el=>document.activeElement===el),true,'Stay restores focus to the Knave editor');
 
- await panel.getByRole('combobox',{name:'Проходимость',exact:true}).selectOption('difficult');
+ await openEditorDetail(page,'hex');
+ await difficulty.selectOption('difficult');
+ await openEditorDetail(page,'poi');
  const metrics=[];
  for(const width of [1500,390,320]){
    await page.setViewportSize({width,height:1100});await panel.scrollIntoViewIfNeeded();
    const size=await info.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));assert.ok(size.scroll<=size.client+1,JSON.stringify({width,...size}));
    // KNC-REV-001: actual, nonoverlapping hit targets, not just legible text.
-   const targets=panel.locator('.tag-die, .tag-pick, .knave-cancel');
+   const targets=panel.locator('.tag-die, .tag-pick').or(cancel);
    const hitAreas=[];
    for(const target of await targets.all()){
      await target.scrollIntoViewIfNeeded();
@@ -79,10 +87,12 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
    assert.ok(rows[1].top>=rows[0].bottom-1,'reroll targets do not overlap');
    metrics.push({width,...size,hitAreas,rows});await info.screenshot({path:fileURLToPath(new URL(`draft-${width}.png`,out))});
  }
- const cancel=panel.getByRole('button',{name:'Отмена',exact:true});await cancel.click({position:{x:4,y:40}});
+ await cancel.click({position:{x:4,y:40}});
  assert.deepEqual(await snapshot(),before,'Cancel lower hit target discards draft without document changes');
  await discovery.selectOption('interaction');
- await panel.getByRole('combobox',{name:'Проходимость',exact:true}).selectOption('difficult');
+ await openEditorDetail(page,'hex');
+ await difficulty.selectOption('difficult');
+ await openEditorDetail(page,'poi');
  await page.getByRole('button',{name:'Готово',exact:true}).click();const accepted=await snapshot();
  assert.equal(accepted.map.poiDiscovery['poi:1:2,0'],'interaction');
  assert.equal(accepted.map.knave.difficultyByHex['2,0'],'difficult');assert.deepEqual(accepted.generation,before.generation);

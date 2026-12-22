@@ -1,9 +1,10 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart, waitVttResume} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
 const server = await preview({
@@ -27,10 +28,10 @@ try {
   ]);
   for (const page of [master,guest,other]) page.setDefaultTimeout(15000);
   await master.goto(new URL('?lang=ru',origin).href);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
-  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await uploadEditorMap(master, {name:'workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
-  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
   await tab(master,'settings');
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
@@ -103,9 +104,20 @@ try {
   assert.deepEqual(await options.allTextContents(),['Неизвестный ветер']);
   await game.selectOption('crows');
   await type.selectOption('rumors');
+  await query.fill('пещера');
   await panel.locator('[data-vtt-reference-roll]').click();
   await panel.locator('[data-vtt-reference-result]').getByText('Пещера Крауз result',{exact:false}).first().waitFor();
   assert.equal(await guest.locator('[data-vtt-reference-new-table]').count(),0);
+  await master.reload();
+  await waitVttResume(master, 'reference');
+  await panel.locator('[data-vtt-reference-result]').first().waitFor();
+  assert.equal(await master.locator('[data-vtt-tab=reference]').getAttribute('aria-selected'),'true');
+  assert.equal(await filters.evaluate(el=>el.open),true);
+  assert.equal(await game.inputValue(),'crows');
+  assert.equal(await type.inputValue(),'rumors');
+  assert.equal(await query.inputValue(),'пещера');
+  assert.deepEqual(await options.allTextContents(),['Пещера Крауз']);
+  await query.fill('');
   await forms();
   await editor.getByLabel(/^(?:Название|Title)$/).fill('Ручной список');
   await editor.getByLabel(/^(?:Режим выбора|Selection method)$/).selectOption('lookup');
@@ -136,7 +148,24 @@ try {
   await panel.getByRole('button',{name:/^(?:Изменить таблицу|Edit table)$/,exact:true}).click();
   await editor.getByRole('button',{name:/^(?:Отмена|Cancel)$/,exact:true}).press('Enter');
   await master.waitForFunction(()=>document.activeElement?.hasAttribute('data-vtt-reference-tables'));
-  console.log('GM table classification, independent filters/search, clean selection, private editing, roll passed.');
+  await game.selectOption('crows');
+  await type.selectOption('encounters');
+  await query.fill('Ненайденная переправа');
+  await panel.getByText(/^(?:Нет подходящих таблиц.|No matching tables.)$/,{exact:true}).waitFor();
+  await master.reload();
+  await waitVttResume(master, 'reference');
+  await query.waitFor();
+  assert.equal(await query.inputValue(),'Ненайденная переправа');
+  assert.equal(await game.inputValue(),'crows');
+  assert.equal(await type.inputValue(),'encounters');
+  await panel.getByText(/^(?:Нет подходящих таблиц.|No matching tables.)$/,{exact:true}).waitFor();
+  await master.locator('[data-vtt-map-edit]').click();
+  await master.getByRole('button',{name:/^(Новая игра|New game)$/}).click();
+  await chooseVttStart(master);
+  await tab(master,'reference');
+  assert.equal(await filters.evaluate(el=>el.open),false);
+  assert.equal(await query.inputValue(),'');
+  console.log('GM table classification, search including no match, room isolation, private editing and roll passed.');
 } finally {
   await browser.close();
   await new Promise(resolve => server.httpServer.close(resolve));

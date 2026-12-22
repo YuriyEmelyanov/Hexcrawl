@@ -1,3 +1,4 @@
+import type {GmEntityNotes} from './gmEntityNotes.ts';
 import { getHexNeighbors, hexKey, parseHexKey, type AxialHex } from './regionGrowth.ts';
 import type { CrowsEnvironmentByHex } from './crowsEnvironment.ts';
 import type { CrowsSettlements } from './crowsSettlements.ts';
@@ -215,6 +216,8 @@ export type MapSnapshot = {
   tags?: TagState;
   editorNames: EditorNames;
   gmNotesByHexKey: Record<string, string>;
+  gmEntityNotes?: GmEntityNotes;
+  gmEntityNotePoiIds?: Record<string, string>;
   vttPoiSourceIds?: Record<string, string>;
   vttPoiDescriptionsById?: Record<string, string>;
   generation: GenerationState;

@@ -136,3 +136,16 @@
   color: var(--ink-danger-text);
   font-size: .75rem;
 }
+
+/* Keep the quick-roll confirmation in the same row as its settings on
+   short phone layouts rather than requiring a second vertical scroll. */
+@media (max-width: 900px) and (max-height: 480px) and (orientation: landscape) {
+  .vtt-dice-tray {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .vtt-dice-tray__dice,
+  .vtt-dice-tray__selection,
+  .vtt-dice-tray__status {
+    grid-column: 1 / -1;
+  }
+}

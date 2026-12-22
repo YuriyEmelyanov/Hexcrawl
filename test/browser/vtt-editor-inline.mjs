@@ -1,4 +1,5 @@
-import {chooseVttStart, clickVttEntry} from './vtt-start.mjs';
+import {openEditorDetail, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
+import {chooseVttStart, clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
@@ -19,10 +20,10 @@ try {
   const save = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   save.ui.selectedHex = {q:-1,r:1};
   await editor.goto(editorUrl);
-  await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
-  await editor.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
+  await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await uploadEditorMap(editor, {name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(save))});
   await editor.locator('[data-selected-hex="-1,1"]').waitFor({state:'attached'});
-  const launch = editor.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+  const launch = editor.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
   const inUpperRight = async button => {
     const bounds = await button.boundingBox();
     assert.ok(bounds && bounds.y < 55 && bounds.x + bounds.width / 2 > 195, `mode control is in the upper-right on a phone: ${JSON.stringify(bounds)}`);
@@ -64,21 +65,23 @@ try {
     await editor.screenshot({path:join(evidence, 'desktop.jpg'), quality:85});
     await editor.setViewportSize(options.viewport);
   }
-  await editor.getByRole('button',{name:/Создание карты|Map tools/}).click();
-  await editor.locator('details.export-menu summary').click();
+  await editor.getByRole('button',{name:/Создание карты|Map tools|К редактору|Map editor/}).click();
+  await openEditorTab(editor,'files');await editor.locator('details.export-menu summary').click();
   const [unplacedBackup] = await Promise.all([
     editor.waitForEvent('download'),
     editor.getByRole('button',{name:/Карта \+ игра \(JSON\)|Map \+ game \(JSON\)/}).click()
   ]);
   const backupPage = await browser.newPage(options);
   await backupPage.goto(editorUrl);
-  await backupPage.locator('.controls--transfer > button:not([disabled])').waitFor();
-  await backupPage.locator('input[type=file]').setInputFiles(await unplacedBackup.path());
+  await backupPage.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await uploadEditorMap(backupPage, await unplacedBackup.path());
   await backupPage.locator('[data-vtt-start] [role=status]').waitFor();
   assert.equal(await backupPage.locator('[data-vtt-position]').textContent(), '—');
   assert.equal(await backupPage.getByRole('link',{name:/Ссылка игроков|Player link/}).getAttribute('href'), link);
   await backupPage.close();
   await editor.reload();
+  await vttMapRestored(editor).waitFor({state:'attached'});
+  assert.equal(await editor.locator('[data-vtt-map-edit]').count(),0,'refresh after switching to editor keeps the editor');
   await launch.click();
   await invite.waitFor();
   assert.equal(await invite.getAttribute('href'), link);
@@ -99,7 +102,7 @@ try {
   assert.ok(await editor.evaluate(()=>window.heldMap === document.querySelector('.map-viewport .map-stage > svg')));
   for (const guest of guests) await guest.waitForFunction(() => document.querySelector('#position')?.value === '-1,1');
   if (evidence) await editor.screenshot({path: join(evidence, 'play.jpg'), quality: 80});
-  const mapTools = editor.getByRole('button',{name:/Создание карты|Map tools/});
+  const mapTools = editor.getByRole('button',{name:/Создание карты|Map tools|К редактору|Map editor/});
   await inUpperRight(mapTools);
   assert.equal(await editor.locator('.vtt-game-controls [data-vtt-map-edit]').count(), 0);
   await mapTools.click();
@@ -111,7 +114,8 @@ try {
   await editor.waitForFunction(n=>document.querySelectorAll('.hex[data-hex-key]:not(.candidate)').length > n,count,{timeout:35000});
   await editor.locator('polygon.hex[data-hex-key="-1,1"]').dispatchEvent('click');
   await editor.locator('[data-poi-done]').click();
-  await editor.getByRole('button',{name:/Редактировать точку интереса|Edit point/,exact:true}).click();
+  await openEditorDetail(editor, 'poi');
+  await editor.getByRole('button', {name:/^(Добавить точку интереса|Add point of interest|Редактировать точку интереса|Edit point of interest)$/}).filter({visible:true}).click();
   await editor.getByRole('combobox', {name: /Выберите точку интереса|Choose a point/, exact: true}).selectOption({index: 1});
   await editor.locator('[data-poi-done]').click();
   if (evidence) await editor.screenshot({path: join(evidence, 'edit.jpg'), quality: 80});
@@ -130,22 +134,23 @@ try {
   assert.equal(editor.url(),originalUrl);
   await editor.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
   const committedCount = await editor.locator('.hex[data-hex-key]:not(.candidate)').count();
+  const playTab = await vttSelectedTab(editor);
   await editor.reload();
-  await clickVttEntry(editor, launch);
+  await waitVttResume(editor, playTab);
   await editor.locator('[data-vtt-party="0,1"]').waitFor({state: 'attached'});
   assert.equal(await invite.getAttribute('href'), link);
   assert.equal(await editor.locator('.hex[data-hex-key]:not(.candidate)').count(), committedCount);
 
-  await editor.getByRole('button', {name: /Создание карты|Map tools/}).click();
-  await editor.locator('details.export-menu summary').click();
+  await editor.getByRole('button', {name: /Создание карты|Map tools|К редактору|Map editor/}).click();
+  await openEditorTab(editor,'files');await editor.locator('details.export-menu summary').click();
   const [contents] = await Promise.all([
     editor.waitForEvent('download'),
     editor.getByRole('button', {name: /Карта \+ игра \(JSON\)|Map \+ game \(JSON\)/}).click()
   ]);
   const restored = await browser.newPage(options);
   await restored.goto(editorUrl);
-  await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
-  await restored.locator('input[type=file]').setInputFiles(await contents.path());
+  await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await uploadEditorMap(restored, await contents.path());
   await restored.locator('[data-vtt-party="0,1"]').waitFor({state: 'attached'});
   assert.equal(restored.url(), originalUrl);
   assert.equal(await restored.getByRole('link', {name: /Ссылка игроков|Player link/}).getAttribute('href'), link);
@@ -170,8 +175,9 @@ try {
   await guests[0].locator('[data-visibility-mode="remembered"]').waitFor();
   assert.equal((await state()).cells.some(cell => cell.q === 0 && cell.r === 1), true);
   assert.equal(await restored.getByRole('link', {name: /Ссылка игроков|Player link/}).getAttribute('href'), link);
+  const restoredTab = await vttSelectedTab(restored);
   await restored.reload();
-  await clickVttEntry(restored, restored.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}));
+  await waitVttResume(restored, restoredTab);
   await restored.locator('[data-vtt-party="4,-2"]').waitFor({state:'attached'});
   if (evidence) await restored.screenshot({path: join(evidence, 'relocation.jpg'), quality: 82});
   console.log('Classic mobile: explicit start, two guests, move, cache and private JSON restoration, distant master relocation and both visibility modes.');

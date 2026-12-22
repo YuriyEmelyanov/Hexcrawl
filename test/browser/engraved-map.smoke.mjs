@@ -1,3 +1,5 @@
+import {openEditorDetail,openEditorSetting,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -36,11 +38,11 @@ try {
   });
   await page.route(/mc\.yandex/, route => route.abort());
   await page.goto(url);
-  const toRussian = page.getByRole('button', { name: 'Переключить на русский', exact: true });
-  if (await toRussian.count()) await toRussian.click();
+  await setWorkspaceLanguage(page,'ru');
   const map = page.locator('.map-viewport .map-stage > svg[data-render-phase]');
   const button = name => page.getByRole('button', { name, exact: true });
   async function importMap(target, name, data) {
+    await openEditorTab(target,'files');
     // Click through the UI so the chooser opens after initial room recovery.
     const [chooser] = await Promise.all([
       target.waitForEvent('filechooser'), target.locator('.controls--transfer > button').click(),
@@ -55,16 +57,20 @@ try {
   }
   async function download(format) {
     const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
-    const menu = page.locator('details.export-menu');
+    const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+    await openEditorTab(page,'files');
+    const menu=page.locator('details.export-menu');
     if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
     const [file] = await Promise.all([page.waitForEvent('download'), button(label).click()]);
     await menu.locator('summary').click();
-    return fs.readFile(await file.path());
+    const data=await fs.readFile(await file.path());
+    if(prior)await openEditorTab(page,prior);return data;
   }
 
   async function assertSizeField(language = 'ru') {
     const field = page.locator('.fine-step');
     if(process.env.HEXCRAWL_ONE_MILE_DRAFT!=='1')return assert.equal(await field.count(),0);
+    await openEditorTab(page,'settings');
     await field.scrollIntoViewIfNeeded();
     const select = field.getByRole('combobox', { name:language === 'ru' ? 'Размер гекса' : 'Hex size', exact:true });
     assert.deepEqual(await select.locator('option').allTextContents(), language === 'ru' ? ['1 миля', '5–6 миль'] : ['1 mile', '5–6 miles']);
@@ -120,6 +126,7 @@ try {
   await cell.dispatchEvent('click');
   const edit = button('Редактировать');
   if (await edit.count()) await edit.click();
+  await openEditorDetail(page,'hex');
   await button('Изменить биом гекса').click();
   const next = 'open_plains';
   const assertPlainFill = async () => {
@@ -142,11 +149,9 @@ try {
   for (const width of [1280, 320, 390]) {
     await page.setViewportSize({ width, height:844 });
     await assertSizeField();
-    const languageButton = page.locator('.language-toggle');
-    if (!await languageButton.isVisible()) await page.locator('[aria-controls="header-links-actions"]').click();
-    await languageButton.click();
+    await setWorkspaceLanguage(page,'en');
     await assertSizeField('en');
-    await languageButton.click();
+    await setWorkspaceLanguage(page,'ru');
   }
   await page.screenshot({ path:fileURLToPath(new URL('terrain-v2-hx060-classic-6-mile-narrow.png', output)) });
   if(process.env.HEXCRAWL_ONE_MILE_DRAFT==='1'){
@@ -154,6 +159,7 @@ try {
   const scale = page.locator('[data-fine-step]');
   await page.setViewportSize({ width:1440, height:1000 });
   async function openFine() {
+    await openEditorTab(page,'settings');
     await scale.selectOption('1');
     await page.waitForFunction(()=>document.querySelector('[data-fine-world],[data-fine-scene-error]'),null,{timeout:120000});
     return await page.locator('[data-fine-scene-error]').count() ? page.locator('[data-fine-scene-error]').innerText() : null;
@@ -210,11 +216,11 @@ try {
   await page.screenshot({path:fileURLToPath(new URL('terrain-v2-hx060-classic-1-mile-desktop.png',output))});
   // The fresh recovery tab starts in English. Compare PNGs in the same
   // language so the localized legend is identical on both exports.
-  await button('Switch to English').click();
+  await setWorkspaceLanguage(page,'en');
   const finePng=await download('PNG');
   assert.equal(finePng.subarray(1,4).toString(),'PNG');
   await fs.writeFile(new URL('terrain-v2-hx060-classic-1-mile-export.png',output),finePng);
-  await page.locator('.rotate-map-button').click();
+  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.match(await fineArt.getAttribute('transform'),/rotate\(-90/);
   const rotated=await download('PNG');
   assert.equal(rotated.subarray(1,4).toString(),'PNG');
@@ -240,6 +246,7 @@ try {
   const recoveryScale = recovery.locator('[data-fine-step]:enabled');
   const restoredCell = recovery.locator('[data-fine-key="0,6"]');
   async function openRecoveredFine() {
+    await openEditorTab(recovery,'settings');
     await recoveryScale.waitFor();
     if (await recoveryScale.inputValue() !== '1') await recoveryScale.selectOption('1');
     await restoredCell.waitFor({timeout:120000});
@@ -257,7 +264,8 @@ try {
   const restoredEngraving = restoredCell.locator('image[data-engraving="mountains"]');
   assert.equal(await restoredEngraving.getAttribute('visibility'), 'hidden');
   await recovery.screenshot({path:fileURLToPath(new URL('terrain-v2-hx060-engraving-unavailable.png',output))});
-  const recoveryMenu = recovery.locator('details.export-menu');
+  await openEditorTab(recovery,'files');
+  const recoveryMenu=recovery.locator('details.export-menu');
   await recoveryMenu.locator('summary').click();
   let attemptedDownloads = 0;
   recovery.on('download', () => { attemptedDownloads++; });

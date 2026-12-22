@@ -1,17 +1,18 @@
+import {uploadEditorMap} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
-import {chooseVttStart, clickVttEntry} from './vtt-start.mjs';
+import {chooseVttStart, clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
 
 const liveRelays = process.env.VTT_TEST_LIVE_RELAYS === '1';
 const simulateRtc = process.env.VTT_TEST_MOCK_RTC === '1';
 assert.ok(!liveRelays || !simulateRtc, 'Use real WebRTC when testing the public relays.');
 const contextOptions = {viewport:{width:980, height:760}, acceptDownloads:true};
 const playerLink = page => page.getByRole('link', {name:/^(Ссылка игроков|Player link)$/});
-const vttEntry = page => page.getByRole('button', {name:/^(Гекскроул|Hexcrawl)$/});
+const vttEntry = page => page.getByRole('button', {name:/^(Гекскроул|Hexcrawl|В игру|Play)$/});
 const waitPosition = (page, position) => page.waitForFunction(coordinate =>
   (document.querySelector('[data-vtt-position]')?.textContent ?? document.querySelector('#position')?.value) === coordinate,
 position, {timeout:30000});
@@ -39,10 +40,9 @@ async function openTab(page, name) {
 
 async function checkTabs(page) {
   const nav = page.getByRole('tablist');
-  await nav.waitFor();
+  await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
   assert.equal(await nav.getByRole('tab').count(), 5);
   assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
-  await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Персонажи|Characters)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Справочник|Reference library)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Настройки|Settings)$/}).waitFor();
@@ -57,7 +57,10 @@ async function checkTabs(page) {
   assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
   assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
   await tab(page, 'chat').press('Home');
-  assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
+  assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true', 'Home goes to Hexcrawl at the start of the rail');
+  await tab(page, 'hexcrawl').press('End');
+  assert.equal(await tab(page, 'settings').getAttribute('aria-selected'), 'true', 'End goes to the common Settings tab');
+  await openTab(page, 'hexcrawl');
   await page.locator('.map-viewport').waitFor();
 }
 
@@ -288,7 +291,7 @@ async function saveReferenceCardAsFirstGuestJoins(master, guest, invitation) {
   try {
     await guest.goto(invitation);
     await waitPosition(guest, '0,1');
-    await guest.waitForFunction(() => /^Вы: .+/.test(document.querySelector('#hero-player-name')?.textContent ?? ''));
+    await guest.waitForFunction(() => /^(?:Вы|You): .+/.test(document.querySelector('#hero-player-name')?.textContent ?? ''));
     await form.getByRole('button', {name:/^(Сохранить|Save)$/}).press('Enter');
   } finally {
     if (!liveRelays) await master.clock.resume();
@@ -506,9 +509,9 @@ async function openPlayerHeroes(page) {
   const panel = await openTab(page, 'characters');
   // The Classic folio hides the redundant player banner. The registration
   // result still carries the actual identity used by the sharing picker.
-  const identity = panel.locator('#hero-player-name').filter({hasText:/^Вы: .+/});
+  const identity = panel.locator('#hero-player-name').filter({hasText:/^(?:Вы|You): .+/});
   await identity.waitFor({state:'attached'});
-  const name = (await identity.textContent()).replace(/^Вы: /, '');
+  const name = (await identity.textContent()).replace(/^(?:Вы|You): /, '');
   assert.ok(name);
   return name;
 }
@@ -628,17 +631,17 @@ try {
   fixture.ui.selectedHex = {q:0, r:1};
   fixture.map.gmNotesByHexKey['0,1'] = 'Заметка только мастера';
   await master.goto(origin);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
-  await master.locator('input[type=file]').setInputFiles({name:'map.json', mimeType:'application/json',
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await uploadEditorMap(master, {name:'map.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
   await vttEntry(master).click();
-  await checkTabs(master);
   const starting = master.locator('[data-vtt-start]');
   await starting.getByRole('status').filter({hasText:/Выберите стартовый гекс|Select a starting hex/}).waitFor();
   assert.equal(await starting.locator('[data-vtt-start-pick]').isVisible(), false);
   assert.ok(await starting.locator('[data-vtt-start-confirm]').isDisabled(), 'the editor selection does not commit the start hex');
   await chooseVttStart(master);
+  await checkTabs(master);
   const invitation = await openInvite(master);
   assert.match(invitation, /\/vtt-play\.html#room=[A-Za-z0-9_-]{22}&host=[a-f0-9]{64}$/);
 
@@ -781,8 +784,9 @@ try {
   assert.equal(await chatRow(guest, missedDuringHandover).count(), 1);
   await setChatOpen(guest, false);
 
+  const beforeMasterReload = await vttSelectedTab(master);
   await master.reload();
-  await clickVttEntry(master, vttEntry(master));
+  await waitVttResume(master, beforeMasterReload);
   await waitPosition(master, '0,0');
   assert.equal(await openInvite(master), invitation);
   await guest.reload();
@@ -866,8 +870,8 @@ try {
     pages.push(differentMaster);
     await differentMaster.clock.install({time: new Date(await guest.evaluate(() => Date.now()))});
     await differentMaster.goto(origin);
-    await differentMaster.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await differentMaster.locator('input[type=file]').setInputFiles({name:'different-map.json', mimeType:'application/json',
+    await differentMaster.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await uploadEditorMap(differentMaster, {name:'different-map.json', mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(fixture))});
     await differentMaster.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await clickVttEntry(differentMaster, vttEntry(differentMaster));

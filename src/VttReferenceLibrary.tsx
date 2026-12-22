@@ -74,12 +74,16 @@ type Labels = typeof referenceLabels.ru;
 type Roll = Extract<ReferenceAction, {kind: 'reference-roll'}>;
 type BindingSource = Extract<ReferenceAction, {kind: 'reference-bind-table'}>['source'];
 type TableLink = NonNullable<ReferenceCard['tableLink']>;
+import type {WorkspaceNavigation} from './workspaceNavigation';
+
 type ReferenceProps = {
+  navigation?: WorkspaceNavigation;
   players?: HeroPlayer[];
   language: keyof typeof referenceLabels;
   library: ReferenceLibrary;
   disabled?: boolean;
   requestedCard?: {id: string};
+  returnToOrigin?: () => boolean;
   crows?: boolean;
   classic?: boolean;
   onAction: (action: ReferenceAction) => Promise<boolean | undefined>;
@@ -548,8 +552,10 @@ function audience(ids: string[] = [], open: boolean, id?: string) {
   return {readable:false, readerIds:[...next]};
 }
 
-export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, crows, classic}: ReferenceProps) {
+export function VttReferenceLibrary({players = [], language, library, onAction, disabled = false, download, requestedCard, returnToOrigin, crows, classic, navigation}: ReferenceProps) {
   const t = referenceLabels[language];
+  const restoredFrom = useRef<WorkspaceNavigation>();
+  const [restoredNavigation, setRestoredNavigation] = useState<WorkspaceNavigation>();
   const [selectedId, selectTable] = useState('');
   const [itemQuery,setItemQuery]=useState('');
   const [lookupChoice, selectLookupChoice] = useState<{tableId: string; version: number; rowId: string}>();
@@ -559,18 +565,21 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   const [tableForm, setTableForm] = useState<ReferenceTable | 'new'>();
   const [cardForm, setCardForm] = useState<ReferenceCard | 'new'>();
   const [openCardId, setOpenCardId] = useState<string>();
-  const [previewTableId, setPreviewTable] = useState<string>();
+  const [trail, setTrail] = useState<{kind: 'card' | 'table'; id: string; origin: HTMLElement; top?: number}[]>([]);
   const [override, setOverride] = useState<{tableId: string; visibility: 'master' | 'public'}>();
   const [failedRoll, setFailedRoll] = useState<Roll>();
   const [requestPending, setRequestPending] = useState(false);
   const [operationError, setOperationError] = useState<'operationError' | 'cardConflict'>();
   const resultOrigin = useRef<HTMLElement>();
-  const linkOrigin = useRef<HTMLElement>();
+  const resultViewport = useRef<{element: HTMLElement; top: number}>();
   const detailTitle = useRef<HTMLHeadingElement>(null);
   const previewTitle = useRef<HTMLHeadingElement>(null);
   const openedRequest = useRef<ReferenceProps['requestedCard']>();
+  const requestOrigin = useRef<{request: NonNullable<ReferenceProps['requestedCard']>; previous?: string}>();
   const locked = disabled || requestPending;
   const [query, setQuery] = useState('');
+  const [filtersOpen,setFiltersOpen] = useState(false);
+  const listTop = useRef<number>();
   const currentGame: ReferenceTable['gameId'] = crows ? 'crows' : classic ? 'classic' : undefined;
   const [gameFilter, setGameFilter] = useState(currentGame ? 'current' : '');
   const compatible = (item: ReferenceTable) =>
@@ -617,8 +626,36 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   )}:table;
   const chosenRow = table?.usage && lookupChoice?.tableId === tableKey(table) && lookupChoice.version === table.version
     ? table.rows.find(row => row.id === lookupChoice.rowId) : undefined;
-  const preview = library.tables.find(item => item.id === previewTableId);
+  const validTrail = trail.findIndex(entry => !(entry.kind === 'table' ? library.tables : library.cards).some(item => item.id === entry.id));
+  const previewEntry = validTrail < 0 ? trail[trail.length - 1] : trail[validTrail - 1];
+  useEffect(() => {
+    if (validTrail >= 0) setTrail(previous => previous.slice(0, validTrail));
+  }, [validTrail]);
   const card = library.cards.find(item => item.id === openCardId);
+  useEffect(() => {
+    if (!navigation || restoredFrom.current === navigation) return;
+    restoredFrom.current = navigation;
+    const saved = navigation.reference();
+    if (saved?.table && browseTables.some(item => tableKey(item) === saved.table)) selectTable(saved.table);
+    if (saved?.disclosure) setFiltersOpen(true);
+    if (saved?.game && (['current','unspecified', ...referenceTableGames] as string[]).includes(saved.game)) setGameFilter(saved.game);
+    if (saved?.game === '') setGameFilter('');
+    if (saved?.kind && (['unspecified', ...referenceTablePurposes] as string[]).includes(saved.kind)) setTypeFilter(saved.kind);
+    if (saved?.query) setQuery(saved.query);
+    if (saved?.itemQuery) setItemQuery(saved.itemQuery);
+    listTop.current = saved?.listTop;
+    if (!requestedCard && saved?.card && library.cards.some(item => item.id === saved.card)) setOpenCardId(saved.card);
+    setRestoredNavigation(navigation);
+  }, [navigation]);
+  useEffect(() => {
+    if (navigation && restoredNavigation === navigation) {
+      const allowedTable = browseTables.some(item => tableKey(item) === selectedId);
+      navigation.setReference({table: allowedTable ? selectedId : undefined, card:card?.id,
+        game:gameFilter, kind:typeFilter, disclosure:filtersOpen, listTop:listTop.current,
+        query:query.trim() || undefined,
+        itemQuery:itemQuery.trim() || undefined});
+    }
+  }, [navigation,restoredNavigation,selectedId,card?.id,table?.id,gameFilter,typeFilter,query,itemQuery,filtersOpen]);
   const result = systemTable ? undefined : library.results.reduce<ReferenceResult | undefined>((latest, item) =>
     item.tableId === table?.id ? item : latest, undefined);
   const resultCard = result?.cardId ? library.cards.find(item => item.id === result.cardId) : undefined;
@@ -628,15 +665,16 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
     if (!requestedCard || openedRequest.current === requestedCard || cardForm || tableForm) return;
     openedRequest.current = requestedCard;
     if (library.cards.some(card => card.id === requestedCard.id)) {
-      setPreviewTable(undefined);
+      requestOrigin.current = {request:requestedCard,previous:openCardId};
+      setTrail([]);
       setOpenCardId(requestedCard.id);
     }
   }, [requestedCard, cardForm, tableForm, library.cards]);
 
   useEffect(() => {
-    if (previewTableId) previewTitle.current?.focus();
+    if (previewEntry) previewTitle.current?.focus();
     else if (openCardId && !cardForm) detailTitle.current?.focus();
-  }, [cardForm, openCardId, previewTableId]);
+  }, [cardForm, openCardId, previewEntry]);
 
   const action = async (operation: ReferenceAction) => {
     if (locked) return false;
@@ -662,27 +700,59 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
   };
 
   const openCard = (id: string, origin: HTMLElement) => {
+    requestOrigin.current = undefined;
     resultOrigin.current = origin;
+    const element = origin.closest<HTMLElement>('.side-panel');
+    resultViewport.current = element ? {element, top:element.scrollTop} : undefined;
+    if (element) listTop.current = element.scrollTop;
     setOpenCardId(id);
     setCardForm(undefined);
   };
 
+  const openRelated = (kind: 'card' | 'table', id: string, origin: HTMLElement) => {
+    const top = origin.closest<HTMLElement>('.side-panel')?.scrollTop;
+    setTrail(previous => [...previous, {kind, id, origin, top}]);
+  };
+  const returnRelated = () => {
+    const entry = previewEntry;
+    setTrail(previous => previous.slice(0, -1));
+    requestAnimationFrame(() => {
+      if (!entry?.origin.isConnected || entry.origin.closest('[hidden]')) return;
+      const panel = entry.origin.closest<HTMLElement>('.side-panel');
+      if (panel && entry.top !== undefined) panel.scrollTop = entry.top;
+      entry.origin.focus({preventScroll:true});
+    });
+  };
   const tableLink = (link: TableLink) => {
     const target = library.tables.find(item => item.id === link.id);
     return target ? <button type="button" className="secondary" data-vtt-reference-open-table onClick={event => {
-      linkOrigin.current = event.currentTarget;
-      setPreviewTable(target.id);
+      openRelated('table', target.id, event.currentTarget);
     }}>{target.title}</button> : <small className="vtt-reference-status">{link.title || t.tableUnavailable}</small>;
   };
 
   const closeCard = () => {
+    const external = requestOrigin.current;
+    requestOrigin.current = undefined;
+    if (external && external.request === requestedCard && returnToOrigin?.()) {
+      setOpenCardId(external.previous);
+      setCardForm(undefined);
+      return;
+    }
     setOpenCardId(undefined);
     setCardForm(undefined);
-    requestAnimationFrame(() => resultOrigin.current?.focus());
+    requestAnimationFrame(() => {
+      const viewport = resultViewport.current;
+      if (viewport) viewport.element.scrollTop = viewport.top;
+      else {
+        const panel = tablePicker.current?.closest<HTMLElement>('.side-panel');
+        if (panel && listTop.current !== undefined) panel.scrollTop = listTop.current;
+      }
+      resultOrigin.current?.focus({preventScroll: true});
+    });
   };
 
   return <div className="vtt-reference-library" data-vtt-reference-library aria-busy={requestPending}>
-    <div className="vtt-reference-content" hidden={Boolean(card || cardForm || preview)}>
+    <div className="vtt-reference-content" hidden={Boolean(card || cardForm || previewEntry)}>
       {classic && !tableForm && <CompendiumItems language={language}/> }
       <div className="vtt-reference-actions vtt-reference-picker">
         <label>{t.tables}
@@ -697,7 +767,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
         </label>
         <button ref={newTableButton} type="button" disabled={locked || Boolean(tableForm)} data-vtt-reference-new-table onClick={() => setTableForm('new')}>{t.newTable}</button>
       </div>
-      <details className="vtt-reference-filters" hidden={Boolean(tableForm)}>
+      <details className="vtt-reference-filters" open={filtersOpen} onToggle={event => setFiltersOpen(event.currentTarget.open)} hidden={Boolean(tableForm)}>
         <summary>{t.tableFilters}{(query || (gameFilter && gameFilter !== 'current') || typeFilter) && ' · ' +
           [query, gameFilter && gameFilter !== 'current' && (gameFilter === 'unspecified' ? t.noGame : gameLabel(gameFilter as ReferenceTable['gameId'])),
             typeFilter && (typeFilter === 'unspecified' ? t.noType : typeLabel(typeFilter as ReferenceTable['kindId']))].filter(Boolean).join(' · ')}</summary>
@@ -775,6 +845,7 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
           <button type="button" className="secondary" disabled={locked} data-vtt-reference-new-card
             onClick={event => {
               resultOrigin.current = event.currentTarget;
+              resultViewport.current = undefined;
               setCardForm('new');
             }}>{t.newCard}</button>
         </div>
@@ -790,17 +861,25 @@ export function VttReferenceLibrary({players = [], language, library, onAction, 
       <ReferenceFiles library={library} t={t} language={language} disabled={locked} onAction={action} download={download}/>
       </>}
     </div>
-    {preview && <section className="vtt-reference-panel" data-vtt-reference-table-preview>
-      <h3 ref={previewTitle} tabIndex={-1}>{preview.title}</h3>
-      <ReferenceEntries table={preview} cards={library.cards} t={t}/>
-      <div className="vtt-reference-actions">
-        <button type="button" className="secondary" onClick={() => {
-          setPreviewTable(undefined);
-          requestAnimationFrame(() => linkOrigin.current?.focus());
-        }}>{t.back}</button>
-      </div>
-    </section>}
-    <div className="vtt-reference-content" hidden={Boolean(preview) || (!card && !cardForm)}>
+    {trail.slice(0, validTrail < 0 ? trail.length : validTrail).map((entry,index) => {
+      const active = entry === previewEntry;
+      const relatedTable = entry.kind === 'table' ? library.tables.find(item => item.id === entry.id) : undefined;
+      const relatedCard = entry.kind === 'card' ? library.cards.find(item => item.id === entry.id) : undefined;
+      return <section key={index} hidden={!active} className="vtt-reference-panel"
+        data-vtt-reference-table-preview={relatedTable ? '' : undefined} data-vtt-reference-related-card={relatedCard ? '' : undefined}>
+        <h3 ref={active ? previewTitle : undefined} tabIndex={-1}>{relatedTable?.title ?? relatedCard?.title}</h3>
+        {relatedTable && <ReferenceEntries table={relatedTable} cards={library.cards} t={t} tableLink={tableLink}
+          openCard={(id, origin) => openRelated('card', id, origin)}/>}
+        {relatedCard && <>
+          <p className="vtt-reference-text">{relatedCard.text}</p>
+          {relatedCard.sections?.map(section => <section key={section.id}><h4>{section.title}</h4>
+            <p className="vtt-reference-text">{section.text}</p></section>)}
+          {relatedCard.tableLink && tableLink(relatedCard.tableLink)}
+        </>}
+        <div className="vtt-reference-actions"><button type="button" className="secondary" onClick={returnRelated}>{t.back}</button></div>
+      </section>;
+    })}
+    <div className="vtt-reference-content" hidden={Boolean(previewEntry) || (!card && !cardForm)}>
       {cardForm ? <ReferenceCardForm key={cardForm === 'new' ? 'new' : cardForm.id} t={t} disabled={locked} crows={crows} language={language}
         initial={cardForm === 'new' ? undefined : cardForm}
         cancel={() => card ? setCardForm(undefined) : closeCard()}

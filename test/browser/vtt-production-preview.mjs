@@ -1,4 +1,5 @@
-import {clickVttEntry} from './vtt-start.mjs';
+import {openEditorDetail, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
+import {clickVttEntry, waitVttResume, vttSelectedTab, vttMapRestored} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
@@ -50,8 +51,8 @@ async function verifyGameTime({browser, editorOrigin, fixture, openRoom, invite,
   const guest = await context.newPage();
   try {
     await master.goto(editorOrigin);
-    await master.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await master.locator('input[type=file]').setInputFiles({name:'calendar-map.json',
+    await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await uploadEditorMap(master, {name:'calendar-map.json',
       mimeType:'application/json', buffer:Buffer.from(JSON.stringify(fixture))});
     await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await openRoom(master);
@@ -409,9 +410,9 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
     try {
       const page = await context.newPage();
       await page.goto(editorOrigin);
-      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
       const startingMap = mode === 'off' ? {...fixture, ui:{...fixture.ui, crowsEnabled:true}} : fixture;
-      await page.locator('input[type=file]').setInputFiles({name:'calendar-start.json', mimeType:'application/json',
+      await uploadEditorMap(page, {name:'calendar-start.json', mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify(startingMap))});
       await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
       const creation = page.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
@@ -421,6 +422,8 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
       const {masterPath} = await opened.json();
       const readMaster = async () => (await context.request.get(new URL('/state', opened.url()).href,
         {headers:{authorization:'Bearer ' + masterPath.slice('/master#'.length)}})).json();
+      await page.locator('[data-vtt-map-edit]').waitFor({state:'attached'});
+      await openEditorTab(page,'hexcrawl');
       await page.locator('[data-vtt-start] [role=status]').waitFor();
       const starting = await readMaster();
       assert.equal(starting.position,null);
@@ -556,9 +559,9 @@ async function verifyCalendarInitialization({browser, editorOrigin, fixture, gam
   }
 }
 
-function runBuild(env) {
+function runBuild(env, outDir) {
   return new Promise((resolveBuild, reject) => {
-    const child = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'], {
+    const child = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build', '--', '--outDir', outDir], {
       env: {...process.env, ...env}, stdio: 'inherit'
     });
     child.once('error', reject);
@@ -567,7 +570,7 @@ function runBuild(env) {
   });
 }
 
-async function builtAssetsContain(value, directory = resolve('dist')) {
+async function builtAssetsContain(value, directory) {
   for (const entry of await readdir(directory, {withFileTypes: true})) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) {
@@ -633,6 +636,7 @@ function proxyServer(tls, target) {
 
 const temporary = await mkdtemp(join(tmpdir(), 'hexcrawl-vtt-production-'));
 const storagePath = join(temporary, 'room.json');
+const productionDist = join(temporary, 'dist');
 const [editorPort, roomPort, playerPort] = await Promise.all([reservePort(), reservePort(), reservePort()]);
 const editorOrigin = `https://${loopback}:${editorPort}`;
 const roomOrigin = `https://${loopback}:${roomPort}`;
@@ -646,13 +650,13 @@ let playerProxy;
 
 try {
   const tls = await tlsMaterial(temporary);
-  await runBuild({HEXCRAWL_VTT_PREVIEW_URL: roomOrigin, HEXCRAWL_VTT_PREVIEW_KEY: forbiddenBuildSecret});
-  assert.equal(await builtAssetsContain(forbiddenBuildSecret), false,
+  await runBuild({HEXCRAWL_VTT_PREVIEW_URL: roomOrigin, HEXCRAWL_VTT_PREVIEW_KEY: forbiddenBuildSecret}, productionDist);
+  assert.equal(await builtAssetsContain(forbiddenBuildSecret, productionDist), false,
     'a reusable server credential must never be shipped in public assets');
   const startRoom = () => startPreview({storagePath, playerPort: 0, playerOrigin,
     editorOrigin: () => editorOrigin});
   service = await startRoom();
-  editorServer = staticServer(tls, resolve('dist'));
+  editorServer = staticServer(tls, productionDist);
   roomProxy = proxyServer(tls, () => service?.base);
   playerProxy = proxyServer(tls, () => service?.playerBase);
   await Promise.all([
@@ -666,24 +670,24 @@ try {
   const editor = await masterContext.newPage();
   const player = await playerContext.newPage();
   await editor.goto(editorOrigin);
-  await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q: 0, r: 1};
   fixture.map.biomeOverrideByHexKey['0,0'] = 'desert';
   fixture.map.editorNames['poi:1:0,1'] = {ru: 'Монастырь под аркой', en: 'Monastery under the arch'};
   fixture.map.gmNotesByHexKey['0,1'] = 'Под плитой в ризнице — ключ';
-  await editor.locator('input[type=file]').setInputFiles({name: 'classic-map.json',
+  await uploadEditorMap(editor, {name: 'classic-map.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fixture))});
   await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
-  const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+  const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
   assert.ok(await launch.isVisible(), 'production build exposes the VTT entry');
-  const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+  const gameEntry = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
   const invite = page => page.getByRole('link', {name: /^(Ссылка игроков|Player link)$/});
-  const tools = page => page.getByRole('button', {name: /^(Создание карты|Map tools)$/});
-  const game = page => page.locator('.vtt-game-controls');
-  const openRoom = async (page, trigger = gameEntry(page)) => {
+  const tools = page => page.getByRole('button', {name: /^(Создание карты|Map tools|К редактору|Map editor)$/});
+  const game = page => page.getByRole('region',{name:/^(Игра Hexcrawl|Hexcrawl game)$/});
+  const openRoom = async (page, trigger = gameEntry(page), options) => {
     const url = page.url();
-    await clickVttEntry(page, trigger);
+    await clickVttEntry(page, trigger, options);
     await invite(page).waitFor();
     assert.equal(page.url(), url, 'the game opens in the current editor tab');
     return page;
@@ -750,12 +754,43 @@ try {
   assert.equal(await desert.getAttribute('fill'), '#D5B980');
   assert.equal(await desert.locator('..').locator('image[data-engraving]').count(), 0);
 
-  // F22-R02: the painted river and road overlap in hex 0,0 at this point.
-  // The river is closer to the pointer even though the road is painted above it.
+  // F22-R02: find a painted overlap on the same river edge, at the
+  // current panel geometry. A nominal fixed screen pixel no longer hits it
+  // when the author workspace narrows.
   const chooseObjects = master.locator('[data-vtt-visibility-select]');
-  const overlap = {x: 808, y: 464};
   const overlapRiver = master.locator('[data-vtt-selected="river:1:0,28_24d249,14"]');
   await chooseObjects.click();
+  const overlap = await master.evaluate(() => {
+    const river = [...document.querySelectorAll('.rivers-layer > polyline[data-river-id="1"]')]
+      .find(line => line.dataset.sourceEdge.replaceAll('.', 'd').replaceAll('|', '_') === '0,28_24d249,14');
+    if (!river) return null;
+    const roads = [...document.querySelectorAll('.roads-layer :is(.road-line,.trail-line,.bridge-rail,.trail-ferry-mark)')];
+    const hit = (shape, point) => shape.isPointInStroke(point.matrixTransform(shape.getScreenCTM().inverse()));
+    // Sample the painted river centreline; require the sampled click to be
+    // inside both strokes and strictly closer to the river than the road.
+    const roadsOnScreen = roads.map(shape => {
+      const length = shape.getTotalLength();
+      const matrix = shape.getScreenCTM();
+      const n = Math.max(1, Math.ceil(length * 4));
+      const points = Array.from({length:n+1}, (_,i) =>
+        shape.getPointAtLength(i/n*length).matrixTransform(matrix));
+      return {shape,points};
+    });
+    const map = river.closest('.map-viewport');
+    for (let distance = .125; distance < river.getTotalLength(); distance += .125) {
+      const centre = river.getPointAtLength(distance).matrixTransform(river.getScreenCTM());
+      const point = new DOMPoint(Math.round(centre.x), Math.round(centre.y));
+      if (!map?.contains(document.elementFromPoint(point.x,point.y))) continue;
+      if (!hit(river,point)) continue;
+      const paintedRoads = roadsOnScreen.filter(({shape}) => hit(shape, point));
+      if (paintedRoads.length && paintedRoads.every(({points}) => points.every(p =>
+        Math.hypot(p.x-point.x,p.y-point.y) > Math.hypot(centre.x-point.x,centre.y-point.y) + .25))) {
+        return {x:point.x,y:point.y};
+      }
+    }
+    return null;
+  });
+  assert.ok(overlap, 'fixture contains a visible shared river and road stroke with a closer river');
   await master.mouse.click(overlap.x, overlap.y);
   assert.ok(await overlapRiver.count(), 'overlapping strokes select the nearest river');
   assert.equal(await master.locator('[data-vtt-selected^="road:"]').count(), 0);
@@ -868,7 +903,7 @@ try {
   ]);
   assert.equal(fieldReply.status(), 200, await fieldReply.text());
   assert.deepEqual((await fieldReply.json()).view.pois.find(point => point.q === 0 && point.r === 1).openFields, ['name']);
-  await guestMonastery(player).filter({has: player.locator('image[aria-label="Monastery under the arch"]')}).waitFor();
+  await guestMonastery(player).and(player.getByRole('button',{name:'Monastery under the arch',exact:true})).waitFor();
   await master.screenshot({path: join(evidenceDir, 'personal-notes-master.jpg'), quality: 82});
   await guestMonastery(player).click();
   const note = player.locator('#personal-note');
@@ -898,6 +933,7 @@ try {
     await guestMonastery(player).click();
     assert.equal(await note.inputValue(), 'У входа разбита ступень');
     assert.equal(await player.locator('#point-title').textContent(), 'Monastery under the arch');
+    assert.equal(await player.locator('#point-pictogram:visible').getAttribute('src'), await guestMonastery(player).locator('image').getAttribute('href'));
     assert.equal(await player.locator('#point-description').textContent(), '');
     await player.setViewportSize({width:390,height:844});
     assert.equal(await player.locator('.vtt-camera-tools').count(), 0);
@@ -929,7 +965,8 @@ try {
       await restoredGuest.locator('#player-archive-actions summary').click();
       const fileInput = {name:'player-map.json', mimeType:'application/json', buffer:playerFile};
       for (let attempt = 0; attempt < 2; attempt++) {
-        await restoredGuest.locator('#import-player-archive').setInputFiles(fileInput);
+        const [picker] = await Promise.all([restoredGuest.waitForEvent('filechooser'), restoredGuest.getByRole('button', {name:'Открыть JSON игрока'}).click()]);
+        await picker.setFiles(fileInput);
         const dialog = restoredGuest.locator('#player-archive-dialog[open]');
         await dialog.waitFor();
         assert.equal(await dialog.locator('[data-cell]').count(), playerData.map.cells.length);
@@ -948,8 +985,8 @@ try {
       const regularEditor = await transport.newPage();
       await regularEditor.setViewportSize({width:1120,height:720});
       await regularEditor.goto(editorOrigin);
-      await regularEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
-      await regularEditor.locator('input[type=file]').setInputFiles(fileInput);
+      await regularEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await uploadEditorMap(regularEditor, fileInput);
       const snapshot = regularEditor.locator('dialog.vtt-player-archive[open]');
       await snapshot.waitFor();
       assert.equal(await snapshot.locator('[data-cell]').count(), playerData.map.cells.length);
@@ -1095,7 +1132,7 @@ try {
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
     await master.locator(`[data-vtt-view-mode="${originalMode}"]`).click();
     await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${originalMode}"]`).waitFor()));
-    await routeGuest.getByRole('button', {name: 'Перемещение', exact: true}).click();
+    await routeGuest.getByRole('button', {name: /^(Маршрут|Route)$/}).click();
     const target = await routeGuest.locator('[data-cell="0,1"]').boundingBox();
     assert.ok(target);
     await routeGuest.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
@@ -1377,11 +1414,15 @@ try {
     editor.waitForEvent('popup'),
     editor.evaluate(() => { window.open(location.href, '_blank'); })
   ]);
-  await secondEditor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
-  await secondEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await vttMapRestored(secondEditor).waitFor({state:'attached'});
+  // window.open clones this tab's session marker. Observe the same game
+  // before explicitly moving only the copy to the editor for a new map.
+  await waitVttResume(secondEditor, await vttSelectedTab(editor));
+  assert.equal(await invite(secondEditor).getAttribute('href'), playerLink);
+  await tools(secondEditor).click();
   const secondFixture = structuredClone(fixture);
   secondFixture.ui.selectedHex = {q: 1, r: 1};
-  await secondEditor.locator('input[type=file]').setInputFiles({name: 'second-map.json',
+  await uploadEditorMap(secondEditor, {name: 'second-map.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(secondFixture))});
   await secondEditor.locator('[data-selected-hex="1,1"]').waitFor({state: 'attached'});
   const secondMaster = await openRoom(secondEditor);
@@ -1411,9 +1452,14 @@ try {
     'the player still receives only the authorised projection');
 
   async function reopen(page) {
+    const playing = await tools(page).count() > 0;
+    const previousTab = playing ? await vttSelectedTab(page) : undefined;
     await page.reload();
-    await page.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).waitFor();
-    return openRoom(page);
+    await vttMapRestored(page).waitFor({state:'attached'});
+    if (!playing) return openRoom(page);
+    await waitVttResume(page, previousTab);
+    await invite(page).waitFor({state:'attached'});
+    return page;
   }
   let restoredMaster = await reopen(editor);
   const restoredSecond = await reopen(secondEditor);
@@ -1427,7 +1473,7 @@ try {
     } else await route.continue();
   });
   await editor.bringToFront();
-  await clickVttEntry(editor, editor.getByRole('button', {name: /^(Новая игра|New game)$/}));
+  await clickVttEntry(editor, editor.getByRole('button', {name: /^(Новая игра|New game)$/}), {expectFailure:true});
   await editor.getByRole('alert').filter({hasText: /Не удалось подключиться|Unable to connect/}).waitFor();
   await editor.unroute('**/open');
   restoredMaster = await reopen(editor);
@@ -1443,7 +1489,7 @@ try {
 
   await editor.bringToFront();
   await tools(editor).click();
-  await editor.locator('.export-menu summary').click();
+  await openEditorTab(editor,'files');await editor.locator('.export-menu summary').click();
   const [privateDownload] = await Promise.all([
     editor.waitForEvent('download'), editor.getByRole('button', {name: /^(Карта \+ игра \(JSON\)|Map \+ game \(JSON\))$/}).click()
   ]);
@@ -1476,8 +1522,8 @@ try {
   const freshContext = await browser.newContext({ignoreHTTPSErrors: true});
   const imported = await freshContext.newPage();
   await imported.goto(editorOrigin);
-  await imported.locator('.controls--transfer > button:not([disabled])').waitFor();
-  await imported.locator('input[type=file]').setInputFiles({name: 'master-game.json',
+  await imported.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  await uploadEditorMap(imported, {name: 'master-game.json',
     mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file))});
   await game(imported).waitFor();
   assert.equal(new URL(imported.url()).origin, editorOrigin);
@@ -1519,8 +1565,8 @@ try {
     assert.equal(proposal.status(), 200);
     const recovered = await legacyContext.newPage();
     await recovered.goto(editorOrigin);
-    await recovered.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await recovered.locator('input[type=file]').setInputFiles({name:'legacy-master.json', mimeType:'application/json',
+    await recovered.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await uploadEditorMap(recovered, {name:'legacy-master.json', mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify({...initialArtwork.save, vttMaster:{version:1, masterKey, snapshot}}))});
     await waitPosition(recovered, '0,1');
     await recovered.locator('[data-vtt-proposal="2"]').waitFor();
@@ -1581,7 +1627,10 @@ try {
       await mapCell(page).waitFor({state: 'attached', timeout: 35000});
       await page.locator(`polygon.hex[data-hex-key="${start}"]`).dispatchEvent('click');
       await page.locator('[data-poi-done]').click();
-      await page.getByRole('button', {name: /^(Редактировать точку интереса|Edit point of interest)$/}).click();
+      await openEditorDetail(page,'poi');
+      // A generated region can leave this hex empty or give it a point. Use
+      // the matching toolbar action, then run the same point selection.
+      await page.getByRole('button', {name: /^(Добавить точку интереса|Add point of interest|Редактировать точку интереса|Edit point of interest)$/}).filter({visible:true}).click();
       await page.getByRole('combobox', {name: /^(Выберите точку интереса|Choose a point of interest)$/}).selectOption({index: 1});
       await page.locator('[data-poi-done]').click();
       return masterPoi(page).getAttribute('href');
@@ -1614,8 +1663,8 @@ try {
         const map = structuredClone(fixture);
         map.ui.selectedHex = {q: -1, r: 1};
         await roomEditor.goto(editorOrigin);
-        await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
-        await roomEditor.locator('input[type=file]').setInputFiles({name: 'edit-recovery-map.json',
+        await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+        await uploadEditorMap(roomEditor, {name: 'edit-recovery-map.json',
           mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(map))});
         await roomEditor.locator('[data-selected-hex="-1,1"]').waitFor({state: 'attached'});
         await openRoom(roomEditor);
@@ -1626,7 +1675,7 @@ try {
         if (fault === 'stale-open-master') {
           const second = await context.newPage();
           await second.goto(editorOrigin);
-          await second.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          await vttMapRestored(second).waitFor({state:'attached'});
           await openRoom(second);
           assert.equal(await invite(second).getAttribute('href'), link);
           const nextPoll = second.waitForResponse(async response =>
@@ -1644,10 +1693,10 @@ try {
           assert.equal(await mapCell(second).count(), 0, 'polling advances the room view while the editor map stays stale');
 
           await tools(second).click();
-          await second.locator('button.rotate-map-button').click();
-          await clickVttEntry(second, gameEntry(second));
+          await openEditorTab(second,'settings');await second.locator('button.rotate-map-button').click();
+          await clickVttEntry(second, gameEntry(second), {expectFailure:true});
           const staleAlert = second.getByRole('alert').filter({hasText: /Карта комнаты уже изменилась|The room map changed/});
-          await staleAlert.or(invite(second)).first().waitFor();
+          await staleAlert.waitFor();
           assert.ok(await staleAlert.isVisible(), 'editing from the stale map must be rejected');
           await second.screenshot({path:join(evidenceDir, 'stale-editor-conflict.jpg'), quality:76});
           await assertProjection(guests, link, revision + 1, icon, null);
@@ -1667,7 +1716,7 @@ try {
           await assertProjection(guests, link, revision + 1, icon, null);
 
           await tools(second).click();
-          await second.locator('button.rotate-map-button').click();
+          await openEditorTab(second,'settings');await second.locator('button.rotate-map-button').click();
           let committed;
           await second.route('**/open', async route => {
             if (!isEdit(route.request())) return route.continue();
@@ -1675,7 +1724,7 @@ try {
             await route.abort();
           });
           const lost = second.waitForEvent('requestfailed', {predicate:isEdit});
-          await clickVttEntry(second, gameEntry(second));
+          await gameEntry(second).click();
           await lost;
           assert.equal(committed, 200);
           await assertProjection(guests, link, revision + 2, icon, null);
@@ -1705,7 +1754,7 @@ try {
             }
             return route.continue();
           });
-          await clickVttEntry(roomEditor, gameEntry(roomEditor));
+          await clickVttEntry(roomEditor, gameEntry(roomEditor), {expectFailure:true});
           const failure = roomEditor.getByRole('alert').filter({hasText: fault === 'rejected-edit'
             ? /Сервис отклонил правку карты|The service rejected the map edit/
             : /Не удалось подтвердить изменение|Could not confirm the change/});
@@ -1769,7 +1818,7 @@ try {
           await assertProjection(guests, link, revision, null, null);
           continueEdit.resolve();
           assert.equal((await editResult).status(), 200);
-          await second.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+          await vttMapRestored(second).waitFor({state:'attached'});
           await openRoom(second);
           await waitPosition(second, start);
           assert.equal(await invite(second).getAttribute('href'), link);
@@ -1786,8 +1835,9 @@ try {
         await assertProjection(guests, link, observedRevision, fault === 'lost-reply' ? icon : null, proposal);
         if (fault === 'lost-reply') {
           await roomEditor.reload();
-          await roomEditor.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
-          await clickVttEntry(roomEditor, gameEntry(roomEditor));
+          await vttMapRestored(roomEditor).waitFor({state:'attached'});
+          assert.equal(await tools(roomEditor).count(),0,'refresh keeps the unresolved edit in the editor');
+          await gameEntry(roomEditor).click();
           await roomEditor.getByText(/Показано последнее сохранённое положение|Showing the last saved position/).waitFor();
           await waitPosition(roomEditor, start);
           assert.equal(await invite(roomEditor).count(), 0);
@@ -1835,7 +1885,7 @@ try {
   }
 
   async function testPrivateRecovery() {
-    const upload = (page, name, save) => page.locator('input[type=file]').setInputFiles({
+    const upload = (page, name, save) => uploadEditorMap(page, {
       name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(save))
     });
     const unavailable = route => route.fulfill({status: 503, json: {error: 'Room storage unavailable'}});
@@ -1844,7 +1894,7 @@ try {
 
     const importEditor = await freshContext.newPage();
     await importEditor.goto(editorOrigin);
-    await importEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await importEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     await importEditor.route(readLiveDocument, unavailable);
     await upload(importEditor, 'private-game.json', file);
     await pendingMessage(importEditor).waitFor();
@@ -1856,7 +1906,7 @@ try {
     await copy.goto(editorOrigin);
     await pendingMessage(copy).waitFor();
     await upload(copy, 'ordinary-map.json', ordinaryFile);
-    await copy.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await copy.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     await pendingMessage(copy).waitFor({state: 'hidden'});
     await copy.close();
     await importEditor.reload();
@@ -1882,7 +1932,7 @@ try {
 
     const resumedEditor = await freshContext.newPage();
     await resumedEditor.goto(editorOrigin);
-    await resumedEditor.getByText(/^(Карта игры восстановлена.|Game map restored.)$/).waitFor();
+    await vttMapRestored(resumedEditor).waitFor({state:'attached'});
     const resumedRoom = await openRoom(resumedEditor);
     await waitPosition(resumedRoom, '0,1');
     assert.equal(await invite(resumedRoom).getAttribute('href'), playerLink,
@@ -1898,7 +1948,7 @@ try {
     const [reserved] = await Promise.all([
       resumedEditor.waitForResponse(response => new URL(response.url()).pathname === '/open' &&
         response.request().method() === 'POST' && response.ok()),
-      clickVttEntry(resumedEditor, resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/}))
+      clickVttEntry(resumedEditor, resumedEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/}), {expectFailure:true})
     ]);
     await resumedEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     const abandonedKey = (await reserved.json()).masterPath.split('#')[1];
@@ -1920,9 +1970,9 @@ try {
       }
       return route.continue();
     };
-    const retry = recoveringEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const retry = recoveringEditor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     await recoveringEditor.route('**/open', failRecovery);
-    await clickVttEntry(recoveringEditor, retry);
+    await clickVttEntry(recoveringEditor, retry, {expectFailure:true});
     await recoveringEditor.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
     await recoveringEditor.unroute('**/open', failRecovery);
     await recoveringEditor.route('**/open', failConfirmation);
@@ -1943,16 +1993,16 @@ try {
   async function testExpiredFirstReservation() {
     const context = await browser.newContext({ignoreHTTPSErrors: true});
     const initial = await context.newPage();
-    const start = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl)$/});
+    const start = page => page.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     const startResponse = page => page.waitForResponse(response =>
       new URL(response.url()).pathname === '/open' && response.request().method() === 'POST' && response.ok());
     try {
       await initial.goto(editorOrigin);
-      await initial.locator('.controls--transfer > button:not([disabled])').waitFor();
-      await initial.locator('input[type=file]').setInputFiles({name: 'unlinked-map.json',
+      await initial.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await uploadEditorMap(initial, {name: 'unlinked-map.json',
         mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(ordinaryFile))});
       await context.route('**/activate', route => route.fulfill({status: 503}));
-      const [reservation] = await Promise.all([startResponse(initial), clickVttEntry(initial, start(initial))]);
+      const [reservation] = await Promise.all([startResponse(initial), clickVttEntry(initial, start(initial), {expectFailure:true})]);
       await initial.getByText(/Не удалось подключиться|Unable to connect/).waitFor();
       const expiredRoom = (await reservation.json()).masterPath;
       assert.ok(expiredRoom);
@@ -1967,12 +2017,12 @@ try {
       });
       const recovered = await context.newPage();
       await recovered.goto(editorOrigin);
-      await recovered.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+      await vttMapRestored(recovered).waitFor({state:'attached'});
       await recovered.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
       await recovered.close();
       const reopened = await context.newPage();
       await reopened.goto(editorOrigin);
-      await reopened.getByText(/Карта игры восстановлена|Game map restored/).waitFor();
+      await vttMapRestored(reopened).waitFor({state:'attached'});
       await reopened.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
       assert.equal(expiryChecks, 1, 'later tabs recover the map without retrying the expired reservation');
       await context.unroute('**/open');
@@ -1987,14 +2037,13 @@ try {
   const invalidContext = await browser.newContext({ignoreHTTPSErrors: true});
   const invalid = await invalidContext.newPage();
   await invalid.goto(editorOrigin);
-  await invalid.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await invalid.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   const currentMap = {...ordinaryFile, ui:{...ordinaryFile.ui, selectedHex:{q:0,r:0}}};
   const invalidBackup = {...file, vttMaster:{...file.vttMaster, masterKey:randomBytes(24).toString('base64url')}};
-  const importFile = invalid.locator('input[type=file]');
-  await importFile.setInputFiles({name:'current-map.json', mimeType:'application/json',
+  await uploadEditorMap(invalid, {name:'current-map.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(currentMap))});
   await invalid.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
-  await importFile.setInputFiles({name:'unavailable-room.json', mimeType:'application/json',
+  await uploadEditorMap(invalid, {name:'unavailable-room.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(invalidBackup))});
   await invalid.getByRole('alert').filter({hasText:/Не удалось загрузить резерв игры|The game backup could not be loaded/}).waitFor();
   assert.equal(new URL(invalid.url()).origin, editorOrigin);
@@ -2029,7 +2078,7 @@ try {
     const reply = await serverReply;
     assert.equal(reply.status, 200, reply.error?.message);
     await tools(editor).click();
-    await editor.locator('input[type=file]').setInputFiles({name: 'another-map.json',
+    await uploadEditorMap(editor, {name: 'another-map.json',
       mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(replacementMap))});
     await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
   } finally {
@@ -2039,8 +2088,8 @@ try {
   await editor.locator('[data-selected-hex="-3,5"]').waitFor({state: 'attached'});
   await editor.unroute('**/open');
   await editor.reload();
-  await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
-  assert.equal(await editor.getByText(/^(Карта игры восстановлена\.|Game map restored\.)$/).count(), 0,
+  await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+  assert.equal(await vttMapRestored(editor).count(), 0,
     'a delayed new game does not put the replaced map back into the editor recovery cache');
   assert.equal(await editor.getByRole('button', {name: /^(Новая игра|New game)$/}).count(), 0);
   await Promise.all([waitPosition(player, '0,1'), waitPosition(peer, '0,1')]);
@@ -2085,8 +2134,8 @@ try {
       await waitPosition(guest, '0,0');
       const restore = await restoreContext.newPage();
       await restore.goto(editorOrigin);
-      await restore.locator('.controls--transfer > button:not([disabled])').waitFor();
-      const importBackup = () => restore.locator('input[type=file]').setInputFiles({
+      await restore.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      const importBackup = () => uploadEditorMap(restore, {
         name:'older-master.json', mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify({...initialArtwork.save, vttMaster:{version:1,masterKey,snapshot:backup}}))
       });
@@ -2141,8 +2190,8 @@ try {
     const owner = 'poi:1:0,1';
     delete map.map.editorNames[owner];
     await roomEditor.goto(editorOrigin);
-    await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await roomEditor.locator('input[type=file]').setInputFiles({name:'replacement-map.json',
+    await roomEditor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await uploadEditorMap(roomEditor, {name:'replacement-map.json',
       mimeType:'application/json', buffer:Buffer.from(JSON.stringify(map))});
     await roomEditor.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     const roomCreated = roomEditor.waitForResponse(r => new URL(r.url()).pathname === '/open' && r.request().method() === 'POST');
@@ -2176,6 +2225,7 @@ try {
     await tools(roomEditor).click();
     await roomEditor.locator('polygon.hex[data-hex-key="0,1"]').dispatchEvent('click');
     await roomEditor.locator('[data-poi-done]').click();
+    await openEditorDetail(roomEditor,'poi');
     const editPoint = roomEditor.getByRole('button', {name:/^(Редактировать точку интереса|Edit point of interest)$/});
     const type = roomEditor.getByRole('combobox', {name:/^(Выберите точку интереса|Choose a point of interest)$/});
     await editPoint.click();
@@ -2183,7 +2233,8 @@ try {
     assert.ok(previousType);
     await type.selectOption('');
     await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'detached'});
-    await editPoint.click();
+    await openEditorDetail(roomEditor,'poi');
+    await roomEditor.getByRole('button', {name:/^(Добавить точку интереса|Add point of interest)$/}).click();
     await type.selectOption(previousType);
     await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'attached'});
     await roomEditor.locator('[data-poi-done]').click();
@@ -2215,8 +2266,8 @@ try {
   try {
     const mobileMaster = await heroTransfer.newPage();
     await mobileMaster.goto(editorOrigin);
-    await mobileMaster.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await mobileMaster.locator('input[type=file]').setInputFiles({name:'hero-campaign.json', mimeType:'application/json',
+    await mobileMaster.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await uploadEditorMap(mobileMaster, {name:'hero-campaign.json', mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(fixture))});
     await mobileMaster.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     const created = mobileMaster.waitForResponse(response =>
@@ -2280,8 +2331,8 @@ try {
     try {
       const target = await destination.newPage();
       await target.goto(editorOrigin);
-      await target.locator('.controls--transfer > button:not([disabled])').waitFor();
-      await target.locator('input[type=file]').setInputFiles({name:'other-hero-campaign.json',mimeType:'application/json',
+      await target.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+      await uploadEditorMap(target, {name:'other-hero-campaign.json',mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify(fixture))});
       await target.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
       await openRoom(target);
@@ -2524,11 +2575,11 @@ try {
     const sourceInvite = await invite(mobileMaster).getAttribute('href');
     const priorToken = invitation => new URLSearchParams(new URL(invitation).hash.slice(1)).get('hero-access');
     const oldPersonalToken = priorToken(await link.inputValue());
-    const upload = file => mobileMaster.locator('input[type=file][accept="application/json,.json"]').setInputFiles({
+    const upload = file => uploadEditorMap(mobileMaster, {
       name:'private-campaign.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(file))
     });
     await tools(mobileMaster).click();
-    await mobileMaster.locator('.export-menu summary').click();
+    await openEditorTab(mobileMaster,'files');await mobileMaster.locator('.export-menu summary').click();
     const [backupDownload] = await Promise.all([mobileMaster.waitForEvent('download'),
       mobileMaster.getByRole('button',{name:/^(Карта \+ игра \(JSON\)|Map \+ game \(JSON\))$/}).click()]);
     const backupFile = JSON.parse(await buffer(await backupDownload.createReadStream()));
@@ -2541,8 +2592,9 @@ try {
     const invalidBackup = structuredClone(backupFile);
     invalidBackup.vttMaster.snapshot.recovery.heroes.cards[0].name = 'Недопустимая правка';
     await upload(invalidBackup);
-    await mobileMaster.getByRole('alert').filter({hasText:/Не удалось загрузить резерв игры|The game backup could not be loaded/}).waitFor();
-    await openRoom(mobileMaster);
+    const rejectedBackup = /^(Не удалось загрузить резерв игры\. Текущая игра сохранена\.|The game backup could not be loaded\. Your current game is intact\.)$/;
+    await mobileMaster.getByRole('alert').filter({hasText:rejectedBackup}).waitFor();
+    await openRoom(mobileMaster, gameEntry(mobileMaster), {acknowledgedAlert:rejectedBackup});
     assert.equal(await invite(mobileMaster).getAttribute('href'), sourceInvite);
     assert.deepEqual(await readMaster(), source);
 
@@ -2585,7 +2637,9 @@ try {
     assert.deepEqual((await viewByToken(oldPersonalToken)).cards, []);
     assert.equal((await viewByToken(oldPersonalToken)).authorized,false);
 
+    await openEditorTab(mobileMaster,'characters');
     const ownerSection = mobileMaster.locator('[data-vtt-section="heroes"]');
+    await ownerSection.waitFor();
     if (await ownerSection.getAttribute('open') === null) await ownerSection.locator(':scope > summary').click();
     if (await assignments.getAttribute('open') === null) await assignments.locator('summary').click();
     for (const id of [alenaId,borisId]) {

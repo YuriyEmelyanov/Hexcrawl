@@ -21,9 +21,20 @@ export function readWorkspacePanel(scope: string): Preferences {
 }
 
 export const workspacePanelLabels = {
-  ru:{size:'Размер панели',drag:'Перетащите панель'},
-  en:{size:'Panel size',drag:'Drag panel'}
+  ru:{size:'Размер панели',drag:'Перетащите панель',collapse:'Свернуть панель',expand:'Развернуть панель'},
+  en:{size:'Panel size',drag:'Drag panel',collapse:'Collapse panel',expand:'Expand panel'}
 };
+
+export function workspacePanelToggle(side: Side, collapsed: boolean, language: keyof typeof workspacePanelLabels) {
+  const labels = workspacePanelLabels[language];
+  const label = collapsed ? labels.expand : labels.collapse;
+  return {
+    label,
+    title: collapsed ? label : label + ' · ' + labels.drag,
+    desktopArrow: collapsed === (side === 'left') ? '›' : '‹',
+    mobileArrow: collapsed ? '⌃' : '⌄',
+  };
+}
 
 function mapAnchor(root: HTMLElement) {
   const viewport = root.querySelector<HTMLElement>('.map-viewport');
@@ -53,6 +64,7 @@ function mapAnchor(root: HTMLElement) {
 export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initialScope: string, onDock: (side: Side) => void) {
   let scope = initialScope;
   let preferences = readWorkspacePanel(scope);
+  let visualCollapse: boolean | undefined;
   const mobile = window.matchMedia(narrowScreen);
   let resizing: {id:number;start:number;size:number;sign:number} | undefined;
   let frame = 0;
@@ -66,11 +78,18 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
   const measure = () => {
     const vertical = mobile.matches;
     const space = vertical ? root.clientHeight : root.clientWidth;
-    return vertical ? {
-      vertical, defaultSize:space / 3,
-      min:Math.min(140, space * .45),max:space * .65
-    } : {
-      vertical, defaultSize:Math.max(320, space / 3),min:248,max:space * .52
+    if (vertical) {
+      const css = getComputedStyle(root);
+      const pixels = (name: string) => {
+        const value = css.getPropertyValue(name).trim();
+        return value.endsWith('px') ? parseFloat(value) : undefined;
+      };
+      const max = pixels('--workspace-panel-max') || space * .65;
+      const min = pixels('--workspace-panel-min') || Math.min(140, space * .45);
+      return {vertical, defaultSize:pixels('--workspace-panel-default') || space / 3, min:Math.min(min,max), max};
+    }
+    return {
+      vertical, defaultSize:300,min:248,max:space * .52
     };
   };
   const sizeIn = (bounds: ReturnType<typeof measure>, requested: number | undefined) =>
@@ -124,7 +143,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
   root.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || drag || resizing) return;
     ignoreClick = false;
-    if (mobile.matches || preferences.collapsed || !(event.target instanceof Element)) return;
+    if (mobile.matches || (visualCollapse ?? preferences.collapsed) || !(event.target instanceof Element)) return;
     const target = event.target.closest<HTMLElement>('.side-panel-toggle') ??
       (event.target.matches('.vtt-panel-header,.side-panel,.map-toolbar') ? event.target as HTMLElement : null);
     const panel = root.querySelector<HTMLElement>('.side-panel');
@@ -175,7 +194,7 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     }
   },{signal,capture:true});
   const restoreSize = () => {
-    if (resizing || drag || preferences.collapsed) return;
+    if (resizing || drag || (visualCollapse ?? preferences.collapsed)) return;
     change(mobile.matches ? {height:undefined} : {width:undefined});
     save();
   };
@@ -242,6 +261,11 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
     apply();
     restore();
   },{signal});
+  // A tab switch can change the minimum without resizing the window.
+  const panel = root.querySelector<HTMLElement>(':scope > .side-panel');
+  const observer = new ResizeObserver(() => { if (mobile.matches) apply(); });
+  if (panel) observer.observe(panel);
+  handle.addEventListener('focus',apply,{signal});
   apply();
   return {
     setScope(next: string) {
@@ -255,8 +279,8 @@ export function bindWorkspacePanel(root: HTMLElement, handle: HTMLElement, initi
       }
       return {...preferences};
     },
-    setCollapsed(collapsed: boolean) { preferences = {...preferences,collapsed}; save(); },
+    setCollapsed(collapsed: boolean, visibleAs = collapsed) { preferences = {...preferences,collapsed}; visualCollapse = visibleAs; save(); },
     anchor: () => mapAnchor(root),
-    disconnect() { cancelDrag(); listeners.abort(); if (frame) cancelAnimationFrame(frame); }
+    disconnect() { observer.disconnect(); cancelDrag(); listeners.abort(); if (frame) cancelAnimationFrame(frame); }
   };
 }

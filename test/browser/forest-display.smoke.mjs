@@ -1,3 +1,5 @@
+import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
@@ -12,9 +14,8 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route(/mc\.yandex/,r=>r.abort());
  await page.goto('http://127.0.0.1:4176/');
- await page.getByRole('button',{name:'Переключить на русский',exact:true}).click();
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+ await setWorkspaceLanguage(page,'ru');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
  const save=JSON.parse(await fs.readFile(new URL('../fixtures/terrain-display-map.json',import.meta.url),'utf8'));
  const hexes=[];for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++)if(Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))<=2)hexes.push({q,r});
  save.map.kingdoms=[];save.map.obstacles=[];save.map.rivers=[];save.map.roads=[];save.map.crossings=[];save.map.waterPoiByHexKey={};save.map.terrainByHexKey={};
@@ -38,12 +39,12 @@ try{
  assert.equal(originalForest, 'plain_coniferous_forest');
  assert.deepEqual(before, untouchedEngravings);
  assert.equal(await page.locator('polygon[data-hex-key="-1,0"]').evaluate(node => getComputedStyle(node).fill), 'rgb(93, 145, 156)');
- await page.locator('.rotate-map-button').click();
+ await openEditorSetting(page,'.rotate-map-button',control=>control.click());
  assert.deepEqual(await signatures(),before);
  assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001));
  assert.ok(await page.locator('.top-hex-grid').evaluate(n=>n===n.parentElement.lastElementChild));
- await page.locator('.rotate-map-button').click();
- const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
+ await openEditorSetting(page,'.rotate-map-button',control=>control.click());
+ await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'PNG',exact:true}).click()]);
  const bytes=await fs.readFile(await download.path());assert.ok(bytes.length>10000);
  await fs.mkdir(new URL('../../reports/',import.meta.url),{recursive:true});await fs.writeFile(new URL('../../reports/terrain-v2-forest.png',import.meta.url),bytes);

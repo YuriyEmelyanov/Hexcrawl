@@ -4,6 +4,8 @@ import {activateCrowItem,rechargeCrowCarriedSpellbooks} from './crow-item-activa
 import {dateOfHistory, historyEntryForBackup, readHistoryContext} from './game-history.mjs';
 import {emptyExpedition,expeditionView,readExpedition,changeExpedition,withCrowHomes,withNewCrowAtBase} from './expedition.mjs';
 import {pace} from '../../src/expedition.ts';
+import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
+import {poiNameLocators} from '../../src/manualPois.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
@@ -115,6 +117,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
   if (!mapMode || viewStep !== 6 || (position !== null && (!Number.isSafeInteger(position?.q) || !Number.isSafeInteger(position?.r)))) {
     throw new TypeError('Select a 5–6 mile map and a valid party position');
   }
+  if (!validAuthorNoteLayers(save.map)) throw new TypeError('Invalid private author notes');
   const cells = mapCells(save);
   const state = {
     position: position === null ? null : {q: position.q, r: position.r},
@@ -620,6 +623,18 @@ function canonicalMasterMap({schema, version, generation, map, counters, ui, one
     ...(oneMileDraft && {oneMileDraft}), ...(oneMileDraftHistory && {oneMileDraftHistory})};
 }
 
+// Private notes are retained in the author save only. Adapt serialized
+// geography to the same owner validator the map editor uses.
+function noteOwnersMap(map) {
+  return {...map, hexTerrainByKey:new Map(Object.entries(map.terrainByHexKey ?? {})),
+    waterPoiByKey:new Map(Object.entries(map.waterPoiByHexKey ?? {})), gmNotesByHexKey:map.gmNotesByHexKey ?? {}};
+}
+
+function validAuthorNoteLayers(map) {
+  if (map.gmEntityNotes === undefined && map.gmEntityNotePoiIds === undefined) return true;
+  return validGmNoteLayers(noteOwnersMap(map));
+}
+
 // The master document is already stored and exported. Refer to its exact text
 // for matching point descriptions, which can be much larger than the artwork.
 export function compactPointDescriptions(points, save) {
@@ -703,6 +718,7 @@ async function readMasterBackup(masterKey, request, digestMap) {
   if (typeof seal !== 'string' || seal !== await backupSeal({masterKey}, confirmed, digestMap) ||
       confirmed.recovery.mapDigest !== await digestMap([confirmed.mapMode, save.map])) return;
   try {
+    if (!validAuthorNoteLayers(save.map)) return;
     if (confirmed.recovery.referenceLibrary !== undefined) readReferenceLibrary(confirmed.recovery.referenceLibrary);
     const route = confirmed.recovery.routeHistory;
     if (route !== undefined && (typeof route?.partial !== 'boolean' ||
@@ -821,7 +837,78 @@ function detachedRecordKey({kind, key, value, pointIds}) {
   return JSON.stringify([kind, 'contents', key, contents]);
 }
 
-function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached) {
+const sameAddress = (a, b) => !!a && !!b && a.q === b.q && a.r === b.r;
+
+function mergePrivateAuthorNotes(saved, destination, live, restoredRoom, liveRoom, detached) {
+  const values = {...saved.map.gmEntityNotes};
+  const aliases = {...destination.gmEntityNotePoiIds};
+  if (!live.map.gmEntityNotes) return {values, aliases};
+  const destinationOwners = noteOwnersMap(destination);
+  const restoredOwners = liveGmNoteOwners(destinationOwners);
+  const restoredLocators = poiNameLocators(destinationOwners);
+  const liveOwners = liveGmNoteOwners(noteOwnersMap(live.map));
+  const oldPhysicalPoints = new Map([...pointsByLocator(restoredRoom)]
+    .flatMap(([locator, point]) => {
+      const identity = noteIdOf(point);
+      return identity && pointSourceIdPattern.test(identity) ? [[identity, locator]] : [];
+    }));
+  const livePoints = pointsByLocator(liveRoom);
+  const liveAliases = new Map(Object.entries(live.map.gmEntityNotePoiIds ?? {})
+    .map(([locator, id]) => [id, locator]));
+  const usedIds = new Set([...Object.values(aliases), ...Object.values(destination.vttPoiSourceIds ?? {})]);
+  const oldRegions = new Map(saved.map.regions.map(region => [region.id, region]));
+  const liveRegions = new Map(live.map.regions.map(region => [region.id, region]));
+  const oldRealms = new Map((saved.map.kingdoms ?? []).map(realm => [realm.id, realm]));
+  const liveRealms = new Map((live.map.kingdoms ?? []).map(realm => [realm.id, realm]));
+  const sameRegion = id => sameAddress(oldRegions.get(id)?.anchorHex, liveRegions.get(id)?.anchorHex);
+  // Numbered map owners (unlike Point UUIDs) are scoped to a world. A recovery
+  // has already been checked against this room; require geographic continuity
+  // as well before preserving notes across two snapshots of its author map.
+  const regionContinuity = [...oldRegions.keys()].some(sameRegion);
+  const oldSeed = saved.generation?.masterSeed;
+  const liveSeed = live.generation?.masterSeed;
+  const waterContinuity = oldRegions.size === 0 && liveRegions.size === 0 &&
+    [...restoredRoom.cells.keys()].some(coord => liveRoom.cells.has(coord));
+  const sameWorld = oldSeed === liveSeed && (regionContinuity || waterContinuity);
+  for (const [owner, value] of Object.entries(live.map.gmEntityNotes)) {
+    if (!liveOwners.has(owner)) continue;
+    const [kind, suffix] = owner.split(':');
+    const id = Number(suffix);
+    let present = restoredOwners.has(owner);
+    if (!present && kind === 'poi' && liveAliases.has(suffix) && !usedIds.has(suffix)) {
+      // The old file can predate the first note (and private alias). Carry the
+      // alias back only when both sides have the same actual server point ID,
+      // not merely a matching hex, locator, or synthetic legacy identity.
+      const current = livePoints.get(liveAliases.get(suffix));
+      const target = current && oldPhysicalPoints.get(noteIdOf(current));
+      if (target && restoredLocators.has(target) && !Object.hasOwn(aliases,target) &&
+          !destination.vttPoiSourceIds?.[target]) {
+        aliases[target] = suffix;
+        usedIds.add(suffix);
+        present = true;
+      }
+    }
+    const matches = present && (kind === 'poi' || sameWorld && (
+      kind === 'world' || kind === 'hex' || kind === 'region' && sameRegion(id) ||
+      kind === 'realm' && sameAddress(oldRealms.get(id)?.origin, liveRealms.get(id)?.origin) &&
+        sameAddress(oldRealms.get(id)?.anchor, liveRealms.get(id)?.anchor)
+    ));
+    if (matches) {
+      // The empty string is intentional; replacing it with the older text
+      // would resurrect a note that the GM cleared.
+      values[owner] = value;
+      continue;
+    }
+    if (value) {
+      const record = {kind:'gmEntityNotes', key:owner, value, ...(kind === 'poi' && {pointIds:[suffix]})};
+      detached.set(detachedRecordKey(record), record);
+    }
+  }
+  return {values, aliases};
+}
+
+function mergeNewerMasterRecords(saved, liveRoom, restoredRoom, firstDetached) {
+  const savedMap = saved.map;
   const next = {...savedMap};
   const latest = liveRoom.authorSave.map;
   const detached = new Map(firstDetached.map(record => [detachedRecordKey(record), record]));
@@ -877,6 +964,11 @@ function mergeNewerMasterRecords(savedMap, liveRoom, restoredRoom, firstDetached
     }
     if (Object.keys(values).length) next[kind] = values;
   }
+  if (savedMap.gmEntityNotes || latest.gmEntityNotes) {
+    const {values, aliases} = mergePrivateAuthorNotes(saved, next, liveRoom.authorSave, restoredRoom, liveRoom, detached);
+    if (Object.keys(values).length) next.gmEntityNotes = values;
+    if (Object.keys(aliases).length) next.gmEntityNotePoiIds = aliases;
+  }
   return {map:next, detachedMasterRecords:[...detached.values()], namesTransferred, placesTransferred};
 }
 
@@ -914,7 +1006,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
   let map = save.map;
   let detachedMasterRecords = recovery.detachedRecords ?? [];
   if (policy === 'keep-newer') {
-    const merged = mergeNewerMasterRecords(map, room, restored, [...detachedMasterRecords, ...(room.detachedMasterRecords ?? [])]);
+    const merged = mergeNewerMasterRecords(save, room, restored, [...detachedMasterRecords, ...(room.detachedMasterRecords ?? [])]);
     ({map, detachedMasterRecords} = merged);
     const currentPoints = new Map([...room.pois.values()].flat().map(point => [noteIdOf(point), point]));
     // A live record carries its live disclosure, even when only the grant

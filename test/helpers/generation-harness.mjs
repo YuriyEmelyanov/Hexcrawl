@@ -27,7 +27,13 @@ const instrumented = prefix + `return {
   requestRiverCommand, confirmRiverCommand, cancelRiverCommand, riverCommandPreview, changeRiverPreview, riverPreviewPlan, chooseMapRiver, riverFeatureTarget, roadFeatureResolution, updateRoadResolution, editRiverDocument, editRiverFeatures, riverDirectionArrows, rapidRiverEdgeKeys, riverWaterfalls, tags, mutateTag, fillMissingTags, obstacleDraft, obstacleChoices, startObstacleChoice, editObstacleDocument,
   riverDraft, startRiverDraft, appendRiverDraft, finishRiverDraft, resetRiverDraft, finishPathDrafts, riverDraftVertices,
   requestRoadRemoval, confirmNamedRoadRemoval:()=>confirmRoadRemoval?editRoadDocument({type:"remove",roadId:confirmRoadRemoval.roadId,segmentKey:confirmRoadRemoval.segmentKey},undefined,[],undefined,roadRemovalNames(confirmRoadRemoval.roadId,confirmRoadRemoval.segmentKey).map(([key])=>key)):false,
-  roadDraft, startRoadDraft, appendRoadDraft, finishRoadDraft, resetRoadDraft, editRoadDocument, gmNotesByHexKey, changeNotesText, finishNotesGroup, openNotesEditor, toggleNotesEditor, recordGenerated, captureGenerationBackup,
+  roadDraft, startRoadDraft, appendRoadDraft, finishRoadDraft, resetRoadDraft, editRoadDocument, gmNotesByHexKey, finishNotesGroup, recordGenerated, captureGenerationBackup,
+  changeNotesText:(hex,text)=>{
+    if(notesSelectionRef.current!==hex)return;
+    const old=notesContextRef.current,key='hex:'+hex;
+    notesContextRef.current=key;
+    try{changeNotesText(key,key,text);}finally{notesContextRef.current=old;}
+  },
   generationRef, seedInput, setSeedInput, setGenCoastal, setGenBiome, setGenSizeCategory, applyWorldSeed, buildGenerationOptions, generateAt, growCoastalSea,
   regions, rivers, roads, candidateHexes, hexTerrainByKey, history, toponyms, toponymSeed, setToponyms,
   addFallbackTractToMap, safelyAddRegionToMap, createSaveData, restoreSnapshot: snapshot => restoreSnapshot({...snapshot, generation: snapshot.generation ?? cloneGenerationState(generationRef.current)}), deleteLastRegion,
@@ -88,6 +94,7 @@ export function createGenerationHarness(seed = 1, search = '', language = 'ru', 
   const context = vm.createContext({ module, exports: module.exports, Math: seededMath, Map, Set, JSON, crypto: {getRandomValues(a){ a[0]=seed >>> 0; return a; }},
     console: Object.fromEntries(['log', 'warn', 'error'].map(level => [level, (...args) => logs.push({ level, args })])),
     require: name => name === './drafts/oneMile' ? {...localRequire('./drafts/oneMile.ts'),oneMileEnabled:oneMileDraft}
+      : name === './EditIcon' ? {EditIcon:()=>null}
       : name === './Party' ? {Party:()=>null,PartySettings:()=>null,Trip:()=>null,openParty:()=>{}}
       : name === './VttPlaceFields' ? {FieldAccess:() => null,CardSearch:() => null}
       : name === './VttPlaceDescription' ? {__esModule:true,default:() => null}

@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {openEditorDetail,mapSearch,openEditorSearch,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage} from './workspace-language.mjs';
+import {readFile} from 'node:fs/promises';
+const server=await preview({preview:{host:'127.0.0.1',port:0}}), browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
+try{
+ for(const [width,height,lang] of [[1363,936,'en'],[390,844,'ru']]){
+  const context=await browser.newContext({viewport:{width,height},hasTouch:width<500});
+  const p=await context.newPage();p.setDefaultTimeout(10000);await p.goto(server.resolvedUrls.local[0]);await setWorkspaceLanguage(p,lang);
+  const tab=k=>p.locator('[role=tab][data-vtt-tab="'+k+'"]');
+  assert.equal(await tab('generation').getAttribute('aria-selected'),'true');
+  const heading=p.locator('[data-editor-section-title]');
+  assert.equal(await heading.innerText(),lang==='ru'?'Генерация':'Generation');
+  assert.notEqual(await tab('hexcrawl').locator('path').getAttribute('d'),await tab('generation').locator('path').getAttribute('d'));
+  assert.equal(await p.locator('[data-vtt-enter-game]').innerText(),lang==='ru'?'В игру':'Play');
+  await p.locator('polygon.hex.candidate[data-hex-key]').first().click();
+  const hex=p.locator('polygon.hex:not(.candidate)[data-hex-key]').first();await hex.waitFor();
+  const box=await hex.boundingBox();await hex.click({position:{x:box.width*.15,y:box.height*.5}});
+  assert.equal(await tab('hexcrawl').getAttribute('aria-selected'),'true');
+  assert.equal(await heading.innerText(),lang==='ru'?'Карта':'Map');
+  await mapSearch(p).waitFor();assert.ok((await mapSearch(p).boundingBox()).y<height);
+  await openEditorSearch(p);assert.equal(await mapSearch(p).getAttribute('aria-expanded'),'true');
+  const selected=await p.locator('[data-selected-hex]').first().getAttribute('data-selected-hex');
+  await mapSearch(p).fill('unique search query retained');
+  await openEditorTab(p,'generation');assert.equal(await p.locator('select[aria-label="Mode"],select[aria-label="Режим"]').first().isVisible(),true);assert.equal(await mapSearch(p).isVisible(),false);
+  await openEditorTab(p,'hexcrawl');assert.equal(await p.locator('[data-selected-hex]').first().getAttribute('data-selected-hex'),selected);assert.equal(await p.locator('.map-names input[type=search]').isVisible(),true);
+  assert.equal(await mapSearch(p).inputValue(),'unique search query retained');
+  assert.equal(await p.locator('.map-names__list button').count(),0);
+  await mapSearch(p).fill('');
+  await mapSearch(p).press('Escape');
+  await p.locator('.direct-mode').first().click();
+  await openEditorDetail(p,'region');
+  const name=p.locator('#editor-detail-region [data-name-key] button').first();
+  const editable=await name.count()?name:p.locator('#editor-detail-region button[data-name-key]').first();
+  await editable.click();const draft=p.getByRole('textbox',{name:lang==='ru'?'Название':'Name',exact:true});await draft.fill('Draft across tabs');
+  await openEditorTab(p,'generation');await openEditorTab(p,'hexcrawl');
+  assert.equal(await draft.inputValue(),'Draft across tabs');await draft.press('Escape');
+  await openEditorTab(p,'files');assert.equal(await p.locator('.gen-params').isVisible(),false);
+  const finish=p.getByRole('button',{name:lang==='ru'?'Готово':'Done',exact:true});await finish.waitFor();
+  const play=p.locator('[data-vtt-enter-game]');await play.waitFor();assert.equal(await play.isDisabled(),true);
+  await finish.click();await p.waitForFunction(()=>!document.querySelector('[data-vtt-enter-game]')?.disabled);
+
+  await p.locator('.export-menu summary').click();const [download]=await Promise.all([p.waitForEvent('download'),p.locator('[data-export="map"]').click()]);
+  const data=await readFile(await download.path());assert.equal(JSON.parse(data).map.regions.length,1);
+  const [file]=await Promise.all([p.waitForEvent('filechooser'),p.locator('.controls--transfer > button').click()]);await file.setFiles({name:'roundtrip.json',mimeType:'application/json',buffer:data});
+  await tab('hexcrawl').waitFor();await p.waitForFunction(()=>document.querySelector('[data-vtt-tab=hexcrawl]')?.getAttribute('aria-selected')==='true');
+  assert.equal(await p.locator('[data-selected-hex]').first().getAttribute('data-selected-hex'),selected);
+  await openEditorTab(p,'files');
+  const authored=await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url));
+  await p.locator('.controls--transfer input[type=file]').setInputFiles({name:'six-regions.json',mimeType:'application/json',buffer:authored});
+  await p.locator('[data-selected-hex="-1,-5"]').waitFor({state:'attached'});
+  await openEditorDetail(p,'poi');
+  const selectedIcon=p.locator('#side-panel-info .workspace-point-pictogram').first();
+  await selectedIcon.waitFor();const src=await selectedIcon.getAttribute('src');
+  assert.equal(src,await p.locator('[data-engraved-poi="-1,-5"] image.poi-marker').getAttribute('href'));
+  await openEditorSearch(p);
+  const results=await p.locator('.map-names__list button').evaluateAll(buttons=>buttons.map(button=>[button.querySelector('strong')?.textContent,button.getAttribute('aria-label')]));
+  assert.ok(results.length>0);
+  assert.ok(results.every(([shown,label])=>shown&&label.includes(shown)));
+  assert.equal(new Set(results.map(([,label])=>label)).size,results.length);
+  await context.close();console.log(width,lang,'generation, selection, search, separate file actions and round-trip');
+ }
+}finally{await browser.close();await new Promise(r=>server.httpServer.close(r))}

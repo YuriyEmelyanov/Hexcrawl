@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart, vttMapRestored} from './vtt-start.mjs';
+import {uploadEditorMap} from './editor-tabs.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 
@@ -30,33 +32,56 @@ async function clearRoomStorage(page) {
   }));
 }
 
-async function waitForRouteBackup(page, expected = {order:2}) {
-  await page.waitForFunction(expected => new Promise(resolve => {
-    const request = indexedDB.open('hexcrawl-vtt', 2);
-    request.onerror = () => resolve(false);
-    request.onsuccess = () => {
-      const db = request.result;
-      const rows = db.transaction('confirmed-rooms').objectStore('confirmed-rooms').getAll();
-      rows.onsuccess = () => {
-        db.close();
-        resolve(rows.result.some(row => {
-          const snapshot = row.snapshot;
-          const route = snapshot?.recovery?.routeHistory;
-          return route && (expected.order === undefined ||
-            route.journal?.active?.turns?.at(-1)?.order === expected.order) &&
+async function waitForConfirmedRoom(page, expected) {
+  // waitForFunction can stop at an async predicate's Promise, even when it
+  // resolves to false. Await the IDB read before testing its result so an
+  // early cache miss cannot authorize clearing the authoritative room.
+  const deadline = performance.now() + 15000;
+  let observed;
+  do {
+    observed = await page.evaluate(expected => new Promise((resolve, reject) => {
+      const request = indexedDB.open('hexcrawl-vtt', 2);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const rows = db.transaction('confirmed-rooms').objectStore('confirmed-rooms').getAll();
+        rows.onsuccess = () => {
+          db.close();
+          const summaries = rows.result.flatMap(row => {
+            const snapshot = expected.minimal ? (row.schema === 1 ? row : undefined) : row.snapshot;
+            const route = snapshot?.recovery?.routeHistory;
+            if (!snapshot || (!expected.minimal && !route)) return [];
+            return [{revision:snapshot.revision, position:snapshot.position, order:route?.journal?.active?.turns?.at(-1)?.order,
+              empty:route?.journal === null}];
+          });
+          resolve({summaries, matched:summaries.some(snapshot =>
+            (expected.order === undefined || snapshot.order === expected.order) &&
             (expected.revision === undefined || snapshot.revision >= expected.revision) &&
-            (expected.empty === undefined || (route.journal === null) === expected.empty);
-        }));
+            (expected.empty === undefined || snapshot.empty === expected.empty) &&
+            (expected.position === undefined ||
+              (snapshot.position?.q === expected.position.q && snapshot.position?.r === expected.position.r)))});
+        };
+        rows.onerror = () => { db.close(); reject(rows.error); };
       };
-      rows.onerror = () => { db.close(); resolve(false); };
-    };
-  }), expected);
+    }), expected);
+    if (observed.matched) return;
+    await delay(50);
+  } while (performance.now() < deadline);
+  assert.fail('Expected a committed room cache entry: ' + JSON.stringify({expected, observed:observed.summaries}));
 }
 
-const entryButton = page => page.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+const waitForRouteBackup = (page, expected = {order:2}) => waitForConfirmedRoom(page, expected);
+
+const entryButton = page => page.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
+async function waitForRecoveredEditor(page) {
+  // A fresh editor CTA can be present before the IndexedDB restore and room
+  // check finish. Do not race recovery using the file input.
+  await vttMapRestored(page).waitFor({state:'attached'});
+  await entryButton(page).and(page.locator('button:enabled')).waitFor();
+  assert.equal(await page.locator('[data-vtt-map-edit]').count(),0);
+}
 const at = (page, position) => page.locator('[data-vtt-party="' + position + '"]').waitFor({state:'attached'});
-const importFile = (page, name, buffer) => page.locator('input[type=file]').first()
-  .setInputFiles({name, mimeType:'application/json', buffer});
+const importFile = (page, name, buffer) => uploadEditorMap(page, {name, mimeType:'application/json', buffer});
 
 async function exportBackup(page) {
   await page.locator('[data-vtt-tab="settings"]').click();
@@ -87,7 +112,7 @@ async function restoreLive(context, oldPage, bytes, abortCacheWrite) {
     });
   }
   await page.goto(server.resolvedUrls.local[0]);
-  await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await importFile(page,'rollback.json',bytes);
   const choice = page.locator('[data-vtt-backup-choice]');
   await choice.getByRole('radio',{name:/Восстановить всё из JSON|Restore everything from JSON/}).check();
@@ -119,7 +144,7 @@ try {
         });
       }
       await page.goto(server.resolvedUrls.local[0]);
-      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
       await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
       await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
       await entryButton(page).click();
@@ -141,25 +166,15 @@ try {
       assert.notDeepEqual(confirmed.snapshot.weather,before.snapshot.weather);
 
       if (blockFullBackup) {
-        await page.waitForFunction(revision => new Promise(resolve => {
-          const request = indexedDB.open('hexcrawl-vtt', 2);
-          request.onerror = () => resolve(false);
-          request.onsuccess = () => {
-            const db = request.result;
-            const rows = db.transaction('confirmed-rooms').objectStore('confirmed-rooms').getAll();
-            rows.onsuccess = () => {
-              db.close();
-              resolve(rows.result.some(row => row.schema === 1 && row.revision >= revision));
-            };
-            rows.onerror = () => {db.close(); resolve(false);};
-          };
-        }), confirmed.snapshot.revision);
+        await waitForConfirmedRoom(page, {minimal:true, revision:confirmed.snapshot.revision});
       } else {
         await waitForRouteBackup(page,{revision:confirmed.snapshot.revision,order:1});
       }
       await clearRoomStorage(page);
       await page.reload();
-      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      // The room was deliberately removed. Automatic resume must not silently
+      // create a replacement; this recovery continues only after explicit Play.
+      await waitForRecoveredEditor(page);
       await entryButton(page).click();
       await at(page,'0,0');
 
@@ -185,11 +200,10 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     const entry = entryButton(page);
-    const fileInput = page.locator('input[type=file]').first();
     const journal = page.locator('[data-vtt-route-journal]');
     await page.goto(server.resolvedUrls.local[0]);
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
-    await fileInput.setInputFiles({name:'route-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+    await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
     await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await entry.click();
     await chooseVttStart(page);
@@ -197,16 +211,22 @@ try {
     await page.locator('[data-vtt-confirm]').click();
     await journal.locator('[data-vtt-end-expedition]').waitFor();
     let olderFile;
-    if (withFile) olderFile = await exportBackup(page);
+    if (withFile) {
+      olderFile = await exportBackup(page);
+      const older = JSON.parse(olderFile).vttMaster.snapshot;
+      assert.deepEqual(older.position,{q:0,r:0},'the imported file predates the confirmed return');
+      assert.equal(older.recovery.routeHistory.journal.active.turns.at(-1).order,1);
+    }
     await journal.locator('[data-vtt-end-expedition]').click();
     await journal.locator('[data-vtt-end-expedition]').waitFor({state:'detached'});
     await clickVttNeighbor(page, 5);
     await page.locator('[data-vtt-confirm]').click();
-    await waitForRouteBackup(page);
+    await at(page,'0,1');
+    await waitForRouteBackup(page,{order:2,position:{q:0,r:1}});
     await clearRoomStorage(page);
     await page.reload();
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
-    if (withFile) await fileInput.setInputFiles({name:'older-game.json',mimeType:'application/json',buffer:olderFile});
+    await waitForRecoveredEditor(page);
+    if (withFile) await importFile(page,'older-game.json',olderFile);
     else await entry.click();
     await page.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
     await journal.getByText(/^(Последний ход|Last move)/).click();
@@ -228,7 +248,7 @@ try {
     await loopback.attach(context);
     let page = await context.newPage();
     await page.goto(server.resolvedUrls.local[0]);
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
     await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await entryButton(page).click();
@@ -257,7 +277,7 @@ try {
     if (abortCacheWrite) assert.equal(await page.evaluate(() => window.routeBackupAborts), 1);
     await clearRoomStorage(page);
     await page.reload();
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await waitForRecoveredEditor(page);
     if (withFile) await importFile(page,'selected-branch.json',selected);
     else await entryButton(page).click();
     await at(page,'0,1');

@@ -1,3 +1,4 @@
+import { retainGmNotes } from './gmEntityNotes.ts';
 import { createClassicRegionRules } from './classicRegionRules.ts';
 import { reconcilePoiMetadata } from './poiDiscovery.ts';
 import { createRegionCommand, type GenerationOptions, type RegionConstructionLog } from './regionConstruction.ts';
@@ -32,13 +33,11 @@ export function createClassicRegionCommand(
     if (missingNoteHexKeys(proposal.map, accepted.gmNotesByHexKey).length) {
       return { success: false as const, reason: 'notes_loss_conflict' };
     }
-    return {
-      ...outcome,
-      proposal: {
-        ...proposal,
-        map: reconcilePoiMetadata(accepted, { ...proposal.map, seas: sea.seas, nextSeaId: sea.nextSeaId })
-      }
-    };
+    const map=retainGmNotes(accepted,reconcilePoiMetadata(accepted,{...proposal.map,seas:sea.seas,nextSeaId:sea.nextSeaId}));
+    if(Object.entries(accepted.gmEntityNotes??{}).some(([owner,note])=>note&&!Object.prototype.hasOwnProperty.call(map.gmEntityNotes??{},owner))){
+      return {success:false as const,reason:'notes_loss_conflict'};
+    }
+    return {...outcome,proposal:{...proposal,map}};
   }
 
   return { buildRegion };

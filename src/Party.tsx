@@ -201,7 +201,7 @@ export function Party({j,ru,disabled,send,create,showWidget=true}:Props){
  <button className="jr-submit">{t('Применить','Apply')}</button></form>}
  {!sel&&(hero||stash)&&<>
  {hero&&<>{!j.day&&<button className="jr-row jr-gold" onClick={()=>toggle(hero)}><Icon kind="hero" color={hero.color}/>{hero.away?t('Взять в отряд','Join party'):t('Оставить на базе','Leave at base')}<small>{preview(j,{...j,heroes:j.heroes.map(h=>h===hero?{...h,away:!hero.away}:h)})}</small></button>}
- <details className="jr-palette"><summary><Icon kind="hero" color={hero.color}/>{t("Цвет героя","Hero color")}</summary><div className="jr-line">{palette.map(c=><button key={c} className="jr-color" aria-pressed={hero.color===c} aria-label={c} style={{color:c}} onClick={()=>apply(action('hero',{hero:hero.id,fields:{color:c}}),hero.id)}><Icon kind="hero"/></button>)}</div></details></>}
+ <details className="jr-palette"><summary><Icon kind="hero" color={hero.color}/>{t("Цвет героя","Hero color")}</summary><div className="jr-line">{palette.map((c,i)=><button key={c} className="jr-color" aria-pressed={hero.color===c} aria-label={t('Цвет героя — ','Hero color — ')+heroColors[i][ru?0:1]} style={{color:c}} onClick={()=>apply(action('hero',{hero:hero.id,fields:{color:c}}),hero.id)}><Icon kind="hero"/></button>)}</div></details></>}
  {stash?.home&&<>
  <h4>{t('Вещи в доме','Items at home')}</h4>
  {storeContents(stash.id).some(a=>a.kind==='pack')?<ul data-crow-home-summary>{storeContents(stash.id).filter(a=>a.kind==='pack').map(a=><li key={a.id}>{localCrowStock(a,ru)}{a.quantity&&a.quantity>1?' ×'+a.quantity:''}</li>)}</ul>:<p>{t('Нет вещей','No items')}</p>}
@@ -252,3 +252,8 @@ export function mountPartyGuest(target:HTMLElement,send:Send,language:string){
 }
 
 export {hexes}
+
+const heroColors = [
+ ['коралловый','coral'], ['мятный','mint'], ['сиреневый','lilac'], ['золотой','gold'],
+ ['голубой','sky blue'], ['розовый','pink'], ['салатовый','lime'], ['песочный','sand']
+] as const;

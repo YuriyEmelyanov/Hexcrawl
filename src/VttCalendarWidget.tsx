@@ -1,4 +1,4 @@
-import {useEffect, useId, useRef, useState} from 'react';
+import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react';
 import {calendarFromDraft, compactVttCalendar, compactVttCalendarDisplay, stepVttCalendarDraft, vttCalendarDraft, vttCalendarMinute, VTT_CALENDAR_LABELS,
   type VttCalendar, type VttCalendarDisplay, type VttCalendarDraft} from './vttCalendar';
 
@@ -115,8 +115,22 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
   const currentMinute = vttCalendarMinute(calendar);
   const nextMinute = vttCalendarMinute(nextCalendar);
   const fields: Field[] = editor?.part === 'hour' ? ['hour', 'minute'] : editor?.part === 'year' ? ['year'] : ['day', 'month'];
-  const dismiss = () => setEditor(undefined);
-  const open = (part: 'date' | 'year' | 'hour') => {
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (editor || !restoreFocus.current || disabled) return;
+    restoreFocus.current = false;
+    // Saving temporarily disables the trigger. Restore only after React enables
+    // it again, and leave focus alone if the user moved to a different tool.
+    if (document.activeElement === document.body) opener.current?.focus({preventScroll:true});
+  }, [editor, disabled]);
+  const dismiss = () => {
+    restoreFocus.current = true;
+    setEditor(undefined);
+  };
+  const open = (part: 'date' | 'year' | 'hour', trigger: HTMLButtonElement) => {
+    restoreFocus.current = false;
+    opener.current = trigger;
     if (editor?.part === part) return dismiss();
     const next = editor?.draft ?? vttCalendarDraft(calendar);
     setEditor({part, draft:part === 'hour' ? {...next, mode:'date-time'} : next,
@@ -127,14 +141,19 @@ export function VttCalendarWidget({calendar, display, revision, language, disabl
     {compact?.date && <span>{compact?.date}</span>}{compact?.year && <span>{compact?.year}</span>}
     {compact?.time && <strong>{compact?.time}</strong>}
   </div>;
-  return <div className="vtt-calendar-control" onKeyDown={event => { if (event.key === 'Escape') dismiss(); }}>
+  return <div className="vtt-calendar-control" onKeyDown={event => {
+    if (!editor || event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    dismiss();
+  }}>
     <div className="vtt-calendar-widget" data-vtt-calendar>
       {compact?.date && <button type="button" disabled={disabled} aria-label={(ru ? 'Дата' : 'Date') + ': ' + compact?.date}
-        aria-expanded={editor?.part === 'date'} onClick={() => open('date')}>{compact?.date}</button>}
+        aria-expanded={editor?.part === 'date'} onClick={event => open('date', event.currentTarget)}>{compact?.date}</button>}
       {compact?.year && <button type="button" disabled={disabled} aria-label={labels.year + ': ' + compact?.year}
-        aria-expanded={editor?.part === 'year'} onClick={() => open('year')}>{compact?.year}</button>}
+        aria-expanded={editor?.part === 'year'} onClick={event => open('year', event.currentTarget)}>{compact?.year}</button>}
       {compact?.time && <button className="vtt-calendar-hour" type="button" disabled={disabled} aria-label={labels.time + ': ' + compact?.time}
-        aria-expanded={editor?.part === 'hour'} onClick={() => open('hour')}>{compact?.time}</button>}
+        aria-expanded={editor?.part === 'hour'} onClick={event => open('hour', event.currentTarget)}>{compact?.time}</button>}
     </div>
     {editor && draft && <form className="vtt-calendar-editor" onSubmit={async event => {
       event.preventDefault();

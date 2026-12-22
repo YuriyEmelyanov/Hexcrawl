@@ -1,6 +1,14 @@
+/* Registered lengths expose the same resolved px bounds to keyboard and pointer input. */
+@property --workspace-panel-min { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --workspace-panel-default { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --workspace-panel-max { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
 [data-workspace-panel] {
-  --workspace-width:clamp(248px, var(--workspace-panel-width, max(320px, 100vw / 3)), 52vw);
-  --workspace-height:clamp(min(140px, 45dvh), var(--workspace-panel-height, 100dvh / 3), 65dvh);
+  --workspace-width:clamp(248px, var(--workspace-panel-width, 300px), 52vw);
+  --workspace-panel-min:min(140px, 45dvh);
+  --workspace-panel-max:65dvh;
+  --workspace-panel-default:calc(100dvh / 3);
+  --workspace-height:clamp(min(var(--workspace-panel-min), var(--workspace-panel-max)), var(--workspace-panel-height, var(--workspace-panel-default)), var(--workspace-panel-max));
   --workspace-map-height:calc(100dvh - var(--workspace-height));
 }
 
@@ -83,12 +91,21 @@
   [data-workspace-panel].vtt-has-panel-header[data-panel-side="right"] > .workspace-panel-grip { left:auto; right:calc(var(--workspace-width) - 12px); }
 }
 
+@media (max-width:900px) and (orientation:portrait) {
+  /* Prefer a visible composer, but leave the full grip range available. */
+  [data-workspace-panel][data-vtt-panel-root]:has(#vtt-panel-chat:not([hidden])) {
+    --workspace-panel-default:max(18rem, 100dvh / 3);
+  }
+}
 @media (max-width:900px) {
   [data-workspace-panel].map-card { height:100dvh; }
-  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) {
-    --workspace-height:clamp(min(18rem, 65dvh), var(--workspace-panel-height, 100dvh / 3), 65dvh);
+  [data-workspace-panel][data-vtt-panel-root]:has(#vtt-panel-chat:not([hidden])) {
+    --workspace-map-height:calc(100dvh - var(--chat-covered, 0px) - min(var(--workspace-height), var(--chat-visible, 100dvh) * .65));
   }
-  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) > .side-panel .map-toolbar {
+  [data-workspace-panel][data-vtt-panel-root]:has(#vtt-panel-chat:not([hidden])) > .side-panel {
+    margin-bottom:var(--chat-covered, 0px);
+  }
+  [data-workspace-panel][data-vtt-panel-root]:has(#vtt-panel-chat:not([hidden])) > .side-panel .map-toolbar {
     padding-block:.45rem;
   }
   [data-workspace-panel] > .map-viewport {
@@ -99,7 +116,7 @@
   [data-workspace-panel] > .side-panel { flex:1 1 0; overflow:auto; overscroll-behavior:contain; }
   [data-workspace-panel] > .side-panel-toggle { top:calc(var(--workspace-map-height) - 2.5rem); transition:none; }
   [data-workspace-panel].is-panel-collapsed > .side-panel-toggle { top:calc(100dvh - 2.5rem); }
-  [data-workspace-panel] > .vtt-panel-header { top:calc(var(--workspace-map-height) - 2.75rem); }
+  [data-workspace-panel] > .vtt-panel-header { top:calc(var(--workspace-map-height) - 2.75rem - 7px); }
   [data-workspace-panel].is-panel-collapsed > .vtt-panel-header { top:calc(100dvh - 2.75rem); }
   [data-workspace-panel] > .workspace-panel-grip {
     inset:calc(var(--workspace-map-height) - 7px) 0 auto;
@@ -157,4 +174,296 @@
     box-shadow:inset 0 0 0 2px var(--ink-accent);
   }
   [data-dock-target="right"]::after { left:auto; right:0; }
+}
+
+/* Keep the party opposite the clock and weather on short phones.
+   Leave the middle of the map available for the party marker. */
+@media (max-width:900px) and (max-height:60rem) and (orientation:portrait) {
+  [data-workspace-panel]:has(.vtt-map-widgets):has(.vtt-panel-header) {
+    --workspace-panel-max:min(65dvh, 100dvh - min(17rem, 65dvh));
+  }
+  [data-workspace-panel] .workspace-map-overlay .vtt-map-widgets {
+    display:grid;
+    inline-size:100%;
+    grid-template-columns:repeat(2, var(--vtt-widget-width));
+    justify-content:space-between;
+    align-items:start;
+  }
+  .workspace-map-overlay .vtt-map-widgets > .jr-widget { grid-area:1 / 2; }
+  .workspace-map-overlay .vtt-map-widgets > .vtt-effect-widget {
+    grid-area:2 / 2;
+    inline-size:var(--vtt-widget-width);
+  }
+  .workspace-map-overlay .vtt-weather-control { position:relative; }
+  .workspace-map-overlay :is(.vtt-calendar-editor,.vtt-widget-popover) {
+    inset-inline:0 auto;
+  }
+}
+/* A cache status is another row above the widgets. */
+@media (max-width:900px) and (orientation:portrait) {
+  [data-workspace-panel]:has(.vtt-map-widgets):has(.vtt-panel-header):has(.vtt-preview-entry > p[role=status]) {
+    --workspace-panel-max:min(65dvh, 100dvh - min(20.5rem, 65dvh));
+  }
+}
+@media (min-width:480px) and (max-width:679px) and (max-height:45rem) and (orientation:landscape) {
+  .workspace-map-overlay:has(.vtt-map-widgets):not(:has(.vtt-effect-widget)) .vtt-preview-entry > p[role=status] {
+    position:absolute;
+    inset:3rem auto auto 0;
+    box-sizing:border-box;
+    max-width:calc(100% - 20.5rem);
+    padding:.25rem;
+    font-size:.875rem;
+    pointer-events:none;
+  }
+}
+
+/* The first tab is Settings in every workspace. With a 320px viewport, all
+   seven 44px game controls still fit: 308px targets + 6 gaps + 4px gutter. */
+.workspace-language-setting { display:grid; gap:.3rem; justify-items:start; }
+.workspace-language-switch { display:inline-flex; align-items:stretch; gap:.25rem; }
+.workspace-language-switch > button { min-inline-size:2.75rem; min-block-size:2.75rem; margin:0; }
+.workspace-language-switch > button[aria-pressed="true"] { background:var(--ink-accent); color:var(--ink-canvas); border-color:var(--ink-accent); }
+.vtt-game-controls[hidden], .workspace-settings-panel[hidden], #vtt-settings-player-assignment[hidden] { display:none; }
+@media (max-width:900px) {
+  [data-workspace-shell].vtt-panel-header,
+  .is-panel-collapsed > [data-workspace-shell].vtt-panel-header {
+    padding:0 2px;
+    gap:2px;
+    overflow:visible;
+  }
+  [data-workspace-shell] .vtt-tab-bar { gap:1px; overflow:visible; flex:none; }
+  [data-workspace-shell].vtt-panel-header [role=tab],
+  [data-workspace-shell].vtt-panel-header > [data-vtt-dice-toggle],
+  .map-card [data-workspace-shell].vtt-panel-header > .side-panel-toggle {
+    inline-size:44px;
+    block-size:44px;
+  }
+}
+
+/* The edit/play action is edge-aligned; the secondary room action grows inward. */
+[data-workspace-panel] .vtt-preview-entry__actions { flex-direction:row-reverse; flex-wrap:nowrap; }
+@media (min-width:901px) {
+  [data-workspace-panel][data-panel-side="right"] .vtt-preview-entry__actions { flex-direction:row; }
+}
+@media (max-width:900px) {
+  [data-workspace-panel] .workspace-map-overlay {
+    display:grid;
+    grid-template-columns:max-content minmax(0,1fr);
+  }
+  [data-workspace-panel] .workspace-map-overlay > .vtt-preview-entry {
+    grid-column:2; justify-self:end; min-inline-size:0;
+  }
+  [data-workspace-panel] .workspace-map-overlay > .vtt-map-widgets { grid-column:1 / -1; }
+  [data-workspace-panel] .vtt-preview-entry__actions { flex-direction:row-reverse; align-items:flex-start; }
+  [data-workspace-panel] .vtt-preview-entry__actions > button:first-child { min-block-size:44px; }
+}
+
+[data-author-workspace]:not([data-vtt-panel-root]) [data-vtt-dice-host],
+[data-author-workspace] [data-vtt-dice-toggle][hidden] { display:none; }
+@media (max-width:900px) and (max-height:45rem) and (orientation:landscape) {
+  [data-workspace-panel] .workspace-map-overlay > .vtt-map-widgets { inline-size:100%; }
+}
+
+/* After a restored game, status and the 44px entry action need a little more
+   room above the widgets on the shortest, narrowest phones. */
+@media (max-width:360px) and (max-height:620px) and (orientation:portrait) {
+  [data-workspace-panel]:has(.vtt-map-widgets):has(.vtt-panel-header):has(.vtt-preview-entry > p[role=status]) {
+    --workspace-panel-max:min(65dvh, 100dvh - min(22rem, 65dvh));
+  }
+}
+
+/* The editor's controls share one surface: boundaries separate workflows,
+   not each row. Keep words and the selected coast value readable at 300px. */
+[data-workspace-panel] .map-toolbar {
+  padding: .65rem;
+  gap: .55rem;
+}
+[data-workspace-panel] .map-toolbar :is(.mode-selector,.gen-params,.controls--region-management,.controls--display,.controls--history,.controls--transfer,.world-seed-control) {
+  padding: .35rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+[data-workspace-panel] .map-toolbar .controls--region-management {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr));
+  border-block-start: 1px solid var(--ink-border);
+}
+[data-workspace-panel] .map-toolbar .controls--region-management button {
+  overflow-wrap: normal;
+  word-break: normal;
+  min-height: 44px;
+}
+[data-workspace-panel] .map-toolbar .controls--region-management button:nth-child(2) {
+  grid-column: 1 / -1;
+}
+[data-workspace-panel] .map-toolbar .gen-params {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+[data-workspace-panel] .map-toolbar .gen-params .gen-coast-field {
+  grid-area: 3 / 1 / auto / -1;
+}
+.workspace-point-heading { display:flex; align-items:center; gap:.5rem; }
+.workspace-point-pictogram { inline-size:1.55rem; block-size:1.55rem; border-radius:50%; padding:.22rem; flex:none; vertical-align:middle; object-fit:contain; }
+.workspace-point-pictogram[hidden] { display:none; }
+.workspace-editor-title {
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+}
+
+.workspace-inline-name-actions { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
+.workspace-inline-name-actions > button { flex:1 1 auto; min-height:34px; padding:.25rem .4rem; overflow-wrap:normal; word-break:normal; }
+@media (pointer:coarse) {.workspace-inline-name-actions > button{min-height:44px}}
+
+/* Keep the actual party marker/route visible; the floating party shortcut must
+   not cover the chat when the landscape soft keyboard leaves a very short map.
+   Its original position is restored as soon as the keyboard retreats. */
+@media (max-width:900px) {
+  [data-workspace-panel][data-chat-compact-map]:has(#vtt-panel-chat:not([hidden])) .vtt-map-widgets > .jr-widget { display:none; }
+}
+@media (max-width:900px) and (min-width:480px) and (max-height:269px) and (orientation:landscape) {
+  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) .vtt-map-widgets > .jr-widget { display:none; }
+}
+
+.workspace-edit-in-progress{display:flex;align-items:center;justify-content:space-between;gap:.45rem;color:var(--ink-muted);font-size:.875rem}
+.workspace-edit-in-progress .direct-mode-row{margin:0;flex:none}
+
+/* History and region commands retain their existing handlers and one
+   shared 44px rhythm. The small gap identifies the two command groups. */
+.workspace-top-actions .workspace-map-commands { display:flex; gap:.5rem; }
+.workspace-map-commands > :is(.controls--history,.controls--region-management) {
+  display:flex; flex:0 0 auto; gap:.25rem; inline-size:auto; margin:0; padding:0; border:0; background:none;
+}
+.workspace-map-commands > .controls--region-management { border-inline-start:1px solid var(--ink-divider); border-radius:0; padding-inline-start:.5rem; }
+.workspace-map-commands .controls > button {
+  box-sizing:border-box; flex:0 0 44px; inline-size:44px; min-inline-size:44px; block-size:44px;
+  padding:0; font-size:1.35rem; line-height:1; pointer-events:auto;
+}
+.workspace-map-commands button[data-destructive] { color:var(--ink-danger-text,var(--ink-text)); }
+.workspace-editor-settings { display:grid; gap:.6rem; }
+[data-author-workspace] .workspace-about {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem;
+}
+.workspace-about h3 { margin:0; font:inherit; font-weight:700; }
+.workspace-about div { display:flex; gap:.25rem; }
+.workspace-about .social-link { box-sizing:border-box; inline-size:44px; block-size:44px; box-shadow:none; }
+[data-author-workspace] .side-panel > .map-names:not([hidden]) {
+  position:sticky; bottom:0; z-index:12; display:flex; align-items:center; flex-wrap:wrap;
+  gap:.35rem; background:var(--ink-surface); padding:.45rem; border-top:1px solid var(--ink-border);
+}
+.side-panel .map-names__search { flex:1 1 0; inline-size:auto; }
+.map-names__search::-webkit-search-cancel-button { display:none; }
+.map-names__close { flex:none; inline-size:44px; block-size:44px; padding:0; }
+.side-panel #map-names-catalog {
+  position:absolute; inset:auto 0 100%; max-height:min(32dvh,15rem); overflow:auto;
+  padding:.45rem; background:var(--ink-surface); border:1px solid var(--ink-border);
+  border-radius:.45rem .45rem 0 0; box-shadow:0 -4px 14px #0005;
+}
+.side-panel #map-names-catalog .map-names__list { max-height:none; overflow:visible; }
+.editor-detail-tabs { clear:both; min-inline-size:0; }
+.editor-detail-panel:not([hidden]) { display:contents; }
+.editor-detail-label { font-weight:700; margin-block:.3rem; }
+/* Keep mode switching on the same edge in editor and game. If the
+   viewport is narrow, the mode pair moves together to a second row. */
+[data-author-workspace] .workspace-top-actions {
+  display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:flex-end;
+  gap:.25rem .5rem; min-inline-size:0; pointer-events:none;
+}
+[data-author-workspace] .workspace-top-actions > .vtt-preview-entry {
+  position:static; inset:auto; margin:0; max-width:100%;
+}
+[data-author-workspace] .workspace-top-actions :is(.vtt-preview-entry__actions > button,.vtt-preview-entry > button,.vtt-preview-entry > p) {
+  pointer-events:auto;
+}
+[data-author-workspace] .workspace-top-actions .vtt-preview-entry__actions { gap:.25rem; }
+[data-author-workspace] .workspace-top-actions .vtt-preview-entry__actions > button {
+  min-block-size:44px; padding:.25rem .5rem; white-space:nowrap; font-size:.875rem;
+}
+[data-author-workspace] .workspace-top-actions :is([data-vtt-map-edit],[data-vtt-enter-game]):enabled {
+  background:var(--ink-accent); border-color:var(--ink-accent); color:var(--ink-on-accent);
+}
+[data-author-workspace] .workspace-top-actions :is([data-vtt-map-edit],[data-vtt-enter-game]):enabled:hover {
+  background:var(--ink-accent-strong);
+}
+@media (min-width:901px) {
+  [data-author-workspace] .workspace-top-actions {
+    position:absolute; top:1rem; right:1rem; z-index:23;
+    max-inline-size:calc(100% - var(--workspace-width) - 5rem);
+  }
+  [data-author-workspace][data-panel-side="right"] .workspace-top-actions {
+    left:1rem; right:auto; flex-direction:row-reverse;
+  }
+}
+@media (max-width:900px) {
+  [data-author-workspace] .workspace-top-actions { grid-column:1 / -1; }
+}
+[data-author-workspace] > .side-panel:has(#side-panel-info:not([hidden])) {
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; overflow:clip;
+}
+[data-author-workspace] #side-panel-info:not([hidden]) { overflow:auto; overscroll-behavior:contain; }
+[data-author-workspace] > .side-panel > .map-names:not([hidden]) { position:relative; }
+@media (max-width:900px) {
+  .side-panel #map-names-catalog { max-block-size:min(40dvh,calc(var(--workspace-height) - 48px)); }
+}
+.side-panel #map-names-catalog { max-block-size:min(40dvh,15rem); overscroll-behavior:contain; }
+.side-panel .map-names__list > li { display:block; margin:0; }
+.side-panel .map-names__list .map-name-result {
+  display:flex; flex-wrap:wrap; align-content:center; align-items:baseline; gap:.2rem .35rem;
+  inline-size:100%; min-block-size:44px;
+}
+.side-panel .map-name-result > small { flex:0 1 auto; }
+.workspace-editor-heading { display:flex; align-items:center; justify-content:space-between; gap:.3rem; }
+.workspace-editor-heading > .direct-mode-row { float:none; margin:0; flex:none; }
+[data-author-workspace] > .side-panel:has(#side-panel-info:not([hidden])) > .map-toolbar { grid-row:1; }
+[data-author-workspace] > .side-panel > #side-panel-info:not([hidden]) { grid-row:2; }
+[data-author-workspace] > .side-panel > .map-names:not([hidden]) { grid-row:3; }
+@media (max-width:900px) {
+  .side-panel > .map-names #map-names-catalog { max-block-size:min(40dvh,calc(var(--workspace-height) - 48px)); }
+}
+@media (max-width:900px) and (orientation:landscape) {
+  [data-author-workspace]:not([style*="--editor-visual-height"]):has(#side-panel-info:not([hidden])) {
+    --workspace-panel-min:min(190px,52dvh);
+    --workspace-panel-default:max(190px,48dvh);
+  }
+  [data-author-workspace] > .side-panel:has(#side-panel-info:not([hidden])) > :is(.map-toolbar,#side-panel-info) {
+    padding-block:.35rem;
+  }
+}
+@media (max-width:900px) {
+  /* Browser chrome or a keyboard can shorten only the visual viewport. Keep
+     the editor pane resumable without covering the separator or search. */
+  [data-author-workspace].map-card[style*="--editor-visual-height"] {
+    --workspace-visual-height:var(--editor-visual-height);
+    height:var(--workspace-visual-height); min-height:0;
+    /* Allow a search row above the footer when there is enough room,
+       without taking the entire grip range on a very short viewport. */
+    --workspace-panel-min:max(min(140px, var(--workspace-visual-height) * .35),
+      min(120px, var(--workspace-visual-height) - 120px));
+    --workspace-panel-max:min(var(--workspace-visual-height) * .65, var(--workspace-visual-height) - min(100px, var(--workspace-visual-height) * .52));
+    --workspace-panel-default:calc(var(--workspace-visual-height) / 3);
+    --workspace-map-height:calc(var(--workspace-visual-height) - var(--workspace-height));
+  }
+  [data-author-workspace][style*="--editor-visual-height"] > .side-panel:has(#side-panel-info:not([hidden])) {
+    /* The footer remains visible in short landscape; the toolbar may scroll. */
+    grid-template-rows:minmax(0,max-content) minmax(0,1fr) auto;
+  }
+  [data-author-workspace][style*="--editor-visual-height"] > .side-panel > .map-toolbar {
+    min-block-size:0; overflow:auto;
+  }
+  [data-author-workspace].map-card[style*="--editor-visual-height"].is-panel-collapsed > .map-viewport {
+    flex-basis:var(--workspace-visual-height); height:var(--workspace-visual-height); min-height:0;
+  }
+  [data-author-workspace].map-card[style*="--editor-visual-height"].is-panel-collapsed > .vtt-panel-header {
+    top:calc(var(--workspace-visual-height) - 2.75rem);
+  }
+}
+/* Fit all five compact values on regular panels; narrow personal widths fall back to 3 + 2. */
+[data-author-workspace] .info-block--hex { container:editor-map-levels / inline-size; }
+.editor-detail-tabs { flex-wrap:wrap; column-gap:.25rem; }
+.editor-detail-tabs [role=tab] { flex:1 0 auto; min-block-size:44px; }
+@container editor-map-levels (max-width:220px) {
+  .info-block--hex .editor-detail-tabs:not([hidden]) { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .editor-detail-tabs [role=tab] { grid-column:span 2; }
+  .editor-detail-tabs [role=tab]:nth-child(n+4) { grid-column:span 3; }
 }

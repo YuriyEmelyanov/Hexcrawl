@@ -414,3 +414,92 @@ test('the master document preserves detached grids without exposing them to play
   assert.deepEqual(room.authorSave, save);
   assert.ok(!JSON.stringify(roomView(room, false)).includes('private grid note'));
 });
+
+test('private entity notes survive an author edit and private restore without replacing the room or granting text', async () => {
+  const privatePointId = 'c8c0c752-8c88-4bd1-a6eb-5bb9958a7511';
+  const save = makeSave(initial, {'0,0':'Previously granted description'},'Monastery');
+  Object.assign(save.map.regions[0],{id:1, anchorHex:initial[0], centerHex:initial[0], pointsOfInterest:[initial[0]]});
+  save.generation = {masterSeed:71};
+  save.map.gmEntityNotePoiIds = {[locator]:privatePointId};
+  save.map.gmEntityNotes = {world:'Old world note', 'hex:0,0':'Old hex note',
+    ['poi:'+privatePointId]:'Old private point note'};
+  const room = await withNotesRoomId({...keyedRoom(save,'Monastery'), masterKey:'M'.repeat(32),
+    playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[],
+    visibilityOverrides:{[point.visibilityKey]:'show'}},digest);
+  const noteId = room.pois.get('0,0')[0].noteId;
+  const shared = await nextRoom(room,{kind:'set-poi-fields', revision:0, noteId,
+    fields:['description'], open:true},true,{});
+  const older = await confirmedMasterBackup(shared,digest);
+  const editedSave = structuredClone(save);
+  editedSave.map.gmEntityNotes = {world:'GM only revised world', 'region:1':'GM only region',
+    'hex:0,0':'', ['poi:'+privatePointId]:'GM only revised point'};
+  const edited = editedRoom(shared,keyedRoom(editedSave,'Monastery'),shared.state.revision,'e'.repeat(36));
+  const resumed = hydratePointDescriptions(restoreRoom(serialiseRoom(edited),poiPaths),editedSave);
+  assert.equal(resumed.playerPath,shared.playerPath);
+  assert.equal(resumed.masterKey,shared.masterKey);
+  assert.deepEqual(resumed.state.position,shared.state.position);
+  assert.deepEqual(resumed.calendar,shared.calendar);
+  assert.deepEqual(currentMasterDocument(resumed).save.map.gmEntityNotes,editedSave.map.gmEntityNotes);
+  assert.equal(roomView(resumed,false).pois[0].fields.description,'Previously granted description');
+  assert.equal(JSON.stringify(roomView(resumed,false)).includes('GM only'),false);
+
+  const full = await confirmedMasterBackup(resumed,digest);
+  const fromPrivateBackup = await recoverMasterBackup(resumed.masterKey,{snapshot:full, save:editedSave},digest,poiPaths);
+  assert.deepEqual(currentMasterDocument(fromPrivateBackup).save.map.gmEntityNotes,editedSave.map.gmEntityNotes);
+  const kept = await applyMasterBackup(resumed,{snapshot:older,save,expectedRevision:resumed.state.revision,
+    policy:'keep-newer'},digest,poiPaths);
+  assert.deepEqual(currentMasterDocument(kept.room).save.map.gmEntityNotes,editedSave.map.gmEntityNotes);
+  const replaced = await applyMasterBackup(resumed,{snapshot:older,save,expectedRevision:resumed.state.revision,
+    policy:'replace-all'},digest,poiPaths);
+  assert.deepEqual(currentMasterDocument(replaced.room).save.map.gmEntityNotes,save.map.gmEntityNotes);
+  assert.equal(JSON.stringify(roomView(kept.room,false)).includes('GM only'),false);
+});
+
+test('older room backups never attach the newer private note of a replacement point to the former point', async () => {
+  const first = '80a10b2c-73bd-48ff-9c6a-7cc75058c2cb';
+  const second = 'eee12ca1-1212-1231-bc61-32e987b7352c';
+  const original = makeSave(initial, {},'Original');
+  Object.assign(original.map.regions[0],{id:1, anchorHex:initial[0], centerHex:initial[0], pointsOfInterest:[initial[0]]});
+  original.generation = {masterSeed:11};
+  original.map.gmEntityNotePoiIds = {[locator]:first};
+  original.map.gmEntityNotes = {['poi:'+first]:'Former private point note'};
+  const before = await withNotesRoomId({...keyedRoom(original,'Original'), masterKey:'M'.repeat(32),
+    playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[]},digest);
+  const snapshot = await confirmedMasterBackup(before,digest);
+  const newer = structuredClone(original);
+  newer.map.gmEntityNotePoiIds = {[locator]:second};
+  newer.map.gmEntityNotes = {['poi:'+second]:'Replacement private point note'};
+  const live = editedRoom(before,keyedRoom(newer,'Replacement'),before.state.revision,'f'.repeat(36));
+  const result = await applyMasterBackup(live,{snapshot,save:original,expectedRevision:live.state.revision,
+    policy:'keep-newer'},digest,poiPaths);
+  assert.deepEqual(currentMasterDocument(result.room).save.map.gmEntityNotes,original.map.gmEntityNotes);
+  assert.deepEqual(currentMasterDocument(result.room).detachedRecords,[
+    {kind:'gmEntityNotes',key:'poi:'+second,value:'Replacement private point note',pointIds:[second]}
+  ]);
+  assert.equal(roomView(result.room,false).detachedRecords,undefined);
+  assert.doesNotMatch(JSON.stringify(roomView(result.room,false)),/private point note/);
+
+  const invalid = structuredClone(original);
+  invalid.map.gmEntityNotes['hex:99,99']='Outside the world';
+  assert.throws(()=>keyedRoom(invalid,'Original'),/Invalid private author notes/);
+});
+
+test('keep-newer restores a legacy point’s first private alias only for the same stable room point', async () => {
+  const privateId = 'c8c0c752-8c88-4bd1-a6eb-5bb9958a7511';
+  const save = makeSave(initial, {'0,0':'Legacy public description'},'Original');
+  Object.assign(save.map.regions[0],{id:1, anchorHex:initial[0], centerHex:initial[0], pointsOfInterest:[initial[0]]});
+  const old = await withNotesRoomId({...keyedRoom(save,'Original'), masterKey:'M'.repeat(32),
+    playerPath:'/play/'+'A'.repeat(22), retiredPlayerKeys:[]},digest);
+  const backup = await confirmedMasterBackup(old,digest);
+  const latest = structuredClone(save);
+  latest.map.gmEntityNotePoiIds = {[locator]:privateId};
+  latest.map.gmEntityNotes = {['poi:'+privateId]:'Private text added after the old file'};
+  const live = editedRoom(old,keyedRoom(latest,'Renamed original'),old.state.revision,'e'.repeat(36));
+  assert.equal(live.pois.get('0,0')[0].noteId,old.pois.get('0,0')[0].noteId);
+  const result = await applyMasterBackup(live,{snapshot:backup,save,expectedRevision:live.state.revision,
+    policy:'keep-newer'},digest,poiPaths);
+  assert.deepEqual(currentMasterDocument(result.room).save.map.gmEntityNotePoiIds,latest.map.gmEntityNotePoiIds);
+  assert.deepEqual(currentMasterDocument(result.room).save.map.gmEntityNotes,latest.map.gmEntityNotes);
+  assert.deepEqual(currentMasterDocument(result.room).detachedRecords,[]);
+  assert.doesNotMatch(JSON.stringify(roomView(result.room,false)),/Private text added/);
+});

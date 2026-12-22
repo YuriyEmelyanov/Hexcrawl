@@ -1,3 +1,5 @@
+import {openEditorDetail,openEditorSetting,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {adjacentSeaGrowthFixture} from '../helpers/sea-fixture.mjs';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -42,9 +44,8 @@ try {
     };
   });
   await page.goto('http://127.0.0.1:4175/');
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+  await setWorkspaceLanguage(page,'ru');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   const fixture=JSON.parse(await fs.readFile(new URL('../fixtures/terrain-display-map.json',import.meta.url),'utf8'));
   fixture.ui.mapScale=1;
   const importMap=async save=>{
@@ -57,11 +58,14 @@ try {
     const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
     const pause = 200 - (Date.now() - lastDownloadAt);
     if (pause > 0) await new Promise(resolve=>setTimeout(resolve, pause));
+    const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+    await openEditorTab(page,'files');
     const menu=page.locator('details.export-menu');
     if(await menu.getAttribute('open')===null) await menu.locator('summary').click();
     const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:label,exact:true}).click()]);
     lastDownloadAt = Date.now();
-    return fs.readFile(await file.path());
+    const data=await fs.readFile(await file.path());
+    if(prior)await openEditorTab(page,prior);return data;
   }
   const overlays=()=>page.locator('image.terrain-engraving').evaluateAll(nodes=>Object.fromEntries(
     nodes.map(n=>[n.parentElement.querySelector('[data-hex-key]').dataset.hexKey,n.getAttribute('href')])
@@ -84,7 +88,7 @@ try {
   const saved=JSON.parse((await download('JSON')).toString());
   for(const layer of ['regions','rivers','roads','terrainByHexKey'])assert.deepEqual(saved.map[layer],fixture.map[layer],layer);
   await importMap(saved);assert.deepEqual(await overlays(),before,'JSON reload preserves engravings');
-  await page.locator('.rotate-map-button').click();
+  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.deepEqual(await overlays(),before);
   assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001),'Artwork remains upright');
   await download('PNG');
@@ -137,17 +141,17 @@ try {
   // HX-BL-021: use the actual selector and generator, then export and re-open
   // the new biome. The existing atlas only covers the old map variants.
   const evidence = (name) => new URL('../../reports/terrain-v2-f1-' + name, import.meta.url);
-  await page.getByRole('button', {name:'Сбросить', exact:true}).click();
-  await page.getByRole('textbox', {name:'Seed мира', exact:true}).fill('42');
-  await page.getByRole('textbox', {name:'Seed мира', exact:true}).press('Tab');
+  await openEditorTab(page,'generation');
+  await page.getByRole('button', {name:'Сбросить карту', exact:true}).click();
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   const choices = page.locator('.gen-biome-field select');
   assert.equal(await choices.inputValue(), 'auto');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
     assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.ru);
   }
   await page.screenshot({path:fileURLToPath(evidence('before.png'))});
-  await page.locator('.gen-params select').first().selectOption('locality');
-  await page.locator('.gen-coast-field select').selectOption('mainland');
+  await openEditorTab(page,'generation');await page.locator('.gen-params select').first().selectOption('locality');
+  await openEditorTab(page,'generation');await page.locator('.gen-coast-field select').selectOption('mainland');
   await choices.selectOption('dunes');
   await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
   await page.locator('image.terrain-engraving[href="/terrain/engravings/dunes.png"]').first().waitFor();
@@ -162,6 +166,7 @@ try {
   const key = dryHex.q + ',' + dryHex.r;
   await page.locator('polygon.hex[data-hex-key="' + key + '"]').dispatchEvent('click');
   await page.getByRole('button', {name:'Редактировать', exact:true}).click();
+  await openEditorDetail(page,'hex');
   await page.getByRole('button', {name:'Изменить биом гекса', exact:true}).click();
   await page.getByRole('combobox', {name:'Изменить биом гекса', exact:true}).selectOption('savanna');
   const edited = JSON.parse(await download('JSON'));
@@ -172,6 +177,7 @@ try {
   await page.getByRole('button', {name:'Повторить', exact:true}).click();
   assert.deepEqual(JSON.parse(await download('JSON')).map, edited.map);
   const checkNarrow = async (locale) => {
+    await openEditorTab(page,'generation');
     for (const width of [390, 320]) {
       await page.setViewportSize({width, height:950});
       const row = page.locator('.gen-params');
@@ -206,10 +212,7 @@ try {
   };
   await checkNarrow('ru');
   await page.setViewportSize({width:1440, height:1000});
-  const langToggle = page.getByRole('button', {name:'Switch to English', exact:true});
-  const expandHeader = page.getByRole('button', {name:'Показать кнопки языка и соцсетей', exact:true});
-  if (await expandHeader.isVisible()) await expandHeader.click();
-  await langToggle.click();
+  await setWorkspaceLanguage(page,'en');
   for (const [id, biome] of Object.entries(MANUAL_BIOMES)) {
     assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.en);
   }
@@ -271,7 +274,7 @@ try {
     if (draft && await scale.inputValue() !== miles) await scale.selectOption(miles);
     if (miles === '1') await page.locator('[data-fine-world]').waitFor({timeout:60000});
     for (const orientation of ['initial', 'rotated']) {
-      if (orientation === 'rotated') await page.locator('.rotate-map-button').click();
+      if (orientation === 'rotated') {await openEditorSetting(page,'.rotate-map-button',control=>control.click());}
       await page.waitForFunction(() => document.querySelector('svg[data-render-phase="ready"] image.terrain-engraving'));
       const {biomeIds, layers: scene} = await svg.evaluate(readScene, {exported:false, sourceLakeKeys});
       for (const id of ['open_plains', 'snow_plains', 'desert', 'semi_desert', 'lake', 'sea']) {
@@ -296,7 +299,7 @@ try {
       assert.deepEqual(afterExport.generation, mixedStart.generation);
       assert.deepEqual(await history(), originalHistory);
     }
-    await page.locator('.rotate-map-button').click();
+    await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   }
   if(draft)await scale.selectOption('6');
   await page.locator('[data-fine-world]').waitFor({state:'detached'});

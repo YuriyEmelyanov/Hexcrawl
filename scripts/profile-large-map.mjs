@@ -1,3 +1,4 @@
+import {openEditorDetail,openEditorSetting,openEditorTab} from '../test/browser/editor-tabs.mjs';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
 import fs from 'node:fs/promises';
@@ -26,7 +27,7 @@ function fixture(base,count){
 }
 try{
  await serve(4182,'dist');if(process.env.LARGE_BASELINE)await serve(4183,process.env.LARGE_BASELINE);
- browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  const base=JSON.parse(await fs.readFile(root+'test/fixtures/terrain-display-map.json','utf8')),rows=[],artworks=new Map(),pngs=new Map();
  const configs=process.env.LARGE_BASELINE?[{label:'baseline',port:4183},{label:'optimized',port:4182}]:[{label:process.env.LARGE_VALIDATE?'optimized':'current',port:4182}];
  for(const count of process.env.LARGE_VALIDATE?[3]:[1,3,6])for(const config of configs){
@@ -41,7 +42,8 @@ try{
     throw Error('Import failed: '+JSON.stringify(errors)+' '+await p.locator('.map-viewport').innerText());
    }
   }
-  await p.goto(`http://127.0.0.1:${config.port}/`);await fileInput.waitFor({state:'attached'});const russianToggle=p.getByRole('button',{name:'Переключить на русский',exact:true});if(await russianToggle.count())await russianToggle.click();
+  await p.goto(`http://127.0.0.1:${config.port}/?lang=ru`);await fileInput.waitFor({state:'attached'});
+  assert.equal(await p.locator('html').getAttribute('lang'),'ru','test starts in Russian');
   await importMap(input,count*400);
   const toggle=p.locator('.biome-display-toggle');
   const legacy=await toggle.count()>0;
@@ -108,14 +110,15 @@ try{
    },ablation);
    const after=(await cdp.send('Performance.getMetrics')).metrics;const m=Object.fromEntries(after.map(x=>[x.name,x.value])),b=Object.fromEntries(before.map(x=>[x.name,x.value]));const row={version:config.label,kingdoms:count,hexes:count*400,ablation,...timing,jsHeapMB:m.JSHeapUsedSize/1048576,taskSeconds:m.TaskDuration-b.TaskDuration,layoutCount:m.LayoutCount-b.LayoutCount};assert.ok(row.artworkUnchanged,'Selection does not change artwork');if(config.label==='optimized'&&count>1)assert.ok(row.bufferFrames>30,'Buffer is active during navigation');rows.push(row);console.log('LARGE_MAP_SAMPLE '+JSON.stringify(row));
   }
-  if(count<=3&&process.env.LARGE_BASELINE){if(config.label==='optimized'&&count>1){await p.waitForFunction(()=>document.querySelector('.map-motion-buffer')?.dataset.cache==='ready');await p.evaluate(()=>document.querySelector('.map-viewport').classList.add('is-navigating'));await p.waitForFunction(()=>document.querySelector('.map-viewport').classList.contains('has-motion-buffer'));}await p.locator('details.export-menu summary').click();const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'PNG',exact:true}).click()]);const hash=createHash('sha256').update(await fs.readFile(await download.path())).digest('hex');if(config.label==='baseline')pngs.set(count,hash);else assert.equal(hash,pngs.get(count),'Full PNG output is unchanged');await p.evaluate(()=>document.querySelector('.map-viewport').classList.remove('is-navigating'));}
-  if(config.label==='optimized'&&count>1){await p.locator('.rotate-map-button').click();await p.waitForFunction(()=>document.querySelector('.map-motion-buffer')?.dataset.cache==='ready');const vector=await p.locator('.map-viewport').screenshot();await p.evaluate(()=>document.querySelector('.map-viewport').classList.add('is-navigating'));await p.waitForFunction(()=>document.querySelector('.map-viewport').classList.contains('has-motion-buffer'));const difference=pixelDifference(vector,await p.locator('.map-viewport').screenshot());console.log('ROTATED_BUFFER_PIXELS '+JSON.stringify({hexes:count*400,...difference}));assert.ok(difference.meanChannelDifference<4&&difference.changedPixelFraction<.025,'Rotation preserves buffer artwork');await p.evaluate(()=>document.querySelector('.map-viewport').classList.remove('is-navigating'));
+  if(count<=3&&process.env.LARGE_BASELINE){if(config.label==='optimized'&&count>1){await p.waitForFunction(()=>document.querySelector('.map-motion-buffer')?.dataset.cache==='ready');await p.evaluate(()=>document.querySelector('.map-viewport').classList.add('is-navigating'));await p.waitForFunction(()=>document.querySelector('.map-viewport').classList.contains('has-motion-buffer'));}await openEditorTab(p,'files');await p.locator('details.export-menu summary').click();const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'PNG',exact:true}).click()]);const hash=createHash('sha256').update(await fs.readFile(await download.path())).digest('hex');if(config.label==='baseline')pngs.set(count,hash);else assert.equal(hash,pngs.get(count),'Full PNG output is unchanged');await p.evaluate(()=>document.querySelector('.map-viewport').classList.remove('is-navigating'));}
+  if(config.label==='optimized'&&count>1){await openEditorSetting(p,'.rotate-map-button',control=>control.click());await p.waitForFunction(()=>document.querySelector('.map-motion-buffer')?.dataset.cache==='ready');const vector=await p.locator('.map-viewport').screenshot();await p.evaluate(()=>document.querySelector('.map-viewport').classList.add('is-navigating'));await p.waitForFunction(()=>document.querySelector('.map-viewport').classList.contains('has-motion-buffer'));const difference=pixelDifference(vector,await p.locator('.map-viewport').screenshot());console.log('ROTATED_BUFFER_PIXELS '+JSON.stringify({hexes:count*400,...difference}));assert.ok(difference.meanChannelDifference<4&&difference.changedPixelFraction<.025,'Rotation preserves buffer artwork');await p.evaluate(()=>document.querySelector('.map-viewport').classList.remove('is-navigating'));
    if(process.env.LARGE_VALIDATE){
+     await openEditorDetail(p,'hex');
      await p.getByRole('button',{name:'Редактировать',exact:true}).click();
      const river=p.locator('[data-river-map-edge]').first();await river.scrollIntoViewIfNeeded();
      // An earlier ready cache can cover a different window. Rebuild it at
      // the selected edge using a normal artwork change.
-     await p.locator('.hex-coordinate-toggle').click();
+     await openEditorSetting(p,'.hex-coordinate-toggle',control=>control.click());
      await p.waitForFunction(()=>!document.querySelector('.map-viewport').classList.contains('is-navigating'));await p.waitForFunction(()=>document.querySelector('.map-motion-buffer')?.dataset.cache==='ready');
      const point=await river.evaluate(n=>{const {x,y}=n.getPointAtLength(n.getTotalLength()/2).matrixTransform(n.getScreenCTM());return {x,y};});
      await p.evaluate(()=>document.querySelector('.map-viewport').classList.add('is-navigating'));

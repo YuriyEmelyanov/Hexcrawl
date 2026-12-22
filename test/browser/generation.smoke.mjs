@@ -1,3 +1,5 @@
+import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {createGenerationState} from '../../src/worldRandom.ts';
 import { spawn } from 'node:child_process';
@@ -70,20 +72,21 @@ try {
   });
   await page.goto('http://127.0.0.1:4173/');
   assert.equal(await page.getByRole('button', { name: 'Undo', exact: true }).count(), 1, 'A fresh page starts in English');
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+  await setWorkspaceLanguage(page,'ru');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   assert.equal(await page.getByRole('region', { name: 'Генератор названий' }).count(), 0);
   assert.equal(await page.locator('.info-block--debug').count(), 0, 'Ordinary import/generation must not depend on service diagnostics');
-  const selectSize = () => page.locator('.gen-params select').nth(0).selectOption('locality');
-  const selectCoast = mode => page.locator('.gen-params select').nth(3).selectOption(mode);
+  const selectSize = async () => {await openEditorTab(page,'generation');return page.locator('.gen-params select').nth(0).selectOption('locality');};
+  const selectCoast = async mode => {await openEditorTab(page,'generation');return page.locator('.gen-params select').nth(3).selectOption(mode);};
   // Chromium throttles rapid download bursts. Keep real exports below that
   // limit; each click must still produce a download and valid saved map.
   let lastDownloadAt = 0;
   async function snapshot(target = page) {
     const pause = 200 - (Date.now() - lastDownloadAt);
     if (pause > 0) await new Promise(resolve => setTimeout(resolve, pause));
-    const menu = target.locator('details.export-menu');
+    const prior = await target.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+    await openEditorTab(target,'files');
+    const menu=target.locator('details.export-menu');
     if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
     let download;
     try {
@@ -96,7 +99,8 @@ try {
       throw error;
     }
     lastDownloadAt = Date.now();
-    return JSON.parse(await fs.readFile(await download.path(), 'utf8'));
+    const data=JSON.parse(await fs.readFile(await download.path(), 'utf8'));
+    if(prior)await openEditorTab(target,prior);return data;
   }
   const stable = data => { const {savedAt,...document}=data; return document; };
   async function addRegion() {
@@ -122,12 +126,10 @@ try {
   let current;
   const completed = [];
   for (const mode of ['coast', 'auto', 'mainland']) {
-    if (current) await page.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    if (current) await page.getByRole('button', { name: 'Сбросить карту', exact: true }).click();
     if(mode==='mainland'){
       // Fixed expansion that also exercises lake loss in the experimental build.
-      const seedField=page.getByRole('textbox',{name:'Seed мира',exact:true});
-      await seedField.fill('1257875020');
-      await seedField.press('Tab');
+      await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('1257875020');await field.press('Tab');});
     }
     await selectSize();
     for (let i = 0; i < 6; i++) {
@@ -151,25 +153,26 @@ try {
   const regionName = current.map.toponyms.names['region:1'];
   assert.ok((await page.locator('.info-block--hex').allTextContents()).some(text => text.includes(regionName.ru)));
   assert.ok(!(await page.locator('svg text').allTextContents()).includes(regionName.ru));
-  await page.getByRole('button', { name: 'Switch to English' }).click();
+  await setWorkspaceLanguage(page,'en');
   assert.ok((await page.locator('.info-block--hex').allTextContents()).some(text => text.includes(regionName.en)));
-  await page.getByRole('button', { name: 'Переключить на русский' }).click();
+  await setWorkspaceLanguage(page,'ru');
   assert.ok((await page.locator('.info-block--hex').allTextContents()).some(text => text.includes(regionName.ru)));
   const count = current.map.regions.length;
   const previousDialogs = dialogMessages.length;
-  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   assert.equal((await snapshot()).map.regions.length, count);
   assert.equal(dialogMessages.length, previousDialogs, 'land reroll never asks for confirmation');
   assert.equal((await snapshot()).map.toponyms.names['region:1'].en, regionName.en);
   const beforeCheckpointDelete=await snapshot();
   const priorDeleteDialogs=dialogMessages.length;
-  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
   assert.equal(dialogMessages.length,priorDeleteDialogs,'ordinary river rollback never asks for confirmation');
   assert.equal((await snapshot()).map.regions.length, count - 1);
   await page.getByRole('button', { name: 'Отменить', exact: true }).click();
   assert.deepEqual(stable(await snapshot()),stable(beforeCheckpointDelete),'undo restores the map before deletion');
   await page.getByRole('button', { name: 'Повторить', exact: true }).click();
   assert.equal((await snapshot()).map.regions.length, count - 1);
+  await openEditorTab(page,'files');
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
     page.getByRole('button', { name: 'Загрузить JSON', exact: true }).click()
@@ -220,11 +223,11 @@ try {
     }
   }
   await injectFailure();
-  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   await page.getByRole('alert').waitFor();
   assert.deepEqual(stable(await snapshot()), stable(beforeRegenFailure));
   // A successful reroll must retain the seven-region rollback point as well.
-  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   const rerolled = await snapshot();
   assert.equal(rerolled.map.regions.length, beforeRegenFailure.map.regions.length);
   assert.notDeepEqual(rerolled.generation, beforeRegenFailure.generation);
@@ -236,21 +239,22 @@ try {
   await page.locator('.gm-notes .direct-value').click();
   await page.locator('#gm-notes-text').fill(noteText);
   await page.locator('#gm-notes-text').press('Escape');
-  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
   assert.deepEqual((await snapshot()).map, {...beforeFailure.map,
-    gmNotesByHexKey:{...beforeFailure.map.gmNotesByHexKey, [noteKey]:noteText}});
+    gmEntityNotes:{...beforeFailure.map.gmEntityNotes, ['hex:'+noteKey]:noteText}});
   assert.equal(errors.length, 0, errors.join('\n'));
   assert.deepEqual(verboseLogs, [], 'ordinary mode must not emit debug console.log');
   // Regression: a sea-blocked pocket must generate atomically in the real UI.
   const pocket = JSON.parse(await fs.readFile(new URL('../fixtures/sea-pocket-map.json', import.meta.url), 'utf8'));
   pocket.generation=createGenerationState(1); // fixed continuation input for the sea-recovery regression
+  await openEditorTab(page,'files');
   const [pocketChooser] = await Promise.all([
     page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Загрузить JSON', exact: true }).click()
   ]);
   await pocketChooser.setFiles({ name: 'sea-pocket.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pocket)) });
   await page.waitForFunction(() => document.querySelector('input[type=file]').value === ''
     && !document.querySelector('.controls--transfer > button').disabled);
-  await page.locator('.gen-params select').nth(0).selectOption('auto');
+  await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('auto');
   await selectCoast('mainland');
   const pocketBefore = await snapshot();
   await page.locator('polygon.hex.candidate[data-hex-key="3,-3"]').dispatchEvent('click', {}, { timeout: 120000 });
@@ -258,7 +262,7 @@ try {
   assert.equal(pocketAfter.map.regions.length, pocketBefore.map.regions.length + 1);
   assert.deepEqual(pocketAfter.map.regions.slice(0, -1), pocketBefore.map.regions);
   assert.equal(await page.getByRole('alert').count(), 0);
-  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
   assert.deepEqual((await snapshot()).map, pocketBefore.map);
   assert.equal(errors.length, 0, errors.join('\n'));
   // The reported marine turn must grow compactly without enclosing empty cells.
@@ -273,7 +277,7 @@ try {
   };
   const onCoast = key => page.locator(`polygon.hex[data-hex-key="${key}"]`);
   await importCoast(coastalFixture);
-  await page.locator('.gen-params select').nth(0).selectOption('auto');
+  await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('auto');
   const compactBefore = await snapshot();
   assert.equal(await onCoast('2,3').getAttribute('data-growth-kind'), 'marine');
   const candidateColors = locator => locator.evaluate(node => {
@@ -306,7 +310,7 @@ try {
 
   // A water-only turn has a generation checkpoint even though there is no new land region.
   const beforeMarineRerollDialogs = dialogMessages.length;
-  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   const rerolledCoast = await snapshot();
   assert.equal(dialogMessages.length, beforeMarineRerollDialogs, 'coastal reroll never asks for confirmation');
   assert.notDeepEqual(rerolledCoast.map.terrainByHexKey, compactAfter.map.terrainByHexKey);
@@ -357,7 +361,7 @@ try {
   assert.deepEqual(coastRedone.map, coastAfter.map);
   assert.deepEqual(coastRedone.generation, coastAfter.generation);
   const beforeMarineDeleteDialogs = dialogMessages.length;
-  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
   assert.equal(dialogMessages.length, beforeMarineDeleteDialogs, 'deleting an unedited coastal turn needs no confirmation');
   assert.deepEqual((await snapshot()).map, coastBefore.map);
   await page.getByRole('button', { name: 'Отменить', exact: true }).click();
@@ -376,14 +380,14 @@ try {
   await page.locator('#gm-notes-text').press('Escape');
   const editedCoast = await snapshot();
   assert.equal(editedCoast.map.editorNames['sea:12'].en, 'North Sea');
-  assert.equal(editedCoast.map.gmNotesByHexKey['2,3'], 'Заметка на новом морском гексе');
+  assert.equal(editedCoast.map.gmEntityNotes['hex:2,3'], 'Заметка на новом морском гексе');
   const coastalDocument = ({ map, counters, generation }) => ({ map, counters, generation });
-  const expectDirectCoastalRollback = async (edited, label) => {
+  const expectDirectCoastalRollback = async (edited, label, expected=coastBefore) => {
     const dialogs = dialogMessages.length;
-    await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+    await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
     assert.equal(dialogMessages.length, dialogs, label);
     const deleted = coastalDocument(await snapshot());
-    assert.deepEqual(deleted, coastalDocument(coastBefore));
+    assert.deepEqual(deleted, coastalDocument(expected));
     await page.getByRole('button', { name: 'Отменить', exact: true }).click();
     assert.deepEqual(coastalDocument(await snapshot()), coastalDocument(edited));
     await page.getByRole('button', { name: 'Повторить', exact: true }).click();
@@ -397,11 +401,13 @@ try {
   await page.locator('.gm-notes .direct-value').click();
   await page.locator('#gm-notes-text').fill('Новая заметка на старом берегу');
   await page.locator('#gm-notes-text').press('Escape');
-  await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Перегенерировать регион', exact: true }).click();
   const notedCoast = await snapshot();
   assert.notDeepEqual(notedCoast.generation, coastAfter.generation, 'coastal reroll still works after a note edit');
-  assert.equal(notedCoast.map.gmNotesByHexKey['0,0'], 'Новая заметка на старом берегу');
-  await expectDirectCoastalRollback(notedCoast, 'replacing a previous note after reroll needs no confirmation');
+  assert.equal(notedCoast.map.gmEntityNotes['hex:0,0'], 'Новая заметка на старом берегу');
+  await expectDirectCoastalRollback(notedCoast, 'a private note on the surviving shore remains without a confirmation', {
+    ...coastBefore,map:{...coastBefore.map,gmEntityNotes:{'hex:0,0':'Новая заметка на старом берегу'}}
+  });
 
   // A subsequent land turn can reshape the coast without a marine checkpoint marker.
   await importCoast(coastalFixture);
@@ -413,7 +419,7 @@ try {
   assert.equal(afterCoastalLand.map.regions.length, beforeCoastalLand.map.regions.length + 1);
   assert.notDeepEqual(afterCoastalLand.map.seas, beforeCoastalLand.map.seas);
   const beforeCoastalLandDeleteDialogs = dialogMessages.length;
-  await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
+  await openEditorTab(page,'generation');await page.getByRole('button', { name: 'Удалить последний регион', exact: true }).click();
   assert.equal(dialogMessages.length, beforeCoastalLandDeleteDialogs, 'deleting coastal land needs no confirmation');
   const deletedCoastalLand = await snapshot();
   assert.deepEqual(coastalDocument(deletedCoastalLand), coastalDocument(beforeCoastalLand));
@@ -503,8 +509,8 @@ try {
     const logs = [];
     probe.on('console', msg => logs.push({ type: msg.type(), text: msg.text() }));
     await probe.goto(`http://127.0.0.1:4173/${query}`);
-    await probe.locator('.gen-params select').nth(0).selectOption('locality');
-    await probe.locator('.gen-params select').nth(3).selectOption('mainland');
+    await openEditorTab(probe,'generation');await probe.locator('.gen-params select').nth(0).selectOption('locality');
+    await openEditorTab(probe,'generation');await probe.locator('.gen-params select').nth(3).selectOption('mainland');
     const profileOutput = query.includes('profile') ? Promise.all([
       probe.waitForEvent('console', { predicate: msg => msg.text().includes('[PROFILE]') }),
       probe.waitForEvent('console', { predicate: msg => msg.type() === 'table' })
@@ -520,10 +526,9 @@ try {
     await probe.close();
   }
   await page.goto('http://127.0.0.1:4173/');
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
-  await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+  await setWorkspaceLanguage(page,'ru');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
+  await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
   assert.equal(await page.locator('.gen-params').count(),0);
   await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
   await page.waitForFunction(()=>document.querySelectorAll('.obstacles-layer line').length===24,{},{timeout:120000});
@@ -539,11 +544,11 @@ try {
   assert.equal(kingdomSave.map.obstacles.length,24);
   assert.ok(await page.locator('.kingdom-boundaries line').count()>0);
   assert.ok((await page.locator('#side-panel-info').innerText()).includes('Королевство'));
-  await page.locator('.rotate-map-button').click();
+  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   assert.equal(await page.locator('.obstacles-layer').getAttribute('transform'),await page.locator('.map-rotation-layer').getAttribute('transform'));
-  await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
+  await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
   assert.deepEqual((await snapshot()).map,kingdomSave.map);
-  await page.getByRole('button',{name:'Удалить последний регион',exact:true}).click();
+  await openEditorTab(page,'generation');await page.getByRole('button',{name:'Удалить последний регион',exact:true}).click();
   assert.equal(await page.locator('.obstacles-layer line').count(),0);
   await page.locator('input[type="file"]').setInputFiles({name:'mythic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(kingdomSave))});
   await page.waitForFunction(()=>document.querySelectorAll('.obstacles-layer line').length===24,{},{timeout:10000});
@@ -560,9 +565,8 @@ try {
     await coast.selectOption('coast');
     await biome.selectOption('great_lake');
     assert.match(await lakePage.locator('.gen-params label').first().textContent(), /^Lake size/);
-    await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).fill('8');
-    await lakePage.getByRole('textbox', { name: 'World seed', exact: true }).press('Tab');
-    await lakePage.locator('.gen-params select').first().selectOption('locality');
+    await openEditorSetting(lakePage,'.world-seed-control input',async field=>{await field.fill('8');await field.press('Tab');});
+    await openEditorTab(lakePage,'generation');await lakePage.locator('.gen-params select').first().selectOption('locality');
     const clickHint = lakePage.getByText('Click Me!', { exact: true });
     assert.equal(await clickHint.getAttribute('data-hex-key'), '0,0');
     await lakePage.locator('polygon.hex.candidate[data-hex-key="0,0"]').dispatchEvent('click');
@@ -574,7 +578,7 @@ try {
     assert.notEqual(await clickHint.getAttribute('data-hex-key'), '0,0');
     const originalLake = await snapshot(lakePage);
     await biome.selectOption('auto');
-    await lakePage.getByRole('button', { name: 'Regenerate region', exact: true }).click();
+    await openEditorTab(lakePage,'generation');await lakePage.getByRole('button', { name: 'Regenerate region', exact: true }).click();
     const regeneratedLake = await snapshot(lakePage);
     const assertLakeAtAnchor = ({ map }) => {
       const anchor = map.terrainByHexKey['0,0'];
@@ -591,7 +595,7 @@ try {
     assert.deepEqual(stable(await snapshot(lakePage)), stable(originalLake));
     await lakePage.getByRole('button', { name: 'Redo', exact: true }).click();
     assert.deepEqual(stable(await snapshot(lakePage)), stable(regeneratedLake));
-    await lakePage.getByRole('button', { name: 'Regenerate region', exact: true }).click();
+    await openEditorTab(lakePage,'generation');await lakePage.getByRole('button', { name: 'Regenerate region', exact: true }).click();
     const secondLake = await snapshot(lakePage);
     assertLakeAtAnchor(secondLake);
     assert.notDeepEqual(secondLake.generation, regeneratedLake.generation);

@@ -1,3 +1,5 @@
+import {openEditorDetail,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage,toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -15,7 +17,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  const row=target=>page.locator(`[data-tag="mb.myth"][data-tag-owner="${target.owner}"]`);
  const button=name=>page.getByRole('button',{name,exact:true});
  const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
- const select=async target=>{await page.locator(`polygon.hex[data-hex-key="${target.hexKey}"]`).dispatchEvent('click');await material(target).waitFor();};
+ const select=async target=>{await page.locator(`[data-engraved-poi="${target.hexKey}"]`).dispatchEvent('click');await material(target).waitFor();};
  const load=async value=>{await page.locator('input[type=file]').setInputFiles({name:'mc1-fictional-v9.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(value))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);await page.locator(`polygon.hex[data-hex-key="${a.hexKey}"]`).waitFor();const accepted=await snapshot();assert.equal(JSON.stringify(accepted.map.tags)===JSON.stringify(value.map.tags),true,'fictional workflow fixture must pass the real import without repairing its tags');await closeMenu();};
  const ensureEdit=async()=>{if(await button('Редактировать').count())await button('Редактировать').click();};
  const toggle=target=>material(target).getByRole('button',{name:/^(Материал мифа|Myth material)$/,exact:true});
@@ -34,7 +36,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  const fresh=async handler=>{
   await page.unroute(modulePattern);if(handler)await page.route(modulePattern,handler);
   await page.setViewportSize({width:1500,height:1100});await page.reload();
-  const ru=page.getByRole('button',{name:'Переключить на русский',exact:true});if(await ru.count())await ru.click();
+  await setWorkspaceLanguage(page,'ru');
   await load(data);await select(a);
  };
  const immutable=async(before,message)=>assert.deepEqual(await snapshot(),before,message);
@@ -61,7 +63,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  await page.setViewportSize({width:1500,height:1100});await toggle(a).click();await immutable(production,'reading production material must preserve the complete accepted document');
  assert.deepEqual({undo:await button('Отменить').isDisabled(),redo:await button('Повторить').isDisabled()},productionHistory,'reading preserves existing history availability');
 
- await page.locator('.language-toggle').click();await collapsed(a);await ready(a);
+ await toggleWorkspaceLanguage(page);await collapsed(a);await ready(a);
  const englishOmens=material(a).getByRole('region',{name:'Omens',exact:true}),englishRoles=material(a).getByRole('region',{name:'Roles',exact:true});
  assert.deepEqual(await englishOmens.locator('details p').allTextContents(),actual.locales.en.omens.map(o=>o.text));
  assert.deepEqual(await englishRoles.locator('details p').allTextContents(),actual.locales.en.roles.map(r=>r.text));
@@ -98,7 +100,7 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  assert.ok((await material(b).textContent()).includes('ВЫМЫШЛЕННЫЙ МАТЕРИАЛ B.'));assert.ok(!(await material(b).textContent()).includes('ВЫМЫШЛЕННЫЙ МАТЕРИАЛ A.'));
  await select(a);await collapsed(a);await ready(a);await ensureEdit();
  const land=page.locator(`[data-tag="mb.land"][data-tag-owner="region:${a.regionId}"]`);
- if(await land.count()===0){await button('Земля +').click();await land.waitFor();await collapsed(a);await ready(a);}
+ if(await land.count()===0){await openEditorDetail(page,'region');await button('Земля +').click();await land.waitFor();await openEditorDetail(page,'poi');await collapsed(a);await ready(a);}
  assert.ok((await material(a).textContent()).includes('ВЫМЫШЛЕННЫЙ МАТЕРИАЛ A.'));
 
  // Author text is an override of the row only. Real commit/Undo/Redo also
@@ -133,19 +135,38 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  await retainDraft(page.getByRole('textbox',{name:'Название',exact:true}),'НЕСОХРАНЁННЫЙ ЧЕРНОВИК ИМЕНИ','parent name draft');
  // MC1-F01: a different TagRow has a separate local editor but shares the
  // accepted document; its blur must not be committed by reference reading.
- await land.locator('.tag-text').first().click();await retainDraft(land.getByRole('textbox'),'ВЫМЫШЛЕННЫЙ ЧЕРНОВИК ДРУГОГО ТЕГА','other row tag draft');
+ await openEditorDetail(page,'region');
+ await land.locator('.tag-text').first().click();
+ const crossLevelDraft=land.getByRole('textbox');
+ const crossLevelText='ВЫМЫШЛЕННЫЙ ЧЕРНОВИК ДРУГОГО ТЕГА';
+ await crossLevelDraft.fill(crossLevelText);
+ await page.locator('.map-names__search').click();
+ await page.locator('#map-names-catalog select').click();
+ await page.locator('#map-names-catalog select').selectOption('all');
+ await page.locator('.map-names__close').click();
+ assert.equal(await crossLevelDraft.inputValue(),crossLevelText,'search and filter focus do not commit an unfinished tag');
+ await openEditorDetail(page,'poi');
+ assert.equal(await toggle(a).isDisabled(),true,'material remains blocked by the cross-level tag draft');
+ await pointer(toggle(a));
+ assert.equal(await button('Повторить').isEnabled(),true,'material click with hidden unfinished tag preserves redo');
+ await openEditorDetail(page,'region');
+ assert.equal(await crossLevelDraft.inputValue(),crossLevelText,'changing Map levels does not commit or discard an unfinished tag');
+ await crossLevelDraft.press('Escape');
+ await openEditorDetail(page,'poi');
+ assert.equal(await toggle(a).isEnabled(),true);
  await immutable(draftBefore,'all protected drafts preserve accepted document and redo');await closeMenu();
 
  // Locale and mode are transient reference contexts; both reset disclosure.
- await page.locator('.language-toggle').click();await collapsed(a);await open(a);
+ await toggleWorkspaceLanguage(page);await collapsed(a);await open(a);
  await material(a).getByText('Material for this myth is not available',{exact:true}).waitFor();
  assert.doesNotMatch(await material(a).textContent(),/[\u0400-\u04ff]/u,'missing English material must not expose Russian fallback');
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
- await page.locator('.language-toggle').click();await collapsed(a);
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
+ await toggleWorkspaceLanguage(page);await collapsed(a);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
+ await openEditorDetail(page,'poi');
  const group=page.locator('.info-block--hex details.tag-mode').filter({has:row(a)});await group.locator('summary').first().click();await collapsed(a);await ready(a);
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');await collapsed(a);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');await openEditorDetail(page,'poi');await collapsed(a);
  await ready(a);const beforeReroll=await snapshot();await closeMenu();await row(a).locator('[data-tag-slot="0"]').click();await collapsed(a);
  const rerolled=await snapshot(),findTag=value=>value.map.tags.instances.find(t=>t.definitionId==='mb.myth'&&t.owner.kind==='poi'&&t.owner.regionId===a.regionId&&t.owner.hexKey===a.hexKey);
  assert.equal(findTag(rerolled).revision,findTag(beforeReroll).revision+1);assert.deepEqual(findTag(rerolled).values[1],findTag(beforeReroll).values[1]);await closeMenu();

@@ -36,11 +36,11 @@ async function startMaster(master,crows) {
   const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
   fixture.ui.selectedHex={q:0,r:1};
   fixture.ui.crowsEnabled=crows;
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await master.locator('input[type=file]').first().setInputFiles({name:'roster-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
-  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
 }
 
@@ -194,7 +194,7 @@ try {
   assert.equal(new Set(backup.pets.map(pet=>pet.vehicleId)).size,1);
   await restored.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await restored.goto(origin);
-  await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await restored.locator('input[type=file]').first().setInputFiles({name:'roster-game.json',mimeType:'application/json',buffer:game});
   await tab(restored,'hexcrawl');
   await toggle(restored).click();
@@ -242,7 +242,7 @@ try {
 
   // An existing hero can be delegated and taken back without changing its
   // last accepted movement or sharing the original player's other hero.
-  const secondName=(await second.locator('#hero-player-name').textContent()).replace(/^Вы: /,'');
+  const secondName=(await second.locator('#hero-player-name').textContent()).replace(/^(?:Вы|You): /,'');
   await tab(first,'characters');
   await heroes(first).getByRole('button',{name:'Мира',exact:true}).click();
   await first.locator('#assigned-hero-share-player').selectOption({label:secondName});
@@ -269,7 +269,7 @@ try {
   // Settings already provide the invitation. In EN it opens an EN guest
   // panel without replacing the room identity or the guest's cached access.
   await tab(master,'settings');
-  await master.getByRole('combobox',{name:'Язык интерфейса'}).selectOption('en');
+  await master.locator('[data-workspace-language="en"]').click();
   await master.waitForFunction(()=>document.documentElement.lang==='en');
   await tab(master,'settings');
   const englishLink=await master.getByRole('link',{name:'Player link',exact:true}).getAttribute('href');
@@ -310,7 +310,7 @@ try {
   const legacy=await newPage(desktop);
   await legacy.addInitScript(()=>localStorage.setItem('hexcrawl-ui-language','ru'));
   await legacy.goto(origin);
-  await legacy.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await legacy.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await legacy.locator('input[type=file]').first().setInputFiles({name:'roster-legacy.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(legacyGame))});
   await tab(legacy,'hexcrawl');

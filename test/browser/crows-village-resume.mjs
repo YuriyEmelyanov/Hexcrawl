@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {preview} from 'vite';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
-import {chooseVttStart} from './vtt-start.mjs';
+import {chooseVttStart,clickVttEntry,waitVttResume,vttSelectedTab} from './vtt-start.mjs';
 
 const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
@@ -15,7 +15,7 @@ await Promise.all([loopback.attach(gmContext),loopback.attach(guestContext)]);
 const [gm,guest]=await Promise.all([gmContext.newPage(),guestContext.newPage()]);
 for(const p of [gm,guest])p.setDefaultTimeout(16000);
 const tab=(page,name)=>page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
-const existing=()=>gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+const existing=()=>gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
 const heroNames=['Мира','Рен'];
 const english='Dirksburg';
 const initial='Дирксбург';
@@ -33,11 +33,11 @@ async function capture(page,file){
 }
 async function setLocale(page,locale){
   await tab(page,'settings');
-  const picker=page.getByLabel(/^(Язык интерфейса|Interface language)$/);
-  await picker.selectOption(locale);
-  const applied=page.getByLabel(locale==='ru'?'Язык интерфейса':'Interface language',{exact:true});
-  await applied.waitFor();
-  assert.equal(await applied.inputValue(),locale);
+  const picker=page.getByRole('group',{name:/^(Язык интерфейса|Interface language)$/});
+  await picker.locator(`[data-workspace-language="${locale}"]`).click();
+  const applied=page.getByRole('group',{name:locale==='ru'?'Язык интерфейса':'Interface language',exact:true});
+  await applied.locator(`[data-workspace-language="${locale}"][aria-pressed=true]`).waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'),locale);
 }
 
 async function roomInvite(){
@@ -64,7 +64,7 @@ try {
 
   await gm.addInitScript(()=>{if(!localStorage.getItem('hexcrawl-ui-language'))localStorage.setItem('hexcrawl-ui-language','ru');});
   await gm.goto(origin);
-  await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await gm.locator('input[type=file]').first().setInputFiles({name:'village.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
   await existing().click();
@@ -148,6 +148,9 @@ try {
   await guestPicker.locator('option').filter({hasText:'Вторая деревня'}).waitFor({state:'attached'});
   if(await clear.isVisible())await clear.click();
   await gm.locator('[data-vtt-map-edit]').click();
+  await tab(gm,'hexcrawl');
+  const poiDetail=gm.locator('[role=tab][data-editor-detail=poi]');
+  if (await poiDetail.count()) await poiDetail.click();
   const edit=gm.getByRole('button',{name:'Редактировать',exact:true});
   if(await edit.isVisible())await edit.click();
   const nameControl=gm.locator('[data-name-key="poi:1:0,0"],[data-name-key="settlement:1:0,0"]').filter({has:gm.locator('strong')});
@@ -156,7 +159,10 @@ try {
   await nameInput.fill(revised);
   await nameInput.press('Enter');
   await gm.locator('[data-poi-done]').click();
-  await existing().click();
+  await clickVttEntry(gm,existing());
+  // The editor deliberately keeps the previous party marker while Play
+  // synchronizes the map. Wait for the live workspace before opening Settings.
+  await waitVttResume(gm);
   await marker().waitFor({state:'attached'});
   assert.equal((await roomInvite()).hash,room);
   await checkMaster(revised,villageId);
@@ -164,9 +170,10 @@ try {
   await guestName(revised).waitFor({state:"attached"});
 
   await setLocale(gm,'en');
+  const beforeReloadTab=await vttSelectedTab(gm);
   await gm.reload();
   await gm.waitForFunction(()=>localStorage.getItem('hexcrawl-ui-language')==='en');
-  await existing().click();
+  await waitVttResume(gm,beforeReloadTab);
   await marker().waitFor({state:'attached'});
   assert.equal((await roomInvite()).hash,room);
   await checkMaster(english,villageId);

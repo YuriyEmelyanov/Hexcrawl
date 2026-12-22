@@ -1,3 +1,4 @@
+import {toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -14,7 +15,7 @@ await Promise.all([loopback.attach(gmContext),loopback.attach(guestContext)]);
 const [gm,guest]=await Promise.all([gmContext.newPage(),guestContext.newPage()]);
 for(const p of [gm,guest])p.setDefaultTimeout(16000);
 const tab=(page,name)=>page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
-const existing=()=>gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+const existing=()=>gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
 const anchor='0,0';
 async function roomInvite(){
   await tab(gm,'settings');
@@ -27,8 +28,8 @@ try {
   fixture.ui.selectedHex={q:0,r:0};
 
   await gm.goto(origin);
-  await gm.locator('.language-toggle').click(); // switch initial editor to RU before opening VTT
-  await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await toggleWorkspaceLanguage(gm); // switch initial editor to RU before opening VTT
+  await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await gm.locator('input[type=file]').first().setInputFiles({name:'village.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
   await existing().click();

@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {createHash} from 'node:crypto';
 import {createOneMileDraftHarness,prepareLegacyRefinedSave} from '../helpers/generation-harness.mjs';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ try {
     page.setDefaultTimeout(30000);
     page.on('pageerror', console.error);
     await page.goto(server.resolvedUrls.local[0] + '?lang=' + locale);
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     await page.locator('.controls--transfer input[type=file]').setInputFiles({
       name:'map.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(data))
     });
@@ -33,14 +34,15 @@ try {
   }]};
   const page = await open(fixture);
   await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
-  const menu = page.locator('details.export-menu');
+  await openEditorTab(page,'files');
+  const menu=page.locator('details.export-menu');
   const game = menu.locator('[data-export="game"]');
   await menu.locator('summary').click();
   assert.equal(await game.textContent(),'Карта + игра (JSON)');
   assert.equal(await menu.locator('[data-export="map"]').textContent(),'Только карта (JSON)');
   assert.ok(await game.isDisabled());
   await menu.locator('summary').click();
-  await page.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await page.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(page);
   const download = async button => {
     const [file] = await Promise.all([button.page().waitForEvent('download'),button.click()]);
@@ -97,7 +99,9 @@ try {
     const editor=await open(legacy);
     await editor.locator('[data-vtt-party="0,0"]').waitFor({state:'attached'});
     await editor.locator('[data-vtt-map-edit]').click();
+    await openEditorTab(editor,'files');
     const exports=editor.locator('details.export-menu');
+    await openEditorTab(editor,'files');
     await exports.locator('summary').click();
     const detached=await download(exports.locator('[data-export="map"]'));
     assert.equal(detached.version,10);
@@ -116,7 +120,7 @@ try {
     await reopened.context().close();
 
     // Both re-entry paths must keep the original room without an implicit edit.
-    const play = editor.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+    const play = editor.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
     const newGame = editor.getByRole('button',{name:/^(Новая игра|New game)$/});
     for (const reload of [false,true]) {
       if (reload) {

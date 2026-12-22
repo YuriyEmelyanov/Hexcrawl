@@ -1,3 +1,5 @@
+import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
+import {setWorkspaceLanguage} from './workspace-language.mjs';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
@@ -56,9 +58,8 @@ try {
   page.on('request', request => { if (request.resourceType() === 'fetch') imageFetches.push(request.url()); });
   await page.route(/mc\.yandex/, route => route.abort());
   await page.goto('http://127.0.0.1:4174/');
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
-  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
+  await setWorkspaceLanguage(page,'ru');
+  await openEditorSetting(page,'.world-seed-control input',async field=>{await field.fill('42');await field.press('Tab');});
   await page.locator('input[type=file]').setInputFiles({ name: 'poi-display.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(savedMap)) });
   await page.waitForFunction(() => document.querySelectorAll('image.poi-marker').length === 39);
   const svgPois = page.locator('image.poi-marker');
@@ -79,17 +80,20 @@ try {
 
   async function download(format) {
     const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
-    const menu = page.locator('details.export-menu');
+    const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+    await openEditorTab(page,'files');
+    const menu=page.locator('details.export-menu');
     if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: label, exact: true }).click()]);
-    return fs.readFile(await file.path());
+    const data=await fs.readFile(await file.path());
+    if(prior)await openEditorTab(page,prior);return data;
   }
   const capital = page.locator('image.poi-marker[href$="/land/capital.svg"]');
   assert.equal(Number(await capital.getAttribute('width')),28*.62);
   const markerPosition = () => capital.evaluate(node => ({ x: +node.getAttribute('x') + +node.getAttribute('width') / 2, y: +node.getAttribute('y') + +node.getAttribute('height') / 2 }));
   const before = await markerPosition();
   const mapHeight = await page.locator('.map-viewport .map-stage > svg[data-render-phase]').evaluate(node => node.viewBox.baseVal.height);
-  await page.locator('.rotate-map-button').click();
+  await openEditorSetting(page,'.rotate-map-button',control=>control.click());
   const after = await markerPosition();
   assert.ok(Math.abs(after.x - (mapHeight - before.y)) < 0.001);
   assert.ok(Math.abs(after.y - before.x) < 0.001);
@@ -132,13 +136,14 @@ try {
   const savedAfter = JSON.parse((await download('JSON')).toString());
   assert.deepEqual(savedAfter.map.regions, savedMap.map.regions);
   assert.deepEqual(savedAfter.map.waterPoiByHexKey, savedMap.map.waterPoiByHexKey);
-  await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
+  await setWorkspaceLanguage(page,'en');
   assert.equal(await page.locator('.hex-coordinate-toggle').getByText('Coordinates',{exact:true}).count(),1);
   await download('PNG');
   const englishLegend = await page.evaluate(() => window.exportedLegend.labels);
   assert.ok(englishLegend.includes('Lowland deciduous forest') && englishLegend.includes('Shipwreck'));
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
-  await page.getByRole('button', { name: 'Переключить на русский', exact: true }).click();
+  await setWorkspaceLanguage(page,'ru');
+  await openEditorTab(page,'settings');
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.locator('.controls--display').scrollIntoViewIfNeeded();
@@ -183,7 +188,7 @@ try {
   assert.ok(rgb[1][0] > rgb[0][0] && rgb[1][0] < rgb[2][0] && rgb[2][0] < rgb[3][0], `Both sides of the boundary blend gradually: ${rgb}`);
   assert.ok(Math.abs(rgb[3][0] - 198) <= 2, `Dry center keeps palette colour: ${rgb}`);
   assert.ok(rgb[4].every((v,i)=>Math.abs(v-[93,145,156][i])<=2), `Lake center reaches the deep water plateau: ${rgb[4]}`);
-  await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
+  await setWorkspaceLanguage(page,'en');
   assert.equal(await page.locator('.biome-display-toggle,.poi-display-toggle').count(),0);
   if (process.env.POI_QA_SCREENSHOT) await page.locator('.controls--display').screenshot({ path: process.env.POI_QA_SCREENSHOT });
   const riverMap = JSON.parse(await fs.readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url)));
@@ -195,7 +200,7 @@ try {
       buffer:Buffer.from(JSON.stringify(riverMap))});
     await page.waitForFunction(() => !document.querySelector('.controls--transfer > button').disabled);
     if (draft && await page.locator('[data-fine-step]').inputValue() !== '1') {
-      await page.locator('[data-fine-step]').selectOption('1');
+      await openEditorSetting(page,'[data-fine-step]',control=>control.selectOption('1'));
     }
     await fineMap.waitFor();
     await waterfall.waitFor({state:state==='on'?'attached':'detached'});
