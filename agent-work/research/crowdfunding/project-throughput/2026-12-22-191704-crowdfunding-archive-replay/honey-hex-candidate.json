@@ -1,0 +1,79 @@
+{
+  "candidate_id": "HONEHEX-2022-CARTA",
+  "version": "0.1",
+  "status": "candidate_non_numeric",
+  "canonical_title": "Honey Hex",
+  "author": "Edaureen Muhamad Nor",
+  "kind": "standalone_solo_roleplaying_and_story_game_hybrid",
+  "catalogue_check": {
+    "ref": "agent-work/research/games-index.json",
+    "blob_sha": "904b9a5a1c47ecddae9a8c7518d380140ff3c93e",
+    "match": null,
+    "ranking_ref": "agent-work/market/three-scenario-ranking-2026-11-15.json",
+    "ranking_blob_sha": "aca91a7d487a31427cf5230867f66ac6e04b857d",
+    "rank": null
+  },
+  "launch": {
+    "platform": "Kickstarter",
+    "native_id": 1920325207,
+    "launch_utc": "2022-08-16T15:02:59Z",
+    "launch_year": 2022,
+    "canonical_url": "https://www.kickstarter.com/projects/equinoxsixelements/honey-hex-a-game-of-exploration-for-1-players",
+    "source_url": "https://github.com/dacobri/Kickstarter_ML/blob/f16521784bbfde2a1ef6c947e4a2c833cc55ec6a/data/Kickstarter_2026-02-12T03_20_22_018Z/Kickstarter047.csv#L2965",
+    "status": "I:standalone_carta_game_regional_hex_exploration",
+    "basis": "Author confirms that a solo player lays a map of cards in hex geometry, then explores the foreign realm from landing site to its capital. The released game uses those cards for exploration and allows cooperative or competitive play.",
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/honey-hex-candidate.json"
+  },
+  "source_evidence": [
+    {
+      "url": "https://honey-hex.backerkit.com/faq",
+      "locator": "Opening author answer, updated 18 August 2022",
+      "use": "Player-arranged card hex map from landing site to foreign ruler’s capital."
+    },
+    {
+      "url": "https://dvaleris.itch.io/honey-hex",
+      "locator": "Game overview, paths and play modes",
+      "use": "Ordinary card deck including jokers, d6, tokens, exploration and optional journaling."
+    },
+    {
+      "url": "https://www.kickstarter.com/projects/equinoxsixelements/honey-hex-a-game-of-exploration-for-1-players/posts",
+      "locator": "Creator’s update on fulfilment and tying BackerKit store to Kickstarter",
+      "use": "Post-campaign manager for this same launch."
+    },
+    {
+      "url": "https://github.com/dacobri/Kickstarter_ML/blob/f16521784bbfde2a1ef6c947e4a2c833cc55ec6a/data/Kickstarter_2026-02-12T03_20_22_018Z/Kickstarter047.csv#L2965",
+      "locator": "ID, start and goal/outcome/pledge fields",
+      "use": "Exact native identity and archived campaign totals."
+    }
+  ],
+  "funding": {
+    "backers": 269,
+    "pledged_usd": 4131,
+    "goal_usd": 800,
+    "outcome": "successful",
+    "meaning": "Kickstarter campaign support. Actual users/GMs and broader market potential unknown."
+  },
+  "scenarios": {
+    "create": "Retain a player-laid hex layout of cards and two landmarks, initial landing and capital. Exact layout validation and generation algorithm require the printed rule.",
+    "develop": "Associate revealed cards with location prompts. Full rule table and actual shape of supported layout remain unverified.",
+    "ready_play": "A solo player moves through a regional layout to the capital. Optional multi-player and campaign modes are source-verified."
+  },
+  "operational_requirement": {
+    "source_rule_ref": "https://honey-hex.backerkit.com/faq",
+    "disposition": "keep_L1",
+    "trigger_or_user_action": "Player lays out a new exploration map, marking landing and capital.",
+    "inputs_and_units": {
+      "working_fixture": "Six example hex slots with opaque card labels, manually supplied",
+      "landing": "A1",
+      "capital": "B3"
+    },
+    "product_operation": "Persist editable hex slots with card identities and two distinct landmarks.",
+    "test": {
+      "given": "Manually populated example layout",
+      "when": "Save and reopen map",
+      "expected": "Same adjacency, card identities, landing at A1 and capital at B3."
+    },
+    "limits": "Fixture tests data retention only. It is not a verified rule for official board size, adjacency constraints or movement costs."
+  },
+  "product_or_active_rank_change": false
+}
