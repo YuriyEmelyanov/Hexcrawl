@@ -118,6 +118,8 @@ export function mountBattleScene(board, panel, options) {
  const grid = el('div','battle-scene-grid');
  const tokens = el('div','battle-scene-tokens');
  const cursorNode = el('div','battle-scene-cursor');
+ const trails=svgEl('svg');trails.classList.add('battle-move-trails');trails.setAttribute('aria-hidden','true');
+ let trailKey='',lastPositions=new Map(),ghostSource=null,ghostId=null;
  const boardMessage = el('p','battle-scene-board-message');
  const fieldTools=el('div','battle-field-tools');
  const fieldQuick=el('div','battle-field-quick');
@@ -269,7 +271,7 @@ export function mountBattleScene(board, panel, options) {
    }
  }
  cursorNode.hidden = true;
- stage.append(mapImage,grid,marksSvg,tokens,cursorNode,textEditor);
+ stage.append(mapImage,grid,marksSvg,trails,tokens,cursorNode,textEditor);
  canvas.append(stage,boardMessage); board.append(fieldTools,canvas,fieldQuick);
  canvas.addEventListener('scroll',()=>{positionTextEditor();positionQuick();},{passive:true});
  window.visualViewport?.addEventListener('resize',positionTextEditor);
@@ -411,7 +413,7 @@ export function mountBattleScene(board, panel, options) {
 
   drawCursor();positionTextEditor();positionQuick();
  }
- let dragInProgress=false,deferredPaint=false,actorMore=false,settingsOpen=false;
+ let dragInProgress=false,nativeDrag=null,deferredPaint=false,actorMore=false,settingsOpen=false;
  const paintingBlocked=()=>dragInProgress||!!touchDrag||!!pinch||Boolean(pan?.dragged);
  function finishGesture(){if(!paintingBlocked()&&deferredPaint){deferredPaint=false;syncBoard();draw();}}
  const observer = new ResizeObserver(resize); observer.observe(canvas);
@@ -426,14 +428,54 @@ export function mountBattleScene(board, panel, options) {
  });
  if(root)panelObserver.observe(root,{attributes:true,attributeFilter:['class']});
  const sidePanel=panel.closest('.side-panel');if(sidePanel)panelObserver.observe(sidePanel,{attributes:true,subtree:true,attributeFilter:['hidden']});
- function touchDestination(e){
+ // A map token may span several cells. Keep the grabbed cell fixed relative to
+ // its anchor; drag sources off the map instead place their anchor at the target.
+ function dragItem(node,item,e){
+  if(!node.matches('.battle-scene-token'))return item;
+  const p=list().find(p=>p.id===item.id),grab=hit(e);
+  if(!p?.position||!grab)return item;
+  const size=p.size??1;
+  return {...item,grab:{col:Math.max(0,Math.min(size-1,grab.col-p.position.col)),
+   row:Math.max(0,Math.min(size-1,grab.row-p.position.row))}};
+ }
+ function dragSize(item){
+  if(item?.type==='participant')return list().find(p=>p.id===item.id)?.size??1;
+  if(item?.type==='catalog')return current?.catalog?.find(p=>p.id===item.id)?.size??1;
+  return 1;
+ }
+ function dragDestination(item,e){
+  const cell=hit(e),g=geom(),size=dragSize(item);
+  if(!cell||!g)return;
+  const col=cell.col-(item?.grab?.col??0),row=cell.row-(item?.grab?.row??0);
+  if(col<0||row<0||col+size>g.cols||row+size>g.rows)return;
+  return {col,row};
+ }
+ function clearDragGhost(){
+  ghostSource?.removeAttribute('data-battle-drag-source');ghostSource=null;
+  ghostId=null;cursorNode.replaceChildren();delete cursorNode.dataset.battleGhost;
+ }
+ function dragPreview(item,destination){
+  if(item?.grab&&ghostId!==item.id){
+   clearDragGhost();
+   const p=list().find(p=>p.id===item.id);
+   if(p){
+    ghostId=p.id;
+    ghostSource=Array.from(tokens.children).find(node=>node.dataset.battleToken===p.id);
+    ghostSource?.setAttribute('data-battle-drag-source','');
+    cursorNode.dataset.battleGhost='';
+    portrait(cursorNode,cardName(p),options.tokenUrl?.(p.token,p.profileId,p.avatarId));
+   }
+  }
+  cursor=destination?{...destination,size:dragSize(item)}:null;drawCursor();
+ }
+ function touchDestination(e,item){
   const area=canvas.getBoundingClientRect();
-  return e.clientX>=area.left&&e.clientX<area.right&&e.clientY>=area.top&&e.clientY<area.bottom?hit(e):undefined;
+  return e.clientX>=area.left&&e.clientX<area.right&&e.clientY>=area.top&&e.clientY<area.bottom?dragDestination(item,e):undefined;
  }
  function cancelTouchDrag(){
   if(!touchDrag)return;
   if(touchDrag.moved){suppressClicksUntil=performance.now()+180;cursor=null;drawCursor();}
-  touchDrag=null;delete stage.dataset.battleTouchDrag;finishGesture();
+  touchDrag=null;clearDragGhost();delete stage.dataset.battleTouchDrag;finishGesture();
  }
  function bindTouchDrag(node,item){
   // Do not install on Compendium results: the reference list must keep normal scrolling.
@@ -441,7 +483,7 @@ export function mountBattleScene(board, panel, options) {
   const dock=node.matches('.battle-scene-portrait');
   node.addEventListener('pointerdown',e=>{
    if(e.pointerType!=='touch'||!e.isPrimary||e.button!==0||tool!=='select'||blocked()||pinch||stage.hidden)return;
-   touchDrag={id:e.pointerId,item,x:e.clientX,y:e.clientY,moved:false,dock};
+   touchDrag={id:e.pointerId,item:dragItem(node,item,e),x:e.clientX,y:e.clientY,moved:false,dock};
   });
   node.addEventListener('pointermove',e=>{
    const t=touchDrag;
@@ -453,11 +495,11 @@ export function mountBattleScene(board, panel, options) {
     t.moved=true;stage.dataset.battleTouchDrag='';
     try{node.setPointerCapture(e.pointerId);}catch{}
    }
-   e.preventDefault();cursor=touchDestination(e)??null;drawCursor();
+   e.preventDefault();dragPreview(t.item,touchDestination(e,t.item));
   });
   node.addEventListener('pointerup',e=>{
    const t=touchDrag;if(!t||t.id!==e.pointerId)return;
-   const destination=t.moved&&!pinch?touchDestination(e):undefined;
+   const destination=t.moved&&!pinch?touchDestination(e,t.item):undefined;
    cancelTouchDrag();if(destination)void place(t.item,destination);
   });
   for(const name of ['pointercancel','lostpointercapture'])node.addEventListener(name,e=>{
@@ -469,13 +511,18 @@ export function mountBattleScene(board, panel, options) {
  }
  const beginDrag = (node,item) => {
   node.draggable = true;
+  let grabbed;
+  node.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='mouse'&&e.button===0)grabbed=dragItem(node,item,e);
+  });
+  node.addEventListener('pointerup',()=>{grabbed=null;});
   node.addEventListener('dragstart', e => {
    if (blocked() || !e.dataTransfer) {e.preventDefault();return;}
-   dragInProgress=true;
+   dragInProgress=true;nativeDrag=grabbed??dragItem(node,item,e);grabbed=null;
    e.dataTransfer.effectAllowed = 'move';
-   e.dataTransfer.setData('application/x-hexcrawl-battle',JSON.stringify(item));
+   e.dataTransfer.setData('application/x-hexcrawl-battle',JSON.stringify(nativeDrag));
   });
-  node.addEventListener('dragend',()=>{dragInProgress=false;finishGesture();});
+  node.addEventListener('dragend',()=>{nativeDrag=null;dragInProgress=false;clearDragGhost();cursor=null;drawCursor();finishGesture();});
   bindTouchDrag(node,item);
  };
  function choose(item) {
@@ -499,9 +546,28 @@ export function mountBattleScene(board, panel, options) {
    if(bottom>edge-5)scrollRegion.scrollTop+=bottom-edge+5;
   });
  }
+ function drawTrails(g,ref){
+  const key=visible()&&g&&ref?JSON.stringify([current.scope,current.scene?.id,ref.id,g.cell,g.x,g.y,g.cols,g.rows]):'';
+  if(key!==trailKey){trails.replaceChildren();lastPositions.clear();trailKey=key;}
+  if(!key)return;
+  trails.setAttribute('viewBox','0 0 '+ref.width+' '+ref.height);
+  const next=new Map();
+  for(const p of list()){
+   if(!p.position)continue;
+   const now={...p.position,size:p.size??1},prev=lastPositions.get(p.id);
+   next.set(p.id,now);
+   if(!prev||(prev.col===now.col&&prev.row===now.row))continue;
+   const line=svgEl('line');line.classList.add('battle-move-trail');
+   const center=(v,axis)=>g[axis]+g.cell*(v[axis==='x'?'col':'row']+v.size/2);
+   for(const [prop,val] of [['x1',center(prev,'x')],['y1',center(prev,'y')],['x2',center(now,'x')],['y2',center(now,'y')]])line.setAttribute(prop,String(val));
+   trails.append(line);setTimeout(()=>line.remove(),1650);
+  }
+  lastPositions=next;
+ }
  function drawTokens() {
   tokens.replaceChildren();
   const g = geom(), ref = asset();
+  drawTrails(g,ref);
   if (!g || !ref) return;
   for (const p of list()) {
    if (!p.position) continue;
@@ -541,6 +607,7 @@ export function mountBattleScene(board, panel, options) {
   if (cursorNode.hidden) return;
   cursorNode.style.left = (g.x + cursor.col*g.cell)/ref.width*100+'%';
   cursorNode.style.top = (g.y + cursor.row*g.cell)/ref.height*100+'%';
+  cursorNode.style.width = cursorNode.style.height = 'calc(var(--battle-size) * '+(cursor.size??1)+')';
  }
  async function go(kind, details={}, okStatus = '') {
   if (blocked()) return false;
@@ -606,15 +673,19 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
  if (markDraft?.pointerId===e.pointerId) {markDraft=null;previewMark.removeAttribute('d');}
 });
  stage.addEventListener('dragover', e => {
-  if (tool==='select' && e.dataTransfer?.types.includes('application/x-hexcrawl-battle') && hit(e)) {
-   e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-  }
+  if(tool!=='select'||!e.dataTransfer?.types.includes('application/x-hexcrawl-battle'))return;
+  const destination=dragDestination(nativeDrag,e);
+  if(nativeDrag)dragPreview(nativeDrag,destination);
+  if(destination){e.preventDefault();e.dataTransfer.dropEffect='move';}
+ });
+ stage.addEventListener('dragleave',e=>{
+  if(!stage.contains(e.relatedTarget)){cursor=null;drawCursor();}
  });
  stage.addEventListener('drop', e => {
   if(tool!=='select')return;
   try {
    const item = JSON.parse(e.dataTransfer?.getData('application/x-hexcrawl-battle'));
-   e.preventDefault(); void place(item,hit(e));
+   e.preventDefault(); void place(item,dragDestination(item,e));
   } catch { /* Other drag types do not belong to this board. */ }
  });
  stage.tabIndex = 0;
@@ -1397,7 +1468,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const enter=!isScoped()?active():sameHex(current.scene?.hex,current.inspector.hex)&&
       (current.scene?.id===requestedScene||sceneUpload||(active()&&(scopeChanged||!prev?.inspector)));
     if(enter){sceneUpload=false;requestedScene=null;}
-    dragInProgress=false;pinch=null;pan=null;touchDrag=null;cursor=null;deferredPaint=false;delete canvas.dataset.panning;delete stage.dataset.battleTouchDrag;
+    dragInProgress=false;nativeDrag=null;clearDragGhost();pinch=null;pan=null;touchDrag=null;cursor=null;deferredPaint=false;delete canvas.dataset.panning;delete stage.dataset.battleTouchDrag;
     hoveredId=null;clearTimeout(hoverTimer);editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';fieldSource='';status='';error=false;tool='select';clearDraft();
    } else if (!master() && prev?.scene?.status!==current.scene?.status) page=active()?'battle':'regional';
    if (!current.scene && page==='battle') page='regional';
@@ -1408,7 +1479,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   dispose() {
    disposed=true;clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();imageRequest?.abort();
    if (assetUrl) URL.revokeObjectURL(assetUrl);
-   worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();
+   clearDragGhost();trails.replaceChildren();worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();
   }
  };
 }

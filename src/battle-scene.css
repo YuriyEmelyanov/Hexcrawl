@@ -265,3 +265,13 @@
 .battle-field-quick[data-token-local] {z-index:6;touch-action:none}
 .battle-field-quick[data-token-local] .battle-selected-head .battle-scene-status {white-space:normal;margin:0}
 .battle-scene-setting-group {display:grid;min-width:0;gap:.3rem;margin-top:.4rem;padding-top:.45rem;border-top:1px solid var(--ink-border)}
+
+/* The drag preview follows the snapped footprint; only committed room movement
+   produces a brief, non-interactive trace. All coordinates remain on the map. */
+.battle-scene-token[data-battle-drag-source] {opacity:.25}
+.battle-scene-cursor[data-battle-ghost] {display:grid;place-items:center;overflow:hidden;border-radius:22%;background:#0003;opacity:.85}
+.battle-scene-cursor[data-battle-ghost] img {width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;pointer-events:none}
+.battle-move-trails {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:transparent;z-index:2}
+.battle-move-trail {stroke:var(--ink-accent);stroke-width:2px;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:battle-trace 1.6s ease-out both}
+@keyframes battle-trace {from {opacity:.85} to {opacity:0}}
+@media(prefers-reduced-motion:reduce){.battle-move-trail {animation:none;opacity:.4}}
