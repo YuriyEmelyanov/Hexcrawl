@@ -361,15 +361,7 @@
   border-radius:.45rem .45rem 0 0; box-shadow:0 -4px 14px #0005;
 }
 .side-panel #map-names-catalog .map-names__list { max-height:none; overflow:visible; }
-.editor-detail-tabs {
-  display:flex; overflow:auto; gap:.35rem; margin:.1rem 0 .45rem; scrollbar-width:thin;
-  border-bottom:1px solid var(--ink-border); min-inline-size:0;
-}
-.editor-detail-tabs [role=tab] {
-  flex:none; min-block-size:44px; border:0; border-bottom:2px solid transparent; border-radius:0;
-  background:none; color:var(--ink-muted); padding:.25rem .4rem; white-space:nowrap; box-shadow:none;
-}
-.editor-detail-tabs [aria-selected=true] { border-bottom-color:var(--ink-accent); color:var(--ink-text); font-weight:700; }
+.editor-detail-tabs { clear:both; min-inline-size:0; }
 .editor-detail-panel:not([hidden]) { display:contents; }
 .editor-detail-label { font-weight:700; margin-block:.3rem; }
 /* Keep mode switching on the same edge in editor and game. If the
@@ -414,8 +406,6 @@
 @media (max-width:900px) {
   .side-panel #map-names-catalog { max-block-size:min(40dvh,calc(var(--workspace-height) - 48px)); }
 }
-.editor-detail-tabs { clear:both; flex-wrap:wrap; overflow:visible; column-gap:.2rem; row-gap:0; }
-.editor-detail-tabs [role=tab] { padding-inline:.25rem; font-size:.94rem; }
 .side-panel #map-names-catalog { max-block-size:min(40dvh,15rem); overscroll-behavior:contain; }
 .side-panel .map-names__list > li { display:block; margin:0; }
 .side-panel .map-names__list .map-name-result {
@@ -425,7 +415,6 @@
 .side-panel .map-name-result > small { flex:0 1 auto; }
 .workspace-editor-heading { display:flex; align-items:center; justify-content:space-between; gap:.3rem; }
 .workspace-editor-heading > .direct-mode-row { float:none; margin:0; flex:none; }
-.editor-detail-tabs [role=tab] { flex:1 0 auto; }
 [data-author-workspace] > .side-panel:has(#side-panel-info:not([hidden])) > .map-toolbar { grid-row:1; }
 [data-author-workspace] > .side-panel > #side-panel-info:not([hidden]) { grid-row:2; }
 [data-author-workspace] > .side-panel > .map-names:not([hidden]) { grid-row:3; }
@@ -433,7 +422,7 @@
   .side-panel > .map-names #map-names-catalog { max-block-size:min(40dvh,calc(var(--workspace-height) - 48px)); }
 }
 @media (max-width:900px) and (orientation:landscape) {
-  [data-author-workspace]:has(#side-panel-info:not([hidden])) {
+  [data-author-workspace]:not([style*="--editor-search-visual-height"]):has(#side-panel-info:not([hidden])) {
     --workspace-panel-min:min(190px,52dvh);
     --workspace-panel-default:max(190px,48dvh);
   }
@@ -442,20 +431,37 @@
   }
 }
 @media (max-width:900px) {
-  /* Keep the same footer above a native keyboard that shrinks only visualViewport. */
+  /* A native keyboard can shorten only the visual viewport. Keep the search
+     footer above it without pinning the panel at full height or covering the
+     separator with the top map actions. */
   [data-author-workspace].map-card[style*="--editor-search-visual-height"] {
-    height:var(--editor-search-visual-height); min-height:0;
-    --workspace-panel-min:min(190px, 72 * var(--editor-search-visual-height) / 100);
-    --workspace-panel-max:calc(var(--editor-search-visual-height) - 48px);
-    --workspace-map-height:calc(var(--editor-search-visual-height) - var(--workspace-height));
+    --workspace-visual-height:var(--editor-search-visual-height);
+    height:var(--workspace-visual-height); min-height:0;
+    --workspace-panel-min:min(140px, var(--workspace-visual-height) * .35);
+    --workspace-panel-max:min(var(--workspace-visual-height) * .65, var(--workspace-visual-height) - min(100px, var(--workspace-visual-height) * .52));
+    --workspace-panel-default:calc(var(--workspace-visual-height) / 3);
+    --workspace-map-height:calc(var(--workspace-visual-height) - var(--workspace-height));
+  }
+  [data-author-workspace][style*="--editor-search-visual-height"] > .side-panel:has(#side-panel-info:not([hidden])) {
+    /* The footer remains visible in short landscape; the toolbar may scroll. */
+    grid-template-rows:minmax(0,max-content) minmax(0,1fr) auto;
+  }
+  [data-author-workspace][style*="--editor-search-visual-height"] > .side-panel > .map-toolbar {
+    min-block-size:0; overflow:auto;
+  }
+  [data-author-workspace].map-card[style*="--editor-search-visual-height"].is-panel-collapsed > .map-viewport {
+    flex-basis:var(--workspace-visual-height); height:var(--workspace-visual-height); min-height:0;
+  }
+  [data-author-workspace].map-card[style*="--editor-search-visual-height"].is-panel-collapsed > .vtt-panel-header {
+    top:calc(var(--workspace-visual-height) - 2.75rem);
   }
 }
 /* Fit all five compact values on regular panels; narrow personal widths fall back to 3 + 2. */
 [data-author-workspace] .info-block--hex { container:editor-map-levels / inline-size; }
-.editor-detail-tabs { flex-wrap:nowrap; column-gap:.12rem; }
-.editor-detail-tabs [role=tab] { padding-inline:.12rem; font-size:.9rem; }
+.editor-detail-tabs { flex-wrap:wrap; column-gap:.25rem; }
+.editor-detail-tabs [role=tab] { flex:1 0 auto; min-block-size:44px; }
 @container editor-map-levels (max-width:220px) {
-  .editor-detail-tabs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .info-block--hex .editor-detail-tabs:not([hidden]) { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); }
   .editor-detail-tabs [role=tab] { grid-column:span 2; }
   .editor-detail-tabs [role=tab]:nth-child(n+4) { grid-column:span 3; }
 }

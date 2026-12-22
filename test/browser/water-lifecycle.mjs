@@ -47,6 +47,13 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
   if(mode==='classic'){await capture('draft');await capture('draft',390);}
   const beforeCommit=await snapshot();assert.deepEqual(beforeCommit.map,before.map);assert.deepEqual(beforeCommit.generation,before.generation);
   assert.equal(await button('Готово').isEnabled(),true,'common Done completes an active water draft');await button('Готово').click();assert.equal(await page.locator('[data-water-draft]').count(),0);assert.equal(await button('Редактировать').count(),1,'safe Done exits common Edit');const after=await snapshot();assert.ok(after.map.terrainByHexKey['0,0'].lakeId);assert.equal(after.map.terrainByHexKey['0,0'].lakeId,after.map.terrainByHexKey['1,0'].lakeId);assert.deepEqual(after.generation,before.generation);assert.equal(after.map.biomeOverrideByHexKey['0,0'],before.map.biomeOverrideByHexKey['0,0']);assert.equal(after.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
+  const readLake=page.locator('[data-hex-waterline="lake"]');
+  await readLake.waitFor({state:'visible'});
+  assert.equal(await readLake.getByRole('combobox').count(),0,'read lake does not show the edit selector');
+  assert.match(await readLake.innerText(),/озеро/i,'read water line identifies the lake');
+  const readWaterlineHeight=await readLake.evaluate(e=>e.getBoundingClientRect().height);
+  const readWaterlineWidth=page.viewportSize().width;
+  assert.ok(readWaterlineHeight>0,'visible lake line has a measurable height');
   await button('Отменить').click();assert.deepEqual(await snapshot(),beforeCommit);await button('Повторить').click();assert.deepEqual(await snapshot(),after);await load(after);assert.deepEqual(await snapshot(),after);await ensureEdit();await checkWaterViews(1);
   if(mode==='classic'){await capture('after');await capture('after',390);}
   await page.locator('[data-water-shore]').click();await page.getByRole('combobox',{name:'Вода в черновике',exact:true}).selectOption('land');await page.locator('[data-water-whole]').click();await button('Готово').click();
@@ -56,7 +63,14 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
   for(const input of await page.locator('[data-water-loss]').all())await input.check();await button('Готово').click();assert.equal(await page.locator('[data-water-draft]').count(),1);assert.deepEqual(await snapshot(),after,'Done still requires explicit Confirm after every loss answer');await page.locator('[data-water-confirm]').click();const land=await snapshot();assert.equal(land.map.terrainByHexKey['0,0'],undefined);assert.equal(land.map.terrainByHexKey['1,0'],undefined);assert.equal(land.counters.nextLakeId,after.counters.nextLakeId);assert.equal(land.map.gmNotesByHexKey['0,0'],before.map.gmNotesByHexKey['0,0']);
   await button('Отменить').click();assert.deepEqual(await snapshot(),after);await button('Повторить').click();assert.deepEqual(await snapshot(),land);
   await page.getByRole('combobox',{name:'Поверхность',exact:true}).selectOption('lake');await page.keyboard.press('Escape');assert.equal(await page.locator('[data-water-draft]').count(),0);assert.deepEqual(await snapshot(),land);
-  for(const width of[1500,390,320]){await page.setViewportSize({width,height:1100});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),mode+' no horizontal overflow');metrics.push({mode,width,no_horizontal_overflow:true,read_edit_row_height:readHeight});}
+  for(const width of[1500,390,320]){
+   await page.setViewportSize({width,height:1100});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),mode+' no horizontal overflow');
+   const editDrySurfaceHeight=await row.evaluate(e=>e.getBoundingClientRect().height);
+   assert.ok(editDrySurfaceHeight>0,'the edit-mode dry surface selector remains visible');
+   metrics.push({mode,width,no_horizontal_overflow:true,edit_dry_surface_height:editDrySurfaceHeight});
+  }
+  metrics.push({mode,width:readWaterlineWidth,read_lake_waterline_height:readWaterlineHeight});
  }
  // Sea inside a retained region must render as sea, not as its hidden biome.
  await page.setViewportSize({width:1500,height:1100});await load(fixture);await select('3,0');await ensureEdit();const beforeSea=await snapshot();

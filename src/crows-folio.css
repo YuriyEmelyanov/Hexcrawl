@@ -224,17 +224,18 @@
 .crow-custom-item-icon[hidden]{display:none}
 .crow-item-suggestions svg{width:1.9rem;height:1.9rem;flex:none}
 
-/* These are locations in the sheet, not separate action buttons. */
-.crow-local-tabs:not([hidden]){display:flex;align-items:end;gap:.18rem .65rem;border-bottom:1px solid color-mix(in srgb,currentColor 27%,transparent);margin:.14rem 0 .45rem}
-.crow-local-tabs button,.vtt-game-controls .crow-local-tabs button,[data-folio-section] .crow-local-tabs button[aria-pressed=true]{
+/* Secondary navigation in the character sheet and map, not action buttons. */
+:is(.crow-local-tabs,.editor-detail-tabs):not([hidden]){display:flex;align-items:end;row-gap:.18rem;border-bottom:1px solid color-mix(in srgb,currentColor 27%,transparent);margin:.14rem 0 .45rem}
+.crow-local-tabs:not([hidden]){column-gap:.65rem}
+:is(.crow-local-tabs,.editor-detail-tabs)>button,.vtt-game-controls .crow-local-tabs button,[data-folio-section] .crow-local-tabs button[aria-pressed=true]{
   background:transparent!important;box-shadow:none;border:0;border-bottom:2px solid transparent;
   border-radius:0;color:inherit;padding:.27rem .08rem;min-height:31px;margin:0;
   white-space:nowrap;line-height:1.15;text-decoration:none;
 }
-[data-folio-section] .crow-local-tabs button[aria-pressed=true]{
+[data-folio-section] .crow-local-tabs button[aria-pressed=true],.editor-detail-tabs>[aria-selected=true]{
   border-bottom-color:currentColor;font-weight:750;color:inherit;
 }
-.crow-local-tabs button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+:is(.crow-local-tabs,.editor-detail-tabs)>button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 
 .crow-position-pack{container-type:inline-size}
 .crow-position-card,.vtt-game-controls .crow-position-grid>.crow-position-card{
