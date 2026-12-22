@@ -22,10 +22,9 @@ export type BattleCatalog = ReadonlyArray<{
 type Input = {language:'ru'|'en'; scene?:BattleSceneView; enabled:boolean; master:boolean; canCreateBlank?:boolean;heroRevision?:number|string; inspector?:{open:boolean;hex?:BattleHex;partyHex?:BattleHex;index:BattleSceneIndexEntry[]}; scope?:string; catalog?:BattleCatalog; heroes?:ReadonlyArray<{id:string;name:string;token?:string}>};
 type Options = {world:HTMLElement; compendium?:HTMLElement; loadImage:(id:string,signal:AbortSignal)=>Promise<Blob>;
  send:(kind:string,details:Record<string,unknown>)=>Promise<boolean|{code:string}|undefined>;
- openChat?:()=>void;
  openCompendium?:()=>void;
  openBattle?:()=>void;
- heroQuick?:(participant:BattleParticipant)=>{stamina?:{current:number;max:number;save(next:number):Promise<boolean|undefined>};
+ heroQuick?:(participant:BattleParticipant,scene:BattleSceneView)=>{stamina?:{current:number;max:number;save(next:number):Promise<boolean|undefined>};
  defense?:Array<{id?:string;label:string;current:number;max:number;save(next:number):Promise<boolean|undefined>}>;
  vitals?:Array<{id?:string;label:string;current:number;max:number;save(next:number):Promise<boolean|undefined>}>;
  actions:Array<{label:string;block?:string;run:()=>Promise<boolean|undefined>}>}|undefined;

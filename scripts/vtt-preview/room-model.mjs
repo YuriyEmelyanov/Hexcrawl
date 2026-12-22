@@ -9,7 +9,7 @@ import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
 import {poiNameLocators} from '../../src/manualPois.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
-import {changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace} from "./battle-scene.mjs";
+import {battleHeroActionVisibility,changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace} from "./battle-scene.mjs";
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
@@ -572,7 +572,7 @@ export function roomView(room, master, linkOrigin, playerId) {
       expedition,heroCards:active, ...(['classic','crows'].includes(state.mapMode)&&{
         archivedHeroCards:(room.heroCards??[]).filter(card=>card.archived).map(({id,name})=>({id,name})),
       }), ...(state.mapMode === 'crows' && {
-        crowItemActivations:lastCrowItemActivations(room.rollHistory,active),
+        crowItemActivations:lastCrowItemActivations(room.rollHistory,active,true),
         inventoryTradeRecipients:crowTradeRecipients(room),
         roster:rosterView(roster, active, true, inventory, expedition.stores),
         heroVillages:crowVillages(room).map(point => {
@@ -1608,7 +1608,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if(!master&&!player)return null;
     const cards=activeHeroCards(room).filter(card=>master||controlsHero(room.heroAccess,card.id,player.id));
-    const inventory=classicItemAnnouncement(room.inventory,action,master?'master':player.id,cards,room.state.revision,now);
+    const inventory=classicItemAnnouncement(room.inventory,action,master?'master':player.id,cards,room.state.revision,now,heroId=>battleHeroActionVisibility(room,action,master,heroId));
     return !inventory?null:inventory===room.inventory?room:{...room,inventory,state:nextPlaybackRevision(room.state)};
   }
   if(isClassicInventoryAction(action)){

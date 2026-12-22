@@ -17,6 +17,8 @@ for(const page of [gm,guest,other])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
 const battle=p=>p.locator('#vtt-panel-hexcrawl .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
+const allAttackRows=p=>p.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Мира атакует ножом/i});
+const privateRows=p=>allAttackRows(p).filter({hasText:'Только мне'});
 const token=(p,id)=>field(p).locator(`[data-battle-token="${id}"]`);
 const key=async(p,x,y)=>{
  const stage=field(p);
@@ -68,16 +70,38 @@ try {
  const heroToken=field(gm).locator('[data-battle-token][aria-label=Мира]');await heroToken.waitFor();
  const heroID=await heroToken.getAttribute('data-battle-token');
  await Promise.all([tab(guest,'hexcrawl'),tab(other,'hexcrawl')]);
- assert.equal(await battle(gm).locator('[data-battle-share]').getAttribute('aria-pressed'),'false');
+ assert.equal(await gm.locator('.battle-field-toolbar [data-battle-share]').getAttribute('aria-pressed'),'false');
  assert.equal(await field(guest).isVisible(),false,'private board not shown on creation');
  assert.equal(await field(other).isVisible(),false);
- await battle(gm).locator('[data-battle-share]').click();
+ // A GM can rehearse her own placed hero's action, privately, before sharing.
+ await heroToken.click();
+ const privateAttack=battle(gm).locator('[data-battle-selected]').getByRole('button',{name:/^Атака:.*нож.*вблизи/i});
+ await privateAttack.waitFor();
+ assert.equal(await privateAttack.isEnabled(),true,'GM private preparation must not disable a held knife');
+ await privateAttack.click();
+ await battle(gm).locator('[data-battle-status]').filter({hasText:'Результат в чате мастера.'}).waitFor();
+ await gm.locator('.side-panel-toggle').click();
+ await gm.locator('.map-card.is-panel-collapsed').waitFor();
+ const privateClosed=gm.locator('.battle-field-quick [data-battle-selected]').getByRole('button',{name:/^Атака:.*нож.*вблизи/i});
+ assert.ok(await privateClosed.isEnabled(),'GM private action is enabled with panel closed');
+ await privateClosed.click();
+ await battle(gm).locator('[data-battle-status]').filter({hasText:'Результат в чате мастера.'}).waitFor({state:'attached'});
+ await gm.locator('.side-panel-toggle').click();
+ for(const p of [gm,guest,other])await tab(p,'chat');
+ await privateRows(gm).nth(1).waitFor();
+ for(const p of [guest,other])assert.equal(await allAttackRows(p).count(),0,'private activation must not reach guests');
+ await Promise.all([tab(gm,'hexcrawl'),tab(guest,'hexcrawl'),tab(other,'hexcrawl')]);
+ assert.equal(await field(guest).isVisible(),false);assert.equal(await field(other).isVisible(),false);
+ const share=gm.locator('.battle-field-toolbar [data-battle-share]');
+ assert.equal(await gm.locator('.battle-field-toolbar').getByRole('button',{name:'Чат',exact:true}).count(),0);
+ assert.match(await share.innerText(),/Показать игрокам/,'share action must be discoverable');
+ await share.click();
  await gm.locator('[data-battle-share][aria-pressed=true]').waitFor();console.log('Shared confirmation');
  for(const [i,p] of [guest,other].entries()){await tab(p,'hexcrawl');await token(p,heroID).waitFor();console.log('Guest sees board',i);}
  await token(other,heroID).tap();
  assert.equal(await battle(other).getByRole('button',{name:/^(Атака|Выносливость)/}).count(),0);
  await token(guest,heroID).tap();
- await token(gm,heroID).click();
+ if(await token(gm,heroID).getAttribute('aria-pressed')!=='true')await token(gm,heroID).click();
  const quick=p=>battle(p).locator('[data-battle-selected]');
  const stamina=p=>quick(p).locator('button[data-battle-edit-value=hero-stamina]');
  const attack=p=>quick(p).getByRole('button',{name:/^Атака:.*нож.*вблизи/i});
@@ -94,13 +118,14 @@ try {
  assert.equal(await stamina(other).count(),0,'unassigned guest never receives quick controls');
  await attack(gm).click(); await attack(guest).click();
  for(const p of [gm,guest,other])await tab(p,'chat');
- const rows=p=>p.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Мира атакует ножом/i});
+ const rows=p=>allAttackRows(p).filter({hasNotText:'Только мне'});
  for(const p of [gm,guest,other])await rows(p).nth(1).waitFor();
  const exact=await rows(gm).allTextContents();
  assert.equal(exact.length,2);
  const keys=await rows(gm).evaluateAll(list=>list.map(row=>row.dataset.chatScrollKey));
  assert.equal(new Set(keys).size,2,'two independent and unique dice events');
  for(const text of exact){
+   assert.match(text,/Дальность: 1 кл\./);
    const matched=text.match(/2d10\+2: (\d+), (\d+) = (\d+)/);assert.ok(matched,text);
    const [,a,b,total]=matched.map(Number);assert.equal(total,a+b+2);
    const raw=a+b;
@@ -109,15 +134,14 @@ try {
    if(tier===1)assert.match(text,/Промах/);else assert.match(text,new RegExp('Урон: '+(tier===2?4:6)));
  }
  console.log('Exact results',exact);
+ assert.equal(await privateRows(gm).count(),2);
+ for(const p of [guest,other])assert.equal(await privateRows(p).count(),0);
  for(const p of [guest,other])assert.deepEqual((await rows(p).allTextContents()).map(s=>s.slice(s.indexOf('Мира атакует'))),exact.map(s=>s.slice(s.indexOf('Мира атакует'))));
  for(const p of [gm,guest]){await tab(p,'characters');if(p===gm)await gm.locator('.crow-hero-tabs').getByRole('button',{name:'Мира',exact:true}).click();if(!await p.locator('.crow-play-header').isVisible())await p.locator('[data-section=sheet]').click();await p.waitForFunction(()=>document.querySelector('[data-crow-field="crow.stamina"]')?.value==='6');}
  for(const p of [gm,guest,other])await tab(p,'hexcrawl');
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/quick-gm.png'});
  await gm.setViewportSize({width:320,height:844});
- for(const node of await gm.locator('.battle-scene-zoom button').all()) {
-   await node.waitFor();const bounds=await node.boundingBox();
-   assert.ok(bounds);assert.ok(await node.evaluate((button,[x,y])=>button.contains(document.elementFromPoint(x,y)),[bounds.x+bounds.width/2,bounds.y+bounds.height/2]),'zoom pointer must reach the visible button');
- }
+ assert.equal(await gm.locator('.battle-scene-zoom').count(),0,'no redundant battlefield zoom controls');
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/quick-gm-320.png'});
 
  if(process.env.BATTLE_SCREENSHOT_DIR)await guest.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/quick-guest.png'});
@@ -141,6 +165,8 @@ try {
  await activeGuest.getByRole('button',{name:/^Атака:.*нож.*вблизи/i}).tap();
  for(const p of [gm,guest,other])assert.equal(await p.locator('.map-card.is-panel-collapsed').count(),1);
  for(const p of [gm,guest,other]){await p.locator('.side-panel-toggle').click();await tab(p,'chat');await rows(p).nth(2).waitFor();}
+ assert.equal(await privateRows(gm).count(),2);
+ for(const p of [guest,other])assert.equal(await allAttackRows(p).count(),3,'sharing and subsequent attacks never expose private rolls');
 
  console.log('Selected Crows token master + controller quick stamina persisted 2 → 4 → 6; assigned attacks each delivered one exact chat effect to every participant, third guest controls hidden.');
 } catch(error){for(const [i,p] of [gm,guest,other].entries()){if(process.env.BATTLE_SCREENSHOT_DIR)await p.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/quick-fail-'+i+'.png'}).catch(()=>{});console.error(i,await p.locator('.battle-scene-panel').allTextContents(),await p.locator('.battle-scene-stage').count(),await p.locator('[data-battle-token]').count(),(await p.locator('#vtt-panel-chat .vtt-chat li').allTextContents()).slice(-6));}throw error;}

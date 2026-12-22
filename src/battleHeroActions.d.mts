@@ -13,17 +13,18 @@ type ActionControl=ActionBase&({kind:'crow-item';heroId:string;entryId:string;mo
 export type BattleHeroControls={stamina?:CrowStamina;defense:CrowDefense[];vitals:ClassicVital[];actions:ActionControl[]};
 export function battleHeroControls(card:HeroCard|undefined, inventory:readonly InventoryRow[],language:Lang,
   classicInventory?:readonly ClassicInventoryHolder[]):BattleHeroControls|undefined;
-export type BattleHeroCommand=Extract<InventoryAction,{kind:'crow-activate-item'|'inventory-set-defense'}>|
-  Extract<ClassicInventoryAction,{kind:'classic-use-item'}>|
+type SceneContext={battleSceneId?:string;battleSceneStatus?:'active'|'paused'};
+export type BattleHeroCommand=(Extract<InventoryAction,{kind:'crow-activate-item'|'inventory-set-defense'}>|
+  Extract<ClassicInventoryAction,{kind:'classic-use-item'}>)&SceneContext|
   ({kind:'edit-hero'|'edit-assigned-hero';id:string;revision:number;cardRevision:number}&(
     {requestId:string;crowChange:CrowSheetChange}|{card:HeroCardFields}
   ));
 export function battleHeroCommand(control:NumberControl|ActionControl|undefined,value:number|undefined,
-  options:{master:boolean;revision:number;requestId?:string}):BattleHeroCommand|undefined;
+  options:{master:boolean;revision:number;requestId?:string}&SceneContext):BattleHeroCommand|undefined;
 type QuickNumber={id:string;label:string;current:number;max:number;save(next:number):Promise<boolean|undefined>};
 type QuickAction={id:string;label:string;block?:ActionControl['block'];run():Promise<boolean|undefined>};
 export type BattleHeroQuick={stamina?:QuickNumber;defense:QuickNumber[];vitals:QuickNumber[];actions:QuickAction[]};
 export function battleHeroQuick(card:HeroCard|undefined,inventory:readonly InventoryRow[],language:Lang,
   classicInventory:readonly ClassicInventoryHolder[]|undefined,options:{
     master:boolean;revision:number;send(command:BattleHeroCommand):Promise<boolean|undefined>;
-  }):BattleHeroQuick|undefined;
+  }&SceneContext):BattleHeroQuick|undefined;

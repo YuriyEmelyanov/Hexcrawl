@@ -62,12 +62,13 @@ try{
  await attack.waitFor();assert.equal(await attack.isEnabled(),true);
  await guardCard.getByText('Только мастер',{exact:true}).waitFor();
  await attack.click();
- await battle(gm).getByRole('button',{name:'Чат',exact:true}).click();
+ assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
+ await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).waitFor();
  await tab(guest,'chat');
  assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),0);
  await tab(gm,'hexcrawl');
- await battle(gm).locator('[data-battle-share]').click();await field(guest).waitFor();
+ await gm.locator('.battle-field-toolbar [data-battle-share]').click();await field(guest).waitFor();
  await attack.click();
  await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).waitFor();
  assert.equal(await guest.locator('#vtt-panel-chat').getByText(/Страж.*Атакует/).count(),1);
@@ -98,7 +99,7 @@ try{
  await gm.setViewportSize({width:1363,height:936});
  await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
  await field(guest).waitFor({state:'hidden'});
- await battle(gm).locator('[data-battle-open-scene]').filter({hasText:'Дозор'}).click();await field(gm).waitFor();await field(guest).waitFor({state:'hidden'});await battle(gm).locator('[data-battle-share]').click();
+ await battle(gm).locator('[data-battle-open-scene]').filter({hasText:'Дозор'}).click();await field(gm).waitFor();await field(guest).waitFor({state:'hidden'});await gm.locator('.battle-field-toolbar [data-battle-share]').click();
  await field(guest).waitFor();assert.equal(await field(guest).evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(153, 144, 123)');
  await field(guest).locator('[data-battle-token]').waitFor();
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/blank-gm.png'});

@@ -1,3 +1,4 @@
+import {crowItemActivationText} from '../scripts/vtt-preview/crow-item-activation-text.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {crowItemActivationPlan as plan,resolveCrowItemActivation as resolve} from '../scripts/vtt-preview/crow-item-activation.mjs';
@@ -224,4 +225,47 @@ test('host chooses the modifier, repeats canonical requests once, and accepts an
  legacy.rollHistory[0].activationRequest=await digestMap([heroId,knifeId,'agility','ranged']);
  assert.equal(await activateCrowItem(legacy,{...weapon,stat:'agility'},true,options()),legacy);
  assert.equal(await activateCrowItem(legacy,{...weapon,stat:'strength'},true,options()),null);
+});
+
+test('private battlefield activation is restricted to GM, durable, and absent from guest chat/history/sheet',async()=>{
+ const room=roomFixture(), sceneId=crypto.randomUUID();
+ room.battleScene={id:sceneId,status:'paused',participants:[{kind:'hero',heroId,position:{col:1,row:1}}]};
+ const act={...action,entryId:knifeId,mode:'melee',battleSceneId:sceneId,battleSceneStatus:'paused'};
+ assert.equal(await activateCrowItem(room,{...act,battleSceneStatus:'active'},true,options()),null);
+ assert.equal(await activateCrowItem(room,{...act,battleSceneId:crypto.randomUUID()},true,options()),null);
+ const {battleHeroActionVisibility}=await import('../scripts/vtt-preview/battle-scene.mjs');
+ assert.equal(battleHeroActionVisibility(room,act,false,heroId),null);
+ assert.equal(battleHeroActionVisibility(room,act,true,crypto.randomUUID()),null);
+ const next=await activateCrowItem(room,act,true,options(6,7));
+ const stored=readRollHistory(JSON.parse(JSON.stringify(next.rollHistory)));
+ assert.equal(stored[0].visibility,'gm');
+ assert.equal(rollHistoryPage(stored,null,false,undefined).rows.length,0);
+ assert.equal(rollHistoryPage(stored,null,true,undefined).rows.length,1);
+ const {lastCrowItemActivations}=await import('../scripts/vtt-preview/roll-history.mjs');
+ assert.equal(lastCrowItemActivations(stored,room.heroCards).length,0);
+ assert.equal(lastCrowItemActivations(stored,room.heroCards,true).length,1);
+ const guest=crypto.randomUUID();
+ for(let i=0;i<2;i++){
+   const chat=createChatRelay({now:()=>4001,periodic:false});
+   chat.profile('room','player',guest);chat.itemActivation('room',stored[0]);chat.itemActivation('room',stored[0]);
+   assert.equal(chat.view('room').events.length,1);
+   assert.equal(chat.view('room').events[0].visibility,'gm');
+   assert.equal(chat.view('room',null,'player',guest).events.length,0);
+ }
+ // Committed replay remains idempotent even if the board has since been shared.
+ const shared={...next,battleScene:{...next.battleScene,status:'active'}};
+ assert.equal(await activateCrowItem(shared,act,true,options()),shared);
+ assert.equal(await activateCrowItem(shared,{...act,revision:shared.state.revision,requestId:crypto.randomUUID()},true,options()),null);
+ const publicNext=await activateCrowItem(shared,{...act,battleSceneStatus:'active',revision:shared.state.revision,requestId:crypto.randomUUID()},true,options(6,7));
+ assert.equal(publicNext.rollHistory[1].visibility,'public');
+});
+
+test('chat reports the exact selected Crows weapon mode range in Russian and English',()=>{
+  const attack={hero:'Fox',item:'Knife',role:'master',effect:'damage',amount:4,tier:2,critical:false,doom:false};
+  for(const [mode,range] of [['melee',1],['ranged',5]]){
+    assert.ok(crowItemActivationText({...attack,mode},[],'ru').includes('Дальность: '+range+' кл.'));
+    assert.ok(crowItemActivationText({...attack,mode},[],'en').includes('Range: '+range+' sq.'));
+  }
+  assert.ok(crowItemActivationText({...attack,item:'crow-pt3-item-shortbow',mode:'ranged'},[],'en').includes('Range: 10 sq.'));
+  assert.ok(!crowItemActivationText({...attack,item:'Spellbook · minor healing',mode:undefined,effect:'healing',applied:2},[],'ru').includes('Дальность:'));
 });

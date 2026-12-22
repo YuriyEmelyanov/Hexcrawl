@@ -232,17 +232,17 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const buffer=bufferFor(room);
     const key='classic-item:'+id;
     if(buffer.receipts.has(key))return;
-    const event=append(buffer,{kind:'message',role:announcement.role,eventId:id,text:announcement.text},at);
+    const event=append(buffer,{kind:'message',role:announcement.role,eventId:id,text:announcement.text,...(announcement.visibility==='gm'&&{visibility:'gm'})},at);
     buffer.receipts.set(key,{at:current,sequence:event.sequence});
   }
 
-  function itemActivation(room, {id, at, activation, rolls}) {
+  function itemActivation(room, {id, at, visibility, activation, rolls}) {
     const current=now();
     if(!activation || at>current || current-at>=chatRetentionMs)return;
     const buffer=bufferFor(room);
     const key='crow-item:'+id;
     if(buffer.receipts.has(key))return;
-    const event=append(buffer,{kind:'crow-item',role:activation.role,eventId:id,activation,itemRolls:rolls},at);
+    const event=append(buffer,{kind:'crow-item',role:activation.role,eventId:id,activation,itemRolls:rolls,...(visibility==='gm'&&{visibility})},at);
     buffer.receipts.set(key,{at:current,sequence:event.sequence});
   }
 

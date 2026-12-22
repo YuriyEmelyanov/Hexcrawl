@@ -16435,11 +16435,11 @@ export function App() {
   executeBattle.current=sendVttAction;
   const battleChat=useRef(()=>{setVttTab('chat');setIsSidePanelCollapsed(false);});
   battleChat.current=()=>{setVttTab('chat');setIsSidePanelCollapsed(false);};
-  const battleQuick=useRef<(participant:BattleParticipant)=>ReturnType<typeof battleHeroQuick>>(()=>undefined);
-  battleQuick.current=participant=>{
+  const battleQuick=useRef<(participant:BattleParticipant,scene:BattleSceneView)=>ReturnType<typeof battleHeroQuick>>(()=>undefined);
+  battleQuick.current=(participant,scene)=>{
     if(vttAsPlayer||!vttView||participant.kind!=='hero'||!participant.heroId)return undefined;
     const card=vttView.heroCards?.find(card=>card.id===participant.heroId);
-    return battleHeroQuick(card,vttView.inventory??[],language,vttView.classicInventory,{master:true,revision:vttView.revision,
+    return battleHeroQuick(card,vttView.inventory??[],language,vttView.classicInventory,{master:true,revision:vttView.revision,battleSceneId:scene.id,battleSceneStatus:scene.status,
       send:({kind,...details})=>executeBattle.current(kind,details)});
   };
   useLayoutEffect(()=>{
@@ -16460,10 +16460,10 @@ export function App() {
         if(!response.ok) throw new Error('Battle map unavailable');
         return response.blob();
       },
-      tokenUrl:battleTokenUrl, openChat:()=>battleChat.current(),
+      tokenUrl:battleTokenUrl,
       openCompendium:()=>{setVttTab('reference');setIsSidePanelCollapsed(false);},
       openBattle:()=>{setVttTab('hexcrawl');setIsSidePanelCollapsed(false);},
-      heroQuick:participant=>battleQuick.current(participant),
+      heroQuick:(participant,scene)=>battleQuick.current(participant,scene),
       activate:(participant,action)=>({
         kind:'battle-opponent-action',
         details:{participantId:participant.id,actionId:action.id,requestId:crypto.randomUUID()}

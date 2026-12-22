@@ -154,22 +154,24 @@ export function applyClassicInventory(inventory=stock,action,actor,holders,revis
   return {...inventory,entries,slots,receipts:[...inventory.receipts,{id:action.requestId,actor,source,change}]};
 }
 
-export function classicItemAnnouncement(stock, action, actor, cards, revision, now=Date.now) {
+export function classicItemAnnouncement(stock, action, actor, cards, revision, now=Date.now, sceneVisibility=()=>action.battleSceneId===undefined&&action.battleSceneStatus===undefined?'public':null) {
   if(!stock||!isId(action.requestId)||!isId(action.entryId)||
     !['ru','en'].includes(action.language)||
-    Object.keys(action).some(k=>!['kind','requestId','entryId','language','revision'].includes(k)))return null;
+    Object.keys(action).some(k=>!['kind','requestId','entryId','language','revision','battleSceneId','battleSceneStatus'].includes(k)))return null;
   const entry=stock.entries.find(row=>row.id===action.entryId&&row.quantity>0);
   const card=cards.find(card=>card.id===entry?.holder&&!card.archived);
   if(!entry||!card)return null;
-  const change=JSON.stringify([action.kind,entry.id,action.language]);
+  const change=JSON.stringify([action.kind,entry.id,action.language,...(action.battleSceneId!==undefined||action.battleSceneStatus!==undefined?[{battleSceneId:action.battleSceneId,battleSceneStatus:action.battleSceneStatus}]:[])]);
   const receipt=stock.receipts.find(row=>row.id===action.requestId);
   if(receipt)return receipt.actor===actor&&receipt.change===change&&receipt.source===card.id?stock:null;
   if(action.revision!==revision)return null;
+  const visibility=sceneVisibility(card.id);
+  if(!visibility||visibility==='gm'&&actor!=='master')return null;
   const item=crowPT3BaseItemById(entry.definitionId);
   if(!item||!['weapon','spellbook','alchemy','light','magic','gear','supply'].includes(item.kind))return null;
   const text=classicItemActionText(card.name,item,action.language);
   return {...stock,receipts:[...stock.receipts,{id:action.requestId,actor,source:card.id,change,announcement:{
-    text,role:actor==='master'?'master':'player',at:now()
+    text,role:actor==='master'?'master':'player',at:now(),...(visibility==='gm'&&{visibility})
   }}]};
 }
 

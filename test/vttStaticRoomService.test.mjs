@@ -1451,6 +1451,50 @@ test('Classic item action is an authorized, committed plain chat line, not a dic
   assert.equal(store.master(key).snapshot.rollHistory?.length??0,0);
 });
 
+test('Classic private battle hero action is durable GM-only chat; sharing does not disclose prior actions',async()=>{
+  const store=memoryRoomStore();
+  const open=service(store);
+  const {key}=await openRoom(open);
+  const master=()=>open('/state',{key}).then(r=>r.json());
+  const invite=(await master()).playerPath;
+  const first={invite,heroToken:'7'.repeat(64)},second={invite,heroToken:'8'.repeat(64)};
+  const guest=(side,body,api=open)=>api('/state?view=heroes',{...side,method:'POST',body});
+  const a=crypto.randomUUID(),id=crypto.randomUUID();
+  await guest(first,{kind:'register-hero-player'});await guest(second,{kind:'register-hero-player'});
+  const name='Лис';
+  assert.equal((await guest(first,{kind:'create-player-hero',id:a,card:{name,description:''}})).status,200);
+  assert.equal((await guest(first,{kind:'classic-inventory-add',definitionId:'crow-pt3-item-sword',holder:a,slot:0,requestId:id,
+    revision:(await master()).revision})).status,200);
+  const created=await open('/state?view=battle-scene-upload',{key,method:'POST',body:{kind:'battle-create',blank:{columns:8,rows:6},private:true,name:'Private',hex:position}});
+  assert.equal(created.status,200,await created.text());
+  const board=async body=>{
+    const scene=(await master()).battleScene;
+    return open('/state?view=battle-scene',{key,method:'POST',body:{...body,sceneId:scene.id,revision:scene.revision}});
+  };
+  const added=await board({kind:'battle-add-hero',heroId:a,position:{col:1,row:1}});
+  assert.equal(added.status,200,await added.text());
+  const scene=(await master()).battleScene;
+  const act={kind:'classic-use-item',entryId:id,requestId:crypto.randomUUID(),language:'ru',revision:(await master()).revision,
+    battleSceneId:scene.id,battleSceneStatus:'paused'};
+  assert.equal((await guest(first,act)).status,409);
+  const gmAction=async body=>open('/state',{key,method:'POST',body});
+  assert.equal((await gmAction(act)).status,200);
+  const chat=async(api,side)=>api('/state?view=chat',{...side,chatClient:crypto.randomUUID()}).then(r=>r.json());
+  const expected=name+' атакует мечом';
+  const lines=async(api,side)=>(await chat(api,side)).events.filter(row=>row.text===expected);
+  assert.equal((await lines(open,{key})).length,1);
+  assert.equal((await lines(open,{key}))[0].visibility,'gm');
+  assert.equal((await lines(open,first)).length,0);
+  assert.equal((await lines(service(store),second)).length,0);
+  assert.equal((await board({kind:'battle-open'})).status,200);
+  assert.equal((await gmAction({...act,revision:(await master()).revision})).status,200);
+  assert.equal((await gmAction({...act,requestId:crypto.randomUUID(),revision:(await master()).revision})).status,409);
+  assert.equal((await guest(first,{...act,requestId:crypto.randomUUID(),revision:(await master()).revision,battleSceneStatus:'active'})).status,200);
+  assert.equal((await lines(open,{key})).length,2);
+  assert.equal((await lines(open,first)).length,1);
+  assert.equal((await lines(service(store),second)).length,1);
+});
+
 test('legacy Classic transfer cannot write into an unmanaged unregistered hero pack',async()=>{
   const send=service(memoryRoomStore());
   const {key}=await openRoom(send);

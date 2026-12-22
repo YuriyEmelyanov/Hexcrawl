@@ -426,6 +426,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   // even when a reconnect notice or archive navigation occupies a row.
   const sidebar = host.closest<HTMLElement>('.side-panel');
   const workspace = sidebar?.closest<HTMLElement>('[data-workspace-panel]');
+  const toolbar = host.closest<HTMLElement>('.map-toolbar');
   // A mobile keyboard may pan the visual viewport without resizing the page.
   // Reserve the covered area until the viewport recovers, including the
   // pointerdown-to-click interval when focus moves to Send.
@@ -459,18 +460,25 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
   window.visualViewport?.addEventListener('resize', fitViewport);
   window.visualViewport?.addEventListener('scroll', fitViewport);
   const fit = new ResizeObserver(()=>{
-    if (!sidebar || !panel.clientHeight || historyHeader.hidden) return;
+    if (!sidebar || !panel.clientHeight) return;
     const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
-    const available = sidebar.getBoundingClientRect().bottom
-      - (log.getBoundingClientRect().top + sidebar.scrollTop)
-      - (message.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom);
-    const height = Math.max(36,Math.floor(available - 10));
-    log.style.maxHeight = 'min(28dvh, 12rem, ' + height + 'px)';
+    const listBounds = log.getBoundingClientRect();
+    // Reserve all actual content below the history (composer, profile, status,
+    // panel and toolbar padding). Use the user's *current* panel height, not
+    // a viewport fraction: a large desktop or resized mobile panel should
+    // show its whole available history while the composer stays accessible.
+    const bottom = sidebar.getBoundingClientRect().top + sidebar.clientHeight;
+    const trailing = (toolbar ?? panel).getBoundingClientRect().bottom - listBounds.bottom;
+    const height = Math.max(36,Math.floor(bottom - listBounds.top - sidebar.scrollTop - trailing));
+    log.style.maxHeight = 'none';
+    log.style.height = height + 'px';
     if (!reading && atBottom) log.scrollTop = log.scrollHeight;
     revealComposer();
   });
   if (sidebar) {
-    for (const element of [sidebar, panel, message, status, historyHeader, historyStatus, profile]) fit.observe(element);
+    for (const element of [sidebar, panel, toolbar, diceHost, message, status, historyHeader, historyStatus, profile]) {
+      if (element) fit.observe(element);
+    }
   }
   historyButton.title = label('В чат','Back to chat');
   historyButton.setAttribute('aria-label',historyButton.title);

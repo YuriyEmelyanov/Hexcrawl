@@ -299,7 +299,7 @@ export function heroAvatarImage(card){
   return image;
 }
 
-export function mountHeroAvatarPicker(host,save){
+export function mountHeroAvatarPicker(host,save,defaultPortrait){
   const root=document.createElement('div');root.className='hx-hero-avatar-editor';
   const trigger=document.createElement('button');trigger.type='button';trigger.className='hx-hero-avatar-trigger';
   const grid=document.createElement('div');grid.className='hx-hero-avatar-grid';grid.setAttribute('role','group');
@@ -307,6 +307,8 @@ export function mountHeroAvatarPicker(host,save){
   root.append(trigger, grid, status);host.append(root);
   let card,ru=false,disabled=false,open=false,pending=false,failed=false,explicit,focusId,generation=0;
   const t=(r,e)=>ru?r:e;
+  const selectedId=()=>explicit??(defaultPortrait&&!isHeroAvatarId(card?.avatarId)?'profile':getHeroAvatarId(card));
+  const sourceFor=id=>id==='profile'?defaultPortrait:heroAvatarSource({avatarId:id});
   const render=()=>{
     root.hidden=!card;grid.hidden=!open;trigger.disabled=disabled||pending;
     trigger.setAttribute('aria-expanded',String(open));
@@ -314,12 +316,12 @@ export function mountHeroAvatarPicker(host,save){
     grid.setAttribute('aria-label',t('Портреты персонажей','Character portraits'));
     status.textContent=failed?t('Портрет не сохранён. Попробуйте ещё раз.','Portrait not saved. Try again.'):'';
     if(!card)return;
-    const selected=explicit??getHeroAvatarId(card);
+    const selected=selectedId();
     let image=trigger.querySelector('img');
     if(!image){image=heroAvatarImage({avatarId:selected});trigger.append(image);}
-    const src=heroAvatarSource({avatarId:selected});if(image.getAttribute('src')!==src)image.src=src;
+    const src=sourceFor(selected);if(image.getAttribute('src')!==src)image.src=src;
     for(const [index,option] of [...grid.children].entries()){
-      option.setAttribute('aria-label',t('Портрет ','Portrait ')+(index+1));
+      option.setAttribute('aria-label',option.dataset.avatar==='profile'?t('Портрет профиля','Profile portrait'):t('Портрет ','Portrait ')+(index+(defaultPortrait?0:1)));
       option.setAttribute('aria-pressed',String(option.dataset.avatar===selected));
       option.disabled=disabled||pending;
       option.tabIndex=option.dataset.avatar===(focusId??selected)?0:-1;
@@ -327,7 +329,7 @@ export function mountHeroAvatarPicker(host,save){
   };
   async function pick(id){
     if(!card||disabled||pending)return;
-    if(id===(explicit??getHeroAvatarId(card))){close();return;}
+    if(id===selectedId()){close();return;}
     const ticket=generation;pending=true;failed=false;render();
     let ok=false;
     try{ok=await save(card,'avatarId',id)===true;}catch{}
@@ -347,9 +349,9 @@ export function mountHeroAvatarPicker(host,save){
   function close(){open=false;focusId=undefined;failed=false;render();trigger.focus({preventScroll:true});}
   trigger.onclick=()=>{
     if(open){close();return;}
-    if(!grid.children.length)for(const id of heroAvatarIds){
+    if(!grid.children.length)for(const id of (defaultPortrait?['profile',...heroAvatarIds]:heroAvatarIds)){
       const option=document.createElement('button');option.type='button';option.dataset.avatar=id;
-      const image=heroAvatarImage({avatarId:id});image.loading='lazy';option.append(image);
+      const image=heroAvatarImage({avatarId:id});image.src=sourceFor(id);image.loading='lazy';option.append(image);
       option.onclick=()=>void pick(id);grid.append(option);
     }
     open=true;render();

@@ -20,7 +20,8 @@
 }
 .battle-scene-token {
  position:absolute;pointer-events:auto;display:grid;place-items:center;overflow:hidden;
- box-sizing:border-box;min-width:0;min-height:0;padding:0;border-radius:16%;line-height:1;
+ box-sizing:border-box;min-width:0;min-height:0;padding:0;border-radius:22%;line-height:1;
+ --battle-token-inset:clamp(.5px,calc(var(--battle-size) * .04),3px);transform:translate(var(--battle-token-inset),var(--battle-token-inset));
  border:1px solid var(--ink-border);background:var(--ink-surface);color:var(--ink-text);
  font-size:clamp(.45rem,calc(var(--battle-size) * .46),1.3rem);
 }
@@ -77,16 +78,23 @@
 .battle-scene-stage[data-battle-tool=pencil] {touch-action:none;cursor:crosshair}
 .battle-scene-stage[data-battle-tool=text] {cursor:text}
 .battle-scene-mark-stroke,.battle-scene-mark-preview {
- fill:none;stroke:var(--battle-mark-color,#f0ddac);stroke-width:3px;vector-effect:non-scaling-stroke;
+ fill:none;stroke:var(--battle-mark-color,#f0ddac);stroke-width:calc(3px * var(--battle-zoom,1));vector-effect:non-scaling-stroke;
  stroke-linecap:round;stroke-linejoin:round;
 }
-.battle-scene-mark-preview {stroke-dasharray:3 2}
+.battle-scene-mark-preview {stroke-dasharray:calc(3px * var(--battle-zoom,1)) calc(2px * var(--battle-zoom,1))}
 .battle-scene-mark-text {fill:var(--battle-mark-color,#f0ddac);stroke:#121116;stroke-width:1px;paint-order:stroke;stroke-linejoin:round;font-weight:700}
-.battle-scene-mark-stroke.is-erasable {cursor:pointer;pointer-events:stroke;stroke-width:7px}
+.battle-scene-mark-stroke.is-erasable {cursor:pointer;pointer-events:stroke}
+.battle-scene-mark-hit {fill:none;stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
+.battle-scene-mark.is-selected {filter:drop-shadow(0 0 2px var(--ink-accent)) drop-shadow(0 0 1px var(--ink-accent))}
 .battle-scene-mark-text.is-erasable {cursor:pointer;pointer-events:all}
 .battle-scene-mark-tools button {min-width:2.5rem}
 .battle-scene-mark-tools button[aria-pressed=true] {border-color:var(--ink-accent);background:var(--ink-accent);color:var(--ink-on-accent,#171411)}
-.battle-scene-mark-text-form label {flex:1}
+.battle-scene-map-text-editor {position:absolute;z-index:6;display:flex;align-items:center;gap:2px;box-sizing:border-box;min-width:0;background:var(--ink-surface);border:1px solid var(--ink-accent);border-radius:4px;padding:2px;box-shadow:0 2px 6px #0006;touch-action:manipulation}
+.battle-scene-map-text-editor[hidden] {display:none!important}
+.battle-scene-map-text-editor input {flex:1;min-width:0;width:0;height:40px;padding:4px;font-size:16px;box-sizing:border-box}
+.battle-scene-map-text-editor[data-align=end] input {order:1;text-align:right}
+.battle-scene-map-text-editor button {flex:0 0 40px;min-width:0;width:40px;height:40px;padding:0;box-sizing:border-box}
+@media (max-width:900px){.battle-scene-map-text-editor button,.battle-scene-map-text-editor input {height:44px}.battle-scene-map-text-editor button {flex-basis:44px;width:44px}}
 
 .battle-scene-member-details,.battle-scene-action-details,.battle-scene-action-detail {display:grid;gap:.22rem;min-width:0}
 .battle-scene-member-details {padding:.4rem 0;border-top:1px solid var(--ink-border)}
@@ -113,7 +121,7 @@
 /* The regional map's global SVG rule paints a solid canvas; marks must not obscure the battle raster. */
 .battle-scene-stage > .battle-scene-marks {background:transparent}
 
-.battle-scene-mark-outline {fill:none;stroke:#252322;stroke-width:5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.battle-scene-mark-outline {fill:none;stroke:#252322;stroke-width:calc(5px * var(--battle-zoom,1));vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 
 /* Fit first, then scroll/pan the same coordinate system when magnified. */
 .map-viewport.battle-scene-board {position:relative}
@@ -121,14 +129,9 @@
 .battle-scene-stage {margin:auto;flex:0 0 auto;touch-action:pan-x pan-y}
 .battle-scene-board-message {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
 .battle-scene-board-message:empty {display:none}
-.battle-scene-zoom {display:flex;position:absolute;z-index:5;right:.7rem;bottom:.7rem;gap:.22rem}
-.battle-scene-zoom button {min-width:2.4rem;min-height:2.4rem;padding:.25rem .4rem;background:var(--ink-surface);font-size:.9rem}
-@media(max-width:900px){.battle-scene-zoom {right:.4rem;bottom:.5rem}.battle-scene-zoom button{min-width:44px;min-height:44px}}
 .map-viewport.battle-scene-board {touch-action:pan-x pan-y}
 
 .battle-scene-manual-action input{flex:1;min-width:0}
-/* Mobile workspace panel overlays the lower map; keep zoom controls on the unobstructed edge. */
-@media(max-width:900px){.battle-scene-zoom {top:.4rem;bottom:auto;left:.4rem;right:auto}}
 
 .battle-scene-stage[data-battle-blank] {background:var(--battle-blank-tint)}
 .battle-scene-image[hidden] {display:none!important}
@@ -178,7 +181,7 @@
 .battle-selected-field > span:first-child {font-size:.85em;color:var(--ink-muted)}
 .battle-selected-actions {flex-wrap:nowrap;overflow-x:auto;max-width:100%}
 .battle-selected-actions button {flex:0 0 auto;white-space:nowrap}
-.battle-selected-head button,.battle-icon,[data-battle-share] {width:44px;min-width:44px}
+.battle-selected-head button,.battle-icon {width:44px;min-width:44px}
 .battle-scene-heading>strong {overflow-wrap:anywhere;min-width:4rem;flex:1 1 4rem}
 .battle-scene-advanced {border-top:1px solid var(--ink-border)}
 @media(max-width:900px){
@@ -191,23 +194,19 @@
 }
 .battle-scene-portraits {box-sizing:border-box}
 
-/* Keep the world controls out of the tactical field. Fit and portraits share an unobstructed lower rail. */
+/* Keep the world controls out of the tactical field. Portraits use the unobstructed lower rail. */
 [data-battle-open]>.workspace-map-overlay,[data-battle-open]>.vtt-map-widgets {display:none!important}
 .battle-scene-heading {flex-wrap:nowrap;gap:.22rem}
 .battle-scene-heading>strong {flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .battle-scene-heading button {flex:0 0 auto}
-.battle-scene-heading:has([data-battle-share]) {flex-wrap:wrap;justify-content:start;column-gap:.15rem}
-.battle-scene-heading:has([data-battle-share])>strong {flex:0 0 100%;max-width:100%}
+.battle-scene-heading:has(.battle-labeled-action) {flex-wrap:wrap;justify-content:start;column-gap:.15rem}
+.battle-scene-heading:has(.battle-labeled-action)>strong {flex:0 0 100%;max-width:100%}
 .battle-scene-heading .battle-labeled-action {font-size:.875rem;white-space:nowrap;min-width:44px;padding-inline:.25rem}
 .battle-action-scope {color:var(--ink-muted);font-size:.76rem;white-space:nowrap}
 
-.battle-scene-actor-strip {min-height:44px;width:calc(100% - 8.15rem)}
-.battle-scene-zoom {top:auto;bottom:.65rem;left:auto;right:.7rem}
+.battle-scene-actor-strip {min-height:44px;width:100%}
 @media(max-width:900px){
  [data-battle-open] #vtt-panel-hexcrawl > [data-vtt-map-inspector] {padding:.15rem .3rem;margin-block:.1rem;box-shadow:none}
- .battle-scene-actor-strip {width:calc(100% - 8.8rem)}
- .battle-scene-zoom {top:auto;bottom:calc(2.75rem + 11px);left:auto;right:.4rem}
- .battle-scene-zoom button {min-width:44px;min-height:44px}
 }
 
 /* Vertical dock drag is ours; horizontal dock scroll stays native on touch. */
@@ -223,8 +222,6 @@
 .battle-field-toolbar button,.battle-field-quick button,.battle-field-quick input,.battle-field-tools input,.battle-field-tools select {box-sizing:border-box;min-height:44px;min-width:0}
 .battle-field-toolbar button {min-width:44px;padding:.2rem .4rem;font-size:.88rem}
 .battle-field-toolbar>.battle-scene-mark-tools button {width:44px;padding:0;font-size:1.04rem}
-.battle-field-toolbar>.battle-scene-mark-text-form,.battle-field-toolbar>.battle-scene-mark-tools+ .battle-scene-strip:not(.battle-scene-mark-tools) {flex:1 0 100%;min-width:0}
-.battle-field-toolbar>.battle-scene-mark-text-form label>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .battle-field-picker {overflow:auto;max-height:min(28dvh,15rem);border:1px solid var(--ink-border);border-radius:.5rem;padding:.3rem;background:var(--ink-surface);overscroll-behavior:contain}
 .battle-field-picker .battle-scene-sources {gap:.22rem}
 .battle-field-picker .battle-scene-source-list {max-height:8rem}
@@ -246,3 +243,7 @@
 .battle-field-tools:empty {display:none}
 /* Hidden controls for a restricted player consume no row. */
 .battle-field-toolbar:empty {display:none}
+
+.battle-field-toolbar>[data-battle-share] {display:inline-flex;align-items:center;gap:.32rem;white-space:nowrap;min-width:44px;min-height:44px;font-size:.875rem;padding-inline:.5rem}
+.battle-field-toolbar>[data-battle-share] svg {flex:none;width:24px;height:24px}
+.battle-field-toolbar>[data-battle-share][aria-pressed=true] {border-color:var(--ink-accent);color:var(--ink-accent)}

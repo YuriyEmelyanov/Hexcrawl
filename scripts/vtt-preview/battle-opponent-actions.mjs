@@ -1,3 +1,4 @@
+import {crowOpponentRange} from './battle-opponent-action-text.mjs';
 import {getCrowOpponent} from './crow-opponents-catalog.mjs';
 import {crowPT3ItemNotes} from './crow-pt3-item-notes.mjs';
 import {readRollHistory} from './roll-history.mjs';
@@ -96,9 +97,9 @@ export async function activateBattleOpponentAction(room,action,master,{digestMap
   if(scene.status!=='active'&&scene.status!=='paused')return null;
   const actor=scene.participants.find(p=>p.id===action.participantId&&p.kind==='opponent');
   if(!actor?.position)return null;
-  const profile=room.state.mapMode==='crows'&&getCrowOpponent(actor.profileId);
+  const profile=room.state.mapMode==='crows'&&getCrowOpponent(actor.profileId??actor.templateId);
   // A built-in always uses canonical data, including after a room backup import.
-  const source=(profile?.actions??(!actor.profileId?actor.actions.filter(a=>a.kind==='fixed'):[]))
+  const source=(profile?.actions??(!actor.profileId&&!actor.templateId?actor.actions.filter(a=>a.kind==='fixed'):[]))
     .find(a=>a.id===action.actionId);
   if(!source)return null;
   const name=typeof source.name==='string'?pair(source.name,source.name):source.name;
@@ -106,8 +107,9 @@ export async function activateBattleOpponentAction(room,action,master,{digestMap
     {rolls:[],effect:typeof source.effect==='string'?pair(source.effect,source.effect):source.effect??pair('Действие выполняется без броска','Action resolved without a roll')};
   if(!outcome)return null;
   const {rolls,...result}=outcome;
+  const range=profile&&crowOpponentRange(source.range);
   const row=readRollHistory([{id:eventId,at:now(),visibility:scene.status==='active'?'public':'gm',rolls,context:{actor:{role:'master'},calendar:room.calendar},
-    opponentAction:{actor:actor.nameI18n??pair(actor.name,actor.name),action:name,...result},opponentRequest:change}])?.[0];
+    opponentAction:{actor:actor.nameI18n??pair(actor.name,actor.name),action:name,...result,...(range&&{range})},opponentRequest:change}])?.[0];
   if(!row)return null;
   return {...room,state:nextPlaybackRevision(room.state),rollHistory:[...(room.rollHistory??[]),row]};
 }

@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {getCrowOpponent} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
+import {getCrowOpponent,listCrowOpponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
 import {activateBattleOpponentAction,resolveBattleOpponentAction as resolve} from '../scripts/vtt-preview/battle-opponent-actions.mjs';
-import {battleOpponentActionText} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
+import {battleOpponentActionText,crowOpponentRange} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
 import {readRollHistory,rollHistoryPage} from '../scripts/vtt-preview/roll-history.mjs';
 import {createChatRelay} from '../scripts/vtt-static/chat-relay.mjs';
 import {parseChatDice,rollChatDice} from '../src/vttDice.ts';
@@ -90,6 +90,9 @@ test('master only, matches active scene, placed opponent, uses canonical action 
   assert.equal(await activateBattleOpponentAction(restored,action,true,options),restored);
   assert.equal(await activateBattleOpponentAction(restored,{...action,actionId:'other'},true,options),null);
   const publicRow=rollHistoryPage(rows,null,false).rows[0];
+  assert.deepEqual(publicRow.opponentAction.range,crowOpponentRange(pike.range));
+  assert.match(battleOpponentActionText(publicRow.opponentAction,publicRow.rolls,'en',r=>r.formula),/Range:.*2/i);
+  assert.match(battleOpponentActionText(publicRow.opponentAction,publicRow.rolls,'ru',r=>r.formula),/Дальность:.*2 кл\./i);
   for(const key of ['opponentRequest','activationHeroId','profileId','stats'])assert.equal(publicRow[key],undefined);
   assert.match(battleOpponentActionText(publicRow.opponentAction,publicRow.rolls,'en',r=>r.formula),/Pike: Pike|Power 10\): Pike/);
 });
@@ -158,4 +161,16 @@ test('a prepared canonical opponent action stays GM-only across retries, relay h
   const narrated=await activateBattleOpponentAction(custom,click(custom,'pike'),true,{...opts,roll:noRoll});
   assert.equal(narrated.rollHistory[0].visibility,'gm');
   assert.deepEqual(narrated.rollHistory[0].rolls,[]);
+});
+
+test('all canonical printed ranges localize without silently dropping geometry, multiple targets or unlimited',()=>{
+  const ranges=listCrowOpponents().flatMap(p=>p.actions.map(a=>a.range)).filter(Boolean);
+  for(const source of ranges){
+    const range=crowOpponentRange(source);
+    assert.equal(range.en,source.trim());
+    assert.ok(!/melee|ranged|tar\b|targets|unlimited|cube|square/i.test(range.ru),range.ru);
+    assert.deepEqual(range.ru.match(/\d+/g),source.match(/\d+/g));
+  }
+  assert.equal(crowOpponentRange('ranged unlimited').ru,'дальняя без ограничения');
+  assert.equal(crowOpponentRange(undefined),undefined);
 });

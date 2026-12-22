@@ -26,7 +26,7 @@ function readRoll(value) {
 
 function readActivation(row) {
   const a=row.activation;
-  if(!a||row.visibility!=='public'||!digestPattern.test(row.activationRequest)||typeof a.hero!=='string'||
+  if(!a||(row.visibility==='gm'&&(a.role!=='master'||row.author!==undefined))||!digestPattern.test(row.activationRequest)||typeof a.hero!=='string'||
     !a.hero||a.hero.length>80||!['master','player'].includes(a.role)||typeof a.critical!=='boolean'||typeof a.doom!=='boolean'||
     ![1,2,3].includes(a.tier)||!Object.keys(a).every(k=>['hero','item','role','effect','tier','critical','doom','mode','amount','applied','remainingUsageDice','ammoRemaining','dismember'].includes(k)))return null;
   const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=216;
@@ -47,8 +47,8 @@ function readOpponentAction(row) {
   const localized=(entry,limit)=>entry&&Object.keys(entry).length===2&&
     ['ru','en'].every(lang=>typeof entry[lang]==='string'&&entry[lang].trim()&&entry[lang].length<=limit);
   if(!value||!digestPattern.test(row.opponentRequest)||
-      !Object.keys(value).every(k=>['actor','action','effect','tier','doom','critical','extraAction'].includes(k))||
-      !localized(value.actor,100)||!localized(value.action,180)||!localized(value.effect,4096))return null;
+      !Object.keys(value).every(k=>['actor','action','effect','tier','doom','critical','extraAction','range'].includes(k))||
+      !localized(value.actor,100)||!localized(value.action,180)||!localized(value.effect,4096)||(value.range!==undefined&&!localized(value.range,180)))return null;
   if(row.rolls.length) {
     if(![1,2,3].includes(value.tier)||typeof value.doom!=='boolean'||typeof value.critical!=='boolean'||
         (value.extraAction!==undefined&&(!value.critical||value.extraAction!==false))||(value.doom&&value.tier!==1)||(value.critical&&value.tier!==3))return null;
@@ -110,12 +110,12 @@ export function rollHistoryPage(history, before, master, audience, limit = 30, w
 
 // This is an authorized sheet projection, not a second chat log. Generic
 // public roll history deliberately does not expose the hero ID.
-export function lastCrowItemActivations(history,cards){
+export function lastCrowItemActivations(history,cards,master=false){
   const pending=new Set(cards.map(card=>card.id));
   const results=[];
   for(let i=(history?.length??0)-1;i>=0&&pending.size;i--){
     const row=history[i];
-    if(row.visibility!=='public'||!row.activation||!pending.delete(row.activationHeroId))continue;
+    if((!master&&row.visibility!=='public')||!row.activation||!pending.delete(row.activationHeroId))continue;
     results.push({heroId:row.activationHeroId,activation:row.activation,rolls:row.rolls});
   }
   return results;

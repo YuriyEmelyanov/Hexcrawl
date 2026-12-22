@@ -52,22 +52,24 @@ export function battleHeroControls(card,inventory,language,classicInventory) {
       const name=localCrowStock(row,ru);
       const use=spell?or(ru,'Применить','Cast'):weapon.reload?or(ru,'Заряжен: атака','Loaded: attack'):or(ru,'Атака','Attack');
       const qualifier=modes.length>1?' · '+(mode==='ranged'?or(ru,'дальняя','ranged'):or(ru,'вблизи','melee')):'';
+      const reach=weapon&&Number.isSafeInteger(weapon[mode])?' · '+weapon[mode]+' '+or(ru,'кл.','sq.'):'';
       const hasAmmo=!weapon?.ammo||carried.some(item=>anchors.get(item.id)?.startsWith('belt:')&&
         crowAmmoId(item.gear)===weapon.ammo&&(item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
       const block=!hasAmmo?'ammo':spell&&row.gear?.usageDice===0?'depleted':!crowItemActivationPlan(card,row,choice)?'unconfigured':undefined;
-      return {kind:'crow-item',id:row.id+':'+(mode??'cast'),heroId:card.id,...choice,label:use+': '+name+qualifier,...(block&&{block})};
+      return {kind:'crow-item',id:row.id+':'+(mode??'cast'),heroId:card.id,...choice,label:use+': '+name+qualifier+reach,...(block&&{block})};
     });
   });
   return {stamina,defense,vitals:[],actions};
 }
 
 /** Same endpoints, envelopes and revision scopes as the character sheet. */
-export function battleHeroCommand(control,value,{master,revision,requestId=crypto.randomUUID()}) {
+export function battleHeroCommand(control,value,{master,revision,battleSceneId,battleSceneStatus,requestId=crypto.randomUUID()}) {
   if(!control||control.block||!Number.isSafeInteger(revision)||revision<0)return;
   const envelope={revision,requestId};
-  if(control.kind==='crow-item')return {kind:'crow-activate-item',...envelope,id:control.heroId,entryId:control.entryId,
+  const scene=battleSceneId===undefined?{}:{battleSceneId,battleSceneStatus};
+  if(control.kind==='crow-item')return {kind:'crow-activate-item',...envelope,...scene,id:control.heroId,entryId:control.entryId,
     ...(control.mode&&{mode:control.mode}),...(control.reloaded&&{reloaded:true})};
-  if(control.kind==='classic-item')return {kind:'classic-use-item',...envelope,entryId:control.entryId,language:control.language};
+  if(control.kind==='classic-item')return {kind:'classic-use-item',...envelope,...scene,entryId:control.entryId,language:control.language};
   if(!Number.isFinite(value)||value===control.current)return;
   const kind=master?'edit-hero':'edit-assigned-hero';
   if(control.kind==='classic-vital') {
@@ -83,11 +85,11 @@ export function battleHeroCommand(control,value,{master,revision,requestId=crypt
   }
 }
 
-export function battleHeroQuick(card,inventory,language,classicInventory,{master,revision,send}){
+export function battleHeroQuick(card,inventory,language,classicInventory,{master,revision,battleSceneId,battleSceneStatus,send}){
   const controls=battleHeroControls(card,inventory,language,classicInventory);
   if(!controls)return;
   async function submit(control,value){
-    const command=battleHeroCommand(control,value,{master,revision});
+    const command=battleHeroCommand(control,value,{master,revision,battleSceneId,battleSceneStatus});
     return command&&await send(command);
   }
   const field=({label,current,max,id,...details})=>({id,label,current,max,save:value=>submit({id,current,max,...details},value)});

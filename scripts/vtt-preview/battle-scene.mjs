@@ -1,6 +1,6 @@
 import terrainCatalog from '../../src/rendering/engravingCatalog.json' with {type:'json'};
 import {palette} from '../../src/expedition.ts';
-import {getHeroAvatarId} from './hero-identity.mjs';
+import {getHeroAvatarId,isHeroAvatarId} from './hero-identity.mjs';
 import {activeHeroCards} from './crow-lifecycle.mjs';
 import {controlsHero, findHeroPlayer} from './hero-access.mjs';
 import {nextPlaybackRevision} from './room.mjs';
@@ -21,6 +21,18 @@ const kinds = new Set(['battle-create','battle-grid','battle-open','battle-pause
   'battle-move','battle-unplace','battle-remove','battle-update-opponent','battle-order','battle-turn','battle-mark-add','battle-mark-remove','battle-load','battle-rename','battle-delete']);
 export const isGuestBattleSceneWrite=kind=>kind==='battle-move'||kind==='battle-mark-add'||kind==='battle-mark-remove';
 export const isBattleSceneWrite = kind => kinds.has(kind) || kind === 'battle-opponent-action';
+// Character-sheet actions keep their normal public result. Battlefield actions
+// must match the shown scene and its sharing state; a paused board is GM-only.
+export function battleHeroActionVisibility(room,action,master,heroId){
+ const {battleSceneId,battleSceneStatus}=action;
+ if(battleSceneId===undefined&&battleSceneStatus===undefined)return 'public';
+ const scene=room.battleScene;
+ if(!uuid(battleSceneId)||!['active','paused'].includes(battleSceneStatus)||
+    scene?.id!==battleSceneId||scene.status!==battleSceneStatus||
+    !scene.participants.some(p=>p.kind==='hero'&&p.heroId===heroId&&p.position))return null;
+ return scene.status==='active'?'public':master?'gm':null;
+}
+
 const decode = data => Uint8Array.from(atob(data), c => c.charCodeAt(0));
 const code = (b, i, s) => [...s].every((c,j) => b[i+j] === c.charCodeAt(0));
 
@@ -132,19 +144,30 @@ function readActions(value) { return Array.isArray(value) && safeData(value) && 
 const catalogToken = (token,profileId) => typeof token === 'string' && /^[\w-]{1,100}$/.test(profileId) &&
   ['/crows/opponents/','crows/opponents/','./crows/opponents/'].some(prefix => ['svg','webp','png'].some(ext=>token===prefix+profileId+'.'+ext));
 
+const humanTemplate=id=>{const p=getCrowOpponent(id);return p?.category==='human'?p:undefined;};
+const profileState=profile=>({size:profile.size,
+  stats:{...profile.stats,...Object.fromEntries(["power","variantPower","stamina","ad","speed","slots"].filter(key=>profile[key]!==undefined).map(key=>[key,profile[key]]))},
+  actions:profile.actions,traits:profile.traits??[],sizeClass:profile.sizeClass,category:profile.category,source:profile.source});
+
 function addOpponent(room,action) {
   if (action.profileId !== undefined) {
-    if (room.state.mapMode !== 'crows' || typeof action.profileId!=='string') return;
+    if (room.state.mapMode !== 'crows' || typeof action.profileId!=='string'||action.templateId!==undefined) return;
     const profile=getCrowOpponent(action.profileId);
     if (!profile || !int(profile.size,1,8)) return;
     const names=profile.name;
     return {name:typeof names === 'string'?names:names.ru??names.en, nameI18n:typeof names==='object'?names:undefined,
-      profileId:profile.id,size:profile.size,stats:{...profile.stats, ...Object.fromEntries(["power","variantPower","stamina","ad","speed","slots"].filter(key=>profile[key]!==undefined).map(key=>[key,profile[key]]))},actions:profile.actions,traits:profile.traits??[],sizeClass:profile.sizeClass,category:profile.category,source:profile.source,
+      profileId:profile.id,...profileState(profile),
       ...(catalogToken(profile.token,profile.id) && {token:profile.token})};
   }
   if (!cleanName(action.name) || !int(action.size??1,1,8) ||
       (action.stats !== undefined && !readStats(action.stats)) || (action.actions !== undefined && !readActions(action.actions)) ||
       (action.sourceCardId !== undefined && (typeof action.sourceCardId!=='string'||action.sourceCardId.length>128))) return;
+  if(room.state.mapMode==='crows') {
+    const template=humanTemplate(action.templateId===undefined?'commoner':action.templateId);
+    if(!template)return;
+    return {name:cleanName(action.name),templateId:template.id,token:template.token,...profileState(template)};
+  }
+  if(action.templateId!==undefined)return;
   return {name:cleanName(action.name),size:action.size??1,stats:action.stats??{},actions:action.actions??[],
     ...(action.sourceCardId && {sourceCardId:action.sourceCardId})};
 }
@@ -308,6 +331,9 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       const position=positionOf(action.position);
       if (!profile || (action.position!=null && !position)) return null;
       const p={...profile,id:crypto.randomUUID(),kind,position};
+      // A custom NPC receives a built-in portrait from its random UUID. This
+      // does not consume any rule/dice randomness, and reloads stay stable.
+      if(kind==='opponent'&&!p.profileId&&!p.templateId)p.avatarId=getHeroAvatarId(p);
       const participants=[...scene.participants,p];
       return validBoard(participants,scene.grid)?commit({participants,order:[...scene.order,p.id]}):null;
     }
@@ -324,14 +350,21 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
         ...(!order.length&&{phase:'setup',round:0})});
     }
     case 'battle-update-opponent': {
-      const {name,size,stats,actions}=action.changes??{};
-      const validManualActions=actions===undefined||(!target?.profileId&&readActions(actions)&&
+      const {name,size,stats,actions,avatarId,templateId}=action.changes??{};
+      if(templateId!==undefined){
+        if(room.state.mapMode!=='crows'||target?.kind!=='opponent'||target.profileId||Object.keys(action.changes).length!==1)return null;
+        const template=humanTemplate(templateId);
+        return template?setParticipant({templateId,token:template.token,...profileState(template)}):null;
+      }
+      const validManualActions=actions===undefined||(!target?.profileId&&!target?.templateId&&readActions(actions)&&
         new Set(actions.map(a=>a.id)).size===actions.length&&actions.every(a=>a&&uuid(a.id)&&cleanName(a.name)&&a.kind==='fixed'&&
           Object.keys(a).every(k=>['id','kind','name','effect'].includes(k))&&(a.effect===undefined||typeof a.effect==='string'&&a.effect.length<=600)));
       if (target?.kind!=='opponent' || (name!==undefined&&!cleanName(name)) || (size!==undefined&&!int(size,1,8)) ||
-          (stats!==undefined&&!readStats(stats))||!validManualActions) return null;
+          (stats!==undefined&&!readStats(stats))||!validManualActions ||
+          (avatarId!==undefined&&(target.profileId||(!isHeroAvatarId(avatarId)&&!(avatarId===null&&target.templateId))))) return null;
       return setParticipant({...(name!==undefined&&{name:cleanName(name),nameI18n:undefined}),
-        ...(size!==undefined&&{size}),...(stats!==undefined&&{stats}),...(actions!==undefined&&{actions})});
+        ...(size!==undefined&&{size}),...(stats!==undefined&&{stats}),...(actions!==undefined&&{actions}),
+        ...(avatarId!==undefined&&{avatarId:avatarId??undefined})});
     }
     case 'battle-order': {
       const order=action.order;
@@ -366,9 +399,12 @@ export function projectBattleScene(room,master,playerId) {
     const card=p.kind==='hero'?activeCard(room,p.heroId):undefined;
     const name=card?.name??p.name;
     const canMove=master || Boolean(card && playerId && controlsHero(room.heroAccess,p.heroId,playerId));
-    const avatarId=card ? getHeroAvatarId(card) : undefined;
-    if (master) return {...p,name,canMove,...(avatarId&&{avatarId})};
-    const {id,kind,size,position,token,nameI18n}=p;
+    // Older custom NPC saves had no avatar. Their UUID provides the same
+    // stable default on every projection without mutating the saved room.
+    const avatarId=card ? getHeroAvatarId(card) : p.kind==='opponent'&&!p.profileId ? (p.templateId?p.avatarId:getHeroAvatarId(p)) : undefined;
+    if (master) return {...p,name,canMove,...(p.templateId&&{token:humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
+    const {id,kind,size,position,nameI18n}=p;
+    const token=p.templateId?humanTemplate(p.templateId)?.token:p.token;
     return {id,kind,name,size,position,canMove,...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&{nameI18n}),...(avatarId&&{avatarId})};
   })};
 }
@@ -391,7 +427,9 @@ export function readBattleScene(value) {
   const {participants,order,activeParticipantId}=value;
   if (!grid||!Array.isArray(participants)||participants.length>maxParticipants||!Array.isArray(order) || order.length!==participants.length ||
       participants.some(p=>!p||!uuid(p.id)||!['hero','opponent'].includes(p.kind)||!cleanName(p.name)||!int(p.size,1,8)||
-      (p.kind==='hero'&&typeof p.heroId!=='string')||(p.token&&!catalogToken(p.token,p.profileId)) ||
+      (p.kind==='hero'&&typeof p.heroId!=='string')||(p.token&&!catalogToken(p.token,p.profileId??p.templateId)) ||
+      (p.avatarId!==undefined&&(p.kind!=='opponent'||p.profileId||!isHeroAvatarId(p.avatarId)))||
+      (p.templateId!==undefined&&(p.kind!=='opponent'||p.profileId||!humanTemplate(p.templateId)))||
       (p.position!==null&&!validPosition(p.position,grid,p.size))) || new Set(order).size!==order.length ||
       !order.every(id=>participants.some(p=>p.id===id)) || !validBoard(participants,grid) ||
       (value.phase==='setup'?(activeParticipantId!==null||value.round!==0):(!order.includes(activeParticipantId)||value.round<1))) return bad();

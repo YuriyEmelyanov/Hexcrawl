@@ -30,6 +30,7 @@ const key=async(p,x,y)=>{
  return {x:Math.round(box.width*x),y:Math.round(box.height*y)};
 };
 async function tapCell(p,x,y){await field(p).tap({position:await key(p,x,y)});}
+async function clickCell(p,x,y){await field(p).click({position:await key(p,x,y)});}
 async function dropCell(p,source,x,y){
  await source.dragTo(field(p),{targetPosition:await key(p,x,y)});
 }
@@ -105,12 +106,13 @@ try {
  assert.equal(await privateAttack.isEnabled(),true);
  assert.match(await selected(gm,demonId).innerText(),/Только мастер/);
  await privateAttack.click();
- await battle(gm).getByRole('button',{name:'Чат',exact:true}).click();
+ assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
+ await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G.*Лезвие/}).waitFor();
  await tab(gm,'hexcrawl');
  await selected(gm,demonId).getByRole('button',{name:/Убрать из участников боя/}).click();
  await demonToken.waitFor({state:'detached'});
- await battle(gm).locator('[data-battle-share]').click();await Promise.all([field(guest).waitFor(),field(other).waitFor()]);
+ await gm.locator('.battle-field-toolbar [data-battle-share]').click();await Promise.all([field(guest).waitFor(),field(other).waitFor()]);
  for(const p of [guest,other]){
   await tab(p,'chat');
   assert.equal(await p.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G|Лезвие/}).count(),0,'private prepared roll never disclosed after sharing');
@@ -149,6 +151,16 @@ try {
  await token(guest,heroID).tap();
  await tapCell(guest,.8,.7);
  await waitPosition(gm,heroID,['75%','66.6667%']);
+ // The token artwork and selected outline are inset from cell boundaries.
+ const inset=await token(gm,heroID).evaluate(node=>{
+   const style=getComputedStyle(node),stage=node.closest('.battle-scene-stage'),r=node.getBoundingClientRect(),g=stage.getBoundingClientRect();
+   const size=parseFloat(getComputedStyle(stage).getPropertyValue('--battle-size'));
+   const left=g.left+parseFloat(node.style.left)/100*g.width,top=g.top+parseFloat(node.style.top)/100*g.height;
+   return {left:r.left-left,top:r.top-top,right:left+size-r.right,bottom:top+size-r.bottom,radius:style.borderTopLeftRadius};
+ });
+ assert.ok([inset.left,inset.top,inset.right,inset.bottom].every(v=>v>.25),JSON.stringify(inset));
+ assert.equal(inset.radius,'22%');
+
  assert.equal(await battle(guest).locator('.battle-scene-stats').count(),0);
  await guest.setViewportSize({width:320,height:844});
  await guest.waitForFunction(()=>{
@@ -169,7 +181,8 @@ try {
  await gm.mouse.up();
  assert.notEqual(await gm.locator('.battle-scene-canvas').evaluate(e=>e.scrollLeft),scrollAt,'background drag pans');
  assert.deepEqual(await getPosition(gm,heroID),gmBeforePan,'panning never moves selected hero');
- await gm.locator('.battle-scene-zoom button').nth(1).click();
+ for(let i=0;i<5;i++)await gm.mouse.wheel(0,420);
+ await gm.waitForFunction(()=>document.querySelector('.battle-scene-stage')?.dataset.battleZoomed==='false');
  const pinchClient=await guestContext.newCDPSession(guest);
  const pinchBox=await field(guest).boundingBox(),px=Math.round(pinchBox.x+pinchBox.width*.5),py=Math.round(pinchBox.y+pinchBox.height*.52);
  const points=(d)=>[{x:px-d,y:py,id:1},{x:px+d,y:py,id:2}];
@@ -178,16 +191,15 @@ try {
  await pinchClient.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  assert.ok((await field(guest).boundingBox()).width>narrow.width*1.25,'real two-finger pinch zooms');
  assert.deepEqual(await getPosition(gm,heroID),gmBeforePan,'pinch never moves hero');
- await guest.locator('.battle-scene-zoom button').nth(1).click();
+ await pinchClient.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:points(65)});
+ for(let d=60;d>=25;d-=5)await pinchClient.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(d)});
+ await pinchClient.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.ok(Math.abs((await field(guest).boundingBox()).width-narrow.width)<2,'reverse pinch restores fit');
  await pinchClient.detach();
  for(const p of [gm,guest]){
   assert.equal(await field(p).locator('.battle-scene-marks').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
   assert.equal(await field(p).locator('.battle-scene-image').evaluate(e=>e.naturalWidth),800);
-  const old=await field(p).boundingBox();
-  await p.locator('.battle-scene-zoom button').last().click();
-  assert.ok((await field(p).boundingBox()).width>old.width);
-  await p.locator('.battle-scene-zoom button').nth(1).click();
-  assert.ok(Math.abs((await field(p).boundingBox()).width-old.width)<2);
+  assert.equal(await p.locator('.battle-scene-zoom').count(),0,'wheel/pinch replace on-field +/- and percentage');
  }
  if(process.env.BATTLE_SCREENSHOT_DIR){await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/gm-live.png'});await guest.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/guest-live.png'});}
  // Opponent stats and one-click action live on selected participant, not on the guest sheet.
@@ -198,7 +210,8 @@ try {
  await selected(gm,opponentID).locator('button[data-battle-edit-value=stamina]').filter({hasText:'0'}).waitFor();
  const attack=selected(gm,opponentID).locator('.battle-selected-actions button').first();
  const attackName=await attack.textContent();await attack.click();
- await battle(gm).getByRole('button',{name:'Чат',exact:true}).click();
+ assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
+ await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat').getByText(new RegExp(attackName)).waitFor();
  await tab(gm,'hexcrawl');
  // Real mouse stroke by GM, then guest text using native touch with the workspace panel closed.
@@ -211,23 +224,88 @@ try {
  await gm.mouse.move(mapBounds.x+mapBounds.width*.38,mapBounds.y+mapBounds.height*.32,{steps:8});
  await gm.mouse.up();
  await Promise.all([field(other),field(guest)].map(f=>f.locator('.battle-scene-mark-stroke').waitFor()));
+ // Relative zoom scales both physical thickness and outline, without altering geometry.
+ const stroke=field(gm).locator('.battle-scene-mark-stroke').first();
+ const strokeState=()=>stroke.evaluate(n=>({width:parseFloat(getComputedStyle(n).strokeWidth),path:n.getAttribute('d'),color:getComputedStyle(n).stroke}));
+ const originalStroke=await strokeState();
+ const halo=field(gm).locator('.battle-scene-mark-outline').first();
+ const outline=()=>halo.evaluate(n=>parseFloat(getComputedStyle(n).strokeWidth));
+ const originalOutline=await outline();
+ const bounds=await field(gm).boundingBox();
+ await gm.mouse.move(bounds.x+bounds.width*.5,bounds.y+bounds.height*.5);await gm.mouse.wheel(0,-420);
+ await gm.waitForFunction(()=>document.querySelector('.battle-scene-stage')?.dataset.battleZoomed==='true');
+ const magnifiedStroke=await strokeState();
+ assert.ok(magnifiedStroke.width>originalStroke.width*1.1,'wheel magnifies pencil thickness');
+ assert.ok(await outline()>originalOutline*1.1,'wheel magnifies contrast outline');
+ assert.equal(magnifiedStroke.path,originalStroke.path);assert.equal(magnifiedStroke.color,originalStroke.color);
+ for(let i=0;i<5;i++)await gm.mouse.wheel(0,420);
+ await gm.waitForFunction(()=>document.querySelector('.battle-scene-stage')?.dataset.battleZoomed==='false');
+ assert.deepEqual(await strokeState(),originalStroke);
+ assert.equal(await outline(),originalOutline);
+ // The same thickness contract follows real two-finger pinch on narrow guest.
+ const strokeGuest=field(guest).locator('.battle-scene-mark-stroke').first();
+ const guestWidth=()=>strokeGuest.evaluate(n=>parseFloat(getComputedStyle(n).strokeWidth));
+ const baseGuestWidth=await guestWidth(),pinchTest=await guestContext.newCDPSession(guest);
+ const pinchRect=await field(guest).boundingBox(),cx=Math.round(pinchRect.x+pinchRect.width*.5),cy=Math.round(pinchRect.y+pinchRect.height*.55);
+ const fingers=d=>[{x:cx-d,y:cy,id:1},{x:cx+d,y:cy,id:2}];
+ const pinchMove=async(from,to)=>{await pinchTest.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers(from)});
+   for(let d=from+(to>from?5:-5);to>from?d<=to:d>=to;d+=to>from?5:-5)await pinchTest.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:fingers(d)});
+   await pinchTest.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
+ await pinchMove(25,65);
+ assert.ok(await guestWidth()>baseGuestWidth*1.25,'pinch magnifies pencil thickness');
+ await pinchMove(65,25);assert.ok(Math.abs(await guestWidth()-baseGuestWidth)<.1,'reverse pinch restores pencil thickness');
+ await pinchTest.detach();
+ // Ignore synthetic pointer clicks generated at the end of the pinch gesture.
+ await guest.waitForTimeout(280);
+
+ // The text editor lives directly on the map, never in the toolbar/panel.
+ await tools(gm).locator('[data-battle-mark-tool=text]').click();
+ await clickCell(gm,.15,.60);
+ const gmText=field(gm).locator('[data-battle-mark-text]');
+ await gmText.waitFor();assert.equal(await gmText.evaluate(n=>n===document.activeElement),true);
+ await gmText.fill('Cancelled desktop draft');await gmText.press('Escape');
+ await gmText.waitFor({state:'hidden'});
+ assert.equal(await field(other).locator('.battle-scene-mark-text').count(),0);
+ await clickCell(gm,.15,.60);await gmText.fill('Desktop note');await gmText.press('Enter');
+ await field(other).locator('.battle-scene-mark-text').filter({hasText:'Desktop note'}).waitFor();
+ await tools(gm).locator('[data-battle-mark-tool=select]').click();
+ await field(gm).locator('.battle-scene-mark-text').filter({hasText:'Desktop note'}).click();
+ assert.equal(await field(gm).locator('.battle-scene-mark-text.is-selected').count(),1);
+ assert.equal(await field(other).locator('.battle-scene-mark-text').count(),1,'selection never deletes');
+ await gm.keyboard.press('Delete');await field(other).locator('.battle-scene-mark-text').waitFor({state:'detached'});
  await tools(guest).locator('[data-battle-mark-tool=text]').tap();
  await tapCell(guest,.25,.25);
+ const guestText=field(guest).locator('[data-battle-mark-text]');
+ await guestText.waitFor();assert.equal(await guestText.evaluate(n=>n===document.activeElement),true);
+ assert.equal(await tools(guest).locator('[data-battle-mark-text]').count(),0);
+ await guestText.fill('Danger here');
+ // A second tap elsewhere retains both the typed draft and its original placement.
  await guest.setViewportSize({width:320,height:480});
  assert.ok((await field(guest).boundingBox()).height>40,'map remains present with short mobile keyboard viewport');
- await tools(guest).locator('[data-battle-mark-text]').fill('Danger here');
- await tools(guest).locator('.battle-scene-mark-text-form button[type=submit]').tap();
+ const entry=field(guest).locator('.battle-scene-map-text-editor');
+ const draftEntryBefore=await entry.boundingBox();const draftMapBounds=await field(guest).boundingBox();
+ assert.ok(draftEntryBefore.x>=draftMapBounds.x-1&&draftEntryBefore.x+draftEntryBefore.width<=draftMapBounds.x+draftMapBounds.width+1,'inline entry fits board width');
+ await tapCell(guest,.95,.8);assert.equal(await guestText.inputValue(),'Danger here');
+ assert.ok(Math.abs((await entry.boundingBox()).x-draftEntryBefore.x)<2,'draft anchor stays in place');
+ assert.equal(await field(other).locator('.battle-scene-mark-text').count(),0,'blur/repeated tap does not submit');
+ if(process.env.BATTLE_SCREENSHOT_DIR)await guest.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/guest-inline-keyboard.png'});
+ await entry.locator('button[type=submit]').tap();
  await guest.setViewportSize({width:320,height:844});
  await field(other).locator('.battle-scene-mark-text').filter({hasText:'Danger here'}).waitFor();
  await field(gm).locator('.battle-scene-mark-text').filter({hasText:'Danger here'}).waitFor();
+ const placedText=await field(gm).locator('.battle-scene-mark-text').filter({hasText:'Danger here'}).evaluate(node=>({x:Number(node.getAttribute('x')),y:Number(node.getAttribute('y')),w:node.ownerSVGElement.viewBox.baseVal.width,h:node.ownerSVGElement.viewBox.baseVal.height}));
+ assert.ok(Math.abs(placedText.x/placedText.w-.25)<.02&&Math.abs(placedText.y/placedText.h-.25)<.02,'saved text retains original clicked map coordinate after keyboard resize/repeated tap');
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/gm-marked.png'});
  const colors=await field(gm).locator('.battle-scene-mark').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--battle-mark-color')));
  assert.equal(new Set(colors).size,2);
- assert.equal(await tools(other).locator('[data-battle-mark-tool=erase]').count(),0);
- await tools(guest).locator('[data-battle-mark-tool=erase]').tap();
- await tools(guest).locator('.battle-scene-mark-tools + .battle-scene-strip select').waitFor();
- assert.equal(await tools(guest).locator('.battle-scene-mark-tools + .battle-scene-strip select option').count(),1);
- await tools(guest).locator('.battle-scene-mark-tools + .battle-scene-strip button').tap();
+ assert.equal(await tools(other).locator('[data-battle-mark-delete]').count(),0);
+ await tools(other).locator('[data-battle-mark-tool=select]').tap();
+ assert.equal(await field(other).locator('.battle-scene-mark.is-erasable').count(),0,'foreign marks cannot be selected');
+ await tools(guest).locator('[data-battle-mark-tool=select]').tap();
+ await field(guest).locator('.battle-scene-mark-text').filter({hasText:'Danger here'}).tap();
+ assert.equal(await field(guest).locator('.battle-scene-mark-text.is-selected').count(),1);
+ assert.equal(await field(gm).locator('.battle-scene-mark-text').count(),1,'select first; only explicit trash deletes');
+ await tools(guest).locator('[data-battle-mark-delete]').tap();
  await field(gm).locator('.battle-scene-mark-text').waitFor({state:'detached'});
  assert.equal(await field(gm).locator('.battle-scene-mark-stroke').count(),1);
  // Genuine mobile touch stroke, rather than synthetic pointer callbacks.
@@ -240,11 +318,19 @@ try {
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await field(gm).locator('.battle-scene-mark-stroke').nth(1).waitFor();
  await cdp.detach();
- await tools(guest).locator('[data-battle-mark-tool=erase]').tap();
- await tools(guest).locator('.battle-scene-mark-tools + .battle-scene-strip button').tap();
+ // Select the actual stroke using its geometric midpoint, then explicitly delete.
+ const strokePoint=async(p)=>field(p).locator('.battle-scene-mark-hit').first().evaluate(path=>{
+   const point=path.getPointAtLength(path.getTotalLength()/2).matrixTransform(path.getScreenCTM());return {x:point.x,y:point.y};
+ });
+ await tools(guest).locator('[data-battle-mark-tool=select]').tap();
+ const touchStroke=await strokePoint(guest);await guest.touchscreen.tap(touchStroke.x,touchStroke.y);
+ assert.equal(await field(guest).locator('.battle-scene-mark-stroke.is-selected').count(),1);
+ assert.equal(await field(other).locator('.battle-scene-mark-stroke').count(),2);
+ await tools(guest).locator('[data-battle-mark-delete]').tap();
  await field(other).locator('.battle-scene-mark-stroke').nth(1).waitFor({state:'detached'});
- await tools(gm).locator('[data-battle-mark-tool=erase]').click();
- await tools(gm).locator('.battle-scene-mark-tools + .battle-scene-strip button').click();
+ await tools(gm).locator('[data-battle-mark-tool=select]').click();
+ const clickStroke=await strokePoint(gm);await gm.mouse.click(clickStroke.x,clickStroke.y);
+ await tools(gm).locator('[data-battle-mark-delete]').click();
  await field(other).locator('.battle-scene-mark-stroke').waitFor({state:'detached'});
  await tools(gm).locator('[data-battle-mark-tool=select]').click();
  await tools(guest).locator('[data-battle-mark-tool=select]').tap();
@@ -254,7 +340,7 @@ try {
  await field(gm).waitFor({state:'hidden'});await field(guest).waitFor({state:'hidden'});
  await battle(gm).locator('[data-battle-open-scene]').filter({hasText:'Мост у мельницы'}).click();
  await field(gm).waitFor();await field(guest).waitFor({state:'hidden'});
- await battle(gm).getByRole('button',{name:'Показать игрокам',exact:true}).click();await field(guest).waitFor();
+ await gm.getByRole('button',{name:'Показать игрокам',exact:true}).click();await field(guest).waitFor();
  await waitPosition(guest,heroID,['75%','66.6667%']);
 
  assert.ok(opponentName.length);
@@ -268,7 +354,7 @@ try {
  await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('6');
  await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();
  await field(gm).waitFor();await field(guest).waitFor({state:'hidden'});
- await battle(gm).locator('[data-battle-share]').click();
+ await gm.locator('.battle-field-toolbar [data-battle-share]').click();
  for(const p of [gm,guest,other]){
   const stage=p.locator('.battle-scene-stage[data-battle-blank]');
   await stage.waitFor();
@@ -323,7 +409,7 @@ try {
  const physicalTarget=locator=>locator.evaluate(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
  assert.ok(await physicalTarget(quickAttack),'first attack visible and clickable without scrolling');
  assert.ok(await physicalTarget(battle(gm).locator('[data-battle-selected] button[data-battle-edit-value=stamina]')),'current health directly clickable after selecting token');
- assert.ok(await physicalTarget(gm.locator('.battle-scene-zoom button').last()),'zoom + visible and clickable without overlapping regional controls');
+ assert.equal(await gm.locator('.battle-scene-zoom').count(),0);
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/gm-320-quick-actions.png'});
  // Closed, full-screen map: touch selection, attack and input, bestiary placement, removal.
  await touchGM(gm.locator('.side-panel-toggle'));
@@ -384,7 +470,7 @@ try {
  await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('5');
  await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();
  await field(gm).waitFor();
- await battle(gm).getByRole('button',{name:'Показать игрокам',exact:true}).waitFor();await field(guest).waitFor({state:'hidden'});
+ await gm.getByRole('button',{name:'Показать игрокам',exact:true}).waitFor();await field(guest).waitFor({state:'hidden'});
  await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
  const saved=battle(gm).locator('[data-saved-battle-id]');
  await saved.getByRole('button',{name:'Переименовать'}).click();

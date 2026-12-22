@@ -17,6 +17,9 @@ test('Crows selects held item, offers legal modes and current canonical per-item
   misleading.holder=id();
   const result=battleHeroControls(hero,[knife,shield,armor,misleading],'en');
   assert.equal(result.stamina.current,5);
+  assert.match(result.actions[0].label,/melee · 1 sq\./);
+  assert.match(result.actions[1].label,/ranged · 5 sq\./);
+  assert.match(battleHeroControls(hero,[knife,shield,armor],'ru').actions[0].label,/вблизи · 1 кл\./);
   assert.deepEqual(result.defense.map(p=>[p.current,p.max]),[[0,5],[2,5]]);
   assert.deepEqual(result.actions.map(a=>[a.entryId,a.mode,a.block]),[[knife.id,'melee',undefined],[knife.id,'ranged',undefined]]);
   assert.equal(battleHeroControls({...hero,archived:true},[],'en'),undefined);
