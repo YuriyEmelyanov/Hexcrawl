@@ -66,7 +66,7 @@ const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
  await picker.getByRole('button',{name:'Сменить портрет'}).click();await picker.locator(`[data-avatar="${selected}"]`).click();
  await guard.locator(`img[src$="${selected}.webp"]`).waitFor();
  if(mode==='crows'){
-  await gm.locator('.battle-field-quick .battle-selected-actions').getByRole('button',{name:'Удар без оружия'}).waitFor();
+  await gm.locator('.battle-field-quick .battle-selected-actions').getByRole('button',{name:'Удар без оружия',exact:true}).waitFor();
   await guardCard.getByLabel('Боевой профиль',{exact:true}).selectOption('warrior-pike-power-10');
   await gm.locator('.battle-field-quick .battle-selected-actions').getByRole('button',{name:'Пика',exact:true}).waitFor();
   await guard.locator(`img[src$="${selected}.webp"]`).waitFor();
