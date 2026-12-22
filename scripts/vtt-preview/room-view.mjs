@@ -2,7 +2,7 @@ export function setupRoomView({
   setupHeroAccess, bindVttEffectResize, poiTypeLabel = label => label,
   canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
   visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,
-  createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
+  createMapPng, terrainNames, geometry, createRoomArtwork, pointPictogram, roomRoute, routePositions, vectors, terrainTextures,
   clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
   isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart, heroAccess, catalog,
   roomPath = location.pathname, master = location.pathname === '/master', request = fetch, joiningStatus, updateCompendium
@@ -233,6 +233,9 @@ export function setupRoomView({
     }
   });
 
+  get('open-player-archive').addEventListener('click', () => {
+    if (!master) get('import-player-archive').click();
+  });
   get('import-player-archive').addEventListener('change', async event => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -276,6 +279,17 @@ export function setupRoomView({
     }
     notesCard.hidden = !selected && !stored.some(note => note.id === selectedNote);
     get('point-title').textContent = pointName(selected) ?? (language === 'en' ? 'Personal note' : 'Личная заметка');
+    const pictogram = get('point-pictogram');
+    const artwork = pointPictogram(selected?.icon, selected?.fill);
+    if (artwork) {
+      pictogram.src = artwork.src;
+      pictogram.style.backgroundColor = artwork.backgroundColor;
+      pictogram.hidden = false;
+    } else {
+      pictogram.removeAttribute('src');
+      pictogram.style.removeProperty('background-color');
+      pictogram.hidden = true;
+    }
     const description = selected?.fields?.description;
     get('point-description').textContent = description ?? '';
     get('point-description').hidden = !description;

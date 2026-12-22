@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -41,6 +42,7 @@ try {
   const map = page.locator('.map-viewport .map-stage > svg[data-render-phase]');
   const button = name => page.getByRole('button', { name, exact: true });
   async function importMap(target, name, data) {
+    await openEditorTab(target,'files');
     // Click through the UI so the chooser opens after initial room recovery.
     const [chooser] = await Promise.all([
       target.waitForEvent('filechooser'), target.locator('.controls--transfer > button').click(),
@@ -55,11 +57,14 @@ try {
   }
   async function download(format) {
     const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
-    const menu = page.locator('details.export-menu');
+    const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+    await openEditorTab(page,'files');
+    const menu=page.locator('details.export-menu');
     if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
     const [file] = await Promise.all([page.waitForEvent('download'), button(label).click()]);
     await menu.locator('summary').click();
-    return fs.readFile(await file.path());
+    const data=await fs.readFile(await file.path());
+    if(prior)await openEditorTab(page,prior);return data;
   }
 
   async function assertSizeField(language = 'ru') {
@@ -212,7 +217,7 @@ try {
   const finePng=await download('PNG');
   assert.equal(finePng.subarray(1,4).toString(),'PNG');
   await fs.writeFile(new URL('terrain-v2-hx060-classic-1-mile-export.png',output),finePng);
-  await page.locator('.rotate-map-button').click();
+  await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
   assert.match(await fineArt.getAttribute('transform'),/rotate\(-90/);
   const rotated=await download('PNG');
   assert.equal(rotated.subarray(1,4).toString(),'PNG');
@@ -255,7 +260,8 @@ try {
   const restoredEngraving = restoredCell.locator('image[data-engraving="mountains"]');
   assert.equal(await restoredEngraving.getAttribute('visibility'), 'hidden');
   await recovery.screenshot({path:fileURLToPath(new URL('terrain-v2-hx060-engraving-unavailable.png',output))});
-  const recoveryMenu = recovery.locator('details.export-menu');
+  await openEditorTab(recovery,'files');
+  const recoveryMenu=recovery.locator('details.export-menu');
   await recoveryMenu.locator('summary').click();
   let attemptedDownloads = 0;
   recovery.on('download', () => { attemptedDownloads++; });

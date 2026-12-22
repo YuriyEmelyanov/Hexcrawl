@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
@@ -20,11 +21,11 @@ try{
  assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'EN');
  await setWorkspaceLanguage(page,'ru');assert.equal((await page.locator('html').getAttribute('lang')).toUpperCase(),'RU');
  const data=JSON.parse(await fs.readFile(new URL('../fixtures/import-v2/baseline-mythic.json',import.meta.url)));
- async function snapshot(){await page.evaluate(()=>window.__exported=null);const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported);return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});}
+ async function snapshot(){await page.evaluate(()=>window.__exported=null);await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported);return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});}
  await page.locator('input[type=file]').setInputFiles({name:'tags-legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  assert.equal((await snapshot()).map.tags.instances.length,0,'legacy open must not roll');
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
  const region=data.map.regions.find(r=>r.centralPoiKind==='monument'||Object.values(r.pointOfInterestKinds??{}).includes('monument'));
  const hex=region.centralPoiKind==='monument'?region.centerHex:region.pointsOfInterest.find(h=>region.pointOfInterestKinds[`${h.q},${h.r}`]==='monument');
  await page.locator(`polygon.hex[data-hex-key="${hex.q},${hex.r}"]`).dispatchEvent('click');

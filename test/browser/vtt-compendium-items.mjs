@@ -36,7 +36,7 @@ try {
     await gm.goto(origin);
     await gm.locator('.controls--transfer > button:not([disabled])').first().waitFor();
     await gm.locator('input[type=file]').first().setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
-    await gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+    await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
     await chooseVttStart(gm);
     await tab(gm,'settings');
     const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
@@ -90,7 +90,7 @@ try {
         const gmSearch=master.getByRole('searchbox',{name:'Поиск вещей'});
         await gmSearch.fill(phrase);
         await gm.reload();
-        const resume=gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+        const resume=gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
         await resume.or(gm.locator('[data-vtt-map-edit]')).first().waitFor();
         if(await resume.isVisible()) await resume.click();
         await gm.locator('[data-vtt-tab=reference][aria-selected=true]').waitFor();

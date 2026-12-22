@@ -7,7 +7,7 @@ import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from '/vtt-pla
 import {createMapPng} from '/map-png.mjs';
 import {terrainNames} from '/terrain-names.mjs';
 import * as geometry from '/base-hex-artwork.mjs';
-import {createRoomArtwork, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
+import {createRoomArtwork, pointPictogram, roomRoute, routePositions, vectors} from '/vtt-map-artwork.mjs';
 import {terrainTextures} from '/terrain-blend.mjs';
 import {clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff} from '/vtt-map-cache.mjs';
 import {isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart} from '/vtt-weather.mjs';
@@ -17,7 +17,7 @@ setupRoomView({
   setupHeroAccess, bindVttEffectResize,
   canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
   visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,
-  createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
+  createMapPng, terrainNames, geometry, createRoomArtwork, pointPictogram, roomRoute, routePositions, vectors, terrainTextures,
   clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
   isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart, heroAccess, catalog
 });

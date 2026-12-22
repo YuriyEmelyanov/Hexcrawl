@@ -219,7 +219,21 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     diceHost.hidden = !open;
     diceToggle.setAttribute('aria-expanded', String(open));
   };
-  const toggleDice = () => setDiceOpen(Boolean(diceHost?.hidden));
+  const toggleDice = () => {
+    const open = Boolean(diceHost?.hidden);
+    setDiceOpen(open);
+    if (!open || !diceHost || !matchMedia('(max-width:900px)').matches) return;
+    // The soft keyboard may have scrolled the panel down to show the
+    // composer. Opening Dice must reveal the tool above it, without
+    // scrolling the viewport or resetting the history's own scroll.
+    requestAnimationFrame(() => {
+      if (diceHost.hidden) return;
+      const scroll = diceHost.closest<HTMLElement>('.side-panel');
+      if (!scroll) return;
+      const top = diceHost.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
+      if (top < 0) scroll.scrollTop += top;
+    });
+  };
   setDiceOpen(initialDice?.open ?? false);
   diceToggle?.addEventListener('click', toggleDice);
   const closeDiceOnEscape = (event: KeyboardEvent) => {
@@ -394,6 +408,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     const view = window.visualViewport;
     if (!workspace || !view) return;
     const covered = workspace.getBoundingClientRect().bottom - view.offsetTop - view.height;
+    workspace.toggleAttribute('data-chat-compact-map', view.scale === 1 && view.width >= 480 && view.height < 270 && view.width > view.height);
     if (view.scale === 1 && covered > 1 && panel.clientHeight) {
       workspace.style.setProperty('--chat-covered', Math.ceil(covered) + 'px');
       workspace.style.setProperty('--chat-visible', Math.floor(view.height) + 'px');
@@ -1078,6 +1093,7 @@ export function mountVttChat(host: HTMLElement, origin: string, headers: Record<
     clearTimeout(searchTimer);
     fit.disconnect();
     input.removeEventListener('focus', fitViewport);
+    workspace?.removeAttribute('data-chat-compact-map');
     window.visualViewport?.removeEventListener('resize', fitViewport);
     window.visualViewport?.removeEventListener('scroll', fitViewport);
     workspace?.style.removeProperty('--chat-covered');

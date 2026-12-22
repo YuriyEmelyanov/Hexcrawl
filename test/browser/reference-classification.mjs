@@ -27,10 +27,10 @@ try {
   ]);
   for (const page of [master,guest,other]) page.setDefaultTimeout(15000);
   await master.goto(new URL('?lang=ru',origin).href);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
-  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
   await tab(master,'settings');
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
@@ -108,7 +108,7 @@ try {
   await panel.locator('[data-vtt-reference-result]').getByText('Пещера Крауз result',{exact:false}).first().waitFor();
   assert.equal(await guest.locator('[data-vtt-reference-new-table]').count(),0);
   await master.reload();
-  const resume = master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+  const resume = master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
   await resume.or(master.locator('[data-vtt-map-edit]')).first().waitFor();
   if (await resume.isVisible()) await resume.click();
   await panel.locator('[data-vtt-reference-result]').first().waitFor();

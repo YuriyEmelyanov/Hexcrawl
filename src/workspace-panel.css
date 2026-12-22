@@ -272,3 +272,57 @@
     --workspace-panel-max:min(65dvh, 100dvh - min(22rem, 65dvh));
   }
 }
+
+/* The editor's controls share one surface: boundaries separate workflows,
+   not each row. Keep words and the selected coast value readable at 300px. */
+[data-workspace-panel] .map-toolbar {
+  padding: .65rem;
+  gap: .55rem;
+}
+[data-workspace-panel] .map-toolbar :is(.mode-selector,.gen-params,.controls--region-management,.controls--display,.controls--history,.controls--transfer,.world-seed-control) {
+  padding: .35rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+[data-workspace-panel] .map-toolbar .controls--region-management {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr));
+  border-block-start: 1px solid var(--ink-border);
+}
+[data-workspace-panel] .map-toolbar .controls--region-management button {
+  overflow-wrap: normal;
+  word-break: normal;
+  min-height: 44px;
+}
+[data-workspace-panel] .map-toolbar .controls--region-management button:nth-child(2) {
+  grid-column: 1 / -1;
+}
+[data-workspace-panel] .map-toolbar .gen-params {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+[data-workspace-panel] .map-toolbar .gen-params .gen-coast-field {
+  grid-area: 3 / 1 / auto / -1;
+}
+.workspace-point-heading { display:flex; align-items:center; gap:.5rem; }
+.workspace-point-pictogram { inline-size:1.55rem; block-size:1.55rem; border-radius:50%; padding:.22rem; flex:none; vertical-align:middle; object-fit:contain; }
+.workspace-point-pictogram[hidden] { display:none; }
+.workspace-editor-title {
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+}
+
+.workspace-inline-name-actions { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
+.workspace-inline-name-actions > button { flex:1 1 auto; min-height:34px; padding:.25rem .4rem; overflow-wrap:normal; word-break:normal; }
+@media (pointer:coarse) {.workspace-inline-name-actions > button{min-height:44px}}
+
+/* Keep the actual party marker/route visible; the floating party shortcut must
+   not cover the chat when the landscape soft keyboard leaves a very short map.
+   Its original position is restored as soon as the keyboard retreats. */
+@media (max-width:900px) {
+  [data-workspace-panel][data-chat-compact-map]:has(#vtt-panel-chat:not([hidden])) .vtt-map-widgets > .jr-widget { display:none; }
+}
+@media (max-width:900px) and (min-width:480px) and (max-height:269px) and (orientation:landscape) {
+  [data-workspace-panel]:has(#vtt-panel-chat:not([hidden])) .vtt-map-widgets > .jr-widget { display:none; }
+}

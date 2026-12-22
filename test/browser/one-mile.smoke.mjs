@@ -1,3 +1,4 @@
+import {openEditorTab,editorAction} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 // ONE-MILE1 UI contract: one fixed existing world, no statistical generation series.
 import {spawn,execFileSync} from 'node:child_process';
@@ -70,11 +71,12 @@ try{
  await page.goto('http://127.0.0.1:4195/');
  const button=name=>page.getByRole('button',{name,exact:true});
  const importOnStart=async(target,file)=>{
+  await openEditorTab(target,'files');
   // The disabled import button covers the initial asynchronous room restore.
   const [chooser]=await Promise.all([target.waitForEvent('filechooser'),target.locator('.controls--transfer > button').click()]);
   await chooser.setFiles(file);
  };
- const snap=async()=>{await page.evaluate(()=>window.__oneExport=null);const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__oneExport!==null);return page.evaluate(()=>{const d=window.__oneExport;delete d.savedAt;return d;});};
+ const snap=async()=>{await page.evaluate(()=>window.__oneExport=null);await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__oneExport!==null);return page.evaluate(()=>{const d=window.__oneExport;delete d.savedAt;return d;});};
  const shot=async(name)=>{await page.evaluate(()=>document.fonts.ready);const bytes=await page.screenshot({path:new URL(name,out).pathname,type:'jpeg',quality:75,fullPage:true});manifest.screenshots.push({name,viewport:page.viewportSize(),mode:await page.locator('[data-fine-step]').inputValue()});};
  let locale='en';
  const lang=async next=>{if(locale===next)return;await setWorkspaceLanguage(page,next);locale=next;};
@@ -249,7 +251,7 @@ try{
  const nativeMapCapture={animations:'disabled',style:'.side-panel-toggle { visibility:hidden !important; }'};
  const mapBefore=await baselinePage.locator('svg[data-render-phase]').screenshot({...nativeMapCapture,path:new URL(`native6-map-before-${width}.png`,out).pathname}),mapAfter=await candidatePage.locator('svg[data-render-phase]').screenshot({...nativeMapCapture,path:new URL(`native6-map-after-${width}.png`,out).pathname}),raster=await compareRaster(mapBefore,mapAfter);
  assert.ok(raster.maxDelta<=3&&raster.changedFraction<=.001,'P04 native6 map unchanged except bounded edge antialiasing '+width+' '+JSON.stringify(raster));baselineProfiles.push({width,mapPixelIdentical:mapBefore.equals(mapAfter),raster,wholeUI:{pixelIdentical:before.equals(after),raster:wholeUIRaster,scope:'diagnostic including unrelated controls'}});}
- const exportNativePng=async(p,name)=>{const menu=p.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'PNG',exact:true}).click()]);const bytes=await fs.readFile(await download.path());await fs.writeFile(new URL(name,out),bytes);return bytes;};
+ const exportNativePng=async(p,name)=>{await openEditorTab(p,'files');const menu=p.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'PNG',exact:true}).click()]);const bytes=await fs.readFile(await download.path());await fs.writeFile(new URL(name,out),bytes);return bytes;};
  const beforePng=await exportNativePng(baselinePage,'native6-export-before.png'),afterPng=await exportNativePng(candidatePage,'native6-export-after.png'),pngRaster=await compareRaster(beforePng,afterPng);
  assert.ok(pngRaster.maxDelta<=3&&pngRaster.changedFraction<=.001,'AC05 native6 exported PNG unchanged '+JSON.stringify(pngRaster));
  if(process.env.GITHUB_HEAD_REF==='agent/hx-bl-058-base-scale-f1'){
@@ -342,6 +344,7 @@ try{
  await loadWorld(Buffer.from(JSON.stringify(classicSource)));
  await showOneMile();
  const lakeCell=(key)=>page.locator(`[data-fine-key="${key}"]`);
+ await openEditorTab(page,'files');
  const exportMenu=page.locator('details.export-menu');
  const lakeExample=async(name,key)=>{
    const cell=lakeCell(key);
@@ -461,6 +464,7 @@ try{
  await lakeCell('-4,-28').scrollIntoViewIfNeeded();
  await shot('small-lake-after.jpg');
  await page.evaluate(()=>{window.__oneSvg=null;});
+ await openEditorTab(page,'files');
  const pngMenu=page.locator('details.export-menu');
  if(await pngMenu.getAttribute('open')===null)await pngMenu.locator('summary').click();
  const [smallLakePng]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);
@@ -644,7 +648,7 @@ try{
  const generationSize=page.getByRole('combobox',{name:'Size',exact:true});
  await generationSize.selectOption('small_region');
  await page.locator('polygon.hex.candidate[data-hex-key="0,0"]').dispatchEvent('click');
- await button('Regenerate region').waitFor();
+ await editorAction(page,()=>button('Regenerate region').waitFor());
  await generationSize.selectOption('locality');
  await showOneMile();
  const lakeCells=['-21,19','1,1'];
@@ -664,7 +668,7 @@ try{
  assert.deepEqual(manualLakes.map(lake=>lake.cells.map(cell=>`${cell.q},${cell.r}`)),lakeCells.map(cell=>[cell]));
  const [lostLake,retainedLake]=manualLakes;
  if(await pngMenu.getAttribute('open')!==null)await pngMenu.locator('summary').click();
- await button('Regenerate region').click();
+ await editorAction(page,()=>button('Regenerate region').click());
  await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  const afterRegeneration=await snap();
  assert.notDeepEqual(afterRegeneration.map.regions,beforeRegeneration.map.regions);

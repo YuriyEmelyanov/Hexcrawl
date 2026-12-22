@@ -106,7 +106,7 @@ async function start(){
  await gm.locator('input[type=file]').first().setInputFiles({name:'disposable-smoke.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
  stage='Crows room start';
- await gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);await tab(gm,'settings');
+ await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);await tab(gm,'settings');
  stage='read public-relay invite';
  const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
  assert.equal(invite.origin,new URL(origin).origin,'invite comes from the same exact static Pages artifact');

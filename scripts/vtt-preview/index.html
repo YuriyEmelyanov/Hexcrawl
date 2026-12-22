@@ -30,7 +30,7 @@
     </div>
     </section>
     <section id="point-card" aria-label="Карточка точки" hidden>
-      <strong id="point-title"></strong>
+      <div class="workspace-point-heading"><img class="workspace-point-pictogram" id="point-pictogram" alt="" hidden><strong id="point-title"></strong></div>
       <p id="point-description" hidden></p>
       <label for="personal-note">Личная заметка</label>
       <textarea id="personal-note" rows="3" maxlength="4000"></textarea>
@@ -57,8 +57,8 @@
         <button id="share-assigned-hero" class="secondary" type="submit">Дать доступ</button>
       </form>
       <button id="hero-access-export" class="secondary" type="button" hidden>Сохранить JSON доступа</button>
-      <label for="hero-access-file">Открыть JSON доступа</label>
-      <input id="hero-access-file" type="file" accept="application/json,.json">
+      <button id="open-hero-access-file" class="secondary" type="button">Открыть JSON доступа</button>
+      <input id="hero-access-file" hidden type="file" accept="application/json,.json">
       <p id="hero-player-status" role="status" hidden></p>
     </details>
     <details id="personal-notes" hidden>
@@ -69,8 +69,8 @@
       <summary>Карта игрока</summary>
       <button id="export-player-png" class="secondary" type="button" disabled>Выгрузить PNG</button>
       <button id="export-player-archive" class="secondary" type="button" disabled>Выгрузить JSON</button>
-      <label for="import-player-archive">Открыть JSON игрока</label>
-      <input id="import-player-archive" type="file" accept="application/json,.json">
+      <button id="open-player-archive" class="secondary" type="button">Открыть JSON игрока</button>
+      <input id="import-player-archive" hidden type="file" accept="application/json,.json">
       <p id="player-archive-message" role="status" hidden></p>
     </details>
     <details open id="widget-settings" class="vtt-panel-section" hidden>

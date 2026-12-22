@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage,toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -143,10 +144,10 @@ export async function runMythMaterialLifecycle({page,snapshot,saved,root}){
  assert.doesNotMatch(await material(a).textContent(),/[\u0400-\u04ff]/u,'missing English material must not expose Russian fallback');
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
  await toggleWorkspaceLanguage(page);await collapsed(a);
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');
  const group=page.locator('.info-block--hex details.tag-mode').filter({has:row(a)});await group.locator('summary').first().click();await collapsed(a);await ready(a);
  assert.deepEqual(world(await snapshot()),world(draftBefore));await closeMenu();
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');await collapsed(a);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');await collapsed(a);
  await ready(a);const beforeReroll=await snapshot();await closeMenu();await row(a).locator('[data-tag-slot="0"]').click();await collapsed(a);
  const rerolled=await snapshot(),findTag=value=>value.map.tags.instances.find(t=>t.definitionId==='mb.myth'&&t.owner.kind==='poi'&&t.owner.regionId===a.regionId&&t.owner.hexKey===a.hexKey);
  assert.equal(findTag(rerolled).revision,findTag(beforeReroll).revision+1);assert.deepEqual(findTag(rerolled).values[1],findTag(beforeReroll).values[1]);await closeMenu();

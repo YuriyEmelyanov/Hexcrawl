@@ -15,7 +15,7 @@ await Promise.all([loopback.attach(gmContext),loopback.attach(guestContext)]);
 const [gm,guest]=await Promise.all([gmContext.newPage(),guestContext.newPage()]);
 for(const p of [gm,guest])p.setDefaultTimeout(16000);
 const tab=(page,name)=>page.locator(`[role=tab][data-vtt-tab="${name}"]`).click();
-const existing=()=>gm.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+const existing=()=>gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
 const heroNames=['Мира','Рен'];
 const english='Dirksburg';
 const initial='Дирксбург';
@@ -64,7 +64,7 @@ try {
 
   await gm.addInitScript(()=>{if(!localStorage.getItem('hexcrawl-ui-language'))localStorage.setItem('hexcrawl-ui-language','ru');});
   await gm.goto(origin);
-  await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await gm.locator('input[type=file]').first().setInputFiles({name:'village.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
   await existing().click();

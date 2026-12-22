@@ -10,6 +10,12 @@ export type RoomArtwork = {
   pois: {q: number; r: number; icon: string; fill: string; label?: string; noteId?: string; fields?: {name?: string; description?: string}}[];
 };
 
+// A card may use only the glyph supplied by its editor or authorized room view.
+export function pointPictogram(icon?: string | null, fill?: string | null) {
+  if (!icon || !/^\/poi\/v2\/(?:unknown|(?:land|water)\/[\w-]+)\.svg$/.test(icon)) return undefined;
+  return {src:icon, backgroundColor:fill && /^#[0-9a-f]{6}$/i.test(fill) ? fill : '#d8cfad'};
+}
+
 const key = ({q, r}: {q: number; r: number}) => `${q},${r}`;
 export const vectors = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
 const markLabels = {bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', waterfall: 'Водопад'};

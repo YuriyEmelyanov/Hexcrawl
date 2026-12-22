@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -80,17 +81,20 @@ try {
 
   async function download(format) {
     const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
-    const menu = page.locator('details.export-menu');
+    const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+    await openEditorTab(page,'files');
+    const menu=page.locator('details.export-menu');
     if (await menu.getAttribute('open') === null) await menu.locator('summary').click();
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: label, exact: true }).click()]);
-    return fs.readFile(await file.path());
+    const data=await fs.readFile(await file.path());
+    if(prior)await openEditorTab(page,prior);return data;
   }
   const capital = page.locator('image.poi-marker[href$="/land/capital.svg"]');
   assert.equal(Number(await capital.getAttribute('width')),28*.62);
   const markerPosition = () => capital.evaluate(node => ({ x: +node.getAttribute('x') + +node.getAttribute('width') / 2, y: +node.getAttribute('y') + +node.getAttribute('height') / 2 }));
   const before = await markerPosition();
   const mapHeight = await page.locator('.map-viewport .map-stage > svg[data-render-phase]').evaluate(node => node.viewBox.baseVal.height);
-  await page.locator('.rotate-map-button').click();
+  await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
   const after = await markerPosition();
   assert.ok(Math.abs(after.x - (mapHeight - before.y)) < 0.001);
   assert.ok(Math.abs(after.y - before.x) < 0.001);

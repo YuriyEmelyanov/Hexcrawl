@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
@@ -39,12 +40,12 @@ try{
  assert.equal(originalForest, 'plain_coniferous_forest');
  assert.deepEqual(before, untouchedEngravings);
  assert.equal(await page.locator('polygon[data-hex-key="-1,0"]').evaluate(node => getComputedStyle(node).fill), 'rgb(93, 145, 156)');
- await page.locator('.rotate-map-button').click();
+ await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
  assert.deepEqual(await signatures(),before);
  assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001));
  assert.ok(await page.locator('.top-hex-grid').evaluate(n=>n===n.parentElement.lastElementChild));
- await page.locator('.rotate-map-button').click();
- const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
+ await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
+ await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'PNG',exact:true}).click()]);
  const bytes=await fs.readFile(await download.path());assert.ok(bytes.length>10000);
  await fs.mkdir(new URL('../../reports/',import.meta.url),{recursive:true});await fs.writeFile(new URL('../../reports/terrain-v2-forest.png',import.meta.url),bytes);

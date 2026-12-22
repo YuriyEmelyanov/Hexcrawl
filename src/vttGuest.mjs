@@ -17,7 +17,7 @@ import {makePlayerArchive, readPlayerArchive, playerArchiveFrame} from './vttPla
 import {createMapPng} from './rendering/mapPng.ts';
 import {terrainNames} from './rendering/terrainNames.ts';
 import * as geometry from './rendering/baseHexArtwork.ts';
-import {createRoomArtwork, roomRoute, routePositions, vectors} from './rendering/vttMapArtwork.ts';
+import {createRoomArtwork, pointPictogram, roomRoute, routePositions, vectors} from './rendering/vttMapArtwork.ts';
 import {terrainTextures} from './rendering/terrainBlend.ts';
 import catalog from './rendering/engravingCatalog.json';
 import {clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff} from './vttMapCache.ts';
@@ -376,7 +376,7 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
     setupHeroAccess, bindVttEffectResize,
     canToggleVttCalendarPart, compactVttCalendar, compactVttCalendarDisplay, readVttCalendar, VTT_CALENDAR_LABELS,
     visibleVttCalendarParts, toggleVttCalendarPart, makePlayerArchive, readPlayerArchive, playerArchiveFrame,
-    createMapPng, terrainNames, geometry, createRoomArtwork, roomRoute, routePositions, vectors, terrainTextures,
+    createMapPng, terrainNames, geometry, createRoomArtwork, pointPictogram, roomRoute, routePositions, vectors, terrainTextures,
     clearVttRoomHandoff, readVttRoom, readVttRoomHandoff, vttRoomCacheKey, writeVttRoom, writeVttRoomHandoff,
     isVttWeatherId, VTT_WEATHER, VTT_WEATHER_CHOICES, visibleVttWeatherParts, toggleVttWeatherPart,
     heroAccess: {...heroAccess, selfRegistration:true, roomIdentity:host,onPlayer:workspace.onPlayer,showPoint:workspace.showPoint,

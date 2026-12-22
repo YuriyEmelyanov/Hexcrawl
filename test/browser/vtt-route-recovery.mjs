@@ -53,7 +53,7 @@ async function waitForRouteBackup(page, expected = {order:2}) {
   }), expected);
 }
 
-const entryButton = page => page.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+const entryButton = page => page.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
 const at = (page, position) => page.locator('[data-vtt-party="' + position + '"]').waitFor({state:'attached'});
 const importFile = (page, name, buffer) => page.locator('input[type=file]').first()
   .setInputFiles({name, mimeType:'application/json', buffer});
@@ -87,7 +87,7 @@ async function restoreLive(context, oldPage, bytes, abortCacheWrite) {
     });
   }
   await page.goto(server.resolvedUrls.local[0]);
-  await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await importFile(page,'rollback.json',bytes);
   const choice = page.locator('[data-vtt-backup-choice]');
   await choice.getByRole('radio',{name:/Восстановить всё из JSON|Restore everything from JSON/}).check();
@@ -119,7 +119,7 @@ try {
         });
       }
       await page.goto(server.resolvedUrls.local[0]);
-      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
       await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
       await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
       await entryButton(page).click();
@@ -159,7 +159,7 @@ try {
       }
       await clearRoomStorage(page);
       await page.reload();
-      await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
       await entryButton(page).click();
       await at(page,'0,0');
 
@@ -188,7 +188,7 @@ try {
     const fileInput = page.locator('input[type=file]').first();
     const journal = page.locator('[data-vtt-route-journal]');
     await page.goto(server.resolvedUrls.local[0]);
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     await fileInput.setInputFiles({name:'route-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
     await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await entry.click();
@@ -205,7 +205,7 @@ try {
     await waitForRouteBackup(page);
     await clearRoomStorage(page);
     await page.reload();
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     if (withFile) await fileInput.setInputFiles({name:'older-game.json',mimeType:'application/json',buffer:olderFile});
     else await entry.click();
     await page.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
@@ -228,7 +228,7 @@ try {
     await loopback.attach(context);
     let page = await context.newPage();
     await page.goto(server.resolvedUrls.local[0]);
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     await importFile(page,'route-map.json',Buffer.from(JSON.stringify(fixture)));
     await page.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
     await entryButton(page).click();
@@ -257,7 +257,7 @@ try {
     if (abortCacheWrite) assert.equal(await page.evaluate(() => window.routeBackupAborts), 1);
     await clearRoomStorage(page);
     await page.reload();
-    await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     if (withFile) await importFile(page,'selected-branch.json',selected);
     else await entryButton(page).click();
     await at(page,'0,1');

@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
@@ -41,7 +42,7 @@ export async function checkGeometryRefinement({page,step,snap,button,lang,shot,m
  await step.selectOption('1');await artwork.waitFor();assert.deepEqual(await signature(),expected);
  const pngs=[];const saveRefinedPng=async label=>{
   const visible=await signature();assert.deepEqual(visible,expected,'existing river masks and lake cells stay stable');
-  const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
+  await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
  await page.evaluate(()=>window.__oneSvg=null);
  const [download]=await Promise.all([page.waitForEvent('download'),button('PNG').click()]);
  await fs.copyFile(await download.path(),new URL(`${label}.png`,out));
@@ -51,7 +52,7 @@ export async function checkGeometryRefinement({page,step,snap,button,lang,shot,m
   pngs.push(label);
  };
  await saveRefinedPng('geo2-engraved');await shot('geo2-engraved.jpg');
- await page.locator('.rotate-map-button').click();await saveRefinedPng('geo2-rotated');await page.locator('.rotate-map-button').click();
+ await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();await saveRefinedPng('geo2-rotated');await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
  assert.deepEqual(await signature(),expected,'style and rotation preserve accepted choices');manifest.geo2_png=pngs;
  await page.locator('input[type=file]').setInputFiles({name:'geo2-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(await snap()))});
  assert.deepEqual((await snap()).map.physicalGrid.geometryRefinement,g);assert.deepEqual(await signature(),expected);

@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage,toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -15,9 +16,9 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  const checkbox=page.getByRole('checkbox',{name:'Knave 2e',exact:true});
  const empty=await snapshot();await checkbox.check();const chosen=await snapshot();
  assert.deepEqual(chosen.generation,empty.generation);assert.ok(chosen.map.knave);
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');assert.equal(await checkbox.count(),0);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');assert.equal(await checkbox.count(),0);
  assert.deepEqual((await snapshot()).map.knave,chosen.map.knave);
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.equal(await checkbox.isChecked(),true);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.equal(await checkbox.isChecked(),true);
  // The shared fixture is v7. Upgrade its complete required v9/v10 envelope,
  // including empty sea identities, before asking the real importer to load it.
  const data=regionFixture();data.version=10;data.generation=createGenerationState(42);data.map.seas=[];data.map.nextSeaId=1;data.map.editorNames={};data.map.knave=newKnaveLayer();
@@ -27,9 +28,9 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  assert.equal(await checkbox.isChecked(),true);assert.equal(await checkbox.isDisabled(),false);
  assert.equal(await page.locator('.knave-profile-help').count(),0);
  const beforeProfile=await snapshot();await checkbox.uncheck();const plainProfile=await snapshot();assert.deepEqual(plainProfile.map,beforeProfile.map,'profile choice retains saved point content');assert.deepEqual(plainProfile.generation,beforeProfile.generation);assert.equal(plainProfile.ui.knaveEnabled,false);await checkbox.check();
- const beforeMode=await snapshot();await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ const beforeMode=await snapshot();await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
  const afterMode=await snapshot();assert.deepEqual(afterMode.map,beforeMode.map,'mode switch preserves accepted content and map');assert.deepEqual(afterMode.generation,beforeMode.generation);
- await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.deepEqual(await snapshot(),beforeMode);
+ await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.deepEqual(await snapshot(),beforeMode);
  const info=page.locator('.info-block--hex'),panel=info.locator('[data-knave-panel]');
  assert.match(await panel.innerText(),/При прохождении/);
  assert.equal(await panel.locator('.knave-result').count(),2);assert.equal(await panel.locator('.knave-source, .knave-result summary').count(),0);

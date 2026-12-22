@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {preview} from 'vite';
 import fs from 'node:fs/promises';
@@ -26,6 +27,7 @@ async function sample(dir, version, port) {
     await page.goto(url);
     await page.locator('input[type=file]').setInputFiles('test/fixtures/road-entry-zigzags.json');
     await page.locator('.river-crossing--bridge').first().waitFor();
+    await openEditorTab(page,'files');
     const menu=page.locator('details.export-menu');
     const saveDocument=async()=>{
       if (!await menu.evaluate(el=>el.open)) await menu.locator('summary').click();
@@ -42,7 +44,7 @@ async function sample(dir, version, port) {
       for (const rotated of [false,true]) {
         const label=String(step)+(rotated?'-rotated':'');
         if (rotated) {
-          await page.locator('.rotate-map-button').click();
+          await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
           await page.setViewportSize({width:390,height:900});
         }
         if (!await menu.evaluate(el=>el.open)) await menu.locator('summary').click();
@@ -101,7 +103,7 @@ async function sample(dir, version, port) {
         await page.screenshot({path:path.join(outputDir,version+'-'+label+'-screen.jpg'),type:'jpeg',quality:80});
         if (rotated) {
           await page.locator('.side-panel-toggle').click();
-          await page.locator('.rotate-map-button').click();
+          await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
           await page.setViewportSize({width:1400,height:900});
         }
       }

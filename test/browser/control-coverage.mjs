@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -46,13 +47,15 @@ for(const lang of ['ru','en']){
  const master=await openPage({width:1363,height:936}),guest=await openPage({width:390,height:844},true);
  for(const p of [master,guest])p.setDefaultTimeout(7500);
  await master.goto(origin+'?lang='+lang);
- await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+ await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await openEditorTab(master,'files');
  const upload=master.locator('.controls--transfer').getByRole('button',{name:lang==='ru'?'Загрузить JSON':'Load JSON',exact:true});
  await upload.focus();await master.keyboard.press('Tab');
  assert.equal(await master.locator('input[type=file]').first().evaluate(e=>e===document.activeElement),false,'Tab must not land on the hidden picker');
  const [picker]=await Promise.all([master.waitForEvent('filechooser'),upload.press('Enter')]);
  assert.equal(await picker.element().evaluate(e=>e.hidden),true);
  await picker.setFiles([]);
+ await openEditorTab(master,'generation');
  const mode=master.locator('select[aria-label="Mode"],select[aria-label="Режим"]').first();
  assert.equal(await mode.count(),1);
  {
@@ -61,10 +64,10 @@ for(const lang of ['ru','en']){
  }
  await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
- await scan(master,'editor','map',lang);
+ for(const key of ['generation','files','settings','hexcrawl']){await openEditorTab(master,key);await scan(master,'editor',key,lang);}
  const edit=master.locator('.direct-mode:enabled').first();
  if(await edit.isVisible()){await edit.click();await scan(master,'editor','edit',lang);await edit.click()}
- await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+ await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
  await chooseVttStart(master);
  await tab(master,'settings');
  const invite=new URL(await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));

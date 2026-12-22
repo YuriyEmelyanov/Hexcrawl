@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
@@ -94,15 +95,15 @@ try{
   const changes=transforms.slice(1).filter((value,index)=>value!==transforms[index]).length;
   return {changes,scale:Number(s.style.transform.match(/scale\(([^)]+)\)/)[1])};
  });assert.equal(burst.changes,1,'One SVG transform update per frame');assert.ok(burst.scale>1.5);
- await page.locator('.rotate-map-button').click();await page.evaluate(()=>window.measureSelectionGeometry());assert.ok(await page.locator('.map-stage > svg[data-render-phase]').evaluate(s=>parseFloat(s.style.width)===s.viewBox.baseVal.width));
- const menu=page.locator('details.export-menu');await menu.locator('summary').click();
+ await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();await page.evaluate(()=>window.measureSelectionGeometry());assert.ok(await page.locator('.map-stage > svg[data-render-phase]').evaluate(s=>parseFloat(s.style.width)===s.viewBox.baseVal.width));
+ await openEditorTab(page,'files');const menu=page.locator('details.export-menu');await menu.locator('summary').click();
  const [jsonDownload]=await Promise.all([page.waitForEvent('download'),page.locator('[data-export="map"]').click()]);const exported=JSON.parse(await fs.readFile(await jsonDownload.path(),'utf8'));assert.ok(Math.abs(exported.ui.mapScale-burst.scale)<.0001,'Export stores live navigation scale');
  const [pngDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'PNG',exact:true}).click()]);const png=await fs.readFile(await pngDownload.path());assert.ok(png.length>10000,'PNG still exports after zoom and rotation');
  // Compositor caching ends after input, preserving sharp vectors at rest.
  await page.waitForFunction(()=>!document.querySelector('.map-viewport').classList.contains('is-navigating'));
  assert.equal(await page.locator('.map-stage > svg[data-render-phase]').evaluate(s=>getComputedStyle(s).willChange),'auto');
  let baseline;
- if(process.env.NAV_BASELINE){const old=await setup(4181);baseline=await exercise(old,false);await old.locator('.rotate-map-button').click();console.log('NAV_TIMINGS '+JSON.stringify({optimized:result,baseline}));await old.close();}
+ if(process.env.NAV_BASELINE){const old=await setup(4181);baseline=await exercise(old,false);await openEditorTab(old,'hexcrawl');await old.locator('.rotate-map-button').click();console.log('NAV_TIMINGS '+JSON.stringify({optimized:result,baseline}));await old.close();}
  assert.deepEqual(errors,[]);
  console.log('NAVIGATION_REPORT '+JSON.stringify({environment:{browser:browser.version(),viewport:'1500x1000',headless:true,cpuThrottling:false},map:{hexes:400,mode:'engraved',description:'Forest and woodland on the current terrain renderer'},optimized:result,baseline}));
  console.log('Navigation: batched wheel zoom, unchanged SVG artwork, focal point, drag, rotation, live JSON scale and PNG export passed.');

@@ -83,11 +83,11 @@ try {
   const fixture = JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json', import.meta.url), 'utf8'));
   fixture.ui.selectedHex = {q:0,r:1};
   await master.goto(origin);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await master.locator('input[type=file]').first().setInputFiles({name:'inventory-map.json', mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
-  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
   await tab(master, 'settings');
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
@@ -165,7 +165,7 @@ try {
   assert.deepEqual(spendReceipts.map(({id}) => id), [spendId]);
   const restored = await openPage(desktop);
   await restored.goto(origin);
-  await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await restored.locator('input[type=file]').first().setInputFiles({name:'master-game.json', mimeType:'application/json',buffer:game});
   await tab(restored,'characters');
   await restored.locator('[data-vtt-section="heroes"]').getByRole('button',{name:'Мира',exact:true}).click();

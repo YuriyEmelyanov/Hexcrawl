@@ -13,7 +13,7 @@ export function setGuestSharedLabels(doc: Document, language: Language) {
     '#player-archive-actions summary':['Карта игрока','Player map'],
     '#export-player-archive':['Выгрузить JSON','Export JSON'],
     '#export-player-png':['Выгрузить PNG','Export PNG'],
-    'label[for=import-player-archive]':['Открыть JSON игрока','Open player JSON'],
+    '#open-player-archive':['Открыть JSON игрока','Open player JSON'],
     '#player-archive-title':['Сохранённая карта игрока','Saved player map'],
     '#player-archive-dialog button':['Вернуться к игре','Return to game'],
     '#note-status':['Не удалось сохранить заметку в браузере.','Could not save your note in this browser.'],
@@ -38,7 +38,7 @@ export function setGuestLabels(doc: Document, language: Language) {
     '#assigned-heroes-empty':'The GM has not assigned any heroes yet.',
     '#create-assigned-hero':'Create hero', '#save-assigned-hero':'Save hero',
     '#cancel-assigned-hero':'Cancel', '#share-assigned-hero':'Grant access',
-    '#hero-access-export':'Save access JSON','label[for=hero-access-file]':'Open access JSON',
+    '#hero-access-export':'Save access JSON','#open-hero-access-file':'Open access JSON',
   };
   for (const [selector,label] of Object.entries(labels)) doc.querySelector(selector)!.textContent=label;
   for (const [id,label] of Object.entries({'assigned-hero-name':'Name','assigned-hero-description':'Description','assigned-hero-share-player':'Grant access to'})) {

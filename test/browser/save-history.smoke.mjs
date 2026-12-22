@@ -1,3 +1,4 @@
+import {mapSearch,openEditorSearch,closeEditorSearch,openEditorTab,editorAction} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {runEntityNameLifecycle} from './entity-name-lifecycle.mjs';
@@ -45,11 +46,11 @@ try {
  const button=name=>page.getByRole('button',{name,exact:true});
  async function snapshot(){
    await page.evaluate(()=>window.__exported=null);
-   const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
+   const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
    await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);
-   return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});
+   const data=await page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});if(prior)await openEditorTab(page,prior);return data;
  }
- async function load(data){await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});await button('Загрузить JSON').waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);}
+ async function load(data){await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});await page.locator('.controls--transfer > button').waitFor({state:'attached'});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);}
  const select=async key=>page.locator(`polygon.hex[data-hex-key="${key}"]`).dispatchEvent('click');
  async function ensureEdit(){const edit=button('Редактировать');if(await edit.count())await edit.click();}
  async function biome(kind){await ensureEdit();await button('Изменить биом гекса').click();await page.getByRole('combobox',{name:'Изменить биом гекса',exact:true}).selectOption(kind);}
@@ -70,11 +71,14 @@ try {
  { // E5-02: extend this same browser lifecycle; no second corpus/runner.
  await load(fixture);await select('0,0');await ensureEdit();
  const before=await snapshot();
- const png=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();return fs.readFile(await (await got).path());};
+ const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await (await got).path());if(prior)await openEditorTab(page,prior);return data;};
  const confirmedPng=await png();
  await button('Добавить реку').click();
  assert.equal(await page.locator('[data-editor-only="river-draft"]').count(),1);
- for(const name of ['Сбросить','Отменить','Повторить','Загрузить JSON'])assert.ok(await button(name).isDisabled(),name+' blocked by draft');
+ for(const [tab,name] of [['generation','Сбросить'],['generation','Отменить'],['generation','Повторить'],['files','Загрузить JSON']]){
+   await openEditorTab(page,tab); assert.ok(await button(name).isDisabled(),name+' blocked by draft');
+ }
+ await openEditorTab(page,'hexcrawl');
  await button('Готово').click();assert.equal(await button('Готово').count(),1,'invalid draft blocks Done');
  if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();
  await setWorkspaceLanguage(page,'en');assert.equal(await page.locator('html').getAttribute('lang'),'ru','invalid draft blocks language');
@@ -95,9 +99,9 @@ try {
  { // E5-01…06/AC04…10: use the same real lifecycle runner, no duplicate corpus.
  const editorFixture=JSON.parse(await fs.readFile(new URL('../fixtures/e5-river-editor.json',import.meta.url)));
  const out=process.env.HX_E5_EVIDENCE_DIR||fileURLToPath(new URL('reports/HX-BL-023-E5/',root));await fs.mkdir(out,{recursive:true});
- const screen=async name=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();await page.screenshot({path:`${out}/${name}.png`});};
- const png=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();return fs.readFile(await (await got).path());};
- const findRiver=async()=>{await ensureEdit();if(await button('Найти объект').getAttribute('aria-expanded')==='false')await button('Найти объект').click();await page.locator('[data-target-key="river:1"]').click();assert.equal(await page.locator('[data-river-command-editor="1"]').count(),1,'Find selects the exact river');await page.locator('[data-river-edge-choice]').first().click();};
+ const screen=async name=>{const menu=page.locator('details.export-menu');await menu.evaluate(el=>{el.open=false;});await page.screenshot({path:`${out}/${name}.png`});};
+ const png=async()=>{const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();const data=await fs.readFile(await (await got).path());if(prior)await openEditorTab(page,prior);return data;};
+ const findRiver=async()=>{await ensureEdit();await openEditorSearch(page);await page.locator('[data-target-key="river:1"]').click();assert.equal(await page.locator('[data-river-command-editor="1"]').count(),1,'Find selects the exact river');await page.locator('[data-river-edge-choice]').first().click();};
  for(const mode of ['classic','mythic']){
    const data=structuredClone(editorFixture);data.ui.generationMode=mode;
    await load(data);await select('0,0');const original=await snapshot();
@@ -137,7 +141,7 @@ try {
  const overlap=structuredClone(editorFixture),joined=structuredClone(overlap.map.rivers[0]);joined.id=2;joined.vertexPath=[joined.vertexPath[1],{x:0,y:28,key:'0,28'}];const joinedEdge=joined.vertexPath.map(v=>v.key).sort().join('|');joined.sectors=joined.sectors.map(s=>({...s,id:'overlap:2',riverId:2,vertexPath:joined.vertexPath,edgeKeys:[joinedEdge],startVertexKey:joined.vertexPath[0].key,endVertexKey:joined.vertexPath[1].key}));overlap.map.rivers.push(joined);overlap.counters.nextRiverId=3;overlap.ui.mapScale=1.5;await page.setViewportSize({width:1500,height:1100});await load(overlap);await ensureEdit();
  const edgeTarget=page.locator('[data-river-map-edge]').first();await edgeTarget.scrollIntoViewIfNeeded();const joint=await edgeTarget.evaluate(n=>{const {x,y}=n.getPointAtLength(n.getTotalLength()).matrixTransform(n.getScreenCTM());return {x,y};});await page.mouse.click(joint.x,joint.y);assert.ok(await page.locator('[data-river-hit-choice]').count()>=2,'overlap must present all physical river hits');await page.locator('[data-river-hit-choice]').last().press('Enter');assert.equal(await page.locator('[data-river-command-editor="2"]').count(),1,'explicit overlap choice identifies river2');
  await page.setViewportSize({width:390,height:1100});await load(editorFixture);await select('0,0');await findRiver();if(await page.locator('.header-links').evaluate(el=>el.classList.contains('is-collapsed')))await page.locator('.header-links-toggle').click();await setWorkspaceLanguage(page,'en');await page.locator('[data-river-choice="1"]').click();await page.locator('[data-river-edge-choice]').first().click();await page.locator('[data-river-command-editor]').scrollIntoViewIfNeeded();await screen('edit-en-390');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await setWorkspaceLanguage(page,'ru');await page.setViewportSize({width:1500,height:1100});
- if(await button('Найти объект').getAttribute('aria-expanded')==='true')await button('Найти объект').click();
+ await closeEditorSearch(page);
  console.log('E5 full editor: Classic/Mythic, Find/map/rotation, native F, deep ford and marker choices both directions, reverse/replacement/delete, PNG/JSON exclusion, roundtrip/undo, RU/EN1500/390 passed.');
  }
  { // DE-AC01–04/06/10: replace superseded paired-form workflow in this existing lifecycle.
@@ -174,8 +178,8 @@ try {
   return {amount:el.scrollTop,controls:controls.getBoundingClientRect().top-before[0],info:info.getBoundingClientRect().top-before[1]};
  });
  assert.ok(scroll.amount>0);assert.equal(scroll.controls,scroll.info,'controls and information scroll together');
- assert.equal(await button('Найти объект').getAttribute('aria-expanded'),'false');
- assert.equal(await namesSection.evaluate(el=>el.parentElement.lastElementChild===el),true,'find object follows info and notes');
+ assert.equal(await mapSearch(page).getAttribute('aria-expanded'),'false');
+ assert.ok(await namesSection.evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('#side-panel-info'))&Node.DOCUMENT_POSITION_FOLLOWING)),'search precedes selected object');
  // Owner correction01.11: mode toggle must preserve existing information-row geometry.
  const rowGeometry=()=>info.evaluate(el=>{const top=el.getBoundingClientRect().top;return [...el.children].filter(x=>x.matches('p,.direct-line')).map(x=>{const r=x.getBoundingClientRect();return {top:r.top-top,height:r.height};});});
  for(const width of [1500,390]) {
@@ -205,7 +209,7 @@ try {
  await button('Отменить').click();assert.deepEqual(await snapshot(),beforeShortName,'short-name fixture restored');
  await info.locator('[data-name-key]').first().click();await input().fill('Незавершено');await input().press('Escape');
  assert.equal(await input().count(),0);assert.equal(await namesSection.locator('.map-names__list').count(),0,'direct editing does not open catalog');
- await button('Найти объект').click();
+ await openEditorSearch(page);
  const openNamed=async type=>{await namesSection.getByRole('combobox',{name:/^(Тип объекта|Object type)$/}).selectOption(type);const result=namesSection.locator('[data-target-key]:enabled').first(),key=await result.getAttribute('data-target-key');await result.click();await page.waitForFunction(()=>document.activeElement?.matches('.info-block--hex'));assert.equal(await namesSection.locator('input:not([type=search])').count(),0);const before=await snapshot();await info.locator(`[data-name-key="${key}"]`).first().click();await input().waitFor();return before;};
  for(const type of ['region','settlement','river','lake','kingdom']) {
    for(const locale of ['ru','en']) {
@@ -272,7 +276,7 @@ try {
  const switched=await snapshot(),changed=Object.keys(switched.map.toponyms.names).find(k=>switched.map.toponyms.names[k].ru!==before.map.toponyms.names[k].ru);
  assert.equal(switched.map.toponyms.names[changed].ru,'Смена языка');assert.equal(switched.map.toponyms.names[changed].en,before.map.toponyms.names[changed].en);
  await setWorkspaceLanguage(page,'ru');
- await button('Найти объект').click();
+ await openEditorSearch(page);
  // Region edit is the region value, not a scope radio or a separate panel.
  await info.getByRole('button',{name:'Местность региона',exact:true}).click();
  const options=await info.getByRole('combobox',{name:'Местность региона',exact:true}).locator('option').evaluateAll(es=>es.map(e=>({value:e.value,disabled:e.disabled})));
@@ -349,19 +353,19 @@ try {
  assert.deepEqual(await snapshot(),savedNotes);
  await load(fixture);
  // HIST-05 / HX024-R1: extend editor lifecycle with the natural reviewer reproduction.
- await button('Сбросить').click();
+ await editorAction(page,()=>button('Сбросить').click());
  await page.getByRole('textbox',{name:'Seed мира',exact:true}).fill('42');
  await page.getByRole('textbox',{name:'Seed мира',exact:true}).press('Tab');
- await page.locator('.gen-params select').nth(0).selectOption('region');
+ await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('region');
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
- await button('Перегенерировать регион').waitFor();
+ await editorAction(page,()=>button('Перегенерировать регион').waitFor());
  const conflictMap=await snapshot();assert.equal(conflictMap.map.regions[0].hexes.length,27);
  for(const hex of conflictMap.map.regions[0].hexes){
    await select(`${hex.q},${hex.r}`);await (await openNotes()).fill('keep');
  }
  const conflictBefore=await snapshot();
- await page.locator('.gen-params select').nth(0).selectOption('locality');
- await button('Перегенерировать регион').click();
+ await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('locality');
+ await editorAction(page,()=>button('Перегенерировать регион').click());
  const conflictAlert=page.getByRole('alert').filter({hasText:'Сначала перенесите или очистите заметки'});
  await conflictAlert.waitFor();const conflictText=await conflictAlert.textContent();
  assert.match(conflictText,/\(19\)/);assert.match(conflictText,/-?\d+,-?\d+/);assert(!conflictText.includes('Можно повторить попытку'));
@@ -385,7 +389,7 @@ try {
  }
  // F1: exhausted imported counters/IDs must not commit an invalid generation.
  // Explicit category/anchor reproduces the allocation under the saved product RNG.
- await page.locator('.gen-params select').nth(0).selectOption('locality');
+ await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('locality');
  for(const family of ['roadCounter','regionId']) {
    const data=family==='regionId'?structuredClone(fixture):JSON.parse(await fs.readFile(new URL('../fixtures/import-v2/baseline-classic.json',import.meta.url)));
    if(family==='regionId')data.map.regions[0].id=Number.MAX_SAFE_INTEGER;
@@ -401,19 +405,19 @@ try {
    await button('Повторить').click();assert.deepEqual(await snapshot(),edited,family+' exact redo');
    await button('Отменить').click();assert.deepEqual(await snapshot(),before,family+' exact undo');
  }
- await page.locator('.gen-params select').nth(0).selectOption('auto');
+ await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('auto');
  await load(fixture);
  // Imported regions support the same last-region actions alongside ordinary history.
- assert.equal(await button('Удалить последний регион').isEnabled(),true);
- assert.equal(await button('Перегенерировать регион').isEnabled(),true);
+ assert.equal(await editorAction(page,()=>button('Удалить последний регион').isEnabled()),true);
+ assert.equal(await editorAction(page,()=>button('Перегенерировать регион').isEnabled()),true);
  assert.equal(await page.getByRole('combobox',{name:'Номер региона',exact:true}).count(),0);
  await select('1,0');await transaction(()=>biome('open_hills'));await transaction(()=>biome(''));
  await transaction(()=>poi('ruins'));await transaction(()=>poi('lair'));await transaction(()=>poi(''));
  await select('0,0');await transaction(()=>poi('city'));
  await select('0,1');await transaction(()=>poi('underwater_ruins'));await transaction(()=>poi('rocks'));await transaction(()=>poi(''));
- await transaction(()=>load(fixture));await transaction(()=>button('Сбросить').click());
+ await transaction(()=>load(fixture));await transaction(()=>editorAction(page,()=>button('Сбросить').click()));
  // HX-BL-076: a valid imported map can contain data even without regions.
- assert.equal(await button('Сбросить').count(),0);
+ assert.equal(await editorAction(page,()=>button('Сбросить').count()),0);
  const regionlessEmpty = await snapshot();
  const regionlessSave = structuredClone(regionlessEmpty);
  regionlessSave.map.terrainByHexKey['0,0']={terrainOverride:'lake',lakeId:1};
@@ -428,19 +432,19 @@ try {
  assert.deepEqual(acceptedWaterOnly.map.editorNames,regionlessSave.map.editorNames);
  assert.deepEqual(acceptedWaterOnly.map.gmNotesByHexKey,regionlessSave.map.gmNotesByHexKey);
  assert.deepEqual(acceptedWaterOnly.map.waterPoiByHexKey,regionlessSave.map.waterPoiByHexKey);
- assert.equal(await button('Сбросить').isVisible(),true);
- assert.equal(await button('Удалить последний регион').count(),0);
- assert.equal(await button('Перегенерировать регион').count(),0);
+ assert.equal(await editorAction(page,()=>button('Сбросить').isVisible()),true);
+ assert.equal(await editorAction(page,()=>button('Удалить последний регион').count()),0);
+ assert.equal(await editorAction(page,()=>button('Перегенерировать регион').count()),0);
  const resetDialogs = [];
  const observeResetDialog = dialog=>resetDialogs.push(dialog.message());
  page.on('dialog',observeResetDialog);
  try {
-   const cleared = await transaction(()=>button('Сбросить').click());
+   const cleared = await transaction(()=>editorAction(page,()=>button('Сбросить').click()));
    assert.deepEqual(cleared.map.terrainByHexKey,{});
    assert.deepEqual(cleared.map.waterPoiByHexKey,{});
    assert.deepEqual(cleared.map.editorNames,{});
    assert.deepEqual(cleared.map.gmNotesByHexKey,{});
-   assert.equal(await button('Сбросить').count(),0);
+   assert.equal(await editorAction(page,()=>button('Сбросить').count()),0);
    for (const [layer, objects] of [
      ['obstacles', [{"id":1,"hex":{"q":1,"r":0},"neighborHex":{"q":2,"r":0},"edgeKey":"72.746,-14|72.746,14"}]],
      ['kingdoms', [{"id":1,"origin":{"q":0,"r":0},"anchor":{"q":0,"r":0},"regionIds":[],"name":{"en":"Bergvang","ru":"Бергванг","kind":"region","model":"germanic","revision":0},"color":"hsl(138 65% 68%)"}]]
@@ -455,16 +459,16 @@ try {
      assert.deepEqual(accepted.map.regions, []);
      assert.deepEqual(accepted.map.terrainByHexKey, {});
      assert.equal(accepted.map.physicalGrid, undefined);
-     assert.equal(await button('Сбросить').isVisible(), true, layer + ' can be reset');
+     assert.equal(await editorAction(page,()=>button('Сбросить').isVisible()), true, layer + ' can be reset');
      assert.equal(await page.locator('.controls--region-management button').count(), 1);
-     const reset = await transaction(() => button('Сбросить').click());
+     const reset = await transaction(() => editorAction(page,()=>button('Сбросить').click()));
      assert.deepEqual(reset.map[layer], [], layer + ' cleared');
-     assert.equal(await button('Сбросить').count(), 0);
+     assert.equal(await editorAction(page,()=>button('Сбросить').count()), 0);
    }
    await load(regionlessEmpty);
    const knaveProfile = page.getByRole('checkbox',{name:'Knave 2e',exact:true});
    await knaveProfile.check();
-   assert.ok(await button('Сбросить').isVisible());
+   assert.ok(await editorAction(page,()=>button('Сбросить').isVisible()));
    await knaveProfile.uncheck();
    const profileOnly = await snapshot();
    assert.ok(profileOnly.map.knave);
@@ -473,9 +477,9 @@ try {
    await load(profileOnly);
    assert.deepEqual(await snapshot(),profileOnly);
    assert.equal(await page.locator('.controls--region-management button').count(),1);
-   const withoutProfile = await transaction(() => button('Сбросить').click());
+   const withoutProfile = await transaction(() => editorAction(page,()=>button('Сбросить').click()));
    assert.equal(withoutProfile.map.knave,undefined);
-   assert.equal(await button('Сбросить').count(),0);
+   assert.equal(await editorAction(page,()=>button('Сбросить').count()),0);
 
    await load(fixture);
    const draft=process.env.HEXCRAWL_ONE_MILE_DRAFT==='1';
@@ -484,7 +488,7 @@ try {
    if(draft)await resetScale.selectOption('1');
    if(draft)await page.locator('[data-fine-world]').waitFor();
    const oldMap = await snapshot();
-   await button('Сбросить').click();
+   await editorAction(page,()=>button('Сбросить').click());
    const newMap = await snapshot();
    assert.deepEqual(newMap.map.regions,[]);
    if(draft)assert.equal(await resetScale.inputValue(),'6');
@@ -519,7 +523,7 @@ try {
  // Slow file read: another file, reset, a map click, and undo are blocked at handlers.
  before=await snapshot();await page.evaluate(()=>window.__delayRead=true);
  await page.locator('input[type=file]').setInputFiles({name:'first.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
- assert.equal(await button('Отменить').isDisabled(),true);assert.equal(await button('Сбросить').isDisabled(),true);
+ assert.equal(await button('Отменить').isDisabled(),true);assert.equal(await editorAction(page,()=>button('Сбросить').isDisabled()),true);
  await page.locator('input[type=file]').setInputFiles({name:'second.json',mimeType:'application/json',buffer:Buffer.from('{}')});
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
  await page.evaluate(()=>window.__releaseRead());await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
@@ -530,10 +534,10 @@ try {
  await addRegion();
  await select('1,0');await biome('');
  await select('0,0');await biome('snow_plains');
- before=await snapshot();const deleted=await transaction(()=>button('Удалить последний регион').click());assert.equal(deleted.map.regions.length,1);
+ before=await snapshot();const deleted=await transaction(()=>editorAction(page,()=>button('Удалить последний регион').click()));assert.equal(deleted.map.regions.length,1);
  await button('Отменить').click();assert.deepEqual(await snapshot(),before);
  const rerollLastRegion=()=>transaction(async()=>{
-   await button('Перегенерировать регион').click();
+   await editorAction(page,()=>button('Перегенерировать регион').click());
    await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  });
  const rerolled=await rerollLastRegion();
@@ -565,7 +569,7 @@ try {
  assert.equal(withoutExteriorPoi.map.editorNames?.[exteriorPoiKey],undefined);
  await load(withoutExteriorPoi);assert.deepEqual((await snapshot()).map,withoutExteriorPoi.map);
  // 100 successful mixed UI mutations; navigation happens before each before-snapshot.
- await load(fixture);await button('Сбросить').click();const initial=await snapshot(),befores=[],afters=[];
+ await load(fixture);await editorAction(page,()=>button('Сбросить').click());const initial=await snapshot(),befores=[],afters=[];
  for(let i=0;i<100;i++){
    const step=i%20;
    if([1,2,3,4,5,16,17].includes(step))await select('1,0');
@@ -579,8 +583,8 @@ try {
    else if([5,10].includes(step))await poi('');
    else if(step===6)await poi('city');else if(step===7)await poi('village');
    else if(step===8)await poi('underwater_ruins');else if(step===9)await poi('rocks');
-   else if([11,19].includes(step))await addRegion();else if(step===12)await button('Удалить последний регион').click();
-   else if(step===13)await poi('town');else if([14,18].includes(step))await button('Сбросить').click();
+   else if([11,19].includes(step))await addRegion();else if(step===12)await editorAction(page,()=>button('Удалить последний регион').click());
+   else if(step===13)await poi('town');else if([14,18].includes(step))await editorAction(page,()=>button('Сбросить').click());
    else if(step===16)await biome('semi_desert');
    afters.push(await snapshot());assert.notDeepEqual(afters[i],befores[i],`successful mutation ${i}`);
  }
@@ -588,13 +592,13 @@ try {
  assert.deepEqual(await snapshot(),initial);
  for(let i=0;i<100;i++){await button('Повторить').click();assert.deepEqual(await snapshot(),afters[i],`redo ${i}`);}
  // Whole Mythic generation, manual edit, delete-last, undo/redo and regenerate.
- await button('Сбросить').click();await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
+ await editorAction(page,()=>button('Сбросить').click());await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
  await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
  await page.waitForFunction(()=>!document.querySelector('.kingdom-progress'),null,{timeout:120000});
  const kingdom=await snapshot();assert.equal(kingdom.map.kingdoms.length,1);const center=kingdom.map.regions[0].centerHex;
  await select(`${center.q},${center.r}`);await biome('open_hills');
- await transaction(()=>button('Удалить последний регион').click());await button('Отменить').click();
- await transaction(async()=>{await button('Перегенерировать регион').click();await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')&&!document.querySelector('.controls--transfer > button').disabled,null,{timeout:120000});});
+ await transaction(()=>editorAction(page,()=>button('Удалить последний регион').click()));await button('Отменить').click();
+ await transaction(async()=>{await editorAction(page,()=>button('Перегенерировать регион').click());await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')&&!document.querySelector('.controls--transfer > button').disabled,null,{timeout:120000});});
  // E3 draft lifecycle: reuse existing production runner; no second corpus.
  const draftInput=JSON.parse(await fs.readFile(new URL('../fixtures/road-entry-zigzags.json',import.meta.url)));
  const draftSegment=draftInput.map.roads[0].segments[0];draftInput.map.roads=[];draftInput.map.crossings=[];
@@ -737,7 +741,7 @@ try {
  await page.waitForFunction(old=>document.querySelector('.map-viewport svg').getAttribute('style')!==old,oldScale);
  assert.ok(await edgeTargets.count()>=2,'zoom retains choice');
  for(const target of await edgeTargets.all()){const box=await target.boundingBox();assert.ok(box.width>=43.9&&box.height>=43.9,'E4 zoomed edge44px');}
- await page.locator('.rotate-map-button').click();assert.ok(await edgeTargets.count()>=2,'rotation retains choice');
+ await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();assert.ok(await edgeTargets.count()>=2,'rotation retains choice');
  barrierBefore=await snapshot();await button('Добавить препятствие').click();
  await edgeTargets.first().press('Enter');
  await page.waitForFunction(()=>document.activeElement?.closest('[data-obstacle-id]'));
@@ -833,6 +837,7 @@ try {
      };
    });
    const download=page.waitForEvent('download');
+   await openEditorTab(page,'files');
    const menu=page.locator('details.export-menu');
    if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
    await button('PNG').click();

@@ -1,3 +1,4 @@
+import {openEditorTab,editorAction} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {isSmallLakeLossConfirmation} from './small-lake-confirmations.mjs';
 import {spawn} from 'node:child_process';
@@ -23,12 +24,12 @@ try{
   await page.goto('http://127.0.0.1:4182/?generationDebug=1');
   await setWorkspaceLanguage(page,'ru');
   const seedField=page.getByRole('textbox',{name:'Seed мира',exact:true});await seedField.fill(String(seed));await seedField.press('Tab');
-  await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption(mode);
-  if(mode==='classic'){await page.locator('.gen-params select').nth(0).selectOption('locality');await page.locator('.gen-params select').nth(3).selectOption('mainland');}
+  await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption(mode);
+  if(mode==='classic'){await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(0).selectOption('locality');await openEditorTab(page,'generation');await page.locator('.gen-params select').nth(3).selectOption('mainland');}
   // Product RNG is never replaced by a seeded Math.random. Unexpected fallback is a failure.
   await page.evaluate(()=>{Math.random=()=>{throw Error('Unexpected production Math.random');};});
   const button=name=>page.getByRole('button',{name,exact:true});
-  const snapshot=async()=>{await page.evaluate(()=>window.__exported=null);const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);return page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});};
+  const snapshot=async()=>{await page.evaluate(()=>window.__exported=null);const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();await page.locator('[data-export="map"]').click();await page.waitForFunction(()=>window.__exported!==null);const data=await page.evaluate(()=>{const d=window.__exported;delete d.savedAt;return d;});if(prior)await openEditorTab(page,prior);return data;};
   const load=async data=>{await page.locator('input[type=file]').setInputFiles({name:'map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);};
   const unit=async()=>{const before=await snapshot();const anchor=before.map.candidateHexes[0]??{q:0,r:0};console.log('action',mode,seed,anchor,before.generation.streams);await page.locator(`polygon.hex.candidate[data-hex-key="${anchor.q},${anchor.r}"]`).dispatchEvent('click');await page.waitForFunction(()=>!document.querySelector('.kingdom-progress')?.textContent.includes('Создание королевства'),null,{timeout:180000});await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);const alert=page.getByRole('alert');assert.equal(await alert.count(),0,await alert.allTextContents());assert.deepEqual(errors,[]);return snapshot();};
   return {context,page,button,snapshot,load,unit};
@@ -56,13 +57,13 @@ try{
   await r.page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('mythic');
   const before=await r.unit();
   const regenerate=async()=>{
-   await r.button('Перегенерировать регион').click();
+   await editorAction(r.page,()=>r.button('Перегенерировать регион').click());
    await r.page.waitForFunction(()=>!document.querySelector('.kingdom-progress')?.textContent.includes('Создание королевства'),null,{timeout:180000});
    await r.page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
    return r.snapshot();
   };
   const after=await regenerate();
-  await r.button('Удалить последний регион').click();
+  await editorAction(r.page,()=>r.button('Удалить последний регион').click());
   const deleted=await r.snapshot();assert.equal(deleted.map.regions.length,0);assert.deepEqual(deleted.generation,before.generation,'R2 pre-regenerate RNG');
   await r.button('Отменить').click();assert.deepEqual(await r.snapshot(),after);
   await r.button('Отменить').click();assert.deepEqual(await r.snapshot(),before);
@@ -133,7 +134,7 @@ try{
    if(mode==='mythic'){
     await a.page.waitForFunction(()=>!!window.__kingdomTick);
     await a.page.evaluate(()=>window.__exported=null);
-    const menu=a.page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
+    await openEditorTab(a.page,'files');const menu=a.page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
     await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
     assert.equal(await a.button('Отменить').isDisabled(),true);
     await a.page.evaluate(()=>{window.__holdKingdom=false;window.__kingdomTick();});
@@ -142,10 +143,10 @@ try{
    const one=await a.snapshot();assert.deepEqual(one,await b.unit(),'double-click only one generation');
    await a.button('Отменить').click();assert.equal((await a.snapshot()).map.regions.length,0);await a.button('Повторить').click();assert.deepEqual(await a.snapshot(),one);
    if(mode==='mythic'){
-    await a.page.evaluate(()=>{window.__holdKingdom=true;window.__kingdomTick=null;});await a.button('Перегенерировать регион').click();
+    await a.page.evaluate(()=>{window.__holdKingdom=true;window.__kingdomTick=null;});await editorAction(a.page,()=>a.button('Перегенерировать регион').click());
     await a.page.waitForFunction(()=>!!window.__kingdomTick);await a.page.evaluate(()=>window.__exported=null);await a.page.locator('[data-export="map"]').dispatchEvent('click');assert.equal(await a.page.evaluate(()=>window.__exported),null);
     await a.page.evaluate(()=>{window.__holdKingdom=false;const tick=window.__kingdomTick;tick();tick();});
-    await b.button('Перегенерировать регион').click();
+    await editorAction(b.page,()=>b.button('Перегенерировать регион').click());
     for(const target of [a,b])await target.page.waitForFunction(()=>!document.querySelector('.kingdom-progress'),null,{timeout:180000});
     const regenerated=await a.snapshot();assert.deepEqual(regenerated,await b.snapshot(),'duplicate real pending/kingdom effect');
     await a.button('Отменить').click();assert.deepEqual(await a.snapshot(),one);await a.button('Повторить').click();assert.deepEqual(await a.snapshot(),regenerated);await a.button('Отменить').click();

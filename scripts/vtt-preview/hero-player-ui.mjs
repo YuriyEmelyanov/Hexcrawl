@@ -11,6 +11,8 @@ export function setupHeroAccess(path, headers, fragment, {
   const get = id => document.getElementById(id);
   const panel = get('player-heroes');
   const fileInput = get('hero-access-file');
+  const accessLabel = get('open-hero-access-file');
+  accessLabel.addEventListener('click', () => fileInput.click());
   const exportButton = get('hero-access-export');
   const form = get('assigned-hero-form');
   const cardsList = get('assigned-heroes');
@@ -31,7 +33,7 @@ export function setupHeroAccess(path, headers, fragment, {
     get('assigned-hero-share-player').closest('label').firstChild.textContent = 'Share with';
     get('share-assigned-hero').textContent = 'Grant access';
     exportButton.textContent = 'Save access JSON';
-    panel.querySelector('label[for="hero-access-file"]').textContent = 'Open access JSON';
+    accessLabel.textContent = 'Open access JSON';
   }
   const generateButton = document.createElement('button');
   generateButton.type = 'button';
@@ -105,7 +107,6 @@ export function setupHeroAccess(path, headers, fragment, {
   rosterStrip.after(trashPanel,portableButtons);
   const credentials=document.createElement('details');
   const credentialsTitle=document.createElement('summary');credentials.append(credentialsTitle);
-  const accessLabel=panel.querySelector('label[for="hero-access-file"]');
   const credentialsAnchor=document.createComment('hero-access-controls');
   const settings=selfRegistration?get('vtt-panel-settings'):undefined;
   exportButton.before(credentialsAnchor,credentials);credentials.hidden=true;
@@ -437,7 +438,7 @@ export function setupHeroAccess(path, headers, fragment, {
     nameLabel.firstChild.textContent=tr('Имя','Name');
     descLabel.firstChild.textContent=tr('Описание','Description');
 
-    fileInput.disabled = busy;
+    accessLabel.disabled = fileInput.disabled = busy;
     identity.hidden = !player;
     identity.textContent = player ? tr('Вы: ', 'You: ') + player.name : '';
     createButton.hidden = !selfRegistration || !authorized || Boolean(newCardId);

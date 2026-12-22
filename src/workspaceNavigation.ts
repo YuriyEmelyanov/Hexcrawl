@@ -1,10 +1,11 @@
-import {VTT_TABS, type VttTab} from './vttTabs.ts';
+import {VTT_TABS, type VttTab, type EditorWorkspaceTab} from './vttTabs.ts';
 
 type ReferenceNavigation = {
   table?: string; card?: string; query?: string; itemQuery?: string; itemOpen?: boolean;
   game?: string; kind?: string; disclosure?: boolean; listTop?: number; reading?: string[];
 };
-type Navigation = {tab: VttTab; offsets: Partial<Record<VttTab, number>>; reference?: ReferenceNavigation};
+type WorkspaceTab = VttTab | EditorWorkspaceTab;
+type Navigation<T extends WorkspaceTab> = {tab: T; offsets: Partial<Record<T, number>>; reference?: ReferenceNavigation};
 const prefix = 'hexcrawl:workspace-navigation:v1:';
 const referenceId = (id: unknown): string | undefined =>
   typeof id === 'string' && /^[a-z0-9._:-]{1,160}$/i.test(id) ? id : undefined;
@@ -20,24 +21,24 @@ const parseReference = (value: unknown): ReferenceNavigation => {
     listTop:Number.isFinite(raw?.listTop) && raw!.listTop! >= 0 ? raw!.listTop : undefined,
     reading:Array.isArray(raw?.reading) ? raw.reading.slice(0,30).map(referenceId).filter((value): value is string => !!value) : undefined};
 };
-const isTab = (value: unknown): value is VttTab => VTT_TABS.includes(value as VttTab);
-const read = (scope: string) => {
+const read = <T extends WorkspaceTab>(scope: string, allowed: readonly T[], primary: T): Navigation<T> => {
   try {
     const raw = JSON.parse(sessionStorage.getItem(prefix + scope) ?? 'null');
-    const offsets: Navigation['offsets'] = {};
-    for (const tab of VTT_TABS) {
+    const offsets: Navigation<T>['offsets'] = {};
+    for (const tab of allowed) {
       const offset = raw?.offsets?.[tab];
       if (Number.isFinite(offset) && offset >= 0) offsets[tab] = offset;
     }
-    return {tab: isTab(raw?.tab) ? raw.tab : 'hexcrawl', offsets, reference: raw?.reference ? parseReference(raw.reference) : undefined} as Navigation;
-  } catch { return {tab: 'hexcrawl', offsets: {}} as Navigation; }
+    return {tab: allowed.includes(raw?.tab) ? raw.tab : primary, offsets, reference: raw?.reference ? parseReference(raw.reference) : undefined};
+  } catch { return {tab: primary, offsets: {}}; }
 };
 
 // Only presentation state. Never store authorization, room tokens, or authored content here.
-export function workspaceNavigation(scope: string, allowed: readonly VttTab[] = VTT_TABS) {
-  const state = read(scope);
-  const primary: VttTab = allowed.includes('hexcrawl') ? 'hexcrawl' : allowed[0] ?? 'hexcrawl';
-  const fallback = (tab: VttTab) => allowed.includes(tab) ? tab : primary;
+export function workspaceNavigation<T extends WorkspaceTab = VttTab>(scope: string, allowed: readonly T[] = VTT_TABS as unknown as readonly T[]) {
+  const common = 'hexcrawl' as T;
+  const primary = allowed.includes(common) ? common : allowed[0] ?? common;
+  const state = read(scope, allowed, primary);
+  const fallback = (tab: T) => allowed.includes(tab) ? tab : primary;
   const save = () => {
     try { sessionStorage.setItem(prefix + scope, JSON.stringify(state)); }
     catch { /* Optional local preference. */ }
@@ -49,9 +50,9 @@ export function workspaceNavigation(scope: string, allowed: readonly VttTab[] = 
       state.reference = parseReference(reference);
       save();
     },
-    select(tab: VttTab) { state.tab = fallback(tab); save(); return state.tab; },
-    offset(tab: VttTab) { return state.offsets[tab] ?? 0; },
-    capture(tab: VttTab, top: number) {
+    select(tab: T) { state.tab = fallback(tab); save(); return state.tab; },
+    offset(tab: T) { return state.offsets[tab] ?? 0; },
+    capture(tab: T, top: number) {
       if (!allowed.includes(tab) || !Number.isFinite(top) || top < 0) return;
       state.offsets[tab] = top;
       save();
@@ -59,4 +60,4 @@ export function workspaceNavigation(scope: string, allowed: readonly VttTab[] = 
   };
 }
 
-export type WorkspaceNavigation = ReturnType<typeof workspaceNavigation>;
+export type WorkspaceNavigation<T extends WorkspaceTab = VttTab> = ReturnType<typeof workspaceNavigation<T>>;

@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 // Focused E6 addition to save-history's existing browser/context/corpus runner.
 // It is one lifecycle, not another copy of the broad suite.
@@ -9,7 +10,7 @@ export async function runWaterLifecycle({page,load,snapshot,ensureEdit,button,se
  const out=new URL('reports/HX-BL-023-E6/',root);await fs.mkdir(out,{recursive:true});
  const metrics=[];
  const capture=async(name,width=1500)=>{await closeMenu();await page.setViewportSize({width,height:1100});await page.locator('[data-water-panel]').scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL(`${name}-${width}.png`,out))});};
- const png=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();return fs.readFile(await(await got).path());};
+ const png=async()=>{await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();const got=page.waitForEvent('download');await button('PNG').click();return fs.readFile(await(await got).path());};
  const closeMenu=async()=>{const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')!==null)await menu.locator('summary').click();};
  const checkWaterViews=async(lakes,seaKey)=>{
   const water=page.locator('polygon.hex[data-hex-key]');

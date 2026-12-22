@@ -465,7 +465,7 @@ async function checkCrowHero(master,guest,other,mode,masterName) {
     const restored = await restoredContext.newPage();
     restored.setDefaultTimeout(12000);
     await restored.goto(origin);
-    await restored.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await restored.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     await restored.locator('input[type=file]').first().setInputFiles({name:'crows-game.json',
       mimeType:'application/json',buffer:game});
     await tab(restored,'characters');
@@ -597,11 +597,11 @@ try {
       fixture.map.gmNotesByHexKey = {'2,0':placeText,'3,0':hexText};
       fixture.map.vttPoiSourceIds = {'poi:1:2,0':'80a10b2c-73bd-48ff-9c6a-7cc75058c2cb'};
       await master.goto(origin);
-      await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+      await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
       await master.locator('input[type=file]').first().setInputFiles({name:'mill.json',mimeType:'application/json',
         buffer:Buffer.from(JSON.stringify(fixture))});
       await master.locator('[data-selected-hex="2,0"]').waitFor({state:'attached'});
-      const entry = master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/});
+      const entry = master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/});
       await entry.click();
       const heroBeforeStart = mode === 'crows' ? await prepareCrowHero(master) : undefined;
       await chooseVttStart(master);
@@ -697,6 +697,13 @@ try {
       assert.ok(linkedId);
       await master.locator('[data-vtt-place-open-reference]').click();
       const card = master.locator('[data-vtt-reference-card]');
+      await card.getByRole('heading',{name:cardTitle}).waitFor();
+      await card.getByRole('button',{name:/^(Назад|Back)$/}).click();
+      const originalLink = master.locator('[data-vtt-place-open-reference]');
+      await originalLink.filter({hasText:cardTitle}).waitFor();
+      assert.equal(await master.locator('[data-vtt-tab="hexcrawl"]').getAttribute('aria-selected'),'true');
+      await master.waitForFunction(()=>document.activeElement?.hasAttribute('data-vtt-place-open-reference'));
+      await originalLink.click();
       await card.getByRole('heading',{name:cardTitle}).waitFor();
       await checkCompendium(master,guest,other,card,linkedId,mode);
       await tab(master,'hexcrawl');

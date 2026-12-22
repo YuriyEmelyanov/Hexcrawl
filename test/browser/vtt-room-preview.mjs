@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {compactVttCalendarDisplay, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {clickVttEntry} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
@@ -118,7 +119,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     await launch.waitFor();
     assert.ok(await launch.isDisabled(), 'the empty editor cannot start a room');
-    await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     const save = JSON.parse(await readFile(new URL('../fixtures/' + fixture, import.meta.url), 'utf8'));
     save.ui.selectedHex = {q: 0, r: 1};
     const rotated = mode === 'mythic';
@@ -586,7 +587,8 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
       if (!draft) {
         assert.equal(await step.count(), 0);
         assert.equal(await editor.locator('[data-fine-world]').count(), 0);
-        const menu = editor.locator('details.export-menu');
+        await openEditorTab(editor,'files');
+        const menu=editor.locator('details.export-menu');
         await menu.locator('summary').click();
         const [file] = await Promise.all([
           editor.waitForEvent('download'), menu.locator('[data-export="map"]').click()
@@ -885,7 +887,7 @@ async function verifyLakeStartAndMove(browser) {
     preview = await startEditorPreview({playerPort: 0});
     const [editor, player] = await Promise.all(contexts.map(context => context.newPage()));
     await editor.goto(preview.editorUrl);
-    await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     const save = JSON.parse(await readFile(new URL('../fixtures/terrain-display-map.json', import.meta.url), 'utf8'));
     const lake = '-2,12';
     assert.ok(!save.map.regions.some(region => region.hexes.some(({q, r}) => `${q},${r}` === lake)));
@@ -981,7 +983,7 @@ async function verifyPairedPois(browser) {
       try {
         const [editor, ...players] = await Promise.all(contexts.map(context => context.newPage()));
         await editor.goto(preview.editorUrl);
-        await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+        await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
         const save = JSON.parse(fixture);
         save.ui.selectedHex = {q: -3, r: 11};
         save.ui.isMapRotated = rotated;
@@ -1043,7 +1045,7 @@ async function verifyTrailFerry(browser, duplicateTrail = false) {
   try {
     const [editor, player] = await Promise.all([masterContext.newPage(), playerContext.newPage()]);
     await editor.goto(preview.editorUrl);
-    await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+    await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
     const fixture = JSON.parse(await readFile(new URL('../fixtures/e5-river-editor.json', import.meta.url), 'utf8'));
     const trail = fixture.map.roads[0].segments[0];
     trail.kind = 'trail';
@@ -1131,7 +1133,7 @@ async function verifyLegacyFord(browser) {
         assert.equal(fixture.map.crossings[0].kind, 'ford');
         if (reverseCopy) segments.push({...segment, from: segment.to, to: segment.from});
         await editor.goto(preview.editorUrl);
-        await editor.locator('.controls--transfer > button:not([disabled])').waitFor();
+        await editor.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
         await editor.locator('input[type=file]').setInputFiles({name: 'legacy-ford.json', mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify(fixture))});
         await editor.locator('[data-selected-hex="0,0"]').waitFor({state: 'attached'});

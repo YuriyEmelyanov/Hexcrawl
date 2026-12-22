@@ -10,7 +10,7 @@ const site=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.e
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true,
   args:['--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns']});
 const origin=site.resolvedUrls.local[0], loopback=createVttLoopbackFixture();
-const GM=/^(Гекскроул|Hexcrawl)$/;
+const GM=/^(В игру|Play|Гекскроул|Hexcrawl)$/;
 const tabs=page=>page.locator('.crow-hero-tabs');
 const tab=(page,key)=>page.locator('[role=tab][data-vtt-tab="'+key+'"]').click();
 const plus=page=>page.locator('.crow-create-toggle:visible');
@@ -36,7 +36,7 @@ try{
  const fixture=JSON.parse(await readFile(new URL('../fixtures/classic-six-regions-seed42.json',import.meta.url)));
  fixture.ui.selectedHex={q:0,r:1};fixture.ui.crowsEnabled=false;
  await gm.goto(origin);
- await gm.locator('.controls--transfer > button:not([disabled])').waitFor();
+ await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
  await gm.locator('input[type=file]').first().setInputFiles({name:'classic-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
  await gm.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
  await gm.getByRole('button',{name:GM}).click();

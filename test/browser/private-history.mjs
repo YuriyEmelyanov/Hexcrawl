@@ -27,10 +27,10 @@ try {
   ]);
   for (const page of [master,guest,other]) page.setDefaultTimeout(15000);
   await master.goto(origin);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
-  await master.getByRole('button',{name:/^(Гекскроул|Hexcrawl)$/}).click();
+  await master.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();
   await chooseVttStart(master);
   await tab(master,'settings');
   const invite = await master.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');

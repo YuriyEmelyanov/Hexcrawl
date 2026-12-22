@@ -1,3 +1,4 @@
+import {openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import {adjacentSeaGrowthFixture} from '../helpers/sea-fixture.mjs';
 import { spawn } from 'node:child_process';
@@ -58,11 +59,14 @@ try {
     const label = format === 'JSON' ? /^(Только карта|Map only) / : format;
     const pause = 200 - (Date.now() - lastDownloadAt);
     if (pause > 0) await new Promise(resolve=>setTimeout(resolve, pause));
+    const prior=await page.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab');
+    await openEditorTab(page,'files');
     const menu=page.locator('details.export-menu');
     if(await menu.getAttribute('open')===null) await menu.locator('summary').click();
     const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:label,exact:true}).click()]);
     lastDownloadAt = Date.now();
-    return fs.readFile(await file.path());
+    const data=await fs.readFile(await file.path());
+    if(prior)await openEditorTab(page,prior);return data;
   }
   const overlays=()=>page.locator('image.terrain-engraving').evaluateAll(nodes=>Object.fromEntries(
     nodes.map(n=>[n.parentElement.querySelector('[data-hex-key]').dataset.hexKey,n.getAttribute('href')])
@@ -85,7 +89,7 @@ try {
   const saved=JSON.parse((await download('JSON')).toString());
   for(const layer of ['regions','rivers','roads','terrainByHexKey'])assert.deepEqual(saved.map[layer],fixture.map[layer],layer);
   await importMap(saved);assert.deepEqual(await overlays(),before,'JSON reload preserves engravings');
-  await page.locator('.rotate-map-button').click();
+  await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
   assert.deepEqual(await overlays(),before);
   assert.ok(await page.locator('image.terrain-engraving').first().evaluate(n=>Math.abs(n.getCTM().b)<.001),'Artwork remains upright');
   await download('PNG');
@@ -147,8 +151,8 @@ try {
     assert.equal(await choices.locator('option[value="' + id + '"]').textContent(), biome.ru);
   }
   await page.screenshot({path:fileURLToPath(evidence('before.png'))});
-  await page.locator('.gen-params select').first().selectOption('locality');
-  await page.locator('.gen-coast-field select').selectOption('mainland');
+  await openEditorTab(page,'generation');await page.locator('.gen-params select').first().selectOption('locality');
+  await openEditorTab(page,'generation');await page.locator('.gen-coast-field select').selectOption('mainland');
   await choices.selectOption('dunes');
   await page.locator('polygon.hex.candidate').first().dispatchEvent('click');
   await page.locator('image.terrain-engraving[href="/terrain/engravings/dunes.png"]').first().waitFor();
@@ -269,7 +273,7 @@ try {
     if (draft && await scale.inputValue() !== miles) await scale.selectOption(miles);
     if (miles === '1') await page.locator('[data-fine-world]').waitFor({timeout:60000});
     for (const orientation of ['initial', 'rotated']) {
-      if (orientation === 'rotated') await page.locator('.rotate-map-button').click();
+      if (orientation === 'rotated') {await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();}
       await page.waitForFunction(() => document.querySelector('svg[data-render-phase="ready"] image.terrain-engraving'));
       const {biomeIds, layers: scene} = await svg.evaluate(readScene, {exported:false, sourceLakeKeys});
       for (const id of ['open_plains', 'snow_plains', 'desert', 'semi_desert', 'lake', 'sea']) {
@@ -294,7 +298,7 @@ try {
       assert.deepEqual(afterExport.generation, mixedStart.generation);
       assert.deepEqual(await history(), originalHistory);
     }
-    await page.locator('.rotate-map-button').click();
+    await openEditorTab(page,'hexcrawl');await page.locator('.rotate-map-button').click();
   }
   if(draft)await scale.selectOption('6');
   await page.locator('[data-fine-world]').waitFor({state:'detached'});

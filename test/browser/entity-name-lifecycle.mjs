@@ -1,3 +1,4 @@
+import {openEditorSearch} from './editor-tabs.mjs';
 import {toggleWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -18,7 +19,7 @@ export async function runEntityNameLifecycle({page,load,snapshot,ensureEdit,butt
   await primary.waitFor();await primary.fill(`Имя ${i}`);await secondary.fill(`Name ${i}`);if(type==='road'){await capture('actual-name',1500);await capture('actual-name',390);await page.setViewportSize({width:1500,height:1100});}if(type==='sea'){await capture('sea-name',1500);await capture('sea-name',390);await capture('sea-name',320);await page.setViewportSize({width:1500,height:1100});}await secondary.press('Enter');
   const after=await snapshot();assert.deepEqual(after.map.editorNames,{[key]:{ru:`Имя ${i}`,en:`Name ${i}`}});assert.deepEqual(after.generation,before.generation);assert.deepEqual(after.counters,before.counters);await closeMenu();
   await button('Отменить').click();assert.deepEqual(await snapshot(),before);await closeMenu();await button('Повторить').click();assert.deepEqual(await snapshot(),after);await closeMenu();
-  await load(after);await ensureEdit();if(await button('Найти объект').getAttribute('aria-expanded')!=='true')await button('Найти объект').click();await page.getByRole('combobox',{name:'Тип объекта',exact:true}).selectOption('all');await page.getByRole('searchbox',{name:'Поиск по имени',exact:true}).fill(`Name ${i}`);
+  await load(after);await ensureEdit();await openEditorSearch(page);await page.getByRole('combobox',{name:'Тип объекта',exact:true}).selectOption('all');await page.getByRole('searchbox',{name:'Поиск по имени',exact:true}).fill(`Name ${i}`);
   const target=page.locator('[data-target-key]').filter({hasText:`Имя ${i}`});assert.equal(await target.count(),1);await target.click();assert.equal(await page.locator(`[data-name-key="${key}"]`).count()>0,true,'Find selects the physical object');
   if(type==='sea'){await select('3,3');assert.equal(await page.locator(`[data-name-key="${key}"]`).count(),1,'external Sea exposes the same single name target');await capture('sea-external',1500);await capture('sea-external',390);await page.setViewportSize({width:1500,height:1100});}
   if(type==='rapid'||type==='waterfall'){

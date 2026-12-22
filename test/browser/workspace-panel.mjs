@@ -180,7 +180,7 @@ async function verifySelectedAtResponsiveSizes(page) {
   const coordinate = file ? '3,-1' : '0,1';
   source.ui.selectedHex = file ? {q:3,r:-1} : {q:0,r:1};
   await page.goto(origin);
-  await page.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await page.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await page.locator('input[type=file]').first().setInputFiles({name:'panel-selection.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(source))});
   await assertSelectedInMap(page,coordinate);
@@ -372,7 +372,7 @@ try {
   }
   await editor.context().close();
   await master.goto(origin);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await master.locator('input[type=file]').first().setInputFiles({name:'workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
@@ -408,7 +408,7 @@ try {
   await master.reload();
   assert.equal(await root(master).getAttribute('data-panel-side'),'right');
   assert.ok(Math.abs(await width(master) - preferredWidth) < 2);
-  await master.locator('.controls--transfer > button:not([disabled])').waitFor();
+  await master.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
   await master.locator('input[type=file]').first().setInputFiles({name:'same-workspace-map.json',mimeType:'application/json',
     buffer:Buffer.from(JSON.stringify(fixture))});
   await master.locator('[data-selected-hex="0,1"]').waitFor({state:'attached'});
