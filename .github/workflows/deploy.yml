@@ -4,56 +4,103 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      receipt:
+        description: "Approved main candidate receipt: main-<full main SHA>"
+        required: true
+        type: string
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
+# Never interrupt a Pages deployment in flight. A queued run repeats the main
+# guard, so a superseded candidate cannot start publication.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
-  build:
+  prepare:
+    if: github.repository == 'YuriyEmelyanov/Hexcrawl' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Check types, regression tests and build
-        run: npm run check
-
-      - name: Install browser for generation smoke test
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify generation in the production build
-        run: npm run test:browser
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
+      - name: Verify approved candidate and exact staged bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_RECEIPT: ${{ inputs.receipt }}
+        run: node scripts/ci/promote-release.mjs prepare "$RUNNER_TEMP/hexcrawl-promotion"
+      - name: Upload the already built Pages payload
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          name: hexcrawl-pages-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hexcrawl-promotion/bundle/dist
+      - name: Verify the actual Pages archive against the staged manifest
+        run: python3 scripts/ci/verify-pages-tar.py "$RUNNER_TEMP/artifact.tar" "$RUNNER_TEMP/hexcrawl-promotion/bundle/manifest.json"
+      - name: Save expected public content for smoke test
+        uses: actions/upload-artifact@v4
+        with:
+          name: hexcrawl-public-smoke-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hexcrawl-promotion/smoke.json
+          retention-days: 7
+          if-no-files-found: error
 
   deploy:
+    needs: prepare
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Reject stale main after queueing or environment approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/promote-release.mjs current
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: hexcrawl-pages-${{ github.run_attempt }}
+
+  smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: hexcrawl-public-smoke-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hexcrawl-public-smoke
+      - name: Verify public editor and player build
+        run: node scripts/ci/promote-release.mjs smoke "$RUNNER_TEMP/hexcrawl-public-smoke/smoke.json"

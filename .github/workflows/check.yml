@@ -7,7 +7,29 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+env:
+  RELEASE_ARTIFACT: hexcrawl-release-${{ github.run_id }}-${{ github.run_attempt }}
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/ci/release-bundle.mjs create release-bundle dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.RELEASE_ARTIFACT }}
+          path: release-bundle/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -16,34 +38,61 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
       - run: npm ci
       - name: Check Classic core dependencies
         run: node scripts/check-classic-core.mjs
-      - run: npm run check
+      - run: npm test
 
-  browser:
+  types:
     runs-on: ubuntu-latest
-    # Full browser suite reached the former 25-minute cap during HTTPS checks.
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npx --no-install tsc --noEmit
+
+  browser-shards:
+    name: browser-${{ matrix.shard }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [editor, workspace, crows, transport]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.RELEASE_ARTIFACT }}
+          path: release-bundle
+      - name: Verify the tested release payload
+        run: |
+          node scripts/ci/release-bundle.mjs verify release-bundle --workflow
+          test ! -e dist
+          ln -s "$PWD/release-bundle/dist" dist
       - run: npx playwright install --with-deps chromium
       - name: Capture HX-BL-062 Classic and Knave discovery
-        if: github.head_ref == 'feat/hx062-discovery'
+        if: matrix.shard == 'editor' && github.head_ref == 'feat/hx062-discovery'
         run: node scripts/capture-discovery.mjs
       - uses: actions/upload-artifact@v4
-        if: always() && github.head_ref == 'feat/hx062-discovery'
+        if: always() && matrix.shard == 'editor' && github.head_ref == 'feat/hx062-discovery'
         with:
           name: HX-BL-062-discovery
           path: reports/HX-BL-062/
           if-no-files-found: ignore
       - name: Compare river 1 and road 1 on the same map
-        if: github.head_ref == 'feature/hx-bl-061-smooth-bends'
+        if: matrix.shard == 'editor' && github.head_ref == 'feature/hx-bl-061-smooth-bends'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -53,60 +102,71 @@ jobs:
           npm --prefix "$RUNNER_TEMP/bends-base" run build
           node test/browser/route-bends.mjs "$RUNNER_TEMP/bends-base/dist" dist reports/HX-BL-061
       - uses: actions/upload-artifact@v4
-        if: always() && github.head_ref == 'feature/hx-bl-061-smooth-bends'
+        if: always() && matrix.shard == 'editor' && github.head_ref == 'feature/hx-bl-061-smooth-bends'
         with:
           name: HX-BL-061-map-comparison
           path: reports/HX-BL-061/
           if-no-files-found: ignore
-      - run: npm run test:browser
+      - name: Run browser shard
         if: success() || failure()
+        run: npm run test:browser:shard -- "$BROWSER_SHARD"
         env:
-          # Bounded same-input native6 acceptance against the published parent.
+          BROWSER_SHARD: ${{ matrix.shard }}
+          RELEASE_DIST_DIR: ${{ github.workspace }}/release-bundle/dist
           ONE_MILE_NATIVE6_BASELINE: ${{ github.head_ref == 'agent/hx-bl-058-base-scale-f1' && github.event.pull_request.base.sha || github.event.pull_request.number == 505 && '7c0eb9f3c9baabc01d63356845c1372df9fc9da5' || github.event.pull_request.number == 504 && 'b7d0a5637ac5980efc8b91ed425dd7bab5577c8f' || github.event.pull_request.number == 503 && 'd41911b8d7c2248f115b182923350dc8d08c0a48' || '' }}
-      - name: Verify static VTT with two players
-        if: success() || failure()
-        run: node test/browser/vtt-static.mjs
-      - name: Verify VTT production build over HTTPS
-        if: success() || failure()
-        run: npm run test:browser:vtt-production
-      - uses: actions/upload-artifact@v4
+      - name: Verify the release payload was not modified
         if: always()
+        run: |
+          test "$(readlink -f dist)" = "$PWD/release-bundle/dist"
+          node scripts/ci/release-bundle.mjs verify release-bundle --workflow
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.shard == 'transport'
         with:
           name: HX-BL-078-production-https
           path: reports/HX-BL-078/production-https/
           if-no-files-found: error
-      - name: Verify VTT room recovery and supported map modes
-        if: success() || failure()
-        run: node test/browser/vtt-room-preview.mjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.shard == 'editor'
         with:
           name: terrain-render-preview
           path: reports/terrain-v2-*.png
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.shard == 'editor'
         with:
           name: HX-BL-024-UI
           path: reports/HX-BL-024/
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.shard == 'editor'
         with:
           name: HX-BL-041-UI
           path: reports/HX-BL-041/
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && matrix.shard == 'editor'
         with:
           name: ONE-MILE1-UI
           path: reports/ONE-MILE1-UI/
           if-no-files-found: ignore
 
+  # Preserve the existing branch-protection check name.
+  browser:
+    if: always()
+    needs: browser-shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every browser shard
+        run: test "$BROWSER_SHARDS" = success
+        env:
+          BROWSER_SHARDS: ${{ needs.browser-shards.result }}
+
   world-random:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -114,13 +174,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
       - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.RELEASE_ARTIFACT }}
+          path: release-bundle
+      - name: Verify the tested release payload
+        run: |
+          node scripts/ci/release-bundle.mjs verify release-bundle --workflow
+          test ! -e dist
+          ln -s "$PWD/release-bundle/dist" dist
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser:rng
+      - run: npm run test:browser:shard -- rng
+      - name: Verify the release payload was not modified
+        if: always()
+        run: |
+          test "$(readlink -f dist)" = "$PWD/release-bundle/dist"
+          node scripts/ci/release-bundle.mjs verify release-bundle --workflow
 
   engraved-map-comparison:
     if: github.event.pull_request.number == 506
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -132,7 +207,15 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.RELEASE_ARTIFACT }}
+          path: release-bundle
+      - name: Verify the tested release payload
+        run: |
+          node scripts/ci/release-bundle.mjs verify release-bundle --workflow
+          test ! -e dist
+          ln -s "$PWD/release-bundle/dist" dist
       - name: Build published baseline
         run: |
           git fetch --depth=1 origin "$HX060_BASE_SHA"
@@ -148,3 +231,57 @@ jobs:
           name: HX-BL-060-comparison
           path: reports/HX-BL-060/
           if-no-files-found: ignore
+      - name: Verify the release payload was not modified
+        if: always()
+        run: |
+          test "$(readlink -f dist)" = "$PWD/release-bundle/dist"
+          node scripts/ci/release-bundle.mjs verify release-bundle --workflow
+
+  promotion-dry-run:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.RELEASE_ARTIFACT }}
+          path: release-bundle
+      - name: Validate release payload from the build job
+        run: node scripts/ci/release-bundle.mjs verify release-bundle --workflow
+      - name: Package exact bytes without permission to publish
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: hexcrawl-dryrun-pages-${{ github.run_attempt }}
+          path: release-bundle/dist
+      - name: Confirm the actual Pages archive has exactly the tested bytes
+        run: python3 scripts/ci/verify-pages-tar.py "$RUNNER_TEMP/artifact.tar" release-bundle/manifest.json
+
+  release-ready:
+    if: always()
+    needs: [build, check, types, browser, world-random, engraved-map-comparison, promotion-dry-run]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all checks for this exact release candidate
+        run: |
+          for result in "$BUILD" "$CHECK" "$TYPES" "$BROWSER" "$RNG" "$PROMOTION"; do
+            test "$result" = success || exit 1
+          done
+          if [ "$ENGRAVED_REQUIRED" = true ]; then
+            test "$ENGRAVED" = success
+          else
+            test "$ENGRAVED" = skipped
+          fi
+        env:
+          BUILD: ${{ needs.build.result }}
+          CHECK: ${{ needs.check.result }}
+          TYPES: ${{ needs.types.result }}
+          BROWSER: ${{ needs.browser.result }}
+          RNG: ${{ needs.world-random.result }}
+          PROMOTION: ${{ needs.promotion-dry-run.result }}
+          ENGRAVED: ${{ needs.engraved-map-comparison.result }}
+          ENGRAVED_REQUIRED: ${{ github.event.pull_request.number == 506 }}

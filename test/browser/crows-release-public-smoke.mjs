@@ -13,15 +13,18 @@ import {chooseVttStart} from './vtt-start.mjs';
 const branchGate=process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_HEAD_REF==='feature/hx-bl-088-crows-hero';
 if(!branchGate&&process.env.CROWS_PUBLIC_SMOKE!=='1')process.exit(0);
 const root=resolve(process.cwd());
-// The preceding preview test rebuilds dist with a temporary room API origin,
-// then stops that service. Test the independent static Pages artifact here.
+// CI supplies the exact static Pages artifact; the preceding HTTPS test uses a
+// different test-only build. Keep the local opt-in behavior for manual runs.
 const scratch=await mkdtemp(join(tmpdir(),'crows-public-smoke-'));
-const outDir=join(scratch,'pages');
+const ciArtifact=process.env.RELEASE_DIST_DIR;
+const outDir=ciArtifact ? resolve(ciArtifact) : join(scratch,'pages');
 try {
- const env={...process.env};
- delete env.HEXCRAWL_VTT_PREVIEW_URL;
- delete env.HEXCRAWL_VTT_PREVIEW_KEY;
- execFileSync('npm',['run','build','--','--outDir',outDir],{cwd:root,env,stdio:'inherit',timeout:90_000});
+ if (!ciArtifact) {
+  const env={...process.env};
+  delete env.HEXCRAWL_VTT_PREVIEW_URL;
+  delete env.HEXCRAWL_VTT_PREVIEW_KEY;
+  execFileSync('npm',['run','build','--','--outDir',outDir],{cwd:root,env,stdio:'inherit',timeout:90_000});
+ }
 } catch(error) {
  await rm(scratch,{recursive:true,force:true});
  throw error;
@@ -211,4 +214,3 @@ try{
  clearTimeout(deadline);await browser.close();await new Promise(r=>server.httpServer.close(r));
  await rm(scratch,{recursive:true,force:true});
 }
-
