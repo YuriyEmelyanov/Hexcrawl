@@ -1,4 +1,4 @@
-import {openEditorSetting,openEditorTab} from './editor-tabs.mjs';
+import {openEditorDetail,openEditorSetting,openEditorTab} from './editor-tabs.mjs';
 import {setWorkspaceLanguage} from './workspace-language.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -70,6 +70,7 @@ try {
   async function assertSizeField(language = 'ru') {
     const field = page.locator('.fine-step');
     if(process.env.HEXCRAWL_ONE_MILE_DRAFT!=='1')return assert.equal(await field.count(),0);
+    await openEditorTab(page,'settings');
     await field.scrollIntoViewIfNeeded();
     const select = field.getByRole('combobox', { name:language === 'ru' ? 'Размер гекса' : 'Hex size', exact:true });
     assert.deepEqual(await select.locator('option').allTextContents(), language === 'ru' ? ['1 миля', '5–6 миль'] : ['1 mile', '5–6 miles']);
@@ -125,6 +126,7 @@ try {
   await cell.dispatchEvent('click');
   const edit = button('Редактировать');
   if (await edit.count()) await edit.click();
+  await openEditorDetail(page,'biome');
   await button('Изменить биом гекса').click();
   const next = 'open_plains';
   const assertPlainFill = async () => {
@@ -157,6 +159,7 @@ try {
   const scale = page.locator('[data-fine-step]');
   await page.setViewportSize({ width:1440, height:1000 });
   async function openFine() {
+    await openEditorTab(page,'settings');
     await scale.selectOption('1');
     await page.waitForFunction(()=>document.querySelector('[data-fine-world],[data-fine-scene-error]'),null,{timeout:120000});
     return await page.locator('[data-fine-scene-error]').count() ? page.locator('[data-fine-scene-error]').innerText() : null;
@@ -243,6 +246,7 @@ try {
   const recoveryScale = recovery.locator('[data-fine-step]:enabled');
   const restoredCell = recovery.locator('[data-fine-key="0,6"]');
   async function openRecoveredFine() {
+    await openEditorTab(recovery,'settings');
     await recoveryScale.waitFor();
     if (await recoveryScale.inputValue() !== '1') await recoveryScale.selectOption('1');
     await restoredCell.waitFor({timeout:120000});

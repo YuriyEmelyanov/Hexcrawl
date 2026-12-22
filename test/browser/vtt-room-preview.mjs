@@ -1,4 +1,4 @@
-import {openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
+import {openEditorSetting, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
 import {compactVttCalendarDisplay, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
@@ -458,7 +458,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
     await waitPosition('0,0');
     assert.deepEqual(await snapshotPlayer(), after);
     if (mode === 'mythic') {
-      await editor.getByRole('button', {name: /Вернуть исходный поворот|Restore original map rotation/}).click();
+      await openEditorSetting(editor,'.rotate-map-button',()=>editor.getByRole('button', {name: /Вернуть исходный поворот|Restore original map rotation/}).click());
       await editor.locator('[data-selected-hex="0,1"]').waitFor({state: 'attached'});
     }
     const reopened = await openArtworkComparison(editor, preview.roomUrl, launch);
@@ -684,10 +684,12 @@ async function verifyEditorRestore(browser) {
     const player = await playerContext.newPage();
     const second = await secondContext.newPage();
     await editor.goto(preview.editorUrl);
+    await openEditorTab(editor,'settings');
     const seed = editor.getByRole('textbox', {name: /^(World seed|Seed мира)$/i});
     const launch = editor.getByRole('button', {name: /^(Гекскроул|Hexcrawl|В игру|Play)$/});
     await seed.fill('42');
     await seed.press('Tab');
+    await openEditorTab(editor,'generation');
     await editor.locator('polygon.hex.candidate').first().dispatchEvent('click');
     const selected = editor.locator('[data-selected-hex]');
     await selected.waitFor({state: 'attached'});
@@ -796,15 +798,22 @@ async function verifyEditorRestore(browser) {
         assert.equal(await editor.locator('[data-vtt-map-edit]').count(),0);
       }
       assert.equal(await selected.getAttribute('data-selected-hex'), selection);
-      assert.equal(await editor.locator('input[aria-label="Seed мира"], input[aria-label="World seed"]').inputValue(), '42');
       assert.deepEqual(await editor.evaluate(terrainSnapshot), geography);
-      if (!live) {
-        master = await openRoom(false);
-        return;
+      if (live) {
+        // Assert automatic F5 recovery before any mode change. The seed belongs to editor Settings only.
+        assert.equal(await invite(master).getAttribute('href'), originalLink);
+        assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
+        assert.equal(player.url(), playerUrl);
+        await mapTools(editor).click();
       }
-      assert.equal(await invite(master).getAttribute('href'), originalLink);
-      assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
-      assert.equal(player.url(), playerUrl);
+      const restoredSeed = await openEditorSetting(editor,
+        'input[aria-label="Seed мира"], input[aria-label="World seed"]', field => field.inputValue());
+      assert.equal(restoredSeed, '42');
+      master = await openRoom(live);
+      if (live) {
+        assert.equal(await invite(master).getAttribute('href'), originalLink);
+        assert.equal(await master.locator('[data-vtt-position]').textContent(), destination);
+      }
     };
     await preview.restartRoom();
     await restoreEditor();

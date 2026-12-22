@@ -89,7 +89,7 @@ try{
    assert.equal(await target.locator('[data-vtt-tab][aria-selected=true]').getAttribute('data-vtt-tab'),'hexcrawl','changing scale shows the Map detail');
  };
  const scaleControl={selectOption:selectStep,isEnabled:()=>step.isEnabled()};
- const rotate=()=>openEditorSetting(page,'.rotate-map-button',control=>control.click());
+ const rotate=(restore=false)=>openEditorSetting(page,'.rotate-map-button',()=>page.getByRole('button',{name:restore?'Restore original map rotation':/^Rotate map/}).click());
  const clickPng=async()=>{await openEditorTab(page,'files');const menu=page.locator('details.export-menu');if(await menu.getAttribute('open')===null)await menu.locator('summary').click();return button('PNG').click();};
  // HX-BL-059 AC05/07/08: replace the old classic42 manual-activation witness
  // with the owner's automatic path, on that same saved map and real renderer.
@@ -220,7 +220,7 @@ try{
  assert.deepEqual(await classicSignature(),mixedVisible);assert.deepEqual((await snap()).map,mixedSource.map);
  manifest.cases.push({id:'HX059-mixed-growth-retained-paths-PNG',status:'pass',retainedPaths:34,newPaths:12,viewports:[1500,390],sourceWrites:false});
  await selectStep('6');await page.setViewportSize({width:1500,height:1000});
- await page.locator('input[type=file]').setInputFiles({name:'one-mile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await step.waitFor();await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
+ await page.locator('input[type=file]').setInputFiles({name:'one-mile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});await openEditorSetting(page,'[data-fine-step]',control=>control.waitFor());await page.waitForFunction(()=>!document.querySelector('.controls--transfer > button').disabled);
  assert.match(await page.locator('details.export-menu small').textContent(),/JSON v15/);await shot('desktop-6.jpg');
  const riverPaint=nodes=>nodes.map(n=>['x1','y1','x2','y2','stroke-width'].map(k=>n.getAttribute(k)));
  const sourceRiverPaint=await page.locator('.rivers-layer .river-polyline').evaluateAll(riverPaint);
@@ -274,8 +274,7 @@ try{
      await setWorkspaceLanguage(source,'ru');
      for(const width of [1280,390,320]){
        await source.setViewportSize({width,height:850});
-       const panel=source.locator('.controls--display');
-       await panel.screenshot({path:new URL(`base-scale-${version}-${width}.png`,out).pathname});
+       await openEditorSetting(source,'.controls--display',panel=>panel.screenshot({path:new URL(`base-scale-${version}-${width}.png`,out).pathname}));
        profiles.push({version,width,options:await control.locator('option').allTextContents()});
      }
    }
@@ -304,7 +303,7 @@ try{
  await shot('desktop-1.jpg');
  assert.equal(await page.locator('button.biome-display-toggle,button.poi-display-toggle').count(),0);
  assert.ok(await page.locator('[data-fine-pois] [data-engraved-poi] circle').count());
- await rotate();assert.match(await page.locator('[data-fine-world]').getAttribute('transform'),/rotate/);assert.match(await page.locator('[data-fine-cells] image[data-engraving]').first().getAttribute('transform'),/rotate\(-90/);await rotate();
+ await rotate();assert.match(await page.locator('[data-fine-world]').getAttribute('transform'),/rotate/);assert.match(await page.locator('[data-fine-cells] image[data-engraving]').first().getAttribute('transform'),/rotate\(-90/);await rotate(true);
  await checkFineCamera({page,step:scaleControl,snap,manifest});await pick('0,0');await panel.hover();
  manifest.cases.push({id:'UI-grid-local-read',status:'pass',fineCells:keys.length,candidates:candidates.length});
  await panel.getByRole('button',{name:'Edit',exact:true}).click();await page.getByLabel('Hex name',{exact:true}).dispatchEvent('compositionstart');await page.getByLabel('Hex name',{exact:true}).fill('Fine cell');await page.getByLabel('Hex name',{exact:true}).press('Enter');assert.equal(await page.locator('[data-fine-editor]').count(),1,'IME Enter does not save');await page.getByLabel('Hex name',{exact:true}).dispatchEvent('compositionend');await page.getByLabel('Hex note',{exact:true}).fill('One-mile note');
@@ -499,7 +498,7 @@ try{
  await fs.copyFile(await rotatedLakePng.path(),new URL('small-lake-river-rotated.png',out));
  await page.waitForFunction(()=>typeof window.__oneSvg==='string');
  assert.match(await page.evaluate(()=>window.__oneSvg),/data-small-lake-river-mask/);
- await rotate();
+ await rotate(true);
  await button('Undo').click();
  await smallLake.waitFor({state:'detached'});
  await button('Redo').click();

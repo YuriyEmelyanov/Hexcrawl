@@ -34,6 +34,8 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await openEditorTab(page,'generation');await page.getByRole('combobox',{name:'Режим',exact:true}).selectOption('classic');assert.deepEqual(await snapshot(),beforeMode);
  await openEditorDetail(page,'poi');
  const info=page.locator('.info-block--hex'),panel=info.locator('[data-knave-panel]');
+ const difficulty=info.locator('[data-knave-hex]').getByRole('combobox',{name:'Проходимость',exact:true});
+ const cancel=info.locator('.knave-cancel');
  assert.match(await panel.innerText(),/При прохождении/);
  assert.equal(await panel.locator('.knave-result').count(),2);assert.equal(await panel.locator('.knave-source, .knave-result summary').count(),0);
  assert.doesNotMatch(await panel.innerText(),/Источник|Source|совместимый пул|compatible pool|↻ pick|↻ выбор/);
@@ -63,13 +65,15 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
  await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Обнаружение');
  assert.equal(await discovery.inputValue(),'interaction');assert.equal(await discovery.evaluate(el=>document.activeElement===el),true,'Stay restores focus to the Knave editor');
 
- await panel.getByRole('combobox',{name:'Проходимость',exact:true}).selectOption('difficult');
+ await openEditorDetail(page,'hex');
+ await difficulty.selectOption('difficult');
+ await openEditorDetail(page,'poi');
  const metrics=[];
  for(const width of [1500,390,320]){
    await page.setViewportSize({width,height:1100});await panel.scrollIntoViewIfNeeded();
    const size=await info.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));assert.ok(size.scroll<=size.client+1,JSON.stringify({width,...size}));
    // KNC-REV-001: actual, nonoverlapping hit targets, not just legible text.
-   const targets=panel.locator('.tag-die, .tag-pick, .knave-cancel');
+   const targets=panel.locator('.tag-die, .tag-pick').or(cancel);
    const hitAreas=[];
    for(const target of await targets.all()){
      await target.scrollIntoViewIfNeeded();
@@ -83,10 +87,12 @@ export async function runKnavePropertiesLifecycle({page,snapshot,root}) {
    assert.ok(rows[1].top>=rows[0].bottom-1,'reroll targets do not overlap');
    metrics.push({width,...size,hitAreas,rows});await info.screenshot({path:fileURLToPath(new URL(`draft-${width}.png`,out))});
  }
- const cancel=panel.getByRole('button',{name:'Отмена',exact:true});await cancel.click({position:{x:4,y:40}});
+ await cancel.click({position:{x:4,y:40}});
  assert.deepEqual(await snapshot(),before,'Cancel lower hit target discards draft without document changes');
  await discovery.selectOption('interaction');
- await panel.getByRole('combobox',{name:'Проходимость',exact:true}).selectOption('difficult');
+ await openEditorDetail(page,'hex');
+ await difficulty.selectOption('difficult');
+ await openEditorDetail(page,'poi');
  await page.getByRole('button',{name:'Готово',exact:true}).click();const accepted=await snapshot();
  assert.equal(accepted.map.poiDiscovery['poi:1:2,0'],'interaction');
  assert.equal(accepted.map.knave.difficultyByHex['2,0'],'difficult');assert.deepEqual(accepted.generation,before.generation);

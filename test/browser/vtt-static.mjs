@@ -57,10 +57,9 @@ async function checkTabs(page) {
   assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
   assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
   await tab(page, 'chat').press('Home');
-  assert.equal(await tab(page, 'settings').getAttribute('aria-selected'), 'true',
-    'Home goes to the common Settings tab at the start of the rail');
-  await tab(page, 'settings').press('End');
-  assert.equal(await tab(page, 'reference').getAttribute('aria-selected'), 'true', 'End goes to Reference');
+  assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true', 'Home goes to Hexcrawl at the start of the rail');
+  await tab(page, 'hexcrawl').press('End');
+  assert.equal(await tab(page, 'settings').getAttribute('aria-selected'), 'true', 'End goes to the common Settings tab');
   await openTab(page, 'hexcrawl');
   await page.locator('.map-viewport').waitFor();
 }

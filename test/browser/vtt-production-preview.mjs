@@ -1,4 +1,4 @@
-import {openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
+import {openEditorDetail, openEditorTab, uploadEditorMap} from './editor-tabs.mjs';
 import {clickVttEntry, waitVttResume, vttSelectedTab} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
 import assert from 'node:assert/strict';
@@ -1627,6 +1627,7 @@ try {
       await mapCell(page).waitFor({state: 'attached', timeout: 35000});
       await page.locator(`polygon.hex[data-hex-key="${start}"]`).dispatchEvent('click');
       await page.locator('[data-poi-done]').click();
+      await openEditorDetail(page,'poi');
       await page.getByRole('button', {name: /^(Редактировать точку интереса|Edit point of interest)$/}).click();
       await page.getByRole('combobox', {name: /^(Выберите точку интереса|Choose a point of interest)$/}).selectOption({index: 1});
       await page.locator('[data-poi-done]').click();
@@ -2222,6 +2223,7 @@ try {
     await tools(roomEditor).click();
     await roomEditor.locator('polygon.hex[data-hex-key="0,1"]').dispatchEvent('click');
     await roomEditor.locator('[data-poi-done]').click();
+    await openEditorDetail(roomEditor,'poi');
     const editPoint = roomEditor.getByRole('button', {name:/^(Редактировать точку интереса|Edit point of interest)$/});
     const type = roomEditor.getByRole('combobox', {name:/^(Выберите точку интереса|Choose a point of interest)$/});
     await editPoint.click();
@@ -2229,6 +2231,7 @@ try {
     assert.ok(previousType);
     await type.selectOption('');
     await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'detached'});
+    await openEditorDetail(roomEditor,'poi');
     await editPoint.click();
     await type.selectOption(previousType);
     await roomEditor.locator('[data-vtt-poi-owner="' + owner + '"]').waitFor({state:'attached'});

@@ -15678,6 +15678,12 @@ export function App() {
     const element=target.closest('button,a,select,input,[role="button"]') as HTMLElement|null;
     const value=element instanceof HTMLSelectElement||element instanceof HTMLInputElement&&element.type!=='file'?element.value:null;
     const change=event.type==='change',clientX=event.clientX??0,clientY=event.clientY??0;
+    if(change&&element?.matches('[data-fine-step]')&&!vttPlay&&editorTab==='settings'){
+      // The confirmation belongs to the draft, not to the Settings control that requested it.
+      // Keep that draft visible when the player chooses Stay; Save/Discard still replay the change.
+      setEditorMapDetail('hex');
+      selectEditorTab('hexcrawl');
+    }
     setFineExit({revision:documentRevision.current,draft,action:()=>{
       if(!element?.isConnected)return;
       if(change){if(value!==null){if(element instanceof HTMLInputElement){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set?.call(element,value);element.dispatchEvent(new Event('input',{bubbles:true}));}else (element as HTMLSelectElement).value=value;}element.dispatchEvent(new Event('change',{bubbles:true}));}
@@ -17395,7 +17401,7 @@ export function App() {
                       </fieldset>}
                     </div>}
                </>}</>)}
-                {mapDetailPanel('hex',fineActive ? (busyFineView?.panel??finePanel) : <>                {isSelectedLake ? <p><strong>💧 {isSelectedGreatLake ? language === 'ru' ? 'Великое озеро' : 'Great Lake' : t.lake}</strong> {renderToponym(`lake:${selectedTerrain?.lakeId}`)}{selectedTerrain?.lakeId?renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake'):null}</p>
+                {mapDetailPanel('hex',fineActive ? (busyFineView?.panel??finePanel) : <>                {isSelectedLake ? <p><strong>💧 {isSelectedGreatLake ? language === 'ru' ? 'Великое озеро' : 'Great Lake' : t.lake}</strong> {!selectedRegion&&<>{renderToponym(`lake:${selectedTerrain?.lakeId}`)}{selectedTerrain?.lakeId?renderTags({kind:'lake',id:selectedTerrain.lakeId},'lake'):null}</>}</p>
                   : isSelectedSea ? <><p><strong>{SEA_EMOJI} {t.sea}</strong></p></>
                   : isSelectedCandidate ? <p><strong>{t.candidateForRegion}</strong></p> : null}
                 {selectedHex ? <p><strong>{t.selectedHex}:</strong> {selectedHex.q}/{selectedHex.r}</p> : null}

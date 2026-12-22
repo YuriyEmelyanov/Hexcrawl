@@ -223,6 +223,21 @@ try {
  assert.equal(await input().count(),0);assert.equal(await namesSection.locator('.map-names__list').count(),0,'direct editing does not open catalog');
  await openEditorSearch(page);
  const openNamed=async type=>{await openEditorSearch(page);await namesSection.getByRole('combobox',{name:/^(Тип объекта|Object type)$/}).selectOption(type);const result=namesSection.locator('[data-target-key]:enabled').first(),key=await result.getAttribute('data-target-key');await result.click();await page.waitForFunction(()=>document.activeElement?.matches('.info-block--hex'));assert.equal(await namesSection.locator('input:not([type=search])').count(),0);const before=await snapshot();await info.locator(`[data-name-key="${key}"]`).first().click();await input().waitFor();return before;};
+ // Selected regional lakes have one name control, even though their terrain
+ // classification and surface-edit row are both shown in the Hex section.
+ {
+   const before=await openNamed('lake');
+   assert.equal(await input().count(),1,'one selected-lake name editor');
+   await input().fill('Непринятое озеро');
+   await info.getByRole('button',{name:'Отменить правку названия',exact:true}).click();
+   assert.equal(await input().count(),0);
+   assert.deepEqual(await snapshot(),before,'closing the selected lake editor does not change the document');
+   await openNamed('lake');await input().fill('Принятое озеро');
+   await info.getByRole('button',{name:'Применить название',exact:true}).click();
+   const after=await snapshot(),key=Object.keys(after.map.toponyms.names).find(k=>after.map.toponyms.names[k].ru==='Принятое озеро');
+   assert.match(key,/^lake:/);
+   await button('Отменить').click();assert.deepEqual(await snapshot(),before);
+ }
  for(const type of ['region','settlement','river','lake','kingdom']) {
    for(const locale of ['ru','en']) {
      if(locale==='en')await setWorkspaceLanguage(page,'en');
@@ -295,9 +310,9 @@ try {
  assert.ok([8,18].includes(options.length));await info.getByRole('combobox',{name:'Местность региона',exact:true}).press('Escape');await page.locator('.workspace-editor-heading .direct-mode').click();
  const saved=await snapshot();await load(saved);assert.deepEqual(await snapshot(),saved);
  // Actual UI evidence: read/edit/active at desktop and390px, RU/EN.
- await info.scrollIntoViewIfNeeded();await page.locator('#side-panel-info').screenshot({path:fileURLToPath(new URL('desktop-view.png',out))});
+ await openEditorDetail(page,'region');await info.scrollIntoViewIfNeeded();await page.locator('#side-panel-info').screenshot({path:fileURLToPath(new URL('desktop-view.png',out))});
  await ensureEdit();await page.locator('#side-panel-info').screenshot({path:fileURLToPath(new URL('desktop-edit.png',out))});
- await info.locator('[data-name-key]').first().click();await page.locator('#side-panel-info').screenshot({path:fileURLToPath(new URL('desktop-input.png',out))});await input().press('Escape');
+ await info.locator('#editor-detail-region [data-name-key^="region:"]').first().click();await page.locator('#side-panel-info').screenshot({path:fileURLToPath(new URL('desktop-input.png',out))});await input().press('Escape');
  await page.setViewportSize({width:390,height:1000});await info.scrollIntoViewIfNeeded();await page.screenshot({path:fileURLToPath(new URL('narrow-edit.png',out))});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'390 no overflow');
 
@@ -311,6 +326,7 @@ try {
  const waterOnly=JSON.parse(await fs.readFile(new URL('../fixtures/import-v2/baseline-empty.json',import.meta.url)));
  waterOnly.map.terrainByHexKey={'-1,0':{terrainOverride:'sea'}};waterOnly.ui.selectedHex={q:-1,r:0};
  async function openNotes(){
+   await openEditorDetail(page,'hex');
    await ensureEdit();
    if(!await page.locator('#gm-notes-text').count())await page.locator('.gm-notes .direct-value').click();
    return page.locator('#gm-notes-text');
@@ -497,7 +513,7 @@ try {
    const draft=process.env.HEXCRAWL_ONE_MILE_DRAFT==='1';
    const resetScale = page.locator('[data-fine-step]');
    const firstHex = page.locator('polygon.hex.candidate[data-hex-key="0,0"]');
-   if(draft){await openEditorTab(page,'hexcrawl');await resetScale.selectOption('1');}
+   if(draft){await openEditorTab(page,'settings');await resetScale.selectOption('1');}
    if(draft)await page.locator('[data-fine-world]').waitFor();
    const oldMap = await snapshot();
    await editorAction(page,()=>button('Сбросить').click());
@@ -563,6 +579,7 @@ try {
  const exteriorPoiKey='poi:1:1,0';
  await select('1,0');await poi('ruins');
  const editExteriorPoiName=async (ru,en)=>{
+   await openEditorDetail(page,'poi');
    await page.locator(`[data-name-key="${exteriorPoiKey}"]`).click();
    await page.getByRole('textbox',{name:'Название',exact:true}).fill(ru);
    const english=page.getByRole('textbox',{name:'Название (English)',exact:true});
