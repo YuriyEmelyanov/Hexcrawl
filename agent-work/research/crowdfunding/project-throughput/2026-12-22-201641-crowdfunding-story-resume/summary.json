@@ -1,0 +1,1197 @@
+{
+  "status": "checkpoint_saved",
+  "run_id": "2026-12-22-201641-crowdfunding-story-resume",
+  "stage": "Crowdfunding original story resume, batch dedup and publisher evidence",
+  "last_successful_step": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-manifest.json",
+  "stop_reason": "stage_execution_budget_end",
+  "cause_status": "confirmed",
+  "failed_operation": null,
+  "observed_error": null,
+  "exact_resume": {
+    "priority": "largest currently prepared and unvisited batch with sufficient and source-located author narratives",
+    "source_url": "https://github.com/Chukwuka1488/kickstarter-ai-scraper/blob/235ec131bf7c3dee2a21d92d4b1dd870fa12f839/data/raw/project_details.jsonl",
+    "source_git_blob": "a64b8ab2fd853bedbbb8ff5d454b5d3552907bbd",
+    "queue_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-identity-queue.json",
+    "raw_rows": 736,
+    "unique_source_queue": 382,
+    "next_position_zero_based": 66,
+    "unvisited": 316,
+    "last_batch_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-manifest.json"
+  },
+  "scheduled_next_run_allowed": true,
+  "needs_owner_action": false,
+  "started_at": "2026-12-22T20:16:41Z",
+  "recorded_at": "2026-12-22T21:15:03Z",
+  "initial_sha": "3fa27a3964b7f36c381350c1c40ffe7fd90156d8",
+  "final_prewrite_sha": "c64b2a6cd146f6a1075d4f46da53e349b0d5f799",
+  "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/summary.json",
+  "baseline_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/summary.json",
+  "previous_reviewed_unique": 382858,
+  "project_throughput": {
+    "reviewed_unique": 387089,
+    "new_reviewed_unique": 4231,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/summary.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-22T21:15:03Z"
+  },
+  "increment_by_platform": {
+    "Kickstarter": 4231
+  },
+  "increment_by_platform_and_utc_launch_year": {
+    "Kickstarter 2010": 24,
+    "Kickstarter 2011": 24,
+    "Kickstarter 2012": 28,
+    "Kickstarter 2013": 114,
+    "Kickstarter 2014": 544,
+    "Kickstarter 2015": 631,
+    "Kickstarter 2016": 536,
+    "Kickstarter 2017": 34,
+    "Kickstarter 2018": 2228,
+    "Kickstarter 2019": 59,
+    "Kickstarter 2020": 9
+  },
+  "reviewed_by_platform": {
+    "BackerKit": 289,
+    "Gamefound": 524,
+    "Crowdfundr": 7,
+    "Game On Tabletop": 40,
+    "CrowdRepublic": 513,
+    "Ulule": 10135,
+    "Planeta.ru": 2023,
+    "Boomstarter": 100,
+    "Kickstarter": 373458
+  },
+  "batch_refs": [
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-final-candidates-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-final-candidates-decisions.json",
+      "commit": "71cbacbc9127bf8cf6b75267c79f8c953389f78a",
+      "delta": 64
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-001-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-001-decisions.json",
+      "commit": "0e857a540d85ec04b8ceba80515bb57ffd6d7eaa",
+      "delta": 51
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-002-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-002-decisions.json",
+      "commit": "8bc3d4ebed09f8f925cc6adda5bab4823e6176fc",
+      "delta": 61
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-003-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-003-decisions.json",
+      "commit": "744baa5c227ca501b394812045ececa8fa8e9884",
+      "delta": 63
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-004-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-004-decisions.json",
+      "commit": "ff32fd986def596001918580ceddb4d18fcb1f61",
+      "delta": 67
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-005-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-005-decisions.json",
+      "commit": "9b9d1b1d19322e4293abc635cd4645054e343b6e",
+      "delta": 55
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-006-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-006-decisions.json",
+      "commit": "e56066bc465bbfca07304646d8221ef3fbba3a36",
+      "delta": 63
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-007-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-007-decisions.json",
+      "commit": "47f31d7d070221e96d68bc871e5f46739cc22358",
+      "delta": 60
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-008-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-008-decisions.json",
+      "commit": "cd68757ad60a08d84e415841b97a66fe6bbd3ba4",
+      "delta": 30
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-full-text-boundary-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-full-text-boundary-decisions.json",
+      "commit": "ee5dd9dc55a0188533d2971338791056d71550d6",
+      "delta": 1
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-001-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-001-decisions.json",
+      "commit": "cc183c4a0535782d9422c3e3cf2804d30bae1bf4",
+      "delta": 73
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-002-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-002-decisions.json",
+      "commit": "c5dd74b96000536fcb146f4bb77dffd5ec1cb981",
+      "delta": 76
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-003-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-003-decisions.json",
+      "commit": "d62e6f56eaa679bb69e6656b0764d45405dfa079",
+      "delta": 92
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-004-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-004-decisions.json",
+      "commit": "6416c45167d338b36bf006c040f8b44e15a85f40",
+      "delta": 84
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-005-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-005-decisions.json",
+      "commit": "acb4203c462f7c655423e6ba2cd5de36793fcbae",
+      "delta": 85
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-006-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-006-decisions.json",
+      "commit": "50e9bcd122f10ccd3fc4ef7898e14ef99c8d5f46",
+      "delta": 90
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-007-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-007-decisions.json",
+      "commit": "e4464e7b86b782b356c6f9fc1816d85a61525649",
+      "delta": 88
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-008-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-008-decisions.json",
+      "commit": "0e89655168ebc67302dd9787ca9fe193b712c3c9",
+      "delta": 88
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-009-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-009-decisions.json",
+      "commit": "96edbdf213e0ec53ea78f680b8ec44b8fe5a72f9",
+      "delta": 89
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-010-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-010-decisions.json",
+      "commit": "1ea7f438d450bf7a21454e18f7d7c0bfc462125c",
+      "delta": 89
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-011-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-011-decisions.json",
+      "commit": "a633ef13704fc696954becd160420b42c2e995a9",
+      "delta": 86
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-012-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-012-decisions.json",
+      "commit": "7e58033d9c5760999052512cd2bfd6013ea1bdfe",
+      "delta": 78
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-001-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-001-decisions.json",
+      "commit": "d44aa16e5ae448d4992571c8514b016118d2dc50",
+      "delta": 91
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-002-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-002-decisions.json",
+      "commit": "674bb22021341182800d0f726f87e1cf749aedfb",
+      "delta": 87
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-003-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-003-decisions.json",
+      "commit": "2dd8a8bbdffe079f25753381689194bc8ce455ff",
+      "delta": 78
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-004-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-004-decisions.json",
+      "commit": "c62d53aceb8fb9c325dca62291b8c2e89337f336",
+      "delta": 108
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-primary-boundaries-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-primary-boundaries-decisions.json",
+      "commit": "8ac0a2a8dcb40b5bc847c7dd2810f038f9dba9b8",
+      "delta": 16
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-001-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-001-decisions.json",
+      "commit": "4f087848dc6d43d0aa82ba2d3b29bf5239b0744c",
+      "delta": 86
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-002-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-002-decisions.json",
+      "commit": "2f0ab81b17a35dd22790a604bcfb325720661ff8",
+      "delta": 77
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-003-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-003-decisions.json",
+      "commit": "a52ca0fd2da7b828af16aa47226c60fc1f420857",
+      "delta": 81
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-004-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-004-decisions.json",
+      "commit": "82dca74d5ab5a20f46ff4eedda17944befb25e4f",
+      "delta": 88
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-005-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-005-decisions.json",
+      "commit": "dd93582dde1d1f6e1a214eac38cf0fe6bcfe7f5e",
+      "delta": 85
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-first-party-regional-use-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-first-party-regional-use-decisions.json",
+      "commit": "44c5f936a21bde0c418619c3586d424c48b88d7c",
+      "delta": 5
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-006-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-006-decisions.json",
+      "commit": "800023c1c573cd81016a2bb065cb91264de60b92",
+      "delta": 101
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-007-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-007-decisions.json",
+      "commit": "bd6a71d5947ee39ecd4776efa21cf2d164850500",
+      "delta": 89
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-008-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-008-decisions.json",
+      "commit": "ed6367b9cb271162b21f45523ad479d57f106fca",
+      "delta": 101
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-009-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-009-decisions.json",
+      "commit": "3dfe747a96067e3fc06f674e5461541a376dfae6",
+      "delta": 88
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-010-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-010-decisions.json",
+      "commit": "7981ce40b21f59efd05ef0c83d88a4ff5342a0d6",
+      "delta": 92
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-publisher-rpg-or-hex-board-format-boundaries-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-publisher-rpg-or-hex-board-format-boundaries-decisions.json",
+      "commit": "3ecd3318f174c60c2f9f8beceded59884aa92dd5",
+      "delta": 4
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-011-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-011-decisions.json",
+      "commit": "13cf6677a5cf84724f1ce20437f6147e81e6b34d",
+      "delta": 97
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-012-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-012-decisions.json",
+      "commit": "d848ba6cbcd25deecbcc950121c04cb18cb3463f",
+      "delta": 75
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-013-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-013-decisions.json",
+      "commit": "2f410d88b2ac48dd31a11a9efbeafcd4205bd4b1",
+      "delta": 67
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-014-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-014-decisions.json",
+      "commit": "c99f54bd5a605449499f9d0818e6fc62fc223e7b",
+      "delta": 71
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-015-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-015-decisions.json",
+      "commit": "c89662b9a5cc4715e2c7478c492fc466bde52c3d",
+      "delta": 78
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-016-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-016-decisions.json",
+      "commit": "c341a563cc383eea17584cfd27e6694d533c61a9",
+      "delta": 77
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-017-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-017-decisions.json",
+      "commit": "cf49addbd389a1d92cdf705191d55d90ee2a2d4e",
+      "delta": 78
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-018-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-018-decisions.json",
+      "commit": "ef6efda3a60aa8eab1d134dff5e144d182f3e7ba",
+      "delta": 79
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-019-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-019-decisions.json",
+      "commit": "2ab1b6861e1925682c039875195ff49e0e03a84d",
+      "delta": 64
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-020-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-020-decisions.json",
+      "commit": "3dc3ac680ba47e2e634b1bbf5621c03a8221ffc7",
+      "delta": 73
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-021-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-021-decisions.json",
+      "commit": "038e12ba5a6e4e9c3240c832ae4db9179a642423",
+      "delta": 73
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-022-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-022-decisions.json",
+      "commit": "8438ec06c1901dd6bf47972785cee17bfd3a0331",
+      "delta": 77
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-023-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-023-decisions.json",
+      "commit": "1859b67dc0a44a5cb8df6c7f4eab639304ade6d0",
+      "delta": 77
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-024-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-024-decisions.json",
+      "commit": "4f06f34e0f1fb4623ccc984468cfef589fbcd408",
+      "delta": 71
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-025-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-025-decisions.json",
+      "commit": "9a7a19b274f762b56f9680d3f7c319486246086c",
+      "delta": 83
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-026-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-026-decisions.json",
+      "commit": "7c59e1fc37f370409ae56c22971115c3d719a8d4",
+      "delta": 84
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-027-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-027-decisions.json",
+      "commit": "4c557ade0b99a18d3d60f0ee516d8b5ed3828ee6",
+      "delta": 76
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-028-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-028-decisions.json",
+      "commit": "9e32e5e7f26ea1f7137bafd41b3306ebea8f0c9a",
+      "delta": 60
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-late-publisher-format-boundaries-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-late-publisher-format-boundaries-decisions.json",
+      "commit": "6da0c30f4a09db7e44c8d722abc3bb0b2bb7c1a0",
+      "delta": 4
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-001-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-001-decisions.json",
+      "commit": "684ac5de3770776d640bbbf6762de260713f3a70",
+      "delta": 17
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-manifest.json",
+      "ledger": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-decisions.json",
+      "commit": "c64b2a6cd146f6a1075d4f46da53e349b0d5f799",
+      "delta": 40
+    }
+  ],
+  "scope_denominator": {
+    "kind": "unknown",
+    "total": null,
+    "verified_minimum": 768527,
+    "minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json",
+    "denominator_evidence_ref": null,
+    "exact_progress_pct": null,
+    "conservative_upper_limit_on_current_pct": 50.36765136423314,
+    "conservative_upper_limit_change_pp_holding_floor_fixed": 0.5505336832668208,
+    "target_50_pct_reached": false,
+    "target_50_pct_ruled_out_by_current_minimum": false,
+    "minimum_additional_verdicts_needed": 0
+  },
+  "strict_cells": {
+    "closed": 65,
+    "total": 153,
+    "new_closed": 0,
+    "matrix_ref": "agent-work/research/crowdfunding/2026-12-05-112602-crowdrepublic-2026-matrix.json",
+    "percent": 42.48366013071895
+  },
+  "annual_archive_coverage_reference": [
+    {
+      "platform": "Kickstarter",
+      "year": 2012,
+      "archived_unique": 41625,
+      "comparable_published_total": 41765,
+      "remaining": 140,
+      "coverage_pct": 99.66479109302047,
+      "new_archive_rows_this_run": 0,
+      "evidence_ref": "agent-work/research/crowdfunding/2026-12-20-161543-gameontabletop-2019-commoncrawl.json"
+    },
+    {
+      "platform": "Kickstarter",
+      "year": 2016,
+      "archived_unique": 57384,
+      "comparable_published_total": 57515,
+      "remaining": 131,
+      "coverage_pct": 99.77223333043554,
+      "new_archive_rows_this_run": 0,
+      "evidence_ref": "agent-work/research/crowdfunding/2026-12-20-161543-gameontabletop-2019-commoncrawl.json"
+    }
+  ],
+  "scope_coverage_status": "incomplete",
+  "target_result_status": "not_proven",
+  "confirmed_standalone_games_new": [],
+  "confirmed_game_candidate_refs": [],
+  "confirmed_regional_support_new": [
+    "3 New Sidequest Decks: After the TPK, Modern & Lovecraftian",
+    "Calidar: On Wings of Darkness"
+  ],
+  "confirmed_regional_support_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-regional-support-cards.json",
+  "archived_source_preflight": {
+    "broad_kickstarter_queue_overlap": {
+      "broad_open_at_start": 129820,
+      "broad_overlap": 3105,
+      "broad_remaining": 126715,
+      "early_open_at_start": 48581,
+      "early_overlap": 3041,
+      "early_remaining": 45540,
+      "duplicates_vs_earlier_347801_ledger": 0
+    },
+    "source_probe_limitations": [
+      "PKU public file endpoint returned HTTP 500.",
+      "Earlier dataset's Google Drive export returned HTTP 404.",
+      "A restricted ICPSR source was not used."
+    ]
+  },
+  "next": {
+    "first_available_batch": {
+      "priority": "largest currently prepared and unvisited batch with sufficient and source-located author narratives",
+      "source_url": "https://github.com/Chukwuka1488/kickstarter-ai-scraper/blob/235ec131bf7c3dee2a21d92d4b1dd870fa12f839/data/raw/project_details.jsonl",
+      "source_git_blob": "a64b8ab2fd853bedbbb8ff5d454b5d3552907bbd",
+      "queue_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-identity-queue.json",
+      "raw_rows": 736,
+      "unique_source_queue": 382,
+      "next_position_zero_based": 66,
+      "unvisited": 316,
+      "last_batch_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-manifest.json"
+    },
+    "independent_author_story_queue": {
+      "purpose": "Independent archived creator stories with original native identity and dated launches. The main ordered queue was visited end to end. Pending format decisions and holds are in linked ledgers and unresolved files.",
+      "source_url": "https://github.com/Billliu1993/Crowdfunding-Project-Idea-Validator/blob/b50f74bee2840f3f389f7ae0057032f2a8f25aff/data/model_data.csv",
+      "source_git_blob": "e35e9a15d2168750eb0aa7b0b89106a79a9eb84b",
+      "raw_rows": 10058,
+      "joined_queue_rows": 2629,
+      "cursor": 2629,
+      "unvisited": 0,
+      "queue_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-author-story-identity-queue.json.gz",
+      "join_script": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-story-join.py",
+      "corrected_at": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-story-source-locator-correction.json",
+      "pending_stored_per_batch": true
+    },
+    "highest_yield_available": {
+      "platform": "Kickstarter",
+      "priority": "Resume the independently dated technology creator-text archive at its exact cursor, then use an independent richer source for remaining original IDs, oldest years first. The dated queue is forecastable volume, not a census or guaranteed verdicts.",
+      "distinct_native_launches": 126715,
+      "prior_three_snapshot_queue": 128620,
+      "october_added_distinct": 2210,
+      "queue_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/native-queue-resolution-overlay.json",
+      "october_source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-october-source-manifest.json",
+      "february_raw_source_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-151807-crowdfunding-native-archives/february-2026-full-snapshot/source-and-queue.json",
+      "december_raw_source_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-151807-crowdfunding-native-archives/kickstarter-december-2026-native-feb-dec-manifest.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-151807-crowdfunding-native-archives/kickstarter-december-2026-native-historical-overlap-manifest.json"
+      ],
+      "primary_2010_2018_bitmorse_remaining": 45540,
+      "immutable_dedup_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-creator-purpose-2010-2018-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-creator-purpose-2010-2018-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-creator-purpose-2010-2018-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-creator-purpose-2019-2022-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-creator-purpose-2023-2024-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-creator-purpose-2025-2026-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-creator-purpose-2025-2026-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-creator-purpose-2025-2026-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-screen-and-print-2010-2018-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-screen-and-print-2019-2026-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-native-tag-first-party-older-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-native-tag-first-party-older-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-bitmorse-creator-replay-2010-2018-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-bitmorse-creator-replay-2019-2022-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-bitmorse-creator-replay-2019-2022-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-film-native-partition-2015-2023-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-film-native-partition-2015-2023-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-film-native-partition-2015-2023-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-film-native-partition-2015-2023-04-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-film-native-partition-2015-2023-05-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-film-native-partition-2015-2023-06-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-physical-media-artefacts-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-native-physical-media-artefacts-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-october-2026-native-independent-pitches-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/kickstarter-october-2026-native-independent-pitches-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-regional-catalogue-wave2-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-regional-catalogue-wave2-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-regional-catalogue-wave2-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-regional-catalogue-wave2-04-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-regional-catalogue-wave2-05-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-regional-catalogue-wave2-06-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-regional-catalogue-wave2-07-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/primary-kickstarter-map-format-and-regional-utility-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-native-category-wave3-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-native-category-wave3-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-native-category-wave3-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave4-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave4-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave4-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave4-04-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave4-05-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave4-06-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave4-07-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave5-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave5-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave5-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave5-04-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave5-05-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave5-06-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave5-07-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave5-08-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave6-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave6-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave6-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave6-04-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave6-05-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave6-06-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave7-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave7-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave7-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave7-04-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave8-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave8-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave8-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave9-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave9-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-primary-regional-scope-ose-and-supplements-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-independent-creator-title-and-pitch-1-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-independent-creator-title-and-pitch-2-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave10-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave11-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave12-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave12-02-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave12-03-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave13-01-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-171944-crowdfunding-native-creator-replay/ulule-wave14-01-decisions.json"
+      ],
+      "latest_batch_refs": [
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-final-candidates-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-001-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-002-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-003-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-004-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-005-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-006-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-007-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-new-source-evidence-008-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-story-full-text-boundary-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-001-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-002-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-003-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-004-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-005-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-006-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-007-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-008-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-009-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-010-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-011-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-residual-012-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-001-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-002-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-003-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-guarded-004-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-pinned-original-story-primary-boundaries-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-001-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-002-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-003-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-004-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-005-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-first-party-regional-use-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-006-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-007-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-008-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-009-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-010-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-publisher-rpg-or-hex-board-format-boundaries-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-011-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-012-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-013-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-014-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-015-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-016-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-017-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-018-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-019-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-020-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-021-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-022-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-023-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-024-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-025-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-026-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-027-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-full-stories-2018-2019-028-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-late-publisher-format-boundaries-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-001-decisions.json",
+        "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-decisions.json"
+      ]
+    },
+    "ulule_native_public": {
+      "counts": {
+        "archive_reviewed_unique": 10111,
+        "archive_checked_fraction": 0.1731009570115218,
+        "archive_reviewed_by_utc_launch_year": {
+          "2010": 7,
+          "2011": 52,
+          "2012": 146,
+          "2013": 265,
+          "2014": 404,
+          "2015": 547,
+          "2016": 588,
+          "2017": 648,
+          "2018": 706,
+          "2019": 645,
+          "2020": 634,
+          "2021": 805,
+          "2022": 715,
+          "2023": 922,
+          "2024": 913,
+          "2025": 1150,
+          "2026": 964
+        },
+        "native_keys_unknown_review": 48300,
+        "union_native_ids": 58411,
+        "original_launch_year_counts": {
+          "2010": 68,
+          "2011": 416,
+          "2012": 1032,
+          "2013": 2054,
+          "2014": 3480,
+          "2015": 4029,
+          "2016": 4643,
+          "2017": 4730,
+          "2018": 5089,
+          "2019": 4270,
+          "2020": 4164,
+          "2021": 4386,
+          "2022": 3772,
+          "2023": 4190,
+          "2024": 3896,
+          "2025": 4720,
+          "2026": 3472
+        },
+        "native_keys_with_unresolved_alias": 112,
+        "conflicting_launch_or_routes": 0,
+        "partitions": {
+          "3": {
+            "pages": 146,
+            "rows": 8746,
+            "last": 8700,
+            "next": null,
+            "reported_total": 8746,
+            "native_ids_in_union_attributed_to_this_tag": 6612
+          },
+          "4": {
+            "pages": 166,
+            "rows": 9960,
+            "last": 9900,
+            "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:4",
+            "reported_total": 13090,
+            "native_ids_in_union_attributed_to_this_tag": 4399
+          },
+          "7": {
+            "pages": 74,
+            "rows": 4407,
+            "last": 4380,
+            "next": null,
+            "reported_total": 4407,
+            "native_ids_in_union_attributed_to_this_tag": 1591
+          },
+          "9": {
+            "pages": 66,
+            "rows": 3901,
+            "last": 3900,
+            "next": null,
+            "reported_total": 3901,
+            "native_ids_in_union_attributed_to_this_tag": 1
+          },
+          "10": {
+            "pages": 52,
+            "rows": 3077,
+            "last": 3060,
+            "next": null,
+            "reported_total": 3077,
+            "native_ids_in_union_attributed_to_this_tag": 3068
+          },
+          "16": {
+            "pages": 43,
+            "rows": 2561,
+            "last": 2520,
+            "next": null,
+            "reported_total": 2561,
+            "native_ids_in_union_attributed_to_this_tag": 2522
+          },
+          "19": {
+            "pages": 166,
+            "rows": 9960,
+            "last": 9900,
+            "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:19",
+            "reported_total": 11317,
+            "native_ids_in_union_attributed_to_this_tag": 9281
+          },
+          "20": {
+            "pages": 70,
+            "rows": 4143,
+            "last": 4140,
+            "next": null,
+            "reported_total": 4143,
+            "native_ids_in_union_attributed_to_this_tag": 3463
+          },
+          "21": {
+            "pages": 39,
+            "rows": 2305,
+            "last": 2280,
+            "next": null,
+            "reported_total": 2305,
+            "native_ids_in_union_attributed_to_this_tag": 1531
+          },
+          "24": {
+            "pages": 166,
+            "rows": 9960,
+            "last": 9900,
+            "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:24",
+            "reported_total": 19401,
+            "native_ids_in_union_attributed_to_this_tag": 6594
+          },
+          "37": {
+            "pages": 11,
+            "rows": 640,
+            "last": 600,
+            "next": null,
+            "reported_total": 640,
+            "native_ids_in_union_attributed_to_this_tag": 357
+          },
+          "39": {
+            "pages": 93,
+            "rows": 5555,
+            "last": 5520,
+            "next": null,
+            "reported_total": 5555,
+            "native_ids_in_union_attributed_to_this_tag": 3374
+          },
+          "40": {
+            "pages": 166,
+            "rows": 9960,
+            "last": 9900,
+            "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:40",
+            "reported_total": 10205,
+            "native_ids_in_union_attributed_to_this_tag": 3647
+          },
+          "41": {
+            "pages": 158,
+            "rows": 9439,
+            "last": 9420,
+            "next": null,
+            "reported_total": 9439,
+            "native_ids_in_union_attributed_to_this_tag": 3459
+          },
+          "42": {
+            "pages": 166,
+            "rows": 9960,
+            "last": 9900,
+            "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:42",
+            "reported_total": 14495,
+            "native_ids_in_union_attributed_to_this_tag": 4331
+          },
+          "43": {
+            "pages": 34,
+            "rows": 2014,
+            "last": 1980,
+            "next": null,
+            "reported_total": 2014,
+            "native_ids_in_union_attributed_to_this_tag": 409
+          },
+          "44": {
+            "pages": 166,
+            "rows": 9960,
+            "last": 9900,
+            "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:44",
+            "reported_total": 21207,
+            "native_ids_in_union_attributed_to_this_tag": 1905
+          },
+          "45": {
+            "pages": 126,
+            "rows": 7541,
+            "last": 7500,
+            "next": null,
+            "reported_total": 7541,
+            "native_ids_in_union_attributed_to_this_tag": 1216
+          },
+          "56": {
+            "pages": 29,
+            "rows": 1689,
+            "last": 1680,
+            "next": null,
+            "reported_total": 1689,
+            "native_ids_in_union_attributed_to_this_tag": 84
+          },
+          "63": {
+            "pages": 34,
+            "rows": 2014,
+            "last": 1980,
+            "next": null,
+            "reported_total": 2014,
+            "native_ids_in_union_attributed_to_this_tag": 543
+          },
+          "354": {
+            "pages": 1,
+            "rows": 52,
+            "last": 0,
+            "next": null,
+            "reported_total": 52,
+            "native_ids_in_union_attributed_to_this_tag": 23
+          },
+          "global": {
+            "pages": 166,
+            "rows": 9960,
+            "last": 9900,
+            "next": "?limit=60&offset=9960&q=status:ended sort:new",
+            "reported_total": 58575,
+            "native_ids_in_union_attributed_to_this_tag": 1
+          }
+        }
+      },
+      "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json",
+      "last_archive_batch": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/1917-humanitarian-manifest.json",
+      "source_selector": "The official categories list contains 18 main partitions. Several 9,900-offset windows end at the observed endpoint cap. Today’s similarly filtered Solidarity, Documentary and Humanitarian snapshots produced no new reproducible decisions. Original Publishing author context yielded one decision from 5,400 raw entries. Seek a new richer source slice before repeating those windows."
+    },
+    "ready_original_story_queue": {
+      "state": "Pinned and reconciled original-text passes completed",
+      "remaining": "Boundary holds and creator rows without the original dated identity remain separately documented. Find stronger primary or archive evidence before reclassification."
+    },
+    "other_candidates": {
+      "count": 166,
+      "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-092442-crowdfunding-source-recovery/gamefound-publisher-board-mechanics-and-regional-geometry-pending.json",
+      "resolved_this_run_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-162109-crowdfunding-independent-text-joins/gamefound-original-board-game-rules-manifest.json"
+    },
+    "alternate_original_technology_archive": {
+      "priority": "largest currently prepared and unvisited batch with sufficient and source-located author narratives",
+      "source_url": "https://github.com/Chukwuka1488/kickstarter-ai-scraper/blob/235ec131bf7c3dee2a21d92d4b1dd870fa12f839/data/raw/project_details.jsonl",
+      "source_git_blob": "a64b8ab2fd853bedbbb8ff5d454b5d3552907bbd",
+      "queue_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-identity-queue.json",
+      "raw_rows": 736,
+      "unique_source_queue": 382,
+      "next_position_zero_based": 66,
+      "unvisited": 316,
+      "last_batch_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-201641-crowdfunding-story-resume/kickstarter-independent-technology-002-manifest.json"
+    }
+  },
+  "automation_status_checks": {
+    "researcher": {
+      "confirmed": "active",
+      "schedule": "hourly",
+      "most_recent_platform_run_status": "in_progress",
+      "scope_claim_check": "No competing writer acquired the project ledger or changed the baseline during saved batches."
+    },
+    "team": {
+      "observed_status": "unknown",
+      "tool": "automations_peek",
+      "locator": "6ad9c2426c7481919bb9f3d2b289e9b9",
+      "observed_error": "This task was not found or is not accessible in the current context. List tasks in the current channel or conversation and use an ID from that result. Do not guess IDs or claim that an inaccessible task was deleted."
+    }
+  },
+  "denominator_source_audit": {
+    "verified_minimum": {
+      "verified_minimum": 768527,
+      "minimum_evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-22-191704-crowdfunding-archive-replay/population-minimum-and-ulule-archive-union.json"
+    },
+    "unknown_reason": "No comparable all-outcome census or verified upper limit across all nine platforms and the full launch period. Published stats commonly omit outcomes or years. Archived native union gives a verified minimum only."
+  },
+  "source_catalogue_counts": {
+    "Ulule": {
+      "archive_reviewed_unique": 10111,
+      "archive_checked_fraction": 0.1731009570115218,
+      "archive_reviewed_by_utc_launch_year": {
+        "2010": 7,
+        "2011": 52,
+        "2012": 146,
+        "2013": 265,
+        "2014": 404,
+        "2015": 547,
+        "2016": 588,
+        "2017": 648,
+        "2018": 706,
+        "2019": 645,
+        "2020": 634,
+        "2021": 805,
+        "2022": 715,
+        "2023": 922,
+        "2024": 913,
+        "2025": 1150,
+        "2026": 964
+      },
+      "native_keys_unknown_review": 48300,
+      "union_native_ids": 58411,
+      "original_launch_year_counts": {
+        "2010": 68,
+        "2011": 416,
+        "2012": 1032,
+        "2013": 2054,
+        "2014": 3480,
+        "2015": 4029,
+        "2016": 4643,
+        "2017": 4730,
+        "2018": 5089,
+        "2019": 4270,
+        "2020": 4164,
+        "2021": 4386,
+        "2022": 3772,
+        "2023": 4190,
+        "2024": 3896,
+        "2025": 4720,
+        "2026": 3472
+      },
+      "native_keys_with_unresolved_alias": 112,
+      "conflicting_launch_or_routes": 0,
+      "partitions": {
+        "3": {
+          "pages": 146,
+          "rows": 8746,
+          "last": 8700,
+          "next": null,
+          "reported_total": 8746,
+          "native_ids_in_union_attributed_to_this_tag": 6612
+        },
+        "4": {
+          "pages": 166,
+          "rows": 9960,
+          "last": 9900,
+          "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:4",
+          "reported_total": 13090,
+          "native_ids_in_union_attributed_to_this_tag": 4399
+        },
+        "7": {
+          "pages": 74,
+          "rows": 4407,
+          "last": 4380,
+          "next": null,
+          "reported_total": 4407,
+          "native_ids_in_union_attributed_to_this_tag": 1591
+        },
+        "9": {
+          "pages": 66,
+          "rows": 3901,
+          "last": 3900,
+          "next": null,
+          "reported_total": 3901,
+          "native_ids_in_union_attributed_to_this_tag": 1
+        },
+        "10": {
+          "pages": 52,
+          "rows": 3077,
+          "last": 3060,
+          "next": null,
+          "reported_total": 3077,
+          "native_ids_in_union_attributed_to_this_tag": 3068
+        },
+        "16": {
+          "pages": 43,
+          "rows": 2561,
+          "last": 2520,
+          "next": null,
+          "reported_total": 2561,
+          "native_ids_in_union_attributed_to_this_tag": 2522
+        },
+        "19": {
+          "pages": 166,
+          "rows": 9960,
+          "last": 9900,
+          "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:19",
+          "reported_total": 11317,
+          "native_ids_in_union_attributed_to_this_tag": 9281
+        },
+        "20": {
+          "pages": 70,
+          "rows": 4143,
+          "last": 4140,
+          "next": null,
+          "reported_total": 4143,
+          "native_ids_in_union_attributed_to_this_tag": 3463
+        },
+        "21": {
+          "pages": 39,
+          "rows": 2305,
+          "last": 2280,
+          "next": null,
+          "reported_total": 2305,
+          "native_ids_in_union_attributed_to_this_tag": 1531
+        },
+        "24": {
+          "pages": 166,
+          "rows": 9960,
+          "last": 9900,
+          "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:24",
+          "reported_total": 19401,
+          "native_ids_in_union_attributed_to_this_tag": 6594
+        },
+        "37": {
+          "pages": 11,
+          "rows": 640,
+          "last": 600,
+          "next": null,
+          "reported_total": 640,
+          "native_ids_in_union_attributed_to_this_tag": 357
+        },
+        "39": {
+          "pages": 93,
+          "rows": 5555,
+          "last": 5520,
+          "next": null,
+          "reported_total": 5555,
+          "native_ids_in_union_attributed_to_this_tag": 3374
+        },
+        "40": {
+          "pages": 166,
+          "rows": 9960,
+          "last": 9900,
+          "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:40",
+          "reported_total": 10205,
+          "native_ids_in_union_attributed_to_this_tag": 3647
+        },
+        "41": {
+          "pages": 158,
+          "rows": 9439,
+          "last": 9420,
+          "next": null,
+          "reported_total": 9439,
+          "native_ids_in_union_attributed_to_this_tag": 3459
+        },
+        "42": {
+          "pages": 166,
+          "rows": 9960,
+          "last": 9900,
+          "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:42",
+          "reported_total": 14495,
+          "native_ids_in_union_attributed_to_this_tag": 4331
+        },
+        "43": {
+          "pages": 34,
+          "rows": 2014,
+          "last": 1980,
+          "next": null,
+          "reported_total": 2014,
+          "native_ids_in_union_attributed_to_this_tag": 409
+        },
+        "44": {
+          "pages": 166,
+          "rows": 9960,
+          "last": 9900,
+          "next": "?limit=60&offset=9960&q=status:ended sort:new tag_id:44",
+          "reported_total": 21207,
+          "native_ids_in_union_attributed_to_this_tag": 1905
+        },
+        "45": {
+          "pages": 126,
+          "rows": 7541,
+          "last": 7500,
+          "next": null,
+          "reported_total": 7541,
+          "native_ids_in_union_attributed_to_this_tag": 1216
+        },
+        "56": {
+          "pages": 29,
+          "rows": 1689,
+          "last": 1680,
+          "next": null,
+          "reported_total": 1689,
+          "native_ids_in_union_attributed_to_this_tag": 84
+        },
+        "63": {
+          "pages": 34,
+          "rows": 2014,
+          "last": 1980,
+          "next": null,
+          "reported_total": 2014,
+          "native_ids_in_union_attributed_to_this_tag": 543
+        },
+        "354": {
+          "pages": 1,
+          "rows": 52,
+          "last": 0,
+          "next": null,
+          "reported_total": 52,
+          "native_ids_in_union_attributed_to_this_tag": 23
+        },
+        "global": {
+          "pages": 166,
+          "rows": 9960,
+          "last": 9900,
+          "next": "?limit=60&offset=9960&q=status:ended sort:new",
+          "reported_total": 58575,
+          "native_ids_in_union_attributed_to_this_tag": 1
+        }
+      }
+    },
+    "Kickstarter_saved_queue": 126715
+  },
+  "criteria": "Deduplicate across snapshots by platform plus verified original native ID, retain unresolved rows separately, and count only documented inclusion/exclusion with original evidence. Category labels alone do not suffice. Date is original launch date in UTC.",
+  "reproducibility": "Starting evidence plus the immutable batch manifests and linked ledgers reconstruct the cumulative numerator; the exact sorted original-story candidate index preserves a stable cursor and independently dated native identities."
+}
