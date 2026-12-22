@@ -106,9 +106,53 @@ try {
  await dropCell(gm,demon,.30,.30);
  const demonToken=field(gm).getByRole('button',{name:'Демон G',exact:true});await demonToken.waitFor();
  const demonId=await demonToken.getAttribute('data-battle-token');
- await dropCell(gm,demonToken,.55,.42);
+ const demonBounds=await demonToken.boundingBox();
+ // A 2×2 token preserves the internal cell at the grab point. For this
+ // placement scenario deliberately grab the first occupied cell; the
+ // dedicated large-drag test covers grabbing its far corner.
+ await demonToken.dragTo(field(gm),{sourcePosition:{x:Math.round(demonBounds.width/4),y:Math.round(demonBounds.height/4)},targetPosition:await key(gm,.55,.42)});
  await waitPosition(gm,demonId,['50%','33.3333%']);
  await demonToken.click();
+ const ability=selected(gm,demonId).locator('[data-battle-ability=blade]');
+ await ability.waitFor();
+ assert.match(await ability.innerText(),/ближняя 3 кл\./i);
+ assert.match(await ability.innerText(),/Урон II 9 \/ III 16/);
+ assert.match(await ability.innerText(),/Захват средней/);
+ const modal=gm.locator('dialog.battle-ability-dialog');
+ await ability.getByRole('button',{name:'Подробнее: Лезвие'}).click();
+ await modal.waitFor();
+ assert.match(await modal.innerText(),/Захват средней или меньшей цели, без лимита целей/);
+ assert.equal(await gm.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G.*Лезвие/}).count(),0);
+ await modal.getByRole('button',{name:'Закрыть'}).click();
+ if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/ability-desktop.png'});
+ await gm.setViewportSize({width:320,height:844});
+ const compactAbilities=selected(gm,demonId).locator('.battle-ability-grid');
+ await compactAbilities.waitFor();
+ const geometry=await compactAbilities.evaluate(n=>({client:n.clientWidth,scroll:n.scrollWidth,rows:new Set([...n.children].map(c=>c.offsetTop)).size,buttons:[...n.querySelectorAll('button')].map(b=>[b.offsetWidth,b.offsetHeight])}));
+ assert.ok(geometry.rows>1,JSON.stringify(geometry));
+ assert.ok(geometry.scroll<=geometry.client+1,JSON.stringify(geometry));
+ assert.ok(geometry.buttons.every(([w,h])=>w>=44&&h>=44),JSON.stringify(geometry));
+ const resourceBox=await selected(gm,demonId).locator('.battle-selected-resources').boundingBox(),abilityBox=await compactAbilities.boundingBox();
+ assert.ok(abilityBox.y>=resourceBox.y+resourceBox.height-1||resourceBox.y>=abilityBox.y+abilityBox.height-1,JSON.stringify({resourceBox,abilityBox}));
+ if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/ability-mobile.png'});
+ const wheelStageBefore=await field(gm).boundingBox();
+ const mobileCdp=await gmContext.newCDPSession(gm);
+ await mobileCdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+ const touchX=Math.round(abilityBox.x+abilityBox.width*.5),touchY=Math.round(abilityBox.y+abilityBox.height*.85);
+ await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:touchX,y:touchY}]});
+ for(let d=5;d<=85;d+=5){await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:touchX,y:touchY-d}]});await gm.waitForTimeout(20);}
+ await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await gm.waitForTimeout(150);
+ await mobileCdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+ assert.ok(await compactAbilities.evaluate(n=>n.scrollTop)>20,'native touch scroll reveals further abilities');
+ assert.deepEqual(await field(gm).boundingBox(),wheelStageBefore,'ability scroll does not move or scale battlefield');
+ await compactAbilities.evaluate(n=>n.scrollTop=0);await mobileCdp.detach();
+ await gm.mouse.move(Math.round(abilityBox.x+abilityBox.width*.5),Math.round(abilityBox.y+abilityBox.height*.55));
+ await gm.mouse.wheel(0,100);await gm.waitForTimeout(100);
+ assert.ok(await compactAbilities.evaluate(n=>n.scrollTop)>20,'wheel scrolls abilities rather than zooming board');
+ assert.deepEqual(await field(gm).boundingBox(),wheelStageBefore);
+ await compactAbilities.evaluate(n=>n.scrollTop=0);
+ await gm.setViewportSize({width:1363,height:936});
  const privateAttack=selected(gm,demonId).getByRole('button',{name:'Лезвие',exact:true});
  assert.equal(await privateAttack.isEnabled(),true);
  assert.match(await selected(gm,demonId).innerText(),/Только мастер/);
@@ -216,7 +260,7 @@ try {
  await selected(gm,opponentID).getByRole('button',{name:'Готово'}).click();
  await selected(gm,opponentID).locator('button[data-battle-edit-value=stamina]').filter({hasText:'0'}).waitFor();
  const attack=selected(gm,opponentID).locator('.battle-selected-actions button').first();
- const attackName=await attack.textContent();await attack.click();
+ const attackName=await attack.getAttribute('aria-label')??await attack.textContent();await attack.click();
  assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
  await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat').getByText(new RegExp(attackName)).waitFor();

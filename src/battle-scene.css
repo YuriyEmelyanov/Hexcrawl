@@ -246,6 +246,7 @@
 
 .battle-field-toolbar>[data-battle-share] {display:inline-flex;align-items:center;gap:.32rem;white-space:nowrap;min-width:44px;min-height:44px;font-size:.875rem;padding-inline:.5rem}
 .battle-field-toolbar>[data-battle-share] svg {flex:none;width:24px;height:24px}
+.battle-field-toolbar svg {background:transparent}
 .battle-field-toolbar>[data-battle-share][aria-pressed=true] {border-color:var(--ink-accent);color:var(--ink-accent)}
 
 /* Token-local controls are a floating HUD; selecting a token never resizes the map. */
@@ -275,3 +276,28 @@
 .battle-move-trail {stroke:var(--ink-accent);stroke-width:2px;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:battle-trace 1.6s ease-out both}
 @keyframes battle-trace {from {opacity:.85} to {opacity:0}}
 @media(prefers-reduced-motion:reduce){.battle-move-trail {animation:none;opacity:.4}}
+
+/* Each ability is a compact readable action rather than an unexplained name.
+   The separate info button never submits the roll; rows wrap and scroll vertically. */
+.battle-selected-actions.battle-ability-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:.3rem;overflow-x:hidden;overflow-y:auto;align-content:start;align-items:stretch;max-height:min(42dvh,265px);white-space:normal;overscroll-behavior:contain}
+.battle-ability-card {min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:stretch;gap:2px;border-radius:.35rem;background:var(--ink-surface)}
+.battle-ability-card .battle-ability-run {display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:2px;padding:.3rem .4rem;min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.16}
+.battle-ability-card .battle-ability-name {font-size:.875rem;line-height:1.16}
+.battle-ability-card .battle-ability-range,.battle-ability-card .battle-ability-damage {font-size:.75rem;line-height:1.15}
+.battle-ability-card .battle-ability-damage {font-weight:600}
+.battle-ability-card .battle-ability-summary {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.74rem;line-height:1.16;color:var(--ink-muted)}
+.battle-ability-card .battle-ability-info {width:44px;min-height:44px;align-self:stretch;padding:0;font-size:1.1rem;white-space:nowrap;touch-action:manipulation}
+.battle-field-quick[data-token-local]:has(.battle-ability-grid) {touch-action:pan-y}
+.battle-field-quick[data-token-local] .battle-selected-actions.battle-ability-grid {overflow-x:hidden;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+.battle-ability-dialog {box-sizing:border-box;width:min(410px,calc(100vw - 20px));max-height:calc(100dvh - 26px);padding:0;margin:auto;overflow:auto;border:1px solid var(--ink-border);border-radius:.5rem;background:var(--ink-surface);color:var(--ink-text);overscroll-behavior:contain;touch-action:pan-y}
+.battle-ability-dialog::backdrop {background:#0b100f70}
+.battle-ability-detail {padding:.6rem .75rem;display:grid;gap:.45rem}
+.battle-ability-detail-head {display:flex;align-items:center;gap:.5rem}
+.battle-ability-detail-head h3 {flex:1;margin:0;font-size:1rem}
+.battle-ability-detail-head button {flex:none;min-width:44px;min-height:44px;font-size:1.2rem}
+.battle-ability-detail p {margin:0;font-size:.9rem;line-height:1.35;overflow-wrap:anywhere}
+/* All quick actions wrap instead of disappearing to the right of a token. */
+.battle-selected-actions {flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;align-content:start;max-height:min(42dvh,265px);overscroll-behavior:contain}
+.battle-selected-actions>button {white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.battle-field-quick[data-token-local]:has(.battle-selected-actions) {touch-action:pan-y}
+.battle-field-quick[data-token-local] .battle-selected-actions {overflow-x:hidden;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}

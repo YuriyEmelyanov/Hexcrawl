@@ -1,3 +1,5 @@
+import {crowOpponentRange} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
+import {crowPT3ItemNotes} from '../scripts/vtt-preview/crow-pt3-item-notes.mjs';
 import {mountHeroAvatarPicker} from '../scripts/vtt-preview/hero-identity.mjs';
 
 const svgEl = tag => document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -123,9 +125,14 @@ export function mountBattleScene(board, panel, options) {
  const boardMessage = el('p','battle-scene-board-message');
  const fieldTools=el('div','battle-field-tools');
  const fieldQuick=el('div','battle-field-quick');
+ const abilityDialog=el('dialog','battle-ability-dialog');
+ abilityDialog.setAttribute('aria-labelledby','battle-ability-title');
+ const abilityBody=el('div','battle-ability-detail');
+ abilityDialog.append(abilityBody);
+ abilityDialog.addEventListener('click',e=>{if(e.target===abilityDialog)abilityDialog.close();});
  fieldQuick.hidden=true;
  const fieldOnly=()=>Boolean(root?.classList.contains('is-panel-collapsed')||panel.closest('[role=tabpanel][hidden]'));
- let hoveredId=null,hoverTimer=0;
+ let hoveredId=null,hoverTimer=0,abilityScrollId=null,abilityScrollTop=0;
  const editorHost=()=>selected()?.position||fieldOnly()?fieldQuick:panel;
  const focusEditor=key=>(editorHost().querySelector('[data-battle-edit-value="'+key+'"]')??panel.querySelector('[data-battle-edit-value="'+key+'"]'))?.focus({preventScroll:true});
 
@@ -272,7 +279,7 @@ export function mountBattleScene(board, panel, options) {
  }
  cursorNode.hidden = true;
  stage.append(mapImage,grid,marksSvg,trails,tokens,cursorNode,textEditor);
- canvas.append(stage,boardMessage); board.append(fieldTools,canvas,fieldQuick);
+ canvas.append(stage,boardMessage); board.append(fieldTools,canvas,fieldQuick,abilityDialog);
  canvas.addEventListener('scroll',()=>{positionTextEditor();positionQuick();},{passive:true});
  window.visualViewport?.addEventListener('resize',positionTextEditor);
  const boardActors=el('nav','battle-scene-actor-strip');boardActors.hidden=true;board.append(boardActors);
@@ -296,6 +303,8 @@ export function mountBattleScene(board, panel, options) {
    canvas.scrollTop+=next.y+next.height*y-target.y;
  }
  board.addEventListener('wheel',e=>{
+   // Ability rows are a scrollable control; their wheel never changes map scale.
+   if(e.target.closest?.('.battle-selected-actions,.battle-ability-dialog'))return;
    if(stage.hidden||e.deltaY===0||!(canvas.contains(e.target)||(fieldQuick.hasAttribute('data-token-local')&&fieldQuick.contains(e.target))))return;
    e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.18:1/1.18),{x:e.clientX,y:e.clientY});
  },{passive:false});
@@ -1114,6 +1123,69 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   boardActors.hidden=!visible();
   boardActors.replaceChildren(items);
  }
+ function opponentAbilityDetails(a) {
+  const ru=current.language==='ru',tr=(r,e)=>ru?r:e;
+  const formatted=crowOpponentRange(a.range);
+  const reach=formatted?.[ru?'ru':'en']??'';
+  const tiers=[['II',a.tier2],['III',a.tier3]].filter(([,tier])=>tier);
+  const damage=tiers.filter(([,tier])=>Number.isFinite(tier.amount));
+  const effect=local(a.effect??a.text??a.description);
+  const spell=a.spellId&&crowPT3ItemNotes[a.spellId]?.[ru?'ru':'en']?.effect;
+  const tierEffect=({text,piercing,secondaryFormula})=>[
+    local(text),piercing&&tr('Пробивает броню','Ignores armor defense'),
+    secondaryFormula&&!text&&tr('Доп. эффект: ','Secondary effect: ')+secondaryFormula
+  ].filter(Boolean).join(' · ');
+  const tierLines=tiers.map(([n,tier])=>n+': '+[
+    Number.isFinite(tier.amount)&&tr('Урон ','Damage ')+tier.amount,tierEffect(tier)
+  ].filter(Boolean).join(' · ')).filter(line=>line.length>4);
+  const special=[effect,spell&&spell!==effect&&spell,...tiers.map(([n,tier])=>tierEffect(tier)&&n+': '+tierEffect(tier))].filter(Boolean).join(' · ');
+  const conditional=a.conditionalDamage;
+  const crit=a.crit;
+  const detail=[
+    reach&&tr('Дальность: ','Range: ')+reach,
+    Number.isFinite(a.modifier)&&tr('Бросок: ','Roll: ')+'2d10'+(a.modifier>=0?'+':'')+a.modifier,
+    ...tierLines,effect,spell&&spell!==effect&&spell,
+    conditional&&Number.isFinite(conditional.staminaAtMost)&&Number.isFinite(conditional.bonus)&&
+      tr('При выносливости ≤ ','At Stamina ≤ ')+conditional.staminaAtMost+tr(' · доп. урон ',' · additional damage ')+conditional.bonus,
+    crit&&[tr('Крит','Critical'),Number.isFinite(crit.minimumRaw)&&tr('от ','from ')+crit.minimumRaw,
+      Number.isFinite(crit.amount)&&tr('урон ','damage ')+crit.amount,local(crit.text)].filter(Boolean).join(' · '),
+    Number.isFinite(a.usesInitial)&&tr('Использований изначально: ','Initial uses: ')+a.usesInitial,
+    Number.isFinite(a.ammoInitial)&&tr('Боеприпасы изначально: ','Initial ammo: ')+a.ammoInitial,
+    Number.isFinite(a.ammoPerUse)&&tr('Боеприпасы за действие: ','Ammo per use: ')+a.ammoPerUse,
+    Number.isFinite(a.rank)&&tr('Ранг: ','Rank: ')+a.rank,
+    a.timing&&({maneuver:tr('Манёвр','Maneuver'),action:tr('Действие','Action'),reaction:tr('Реакция','Reaction'),trigger:tr('Триггер','Trigger'),unspecified:tr('Без указанного времени','Unspecified')}[a.timing]??a.timing),
+    a.resources&&Object.entries(a.resources).map(([key,v])=>
+      ({perDay:tr('В день','Per day'),perRound:tr('В раунд','Per round'),perTurn:tr('В ход','Per turn'),perRest:tr('За отдых','Per rest')}[key]??key)+': '+v).join(' · ')
+  ].filter(Boolean);
+  return {reach,damage:damage.length?tr('Урон ','Damage ')+damage.map(([n,tier])=>n+' '+tier.amount).join(' / '):'',special,detail};
+ }
+ function showAbility(p,a,description){
+  if(!master()||!visible())return;
+  const ru=current.language==='ru';
+  const title=el('h3','',''+cardName(p)+' · '+(local(a.name??a.title)||labels().actions));title.id='battle-ability-title';
+  const close=button('×',()=>abilityDialog.close());close.setAttribute('aria-label',ru?'Закрыть':'Close');close.title=close.getAttribute('aria-label');
+  const header=el('header','battle-ability-detail-head');header.append(title,close);
+  abilityBody.replaceChildren(header);
+  for(const line of description.detail)abilityBody.append(el('p','',line));
+  if(!abilityDialog.open)abilityDialog.showModal();
+ }
+ function opponentAbilityCard(p,a,b,description){
+  const ru=current.language==='ru',name=local(a.name??a.title)||labels().actions;
+  const card=el('div','battle-ability-card');card.dataset.battleAbility=a.id;
+  b.classList.add('battle-ability-run');b.setAttribute('aria-label',name);
+  b.replaceChildren(el('strong','battle-ability-name',name));
+  for(const [cls,value] of [['battle-ability-range',description.reach],['battle-ability-damage',description.damage],['battle-ability-summary',description.special]]){
+    if(value)b.append(el('small',cls,value));
+  }
+  b.setAttribute('aria-description',[description.reach,description.damage,description.special].filter(Boolean).join(' · '));
+  card.append(b);
+  if(description.detail.length){
+   const info=button('ⓘ',()=>showAbility(p,a,description),false);info.classList.add('battle-ability-info');
+   info.title=(ru?'Подробнее: ':'Details: ')+name;info.setAttribute('aria-label',info.title);
+   card.append(info);
+  }
+  return card;
+ }
  function drawSelected(section,compact=false,p=selected(),resourcesOnly=false) {
   const x=labels();
   if(!p){
@@ -1160,7 +1232,11 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
      const request=options.activate(p,a,current.scene);
      if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
     },blocked(),false);
-    actions.append(b);
+    const description=opponentAbilityDetails(a);
+    if(c&&description.detail.length){
+      actions.classList.add('battle-ability-grid');
+      actions.append(opponentAbilityCard(p,a,b,description));
+    }else actions.append(b);
    }
    if(!active()&&actions.childElementCount)heading.append(el('small','battle-action-scope',x.privateRoll));
   }
@@ -1307,24 +1383,40 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const gap=4,x=(t.left+t.right)/2;
   const rows=[resources,head&&!head.hidden?head:null,actions].filter(Boolean);
   for(const row of rows)row.style.maxWidth=Math.max(0,c.width-8)+'px';
+  if(actions){
+   if(actions.classList.contains('battle-ability-grid'))actions.style.width=Math.min(570,c.width-8)+'px';
+   actions.style.maxHeight=Math.max(80,Math.min(265,c.height*.42))+'px';
+  }
   const position=(row,y)=>{
    if(!row)return;
    const w=row.offsetWidth,h=row.offsetHeight;
    row.style.left=Math.max(c.left+4,Math.min(x-w/2,c.right-w-4))-b.left+'px';
    row.style.top=Math.max(c.top,Math.min(y,c.bottom-h))-b.top+'px';
   };
-  if(resources){
-   const h=resources.offsetHeight;
-   position(resources,t.top-h-gap>=c.top?t.top-h-gap:t.bottom+gap);
-  }
+  const resourceHeight=resources?.offsetHeight??0;
+  const resourceAbove=Boolean(resources&&t.top-resourceHeight-gap>=c.top);
+  if(resources)position(resources,resourceAbove?t.top-resourceHeight-gap:t.bottom+gap);
   const lower=[head&&!head.hidden?head:null,actions].filter(Boolean);
-  const height=lower.reduce((sum,row)=>sum+row.offsetHeight+gap,0);
-  let y=t.bottom+gap;
-  if(resources&&t.top-resources.offsetHeight-gap<c.top)y+=resources.offsetHeight+gap;
-  if(y+height>c.bottom)y=t.top-height-gap-(resources&&t.top-resources.offsetHeight-gap>=c.top?resources.offsetHeight+gap:0);
+  if(!lower.length)return;
+  // Try the side below the token first, but shrink the internal action viewport
+  // before ever overlapping the resource controls or moving the map camera.
+  const above=Math.max(0,t.top-c.top-gap-(resourceAbove?resourceHeight+gap:0));
+  const below=Math.max(0,c.bottom-t.bottom-gap-(resources&&!resourceAbove?resourceHeight+gap:0));
+  const desired=lower.reduce((sum,row)=>sum+row.offsetHeight,0)+gap*(lower.length-1);
+  const placeBelow=desired<=below||below>=above;
+  const available=placeBelow?below:above;
+  if(actions){
+   const otherHeight=lower.filter(row=>row!==actions).reduce((sum,row)=>sum+row.offsetHeight+gap,0);
+   actions.style.maxHeight=Math.max(44,Math.min(actions.offsetHeight,available-otherHeight))+'px';
+  }
+  const height=lower.reduce((sum,row)=>sum+row.offsetHeight,0)+gap*(lower.length-1);
+  let y=placeBelow?t.bottom+gap+(resources&&!resourceAbove?resourceHeight+gap:0):
+   t.top-gap-(resourceAbove?resourceHeight+gap:0)-height;
   for(const row of lower){position(row,y);y+=row.offsetHeight+gap;}
  }
  function drawQuick(){
+  const previousActions=fieldQuick.querySelector('.battle-selected-actions');
+  if(previousActions){abilityScrollId=previousActions.closest('[data-battle-selected]')?.dataset.battleSelected;abilityScrollTop=previousActions.scrollTop;}
   fieldQuick.replaceChildren();fieldQuick.hidden=true;fieldQuick.style.visibility='';
   if(!visible()||tool!=='select')return;
   const p=selected()??(!chosen?list().find(p=>p.id===hoveredId):undefined);
@@ -1336,9 +1428,11 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if(error&&status&&local){const head=fieldQuick.querySelector('.battle-selected-head');if(head&&!head.hidden){const msg=el('small','battle-scene-status',status);msg.dataset.battleStatus='';msg.dataset.error='';msg.setAttribute('role','status');head.append(msg);}}
   fieldQuick.hidden=!fieldQuick.childElementCount;
   positionQuick();
+  const nextActions=fieldQuick.querySelector('.battle-selected-actions');
+  if(nextActions&&p?.id===abilityScrollId)nextActions.scrollTop=abilityScrollTop;
  }
  function drawFieldControls() {
-  fieldTools.replaceChildren();fieldQuick.replaceChildren();fieldQuick.hidden=true;
+  fieldTools.replaceChildren();fieldQuick.hidden=true;
   if(!visible())return;
   const x=labels(),only=fieldOnly();
   prevFieldOnly=only;
@@ -1465,6 +1559,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    const scopeChanged=prev?.scope!==current.scope;
    const inspectedChanged=isScoped()&&Boolean(prev?.inspector?.hex||current.inspector.hex)&&!sameHex(prev?.inspector?.hex,current.inspector.hex);
    if (prev?.scene?.id!==current.scene?.id || scopeChanged || inspectedChanged) {
+    if(abilityDialog.open)abilityDialog.close();
     const enter=!isScoped()?active():sameHex(current.scene?.hex,current.inspector.hex)&&
       (current.scene?.id===requestedScene||sceneUpload||(active()&&(scopeChanged||!prev?.inspector)));
     if(enter){sceneUpload=false;requestedScene=null;}
@@ -1477,7 +1572,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    lastView=nextView; syncBoard(); draw();
   },
   dispose() {
-   disposed=true;clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();imageRequest?.abort();
+   disposed=true;if(abilityDialog.open)abilityDialog.close();clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();imageRequest?.abort();
    if (assetUrl) URL.revokeObjectURL(assetUrl);
    clearDragGhost();trails.replaceChildren();worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();
   }
