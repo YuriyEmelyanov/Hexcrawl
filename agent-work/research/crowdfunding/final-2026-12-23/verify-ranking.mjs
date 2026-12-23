@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const rank = JSON.parse(fs.readFileSync(process.argv[2] ?? 'agent-work/market/three-scenario-ranking-2026-11-15.json', 'utf8'));
+const report = JSON.parse(fs.readFileSync(process.argv[3] ?? 'agent-work/research/crowdfunding/final-2026-12-23/reconciliation.json', 'utf8'));
+const recompute = (r)=>{const near=(x,y)=>Math.abs(x-y)<=1e-10*Math.max(1,Math.abs(x));const rank=(x,values)=>values.filter(y=>y>x).length+(1+values.filter(y=>y===x).length)/2;const verify=(a,b,key)=>{if(a===null||b===null?a!==b:!near(a,b))throw Error(key+": "+a+" != "+b)};for(let i=0;i<3;i++){const rows=r.rows.filter(x=>x.scenarios?.[i]).map(x=>[x.id,x.scenarios[i]]);const base=rows.filter(([_,v])=>v.U.every(x=>x!==null));const cols=[0,1,2].map(j=>rows.map(([_,s])=>s.U[j]).filter(x=>x!==null));const overallCols=[0,1,2].map(j=>base.map(([_,s])=>s.U[j]));const means=[];for(const [id,s] of rows){s.p.forEach((p,j)=>{if(p===null)return;const d=s.M*p*s.T;verify(s.D[j],d,id+" D");verify(s.U[j],d*s.R*s.C,id+" U");verify(s.ranks[j],rank(s.U[j],cols[j]),id+" scenario rank")});if(s.U.every(x=>x!==null)){const rr=s.U.map((x,j)=>rank(x,overallCols[j]));rr.forEach((x,j)=>verify(x,s.overall_ranks?.[j]??s.ranks[j],id+" overall scenario rank"));const m=rr.reduce((a,b)=>a+b,0)/3;verify(m,s.mean_rank,id+" mean");means.push({id,m,s,rr})}}for(const {id,m,s,rr} of means){const p=rank(-m,means.map(x=>-x.m));verify(p,s.overall_place,id+" overall");if(i===1){const o=r.ranking.find(x=>x.id===id);verify(p,o.place,id+" main place");verify(m,o.mean_rank,id+" main mean");rr.forEach((x,j)=>verify(x,o.ranks[j],id+" published rank"))}}}return true};
+assert.equal(recompute(rank), true);
+assert.equal(rank.ranking.length, report.numeric_outcome.ranked.length);
+assert.deepEqual(rank.ranking.map(r => [r.id, r.place]), report.numeric_outcome.ranked.map(r => [r.game_id, r.new_place]));
+assert.deepEqual(rank.ranking.map(r => [r.id, r.place]), report.numeric_outcome.ranked.map(r => [r.game_id, r.previous_place]));
+const c = report.coverage;
+assert.equal(c.by_platform.reduce((sum, p) => sum + p.reviewed, 0), c.reviewed_unique);
+assert.equal(c.by_platform.reduce((sum, p) => sum + p.known, 0), c.known_unique);
+assert.equal((c.reviewed_unique / c.known_unique * 100).toFixed(2), '55.48');
+for (const item of c.by_platform) assert.equal(item.not_reviewed, item.known - item.reviewed);
+console.log('Verified three parameter sets, tied ranks, full ranking, and nine-platform known coverage');
