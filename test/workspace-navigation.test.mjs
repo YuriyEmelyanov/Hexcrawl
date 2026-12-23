@@ -27,6 +27,17 @@ test('workspace keeps only presentation state in the current room and role scope
     assert.equal(restored.reference().query,undefined);
     assert.equal(restored.reference().listTop,undefined);
     assert.deepEqual(restored.reference().reading,['note:public']);
+    restored.select('battle');
+    assert.equal(restored.battleView(),true);
+    restored.select('chat');
+    const resumed=workspaceNavigation('master:room-a');
+    assert.equal(resumed.active(),'chat');
+    assert.equal(resumed.battleView(),true);
+    assert.equal(workspaceNavigation('master:room-b').battleView(),false);
+    assert.equal(workspaceNavigation('master:room-a',['hexcrawl']).battleView(),false);
+    resumed.select('world');
+    assert.equal(resumed.battleView(),false);
+
   } finally {
     if (previous) Object.defineProperty(globalThis,'sessionStorage',previous);
     else delete globalThis.sessionStorage;

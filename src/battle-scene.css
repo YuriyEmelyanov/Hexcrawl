@@ -247,7 +247,7 @@
 .battle-field-toolbar>[data-battle-share] {display:inline-flex;align-items:center;gap:.32rem;white-space:nowrap;min-width:44px;min-height:44px;font-size:.875rem;padding-inline:.5rem}
 .battle-field-toolbar>[data-battle-share] svg {flex:none;width:24px;height:24px}
 .battle-field-toolbar svg {background:transparent}
-.battle-field-toolbar>[data-battle-share][aria-pressed=true] {border-color:var(--ink-accent);color:var(--ink-accent)}
+.battle-field-toolbar>[data-battle-share][aria-pressed=true] {border-color:var(--ink-accent);background:var(--ink-accent);color:var(--ink-on-accent)}
 
 /* Token-local controls are a floating HUD; selecting a token never resizes the map. */
 .battle-field-quick[data-token-local] {position:absolute;inset:0;max-height:none;overflow:visible;background:none;pointer-events:none;border-radius:0}
@@ -322,3 +322,9 @@
 .battle-field-quick[data-token-local] .battle-selected-head{padding:.02rem .2rem}
 .battle-field-quick[data-token-local] .battle-selected-actions:not(.battle-ability-grid) button{font-size:.83rem;line-height:1.15;padding:.15rem .35rem}
 .battle-field-quick[data-token-local] .battle-selected-actions:not(.battle-ability-grid){width:max-content}
+
+/* The world index is only an entry point. The battle controls live in their own tab. */
+.battle-world-index[hidden]{display:none}
+.battle-world-index .battle-scene-section{border-top:1px solid var(--ink-border);margin-top:.25rem;padding-top:.45rem}
+.battle-world-index button{min-height:44px}
+.battle-hex-link{font-size:.82rem;text-decoration:underline;text-underline-offset:.18em;white-space:nowrap}

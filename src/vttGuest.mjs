@@ -142,6 +142,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
   const contents = {
     world: [worldEmpty, controls.querySelector('#point-card'), controls.querySelector('#personal-notes')],
     hexcrawl: [controls.querySelector('#progress'), movement],
+    battle: [],
     chat: [],
     characters: [heroes],
     reference: [],
@@ -219,7 +220,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
     setGuestSharedLabels(document,language);
     window.dispatchEvent(new CustomEvent('vtt-locale-change',{detail:language}));
   }
-  let activeTab = 'hexcrawl';
+  let activeTab = 'hexcrawl', battleWorkspace=false, battleModeListener;
   let navigation;
   let playerEpoch = 0;
   let playerId;
@@ -231,12 +232,14 @@ function createPlayerTabs(roomScope, navigationChanged) {
       key = navigation?.select(key) ?? key;
     }
     activeTab = key;
+    if(key==='battle'||key==='world'||key==='hexcrawl')battleWorkspace=key==='battle';
     for (const entry of tabs) {
       const active = entry.key === key;
       entry.tab.setAttribute('aria-selected', String(active));
       entry.tab.tabIndex = active ? 0 : -1;
       entry.panel.hidden = !active;
     }
+    battleModeListener?.(battleWorkspace);
     const scoped = navigation;
     const offset = scoped?.offset(activeTab) ?? 0;
     requestAnimationFrame(() => {
@@ -257,6 +260,9 @@ function createPlayerTabs(roomScope, navigationChanged) {
     openCharacters() {select('characters'); setCollapsed(false);},
     openChat() {select('chat'); setCollapsed(false);list.querySelector('[aria-selected=true]')?.focus();},
     backToMap() {select('world'); list.querySelector('[aria-selected=true]')?.focus();},
+    openBattle() {select('battle');setCollapsed(false);},
+    battleWorkspace:()=>battleWorkspace,
+    onBattleMode(listener){battleModeListener=listener;},
     onPlayer(id) {
       if (id && id === playerId) return;
       const epoch = ++playerEpoch;
@@ -275,6 +281,7 @@ function createPlayerTabs(roomScope, navigationChanged) {
         navigation = workspaceNavigation('guest:' + opaqueId + ':' + id, VTT_PLAYER_TABS);
         navigationChanged(navigation);
         if (explicitTab) navigation.select(activeTab);
+        else battleWorkspace=navigation.battleView();
         select(explicitTab ? activeTab : navigation.active(), false);
       });
     }
@@ -412,8 +419,8 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
       const board=document.createElement('div'), panel=document.createElement('div');
       board.hidden=panel.hidden=true;
       world.before(board);
-      document.getElementById('vtt-panel-world').prepend(panel);
-      const controller=mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openBattle:workspace.backToMap,
+      document.getElementById('vtt-panel-battle').prepend(panel);
+      const controller=mountBattleScene(board,panel,{world,send,loadImage,tokenUrl:battleTokenUrl,openBattle:workspace.openBattle,openWorld:workspace.backToMap,
         heroQuick:(participant,scene)=>{
           if(participant.kind!=='hero'||!participant.canMove||!participant.heroId)return undefined;
           const context=heroContext?.();
@@ -423,8 +430,15 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
         }});
       const toast=mountBattleToast(board,chatHost,workspace.openChat);
       battleToast=toast;
-      return {update(input){toast.setScene(input.enabled?input.scene?.id:undefined);controller.update(input);},
-        dispose(){toast.dispose();if(battleToast===toast)battleToast=undefined;controller.dispose();}};
+      let current, lastSharedId;
+      workspace.onBattleMode(open=>{if(current)controller.update({...current,workspaceOpen:open});});
+      return {update(input){
+          current=input;
+          const shared=input.enabled&&input.scene?.status==='active'?input.scene.id:undefined;
+          if(shared&&shared!==lastSharedId){lastSharedId=shared;workspace.openBattle();}
+          if(!shared)lastSharedId=undefined;
+          toast.setScene(shared);controller.update({...input,workspaceOpen:workspace.battleWorkspace()});
+        },dispose(){workspace.onBattleMode(undefined);toast.dispose();if(battleToast===toast)battleToast=undefined;controller.dispose();}};
     },
     joiningStatus: {
       waiting: 'Ожидание подключения мастера…',

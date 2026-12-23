@@ -5,7 +5,7 @@ type ReferenceNavigation = {
   game?: string; kind?: string; disclosure?: boolean; listTop?: number; reading?: string[];
 };
 type WorkspaceTab = VttTab | EditorWorkspaceTab;
-type Navigation<T extends WorkspaceTab> = {tab: T; offsets: Partial<Record<T, number>>; reference?: ReferenceNavigation};
+type Navigation<T extends WorkspaceTab> = {tab: T; offsets: Partial<Record<T, number>>; battleView?:boolean; reference?: ReferenceNavigation};
 const prefix = 'hexcrawl:workspace-navigation:v1:';
 const referenceId = (id: unknown): string | undefined =>
   typeof id === 'string' && /^[a-z0-9._:-]{1,160}$/i.test(id) ? id : undefined;
@@ -29,7 +29,7 @@ const read = <T extends WorkspaceTab>(scope: string, allowed: readonly T[], prim
       const offset = raw?.offsets?.[tab];
       if (Number.isFinite(offset) && offset >= 0) offsets[tab] = offset;
     }
-    return {tab: allowed.includes(raw?.tab) ? raw.tab : primary, offsets, reference: raw?.reference ? parseReference(raw.reference) : undefined};
+    return {tab: allowed.includes(raw?.tab) ? raw.tab : primary, offsets, battleView:typeof raw?.battleView==='boolean'?raw.battleView:raw?.tab==='battle', reference: raw?.reference ? parseReference(raw.reference) : undefined};
   } catch { return {tab: primary, offsets: {}}; }
 };
 
@@ -45,12 +45,13 @@ export function workspaceNavigation<T extends WorkspaceTab = VttTab>(scope: stri
   };
   return {
     active: () => fallback(state.tab),
+    battleView:()=>allowed.includes('battle' as T)&&state.battleView===true,
     reference: () => state.reference,
     setReference(reference: ReferenceNavigation) {
       state.reference = parseReference(reference);
       save();
     },
-    select(tab: T) { state.tab = fallback(tab); save(); return state.tab; },
+    select(tab: T) { state.tab = fallback(tab); if(['battle','world','hexcrawl'].includes(state.tab))state.battleView=state.tab==='battle'; save(); return state.tab; },
     offset(tab: T) { return state.offsets[tab] ?? 0; },
     capture(tab: T, top: number) {
       if (!allowed.includes(tab) || !Number.isFinite(top) || top < 0) return;

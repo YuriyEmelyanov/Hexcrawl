@@ -62,7 +62,7 @@ import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
-import {clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {VttMapEditLockTimeout, clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
 import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
 import {preferCachedRouteRecovery} from './vttRouteRecovery';
@@ -12866,7 +12866,7 @@ export function App() {
     const dialog = playerArchiveDialog.current;
     if (dialog && playerArchive && !dialog.open) dialog.showModal();
   }, [playerArchive]);
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'room-busy' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
@@ -12905,6 +12905,7 @@ export function App() {
   const [vttRouteMode, setVttRouteMode] = useState(false);
   const [vttRelocation, setVttRelocation] = useState<null | {position: AxialHex; revision: number}>();
   const [vttTab, updateVttTab] = useState<VttTab>('hexcrawl');
+  const [vttBattleWorkspace,setVttBattleWorkspace]=useState(false);
   const [referenceNavigation, setReferenceNavigation] = useState<{key:string; state: WorkspaceNavigation}>();
   const vttNavigation = useRef<{key: string; state: WorkspaceNavigation}>();
   const lastVttTab = useRef<VttTab>('hexcrawl');
@@ -12921,6 +12922,7 @@ export function App() {
     }
     lastVttTab.current = tab;
     updateVttTab(tab);
+    if(tab==='battle'||tab==='world'||tab==='hexcrawl')setVttBattleWorkspace(tab==='battle');
   };
   useEffect(() => {
     if (!vttKey) return;
@@ -12934,6 +12936,7 @@ export function App() {
       pendingVttTab.current = undefined;
       lastVttTab.current = next;
       updateVttTab(next);
+      setVttBattleWorkspace(state.battleView());
       requestAnimationFrame(() => {
         if (vttNavigation.current?.state !== state || lastVttTab.current !== next) return;
         const sidebar = gameScroll();
@@ -12963,7 +12966,7 @@ export function App() {
 
   const [editorTab, setEditorTab] = useState<(typeof EDITOR_WORKSPACE_TABS)[number]>(() => regions.length ? 'hexcrawl' : 'generation');
   type EditorMapDetail = 'world'|'realm'|'region'|'hex'|'poi';
-  type GameMapDetail = EditorMapDetail|'battle';
+  type GameMapDetail = EditorMapDetail;
   const [editorMapDetail, setEditorMapDetail] = useState<EditorMapDetail>('hex');
   const editorNavigation = useRef<WorkspaceNavigation<(typeof EDITOR_WORKSPACE_TABS)[number]>>();
   const editorNavigationEpoch = useRef(0);
@@ -13108,7 +13111,7 @@ export function App() {
   };
   const [vttCommandBusy, setVttCommandBusy] = useState(false);
   const [pendingCalendar, setPendingCalendar] = useState<{key: typeof vttKey; calendar: VttCalendar}>();
-  const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit'>(false);
+  const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit' | 'room-busy'>(false);
   const vttCommand = useRef(false);
   const battleCommandProblem=useRef<string>();
   const acceptVttView = (key: string, view: LiveRoomView) => {
@@ -13629,8 +13632,8 @@ export function App() {
         if (activeVttKey.current === vttKey) vttCachedRoom.current = {identity, masterKey:vttKey, mapVersion:confirmedView.mapVersion};
         if (isCurrent()) setVttPlay(true);
       });
-    } catch {
-      if (activeVttKey.current === vttKey) setVttCommandError(true);
+    } catch(error) {
+      if (activeVttKey.current === vttKey) setVttCommandError(error instanceof VttMapEditLockTimeout?'room-busy':true);
     } finally {
       vttCommand.current = false;
       setVttCommandBusy(false);
@@ -13862,9 +13865,9 @@ export function App() {
       attachVttRoom(openedKey);
       setVttImportIsOlder(false);
       setVttLaunchStatus('idle');
-    } catch {
+    } catch(error) {
       if (discardSupersededLaunch()) return;
-      setVttLaunchStatus('error');
+      setVttLaunchStatus(error instanceof VttMapEditLockTimeout?'room-busy':'error');
     } finally {
       if (unclaimedKey) {
         // Only unactivated creations are eligible for deletion. The server
@@ -16413,7 +16416,7 @@ export function App() {
 
   const confirmedVtt = vttMapOutdated ? undefined : vttView ?? vttOffline;
   const battleBoardHost=useRef<HTMLDivElement>(null),battlePanelHost=useRef<HTMLDivElement>(null);
-  const battleCompendiumHost=useRef<HTMLDivElement>(null);
+  const battleCompendiumHost=useRef<HTMLDivElement>(null),battleIndexHost=useRef<HTMLDivElement>(null);
   const battleUi=useRef<ReturnType<typeof mountBattleScene>>();
   const executeBattle=useRef(sendVttAction);
   executeBattle.current=sendVttAction;
@@ -16431,6 +16434,7 @@ export function App() {
     const controller=mountBattleScene(battleBoardHost.current,battlePanelHost.current,{
       world:mapViewportRef.current,
       compendium:battleCompendiumHost.current??undefined,
+      indexHost:battleIndexHost.current??undefined,
       send:async(kind,details)=>{
         battleCommandProblem.current=undefined;
         const ok=await executeBattle.current(kind,details);
@@ -16446,7 +16450,8 @@ export function App() {
       },
       tokenUrl:battleTokenUrl,
       openCompendium:()=>{setVttTab('reference');setIsSidePanelCollapsed(false);},
-      openBattle:()=>{setVttTab('world');setIsSidePanelCollapsed(false);},
+      openBattle:()=>{setVttTab('battle');setIsSidePanelCollapsed(false);},
+      openWorld:(hex)=>{if(hex&&vttKey)setGmMapInspect({room:vttKey,hex,detail:'hex'});setVttTab('world');setIsSidePanelCollapsed(false);},
       heroQuick:(participant,scene)=>battleQuick.current(participant,scene),
       activate:(participant,action)=>({
         kind:'battle-opponent-action',
@@ -16684,6 +16689,9 @@ export function App() {
     : vttCommandError === 'invalid-edit' ? (language === 'ru'
       ? 'Сервис отклонил правку карты. Сохраните её в JSON или вернитесь к карте комнаты.'
       : 'The service rejected the map edit. Export it as JSON or return to the room map.')
+    : vttCommandError === 'room-busy' ? (language === 'ru'
+      ? 'Другая вкладка ещё обновляет эту игру. Закройте её или дождитесь завершения, затем нажмите «В игру» снова. Карта остаётся в редакторе, текущая игра не сброшена.'
+      : 'Another tab is still updating this game. Close it or wait for it to finish, then choose Play again. The map stays in the editor; the current game was not reset.')
     : vttCommandError ? (language === 'ru'
       ? 'Не удалось подтвердить изменение в комнате. Проверьте соединение и повторите.'
       : 'Could not confirm the change in the room. Check your connection and retry.') : undefined;
@@ -16812,7 +16820,7 @@ export function App() {
         : 'The game uses the current room state. The file contains an older snapshot.'}</p>}
       <div {...vttTabPanel('world')}>
         {gmInspectionEnabled&&renderGmInspection()}
-        {staticVtt&&vttPlay&&<div ref={battlePanelHost} hidden id="vtt-detail-battle" role="tabpanel" aria-labelledby={gmInspectionEnabled?'vtt-detail-tab-battle':undefined}/>}
+        {staticVtt&&vttPlay&&<div ref={battleIndexHost} className="battle-world-index" data-battle-world-index hidden={!gmInspectionEnabled||gmDetail!=='hex'}/>}
       {!!vttView?.detachedRecords?.length && !vttAsPlayer && <details className="control-block" data-vtt-detached-records>
         <summary>{language === 'ru' ? 'Записи без привязки к карте' : 'Notes without a map location'}</summary>
         <ul>{vttView.detachedRecords.map((record, index) => <li key={JSON.stringify([record.kind, record.pointIds ?? [record.key, index]])}>
@@ -16864,6 +16872,7 @@ export function App() {
       {selectedVttPoint && !(gmInspectionEnabled&&gmDetail==='poi'&&gmPoints.some(point=>point.noteId===selectedVttPoint.noteId)) && renderLivePoint(selectedVttPoint)}
       </details>}
       </div>
+      <div {...vttTabPanel('battle')}>{staticVtt&&vttPlay&&<div ref={battlePanelHost} hidden/>}</div>
       <div {...vttTabPanel('hexcrawl')}>
       {vttBackupChoice && vttBackupChoice.layer.masterKey === vttKey && <fieldset className="control-block vtt-backup-choice" data-vtt-backup-choice>
         <legend>{language === 'ru' ? 'Применить старое сохранение' : 'Apply older save'}</legend>
@@ -17068,7 +17077,7 @@ export function App() {
       className="editor-detail-tabs" data-map-levels-mode={scope} data-workspace-controls
       onKeyDown={event=>navigateVttTabs(event.currentTarget,event)}>
       {levels.map(key=>{
-        const text=key==='battle'?(language==='ru'?'Бой':'Battle'):detailLabels[key as EditorMapDetail];
+        const text=detailLabels[key as EditorMapDetail];
         return <button key={key} type="button" role="tab" id={scope+'-detail-tab-'+key}
           disabled={!available(key)} aria-selected={active===key} tabIndex={active===key?0:-1}
           aria-label={text} aria-controls={scope+'-detail-'+key}
@@ -17088,7 +17097,7 @@ export function App() {
   const gmState=gmMapInspect&&gmMapInspect.room===vttKey?gmMapInspect:undefined;
   const gmActiveBattle=vttView?.battleScene?.status==='active'?vttView.battleScene:undefined;
   const gmParty=vttView?.position??undefined;
-  const gmCandidate=gmState?.hex??gmActiveBattle?.hex??gmParty;
+  const gmCandidate=gmState?.hex??gmParty??gmActiveBattle?.hex;
   const gmHex=gmCandidate&&positionedHexes.hexes.some(p=>p.kind!=='candidate'&&p.key===hexKey(gmCandidate))?gmCandidate:undefined;
   const gmKey=gmHex?hexKey(gmHex):undefined;
   const gmRegionId=gmKey?metadataMap.get(gmKey)?.regionId:undefined;
@@ -17100,8 +17109,8 @@ export function App() {
   const gmPoint=gmPoints[0];
   const gmAvailable:Record<GameMapDetail,boolean>={world:true,realm:!!gmRealm,region:!!gmRegion&&
     !(gmTerrain?.terrainOverride==='lake'&&greatLakeFootprintId(gmRegion,hexTerrainByKey)===gmTerrain?.lakeId)&&
-    gmTerrain?.terrainOverride!=='sea',hex:!!gmHex,poi:!!gmHex,battle:!!gmHex};
-  const gmRequested=gmState?.detail??(gmActiveBattle?'battle':gmHex?'hex':'world');
+    gmTerrain?.terrainOverride!=='sea',hex:!!gmHex,poi:!!gmHex};
+  const gmRequested=gmState?.detail??(gmHex?'hex':'world');
   const gmDetail:GameMapDetail=gmAvailable[gmRequested]?gmRequested:gmHex?'hex':'world';
   const inspectDetail=(detail:GameMapDetail,hex=gmHex)=>{
     if(vttKey)setGmMapInspect({room:vttKey,hex,detail});
@@ -17157,7 +17166,7 @@ export function App() {
       </section>);
   };
   function renderGmInspection() {
-    const ru=language==='ru', levels:GameMapDetail[]=[...editorLevels,'battle'];
+    const ru=language==='ru', levels:GameMapDetail[]=[...editorLevels];
     const map=captureMap();
     const showNote=(target:GmNoteTarget)=>{
       const note=readGmNote(map,target);
@@ -17222,8 +17231,8 @@ export function App() {
     const scene=vttAsPlayer?playerProjection?.battleScene:vttView?.battleScene;
     battleToast.current?.setScene(vttReady&&!vttAsPlayer?scene?.id:undefined);
     battleUi.current?.update({language,scene,enabled:vttReady&&(!vttAsPlayer||!!playerProjection),
-      canCreateBlank:gmInspectionEnabled?!!gmHex:Boolean(vttView?.position),master:!vttAsPlayer,scope:vttKey,heroRevision:vttView?.revision,
-      ...(gmInspectionEnabled&&{inspector:{open:gmDetail==='battle',hex:gmHex,partyHex:vttView?.position??undefined,
+      canCreateBlank:gmInspectionEnabled?!!gmHex:Boolean(vttView?.position),workspaceOpen:vttBattleWorkspace,master:!vttAsPlayer,scope:vttKey,heroRevision:vttView?.revision,
+      ...(gmInspectionEnabled&&{inspector:{open:vttBattleWorkspace,hex:gmHex,partyHex:vttView?.position??undefined,
         index:vttView?.battleSceneIndex??[]}}),
       heroes:vttAsPlayer ? [] : vttView?.heroCards?.map(card=>({id:card.id,name:card.name,token:heroAvatarSource(card)})),
       catalog:!vttAsPlayer&&vttView?.mapMode==='crows'?crowPT3Opponents:undefined
@@ -17507,6 +17516,9 @@ export function App() {
             {vttLaunchStatus === 'room-changed' && <p role="alert">{language === 'ru'
               ? 'Комната обновляется. Попробуйте открыть игру ещё раз.'
               : 'The room is updating. Try opening the game again.'}</p>}
+            {vttLaunchStatus === 'room-busy' && <p role="alert">{language === 'ru'
+              ? 'Другая вкладка ещё обновляет эту игру. Закройте её или дождитесь завершения, затем нажмите «В игру» снова. Карта остаётся в редакторе, текущая игра не сброшена.'
+              : 'Another tab is still updating this game. Close it or wait for it to finish, then choose Play again. The map stays in the editor; the current game was not reset.'}</p>}
             {vttLaunchStatus === 'room-check-unavailable' && <p role="alert">{language === 'ru'
               ? 'Не удалось проверить комнату. Попробуйте открыть игру ещё раз.'
               : 'Unable to check the room. Try opening the game again.'}</p>}

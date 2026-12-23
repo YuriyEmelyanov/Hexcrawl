@@ -15,7 +15,7 @@ await Promise.all([gmContext,guestContext,otherContext].map(context=>loopback.at
 const [gm,guest,other]=await Promise.all([gmContext,guestContext,otherContext].map(context=>context.newPage()));
 for(const page of [gm,guest,other])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
-const battle=p=>p.locator('#vtt-panel-world .battle-scene-panel');
+const battle=p=>p.locator('#vtt-panel-battle .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
 const token=(p,id)=>field(p).locator(`[data-battle-token="${id}"]`);
 const key=async(p,x,y)=>{
@@ -54,8 +54,8 @@ try {
  await guest.getByRole('button',{name:'Мира',exact:true}).waitFor();
  await guest.locator('[data-section=sheet]').click();
  await guest.locator('[data-crow-place="hand:1"]').locator('..').getByRole('button',{name:/^Бросок атаки в чат/}).first().waitFor();
- await tab(gm,'world');
- await gm.locator('[data-vtt-map-detail=battle]').click();
+ await tab(gm,'battle');
+
  await battle(gm).locator('[data-battle-new-scene]').click();
  const name=battle(gm).getByLabel('Название боя',{exact:true});if(await name.isVisible())await name.fill('Брод');
  await battle(gm).locator('[data-battle-board-source=blank]').click();
@@ -86,7 +86,7 @@ try {
  await catalog.locator('input[type=search]').fill('Демон G');
  await dropCell(gm,catalog.locator('button[data-battle-catalog-pick]').filter({hasText:'Демон G'}),.65,.65);
  const demon=field(gm).getByRole('button',{name:'Демон G',exact:true});await demon.waitFor();
- await tab(gm,'world');
+ await tab(gm,'battle');
  if(!baseline){await gm.setViewportSize({width:320,height:844});await closePanel(gm);}
  await demon.tap();
  const privateAttack=quick(gm).getByRole('button',{name:'Лезвие',exact:true});await privateAttack.waitFor();
@@ -109,9 +109,9 @@ try {
  await toast(gm).getByRole('button',{name:/Открыть чат/}).tap();
  await gm.locator('#vtt-panel-chat:not([hidden]) .vtt-chat li').filter({hasText:/Демон G.*Лезвие/}).waitFor();
  assert.equal(await toast(gm).count(),0);
- await openPanel(gm);await tab(gm,'world');
+ await openPanel(gm);await tab(gm,'battle');
  await gm.locator('[data-battle-share]:visible').first().tap();
- await Promise.all([tab(guest,'world'),tab(other,'world')]);
+ await Promise.all([tab(guest,'battle'),tab(other,'battle')]);
  for(const p of [guest,other])await token(p,heroID).waitFor();
  for(const p of [guest,other]){await readyChat(p);assert.equal(await toast(p).count(),0);}
  // The shared field is now usable on touch screens with closed side panels.

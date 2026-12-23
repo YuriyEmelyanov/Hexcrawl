@@ -19,11 +19,12 @@ marks?:Array<{id:string;kind:'stroke'|'text';points?:{x:number;y:number}[];x?:nu
 export type BattleCatalog = ReadonlyArray<{
  id:string; name:{en:string;ru:string}; category:string; [key:string]:unknown;
 }>;
-type Input = {language:'ru'|'en'; scene?:BattleSceneView; enabled:boolean; master:boolean; canCreateBlank?:boolean;heroRevision?:number|string; inspector?:{open:boolean;hex?:BattleHex;partyHex?:BattleHex;index:BattleSceneIndexEntry[]}; scope?:string; catalog?:BattleCatalog; heroes?:ReadonlyArray<{id:string;name:string;token?:string}>};
-type Options = {world:HTMLElement; compendium?:HTMLElement; loadImage:(id:string,signal:AbortSignal)=>Promise<Blob>;
+type Input = {language:'ru'|'en'; scene?:BattleSceneView; enabled:boolean; master:boolean; canCreateBlank?:boolean;workspaceOpen?:boolean;heroRevision?:number|string; inspector?:{open:boolean;hex?:BattleHex;partyHex?:BattleHex;index:BattleSceneIndexEntry[]}; scope?:string; catalog?:BattleCatalog; heroes?:ReadonlyArray<{id:string;name:string;token?:string}>};
+type Options = {world:HTMLElement; compendium?:HTMLElement; indexHost?:HTMLElement; loadImage:(id:string,signal:AbortSignal)=>Promise<Blob>;
  send:(kind:string,details:Record<string,unknown>)=>Promise<boolean|{code:string}|undefined>;
  openCompendium?:()=>void;
  openBattle?:()=>void;
+ openWorld?:(hex?:BattleHex|null)=>void;
  heroQuick?:(participant:BattleParticipant,scene:BattleSceneView)=>{stamina?:{current:number;max:number;save(next:number):Promise<boolean|undefined>};
  defense?:Array<{id?:string;label:string;current:number;max:number;save(next:number):Promise<boolean|undefined>}>;
  vitals?:Array<{id?:string;label:string;current:number;max:number;save(next:number):Promise<boolean|undefined>}>;

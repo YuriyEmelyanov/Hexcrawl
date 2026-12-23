@@ -15,7 +15,7 @@ await Promise.all([gmContext,guestContext,otherContext].map(context=>loopback.at
 const [gm,guest,other]=await Promise.all([gmContext,guestContext,otherContext].map(context=>context.newPage()));
 for(const page of [gm,guest,other])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
-const battle=p=>p.locator('#vtt-panel-world .battle-scene-panel');
+const battle=p=>p.locator('#vtt-panel-battle .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
 const allAttackRows=p=>p.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Мира атакует ножом/i});
 const privateRows=p=>allAttackRows(p).filter({hasText:'Только мне'});
@@ -56,8 +56,8 @@ try {
  await guest.getByRole('button',{name:'Мира',exact:true}).waitFor();
  await guest.locator('[data-section=sheet]').click();
  await guest.locator('[data-crow-place="hand:1"]').locator('..').getByRole('button',{name:/^Бросок атаки в чат/}).first().waitFor();
- await tab(gm,'world');
- await gm.locator('[data-vtt-map-detail=battle]').click();
+ await tab(gm,'battle');
+
  await battle(gm).locator('[data-battle-new-scene]').click();
  const name=battle(gm).getByLabel('Название боя',{exact:true});if(await name.isVisible())await name.fill('Брод');
  await battle(gm).locator('[data-battle-board-source=blank]').click();
@@ -69,7 +69,7 @@ try {
  await dropCell(gm,heroSource,0.4,0.3);
  const heroToken=field(gm).locator('[data-battle-token][aria-label=Мира]');await heroToken.waitFor();
  const heroID=await heroToken.getAttribute('data-battle-token');
- await Promise.all([tab(guest,'world'),tab(other,'world')]);
+ await Promise.all([tab(guest,'battle'),tab(other,'battle')]);
  assert.equal(await gm.locator('.battle-field-toolbar [data-battle-share]').getAttribute('aria-pressed'),'false');
  assert.equal(await field(guest).isVisible(),false,'private board not shown on creation');
  assert.equal(await field(other).isVisible(),false);
@@ -102,14 +102,14 @@ try {
  for(const p of [gm,guest,other])await tab(p,'chat');
  await privateRows(gm).nth(1).waitFor();
  for(const p of [guest,other])assert.equal(await allAttackRows(p).count(),0,'private activation must not reach guests');
- await Promise.all([tab(gm,'world'),tab(guest,'world'),tab(other,'world')]);
+ await Promise.all([tab(gm,'battle'),tab(guest,'battle'),tab(other,'battle')]);
  assert.equal(await field(guest).isVisible(),false);assert.equal(await field(other).isVisible(),false);
  const share=gm.locator('.battle-field-toolbar [data-battle-share]');
  assert.equal(await gm.locator('.battle-field-toolbar').getByRole('button',{name:'Чат',exact:true}).count(),0);
  assert.match(await share.innerText(),/Показать игрокам/,'share action must be discoverable');
  await share.click();
  await gm.locator('[data-battle-share][aria-pressed=true]').waitFor();console.log('Shared confirmation');
- for(const [i,p] of [guest,other].entries()){await tab(p,'world');await token(p,heroID).waitFor();console.log('Guest sees board',i);}
+ for(const [i,p] of [guest,other].entries()){await tab(p,'battle');await token(p,heroID).waitFor();console.log('Guest sees board',i);}
  await token(other,heroID).tap();
  assert.equal(await other.locator('.battle-field-quick').getByRole('button',{name:/^(Атака|Выносливость)/}).count(),0);
  await token(guest,heroID).tap();
@@ -150,7 +150,7 @@ try {
  for(const p of [guest,other])assert.equal(await privateRows(p).count(),0);
  for(const p of [guest,other])assert.deepEqual((await rows(p).allTextContents()).map(s=>s.slice(s.indexOf('Мира атакует'))),exact.map(s=>s.slice(s.indexOf('Мира атакует'))));
  for(const p of [gm,guest]){await tab(p,'characters');if(p===gm)await gm.locator('.crow-hero-tabs').getByRole('button',{name:'Мира',exact:true}).click();if(!await p.locator('.crow-play-header').isVisible())await p.locator('[data-section=sheet]').click();await p.waitForFunction(()=>document.querySelector('[data-crow-field="crow.stamina"]')?.value==='6');}
- for(const p of [gm,guest,other])await tab(p,'world');
+ for(const p of [gm,guest,other])await tab(p,'battle');
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/quick-gm.png'});
  await gm.setViewportSize({width:320,height:844});
  assert.equal(await gm.locator('.battle-scene-zoom').count(),0,'no redundant battlefield zoom controls');

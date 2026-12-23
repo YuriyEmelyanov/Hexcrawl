@@ -351,12 +351,12 @@ export function mountBattleScene(board, panel, options) {
  const asset = () => current?.scene?.mapAsset;
  const isScoped=()=>Boolean(current?.master&&current.inspector);
  const sameHex=(a,b)=>a?.q!==undefined&&b?.q!==undefined&&a.q===b.q&&a.r===b.r;
- let requestedScene=null, newSceneName='', renameScene=null, sceneUpload=false;
+ let requestedScene=null, newSceneName='', renameScene=null, sceneUpload=false, creationHex;
  const active = () => current?.scene?.status === 'active';
  const master = () => Boolean(current?.master);
  const blocked = () => busy || !current?.enabled;
  const visible = () => page === 'battle' && Boolean(current?.scene) && (master() || active()) &&
-  (!isScoped()||(current.inspector.open&&sameHex(current.scene.hex,current.inspector.hex)));
+  (current.workspaceOpen??(!isScoped()||current.inspector.open));
  const selected = () => chosen?.type === 'participant' ? list().find(x => x.id === chosen.id) : undefined;
  const movable = p => Boolean(p && (master() || p.canMove));
  const cardName = p => local(p.nameI18n ?? p.name) || current?.heroes?.find(h=>h.id===p.heroId)?.name || '—';
@@ -370,7 +370,7 @@ export function mountBattleScene(board, panel, options) {
  function syncBoard() {
   if(paintingBlocked()){deferredPaint=true;return;}
   const ref = asset();
-  const retained=Boolean(current?.enabled&&assetKey&&isScoped()&&!current.inspector.open&&sameHex(current.scene?.hex,current.inspector.hex));
+  const retained=Boolean(current?.enabled&&assetKey&&current.scene&&(master()||active())&&assetKey===ref?.id&&!visible());
   const key = (visible()||retained) && ref?.id ? ref.id : '';
   if (assetKey !== key) {
    assetKey = key; imageRequest?.abort();
@@ -783,15 +783,15 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
     creation={asset:decoded,grid:{columns:Number(columns.value)}};
    } else creation={blank:{columns:Number(columns.value),rows:Number(rows.value)}};
    if(disposed||scene?.id!==current.scene?.id)return;
-   const context=isScoped()?{hex:current.inspector.hex,...(!replacing&&{name:sceneName.value.trim()})}:{};
+   const context=isScoped()?{hex:replacing?scene?.hex:creationHex??current.inspector.hex,...(!replacing&&{name:sceneName.value.trim()})}:{};
    sceneUpload=true;
    const ok=await go('battle-create',{...creation,...replace,...context,...(!replacing&&{private:true})});
    if(ok){
     draftFile=undefined;
     // The host may acknowledge the write before React applies the new scene.
     // Keep the pending entry flag until the new ID is observed, even on the same hex.
-    if(!isScoped()||replacing||(current.scene?.id!==scene?.id&&sameHex(current.scene?.hex,current.inspector.hex))){
-     sceneUpload=false;setPage('battle');
+    if(!isScoped()||replacing||(current.scene?.id!==scene?.id&&sameHex(current.scene?.hex,context.hex))){
+     sceneUpload=false;creationHex=undefined;setPage('battle');
     }
    }
    else sceneUpload=false;
@@ -1358,13 +1358,14 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
  function useScene(entry) {
   if(blocked())return;
   requestedScene=entry.id;
-  if(current.scene?.id===entry.id){setPage('battle');return;}
+  if(current.scene?.id===entry.id){setPage('battle');options.openBattle?.();return;}
   void go('battle-load',{id:entry.id,hex:entry.hex}).then(ok=>{
    if(!ok){requestedScene=null;return;}
    if(current.scene?.id===entry.id)setPage('battle');
+   options.openBattle?.();
   });
  }
- function drawSceneIndex(section) {
+ function drawSceneIndex(section,inWorld=false) {
   const x=labels(), here=current.inspector?.hex;
   if(!here)return;
   const listForHex=(current.inspector.index??[]).filter(entry=>sameHex(entry.hex,here));
@@ -1391,7 +1392,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const play=button(entry.name||x.battle,()=>useScene(entry),blocked(),false);
     play.classList.add('battle-scene-source');play.dataset.battleOpenScene='';
     if(entry.status==='active')play.append(el('small','',x.sharedBattle));
-    const rename=button('✎',()=>{renameScene={id:entry.id,draft:entry.name};draw();panel.querySelector('[data-saved-battle-id] input')?.focus();},blocked());
+    const rename=button('✎',()=>{renameScene={id:entry.id,draft:entry.name};draw();(inWorld?options.indexHost:panel)?.querySelector('[data-saved-battle-id] input')?.focus();},blocked());
     const remove=button('×',()=>{if(window.confirm(x.deleteSceneConfirm+' '+(entry.name||x.battle)+'?'))
       void go('battle-delete',{sceneId:entry.id,revision:entry.revision});},blocked());
     rename.title=x.rename;rename.setAttribute('aria-label',x.rename);remove.title=x.deleteScene;remove.setAttribute('aria-label',x.deleteScene);
@@ -1405,9 +1406,24 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const add=button(x.newScene,()=>{
    let n=1;
    while(listForHex.some(entry=>norm(entry.name)===norm(x.battle+' '+n)))n++;
-   newSceneName=x.battle+' '+n;setPage('setup');
+   newSceneName=x.battle+' '+n;creationHex={...here};setPage('setup');options.openBattle?.();
   },blocked(),false);
   add.dataset.battleNewScene='';section.append(add);
+ }
+ function drawWorldIndex(){
+  if(!options.indexHost)return;
+  options.indexHost.replaceChildren();
+  if(!current?.enabled||!isScoped()||!current.inspector.hex)return;
+  const section=el('section','battle-scene-section');
+  drawSceneIndex(section,true);options.indexHost.append(section);
+ }
+ function hexLink(hex){
+  if(!hex||!options.openWorld)return;
+  const ru=current.language==='ru';
+  const link=button((ru?'Гекс ':'Hex ')+hex.q+'/'+hex.r,()=>options.openWorld(hex),false);
+  link.className='battle-hex-link';link.dataset.battleHexLink=hex.q+','+hex.r;
+  link.title=ru?'Открыть гекс на карте мира':'Open hex on the world map';
+  return link;
  }
  function deferHoverClose(){
   clearTimeout(hoverTimer);
@@ -1528,13 +1544,13 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
  }
  function draw() {
   if(paintingBlocked()){deferredPaint=true;return;}
-  drawCompendium();
+  drawCompendium();drawWorldIndex();
   if (!allowedMarks()) {tool='select';clearDraft();}
   else if(chosenMark&&!selectedMark())chosenMark=null;
   drawTextEditor();
   if (!current?.enabled) {panel.hidden=true;boardActors.hidden=true;worldHidden(false);return;}
   renderParticipants();
-  panel.hidden = (!master() && !active()) || (isScoped()&&!current.inspector.open);
+  panel.hidden = false;
   const focused=document.activeElement;
   const focusHost=[panel,fieldTools,fieldQuick].find(host=>host.contains(focused));
   const focusSelector=focusHost&&focused.hasAttribute('data-battle-edit-value')?'[data-battle-edit-value="'+focused.dataset.battleEditValue+'"]':null;
@@ -1542,13 +1558,23 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   drawFieldControls();
   if (panel.hidden) {if(focusSelector)focusHost.querySelector(focusSelector)?.focus({preventScroll:true});return;}
   const x=labels();
+  if(!master()&&!active()){panel.replaceChildren(el('p','battle-scene-hint',current.language==='ru'?'Нет открытого боя.':'No shared battle.'));return;}
   stage.setAttribute('aria-label',x.board+' · '+x.keyboard);
   const content=el('section','vtt-panel-section battle-scene-section');
   const header=el('div','battle-scene-strip battle-scene-heading');
   if (isScoped()&&page==='regional') {
-   drawSceneIndex(content);
+   const currentScene=current.scene;
+   if(currentScene){
+    const resume=button((current.language==='ru'?'К текущему бою: ':'Current battle: ')+(currentScene.name||x.battle),()=>setPage('battle'),blocked(),false);
+    resume.dataset.battleCurrentScene='';content.append(resume);
+   }
+   const link=hexLink(current.inspector?.hex);if(link)content.append(link);
+   if(current.inspector?.hex)drawSceneIndex(content);
+   else content.append(el('p','battle-scene-hint',current.language==='ru'?'Выберите гекс на карте мира.':'Select a hex on the world map.'));
+
   } else if (isScoped()&&page==='setup') {
-   header.append(button(x.sceneList,()=>setPage('regional'),blocked()));
+   header.append(button(x.sceneList,()=>{creationHex=undefined;setPage('regional');},blocked()));
+   const link=hexLink(creationHex??current.inspector?.hex);if(link)header.append(link);
   } else if (page==='regional') {
    const launch=button(current.scene ? (active()?x.battle:x.resume):x.battle,async()=>{
     if (master() && current.scene && !active()) {
@@ -1567,6 +1593,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    },blocked());
    back.classList.add('battle-icon');back.title=isScoped()?x.sceneList:x.regional;back.setAttribute('aria-label',back.title);
    header.append(title,back);
+   const link=hexLink(current.scene?.hex);if(link)header.append(link);
    if(visible()&&master()&&current.catalog?.length&&options.openCompendium){
     const b=button(x.bestiaryShort,()=>{const details=compendium?.querySelector('details.vtt-reference-panel');if(details)details.open=true;options.openCompendium();});
     b.title=x.bestiary;b.setAttribute('aria-label',x.bestiary);b.classList.add('battle-labeled-action');header.append(b);
@@ -1609,24 +1636,27 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    const prev=current;
    current=input;
    const scopeChanged=prev?.scope!==current.scope;
-   const inspectedChanged=isScoped()&&Boolean(prev?.inspector?.hex||current.inspector.hex)&&!sameHex(prev?.inspector?.hex,current.inspector.hex);
-   if (prev?.scene?.id!==current.scene?.id || scopeChanged || inspectedChanged) {
+   const enteredWorkspace=current.workspaceOpen===true&&prev?.workspaceOpen!==true;
+   // Inspecting a different world hex only updates the index. It must not
+   // switch the active fight, discard its camera, edit, or token selection.
+   if (prev?.scene?.id!==current.scene?.id || scopeChanged) {
     if(abilityDialog.open)abilityDialog.close();
-    const enter=!isScoped()?active():sameHex(current.scene?.hex,current.inspector.hex)&&
-      (current.scene?.id===requestedScene||sceneUpload||(active()&&(scopeChanged||!prev?.inspector)));
-    if(enter){sceneUpload=false;requestedScene=null;}
+    const enter=!isScoped()?active():Boolean(current.scene)&&
+      (current.scene?.id===requestedScene||sceneUpload||current.workspaceOpen===true);
+    if(enter){sceneUpload=false;requestedScene=null;creationHex=undefined;}
     dragInProgress=false;nativeDrag=null;clearDragGhost();pinch=null;pan=null;touchDrag=null;cursor=null;deferredPaint=false;delete canvas.dataset.panning;delete stage.dataset.battleTouchDrag;
     hoveredId=null;clearTimeout(hoverTimer);editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';fieldSource='';status='';error=false;tool='select';clearDraft();
    } else if (!master() && prev?.scene?.status!==current.scene?.status) page=active()?'battle':'regional';
+   else if(enteredWorkspace&&page==='regional'&&current.scene&&active())page='battle';
    if (!current.scene && page==='battle') page='regional';
-   const nextView = JSON.stringify([current.enabled,current.master,current.language,current.scope,current.heroRevision,current.canCreateBlank,current.inspector,current.scene,current.heroes,current.catalog?.length]);
+   const nextView = JSON.stringify([current.enabled,current.master,current.language,current.scope,current.heroRevision,current.canCreateBlank,current.workspaceOpen,current.inspector,current.scene,current.heroes,current.catalog?.length]);
    if (nextView===lastView) return;
    lastView=nextView; syncBoard(); draw();
   },
   dispose() {
    disposed=true;if(abilityDialog.open)abilityDialog.close();clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();board.removeEventListener('battle-toast-layout',positionQuick);imageRequest?.abort();
    if (assetUrl) URL.revokeObjectURL(assetUrl);
-   clearDragGhost();trails.replaceChildren();worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();
+   clearDragGhost();trails.replaceChildren();worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();options.indexHost?.replaceChildren();
   }
  };
 }

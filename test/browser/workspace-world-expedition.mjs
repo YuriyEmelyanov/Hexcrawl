@@ -14,12 +14,12 @@ const panel=(page,key)=>page.locator(`#vtt-panel-${key}`);
 const select=async(page,key)=>{await tab(page,key).click();await panel(page,key).waitFor();};
 const rail=page=>page.locator('.vtt-panel-header button:visible');
 async function verifyRail(page,lang){
- assert.deepEqual(await page.locator('[data-vtt-tab]').evaluateAll(tabs=>tabs.map(t=>t.dataset.vttTab)),['world','hexcrawl','chat','characters','reference','settings']);
+ assert.deepEqual(await page.locator('[data-vtt-tab]').evaluateAll(tabs=>tabs.map(t=>t.dataset.vttTab)),['world','hexcrawl','battle','chat','characters','reference','settings']);
  assert.equal(await tab(page,'world').getAttribute('title'),lang==='ru'?'Мир':'World');
  assert.equal(await tab(page,'hexcrawl').getAttribute('title'),lang==='ru'?'Гекскроул':'Hexcrawl');
  assert.notEqual(await tab(page,'world').locator('path').getAttribute('d'),await tab(page,'hexcrawl').locator('path').getAttribute('d'));
- assert.equal(await rail(page).count(),8);
- assert.deepEqual(await rail(page).evaluateAll(els=>els.map(e=>{const b=e.getBoundingClientRect();return b.x>=0&&b.right<=innerWidth+.5&&e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));})),Array(8).fill(true));
+ assert.equal(await rail(page).count(),9);
+ assert.deepEqual(await rail(page).evaluateAll(els=>els.map(e=>{const b=e.getBoundingClientRect();return b.x>=0&&b.right<=innerWidth+.5&&e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));})),Array(9).fill(true));
 }
 try{
  for(const mode of ['classic','crows']){
@@ -44,8 +44,10 @@ try{
    assert.equal(await panel(gm,'world').locator('[data-vtt-map-inspector]').isVisible(),true);
    assert.equal(await panel(gm,'world').locator('[data-vtt-visibility-select]').isVisible(),true);
    assert.equal(await panel(gm,'world').locator('[data-vtt-section=movement]').count(),0);
-   await gm.locator('[data-vtt-map-detail=battle]').click();
-   await gm.locator('[data-battle-new-scene]').waitFor();
+   await gm.locator('[data-vtt-map-detail=hex]').click();
+   await panel(gm,'world').locator('[data-battle-world-index] [data-battle-new-scene]').waitFor();
+   await select(gm,'battle');
+   await panel(gm,'battle').locator('[data-battle-new-scene]').waitFor();
    await select(gm,'hexcrawl');assert.equal(await panel(gm,'hexcrawl').locator('[data-vtt-section=movement]').isVisible(),true);
    assert.equal(await panel(gm,'hexcrawl').locator('[data-vtt-map-inspector],[data-vtt-visibility-select]').count(),0);
    assert.equal(await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party'),marker);

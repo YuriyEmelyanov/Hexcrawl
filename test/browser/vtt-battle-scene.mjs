@@ -15,7 +15,7 @@ await Promise.all([gmContext,guestContext,otherContext].map(context=>loopback.at
 const [gm,guest,other]=await Promise.all([gmContext,guestContext,otherContext].map(context=>context.newPage()));
 for(const page of [gm,guest,other])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
-const battle=p=>p.locator('#vtt-panel-world .battle-scene-panel');
+const battle=p=>p.locator('#vtt-panel-battle .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
 const tools=p=>p.locator('.battle-field-tools');
 const row=(p,id)=>p.locator(`[data-battle-participant="${id}"]`);
@@ -74,8 +74,9 @@ try {
  assert.equal(await guest.getByText(/Exact note/).count(),0);
  await gm.locator('[data-vtt-map-detail=poi]').click();
  await gm.locator('#vtt-detail-poi .place-card').waitFor();
- await gm.locator('[data-vtt-map-detail=battle]').click();
- await battle(gm).locator('[data-battle-new-scene]').click();
+ await gm.locator('[data-vtt-map-detail=hex]').click();
+ await gm.locator('[data-battle-world-index] [data-battle-new-scene]').click();
+ await gm.locator('[data-vtt-tab=battle][aria-selected=true]').waitFor();
  await battle(gm).getByLabel('Название боя',{exact:true}).fill('Мост у мельницы');
  const image=await gm.evaluate(()=>{
   const canvas=document.createElement('canvas');canvas.width=800;canvas.height=600;
@@ -93,7 +94,7 @@ try {
  assert.ok(await settings.locator('.battle-scene-setting-group form').first().getByLabel('Клеток по горизонтали',{exact:true}).isVisible());
  assert.ok(await settings.locator('[data-battle-map-replace] input[type=file]').isVisible());
  await settings.locator('summary').click();
- await Promise.all([tab(guest,'world'),tab(other,'world')]);await Promise.all([field(guest).waitFor({state:'hidden'}),field(other).waitFor({state:'hidden'})]);
+ await Promise.all([tab(guest,'battle'),tab(other,'battle')]);await Promise.all([field(guest).waitFor({state:'hidden'}),field(other).waitFor({state:'hidden'})]);
  // Independent product path: named opponent, no preparatory exposure to players.
  const bestiary=battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true});
  assert.match(await bestiary.innerText(),/Бестиарий/);
@@ -160,17 +161,17 @@ try {
  assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
  await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G.*Лезвие/}).waitFor();
- await tab(gm,'world');
+ await tab(gm,'battle');
  await selected(gm,demonId).getByRole('button',{name:/Убрать из участников боя/}).click();
  await demonToken.waitFor({state:'detached'});
  await gm.locator('.battle-field-toolbar [data-battle-share]').click();await Promise.all([field(guest).waitFor(),field(other).waitFor()]);
  for(const p of [guest,other]){
   await tab(p,'chat');
   assert.equal(await p.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G|Лезвие/}).count(),0,'private prepared roll never disclosed after sharing');
-  await tab(p,'world');
+  await tab(p,'battle');
  }
  // Clear catalogue search before the existing general catalogue placement test.
- await bestiary.click();await monsterSearch.fill('');await tab(gm,'world');
+ await bestiary.click();await monsterSearch.fill('');await tab(gm,'battle');
  assert.equal(await battle(gm).locator('.battle-scene-turn').count(),0);
  const heroSource=heroSourceFor(gm,prettyName);
  await dropCell(gm,heroSource,0.2,0.2);
@@ -178,6 +179,22 @@ try {
  await heroMember.waitFor();
  const heroID=await heroMember.getAttribute('data-battle-participant');
  await waitPosition(guest,heroID,['12.5%','16.6667%']);
+ // World navigation must not pause or replace the shared battle.
+ const battleHexLink=battle(gm).locator('[data-battle-hex-link="2,0"]');
+ await battleHexLink.click();await gm.locator('[data-vtt-tab=world][aria-selected=true]').waitFor();
+ assert.equal(await field(gm).isVisible(),false);assert.equal(await field(guest).isVisible(),true);
+ await tab(guest,'world');assert.equal(await field(guest).isVisible(),false);
+ await tab(guest,'battle');await waitPosition(guest,heroID,['12.5%','16.6667%']);
+ await gm.locator('polygon.hex[data-hex-key="1,0"]').first().click();
+ await gm.locator('[data-vtt-inspected-hex="1,0"]').waitFor({state:'attached'});
+ assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),0);
+ await tab(gm,'battle');await waitPosition(gm,heroID,['12.5%','16.6667%']);
+ assert.equal(await gm.locator('[data-battle-share]').getAttribute('aria-pressed'),'true');
+ assert.equal(await battle(gm).locator('[data-battle-hex-link]').getAttribute('data-battle-hex-link'),'2,0');
+ await battle(gm).locator('[data-battle-hex-link="2,0"]').click();
+ await gm.locator('#vtt-detail-hex').getByText(/2\/0/).waitFor();
+ await tab(gm,'battle');
+
  await battle(gm).getByRole('button',{name:'Бестиарий Crows',exact:true}).click();
  await gm.locator('#vtt-panel-reference .vtt-reference-panel[open] .battle-scene-source-list').waitFor();
  const first=gm.locator('#vtt-panel-reference .battle-scene-source-list button.battle-scene-source').first();
@@ -185,7 +202,7 @@ try {
  await dropCell(gm,first,.50,.40);
  await field(gm).locator('[data-side=opponent]').first().waitFor();
  await dropCell(gm,first,.72,.40);
- await tab(gm,'world');
+ await tab(gm,'battle');
  const opponents=gm.locator('[data-battle-participant][data-side=opponent]');
  await opponents.nth(1).waitFor();
  const removed=await opponents.first().getAttribute('data-battle-participant');
@@ -264,7 +281,7 @@ try {
  assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
  await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat').getByText(new RegExp(attackName)).waitFor();
- await tab(gm,'world');
+ await tab(gm,'battle');
  // Real mouse stroke by GM, then guest text using native touch with the workspace panel closed.
  await guest.locator('.side-panel-toggle').tap();
  await guest.locator('.map-card.is-panel-collapsed').waitFor();
@@ -379,6 +396,7 @@ try {
  assert.equal(await field(other).locator('.battle-scene-mark-stroke').count(),2);
  await tools(guest).locator('[data-battle-mark-delete]').tap();
  await field(other).locator('.battle-scene-mark-stroke').nth(1).waitFor({state:'detached'});
+ await field(gm).locator('.battle-scene-mark-stroke').nth(1).waitFor({state:'detached'});
  await tools(gm).locator('[data-battle-mark-tool=select]').click();
  const clickStroke=await strokePoint(gm);await gm.mouse.click(clickStroke.x,clickStroke.y);
  await tools(gm).locator('[data-battle-mark-delete]').click();
@@ -497,7 +515,7 @@ try {
 
  await gmMobile.detach();
  await gm.setViewportSize({width:1363,height:936});
- await tab(gm,'world');
+ await tab(gm,'battle');
  await token(guest,blankHero).waitFor();
  await token(guest,blankHero).tap();
  await tapCell(guest,.8,.7);
@@ -505,8 +523,9 @@ try {
  await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
  await battle(gm).locator('[data-saved-battle-id]').nth(1).waitFor();
  assert.equal(await battle(gm).locator('[data-saved-battle-id]').count(),2);
+ await tab(gm,'world');
  const gmTabs=gm.locator('[data-vtt-map-inspector] [role=tab]');
- assert.equal(await gmTabs.count(),6,'one shared map hierarchy plus Battle');
+ assert.equal(await gmTabs.count(),5,'world hierarchy no longer contains Battle');
  assert.equal(await guest.locator('[data-vtt-map-inspector]').count(),0,'no private inspector on guest');
  await gm.locator('[data-vtt-map-detail=hex]').click();
  const partyHex=await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party');
@@ -514,9 +533,9 @@ try {
  await gm.locator('polygon.hex[data-hex-key="1,0"]').first().click();
  await gm.locator('[data-vtt-inspected-hex="1,0"]').waitFor({state:'attached'});
  assert.equal(await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party'),partyHex);
- await gm.locator('[data-vtt-map-detail=battle]').click();
- assert.equal(await battle(gm).locator('[data-saved-battle-id]').count(),0,'adjacent location has its own list');
- await battle(gm).locator('[data-battle-new-scene]').click();
+ assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),0,'adjacent location has its own list');
+ await gm.locator('[data-battle-world-index] [data-battle-new-scene]').click();
+ await gm.locator('[data-vtt-tab=battle][aria-selected=true]').waitFor();
  await battle(gm).getByLabel('Название боя',{exact:true}).fill('Пещера');
  await battle(gm).locator('[data-battle-board-source=blank]').click();
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('7');
@@ -534,8 +553,9 @@ try {
  assert.equal(await saved.count(),1);
  gm.once('dialog',dialog=>dialog.accept());await saved.getByRole('button',{name:'Удалить',exact:true}).click();
  await saved.waitFor({state:'detached'});
+ await tab(gm,'world');
  await gm.locator('[data-vtt-map-inspector]').getByRole('button',{name:'К отряду',exact:true}).click();
- assert.equal(await battle(gm).locator('[data-saved-battle-id]').count(),2,'remote operations did not alter party-hex scene list');
+ assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),2,'remote operations did not alter party-hex scene list');
  // Mobile GM: inspect the map without moving the party; all six detail tabs fit/reach.
  const gmTouch=await gmContext.newCDPSession(gm);
  await gmTouch.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
@@ -554,11 +574,10 @@ try {
   await gmTap(gm.locator('polygon.hex[data-hex-key="1,0"]').first());
   await gm.locator('[data-vtt-inspected-hex="1,0"]').waitFor({state:'attached'});
   assert.equal(await gm.locator('[data-vtt-party]').getAttribute('data-vtt-party'),partyHex);
-  await gmTap(gm.locator('[data-vtt-map-detail=battle]'));
-  assert.equal(await battle(gm).locator('[data-saved-battle-id]').count(),0);
+  assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),0);
   await gmTap(gm.locator('[data-vtt-map-inspector]').getByRole('button',{name:'К отряду',exact:true}));
-  await battle(gm).locator('[data-saved-battle-id]').nth(1).waitFor();
-  assert.equal(await battle(gm).locator('[data-saved-battle-id]').count(),2);
+  await gm.locator('[data-battle-world-index] [data-saved-battle-id]').nth(1).waitFor();
+  assert.equal(await gm.locator('[data-battle-world-index] [data-saved-battle-id]').count(),2);
   assert.ok(await gm.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
  await gmTouch.detach();

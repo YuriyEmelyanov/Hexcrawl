@@ -14,7 +14,7 @@ await Promise.all([gmContext,guestContext].map(c=>loopback.attach(c)));
 const [gm,guest]=await Promise.all([gmContext,guestContext].map(c=>c.newPage()));
 for(const page of [gm,guest])page.setDefaultTimeout(20000);
 const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`).click();
-const battle=p=>p.locator('#vtt-panel-world .battle-scene-panel');
+const battle=p=>p.locator(baseline?'#vtt-panel-world .battle-scene-panel':'#vtt-panel-battle .battle-scene-panel');
 const field=p=>p.locator('.battle-scene-board .battle-scene-stage');
 const quick=p=>p.locator('.battle-field-quick [data-battle-selected]');
 const baseline=process.env.VITALS_BASELINE==='1';
@@ -63,7 +63,7 @@ try{
   await guest.locator('[data-crow-field="crow.wound9"]').selectOption('3');
   await guest.waitForFunction(()=>/2\s*\/\s*10/.test(document.querySelector('[data-crow-wounds]')?.textContent??''));
  }
- await tab(gm,'world');await gm.locator('[data-vtt-map-detail=battle]').click();
+ await tab(gm,baseline?'world':'battle');if(baseline)await gm.locator('[data-vtt-map-detail=battle]').click();
  await battle(gm).locator('[data-battle-new-scene]').click();
  await battle(gm).locator('[data-battle-board-source=blank]').click();
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('20');
@@ -80,7 +80,7 @@ try{
  await demon.dragTo(field(gm),{targetPosition:{x:board.width*.65,y:board.height*.5}});
  const monster=field(gm).getByRole('button',{name:'Демон G',exact:true});await monster.waitFor();
  await gm.setViewportSize({width:390,height:650});
- await tab(gm,'world');await settle(gm);
+ await tab(gm,baseline?'world':'battle');await settle(gm);
  if(await monster.getAttribute('aria-pressed')==='true')await monster.click();
  if(await token.getAttribute('aria-pressed')==='true')await token.click();
  await gm.mouse.move(0,0);await settle(gm);

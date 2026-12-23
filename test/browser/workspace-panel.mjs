@@ -51,8 +51,8 @@ async function verifyToolbar(page, language) {
   const list = page.getByRole('tablist', {name:russian ? 'Рабочая панель' : 'Workspace panel'});
   const tabs = list.getByRole('tab');
   const names = russian
-    ? ['Мир','Гекскроул','Чат','Персонажи','Справочник','Настройки']
-    : ['World','Hexcrawl','Chat','Characters','Reference library','Settings'];
+    ? ['Мир','Гекскроул','Бой','Чат','Персонажи','Справочник','Настройки']
+    : ['World','Hexcrawl','Battle','Chat','Characters','Reference library','Settings'];
   assert.equal(await tabs.count(),names.length);
   for (const [index,name] of names.entries()) {
     const button = list.getByRole('tab',{name,exact:true});
@@ -63,7 +63,7 @@ async function verifyToolbar(page, language) {
   await list.getByRole('tab',{name:names[0],exact:true}).click();
   const vertical = await list.getAttribute('aria-orientation') === 'vertical';
   const [previous,next] = vertical ? ['ArrowUp','ArrowDown'] : ['ArrowLeft','ArrowRight'];
-  for (const [key,index] of [[previous,5],[next,0],[next,1],['End',5],['Home',0]]) {
+  for (const [key,index] of [[previous,names.length-1],[next,0],[next,1],['End',names.length-1],['Home',0]]) {
     await page.keyboard.press(key);
     const selected = list.getByRole('tab',{selected:true});
     const button = list.getByRole('tab',{name:names[index],exact:true});
@@ -80,6 +80,7 @@ async function verifyToolbar(page, language) {
   const all = list.locator('[role=tab]');
   await all.nth(3).evaluate(element => {element.hidden=true;});
   await all.nth(4).evaluate(element => {element.hidden=true;});
+  await all.nth(5).evaluate(element => {element.hidden=true;});
   await tabs.first().press(next);
   assert.equal(await tabs.last().getAttribute('aria-selected'),'true');
   await tabs.last().press(next);
@@ -88,6 +89,7 @@ async function verifyToolbar(page, language) {
   await all.nth(2).evaluate(element => element.removeAttribute('aria-disabled'));
   await all.nth(3).evaluate(element => {element.hidden=false;});
   await all.nth(4).evaluate(element => {element.hidden=false;});
+  await all.nth(5).evaluate(element => {element.hidden=false;});
   await tab(page,'hexcrawl');
   const collapse = page.getByRole('button',{name:russian ? 'Свернуть панель' : 'Collapse panel',exact:true});
   await collapse.press('Space');
@@ -144,7 +146,7 @@ async function checkRail(page, side) {
     const box = rail.getBoundingClientRect();
     const expected = side === 'left' ? (collapsed ? 0 : panel.right) : (collapsed ? innerWidth : panel.left);
     return rail.querySelector('[role=tablist]').getAttribute('aria-orientation') === 'vertical' &&
-      rail.querySelectorAll('[role=tab]').length === 6 && box.height > box.width &&
+      rail.querySelectorAll('[role=tab]').length === 7 && box.height > box.width &&
       Math.abs((side === 'left' ? box.left : box.right) - expected) < 3;
   },{side,collapsed}), 'desktop rail stays on the map-facing seam or collapsed edge');
   await hasRail(false);
@@ -446,7 +448,7 @@ try {
   assert.deepEqual(gameToggle,editorToggle,'collapse button stays in its exact slot');
   assert.deepEqual([gameSettings.x,gameSettings.width,gameSettings.height],
     [editorSettings.x,editorSettings.width,editorSettings.height],'Settings stays on the same rail with the same hit area');
-  assert.deepEqual(await tabsInOrder(),['world','hexcrawl','chat','characters','reference','settings']);
+  assert.deepEqual(await tabsInOrder(),['world','hexcrawl','battle','chat','characters','reference','settings']);
   // Start selection is in the game tab; first verify the collapsed transition.
   await tab(master,'hexcrawl');
   await chooseVttStart(master);

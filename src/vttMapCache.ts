@@ -161,11 +161,25 @@ export function readVttMapEdit(origin: string, key: string): Promise<VttMapEdit 
   return cacheTransaction(mapStore, 'readonly', store => store.get(editKey(origin, key)));
 }
 
+export class VttMapEditLockTimeout extends Error {
+  constructor() {super('Another tab still holds the room edit lock');this.name='VttMapEditLockTimeout';}
+}
 export async function withVttMapEditLock<T>(origin: string, key: string, work: () => Promise<T>): Promise<T> {
-  // Reloading a copied editor tab must not settle an edit its opener is
-  // still sending. A closed tab releases the lock, so recovery can proceed.
+  // Never steal the other tab's lock, and never leave the entry button
+  // disabled forever while waiting for it. Abort only the *wait* for a lock;
+  // once granted, let the original edit/recovery finish atomically.
   if (!navigator.locks) return work();
-  return await navigator.locks.request(`hexcrawl-vtt-edit:${origin}:${key}`, work);
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  let granted=false;
+  try {
+    return await navigator.locks.request(`hexcrawl-vtt-edit:${origin}:${key}`,{signal:controller.signal},async()=>{
+      granted=true;clearTimeout(timer);return work();
+    });
+  } catch(error) {
+    if(!granted&&controller.signal.aborted)throw new VttMapEditLockTimeout();
+    throw error;
+  } finally {clearTimeout(timer);}
 }
 
 export async function stageVttMapEdit(origin: string, key: string, edit: VttMapEdit): Promise<boolean> {

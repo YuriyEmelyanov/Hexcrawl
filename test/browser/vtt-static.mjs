@@ -41,7 +41,7 @@ async function openTab(page, name) {
 async function checkTabs(page) {
   const nav = page.getByRole('tablist').filter({has:tab(page,'hexcrawl')});
   await nav.getByRole('tab', {name:/^(Чат|Chat)$/}).waitFor();
-  assert.equal(await nav.getByRole('tab').count(), 6);
+  assert.equal(await nav.getByRole('tab').count(), 7);
   assert.equal(await tab(page, 'hexcrawl').getAttribute('aria-selected'), 'true');
   await nav.getByRole('tab', {name:/^(Персонажи|Characters)$/}).waitFor();
   await nav.getByRole('tab', {name:/^(Справочник|Reference library)$/}).waitFor();
@@ -54,9 +54,9 @@ async function checkTabs(page) {
     : Math.abs(tabsBounds.y + tabsBounds.height / 2 - collapseBounds.y - collapseBounds.height / 2) <= 1),
   'the VTT tabs align with the panel toggle along their navigation axis');
   await tab(page, 'hexcrawl').press(vertical ? 'ArrowDown' : 'ArrowRight');
-  assert.equal(await tab(page, 'chat').getAttribute('aria-selected'), 'true');
+  assert.equal(await tab(page, 'battle').getAttribute('aria-selected'), 'true');
   assert.equal(await tab(page, 'hexcrawl').getAttribute('tabindex'), '-1');
-  await tab(page, 'chat').press('Home');
+  await tab(page, 'battle').press('Home');
   assert.equal(await tab(page, 'world').getAttribute('aria-selected'), 'true', 'Home goes to World at the start of the rail');
   await tab(page, 'world').press('End');
   assert.equal(await tab(page, 'settings').getAttribute('aria-selected'), 'true', 'End goes to the common Settings tab');
