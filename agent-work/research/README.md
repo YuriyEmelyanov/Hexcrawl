@@ -1,6 +1,8 @@
 ## Краудфандинг — разбор запусков
 
-**Численный кандидат v4.** Beyond the Woods оценён отдельно от ядра Legend in the Mist (готовая игра №41), Purple Planet — отдельно от ядра DCC (№43). У Realms of Peril мягкая поправка даёт p готовой игры 62,05% вместо 96,73%. Кандидат ожидает утверждения. [Отчёт](crowdfunding/final-2026-12-23-v4/report.md) · [Рейтинг](crowdfunding/final-2026-12-23-v4/ranking.json).
+**Численный кандидат v5.** Проверены обе базовые двадцатки и замены, оценки спроса v4 сохранены. Daggerheart, Swords & Wizardry Complete и Terra Mortis вошли в проверенный топ-20 готовой игры. ★ Beyond the Woods отмечен как пример для Fate без влияния на баллы. [Отчёт](crowdfunding/final-2026-12-23-v5/report.md) · [Рейтинг](crowdfunding/final-2026-12-23-v5/ranking.json).
+
+**Исторический кандидат v4.** Beyond the Woods оценён отдельно от ядра Legend in the Mist (готовая игра №41), Purple Planet — отдельно от ядра DCC (№43). У Realms of Peril мягкая поправка даёт p готовой игры 62,05% вместо 96,73%. Кандидат ожидает утверждения. [Отчёт](crowdfunding/final-2026-12-23-v4/report.md) · [Рейтинг](crowdfunding/final-2026-12-23-v4/ranking.json).
 
 **Исторический кандидат v3.** Проверен порог для отрицательных свидетельств по дополнениям. Сопоставимых знаменателей для снижения p в сохранённом корпусе нет. После проверки состава лотов Beyond the Woods Legend in the Mist переместилась с 11-го на 12-е место готовой игры, Knave 2e поднялась с 12-го на 11-е. Кандидат ожидает утверждения. [Отчёт](crowdfunding/final-2026-12-23-v3/report.md) · [Рейтинг](crowdfunding/final-2026-12-23-v3/ranking.json).
 
