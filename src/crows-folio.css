@@ -601,3 +601,24 @@
 .classic-parameter-editor [inputmode=decimal]{width:8ch}
 .classic-parameter-editor [role=status]:empty{display:none}
 .classic-hero-parameters .classic-hero-field>span{overflow-wrap:anywhere}
+
+/* The same three resource symbols are used on the folio and battle field. */
+.crow-vital-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;line-height:1;color:inherit}
+.crow-vital-icon svg{display:block;width:19px;height:19px;background:transparent;overflow:visible}
+.crow-vital-icon[data-crow-vital-icon=armor]{color:#a7bac7}
+.crow-vital-icon[data-crow-vital-icon=stamina]{color:#dcc891}
+.crow-vital-icon[data-crow-vital-icon=wounds]{color:#d88b85}
+.crow-vital-arrow{color:var(--ink-muted);flex:none;font-size:.8rem;line-height:1}
+.crow-vital-chain:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:.22rem .32rem;min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.crow-vital-chain .crow-protection,.crow-vital-chain .crow-vital-stamina,.crow-vital-chain .crow-wound-summary{flex:0 0 auto;min-width:0}
+.crow-vital-chain .crow-wound-summary{display:inline-flex;align-items:baseline;gap:.15rem;white-space:nowrap;min-height:28px}
+.crow-vital-chain .crow-vital-stamina .crow-compact-field[data-crow-inline-row=stamina]{display:flex;align-items:center;gap:.12rem}
+.crow-vital-chain .crow-vital-stamina .crow-compact-caption{font-size:0;display:inline-flex;align-items:center}
+.crow-vital-chain .crow-vital-stamina .crow-compact-caption .crow-vital-icon{font-size:1rem}
+.crow-vital-chain .crow-vital-stamina .crow-resource-values{flex-wrap:nowrap;align-items:center}
+.crow-vital-chain .crow-wound-summary .crow-play-maximum{min-width:auto}
+.crow-about-vital:not([hidden]){display:flex;align-items:center;gap:.35rem;font-size:.87rem;font-variant-numeric:tabular-nums}
+.crow-about-vital strong{margin-inline-start:auto}
+.crow-about-grid .crow-compact-caption .crow-vital-icon{margin-inline-end:.25rem}
+
+.crow-vital-chain .crow-vital-stamina .crow-vital-label-text{display:none!important}

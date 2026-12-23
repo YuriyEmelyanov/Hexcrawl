@@ -304,3 +304,21 @@
 
 /* The guest World tab has a useful empty state without disclosing any hidden map information. */
 #vtt-panel-world:has(:is(#point-card,#personal-notes):not([hidden])) > [data-vtt-world-empty] {display:none}
+
+/* Crows HUD: protect the grid by grouping three short numeric values. */
+.battle-vital-chain {display:flex;align-items:center;gap:.12rem;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.battle-vital-chain .battle-selected-field[data-battle-vital]{gap:.14rem;align-items:center;padding:.02rem .18rem;white-space:nowrap;min-width:0}
+.battle-vital-chain .battle-vital-value{white-space:nowrap;font-size:.83rem;color:var(--ink-text)}
+.battle-vital-chain .battle-scene-edit-value{gap:0;flex-wrap:nowrap}
+.battle-vital-chain .battle-scene-max{font-size:.77rem;white-space:nowrap}
+.battle-vital-chain .crow-edit-value{min-width:32px;text-align:center;padding:0 .14rem;font-size:.95rem;line-height:1}
+.battle-vital-chain .crow-vital-icon svg{width:17px;height:17px}
+.battle-vital-chain .crow-vital-arrow{pointer-events:none}
+.battle-field-quick[data-token-local] .battle-vital-chain{background:var(--ink-surface);border:1px solid var(--ink-border);border-radius:.35rem;padding:0 .2rem;gap:.1rem}
+.battle-field-quick[data-token-local] .battle-vital-chain .battle-selected-field[data-battle-vital]{border:0;background:none;min-height:44px}
+.battle-field-quick[data-token-local] .battle-vital-chain .crow-edit-value{min-height:44px}
+.battle-defense-pieces{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.2rem;pointer-events:auto}
+.battle-field-quick[data-token-local] .battle-selected-head strong{font-size:.85rem;font-weight:650}
+.battle-field-quick[data-token-local] .battle-selected-head{padding:.02rem .2rem}
+.battle-field-quick[data-token-local] .battle-selected-actions:not(.battle-ability-grid) button{font-size:.83rem;line-height:1.15;padding:.15rem .35rem}
+.battle-field-quick[data-token-local] .battle-selected-actions:not(.battle-ability-grid){width:max-content}

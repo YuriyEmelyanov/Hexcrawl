@@ -1,3 +1,4 @@
+import {crowVitalIcon,crowVitalArrow,crowWoundCount,crowWoundCapacity} from './crow-vitals.mjs';
 import {paintItemPosition} from './item-position.mjs';
 import {createCrowTradePicker} from './crow-trade-ui.mjs';
 import {crowItemActivationText} from './crow-item-activation-text.mjs';
@@ -137,7 +138,16 @@ export function createCrowSheet(host, ru) {
   const armorMaximum=document.createElement('span');armorMaximum.className='crow-play-maximum';
   armorMaximum.setAttribute('aria-label',ru?'Макс. защита':'Max defense');
   armorAmount.append(armorCurrent,armorDivider,armorMaximum);
-  armorSummary.append(armorCaption,armorAmount);
+  armorSummary.append(crowVitalIcon('armor',ru),armorCaption,armorAmount);
+  const woundSummary=document.createElement('div');woundSummary.className='crow-wound-summary';woundSummary.dataset.crowWounds='';
+  const woundAmount=document.createElement('strong');woundAmount.className='crow-game-number';
+  const woundMax=document.createElement('span');woundMax.className='crow-play-maximum';woundMax.textContent=String(crowWoundCapacity);
+  woundSummary.append(crowVitalIcon('wounds',ru),woundAmount,' / ',woundMax);
+  const aboutArmor=document.createElement('div'),aboutWounds=document.createElement('div');
+  const aboutArmorValue=document.createElement('strong'),aboutWoundsValue=document.createElement('strong');
+  aboutArmor.className=aboutWounds.className='crow-about-vital';
+  aboutArmor.append(crowVitalIcon('armor',ru),ru?'Защита':'Armor defense',aboutArmorValue);
+  aboutWounds.append(crowVitalIcon('wounds',ru),ru?'Раны':'Wounds',aboutWoundsValue);
   let actionRecord,openChat;
   const actionResult=document.createElement('div');actionResult.className='crow-hand-result';
   const actionText=document.createElement('span');actionText.setAttribute('role','status');
@@ -416,7 +426,7 @@ export function createCrowSheet(host, ru) {
   const attributes = document.createElement('div');
   attributes.className='crow-profile-attributes';
   identity.append(identitySlot,story);
-  base.append(statbar,attributes);
+  base.append(statbar,attributes,aboutArmor,aboutWounds);
   relationships.append(villageStatus);
   const aboutGrid=document.createElement('div');aboutGrid.className='crow-about-grid';
   aboutGrid.append(identity,base,background,relationships);
@@ -614,8 +624,10 @@ export function createCrowSheet(host, ru) {
   const playHeader=document.createElement('section');playHeader.className='crow-play-header';
   const protection=document.createElement('div');protection.className='crow-protection';protection.append(armorSummary);
   const primary=document.createElement('div');primary.className='crow-play-primary';
+  const vitals=document.createElement('div');vitals.className='crow-vital-chain';vitals.dataset.crowVitalChain='';
+  vitals.append(protection,crowVitalArrow(),crowVitalArrow(),woundSummary);
   resources.before(playHeader);playHeader.append(progression,playStats,primary,resources);
-  primary.append(speedLine,protection);
+  primary.append(vitals,speedLine);
   playStats.hidden=true;
   const statOutputs=new Map(),compact=new Map();
   function installCompactFields(){
@@ -628,6 +640,10 @@ export function createCrowSheet(host, ru) {
       if(input.tagName==='TEXTAREA')wrap.classList.add('crow-compact-note');
       const caption=document.createElement('span');caption.className='crow-compact-caption';
       caption.textContent=title;
+      if(key==='stamina'||key==='maxStamina'){
+        const titleText=document.createElement('span');titleText.className='crow-vital-label-text';titleText.textContent=title;
+        caption.replaceChildren(crowVitalIcon('stamina',ru),titleText);
+      }
       const button=control('',()=>{wrap.classList.add('is-editing');input.focus();});
       button.className='crow-edit-value';button.dataset.crowEditField=key;
       button.setAttribute('aria-label',tr('Изменить: ','Edit: ')+title);
@@ -647,7 +663,10 @@ export function createCrowSheet(host, ru) {
       input.addEventListener('keydown',restoreFocus);
       if(key==='stamina'||key==='effort'){
         const pair=playMaximums.get(key==='stamina'?'maxStamina':'maxEffort');
-        if(key==='stamina')primary.prepend(pair.cell);
+        if(key==='stamina'){
+          pair.cell.classList.add('crow-vital-stamina');
+          vitals.insertBefore(pair.cell,vitals.children[2]);
+        }
         const numericLine=document.createElement('div');numericLine.className='crow-resource-values';
         const divider=pair.cell.querySelector(':scope > span[aria-hidden=true]');
         numericLine.append(button,label,divider,pair.display);
@@ -683,6 +702,10 @@ export function createCrowSheet(host, ru) {
     statbar.hidden=!playing||!about;resources.hidden=playing?!inventory:!about;states.hidden=playing?!inventory:!about;
     playStats.hidden=!playing||!inventory;playHeader.hidden=playing?!inventory:!about;
     speedLine.hidden=playing?!inventory:section==='home';
+    aboutArmor.hidden=aboutWounds.hidden=!playing||!about;
+    vitals.classList.toggle('crow-vital-compact',playing&&inventory);
+    vitals.hidden=!playing;
+    if(!playing&&about){armorCaption.hidden=false;}else armorCaption.hidden=true;
     baseSpeed.hidden=!playing;playPack.hidden=about||section==='pets';inventoryEquipment.hidden=!inventory;
     petPane.hidden=section!=='pets';
     box.hidden=!about;story.hidden=!about;
@@ -768,6 +791,7 @@ export function createCrowSheet(host, ru) {
     armorDivider.data=unknown?'':' / ';
     armorMaximum.textContent=unknown?'':String(total('limit'));
     armorMaximum.hidden=unknown;
+    aboutArmorValue.textContent=unknown?'—':total('remaining')+' / '+total('limit');
     armorSummary.title=source.map(({row,protection})=>localCrowStock(row,ru)+(protection?' '+protection.remaining+' / '+protection.limit:'')).join(' · ');
   }
   function renderEquipment() {
@@ -1709,6 +1733,8 @@ export function createCrowSheet(host, ru) {
     for (let slot=1;slot<=10;slot++) {
       current['wound' + slot] = Number(inputs.get('wound' + slot).value);
     }
+    const woundCount=crowWoundCount(current);
+    woundAmount.textContent=String(woundCount);aboutWoundsValue.textContent=woundCount+' / '+crowWoundCapacity;
     const {speed, injuredSlots} = crowWalking(current,()=>true,id=>stock.find(row=>row.id===id)?.gear?.width??1);
     summary.textContent = [ru ? 'Лист Crows' : 'Crows sheet', background].filter(Boolean).join(' · ');
 

@@ -1,3 +1,4 @@
+import {crowVitalIcon,crowVitalArrow} from '../scripts/vtt-preview/crow-vitals.mjs';
 import {crowOpponentRange} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
 import {crowPT3ItemNotes} from '../scripts/vtt-preview/crow-pt3-item-notes.mjs';
 import {mountHeroAvatarPicker} from '../scripts/vtt-preview/hero-identity.mjs';
@@ -132,7 +133,7 @@ export function mountBattleScene(board, panel, options) {
  abilityDialog.addEventListener('click',e=>{if(e.target===abilityDialog)abilityDialog.close();});
  fieldQuick.hidden=true;
  const fieldOnly=()=>Boolean(root?.classList.contains('is-panel-collapsed')||panel.closest('[role=tabpanel][hidden]'));
- let hoveredId=null,hoverTimer=0,abilityScrollId=null,abilityScrollTop=0;
+ let hoveredId=null,hoverTimer=0,abilityScrollId=null,abilityScrollTop=0,expandedDefenseId=null;
  const editorHost=()=>selected()?.position||fieldOnly()?fieldQuick:panel;
  const focusEditor=key=>(editorHost().querySelector('[data-battle-edit-value="'+key+'"]')??panel.querySelector('[data-battle-edit-value="'+key+'"]'))?.focus({preventScroll:true});
 
@@ -1207,14 +1208,56 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const stamina=current.language==='ru'?'Выносливость':'Stamina';
   const resources=el('div','battle-scene-strip battle-selected-resources');
   const actions=el('div','battle-scene-strip battle-selected-actions');
-  const direct=(label,content)=>{
+  const ru=current.language==='ru';
+  const direct=(label,content,vital)=>{
    const row=el('span','battle-selected-field');
-   row.append(el('span','',label),content);resources.append(row);
+   if(vital){
+    if(resources.childElementCount)resources.append(crowVitalArrow());
+    row.dataset.battleVital=vital;
+    row.append(crowVitalIcon(vital,ru),content);
+    row.title=label;
+   } else row.append(el('span','',label),content);
+   resources.append(row);
+  };
+  const displayPair=(n,max)=>el('span','battle-vital-value',String(n)+' / '+max);
+  const showScope=label=>{
+   if(compact){heading.title=label;heading.setAttribute('aria-description',label);}
+   else heading.append(el('small','battle-action-scope',label));
   };
   if(p.kind==='hero'){
    const hero=(master()||p.canMove)?options.heroQuick?.(p,current.scene):undefined;
-   if(hero?.stamina)direct(stamina,heroResource(p,'hero-stamina',stamina,hero.stamina));
-   for(const [i,item] of (hero?.defense??[]).entries())direct(defense,heroResource(p,'hero-defense-'+(item.id??i),item.label,item));
+   if(hero?.wounds){
+    resources.classList.add('battle-vital-chain');
+    const armor=hero.defense??[];
+    if(armor.length===1)direct(defense,heroResource(p,'hero-defense-'+armor[0].id,armor[0].label,armor[0]),'armor');
+    else if(armor.length>1){
+     const total=key=>armor.reduce((sum,item)=>sum+item[key],0);
+     const value=el('span','battle-scene-edit-value');
+     const aggregate=button(String(total('current')),()=>{
+      expandedDefenseId=expandedDefenseId===p.id?null:p.id;
+      if(expandedDefenseId!==p.id)editingField=null;
+      drawQuick();
+     },blocked());
+     aggregate.className='crow-edit-value';aggregate.setAttribute('aria-label',defense);
+     aggregate.setAttribute('aria-expanded',String(expandedDefenseId===p.id));aggregate.title=defense;
+     value.append(aggregate,el('small','battle-scene-max',' / '+total('max')));
+     direct(defense,value,'armor');
+    }else direct(defense,displayPair(0,0),'armor');
+    if(hero.stamina)direct(stamina,heroResource(p,'hero-stamina',stamina,hero.stamina),'stamina');
+    else direct(stamina,displayPair('—','—'),'stamina');
+    direct(ru?'Раны':'Wounds',displayPair(hero.wounds.current,hero.wounds.max),'wounds');
+    if(armor.length>1&&expandedDefenseId===p.id){
+     const pieces=el('div','battle-defense-pieces');
+     for(const item of armor){
+      const piece=el('span','battle-selected-field');
+      piece.append(el('span','',item.label),heroResource(p,'hero-defense-'+item.id,item.label,item));pieces.append(piece);
+     }
+     resources.append(pieces);
+    }
+   }else{
+    if(hero?.stamina)direct(stamina,heroResource(p,'hero-stamina',stamina,hero.stamina));
+    for(const [i,item] of (hero?.defense??[]).entries())direct(defense,heroResource(p,'hero-defense-'+(item.id??i),item.label,item));
+   }
    for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
    if(p.position)for(const item of hero?.actions??[]){
     const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block),false);
@@ -1222,11 +1265,13 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     if(!active()&&!item.block)b.title=master()?x.privateRoll:x.shareBattle;
     actions.append(b);
    }
-   if(!active()&&actions.childElementCount)heading.append(el('small','battle-action-scope',master()?x.privateRoll:x.shareBattle));
+   if(!active()&&actions.childElementCount)showScope(master()?x.privateRoll:x.shareBattle);
   } else if(master()){
    const c=profile(p), cap=c?.stamina, armor=c?.ad, value=p.stats?.stamina??cap, remaining=p.stats?.ad??armor;
-   if(value!==undefined||!c)direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health));
-   if(remaining!==undefined||!c)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense));
+   if(c)resources.classList.add('battle-vital-chain');
+   if(c&&remaining===undefined)direct(defense,displayPair(0,0),'armor');
+   else if(remaining!==undefined||!c)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense),c?'armor':undefined);
+   if(value!==undefined||!c)direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
    if(p.position&&options.activate)for(const a of p.actions?.length?p.actions:c?.actions??[]){
     const b=button(local(a.name??a.title)||x.actions,()=>{
      const request=options.activate(p,a,current.scene);
@@ -1238,7 +1283,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
       actions.append(opponentAbilityCard(p,a,b,description));
     }else actions.append(b);
    }
-   if(!active()&&actions.childElementCount)heading.append(el('small','battle-action-scope',x.privateRoll));
+   if(!active()&&actions.childElementCount)showScope(x.privateRoll);
   }
   if(resourcesOnly)heading.hidden=true;
   if(!resourcesOnly&&actions.childElementCount)quick.append(actions);
@@ -1389,8 +1434,9 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const rows=[resources,head&&!head.hidden?head:null,actions].filter(Boolean);
   for(const row of rows)row.style.maxWidth=Math.max(0,c.width-8)+'px';
   if(actions){
-   if(actions.classList.contains('battle-ability-grid'))actions.style.width=Math.min(570,c.width-8)+'px';
-   actions.style.maxHeight=Math.max(80,Math.min(265,c.height*.42))+'px';
+   if(actions.classList.contains('battle-ability-grid'))actions.style.width=Math.min(c.width<480?250:500,c.width-8)+'px';
+   else actions.style.maxWidth=Math.min(c.width<480?206:420,c.width-8)+'px';
+   actions.style.maxHeight=Math.max(64,Math.min(235,c.height*.36))+'px';
   }
   const position=(row,y)=>{
    if(!row)return;

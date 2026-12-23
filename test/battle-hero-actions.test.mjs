@@ -17,6 +17,9 @@ test('Crows selects held item, offers legal modes and current canonical per-item
   misleading.holder=id();
   const result=battleHeroControls(hero,[knife,shield,armor,misleading],'en');
   assert.equal(result.stamina.current,5);
+  assert.deepEqual(result.wounds,{current:0,max:10});
+  const injured=battleHeroControls({...hero,crow:{...profile,wound1:1,wound2:2,wound3:3,wound4:0,wound10:1}},[knife,shield,armor],'en');
+  assert.deepEqual(injured.wounds,{current:4,max:10});
   assert.match(result.actions[0].label,/melee · 1 sq\./);
   assert.match(result.actions[1].label,/ranged · 5 sq\./);
   assert.match(battleHeroControls(hero,[knife,shield,armor],'ru').actions[0].label,/вблизи · 1 кл\./);
@@ -62,6 +65,7 @@ test('Classic exposes only authored max/current fields and existing text action;
   const sent=[];
   const controls=battleHeroQuick(classic,[],'en',[pack],{master:true,revision:21,send:async action=>{sent.push(action);return true;}});
   assert.equal(controls.stamina,undefined);
+  assert.equal(controls.wounds,undefined,'Classic does not inherit Crows wounds');
   assert.equal(controls.vitals[0].label,'Resolve');
   assert.equal(await controls.vitals[0].save(3.5),true);
   assert.equal(sent[0].kind,'edit-hero');

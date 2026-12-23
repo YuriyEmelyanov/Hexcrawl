@@ -1,3 +1,4 @@
+import {crowWoundCount,crowWoundCapacity} from '../scripts/vtt-preview/crow-vitals.mjs';
 import {crowEquipment} from '../scripts/vtt-preview/crow-equipment.mjs';
 import {crowItemActivationPlan,crowSpellbookRecipe} from '../scripts/vtt-preview/crow-item-activation.mjs';
 import {crowPlacement,localCrowStock} from '../scripts/vtt-preview/crow-packing.mjs';
@@ -59,7 +60,7 @@ export function battleHeroControls(card,inventory,language,classicInventory) {
       return {kind:'crow-item',id:row.id+':'+(mode??'cast'),heroId:card.id,...choice,label:use+': '+name+qualifier+reach,...(block&&{block})};
     });
   });
-  return {stamina,defense,vitals:[],actions};
+  return {stamina,defense,wounds:{current:crowWoundCount(crow),max:crowWoundCapacity},vitals:[],actions};
 }
 
 /** Same endpoints, envelopes and revision scopes as the character sheet. */
@@ -93,6 +94,6 @@ export function battleHeroQuick(card,inventory,language,classicInventory,{master
     return command&&await send(command);
   }
   const field=({label,current,max,id,...details})=>({id,label,current,max,save:value=>submit({id,current,max,...details},value)});
-  return {stamina:controls.stamina&&field(controls.stamina),defense:controls.defense.map(field),vitals:controls.vitals.map(field),
+  return {stamina:controls.stamina&&field(controls.stamina),defense:controls.defense.map(field),wounds:controls.wounds,vitals:controls.vitals.map(field),
     actions:controls.actions.map(control=>({id:control.id,label:control.label,block:control.block,run:()=>submit(control)}))};
 }

@@ -155,7 +155,7 @@ try {
  await gm.setViewportSize({width:1363,height:936});
  const privateAttack=selected(gm,demonId).getByRole('button',{name:'Лезвие',exact:true});
  assert.equal(await privateAttack.isEnabled(),true);
- assert.match(await selected(gm,demonId).innerText(),/Только мастер/);
+ assert.match(await selected(gm,demonId).locator('.battle-selected-head').getAttribute('title'),/Только мастер/);
  await privateAttack.click();
  assert.equal(await battle(gm).getByRole('button',{name:'Чат',exact:true}).count(),0,'no duplicate battle chat');
  await tab(gm,'chat');
