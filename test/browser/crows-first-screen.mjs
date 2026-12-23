@@ -315,7 +315,7 @@ try{
  // The retry must run after the GM's newer change is committed, not just
  // typed in the editor. Race injection controls reply delivery, not IDB order.
  await gm.waitForFunction(()=>new Promise((resolve,reject)=>{
-  const opening=indexedDB.open('hexcrawl-vtt-rooms',1);
+  const opening=indexedDB.open('hexcrawl-vtt-rooms',2);
   opening.onerror=()=>reject(opening.error);
   opening.onsuccess=()=>{
    const db=opening.result;

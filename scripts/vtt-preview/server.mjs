@@ -1,3 +1,4 @@
+import {maxBattleBackupDocumentBytes} from './battle-image.mjs';
 // Development fixture only. Explicitly bound to loopback, outside the Pages build.
 import {createServer} from 'node:http';
 import {Readable} from 'node:stream';
@@ -232,7 +233,9 @@ export async function startPreview({port = 0, playerPort, playerOrigin, editorOr
       const sourceKey = recovering ? masterKeyFrom(req.headers) : undefined;
       let input, candidate;
       try {
-        input = await readJson(req, 16 * 1024 * 1024);
+        const portableBackup=Boolean(sourceKey||url.searchParams.get('restore')==='1'&&
+          roomAccess(rooms, req.headers, false)?.role==='master');
+        input = await readJson(req, portableBackup ? maxBattleBackupDocumentBytes : 16 * 1024 * 1024);
         if (recovering) {
           if (!sourceKey || input.deferActivation !== true) return json(res, 400, {code:'invalid-backup'});
           candidate = await recoverMasterBackup(sourceKey, input, digestMap, poiPaths);

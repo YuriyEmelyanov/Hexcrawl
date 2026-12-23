@@ -6,9 +6,8 @@ import {controlsHero, findHeroPlayer} from './hero-access.mjs';
 import {nextPlaybackRevision} from './room.mjs';
 import {getCrowOpponent} from './crow-opponents-catalog.mjs';
 
-const maxAssetBytes = 2 * 1024 * 1024;
-export const maxBattleUploadBytes = Math.ceil(maxAssetBytes / 3) * 4 + 4096;
-const maxDimension = 4096;
+import {battleImageDimensions as dimensions,decodeBattleImage as decode,maxAssetBytes,maxDimension,maxAssetPixels,maxBattleUploadBytes,maxBattleWorkspaceAssetBytes} from './battle-image.mjs';
+export {maxBattleUploadBytes};
 const blankCellSize = 24;
 const maxWorkspaceBytes=6*1024*1024;
 const sceneBudgetFloor=8*1024;
@@ -33,42 +32,25 @@ export function battleHeroActionVisibility(room,action,master,heroId){
  return scene.status==='active'?'public':master?'gm':null;
 }
 
-const decode = data => Uint8Array.from(atob(data), c => c.charCodeAt(0));
-const code = (b, i, s) => [...s].every((c,j) => b[i+j] === c.charCodeAt(0));
-
-function dimensions(bytes,mime) {
-  const b = bytes, d = new DataView(b.buffer,b.byteOffset,b.byteLength);
-  if (mime === 'image/png' && b.length >= 33 && b[0] === 137 && code(b,1,'PNG\r\n\x1a\n') &&
-      d.getUint32(8) === 13 && code(b,12,'IHDR')) return [d.getUint32(16),d.getUint32(20)];
-  if (mime === 'image/webp' && b.length >= 26 && code(b,0,'RIFF') && code(b,8,'WEBP') && d.getUint32(4,true) + 8 === b.length) {
-    if (b.length >= 30 && code(b,12,'VP8X')) return [1+b[24]+(b[25]<<8)+(b[26]<<16),1+b[27]+(b[28]<<8)+(b[29]<<16)];
-    if (code(b,12,'VP8L') && b[20] === 47) return [1+b[21]+((b[22]&63)<<8),1+(b[22]>>6)+(b[23]<<2)+((b[24]&15)<<10)];
-    if (b.length >= 30 && code(b,12,'VP8 ') && b[23] === 157 && b[24] === 1 && b[25] === 42)
-      return [d.getUint16(26,true)&16383,d.getUint16(28,true)&16383];
-  }
-  if (mime === 'image/jpeg' && b.length >= 11 && b[0] === 255 && b[1] === 216 && b.at(-2) === 255 && b.at(-1) === 217) {
-    for (let i=2;i+4<b.length;) {
-      if (b[i++] !== 255) return;
-      while (b[i] === 255) i++;
-      const marker=b[i++];
-      if (marker === 218 || i+2 > b.length) return;
-      const len=d.getUint16(i);
-      if (len < 2 || i+len>b.length) return;
-      if ([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker) && len >= 8) return [d.getUint16(i+5),d.getUint16(i+3)];
-      i+=len;
-    }
-  }
-}
-
+const checkedAssets=new WeakMap();
 function readAsset(input,id) {
   if (!input || !uuid(id) || !['image/png','image/jpeg','image/webp'].includes(input.mime) ||
-      typeof input.data !== 'string' || input.data.length > Math.ceil(maxAssetBytes/3)*4 || input.data.length % 4 ||
-      !/^[A-Za-z0-9+/]+={0,2}$/.test(input.data)) return;
-  const bytes=decode(input.data);
-  if (bytes.length > maxAssetBytes) return;
-  const [width,height]=dimensions(bytes,input.mime) ?? [];
-  if (!int(width,1,maxDimension) || !int(height,1,maxDimension) || width !== input.width || height !== input.height) return;
-  return {id,mime:input.mime,width,height,data:input.data};
+      typeof input.data !== 'string' || input.data.length > Math.ceil(maxAssetBytes/3)*4 || input.data.length % 4) return;
+  const {mime,width,height,data}=input;
+  const known=checkedAssets.get(input);
+  if(!known||known.mime!==mime||known.width!==width||known.height!==height||known.data!==data){
+    if(!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return;
+    const bytes=decode(data);
+    if(bytes.length>maxAssetBytes)return;
+    const [actualWidth,actualHeight]=dimensions(bytes,mime)??[];
+    if(!int(width,1,maxDimension)||!int(height,1,maxDimension)||width*height>maxAssetPixels||
+      width!==actualWidth||height!==actualHeight)return;
+  }
+  const clean={id,mime,width,height,data};
+  const marker={mime,width,height,data};
+  checkedAssets.set(input,marker);
+  checkedAssets.set(clean,marker);
+  return clean;
 }
 
 function blankAsset(cell,shape,id) {
@@ -111,9 +93,15 @@ const labelsFor = scene => ({id:scene.id,hex:scene.hex??null,name:scene.name??''
 const nullScenePointer = action => action.sceneId===undefined && action.revision===undefined;
 const pause = scene => scene.status==='paused'?scene:{...scene,status:'paused',revision:scene.revision+1};
 const sceneSize = ({mapAsset:{data,...mapAsset},...scene}) => Math.max(sceneBudgetFloor,
-  (data?.length??0)+encoder.encode(JSON.stringify({...scene,mapAsset})).byteLength);
+  encoder.encode(JSON.stringify({...scene,mapAsset})).byteLength);
+const assetSize=scene=>{
+  const data=scene.mapAsset.data;
+  return data?data.length*3/4-(data.endsWith('==')?2:data.endsWith('=')?1:0):0;
+};
 const fitsWorkspace = (current,archive) => {
   const values=Object.values(archive);
+  const bytes=(current?assetSize(current):0)+values.reduce((sum,scene)=>sum+assetSize(scene),0);
+  if(bytes>maxBattleWorkspaceAssetBytes)return false;
   return (values.length+Number(Boolean(current)))*sceneBudgetFloor<=maxWorkspaceBytes &&
     (current?sceneSize(current):0)+values.reduce((sum,scene)=>sum+sceneSize(scene),0)<=maxWorkspaceBytes;
 };

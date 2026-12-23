@@ -19,13 +19,14 @@ async function clearRoomStorage(page) {
   // Only the isolated test profile is cleared. The separate editor's
   // confirmed-rooms store retains the recovery copy.
   await page.evaluate(() => new Promise((resolve, reject) => {
-    const request = indexedDB.open('hexcrawl-vtt-rooms', 1);
+    const request = indexedDB.open('hexcrawl-vtt-rooms', 2);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result;
-      const transaction = db.transaction(['roomHeaders','roomSnapshots'], 'readwrite');
+      const transaction = db.transaction(['roomHeaders','roomSnapshots','roomBattleAssets'], 'readwrite');
       transaction.objectStore('roomHeaders').clear();
       transaction.objectStore('roomSnapshots').clear();
+      transaction.objectStore('roomBattleAssets').clear();
       transaction.oncomplete = () => { db.close(); resolve(); };
       transaction.onerror = () => { db.close(); reject(transaction.error); };
     };

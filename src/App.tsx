@@ -13082,7 +13082,7 @@ export function App() {
     routeBackupWritePending.current = true;
     try {
       const response = await fetchVttRoom(new URL('/open?route-backup=1', vttPreview.url),
-        {headers:{authorization:'Bearer ' + key}, signal:AbortSignal.timeout(8000)});
+        {headers:{authorization:'Bearer ' + key}, signal:AbortSignal.timeout(60000)});
       if (!response.ok) return;
       const entry:unknown = await response.json();
       if (activeVttKey.current === key && isRecord(entry) &&
@@ -13448,7 +13448,7 @@ export function App() {
       const postAction = (action: object) => fetchVttRoom(actionUrl, {method: 'POST',
         headers: {authorization: 'Bearer ' + vttKey, 'content-type': 'application/json'},
         body: JSON.stringify(action),
-        signal: AbortSignal.timeout(kind==='battle-create'?20000:5000)});
+        signal: AbortSignal.timeout(kind==='battle-create'?60000:5000)});
       const action = {kind, revision: vttView.revision, ...options};
       let replayedTransport=false;
       let reply = await postAction(action).catch(error => {
@@ -13970,7 +13970,7 @@ export function App() {
     const submit = (candidate: {save:HexcrawlSaveData; layer:VttMasterSave}) => fetchVttRoom(endpoint, {
       method:'POST', headers:{authorization:'Bearer ' + layer.masterKey, 'content-type':'application/json'},
       body:JSON.stringify({save:candidate.save, snapshot:candidate.layer.snapshot, deferActivation:true}),
-      signal:AbortSignal.timeout(12000)
+      signal:AbortSignal.timeout(120000)
     });
     let response = await submit(source);
     if (source === cached && response.status === 400 && isCurrent()) {
@@ -14100,11 +14100,11 @@ export function App() {
     vttCommand.current = true;
     setVttRestoreMessage(undefined);
     try {
-    const response = await fetchVttRoom(new URL('/open', vttPreview.url), {
+    const response = await fetchVttRoom(new URL('/open?restore=1', vttPreview.url), {
         method:'POST', headers:{authorization:'Bearer ' + masterKey, 'content-type':'application/json'},
         body:JSON.stringify({restoreBackup:{save:choice.save, snapshot:choice.layer.snapshot,
           expectedRevision:choice.revision, policy:vttRestorePolicy}}),
-        signal:AbortSignal.timeout(12000)
+        signal:AbortSignal.timeout(120000)
       });
       if (!isCurrent()) return;
       const conflict = response.status === 409;
@@ -16444,7 +16444,7 @@ export function App() {
         const url=new URL('/state?view=battle-scene-asset',vttPreview.url);
         url.searchParams.set('asset',id);
         const response=await fetchVttRoom(url,{headers:{authorization:'Bearer '+vttKey},
-          signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])});
+          signal:AbortSignal.any([signal,AbortSignal.timeout(120000)])});
         if(!response.ok) throw new Error('Battle map unavailable');
         return response.blob();
       },

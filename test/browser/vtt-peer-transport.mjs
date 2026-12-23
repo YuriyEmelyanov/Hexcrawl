@@ -35,7 +35,7 @@ try {
       if(view==='battle-scene-asset'){
         const asset=new URL(request.url).searchParams.get('asset');
         if(asset!=='00000000-0000-4000-8000-000000000081')return new Response(null,{status:404});
-        const bytes=Uint8Array.from({length:2*1024*1024},(_,i)=>i%251);
+        const bytes=Uint8Array.from({length:6*1024*1024},(_,i)=>i%251);
         return new Response(bytes,{headers:{'content-type':'image/png'}});
       }
       if(view==='battle-scene')return Response.json({hero:request.headers.get('x-vtt-hero-access'),body:await request.json()});
@@ -86,7 +86,7 @@ try {
       headers:{'x-vtt-hero-access':'a'.repeat(64)},body:JSON.stringify({kind:'battle-mark-add',mark:{kind:'text',x:10,y:11,text:'Here'}})});
     const invalid=await request('/state?view=battle-scene-asset&asset=invalid');
     const forbidden=await request('/state?view=battle-scene-upload',{method:'POST',body:'{}'});
-    return {image:asset.headers.get('content-type'),exact:data.length===2*1024*1024&&data.every((v,i)=>v===i%251),
+    return {image:asset.headers.get('content-type'),exact:data.length===6*1024*1024&&data.every((v,i)=>v===i%251),
       mark:await mark.json(),invalid:invalid.status,forbidden:forbidden.status};
   });
   assert.deepEqual(mapTransfer,{image:'image/png',exact:true,mark:{hero:'a'.repeat(64),body:{kind:'battle-mark-add',mark:{kind:'text',x:10,y:11,text:'Here'}}},invalid:405,forbidden:405});

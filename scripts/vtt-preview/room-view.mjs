@@ -111,7 +111,7 @@ export function setupRoomView({
     async loadImage(id,signal) {
       const access=personalAccess();
       const response=await request('/state?view=battle-scene-asset&asset='+encodeURIComponent(id),{
-        headers:withPersonalAccess(access),signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])
+        headers:withPersonalAccess(access),signal:AbortSignal.any([signal,AbortSignal.timeout(120000)])
       });
       if(!response.ok || access!==personalAccess()) throw new Error('Battle map unavailable');
       return response.blob();

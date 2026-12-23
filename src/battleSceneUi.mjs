@@ -1,3 +1,4 @@
+import {prepareBattleImage} from './battleImageUpload.mjs';
 import {crowVitalIcon,crowVitalArrow} from '../scripts/vtt-preview/crow-vitals.mjs';
 import {crowOpponentRange} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
 import {crowPT3ItemNotes} from '../scripts/vtt-preview/crow-pt3-item-notes.mjs';
@@ -12,7 +13,7 @@ const M = {
  ru: {
 savedScenes:'Бои на этом гексе', noSavedScenes:'Здесь пока нет боёв.', newScene:'Новый бой', sceneName:'Название боя',
 rename:'Переименовать', deleteScene:'Удалить', deleteSceneConfirm:'Удалить бой', cancelEdit:'Отмена',
-sceneList:'К списку боёв', sharedBattle:'У игроков', shareBattle:'Показать игрокам', hideBattle:'Скрыть от игроков', more:'Подробнее', moreTools:'Настройки поля', storageFull:'Лимит сохранённых боёв исчерпан. Удалите ненужный бой.', mapDoesNotFit:'Расстановка не помещается на новой карте. Выберите более крупное поле или переместите токены.',
+sceneList:'К списку боёв', sharedBattle:'У игроков', shareBattle:'Показать игрокам', hideBattle:'Скрыть от игроков', more:'Подробнее', moreTools:'Настройки поля', storageFull:'Хранилище боёв заполнено. Сохраните резервную копию и удалите ненужный бой.', mapDoesNotFit:'Расстановка не помещается на новой карте. Выберите более крупное поле или переместите токены.',
 
 selectTool:'Выбор / перемещение токенов', pencilTool:'Карандаш', textTool:'Текст', eraseTool:'Удалить свою метку',
 eraseToolAll:'Удалить метку', textOnMap:'Текст на карте', addText:'Поставить текст',
@@ -22,7 +23,7 @@ markSaved:'Метка на карте', markRemoved:'Метка удалена',
   boardSource:'Основа карты', rasterBoard:'Изображение', blankBoard:'Пустое поле',
 rows:'Клеток по вертикали', createBlank:'Создать поле', blankNeedsParty:'Сначала поставьте отряд на карту мира.',
   battle:'Бой', regional:'К карте мира', resume:'Продолжить бой', setup:'Подготовить бой', image:'Изображение карты',
-  cols:'Клеток по горизонтали', import:'Загрузить карту', uploading:'Загружаем карту…', invalid:'Нужен файл PNG, JPEG или WebP до 2 МБ.',
+  cols:'Клеток по горизонтали', import:'Загрузить карту', uploading:'Загружаем карту…', invalid:'Не удалось открыть PNG, JPEG или WebP (до 100 МБ).',
   failed:'Действие не применилось. Проверьте текущее состояние и повторите.', badImage:'Не удалось открыть карту боя.',
   participants:'Участники', heroes:'Герои', add:'Добавить участника', opponents:'Противники', search:'Поиск по названию',
   bestiary:'Бестиарий Crows', bestiaryShort:'Бестиарий', customShort:'+ NPC', reserve:'В запас', reserveHint:'Добавить в запас, не ставя на поле', catalogPlace:'Перетащите существо на поле или нажмите и выберите клетку.', privateRoll:'Только мастер', privateResult:'Результат в чате мастера.', all:'Все', monster:'Монстры', animal:'Животные', human:'NPC', blank:'Свой противник', name:'Имя противника', addToList:'Добавить в список',
@@ -38,7 +39,7 @@ rows:'Клеток по вертикали', createBlank:'Создать пол�
  en: {
 savedScenes:'Battles in this hex', noSavedScenes:'No saved battles in this hex.', newScene:'New battle', sceneName:'Battle name',
 rename:'Rename', deleteScene:'Delete', deleteSceneConfirm:'Delete battle', cancelEdit:'Cancel',
-sceneList:'Battle list', sharedBattle:'Shared', shareBattle:'Show to players', hideBattle:'Hide from players', more:'Details', moreTools:'Field settings', storageFull:'Saved battle storage is full. Delete an unused battle.', mapDoesNotFit:'The token placement does not fit the new map. Choose a larger field or move the tokens.',
+sceneList:'Battle list', sharedBattle:'Shared', shareBattle:'Show to players', hideBattle:'Hide from players', more:'Details', moreTools:'Field settings', storageFull:'Battle storage is full. Export a backup and delete an unused battle.', mapDoesNotFit:'The token placement does not fit the new map. Choose a larger field or move the tokens.',
 
 selectTool:'Select / move tokens', pencilTool:'Pencil', textTool:'Text', eraseTool:'Delete your mark',
 eraseToolAll:'Delete a mark', textOnMap:'Map text', addText:'Place text',
@@ -47,7 +48,7 @@ markSaved:'Mark added', markRemoved:'Mark deleted', annotation:'Mark',
   boardSource:'Battle map source', rasterBoard:'Image', blankBoard:'Blank field',
 rows:'Cells down', createBlank:'Create field', blankNeedsParty:'Place the party on the world map first.',
   battle:'Battle', regional:'World map', resume:'Resume battle', setup:'Set up battle', image:'Map image',
-  cols:'Cells across', import:'Upload map', uploading:'Uploading map…', invalid:'Choose a PNG, JPEG, or WebP file up to 2 MB.',
+  cols:'Cells across', import:'Upload map', uploading:'Uploading map…', invalid:'Could not open PNG, JPEG, or WebP (up to 100 MB).',
   failed:'The action was not applied. Check the current state and try again.', badImage:'Could not load the battle map.',
   participants:'Participants', heroes:'Heroes', add:'Add participant', opponents:'Opponents', search:'Search by name',
   bestiary:'Crows bestiary', bestiaryShort:'Bestiary', customShort:'+ NPC', reserve:'Reserve', reserveHint:'Add to reserve without placing on the map', catalogPlace:'Drag a creature onto the map, or tap it and choose a cell.', privateRoll:'GM only', privateResult:'Result in GM chat.', all:'All', monster:'Monsters', animal:'Animals', human:'NPCs', blank:'Custom opponent', name:'Opponent name', addToList:'Add to list',
@@ -88,19 +89,6 @@ function portrait(node, label, url) {
  img.alt = ''; img.draggable = false; img.loading = 'lazy'; img.src = url;
  img.addEventListener('error', () => img.replaceWith(text), {once:true}); node.append(img);
 }
-async function readImage(file) {
- const mime = file.type || ({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'})[file.name.split('.').at(-1).toLowerCase()];
- if (file.size > 2 * 1024 * 1024) throw new Error('size');
- if (!supportedImages.has(mime)) throw new Error('type');
- const bitmap = await createImageBitmap(file);
- const {width,height} = bitmap; bitmap.close();
- const data = await new Promise((resolve,reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = reject; reader.readAsDataURL(file);
- });
- return {mime,width,height,data};
-}
-
 /** UI state is local and disposable; room state remains authoritative. */
 export function mountBattleScene(board, panel, options) {
  let current;
@@ -108,6 +96,20 @@ export function mountBattleScene(board, panel, options) {
  let chosen = null, page = 'regional', search = '', filter = 'all', source = '', orderOpen = false;
  let busy = false, status = '', error = false, cursor = null, lastView = '', disposed = false;
  let assetKey = '', assetUrl = '', imageRequest;
+ const loadedImages=new Map();let loadedImageBytes=0;
+ function retainImage(key,blob){
+  if(loadedImages.has(key))return;
+  loadedImages.set(key,blob);loadedImageBytes+=blob.size;
+  while(loadedImageBytes>32*1024*1024&&loadedImages.size>1) {
+   const first=loadedImages.keys().next().value;
+   loadedImageBytes-=loadedImages.get(first).size;loadedImages.delete(first);
+  }
+ }
+ function loadBattleImage(key,signal){
+  const blob=loadedImages.get(key);
+  if(blob){loadedImages.delete(key);loadedImages.set(key,blob);return Promise.resolve(blob);}
+  return options.loadImage(key,signal);
+ }
  const world = options.world;
  const compendium = options.compendium;
  let lastCompendiumKey='';
@@ -391,9 +393,10 @@ export function mountBattleScene(board, panel, options) {
      }
    } else if (key) {
     const controller = new AbortController(); imageRequest = controller;
-    void options.loadImage(key,controller.signal).then(blob => {
+    void loadBattleImage(key,controller.signal).then(blob => {
      if (!blob?.size || !supportedImages.has(blob.type)) throw new Error('image');
      if (disposed || controller.signal.aborted) return;
+     retainImage(key,blob);
      assetUrl = URL.createObjectURL(blob); mapImage.src = assetUrl; mapImage.hidden=false;
      boardMessage.textContent = ''; stage.hidden = false; resize();
     }).catch(() => {
@@ -779,7 +782,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    if(fromImage) {
     let decoded;
     busy=true;error=false;status=x.uploading;updateStatus();
-    try {decoded=await readImage(draftFile);}
+    try {decoded=await prepareBattleImage(draftFile);}
     catch {status=x.invalid;error=true;updateStatus();return;}
     finally {busy=false;}
     creation={asset:decoded,grid:{columns:Number(columns.value)}};
@@ -1660,7 +1663,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    lastView=nextView; syncBoard(); draw();
   },
   dispose() {
-   disposed=true;if(abilityDialog.open)abilityDialog.close();clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();board.removeEventListener('battle-toast-layout',positionQuick);imageRequest?.abort();
+   disposed=true;loadedImages.clear();loadedImageBytes=0;if(abilityDialog.open)abilityDialog.close();clearTimeout(hoverTimer);window.visualViewport?.removeEventListener('resize',positionTextEditor);observer.disconnect();toolbarObserver.disconnect();panelObserver.disconnect();board.removeEventListener('battle-toast-layout',positionQuick);imageRequest?.abort();
    if (assetUrl) URL.revokeObjectURL(assetUrl);
    clearDragGhost();trails.replaceChildren();worldHidden(false);board.replaceChildren();panel.replaceChildren();compendium?.replaceChildren();options.indexHost?.replaceChildren();
   }

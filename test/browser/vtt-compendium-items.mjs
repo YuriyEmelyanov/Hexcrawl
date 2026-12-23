@@ -13,7 +13,7 @@ const origin=site.resolvedUrls.local[0],loopback=createVttLoopbackFixture();
 const tab=(page,key)=>page.locator('[role=tab][data-vtt-tab="'+key+'"]').click();
 const panel=page=>page.locator('#vtt-panel-reference');
 const readInventory = page => page.evaluate(() => new Promise((resolve,reject) => {
-  const opening=indexedDB.open('hexcrawl-vtt-rooms',1);
+  const opening=indexedDB.open('hexcrawl-vtt-rooms',2);
   opening.onerror=()=>reject(opening.error);
   opening.onsuccess=()=>{
     const db=opening.result;

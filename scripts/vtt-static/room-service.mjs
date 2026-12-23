@@ -1,3 +1,4 @@
+import {maxBattleBackupDocumentBytes} from '../vtt-preview/battle-image.mjs';
 import {battleSceneAsset,isBattleSceneWrite,isGuestBattleSceneWrite,maxBattleUploadBytes} from "../vtt-preview/battle-scene.mjs";
 import {changeCrowLifecycle,isCrowLifecycle} from '../vtt-preview/crow-lifecycle.mjs';
 import {crowCarriedInventory,retainCrowEquipment} from '../vtt-preview/inventory.mjs';
@@ -203,7 +204,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     const paths = await getPoiPaths();
     let input, candidate;
     try {
-      input = await readJson(request, maxDocumentBytes);
+      const portableBackup=Boolean(key&&(recovering||
+        url.searchParams.get('restore')==='1'&&active(await store.header(key))));
+      input = await readJson(request, portableBackup ? maxBattleBackupDocumentBytes : maxDocumentBytes);
       if (!input || typeof input !== 'object') throw new TypeError('Invalid map');
       if (recovering) {
         if (!key || input.deferActivation !== true) return answer(400, {code:'invalid-backup'});
