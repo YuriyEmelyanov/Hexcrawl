@@ -1,5 +1,5 @@
 import {prepareBattleImage} from './battleImageUpload.mjs';
-import {crowVitalIcon,crowVitalArrow} from '../scripts/vtt-preview/crow-vitals.mjs';
+import {crowVitalIcon,crowVitalArrow,crowConditions,crowConditionName,crowConditionIcon} from '../scripts/vtt-preview/crow-vitals.mjs';
 import {crowOpponentRange} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
 import {crowPT3ItemNotes} from '../scripts/vtt-preview/crow-pt3-item-notes.mjs';
 import {mountHeroAvatarPicker} from '../scripts/vtt-preview/hero-identity.mjs';
@@ -122,6 +122,7 @@ export function mountBattleScene(board, panel, options) {
  const mapImage = el('img','battle-scene-image'); mapImage.alt = ''; mapImage.draggable = false;
  const grid = el('div','battle-scene-grid');
  const tokens = el('div','battle-scene-tokens');
+ const conditionLayer=el('div','battle-scene-conditions');
  const cursorNode = el('div','battle-scene-cursor');
  const trails=svgEl('svg');trails.classList.add('battle-move-trails');trails.setAttribute('aria-hidden','true');
  let trailKey='',lastPositions=new Map(),ghostSource=null,ghostId=null;
@@ -130,12 +131,16 @@ export function mountBattleScene(board, panel, options) {
  const fieldQuick=el('div','battle-field-quick');
  const abilityDialog=el('dialog','battle-ability-dialog');
  abilityDialog.setAttribute('aria-labelledby','battle-ability-title');
+ const conditionDialog=el('dialog','battle-condition-dialog');
+ conditionDialog.setAttribute('aria-label','Conditions');
+ const conditionBody=el('div','battle-condition-picker');conditionDialog.append(conditionBody);
+ conditionDialog.addEventListener('click',e=>{if(e.target===conditionDialog)conditionDialog.close();});
  const abilityBody=el('div','battle-ability-detail');
  abilityDialog.append(abilityBody);
  abilityDialog.addEventListener('click',e=>{if(e.target===abilityDialog)abilityDialog.close();});
  fieldQuick.hidden=true;
  const fieldOnly=()=>Boolean(root?.classList.contains('is-panel-collapsed')||panel.closest('[role=tabpanel][hidden]'));
- let hoveredId=null,hoverTimer=0,abilityScrollId=null,abilityScrollTop=0,expandedDefenseId=null;
+ let hoveredId=null,hoverTimer=0,abilityScrollId=null,abilityScrollTop=0,expandedDefenseId=null,crowdedExpandedId=null;
  const editorHost=()=>selected()?.position||fieldOnly()?fieldQuick:panel;
  const focusEditor=key=>(editorHost().querySelector('[data-battle-edit-value="'+key+'"]')??panel.querySelector('[data-battle-edit-value="'+key+'"]'))?.focus({preventScroll:true});
 
@@ -281,8 +286,8 @@ export function mountBattleScene(board, panel, options) {
    }
  }
  cursorNode.hidden = true;
- stage.append(mapImage,grid,marksSvg,trails,tokens,cursorNode,textEditor);
- canvas.append(stage,boardMessage); board.append(fieldTools,canvas,fieldQuick,abilityDialog);
+ stage.append(mapImage,grid,marksSvg,trails,tokens,conditionLayer,cursorNode,textEditor);
+ canvas.append(stage,boardMessage); board.append(fieldTools,canvas,fieldQuick,abilityDialog,conditionDialog);
  canvas.addEventListener('scroll',()=>{positionTextEditor();positionQuick();},{passive:true});
  window.visualViewport?.addEventListener('resize',positionTextEditor);
  const boardActors=el('nav','battle-scene-actor-strip');boardActors.hidden=true;board.append(boardActors);
@@ -363,6 +368,7 @@ export function mountBattleScene(board, panel, options) {
   (current.workspaceOpen??(!isScoped()||current.inspector.open));
  const selected = () => chosen?.type === 'participant' ? list().find(x => x.id === chosen.id) : undefined;
  const movable = p => Boolean(p && (master() || p.canMove));
+ const voluntaryMove=p=>movable(p)&&(master()||!p.position||!p.conditions?.some(id=>id==='Grabbed'||id==='Unconscious'));
  const cardName = p => local(p.nameI18n ?? p.name) || current?.heroes?.find(h=>h.id===p.heroId)?.name || '—';
  const profile = p => (current?.catalog || []).find(c => c.id === (p?.profileId??p?.templateId));
  const worldHidden = value => {
@@ -490,7 +496,7 @@ export function mountBattleScene(board, panel, options) {
  function cancelTouchDrag(){
   if(!touchDrag)return;
   if(touchDrag.moved){suppressClicksUntil=performance.now()+180;cursor=null;drawCursor();}
-  touchDrag=null;clearDragGhost();delete stage.dataset.battleTouchDrag;finishGesture();
+  touchDrag=null;clearDragGhost();delete stage.dataset.battleTouchDrag;delete board.dataset.battleDragging;finishGesture();
  }
  function bindTouchDrag(node,item){
   // Do not install on Compendium results: the reference list must keep normal scrolling.
@@ -507,7 +513,7 @@ export function mountBattleScene(board, panel, options) {
    if(!t.moved){
     if(Math.hypot(dx,dy)<9)return;
     if(t.dock&&Math.abs(dx)>Math.abs(dy)*1.15){cancelTouchDrag();return;}
-    t.moved=true;stage.dataset.battleTouchDrag='';
+    t.moved=true;stage.dataset.battleTouchDrag='';board.dataset.battleDragging='';
     try{node.setPointerCapture(e.pointerId);}catch{}
    }
    e.preventDefault();dragPreview(t.item,touchDestination(e,t.item));
@@ -533,11 +539,11 @@ export function mountBattleScene(board, panel, options) {
   node.addEventListener('pointerup',()=>{grabbed=null;});
   node.addEventListener('dragstart', e => {
    if (blocked() || !e.dataTransfer) {e.preventDefault();return;}
-   dragInProgress=true;nativeDrag=grabbed??dragItem(node,item,e);grabbed=null;
+   dragInProgress=true;board.dataset.battleDragging='';nativeDrag=grabbed??dragItem(node,item,e);grabbed=null;
    e.dataTransfer.effectAllowed = 'move';
    e.dataTransfer.setData('application/x-hexcrawl-battle',JSON.stringify(nativeDrag));
   });
-  node.addEventListener('dragend',()=>{nativeDrag=null;dragInProgress=false;clearDragGhost();cursor=null;drawCursor();finishGesture();});
+  node.addEventListener('dragend',()=>{nativeDrag=null;dragInProgress=false;delete board.dataset.battleDragging;clearDragGhost();cursor=null;drawCursor();finishGesture();});
   bindTouchDrag(node,item);
  };
  function choose(item) {
@@ -580,7 +586,7 @@ export function mountBattleScene(board, panel, options) {
   lastPositions=next;
  }
  function drawTokens() {
-  tokens.replaceChildren();
+  tokens.replaceChildren();conditionLayer.replaceChildren();
   const g = geom(), ref = asset();
   drawTrails(g,ref);
   if (!g || !ref) return;
@@ -605,8 +611,28 @@ export function mountBattleScene(board, panel, options) {
    });
    node.addEventListener('focus',()=>{if(!selected()&&!chosen&&tool==='select'){hoveredId=p.id;drawQuick();}});
    node.addEventListener('blur',()=>{if(hoveredId===p.id)deferHoverClose();});
-   if (movable(p)) beginDrag(node,{type:'participant',id:p.id});
+   if (voluntaryMove(p)) beginDrag(node,{type:'participant',id:p.id});
    tokens.append(node);
+   if(p.conditions?.length){
+    const row=el('div','battle-token-condition-row');row.dataset.battleConditions=p.id;
+    row.style.left=node.style.left;row.style.top=(g.y+g.cell*(p.position.row+p.size))/ref.height*100+'%';
+    row.style.width='calc(var(--battle-size) * '+p.size+')';
+    row.style.setProperty('--condition-size','clamp(7px, calc(var(--battle-size) * '+p.size+' / '+Math.max(3,p.conditions.length)+'), 24px)');
+    // Keep badges in the viewport when the token occupies the last grid row.
+    const occupied=(col,row)=>list().some(other=>other.id!==p.id&&other.position&&col<other.position.col+other.size&&col+p.size>other.position.col&&row<other.position.row+other.size&&row+1>other.position.row);
+    // Keep an indication at the token's lower edge if the next row is
+    // occupied or outside the image. Never put it on top of a neighbor.
+    row.toggleAttribute('data-bottom',p.position.row+p.size>=g.rows||occupied(p.position.col,p.position.row+p.size));
+    for(const id of p.conditions){
+     const label=crowConditionName(id,current.language==='ru');
+     const badge=button('',e=>{e.stopPropagation();const next=!badge.hasAttribute('data-label');conditionLayer.querySelectorAll('[data-label]').forEach(n=>n.removeAttribute('data-label'));badge.toggleAttribute('data-label',next);});
+     badge.className='battle-token-condition';badge.title=label;badge.setAttribute('aria-label',label);
+     badge.append(crowConditionIcon(id,current.language==='ru'),el('span','battle-condition-label',label));
+     badge.addEventListener('pointerdown',e=>e.stopPropagation());
+     badge.dataset.battleCondition=id;row.append(badge);
+    }
+    conditionLayer.append(row);
+   }
   }
  }
  function hit(event) {
@@ -645,7 +671,7 @@ export function mountBattleScene(board, panel, options) {
  function refToPlacement(item, position) {
   if (item?.type==='participant') {
    const p = list().find(x=>x.id===item.id);
-   if (movable(p)) return go('battle-move',{id:item.id,position});
+   if (voluntaryMove(p)) return go('battle-move',{id:item.id,position});
   } else if (master() && item?.type==='hero' && current.heroes?.some(h=>h.id===item.id)) {
    return go('battle-add-hero',{heroId:item.id,position});
   } else if (master() && item?.type==='catalog' && current.catalog?.some(h=>h.id===item.id)) {
@@ -657,7 +683,11 @@ export function mountBattleScene(board, panel, options) {
   const ok = await refToPlacement(item,position);
   if (ok && item.type!=='participant') { chosen = null; draw(); }
  }
- function placeAt(position) { void place(chosen,position); }
+ function placeAt(position) {
+  // A selected token already on the map is never teleported by a stray tap.
+  if(chosen?.type==='participant'&&list().find(p=>p.id===chosen.id)?.position)return;
+  void place(chosen,position);
+ }
 stage.addEventListener('click',e=>{
  if(tool==='select') {if(chosenMark!==null){chosenMark=null;draw();return;}placeAt(hit(e));return;}
  if(tool!=='text'||!allowedMarks()||blocked())return;
@@ -1123,7 +1153,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    items.append(create(item,cardName(p),options.tokenUrl?.(p.token,p.profileId,p.avatarId),(li,control)=>{
     li.dataset.battleParticipant=p.id;li.dataset.side=p.kind;
     if(!p.position)li.dataset.reserve='';
-    if(movable(p))beginDrag(control,item);
+    if(voluntaryMove(p))beginDrag(control,item);
    }));
   }
   boardActors.hidden=!visible();
@@ -1260,10 +1290,31 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     for(const [i,item] of (hero?.defense??[]).filter(item=>item.max>0).entries())direct(defense,heroResource(p,'hero-defense-'+(item.id??i),item.label,item));
    }
    for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
-   if(p.position)for(const item of hero?.actions??[]){
-    const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block),false);
+   const unconscious=p.conditions?.includes('Unconscious');
+   const baseActions=(hero?.actions??[]).filter(item=>item.group&&item.group!=='quick');
+   if(p.position&&baseActions.length){
+    const show=button(ru?'Действия':'Actions',()=>{
+     const title=el('h3','',cardName(p)+' · '+(ru?'Действия':'Actions'));title.id='battle-ability-title';
+     const close=button('×',()=>abilityDialog.close());close.setAttribute('aria-label',ru?'Закрыть':'Close');
+     const header=el('header','battle-ability-detail-head');header.append(title,close);abilityBody.replaceChildren(header);
+     for(const [group,caption] of [['maneuver',ru?'Манёвры':'Maneuvers'],['action',ru?'Действия':'Actions'],['reaction',ru?'Реакции':'Reactions']]){
+      const items=baseActions.filter(item=>item.group===group);if(!items.length)continue;
+      abilityBody.append(el('h4','',caption));
+      for(const item of items){
+       const b=button(item.label,()=>{abilityDialog.close();void runQuick(item.run,active()?x.actionSent:x.privateResult);},Boolean(item.block)||unconscious);
+       const card=el('div','battle-basic-option');card.append(b,el('small','',item.detail??''));abilityBody.append(card);
+      }
+     }
+     if(!abilityDialog.open)abilityDialog.showModal();
+    },blocked()||(!active()&&!master())||unconscious,false);
+    actions.append(show);
+   }
+   if(p.position)for(const item of (hero?.actions??[]).filter(item=>!item.group||item.group==='quick')){
+    const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious,false);
+    if(item.detail)b.title=item.detail;
     if(item.block)b.title=(current.language==='ru'?{ammo:'Нет боеприпасов',depleted:'Нет использований',unconfigured:'Не настроено'}:{ammo:'Out of ammo',depleted:'No uses left',unconfigured:'Not configured'})[item.block]??item.block;
     if(!active()&&!item.block)b.title=master()?x.privateRoll:x.shareBattle;
+    if(unconscious)b.title=crowConditionName('Unconscious',ru);
     actions.append(b);
    }
    if(!active()&&actions.childElementCount)showScope(master()?x.privateRoll:x.shareBattle);
@@ -1276,7 +1327,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const b=button(local(a.name??a.title)||x.actions,()=>{
      const request=options.activate(p,a,current.scene);
      if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
-    },blocked(),false);
+    },blocked()||p.conditions?.includes('Unconscious'),false);
+    if(p.conditions?.includes('Unconscious'))b.title=crowConditionName('Unconscious',ru);
     const description=opponentAbilityDetails(a);
     if(c&&description.detail.length){
       actions.classList.add('battle-ability-grid');
@@ -1433,6 +1485,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
  fieldQuick.addEventListener('pointerleave',()=>{if(hoveredId)deferHoverClose();});
  fieldQuick.addEventListener('focusin',()=>clearTimeout(hoverTimer));
  function positionQuick(){
+  fieldQuick.querySelector('[data-battle-vitals-collapsed]')?.remove();
   if(fieldQuick.hidden||!fieldQuick.hasAttribute('data-token-local'))return;
   const target=fieldQuick.querySelector('[data-battle-selected]'),id=target?.dataset.battleSelected;
   const token=Array.from(tokens.children).find(node=>node.dataset.battleToken===id);
@@ -1466,6 +1519,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if(head&&!head.hidden){head.classList.toggle('battle-sr-only',!head.querySelector('[data-battle-status]'));if(!head.classList.contains('battle-sr-only')){head.style.left=c.left+4-b.left+'px';head.style.top=Math.max(top,dockTop-head.offsetHeight-gap)-b.top+'px';dockTop-=head.offsetHeight+gap;}}
   if(!resources)return;
   resources.style.visibility=shown?'':'hidden';if(!shown)return;
+  if(crowdedExpandedId!==id)crowdedExpandedId=null;
   // Normal resources scale with the token footprint. An explicitly opened
   // editor stays at a readable/tappable size, including per-piece armor.
   const editing=resources.querySelector('input,.battle-defense-pieces');
@@ -1477,9 +1531,28 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const w=resources.offsetWidth*scale,h=resources.offsetHeight*scale;
   const maxY=Math.max(top,Math.min(c.bottom,dockTop-gap)-h);
   const above=t.top-h-gap,below=t.bottom+gap;
-  const y=above>=top?above:below<=maxY?below:Math.max(top,above);
-  resources.style.left=Math.max(c.left+4,Math.min(x-w/2,c.right-w-4))-b.left+'px';
-  resources.style.top=Math.max(top,Math.min(y,maxY))-b.top+'px';
+  const clampLeft=v=>Math.max(c.left+4,Math.min(v,c.right-w-4));
+  const clampTop=v=>Math.max(top,Math.min(v,maxY));
+  const neighbors=Array.from(tokens.children).filter(node=>node!==token).map(node=>node.getBoundingClientRect());
+  const overlaps=(left,y,r)=>left<r.right&&left+w>r.left&&y<r.bottom&&y+h>r.top;
+  const placements=[[clampLeft(x-w/2),above],[clampLeft(x-w/2),below],[t.right+gap,clampTop(t.top+(t.height-h)/2)],[t.left-w-gap,clampTop(t.top+(t.height-h)/2)]];
+  const free=placements.find(([left,y])=>left>=c.left&&left+w<=c.right&&y>=top&&y<=maxY&&!neighbors.some(r=>overlaps(left,y,r))&&!overlaps(left,y,t));
+  // On a crowded field keep the editable plate available; placement uses
+  // free above/below/side positions before falling back to the original.
+  const [left,y]=free??[clampLeft(x-w/2),clampTop(above)];
+  if(!free){
+   const ru=current.language==='ru',label=ru?'Показатели здоровья':'Vitals';
+   const mini=button('',e=>{e.stopPropagation();crowdedExpandedId=crowdedExpandedId===id?null:id;positionQuick();});
+   mini.dataset.battleVitalsCollapsed='';mini.title=label;mini.setAttribute('aria-label',label);
+   mini.setAttribute('aria-expanded',String(crowdedExpandedId===id));
+   mini.append(crowVitalIcon('stamina',ru));
+   mini.style.left=(t.right-b.left-Math.min(24,t.width*.45))+'px';mini.style.top=(t.top-b.top)+'px';
+   mini.style.width=mini.style.height=Math.min(24,t.width*.45)+'px';
+   fieldQuick.append(mini);
+   if(!editing&&crowdedExpandedId!==id){resources.style.visibility='hidden';return;}
+  }
+  resources.style.left=left-b.left+'px';
+  resources.style.top=y-b.top+'px';
  }
  board.addEventListener('battle-toast-layout',positionQuick);
  function drawQuick(){
@@ -1499,9 +1572,26 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   const nextActions=fieldQuick.querySelector('.battle-selected-actions');
   if(nextActions&&p?.id===abilityScrollId)nextActions.scrollLeft=abilityScrollTop;
  }
+ function drawConditionPicker(){
+  const p=tool==='select'?selected():undefined,ru=current.language==='ru';
+  if(!p?.position||!Array.isArray(p.conditions)||!movable(p)||!visible()){
+   if(conditionDialog.open)conditionDialog.close();return;
+  }
+  conditionBody.replaceChildren();
+  const top=el('header','battle-condition-heading');
+  top.append(el('strong','',cardName(p)+' · '+(ru?'Состояния':'Conditions')));
+  const close=button('×',()=>conditionDialog.close());close.setAttribute('aria-label',ru?'Закрыть':'Close');top.append(close);conditionBody.append(top);
+  for(const [id] of crowConditions){
+   const enabled=p.conditions.includes(id);
+   const item=button('',()=>void go('battle-condition',{id:p.id,condition:id,enabled:!enabled,requestId:crypto.randomUUID()}),blocked());
+   item.dataset.battleToggleCondition=id;item.setAttribute('aria-pressed',String(enabled));
+   item.append(crowConditionIcon(id,ru),el('span','',crowConditionName(id,ru)));conditionBody.append(item);
+  }
+  conditionDialog.setAttribute('aria-label',ru?'Состояния':'Conditions');
+ }
  function drawFieldControls() {
   fieldTools.replaceChildren();fieldQuick.hidden=true;
-  if(!visible())return;
+  if(!visible()){if(conditionDialog.open)conditionDialog.close();return;}
   const x=labels(),only=fieldOnly();
   prevFieldOnly=only;
   const top=el('div','battle-field-toolbar');
@@ -1527,6 +1617,15 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    share.title=shareLabel;share.setAttribute('aria-label',shareLabel);share.setAttribute('aria-pressed',String(active()));
    share.dataset.battleShare='';top.append(share);
   }
+  if(current.scene?.conditionsEnabled){
+   const p=tool==='select'?selected():undefined,enabled=p?.position&&Array.isArray(p.conditions)&&movable(p);
+   const b=button('',()=>{drawConditionPicker();if(!conditionDialog.open)conditionDialog.showModal();},blocked()||!enabled);
+   b.dataset.battleConditionPicker='';b.title=current.language==='ru'?'Состояния':'Conditions';b.setAttribute('aria-label',b.title);
+   const icon=svgEl('svg'),path=svgEl('path');
+   icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('width','24');icon.setAttribute('height','24');icon.setAttribute('aria-hidden','true');
+   for(const [key,value] of Object.entries({d:'M3 5h18v14H3zM7 12h3M8.5 10.5v3M14 12h3',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round'}))path.setAttribute(key,value);
+   icon.append(path);b.append(icon);top.append(b);
+  }
   if(master()){
    const p=tool==='select'?selected():undefined;
    const remove=button('',async()=>{if(p&&await go('battle-remove',{id:p.id})){chosen=null;draw();}},blocked()||!p);
@@ -1549,7 +1648,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    const picker=el('div','battle-field-picker');
    renderSources(picker,false,[],true,true);fieldTools.append(picker);
   }
-  drawQuick();
+  drawQuick();if(conditionDialog.open)drawConditionPicker();
  }
  function draw() {
   if(paintingBlocked()){deferredPaint=true;return;}
@@ -1649,11 +1748,11 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    // Inspecting a different world hex only updates the index. It must not
    // switch the active fight, discard its camera, edit, or token selection.
    if (prev?.scene?.id!==current.scene?.id || scopeChanged) {
-    if(abilityDialog.open)abilityDialog.close();
+    if(abilityDialog.open)abilityDialog.close();if(conditionDialog.open)conditionDialog.close();
     const enter=!isScoped()?active():Boolean(current.scene)&&
       (current.scene?.id===requestedScene||sceneUpload||current.workspaceOpen===true);
     if(enter){sceneUpload=false;requestedScene=null;creationHex=undefined;}
-    dragInProgress=false;nativeDrag=null;clearDragGhost();pinch=null;pan=null;touchDrag=null;cursor=null;deferredPaint=false;delete canvas.dataset.panning;delete stage.dataset.battleTouchDrag;
+    dragInProgress=false;nativeDrag=null;clearDragGhost();pinch=null;pan=null;touchDrag=null;cursor=null;deferredPaint=false;delete canvas.dataset.panning;delete stage.dataset.battleTouchDrag;delete board.dataset.battleDragging;
     hoveredId=null;clearTimeout(hoverTimer);editingField=null;actorMore=false;settingsOpen=false;zoom=1;renameScene=null;page=enter?'battle':'regional';chosen=null;source='';fieldSource='';status='';error=false;tool='select';clearDraft();
    } else if (!master() && prev?.scene?.status!==current.scene?.status) page=active()?'battle':'regional';
    else if(enteredWorkspace&&page==='regional'&&current.scene&&active())page='battle';

@@ -13452,7 +13452,7 @@ export function App() {
       const action = {kind, revision: vttView.revision, ...options};
       let replayedTransport=false;
       let reply = await postAction(action).catch(error => {
-        if (kind!=='battle-opponent-action' && kind!=='crow-progression' && kind!=='crow-activate-item' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
+        if (kind!=='battle-opponent-action' && kind!=='crow-progression' && kind!=='crow-activate-item' && kind!=='crow-combat-action' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
         replayedTransport=true;
         return postAction(action);
       });

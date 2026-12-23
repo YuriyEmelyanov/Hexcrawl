@@ -1,4 +1,6 @@
-import {crowVitalIcon,crowVitalArrow,crowWoundCount,crowWoundCapacity} from './crow-vitals.mjs';
+import {crowTraitSpend,crowOwnedTraits} from './crow-traits.mjs';
+import {createCrowTraitUI} from './crow-trait-ui.mjs';
+import {crowVitalIcon,crowVitalArrow,crowWoundCount,crowWoundCapacity,crowConditions as conditions,crowConditionIcon} from './crow-vitals.mjs';
 import {paintItemPosition} from './item-position.mjs';
 import {createCrowTradePicker} from './crow-trade-ui.mjs';
 import {crowItemActivationText} from './crow-item-activation-text.mjs';
@@ -33,10 +35,7 @@ const fields = [
   ['relationship','Отношение','Relationship'], ['benefit','Выгода связи','Relationship benefit'],
   ['notes','Описание','Description']
 ];
-const conditions = [
-  ['Blessed','Благословлён'], ['Grabbed','Схвачен'], ['Prone','Сбит с ног'],
-  ['Vulnerable','Уязвим'], ['Unconscious','Без сознания'], ['Weakened','Ослаблен']
-];
+
 
 // A keyboard command can replace or disable its trigger before the form opens.
 export function focusCrowName(name, trigger) {
@@ -276,10 +275,14 @@ export function createCrowSheet(host, ru) {
   const progressXP=document.createElement('div');
   const progressRemaining=document.createElement('span');progressRemaining.className='crow-progress-remaining';
   const progressControls=document.createElement('div');progressControls.className='crow-progression-controls';
-  progressHeader.append(progressLevel,progressXP,progressRemaining);
+  const progressSpent=document.createElement('span');progressSpent.dataset.crowSpentXp='';progressSpent.className='crow-xp-metric';
+  const progressAvailable=control('',()=>traitUI.open());progressAvailable.dataset.crowAvailableXp='';progressAvailable.className='crow-xp-metric';
+  progressHeader.append(progressLevel,progressXP,progressSpent,progressAvailable);
+  progressRemaining.dataset.crowNextLevel='';
   progression.append(progressHeader,progressControls);
   let progressAct,progressOpen=false,progressBusy=false,progressError='',progressFingerprint='';
   function renderProgression(){
+    traitUI.update(confirmed,playing&&section==='about'&&Boolean(confirmed));
     progression.hidden=!playing||section!=='sheet'||!progressAct||!confirmed;
     if(progression.hidden)return;
     const profile=confirmed;
@@ -297,7 +300,16 @@ export function createCrowSheet(host, ru) {
     progressRemaining.textContent=remaining===null?'':remaining===0?tr('Порог достигнут','Threshold reached'):
       tr('До уровня ','To level ')+plan.level+' · '+new Intl.NumberFormat(ru?'ru':'en').format(remaining)+' XP';
     progressRemaining.hidden=remaining===null;
+    progressLevel.title=progressRemaining.textContent;
+    mark.title=progressRemaining.textContent;
+    const balances=crowTraitSpend(profile),fmt=n=>new Intl.NumberFormat(ru?'ru':'en').format(n);
+    progressSpent.textContent=tr('Потр. ','Spent ')+fmt(balances.spent);
+    progressSpent.title=tr('Потрачено XP: ','Spent XP: ')+fmt(balances.spent);
+    progressAvailable.textContent=tr('Своб. ','Free ')+fmt(balances.available);
+    progressAvailable.title=tr('Доступный XP · Купить черты','Available XP · Learn traits');
+    progressAvailable.setAttribute('aria-label',tr('Доступный опыт: ','Available experience: ')+fmt(balances.available)+tr(' · Деревья черт',' · Trait trees'));
     progressControls.replaceChildren();
+    if(progressOpen&&remaining!==null)progressControls.append(progressRemaining);
     if(!progressOpen)return;
     const send=async(change)=>{
       if(disabled||progressBusy)return;
@@ -586,7 +598,7 @@ export function createCrowSheet(host, ru) {
     const label = document.createElement('label');
     const input = document.createElement('input');
     input.type = 'checkbox';
-    label.append(input, ru ? labelRu : key);
+    label.append(input,crowConditionIcon(key,ru), ru ? labelRu : key);
     states.append(label);
     input.dataset.crowField='crow.'+key;
     inputs.set(key,input);
@@ -620,6 +632,15 @@ export function createCrowSheet(host, ru) {
   box.append(states,armorSummary,legacyArmor,equipment);
   showExpertise();
   host.replaceChildren(sections,resources,progression,speedLine, speedReason, speedFieldLink, summaryConditions, playPack, inventoryEquipment, restStatus, petPane, box, source);
+  const traitUI=createCrowTraitUI(host,ru,{getProfile:()=>confirmed,canEdit:()=>Boolean(progressAct&&!disabled&&!progressBusy),
+    purchase:async traitId=>{
+      if(!progressAct||disabled||progressBusy)return false;
+      progressBusy=true;renderProgression();let saved=false;
+      try{saved=Boolean(await progressAct({op:'buy-trait',traitId}));}catch{}
+      progressBusy=false;renderProgression();return saved;
+    }});
+  box.append(traitUI.owned);
+
   const playStats=document.createElement('div');playStats.className='crow-play-stats';
   const playHeader=document.createElement('section');playHeader.className='crow-play-header';
   const protection=document.createElement('div');protection.className='crow-protection';protection.append(armorSummary);
@@ -1730,6 +1751,7 @@ export function createCrowSheet(host, ru) {
     refreshArmorSummary();
     const background = inputs.get('background').value;
     const current = {...confirmed,speed:inputs.get('speed').valueAsNumber};
+    for(const [id] of conditions)current[id]=inputs.get(id).checked?1:0;
     for (let slot=1;slot<=10;slot++) {
       current['wound' + slot] = Number(inputs.get('wound' + slot).value);
     }
@@ -1746,8 +1768,8 @@ export function createCrowSheet(host, ru) {
     reason.setAttribute('aria-label',tr('Перейти к ране в слоте ','Go to wound in slot ')+slotList);
     speedReason.textContent = injuredSlots.length ? (ru ? 'Раны в занятых слотах: ' : 'Wounds in occupied slots: ')
       + injuredSlots.map(slot=>(ru?'слот ':'#')+positionName(String(slot))).join(', ') : '';
-    const active = conditions.filter(([key]) => inputs.get(key).checked).map(([en,label]) => ru ? label : en);
-    summaryConditions.textContent = active.join(' · ');
+    const active = conditions.filter(([key]) => inputs.get(key).checked);
+    summaryConditions.replaceChildren(...active.map(([id,label])=>{const span=document.createElement('span');span.append(crowConditionIcon(id,ru),ru?label:id);return span;}));
     summaryConditions.hidden = playing || active.length === 0;
     refreshPack();
     reason.removeAttribute('aria-expanded');

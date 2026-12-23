@@ -1,3 +1,4 @@
+import {crowOwnedTraits,crowBowRangeTraits} from './crow-traits.mjs';
 import {crowAmmoCapacity,crowAmmoId} from './crow-weapon-recipes.mjs';
 import {crowItemActivationPlan, crowSpellbookRecipe, resolveCrowItemActivation} from './crow-item-activation.mjs';
 import {crowCarriedInventory} from './inventory.mjs';
@@ -64,7 +65,7 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
   const outcome=resolveCrowItemActivation(plan,roll);
   if(!outcome)return null;
   const {effect,tier,critical,doom,remainingUsageDice,dismember,rolls}=outcome;
-  const bonus=effect==='healing'&&hero.crow.rules?.trait?.includes('crow-pt3-starter-trait-12')?Math.max(1,hero.crow.mind):0;
+  const bonus=effect==='healing'&&crowOwnedTraits(hero.crow).some(t=>t.id==='trait-benefaction-2')?Math.max(1,hero.crow.mind):0;
   const amount=effect==='healing'?Math.max(0,outcome.amount+bonus):outcome.amount;
   let heroCards=room.heroCards,inventory=room.inventory,applied;
   if(effect==='healing') {
@@ -82,7 +83,8 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
     {...entry,gear:{...entry.gear,usageDice:0}}:entry)};
   const history=archivedRoll({at:now(),kind:'crow-item',visibility,rolls},eventId,undefined,{actor:{role:master?'master':'player',name:hero.name},positions:[]});
   if(!history)return null;
-  const activation={hero:hero.name,item:plan.key,role:master?'master':'player',effect,tier,critical,doom,
+  const rangeTraits=crowBowRangeTraits(hero.crow,weapon,plan.mode).map(t=>t.id);
+  const activation={...(rangeTraits.length&&{rangeTraits}),hero:hero.name,item:plan.key,role:master?'master':'player',effect,tier,critical,doom,
     ...(plan.mode&&{mode:plan.mode}),...(ammo&&{ammoRemaining}),...(dismember&&{dismember}),...(amount!==undefined&&{amount}),...(applied!==undefined&&{applied}),
     ...(remainingUsageDice!==undefined&&{remainingUsageDice})};
   return {...room,inventory,heroCards,state:nextPlaybackRevision(room.state),

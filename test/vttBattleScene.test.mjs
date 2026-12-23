@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {getHeroAvatarId} from '../scripts/vtt-preview/hero-identity.mjs';
 import {listCrowOpponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
-import {battleSceneAsset,changeBattleScene,projectBattleScene} from '../scripts/vtt-preview/battle-scene.mjs';
+import {battleSceneAsset,changeBattleScene,projectBattleScene,battleHeroActionVisibility,readBattleScene} from '../scripts/vtt-preview/battle-scene.mjs';
 import {candidateRoom,confirmedMasterBackup,confirmedRoomSnapshot,recoverMasterBackup,restoreRoom,roomView,serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {createLocalVttRoomService} from '../scripts/vtt-static/room-service.mjs';
 
@@ -368,4 +368,52 @@ test('private prepared action stays private through service commit, retry, show 
   const reopened=(await (await rq('?view=chat',master)).json()).events.filter(e=>e.kind==='battle-opponent');
   assert.equal(reopened.length,1);
   assert.equal(reopened[0].eventId,privateEvent.eventId);
+});
+
+test('Crows condition edits share the hero sheet, keep independent opponent instances, and enforce visibility/ownership',async()=>{
+ const base=await testRoom();
+ base.state={...base.state,mapMode:'crows'};
+ base.heroCards[0].crow={edition:'PT3',version:1,stamina:5};
+ let room=await write(base,create);
+ room=await write(room,{kind:'battle-add-hero',heroId,position:{col:3,row:0}});
+ room=await write(room,{kind:'battle-add-opponent',name:'Wolf',size:1,position:{col:1,row:0},stats:{stamina:5}});
+ room=await write(room,{kind:'battle-add-opponent',name:'Wolf',size:1,stats:{stamina:5}});
+ const [hero,wolf,reserve]=room.battleScene.participants;
+ const change=(id,condition,enabled=true)=>({kind:'battle-condition',id,condition,enabled,requestId:crypto.randomUUID()});
+ assert.equal(await write(room,change(hero.id,'Unknown')),null);
+ assert.equal(await write(room,change(hero.id,'Prone',1)),null);
+ assert.equal(await write(room,change(reserve.id,'Prone')),null);
+ assert.equal(await write(room,change(hero.id,'Prone'),false,wrongToken),null);
+ assert.equal(await write(room,change(wolf.id,'Prone'),false,ownerToken),null);
+ room=await write(room,change(hero.id,'Prone'),false,ownerToken);
+ assert.equal(room.heroCards[0].crow.Prone,1);
+ assert.equal(room.battleScene.participants[0].conditions,undefined);
+ room=await write(room,change(wolf.id,'Blessed'));
+ const visible=projectBattleScene(room,false,'other').participants;
+ assert.deepEqual(visible.map(p=>p.conditions),[['Prone'],['Blessed']]);
+ assert.equal(visible[0].heroId,undefined);assert.equal(visible[1].stats,undefined);
+ assert.deepEqual(projectBattleScene(room,true).participants[2].conditions,[]);
+ room=await write(room,change(hero.id,'Unconscious'),false,ownerToken);
+ assert.equal(battleHeroActionVisibility(room,{battleSceneId:room.battleScene.id,battleSceneStatus:'active'},false,heroId),null);
+ assert.equal(await write(room,{kind:'battle-move',id:hero.id,position:{col:5,row:0}},false,ownerToken),null);
+ room=await write(room,{kind:'battle-move',id:hero.id,position:{col:5,row:0}},true);
+ room=await write(room,change(hero.id,'Unconscious',false));
+ room=await write(room,change(hero.id,'Prone',false));
+ assert.equal(room.heroCards[0].crow.Prone,0);
+ assert.deepEqual(projectBattleScene({...room,heroCards:[{...room.heroCards[0],crow:{...room.heroCards[0].crow,Grabbed:1}}]},false,'other').participants[0].conditions,['Grabbed']);
+ room=await write(room,{kind:'battle-pause'});
+ assert.equal(await write(room,change(hero.id,'Prone'),false,ownerToken),null);
+ assert.equal(projectBattleScene(room,false,ownerId),undefined);
+ assert.deepEqual(room.battleScene.participants[1].conditions,['Blessed']);
+ assert.deepEqual(readBattleScene(JSON.parse(JSON.stringify(room.battleScene))).participants[1].conditions,['Blessed']);
+ const invalid=JSON.parse(JSON.stringify(room.battleScene));invalid.participants[1].conditions=['Blessed','Blessed'];
+ assert.throws(()=>readBattleScene(invalid),/Invalid saved VTT battle scene/);
+});
+
+test('Crows condition speed applies after occupied wound slots',async()=>{
+ const {crowWalking}=await import('../scripts/vtt-preview/crow-walking.mjs');
+ assert.equal(crowWalking({speed:5,Prone:1}).speed,2.5);
+ assert.equal(crowWalking({speed:5,Prone:1,Grabbed:1}).speed,0);
+ assert.equal(crowWalking({speed:5,Unconscious:1}).speed,0);
+ assert.equal(crowWalking({speed:5,Prone:1,slotEntry1:'x',wound1:1}).speed,2);
 });

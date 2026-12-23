@@ -30,6 +30,14 @@ const key=async(p,x,y)=>{
  return {x:Math.round(box.width*x),y:Math.round(box.height*y)};
 };
 async function tapCell(p,x,y){await field(p).tap({position:await key(p,x,y)});}
+async function dragTouchToken(p,id,x,y){
+ const cdp=await guestContext.newCDPSession(p);
+ const src=await token(p,id).boundingBox(),board=await field(p).boundingBox();
+ const start={x:Math.round(src.x+src.width/2),y:Math.round(src.y+src.height/2)},end={x:Math.round(board.x+board.width*x),y:Math.round(board.y+board.height*y)};
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[start]});
+ for(let i=1;i<=12;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.round(start.x+(end.x-start.x)*i/12),y:Math.round(start.y+(end.y-start.y)*i/12)}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+}
 async function clickCell(p,x,y){await field(p).click({position:await key(p,x,y)});}
 async function dropCell(p,source,x,y){
  await source.dragTo(field(p),{targetPosition:await key(p,x,y)});
@@ -217,7 +225,10 @@ try {
  await tapCell(guest,.7,.7);
  assert.deepEqual(await getPosition(gm,opponentID),before);
  await token(guest,heroID).tap();
+ const preTapPosition=await getPosition(guest,heroID);
  await tapCell(guest,.8,.7);
+ assert.deepEqual(await getPosition(gm,heroID),preTapPosition,'tap cannot teleport an existing token');
+ await dragTouchToken(guest,heroID,.8,.7);
  await waitPosition(gm,heroID,['75%','66.6667%']);
  // The token artwork and selected outline are inset from cell boundaries.
  const inset=await token(gm,heroID).evaluate(node=>{
@@ -518,7 +529,10 @@ try {
  await tab(gm,'battle');
  await token(guest,blankHero).waitFor();
  await token(guest,blankHero).tap();
+ const preBlankTap=await getPosition(guest,blankHero);
  await tapCell(guest,.8,.7);
+ assert.deepEqual(await getPosition(gm,blankHero),preBlankTap);
+ await dragTouchToken(guest,blankHero,.8,.7);
  await waitPosition(gm,blankHero,['77.7778%','66.6667%']);
  await battle(gm).getByRole('button',{name:'К списку боёв',exact:true}).click();
  await battle(gm).locator('[data-saved-battle-id]').nth(1).waitFor();

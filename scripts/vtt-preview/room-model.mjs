@@ -1,3 +1,4 @@
+import {activateCrowCombat} from './crow-basic-combat-room.mjs';
 import {activateBattleOpponentAction} from './battle-opponent-actions.mjs';
 import {getHeroAvatarId} from './hero-identity.mjs';
 import {applyClassicInventory, classicHolders, classicInventoryProjection, classicItemAnnouncement, classicSlotView, isClassicInventoryAction} from './classic-inventory.mjs';
@@ -1344,6 +1345,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
   const inactive=inactiveHeroHolders(room);
   if(inactive.size&&(inactive.has(action.id)||inactive.has(action.holder)||inactive.has(action.heroId)||inactive.has(action.hero)||
       room.roster?.pets?.some(pet=>pet.id===action.petId&&inactive.has(pet.heroId))))return null;
+  if(action.kind==='crow-combat-action')return sharedHeroControl?activateCrowCombat(room,action,master,{digestMap,heroAccessToken,now}):null;
   if(action.kind==='crow-activate-item')return sharedHeroControl?activateCrowItem(room,action,master,{digestMap,heroAccessToken}):null;
   if(action.kind===portableCopyKind) return importCrowHero(room,action,master,{digestMap,heroAccessToken,sharedHeroControl});
   if(action.kind==='crow-progression'){
@@ -1392,7 +1394,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const owner = master ? undefined : await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
     if (!crow || (!master && !owner)) return null;
     const previous = room.heroCards?.find(card => card.id === action.id)?.crow;
-    if(crowProgressionFields.some(field=>crow[field]!==previous?.[field]))return null;
+    if(crowProgressionFields.some(field=>JSON.stringify(crow[field])!==JSON.stringify(previous?.[field])))return null;
     if(previous?.restedXP!==undefined&&Number(crow.xp??0)<previous.restedXP)return null;
     const carried=crowCarriedInventory(room.inventory,room.roster);
     if (!canChangeCrowEquipment(crow,previous,action.id,carried,room.referenceLibrary,owner?.id)||

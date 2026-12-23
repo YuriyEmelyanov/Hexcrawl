@@ -1,7 +1,7 @@
 export type BattleParticipant = {
  id:string; kind:'hero'|'opponent'; heroId?:string; profileId?:string; name:string;
  nameI18n?:{en:string;ru:string}; size:number; position:{col:number;row:number}|null;
- canMove:boolean; token?:string; avatarId?:string; [key:string]:unknown;
+ canMove:boolean; conditions?:Array<"Blessed"|"Grabbed"|"Prone"|"Vulnerable"|"Unconscious"|"Weakened">; token?:string; avatarId?:string; [key:string]:unknown;
 };
 type BattleHex={q:number;r:number};
 export type BattleSceneIndexEntry={id:string;name:string;hex:BattleHex|null;status:'active'|'paused';revision:number};
@@ -9,7 +9,7 @@ export type BattleSceneView = {
  name?:string;hex?:BattleHex|null;
  id:string; revision:number; status:'active'|'paused'; phase:'setup'|'turns'; activeParticipantId:string|null; order:string[]; round:number;
  grid:{columns:number;rows:number;cellSize:number;offsetX:number;offsetY:number};
-canAnnotate?:boolean;
+canAnnotate?:boolean; conditionsEnabled?:boolean;
 marks?:Array<{id:string;kind:'stroke'|'text';points?:{x:number;y:number}[];x?:number;y?:number;text?:string;
  color:string;authorName?:string;canDelete:boolean}>;
  mapAsset:{id:string;width:number;height:number} & (

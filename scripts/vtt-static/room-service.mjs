@@ -480,7 +480,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         } catch { /* The committed plain message is replayed on next chat read. */ }
       }
     }
-    if (action.kind === 'battle-opponent-action') {
+    if (action.kind === 'battle-opponent-action'||action.kind==='crow-combat-action') {
       const row=next.rollHistory?.at(-1);
       if(row?.opponentAction)try {
         const {id,at,visibility,opponentAction,rolls}=row;

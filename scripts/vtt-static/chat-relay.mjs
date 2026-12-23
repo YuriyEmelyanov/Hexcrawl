@@ -252,7 +252,7 @@ export function createChatRelay({now = Date.now, random, epoch = crypto.randomUU
     const buffer=bufferFor(room);
     const key='battle-opponent:'+id;
     if(buffer.receipts.has(key))return;
-    const event=append(buffer,{kind:'battle-opponent',role:'master',eventId:id,visibility,opponentAction,itemRolls:rolls},at);
+    const event=append(buffer,{kind:'battle-opponent',role:opponentAction.role??'master',eventId:id,visibility,opponentAction,itemRolls:rolls},at);
     buffer.receipts.set(key,{at:current,sequence:event.sequence});
   }
 

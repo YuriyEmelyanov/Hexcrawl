@@ -289,8 +289,8 @@
 .battle-ability-card .battle-ability-info {width:44px;min-height:44px;align-self:stretch;padding:0;font-size:1.1rem;white-space:nowrap;touch-action:manipulation}
 .battle-field-quick[data-token-local]:has(.battle-ability-grid) {touch-action:pan-y}
 .battle-field-quick[data-token-local] .battle-selected-actions.battle-ability-grid {overflow-x:hidden;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
-.battle-ability-dialog {box-sizing:border-box;width:min(410px,calc(100vw - 20px));max-height:calc(100dvh - 26px);padding:0;margin:auto;overflow:auto;border:1px solid var(--ink-border);border-radius:.5rem;background:var(--ink-surface);color:var(--ink-text);overscroll-behavior:contain;touch-action:pan-y}
-.battle-ability-dialog::backdrop {background:#0b100f70}
+.battle-ability-dialog,.battle-condition-dialog {box-sizing:border-box;width:min(410px,calc(100vw - 20px));max-height:calc(100dvh - 26px);padding:0;margin:auto;overflow:auto;border:1px solid var(--ink-border);border-radius:.5rem;background:var(--ink-surface);color:var(--ink-text);overscroll-behavior:contain;touch-action:pan-y}
+.battle-ability-dialog::backdrop,.battle-condition-dialog::backdrop {background:#0b100f70}
 .battle-ability-detail {padding:.6rem .75rem;display:grid;gap:.45rem}
 .battle-ability-detail-head {display:flex;align-items:center;gap:.5rem}
 .battle-ability-detail-head h3 {flex:1;margin:0;font-size:1rem}
@@ -348,3 +348,28 @@
 .battle-field-quick[data-token-local] .battle-ability-summary{display:block;grid-column:1/-1}
 .battle-field-quick[data-token-local] .battle-ability-info{height:44px;min-height:44px}
 .battle-field-quick[data-token-local]:has(.battle-selected-actions){touch-action:pan-x}
+
+.battle-basic-option{display:grid;grid-template-columns:minmax(8rem,1fr) 2fr;gap:.45rem;align-items:center;margin:.3rem 0}.battle-basic-option small{white-space:normal;overflow-wrap:anywhere}
+.battle-scene-conditions{position:absolute;inset:0;pointer-events:none;z-index:3}
+.battle-token-condition-row{position:absolute;display:flex;justify-content:center;align-items:center;gap:0;pointer-events:none}
+.battle-token-condition-row[data-bottom]{transform:translateY(-100%)}
+.battle-token-condition{position:relative;display:grid;place-items:center;pointer-events:auto;color:var(--ink-text);background:var(--ink-surface);border:1px solid var(--ink-border);border-radius:20%;margin:0;padding:0;min-width:0;min-height:0;width:var(--condition-size);height:var(--condition-size);box-sizing:border-box;touch-action:manipulation}
+.battle-token-condition .crow-condition-icon,.battle-token-condition .crow-condition-icon svg{width:100%;height:100%;display:block}
+.battle-condition-label{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink-surface);color:var(--ink-text);border:1px solid var(--ink-border);padding:.15rem .3rem;border-radius:.2rem;font-size:.75rem;z-index:5}
+.battle-token-condition[data-label] .battle-condition-label,.battle-token-condition:focus-visible .battle-condition-label{display:block}
+@media(hover:hover){.battle-token-condition:hover .battle-condition-label{display:block}}
+.battle-scene-stage[data-battle-tool]:not([data-battle-tool=select]) .battle-token-condition{pointer-events:none}
+.battle-field-toolbar>[data-battle-condition-picker]{width:44px;min-width:44px;padding:0;flex:none}
+.battle-condition-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;padding:.65rem}
+.battle-condition-heading{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1}
+.battle-condition-picker button{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;text-align:left;padding:.3rem}
+.battle-condition-picker button[aria-pressed=true]{background:var(--ink-accent);color:var(--ink-on-accent)}
+/* A real drag (not a tap or pointerdown) temporarily frees the battlefield.
+   Visibility preserves camera, rail layout and hit geometry; no reflow. */
+[data-battle-dragging] .battle-scene-conditions,
+[data-battle-dragging] .battle-token-condition,
+[data-battle-dragging] .battle-field-quick[data-token-local] .battle-selected-resources,
+[data-battle-dragging] .battle-field-quick[data-token-local] .battle-selected-head{visibility:hidden!important;pointer-events:none!important}
+.battle-field-quick>[data-battle-vitals-collapsed]{position:absolute;pointer-events:auto;display:grid;place-items:center;min-height:0;min-width:0;padding:0;z-index:2;border-radius:20%;background:var(--ink-surface);border:1px solid var(--ink-border)}
+.battle-field-quick>[data-battle-vitals-collapsed] .crow-vital-icon,.battle-field-quick>[data-battle-vitals-collapsed] svg{width:100%;height:100%}
+[data-battle-dragging] [data-battle-vitals-collapsed]{visibility:hidden!important;pointer-events:none!important}

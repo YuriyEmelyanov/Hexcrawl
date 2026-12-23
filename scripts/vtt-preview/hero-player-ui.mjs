@@ -968,7 +968,7 @@ export function setupHeroAccess(path, headers, fragment, {
     try {
       let replayedTransport=false;
       const data = await request(access, action).catch(error => {
-        if (action.kind!=='crow-progression' && !inventoryAction && !classicInventoryAction && !rosterAction && action.kind!=='crow-activate-item' && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
+        if (action.kind!=='crow-progression' && !inventoryAction && !classicInventoryAction && !rosterAction && action.kind!=='crow-activate-item' && action.kind!=='crow-combat-action' && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.
@@ -1100,7 +1100,7 @@ export function setupHeroAccess(path, headers, fragment, {
   // Reuse the same authorization-scoped hero projection and command path as the sheet.
   activeAccess.battleContext = () => authorized ? {cards, inventory:inventoryRows, classicInventory, revision} : undefined;
   activeAccess.battleHeroAction = command => {
-    if (!authorized || !token || !command || !['crow-activate-item','edit-assigned-hero','inventory-set-defense','classic-use-item'].includes(command.kind)) return false;
+    if (!authorized || !token || !command || !['crow-activate-item','crow-combat-action','edit-assigned-hero','inventory-set-defense','classic-use-item'].includes(command.kind)) return false;
     return submitAction(command,applyProjection,tr('Карточка изменилась. Повторите действие.','The card changed. Try again.'),tr('Действие не подтверждено.','Action not confirmed.'),true);
   };
   return activeAccess;

@@ -1,3 +1,5 @@
+import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
+import {crowOwnedTraits} from './crow-traits.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowWeaponRecipe} from './crow-weapon-recipes.mjs';
 const bookKey='Spellbook · minor healing';
@@ -14,7 +16,7 @@ export function crowSpellbookRecipe(gear){
 const base = n => Number.isSafeInteger(n) && n >= -1 && n <= 99;
 export function crowItemActivationPlan(hero, row, choice) {
   const crow=hero?.crow;
-  if(crow?.edition!=='PT3'||!choice||!row?.id||row.id!==choice.entryId||row.holder!==hero.id||row.containedIn||
+  if(crow?.edition!=='PT3'||crow.Unconscious===1||!choice||!row?.id||row.id!==choice.entryId||row.holder!==hero.id||row.containedIn||
     !(row.quantity>0)||![crow.handEntry1,crow.handEntry2].includes(row.id)) return null;
   const weapon=crowWeaponRecipe(row.gear);
   const spell=crowSpellbookRecipe(row.gear);
@@ -34,20 +36,23 @@ export function crowItemActivationPlan(hero, row, choice) {
   if(!base(modifier))return null;
   const usageDice=spell?(row.gear?.usageDice??1):undefined;
   if(spell&&usageDice!==1)return null;
-  const formula='2d10'+(modifier>0?'+'+modifier:modifier<0?String(modifier):'');
-  return {kind,formula,key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,stat,modifier,...(usageDice&&{usageDice})};
+  const known=new Set(crowOwnedTraits(crow).map(t=>t.id));
+  const crossbow=weapon?.id==='crow-pt3-item-crossbow';
+  const modifiers=crowConditionRoll(crow,{attack:kind==='attack'||spell?.timing==='Attk',melee:choice.mode==='melee',modifier,
+    edges:Number(crossbow&&crow.Prone===1&&known.has('trait-archery-3'))});
+  const m=modifiers.rollModifier;
+  const formula='2d10'+(m>0?'+'+m:m<0?String(m):'');
+  return {kind,formula,...(modifiers.tierShift&&{tierShift:modifiers.tierShift}),...(modifiers.attackBonus&&{attackBonus:modifiers.attackBonus}),key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,stat,modifier,...(usageDice&&{usageDice})};
 }
 
 export function resolveCrowItemActivation(plan, roll, target='self'){
   const rolled=plan&&roll(plan.formula);
   const faces=rolled?.groups?.[0]?.faces;
   if(!Array.isArray(faces)||faces.length!==2)return null;
-  const raw=faces.reduce((a,b)=>a+b,0);
-  const doom=raw<=3,critical=raw>=19;
-  const tier=doom?1:critical?3:rolled.total<=11?1:rolled.total<=16?2:3;
+  const {doom,critical,tier}=crowAdjustedTier(rolled,plan.tierShift??0);
   const rolls=[rolled];
   if(plan.kind==='attack') return {rolls,tier,critical,doom,effect:tier===1?'miss':'damage',
-    ...(tier>1&&{amount:Math.max(0,(tier===2?plan.weapon.tier2:plan.weapon.tier3)+plan.modifier)*
+    ...(tier>1&&{amount:Math.max(0,(tier===2?plan.weapon.tier2:plan.weapon.tier3)+plan.modifier+(plan.attackBonus??0)+ (plan.damageBonus??0))*
       (critical&&plan.weapon.quality==='brutal'?2:1)}),
     ...(critical&&plan.weapon.quality==='dismember'&&{dismember:(rolls.push(roll('1d6')),rolls.at(-1).total)}),mode:plan.mode};
   if(!plan.spell)return null;

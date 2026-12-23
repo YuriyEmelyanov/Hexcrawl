@@ -1,3 +1,5 @@
+import {crowConditionIds,crowActiveConditions} from './crow-vitals.mjs';
+import {changeCrowSheet} from '../../src/vttHeroCards.ts';
 import terrainCatalog from '../../src/rendering/engravingCatalog.json' with {type:'json'};
 import {palette} from '../../src/expedition.ts';
 import {getHeroAvatarId,isHeroAvatarId} from './hero-identity.mjs';
@@ -17,12 +19,13 @@ const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4})
 const int = (value,min,max) => Number.isSafeInteger(value) && value >= min && value <= max;
 const cleanName = value => typeof value === 'string' && value.trim().length <= 120 && value.trim();
 const kinds = new Set(['battle-create','battle-grid','battle-open','battle-pause','battle-add-hero','battle-add-opponent',
-  'battle-move','battle-unplace','battle-remove','battle-update-opponent','battle-order','battle-turn','battle-mark-add','battle-mark-remove','battle-load','battle-rename','battle-delete']);
-export const isGuestBattleSceneWrite=kind=>kind==='battle-move'||kind==='battle-mark-add'||kind==='battle-mark-remove';
+  'battle-move','battle-unplace','battle-remove','battle-update-opponent','battle-order','battle-turn','battle-mark-add','battle-mark-remove','battle-load','battle-rename','battle-delete','battle-condition']);
+export const isGuestBattleSceneWrite=kind=>kind==='battle-move'||kind==='battle-mark-add'||kind==='battle-mark-remove'||kind==='battle-condition';
 export const isBattleSceneWrite = kind => kinds.has(kind) || kind === 'battle-opponent-action';
 // Character-sheet actions keep their normal public result. Battlefield actions
 // must match the shown scene and its sharing state; a paused board is GM-only.
 export function battleHeroActionVisibility(room,action,master,heroId){
+ if(room.state.mapMode==='crows'&&activeCard(room,heroId)?.crow?.Unconscious===1)return null;
  const {battleSceneId,battleSceneStatus}=action;
  if(battleSceneId===undefined&&battleSceneStatus===undefined)return 'public';
  const scene=room.battleScene;
@@ -282,13 +285,29 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
   const target=scene.participants[index];
   if (action.kind==='battle-move' && target?.kind==='hero' && !activeCard(room,target.heroId)) return null;
   const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
-  if (!master && (!player || (action.kind==='battle-move' &&
+  if (!master && (!player || (['battle-move','battle-condition'].includes(action.kind) &&
       (target?.kind!=='hero' || !controlsHero(room.heroAccess,target.heroId,player.id))))) return null;
   const setParticipant = patch => {
     const participants=scene.participants.map((p,i)=>i===index?{...p,...patch}:p);
     return validBoard(participants,scene.grid)?commit({participants}):null;
   };
   switch (action.kind) {
+    case 'battle-condition': {
+      if(room.state.mapMode!=='crows'||!target?.position||!crowConditionIds.includes(action.condition)||typeof action.enabled!=='boolean'||!uuid(action.requestId))return null;
+      if(target.kind==='hero'){
+        const card=activeCard(room,target.heroId);
+        if(!card?.crow)return null;
+        if(crowActiveConditions(card.crow).includes(action.condition)===action.enabled)return room;
+        const cards=changeCrowSheet(room.heroCards??[],{id:card.id,requestId:action.requestId,cardRevision:card.revision,crowChange:{values:{['crow.'+action.condition]:action.enabled?1:0},positions:{}}},master?'master':player.id,()=>true);
+        if(!cards)return null;
+        if(cards===room.heroCards)return room;
+        const changed=commit({});
+        return changed&&{...changed,heroCards:cards};
+      }
+      const old=target.conditions??[];
+      if(old.includes(action.condition)===action.enabled)return room;
+      return setParticipant({conditions:crowConditionIds.filter(id=>id===action.condition?action.enabled:old.includes(id))});
+    }
     case 'battle-mark-add': {
       const marks=scene.marks??[];
       const body=readMarkBody(action.mark,scene.mapAsset);
@@ -326,6 +345,12 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       return validBoard(participants,scene.grid)?commit({participants,order:[...scene.order,p.id]}):null;
     }
     case 'battle-move': {
+      // A GM can relocate a carried/dragged creature; a player cannot move
+      // their own speed-zero token voluntarily. Initial placement is allowed.
+      if(!master&&room.state.mapMode==='crows'&&target?.position&&target.kind==='hero'){
+        const crow=activeCard(room,target.heroId)?.crow;
+        if(crow?.Unconscious===1||crow?.Grabbed===1)return null;
+      }
       const position=positionOf(action.position);
       return target && position?setParticipant({position}):null;
     }
@@ -383,17 +408,18 @@ export function projectBattleScene(room,master,playerId) {
   const marks=(scene.marks??[]).map(({author,...mark})=>({...mark,canDelete:canAnnotate&&(master||author===playerId)}));
   return {id,revision,status,phase,hex:scene.hex??null,name:scene.name??'',
     activeParticipantId:visibleIds.has(activeParticipantId)?activeParticipantId:null,order:order.filter(id=>visibleIds.has(id)),
-    round,grid,mapAsset,canAnnotate,marks,participants:visible.map(p=>{
+    round,grid,mapAsset,canAnnotate,marks,...(room.state.mapMode==='crows'&&{conditionsEnabled:true}),participants:visible.map(p=>{
     const card=p.kind==='hero'?activeCard(room,p.heroId):undefined;
     const name=card?.name??p.name;
     const canMove=master || Boolean(card && playerId && controlsHero(room.heroAccess,p.heroId,playerId));
     // Older custom NPC saves had no avatar. Their UUID provides the same
     // stable default on every projection without mutating the saved room.
     const avatarId=card ? getHeroAvatarId(card) : p.kind==='opponent'&&!p.profileId ? (p.templateId?p.avatarId:getHeroAvatarId(p)) : undefined;
-    if (master) return {...p,name,canMove,...(p.templateId&&{token:humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
+    const conditions=room.state.mapMode==='crows'&&(card?.crow||p.kind==='opponent')&&(master||p.position)?(card?crowActiveConditions(card.crow):p.conditions??[]):undefined;
+    if (master) return {...p,name,canMove,...(conditions!==undefined&&{conditions}),...(p.templateId&&{token:humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
     const {id,kind,size,position,nameI18n}=p;
     const token=p.templateId?humanTemplate(p.templateId)?.token:p.token;
-    return {id,kind,name,size,position,canMove,...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&{nameI18n}),...(avatarId&&{avatarId})};
+    return {id,kind,name,size,position,canMove,...(conditions!==undefined&&{conditions}),...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&{nameI18n}),...(avatarId&&{avatarId})};
   })};
 }
 
@@ -418,6 +444,7 @@ export function readBattleScene(value) {
       (p.kind==='hero'&&typeof p.heroId!=='string')||(p.token&&!catalogToken(p.token,p.profileId??p.templateId)) ||
       (p.avatarId!==undefined&&(p.kind!=='opponent'||p.profileId||!isHeroAvatarId(p.avatarId)))||
       (p.templateId!==undefined&&(p.kind!=='opponent'||p.profileId||!humanTemplate(p.templateId)))||
+      (p.conditions!==undefined&&(p.kind!=='opponent'||!Array.isArray(p.conditions)||new Set(p.conditions).size!==p.conditions.length||p.conditions.some(id=>!crowConditionIds.includes(id))))||
       (p.position!==null&&!validPosition(p.position,grid,p.size))) || new Set(order).size!==order.length ||
       !order.every(id=>participants.some(p=>p.id===id)) || !validBoard(participants,grid) ||
       (value.phase==='setup'?(activeParticipantId!==null||value.round!==0):(!order.includes(activeParticipantId)||value.round<1))) return bad();

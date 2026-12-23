@@ -1,3 +1,5 @@
+import {crowBowRangeTraits,crowOwnedTraits} from '../scripts/vtt-preview/crow-traits.mjs';
+import {crowBasicActions} from '../scripts/vtt-preview/crow-basic-combat.mjs';
 import {crowWoundCount,crowWoundCapacity} from '../scripts/vtt-preview/crow-vitals.mjs';
 import {crowEquipment} from '../scripts/vtt-preview/crow-equipment.mjs';
 import {crowItemActivationPlan,crowSpellbookRecipe} from '../scripts/vtt-preview/crow-item-activation.mjs';
@@ -53,13 +55,16 @@ export function battleHeroControls(card,inventory,language,classicInventory) {
       const name=localCrowStock(row,ru);
       const use=spell?or(ru,'Применить','Cast'):weapon.reload?or(ru,'Заряжен: атака','Loaded: attack'):or(ru,'Атака','Attack');
       const qualifier=modes.length>1?' · '+(mode==='ranged'?or(ru,'дальняя','ranged'):or(ru,'вблизи','melee')):'';
-      const reach=weapon&&Number.isSafeInteger(weapon[mode])?' · '+weapon[mode]+' '+or(ru,'кл.','sq.'):'';
+      const traits=crowBowRangeTraits(crow,weapon,mode);
+      const heal=spell?.id==='crow-pt3-item-spellbook-minor-healing'?crowOwnedTraits(crow).find(t=>t.id==='trait-benefaction-2'):undefined;
+      const reach=weapon&&Number.isSafeInteger(weapon[mode])?' · '+(weapon[mode]+2*traits.length)+' '+or(ru,'кл.','sq.')+(traits.length?' ('+traits.map(t=>t.label[ru?'ru':'en']).join(', ')+')':''):heal?' ('+heal.label[ru?'ru':'en']+')':'';
       const hasAmmo=!weapon?.ammo||carried.some(item=>anchors.get(item.id)?.startsWith('belt:')&&
         crowAmmoId(item.gear)===weapon.ammo&&(item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
       const block=!hasAmmo?'ammo':spell&&row.gear?.usageDice===0?'depleted':!crowItemActivationPlan(card,row,choice)?'unconfigured':undefined;
       return {kind:'crow-item',id:row.id+':'+(mode??'cast'),heroId:card.id,...choice,label:use+': '+name+qualifier+reach,...(block&&{block})};
     });
   });
+  actions.push(...crowBasicActions(card,inventory,language).map(a=>({kind:'crow-combat',id:'base:'+a.id+':'+(a.entryId??''),heroId:card.id,actionId:a.id,entryId:a.entryId,label:a.name[language==='ru'?'ru':'en'],detail:a.detail[language==='ru'?'ru':'en'],group:a.group})));
   return {stamina,defense,wounds:{current:crowWoundCount(crow),max:crowWoundCapacity},vitals:[],actions};
 }
 
@@ -68,6 +73,7 @@ export function battleHeroCommand(control,value,{master,revision,battleSceneId,b
   if(!control||control.block||!Number.isSafeInteger(revision)||revision<0)return;
   const envelope={revision,requestId};
   const scene=battleSceneId===undefined?{}:{battleSceneId,battleSceneStatus};
+  if(control.kind==='crow-combat')return {kind:'crow-combat-action',...envelope,...scene,id:control.heroId,actionId:control.actionId,...(control.entryId&&{entryId:control.entryId})};
   if(control.kind==='crow-item')return {kind:'crow-activate-item',...envelope,...scene,id:control.heroId,entryId:control.entryId,
     ...(control.mode&&{mode:control.mode}),...(control.reloaded&&{reloaded:true})};
   if(control.kind==='classic-item')return {kind:'classic-use-item',...envelope,...scene,entryId:control.entryId,language:control.language};
@@ -95,5 +101,5 @@ export function battleHeroQuick(card,inventory,language,classicInventory,{master
   }
   const field=({label,current,max,id,...details})=>({id,label,current,max,save:value=>submit({id,current,max,...details},value)});
   return {stamina:controls.stamina&&field(controls.stamina),defense:controls.defense.map(field),wounds:controls.wounds,vitals:controls.vitals.map(field),
-    actions:controls.actions.map(control=>({id:control.id,label:control.label,block:control.block,run:()=>submit(control)}))};
+    actions:controls.actions.map(control=>({id:control.id,label:control.label,block:control.block,group:control.group,detail:control.detail,run:()=>submit(control)}))};
 }

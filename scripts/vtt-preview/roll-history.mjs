@@ -28,9 +28,10 @@ function readActivation(row) {
   const a=row.activation;
   if(!a||(row.visibility==='gm'&&(a.role!=='master'||row.author!==undefined))||!digestPattern.test(row.activationRequest)||typeof a.hero!=='string'||
     !a.hero||a.hero.length>80||!['master','player'].includes(a.role)||typeof a.critical!=='boolean'||typeof a.doom!=='boolean'||
-    ![1,2,3].includes(a.tier)||!Object.keys(a).every(k=>['hero','item','role','effect','tier','critical','doom','mode','amount','applied','remainingUsageDice','ammoRemaining','dismember'].includes(k)))return null;
+    ![1,2,3].includes(a.tier)||!Object.keys(a).every(k=>['hero','item','role','effect','tier','critical','doom','mode','amount','applied','remainingUsageDice','ammoRemaining','dismember','rangeTraits'].includes(k)))return null;
   const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=216;
   const weapon=crowWeaponRecipe(a.item==='Knife'?{catalogue:'Knife'}:{itemId:a.item});
+  if(a.rangeTraits!==undefined&&(!weapon?.ammo||a.mode!=='ranged'||!Array.isArray(a.rangeTraits)||!a.rangeTraits.length||new Set(a.rangeTraits).size!==a.rangeTraits.length||a.rangeTraits.some(id=>!['trait-archery-2','trait-archery-5'].includes(id))))return null;
   if(weapon)return ['damage','miss'].includes(a.effect)&&['melee','ranged'].includes(a.mode)&&weapon[a.mode]&&
     (weapon.ammo?Number.isInteger(a.ammoRemaining)&&a.ammoRemaining>=0&&a.ammoRemaining<20:a.ammoRemaining===undefined)&&
     (weapon.quality==='dismember'&&a.critical?[1,2,3,4,5,6].includes(a.dismember):a.dismember===undefined)&&
@@ -47,7 +48,8 @@ function readOpponentAction(row) {
   const localized=(entry,limit)=>entry&&Object.keys(entry).length===2&&
     ['ru','en'].every(lang=>typeof entry[lang]==='string'&&entry[lang].trim()&&entry[lang].length<=limit);
   if(!value||!digestPattern.test(row.opponentRequest)||
-      !Object.keys(value).every(k=>['actor','action','effect','tier','doom','critical','extraAction','range'].includes(k))||
+      !Object.keys(value).every(k=>['actor','action','effect','tier','doom','critical','extraAction','range','role'].includes(k))||
+      (value.role!==undefined&&!['master','player'].includes(value.role))||(row.visibility==='gm'&&value.role==='player')||
       !localized(value.actor,100)||!localized(value.action,180)||!localized(value.effect,4096)||(value.range!==undefined&&!localized(value.range,180)))return null;
   if(row.rolls.length) {
     if(![1,2,3].includes(value.tier)||typeof value.doom!=='boolean'||typeof value.critical!=='boolean'||

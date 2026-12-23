@@ -24,10 +24,12 @@ test('Crows selects held item, offers legal modes and current canonical per-item
   assert.match(result.actions[1].label,/ranged · 5 sq\./);
   assert.match(battleHeroControls(hero,[knife,shield,armor],'ru').actions[0].label,/вблизи · 1 кл\./);
   assert.deepEqual(result.defense.map(p=>[p.current,p.max]),[[0,5],[2,5]]);
-  assert.deepEqual(result.actions.map(a=>[a.entryId,a.mode,a.block]),[[knife.id,'melee',undefined],[knife.id,'ranged',undefined]]);
+  assert.deepEqual(result.actions.filter(a=>a.kind==='crow-item').map(a=>[a.entryId,a.mode,a.block]),[[knife.id,'melee',undefined],[knife.id,'ranged',undefined]]);
   assert.equal(battleHeroControls({...hero,archived:true},[],'en'),undefined);
-  assert.deepEqual(battleHeroControls(hero,[{...knife,holder:misleading.holder}],'ru').actions,[]);
-  assert.deepEqual(battleHeroControls(hero,[{...knife,containedIn:id()}],'ru').actions,[]);
+  assert.equal(battleHeroControls(hero,[{...knife,holder:misleading.holder}],'ru').actions.some(a=>a.kind==='crow-item'||a.entryId),false);
+  assert.equal(battleHeroControls(hero,[{...knife,containedIn:id()}],'ru').actions.some(a=>a.kind==='crow-item'||a.entryId),false);
+  assert.ok(battleHeroControls(hero,[],'ru').actions.some(a=>a.actionId==='unarmed'));
+  assert.ok(result.actions.some(a=>a.actionId==='counter'&&a.entryId===knife.id));
 });
 test('existing room action request contracts and core character-sheet validation',()=>{
   const controls=battleHeroControls(hero,[knife,shield,armor],'en');

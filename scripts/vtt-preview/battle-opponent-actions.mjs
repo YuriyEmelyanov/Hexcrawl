@@ -1,3 +1,4 @@
+import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
 import {crowOpponentRange} from './battle-opponent-action-text.mjs';
 import {getCrowOpponent} from './crow-opponents-catalog.mjs';
 import {crowPT3ItemNotes} from './crow-pt3-item-notes.mjs';
@@ -18,7 +19,7 @@ const claim=(rolls,roll,expression)=> {
   return result;
 };
 
-export function resolveBattleOpponentAction(action,stats,roll) {
+export function resolveBattleOpponentAction(action,stats,roll,conditions=[]) {
   const rolls=[];
   const read=(expression)=>claim(rolls,roll,expression);
   if (action.kind==='resist'||action.kind==='fixed') {
@@ -26,12 +27,12 @@ export function resolveBattleOpponentAction(action,stats,roll) {
     return {rolls,effect:action.effect??pair('Разрешает ведущий','GM resolves the effect')};
   }
   if (!['attack','spell'].includes(action.kind)||!Number.isSafeInteger(action.modifier)) return null;
-  const rolled=read(formula('2d10',action.modifier));
+  const flags=Object.fromEntries(conditions.map(id=>[id,1]));
+  const modifiers=crowConditionRoll(flags,{modifier:action.modifier,melee:/\bMelee\b/i.test(action.range??'')&&!/\bRanged\b/i.test(action.range??'')});
+  const rolled=read(formula('2d10',modifiers.rollModifier));
   const faces=rolled?.groups?.[0]?.faces;
   if(faces?.length!==2)return null;
-  const raw=faces[0]+faces[1];
-  const doom=raw<=3, critical=raw>=(action.crit?.minimumRaw??19);
-  const tier=doom?1:critical?3:rolled.total<=11?1:rolled.total<=16?2:3;
+  const {doom,critical,tier}=crowAdjustedTier(rolled,modifiers.tierShift,action.crit?.minimumRaw??19);
   let usageEffect;
   if(action.kind==='spell'||action.spellId){
     const rank=action.rank;
@@ -96,14 +97,14 @@ export async function activateBattleOpponentAction(room,action,master,{digestMap
   }
   if(scene.status!=='active'&&scene.status!=='paused')return null;
   const actor=scene.participants.find(p=>p.id===action.participantId&&p.kind==='opponent');
-  if(!actor?.position)return null;
+  if(!actor?.position||(room.state.mapMode==='crows'&&actor.conditions?.includes('Unconscious')))return null;
   const profile=room.state.mapMode==='crows'&&getCrowOpponent(actor.profileId??actor.templateId);
   // A built-in always uses canonical data, including after a room backup import.
   const source=(profile?.actions??(!actor.profileId&&!actor.templateId?actor.actions.filter(a=>a.kind==='fixed'):[]))
     .find(a=>a.id===action.actionId);
   if(!source)return null;
   const name=typeof source.name==='string'?pair(source.name,source.name):source.name;
-  const outcome=profile?resolveBattleOpponentAction(source,actor.stats,roll):
+  const outcome=profile?resolveBattleOpponentAction(source,actor.stats,roll,actor.conditions??[]):
     {rolls:[],effect:typeof source.effect==='string'?pair(source.effect,source.effect):source.effect??pair('Действие выполняется без броска','Action resolved without a roll')};
   if(!outcome)return null;
   const {rolls,...result}=outcome;

@@ -10,5 +10,8 @@ export function crowWalking(profile, hasItem = () => true, itemWidth = () => 1) 
     for (let cell=slot;cell<slot+itemWidth(item)&&cell<=10;cell++)
       if (profile['wound' + cell] > 0) injuredSlots.push(cell);
   }
-  return {base, injuredSlots, speed:base === null ? null : Math.max(0, base - injuredSlots.length)};
+  const walking=base === null ? null : Math.max(0, base - injuredSlots.length);
+  const speedAfterConditions=profile?.Unconscious===1||profile?.Grabbed===1?0:
+    profile?.Prone===1&&walking!==null?walking/2:walking;
+  return {base, injuredSlots, speed:speedAfterConditions};
 }
