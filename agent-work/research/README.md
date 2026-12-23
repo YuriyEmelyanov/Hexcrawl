@@ -1,5 +1,7 @@
 ## Краудфандинг — разбор запусков
 
+**2026-12-23 05:22:42 UTC.** Сохранено 8 836 новых уникальных решений, всего 426 382. Общий знаменатель по 9 площадкам неизвестен. [Решения и продолжение](crowdfunding/project-throughput/2026-12-23-042424-crowdfunding-stocked-archives/summary.json).
+
 **2026-12-23 04:14:45 UTC.** Сохранено 8 380 новых уникальных решений, всего 417 546. Общий знаменатель по 9 площадкам неизвестен. Подтверждённые находки — Fornsaga - Rollspelet, Advanced Labyrinth Lord, RuneQuest: Classic Edition. [Решения и продолжение](crowdfunding/project-throughput/2026-12-23-031605-crowdfunding-wood-continuation/summary.json).
 
 **2026-12-23 02:19:39 UTC.** Сохранено 3 466 новых уникальных решений, всего 409 166. Общий знаменатель по 9 площадкам неизвестен. Подтверждённые находки — Modular Hex Tiles for Tabletop Role-Playing Games, The Horrendous Hounds of Hendenburgh. [Решения и продолжение](crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/summary.json).
