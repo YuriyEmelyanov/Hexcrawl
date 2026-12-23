@@ -328,3 +328,23 @@
 .battle-world-index .battle-scene-section{border-top:1px solid var(--ink-border);margin-top:.25rem;padding-top:.45rem}
 .battle-world-index button{min-height:44px}
 .battle-hex-link{font-size:.82rem;text-decoration:underline;text-underline-offset:.18em;white-space:nowrap}
+
+/* HUD markers follow the token, while actions remain a dock above portraits. */
+.battle-field-toolbar>.battle-field-remove{width:44px;min-width:44px;padding:0;flex:none}
+.battle-field-remove[data-empty]{visibility:hidden;pointer-events:none}
+@media(max-width:900px){.battle-field-toolbar>[data-battle-share]{width:44px;padding:0;justify-content:center}.battle-field-toolbar>[data-battle-share]>span{display:none}}
+.battle-field-quick[data-token-local] .battle-selected-resources{transform-origin:top left;flex-wrap:nowrap}
+.battle-field-quick[data-token-local] .battle-selected-resources:has(.battle-defense-pieces,.battle-scene-inline-form){flex-wrap:wrap}
+.battle-field-quick[data-token-local] .battle-selected-head.battle-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;border:0}
+/* One row: scroll portraits on the left, scroll actions on the right. */
+.battle-scene-actor-strip{box-sizing:border-box;width:100%}
+.battle-field-quick[data-token-local] .battle-selected-actions{box-sizing:border-box;padding:0;gap:2px;max-height:44px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none;border:0;background:transparent}
+.battle-field-quick[data-token-local] .battle-selected-actions:not(.battle-ability-grid)>button{min-height:44px;font-size:.81rem;padding:.1rem .35rem;white-space:nowrap}
+.battle-field-quick[data-token-local] .battle-selected-actions.battle-ability-grid{display:flex;max-height:44px;gap:3px;padding:0;overflow-y:hidden;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;align-items:stretch}
+.battle-field-quick[data-token-local] .battle-ability-card{flex:0 0 min(210px,var(--battle-dock-width,210px));grid-template-columns:minmax(0,1fr) 44px;gap:1px;height:44px}
+.battle-field-quick[data-token-local] .battle-ability-card .battle-ability-run{display:grid;grid-template-columns:auto 1fr;grid-template-rows:repeat(3,minmax(0,1fr));align-content:start;align-items:center;padding:1px 3px;gap:0 4px;line-height:1;height:44px;min-height:44px}
+.battle-field-quick[data-token-local] .battle-ability-name{font-size:.77rem;grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.battle-field-quick[data-token-local] .battle-ability-range,.battle-field-quick[data-token-local] .battle-ability-damage,.battle-field-quick[data-token-local] .battle-ability-summary{font-size:.65rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.battle-field-quick[data-token-local] .battle-ability-summary{display:block;grid-column:1/-1}
+.battle-field-quick[data-token-local] .battle-ability-info{height:44px;min-height:44px}
+.battle-field-quick[data-token-local]:has(.battle-selected-actions){touch-action:pan-x}

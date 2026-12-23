@@ -305,7 +305,9 @@ export function mountBattleScene(board, panel, options) {
  }
  board.addEventListener('wheel',e=>{
    // Ability rows are a scrollable control; their wheel never changes map scale.
-   if(e.target.closest?.('.battle-selected-actions,.battle-ability-dialog'))return;
+   const actionRail=e.target.closest?.('.battle-selected-actions');
+   if(actionRail){if(actionRail.scrollWidth>actionRail.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();actionRail.scrollLeft+=e.deltaY;}return;}
+   if(e.target.closest?.('.battle-ability-dialog'))return;
    if(stage.hidden||e.deltaY===0||!(canvas.contains(e.target)||(fieldQuick.hasAttribute('data-token-local')&&fieldQuick.contains(e.target))))return;
    e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.18:1/1.18),{x:e.clientX,y:e.clientY});
  },{passive:false});
@@ -1122,7 +1124,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    }));
   }
   boardActors.hidden=!visible();
-  boardActors.replaceChildren(items);
+  const oldScroll=boardActors.querySelector('.battle-scene-portraits')?.scrollLeft??0;
+  boardActors.replaceChildren(items);items.scrollLeft=oldScroll;
  }
  function opponentAbilityDetails(a) {
   const ru=current.language==='ru',tr=(r,e)=>ru?r:e;
@@ -1197,11 +1200,6 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   quick.dataset.battleSelected=p.id;
   const heading=el('div','battle-scene-strip battle-selected-head');
   heading.append(el('strong','',cardName(p)));
-  if(master()){
-   const remove=button('',async()=>{if(await go('battle-remove',{id:p.id})){chosen=null;draw();}},blocked());
-   remove.classList.add('crow-roster-icon-trash');
-   remove.setAttribute('aria-label',x.remove+': '+cardName(p));remove.title=x.remove;heading.append(remove);
-  }
   quick.append(heading);
   const health=current.language==='ru'?'Здоровье':'Health';
   const defense=current.language==='ru'?'Защита':'Defense';
@@ -1228,7 +1226,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    const hero=(master()||p.canMove)?options.heroQuick?.(p,current.scene):undefined;
    if(hero?.wounds){
     resources.classList.add('battle-vital-chain');
-    const armor=hero.defense??[];
+    const armor=(hero.defense??[]).filter(item=>item.max>0);
     if(armor.length===1)direct(defense,heroResource(p,'hero-defense-'+armor[0].id,armor[0].label,armor[0]),'armor');
     else if(armor.length>1){
      const total=key=>armor.reduce((sum,item)=>sum+item[key],0);
@@ -1242,7 +1240,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
      aggregate.setAttribute('aria-expanded',String(expandedDefenseId===p.id));aggregate.title=defense;
      value.append(aggregate,el('small','battle-scene-max',' / '+total('max')));
      direct(defense,value,'armor');
-    }else direct(defense,displayPair(0,0),'armor');
+    }
     if(hero.stamina)direct(stamina,heroResource(p,'hero-stamina',stamina,hero.stamina),'stamina');
     else direct(stamina,displayPair('—','—'),'stamina');
     direct(ru?'Раны':'Wounds',displayPair(hero.wounds.current,hero.wounds.max),'wounds');
@@ -1256,7 +1254,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     }
    }else{
     if(hero?.stamina)direct(stamina,heroResource(p,'hero-stamina',stamina,hero.stamina));
-    for(const [i,item] of (hero?.defense??[]).entries())direct(defense,heroResource(p,'hero-defense-'+(item.id??i),item.label,item));
+    for(const [i,item] of (hero?.defense??[]).filter(item=>item.max>0).entries())direct(defense,heroResource(p,'hero-defense-'+(item.id??i),item.label,item));
    }
    for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
    if(p.position)for(const item of hero?.actions??[]){
@@ -1269,8 +1267,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   } else if(master()){
    const c=profile(p), cap=c?.stamina, armor=c?.ad, value=p.stats?.stamina??cap, remaining=p.stats?.ad??armor;
    if(c)resources.classList.add('battle-vital-chain');
-   if(c&&remaining===undefined)direct(defense,displayPair(0,0),'armor');
-   else if(remaining!==undefined||!c)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense),c?'armor':undefined);
+   if((armor??0)>0||(remaining??0)>0)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense),c?'armor':undefined);
    if(value!==undefined||!c)direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
    if(p.position&&options.activate)for(const a of p.actions?.length?p.actions:c?.actions??[]){
     const b=button(local(a.name??a.title)||x.actions,()=>{
@@ -1439,53 +1436,53 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   if(!token){fieldQuick.style.visibility='hidden';return;}
   const b=board.getBoundingClientRect(),c=canvas.getBoundingClientRect(),t=token.getBoundingClientRect();
   const shown=t.right>c.left&&t.left<c.right&&t.bottom>c.top&&t.top<c.bottom;
-  // A transient chat preview must remain accessible without obscuring
-  // token menus. Reserve its vertical band for controls only, not the map.
   const notice=board.querySelector('[data-battle-chat-toast]');
   const noticeRect=notice?.getBoundingClientRect();
   const top=noticeRect?.height?Math.max(c.top,Math.min(c.bottom-44,noticeRect.bottom+4)):c.top;
-  fieldQuick.style.visibility=shown?'':'hidden';if(!shown)return;
   const head=target.querySelector('.battle-selected-head'),resources=target.querySelector('.battle-selected-resources'),actions=target.querySelector('.battle-selected-actions');
-  const gap=4,x=(t.left+t.right)/2;
-  const rows=[resources,head&&!head.hidden?head:null,actions].filter(Boolean);
-  for(const row of rows)row.style.maxWidth=Math.max(0,c.width-8)+'px';
+  const gap=3,x=(t.left+t.right)/2;
+  const rail=boardActors.getBoundingClientRect();
+  let dockTop=c.bottom;
   if(actions){
-   if(actions.classList.contains('battle-ability-grid'))actions.style.width=Math.min(c.width<480?250:500,c.width-8)+'px';
-   else actions.style.maxWidth=Math.min(c.width<480?206:420,c.width-8)+'px';
-   actions.style.maxHeight=Math.max(64,Math.min(235,c.height*.36))+'px';
-  }
-  const position=(row,y)=>{
-   if(!row)return;
-   const w=row.offsetWidth,h=row.offsetHeight;
-   row.style.left=Math.max(c.left+4,Math.min(x-w/2,c.right-w-4))-b.left+'px';
-   row.style.top=Math.max(top,Math.min(y,c.bottom-h))-b.top+'px';
-  };
-  const resourceHeight=resources?.offsetHeight??0;
-  const resourceAbove=Boolean(resources&&t.top-resourceHeight-gap>=top);
-  if(resources)position(resources,resourceAbove?t.top-resourceHeight-gap:t.bottom+gap);
-  const lower=[head&&!head.hidden?head:null,actions].filter(Boolean);
-  if(!lower.length)return;
-  // Try the side below the token first, but shrink the internal action viewport
-  // before ever overlapping the resource controls or moving the map camera.
-  const above=Math.max(0,t.top-top-gap-(resourceAbove?resourceHeight+gap:0));
-  const below=Math.max(0,c.bottom-t.bottom-gap-(resources&&!resourceAbove?resourceHeight+gap:0));
-  const desired=lower.reduce((sum,row)=>sum+row.offsetHeight,0)+gap*(lower.length-1);
-  const placeBelow=desired<=below||below>=above;
-  const available=placeBelow?below:above;
-  if(actions){
-   const otherHeight=lower.filter(row=>row!==actions).reduce((sum,row)=>sum+row.offsetHeight+gap,0);
-   actions.style.maxHeight=Math.max(44,Math.min(actions.offsetHeight,available-otherHeight))+'px';
-  }
-  const height=lower.reduce((sum,row)=>sum+row.offsetHeight,0)+gap*(lower.length-1);
-  let y=placeBelow?t.bottom+gap+(resources&&!resourceAbove?resourceHeight+gap:0):
-   t.top-gap-(resourceAbove?resourceHeight+gap:0)-height;
-  for(const row of lower){position(row,y);y+=row.offsetHeight+gap;}
+   // Share the actual portrait row; keep the left-hand avatars scrollable.
+   // Selection never reduces the available map or obscures any map cells.
+   const maxDock=Math.min(560,Math.max(0,rail.width*.61));
+   actions.style.maxWidth=maxDock+'px';actions.style.setProperty('--battle-dock-width',maxDock+'px');
+   actions.style.width='max-content';
+   actions.style.maxHeight='44px';
+   const w=Math.min(maxDock,actions.offsetWidth),h=actions.offsetHeight;
+   boardActors.style.paddingRight=(w+6)+'px';
+   actions.style.left=rail.right-w-b.left+'px';
+   actions.style.top=rail.top+(rail.height-h)/2-b.top+'px';
+   const selectedPortrait=boardActors.querySelector('.battle-scene-portrait[aria-pressed=true]');
+   const portraitList=boardActors.querySelector('.battle-scene-portraits');
+   if(selectedPortrait&&portraitList){const r=selectedPortrait.getBoundingClientRect(),l=portraitList.getBoundingClientRect();if(r.right>l.right)portraitList.scrollLeft+=r.right-l.right;else if(r.left<l.left)portraitList.scrollLeft-=l.left-r.left;}
+  }else boardActors.style.paddingRight='';
+  // Keep the selected name and private-action scope in the accessible DOM;
+  // a highlighted portrait identifies the actor, so no duplicate floating label.
+  if(head&&!head.hidden){head.classList.toggle('battle-sr-only',!head.querySelector('[data-battle-status]'));if(!head.classList.contains('battle-sr-only')){head.style.left=c.left+4-b.left+'px';head.style.top=Math.max(top,dockTop-head.offsetHeight-gap)-b.top+'px';dockTop-=head.offsetHeight+gap;}}
+  if(!resources)return;
+  resources.style.visibility=shown?'':'hidden';if(!shown)return;
+  // Normal resources scale with the token footprint. An explicitly opened
+  // editor stays at a readable/tappable size, including per-piece armor.
+  const editing=resources.querySelector('input,.battle-defense-pieces');
+  resources.style.maxWidth=Math.max(0,c.width-8)+'px';
+  const baseScale=editing?1:Math.max(.60,Math.min(1.75,t.width/48));
+  const scale=Math.min(baseScale,(c.width-8)/Math.max(1,resources.offsetWidth));
+  resources.style.transform='scale('+scale+')';
+  resources.dataset.battleHudScale=String(scale);
+  const w=resources.offsetWidth*scale,h=resources.offsetHeight*scale;
+  const maxY=Math.max(top,Math.min(c.bottom,dockTop-gap)-h);
+  const above=t.top-h-gap,below=t.bottom+gap;
+  const y=above>=top?above:below<=maxY?below:Math.max(top,above);
+  resources.style.left=Math.max(c.left+4,Math.min(x-w/2,c.right-w-4))-b.left+'px';
+  resources.style.top=Math.max(top,Math.min(y,maxY))-b.top+'px';
  }
  board.addEventListener('battle-toast-layout',positionQuick);
  function drawQuick(){
   const previousActions=fieldQuick.querySelector('.battle-selected-actions');
-  if(previousActions){abilityScrollId=previousActions.closest('[data-battle-selected]')?.dataset.battleSelected;abilityScrollTop=previousActions.scrollTop;}
-  fieldQuick.replaceChildren();fieldQuick.hidden=true;fieldQuick.style.visibility='';
+  if(previousActions){abilityScrollId=previousActions.closest('[data-battle-selected]')?.dataset.battleSelected;abilityScrollTop=previousActions.scrollLeft;}
+  fieldQuick.replaceChildren();fieldQuick.hidden=true;fieldQuick.style.visibility='';boardActors.style.paddingRight='';
   if(!visible()||tool!=='select')return;
   const p=selected()??(!chosen?list().find(p=>p.id===hoveredId):undefined);
   const local=Boolean(p?.position);
@@ -1497,7 +1494,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   fieldQuick.hidden=!fieldQuick.childElementCount;
   positionQuick();
   const nextActions=fieldQuick.querySelector('.battle-selected-actions');
-  if(nextActions&&p?.id===abilityScrollId)nextActions.scrollTop=abilityScrollTop;
+  if(nextActions&&p?.id===abilityScrollId)nextActions.scrollLeft=abilityScrollTop;
  }
  function drawFieldControls() {
   fieldTools.replaceChildren();fieldQuick.hidden=true;
@@ -1526,6 +1523,15 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    share.append(icon,el('span','',active()?x.sharedBattle:x.shareBattle));
    share.title=shareLabel;share.setAttribute('aria-label',shareLabel);share.setAttribute('aria-pressed',String(active()));
    share.dataset.battleShare='';top.append(share);
+  }
+  if(master()){
+   const p=tool==='select'?selected():undefined;
+   const remove=button('',async()=>{if(p&&await go('battle-remove',{id:p.id})){chosen=null;draw();}},blocked()||!p);
+   remove.classList.add('crow-roster-icon-trash','battle-field-remove');
+   remove.dataset.battleRemoveSelected='';remove.title=p?x.remove+': '+cardName(p):x.remove;
+   remove.setAttribute('aria-label',remove.title);
+   // Reserve one tool slot so selecting a token cannot reflow the board.
+   remove.toggleAttribute('data-empty',!p);top.append(remove);
   }
   if(only&&master()){
    if(current.catalog?.length){

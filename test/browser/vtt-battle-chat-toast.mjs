@@ -97,7 +97,7 @@ try {
   await assertClosed(gm);
   const notice=await toast(gm).boundingBox();
   assert.ok(notice);
-  for(const row of await quick(gm).locator('.battle-selected-head:visible,.battle-selected-resources:visible,.battle-selected-actions:visible').all()){
+  for(const row of await quick(gm).locator('.battle-selected-head:visible:not(.battle-sr-only),.battle-selected-resources:visible,.battle-selected-actions:visible').all()){
    const rect=await row.boundingBox();
    assert.ok(rect&&rect.y>=notice.y+notice.height-1,'private notice does not cover token controls');
   }

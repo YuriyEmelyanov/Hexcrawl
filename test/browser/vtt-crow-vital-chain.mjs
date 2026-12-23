@@ -22,8 +22,9 @@ const capture=async (page,name)=>process.env.BATTLE_SCREENSHOT_DIR&&page.screens
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function measure(page){
  return field(page).evaluate(stage=>{
-  const r=stage.getBoundingClientRect();
-  const overlays=[...document.querySelectorAll('.battle-field-quick .battle-selected-head,.battle-field-quick .battle-selected-resources,.battle-field-quick .battle-selected-actions')].filter(e=>e.getClientRects().length&&!e.hidden);
+  const full=stage.getBoundingClientRect(),c=stage.parentElement.getBoundingClientRect();
+  const r={left:Math.max(full.left,c.left),top:Math.max(full.top,c.top),right:Math.min(full.right,c.right),bottom:Math.min(full.bottom,c.bottom)};r.width=r.right-r.left;r.height=r.bottom-r.top;
+  const overlays=[...document.querySelectorAll('.battle-field-quick .battle-selected-head,.battle-field-quick .battle-selected-resources,.battle-field-quick .battle-selected-actions')].filter(e=>e.getClientRects().length&&!e.hidden&&!e.classList.contains('battle-sr-only')&&getComputedStyle(e).visibility!=='hidden');
   let covered=0;
   // Rasterize the union of visible HUD bounding boxes over the actual stage.
   const rects=overlays.map(e=>e.getBoundingClientRect());
@@ -31,7 +32,9 @@ async function measure(page){
   const token=stage.querySelector('[aria-pressed=true][data-battle-token]');
   const t=token?.getBoundingClientRect();
   const tokenTap=t?document.elementFromPoint(t.x+t.width/2,t.y+t.height/2)?.closest('[data-battle-token]')===token:null;
-  return {cell:parseFloat(stage.style.getPropertyValue('--battle-size')),width:r.width,height:r.height,covered,percent:Math.round(1000*covered/(r.width*r.height))/10,tokenTap};
+  const hud=document.querySelector('.battle-selected-resources[data-battle-hud-scale]'),a=document.querySelector('.battle-field-quick .battle-selected-actions'),rail=document.querySelector('.battle-scene-actor-strip');
+  const ar=a?.getBoundingClientRect(),rr=rail?.getBoundingClientRect(),hr=hud?.getBoundingClientRect();
+  return {hudScale:Number(hud?.dataset.battleHudScale)||null, hudWidth:hr?.width??0,tokenWidth:t?.width??0,actionOnRail:ar&&rr?ar.top>=rr.top-1&&ar.bottom<=rr.bottom+1:null,cell:parseFloat(stage.style.getPropertyValue('--battle-size')),width:r.width,height:r.height,covered,percent:Math.round(1000*covered/(r.width*r.height))/10,tokenTap};
  });
 }
 try{
@@ -94,6 +97,8 @@ try{
   assert.match(await chain.locator('[data-battle-vital=armor]').innerText(),/5\s*\/\s*10/);
   assert.equal(await chain.locator('.crow-vital-arrow').count(),2);
   assert.equal(await chain.locator('[data-crow-vital-icon=stamina]').getAttribute('title'),'Выносливость');
+  assert.equal(hero.actionOnRail,true,'actions are on portrait dock outside the field');
+  const remove=gm.locator('.battle-field-toolbar [data-battle-remove-selected]');await remove.waitFor();assert.equal(await quick(gm).getByRole('button',{name:/Убрать из участников боя/}).count(),0);
   const armorTotal=chain.locator('[data-battle-vital=armor] button');
   await armorTotal.click();
   const armorPiece=chain.locator('.battle-defense-pieces').getByRole('button',{name:'Лёгкая броня',exact:true});await armorPiece.click();
@@ -107,15 +112,40 @@ try{
  }
 
  console.log('VITALS_HERO',JSON.stringify({empty,hero}));
+ if(!baseline){
+  const center=await token.boundingBox();await gm.mouse.move(center.x+center.width/2,center.y+center.height/2);
+  for(let i=0;i<5;i++){await gm.mouse.wheel(0,-120);await settle(gm);}
+  const zoomed=await measure(gm);await capture(gm,'vitals-board-hero-zoom');
+  assert.ok(zoomed.cell>hero.cell*1.9&&zoomed.hudScale>hero.hudScale&&zoomed.hudWidth>hero.hudWidth,JSON.stringify(zoomed));
+  assert.equal(zoomed.actionOnRail,true);
+  for(let i=0;i<5;i++){await gm.mouse.wheel(0,120);await settle(gm);}
+  const restored=await measure(gm);assert.ok(Math.abs(restored.cell-hero.cell)<.1&&Math.abs(restored.hudWidth-hero.hudWidth)<1,JSON.stringify(restored));
+  console.log('VITALS_ZOOM',JSON.stringify({hero,zoomed,restored}));
+ }
  try{await monster.click({timeout:baseline?1200:20000});}
  catch(error){if(!baseline)throw error;console.log('BASELINE_ADJACENT_TARGET_BLOCKED',true);await token.click();await monster.click();}
  await settle(gm);const multi=await measure(gm);await capture(gm,'vitals-board-monster');
- assert.equal(multi.cell,empty.cell);assert.equal(multi.tokenTap,true);
+ assert.ok(Math.abs(multi.cell-empty.cell)<.1);assert.equal(multi.tokenTap,true);
  console.log('VITALS_MOBILE',JSON.stringify({empty,hero,multi}));
  // No action or resource change was attributed to another participant.
  if(!baseline){
-  assert.ok(hero.percent<32,JSON.stringify(hero));
+  assert.ok(hero.percent<12&&multi.percent<12,JSON.stringify({hero,multi}));
+  assert.equal(multi.actionOnRail,true);assert.equal(await quick(gm).locator('[data-battle-vital=armor]').count(),0,'unarmored monster omits shield');
   const actions=quick(gm).locator('.battle-ability-grid');
-  assert.ok(await actions.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+  assert.ok(await actions.evaluate(n=>n.scrollWidth>n.clientWidth+1));
+  await tab(guest,'characters');
+  await guest.locator('.crow-create-menu .crow-create-toggle').click();
+  const [unarmoredPicker]=await Promise.all([guest.waitForEvent('filechooser'),guest.getByRole('button',{name:'Загрузить',exact:true}).click()]);
+  const spare=crypto.randomUUID();
+  const bare={...bundle,hero:{...bundle.hero,name:'Без брони',crow:{edition:'PT3',version:1,stamina:5,maxStamina:5,mind:1,strength:1,agility:2,speed:5,handEntry1:spare}},items:[{...bundle.items[0],id:spare}]};
+  await unarmoredPicker.setFiles({name:'bare.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bare))});
+  const bareSource=gm.locator('[data-battle-hero-source]').getByRole('button',{name:'Без брони',exact:true});await bareSource.waitFor();
+  const area=await field(gm).boundingBox();await bareSource.dragTo(field(gm),{targetPosition:{x:area.width*.25,y:area.height*.65}});
+  const bareToken=field(gm).getByRole('button',{name:'Без брони',exact:true});await bareToken.waitFor();await bareToken.click();
+  const bareHUD=quick(gm).locator('.battle-vital-chain');await bareHUD.waitFor();
+  assert.deepEqual(await bareHUD.locator('[data-crow-vital-icon]').evaluateAll(nodes=>nodes.map(n=>n.dataset.crowVitalIcon)),['stamina','wounds']);
+  assert.equal(await bareHUD.locator('.crow-vital-arrow').count(),1);
+  assert.equal(await bareHUD.locator('[data-battle-vital=armor]').count(),0);
+  console.log('Unarmored hero and monster omit armor; stamina and wounds remain.');
  }
 }catch(error){await capture(gm,'vitals-board-fail');await capture(guest,'vitals-guest-fail');throw error;}finally{await browser.close();await new Promise(r=>server.httpServer.close(r))}

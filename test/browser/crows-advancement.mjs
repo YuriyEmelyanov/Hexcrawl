@@ -70,7 +70,7 @@ try {
   await progress.getByText('До уровня 2 · 1 XP',{exact:true}).waitFor();
   await setXP(100);
   await guest.locator('[data-crow-level][data-ready=true]').waitFor();
-  const before=Number(await guest.locator('.crow-play-maximum').first().textContent());
+  const before=Number(await guest.locator('.crow-vital-stamina .crow-play-maximum').textContent());
   await level.click();
   await guest.getByText('Бонусы можно получить после отдыха.',{exact:true}).waitFor();
   const apply=guest.getByRole('button',{name:'Получить уровень 2',exact:true});
@@ -83,7 +83,7 @@ try {
   await apply.click();
   await level.getByText('Уровень 2',{exact:true}).waitFor();
   assert.equal(await xp.inputValue(),'100');
-  assert.equal(Number(await guest.locator('.crow-play-maximum').first().textContent()),before+2);
+  assert.equal(Number(await guest.locator('.crow-vital-stamina .crow-play-maximum').textContent()),before+2);
   assert.equal(await level.getAttribute('data-ready'),'false');
   await guest.reload();
   await tab(guest,'characters');
@@ -91,7 +91,7 @@ try {
   await level.getByText('Уровень 2',{exact:true}).waitFor();
   assert.equal(await xp.inputValue(),'100','claim never debits cumulative experience');
   assert.equal(await effort.locator('[data-available=true]').count(),2);
-  assert.equal(Number(await guest.locator('.crow-play-maximum').first().textContent()),before+2);
+  assert.equal(Number(await guest.locator('.crow-vital-stamina .crow-play-maximum').textContent()),before+2);
   await guest.locator('[data-section=about]').click();
   await guest.locator('[data-crow-expertise="'+selected+'"]').waitFor();
   console.log('Crows PT3 advancement: 99/100 highlight, explicit rest, legal choice, no XP debit, bonuses and expertise persisted after guest reload.');

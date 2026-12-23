@@ -130,8 +130,8 @@ try {
  const compactAbilities=selected(gm,demonId).locator('.battle-ability-grid');
  await compactAbilities.waitFor();
  const geometry=await compactAbilities.evaluate(n=>({client:n.clientWidth,scroll:n.scrollWidth,rows:new Set([...n.children].map(c=>c.offsetTop)).size,buttons:[...n.querySelectorAll('button')].map(b=>[b.offsetWidth,b.offsetHeight])}));
- assert.ok(geometry.rows>1,JSON.stringify(geometry));
- assert.ok(geometry.scroll<=geometry.client+1,JSON.stringify(geometry));
+ assert.equal(geometry.rows,1,JSON.stringify(geometry));
+ assert.ok(geometry.scroll>geometry.client+1,JSON.stringify(geometry));
  assert.ok(geometry.buttons.every(([w,h])=>w>=44&&h>=44),JSON.stringify(geometry));
  const resourceBox=await selected(gm,demonId).locator('.battle-selected-resources').boundingBox(),abilityBox=await compactAbilities.boundingBox();
  assert.ok(abilityBox.y>=resourceBox.y+resourceBox.height-1||resourceBox.y>=abilityBox.y+abilityBox.height-1,JSON.stringify({resourceBox,abilityBox}));
@@ -139,20 +139,20 @@ try {
  const wheelStageBefore=await field(gm).boundingBox();
  const mobileCdp=await gmContext.newCDPSession(gm);
  await mobileCdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
- const touchX=Math.round(abilityBox.x+abilityBox.width*.5),touchY=Math.round(abilityBox.y+abilityBox.height*.85);
+ const touchX=Math.round(abilityBox.x+abilityBox.width*.85),touchY=Math.round(abilityBox.y+abilityBox.height*.5);
  await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:touchX,y:touchY}]});
- for(let d=5;d<=85;d+=5){await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:touchX,y:touchY-d}]});await gm.waitForTimeout(20);}
+ for(let d=5;d<=85;d+=5){await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:touchX-d,y:touchY}]});await gm.waitForTimeout(20);}
  await mobileCdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await gm.waitForTimeout(150);
  await mobileCdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
- assert.ok(await compactAbilities.evaluate(n=>n.scrollTop)>20,'native touch scroll reveals further abilities');
+ assert.ok(await compactAbilities.evaluate(n=>n.scrollLeft)>20,'native touch scroll reveals further abilities');
  assert.deepEqual(await field(gm).boundingBox(),wheelStageBefore,'ability scroll does not move or scale battlefield');
- await compactAbilities.evaluate(n=>n.scrollTop=0);await mobileCdp.detach();
+ await compactAbilities.evaluate(n=>n.scrollLeft=0);await mobileCdp.detach();
  await gm.mouse.move(Math.round(abilityBox.x+abilityBox.width*.5),Math.round(abilityBox.y+abilityBox.height*.55));
  await gm.mouse.wheel(0,100);await gm.waitForTimeout(100);
- assert.ok(await compactAbilities.evaluate(n=>n.scrollTop)>20,'wheel scrolls abilities rather than zooming board');
+ assert.ok(await compactAbilities.evaluate(n=>n.scrollLeft)>20,'wheel scrolls abilities rather than zooming board');
  assert.deepEqual(await field(gm).boundingBox(),wheelStageBefore);
- await compactAbilities.evaluate(n=>n.scrollTop=0);
+ await compactAbilities.evaluate(n=>n.scrollLeft=0);
  await gm.setViewportSize({width:1363,height:936});
  const privateAttack=selected(gm,demonId).getByRole('button',{name:'Лезвие',exact:true});
  assert.equal(await privateAttack.isEnabled(),true);
@@ -162,7 +162,7 @@ try {
  await tab(gm,'chat');
  await gm.locator('#vtt-panel-chat .vtt-chat li').filter({hasText:/Демон G.*Лезвие/}).waitFor();
  await tab(gm,'battle');
- await selected(gm,demonId).getByRole('button',{name:/Убрать из участников боя/}).click();
+ await tools(gm).locator('[data-battle-remove-selected]').click();
  await demonToken.waitFor({state:'detached'});
  await gm.locator('.battle-field-toolbar [data-battle-share]').click();await Promise.all([field(guest).waitFor(),field(other).waitFor()]);
  for(const p of [guest,other]){
@@ -207,7 +207,7 @@ try {
  await opponents.nth(1).waitFor();
  const removed=await opponents.first().getAttribute('data-battle-participant');
  await token(gm,removed).click();
- await selected(gm,removed).getByRole('button',{name:/^Убрать из участников боя/}).click();
+ await tools(gm).locator('[data-battle-remove-selected]').click();
  await row(gm,removed).waitFor({state:'detached'});
  assert.equal(await opponents.count(),1);
  assert.equal(await opponents.first().locator('img').count(),1);
@@ -503,7 +503,7 @@ try {
  await touchGM(field(gm),{x:.86,y:.42});
  const newMonster=field(gm).getByRole('button',{name:'Демон G',exact:true});
  await newMonster.waitFor();await touchGM(newMonster);
- const del=quick.getByRole('button',{name:/Убрать из участников боя/});
+ const del=tools(gm).locator('[data-battle-remove-selected]');
  assert.match(await del.getAttribute('class'),/crow-roster-icon-trash/,'removal is identified as a trash action, not closing the card');
  await touchGM(newMonster);await quick.waitFor({state:'hidden'});
  assert.equal(await newMonster.count(),1,'second touch deselects, does not remove');

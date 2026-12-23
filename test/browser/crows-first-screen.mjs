@@ -262,7 +262,7 @@ try{
  await waitValue(gm,'form.vtt-hero-card [data-crow-field="crow.maxStamina"]','9');
  await guestForm.locator('[data-section=sheet]').click();
  assert.equal(await max.isVisible(),false,'the editable maximum remains in About');
- const projection=guestForm.locator('.crow-play-maximum').first();
+ const projection=guestForm.locator('.crow-vital-stamina .crow-play-maximum');
  assert.equal(await projection.textContent(),'9','Play shows the committed maximum as text');
  assert.equal(await projection.evaluate(el=>el.tagName),'SPAN');
  await changeNumber(health,'5');
