@@ -1,0 +1,144 @@
+{
+  "version": 4,
+  "baseline_commit": "539f952327518cb3832db55d6daff3cc177336c2",
+  "coverage": "Retained from v3. Targeted document verification only.",
+  "modes": [
+    {
+      "label": "conservative",
+      "K": 3,
+      "G": 0.35,
+      "q": 0.25,
+      "ready": 0.25,
+      "w": 0.25
+    },
+    {
+      "label": "reference",
+      "K": 6,
+      "G": 0.5,
+      "q": 0.5,
+      "ready": 0.45,
+      "w": 0.5
+    },
+    {
+      "label": "optimistic",
+      "K": 12,
+      "G": 0.6,
+      "q": 1,
+      "ready": 0.55,
+      "w": 1
+    }
+  ],
+  "core_context": {
+    "LITM": 8156,
+    "DCC": 2259,
+    "MORK": 1152,
+    "MOTH": 15699,
+    "NUM": 4185,
+    "STARF": 6782,
+    "ROOT": 6495,
+    "CAIRN2": 4649
+  },
+  "formats": [
+    {
+      "id": "LITM_BTW",
+      "from": "LITM",
+      "title": "Beyond the Woods (Legend in the Mist)",
+      "n": 1892,
+      "mixed": true,
+      "role": "licensed_format",
+      "url": "https://www.kickstarter.com/projects/oldoakgames/beyond-the-woods-for-legend-in-the-mist-rpg/faqs"
+    },
+    {
+      "id": "DCC_PURPLE",
+      "from": "DCC",
+      "title": "Purple Planet (Dungeon Crawl Classics)",
+      "n": 1859,
+      "mixed": true,
+      "role": "official_format",
+      "url": "https://www.backerkit.com/c/projects/goodman-games/return-to-the-purple-planet"
+    }
+  ],
+  "third_party": [
+    {
+      "id": "MORK_BERGEN",
+      "from": "MORK",
+      "title": "Bergen Chrypt (MÖRK BORG)",
+      "n": 494,
+      "mixed": false,
+      "role": "third_party_compatible",
+      "url": "https://www.kickstarter.com/projects/eichhorn/bergen-chrypt"
+    }
+  ],
+  "excluded_from_rank": {
+    "LITM": "licensed format only in reviewed sources",
+    "DCC": "official regional format, core procedure unconfirmed",
+    "MORK": "third-party proven; official Feretory text supports overland travel but not keyed regional hex procedure",
+    "MOTH": "core evidence and saved core input do not establish hex procedure; Cloud Empress has its own rules",
+    "NUM": "core exploration and poster maps confirmed, no matching procedure in reviewed source",
+    "STARF": "space sector and nautical format confirmed; regional hex operation in those materials still unconfirmed",
+    "ROOT": "network of clearings and paths per existing scenario basis; regional hex operation not shown",
+    "CAIRN2": "core pointcrawl and official alternative hex procedure; target-specific exposure unknown"
+  },
+  "positive_controls": {
+    "DND5": "2014 core family DMG wilderness; hex grid optional, no claim of prevalence",
+    "PF2": "GM Core hexploration",
+    "PF1": "Ultimate Campaign exploration, approved rulebook family",
+    "SD": "core overland region checked in earlier rules work; Western Reaches already in M",
+    "OSE": "core family wilderness and regional hex compatible",
+    "TOR2": "core Journey 108–114 and official journey log uses hexes",
+    "TW2000": "core set travel rules and 10km regional hex sheet",
+    "FL": "core regional hex, numeric cohort duplicate fixed",
+    "DW": "core Campaign Book supplied region and keyed hexes",
+    "CROWS": "core PT3 regional actions by published CROWS packet",
+    "KNAVE2": "publisher and rule source, game fit retained",
+    "MB": "rulebook pp.14–15,18–20,22–27; retained",
+    "WWN": "deluxe pp.50–51,110–125; retained",
+    "EEM": "official Core Rulebook and SRD both establish hex travel; Mucklands is ready region; whole run was a bundle",
+    "TERRAMORTIS": "creator regional procedure with Fur*y Engine; retained per prior card",
+    "WYVERN": "publisher solo regional hex operation from earlier card; retained",
+    "FLAIL": "separate game with regional-map operation and optional tool integration; retained",
+    "MIRU": "solo regional map creates and explores hexes, per prior evidence; retained"
+  },
+  "targetedSources": {
+    "litm_core": {
+      "url": "https://sonofoak.com/blogs/news/how-to-play-legend-in-the-mist-episode-5-challenges",
+      "locator": "Journeys section, paragraphs describing Vignettes",
+      "scope": "Official description only; full core rules and page audit unavailable."
+    },
+    "litm_format": {
+      "url": "https://www.oldoak-games.com/news/btw-for-litm",
+      "locator": "Wanderer’s Handbook bullet on the new exploration rules"
+    },
+    "litm_counts": {
+      "ref": "agent-work/research/crowdfunding/2026-12-20-092517-regional-campaigns.json",
+      "locator": "campaigns, entries 1 and 2, and map_evidence FAQ"
+    },
+    "dcc": {
+      "product": "https://www.backerkit.com/c/projects/goodman-games/dcc-rpg-book-of-funnels/add_ons_index",
+      "locator": "Tome of Adventure Vol. 4 Purple Planet, description of hex-crawl",
+      "pledges": "https://www.backerkit.com/c/projects/goodman-games/return-to-the-purple-planet",
+      "scope": "1,859 backers in a single publisher campaign with other Tomes, not cross-promotion aggregate"
+    },
+    "mork": "https://freeleaguepublishing.com/shop/mork-borg/feretory/",
+    "rop": [
+      "https://realmsofperil.webflow.io/",
+      "https://spellswordstudios.itch.io/realms-of-peril-game-masters-handbook",
+      "https://www.kickstarter.com/projects/spellsword/dragonwilds"
+    ],
+    "fl": "agent-work/market/three-scenario-ranking-2026-11-15.json#FL",
+    "cairn": "https://cairnrpg.com/resources/hexcrawls-in-cairn/",
+    "root": "https://rootrpgkeeper.magpiegames.com/",
+    "num": "https://www.montecookgames.com/store/product/numenera-discovery-and-destiny/",
+    "moth": [
+      "https://www.tuesdayknightgames.com/pages/mothership-rpg",
+      "https://www.tuesdayknightgames.com/products/cloud-empress",
+      "https://joelio1.itch.io/desert-moon-of-karth"
+    ],
+    "starf": "https://tomkinpress.com/pages/sundered-isles",
+    "eem": "https://landofeem.itch.io/land-of-eem-core-rulebook",
+    "tor": "https://newsite.freeleaguepublishing.com/wp-content/uploads/2023/09/TOR_Journey_Log_fillable.pdf",
+    "tw": "https://freeleaguepublishing.com/shop/twilight-2000/core-set/"
+  },
+  "rop_backers": 530,
+  "fl_shared_anchor_backers": 4339
+}
