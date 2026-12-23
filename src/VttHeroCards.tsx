@@ -31,6 +31,7 @@ type ManagementProps = {
 
 type InventoryProps = {
   journey?:import('./expedition').Journey;
+  referenceAction?:(id:string,referenceId:string)=>Promise<boolean|undefined>;
   progressionAction?:(id:string,cardRevision:number,change:import('./crowsAdvancement').CrowProgressionAction)=>Promise<boolean|undefined>;
   stashAction?:(action:import('./expedition').StashAction|ClassicExpeditionAction)=>Promise<boolean|undefined>;
   inventory?: Pick<InventoryModel, 'rows' | 'revision' | 'links'>;
@@ -50,7 +51,7 @@ function lifecycleNotice(code:string,ru:boolean){
   } as Record<string,string>)[code]??(ru?'Действие сейчас недоступно.':'The action is unavailable.');
 }
 export function VttHeroCardPanel({cards, language, disabled, action, players, assignments, playerUrl, accessRevision,
-  sharedControl, inventory, classicInventory, inventoryAction, stashAction, progressionAction, crows, classicShell=false, journey, villages, openVillage, backToMap, portable, lifecycle, archivedCards=[], roster, actionRecords, openChat, tradeRecipients}:
+  sharedControl, inventory, classicInventory, inventoryAction, stashAction, progressionAction, referenceAction, crows, classicShell=false, journey, villages, openVillage, backToMap, portable, lifecycle, archivedCards=[], roster, actionRecords, openChat, tradeRecipients}:
   Omit<SharedProps, 'action'> & Omit<ManagementProps, 'action'> & InventoryProps &
   {action: SharedProps['action'] & ManagementProps['action']; crows: boolean; classicShell?:boolean;
     villages?: CrowVillage[]; openVillage?: (village: CrowVillage) => void; backToMap?: () => void;
@@ -239,11 +240,12 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   }, [crows, draftId, crow, ru,draft?.description]);
   useEffect(() => {
     crowSheet.current?.setDisabled(disabled,!newHero);
+    crowSheet.current?.setReferenceAction(referenceAction&&draftId&&!newHero?referenceId=>referenceAction(draftId,referenceId):undefined);
     if(crowSheet.current&&draftId&&!newHero)crowSheet.current.setProgression(progressionAction?change=>{
       const active=cards.find(card=>card.id===draftId);
       return active?progressionAction(draftId,active.revision,change):Promise.resolve(undefined);
     }:undefined);
-  }, [disabled, crows, draftId, crow, ru,newHero,progressionAction,cards]);
+  }, [disabled, crows, draftId, crow, ru,newHero,progressionAction,referenceAction,cards]);
   useEffect(() => {
     crowSheet.current?.setStock(inventory?.rows.filter(row => row.holder === draftId) ?? []);
   }, [inventory, crows, draftId, crow, ru]);

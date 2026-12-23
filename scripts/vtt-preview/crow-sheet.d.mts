@@ -24,6 +24,7 @@ export function createCrowSheet(host: HTMLElement, ru: boolean): {
   setSection(next:string):void;
   setInventory(model?: {id:string; rows:InventoryRow[]; stores:import('../../src/expedition').Stash[]; assets:import('../../src/expedition').Asset[];
     heroes:{id:string;name:string;crow?:Crow}[]; tradeRecipients?:{id:string;playerId:string;playerName:string;heroName:string}[]; roster?:import('../../src/vttRosterPanel.mjs').RosterView; links?:{id:string;title:string}[]; act:(action:InventoryAction)=>Promise<boolean|undefined>; petAct?:(action:CrowPetSheetAction)=>Promise<boolean|undefined>; stashAct?:(action:import('../../src/expedition').StashAction)=>Promise<boolean|undefined>; master?:boolean; revision:number}):void;
+  setReferenceAction(act?:(referenceId:string)=>Promise<boolean|undefined>):void;
   setProgression(act?:(action:import('../../src/crowsAdvancement').CrowProgressionAction)=>Promise<boolean|undefined>):void;
   setDisabled(disabled: boolean,inlineAllowed?:boolean): void;
   inlineChange(card: import('../../src/vttHeroCards').HeroCard,path:string,value:unknown): import('../../src/vttHeroCards').CrowSheetChange;

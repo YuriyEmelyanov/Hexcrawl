@@ -1,3 +1,4 @@
+import {battlePetMountCapacity} from './roster.mjs';
 import {crowConditionIds,crowActiveConditions} from './crow-vitals.mjs';
 import {changeCrowSheet} from '../../src/vttHeroCards.ts';
 import terrainCatalog from '../../src/rendering/engravingCatalog.json' with {type:'json'};
@@ -6,6 +7,8 @@ import {getHeroAvatarId,isHeroAvatarId} from './hero-identity.mjs';
 import {activeHeroCards} from './crow-lifecycle.mjs';
 import {controlsHero, findHeroPlayer} from './hero-access.mjs';
 import {nextPlaybackRevision} from './room.mjs';
+import {crowOwnedTraits} from './crow-traits.mjs';
+import {crowsPetCatalog} from './crow-pet-catalog.mjs';
 import {getCrowOpponent} from './crow-opponents-catalog.mjs';
 
 import {battleImageDimensions as dimensions,decodeBattleImage as decode,maxAssetBytes,maxDimension,maxAssetPixels,maxBattleUploadBytes,maxBattleWorkspaceAssetBytes} from './battle-image.mjs';
@@ -19,8 +22,8 @@ const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4})
 const int = (value,min,max) => Number.isSafeInteger(value) && value >= min && value <= max;
 const cleanName = value => typeof value === 'string' && value.trim().length <= 120 && value.trim();
 const kinds = new Set(['battle-create','battle-grid','battle-open','battle-pause','battle-add-hero','battle-add-opponent',
-  'battle-move','battle-unplace','battle-remove','battle-update-opponent','battle-order','battle-turn','battle-mark-add','battle-mark-remove','battle-load','battle-rename','battle-delete','battle-condition']);
-export const isGuestBattleSceneWrite=kind=>kind==='battle-move'||kind==='battle-mark-add'||kind==='battle-mark-remove'||kind==='battle-condition';
+  'battle-move','battle-unplace','battle-remove','battle-update-opponent','battle-order','battle-turn','battle-mark-add','battle-mark-remove','battle-load','battle-rename','battle-delete','battle-condition','battle-add-pet','battle-mount','battle-dismount','battle-pet-stamina']);
+export const isGuestBattleSceneWrite=kind=>kind==='battle-move'||kind==='battle-mark-add'||kind==='battle-mark-remove'||kind==='battle-condition'||['battle-add-pet','battle-mount','battle-dismount','battle-pet-stamina','battle-opponent-action'].includes(kind);
 export const isBattleSceneWrite = kind => kinds.has(kind) || kind === 'battle-opponent-action';
 // Character-sheet actions keep their normal public result. Battlefield actions
 // must match the shown scene and its sharing state; a paused board is GM-only.
@@ -85,8 +88,23 @@ function readGrid(input,asset) {
 const validPosition = (p,g,s) => p && int(p.col,0,g.columns-s) && int(p.row,0,g.rows-s);
 const overlaps = (a,b) => a.position && b.position && a.position.col < b.position.col+b.size &&
   b.position.col < a.position.col+a.size && a.position.row < b.position.row+b.size && b.position.row < a.position.row+a.size;
+const samePosition=(a,b)=>a&&b&&a.col===b.col&&a.row===b.row;
+const mountedPair=(a,b)=>(a.mountedOn===b.id||b.mountedOn===a.id||a.mountedOn&&a.mountedOn===b.mountedOn)&&samePosition(a.position,b.position);
 const validBoard = (participants,grid) => participants.every((p,i) => (!p.position || validPosition(p.position,grid,p.size)) &&
-  !participants.slice(0,i).some(other => overlaps(p,other)));
+  (!p.mountedOn||p.kind==='hero'&&participants.some(m=>m.id===p.mountedOn&&m.petId&&m.kind==='opponent'&&m.size>p.size&&samePosition(p.position,m.position)))&&
+  !participants.slice(0,i).some(other => overlaps(p,other)&&!mountedPair(p,other)))&&
+  new Set(participants.filter(p=>p.petId).map(p=>p.petId)).size===participants.filter(p=>p.petId).length;
+const petProfileId=type=>({'riding-horse':'horse-riding','war-horse':'horse-war','draft-horse':'horse-draft'})[type]??type;
+export const battleOwnedPet=(room,id)=>room.state.mapMode==='crows'&&(room.roster?.pets??[]).find(p=>p.id===id&&!p.stashId&&activeCard(room,p.heroId)&&Object.hasOwn(crowsPetCatalog,p.type));
+const petControls=(room,p,player)=>{const pet=battleOwnedPet(room,p?.petId);return !!pet&&controlsHero(room.heroAccess,pet.heroId,player?.id);};
+const adjacent=(a,b)=>a.position&&b.position&&!overlaps(a,b)&&a.position.col<=b.position.col+b.size&&b.position.col<=a.position.col+a.size&&a.position.row<=b.position.row+b.size&&b.position.row<=a.position.row+a.size;
+const unmounted=(hero,mount,participants,grid)=>{
+ for(let r=mount.position.row-hero.size;r<=mount.position.row+mount.size;r++)for(let c=mount.position.col-hero.size;c<=mount.position.col+mount.size;c++){
+  const entry={...hero,mountedOn:undefined,position:{col:c,row:r}};
+  if(validPosition(entry.position,grid,entry.size)&&!participants.some(p=>p.id!==hero.id&&overlaps(entry,p)))return entry;
+ }
+ return null;
+};
 const positionOf = p => p && Number.isSafeInteger(p.col) && Number.isSafeInteger(p.row) ? {col:p.col,row:p.row} : null;
 const activeCard = (room,id) => activeHeroCards(room).find(card => card.id === id);
 const sameWrite = (scene,action) => scene && scene.id === action.sceneId && scene.revision === action.revision;
@@ -113,6 +131,39 @@ function modified(room,battleScene,battleSceneArchive=room.battleSceneArchive??{
   const {battleScene:_current,battleSceneArchive:_archive,...retained}=room;
   return {...retained,...(battleScene&&{battleScene}),battleSceneArchive,
     state:nextPlaybackRevision(room.state)};
+}
+
+export function reconcileBattlePetRoster(room){
+ const clean=scene=>{
+  if(!scene)return scene;
+  const removed=new Set(scene.participants.filter(p=>p.petId&&!battleOwnedPet(room,p.petId)||p.mountedOn&&p.kind==='hero'&&!activeCard(room,p.heroId)).map(p=>p.id));
+  let participants=scene.participants;
+  for(const mount of participants.filter(p=>removed.has(p.id)))for(const rider of participants.filter(p=>p.mountedOn===mount.id)){
+    const free=mount.position&&unmounted(rider,mount,participants,scene.grid);
+    participants=participants.map(p=>p.id===rider.id?(free??{...p,mountedOn:undefined,position:null}):p);
+  }
+  participants=participants.filter(p=>!removed.has(p.id));
+  let touched=removed.size>0;
+  for(const mount of participants.filter(p=>p.petId)){
+   const pet=battleOwnedPet(room,mount.petId);
+   if(!pet)continue;
+   const ownerChanged=mount.petOwnerId!==undefined&&mount.petOwnerId!==pet.heroId;
+   const cap=ownerChanged?0:battlePetMountCapacity(pet,room.roster,room.inventory);
+   const riders=participants.filter(p=>p.mountedOn===mount.id).sort((a,b)=>Number(b.heroId===pet.heroId)-Number(a.heroId===pet.heroId));
+   // Preserve the owner's seat first if cargo reduces available places.
+   for(const hero of riders.slice(cap)){
+    const free=unmounted(hero,mount,participants,scene.grid);
+    participants=participants.map(p=>p.id===hero.id?(free??{...p,mountedOn:undefined,position:null}):p);
+    touched=true;
+   }
+   if(ownerChanged){participants=participants.map(p=>p.id===mount.id?{...p,petOwnerId:pet.heroId}:p);touched=true;}
+  }
+  if(!touched)return scene;
+  const order=scene.order.filter(id=>!removed.has(id)),activeParticipantId=removed.has(scene.activeParticipantId)?order[0]??null:scene.activeParticipantId;
+  return {...scene,participants,order,activeParticipantId,...(!order.length&&{phase:'setup',round:0}),revision:scene.revision+1};
+ };
+ const battleScene=clean(room.battleScene),battleSceneArchive=Object.fromEntries(Object.entries(room.battleSceneArchive??{}).map(([id,s])=>[id,clean(s)]));
+ return {...room,...(battleScene&&{battleScene}),...(room.battleSceneArchive&&{battleSceneArchive})};
 }
 
 export const projectBattleSceneIndex = room => [room.battleScene,...Object.values(room.battleSceneArchive??{})]
@@ -285,13 +336,47 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
   const target=scene.participants[index];
   if (action.kind==='battle-move' && target?.kind==='hero' && !activeCard(room,target.heroId)) return null;
   const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
-  if (!master && (!player || (['battle-move','battle-condition'].includes(action.kind) &&
-      (target?.kind!=='hero' || !controlsHero(room.heroAccess,target.heroId,player.id))))) return null;
+  const control=p=>master||p?.kind==='hero'&&controlsHero(room.heroAccess,p.heroId,player?.id)||petControls(room,p,player);
+  if (!master && (!player || (['battle-move','battle-condition','battle-mount','battle-dismount','battle-pet-stamina'].includes(action.kind) && !control(target)))) return null;
   const setParticipant = patch => {
     const participants=scene.participants.map((p,i)=>i===index?{...p,...patch}:p);
     return validBoard(participants,scene.grid)?commit({participants}):null;
   };
   switch (action.kind) {
+    case 'battle-add-pet': {
+      const pet=battleOwnedPet(room,action.petId);
+      if(!pet||!master&&!controlsHero(room.heroAccess,pet.heroId,player?.id)||scene.participants.length>=maxParticipants||scene.participants.some(p=>p.petId===pet.id))return null;
+      const profile=getCrowOpponent(petProfileId(pet.type)),position=positionOf(action.position);
+      if(!profile||action.position!=null&&!position)return null;
+      const p={...profileState(profile),id:crypto.randomUUID(),petId:pet.id,petOwnerId:pet.heroId,kind:'opponent',profileId:profile.id,name:pet.label||profile.name.ru,nameI18n:pet.label?undefined:profile.name,token:profile.token,position};
+      const participants=[...scene.participants,p];
+      return validBoard(participants,scene.grid)?commit({participants,order:[...scene.order,p.id]}):null;
+    }
+    case 'battle-mount': {
+      const mount=scene.participants.find(p=>p.id===action.mountId);
+      const pet=battleOwnedPet(room,mount?.petId),card=activeCard(room,target?.heroId);
+      const riders=scene.participants.filter(p=>p.mountedOn===mount?.id);
+      // Without a separate consent dialog, a guest can board their own
+      // animal or an allied animal already carrying its owner. The GM may
+      // seat any nearby eligible creature. Every seat costs six slots.
+      if(!pet||riders.length>=battlePetMountCapacity(pet,room.roster,room.inventory)||!card?.crow||target.kind!=='hero'||target.mountedOn||
+         (!master&&pet.heroId!==target.heroId&&!riders.some(r=>r.heroId===pet.heroId))||mount.size<=target.size||
+         !adjacent(target,mount)||card.crow.Unconscious===1||card.crow.Grabbed===1||mount.conditions?.includes('Unconscious'))return null;
+      return setParticipant({mountedOn:mount.id,position:mount.position});
+    }
+    case 'battle-dismount': {
+      if(target?.kind!=='hero'||!target.mountedOn||activeCard(room,target.heroId)?.crow?.Unconscious===1&&!master)return null;
+      const mount=scene.participants.find(p=>p.id===target.mountedOn);
+      const placed=mount&&unmounted(target,mount,scene.participants,scene.grid);
+      return placed&&setParticipant({mountedOn:undefined,position:placed.position});
+    }
+    case 'battle-pet-stamina': {
+      const pet=battleOwnedPet(room,target?.petId);
+      if(!pet||!int(action.stamina,0,crowsPetCatalog[pet.type].stamina))return null;
+      if(pet.stamina===action.stamina)return room;
+      const changed=commit({});
+      return changed&&reconcileBattlePetRoster({...changed,roster:{...room.roster,pets:room.roster.pets.map(p=>p.id===pet.id?{...p,stamina:action.stamina}:p)}});
+    }
     case 'battle-condition': {
       if(room.state.mapMode!=='crows'||!target?.position||!crowConditionIds.includes(action.condition)||typeof action.enabled!=='boolean'||!uuid(action.requestId))return null;
       if(target.kind==='hero'){
@@ -352,17 +437,37 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
         if(crow?.Unconscious===1||crow?.Grabbed===1)return null;
       }
       const position=positionOf(action.position);
-      return target && position?setParticipant({position}):null;
+      if(!target||!position)return null;
+      const mount=target.mountedOn?scene.participants.find(p=>p.id===target.mountedOn):target;
+      if(!mount)return null;
+      if(mount.petId){
+       const pet=battleOwnedPet(room,mount.petId);
+       if(!pet||!master&&(!petControls(room,mount,player)||activeCard(room,pet.heroId)?.crow?.Unconscious===1||mount.conditions?.some(c=>c==='Grabbed'||c==='Unconscious')||pet.stamina===0))return null;
+      }
+      const participants=scene.participants.map(p=>p.id===mount.id||p.mountedOn===mount.id?{...p,position}:p);
+      return validBoard(participants,scene.grid)?commit({participants}):null;
     }
-    case 'battle-unplace': return target?setParticipant({position:null}):null;
+    case 'battle-unplace':
     case 'battle-remove': {
-      if (!target) return null;
+      if(!target)return null;
+      let participants=scene.participants;
+      // Relocate passengers before removing/unplacing their shared animal.
+      // Prefer nearby empty cells; reserve is safe when no such square exists.
+      if(target.position)for(const rider of scene.participants.filter(p=>p.mountedOn===target.id)){
+        const free=unmounted(rider,target,participants,scene.grid);
+        participants=participants.map(p=>p.id===rider.id?(free??{...p,mountedOn:undefined,position:null}):p);
+      }
+      if(action.kind==='battle-unplace'){
+        participants=participants.map(p=>p.id===target.id?{...p,position:null,mountedOn:undefined}:p);
+        return validBoard(participants,scene.grid)?commit({participants}):null;
+      }
       const order=scene.order.filter(id=>id!==target.id);
       const activeParticipantId=scene.activeParticipantId===target.id ? order[scene.order.indexOf(target.id)]??order[0]??null : scene.activeParticipantId;
-      return commit({participants:scene.participants.filter(p=>p!==target),order,activeParticipantId,
+      return commit({participants:participants.filter(p=>p.id!==target.id),order,activeParticipantId,
         ...(!order.length&&{phase:'setup',round:0})});
     }
     case 'battle-update-opponent': {
+      if(target?.petId)return null;
       const {name,size,stats,actions,avatarId,templateId}=action.changes??{};
       if(templateId!==undefined){
         if(room.state.mapMode!=='crows'||target?.kind!=='opponent'||target.profileId||Object.keys(action.changes).length!==1)return null;
@@ -372,7 +477,7 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       const validManualActions=actions===undefined||(!target?.profileId&&!target?.templateId&&readActions(actions)&&
         new Set(actions.map(a=>a.id)).size===actions.length&&actions.every(a=>a&&uuid(a.id)&&cleanName(a.name)&&a.kind==='fixed'&&
           Object.keys(a).every(k=>['id','kind','name','effect'].includes(k))&&(a.effect===undefined||typeof a.effect==='string'&&a.effect.length<=600)));
-      if (target?.kind!=='opponent' || (name!==undefined&&!cleanName(name)) || (size!==undefined&&!int(size,1,8)) ||
+      if (target?.petId||target?.kind!=='opponent' || (name!==undefined&&!cleanName(name)) || (size!==undefined&&!int(size,1,8)) ||
           (stats!==undefined&&!readStats(stats))||!validManualActions ||
           (avatarId!==undefined&&(target.profileId||(!isHeroAvatarId(avatarId)&&!(avatarId===null&&target.templateId))))) return null;
       return setParticipant({...(name!==undefined&&{name:cleanName(name),nameI18n:undefined}),
@@ -402,24 +507,40 @@ export function projectBattleScene(room,master,playerId) {
   const scene=room.battleScene;
   if (!scene || (!master && scene.status!=='active')) return;
   const {id,revision,status,phase,activeParticipantId,order,round,grid,mapAsset:{data,...mapAsset},participants}=scene;
-  const visible=master?participants:participants.filter(p=>p.kind!=='opponent'||p.position!==null);
+  const visible=master?participants:participants.filter(p=>p.kind!=='opponent'||p.position!==null||p.petId&&petControls(room,p,{id:playerId}));
   const visibleIds=new Set(visible.map(p=>p.id));
   const canAnnotate=master || Boolean(playerId&&room.heroAccess?.players.some(player=>player.id===playerId)) && status==='active';
   const marks=(scene.marks??[]).map(({author,...mark})=>({...mark,canDelete:canAnnotate&&(master||author===playerId)}));
-  return {id,revision,status,phase,hex:scene.hex??null,name:scene.name??'',
+  const petSources=(room.roster?.pets??[]).filter(p=>battleOwnedPet(room,p.id)&&!participants.some(x=>x.petId===p.id)&&(master||controlsHero(room.heroAccess,p.heroId,playerId))).map(p=>{
+   const profile=getCrowOpponent(petProfileId(p.type));return {id:p.id,name:p.label||profile.name.ru,nameI18n:p.label?undefined:profile.name,size:profile.size,token:profile.token,profileId:profile.id};
+  });
+  return {id,revision,status,phase,...(room.state.mapMode==='crows'&&{petSources}),hex:scene.hex??null,name:scene.name??'',
     activeParticipantId:visibleIds.has(activeParticipantId)?activeParticipantId:null,order:order.filter(id=>visibleIds.has(id)),
     round,grid,mapAsset,canAnnotate,marks,...(room.state.mapMode==='crows'&&{conditionsEnabled:true}),participants:visible.map(p=>{
     const card=p.kind==='hero'?activeCard(room,p.heroId):undefined;
-    const name=card?.name??p.name;
-    const canMove=master || Boolean(card && playerId && controlsHero(room.heroAccess,p.heroId,playerId));
+    const pet=battleOwnedPet(room,p.petId);
+    const name=card?.name??(pet?.label||p.name);
+    const canMove=master || Boolean(playerId&&(card&&controlsHero(room.heroAccess,p.heroId,playerId)||pet&&controlsHero(room.heroAccess,pet.heroId,playerId)));
+    const owned=pet&&canMove;
+    const riders=participants.filter(hero=>hero.mountedOn===p.id);
+    const rider=riders.find(hero=>hero.heroId===pet?.heroId);
+    const riderCard=rider&&activeCard(room,rider.heroId);
+    const rideSpeed=pet?Math.max(0,crowsPetCatalog[pet.type].speed+(riderCard&&crowOwnedTraits(riderCard.crow).some(t=>t.id==='trait-pets-3')?1:0)):undefined;
+    const petSpeed=rideSpeed===undefined?undefined:p.conditions?.some(c=>c==='Grabbed'||c==='Unconscious')?0:p.conditions?.includes('Prone')?rideSpeed/2:rideSpeed;
+    const capacity=pet?battlePetMountCapacity(pet,room.roster,room.inventory):0;
+    const canMount=!!pet&&!p.conditions?.includes('Unconscious')&&riders.length<capacity&&(master||owned||!!rider);
+    const ownerConscious=pet&&activeCard(room,pet.heroId)?.crow?.Unconscious!==1;
+    const canDrive=master||!!(owned&&ownerConscious&&pet.stamina>0&&!p.conditions?.some(c=>c==='Unconscious'||c==='Grabbed'));
+    const canCommand=!!(ownerConscious&&pet?.stamina>0&&!p.conditions?.includes('Unconscious'));
+    const petData=pet?{pet:true,canMount,canDrive,canCommand,...(owned&&{petId:pet.id,ownerHeroId:pet.heroId,profileId:p.profileId,stats:{...p.stats,stamina:pet.stamina},actions:p.actions,petSpeed,petMaxStamina:crowsPetCatalog[pet.type].stamina,mountCapacity:capacity})}:{};
     // Older custom NPC saves had no avatar. Their UUID provides the same
     // stable default on every projection without mutating the saved room.
     const avatarId=card ? getHeroAvatarId(card) : p.kind==='opponent'&&!p.profileId ? (p.templateId?p.avatarId:getHeroAvatarId(p)) : undefined;
     const conditions=room.state.mapMode==='crows'&&(card?.crow||p.kind==='opponent')&&(master||p.position)?(card?crowActiveConditions(card.crow):p.conditions??[]):undefined;
-    if (master) return {...p,name,canMove,...(conditions!==undefined&&{conditions}),...(p.templateId&&{token:humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
+    if (master) return {...p,...petData,name,...(pet?.label&&{nameI18n:undefined}),canMove,...(conditions!==undefined&&{conditions}),...(p.templateId&&{token:humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
     const {id,kind,size,position,nameI18n}=p;
     const token=p.templateId?humanTemplate(p.templateId)?.token:p.token;
-    return {id,kind,name,size,position,canMove,...(conditions!==undefined&&{conditions}),...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&{nameI18n}),...(avatarId&&{avatarId})};
+    return {id,kind,name,size,position,canMove,...petData,...(p.mountedOn&&{mountedOn:p.mountedOn}),...(conditions!==undefined&&{conditions}),...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&!pet?.label&&{nameI18n}),...(avatarId&&{avatarId})};
   })};
 }
 
@@ -441,7 +562,7 @@ export function readBattleScene(value) {
   const {participants,order,activeParticipantId}=value;
   if (!grid||!Array.isArray(participants)||participants.length>maxParticipants||!Array.isArray(order) || order.length!==participants.length ||
       participants.some(p=>!p||!uuid(p.id)||!['hero','opponent'].includes(p.kind)||!cleanName(p.name)||!int(p.size,1,8)||
-      (p.kind==='hero'&&typeof p.heroId!=='string')||(p.token&&!catalogToken(p.token,p.profileId??p.templateId)) ||
+      (p.kind==='hero'&&typeof p.heroId!=='string')||(p.petId!==undefined&&(p.kind!=='opponent'||!uuid(p.petId)||(getCrowOpponent(p.profileId)?.category!=='animal'||getCrowOpponent(p.profileId)?.size!==p.size)))||(p.petOwnerId!==undefined&&(!p.petId||typeof p.petOwnerId!=='string'))||(p.mountedOn!==undefined&&!uuid(p.mountedOn))||(p.token&&!catalogToken(p.token,p.profileId??p.templateId)) ||
       (p.avatarId!==undefined&&(p.kind!=='opponent'||p.profileId||!isHeroAvatarId(p.avatarId)))||
       (p.templateId!==undefined&&(p.kind!=='opponent'||p.profileId||!humanTemplate(p.templateId)))||
       (p.conditions!==undefined&&(p.kind!=='opponent'||!Array.isArray(p.conditions)||new Set(p.conditions).size!==p.conditions.length||p.conditions.some(id=>!crowConditionIds.includes(id))))||
@@ -449,7 +570,7 @@ export function readBattleScene(value) {
       !order.every(id=>participants.some(p=>p.id===id)) || !validBoard(participants,grid) ||
       (value.phase==='setup'?(activeParticipantId!==null||value.round!==0):(!order.includes(activeParticipantId)||value.round<1))) return bad();
   const marks=readMarks(value.marks,mapAsset);
-  if (!marks) return bad();
+  if (!marks||participants.some(m=>m.petId&&participants.filter(r=>r.mountedOn===m.id).length>Math.floor((getCrowOpponent(m.profileId)?.slots??0)/6))) return bad();
   return {...value,mapAsset,grid,...(value.marks!==undefined&&{marks})};
 }
 

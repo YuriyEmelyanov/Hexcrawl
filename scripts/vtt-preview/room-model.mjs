@@ -1,3 +1,4 @@
+import {announceCrowReference} from './crow-play-reference-room.mjs';
 import {activateCrowCombat} from './crow-basic-combat-room.mjs';
 import {activateBattleOpponentAction} from './battle-opponent-actions.mjs';
 import {getHeroAvatarId} from './hero-identity.mjs';
@@ -10,7 +11,7 @@ import {pace} from '../../src/expedition.ts';
 import {liveGmNoteOwners, validGmNoteLayers} from '../../src/gmEntityNotes.ts';
 import {poiNameLocators} from '../../src/manualPois.ts';
 import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} from '../../src/regionDocument.ts';
-import {battleHeroActionVisibility,changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace} from "./battle-scene.mjs";
+import {battleHeroActionVisibility,changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace,reconcileBattlePetRoster} from "./battle-scene.mjs";
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
@@ -1329,7 +1330,7 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected, now=Date.now}) {
-  if(action.kind==='battle-opponent-action')return activateBattleOpponentAction(room,action,master,{digestMap,now,rejected});
+  if(action.kind==='battle-opponent-action')return activateBattleOpponentAction(room,action,master,{digestMap,heroAccessToken,now,rejected});
   if(isBattleSceneWrite(action.kind)) return changeBattleScene(room,action,master,{digestMap,heroAccessToken,rejected});
   if(isCrowLifecycle(action.kind)){
     if(!sharedHeroControl)return null;
@@ -1340,12 +1341,13 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     const result=changeCrowLifecycle(room,action);
     if(result.reason)rejected?.(result.reason);
-    return result.room??null;
+    return result.room&&result.room!==room?reconcileBattlePetRoster(result.room):result.room??null;
   }
   const inactive=inactiveHeroHolders(room);
   if(inactive.size&&(inactive.has(action.id)||inactive.has(action.holder)||inactive.has(action.heroId)||inactive.has(action.hero)||
       room.roster?.pets?.some(pet=>pet.id===action.petId&&inactive.has(pet.heroId))))return null;
   if(action.kind==='crow-combat-action')return sharedHeroControl?activateCrowCombat(room,action,master,{digestMap,heroAccessToken,now}):null;
+  if(action.kind==='crow-play-reference')return sharedHeroControl?announceCrowReference(room,action,master,{digestMap,heroAccessToken,now}):null;
   if(action.kind==='crow-activate-item')return sharedHeroControl?activateCrowItem(room,action,master,{digestMap,heroAccessToken}):null;
   if(action.kind===portableCopyKind) return importCrowHero(room,action,master,{digestMap,heroAccessToken,sharedHeroControl});
   if(action.kind==='crow-progression'){
@@ -1504,7 +1506,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       const stores=[{id:'shared'},...(room.expedition?.stores??[]).filter(store=>
         !store.owner||cards.some(card=>card.id===store.owner))];
       const changed=moveCrowPetWithCargo(room,action,master?'master':player.id,typedPet,cards,stores);
-      return !changed||changed===room?changed:{...changed,state:nextPlaybackRevision(room.state)};
+      return !changed||changed===room?changed:reconcileBattlePetRoster({...changed,state:nextPlaybackRevision(room.state)});
     }
     if(action.op==='move'&&room.inventory?.entries.some(row=>row.id===action.asset)) {
       const view=expeditionView(room,controlled);
@@ -1560,7 +1562,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       !store.owner||cards.some(card=>card.id===store.owner))];
     const transfer=action.kind==='roster-transfer-pet-cargo'?transferCrowPetCargo:transferCrowStashCargo;
     const changed=transfer(room,action,master?'master':player.id,cards,stores);
-    return !changed||changed===room?changed:{...changed,state:nextPlaybackRevision(room.state)};
+    return !changed||changed===room?changed:reconcileBattlePetRoster({...changed,state:nextPlaybackRevision(room.state)});
   }
   if (isRosterAction(action)) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
@@ -1603,7 +1605,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     const heroCards=reconcileCrowCargo(room.heroCards??[],room.inventory,room.roster,roster,room.referenceLibrary,returnPlace);
     if(!heroCards){rejected?.('crow-cargo-no-space');return null;}
-    return {...room,roster,...(heroCards!==room.heroCards&&{heroCards}),state:nextPlaybackRevision(room.state)};
+    return reconcileBattlePetRoster({...room,roster,...(heroCards!==room.heroCards&&{heroCards}),state:nextPlaybackRevision(room.state)});
   }
   if(action.kind==='classic-use-item'){
     if(!sharedHeroControl||room.state.mapMode!=='classic')return null;
@@ -2035,7 +2037,8 @@ export function restoreRoom(snapshot, poiPaths) {
     crossingArtworkVersion,
     routes: readRoutes(snapshot.routes, {legacyFordMarks}), marks,
     pois};
-  return snapshot.mapMemory ? {...room, mapMemory: snapshot.mapMemory} : remember(room, state.position, shownTargets(room));
+  const reconciled=reconcileBattlePetRoster(room);
+  return snapshot.mapMemory ? {...reconciled, mapMemory: snapshot.mapMemory} : remember(reconciled, state.position, shownTargets(reconciled));
 }
 
 function readCrossingArtworkVersion(value) {

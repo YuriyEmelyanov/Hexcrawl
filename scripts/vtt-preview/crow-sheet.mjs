@@ -1,5 +1,6 @@
-import {crowTraitSpend,crowOwnedTraits} from './crow-traits.mjs';
+import {crowTraitSpend} from './crow-traits.mjs';
 import {createCrowTraitUI} from './crow-trait-ui.mjs';
+import {createCrowPlayReferenceUI} from './crow-play-reference-ui.mjs';
 import {crowVitalIcon,crowVitalArrow,crowWoundCount,crowWoundCapacity,crowConditions as conditions,crowConditionIcon} from './crow-vitals.mjs';
 import {paintItemPosition} from './item-position.mjs';
 import {createCrowTradePicker} from './crow-trade-ui.mjs';
@@ -11,7 +12,7 @@ import {crowsPetCatalog} from './crow-pet-catalog.mjs';
 import {crowEarnedLevel,planCrowCard} from './crow-advancement.mjs';
 import {backgrounds,crowExpertise,crowExpertiseGroups,crowExpertiseParts} from './crow-pt3.mjs';
 import {createCrowPT3SourceView} from './crow-pt3-reference-view.mjs';
-import {crowPT3ConnectionReminder,crowPT3ExpertiseRule,crowPT3TraitRule,crowPT3TraitEffect} from './crow-pt3-trait-effects.mjs';
+import {crowPT3ConnectionReminder,crowPT3ExpertiseRule,crowPT3TraitRule} from './crow-pt3-trait-effects.mjs';
 import {crowPT3BaseItems,crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowPT3LookupRows,crowPT3TableIds,crowPT3ItemSource} from './crow-reference-catalog.mjs';
 import {crowRelationships,crowRuleLabel,generatedProfileBit,localCrowProfile} from './crow-profile-locale.mjs';
@@ -174,6 +175,8 @@ export function createCrowSheet(host, ru) {
   const expertiseChoices=document.createElement('p');
   playExpertises.append(expertiseChoices);
   const traitEffects=document.createElement('div');traitEffects.className='crow-trait-effects';traitEffects.hidden=true;
+  let referenceAct;
+  const playReferences=createCrowPlayReferenceUI(traitEffects,ru,{canSend:()=>Boolean(referenceAct&&!disabled),send:id=>referenceAct?.(id)});
   let activeExpertise;
   const showExpertise=id=>{
     activeExpertise=id;
@@ -735,7 +738,7 @@ export function createCrowSheet(host, ru) {
     villageStatus.hidden=!visibleVillageName||!about||!villageControls.hidden;
     if(playing)summaryConditions.hidden=true;
     playExpertises.hidden=!playing||!inventory;
-    traitEffects.hidden=!playing||!inventory||!traitEffects.childElementCount;
+    playReferences.update(confirmed,playing&&inventory,carrying?.id);
     if(playing&&!inventory){reason.hidden=true;speedReason.hidden=true;speedFieldLink.hidden=true;}
     if(playing&&!inventory)restStatus.hidden=true;
     renderProgression();
@@ -1794,25 +1797,10 @@ export function createCrowSheet(host, ru) {
     renderExpertise();
     const picked=ruleSelections.get('trait');
     const traitId=picked?.ids?.[0]??(confirmed??profile)?.rules?.trait?.[0];
-    const traitName=crowRuleLabel('trait',traitId,ru);
     showRule(traitRule,crowPT3TraitRule(traitId,ru));
     const benefitId=ruleSelections.get('benefit')?.ids?.[0]??(confirmed??profile)?.rules?.benefit?.[0];
-    const benefitName=crowRuleLabel('benefit',benefitId,ru);
     showRule(benefitRule,crowPT3ConnectionReminder(benefitId,ru));
-    const wearsArmor=Boolean(confirmed?.armorEntry&&stock.some(row=>row.id===confirmed.armorEntry&&row.category==='armor'));
-    const effect=crowPT3TraitEffect(traitId,ru,{wearsArmor});
-    const signature=JSON.stringify([traitId,benefitId,section,playing,effect]);
-    if(traitEffects.dataset.signature!==signature){
-      traitEffects.dataset.signature=signature;traitEffects.replaceChildren();
-      const line=(name,text)=>{
-        const row=document.createElement('p'), title=document.createElement('strong');
-        title.textContent=name;row.append(title,' · ',text);traitEffects.append(row);
-      };
-      if(traitName&&effect)line(traitName,effect.text);
-      const benefitText=crowPT3ConnectionReminder(benefitId,ru);
-      if(benefitName&&benefitText)line(benefitName,benefitText);
-    }
-    traitEffects.hidden=!playing||section!=='sheet'||!traitEffects.childElementCount;
+    playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
   }
   const readStock = rows => rows.filter(row => row.quantity > 0).map(({id,name,quantity,card,gear,containedIn}) =>
     ({id,name,quantity,gear,containedIn,card,category:card?.crowsEquipment}));
@@ -1899,6 +1887,7 @@ export function createCrowSheet(host, ru) {
       if(carrying?.id!==model?.id){actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
       const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.tradeRecipients,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
+      playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
       if(fingerprint!==carryFingerprint){carryFingerprint=fingerprint;refreshPack();}
     },
     openStore(storeId) {
@@ -1983,10 +1972,12 @@ export function createCrowSheet(host, ru) {
       if(playing)refreshSummary();
     },
     setProgression(act){progressAct=act;renderProgression();},
+    setReferenceAction(act){referenceAct=act;playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);},
     setDisabled(next,inlineAllowed=false) {
       const carryingChanged=disabled!==next;
       disabled = next;
       renderProgression();
+      playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);
       speedFieldLink.disabled = disabled;
       armor.disabled = disabled;
       village.disabled = disabled;

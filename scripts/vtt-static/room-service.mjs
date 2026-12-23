@@ -1,5 +1,5 @@
 import {maxBattleBackupDocumentBytes} from '../vtt-preview/battle-image.mjs';
-import {battleSceneAsset,isBattleSceneWrite,isGuestBattleSceneWrite,maxBattleUploadBytes} from "../vtt-preview/battle-scene.mjs";
+import {battleSceneAsset,isBattleSceneWrite,isGuestBattleSceneWrite,maxBattleUploadBytes,reconcileBattlePetRoster} from "../vtt-preview/battle-scene.mjs";
 import {changeCrowLifecycle,isCrowLifecycle} from '../vtt-preview/crow-lifecycle.mjs';
 import {crowCarriedInventory,retainCrowEquipment} from '../vtt-preview/inventory.mjs';
 import {historyPage, historyPlaceSuggestions} from '../vtt-preview/game-history.mjs';
@@ -480,7 +480,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         } catch { /* The committed plain message is replayed on next chat read. */ }
       }
     }
-    if (action.kind === 'battle-opponent-action'||action.kind==='crow-combat-action') {
+    if (action.kind === 'battle-opponent-action'||action.kind==='crow-combat-action'||action.kind==='crow-play-reference') {
       const row=next.rollHistory?.at(-1);
       if(row?.opponentAction)try {
         const {id,at,visibility,opponentAction,rolls}=row;
@@ -712,7 +712,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const lifecycle=key&&isCrowLifecycle(action.kind)?changeCrowLifecycle(room,action):null;
       if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
       let rejectedCode;
-      const next = lifecycle?.room??await nextRoom(room, action, Boolean(key), {
+      const next = lifecycle?.room&&lifecycle.room!==room?reconcileBattlePetRoster(lifecycle.room):lifecycle?.room??await nextRoom(room, action, Boolean(key), {
         newPlayerPath, digestMap, heroAccessToken:checkingHeroes || checkingBattle ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
         rejected:code=>{rejectedCode=code;},
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined

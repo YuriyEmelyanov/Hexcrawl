@@ -174,3 +174,20 @@ test('all canonical printed ranges localize without silently dropping geometry, 
   assert.equal(crowOpponentRange('ranged unlimited').ru,'дальняя без ограничения');
   assert.equal(crowOpponentRange(undefined),undefined);
 });
+
+test('owned pet command uses owner Mind, not animal stats, with guest authority',async()=>{
+ const profile=getCrowOpponent('horse-riding'),petId=crypto.randomUUID(),heroId=crypto.randomUUID(),playerId=crypto.randomUUID(),token='a'.repeat(64);
+ const scene=room(profile,{petId});
+ scene.heroCards=[{id:heroId,name:'Rider',crow:{edition:'PT3',version:1,mind:2}}];
+ scene.roster={pets:[{id:petId,type:'riding-horse',heroId,label:'Moss',stamina:13}]};
+ scene.heroAccess={players:[{id:playerId,digest:await digestMap(token)}],assignments:{[heroId]:[playerId]}};
+ const normal=await activateBattleOpponentAction(scene,click(scene,'pet-command'),false,{digestMap,heroAccessToken:token,roll:noRoll});
+ assert.match(normal.rollHistory[0].opponentAction.effect.en,/one maneuver and one action/);
+ assert.equal(normal.rollHistory[0].opponentAction.role,'player');
+ const dangerous=await activateBattleOpponentAction(scene,click(scene,'pet-command-test'),false,{digestMap,heroAccessToken:token,roll:dice(['2d10+2',5,5])});
+ assert.equal(dangerous.rollHistory[0].opponentAction.tier,2);
+ assert.match(dangerous.rollHistory[0].opponentAction.effect.en,/then becomes weakened/);
+ assert.equal(await activateBattleOpponentAction(scene,click(scene,'kick'),false,{digestMap,heroAccessToken:'b'.repeat(64),roll:noRoll}),null);
+ scene.heroCards[0].crow.Unconscious=1;
+ assert.equal(await activateBattleOpponentAction(scene,click(scene,'pet-command'),false,{digestMap,heroAccessToken:token,roll:noRoll}),null);
+});

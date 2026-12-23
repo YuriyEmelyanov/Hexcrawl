@@ -1,7 +1,7 @@
 export type BattleParticipant = {
  id:string; kind:'hero'|'opponent'; heroId?:string; profileId?:string; name:string;
  nameI18n?:{en:string;ru:string}; size:number; position:{col:number;row:number}|null;
- canMove:boolean; conditions?:Array<"Blessed"|"Grabbed"|"Prone"|"Vulnerable"|"Unconscious"|"Weakened">; token?:string; avatarId?:string; [key:string]:unknown;
+ canMove:boolean; pet?:boolean; petId?:string; ownerHeroId?:string; petSpeed?:number; canDrive?:boolean; canCommand?:boolean; canMount?:boolean; mountedOn?:string; conditions?:Array<"Blessed"|"Grabbed"|"Prone"|"Vulnerable"|"Unconscious"|"Weakened">; token?:string; avatarId?:string; [key:string]:unknown;
 };
 type BattleHex={q:number;r:number};
 export type BattleSceneIndexEntry={id:string;name:string;hex:BattleHex|null;status:'active'|'paused';revision:number};
@@ -9,7 +9,7 @@ export type BattleSceneView = {
  name?:string;hex?:BattleHex|null;
  id:string; revision:number; status:'active'|'paused'; phase:'setup'|'turns'; activeParticipantId:string|null; order:string[]; round:number;
  grid:{columns:number;rows:number;cellSize:number;offsetX:number;offsetY:number};
-canAnnotate?:boolean; conditionsEnabled?:boolean;
+canAnnotate?:boolean; conditionsEnabled?:boolean; petSources?:Array<{id:string;name:string;nameI18n?:{ru:string;en:string};size:number;token:string;profileId:string}>;
 marks?:Array<{id:string;kind:'stroke'|'text';points?:{x:number;y:number}[];x?:number;y?:number;text?:string;
  color:string;authorName?:string;canDelete:boolean}>;
  mapAsset:{id:string;width:number;height:number} & (

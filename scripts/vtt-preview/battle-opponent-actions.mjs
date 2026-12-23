@@ -1,3 +1,5 @@
+import {battleOwnedPet} from './battle-scene.mjs';
+import {controlsHero,findHeroPlayer} from './hero-access.mjs';
 import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
 import {crowOpponentRange} from './battle-opponent-action-text.mjs';
 import {getCrowOpponent} from './crow-opponents-catalog.mjs';
@@ -81,36 +83,53 @@ export function resolveBattleOpponentAction(action,stats,roll,conditions=[]) {
   return {rolls,tier,doom,critical,effect:effect.ru&&effect.en?effect:pair('Эффект разрешает ведущий','GM resolves the effect')};
 }
 
-export async function activateBattleOpponentAction(room,action,master,{digestMap,now=Date.now,rejected,roll=(expr)=>rollChatDice(parseChatDice(expr))}) {
-  if(!master||action.kind!=='battle-opponent-action'||Object.keys(action).some(k=>!keys.has(k))||
+export async function activateBattleOpponentAction(room,action,master,{digestMap,heroAccessToken,now=Date.now,rejected,roll=(expr)=>rollChatDice(parseChatDice(expr))}) {
+  if(action.kind!=='battle-opponent-action'||Object.keys(action).some(k=>!keys.has(k))||
     ![action.sceneId,action.participantId,action.requestId].every(v=>typeof v==='string'&&idPattern.test(v))||
     typeof action.actionId!=='string'||!actionIdPattern.test(action.actionId)||
     !Number.isSafeInteger(action.revision)||action.revision<0)return null;
   const eventId=await digestMap(['battle-opponent-action',action.requestId]);
   const change=await digestMap([action.sceneId,action.participantId,action.actionId]);
+  const scene=room.battleScene;
+  const actor=scene?.participants.find(p=>p.id===action.participantId&&p.kind==='opponent');
+  const pet=battleOwnedPet(room,actor?.petId);
+  const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
+  if(!master&&(!pet||!player||scene?.status!=='active'||!controlsHero(room.heroAccess,pet.heroId,player.id)))return null;
+  if(pet&&(pet.stamina===0||!master&&room.heroCards?.find(card=>card.id===pet.heroId)?.crow?.Unconscious===1))return null;
   const previous=room.rollHistory?.find(entry=>entry.id===eventId);
   if(previous)return previous.opponentRequest===change?room:null;
-  const scene=room.battleScene;
   if(scene?.id!==action.sceneId||scene.revision!==action.revision){
     rejected?.('battle-scene-changed');
     return null;
   }
   if(scene.status!=='active'&&scene.status!=='paused')return null;
-  const actor=scene.participants.find(p=>p.id===action.participantId&&p.kind==='opponent');
   if(!actor?.position||(room.state.mapMode==='crows'&&actor.conditions?.includes('Unconscious')))return null;
   const profile=room.state.mapMode==='crows'&&getCrowOpponent(actor.profileId??actor.templateId);
   // A built-in always uses canonical data, including after a room backup import.
-  const source=(profile?.actions??(!actor.profileId&&!actor.templateId?actor.actions.filter(a=>a.kind==='fixed'):[]))
-    .find(a=>a.id===action.actionId);
+  const command=pet&&['pet-command','pet-command-test'].includes(action.actionId);
+  const owner=pet&&room.heroCards?.find(c=>c.id===pet.heroId);
+  if(command&&(!owner?.crow||owner.crow.Unconscious===1||pet.stamina===0))return null;
+  const source=command?{name:action.actionId==='pet-command-test'?pair('Команда (опасная)','Command (dangerous)'):pair('Команда','Command')}:
+    (profile?.actions??(!actor.profileId&&!actor.templateId?actor.actions.filter(a=>a.kind==='fixed'):[])).find(a=>a.id===action.actionId);
   if(!source)return null;
   const name=typeof source.name==='string'?pair(source.name,source.name):source.name;
-  const outcome=profile?resolveBattleOpponentAction(source,actor.stats,roll,actor.conditions??[]):
+  let commandResult;
+  if(command){
+   if(action.actionId==='pet-command')commandResult={rolls:[],effect:pair('Манёвр владельца: питомец выполняет манёвр и действие или два манёвра.','Owner maneuver: pet performs one maneuver and one action, or two maneuvers.')};
+   else{
+    const flags=owner.crow,mod=crowConditionRoll(flags,{modifier:Number(flags.mind??0)}),rolled=roll(formula('2d10',mod.rollModifier));
+    if(!rolled)return null;
+    const {tier,doom,critical}=crowAdjustedTier(rolled,mod.tierShift,19);
+    commandResult={rolls:[rolled],tier,doom,critical,...(critical&&{extraAction:false}),effect:tier===1?pair('Питомец отказывается.','Pet refuses.'):tier===2?pair('Выполняет команду, затем ослаблен.','Pet obeys, then becomes weakened.'):pair('Питомец выполняет команду.','Pet obeys.')};
+   }
+  }
+  const outcome=command?commandResult:profile?resolveBattleOpponentAction(source,actor.stats,roll,actor.conditions??[]):
     {rolls:[],effect:typeof source.effect==='string'?pair(source.effect,source.effect):source.effect??pair('Действие выполняется без броска','Action resolved without a roll')};
   if(!outcome)return null;
   const {rolls,...result}=outcome;
   const range=profile&&crowOpponentRange(source.range);
-  const row=readRollHistory([{id:eventId,at:now(),visibility:scene.status==='active'?'public':'gm',rolls,context:{actor:{role:'master'},calendar:room.calendar},
-    opponentAction:{actor:actor.nameI18n??pair(actor.name,actor.name),action:name,...result,...(range&&{range})},opponentRequest:change}])?.[0];
+  const row=readRollHistory([{id:eventId,at:now(),visibility:scene.status==='active'?'public':'gm',rolls,context:{actor:{role:master?'master':'player'},calendar:room.calendar},
+    opponentAction:{role:master?'master':'player',actor:pet?.label?pair(pet.label,pet.label):actor.nameI18n??pair(actor.name,actor.name),action:name,...result,...(range&&{range})},opponentRequest:change}])?.[0];
   if(!row)return null;
   return {...room,state:nextPlaybackRevision(room.state),rollHistory:[...(room.rollHistory??[]),row]};
 }

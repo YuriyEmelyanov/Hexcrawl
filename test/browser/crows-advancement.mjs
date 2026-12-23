@@ -138,6 +138,43 @@ try {
   await guest.locator('[data-section=about]').tap();
   const known=guest.locator('[data-crow-known-traits]');
   await known.getByText('Черты · 3',{exact:true}).waitFor();
+  await guest.locator('[data-section=sheet]').tap();
+  const refs=guest.locator('.crow-trait-effects');
+  await refs.locator('[data-crow-play-reference="'+next+'"]').waitFor();
+  assert.equal(await refs.locator('[data-crow-play-reference^=trait-]').count(),3);
+  assert.equal(await refs.locator('[data-crow-play-reference^="benefit:"]').count(),1);
+  assert.equal(await refs.locator('[data-crow-play-reference-detail]').count(),0);
+  const traitChip=refs.locator('[data-crow-play-reference="'+next+'"]');
+  const traitName=await traitChip.innerText();
+  await traitChip.tap();
+  const detail=refs.locator('[data-crow-play-reference-detail]');
+  const text=await detail.locator('p').innerText();
+  assert.ok(await refs.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'references fit the mobile sheet');
+  assert.ok(text.length>20);
+  await tab(gm,'chat');
+  const gmChat=gm.locator('#vtt-panel-chat .vtt-chat li');
+  assert.equal(await gmChat.filter({hasText:traitName}).count(),0,'inspection does not announce');
+  await detail.locator('.crow-play-reference-send').tap();
+  await detail.getByText('Отправлено',{exact:true}).waitFor();
+  await gmChat.filter({hasText:traitName}).waitFor();
+  assert.match(await gmChat.filter({hasText:traitName}).innerText(),/Черта/);
+  assert.ok((await gmChat.filter({hasText:traitName}).innerText()).includes(text));
+  const benefit=refs.locator('[data-crow-play-reference^="benefit:"]');
+  const benefitName=await benefit.innerText();
+  await benefit.tap();
+  const benefitText=await detail.locator('p').innerText();
+  await detail.locator('.crow-play-reference-send').tap();
+  await detail.getByText('Отправлено',{exact:true}).waitFor();
+  await gmChat.filter({hasText:'Выгода связи · '+benefitName}).waitFor();
+  assert.ok((await gmChat.filter({hasText:'Выгода связи · '+benefitName}).innerText()).includes(benefitText));
+  assert.equal(await xp.inputValue(),'2000');
+  await spend.getByText(/1\s?500/).waitFor();
+  // Player's public declarations are not transformed into dice rolls.
+  await tab(guest,'chat');
+  const guestChat=guest.locator('#vtt-panel-chat .vtt-chat li');
+  await guestChat.filter({hasText:'Выгода связи · '+benefitName}).waitFor();
+  assert.equal(await guestChat.filter({hasText:'Выгода связи · '+benefitName}).count(),1);
+
   console.log('Crows PT3 advancement: XP threshold/rest, level independent of spending, 23 trees, two linked purchases, persisted after guest reload, one-line accounting.');
 } finally {
   await browser.close();

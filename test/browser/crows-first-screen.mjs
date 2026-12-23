@@ -424,9 +424,9 @@ try{
  await guest.locator('#assigned-heroes').getByRole('button',{name:'Лист с каталогом',exact:true}).click();
  await guestForm.locator('[data-section=sheet]').click();
  const effects=guestForm.locator('.crow-trait-effects');
- await effects.getByText('Опекун', {exact:true}).waitFor();
+ await effects.getByRole('button',{name:'Опекун',exact:true}).click();
  await effects.getByText(/ещё 2 раны.*3 при процветании 6\+/).waitFor();
- assert.equal(await effects.locator('a,button').count(),0);
+ await effects.getByRole('button',{name:'Отправить в чат: Опекун'}).waitFor();
  await guestForm.locator('[data-section=about]').click();
  await guestForm.locator('[data-crow-profile-rule=benefit]').getByText(/отдых у него дома.*процветании 6\+/).waitFor();
  await chips.filter({hasText:'Знание магии'}).waitFor();

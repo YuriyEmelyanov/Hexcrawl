@@ -368,9 +368,9 @@ export function mountBattleScene(board, panel, options) {
   (current.workspaceOpen??(!isScoped()||current.inspector.open));
  const selected = () => chosen?.type === 'participant' ? list().find(x => x.id === chosen.id) : undefined;
  const movable = p => Boolean(p && (master() || p.canMove));
- const voluntaryMove=p=>movable(p)&&(master()||!p.position||!p.conditions?.some(id=>id==='Grabbed'||id==='Unconscious'));
+ const voluntaryMove=p=>movable(p)&&(master()||(!p.pet||p.canDrive)&&(!p.mountedOn||list().find(m=>m.id===p.mountedOn)?.canDrive)&&(!p.position||!p.conditions?.some(id=>id==='Grabbed'||id==='Unconscious')));
  const cardName = p => local(p.nameI18n ?? p.name) || current?.heroes?.find(h=>h.id===p.heroId)?.name || '—';
- const profile = p => (current?.catalog || []).find(c => c.id === (p?.profileId??p?.templateId));
+ const profile = p => (current?.catalog || []).find(c => c.id === (p?.profileId??p?.templateId))??(p?.pet&&p.petMaxStamina!==undefined?{stamina:p.petMaxStamina,ad:p.stats?.ad??0,actions:p.actions}:undefined);
  const worldHidden = value => {
   board.hidden = !value;
   board.classList.toggle('map-viewport',value);
@@ -453,14 +453,15 @@ export function mountBattleScene(board, panel, options) {
  // its anchor; drag sources off the map instead place their anchor at the target.
  function dragItem(node,item,e){
   if(!node.matches('.battle-scene-token'))return item;
-  const p=list().find(p=>p.id===item.id),grab=hit(e);
+  const part=list().find(p=>p.id===item.id),p=part?.mountedOn?list().find(p=>p.id===part.mountedOn):part,grab=hit(e);
   if(!p?.position||!grab)return item;
   const size=p.size??1;
   return {...item,grab:{col:Math.max(0,Math.min(size-1,grab.col-p.position.col)),
    row:Math.max(0,Math.min(size-1,grab.row-p.position.row))}};
  }
  function dragSize(item){
-  if(item?.type==='participant')return list().find(p=>p.id===item.id)?.size??1;
+  if(item?.type==='participant'){const p=list().find(p=>p.id===item.id);return (p?.mountedOn?list().find(q=>q.id===p.mountedOn):p)?.size??1;}
+  if(item?.type==='pet')return current.scene?.petSources?.find(p=>p.id===item.id)?.size??1;
   if(item?.type==='catalog')return current?.catalog?.find(p=>p.id===item.id)?.size??1;
   return 1;
  }
@@ -472,19 +473,20 @@ export function mountBattleScene(board, panel, options) {
   return {col,row};
  }
  function clearDragGhost(){
-  ghostSource?.removeAttribute('data-battle-drag-source');ghostSource=null;
+  tokens.querySelectorAll('[data-battle-drag-source]').forEach(n=>n.removeAttribute('data-battle-drag-source'));ghostSource=null;
   ghostId=null;cursorNode.replaceChildren();delete cursorNode.dataset.battleGhost;
  }
  function dragPreview(item,destination){
   if(item?.grab&&ghostId!==item.id){
    clearDragGhost();
-   const p=list().find(p=>p.id===item.id);
+   const source=list().find(p=>p.id===item.id),p=source?.mountedOn?list().find(p=>p.id===source.mountedOn):source;
    if(p){
-    ghostId=p.id;
-    ghostSource=Array.from(tokens.children).find(node=>node.dataset.battleToken===p.id);
-    ghostSource?.setAttribute('data-battle-drag-source','');
+    ghostId=item.id;
+    const riders=list().filter(r=>r.mountedOn===p.id);
+    for(const node of tokens.children)if(node.dataset.battleToken===p.id||riders.some(r=>r.id===node.dataset.battleToken))node.setAttribute('data-battle-drag-source','');
     cursorNode.dataset.battleGhost='';
     portrait(cursorNode,cardName(p),options.tokenUrl?.(p.token,p.profileId,p.avatarId));
+    for(const rider of riders){const overlay=el('span','battle-mounted-ghost'),[dx,dy]=riderOffset(rider,p);overlay.style.width=overlay.style.height='calc(var(--battle-size) * .78)';overlay.style.left='calc(50% + var(--battle-size) * '+dx+')';overlay.style.top='calc(50% + var(--battle-size) * '+dy+')';portrait(overlay,cardName(rider),options.tokenUrl?.(rider.token,rider.profileId,rider.avatarId));cursorNode.append(overlay);}
    }
   }
   cursor=destination?{...destination,size:dragSize(item)}:null;drawCursor();
@@ -577,7 +579,7 @@ export function mountBattleScene(board, panel, options) {
    if(!p.position)continue;
    const now={...p.position,size:p.size??1},prev=lastPositions.get(p.id);
    next.set(p.id,now);
-   if(!prev||(prev.col===now.col&&prev.row===now.row))continue;
+   if(!prev||p.mountedOn||(prev.col===now.col&&prev.row===now.row))continue;
    const line=svgEl('line');line.classList.add('battle-move-trail');
    const center=(v,axis)=>g[axis]+g.cell*(v[axis==='x'?'col':'row']+v.size/2);
    for(const [prop,val] of [['x1',center(prev,'x')],['y1',center(prev,'y')],['x2',center(now,'x')],['y2',center(now,'y')]])line.setAttribute(prop,String(val));
@@ -585,22 +587,37 @@ export function mountBattleScene(board, panel, options) {
   }
   lastPositions=next;
  }
+ function riderOffset(rider,mount){
+  const riders=list().filter(p=>p.mountedOn===mount?.id),i=riders.findIndex(p=>p.id===rider.id),n=riders.length;
+  const patterns={1:[[0,0]],2:[[-.45,0],[.45,0]],3:[[0,-.52],[-.48,.36],[.48,.36]],4:[[-.47,-.47],[.47,-.47],[-.47,.47],[.47,.47]]};
+  return patterns[n]?.[i]??[0,0];
+ }
  function drawTokens() {
   tokens.replaceChildren();conditionLayer.replaceChildren();
   const g = geom(), ref = asset();
   drawTrails(g,ref);
   if (!g || !ref) return;
-  for (const p of list()) {
+  for (const p of [...list()].sort((a,b)=>Number(!!a.mountedOn)-Number(!!b.mountedOn))) {
    if (!p.position) continue;
    const node = button('',e => {e.stopPropagation(); selectToken(p);});
    const name = cardName(p); node.className = 'battle-scene-token';
    node.dataset.battleToken = p.id;
-   node.dataset.side = p.kind === 'hero' ? 'hero' : 'opponent';
+   node.dataset.side = p.kind === 'hero'||p.pet ? 'hero' : 'opponent';
+   if(p.mountedOn){node.dataset.battleMounted='';node.title=cardName(p)+' · '+(current.language==='ru'?'Верхом':'Mounted');}
    node.setAttribute('aria-pressed',String(selected()?.id===p.id));
    node.setAttribute('aria-label',name); node.title = name;
    node.style.left = (g.x + g.cell * p.position.col) / ref.width * 100 + '%';
    node.style.top = (g.y + g.cell * p.position.row) / ref.height * 100 + '%';
    node.style.width = node.style.height = 'calc(var(--battle-size) * ' + (p.size ?? 1) + ' - var(--battle-token-inset) * 2)';
+   if(p.mountedOn){
+    const mount=list().find(m=>m.id===p.mountedOn),offset=((mount?.size??2)-.78)/2,[dx,dy]=riderOffset(p,mount);
+    node.style.zIndex='3';node.style.width=node.style.height='calc(var(--battle-size) * .78)';
+    node.style.left=(g.x+g.cell*(p.position.col+offset+dx))/ref.width*100+'%';
+    node.style.top=(g.y+g.cell*(p.position.row+offset+dy))/ref.height*100+'%';
+    // The usual token inset would shift the center. The rider's own border
+    // remains distinct but its centre matches the mount exactly.
+    node.style.transform='none';
+   }
    portrait(node, name, options.tokenUrl?.(p.token,p.profileId,p.avatarId));
    node.addEventListener('pointerenter',e=>{
     if(e.pointerType!=='mouse'||tool!=='select'||selected()||chosen)return;
@@ -616,13 +633,14 @@ export function mountBattleScene(board, panel, options) {
    if(p.conditions?.length){
     const row=el('div','battle-token-condition-row');row.dataset.battleConditions=p.id;
     row.style.left=node.style.left;row.style.top=(g.y+g.cell*(p.position.row+p.size))/ref.height*100+'%';
-    row.style.width='calc(var(--battle-size) * '+p.size+')';
-    row.style.setProperty('--condition-size','clamp(7px, calc(var(--battle-size) * '+p.size+' / '+Math.max(3,p.conditions.length)+'), 24px)');
+    row.style.width='calc(var(--battle-size) * '+(p.mountedOn ? .78 : p.size)+')';
+    if(p.mountedOn)row.style.top=(parseFloat(node.style.top)+g.cell*.78/ref.height*100)+'%';
+    row.style.setProperty('--condition-size','clamp(7px, calc(var(--battle-size) * '+(p.mountedOn ? .78 : p.size)+' / '+Math.max(3,p.conditions.length)+'), 24px)');
     // Keep badges in the viewport when the token occupies the last grid row.
     const occupied=(col,row)=>list().some(other=>other.id!==p.id&&other.position&&col<other.position.col+other.size&&col+p.size>other.position.col&&row<other.position.row+other.size&&row+1>other.position.row);
     // Keep an indication at the token's lower edge if the next row is
     // occupied or outside the image. Never put it on top of a neighbor.
-    row.toggleAttribute('data-bottom',p.position.row+p.size>=g.rows||occupied(p.position.col,p.position.row+p.size));
+    row.toggleAttribute('data-bottom',!!p.mountedOn||p.position.row+p.size>=g.rows||occupied(p.position.col,p.position.row+p.size));
     for(const id of p.conditions){
      const label=crowConditionName(id,current.language==='ru');
      const badge=button('',e=>{e.stopPropagation();const next=!badge.hasAttribute('data-label');conditionLayer.querySelectorAll('[data-label]').forEach(n=>n.removeAttribute('data-label'));badge.toggleAttribute('data-label',next);});
@@ -672,6 +690,8 @@ export function mountBattleScene(board, panel, options) {
   if (item?.type==='participant') {
    const p = list().find(x=>x.id===item.id);
    if (voluntaryMove(p)) return go('battle-move',{id:item.id,position});
+  } else if(item?.type==='pet'&&current.scene?.petSources?.some(p=>p.id===item.id)){
+   return go('battle-add-pet',{petId:item.id,position});
   } else if (master() && item?.type==='hero' && current.heroes?.some(h=>h.id===item.id)) {
    return go('battle-add-hero',{heroId:item.id,position});
   } else if (master() && item?.type==='catalog' && current.catalog?.some(h=>h.id===item.id)) {
@@ -976,7 +996,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    const next=limits?Number(input.value):input.value.trim();
    if(next===value){close();return;}
    const changes=key==='size'||key==='name'?{[key]:next}:{stats:{...(p.stats??{}),[key]:next}};
-   if(await go('battle-update-opponent',{id:p.id,changes}))close();
+   if(await go(p.pet&&key==='stamina'?'battle-pet-stamina':'battle-update-opponent',p.pet&&key==='stamina'?{id:p.id,stamina:next}:{id:p.id,changes}))close();
    else if(editingField===editing)restoreFocus();
   });
   return form;
@@ -1091,7 +1111,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const row=el('article','battle-scene-action-detail');
     const name=local(a.name??a.title)||'';const heading=el('div','battle-scene-strip');
    if(canRun) heading.append(button(name||localKeys[a.kind]||kind,()=>{
-    const request=options.activate(p,a,current.scene);
+    const request=options.activate?.(p,a,current.scene)??(p.pet?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
     if(request) void go(request.kind,request.details,x.actionSent);
    },blocked()));
     if(!heading.children.length&&name) heading.append(el('b','',name));
@@ -1147,6 +1167,12 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
      beginDrag(control,item);
     }));
    }
+  }
+  for(const pet of current.scene?.petSources??[]){
+   const item={type:'pet',id:pet.id};
+   items.append(create(item,local(pet.nameI18n??pet.name),options.tokenUrl?.(pet.token,pet.profileId),(li,control)=>{
+    li.dataset.battlePetSource=pet.id;li.dataset.reserve='';beginDrag(control,item);
+   }));
   }
   for(const p of list()) {
    const item={type:'participant',id:p.id};
@@ -1317,17 +1343,28 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     if(unconscious)b.title=crowConditionName('Unconscious',ru);
     actions.append(b);
    }
+   if(p.position&&movable(p)&&!unconscious){
+    if(p.mountedOn){
+     const mount=list().find(m=>m.id===p.mountedOn);
+     const b=button(ru?'Спешиться':'Dismount',()=>void go('battle-dismount',{id:p.id}),blocked());b.dataset.battleDismount='';actions.append(b);
+     if(mount?.petSpeed!==undefined)b.title=(ru?'Скорость скакуна: ':'Mount speed: ')+mount.petSpeed;
+    }else if(!p.conditions?.includes('Grabbed')){
+     for(const mount of list().filter(m=>m.pet&&m.canMount&&(master()||m.ownerHeroId===p.heroId||list().some(r=>r.mountedOn===m.id))&&m.position&&m.size>p.size&&p.position.col<=m.position.col+m.size&&m.position.col<=p.position.col+p.size&&p.position.row<=m.position.row+m.size&&m.position.row<=p.position.row+p.size)){
+      const b=button((ru?'Оседлать: ':'Mount: ')+cardName(mount),()=>void go('battle-mount',{id:p.id,mountId:mount.id}),blocked());b.dataset.battleMount=mount.id;actions.append(b);
+     }
+    }
+   }
    if(!active()&&actions.childElementCount)showScope(master()?x.privateRoll:x.shareBattle);
-  } else if(master()){
+  } else if(master()||p.pet&&p.canMove){
    const c=profile(p), cap=c?.stamina, armor=c?.ad, value=p.stats?.stamina??cap, remaining=p.stats?.ad??armor;
    if(c)resources.classList.add('battle-vital-chain');
    if((armor??0)>0||(remaining??0)>0)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense),c?'armor':undefined);
    if(value!==undefined||!c)direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
-   if(p.position&&options.activate)for(const a of p.actions?.length?p.actions:c?.actions??[]){
+   if(p.position&&(options.activate||p.pet))for(const a of p.actions?.length?p.actions:c?.actions??[]){
     const b=button(local(a.name??a.title)||x.actions,()=>{
-     const request=options.activate(p,a,current.scene);
+     const request=options.activate?.(p,a,current.scene)??(p.pet?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
      if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
-    },blocked()||p.conditions?.includes('Unconscious'),false);
+    },blocked()||p.conditions?.includes('Unconscious')||p.pet&&(value===0||!master()&&!p.canCommand),false);
     if(p.conditions?.includes('Unconscious'))b.title=crowConditionName('Unconscious',ru);
     const description=opponentAbilityDetails(a);
     if(c&&description.detail.length){
@@ -1335,6 +1372,12 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
       actions.append(opponentAbilityCard(p,a,b,description));
     }else actions.append(b);
    }
+   if(p.pet&&p.position&&movable(p)){
+    for(const [id,label,detail] of [['pet-command',ru?'Команда':'Command',ru?'Манёвр владельца: один манёвр и действие питомца или два манёвра.':'Owner maneuver: one pet maneuver and action, or two maneuvers.'],['pet-command-test',ru?'Опасная команда':'Dangerous command',ru?'Проверка Разума владельца, по решению мастера.':'Owner Mind test, at GM discretion.']]){
+     const b=button(label,()=>void go('battle-opponent-action',{participantId:p.id,actionId:id,requestId:crypto.randomUUID()},active()?x.actionSent:x.privateResult),blocked()||value===0||!p.canCommand);b.title=detail;actions.prepend(b);
+    }
+   }
+   if(p.pet&&p.petSpeed!==undefined)direct(ru?'Скорость':'Speed',el('span','battle-vital-value',String(p.petSpeed)));
    if(!active()&&actions.childElementCount)showScope(x.privateRoll);
   }
   if(resourcesOnly)heading.hidden=true;
@@ -1718,7 +1761,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    if(master()&&source==='blank')renderSources(content,false,['blank'],true);
    if(!fieldOnly()){
     if(!selected()?.position)drawSelected(content);
-    else if(master()&&selected()?.kind==='opponent')drawAdvanced(content,selected());
+    else if(master()&&selected()?.kind==='opponent'&&!selected()?.pet)drawAdvanced(content,selected());
    }
    const settings=el('details','battle-scene-settings battle-scene-advanced');
    settings.open=settingsOpen;settings.addEventListener('toggle',()=>{if(settings.isConnected)settingsOpen=settings.open;});

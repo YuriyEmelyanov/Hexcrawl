@@ -658,3 +658,14 @@
 .crow-condition-icon svg{display:block;background:transparent}
 .crow-active-conditions:not([hidden]){display:flex;flex-wrap:wrap;gap:.3rem}
 .crow-active-conditions>span{display:inline-flex;align-items:center;gap:.2rem}
+
+/* Only known features in play, with one inline description instead of a tree. */
+.crow-trait-effects:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;width:100%;min-width:0}
+.crow-play-reference-group{display:flex;flex-wrap:wrap;align-items:baseline;gap:.22rem .45rem;min-width:0}
+.crow-play-reference-heading{font-size:.84rem;flex:none}
+.crow-play-reference-chips{display:flex;flex:1 1 10rem;flex-wrap:wrap;gap:.2rem;min-width:0}
+.crow-play-reference-chips button{font-size:.875rem;margin:0;padding:.24rem .4rem;min-width:0;min-height:32px;max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.crow-play-reference-chips button[aria-expanded=true]{border-color:currentColor;text-decoration:underline}
+.crow-play-reference-detail{flex:1 0 100%;box-sizing:border-box;min-width:0;background:color-mix(in srgb,currentColor 5%,transparent);border-radius:.35rem;padding:.4rem;display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.crow-play-reference-detail p{flex:1 0 100%;overflow-wrap:anywhere}
+.crow-play-reference-send{font-size:.875rem;margin:0;padding:.22rem .55rem;min-height:32px}

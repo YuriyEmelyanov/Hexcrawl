@@ -559,6 +559,7 @@ export function setupHeroAccess(path, headers, fragment, {
       crowSheet.setProgression(liveCard?change=>submitAction({kind:'crow-progression',id:liveCard.id,
         cardRevision:cards.find(card=>card.id===liveCard.id)?.revision??liveCard.revision,
         requestId:crypto.randomUUID(),...change},applyProjection,'','',true):undefined);
+      crowSheet.setReferenceAction(liveCard?referenceId=>submitAction({kind:'crow-play-reference',id:liveCard.id,referenceId,revision,requestId:crypto.randomUUID()},applyProjection,'','',true):undefined);
       crowSheet.setDisabled(busy,playing);
     }
     if(playing) form.querySelector(':scope > .controls').hidden=true;
@@ -968,7 +969,7 @@ export function setupHeroAccess(path, headers, fragment, {
     try {
       let replayedTransport=false;
       const data = await request(access, action).catch(error => {
-        if (action.kind!=='crow-progression' && !inventoryAction && !classicInventoryAction && !rosterAction && action.kind!=='crow-activate-item' && action.kind!=='crow-combat-action' && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
+        if (action.kind!=='crow-progression' && !inventoryAction && !classicInventoryAction && !rosterAction && action.kind!=='crow-activate-item' && action.kind!=='crow-combat-action' && action.kind!=='crow-play-reference' && action.kind!=='crow-resolve-pack' && action.kind!=='import-crow-hero' && !action.crowChange && action.generateCrow !== true) throw error;
         if (attempt !== generation || access !== token) return;
         // The host may have committed the action before its response was lost.
         // Replay the original command, including its ID and revision.
