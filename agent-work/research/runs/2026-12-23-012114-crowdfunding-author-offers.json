@@ -1,0 +1,125 @@
+{
+  "run_id": "2026-12-23-012114-crowdfunding-author-offers",
+  "started_at": "2026-12-23T01:21:14Z",
+  "recorded_at": "2026-12-23T02:19:39Z",
+  "status": "resumable_checkpoint",
+  "stage": "Crowdfunding native decisions in cached Kickstarter and Ulule launches",
+  "summary_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/summary.json",
+  "project_throughput": {
+    "reviewed_unique": 409166,
+    "new_reviewed_unique": 3466,
+    "denominator_total": null,
+    "denominator_kind": "unknown",
+    "source_scope": {
+      "platforms": [
+        "Kickstarter",
+        "BackerKit",
+        "Gamefound",
+        "Crowdfundr",
+        "Game On Tabletop",
+        "CrowdRepublic",
+        "Ulule",
+        "Planeta.ru",
+        "Boomstarter"
+      ],
+      "launch_years": [
+        2010,
+        2026
+      ],
+      "years_inclusive": true,
+      "outcomes": "all in agreed scope",
+      "period_start_utc": "2010-01-01T00:00:00Z",
+      "period_end_exclusive_utc": "2026-12-04T00:00:00Z",
+      "latest_year_partial": true
+    },
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/summary.json",
+    "denominator_evidence_ref": null,
+    "recorded_at": "2026-12-23T02:19:39Z"
+  },
+  "next": {
+    "platform": "Kickstarter",
+    "priority_years": [
+      2010,
+      2018
+    ],
+    "prepared_portfolio": {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/next-early-ready-inputs.json",
+      "count": 163
+    },
+    "historical_native_key_guard": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-key-guard-manifest.json",
+    "source_input_rows": 127354,
+    "source_input_rows_2010_2018": 57570,
+    "source_corpus": [
+      "Cached author blurbs from pinned Kickstarter exports and Bitmorse",
+      "Independently pinned MasterKickstarter creator blurbs for 2010–2017, with launch conflicts and time-boundary uncertainty held"
+    ],
+    "evidence_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/next-joint-kickstarter-queue.json",
+    "remaining_source_cursor": [
+      2010,
+      4948516,
+      "https://huggingface.co/datasets/bitmorse/kickstarter_2022-2021/blob/e2f24073261225182047457245f810e5c8938047/kickstarter_2022-2021_unique_blurbs.csv#L116570",
+      116570,
+      "kickstarter_2022-2021_unique_blurbs.csv",
+      "bitmorse"
+    ],
+    "next_action": "Prioritize remaining date/ID corroborated 2010–2018 creator offers in the same scope. Use both author pitch versions if they help decide; keep original leads that require source corroboration separate."
+  },
+  "diagnostics": {
+    "status": "checkpoint_ready_for_next_batch",
+    "run_id": "2026-12-23-012114-crowdfunding-author-offers",
+    "stage": "Mass adjudication of cached Kickstarter and Ulule launches; reconciliation with historical verdicts",
+    "last_successful_step": "Readback of saved campaign decisions and immutable native-ID deduplication evidence, with corrected opening and current increments",
+    "failed_operation": "curl GET https://zenodo.org/records/12735215/files/kickstarter_data_final.csv.zip",
+    "observed_error": "curl: (22) The requested URL returned error: 403",
+    "error_code": 403,
+    "cause_status": "unknown",
+    "stop_reason": "Scoped execution window reached its final verification margin. The target remains unverified because the complete all-outcome denominator is unknown. Unblocked work resumed after individual source errors.",
+    "needs_owner_action": false,
+    "saved_results": "Current batch manifests, pending reasons, corrections, raw source inventories and staged early Kickstarter queue.",
+    "continuation_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/next-joint-kickstarter-queue.json",
+    "other_source_access": [
+      {
+        "url": "https://kickended.com/",
+        "http_status": 503,
+        "observed_error": "upstream connect error or disconnect/reset before headers. reset reason: remote connection failure"
+      }
+    ]
+  },
+  "historical_overlap_correction": [
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-id-reconciliation.json",
+      "duplicates": 17,
+      "baseline_adjustment": 0
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-id-reconciliation-followup.json",
+      "duplicates": 609,
+      "baseline_adjustment": 0
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-id-reconciliation-early-ledgers.json",
+      "duplicates": 48,
+      "baseline_adjustment": 0
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-count-correction.json",
+      "duplicates": 0,
+      "baseline_adjustment": -530
+    },
+    {
+      "ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-count-correction-followup.json",
+      "duplicates": 0,
+      "baseline_adjustment": -87
+    }
+  ],
+  "next_native_id_guard": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/historical-native-key-guard-manifest.json",
+  "audit_script_ref": "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/verify_recorded_run.py",
+  "proposal_refs": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/ose-hendenburgh-support-evidence-v0.1.md"
+  ],
+  "source_inventory_refs": [
+    "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/wood-source-inventory.json",
+    "agent-work/research/crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/mallika-bounded-year-source-inventory.json"
+  ],
+  "counting_rule": "Native platform ID and verified in-scope launch period. Reproducible decisions with affirmative product evidence or direct regional play evidence. Ambiguous offers remain in the batch pending ledgers; earlier decisions retained after duplicate correction."
+}

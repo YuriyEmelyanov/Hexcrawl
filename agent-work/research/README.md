@@ -1,5 +1,7 @@
 ## Краудфандинг — разбор запусков
 
+**2026-12-23 02:19:39 UTC.** Сохранено 3 466 новых уникальных решений, всего 409 166. Общий знаменатель по 9 площадкам неизвестен. Подтверждённые находки — Modular Hex Tiles for Tabletop Role-Playing Games, The Horrendous Hounds of Hendenburgh. [Решения и продолжение](crowdfunding/project-throughput/2026-12-23-012114-crowdfunding-author-offers/summary.json).
+
 **2026-12-23 00:21:35 UTC.** Сохранено 3 340 новых уникальных решений, всего 406 317. Общий знаменатель по 9 площадкам неизвестен. Порог 50% не доказан. Подтверждённые находки: Beneath the Missing Sea, 815+. [Решения и продолжение](crowdfunding/project-throughput/2026-12-22-232320-crowdfunding-residual-origins/summary.json).
 
 **2026-12-22 23:16:45 UTC.** 402 977 разобранных уникальных запусков, +8 226 за запуск. Общий знаменатель по 9 площадкам неизвестен. Порог 50% не доказан. Первичные подтверждения по играм, кампаниям и инструментам доступны в отчёте. [Решения и курсор](crowdfunding/project-throughput/2026-12-22-222016-crowdfunding-campaign-archive/summary.json).
