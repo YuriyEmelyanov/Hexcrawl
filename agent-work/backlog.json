@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-24T10:21:37.779Z",
+  "updated_at": "2026-12-24T14:30:37Z",
   "policy_ref": "agent-work/decisions/owner-decision-2026-12-01-reserve-unfinished-specifications.json",
   "archive_ref": "agent-work/archive/backlog-before-owner-reset-2026-11-15.json",
   "allowed_sources": [
@@ -11377,7 +11377,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-06-HX080-epic-and-features.json",
       "approved_at": "2026-12-06T12:38:50.944Z",
-      "updated_at": "2026-12-24T10:21:37.779Z",
+      "updated_at": "2026-12-24T14:30:37Z",
       "requirements": [
         "Карта, токены, позиции, ручной порядок действий, сохранение, возобновление и выход на региональную карту."
       ],
@@ -11537,11 +11537,12 @@
       },
       "release_scope_reconciliation": {
         "state": "partial",
-        "pr": 578,
-        "sha": "c91b63a0dce114191d6c45008e612080de919bc4",
-        "verified_delivered": "Общий сценарий обеих игр: локальная сцена связана с гексом; фон/пустая сетка, токены героев/NPC, перетаскивание и размещение, масштаб, карандаш/текст, видимость и архив. В Classic подтверждено восстановление незавершённой сцены с позицией, ID и журналом.",
+        "pr": 579,
+        "sha": "7eb887833926b32af805c54eb4fd2997b7837c3f",
+        "verified_delivered": "Дополнительно общий визуальный каталог и действия экземпляров, управляемые спутники и видовые питомцы, несколько всадников и статусы Classic.",
         "remaining": "Не реализованы генератор сцены, стены/объекты с геометрией и высотами/LOS. B11.3/5 (тот же участник и фаза) остаётся незачтённым: владелец не хочет автоматического/ручного трекера очереди; не реализовывать без отдельного решения. Не переделывать принятый общий батлмап.",
-        "evidence_ref": "agent-work/evidence/releases/2026-12-24-pr578/report.md"
+        "prior_evidence_ref": "agent-work/evidence/releases/2026-12-24-pr578/report.md",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-24-pr579/report.md"
       }
     },
     {
@@ -14884,7 +14885,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-12-workspace-epic.json",
       "approved_at": "2026-12-12T09:34:02.373Z",
-      "updated_at": "2026-12-24T10:21:37.779Z",
+      "updated_at": "2026-12-24T14:30:37Z",
       "status": "Согласована",
       "release_authorized": false,
       "task_id": "HX-BL-166",
@@ -15076,11 +15077,12 @@
       "reserve_result_ref": "agent-work/results/20261217T180852Z-business_analyst-HX-BL-166.json",
       "release_scope_reconciliation": {
         "state": "partial",
-        "pr": 578,
-        "sha": "c91b63a0dce114191d6c45008e612080de919bc4",
-        "verified_delivered": "Локальная боевая сцена: улучшено выделение токена без смены масштаба, плашки привязаны к токенам, компактный док действий, подсказки, перетаскивание, краткие уведомления чата и крупное управление видимостью.",
+        "pr": 579,
+        "sha": "7eb887833926b32af805c54eb4fd2997b7837c3f",
+        "verified_delivered": "На 320 px сохранена доступность обычной атаки при добавлении базовых действий.",
         "remaining": "Проверить общий блок по scope_items; боевые изменения — только частичное пересечение, не зачёт всей читаемости региональной карты, маршрута и отклика.",
-        "evidence_ref": "agent-work/evidence/releases/2026-12-24-pr578/report.md"
+        "prior_evidence_ref": "agent-work/evidence/releases/2026-12-24-pr578/report.md",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-24-pr579/report.md"
       }
     },
     {
@@ -17370,7 +17372,7 @@
       },
       "approval_ref": "agent-work/decisions/owner-2026-12-14-model-B3.json",
       "approved_at": "2026-12-14T07:18:09Z",
-      "updated_at": "2026-12-24T10:21:37.779Z",
+      "updated_at": "2026-12-24T14:30:37Z",
       "release_authorized": false,
       "model_ref": "agent-work/strategy/score-2.0-draft/B/acceptance-2026-12-14/acceptance.json",
       "feature_ids": [
@@ -17414,7 +17416,8 @@
         "HX-BL-088",
         "HX-BL-098",
         "HX-BL-102",
-        "HX-BL-247"
+        "HX-BL-247",
+        "HX-BL-248"
       ],
       "requirements": [
         "Закрыть 201 условий с сохранением 174 зачтённых. Сверить общие сценарии с задачами Crows без повторной разработки."
@@ -17792,7 +17795,16 @@
           "ref": "agent-work/evidence/releases/2026-12-22-pr557/accounting.json",
           "scope": "Общий редактор Classic; не зачтены остальные 27 проверок."
         }
-      ]
+      ],
+      "release_scope_reconciliation": {
+        "state": "partial",
+        "pr": 579,
+        "sha": "7eb887833926b32af805c54eb4fd2997b7837c3f",
+        "verified_delivered": "Общие нейтральные каталоги/спутники/статусы/манёвры опубликованы; B09.1/2/4/5 зачтены раньше, новые наблюдения не закрыты.",
+        "remaining": "Не переделывать ввод отдельных чисел и действия при отсутствующей скорости: #565 и #577. Проверить общий генератор персонажей B09.3/1–5 и остальные непринятые общие сценарии.",
+        "prior_evidence_ref": "agent-work/evidence/releases/2026-12-24-pr578/report.md",
+        "evidence_ref": "agent-work/evidence/releases/2026-12-24-pr579/report.md"
+      }
     },
     {
       "task_id": "HX-BL-192",
@@ -24417,6 +24429,70 @@
       "verification_ref": "agent-work/evidence/releases/2026-12-21-pr565/report.md",
       "score_assessment_ref": "agent-work/evidence/releases/2026-12-21-pr565/accounting.json",
       "test_followup_pr": 566
+    },
+    {
+      "task_id": "HX-BL-248",
+      "title": "Общие каталоги существ, управляемые спутники и базовый бой Classic",
+      "type": "feature",
+      "feature_scope": "universal",
+      "depends_on": [
+        "HX-BL-247"
+      ],
+      "related_task_ids": [
+        "HX-BL-098",
+        "HX-BL-166",
+        "HX-BL-191",
+        "HX-BL-089"
+      ],
+      "status": "опубликована",
+      "source": {
+        "kind": "owner",
+        "decision_ref": "agent-work/decisions/owner-2026-12-24-classic-creatures-companions.json"
+      },
+      "approval_ref": "agent-work/decisions/owner-2026-12-24-classic-creatures-companions.json",
+      "approved_at": "2026-12-24T10:56:18Z",
+      "updated_at": "2026-12-24T14:30:37Z",
+      "requirements": [
+        "Переиспользовать визуальный каталог Crows: монстры, NPC и животные, описания и портреты без механик Crows; правки полей/действий экземпляра.",
+        "Управляемые наёмники, верховые и питомцы с назначением, обычными предметами, специальностью, портретом; существующая вкладка Питомцы выбирает вид и сохраняет груз.",
+        "В бою управляемые токены животных, ручные места крупных животных, несколько всадников, шесть именованных состояний и значки Crows без автоматических правил.",
+        "Рукопашная без оружия, 7 базовых манёвров и действий, нейтральная запись в чате; обычная атака на первом месте."
+      ],
+      "acceptance_outline": [
+        "В Classic GM и два клиента назначают управляемых спутников, питомцев, выбирают виды, груз и всадников; права, сохранение, повторное открытие, отсутствие дубликатов.",
+        "Проверить шесть названий, рукопашную пустого героя, захват и остальные манёвры; одна запись без броска/автоэффекта; Crows regression.",
+        "На 320 px прежняя авторская атака физически доступна; полный CI и prod HTTPS совпадают с принятым build."
+      ],
+      "execution_state": "published_score_completed",
+      "next_role": null,
+      "next_step": null,
+      "ready_for_development": false,
+      "implementation_authorized": true,
+      "release_authorized": true,
+      "publication_verified": true,
+      "pr": 579,
+      "head_sha": "fce7c04f0ed1b84df1e86d65c303e64d5d384aba",
+      "tree_sha": "2d677e5adfc4024c0e50fee863d7cbff31e7e52f",
+      "base_sha": "c91b63a0dce114191d6c45008e612080de919bc4",
+      "check_status": "success",
+      "check_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51592570549",
+      "check_run_id": 51592570549,
+      "private_stand_url": "https://hexcrawl-vtt-pilot-522.peppyhull9.chatgpt.site",
+      "private_stand_version": 132,
+      "release_sha": "7eb887833926b32af805c54eb4fd2997b7837c3f",
+      "release_tree_sha": "2d677e5adfc4024c0e50fee863d7cbff31e7e52f",
+      "published_at": "2026-12-24T14:30:37Z",
+      "publication_ref": "https://app.hexcrawl.ru/",
+      "deploy_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51598400683",
+      "latest_result_ref": "agent-work/evidence/releases/2026-12-24-pr579/report.md",
+      "last_result_ref": "agent-work/evidence/releases/2026-12-24-pr579/accounting.json",
+      "score_assessment_ref": "agent-work/evidence/releases/2026-12-24-pr579/accounting.json",
+      "score_update_status": "completed",
+      "model_2": {
+        "gain": 0,
+        "criteria": {},
+        "reason": "Нет новых закрытых наблюдений по действующей модели, дублирующий зачёт исключён."
+      }
     }
   ],
   "retired_pr_packages": {
