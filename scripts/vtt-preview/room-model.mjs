@@ -17,7 +17,7 @@ import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} fr
 import {battleHeroActionVisibility,changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace,reconcileBattlePetRoster} from "./battle-scene.mjs";
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
-import {startOverview,readOverview,observeOverview,overviewNow,contextualShown,filterOverviewMemory,rememberOverviewArtwork,publicOverviewProjection,overviewRelativePosition,overviewWorldPosition,overviewCanSeeWorld,shoreRoutes} from './connected-overview-room.mjs';
+import {startOverview,readOverview,observeOverview,overviewNow,contextualShown,filterOverviewMemory,rememberOverviewArtwork,publicOverviewProjection,overviewOrigin,overviewRelativePosition,overviewWorldPosition,overviewCanSeeWorld,shoreRoutes} from './connected-overview-room.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 import {assignedHeroView, changeHeroAccess, controlsHero, crowTradeRecipients, findHeroPlayer, inventoryRecipients, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
   registerHeroPlayer} from './hero-access.mjs';
@@ -1151,8 +1151,18 @@ function pendingTravelMs(room) {
   return Math.max(0, presentationEnd - Date.now());
 }
 
+// Replay only while guest coordinates belong to the same observation frame.
+ // An entirely pinned world deliberately exposes absolute geography.
+function sameOverviewFrame(frame,authority) {
+  if(!authority.overview)return !frame.overview;
+  if(!frame.overview)return false;
+  const pinned=[...authority.cells.keys()].every(coord=>authority.visibilityOverrides?.['hex:'+coord]==='pin');
+  if(pinned)return true;
+  const a=frame.overview.knowledge,b=authority.overview.knowledge;
+  const from=overviewOrigin(frame),to=overviewOrigin(authority);
+  return a.local===b.local&&a.active===b.active&&from.q===to.q&&from.r===to.r;
+}
 export function guestTravelReplay(room, after, now = Date.now()) {
-  if(room.overview)return null;
   if (typeof after !== 'string' || !/^\d{1,16}$/.test(after) || !Number.isSafeInteger(Number(after))) return null;
   const travel = activeTravel(room);
   const retained = room.travelMemory;
@@ -1170,6 +1180,15 @@ export function guestTravelReplay(room, after, now = Date.now()) {
   }
   if ([replayTravel.from, ...routePositions(replayTravel.from, replayTravel.steps)]
     .some(position => hiddenTravelHex(room, position))) return null;
+  if(room.overview){
+    if(!readOverview(replayRoom.travelMemory?.overviewBefore))return null;
+    // Bound eager validation; unlike the legacy streaming path, a connected
+    // stream must not emit a first frame until the entire coordinate frame is safe.
+    if(replayTravel.steps.length>128)return null;
+    const frames=[...travelFrames(replayRoom,replayTravel)];
+    if(!frames.every(frame=>sameOverviewFrame(frame.room,room)))return null;
+    return {routeId:replayTravel.revision,frames:frames.values()};
+  }
   return {routeId:replayTravel.revision, frames:travelFrames(replayRoom, replayTravel)};
 }
 
@@ -1187,8 +1206,10 @@ function rewindTravel(room, travel, retained) {
     history:room.history.filter(coord => !added.has(coord)), mapMemory,...(retained.overviewBefore&&{overview:retained.overviewBefore})};
 }
 
-export function travelFrameView(frame, current, {visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields,
-  referenceLibrary, placeDescriptionEdits, calendar, timedEffects}, revision) {
+export function travelFrameView(frame, current, authority, revision) {
+  if(authority.overview&&!sameOverviewFrame(frame,authority))return null;
+  const {visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields,
+    referenceLibrary, placeDescriptionEdits, calendar, timedEffects}=authority;
   if (hiddenTravelHex({visibilityOverrides}, frame.state.position)) return null;
   return {...frame, referenceLibrary, visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields, placeDescriptionEdits, calendar, timedEffects, state:{...frame.state, revision,
     ...(!current && {proposal:null, proposedRoute:undefined})}};

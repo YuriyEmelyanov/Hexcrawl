@@ -9,7 +9,7 @@ const distinct=items=>[...new Map(items.map(item=>[JSON.stringify(item),item])).
 export function overviewArtwork(room,position,options={}){
  const empty={pois:[],marks:[],routes:[]};
  if(!position)return {...empty,cells:[],areas:[]};
- const auto=item=>!room.visibilityOverrides?.[item.visibilityKey];
+ const auto=item=>options.includeDisclosed?room.visibilityOverrides?.[item.visibilityKey]!=='hide':!room.visibilityOverrides?.[item.visibilityKey];
  const visible=overlandVisible(room.cells,position,room.cells.values(),options)
    .filter(cell=>room.visibilityOverrides?.['hex:'+key(cell)]!=='hide');
  const source=room.cells.get(key(position));

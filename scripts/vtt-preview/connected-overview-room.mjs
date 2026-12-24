@@ -34,8 +34,15 @@ function shoreKeys(room,position,observed){
 function travelledRoad(room,from,to){
  if(!from||same(from,to))return false;
  const segment=normalizeRoadSegmentKey(from,to);
- return Boolean(room.authorSave?.map?.roads?.some(road=>road.segments.some(part=>
-  ['road','trail'].includes(part.kind)&&normalizeRoadSegmentKey(part.from,part.to)===segment)));
+ return Boolean(room.authorSave?.map?.roads?.some(road=>{
+  if(!road.segments.some(part=>['road','trail'].includes(part.kind)&&normalizeRoadSegmentKey(part.from,part.to)===segment))return false;
+  const root='road:'+road.id,section=root+':'+segment.replace(/\./g,'d').replace(/\|/g,'_');
+  // A deliberately hidden route cannot secretly orient the party. Use the
+  // actual authored segment and its observed geometry, never just a shared ID.
+  return room.routes.some(r=>['road','trail'].includes(r.kind)
+    &&(r.visibilityKey===root||r.visibilityKey===section||r.visibilityKey?.startsWith(section+':'))
+    &&room.visibilityOverrides?.[r.visibilityKey]!=='hide');
+ }));
 }
 export function readOverview(value){
  const knowledge=readKnowledge(value?.knowledge);
@@ -58,11 +65,21 @@ export function contextualShown(room,target){
  return !room.overview||room.visibilityOverrides?.[target]==='pin'||contextualDisclosureHere(room.overview.knowledge,target);
 }
 export function observeOverview(room,position,{manual=new Set()}={}){
- if(!room.overview||!position)return room.overview;
+ if(!room.overview)return room.overview;
  let overview=readOverview(room.overview)??startOverview(room);
+ if(!position){
+  if(!manual.size)return overview;
+  const knowledge=discloseKnowledge(overview.knowledge,{elements:[...manual],anchors:[...manual].filter(k=>/^(poi|road|river|shore):/.test(k))});
+  const origins={...overview.origins,[knowledge.local]:{q:0,r:0}};
+  return {...overview,knowledge,origins};
+ }
  const previous=overview.knowledge,from=overview.lastPosition;
  const moved=!same(from,position),high=Boolean(overview.high&&!moved);
- const art=overviewArtwork(room,position,{observerBoost:high?1:0});
+ // The host's manual visibility does not make an object physically unrecognizable.
+ // Knowledge uses actual sight including explicitly disclosed objects; player artwork
+ // still uses contextual filtering, so the mere existence of a manual reveal is not
+ // evidence of recognition before the party reaches/sees the object.
+ const art=overviewArtwork(room,position,{observerBoost:high?1:0,includeDisclosed:true});
  const local=art.areas.find(([k])=>k===key(position))?.[1]??empty();
  const seenCoords=new Set(art.cells.map(key));
  const localRoads=local.routes.filter(r=>['road','trail'].includes(r.kind)).map(r=>r.visibilityKey);
@@ -71,16 +88,16 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  const knownPOIs=(room.pois.get(key(position))??[]).filter(p=>room.visibilityOverrides?.[p.visibilityKey]!=='hide'&&
     // A site the party was told about is recognizable on actual arrival, even
     // when it otherwise needs a discovery procedure.
-    (room.visibilityOverrides?.[p.visibilityKey]==='show'||art.pois.some(v=>v.visibilityKey===p.visibilityKey))).map(p=>p.visibilityKey);
+    (['show','pin'].includes(room.visibilityOverrides?.[p.visibilityKey])||art.pois.some(v=>v.visibilityKey===p.visibilityKey))).map(p=>p.visibilityKey);
  const recognized=unique([...(moved?['visited:'+key(position)]:[]),...localRoads,...localRivers,...shore,...knownPOIs,...art.pois.map(p=>p.visibilityKey)]);
  const seenEdges=unique(art.areas.flatMap(([,a])=>a.routes.filter(r=>['road','trail','river','shore'].includes(r.kind)).map(r=>r.visibilityKey)));
  const observed=unique([...art.cells.map(c=>'hex:'+key(c)),...keysOf(art)]);
  const anchors=unique(['visited:'+key(position),...seenEdges,...art.pois.map(p=>p.visibilityKey),...art.cells.flatMap(c=>shoreKeys(room,c,seenCoords))]);
- let linked=!moved||travelledRoad(room,from,position);
+ let linked=!from||!moved||travelledRoad(room,from,position);
  // River following is connected only through actually observed local waterway
  // links. A river somewhere in the global network is never evidence by itself.
  if(moved&&room.expedition?.day?.boat&&from){
-   const last=overviewArtwork(room,from,{observerBoost:overview.high?1:0}).areas.find(([k])=>k===key(from))?.[1];
+   const last=overviewArtwork(room,from,{observerBoost:overview.high?1:0,includeDisclosed:true}).areas.find(([k])=>k===key(from))?.[1];
    if(last?.routes.some(r=>r.kind==='river'&&localRivers.includes(r.visibilityKey)))linked=true;
  }
  if(moved&&from&&shore.some(s=>shoreKeys(room,from).includes(s)))linked=true;
@@ -88,7 +105,7 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  // Only truly explicit disclosure keys are passed here. Refreshes from an edit
  // or restore are not a fresh disclosure into the currently active fragment.
  if(manual.size)knowledge=discloseKnowledge(knowledge,{elements:[...manual],anchors:[...manual].filter(k=>/^(poi|road|river|shore):/.test(k))});
- const origins={...overview.origins};if(knowledge.local!==null&&!origins[knowledge.local])origins[knowledge.local]=position;
+ const origins={...overview.origins};if(knowledge.local!==null&&!origins[knowledge.local])origins[knowledge.local]=from?position:{q:0,r:0};
  return {...overview,knowledge,high,lastPosition:{...position},origins};
 }
 export function filterOverviewMemory(room){

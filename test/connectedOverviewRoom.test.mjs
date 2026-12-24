@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {regionFixture} from './helpers/region-fixture.mjs';
-import {candidateRoom,nextRoom,roomView,serialiseRoom,restoreRoom,chatMovement} from '../scripts/vtt-preview/room-model.mjs';
+import {candidateRoom,nextRoom,roomView,serialiseRoom,restoreRoom,chatMovement,guestTravelReplay,travelFrameView} from '../scripts/vtt-preview/room-model.mjs';
 const icon='/poi/v2/land/cave.svg',village='/poi/v2/land/village.svg',icons=new Set([icon,village]);
 const point=(q,icon,id,discovery,label)=>({q,r:0,icon,visibilityKey:`poi:${id}`,discovery,label,fill:'#aaaaaa'});
-function fixture(forest=false){
+function fixture(forest=false,position={q:0,r:0}){
  const save=regionFixture();save.ui.crowsEnabled=true;save.map.roads=[];save.map.rivers=[];save.map.biomeOverrideByHexKey=forest?{'0,0':'plain_mixed_forest','1,0':'open_hills'}:{};
  save.map.regions[0].hexes=[0,1,2,3,4,5].map(q=>({q,r:0}));save.map.regions[0].heightLevel=1;save.map.regions[0].biomeId='open_plains';save.map.regions[1].hexes=[{q:6,r:0}];
- const room=candidateRoom({save,position:{q:0,r:0},routes:[],marks:[],connectedOverview:true,pois:[point(0,village,'village','passage','home'),point(3,icon,'cave',null,'cave'),point(5,icon,'secret',null,'secret')]},icons);
+ const room=candidateRoom({save,position,routes:[],marks:[],connectedOverview:true,pois:[point(0,village,'village','passage','home'),point(3,icon,'cave',null,'cave'),point(5,icon,'secret',null,'secret')]},icons);
  return {...room,masterKey:'m'.repeat(32),playerPath:'/play/'+'p'.repeat(22),mapDigest:'0'.repeat(64)};
 }
 const act=(r,kind,options={},master=true)=>nextRoom(r,{kind,revision:r.state.revision,...options},master,{});
@@ -44,4 +44,53 @@ test('biome transition hints carry a colour only, not the neighbouring cell; exp
  assert.ok(here.edgeColors[0]);assert.match(here.edgeColors[0],/^#[0-9a-f]{6}$/i);assert.equal(view.cells.some(c=>c.q===1&&c.r===0),false);
  r=await act(r,'set-object-visibility',{visibility:'hide',targets:['hex:1,0']});
  assert.equal(roomView(r,false).cells.find(c=>c.q===0&&c.r===0).edgeColors[0],null);
+});
+
+test('pre-start contextual revelation survives recovery and becomes part of the initial map fragment',async()=>{
+ let r=fixture(false,null);
+ assert.equal(roomView(r,false).position,null);
+ r=await act(r,'set-object-visibility',{visibility:'show',targets:['hex:3,0','poi:cave']});
+ assert.ok(roomView(r,false).cells.some(c=>c.q===3));assert.deepEqual(labels(r),['cave']);
+ r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),icons);
+ assert.deepEqual(labels(r),['cave']);
+ r=await act(r,'place-party',{position:{q:0,r:0}});
+ assert.ok(r);assert.deepEqual(labels(r),['cave','home']);assert.equal(roomView(r,false).position.q,0);
+ r=await east(r);assert.deepEqual(labels(r),[]);
+});
+test('replay keeps pinned world animation but cannot output a cross-fragment sequence',async()=>{
+ let r=fixture();
+ r=await act(r,'set-area-visibility',{scope:'world',visibility:'pin'});
+ const proposed=await act(r,'propose-route',{route:[0,0]},false);
+ const arrived=await act(proposed,'confirm');
+ assert.ok(arrived);
+ const replay=guestTravelReplay(arrived,String(proposed.state.revision));
+ assert.ok(replay);
+ const frames=[...replay.frames];
+ assert.deepEqual(frames.map(f=>roomView(f.room,false).position.q),[0,1,2]);
+ assert.ok(frames.every(f=>!JSON.stringify(roomView(f.room,false)).includes('poi:secret')));
+ const unpinned=await act(arrived,'set-area-visibility',{scope:'world',visibility:'auto'});
+ assert.equal(guestTravelReplay(unpinned,String(proposed.state.revision)),null);
+ assert.equal(travelFrameView(frames[0].room,true,unpinned,unpinned.state.revision),null);
+});
+test('a pinned known cave reconnects on physical arrival, not merely because it remains on screen',async()=>{
+ let r=fixture();
+ r=await act(r,'set-object-visibility',{visibility:'pin',targets:['poi:cave']});
+ r=await east(r);assert.deepEqual(labels(r),['cave']);
+ r=await east(r);assert.deepEqual(labels(r),['cave']);
+ r=await east(r);assert.deepEqual(labels(r),['cave','home']);
+});
+test('a manually shown remote road reconnects on meeting it; a master-hidden road cannot orient the party',async()=>{
+ const distantKey='road:1:3,0_4,0';
+ let r=fixture();
+ r={...r,routes:[{kind:'road',visibilityKey:distantKey,width:2,points:[[145.492,0],[193.990,0]]}],
+  authorSave:{...r.authorSave,map:{...r.authorSave.map,roads:[{id:1,segments:[{kind:'road',from:{q:3,r:0},to:{q:4,r:0}}]}]}}};
+ r=await act(r,'set-object-visibility',{visibility:'show',targets:[distantKey]});
+ r=await east(r);assert.equal(roomView(r,false).routes.length,0);assert.deepEqual(labels(r),[]);
+ r=await east(r);assert.deepEqual(labels(r),[]);
+ r=await east(r);assert.ok(roomView(r,false).routes.length);assert.deepEqual(labels(r),['home']);
+ const hiddenKey='road:1:0,0_1,0';let hidden=fixture();
+ hidden={...hidden,routes:[{kind:'road',visibilityKey:hiddenKey,width:2,points:[[0,0],[48.497,0]]}],
+  authorSave:{...hidden.authorSave,map:{...hidden.authorSave.map,roads:[{id:1,segments:[{kind:'road',from:{q:0,r:0},to:{q:1,r:0}}]}]}}};
+ hidden=await act(hidden,'set-object-visibility',{visibility:'hide',targets:[hiddenKey]});
+ hidden=await east(hidden);assert.deepEqual(labels(hidden),[]);assert.equal(roomView(hidden,false).routes.length,0);
 });
