@@ -453,16 +453,57 @@ try {
  await gmMobile.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  async function touchGM(loc,ratio={x:.5,y:.5}){
   await loc.scrollIntoViewIfNeeded();
-  const b=await loc.boundingBox(),x=Math.round(b.x+b.width*ratio.x),y=Math.round(b.y+b.height*ratio.y);
-  assert.ok(await loc.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y}),'physical tap target not covered');
+  // A prior confirmed movement can still be releasing the busy state and
+  // drawing the new dock/panel. Require the actual same physical hit to
+  // settle before the one raw touch; never retry the touch itself.
+  const deadline=Date.now()+20000;
+  let point;
+  do {
+   point=await loc.evaluate((el,ratio)=>new Promise(resolve=>{
+    let prior,frames=0;const expires=performance.now()+20000;
+    const sample=()=>{
+     if(!el.isConnected||el.disabled||performance.now()>=expires)return resolve(null);
+     const r=el.getBoundingClientRect(),x=Math.round(r.x+r.width*ratio.x),y=Math.round(r.y+r.height*ratio.y);
+     if(!el.contains(document.elementFromPoint(x,y)))return resolve(null);
+     frames=prior?.x===x&&prior?.y===y?frames+1:1;prior={x,y};
+     if(frames>=5)return resolve(prior);
+     requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+   }),ratio);
+   if(!point)await gm.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
+  }while(!point&&Date.now()<deadline);
+  assert.ok(point,'physical tap target settled');
+  const {x,y}=point;
+  assert.ok(await loc.evaluate((el,{x,y})=>!el.disabled&&el.contains(document.elementFromPoint(x,y)),{x,y}),'physical tap target not covered');
   await gmMobile.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
   await gmMobile.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  }
  if(process.env.BATTLE_SCREENSHOT_DIR)await gm.screenshot({path:process.env.BATTLE_SCREENSHOT_DIR+'/gm-320-portraits.png'});
  async function dragGM(source,target,ratio){
-  const first=await source.boundingBox(),last=await target.boundingBox();
-  const x0=first.x+first.width*.5,y0=first.y+first.height*.5;
-  const x1=last.x+last.width*ratio.x,y1=last.y+last.height*ratio.y;
+  // The real viewport resize and touch emulation queue layout and a room
+  // projection update. Capture one stable physical source and destination,
+  // not two independent bounding boxes sampled during the resize.
+  const selector=await source.evaluate(el=>el.dataset.battleToken?
+   '[data-battle-token="'+CSS.escape(el.dataset.battleToken)+'"]':
+   '[data-battle-hero-source="'+CSS.escape(el.closest('[data-battle-hero-source]').dataset.battleHeroSource)+'"] button');
+  const points=await gm.waitForFunction(({selector,ratio})=>{
+   const from=document.querySelector(selector),to=document.querySelector('.battle-scene-board .battle-scene-stage');
+   if(!from||!to||from.disabled){delete window.__battleDragSample;return false;}
+   const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+   const x0=Math.round(a.x+a.width/2),y0=Math.round(a.y+a.height/2);
+   const x1=Math.round(b.x+b.width*ratio.x),y1=Math.round(b.y+b.height*ratio.y);
+   if(!from.contains(document.elementFromPoint(x0,y0))||!to.contains(document.elementFromPoint(x1,y1))){
+    delete window.__battleDragSample;return false;
+   }
+   const prior=window.__battleDragSample,frames=prior?.x0===x0&&prior?.y0===y0&&prior?.x1===x1&&prior?.y1===y1?prior.frames+1:1;
+   window.__battleDragSample={x0,y0,x1,y1,frames};
+   if(frames<5)return false;
+   delete window.__battleDragSample;return{x0,y0,x1,y1};
+  },{selector,ratio});
+  const {x0,y0,x1,y1}=await points.jsonValue();
+  assert.ok(await source.evaluate((el,{x0,y0})=>!el.disabled&&el.contains(document.elementFromPoint(x0,y0)),{x0,y0}),'physical drag source remains reachable');
+  assert.ok(await target.evaluate((el,{x1,y1})=>el.contains(document.elementFromPoint(x1,y1)),{x1,y1}),'physical drag destination remains on the field');
   await gmMobile.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(x0),y:Math.round(y0),id:1}]});
   for(let i=1;i<=12;i++)await gmMobile.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{
    x:Math.round(x0+(x1-x0)*i/12),y:Math.round(y0+(y1-y0)*i/12),id:1
