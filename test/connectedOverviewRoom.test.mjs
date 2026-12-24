@@ -123,3 +123,36 @@ test('hidden lake boundary does not tint the observed land, but raising sight re
  assert.ok(view.cells.some(c=>c.q===2&&c.water==='lake'));
  assert.ok(view.routes.some(x=>x.kind==='shore'));
 });
+test('a remote revealed landmark carries only a neutral marker colour until its terrain is visible',async()=>{
+ let r=fixture();
+ r=await act(r,'set-object-visibility',{visibility:'show',targets:['poi:cave']});
+ let view=roomView(r,false),cave=view.pois.find(p=>p.label==='cave');
+ assert.equal(cave.fill,'#b7af93');assert.ok(!view.cells.some(c=>c.q===3));
+ assert.equal(roomView(r,true).pois.find(p=>p.label==='cave').fill,'#aaaaaa');
+ r=await act(r,'set-object-visibility',{visibility:'show',targets:['hex:3,0']});
+ view=roomView(r,false);assert.ok(view.cells.some(c=>c.q===3));assert.equal(view.pois.find(p=>p.label==='cave').fill,'#aaaaaa');
+});
+
+test('crossing a known river offroad into dense forest does not reconnect old map; edge remains intact across reload',async()=>{
+ const {getHexEdgesAsVertexPairs}=await import('../src/riverModel/regionGeometry.ts');
+ const edge=getHexEdgesAsVertexPairs({q:0,r:0}).find(e=>e.neighborHex.q===1&&e.neighborHex.r===0);
+ const id='river:1:'+edge.edgeKey.replaceAll('.','d').replaceAll('|','_');
+ const river={kind:'river',width:4,visibilityKey:id,points:[edge.from,edge.to].map(p=>p.key.split(',').map(Number))};
+ let r=fixture();
+ const cells=new Map(r.cells);cells.set('1,0',{...cells.get('1,0'),biome:'plain_mixed_forest'});
+ r={...r,cells,routes:[river],mapMemory:{cells:{},areas:{}}};
+ r={...r,overview:startOverview(r)};
+ r={...r,overview:observeOverview(r,r.state.position)};
+ assert.ok(r.overview.knowledge.anchors[id]?.length);
+ r=await east(r);
+ assert.equal(r.overview.knowledge.active,null);
+ assert.deepEqual(labels(r),[]);
+ assert.equal(roomView(r,false).cells.length,1);
+ assert.equal(roomView(r,false).routes.filter(v=>v.kind==='river').length,1);
+ r=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(r))),icons);
+ assert.ok(r);
+ r=await act(r,'set-overview-height',{high:false});
+ assert.equal(r.overview.knowledge.active,null);
+ assert.deepEqual(labels(r),[]);
+ assert.equal(roomView(r,false).routes.filter(v=>v.kind==='river').length,1);
+});

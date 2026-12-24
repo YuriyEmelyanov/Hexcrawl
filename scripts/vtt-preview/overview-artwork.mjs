@@ -15,7 +15,7 @@ export function overviewArtwork(room,position,options={}){
  const source=room.cells.get(key(position));
  const observerHeight=(source?.water==='sea'?1:source?.height??1)+(options.observerBoost?1:0);
  const routes=room.routes.filter(auto),marks=room.marks.filter(auto);
- const interiorRoutes=interiorWaterArtwork(visible,routes),interiorMarks=interiorWaterArtwork(visible,marks);
+ const interiorRoutes=interiorWaterArtwork(visible,routes,{},position),interiorMarks=interiorWaterArtwork(visible,marks,{},position);
  const areas=[];
  for(const cell of visible){
    const here=key(cell)===key(position);
@@ -27,7 +27,7 @@ export function overviewArtwork(room,position,options={}){
    const sourceMarks=here&&options.physicalEdges?marks:interiorMarks;
    const selectedRoutes=here?sourceRoutes:sourceRoutes.filter(route=>['river','shore'].includes(route.kind)||roadVisible&&route.kind==='road');
    const cellMarks=here?marksAt(sourceMarks,cell):[];
-   const clipped=routesAt(selectedRoutes,cell,cellMarks,{wholeWaterEdges:true});
+   const clipped=routesAt(selectedRoutes,cell,cellMarks,{wholeWaterEdges:true,...(here&&{roadStubNeighbors:visible})});
    const pois=(room.pois.get(key(cell))??[]).filter(auto).filter(point=>{
      if(here)return point.discovery==='passage'||point.discovery==='landmark';
      return point.discovery==='landmark'&&canSeeOverland(room.cells,position,cell,{...options,objectHeight:1});

@@ -31,7 +31,13 @@ function shape<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<stri
 function drawRoutes(routes: RoomArtwork['routes'], defs: SVGDefsElement, prefix: string) {
   const group = shape('g', {'data-routes': '', 'pointer-events': 'none'});
   const arrowMarkers = new Set();
-  for (const {kind, width, faded, solid, points, arrowSize, dashOffset} of routes) {
+  // Memory and current observations can arrive in either order. The paint
+  // order must remain geographic: water underneath road decks and rails.
+  const paintOrder=(route:RoomArtwork['routes'][number])=>
+    route.kind==='river'||route.kind==='shore'?0:route.kind==='river-arrow'||route.kind==='rapid'?1:
+    route.kind==='road'||route.kind==='trail'?2:3;
+  const ordered=[...routes].sort((a,b)=>paintOrder(a)-paintOrder(b));
+  for (const {kind, width, faded, solid, points, arrowSize, dashOffset} of ordered) {
     const marker = kind === 'river-arrow' ? prefix + 'river-arrow-' + arrowSize : null;
     if (marker && !arrowMarkers.has(marker)) {
       arrowMarkers.add(marker);
@@ -171,9 +177,23 @@ export function createRoomArtwork(
     const {defs, terrain} = drawTerrain(next, prefix);
     const rotation = transform ?? (next.rotated ? 'rotate(90)' : '');
     const layer = shape('g', {'data-room-layer': '', ...(rotation && {transform: rotation})});
-    layer.append(...terrain, drawRoutes(next.routes, defs, prefix));
+    const visibleCells=new Set(next.cells.map(key));
+    const landmarkBases=shape('g',{'pointer-events':'none','data-landmark-bases':''});
+    const isolated=new Set<string>();
+    for(const poi of next.pois){
+      const k=key(poi);
+      if(visibleCells.has(k)||isolated.has(k))continue;
+      isolated.add(k);
+      const {x,y}=toPixel(poi.q,poi.r);
+      // A POI can be visible without its surrounding terrain. Give it a
+      // neutral hex-shaped base rather than inventing a visible biome.
+      landmarkBases.append(shape('polygon',{points:hexPoints(x,y,HEX_SIZE-1),fill:'#30342f',
+        stroke:'#9a9986','stroke-width':1.2,'stroke-opacity':.8,'stroke-dasharray':'4 3',
+        'vector-effect':'non-scaling-stroke','data-landmark-hex':k}));
+    }
+    layer.append(...terrain,landmarkBases,drawRoutes(next.routes, defs, prefix));
     if (masterLayers) layer.append(...masterLayers.underMarks);
-    layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois, next.rotated, interactivePois && !moving));
+    layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois.map(p=>isolated.has(key(p))?{...p,fill:'#b7af93'}:p), next.rotated, interactivePois && !moving));
     layer.append(shape('path', {class: 'color-hex-grid',
       d: hexGridPath(next.cells.map(cell => toPixel(cell.q, cell.r)), HEX_SIZE),
       fill: 'none', stroke: '#575242', 'stroke-opacity': .22, 'stroke-width': .55,

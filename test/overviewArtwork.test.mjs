@@ -64,3 +64,13 @@ test('water sections disappear on the outer edge of the seven visible hexes; ins
  assert.deepEqual(interiorWaterArtwork(visible,[arrow,rapid,waterfall],{[waterfall.visibilityKey]:'hide'}),[]);
 
 });
+test('a local road has a short continuation into a visible neighbor, not its entire remote length or an unknown hex',()=>{
+ const road=route('road','road:1',[[0,0],[150,0]]);
+ const r=room({routes:[road]});
+ const a=overviewArtwork(r,pos);
+ const xs=a.routes.flatMap(r=>r.points.map(p=>p[0]));
+ assert.ok(Math.max(...xs)>29&&Math.max(...xs)<32,'short stub beyond 24.249px edge');
+ const dense=room({cells:cells(c(0,0,'plain_mixed_forest'),c(1,0),c(2,0)),routes:[road]});
+ const b=overviewArtwork(dense,pos);
+ assert.ok(Math.max(...b.routes.flatMap(r=>r.points.map(p=>p[0])))<24.25,'does not draw into unseen terrain');
+});

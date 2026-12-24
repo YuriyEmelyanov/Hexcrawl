@@ -5,7 +5,7 @@ import {regionFixture} from '../helpers/region-fixture.mjs';
 import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
 import {chooseVttStart} from './vtt-start.mjs';
 import {clickVttNeighbor} from './vtt-movement.mjs';
-const server=await preview({preview:{host:'127.0.0.1',port:0}});
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
 const loopback=createVttLoopbackFixture();
 const contexts=await Promise.all([browser.newContext({viewport:{width:1363,height:936}}),browser.newContext({viewport:{width:1363,height:936}}),browser.newContext({viewport:{width:390,height:844},hasTouch:true})]);
@@ -49,6 +49,17 @@ try{
   console.log("Propose east",step);
   await clickVttNeighbor(guest,0);
   await guest.locator("[data-proposal]").first().waitFor({state:"attached"});
+  if(step===1){
+    const cancel=guest.locator('#cancel');
+    await cancel.waitFor();
+    assert.equal(await other.locator('#cancel').isVisible(),false);
+    await cancel.click();
+    await guest.locator('[data-proposal]').first().waitFor({state:'detached'});
+    await gm.getByRole('button',{name:/Подтвердить ход|Confirm move/}).waitFor({state:'hidden'});
+    assert.equal(await pos(),'0,0');
+    await clickVttNeighbor(guest,0);
+    await guest.locator('[data-proposal]').first().waitFor({state:'attached'});
+  }
   await gm.getByRole('button',{name:/Подтвердить ход|Confirm move/}).click();
   await gm.locator(`[data-vtt-party="${step},0"]`).waitFor();
   await guest.locator("[data-proposal]").first().waitFor({state:"detached"});

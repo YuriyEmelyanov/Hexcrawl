@@ -9,6 +9,7 @@ export function setGuestSharedLabels(doc: Document, language: Language) {
   const names: Record<string,[string,string]> = {
     'label[for=personal-note]':['Личная заметка','Personal note'],
     '#delete-note':['Удалить заметку','Delete note'],
+    '#cancel':['Отменить ход','Cancel move'],
     '#personal-notes summary':['Мои заметки','My notes'],
     '#player-archive-actions summary':['Карта игрока','Player map'],
     '#export-player-archive':['Выгрузить JSON','Export JSON'],

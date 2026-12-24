@@ -718,7 +718,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       if(lifecycle?.reason)return answer(409,{error:'Action not applied',code:lifecycle.reason});
       let rejectedCode;
       const next = lifecycle?.room&&lifecycle.room!==room?reconcileBattlePetRoster(lifecycle.room):lifecycle?.room??await nextRoom(room, action, Boolean(key), {
-        newPlayerPath, digestMap, heroAccessToken:checkingHeroes || checkingBattle ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
+        newPlayerPath, digestMap, heroAccessToken:checkingHeroes || checkingBattle || ['propose','propose-route','cancel'].includes(action.kind) ? heroAccessToken : undefined, sharedHeroControl:true, now:chat.now,
         rejected:code=>{rejectedCode=code;},
         historyActor:proposal?.revision === room.state.proposalRevision ? proposal?.profile : undefined
       });

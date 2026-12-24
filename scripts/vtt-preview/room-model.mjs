@@ -545,7 +545,7 @@ function remember(room, position = room.state.position, refresh = new Set(), ret
     routes: room.routes.filter(selected)
   }) : [];
   let mapMemory = updateMemory(previous, cells, missing, position, artwork,
-    room.visibilityOverrides ?? {}, refresh, pieces, retain);
+    room.visibilityOverrides ?? {}, refresh, pieces, retain, Boolean(room.overview));
   if(room.overview){
     const art=overviewNow(room,position);
     room={...room,history:[...new Set([...room.history,...art.cells.map(key)])]};
@@ -587,6 +587,7 @@ export function roomView(room, master, linkOrigin, playerId) {
     ...(calendarDisplay && {calendarDisplay}),
     ...(timedEffects?.length && {timedEffects})};
   if (master) {
+    if(room.overview)view.currentKeys=visibleCells(room,state.position).map(key);
     const playerUrl = playerPath && linkOrigin ? new URL(playerPath, linkOrigin).href : undefined;
     const travel = activeTravel(room);
     const visibility = masterVisibility(room);
@@ -644,8 +645,11 @@ export function roomView(room, master, linkOrigin, playerId) {
       const [dq,dr]=edgeVectors[i];
       return !displayed.has(key({q:cell.q+dq,r:cell.r+dr}))&&(cell.water||waterColors.has(color?.toLowerCase()))?null:color;
     })}:cell);
-    view.routes=interiorWaterArtwork(view.cells,view.routes,room.visibilityOverrides);
-    view.marks=interiorWaterArtwork(view.cells,view.marks,room.visibilityOverrides);
+    view.routes=interiorWaterArtwork(view.cells,view.routes,room.visibilityOverrides,state.position);
+    view.marks=interiorWaterArtwork(view.cells,view.marks,room.visibilityOverrides,state.position);
+    // The marker's original fill encodes the terrain palette. A distant or
+    // manually disclosed point must not send the hidden biome's real colour.
+    view.pois=view.pois.map(point=>displayed.has(key(point))?point:{...point,fill:'#b7af93'});
   }
   for (const group of ['pois', 'marks', 'routes']) {
     const pointsById = group === 'pois' ? new Map([...pois.values()].flat().map(point => [noteIdOf(point), point])) : null;
@@ -657,7 +661,7 @@ export function roomView(room, master, linkOrigin, playerId) {
   }
   const weather = room.weather?.enabled ? room.weather.current : null;
   const referenceReading = projectReferenceReading(room.referenceLibrary, playerId);
-  return {...(room.overview?publicOverviewProjection(room,view):view), ...(referenceReading.length && {referenceReading}),
+  return {...(room.overview?publicOverviewProjection(room,view):view), ...(state.proposal!==null&&playerId&&state.proposalOwner===playerId&&{canCancelProposal:true}), ...(referenceReading.length && {referenceReading}),
     ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format})})};
 }
 
@@ -2013,10 +2017,17 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       room.state.position, refresh, retain, ['show','pin'].includes(action.visibility)?new Set(action.targets):new Set());
   }
   if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
-  const changedState = applyAction(room.cells, room.state, action, master);
+  const proposes=action.kind==='propose'||action.kind==='propose-route';
+  const proposalActor=!master&&sharedHeroControl&&(proposes||action.kind==='cancel')
+    ?await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap):undefined;
+  const ownCancel=action.kind==='cancel'&&!master&&Boolean(proposalActor&&room.state.proposalOwner===proposalActor.id);
+  // Only the authenticated author of the still-pending proposal may cancel
+  // it; revision and position checks in applyAction prevent undoing a move.
+  const changedState = applyAction(room.cells, room.state, action, master||ownCancel);
   if (!changedState) return null;
   const state = {...changedState, proposalRevision: changedState.proposal === null ? undefined
-    : action.kind === 'propose' || action.kind === 'propose-route' ? changedState.revision : room.state.proposalRevision};
+    : proposes ? changedState.revision : room.state.proposalRevision,
+    proposalOwner:changedState.proposal===null?undefined:proposes?proposalActor?.id:room.state.proposalOwner};
   if (!['confirm', 'relocate-party', 'place-party'].includes(action.kind)) return {...room, state};
   const calendar = action.kind === 'place-party' && action.calendar !== undefined ? readVttCalendar(action.calendar) : undefined;
   if (action.kind === 'place-party' && action.calendar !== undefined && !calendar) return null;
@@ -2147,6 +2158,7 @@ export function restoreRoom(snapshot, poiPaths) {
       !Number.isSafeInteger(state.revision) || state.revision < 0 || (lastEditId !== undefined && !isEditId(lastEditId)) ||
       (activationExpiresAt !== undefined && (!Number.isSafeInteger(activationExpiresAt) || activationExpiresAt <= 0)) ||
       (state.proposal !== null && (!Number.isInteger(state.proposal) || !directions[state.proposal])) ||
+      (state.proposalOwner!==undefined&&(state.proposal===null||typeof state.proposalOwner!=='string'||!/^[-0-9a-f]{36}$/i.test(state.proposalOwner))) ||
       (state.proposedRoute !== undefined && (!isProposedRoute(state.proposedRoute) || state.proposedRoute[0] !== state.proposal)) ||
       !Array.isArray(history) || !history.every(coord => cells.has(coord))) {
     throw new Error('Invalid saved VTT room');

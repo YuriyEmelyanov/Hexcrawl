@@ -1,5 +1,6 @@
 import {directions} from './room.mjs';
 import {normalizeRoadSegmentKey,getSharedHexEdgeVertexKeys} from '../../src/regionDocument.ts';
+import {getHexEdgesAsVertexPairs} from '../../src/riverModel/regionGeometry.ts';
 import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 import {emptyKnowledge,readKnowledge,observeKnowledge,discloseKnowledge,isRememberedHere,contextualDisclosureHere} from './connected-knowledge.mjs';
 import {overviewArtwork} from './overview-artwork.mjs';
@@ -49,7 +50,8 @@ export function readOverview(value){
  const knowledge=readKnowledge(value?.knowledge);
  if(!knowledge||value?.version!==1||typeof value.high!=='boolean'||(value.lastPosition!==null&&(!Number.isSafeInteger(value.lastPosition?.q)||!Number.isSafeInteger(value.lastPosition?.r))))return undefined;
  if(!value.origins||typeof value.origins!=='object'||Array.isArray(value.origins)||!Object.entries(value.origins).every(([id,p])=>Number.isSafeInteger(Number(id))&&Number(id)>0&&Number(id)<knowledge.next&&Number.isSafeInteger(p?.q)&&Number.isSafeInteger(p?.r)))return undefined;
- return {version:1,high:value.high,knowledge,lastPosition:value.lastPosition,origins:{...value.origins}};
+ if(value.crossedEdge!==undefined&&value.crossedEdge!==null&&typeof value.crossedEdge!=='string')return undefined;
+ return {version:1,high:value.high,knowledge,lastPosition:value.lastPosition,origins:{...value.origins},crossedEdge:value.crossedEdge??null};
 }
 export function startOverview(room){
  const old=room.mapMemory??{cells:{},areas:{}};
@@ -83,7 +85,15 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  const art=overviewArtwork(room,position,{observerBoost:high?1:0,includeDisclosed:true,physicalEdges:true});
  const local=art.areas.find(([k])=>k===key(position))?.[1]??empty();
  const localRoads=local.routes.filter(r=>['road','trail'].includes(r.kind)).map(r=>r.visibilityKey);
- const localRivers=local.routes.filter(r=>r.kind==='river').map(r=>r.visibilityKey);
+ const riverEdges=local.routes.filter(r=>r.kind==='river').map(r=>r.visibilityKey);
+ // Crossing a river away from a known road is not following its banks.
+ // Ignore the just-crossed edge as an anchor until the next movement, also
+ // on subsequent edits and reloads at this exact position.
+ const roadLink=moved&&travelledRoad(room,from,position);
+ const shared=moved&&from?getHexEdgesAsVertexPairs(from).find(e=>same(e.neighborHex,position)):null;
+ const crossedEdge=moved?(shared&&!roadLink&&!room.expedition?.day?.boat?shared.edgeKey.replaceAll('.','d').replaceAll('|','_'):null):overview.crossedEdge??null;
+ const isCrossed=id=>Boolean(crossedEdge&&id?.startsWith('river:')&&id.split(':')[2]===crossedEdge);
+ const localRivers=riverEdges.filter(id=>!isCrossed(id));
  const shore=local.routes.filter(r=>r.kind==='shore').map(r=>r.visibilityKey);
  const knownPOIs=(room.pois.get(key(position))??[]).filter(p=>room.visibilityOverrides?.[p.visibilityKey]!=='hide'&&
     // A site the party was told about is recognizable on actual arrival, even
@@ -92,7 +102,7 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  const recognized=unique([...(moved?['visited:'+key(position)]:[]),...localRoads,...localRivers,...shore,...knownPOIs,...art.pois.map(p=>p.visibilityKey)]);
  const seenEdges=unique(art.areas.flatMap(([,a])=>a.routes.filter(r=>['road','trail','river','shore'].includes(r.kind)).map(r=>r.visibilityKey)));
  const observed=unique([...art.cells.map(c=>'hex:'+key(c)),...keysOf(art)]);
- const anchors=unique(['visited:'+key(position),...seenEdges,...art.pois.map(p=>p.visibilityKey)]);
+ const anchors=unique(['visited:'+key(position),...seenEdges.filter(id=>!isCrossed(id)),...art.pois.map(p=>p.visibilityKey)]);
  let linked=!from||!moved||travelledRoad(room,from,position);
  // River following is connected only through actually observed local waterway
  // links. A river somewhere in the global network is never evidence by itself.
@@ -106,7 +116,7 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  // or restore are not a fresh disclosure into the currently active fragment.
  if(manual.size)knowledge=discloseKnowledge(knowledge,{elements:[...manual],anchors:[...manual].filter(k=>/^(poi|road|river|shore):/.test(k))});
  const origins={...overview.origins};if(knowledge.local!==null&&!origins[knowledge.local])origins[knowledge.local]=from?position:{q:0,r:0};
- return {...overview,knowledge,high,lastPosition:{...position},origins};
+ return {...overview,knowledge,high,lastPosition:{...position},origins,crossedEdge};
 }
 export function filterOverviewMemory(room){
  const memory=room.mapMemory;if(!room.overview||!memory)return memory;

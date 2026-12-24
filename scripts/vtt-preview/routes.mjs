@@ -312,21 +312,52 @@ function waterEdgeOfHex(item,position){
 }
 // Automatic rivers and shorelines are shown only on shared boundaries of
 // two displayed hexes. A deliberately shown/pinned object is a GM exception.
-export function interiorWaterArtwork(cells,items,overrides={}){
+export function interiorWaterArtwork(cells,items,overrides={},position=null){
   const visible=new Set(cells.map(cellKey)),interior=new Set();
   for(const cell of cells)for(const edge of getHexEdgesAsVertexPairs(cell)){
     if(visible.has(cellKey(edge.neighborHex)))interior.add(edgeSection(edge.edgeKey));
   }
+  const localEdges=new Set(position?getHexEdgesAsVertexPairs(position).map(edge=>edgeSection(edge.edgeKey)):[]);
   return items.filter(item=>{
     if(overrides[item.visibilityKey]==='hide')return false;
     if(['show','pin'].includes(overrides[item.visibilityKey]))return true;
     const section=waterSection(item);
     if(!section)return true; // legacy/unsectioned artwork keeps geometric clipping
-    if(section.kind==='shore')return section.id.split('_').every(coord=>visible.has(coord));
-    return interior.has(section.id);
+    if(section.kind==='shore')return section.id.split('_').every(coord=>visible.has(coord))||Boolean(position&&section.id.split('_').includes(cellKey(position)));
+    return interior.has(section.id)||localEdges.has(section.id);
   });
 }
-export function routesAt(routes, position, visibleMarks,{wholeWaterEdges=false}={}) {
+// Extend only a road/trail that really intersects the current hex, for a
+// few pixels into visible adjacent cells. Clip the extension to authorized
+// terrain so it cannot trace a hidden route across unobserved hexes.
+function shortRoadContinuation(route,position,visibleNeighbors,bridge=false){
+  const current=hexPolygon(position);
+  if(!route.points.slice(1).some((b,i)=>clipSegment(route.points[i],b,current)))return null;
+  const center=toPixel(position.q,position.r);
+  const expanded=getHexPolygonPoints(center.x,center.y,HEX_SIZE*(bridge?1.5:1.25));
+  const allowed=[current,...visibleNeighbors.filter(p=>cellKey(p)!==cellKey(position)&&
+    Math.max(Math.abs(p.q-position.q),Math.abs(p.r-position.r),Math.abs(p.q-position.q+p.r-position.r))===1).map(hexPolygon)];
+  return routeSections(route,(a,b)=>{
+    const segment=clipSegment(a,b,expanded);
+    if(!segment)return [];
+    const dx=b[0]-a[0],dy=b[1]-a[1],len2=dx*dx+dy*dy;
+    if(!len2)return [];
+    const offset=p=>((p[0]-a[0])*dx+(p[1]-a[1])*dy)/len2;
+    const intervals=allowed.flatMap(poly=>{
+      const clipped=clipSegment(segment[0],segment[1],poly);
+      return clipped?[[offset(clipped[0]),offset(clipped[1])]]:[];
+    }).sort((u,v)=>u[0]-v[0]);
+    const merged=[];
+    for(const pair of intervals){
+      const last=merged.at(-1);
+      if(last&&pair[0]<=last[1]+epsilon)last[1]=Math.max(last[1],pair[1]);
+      else merged.push([...pair]);
+    }
+    const point=t=>[a[0]+t*dx,a[1]+t*dy];
+    return merged.map(([s,e])=>[point(s),point(e)]);
+  });
+}
+export function routesAt(routes, position, visibleMarks,{wholeWaterEdges=false,roadStubNeighbors}={}) {
   const polygon = hexPolygon(position);
   const crossings = new Set(visibleMarks.filter(mark => mark.kind !== 'waterfall')
     .map(({kind, x, y}) => `${kind}:${x},${y}`));
@@ -341,6 +372,11 @@ export function routesAt(routes, position, visibleMarks,{wholeWaterEdges=false}=
     }
     const anchor = symbolAnchor(route);
     if (anchor) return containsPoint(polygon, ...anchor) ? [route] : [];
+    if(roadStubNeighbors&&['road','trail'].includes(route.kind)){
+      const bridge=visibleMarks.some(mark=>mark.kind==='bridge'&&typeof mark.visibilityKey==='string'&&mark.visibilityKey.replace(/:bridge$/,'')===route.visibilityKey);
+      const extension=shortRoadContinuation(route,position,roadStubNeighbors,bridge);
+      if(extension)return extension;
+    }
     return routeSections(route, (a, b) => {
       const inside = clipSegment(a, b, polygon);
       return inside ? [inside] : [];
