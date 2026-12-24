@@ -12,6 +12,23 @@ import {HEX_SIZE, getHexPolygonPoints, toPixel} from '../../src/rendering/baseHe
 import {startEditorPreview} from '../../scripts/vtt-preview/editor.mjs';
 import {createOneMileDraftHarness} from '../helpers/generation-harness.mjs';
 
+// The exact single-cell clipping and old room-recovery contracts below
+// explicitly exercise legacy current/remembered visibility. The default
+// connected overview is exercised separately by connected-overview.mjs and
+// connected-water-edges.mjs using the unchanged application requests.
+async function legacyContext(browser,options){
+  const context=await browser.newContext(options);
+  await context.route('**/open',async route=>{
+    const request=route.request();
+    if(request.method()!=='POST')return route.fallback();
+    let body;
+    try{body=request.postDataJSON()}catch{return route.fallback()}
+    if(body?.connectedOverview!==true)return route.fallback();
+    return route.fallback({postData:JSON.stringify({...body,connectedOverview:false})});
+  });
+  return context;
+}
+
 const scenarios = [
   {mode: 'classic', label: 'Classic'},
   {mode: 'knave', label: 'Classic · Knave 2e', addOn: 'Knave 2e'},
@@ -107,7 +124,7 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
   let preview;
   const contexts = [];
   const openPage = async viewport => {
-    const context = await browser.newContext({viewport});
+    const context = await legacyContext(browser, {viewport});
     contexts.push(context);
     return context.newPage();
   };
@@ -671,9 +688,9 @@ async function verifyRoom(browser, {mode, label, addOn, fixture = 'classic-six-r
 async function verifyEditorRestore(browser) {
   const privateDir = await mkdtemp(join(tmpdir(), 'hexcrawl-vtt-ingress-'));
   const storagePath = join(privateDir, 'room.json');
-  const masterContext = await browser.newContext({viewport: {width: 1120, height: 720}});
-  const playerContext = await browser.newContext({viewport: {width: 420, height: 700}});
-  const secondContext = await browser.newContext({viewport: {width: 880, height: 650}});
+  const masterContext = await legacyContext(browser, {viewport: {width: 1120, height: 720}});
+  const playerContext = await legacyContext(browser, {viewport: {width: 420, height: 700}});
+  const secondContext = await legacyContext(browser, {viewport: {width: 880, height: 650}});
   masterContext.setDefaultTimeout(20000);
   playerContext.setDefaultTimeout(20000);
   secondContext.setDefaultTimeout(20000);
@@ -905,7 +922,7 @@ async function verifyEditorRestore(browser) {
 }
 
 async function verifyLakeStartAndMove(browser) {
-  const contexts = await Promise.all([browser.newContext(), browser.newContext()]);
+  const contexts = await Promise.all([legacyContext(browser), legacyContext(browser)]);
   let preview;
   try {
     preview = await startEditorPreview({playerPort: 0});
@@ -1003,7 +1020,7 @@ async function verifyPairedPois(browser) {
     preview = await startEditorPreview({storagePath: join(privateDir, 'room.json'), playerPort: 0});
     for (const {name, discover, guestIcons, marker, rotated = false} of variants) {
       const contexts = await Promise.all([{width: 1100, height: 680}, {width: 900, height: 600},
-        {width: 420, height: 700}].map(viewport => browser.newContext({viewport})));
+        {width: 420, height: 700}].map(viewport => legacyContext(browser, {viewport})));
       try {
         const [editor, ...players] = await Promise.all(contexts.map(context => context.newPage()));
         await editor.goto(preview.editorUrl);
@@ -1063,8 +1080,8 @@ async function verifyPairedPois(browser) {
 }
 
 async function verifyTrailFerry(browser, duplicateTrail = false) {
-  const masterContext = await browser.newContext({viewport: {width: 1100, height: 680}});
-  const playerContext = await browser.newContext({viewport: {width: 900, height: 620}});
+  const masterContext = await legacyContext(browser, {viewport: {width: 1100, height: 680}});
+  const playerContext = await legacyContext(browser, {viewport: {width: 900, height: 620}});
   const preview = await startEditorPreview({playerPort: 0});
   try {
     const [editor, player] = await Promise.all([masterContext.newPage(), playerContext.newPage()]);
@@ -1147,8 +1164,8 @@ async function verifyLegacyFord(browser) {
   try {
     const views = [];
     for (const reverseCopy of [false, true]) {
-      const masterContext = await browser.newContext();
-      const playerContext = await browser.newContext();
+      const masterContext = await legacyContext(browser);
+      const playerContext = await legacyContext(browser);
       try {
         const [editor, player] = await Promise.all([masterContext.newPage(), playerContext.newPage()]);
         const fixture = JSON.parse(await readFile(new URL('../fixtures/e5-river-editor.json', import.meta.url), 'utf8'));

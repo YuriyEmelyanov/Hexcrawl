@@ -27,7 +27,7 @@ export function overviewArtwork(room,position,options={}){
    const sourceMarks=here&&options.physicalEdges?marks:interiorMarks;
    const selectedRoutes=here?sourceRoutes:sourceRoutes.filter(route=>['river','shore'].includes(route.kind)||roadVisible&&route.kind==='road');
    const cellMarks=here?marksAt(sourceMarks,cell):[];
-   const clipped=routesAt(selectedRoutes,cell,cellMarks,{wholeWaterEdges:true,...(here&&{roadStubNeighbors:visible})});
+   const clipped=routesAt(selectedRoutes,cell,cellMarks,{wholeWaterEdges:true,extendLocalRoads:here});
    const pois=(room.pois.get(key(cell))??[]).filter(auto).filter(point=>{
      if(here)return point.discovery==='passage'||point.discovery==='landmark';
      return point.discovery==='landmark'&&canSeeOverland(room.cells,position,cell,{...options,objectHeight:1});

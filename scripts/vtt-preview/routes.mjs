@@ -327,37 +327,24 @@ export function interiorWaterArtwork(cells,items,overrides={},position=null){
     return interior.has(section.id)||localEdges.has(section.id);
   });
 }
-// Extend only a road/trail that really intersects the current hex, for a
-// few pixels into visible adjacent cells. Clip the extension to authorized
-// terrain so it cannot trace a hidden route across unobserved hexes.
-function shortRoadContinuation(route,position,visibleNeighbors,bridge=false){
+// A short extension of a locally seen road conveys the direction of
+// the next segment without revealing its destination or the neighbour's
+// terrain. This works even when the adjoining hex is only remembered or
+// outside the present sight horizon. A visible bridge includes both ends
+// of its actual deck and railing, not a cropped road in mid-river.
+function shortRoadContinuation(route,position,bridge=false){
   const current=hexPolygon(position);
   if(!route.points.slice(1).some((b,i)=>clipSegment(route.points[i],b,current)))return null;
   const center=toPixel(position.q,position.r);
-  const expanded=getHexPolygonPoints(center.x,center.y,HEX_SIZE*(bridge?1.5:1.25));
-  const allowed=[current,...visibleNeighbors.filter(p=>cellKey(p)!==cellKey(position)&&
-    Math.max(Math.abs(p.q-position.q),Math.abs(p.r-position.r),Math.abs(p.q-position.q+p.r-position.r))===1).map(hexPolygon)];
+  // 1/8 of the hex width past a flat edge; a bridge needs 11px of
+  // railing on its far side plus a small road approach.
+  const expanded=getHexPolygonPoints(center.x,center.y,HEX_SIZE*(bridge?1.6:1.25));
   return routeSections(route,(a,b)=>{
     const segment=clipSegment(a,b,expanded);
-    if(!segment)return [];
-    const dx=b[0]-a[0],dy=b[1]-a[1],len2=dx*dx+dy*dy;
-    if(!len2)return [];
-    const offset=p=>((p[0]-a[0])*dx+(p[1]-a[1])*dy)/len2;
-    const intervals=allowed.flatMap(poly=>{
-      const clipped=clipSegment(segment[0],segment[1],poly);
-      return clipped?[[offset(clipped[0]),offset(clipped[1])]]:[];
-    }).sort((u,v)=>u[0]-v[0]);
-    const merged=[];
-    for(const pair of intervals){
-      const last=merged.at(-1);
-      if(last&&pair[0]<=last[1]+epsilon)last[1]=Math.max(last[1],pair[1]);
-      else merged.push([...pair]);
-    }
-    const point=t=>[a[0]+t*dx,a[1]+t*dy];
-    return merged.map(([s,e])=>[point(s),point(e)]);
+    return segment?[segment]:[];
   });
 }
-export function routesAt(routes, position, visibleMarks,{wholeWaterEdges=false,roadStubNeighbors}={}) {
+export function routesAt(routes, position, visibleMarks,{wholeWaterEdges=false,extendLocalRoads}={}) {
   const polygon = hexPolygon(position);
   const crossings = new Set(visibleMarks.filter(mark => mark.kind !== 'waterfall')
     .map(({kind, x, y}) => `${kind}:${x},${y}`));
@@ -372,9 +359,9 @@ export function routesAt(routes, position, visibleMarks,{wholeWaterEdges=false,r
     }
     const anchor = symbolAnchor(route);
     if (anchor) return containsPoint(polygon, ...anchor) ? [route] : [];
-    if(roadStubNeighbors&&['road','trail'].includes(route.kind)){
+    if(extendLocalRoads&&['road','trail'].includes(route.kind)){
       const bridge=visibleMarks.some(mark=>mark.kind==='bridge'&&typeof mark.visibilityKey==='string'&&mark.visibilityKey.replace(/:bridge$/,'')===route.visibilityKey);
-      const extension=shortRoadContinuation(route,position,roadStubNeighbors,bridge);
+      const extension=shortRoadContinuation(route,position,bridge);
       if(extension)return extension;
     }
     return routeSections(route, (a, b) => {

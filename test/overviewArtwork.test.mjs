@@ -33,7 +33,7 @@ test('only explicitly recognizable landmarks distant, passage objects local, sec
 });
 
 test('tall landmark beyond low terrain horizon may be visible without exposing its underlying hex',()=>{
- const r=room({pois:new Map([['2,0',[{q:2,r:0,visibilityKey:'poi:tower',discovery:'landmark',label:'tower'},{q:2,r:0,visibilityKey:'poi:secret',discovery:null,label:'secret'}]]])});
+ const r=room({cells:cells(c(0,0),c(1,0,'open_plains',2),c(2,0,'open_plains',2)),pois:new Map([['2,0',[{q:2,r:0,visibilityKey:'poi:tower',discovery:'landmark',label:'tower'},{q:2,r:0,visibilityKey:'poi:secret',discovery:null,label:'secret'}]]])});
  const art=overviewArtwork(r,pos);assert.deepEqual(art.cells.map(c=>c.q),[0,1]);assert.deepEqual(art.pois.map(p=>p.label),['tower']);
 });
 
@@ -64,7 +64,7 @@ test('water sections disappear on the outer edge of the seven visible hexes; ins
  assert.deepEqual(interiorWaterArtwork(visible,[arrow,rapid,waterfall],{[waterfall.visibilityKey]:'hide'}),[]);
 
 });
-test('a local road has a short continuation into a visible neighbor, not its entire remote length or an unknown hex',()=>{
+test('a local road has a short continuation even into an unseen neighbor, without revealing its terrain',()=>{
  const road=route('road','road:1',[[0,0],[150,0]]);
  const r=room({routes:[road]});
  const a=overviewArtwork(r,pos);
@@ -72,5 +72,25 @@ test('a local road has a short continuation into a visible neighbor, not its ent
  assert.ok(Math.max(...xs)>29&&Math.max(...xs)<32,'short stub beyond 24.249px edge');
  const dense=room({cells:cells(c(0,0,'plain_mixed_forest'),c(1,0),c(2,0)),routes:[road]});
  const b=overviewArtwork(dense,pos);
- assert.ok(Math.max(...b.routes.flatMap(r=>r.points.map(p=>p[0])))<24.25,'does not draw into unseen terrain');
+ assert.ok(Math.max(...b.routes.flatMap(r=>r.points.map(p=>p[0])))>29&&Math.max(...b.routes.flatMap(r=>r.points.map(p=>p[0])))<32,'small local directional clue only');
+ assert.deepEqual(b.cells.map(c=>c.q),[0],'no hidden terrain is revealed');
+});
+
+test('flat ordinary landmark beyond the adjacent hex appears only from raised viewpoint',()=>{
+ const castle={q:2,r:0,visibilityKey:'poi:castle',discovery:'landmark',label:'castle'};
+ const r=room({pois:new Map([['2,0',[castle]]])});
+ assert.deepEqual(overviewArtwork(r,pos).pois,[]);
+ assert.deepEqual(overviewArtwork(r,pos,{observerBoost:1}).pois,[castle]);
+});
+test('a bridge deck reaches beyond both rails even when the far bank is not visible',()=>{
+ const deck={kind:'road',visibilityKey:'road:1:0,0_1,0',points:[[0,0],[48.497,0]],width:3};
+ const anchor=[24.2485,0];
+ const rails=[-1,1].map(side=>({kind:'rail',visibilityKey:deck.visibilityKey+':bridge',crossing:anchor,width:1.1,points:[[13.2485,side*6],[16.2485,side*4],[32.2485,side*4],[35.2485,side*6]]}));
+ const mark={kind:'bridge',visibilityKey:deck.visibilityKey+':bridge',x:anchor[0],y:0};
+ const r=room({cells:cells(c(0,0,'plain_mixed_forest'),c(1,0)),routes:[deck,...rails],marks:[mark]});
+ const a=overviewArtwork(r,pos);
+ assert.deepEqual(a.cells.map(c=>c.q),[0]);
+ assert.equal(a.routes.filter(r=>r.kind==='rail').length,2);
+ const end=Math.max(...a.routes.filter(r=>r.kind==='road').flatMap(r=>r.points.map(p=>p[0])));
+ assert.ok(end>35.2485&&end<40,'road goes beyond far end of rails without showing the full path');
 });

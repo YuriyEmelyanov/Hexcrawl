@@ -27,7 +27,11 @@ export function canSeeOverland(cells,position,target,{observerBoost=0,rangeLimit
   const originHeight=level(origin)+boost,targetHeight=level(target)+bonus;
   // More elevation at either endpoint gives a longer horizon. Weather and
   // other circumstances can limit it explicitly, never invent a Crows modifier.
-  const range=Math.min(Math.max(originHeight,targetHeight),rangeLimit===null?Infinity:bounded(rangeLimit,0,6,6));
+  // An ordinary landmark (+1 above its terrain) clears the local
+  // sightline but does not extend the flat-ground horizon to two hexes.
+  // Exceptional explicit height above that can extend the horizon.
+  const targetHorizon=level(target)+Math.max(0,bonus-1);
+  const range=Math.min(Math.max(originHeight,targetHorizon),rangeLimit===null?Infinity:bounded(rangeLimit,0,6,6));
   if(d>range)return false;
   if(d===1&&!object&&(canopy(origin)<1||boost>=canopy(origin)))return true; // dense forest is different
   const from=originHeight+eyeOffset,to=targetHeight+eyeOffset+(object?0:canopy(target));

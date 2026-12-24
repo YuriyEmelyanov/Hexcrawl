@@ -435,7 +435,7 @@ function localArtwork(room, position) {
   if (!position) return {pois:[], marks:[], routes:[]};
   const automatic = item => !room.visibilityOverrides?.[item.visibilityKey];
   const pois = (room.pois.get(key(position)) ?? [])
-    .filter(point => automatic(point) && (point.discovery === 'passage'||room.overview&&point.discovery==='landmark')).map(pointArtwork);
+    .filter(point => automatic(point) && (point.discovery === 'passage'||point.discovery==='landmark')).map(pointArtwork);
   const marks = marksAt(room.marks.filter(automatic), position);
   const routes = routesAt(room.routes.filter(automatic), position, marks);
   return {pois, marks, routes};

@@ -42,3 +42,12 @@ test('dense forest ground-level adjacent terrain is blocked, but high land/woodl
  assert.equal(seen(dense,'1,0'),false);assert.equal(seen(dense,'0,1'),true);assert.equal(seen(dense,'1,0',{observerBoost:1}),true);
  const sparse=map([[0,0,1,'deciduous_woodland'],[1,0,1]]);assert.equal(seen(sparse,'1,0'),true);
 });
+
+test('ordinary flat-ground landmarks do not appear through an intervening hex',()=>{
+ const m=map([[0,0,1],[1,0,1],[2,0,1],[3,0,1]]);
+ assert.equal(seen(m,'1,0',{objectHeight:1}),true);
+ assert.equal(seen(m,'2,0',{objectHeight:1}),false);
+ assert.equal(seen(m,'2,0',{observerBoost:1,objectHeight:1}),true);
+ const hill=map([[0,0,1],[1,0,1],[2,0,2]]);
+ assert.equal(seen(hill,'2,0',{objectHeight:1}),true);
+});

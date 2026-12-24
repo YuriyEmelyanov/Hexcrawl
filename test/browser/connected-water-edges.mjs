@@ -23,8 +23,12 @@ try{
  file.map.regions[0].pointsOfInterest=[{q:2,r:0}];file.map.regions[0].pointOfInterestKinds={'2,0':'castle'};
  file.map.poiDiscovery={'poi:1:2,0':'landmark'};
  file.map.regions[1].hexes=[{q:6,r:0}];file.map.regions[1].centerHex={q:6,r:0};file.map.regions[1].anchorHex={q:6,r:0};
- file.map.biomeOverrideByHexKey={};
- file.map.roads=[{id:1,regionId:1,segments:[{from:{q:0,r:0},to:{q:1,r:0},kind:'road'}]}];file.counters.nextRoadId=2;
+ file.map.biomeOverrideByHexKey={'0,0':'plain_mixed_forest'};
+ file.map.roads=[
+   {id:1,regionId:1,segments:[{from:{q:0,r:0},to:{q:1,r:0},kind:'road'}]},
+   {id:2,regionId:1,segments:[{from:{q:0,r:0},to:{q:-1,r:0},kind:'road'}]},
+   {id:3,regionId:1,segments:[{from:{q:0,r:0},to:{q:0,r:-1},kind:'trail'}]}
+ ];file.counters.nextRoadId=4;
  file.map.crossings=[{key:'1:0,0|1,0:1',roadId:1,roadSegmentKey:'0,0|1,0',riverId:1,riverEdgeKey:edge(0,0,1,0).edgeKey,kind:'bridge'}];
  file.map.terrainByHexKey={'0,2':{terrainOverride:'lake',lakeId:1}};
  file.map.rivers=[river(1,edge(0,0,1,0)),river(2,edge(1,0,2,0))];
@@ -41,17 +45,22 @@ try{
  const rivers=guest.locator('#map [data-route-kind="river"]');
  const shores=guest.locator('#map [data-route-kind="shore"]');
  await rivers.first().waitFor({state:'attached'});
- assert.equal(await rivers.count(),1,'interior river is intact, outer edge absent');
+ assert.equal(await rivers.count(),1,'local river edge is intact even when the adjoining forest hex is hidden');
+ assert.equal(await guest.locator('#map [data-cell]').count(),1,'dense-forest ground sight has exactly one terrain hex');
  const kinds=await guest.locator('#map [data-route-kind]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-route-kind')));
  assert.ok(kinds.includes('road')&&kinds.filter(k=>k==='rail').length===2,'bridge deck and rails are present');
+ const roadPoints=await guest.locator('#map [data-route-kind="road"]').evaluateAll(els=>els.flatMap(e=>e.getAttribute('points').split(' ').map(pair=>Number(pair.split(',')[0]))));
+ assert.ok(Math.max(...roadPoints)>35.25&&Math.max(...roadPoints)<40,'bridge deck reaches beyond its rails but not the next center');
+ assert.ok(Math.min(...roadPoints)<-29&&Math.min(...roadPoints)>-32,'ordinary road visibly extends into even the unseen neighbor');
+ const trailPoints=await guest.locator('#map [data-route-kind="trail"]').evaluateAll(els=>els.flatMap(e=>e.getAttribute('points').split(' ').map(pair=>Number(pair.split(',')[1]))));
+ assert.ok(Math.min(...trailPoints)<-25,'trail continues beyond the north-west edge');
  assert.ok(kinds.lastIndexOf('river')<kinds.indexOf('road')&&kinds.lastIndexOf('road')<kinds.indexOf('rail'),'bridge is painted over water');
 
  assert.equal(await shores.count(),0,'lake shoreline is not exposed until both sides are visible');
  assert.equal(await guest.locator('#map [data-cell="2,0"]').count(),0);
  assert.equal(await guest.locator('#map [data-cell="0,2"]').count(),0);
- await guest.locator('#map [data-landmark-hex="2,0"]').waitFor({state:'attached'});
- assert.equal(await guest.locator('#map [data-poi="2,0"] circle').getAttribute('fill'),'#b7af93');
- assert.equal(await guest.locator('#map [data-cell="2,0"]').count(),0,'a neutral landmark base carries no terrain disclosure');
+ assert.equal(await guest.locator('#map [data-landmark-hex="2,0"]').count(),0,'no neutral base for an unseen flatland landmark');
+ assert.equal(await guest.locator('#map [data-poi="2,0"]').count(),0,'ordinary flatland castle two hexes away is hidden');
  if(process.env.WATER_EDGE_EVIDENCE)await guest.screenshot({path:process.env.WATER_EDGE_EVIDENCE});
 
  await gm.locator('[data-vtt-visibility-dock-toggle]').click();
@@ -62,6 +71,7 @@ try{
  await guest.waitForFunction(()=>document.querySelectorAll('#map [data-route-kind="river"]').length===2);
  assert.ok(await shores.count()>0);
  assert.equal(await guest.locator('#map [data-landmark-hex="2,0"]').count(),0);
+ await guest.locator('#map [data-poi="2,0"] circle').waitFor({state:'attached'});
  assert.notEqual(await guest.locator('#map [data-poi="2,0"] circle').getAttribute('fill'),'#b7af93');
  console.log('Crows water edges: interior river retained; outer rivers and lake shore withheld; high visibility makes both edges interior');
 }catch(error){
