@@ -37,10 +37,16 @@ try{
  await Promise.all([home.waitFor(),otherHome.waitFor()]);assert.equal(await cave.count(),0);assert.equal(await otherCave.count(),0);
  await tab(gm,'world').click();
  await gm.locator('[data-vtt-visibility-dock-toggle]').click();
- await gm.locator('[data-vtt-visibility-layer=objects]').click();
- await gm.locator('polygon.hex[data-hex-key="3,0"]').click();
- const selected=gm.locator('[data-vtt-visibility-object]').first();
- await selected.check();
+ // The default mode selects the actual icon directly; no object list.
+ assert.equal(await gm.locator('[data-vtt-visibility-layer=objects]').getAttribute('aria-pressed'),'true');
+ assert.equal(await gm.locator('[data-vtt-visibility-object]').count(),0);
+ const marker=gm.locator('[data-engraved-poi="3,0"]');
+ const point=marker.locator('circle');
+ const pointKey=await marker.getAttribute('data-vtt-poi-target');
+ const bounds=await point.boundingBox();assert.ok(bounds);
+ await gm.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+ await gm.locator(`[data-vtt-selected="${pointKey}"]`).waitFor({state:'attached'});
+ assert.equal(await gm.locator('[data-vtt-selection-count]').innerText(),'Выбрано: 1');
  await gm.locator('[data-vtt-visibility-show]').click();
  await Promise.all([cave.waitFor(),home.waitFor(),otherCave.waitFor(),otherHome.waitFor()]);
  await gm.locator('[data-vtt-visibility-dock-toggle]').click();
@@ -81,6 +87,15 @@ try{
  }
  await Promise.all([guest.reload(),other.reload()]);await Promise.all([home,cave,otherHome,otherCave].map(p=>p.waitFor()));
  console.log(file.ui.crowsEnabled?'Crows':'Classic','connected overview: manual cave, off-road disappearance, recognition, two guests and reconnect pass');
- await gm.setViewportSize({width:390,height:844});await gm.locator('[data-vtt-visibility-dock-toggle]').click();await gm.screenshot({path:'/tmp/overview-mobile.png'});
+ await gm.setViewportSize({width:390,height:844});await gm.locator('[data-vtt-visibility-dock-toggle]').click();
+ const dock=gm.locator('[data-vtt-visibility-dock]');
+ const dockBounds=await dock.boundingBox();assert.ok(dockBounds&&dockBounds.height<90&&dockBounds.width<=390,'compact toolbar stays within phone viewport');
+ assert.equal(await dock.locator('select,input[type=checkbox]').count(),0);
+ const mobileMarker=gm.locator('[data-engraved-poi="3,0"]');
+ const mobileBounds=await mobileMarker.locator('circle').boundingBox();assert.ok(mobileBounds);
+ await gm.mouse.click(mobileBounds.x+mobileBounds.width/2,mobileBounds.y+mobileBounds.height/2);
+ await gm.locator(`[data-vtt-selected="${pointKey}"]`).waitFor({state:'attached'});
+ const selectionBounds=await dock.boundingBox();assert.ok(selectionBounds&&selectionBounds.height<130,'selection actions do not cover the map');
+ await gm.screenshot({path:'/tmp/overview-mobile.png'});
  await guest.setViewportSize({width:390,height:844});await guest.screenshot({path:'/tmp/overview-guest.png'});
 }finally{await Promise.all(contexts.map(c=>c.close()));await browser.close();await new Promise(r=>server.httpServer.close(r))}

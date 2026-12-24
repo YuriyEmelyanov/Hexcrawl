@@ -13019,8 +13019,7 @@ export function App() {
   const [vttSelectionMode, setVttSelectionMode] = useState(false);
   const [vttSelection, setVttSelection] = useState<string[]>([]);
   const [vttVisibilityDock,setVttVisibilityDock]=useState(false);
-  const [vttVisibilityLayer,setVttVisibilityLayer]=useState<'hex'|'objects'|'all'>('hex');
-  const [vttVisibilityHex,setVttVisibilityHex]=useState<AxialHex>();
+  const [vttVisibilityLayer,setVttVisibilityLayer]=useState<'hex'|'objects'|'all'>('objects');
   const [gmPointChoice,setGmPointChoice]=useState<{room:string;hex:string;id:string}>();
   const clearVttSelection = () => setVttSelection([]);
   const [vttView, setVttView] = useState<LiveRoomView>();
@@ -13151,7 +13150,7 @@ export function App() {
       setVttRelocation(undefined);
       setVttSelectionMode(false);
       setVttVisibilityDock(false);
-      setVttVisibilityHex(undefined);
+
       clearVttSelection();
       setVttView(undefined);
       setVttOffline(undefined);
@@ -16421,7 +16420,7 @@ export function App() {
     setVttProjectionError(false);
     setVttRouteMode(false);
     setVttRelocation(undefined);
-    setVttSelectionMode(false);
+    setVttSelectionMode(vttAsPlayer&&vttVisibilityDock);
     clearVttSelection();
   };
 
@@ -16643,12 +16642,23 @@ export function App() {
     const coord = hex?.getAttribute('data-hex-key');
     if(vttVisibilityDock&&coord){
       const [q,r]=coord.split(',').map(Number),position={q,r};
-      setVttVisibilityHex(position);
       if(vttVisibilityLayer==='hex'){toggleVttSelection('hex:'+coord);return;}
       if(vttVisibilityLayer==='all'){toggleVttTargetGroup(['hex:'+coord,...visibleTargetsInHex(position).map(t=>t.key)]);return;}
-      // In objects-only mode every object in the hex is explicitly selectable
-      // from the list; overlapping map symbols never select one arbitrarily.
-      return;
+    }
+    // A point or crossing is selected at its actual position, independently
+    // of the underlying hex. Extra points on one hex get individual markers.
+    if(vttVisibilityDock){
+      const pointer=new DOMPoint(event.clientX,event.clientY);
+      for(const node of Array.from(vttOverlayRef.current?.querySelectorAll<SVGCircleElement>('[data-vtt-direct-point]')??[]).reverse()){
+        const matrix=node.getScreenCTM();
+        if(matrix&&node.isPointInFill(pointer.matrixTransform(matrix.inverse()))){
+          const key=node.dataset.vttDirectPoint;if(key){toggleVttSelection(key);return;}
+        }
+      }
+      const markHit=Array.from(vttOverlayRef.current?.querySelectorAll<SVGCircleElement>('[data-vtt-direct-mark]')??[]).find(node=>{
+        const matrix=node.getScreenCTM();return matrix&&node.isPointInFill(pointer.matrixTransform(matrix.inverse()));
+      });
+      if(markHit?.dataset.vttDirectMark){toggleVttSelection(markHit.dataset.vttDirectMark);return;}
     }
     const marker = coord && mapSvgRef.current?.querySelector<SVGGElement>(`[data-engraved-poi="${coord}"]`);
     const target = marker ? marker.dataset.vttPoiTarget : undefined;
@@ -16693,6 +16703,14 @@ export function App() {
           closestTarget = target;
         }
         start = end;
+      }
+    }
+    // Shore edges do not have a dedicated stroke in the editor artwork.
+    // Use their exact room geometry so they can be tapped without a list.
+    if(!closestTarget&&vttVisibilityDock){
+      for(const stroke of Array.from(vttOverlayRef.current?.querySelectorAll<SVGPolylineElement>('[data-vtt-direct-shore]')??[])){
+        const matrix=stroke.getScreenCTM();
+        if(matrix&&stroke.isPointInStroke(pointer.matrixTransform(matrix.inverse()))){closestTarget=stroke.dataset.vttDirectShore;break;}
       }
     }
     if (closestTarget) toggleVttSelection(closestTarget);
@@ -16853,7 +16871,7 @@ export function App() {
     return ru?{current:'Видно',earlier:'Видели',unseen:'Неизвестно',hidden:'Скрыто'}[status]:{current:'Visible',earlier:'Seen',unseen:'Unknown',hidden:'Hidden'}[status];
   };
   const renderVisibilityControls=()=> <>{/* Shared actions, never two active copies. */}
-      {vttView?.overview?<div className="control-block controls"><button type="button" data-vtt-overview-height aria-pressed={vttView.overview.high} disabled={!vttReady||vttCommandBusy||vttAsPlayer} onClick={()=>void sendVttAction('set-overview-height',{high:!vttView.overview?.high})}>{language==='ru'?'Высокий обзор +1':'High viewpoint +1'}</button></div>:<div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Видимость карты игроков' : 'Player map visibility'}>
+      {vttView?.overview?<div className="control-block controls"><button type="button" data-vtt-overview-height title={language==='ru'?'Высокий обзор +1':'High viewpoint +1'} aria-label={language==='ru'?'Высокий обзор +1':'High viewpoint +1'} aria-pressed={vttView.overview.high} disabled={!vttReady||vttCommandBusy||vttAsPlayer} onClick={()=>void sendVttAction('set-overview-height',{high:!vttView.overview?.high})}>{vttVisibilityDock?<span aria-hidden="true">↑ +1</span>:language==='ru'?'Высокий обзор +1':'High viewpoint +1'}</button></div>:<div className="control-block controls" role="group" aria-label={language === 'ru' ? 'Видимость карты игроков' : 'Player map visibility'}>
         <button type="button" className="secondary" data-vtt-view-mode="current"
           aria-pressed={(confirmedVtt?.visibilityMode ?? 'current') === 'current'} disabled={!vttReady || vttCommandBusy || confirmedVtt?.visibilityMode === 'current'}
           onClick={() => void sendVttAction('set-visibility-mode', {mode: 'current'})}>
@@ -16866,12 +16884,12 @@ export function App() {
         </button>
       </div>}
       <div className="controls">
-      <button type="button" className="secondary" data-vtt-player-view aria-pressed={vttAsPlayer}
+      <button type="button" className="secondary" data-vtt-player-view title={language==='ru'?'Вид глазами игроков':'Player view'} aria-label={vttAsPlayer?(language==='ru'?'Вернуться к виду мастера':'Return to master view'):(language==='ru'?'Глазами игроков':'Player view')} aria-pressed={vttAsPlayer}
         disabled={!vttAsPlayer && !vttReady} onClick={toggleVttPlayerView}>
-        {vttAsPlayer ? (language === 'ru' ? 'Вернуться к виду мастера' : 'Return to master view')
+        {vttVisibilityDock?(vttAsPlayer?(language==='ru'?'Мастер':'Master'):(language==='ru'?'Игрок':'Player')):vttAsPlayer ? (language === 'ru' ? 'Вернуться к виду мастера' : 'Return to master view')
           : (language === 'ru' ? 'Глазами игроков' : 'Player view')}
       </button>
-      {!vttAsPlayer && <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
+      {!vttAsPlayer && !vttVisibilityDock && <button type="button" className="secondary" data-vtt-visibility-select aria-pressed={vttSelectionMode}
         disabled={!vttReady || vttCommandBusy || vttAsPlayer} onClick={() => {
           setVttSelectionMode(active => !active);
           setVttRelocation(undefined);
@@ -16883,19 +16901,18 @@ export function App() {
         ? (language === 'ru' ? 'Вид игроков недоступен.' : 'Player view unavailable.')
         : (language === 'ru' ? 'Загрузка вида игроков…' : 'Loading player view…')}</p>}
       {vttSelectionMode && <div className="control-block vtt-visibility-selection">
-        {vttVisibilityDock&&<><div className="vtt-visibility-layers" role="group" aria-label={language==='ru'?'Что выделять':'Selection scope'}>{(['hex','objects','all'] as const).map(layer=><button key={layer} type="button" data-vtt-visibility-layer={layer} aria-pressed={vttVisibilityLayer===layer} onClick={()=>{setVttVisibilityLayer(layer);clearVttSelection();setVttVisibilityHex(undefined);}}>{language==='ru'?{hex:'Гексы',objects:'Объекты',all:'Всё на гексе'}[layer]:{hex:'Hexes',objects:'Objects',all:'Entire hex'}[layer]}</button>)}</div>
-        {vttVisibilityLayer==='objects'&&<div className="vtt-visibility-object-list">{vttVisibilityHex?<><strong>{language==='ru'?'Объекты гекса':'Hex objects'} {hexKey(vttVisibilityHex)}</strong>{visibleTargetsInHex(vttVisibilityHex).length?visibleTargetsInHex(vttVisibilityHex).map(item=><label key={item.key}><input type="checkbox" checked={vttSelection.includes(item.key)} onChange={()=>toggleVttSelection(item.key)} data-vtt-visibility-object={item.key}/><span>{item.label}</span><small>{visibilityStatusLabel(item.key)}</small>{/^(river|road):/.test(item.key)&&<button type="button" className="secondary" aria-label={language==='ru'?'Выделить весь путь или реку':'Select entire route or river'} onClick={e=>{e.preventDefault();const root=item.key.split(':',2).join(':');toggleVttTargetGroup([...new Set((vttView?.routes??[]).filter(r=>['river','road','trail','river-arrow'].includes(r.kind)&&!r.crossing&&(r.visibilityKey===root||r.visibilityKey?.startsWith(root+':'))).map(r=>r.visibilityKey).filter((key):key is string=>Boolean(key)))]);}}>{language==='ru'?'Весь путь':'Entire route'}</button>}</label>):<small>{language==='ru'?'Нет объектов':'No objects'}</small>}</>:<small>{language==='ru'?'Нажмите на гекс, затем выберите объекты.':'Click a hex, then choose its objects.'}</small>}</div>}</>}
+        {vttVisibilityDock&&<div className="vtt-visibility-layers" role="group" aria-label={language==='ru'?'Что выделять':'Selection scope'}>{(['objects','hex','all'] as const).map(layer=><button key={layer} type="button" className="secondary" data-vtt-visibility-layer={layer} aria-pressed={vttVisibilityLayer===layer} title={language==='ru'?{hex:'Только гексы',objects:'Объекты и гексы на карте',all:'Гекс и все его объекты'}[layer]:{hex:'Hexes only',objects:'Objects and hexes on the map',all:'Entire hex and objects'}[layer]} onClick={()=>{setVttVisibilityLayer(layer);clearVttSelection();}}>{language==='ru'?{hex:'Гекс',objects:'Объект',all:'Всё'}[layer]:{hex:'Hex',objects:'Object',all:'All'}[layer]}</button>)}</div>}
         <output data-vtt-selection-count aria-live="polite">{language === 'ru' ? 'Выбрано: ' : 'Selected: '}{vttSelection.length}</output>
-        {vttVisibilityDock&&vttSelection.length>0&&<small className="vtt-visibility-stats">{language==='ru'?'Видно / видели / неизвестно / скрыто':'Now / earlier / unseen / hidden'}: {(['current','earlier','unseen','hidden'] as const).map(status=>vttSelection.filter(key=>(vttObjectVisibility?.[key]??'unseen')===status).length).join(' / ')}</small>}
         {!!vttSelection.length && <div className="controls">
-          <button data-vtt-visibility-show disabled={!vttSelection.length || vttCommandBusy}
-            onClick={() => void applyVttSelection('show')}>{language === 'ru' ? 'Показать' : 'Show'}</button>
-          {vttView?.overview&&<button data-vtt-visibility-pin title={language==='ru'?'Всегда видно игрокам, даже без знакомых ориентиров':'Always visible to players, even without familiar landmarks'} disabled={!vttSelection.length||vttCommandBusy} onClick={()=>void applyVttSelection('pin')}>{language==='ru'?'Закрепить':'Pin'}</button>}
-          <button data-vtt-visibility-hide disabled={!vttSelection.length || vttCommandBusy}
-            onClick={() => void applyVttSelection('hide')}>{language === 'ru' ? 'Скрыть' : 'Hide'}</button>
+          <button data-vtt-visibility-show aria-label={language==='ru'?'Показать':'Show'} disabled={!vttSelection.length || vttCommandBusy}
+            onClick={() => void applyVttSelection('show')}>{language==='ru'?'Показать':'Show'}</button>
+          {vttView?.overview&&<button data-vtt-visibility-pin aria-label={language==='ru'?'Закрепить':'Pin'} title={language==='ru'?'Всегда видно игрокам, даже без знакомых ориентиров':'Always visible to players, even without familiar landmarks'} disabled={!vttSelection.length||vttCommandBusy} onClick={()=>void applyVttSelection('pin')}>{language==='ru'?'Закрепить':'Pin'}</button>}
+          <button data-vtt-visibility-hide aria-label={language==='ru'?'Скрыть':'Hide'} disabled={!vttSelection.length || vttCommandBusy}
+            onClick={() => void applyVttSelection('hide')}>{language==='ru'?'Скрыть':'Hide'}</button>
           <button disabled={!vttSelection.length || vttCommandBusy}
             onClick={() => void applyVttSelection('auto')}>{language === 'ru' ? 'Авто' : 'Auto'}</button>
-          <button className="secondary" disabled={vttCommandBusy} onClick={clearVttSelection}>{language === 'ru' ? 'Снять выделение' : 'Clear selection'}</button>
+          {vttVisibilityDock&&vttSelection.length===1&&/^(river|road):/.test(vttSelection[0])&&<button type="button" className="secondary" title={language==='ru'?'Выделить весь путь или реку':'Select entire route or river'} onClick={()=>{const root=vttSelection[0].split(':',2).join(':');toggleVttTargetGroup([...new Set((vttView?.routes??[]).filter(r=>['river','road','trail','river-arrow'].includes(r.kind)&&!r.crossing&&(r.visibilityKey===root||r.visibilityKey?.startsWith(root+':'))).map(r=>r.visibilityKey).filter((key):key is string=>Boolean(key)))]);}}>{language==='ru'?'Весь путь':'Entire route'}</button>}
+          <button className="secondary" aria-label={language==='ru'?'Снять выделение':'Clear selection'} title={language==='ru'?'Снять выделение':'Clear selection'} disabled={vttCommandBusy} onClick={clearVttSelection}>{vttVisibilityDock?'×':language==='ru'?'Снять выделение':'Clear selection'}</button>
         </div>}
       </div>}
   </>;
@@ -16924,7 +16941,7 @@ export function App() {
       </details>}
       {(vttReady || vttAsPlayer) && <details open className="vtt-panel-section" data-vtt-section="visibility">
         <summary>{language === 'ru' ? 'Видимость' : 'Visibility'}</summary>
-      {vttVisibilityDock?<button type="button" className="secondary" onClick={()=>setVttVisibilityDock(false)}>{language==='ru'?'Видимость открыта у карты':'Visibility is open on the map'}</button>:renderVisibilityControls()}
+      {vttVisibilityDock?<button type="button" className="secondary" onClick={()=>{setVttVisibilityDock(false);setVttSelectionMode(false);clearVttSelection();}}>{language==='ru'?'Видимость открыта у карты':'Visibility is open on the map'}</button>:renderVisibilityControls()}
       {selectedVttPoint && !(gmInspectionEnabled&&gmDetail==='poi'&&gmPoints.some(point=>point.noteId===selectedVttPoint.noteId)) && renderLivePoint(selectedVttPoint)}
       </details>}
       </div>
@@ -17563,8 +17580,8 @@ export function App() {
                 {language === 'ru' ? 'В игру' : 'Play'}
               </button>}
               {vttPlay&&(vttReady||vttAsPlayer)&&<button type="button" className="secondary vtt-map-eye" data-vtt-visibility-dock-toggle aria-label={language==='ru'?'Видимость карты':'Map visibility'} title={language==='ru'?'Видимость карты':'Map visibility'} aria-expanded={vttVisibilityDock} onClick={()=>{
-                if(vttVisibilityDock){setVttVisibilityDock(false);setVttSelectionMode(false);clearVttSelection();setVttVisibilityHex(undefined);}
-                else {setVttVisibilityDock(true);setVttRouteMode(false);setVttRelocation(undefined);setVttSelectionMode(!vttAsPlayer);clearVttSelection();setVttVisibilityHex(undefined);}
+                if(vttVisibilityDock){setVttVisibilityDock(false);setVttSelectionMode(false);clearVttSelection();}
+                else {setVttVisibilityDock(true);setVttVisibilityLayer('objects');setVttRouteMode(false);setVttRelocation(undefined);setVttSelectionMode(!vttAsPlayer);clearVttSelection();}
               }}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>}
               {vttCachedRoom.current && <button type="button" className="secondary"
                 disabled={!firstVttHex || vttCommandBusy || !renderDetails || documentBusy() || isImporting || vttLaunchStatus === 'pending'}
@@ -18287,11 +18304,28 @@ export function App() {
                     <polyline key={index} data-vtt-selected={route.visibilityKey}
                       points={route.points.map(([x, y]) => `${x + riverOffset.x},${y + riverOffset.y}`).join(' ')}
                       fill="none" stroke="#ffdc85" strokeOpacity={0.75} strokeWidth={5} {...vttRouteStrokeStyle(route)}/>)}
-                  {vttView?.pois?.filter(point => point.visibilityKey && vttSelection.includes(point.visibilityKey)).map(point => {
-                    const {x, y} = toPixel(point.q, point.r);
-                    return <circle key={point.visibilityKey} data-vtt-selected={point.visibilityKey}
-                      cx={x + riverOffset.x} cy={y + riverOffset.y} r={14} fill="none" stroke="#ffdc85" strokeWidth={3}/>;
-                  })}
+                  {Array.from((vttView?.pois??[]).reduce((groups,point)=>{
+                    if(!point.visibilityKey)return groups;
+                    const key=hexKey(point),group=groups.get(key)??[];group.push(point);groups.set(key,group);return groups;
+                  },new Map<string,NonNullable<LiveRoomView['pois']>>()).values()).flatMap(group=>group.map((point,index)=>{
+                    const multi=vttVisibilityDock&&group.length>1;
+                    const {x,y}=toPixel(point.q,point.r);
+                    const angle=2*Math.PI*index/group.length-Math.PI/2;
+                    const px=x+riverOffset.x+(multi?Math.cos(angle)*HEX_SIZE*.48:0);
+                    const py=y+riverOffset.y+(multi?Math.sin(angle)*HEX_SIZE*.48:0);
+                    const selected=vttSelection.includes(point.visibilityKey!);
+                    const radius=multi?HEX_SIZE*.26:HEX_SIZE*.425;
+                    return <g key={point.visibilityKey}>
+                      {vttVisibilityDock&&<circle data-vtt-direct-point={point.visibilityKey} cx={px} cy={py} r={radius} fill={multi?point.fill:'transparent'} stroke={multi?'#f4ecd5':'none'} strokeWidth={1}/>}
+                      {multi&&<image href={point.icon} x={px-radius*.7} y={py-radius*.7} width={radius*1.4} height={radius*1.4}/>}
+                      {selected&&<circle data-vtt-selected={point.visibilityKey} cx={px} cy={py} r={radius+2} fill="none" stroke="#ffdc85" strokeWidth={2}/>}
+                    </g>;
+                  }))}
+                  {vttVisibilityDock&&vttView?.marks?.filter(mark=>mark.visibilityKey).map((mark,index)=><g key={index}>
+                    <circle data-vtt-direct-mark={mark.visibilityKey} cx={mark.x+riverOffset.x} cy={mark.y+riverOffset.y} r={mark.kind==='waterfall'?8:4} fill="transparent"/>
+                    {vttSelection.includes(mark.visibilityKey!)&&<circle data-vtt-selected={mark.visibilityKey} cx={mark.x+riverOffset.x} cy={mark.y+riverOffset.y} r={9} fill="none" stroke="#ffdc85" strokeWidth={2}/>}
+                  </g>)}
+                  {vttVisibilityDock&&vttView?.routes?.filter(route=>route.kind==='shore'&&route.visibilityKey).map((route,index)=><polyline key={index} data-vtt-direct-shore={route.visibilityKey} points={route.points.map(([x,y])=>`${x+riverOffset.x},${y+riverOffset.y}`).join(' ')} fill="none" stroke="transparent" strokeWidth={5}/>)}
                 </>}
                 {vttPlay && relocationHex && <polygon data-vtt-relocation-target={relocationHex.key}
                   points={hexPoints(relocationHex.x, relocationHex.y, HEX_SIZE - 2)}

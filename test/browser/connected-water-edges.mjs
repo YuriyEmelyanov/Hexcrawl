@@ -64,6 +64,23 @@ try{
  if(process.env.WATER_EDGE_EVIDENCE)await guest.screenshot({path:process.env.WATER_EDGE_EVIDENCE});
 
  await gm.locator('[data-vtt-visibility-dock-toggle]').click();
+ // The GM selects actual map geometry, not an object drop-down.
+ const clickCenter=async(locator)=>{
+   const p=await locator.evaluate(node=>{
+     const pt=node instanceof SVGPolylineElement?node.getPointAtLength(node.getTotalLength()*.25):new DOMPoint(node.cx.baseVal.value,node.cy.baseVal.value);
+     const screen=pt.matrixTransform(node.getScreenCTM());return {x:screen.x,y:screen.y};
+   });await gm.mouse.click(p.x,p.y);
+ };
+ const directShore=gm.locator('[data-vtt-direct-shore]').first();
+ const shoreKey=await directShore.getAttribute('data-vtt-direct-shore');
+ await clickCenter(directShore);
+ await gm.locator(`[data-vtt-selected="${shoreKey}"]`).waitFor({state:'attached'});
+ await gm.getByRole('button',{name:'Снять выделение',exact:true}).click();
+ const bridge=gm.locator('[data-vtt-direct-mark$=":bridge"]').first();
+ const bridgeKey=await bridge.getAttribute('data-vtt-direct-mark');
+ await clickCenter(bridge);
+ await gm.locator(`[data-vtt-selected="${bridgeKey}"]`).first().waitFor({state:'attached'});
+ await gm.getByRole('button',{name:'Снять выделение',exact:true}).click();
  await gm.locator('[data-vtt-overview-height]').click();
  await gm.waitForFunction(()=>document.querySelector('[data-vtt-overview-height]')?.getAttribute('aria-pressed')==='true');
  await guest.locator('#map [data-cell="2,0"]').waitFor({state:'attached'});
