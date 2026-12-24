@@ -1,6 +1,6 @@
 import {HEX_SIZE, getHexPolygonPoints, toPixel} from '../../src/rendering/baseHexArtwork.ts';
 
-const kinds = new Set(['river', 'road', 'trail', 'rapid', 'rail', 'river-arrow', 'ferry']);
+const kinds = new Set(['river', 'road', 'trail', 'rapid', 'rail', 'river-arrow', 'ferry', 'shore']);
 const markKinds = new Set(['bridge', 'ford', 'ferry', 'waterfall']);
 const epsilon = 1e-7;
 // Match the editor's .trail-line stroke in src/styles.css.
@@ -10,7 +10,7 @@ const samePoint = ([ax, ay], [bx, by]) => Math.abs(ax - bx) < epsilon && Math.ab
 const finitePoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
 const distance = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by);
 
-export const isVisibilityKey = value => typeof value === 'string' && /^(?:hex|poi|road|river):[a-z0-9:,_-]{1,100}$/i.test(value);
+export const isVisibilityKey = value => typeof value === 'string' && /^(?:hex|poi|road|river|shore):[a-z0-9:,_-]{1,100}$/i.test(value);
 
 export function readRoutes(routes, {legacyFordMarks} = {}) {
   if (!Array.isArray(routes)) throw new Error('Invalid routes');

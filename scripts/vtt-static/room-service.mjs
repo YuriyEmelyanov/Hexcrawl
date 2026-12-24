@@ -1,3 +1,4 @@
+import {overviewCanSeeWorld,overviewRelativePosition} from '../vtt-preview/connected-overview-room.mjs';
 import {maxBattleBackupDocumentBytes} from '../vtt-preview/battle-image.mjs';
 import {battleSceneAsset,isBattleSceneWrite,isGuestBattleSceneWrite,maxBattleUploadBytes,reconcileBattlePetRoster} from "../vtt-preview/battle-scene.mjs";
 import {changeCrowLifecycle,isCrowLifecycle} from '../vtt-preview/crow-lifecycle.mjs';
@@ -582,12 +583,12 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const audience = key ? undefined : await rollHistoryAudience(client,identity);
       const canSee = ({q,r}) => {
         const hex = `${q},${r}`;
-        return room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
+        return room.overview?overviewCanSeeWorld(room,{q,r}):room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
       };
       const rows = [];
       if (kind !== 'roll') {
         const movement = movementHistoryPage(room.routeJournal,null,key ? undefined : canSee,Infinity,true).rows;
-        for (const row of movement) rows.push({...row,kind:'movement'});
+        for (const row of movement) rows.push({...row,...(!key&&room.overview&&{steps:row.steps.map(s=>({...s,from:overviewRelativePosition(room,s.from),to:overviewRelativePosition(room,s.to)}))}),kind:'movement'});
       }
       if (kind !== 'movement') {
         const rolls = rollHistoryPage(room.rollHistory,null,Boolean(key),audience,Infinity,true).rows;
@@ -634,9 +635,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       if (!room) return missing(!key && await isInviteRevoked(playerPath));
       const canSee = key ? undefined : ({q,r}) => {
         const hex = `${q},${r}`;
-        return room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
+        return room.overview?overviewCanSeeWorld(room,{q,r}):room.cells.has(hex) && room.visibilityOverrides?.['hex:' + hex] !== 'hide';
       };
-      return answer(200, movementHistoryPage(room.routeJournal, before, canSee));
+      const page=movementHistoryPage(room.routeJournal,before,canSee);
+      return answer(200,!key&&room.overview?{...page,rows:page.rows.map(row=>({...row,steps:row.steps.map(s=>({...s,from:overviewRelativePosition(room,s.from),to:overviewRelativePosition(room,s.to)}))}))}:page);
     }
     if (mode === 'roll-history') {
       if (request.method !== 'GET') return missing();

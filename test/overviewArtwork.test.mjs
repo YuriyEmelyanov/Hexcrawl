@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {overviewArtwork} from '../scripts/vtt-preview/overview-artwork.mjs';
+const c=(q,r,biome='open_plains',height=1)=>({q,r,biome,height,water:null});
+const cells=(...cc)=>new Map(cc.map(x=>[`${x.q},${x.r}`,x]));
+const route=(kind,visibilityKey,points)=>({kind,visibilityKey,points,width:3});
+const room=(a={})=>({cells:cells(c(0,0),c(1,0),c(2,0),c(3,0)),routes:[],marks:[],pois:new Map(),...a});
+const pos={q:0,r:0};
+test('rivers show the complete line through the visible neighbor, not a local stump or entire hidden river',()=>{
+ const flow=route('river','river:1',[[0,0],[150,0]]);
+ const r=room({routes:[flow]});const a=overviewArtwork(r,pos);
+ assert.deepEqual(a.cells.map(c=>c.q),[0,1]);
+ const xs=a.routes.flatMap(r=>r.points.map(p=>p[0]));
+ assert.ok(Math.max(...xs)>70&&Math.max(...xs)<75);assert.equal(Math.min(...xs),0);
+ assert.equal(a.marks.length,0);
+ assert.equal(overviewArtwork({...r,visibilityOverrides:{'river:1':'hide'}},pos).routes.length,0);
+});
+test('a road in an adjacent open hex is visible from above, an adjacent forest and small trail are not',()=>{
+ const openRoad=route('road','road:1',[[40,0],[60,0]]),forestRoad=route('road','road:2',[[0,40],[30,40]]),trail=route('trail','road:3',[[40,2],[60,2]]);
+ const r=room({cells:cells(c(0,0),c(1,0),c(0,1,'plain_mixed_forest')),routes:[openRoad,forestRoad,trail]});
+ // The test approaches are strictly inside the remote hex and not local.
+ assert.equal(overviewArtwork(r,pos).routes.length,0);
+ const high=overviewArtwork(r,pos,{observerBoost:1});assert.deepEqual(high.routes.map(x=>x.visibilityKey),['road:1']);
+ assert.equal(overviewArtwork(r,pos).routes.length,0);
+});
+test('only explicitly recognizable landmarks distant, passage objects local, secrets do not leak',()=>{
+ const pp=(q,id,discovery)=>({q,r:0,visibilityKey:`poi:${id}`,discovery,label:id});
+ const r=room({pois:new Map([['0,0',[pp(0,'local','passage'),pp(0,'secret',null)]],['1,0',[pp(1,'tower','landmark'),pp(1,'cave','passage')]]])});
+ assert.deepEqual(overviewArtwork(r,pos).pois.map(x=>x.label),['local','tower']);
+});
+
+test('tall landmark beyond low terrain horizon may be visible without exposing its underlying hex',()=>{
+ const r=room({pois:new Map([['2,0',[{q:2,r:0,visibilityKey:'poi:tower',discovery:'landmark',label:'tower'},{q:2,r:0,visibilityKey:'poi:secret',discovery:null,label:'secret'}]]])});
+ const art=overviewArtwork(r,pos);assert.deepEqual(art.cells.map(c=>c.q),[0,1]);assert.deepEqual(art.pois.map(p=>p.label),['tower']);
+});

@@ -1,0 +1,137 @@
+import {directions} from './room.mjs';
+import {normalizeRoadSegmentKey,getSharedHexEdgeVertexKeys} from '../../src/regionDocument.ts';
+import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
+import {emptyKnowledge,readKnowledge,observeKnowledge,discloseKnowledge,isRememberedHere,contextualDisclosureHere} from './connected-knowledge.mjs';
+import {overviewArtwork} from './overview-artwork.mjs';
+const key=({q,r})=>`${q},${r}`;
+const same=(a,b)=>a&&b&&key(a)===key(b);
+const unique=items=>[...new Set(items.filter(Boolean))];
+const groups=['pois','marks','routes'];
+const empty=()=>({pois:[],marks:[],routes:[]});
+export const shoreKey=(a,b)=>'shore:'+ [key(a),key(b)].sort().join('_');
+export function shoreRoutes(cells){
+ const result=new Map();
+ for(const a of cells.values())for(const [dq,dr] of directions){
+  const b=cells.get(key({q:a.q+dq,r:a.r+dr}));
+  if(!b||Boolean(a.water)===Boolean(b.water)||a.water==='sea'||b.water==='sea')continue;
+  const id=shoreKey(a,b),edge=getSharedHexEdgeVertexKeys(a,b);
+  if(edge&&!result.has(id))result.set(id,{kind:'shore',visibilityKey:id,width:1.6,solid:true,points:edge.map(v=>v.split(',').map(Number))});
+ }
+ return [...result.values()];
+}
+const keysOf=area=>groups.flatMap(group=>(area[group]??[]).map(item=>item.visibilityKey).filter(Boolean));
+function shoreKeys(room,position,observed){
+ const cell=room.cells.get(key(position));if(!cell)return [];
+ const result=[];
+ for(const [dq,dr] of directions){
+  const next=room.cells.get(key({q:position.q+dq,r:position.r+dr}));
+  if(!next||(!cell.water&&!next.water)||(cell.water&&next.water)||observed&&!observed.has(key(next)))continue;
+  if(cell.water==='sea'||next.water==='sea')continue;
+  result.push(shoreKey(cell,next));
+ }
+ return result;
+}
+function travelledRoad(room,from,to){
+ if(!from||same(from,to))return false;
+ const segment=normalizeRoadSegmentKey(from,to);
+ return Boolean(room.authorSave?.map?.roads?.some(road=>road.segments.some(part=>
+  ['road','trail'].includes(part.kind)&&normalizeRoadSegmentKey(part.from,part.to)===segment)));
+}
+export function readOverview(value){
+ const knowledge=readKnowledge(value?.knowledge);
+ if(!knowledge||value?.version!==1||typeof value.high!=='boolean'||(value.lastPosition!==null&&(!Number.isSafeInteger(value.lastPosition?.q)||!Number.isSafeInteger(value.lastPosition?.r))))return undefined;
+ if(!value.origins||typeof value.origins!=='object'||Array.isArray(value.origins)||!Object.entries(value.origins).every(([id,p])=>Number.isSafeInteger(Number(id))&&Number(id)>0&&Number(id)<knowledge.next&&Number.isSafeInteger(p?.q)&&Number.isSafeInteger(p?.r)))return undefined;
+ return {version:1,high:value.high,knowledge,lastPosition:value.lastPosition,origins:{...value.origins}};
+}
+export function startOverview(room){
+ const old=room.mapMemory??{cells:{},areas:{}};
+ const known=[...Object.keys(old.cells).map(k=>'hex:'+k),...Object.values(old.areas).flatMap(keysOf)];
+ const anchor=known.filter(k=>/^(poi|road|river|shore):/.test(k));
+ if(room.state.position)anchor.push('visited:'+key(room.state.position));
+ const knowledge=room.state.position?observeKnowledge(emptyKnowledge(),{oriented:true,observed:known,newAnchors:anchor}):emptyKnowledge();
+ return {version:1,high:false,knowledge,lastPosition:room.state.position,origins:knowledge.local!==null&&room.state.position?{[knowledge.local]:{q:0,r:0}}:{}};
+}
+export function overviewNow(room,position=room.state.position){
+ return overviewArtwork(room,position,{observerBoost:room.overview?.high?1:0});
+}
+export function contextualShown(room,target){
+ return !room.overview||room.visibilityOverrides?.[target]==='pin'||contextualDisclosureHere(room.overview.knowledge,target);
+}
+export function observeOverview(room,position,{manual=new Set()}={}){
+ if(!room.overview||!position)return room.overview;
+ let overview=readOverview(room.overview)??startOverview(room);
+ const previous=overview.knowledge,from=overview.lastPosition;
+ const moved=!same(from,position),high=Boolean(overview.high&&!moved);
+ const art=overviewArtwork(room,position,{observerBoost:high?1:0});
+ const local=art.areas.find(([k])=>k===key(position))?.[1]??empty();
+ const seenCoords=new Set(art.cells.map(key));
+ const localRoads=local.routes.filter(r=>['road','trail'].includes(r.kind)).map(r=>r.visibilityKey);
+ const localRivers=local.routes.filter(r=>r.kind==='river').map(r=>r.visibilityKey);
+ const shore=local.routes.filter(r=>r.kind==='shore').map(r=>r.visibilityKey);
+ const knownPOIs=(room.pois.get(key(position))??[]).filter(p=>room.visibilityOverrides?.[p.visibilityKey]!=='hide'&&
+    // A site the party was told about is recognizable on actual arrival, even
+    // when it otherwise needs a discovery procedure.
+    (room.visibilityOverrides?.[p.visibilityKey]==='show'||art.pois.some(v=>v.visibilityKey===p.visibilityKey))).map(p=>p.visibilityKey);
+ const recognized=unique([...(moved?['visited:'+key(position)]:[]),...localRoads,...localRivers,...shore,...knownPOIs,...art.pois.map(p=>p.visibilityKey)]);
+ const seenEdges=unique(art.areas.flatMap(([,a])=>a.routes.filter(r=>['road','trail','river','shore'].includes(r.kind)).map(r=>r.visibilityKey)));
+ const observed=unique([...art.cells.map(c=>'hex:'+key(c)),...keysOf(art)]);
+ const anchors=unique(['visited:'+key(position),...seenEdges,...art.pois.map(p=>p.visibilityKey),...art.cells.flatMap(c=>shoreKeys(room,c,seenCoords))]);
+ let linked=!moved||travelledRoad(room,from,position);
+ // River following is connected only through actually observed local waterway
+ // links. A river somewhere in the global network is never evidence by itself.
+ if(moved&&room.expedition?.day?.boat&&from){
+   const last=overviewArtwork(room,from,{observerBoost:overview.high?1:0}).areas.find(([k])=>k===key(from))?.[1];
+   if(last?.routes.some(r=>r.kind==='river'&&localRivers.includes(r.visibilityKey)))linked=true;
+ }
+ if(moved&&from&&shore.some(s=>shoreKeys(room,from).includes(s)))linked=true;
+ let knowledge=observeKnowledge(previous,{linked,oriented:!from||Boolean(localRoads.length||localRivers.length||shore.length)||(!moved&&previous.active!==null),recognized,newAnchors:anchors,observed});
+ // Only truly explicit disclosure keys are passed here. Refreshes from an edit
+ // or restore are not a fresh disclosure into the currently active fragment.
+ if(manual.size)knowledge=discloseKnowledge(knowledge,{elements:[...manual],anchors:[...manual].filter(k=>/^(poi|road|river|shore):/.test(k))});
+ const origins={...overview.origins};if(knowledge.local!==null&&!origins[knowledge.local])origins[knowledge.local]=position;
+ return {...overview,knowledge,high,lastPosition:{...position},origins};
+}
+export function filterOverviewMemory(room){
+ const memory=room.mapMemory;if(!room.overview||!memory)return memory;
+ const k=room.overview.knowledge;
+ return {cells:Object.fromEntries(Object.entries(memory.cells??{}).filter(([coord])=>isRememberedHere(k,'hex:'+coord)).map(([coord,cell])=>[coord,cell.edgeColors?{...cell,edgeColors:cell.edgeColors.map((color,i)=>{const [dq,dr]=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]][i];return room.visibilityOverrides?.['hex:'+key({q:cell.q+dq,r:cell.r+dr})]==='hide'?null:color;})}:cell])),areas:Object.fromEntries(Object.entries(memory.areas??{}).map(([coord,area])=>[coord,Object.fromEntries(groups.map(group=>[group,(area[group]??[]).filter(item=>isRememberedHere(k,item.visibilityKey))]))]))};
+}
+// Migrate the already-observed artwork, not fresh master geography. Remote
+// rivers/roads refresh only when actually visible in their own area.
+export function rememberOverviewArtwork(memory,art,overrides){
+ const areas={...memory.areas};
+ for(const [coord,area] of art.areas){
+  if(area.local)continue;
+  const previous=areas[coord]??empty(),keys=new Set(area.pois.map(p=>p.visibilityKey));
+  const keepOverride=item=>Boolean(overrides[item.visibilityKey]);
+  const remoteRoutes=previous.routes.filter(r=>keepOverride(r)||
+    !(area.terrainVisible!==false&&['river','shore'].includes(r.kind))&&!(area.roadVisible&&r.kind==='road'));
+  areas[coord]={...previous,pois:[...previous.pois.filter(p=>!keys.has(p.visibilityKey)),...area.pois],routes:[...remoteRoutes,...area.routes]};
+ }
+ return {...memory,areas};
+}
+
+// Coordinates in the player projection are local to the currently connected
+// fragment. The actual world remains in room.state/room.cells. Keep this
+// transformation at the projection boundary; never put the origin in view.
+export function overviewOrigin(room){
+ if(!room.overview||[...room.cells.keys()].every(coord=>room.visibilityOverrides?.['hex:'+coord]==='pin'))return {q:0,r:0};
+ return room.overview.origins[room.overview.knowledge.local]??room.state.position??{q:0,r:0};
+}
+export function overviewRelativePosition(room,p){const origin=overviewOrigin(room);return {...p,q:p.q-origin.q,r:p.r-origin.r};}
+export function overviewWorldPosition(room,p){const origin=overviewOrigin(room);return {...p,q:p.q+origin.q,r:p.r+origin.r};}
+export function overviewCanSeeWorld(room,p){
+ const id='hex:'+key(p), override=room.visibilityOverrides?.[id];
+ if(override==='hide')return false;
+ return room.cells.has(key(p))&&(!room.overview||override==='pin'||override==='show'&&contextualShown(room,id)||isRememberedHere(room.overview.knowledge,id)||overviewNow(room).cells.some(c=>same(c,p)));
+}
+export function publicOverviewProjection(room,view){
+ if(!room.overview||!view.position)return view;
+ const origin=overviewOrigin(room);
+ const shift=loc=>overviewRelativePosition(room,loc);
+ const delta=toPixel(origin.q,origin.r),point=([x,y])=>[x-delta.x,y-delta.y];
+ const result={...view,position:shift(view.position),cells:view.cells.map(shift),pois:view.pois.map(shift),routes:view.routes.map(route=>({...route,points:route.points.map(point),...(route.crossing&&{crossing:point(route.crossing)})})),marks:view.marks.map(mark=>({...mark,x:mark.x-delta.x,y:mark.y-delta.y}))};
+ if(view.rememberedKeys)result.rememberedKeys=view.rememberedKeys.map(k=>{const [q,r]=k.split(',').map(Number);return key(shift({q,r}));});
+ if(view.battleScene?.hex)result.battleScene={...view.battleScene,hex:shift(view.battleScene.hex)};
+ return result;
+}

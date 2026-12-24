@@ -1,3 +1,4 @@
+import overviewColors from '../../src/rendering/engravingCatalog.json' with {type:'json'};
 import {getClassicCreature} from './creature-catalog.mjs';
 import {hirelingProfile,hirelingProfiles,hirelingKit,hirelingGuardSpec} from './crow-hirelings.mjs';
 import {announceCrowReference} from './crow-play-reference-room.mjs';
@@ -16,6 +17,7 @@ import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} fr
 import {battleHeroActionVisibility,changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace,reconcileBattlePetRoster} from "./battle-scene.mjs";
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
+import {startOverview,readOverview,observeOverview,overviewNow,contextualShown,filterOverviewMemory,rememberOverviewArtwork,publicOverviewProjection,overviewRelativePosition,overviewWorldPosition,overviewCanSeeWorld,shoreRoutes} from './connected-overview-room.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 import {assignedHeroView, changeHeroAccess, controlsHero, crowTradeRecipients, findHeroPlayer, inventoryRecipients, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
   registerHeroPlayer} from './hero-access.mjs';
@@ -118,7 +120,7 @@ function pointAuthorFields(point, edits = {}) {
     readPointFields({...point.authorFields, description});
 }
 
-export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines}, poiPaths) {
+export function candidateRoom({save, position, routes, marks, pois, crossingArtworkVersion, masterLines, connectedOverview=false}, poiPaths) {
   const mapMode = readMapMode(save);
   const viewStep = save?.map?.physicalGrid?.viewStep ?? 6;
   if (!mapMode || viewStep !== 6 || (position !== null && (!Number.isSafeInteger(position?.q) || !Number.isSafeInteger(position?.r)))) {
@@ -136,12 +138,13 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
   const referenceTables = save.referenceTables === undefined ? undefined : readReferenceTablesFile(save.referenceTables);
   if (referenceTables?.cards.length) throw new TypeError('Map files carry table definitions only');
   const referenceLibrary = referenceTables && importReferenceTables(emptyReferenceLibrary(), referenceTables);
-  return remember({
+  const room={
     cells, state, authorSave: canonicalMasterMap(save), ...(referenceLibrary && {referenceLibrary}), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map)),
     masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
     weather:{enabled:true, current:null},
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
-  });
+  };
+  return remember(connectedOverview?{...room,routes:[...room.routes,...shoreRoutes(room.cells)],overview:startOverview(room)}:room);
 }
 
 // A separate, stable namespace for browser-local notes. Never use the room's
@@ -165,13 +168,15 @@ export const isRoomMapVersion = value => typeof value === 'string' && /^[0-9a-f]
 export const isEditId = value => typeof value === 'string' && /^[0-9a-f-]{36}$/.test(value);
 
 const upgradesRouteSections = (room, candidate) =>
-  room.crossingArtworkVersion < 6 && candidate.crossingArtworkVersion >= 6;
+  room.crossingArtworkVersion < 6 && candidate.crossingArtworkVersion >= 6||room.crossingArtworkVersion < 7 && candidate.crossingArtworkVersion >=7;
 
 function inheritRouteOverrides(previous, candidate) {
   const overrides = {...previous};
-  for (const {visibilityKey} of candidate.routes) {
+  for (const {visibilityKey} of [...candidate.routes,...candidate.marks]) {
     if (!visibilityKey) continue;
     const parentKey = visibilityKey.split(':', 2).join(':');
+    const featureParent=visibilityKey.replace(/:(waterfall|rapid|bridge|ford|ferry)(?::.*)?$/,'');
+    if(featureParent!==visibilityKey&&previous?.[featureParent])overrides[visibilityKey]??=previous[featureParent];
     if (parentKey !== visibilityKey && previous?.[parentKey]) {
       overrides[visibilityKey] ??= previous[parentKey];
     }
@@ -243,7 +248,8 @@ export function reopenedRoom(room, candidate, legacyMatch) {
   const upgradeMasterLines = room.masterLines === undefined && candidate.masterLines !== undefined;
   const pois = upgradeArtwork ? identifyPoints(candidate.pois, room.pois) : refreshPoiDetails(room.pois, candidate.pois);
   const authorSave = room.authorSave ?? candidate.authorSave;
-  if (!upgradeArtwork && !upgradeMasterLines && pois === room.pois && authorSave === room.authorSave) return room;
+  const upgradeOverview=Boolean(candidate.overview&&!room.overview);
+  if (!upgradeArtwork && !upgradeMasterLines && !upgradeOverview && pois === room.pois && authorSave === room.authorSave) return room;
 
   const state = {...room.state, revision: room.state.revision + 1};
   const remapRoutes = upgradesRouteSections(room, candidate);
@@ -254,7 +260,7 @@ export function reopenedRoom(room, candidate, legacyMatch) {
     ...(remapRoutes && {visibilityOverrides: inheritRouteOverrides(room.visibilityOverrides, candidate)})
   } : {};
   const lastEditId = legacyMatch ? undefined : room.lastEditId;
-  const reopened = {...room, ...artwork, state, pois, authorSave, lastEditId,
+  const reopened = {...room, ...artwork, state, pois, authorSave, lastEditId, ...(upgradeOverview&&{overview:startOverview({...room,...artwork}),routes:upgradeArtwork?candidate.routes:[...room.routes.filter(r=>r.kind!=='shore'),...shoreRoutes(room.cells)],visibilityOverrides:Object.fromEntries(Object.entries(artwork.visibilityOverrides??room.visibilityOverrides??{}).map(([k,v])=>[k,v==='show'?'pin':v]))}),
     masterLines: upgradeMasterLines ? candidate.masterLines : room.masterLines};
   return remember(reopened, state.position, shownTargets(reopened));
 }
@@ -263,7 +269,7 @@ function visibilityTargets(room) {
   return new Set([
     ...Array.from(room.cells.keys(), coord => 'hex:' + coord),
     ...[...room.pois.values()].flat().map(point => point.visibilityKey),
-    ...room.routes.map(route => route.visibilityKey)
+    ...room.routes.map(route => route.visibilityKey),...room.marks.map(mark=>mark.visibilityKey)
   ]);
 }
 
@@ -358,7 +364,7 @@ function visibleCrowVillages(room,playerId) {
 }
 
 function defaultCrowVillage(room,playerId){
-  const origin=room.state.position;
+  const origin=room.state.position?overviewRelativePosition(room,room.state.position):null;
   const distance=point=>origin?Math.max(Math.abs(point.q-origin.q),Math.abs(point.r-origin.r),
     Math.abs(point.q-origin.q+point.r-origin.r)):0;
   return [...visibleCrowVillages(room,playerId).values()].sort((a,b)=>
@@ -375,11 +381,13 @@ function manualCrowCard(room,card,id,playerId){
   return {...card,crow:{...crow,...(villageId&&{villageId})}};
 }
 
-export function roomHeroView(room, token, digestToken, sharedControl = false) {
+export async function roomHeroView(room, token, digestToken, sharedControl = false) {
   let cells;
-  return assignedHeroView(room,token,digestToken,sharedControl,
+  const view=await assignedHeroView(room,token,digestToken,sharedControl,
     playerId=>visibleCrowVillages(room,playerId),
-    hex=> (cells??=new Set(visibleCells(room,room.state.position).map(key))).has(key(hex)));
+    hex=> (cells??=new Set(visibleCells(room,room.state.position).map(key))).has(key(hex))||Boolean(room.overview&&overviewCanSeeWorld(room,hex)));
+  if(room.overview&&view.expedition)view.expedition={...view.expedition,stores:view.expedition.stores.map(s=>s.location?{...s,location:overviewRelativePosition(room,s.location)}:s)};
+  return view;
 }
 
 function localizedPlaceName(room, point, snapshotName) {
@@ -416,7 +424,7 @@ export function projectHistoryContext(room, context, master, playerId, canSee, l
       const translations = localized ?? (language && localizedPlaceName(room,point,name));
       return [{display:translations?.[language] ?? name,aliases:translations ? [translations.ru,translations.en] : []}];
     });
-    return [{q,r,names:visible.map(item => item.display),aliases:visible.flatMap(item => item.aliases)}];
+    return [{...(!master&&room.overview?overviewRelativePosition(room,{q,r}):{q,r}),names:visible.map(item => item.display),aliases:visible.flatMap(item => item.aliases)}];
   });
   return {date,places,actor:context?.actor};
 }
@@ -425,14 +433,15 @@ function localArtwork(room, position) {
   if (!position) return {pois:[], marks:[], routes:[]};
   const automatic = item => !room.visibilityOverrides?.[item.visibilityKey];
   const pois = (room.pois.get(key(position)) ?? [])
-    .filter(point => automatic(point) && point.discovery === 'passage').map(pointArtwork);
+    .filter(point => automatic(point) && (point.discovery === 'passage'||room.overview&&point.discovery==='landmark')).map(pointArtwork);
   const marks = marksAt(room.marks.filter(automatic), position);
   const routes = routesAt(room.routes.filter(automatic), position, marks);
   return {pois, marks, routes};
 }
 
 export function chatMovement(before, after) {
-  return describeMovement(before, after, true);
+  const result=describeMovement(before,after,true);
+  return after.overview?{...result,guest:result.guest.map(s=>({...s,from:overviewRelativePosition(after,s.from),to:overviewRelativePosition(after,s.to)}))}:result;
 }
 
 function describeMovement(before, after, includeGuest) {
@@ -486,25 +495,34 @@ const hiddenTravelHex = (room, position) => position && room.visibilityOverrides
 
 function shownTargets(room) {
   return new Set(Object.entries(room.visibilityOverrides ?? {})
-    .filter(([target, value]) => !target.startsWith('hex:') && value === 'show').map(([target]) => target));
+    .filter(([target, value]) => !target.startsWith('hex:') && (value === 'show'||value==='pin')).map(([target]) => target));
 }
 
 function visibleCells(room, position) {
   const overrides = room.visibilityOverrides ?? {};
-  const visible = new Map(visibleAt(room.cells, position).map(cell => [key(cell), cell]));
+  const visible = new Map((room.overview?overviewNow(room,position).cells:visibleAt(room.cells, position)).map(cell => [key(cell), cell]));
   for (const [target, mode] of Object.entries(overrides)) {
     if (!target.startsWith('hex:')) continue;
     const coord = target.slice(4);
     if (mode === 'hide') visible.delete(coord);
-    if (mode === 'show' && room.cells.has(coord)) visible.set(coord, room.cells.get(coord));
+    if ((mode === 'show'||mode==='pin') && room.cells.has(coord) && contextualShown(room,target)) visible.set(coord, room.cells.get(coord));
   }
   return [...visible.values()].map(cell => {
     const {q, r, height, water} = cell;
-    return water ? {q, r, height, water} : cell;
+    const visibleCell=water ? {q, r, height, water} : cell;
+    if(!room.overview)return visibleCell;
+    // Same clockwise colour order as terrainBlend.ts. This is intentionally a
+    // visual clue, not the adjacent hex, its terrain ID, height, or POIs.
+    const edgeColors=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]].map(([dq,dr])=>{
+      const coord=key({q:q+dq,r:r+dr});if(overrides['hex:'+coord]==='hide')return null;
+      const neighbour=room.cells.get(coord);return neighbour?overviewColors[neighbour.water??neighbour.biome]?.color??null:null;
+    });
+    return {...visibleCell,edgeColors};
   });
 }
 
-function remember(room, position = room.state.position, refresh = new Set(), retain = new Set()) {
+function remember(room, position = room.state.position, refresh = new Set(), retain = new Set(),manual=new Set()) {
+  if(room.overview){room={...room,overview:observeOverview(room,position,{manual})};}
   const previous = room.mapMemory;
   const cells = visibleCells(room, position);
   // A deleted hex is only forgotten after the party sees its location again.
@@ -519,14 +537,15 @@ function remember(room, position = room.state.position, refresh = new Set(), ret
     marks: room.marks.filter(selected),
     routes: room.routes.filter(selected)
   }) : [];
-  const mapMemory = updateMemory(previous, cells, missing, position, artwork,
+  let mapMemory = updateMemory(previous, cells, missing, position, artwork,
     room.visibilityOverrides ?? {}, refresh, pieces, retain);
+  if(room.overview){const art=overviewNow(room,position);mapMemory=rememberOverviewArtwork(mapMemory,{...art,areas:art.areas.map(([coord,a])=>[coord,{...a,pois:a.pois.map(pointArtwork)}])},room.visibilityOverrides??{});}
   return {...room, mapMemory};
 }
 
 function masterVisibility(room) {
   const overrides = room.visibilityOverrides ?? {};
-  const local = localArtwork(room, room.state.position);
+  const local = room.overview?overviewNow(room):localArtwork(room, room.state.position);
   const now = new Set([
     ...visibleCells(room, room.state.position).map(cell => 'hex:' + key(cell)),
     ...[...local.pois, ...local.marks, ...local.routes].map(item => item.visibilityKey)
@@ -539,14 +558,14 @@ function masterVisibility(room) {
   }
   return Object.fromEntries([...visibilityTargets(room)].filter(Boolean).map(target => [target,
     overrides[target] === 'hide' ? 'hidden'
-      : overrides[target] === 'show' || now.has(target) ? 'current'
+      : overrides[target] === 'pin'||overrides[target] === 'show'&&contextualShown(room,target)||now.has(target) ? 'current'
       : earlier.has(target) ? 'earlier' : 'unseen'
   ]));
 }
 
 export function roomView(room, master, linkOrigin, playerId) {
   const {state, cells, pois, history, playerPath} = room;
-  const visibilityMode = room.visibilityMode ?? 'current';
+  const visibilityMode = room.overview?'remembered':room.visibilityMode ?? 'current';
   const calendarDisplay = master ? undefined : projectVttCalendar(room.calendar);
   const timedEffects = master ? room.timedEffects : projectVttEffects(room.timedEffects ?? []);
   const battleScene=projectBattleScene(room,master,playerId);
@@ -589,11 +608,12 @@ export function roomView(room, master, linkOrigin, playerId) {
       ...(room.inventory && {inventory:inventoryRows(state.mapMode === 'crows' ? projectCrowCarriedInventory(inventory,room.roster) : inventory, undefined, room.referenceLibrary)}), ...(room.referenceLibrary && {referenceLibrary:room.referenceLibrary}), ...masterHeroAccess(room.heroAccess), ...(room.weather && {weather:room.weather}), ...(confirmedTravel && {confirmedTravel}), ...(confirmWaitMs && {confirmWaitMs}),
       pois: [...pois.values()].flat().map(point =>
       projectPoint(pointArtwork(point), point, room, {master:true})), marks: room.marks, routes: room.routes,
-      playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility, mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
+      playerPath, playerUrl, history, ...(room.detachedMasterRecords?.length && {detachedRecords:room.detachedMasterRecords}), visibility, visibilityOverrides:room.visibilityOverrides??{}, ...(room.overview&&{overview:{connected:true,high:room.overview.high}}), mapVersion:roomMapVersion(room), masterLines: room.masterLines ?? []};
   }
   const shown = shownTargets(room);
-  const selected = item => shown.has(item.visibilityKey);
-  const local = localArtwork(room, state.position);
+  const selected = item => shown.has(item.visibilityKey)&&contextualShown(room,item.visibilityKey);
+  const art=room.overview?overviewNow(room):undefined;
+  const local=art?{...art,pois:art.pois.map(pointArtwork)}:localArtwork(room,state.position);
   Object.assign(view, {
     cells: visibleCells(room, state.position),
     pois: [...local.pois, ...[...pois.values()].flat().filter(selected).map(pointArtwork)],
@@ -601,7 +621,7 @@ export function roomView(room, master, linkOrigin, playerId) {
     routes: [...local.routes, ...room.routes.filter(selected)]
   });
   if (visibilityMode === 'remembered') {
-    view.rememberedKeys = mergeMemory(view, room.mapMemory, room.visibilityOverrides ?? {});
+    view.rememberedKeys = mergeMemory(view, room.overview?filterOverviewMemory(room):room.mapMemory, room.visibilityOverrides ?? {});
   }
   for (const group of ['pois', 'marks', 'routes']) {
     const pointsById = group === 'pois' ? new Map([...pois.values()].flat().map(point => [noteIdOf(point), point])) : null;
@@ -613,7 +633,7 @@ export function roomView(room, master, linkOrigin, playerId) {
   }
   const weather = room.weather?.enabled ? room.weather.current : null;
   const referenceReading = projectReferenceReading(room.referenceLibrary, playerId);
-  return {...view, ...(referenceReading.length && {referenceReading}),
+  return {...(room.overview?publicOverviewProjection(room,view):view), ...(referenceReading.length && {referenceReading}),
     ...(room.notesRoomId && {notesRoomId: room.notesRoomId}), ...(weather && {weather, ...(room.weather?.format && {weatherFormat:room.weather.format})})};
 }
 
@@ -685,6 +705,7 @@ export async function confirmedMasterBackup(room, digestMap) {
       ...(room.battleScene && {battleScene:room.battleScene}),
       ...(room.battleSceneArchive && {battleSceneArchive:room.battleSceneArchive}),
       mapMemory: room.mapMemory ?? {cells: {}, areas: {}},
+      ...(room.overview&&{overview:room.overview}),
       visibilityOverrides: room.visibilityOverrides ?? {},
       fieldPermissions: room.fieldPermissions ?? {},
       ...(Object.keys(room.personalPointFields ?? {}).length && {personalPointFields:room.personalPointFields}),
@@ -732,6 +753,7 @@ async function readMasterBackup(masterKey, request, digestMap) {
   try {
     if (!validAuthorNoteLayers(save.map)) return;
     readBattleWorkspace(confirmed.recovery.battleScene,confirmed.recovery.battleSceneArchive,confirmed.position);
+    if(confirmed.recovery.overview!==undefined&&!readOverview(confirmed.recovery.overview))return;
     if (confirmed.recovery.referenceLibrary !== undefined) readReferenceLibrary(confirmed.recovery.referenceLibrary);
     const route = confirmed.recovery.routeHistory;
     if (route !== undefined && (typeof route?.partial !== 'boolean' ||
@@ -791,7 +813,7 @@ export async function recoverMasterBackup(masterKey, request, digestMap, poiPath
     state, history:confirmed.history, masterKey, playerPath:null,
     mapDigest:recovery.mapDigest, calendar:confirmed.calendar, timedEffects:confirmed.timedEffects, weather:confirmed.weather,
     visibilityMode:confirmed.visibilityMode,
-    mapMemory:recovery.mapMemory, visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
+    mapMemory:recovery.mapMemory, overview:recovery.overview, visibilityOverrides:recovery.visibilityOverrides, fieldPermissions:recovery.fieldPermissions,
     personalPointFields:recovery.personalPointFields, placeDescriptionEdits:recovery.placeDescriptionEdits,
     placeReferences:recovery.placeReferences,
     authorSave:save, detachedMasterRecords:recovery.detachedRecords ?? []
@@ -1005,7 +1027,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
     mapMode:confirmed.mapMode, proposal:null};
   const restored = hydratePointDescriptions(restoreRoom({...recovery.artwork, state, history:confirmed.history, masterKey:room.masterKey,
     playerPath:room.playerPath, retiredPlayerKeys:room.retiredPlayerKeys, mapDigest:recovery.mapDigest,
-    notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory,
+    notesRoomId:room.notesRoomId, visibilityMode:confirmed.visibilityMode, calendar, timedEffects, mapMemory:recovery.mapMemory, overview:recovery.overview,
     weather:confirmed.weather ?? room.weather, heroCards:room.heroCards, heroAccess:room.heroAccess, inventory:room.inventory,
     ...(policy==='keep-newer'&&(room.battleScene||room.battleSceneArchive)
       ? {battleScene:room.battleScene,battleSceneArchive:room.battleSceneArchive}
@@ -1130,6 +1152,7 @@ function pendingTravelMs(room) {
 }
 
 export function guestTravelReplay(room, after, now = Date.now()) {
+  if(room.overview)return null;
   if (typeof after !== 'string' || !/^\d{1,16}$/.test(after) || !Number.isSafeInteger(Number(after))) return null;
   const travel = activeTravel(room);
   const retained = room.travelMemory;
@@ -1161,7 +1184,7 @@ function rewindTravel(room, travel, retained) {
   }));
   const added = new Set(retained.newSight ?? []);
   return {...room, state:{...room.state, position:travel.from, proposal:null, proposedRoute:undefined},
-    history:room.history.filter(coord => !added.has(coord)), mapMemory};
+    history:room.history.filter(coord => !added.has(coord)), mapMemory,...(retained.overviewBefore&&{overview:retained.overviewBefore})};
 }
 
 export function travelFrameView(frame, current, {visibilityMode, visibilityOverrides, fieldPermissions, personalPointFields,
@@ -1332,6 +1355,7 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
 }
 
 export async function nextRoom(room, action, master, {newPlayerPath, digestMap, heroAccessToken, sharedHeroControl = false, historyActor, rejected, now=Date.now}) {
+  if(room.overview&&!master&&action.kind==='expedition'&&action.location&&Number.isSafeInteger(action.location.q)&&Number.isSafeInteger(action.location.r))action={...action,location:overviewWorldPosition(room,action.location)};
   if(action.kind==='battle-opponent-action')return activateBattleOpponentAction(room,action,master,{digestMap,heroAccessToken,now,rejected});
   if(isBattleSceneWrite(action.kind)) return changeBattleScene(room,action,master,{digestMap,heroAccessToken,rejected});
   if(isCrowLifecycle(action.kind)){
@@ -1840,7 +1864,18 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const timedEffects = updateVttEffect(room.timedEffects ?? [], room.calendar, action);
     return timedEffects ? {...room, timedEffects, state:nextPlaybackRevision(room.state)} : null;
   }
+  if(action.kind==='set-overview-mode'){
+    if(!master||action.revision!==room.state.revision)return null;
+    if(room.overview)return room;
+    const overrides=Object.fromEntries(Object.entries(room.visibilityOverrides??{}).map(([k,v])=>[k,v==='show'?'pin':v]));
+    return remember({...room,routes:[...room.routes.filter(r=>r.kind!=='shore'),...shoreRoutes(room.cells)],visibilityOverrides:overrides,overview:startOverview(room),state:nextPlaybackRevision(room.state)},room.state.position);
+  }
+  if(action.kind==='set-overview-height'){
+    if(!master||!room.overview||action.revision!==room.state.revision||typeof action.high!=='boolean'||!room.state.position)return null;
+    return remember({...room,overview:{...room.overview,high:action.high},state:nextPlaybackRevision(room.state)},room.state.position);
+  }
   if (action.kind === 'set-visibility-mode') {
+    if(room.overview)return null;
     if (!master || action.revision !== room.state.revision ||
         !['current', 'remembered'].includes(action.mode)) return null;
     return {...room, visibilityMode: action.mode, state:nextPlaybackRevision(room.state)};
@@ -1902,10 +1937,22 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     else delete fieldPermissions[action.noteId];
     return {...room, fieldPermissions, personalPointFields, state:nextPlaybackRevision(room.state)};
   }
-  if (action.kind === 'set-object-visibility') {
+  if (action.kind === 'set-object-visibility'||action.kind==='set-area-visibility') {
     if (!master || action.revision !== room.state.revision ||
-        !['show', 'hide', 'auto'].includes(action.visibility) ||
-        !Array.isArray(action.targets) || !action.targets.length) return null;
+        !['show', 'hide', 'auto', ...(room.overview?['pin']:[])].includes(action.visibility)) return null;
+    if(action.kind==='set-area-visibility'){
+      if(!room.overview)return null;
+      if(action.scope==='world')action={...action,targets:[...room.cells.keys()].map(k=>'hex:'+k)};
+      else if(action.scope==='region'){
+        const region=room.authorSave?.map?.regions?.find(r=>r.id===action.regionId);
+        if(!region)return null;
+        action={...action,targets:region.hexes.filter(p=>room.cells.has(key(p))).map(p=>'hex:'+key(p))};
+      }else if(action.scope==='route'){
+        if(typeof action.routeKey!=='string'||!/^(road|river):[a-z0-9_-]+$/i.test(action.routeKey))return null;
+        action={...action,targets:[...new Set(room.routes.filter(r=>['river','road','trail','river-arrow'].includes(r.kind)&&!r.crossing&&(r.visibilityKey===action.routeKey||r.visibilityKey?.startsWith(action.routeKey+':'))).map(r=>r.visibilityKey))]};
+      }else return null;
+    }
+    if(!Array.isArray(action.targets)||!action.targets.length)return null;
     const allowed = visibilityTargets(room);
     if (action.targets.some(key => !isVisibilityKey(key) || !allowed.has(key))) return null;
     const visibilityOverrides = {...room.visibilityOverrides};
@@ -1913,12 +1960,12 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       if (action.visibility === 'auto') delete visibilityOverrides[key];
       else visibilityOverrides[key] = action.visibility;
     }
-    const refresh = new Set(action.visibility === 'show'
+    const refresh = new Set(['show','pin'].includes(action.visibility)
       ? action.targets.filter(target => !target.startsWith('hex:')) : []);
     const retain = new Set(action.visibility === 'auto'
-      ? action.targets.filter(target => room.visibilityOverrides?.[target] === 'show') : []);
+      ? action.targets.filter(target => ['show','pin'].includes(room.visibilityOverrides?.[target])) : []);
     return remember({...room, visibilityOverrides, state:nextPlaybackRevision(room.state)},
-      room.state.position, refresh, retain);
+      room.state.position, refresh, retain, ['show','pin'].includes(action.visibility)?new Set(action.targets):new Set());
   }
   if (action.kind === 'confirm' && pendingTravelMs(room) > 0) return null;
   const changedState = applyAction(room.cells, room.state, action, master);
@@ -1959,7 +2006,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const {from, steps, revision} = priorTravel;
     const {undo, newSight} = priorMemory;
     previous.push({travel:{from,steps,revision}, throughRevision:room.state.revision,
-      memory:{startedAt:priorMemory.startedAt,undo,newSight}});
+      memory:{startedAt:priorMemory.startedAt,undo,newSight,...(priorMemory.overviewBefore&&{overviewBefore:priorMemory.overviewBefore})}});
     previous.push(...(priorMemory.previous ?? []).filter(entry => startedAt - entry.memory.startedAt <= travelReplayMs)
       .slice(0,maxPreviousTravels - 1));
   }
@@ -1970,7 +2017,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     ({revision:travel.revision, throughRevision}))} : receipt;
   const previousHistory = new Set(room.history);
   return {...accepted, state:{...state, confirmedTravel}, travelMemory:{
-    startedAt, undo:travelMemoryUndo(room.mapMemory, updated.mapMemory),
+    startedAt, undo:travelMemoryUndo(room.mapMemory, updated.mapMemory), ...(room.overview&&{overviewBefore:room.overview}),
     newSight:updated.history.filter(coord => !previousHistory.has(coord)),
     ...(previous.length && {previous})
   }};
@@ -2063,7 +2110,7 @@ export function restoreRoom(snapshot, poiPaths) {
   const marks = readMarks(snapshot.marks);
   const legacyFordMarks = crossingArtworkVersion < 4 ? marks : undefined;
   const visibilityOverrides = Object.fromEntries(Object.entries(snapshot.visibilityOverrides ?? {})
-    .filter(([key, value]) => isVisibilityKey(key) && ['show', 'hide'].includes(value)));
+    .filter(([key, value]) => isVisibilityKey(key) && ['show', 'hide', 'pin'].includes(value)));
   const notesRoomId = typeof snapshot.notesRoomId === 'string' && /^[0-9a-f]{64}$/.test(snapshot.notesRoomId) ? snapshot.notesRoomId : undefined;
   const fieldPermissions = Object.fromEntries(Object.entries(snapshot.fieldPermissions ?? {})
     .filter(([, fields]) => Array.isArray(fields) && fields.every(field => pointFields.includes(field))));
@@ -2116,12 +2163,12 @@ export function restoreRoom(snapshot, poiPaths) {
     crossingArtworkVersion,
     routes: readRoutes(snapshot.routes, {legacyFordMarks}), marks,
     pois};
-  const reconciled=reconcileBattlePetRoster(room);
+  const reconciled=reconcileBattlePetRoster({...room,...(readOverview(snapshot.overview)&&{overview:readOverview(snapshot.overview)})});
   return snapshot.mapMemory ? {...reconciled, mapMemory: snapshot.mapMemory} : remember(reconciled, state.position, shownTargets(reconciled));
 }
 
 function readCrossingArtworkVersion(value) {
-  return Number.isInteger(value) && value >= 1 && value <= 6 ? value : 0;
+  return Number.isInteger(value) && value >= 1 && value <= 7 ? value : 0;
 }
 
 function readPois(supplied, cells, paths, map) {
@@ -2142,7 +2189,7 @@ function readPois(supplied, cells, paths, map) {
       : {name:point.authorFields?.name, description:pointDescription(map, {q, r, sourceId})});
     const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
       ? point.noteId : undefined;
-    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...((map !== undefined || Object.keys(authorFields).length) && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...((map !== undefined || Object.keys(authorFields).length) && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'landmark' ? 'landmark' : discovery === 'passage' ? 'passage' : null, ...(label && {label})});
     points.set(key, atHex);
   }
   return points;

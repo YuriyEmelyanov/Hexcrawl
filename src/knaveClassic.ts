@@ -6,7 +6,7 @@ export type KnaveProfile = {
   physicalHex: {length: 6; unit: 'mile'; measurementConvention: null};
 };
 export type Difficulty = 'unspecified' | 'normal' | 'difficult';
-export type Discovery = 'passage' | 'exploration' | 'interaction';
+export type Discovery = 'passage' | 'exploration' | 'interaction' | 'landmark';
 export type PoiDiscovery = {mode: Discovery; clueText: string};
 export type KnaveLayer = {
   profile: KnaveProfile;
@@ -60,7 +60,7 @@ export function validateKnaveLayer(value: unknown, context: KnaveContext, saveVe
   for (const [key, discovery] of Object.entries(discoveries as Record<string, unknown>)) {
     if (!poiKey(key) || !context.pois.has(key) || !record(discovery) || !exactKeys(discovery, ['mode','clueText'])) fail('knave_discovery_owner');
     const d = discovery as Record<string, unknown>;
-    if (!['passage','exploration','interaction'].includes(String(d.mode)) || typeof d.mode !== 'string' || !validClue(d.clueText)) fail('knave_discovery');
+    if (!['passage','exploration','interaction','landmark'].includes(String(d.mode)) || typeof d.mode !== 'string' || !validClue(d.clueText)) fail('knave_discovery');
   }
 }
 

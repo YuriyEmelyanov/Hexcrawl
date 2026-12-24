@@ -27,7 +27,7 @@ export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}, {remapR
     // A previous route key denotes a whole road or river. Migrate only artwork
     // proven to belong to one of its current sections, while keeping the observed geometry.
     const eligible = key
-      ? splitLegacyKeys && /^(?:road|river):[^:]+$/.test(key)
+      ? splitLegacyKeys && /^(?:road|river):/.test(key)
         ? candidates.filter(candidate => candidate.visibilityKey.startsWith(key + ':'))
         : []
       : bindUnkeyed ? candidates : [];

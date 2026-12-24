@@ -4,7 +4,7 @@ export type RoomArtwork = {
   proposal: number | null;
   proposedRoute?: number[];
   rememberedKeys?: readonly string[];
-  cells: {q: number; r: number; biome?: string | null; water?: string | null}[];
+  cells: {q: number; r: number; biome?: string | null; water?: string | null; edgeColors?: (string|null)[]}[];
   routes: {kind: keyof typeof routeColors; points: [number, number][]; width: number; faded?: boolean; solid?: boolean; arrowSize?: number; dashOffset?: number}[];
   marks: {kind: keyof typeof markLabels; x: number; y: number}[];
   pois: {q: number; r: number; icon: string; fill: string; label?: string; noteId?: string; fields?: {name?: string; description?: string}}[];
@@ -19,7 +19,7 @@ export function pointPictogram(icon?: string | null, fill?: string | null) {
 const key = ({q, r}: {q: number; r: number}) => `${q},${r}`;
 export const vectors = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
 const markLabels = {bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', waterfall: 'Водопад'};
-const routeColors = {river: '#159dac', road: '#8b6a3f', trail: '#8b6a3f', rail: '#4f3922',
+const routeColors = {shore:'#159dac',river: '#159dac', road: '#8b6a3f', trail: '#8b6a3f', rail: '#4f3922',
   ferry: '#f6eed5', rapid: '#8bdbdd', 'river-arrow': '#8bdbdd'};
 
 function shape<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number>) {
@@ -78,7 +78,7 @@ export function createRoomArtwork(
       return {...cell, id: engraving ? terrain as string : defaultId, engraving: engraving ?? fallback,
         color: (engraving ?? fallback).color};
     });
-    // The player view blends only its authorized cells, so a hidden neighbour cannot tint a visible edge.
+    // A bounded, authorized edge colour may hint at adjacent terrain without drawing that neighbour.
     const textures = terrainTextures(cells);
     const defs = shape('defs', {});
     const width = getHexWidth(HEX_SIZE);

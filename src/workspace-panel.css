@@ -500,3 +500,20 @@
   [data-author-workspace]:has([data-vtt-start]) .workspace-map-overlay > .vtt-map-widgets { top:7.3rem; }
   [data-author-workspace]:has([data-vtt-start] > span:not(.visually-hidden)) .workspace-map-overlay > .vtt-map-widgets { top:10.3rem; }
 }
+/* One compact visibility workspace, accessible with the side panel closed. */
+[data-author-workspace] .vtt-map-eye {display:grid;place-items:center;min-inline-size:44px;min-block-size:44px;}
+[data-author-workspace] .vtt-map-eye > svg {background:none;display:block;width:24px;height:24px;flex:none;}
+[data-author-workspace] .vtt-map-eye[aria-expanded=true] {background:var(--ink-accent);color:var(--ink-on-accent);}
+[data-author-workspace] .vtt-visibility-dock {pointer-events:auto;background:var(--ink-surface);border:1px solid var(--ink-border);border-radius:8px;max-inline-size:min(320px,calc(100vw - 1rem));inline-size:max-content;max-block-size:min(44dvh,360px);overflow:auto;padding:.35rem;box-sizing:border-box;box-shadow:0 3px 12px #0005;}
+.vtt-visibility-dock .control-block {padding:.25rem;border:0;background:transparent;}
+.vtt-visibility-dock .controls,.vtt-visibility-layers,.vtt-hex-points {display:flex;flex-wrap:wrap;gap:.25rem;}
+.vtt-visibility-dock button,.vtt-hex-points button {min-block-size:44px;padding:.3rem .5rem;font-size:.86rem;}
+.vtt-visibility-dock button[aria-pressed=true],.vtt-hex-points button[aria-pressed=true] {background:var(--ink-accent);color:var(--ink-on-accent);}
+.vtt-visibility-object-list {display:grid;gap:.15rem;max-block-size:8rem;overflow:auto;margin:.25rem 0;}
+.vtt-visibility-object-list label {display:grid;grid-template-columns:24px minmax(0,1fr) max-content;gap:.25rem;align-items:center;min-block-size:40px;padding:.15rem;border-block-end:1px solid var(--ink-border);}
+.vtt-visibility-object-list small,.vtt-visibility-stats {font-size:.72rem;color:var(--ink-muted);}
+.vtt-visibility-object-list input {inline-size:20px;block-size:20px;}
+.vtt-visibility-stats {display:block;margin:.2rem 0;}
+.vtt-area-visibility{display:flex;flex-wrap:wrap;gap:.2rem;margin:.4rem 0;align-items:center}
+.vtt-area-visibility button{min-block-size:40px;padding:.2rem .4rem;font-size:.81rem}
+.vtt-area-visibility small{flex:0 0 100%;font-size:.78rem;color:var(--ink-muted)}
