@@ -656,6 +656,11 @@ export function setupRoomView({
       get('relocation-destination').textContent = !relocation ? 'Выберите гекс на карте.'
         : relocation.revision === next.revision ? 'Цель: ' + key(relocation.position)
         : 'Комната изменилась. Выберите гекс заново.';
+    }else{
+      // The static guest places this control next to Route; it is available
+      // only for the authenticated author's pending move.
+      cancel.hidden=next.canCancelProposal!==true||next.proposal===null;
+      cancel.disabled=!connected||cancel.hidden;
     }
     setMoveEnabled(connected && Boolean(next.position));
     if (resetCamera) camera = master ? wholeMapFrame() : undefined;

@@ -4,7 +4,7 @@ export type RoomArtwork = {
   proposal: number | null;
   proposedRoute?: number[];
   rememberedKeys?: readonly string[];
-  cells: {q: number; r: number; biome?: string | null; water?: string | null}[];
+  cells: {q: number; r: number; biome?: string | null; water?: string | null; edgeColors?: (string|null)[]}[];
   routes: {kind: keyof typeof routeColors; points: [number, number][]; width: number; faded?: boolean; solid?: boolean; arrowSize?: number; dashOffset?: number}[];
   marks: {kind: keyof typeof markLabels; x: number; y: number}[];
   pois: {q: number; r: number; icon: string; fill: string; label?: string; noteId?: string; fields?: {name?: string; description?: string}}[];
@@ -19,7 +19,7 @@ export function pointPictogram(icon?: string | null, fill?: string | null) {
 const key = ({q, r}: {q: number; r: number}) => `${q},${r}`;
 export const vectors = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
 const markLabels = {bridge: 'Мост', ferry: 'Переправа', ford: 'Брод', waterfall: 'Водопад'};
-const routeColors = {river: '#159dac', road: '#8b6a3f', trail: '#8b6a3f', rail: '#4f3922',
+const routeColors = {shore:'#159dac',river: '#159dac', road: '#8b6a3f', trail: '#8b6a3f', rail: '#4f3922',
   ferry: '#f6eed5', rapid: '#8bdbdd', 'river-arrow': '#8bdbdd'};
 
 function shape<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number>) {
@@ -31,7 +31,15 @@ function shape<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<stri
 function drawRoutes(routes: RoomArtwork['routes'], defs: SVGDefsElement, prefix: string) {
   const group = shape('g', {'data-routes': '', 'pointer-events': 'none'});
   const arrowMarkers = new Set();
-  for (const {kind, width, faded, solid, points, arrowSize, dashOffset} of routes) {
+  // Memory and current observations can arrive in either order. The paint
+  // order must remain geographic: water underneath road decks and rails.
+  const paintOrder=(route:RoomArtwork['routes'][number])=>
+    route.kind==='river'||route.kind==='shore'?0:route.kind==='river-arrow'||route.kind==='rapid'?1:
+    route.kind==='road'||route.kind==='trail'?2:3;
+  // Shore edges are geography/visibility controls, not rivers. The observed
+  // lake tile and its terrain blend now describe the bank without a hard blue line.
+  const ordered=routes.filter(route=>route.kind!=='shore').sort((a,b)=>paintOrder(a)-paintOrder(b));
+  for (const {kind, width, faded, solid, points, arrowSize, dashOffset} of ordered) {
     const marker = kind === 'river-arrow' ? prefix + 'river-arrow-' + arrowSize : null;
     if (marker && !arrowMarkers.has(marker)) {
       arrowMarkers.add(marker);
@@ -78,7 +86,7 @@ export function createRoomArtwork(
       return {...cell, id: engraving ? terrain as string : defaultId, engraving: engraving ?? fallback,
         color: (engraving ?? fallback).color};
     });
-    // The player view blends only its authorized cells, so a hidden neighbour cannot tint a visible edge.
+    // A bounded, authorized edge colour may hint at adjacent terrain without drawing that neighbour.
     const textures = terrainTextures(cells);
     const defs = shape('defs', {});
     const width = getHexWidth(HEX_SIZE);
@@ -171,9 +179,23 @@ export function createRoomArtwork(
     const {defs, terrain} = drawTerrain(next, prefix);
     const rotation = transform ?? (next.rotated ? 'rotate(90)' : '');
     const layer = shape('g', {'data-room-layer': '', ...(rotation && {transform: rotation})});
-    layer.append(...terrain, drawRoutes(next.routes, defs, prefix));
+    const visibleCells=new Set(next.cells.map(key));
+    const landmarkBases=shape('g',{'pointer-events':'none','data-landmark-bases':''});
+    const isolated=new Set<string>();
+    for(const poi of next.pois){
+      const k=key(poi);
+      if(visibleCells.has(k)||isolated.has(k))continue;
+      isolated.add(k);
+      const {x,y}=toPixel(poi.q,poi.r);
+      // A POI can be visible without its surrounding terrain. Give it a
+      // neutral hex-shaped base rather than inventing a visible biome.
+      landmarkBases.append(shape('polygon',{points:hexPoints(x,y,HEX_SIZE-1),fill:'#30342f',
+        stroke:'#9a9986','stroke-width':1.2,'stroke-opacity':.8,'stroke-dasharray':'4 3',
+        'vector-effect':'non-scaling-stroke','data-landmark-hex':k}));
+    }
+    layer.append(...terrain,landmarkBases,drawRoutes(next.routes, defs, prefix));
     if (masterLayers) layer.append(...masterLayers.underMarks);
-    layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois, next.rotated, interactivePois && !moving));
+    layer.append(drawMarks(next.marks, next.rotated), drawPois(next.pois.map(p=>isolated.has(key(p))?{...p,fill:'#b7af93'}:p), next.rotated, interactivePois && !moving));
     layer.append(shape('path', {class: 'color-hex-grid',
       d: hexGridPath(next.cells.map(cell => toPixel(cell.q, cell.r)), HEX_SIZE),
       fill: 'none', stroke: '#575242', 'stroke-opacity': .22, 'stroke-width': .55,

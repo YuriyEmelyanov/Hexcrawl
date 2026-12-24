@@ -180,6 +180,7 @@ const terrainLabels: Record<string, Label> = {
 };
 const featureLabels = {
   river: {ru: 'Река', en: 'River'},
+  shore: {ru: 'Берег озера', en: 'Lake shore'},
   road: {ru: 'Дорога', en: 'Road'},
   trail: {ru: 'Тропа', en: 'Trail'},
   bridge: {ru: 'Мост', en: 'Bridge'},
@@ -238,7 +239,7 @@ function routeSample(kind: 'road' | 'trail', sources: NodeListOf<SVGElement>) {
 function featureSample(kind: Feature, source: SVGElement) {
   const sample = shape('g', {});
   const stroke = source.style.stroke || source.getAttribute('stroke');
-  const water = kind === 'river';
+  const water = kind === 'river' || kind === 'shore';
   const line = (x1: number, y1: number, x2: number, y2: number, color: string, width: number, extra = {}) =>
     shape('line', {x1, y1, x2, y2, stroke: color, 'stroke-width': width, 'stroke-linecap': 'round', ...extra});
 
@@ -258,6 +259,9 @@ function featureSample(kind: Feature, source: SVGElement) {
       if (kind === 'ford') sample.append(line(11, 16, 21, 16, '#8b6a3f', 3, {opacity: .42}));
       else sample.append(shape('path', {d: 'M10 16l3 3h6l3-3-3-3h-6z', stroke: '#f6eed5', fill: 'none'}));
       break;
+    case 'shore':
+      sample.append(line(3, 16, 29, 16, stroke || '#159dac', 1.6));
+      break;
     case 'rapid':
       sample.append(line(13, 11, 11, 21, '#8bdbdd', 1.2), line(21, 11, 19, 21, '#8bdbdd', 1.2));
       break;
@@ -274,6 +278,7 @@ function featureSample(kind: Feature, source: SVGElement) {
 
 const featureSelectors: [Feature, string][] = [
   ['river', '.river-polyline, [data-route-kind="river"]'],
+  ['shore', '[data-route-kind="shore"]'],
   ['road', '.road-line, [data-route-kind="road"]'],
   ['trail', '.trail-line, [data-route-kind="trail"]'],
   ['bridge', '.river-crossing--bridge, [data-crossing-kind="bridge"], [data-mark-kind="bridge"]'],

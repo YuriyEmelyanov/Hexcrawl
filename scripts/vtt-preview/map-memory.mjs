@@ -27,7 +27,7 @@ export function bindLegacyMemory(snapshot, {cells, pois, marks, routes}, {remapR
     // A previous route key denotes a whole road or river. Migrate only artwork
     // proven to belong to one of its current sections, while keeping the observed geometry.
     const eligible = key
-      ? splitLegacyKeys && /^(?:road|river):[^:]+$/.test(key)
+      ? splitLegacyKeys && /^(?:road|river):/.test(key)
         ? candidates.filter(candidate => candidate.visibilityKey.startsWith(key + ':'))
         : []
       : bindUnkeyed ? candidates : [];
@@ -67,7 +67,7 @@ export function forgetHiddenTargets(snapshot, targets) {
   return {cells, areas};
 }
 
-export function updateMemory(snapshot, observedCells, missingCells, position, artwork, overrides, refresh, pieces, retain) {
+export function updateMemory(snapshot, observedCells, missingCells, position, artwork, overrides, refresh, pieces, retain, wholeWaterEdges=false) {
   const cells = {...snapshot?.cells};
   const areas = {...snapshot?.areas};
   for (const coord of missingCells) delete cells[coord];
@@ -85,7 +85,19 @@ export function updateMemory(snapshot, observedCells, missingCells, position, ar
     // Keep only their geometry outside the area that was just observed.
     for (const [dq, dr] of directions) {
       const neighbor = key({q: position.q + dq, r: position.r + dr});
-      if (areas[neighbor]) areas[neighbor] = artworkOutside(areas[neighbor], position, keep);
+      if (areas[neighbor]) {
+        if(!wholeWaterEdges) areas[neighbor] = artworkOutside(areas[neighbor], position, keep);
+        else {
+          // A curved water edge is one geographical observation, not a series
+          // of polygon-clipped strokes. Replace it whole when seen again.
+          const water=item=>['river','shore','river-arrow','rapid'].includes(item.kind);
+          const fresh=new Set(artwork.routes.filter(water).map(item=>item.visibilityKey));
+          const old=areas[neighbor];
+          const preserved=old.routes.filter(item=>water(item)&&(!fresh.has(item.visibilityKey)||keep(item)));
+          const clipped=artworkOutside({...old,routes:old.routes.filter(item=>!water(item))},position,keep);
+          areas[neighbor]={...clipped,routes:[...clipped.routes,...preserved]};
+        }
+      }
     }
   }
 

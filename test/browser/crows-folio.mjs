@@ -463,6 +463,13 @@ async function run(english) {
     console.error('GM transport after creation',await gmCargo.innerText(),await gm.locator('html').getAttribute('lang'));throw error;
   });
   const destinationHex='1,0';
+  // This fixture starts at the village in the initial fragment. Its off-road
+  // move west is unanchored, so the new guest fragment starts at local 0,0.
+  // Check both the actual departure and the exact projected arrival, before
+  // and after reload; an unchanged marker or a missing movement must fail.
+  const guestPartyAt=(q,r)=>guest.waitForFunction(({x,y})=>[...document.querySelectorAll('#map [data-party]')].some(marker=>
+    Number(marker.getAttribute('cx'))===x&&Number(marker.getAttribute('cy'))===y),toPixel(q,r));
+  await guestPartyAt(2,0);
   await gm.locator('[data-vtt-party="2,0"]').waitFor({state:'attached'});
   await gm.locator('[data-vtt-movement]').click();
   await gm.locator('[data-vtt-next-hex="'+destinationHex+'"]').waitFor({state:'attached'});
@@ -472,10 +479,10 @@ async function run(english) {
   await gm.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
   await gm.locator('[data-vtt-confirm]:enabled').click();
   await gm.locator('[data-vtt-party="'+destinationHex+'"]').waitFor({state:'attached'});
+  await guestPartyAt(0,0);
   await guest.reload();
   await tab(guest,'hexcrawl');
-  await guest.waitForFunction(({x,y})=>[...document.querySelectorAll('#map [data-party]')].some(marker=>
-    Number(marker.getAttribute('cx'))===x&&Number(marker.getAttribute('cy'))===y),toPixel(1,0));
+  await guestPartyAt(0,0);
   await guest.locator('[data-vtt-roster-toggle]').click();
   const travel=guest.locator('[data-vtt-roster] .vtt-roster-member').filter({hasText:hero});
   const vehicle=travel.locator('[data-roster-hero]');

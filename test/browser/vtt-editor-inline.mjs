@@ -56,8 +56,8 @@ try {
   assert.equal(unplacedView.position, null);
   assert.ok(unplacedView.cells.length > 0 && unplacedView.cells.every(({q,r}) => q === 4 && r === -2));
   await editor.locator('[data-vtt-visibility-select]').click();
-  await editor.locator('[data-vtt-view-mode="remembered"]').click();
-  await editor.waitForFunction(() => document.querySelector('[data-vtt-view-mode="remembered"]')?.getAttribute('aria-pressed') === 'true');
+  assert.equal(await editor.locator('[data-vtt-view-mode]').count(),0,'connected overview has a single automatic visibility mode');
+  assert.ok(await editor.locator('[data-vtt-visibility-dock-toggle]').isVisible());
 
   if (evidence) {
     await editor.screenshot({path:join(evidence, 'mobile.jpg'), quality:85});
@@ -89,7 +89,7 @@ try {
   unplacedView = await guestView();
   assert.equal(unplacedView.visibilityMode, 'remembered');
   assert.ok(unplacedView.cells.some(({q,r}) => q === 4 && r === -2));
-  await editor.locator('[data-vtt-view-mode="current"]').click();
+  assert.equal(await editor.locator('[data-vtt-view-mode]').count(),0);
   await editor.evaluate(()=>{window.heldMap = document.querySelector('.map-viewport .map-stage > svg');});
   await editor.locator('[data-vtt-start-confirm]').waitFor();
   assert.ok(await editor.locator('[data-vtt-start-confirm]').isEnabled(), 'prior editor selection is the candidate');
@@ -130,9 +130,11 @@ try {
   await clickVttNeighbor(guests[0], 0);
   assert.equal((await applied).status(), 200);
   await editor.getByRole('button',{name:/Подтвердить ход|Confirm move/}).click();
-  for(const guest of guests) await guest.waitForFunction(()=>document.querySelector('#position')?.value==='0,1');
-  assert.equal(editor.url(),originalUrl);
   await editor.locator('[data-vtt-party="0,1"]').waitFor({state:'attached'});
+  const arrival=await state();
+  const relativeArrival=arrival.position.q+','+arrival.position.r;
+  for(const guest of guests) await guest.waitForFunction(position=>document.querySelector('#position')?.value===position,relativeArrival);
+  assert.equal(editor.url(),originalUrl);
   const committedCount = await editor.locator('.hex[data-hex-key]:not(.candidate)').count();
   const playTab = await vttSelectedTab(editor);
   await editor.reload();
@@ -165,20 +167,29 @@ try {
   };
   await chooseDestination();
   await restored.locator('[data-vtt-relocate-cancel]').click();
-  assert.deepEqual((await state()).position, {q:0,r:1});
+  assert.deepEqual((await state()).position, arrival.position);
   await chooseDestination();
   await restored.locator('[data-vtt-relocate-confirm]').click();
   await restored.locator('[data-vtt-party="4,-2"]').waitFor({state:'attached'});
-  for (const guest of guests) await guest.waitForFunction(() => document.querySelector('#position')?.value === '4,-2');
-  assert.equal((await state()).cells.some(cell => cell.q === 0 && cell.r === 1), false);
-  await restored.locator('[data-vtt-view-mode="remembered"]').click();
-  await guests[0].locator('[data-visibility-mode="remembered"]').waitFor();
-  assert.equal((await state()).cells.some(cell => cell.q === 0 && cell.r === 1), true);
+  const destination=await state();
+  const relativeDestination=destination.position.q+','+destination.position.r;
+  for (const guest of guests) await guest.waitForFunction(position => document.querySelector('#position')?.value === position,relativeDestination);
+  assert.equal(await restored.locator('[data-vtt-view-mode]').count(),0);
+  // The host can explicitly pin a known hex across disconnected fragments;
+  // the guest still receives only the current projection, not the master origin.
+  const projectedPrevious={q:destination.position.q-4,r:destination.position.r+3};
+  await restored.locator('[data-vtt-visibility-dock-toggle]').click();
+  await restored.locator('[data-vtt-visibility-layer="hex"]').click();
+  await restored.locator('polygon.hex[data-hex-key="0,1"]').click();
+  await restored.locator('[data-vtt-selected="hex:0,1"]').waitFor({state:'attached'});
+  await restored.locator('[data-vtt-visibility-pin]').click();
+  await guests[0].locator(`[data-cell="${projectedPrevious.q},${projectedPrevious.r}"]`).waitFor();
+  assert.ok((await state()).cells.some(cell=>cell.q===projectedPrevious.q&&cell.r===projectedPrevious.r));
   assert.equal(await restored.getByRole('link', {name: /Ссылка игроков|Player link/}).getAttribute('href'), link);
   const restoredTab = await vttSelectedTab(restored);
   await restored.reload();
   await waitVttResume(restored, restoredTab);
   await restored.locator('[data-vtt-party="4,-2"]').waitFor({state:'attached'});
   if (evidence) await restored.screenshot({path: join(evidence, 'relocation.jpg'), quality: 82});
-  console.log('Classic mobile: explicit start, two guests, move, cache and private JSON restoration, distant master relocation and both visibility modes.');
+  console.log('Classic mobile: explicit start, two guests, move, cache and private JSON restoration, distant master relocation, single connected visibility mode, and explicit hex pin.');
 } finally {await browser.close();await preview?.close();}

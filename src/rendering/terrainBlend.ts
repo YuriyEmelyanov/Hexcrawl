@@ -9,7 +9,7 @@ const centres = normals.map(([x,y]) => [x * 2 * apothem, y * 2 * apothem]);
 const width = 62;
 const height = 72;
 type Color = readonly [number, number, number];
-type Cell = {q:number; r:number; color:string};
+type Cell = {q:number; r:number; color:string; edgeColors?: (string|null)[]};
 const cache = new Map<string, string>();
 let surface: { context: CanvasRenderingContext2D; data: ImageData } | undefined;
 
@@ -134,7 +134,7 @@ export function terrainTextures(cells:Cell[]) {
   const fills=new Map<string,string>();
   for(const cell of cells){
     const key=`${cell.q},${cell.r}`;
-    const nearby=neighbours.map(([q,r])=>byKey.get(`${cell.q+q},${cell.r+r}`)?.color);
+    const nearby=neighbours.map(([q,r],index)=>byKey.get(`${cell.q+q},${cell.r+r}`)?.color??cell.edgeColors?.[index]??undefined);
     if(!nearby.some(color=>color&&color!==cell.color)) continue;
     const signature=[key,cell.color,...nearby].join(':');
     let texture=cache.get(signature);

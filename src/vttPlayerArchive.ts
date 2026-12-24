@@ -1,7 +1,7 @@
 import type {RoomArtwork} from './rendering/vttMapArtwork';
 
 const schema = 'hexcrawl-player-map';
-const routeKinds = new Set(['river', 'road', 'trail', 'rail', 'ferry', 'rapid', 'river-arrow']);
+const routeKinds = new Set(['river', 'road', 'trail', 'rail', 'ferry', 'rapid', 'river-arrow', 'shore']);
 const markKinds = new Set(['bridge', 'ferry', 'ford', 'waterfall']);
 const modeIds = new Set(['classic', 'knave', 'crows', 'mythic']);
 
@@ -45,7 +45,14 @@ function mapView(raw: unknown): RoomArtwork {
   const source = record(raw);
   const cells = list(source.cells).map(input => {
     const value = record(input);
-    return {...hex(value),
+    const edgeColors=value.edgeColors===undefined?undefined:list(value.edgeColors).map(color=>{
+      if(color===null)return null;
+      const hint=text(color,7);
+      if(!/^#[0-9a-f]{6}$/i.test(hint))throw new TypeError('Invalid terrain edge colour');
+      return hint;
+    });
+    if(edgeColors&&edgeColors.length!==6)throw new TypeError('Invalid terrain edge count');
+    return {...hex(value),...(edgeColors&&{edgeColors}),
       ...(value.biome != null && {biome: text(value.biome, 100)}),
       ...(value.water != null && {water: text(value.water, 10)})};
   });
@@ -81,7 +88,10 @@ function mapView(raw: unknown): RoomArtwork {
       ...(value.noteId != null && {noteId:text(value.noteId, 190)}),
       ...(Object.keys(fields).length && {fields})};
   });
-  return {position:source.position === null ? null : hex(source.position), rotated:source.rotated === true, proposal:null, cells, routes, marks, pois};
+  const knownCells=new Set(cells.map(({q,r})=>q+','+r));
+  const rememberedKeys=source.rememberedKeys===undefined?undefined:list(source.rememberedKeys).map(key=>text(key,80)).filter(key=>knownCells.has(key));
+  return {position:source.position === null ? null : hex(source.position), rotated:source.rotated === true, proposal:null, cells, routes, marks, pois,
+    ...(rememberedKeys&&{rememberedKeys})};
 }
 
 function archive(input: unknown): PlayerArchive {

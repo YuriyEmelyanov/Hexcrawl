@@ -346,7 +346,9 @@ if (!/^[\w-]{22}$/.test(invite ?? '') || !/^[0-9a-f]{64}$/.test(host ?? '')) {
   rosterToggleHost.style.display = 'contents';
   const rosterHost = document.createElement('div');
   movement.before(movementControls);
-  movementControls.append(movement,rosterToggleHost);
+  const cancelMove=document.getElementById('cancel');
+  cancelMove.hidden=true;
+  movementControls.append(movement,cancelMove,rosterToggleHost);
   movementControls.after(rosterHost);
   const mountRoster = send => {
     const party=mountPartyGuest(rosterToggleHost,send,language);

@@ -29,7 +29,7 @@ async function measure(page,stage,editor) {
   const measure=selector=>[...el.querySelectorAll(selector)].map(button=>{
    const r=button.getBoundingClientRect();
    const center=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-   return {name:button.getAttribute('aria-label')||button.innerText,x:r.x,y:r.y,w:r.width,h:r.height,
+   return {name:button.getAttribute('aria-label')||button.innerText,eye:button.hasAttribute('data-vtt-visibility-dock-toggle'),x:r.x,y:r.y,w:r.width,h:r.height,
     hit:button.contains(center),within:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight};
   });
   const commands=measure('.workspace-map-commands button'), modes=measure('.vtt-preview-entry__actions > button');
@@ -49,13 +49,17 @@ async function measure(page,stage,editor) {
   assert.match(await remove.getAttribute('aria-label'), /^(Удалить последний регион|Delete last region)$/);
  }
  if(!before){
-  const [primary,secondary]=await top.locator('.vtt-preview-entry__actions > button').all();
+  const [primary,secondary]=await top.locator('.vtt-preview-entry__actions > button:not([data-vtt-visibility-dock-toggle])').all();
   const background=button=>button.evaluate(el=>getComputedStyle(el).backgroundColor);
   if(await primary.isEnabled())assert.notEqual(await background(primary),await background(secondary),stage+' distinct primary and secondary controls');
  }
  check(metrics.commands.length===(editor?5:0),stage+' expected map-only commands exactly in the editor');
  check(metrics.commands.every(b=>b.w===44&&b.h===44&&b.y===metrics.commands[0].y),stage+' five equal 44px buttons in one row '+compact);
- check(metrics.modes.length===2,stage+' both mode buttons visible '+compact);
+ const eye=metrics.modes.filter(b=>b.eye);
+ const expectedEye=editor||before?0:1;
+ check(metrics.modes.filter(b=>!b.eye).length===2,stage+' both mode buttons visible '+compact);
+ check(eye.length===expectedEye,stage+' exactly one visibility control in game, none in map editor '+compact);
+ check(eye.every(b=>b.w===44&&b.h===44&&/^(Map visibility|Видимость карты)$/.test(b.name)),stage+' visibility control is accessible and touch-sized '+compact);
  check(metrics.modes.every(b=>b.h===44&&b.y===metrics.modes[0].y),stage+' mode buttons aligned and at least touch-sized '+compact);
  check([...metrics.commands,...metrics.modes].every(b=>b.hit&&b.within&&b.x>=metrics.map.left&&b.x+b.w<=metrics.map.right),stage+' controls physically tappable entirely within map '+compact);
  check(metrics.rows.length<=(page.viewportSize().width<=390&&editor?2:1),stage+' compact top toolbar rows '+compact);

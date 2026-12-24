@@ -1,6 +1,7 @@
 import {HEX_SIZE, getHexPolygonPoints, toPixel} from '../../src/rendering/baseHexArtwork.ts';
+import {getHexEdgesAsVertexPairs} from '../../src/riverModel/regionGeometry.ts';
 
-const kinds = new Set(['river', 'road', 'trail', 'rapid', 'rail', 'river-arrow', 'ferry']);
+const kinds = new Set(['river', 'road', 'trail', 'rapid', 'rail', 'river-arrow', 'ferry', 'shore']);
 const markKinds = new Set(['bridge', 'ford', 'ferry', 'waterfall']);
 const epsilon = 1e-7;
 // Match the editor's .trail-line stroke in src/styles.css.
@@ -10,7 +11,7 @@ const samePoint = ([ax, ay], [bx, by]) => Math.abs(ax - bx) < epsilon && Math.ab
 const finitePoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
 const distance = ([ax, ay], [bx, by]) => Math.hypot(ax - bx, ay - by);
 
-export const isVisibilityKey = value => typeof value === 'string' && /^(?:hex|poi|road|river):[a-z0-9:,_-]{1,100}$/i.test(value);
+export const isVisibilityKey = value => typeof value === 'string' && /^(?:hex|poi|road|river|shore):[a-z0-9:,_-]{1,100}$/i.test(value);
 
 export function readRoutes(routes, {legacyFordMarks} = {}) {
   if (!Array.isArray(routes)) throw new Error('Invalid routes');
@@ -291,17 +292,83 @@ function symbolAnchor(route) {
   return [(x1 + x2) / 2, (y1 + y2) / 2];
 }
 
-export function routesAt(routes, position, visibleMarks) {
+const cellKey=({q,r})=>q+','+r;
+const edgeSection=edge=>edge.replace(/\./g,'d').replace(/\|/g,'_');
+// Identify a whole authored water edge by topology, not by whether its curved
+// painted stroke happens to lie inside the geometric hex polygon.
+function waterSection(item) {
+  const id=item.visibilityKey;
+  if(typeof id!=='string')return null;
+  if(id.startsWith('shore:'))return {kind:'shore',id:id.slice(6)};
+  if(!['river','river-arrow','rapid'].includes(item.kind))return null;
+  const match=/^river:[^:]+:(-?\d+(?:d\d+)?,-?\d+(?:d\d+)?_-?\d+(?:d\d+)?,-?\d+(?:d\d+)?)(?::[^:]+)?$/.exec(id);
+  return match?{kind:'river',id:match[1]}:null;
+}
+function waterEdgeOfHex(item,position){
+  const section=waterSection(item);
+  if(!section)return null;
+  if(section.kind==='shore')return section.id.split('_').includes(cellKey(position));
+  return getHexEdgesAsVertexPairs(position).some(edge=>edgeSection(edge.edgeKey)===section.id);
+}
+// Automatic rivers and shorelines are shown only on shared boundaries of
+// two displayed hexes. A deliberately shown/pinned object is a GM exception.
+export function interiorWaterArtwork(cells,items,overrides={},position=null,rememberedKeys=new Set()){
+  const visible=new Set(cells.map(cellKey)),interior=new Set(),displayedEdges=new Set();
+  for(const cell of cells)for(const edge of getHexEdgesAsVertexPairs(cell)){
+    const id=edgeSection(edge.edgeKey);displayedEdges.add(id);
+    if(visible.has(cellKey(edge.neighborHex)))interior.add(id);
+  }
+  const localEdges=new Set(position?getHexEdgesAsVertexPairs(position).map(edge=>edgeSection(edge.edgeKey)):[]);
+  return items.filter(item=>{
+    if(overrides[item.visibilityKey]==='hide')return false;
+    if(['show','pin'].includes(overrides[item.visibilityKey]))return true;
+    const section=waterSection(item);
+    if(!section)return true; // legacy/unsectioned artwork keeps geometric clipping
+    // Current sight must not reveal a distant frontier edge. But a previously
+    // observed whole edge belonging to this fragment remains known even if
+    // the opposite bank's hex was never seen. Explicit hiding still wins.
+    const remembered=rememberedKeys.has(item.visibilityKey);
+    if(section.kind==='shore')return section.id.split('_').every(coord=>visible.has(coord))||Boolean(position&&section.id.split('_').includes(cellKey(position)))||remembered&&section.id.split('_').some(coord=>visible.has(coord));
+    return interior.has(section.id)||localEdges.has(section.id)||remembered&&displayedEdges.has(section.id);
+  });
+}
+// A short extension of a locally seen road conveys the direction of
+// the next segment without revealing its destination or the neighbour's
+// terrain. This works even when the adjoining hex is only remembered or
+// outside the present sight horizon. A visible bridge includes both ends
+// of its actual deck and railing, not a cropped road in mid-river.
+function shortRoadContinuation(route,position,bridge=false){
+  const current=hexPolygon(position);
+  if(!route.points.slice(1).some((b,i)=>clipSegment(route.points[i],b,current)))return null;
+  const center=toPixel(position.q,position.r);
+  // 1/8 of the hex width past a flat edge; a bridge needs 11px of
+  // railing on its far side plus a small road approach.
+  const expanded=getHexPolygonPoints(center.x,center.y,HEX_SIZE*(bridge?1.6:1.25));
+  return routeSections(route,(a,b)=>{
+    const segment=clipSegment(a,b,expanded);
+    return segment?[segment]:[];
+  });
+}
+export function routesAt(routes, position, visibleMarks,{wholeWaterEdges=false,extendLocalRoads}={}) {
   const polygon = hexPolygon(position);
   const crossings = new Set(visibleMarks.filter(mark => mark.kind !== 'waterfall')
     .map(({kind, x, y}) => `${kind}:${x},${y}`));
   return routes.flatMap(route => {
+    if(wholeWaterEdges){
+      const onEdge=waterEdgeOfHex(route,position);
+      if(onEdge!==null)return onEdge?[route]:[];
+    }
     if (route.crossing) {
       const kind = route.kind === 'rail' ? 'bridge' : route.kind === 'ferry' ? 'ferry' : 'ford';
       return crossings.has(`${kind}:${route.crossing.join(',')}`) ? [route] : [];
     }
     const anchor = symbolAnchor(route);
     if (anchor) return containsPoint(polygon, ...anchor) ? [route] : [];
+    if(extendLocalRoads&&['road','trail'].includes(route.kind)){
+      const bridge=visibleMarks.some(mark=>mark.kind==='bridge'&&typeof mark.visibilityKey==='string'&&mark.visibilityKey.replace(/:bridge$/,'')===route.visibilityKey);
+      const extension=shortRoadContinuation(route,position,bridge);
+      if(extension)return extension;
+    }
     return routeSections(route, (a, b) => {
       const inside = clipSegment(a, b, polygon);
       return inside ? [inside] : [];

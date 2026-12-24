@@ -21,3 +21,14 @@ test('a portable player map contains known geometry and personal text without hi
   assert.throws(() => readPlayerArchive({...document, notes:[{point:'hidden',text:'A note'}]}));
   assert.throws(() => readPlayerArchive({...document, map:{...document.map, pois:[{...point, icon:'https://example.com/point.svg'}]}}));
 });
+
+test('connected player archives retain visible shoreline, edge hints and fog without hidden coordinates',()=>{
+ const view={position:{q:0,r:0},rotated:false,proposal:null,mapMode:'classic',
+  cells:[{q:0,r:0,biome:'grassland',edgeColors:['#abcdef',null,null,'#123456',null,null]}],
+  rememberedKeys:['0,0','99,99'],routes:[{kind:'shore',points:[[1,2],[3,4]],width:1.6,solid:true,visibilityKey:'shore:99,99_0,0'}],marks:[],pois:[]};
+ const saved=makePlayerArchive(view,[]);
+ assert.deepEqual(saved.map.cells[0].edgeColors,view.cells[0].edgeColors);
+ assert.equal(saved.map.routes[0].kind,'shore');assert.deepEqual(saved.map.rememberedKeys,['0,0']);
+ assert.ok(!JSON.stringify(saved).includes('99,99'));assert.deepEqual(readPlayerArchive(JSON.parse(JSON.stringify(saved))),saved);
+ assert.throws(()=>readPlayerArchive({...saved,map:{...saved.map,cells:[{...view.cells[0],edgeColors:['#abcdef']}]}}));
+});
