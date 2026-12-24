@@ -55,9 +55,26 @@ try{
  assert.match(await guest.getByRole('button',{name:'Первый',exact:true}).locator('img').getAttribute('src'),/guide\.webp/);
  await guest.locator('[data-section=about]').click();
  assert.equal(await guest.getByLabel('Изменить параметр: Специальность',{exact:true}).innerText(),'Проводит отряд');
+ await guest.locator('[data-section=pets]').click();
+ await guest.getByRole('button',{name:'＋ Питомец',exact:true}).tap();
+ const petForm=guest.locator('.crow-pet-add');
+ await petForm.getByRole('combobox',{name:'Вид животного'}).selectOption('horse-riding');
+ await petForm.getByLabel('Мест для всадников').fill('1');
+ await petForm.getByRole('button',{name:'Добавить',exact:true}).tap();
+ const horse=guest.getByRole('button',{name:'Верховая лошадь',exact:true});
+ await horse.waitFor();assert.match(await horse.locator('img').getAttribute('src'),/horse-riding\.webp$/);
+ await guest.getByRole('button',{name:'＋ Питомец',exact:true}).tap();
+ await petForm.getByRole('combobox',{name:'Вид животного'}).selectOption('elephant');
+ await petForm.getByLabel('Мест для всадников').fill('2');
+ await petForm.getByRole('button',{name:'Добавить',exact:true}).tap();
+ const elephant=guest.locator('[data-classic-holder]').getByRole('button',{name:'Слон',exact:true});
+ await elephant.waitFor();assert.match(await elephant.locator('img').getAttribute('src'),/elephant\.webp$/);
  await guest.locator('[data-section=sheet]').click();
  const firstId=await gm.locator('[data-crow-hero-tab]').filter({hasText:'Первый'}).getAttribute('data-crow-hero-tab');
- await gm.locator('[data-crow-hero-tab="'+firstId+'"]').click();await gm.locator('[data-section=sheet]').click();
+ await gm.locator('[data-crow-hero-tab="'+firstId+'"]').click();
+ await gm.locator('[data-section=pets]').click();
+ await gm.locator('[data-classic-holder]').getByRole('button',{name:'Слон',exact:true}).waitFor();
+ await gm.locator('[data-section=sheet]').click();
  const pack=gm.locator('[data-classic-holder="'+firstId+'"]');
  const emptySlots=await pack.locator('.crow-position-card').count();
  await pack.getByRole('button',{name:'+ Предмет',exact:true}).first().click();
@@ -65,6 +82,7 @@ try{
  const sword=picker.locator('[data-compendium-item-id="crow-pt3-item-sword"]');
  await picker.getByRole('button',{name:'Меч',exact:true}).click();
  await sword.getByRole('button',{name:'Добавить',exact:true}).click();
+ await pack.locator('[data-entry]').getByText('Меч',{exact:true}).waitFor();
  const guestPack=guest.locator('[data-classic-holder="'+firstId+'"]');
  await guestPack.locator('[data-entry]').getByText('Меч',{exact:true}).waitFor();
  assert.equal(await pack.locator('.crow-position-card').count(),emptySlots);
@@ -73,6 +91,11 @@ try{
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('12');await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('10');
  await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();await field(gm).waitFor();
  await put('Слон',3,3);await put('Первый',2,3);await put('Второй',3,2);await put('Пушок',1,7);
+ const horseSource=gm.locator('[data-battle-pet-source]').getByRole('button',{name:'Верховая лошадь',exact:true});
+ await horseSource.waitFor();const horseBox=await field(gm).boundingBox();
+ await horseSource.dragTo(field(gm),{targetPosition:{x:Math.round(horseBox.width*7.5/12),y:Math.round(horseBox.height*1.5/10)}});
+ await token(gm,'Верховая лошадь').waitFor();
+ assert.match(await token(gm,'Верховая лошадь').locator('img').getAttribute('src'),/horse-riding\.webp$/);
  const mountId=await token(gm,'Слон').getAttribute('data-battle-token');
  for(const name of ['Первый','Второй']){await token(gm,name).click();await gm.locator(`[data-battle-mount="${mountId}"]`).click();await token(gm,name).locator('xpath=self::*[@data-battle-mounted]').waitFor();}
  await battle(gm).getByRole('button',{name:'Бестиарий',exact:true}).click();
@@ -100,7 +123,7 @@ try{
  await dialog.getByLabel('Значок').selectOption('Unconscious');
  await dialog.getByRole('button',{name:'Добавить',exact:true}).click();await dialog.getByRole('button',{name:/Ослеплён/}).waitFor();
  await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
- await gm.locator('[data-battle-share]:visible').click();await token(guest,'Ангел A').waitFor();await token(guest,'Пушок').waitFor();assert.equal(await token(guest,'Пушок').getAttribute('data-battle-mounted'),null);
+ await gm.locator('[data-battle-share]:visible').click();await token(guest,'Ангел A').waitFor();await token(guest,'Пушок').waitFor();await token(guest,'Верховая лошадь').waitFor();assert.equal(await token(guest,'Пушок').getAttribute('data-battle-mounted'),null);
  await guest.locator('[data-battle-conditions]').getByRole('button',{name:'Ослеплён'}).waitFor();
  assert.equal(await gm.locator('.battle-field-quick').getByRole('button',{name:'Сияние',exact:true}).isEnabled(),true);
  await gm.locator('.battle-field-quick').getByRole('button',{name:'Сияние',exact:true}).click();

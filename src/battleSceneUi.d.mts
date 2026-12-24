@@ -1,7 +1,7 @@
 export type BattleParticipant = {
  id:string; kind:'hero'|'opponent'; heroId?:string; profileId?:string; name:string;
  nameI18n?:{en:string;ru:string}; size:number; position:{col:number;row:number}|null;
- canMove:boolean; mountSeats?:number;pet?:boolean; petId?:string; ownerHeroId?:string; petSpeed?:number; canDrive?:boolean; canCommand?:boolean; canMount?:boolean; mountedOn?:string; classicConditions?:Array<{id:string;label:string;icon:string}>;conditions?:Array<"Blessed"|"Grabbed"|"Prone"|"Vulnerable"|"Unconscious"|"Weakened">; token?:string; avatarId?:string; [key:string]:unknown;
+ canMove:boolean; classicAnimal?:boolean;classicPetId?:string;mountSeats?:number;pet?:boolean; petId?:string; ownerHeroId?:string; petSpeed?:number; canDrive?:boolean; canCommand?:boolean; canMount?:boolean; mountedOn?:string; classicConditions?:Array<{id:string;label:string;icon:string}>;conditions?:Array<"Blessed"|"Grabbed"|"Prone"|"Vulnerable"|"Unconscious"|"Weakened">; token?:string; avatarId?:string; [key:string]:unknown;
 };
 type BattleHex={q:number;r:number};
 export type BattleSceneIndexEntry={id:string;name:string;hex:BattleHex|null;status:'active'|'paused';revision:number};

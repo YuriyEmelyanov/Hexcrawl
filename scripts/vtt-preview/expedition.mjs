@@ -1,3 +1,4 @@
+import {getClassicCreature} from './creature-catalog.mjs';
 import {crowCarriedInventory} from './inventory.mjs';
 import {crowWalking} from './crow-walking.mjs';
 import {dawn,routeEffects} from '../../src/crowsDay.ts';
@@ -9,6 +10,7 @@ const id=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const name=s=>typeof s==='string'&&s.trim().length>0&&s.length<=80;
 const num=(n,max,min=0)=>Number.isFinite(n)&&n>=min&&n<=max;
 const count=(n,max)=>Number.isInteger(n)&&num(n,max);
+const animalProfile=(creatureId,mountSeats)=>{const p=getClassicCreature(creatureId);return p?.category==='animal'&&count(mountSeats,16)&&(mountSeats===0||p.size>=2)?p:undefined;};
 const stashHex=value=>value!==null&&typeof value==='object'&&Object.keys(value).length===2&&
  Number.isSafeInteger(value.q)&&Number.isSafeInteger(value.r);
 export const emptyExpedition=()=>({...defaults,miles:true,profiles:[],assets:[],stores:[]});
@@ -118,7 +120,7 @@ export function expeditionView(room,controlled,canSeeStashLocation=()=>!controll
   ...(s.home&&{name:('Дом '+room.heroCards.find(h=>h.id===s.owner)?.name).slice(0,80)})}));
  const assets=[...e.assets,...legacy(room).filter(a=>!e.assets.some(x=>x.id===a.id))]
  .filter(a=>heroes.some(h=>h.id===a.holder)||stores.some(s=>s.id===a.holder))
- .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',legacy:!!a.legacy});
+ .map(a=>can(a.holder)||stores.some(s=>a.holder===s.id)?a:{...a,name:'',creatureId:undefined,mountSeats:undefined,legacy:!!a.legacy});
  for(const row of carried?.entries??[]){
   if(row.containedIn||!row.quantity||!(heroes.some(h=>h.id===row.holder)&&can(row.holder)||stores.some(s=>s.id===row.holder)))continue;
   assets.push({id:row.id,name:row.name,...(row.gear?.catalogue&&{catalogue:row.gear.catalogue}),holder:row.holder,kind:'pack',seats:0,speed:0,quantity:row.quantity,legacy:false});
@@ -141,7 +143,7 @@ export function readExpedition(e,cards){
     (s.location===undefined||(!s.home&&stashHex(s.location))))||
  new Set(e.stores.filter(s=>s.home).map(s=>s.owner)).size!==e.stores.filter(s=>s.home).length||
  !e.assets.every(a=>fresh(a.id)&&name(a.name)&&kinds.includes(a.kind)&&num(a.speed,200)&&count(a.seats,100)&&
- (hero(a.holder)||a.holder==='shared'||e.stores.some(s=>s.id===a.holder))))throw Error('Invalid expedition');
+ (hero(a.holder)||a.holder==='shared'||e.stores.some(s=>s.id===a.holder))&&(a.creatureId===undefined?a.mountSeats===undefined:a.kind==='pet'&&animalProfile(a.creatureId,a.mountSeats))))throw Error('Invalid expedition');
  return e;
 }
 export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
@@ -186,7 +188,12 @@ export function changeExpedition(room,a,controlled,canPlaceStash=()=>false){
  }else if(a.op==='add'&&target(a.holder)){
  if((a.type==='horse'||a.type==='cart')?(!num(a.speed,200,0.1)||!a.seats||(a.type==='horse'&&a.seats!==1)):a.seats!==0)return null;
  if(v.day&&!Number.isInteger(a.speed))return null;
- e.assets=[...e.assets,{id:crypto.randomUUID(),holder:a.holder,name:a.name,kind:a.type,speed:a.speed,seats:a.seats}];
+ const typed=a.creatureId!==undefined||a.mountSeats!==undefined;
+ if(typed&&(room.state.mapMode!=='classic'||a.type!=='pet'||!animalProfile(a.creatureId,a.mountSeats)))return null;
+ e.assets=[...e.assets,{id:crypto.randomUUID(),holder:a.holder,name:a.name,kind:a.type,speed:a.speed,seats:a.seats,...(typed&&{creatureId:a.creatureId,mountSeats:a.mountSeats})}];
+ }else if(a.op==='pet-profile'&&asset&&!asset.legacy&&asset.kind==='pet'&&room.state.mapMode==='classic'){
+ if(!animalProfile(a.creatureId,a.mountSeats))return null;
+ e.assets=e.assets.map(x=>x.id===asset.id?{...x,creatureId:a.creatureId,mountSeats:a.mountSeats}:x);
  }else if(a.op==='move'&&asset&&target(a.holder)&&!asset.legacy){
  e.assets=e.assets.map(x=>x.id===asset.id?{...x,holder:a.holder}:x);
  }else if(a.op==='remove'&&asset&&!asset.legacy){

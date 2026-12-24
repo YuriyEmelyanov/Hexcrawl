@@ -18,7 +18,7 @@ export function classicHolders(cards, expedition, include = () => true) {
   return [...cards.filter(card=>active.has(card.id)).map(c=>({id:c.id,name:c.name,kind:'pack'})),
     ...stores.map(s=>({id:s.id,name:s.name,owner:s.owner,kind:'stash'})),
     ...(expedition?.assets??[]).filter(a=>a.kind==='pet'&&parents.has(a.holder))
-      .map(a=>({id:a.id,name:a.name,owner:a.holder,kind:'pet'}))];
+      .map(a=>({id:a.id,name:a.name,owner:a.holder,kind:'pet',...(a.creatureId&&{creatureId:a.creatureId,mountSeats:a.mountSeats})}))];
 }
 
 export function classicSlotView(inventory, holder) {

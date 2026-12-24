@@ -607,7 +607,7 @@ export function mountBattleScene(board, panel, options) {
    const node = button('',e => {e.stopPropagation(); selectToken(p);});
    const name = cardName(p); node.className = 'battle-scene-token';
    node.dataset.battleToken = p.id;
-   node.dataset.side = p.kind === 'hero'||p.pet ? 'hero' : 'opponent';
+   node.dataset.side = p.kind === 'hero'||p.pet||p.classicAnimal ? 'hero' : 'opponent';
    if(p.mountedOn){node.dataset.battleMounted='';node.title=cardName(p)+' · '+(current.language==='ru'?'Верхом':'Mounted');}
    node.setAttribute('aria-pressed',String(selected()?.id===p.id));
    node.setAttribute('aria-label',name); node.title = name;
@@ -1094,7 +1094,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    dl.lastElementChild.append(node);
   };
   if(canEdit) {
-   if(p.kind==='opponent'&&!p.profileId){
+   if(p.kind==='opponent'&&!p.profileId&&!p.classicPetId){
     const avatarHost=el('div','battle-npc-avatar');
     avatarHost.dataset.battleNpcAvatar='';
     const picker=mountHeroAvatarPicker(avatarHost,(_card,_key,avatarId)=>go('battle-update-opponent',{id:p.id,changes:{avatarId:avatarId==='profile'?null:avatarId}}),p.templateId||p.classicTemplateId?options.tokenUrl?.(p.token,p.templateId??p.classicTemplateId):undefined);
@@ -1106,8 +1106,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
      detail.append(inputLabel(current.language==='ru'?'Боевой профиль':'Combat profile',template.wrap));
     }
    }
-   addPair('name',editableNumberOrName(p,'name',cardName(p),null,undefined,localKeys.name));
-   addPair('size',editableNumberOrName(p,'size',p.size,[1,8],undefined,localKeys.size));
+   if(!p.classicPetId){addPair('name',editableNumberOrName(p,'name',cardName(p),null,undefined,localKeys.name));
+   addPair('size',editableNumberOrName(p,'size',p.size,[1,8],undefined,localKeys.size));}
   }
   for(const [k,value] of Object.entries(current.classic&&p.classicTemplateId?{}:fields)) {
    if(advanced&&(k==='stamina'||k==='ad'))continue;
@@ -1129,7 +1129,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const row=el('article','battle-scene-action-detail');
     const name=local(a.name??a.title)||'';const heading=el('div','battle-scene-strip');
    if(canRun) heading.append(button(name||localKeys[a.kind]||kind,()=>{
-    const request=options.activate?.(p,a,current.scene)??(p.pet?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
+    const request=options.activate?.(p,a,current.scene)??(p.pet||p.classicAnimal?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
     if(request) void go(request.kind,request.details,x.actionSent);
    },blocked()));
     if(!heading.children.length&&name) heading.append(el('b','',name));
@@ -1374,17 +1374,17 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     }
    }
    if(!active()&&actions.childElementCount)showScope(master()?x.privateRoll:x.shareBattle);
-  } else if(master()||p.pet&&p.canMove){
+  } else if(master()||(p.pet||p.classicAnimal)&&p.canMove){
    const c=profile(p), cap=c?.stamina, armor=c?.ad, value=p.stats?.stamina??cap, remaining=p.stats?.ad??armor;
    if(c)resources.classList.add('battle-vital-chain');
    if((armor??0)>0||(remaining??0)>0)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense),c?'armor':undefined);
-   if(!p.classicTemplateId&&(value!==undefined||!c))direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
-   if(current.classic)for(const field of p.classicFields??[])if(field.kind==='maximum'){
-    direct(field.name,editableNumberOrName(p,'classic-field:'+field.id,field.current,[-1e7,1e7],field.maximum,field.name));
+   if(!p.classicTemplateId&&!p.classicAnimal&&(value!==undefined||!c))direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
+   if(current.classic||current.scene?.classic)for(const field of p.classicFields??[])if(field.kind==='maximum'){
+    direct(field.name,master()?editableNumberOrName(p,'classic-field:'+field.id,field.current,[-1e7,1e7],field.maximum,field.name):displayPair(field.current,field.maximum));
    }
-   if(p.position&&(options.activate||p.pet))for(const a of p.actions?.length?p.actions:c?.actions??[]){
+   if(p.position&&(options.activate||p.pet||p.classicAnimal))for(const a of p.actions?.length?p.actions:c?.actions??[]){
     const b=button(local(a.name??a.title)||x.actions,()=>{
-     const request=options.activate?.(p,a,current.scene)??(p.pet?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
+     const request=options.activate?.(p,a,current.scene)??(p.pet||p.classicAnimal?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
      if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
     },blocked()||p.conditions?.includes('Unconscious')||p.pet&&(value===0||!master()&&!p.canCommand),false);
     if(p.conditions?.includes('Unconscious'))b.title=crowConditionName('Unconscious',ru);

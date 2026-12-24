@@ -1629,7 +1629,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
       updated.calendar=after;
       if(room.timedEffects)updated.timedEffects=syncVttEffects(room.timedEffects,after);
     }
-    return updated;
+    return room.state.mapMode==='classic'?reconcileBattlePetRoster(updated):updated;
   }
   if(action.kind==='roster-transfer-stash-cargo'||action.kind==='roster-transfer-pet-cargo') {
     if(!sharedHeroControl||room.state.mapMode!=='crows')return null;
