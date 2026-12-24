@@ -225,7 +225,9 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
     } catch {
       return answer(400, recovering ? {code:'invalid-backup'} : {error:'Invalid map'});
     }
+    request.signal.throwIfAborted();
     if (recovering && active(await store.header(key))) return answer(200, {roomExists:true});
+    request.signal.throwIfAborted();
     if (!recovering && (input.resume === true || input.resolveEdit !== undefined || Object.hasOwn(input, 'restoreBackup'))) {
       return resumeRoom(key, input, candidate);
     }
@@ -238,6 +240,7 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
       const row = await store.master(key);
       if (active(row)) return answer(204);
       if (!row || row.activationExpiresAt <= Date.now()) return missing();
+      request.signal.throwIfAborted();
       if (await store.update(row, {...row.snapshot, activationExpiresAt: undefined})) return answer(204);
     }
     return changed();
@@ -746,7 +749,10 @@ export function createLocalVttRoomService({makePlayerUrl, store = createLocalVtt
         if (url.pathname === '/open') return await openRoom(request, url, key);
         if (url.pathname === '/activate') return await activateRoom(request, key);
         return missing();
-      } catch {
+      } catch (error) {
+        if (error?.code === 'storage-busy') return new Response(null, {
+          status:503, headers:{...headers,'x-vtt-storage-busy':'1'}
+        });
         return answer(503, {error:'Room storage unavailable'});
       }
     }

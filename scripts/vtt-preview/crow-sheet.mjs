@@ -891,7 +891,7 @@ export function createCrowSheet(host, ru) {
     equipment.hidden = playing || (!armors.length&&!wearables.length);
     refreshSummary();
   }
-  let petAdding=false,petSaving=false,petStatus='',petRequest;
+  let petAdding=false,petSaving=false,petStatus='',petRequest,petDraftForm;
   let petCargoAdding, cargoDestination, petCargoBusy=false, petCargoError='';
   const layouts=new Map();
   let collapsed=new Set(), displayOrder=new Map();
@@ -977,7 +977,7 @@ export function createCrowSheet(host, ru) {
       let saved=false;
       try{saved=Boolean(await model.petAct({...action,requestId:petRequest.id,revision:model.revision}));}catch{}
       petStatus=saved?'':tr('Не удалось сохранить. Проверьте доступ и состояние питомца.','Not saved. Check access and pet status.');
-      if(saved){petRequest=undefined;petAdding=false;}
+      if(saved){petRequest=undefined;if(action.kind==='roster-add-pet'){petAdding=false;petDraftForm=undefined;}}
       petSaving=false;refreshPets();return saved;
     }
     function card(pet,isLegacy=false){
@@ -1026,21 +1026,34 @@ export function createCrowSheet(host, ru) {
     nodes.push(...rows.map(pet=>card(pet)),...legacy.map(pet=>card(pet,true)));
     if(!nodes.length){const empty=document.createElement('p');empty.textContent=tr('Питомцев нет','No pets');nodes.push(empty);}
     if(petAdding){
-      const form=document.createElement('form');form.className='crow-pet-add';
-      const type=document.createElement('select');type.setAttribute('aria-label',tr('Вид питомца','Pet type'));
-      for(const [id,def] of Object.entries(crowsPetCatalog))type.add(new Option(def.name[lang],id));
-      const name=document.createElement('input');name.maxLength=80;name.placeholder=tr('Имя (необязательно)','Name (optional)');
-      name.setAttribute('aria-label',tr('Имя питомца','Pet name'));
-      const save=control(tr('Добавить','Add'),()=>void sendPet({kind:'roster-add-pet',heroId:model.id,petType:type.value,label:name.value}));
-      const cancel=control(tr('Отмена','Cancel'),()=>{petAdding=false;refreshPets();});
+      if(!petDraftForm){
+        const form=document.createElement('form');form.className='crow-pet-add';
+        const type=document.createElement('select');type.setAttribute('aria-label',tr('Вид питомца','Pet type'));
+        for(const [id,def] of Object.entries(crowsPetCatalog))type.add(new Option(def.name[lang],id));
+        const name=document.createElement('input');name.maxLength=80;name.placeholder=tr('Имя (необязательно)','Name (optional)');
+        name.setAttribute('aria-label',tr('Имя питомца','Pet name'));
+        const save=control(tr('Добавить','Add'),()=>{});
+        const cancel=control(tr('Отмена','Cancel'),()=>{petAdding=false;petDraftForm=undefined;refreshPets();});
+        form.onsubmit=e=>{e.preventDefault();save.click();};
+        form.append(type,name,save,cancel);petDraftForm=form;
+      }
+      const [type,name,save,cancel]=petDraftForm.children;
+      // Preserve the unsaved draft DOM and focus across remote revisions, but
+      // bind the save to the latest owner, room revision and permissions.
+      save.onclick=()=>void sendPet({kind:'roster-add-pet',heroId:model.id,petType:type.value,label:name.value});
       for(const field of [type,name,save,cancel])field.disabled=!interactive;
-      form.onsubmit=e=>{e.preventDefault();save.click();};
-      form.append(type,name,save,cancel);nodes.push(form);
+      nodes.push(petDraftForm);
     }else{
       const add=control(tr('＋ Питомец','＋ Pet'),()=>{petAdding=true;refreshPets();petPane.querySelector('form select')?.focus();});
       add.disabled=!interactive;nodes.push(add);
     }
-    petPane.replaceChildren(...nodes,status);
+    if(petAdding&&petDraftForm?.parentElement===petPane){
+      // Never detach a live text input/select just because another player
+      // changed the room. Keep typing focus, caret and entered values.
+      for(const child of [...petPane.children])if(child!==petDraftForm)child.remove();
+      for(const node of nodes)if(node!==petDraftForm)petPane.insertBefore(node,petDraftForm);
+      petPane.append(status);
+    }else petPane.replaceChildren(...nodes,status);
   }
 
   function refreshCarrying() {
@@ -1884,7 +1897,7 @@ export function createCrowSheet(host, ru) {
       button?.click();
     },
     setInventory(model) {
-      if(carrying?.id!==model?.id){actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
+      if(carrying?.id!==model?.id){actionRecord=undefined;actionResult.hidden=true;petCargoAdding=cargoDestination=undefined;const layout=layoutFor(model?.id);collapsed=layout.collapsed;displayOrder=layout.order;petCargoError='';petAdding=false;petStatus='';petRequest=undefined;petDraftForm=undefined;stashDraft=pendingStashSelection=undefined;stashStatus='';draggingEntry=draggingCargo=undefined;visibleStore=selectedId=destination=tradeEntry=undefined;adding=spend=linking=false;pendingPlace=undefined;draftName='';draftQty='1';draftItemId=undefined;}
       const fingerprint=model&&JSON.stringify([model.id,model.revision,model.rows,model.stores,model.assets,model.roster?.cargo,model.roster?.cargoStock,model.roster?.petSheets,model.links,model.tradeRecipients,model.heroes.map(h=>[h.id,h.name,h.crow])]);
       carrying=model;
       playReferences.update(confirmed,playing&&section==='sheet',carrying?.id);

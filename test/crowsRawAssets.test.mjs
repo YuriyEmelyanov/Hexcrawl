@@ -21,6 +21,35 @@ test('Raw master and player serve the full Crows profile module graph as browser
         assert.doesNotMatch(source,/from ['"][^'"]*\.tsx?['"]/);
         graph.set(module,source);
       }
+      // Verify the served entry module's recursive static imports, not just
+      // the known Crows modules. A single missing transitively imported file
+      // prevents both raw master and player boot, regardless of map mode.
+      const pending=[new URL('ui.mjs',base)];
+      const visited=new Set();
+      while(pending.length){
+        const url=pending.pop();
+        if(visited.has(url.href))continue;
+        visited.add(url.href);
+        const response=await fetch(url);
+        assert.equal(response.status,200,url.href);
+        if(url.pathname.endsWith('.json')){
+          assert.match(response.headers.get('content-type'),/^application\/json/);
+          await response.json();continue;
+        }
+        assert.match(response.headers.get('content-type'),/^text\/javascript/);
+        const source=await response.text();
+        for(const match of source.matchAll(/^(?:import|export)\s+(?:[^;'"]*?\bfrom\s+)?['"]([^'"]+)['"]/gm)){
+          const dependency=new URL(match[1],url);
+          assert.equal(dependency.origin,url.origin);
+          pending.push(dependency);
+        }
+      }
+      assert.ok(visited.has(new URL('crow-test-modifiers.mjs',base).href));
+      for(const module of ['vtt-dice-tray.css','workspace-panel.css']){
+        const response=await fetch(new URL(module,base));
+        assert.equal(response.status,200);
+        assert.match(response.headers.get('content-type'),/^text\/css/);
+      }
       const catalog=await fetch(new URL('crow-trait-catalog.json',base));
       assert.equal(catalog.status,200);assert.match(catalog.headers.get('content-type'),/^application\/json/);assert.equal((await catalog.json()).length,23);
       assert.match(graph.get('crow-sheet.mjs'),/from '\.\/crow-profile-locale\.mjs'/);

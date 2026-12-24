@@ -62,7 +62,7 @@ import { CrowsVillageInfo } from './CrowsVillageInfo';
 import { fillCornathWorld, type MapWorld } from './crowsWorld';
 import { MapWorldInfo } from './MapWorldInfo';
 import {canToggleVttCalendarPart, readVttCalendar, VTT_CALENDAR_LABELS, VTT_CALENDAR_PARTS, visibleVttCalendarParts, toggleVttCalendarPart, type VttCalendar, type VttCalendarDisplay} from './vttCalendar';
-import {VttMapEditLockTimeout, clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
+import {VttMapEditLockTimeout, VttStorageBusyError, clearVttMapDraft, discardVttLaunchDraft, findVttExpiredMap, finishVttMapEdit, forgetVttMap, isVttProfileLaunch, readVttLaunchDrafts, readVttMap, readVttMapDraft, readVttMapEdit, readVttRoom, readVttRoomMap, rememberVttLaunchDraft, rememberVttMap, stageVttMapEdit, vttDigest, vttRoomCacheKey, withVttMapEditLock, writeVttRoom, writeVttLaunchDraft, writeVttMap, writeVttMapDraft} from './vttMapCache';
 import {fetchVttRoom, listenForVttGuests, retainVttChat, staticVtt} from './vttStaticRoom';
 import {readVttRouteBackup, writeVttRouteBackup} from './vttMapCache';
 import {preferCachedRouteRecovery} from './vttRouteRecovery';
@@ -12866,7 +12866,7 @@ export function App() {
     const dialog = playerArchiveDialog.current;
     if (dialog && playerArchive && !dialog.open) dialog.showModal();
   }, [playerArchive]);
-  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'room-busy' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
+  const [vttLaunchStatus, setVttLaunchStatus] = useState<'idle' | 'pending' | 'different-map' | 'room-changed' | 'room-check-unavailable' | 'room-busy' | 'storage-busy' | 'invalid-save' | 'restore-unavailable' | 'backup-not-applied' | 'error'>('idle');
   const [vttCacheStatus, setVttCacheStatus] = useState<'idle' | 'restored' | 'restore-error' | 'write-error'>('idle');
   const vttCachedRoom = useRef<{identity: string; masterKey: string; mapVersion?: string}>();
   const vttStagedRoom = useRef<{identity: string; masterKey: string; expiresAt: number}>();
@@ -13111,7 +13111,7 @@ export function App() {
   };
   const [vttCommandBusy, setVttCommandBusy] = useState(false);
   const [pendingCalendar, setPendingCalendar] = useState<{key: typeof vttKey; calendar: VttCalendar}>();
-  const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit' | 'room-busy'>(false);
+  const [vttCommandError, setVttCommandError] = useState<boolean | 'map-changed' | 'invalid-edit' | 'room-busy' | 'storage-busy'>(false);
   const vttCommand = useRef(false);
   const battleCommandProblem=useRef<string>();
   const acceptVttView = (key: string, view: LiveRoomView) => {
@@ -13357,7 +13357,7 @@ export function App() {
     fetchVttRoom(new URL('/open', url), {
       method: 'POST',
       headers: {'content-type': 'application/json', ...(masterKey ? {authorization: 'Bearer ' + masterKey} : {})},
-      signal: signal ?? (editRevision !== undefined || verifyOnly ? AbortSignal.timeout(8000) : undefined),
+      signal: signal ?? AbortSignal.timeout(editRevision !== undefined || verifyOnly ? 8000 : 15000),
       body: JSON.stringify({save, position, resume: Boolean(masterKey), ...(!masterKey ? {deferActivation: true} : {}),
         editRevision, editBase, editId, crossingArtworkVersion: 6,
         ...(verifyOnly ? {verifyOnly, routes: [], marks: []} : {
@@ -13390,7 +13390,7 @@ export function App() {
   const checkVttRoom = async (url: string, key: string) => {
     const response = await fetchVttRoom(new URL('/open', url), {
       method: 'HEAD', headers: {authorization: 'Bearer ' + key}, signal: AbortSignal.timeout(3000)
-    }).catch(() => undefined);
+    }).catch(error => {if(error instanceof VttStorageBusyError) throw error;return undefined;});
     if (response?.status === 204) return 'active';
     if (response?.status === 202) return 'reserved';
     if (response?.status === 404) return 'absent';
@@ -13633,7 +13633,7 @@ export function App() {
         if (isCurrent()) setVttPlay(true);
       });
     } catch(error) {
-      if (activeVttKey.current === vttKey) setVttCommandError(error instanceof VttMapEditLockTimeout?'room-busy':true);
+      if (activeVttKey.current === vttKey) setVttCommandError(error instanceof VttMapEditLockTimeout?'room-busy':error instanceof VttStorageBusyError?'storage-busy':true);
     } finally {
       vttCommand.current = false;
       setVttCommandBusy(false);
@@ -13770,7 +13770,7 @@ export function App() {
           return;
         }
       }
-      const response = await requestVttRoom(vttPreview.url, save, null, masterKey, {verifyOnly:Boolean(replacement)}).catch(() => undefined);
+      const response = await requestVttRoom(vttPreview.url, save, null, masterKey, {verifyOnly:Boolean(replacement)}).catch(error => {if(error instanceof VttStorageBusyError) throw error;return undefined;});
       if (response?.status === 409) {
         if (discardSupersededLaunch()) return;
         const conflict = await response.json().catch(() => null);
@@ -13867,7 +13867,7 @@ export function App() {
       setVttLaunchStatus('idle');
     } catch(error) {
       if (discardSupersededLaunch()) return;
-      setVttLaunchStatus(error instanceof VttMapEditLockTimeout?'room-busy':'error');
+      setVttLaunchStatus(error instanceof VttMapEditLockTimeout?'room-busy':error instanceof VttStorageBusyError?'storage-busy':'error');
     } finally {
       if (unclaimedKey) {
         // Only unactivated creations are eligible for deletion. The server
@@ -16692,6 +16692,9 @@ export function App() {
     : vttCommandError === 'room-busy' ? (language === 'ru'
       ? 'Другая вкладка ещё обновляет эту игру. Закройте её или дождитесь завершения, затем нажмите «В игру» снова. Карта остаётся в редакторе, текущая игра не сброшена.'
       : 'Another tab is still updating this game. Close it or wait for it to finish, then choose Play again. The map stays in the editor; the current game was not reset.')
+    : vttCommandError === 'storage-busy' ? (language === 'ru'
+      ? 'Хранилище игр занято. Если открыта старая вкладка HexCrawl, обновите или закройте её и повторите вход. Сохранения не удалены.'
+      : 'Game storage is busy. Refresh or close any older HexCrawl tabs, then try again. Saved games have not been deleted.')
     : vttCommandError ? (language === 'ru'
       ? 'Не удалось подтвердить изменение в комнате. Проверьте соединение и повторите.'
       : 'Could not confirm the change in the room. Check your connection and retry.') : undefined;
@@ -17520,6 +17523,9 @@ export function App() {
             {vttLaunchStatus === 'room-busy' && <p role="alert">{language === 'ru'
               ? 'Другая вкладка ещё обновляет эту игру. Закройте её или дождитесь завершения, затем нажмите «В игру» снова. Карта остаётся в редакторе, текущая игра не сброшена.'
               : 'Another tab is still updating this game. Close it or wait for it to finish, then choose Play again. The map stays in the editor; the current game was not reset.'}</p>}
+            {vttLaunchStatus === 'storage-busy' && <p role="alert">{language === 'ru'
+              ? 'Хранилище игр занято. Если открыта старая вкладка HexCrawl, обновите или закройте её и повторите вход. Сохранения не удалены.'
+              : 'Game storage is busy. Refresh or close any older HexCrawl tabs, then try again. Saved games have not been deleted.'}</p>}
             {vttLaunchStatus === 'room-check-unavailable' && <p role="alert">{language === 'ru'
               ? 'Не удалось проверить комнату. Попробуйте открыть игру ещё раз.'
               : 'Unable to check the room. Try opening the game again.'}</p>}

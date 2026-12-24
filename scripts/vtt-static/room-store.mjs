@@ -3,6 +3,9 @@ const databaseName = 'hexcrawl-vtt-rooms';
 const headersName = 'roomHeaders';
 const snapshotsName = 'roomSnapshots';
 const assetsName = 'roomBattleAssets';
+const storageWaitMs = 8000;
+const storageTransactionMs = 30000;
+const storageBusy = message => Object.assign(new Error(message), {code:'storage-busy'});
 
 // Asset UUIDs are immutable on replacement. Persist only references in the
 // room snapshot; keep image bytes in the same atomic IndexedDB transaction.
@@ -41,10 +44,21 @@ export function createLocalVttRoomStore() {
           }
           db.createObjectStore(assetsName);
         };
-        request.onblocked=()=>reject(new Error('Room storage upgrade blocked'));
-        request.onerror = () => reject(request.error);
+        let abandoned = false;
+        const fail = error => {
+          clearTimeout(timer);
+          abandoned = true;
+          reject(error);
+        };
+        const timer = setTimeout(()=>fail(storageBusy('Room storage open timed out')),storageWaitMs);
+        request.onblocked = () => fail(storageBusy('Room storage upgrade blocked'));
+        request.onerror = () => fail(request.error);
         request.onsuccess = () => {
+          clearTimeout(timer);
           const db = request.result;
+          // An IDB open request cannot be cancelled. A late successful open
+          // after a blocked/expired attempt must not leave a ghost connection.
+          if (abandoned) { db.close(); return; }
           db.onclose = () => { connection = undefined; };
           db.onversionchange = () => { connection = undefined; db.close(); };
           resolve(db);
@@ -62,11 +76,18 @@ export function createLocalVttRoomStore() {
     return new Promise((resolve, reject) => {
       const tx = db.transaction([headersName, snapshotsName,assetsName], mode);
       let result;
-      tx.oncomplete = () => resolve(result);
-      tx.onabort = () => reject(tx.error ?? new Error('Room storage was interrupted'));
+      const timer = setTimeout(() => {
+        // Abort the transaction rather than just racing the result: an
+        // apparently failed write must not execute later behind another tab.
+        try { tx.abort(); } catch { /* It has already finished. */ }
+        reject(storageBusy('Room storage transaction timed out'));
+      }, storageTransactionMs);
+      tx.oncomplete = () => {clearTimeout(timer); resolve(result);};
+      tx.onabort = () => {clearTimeout(timer); reject(tx.error ?? new Error('Room storage was interrupted'));};
       try {
         run(tx.objectStore(headersName), tx.objectStore(snapshotsName), value => { result = value; },tx.objectStore(assetsName));
       } catch (error) {
+        clearTimeout(timer);
         tx.abort();
         reject(error);
       }

@@ -1,3 +1,4 @@
+import {VttStorageBusyError} from './vttMapCache';
 import type {ChatUpdate} from '../scripts/vtt-static/room-service.mjs';
 
 declare const __HEXCRAWL_STATIC_VTT__: boolean;
@@ -65,7 +66,19 @@ export async function fetchVttRoom(url: URL, init?: RequestInit): Promise<Respon
       }, request.signal);
     }
   }
-  return room.request(request);
+  const pending = room.request(request).then(response => {
+    if (response.headers.get('x-vtt-storage-busy') === '1') throw new VttStorageBusyError();
+    return response;
+  });
+  // Local handlers are not native fetch: honor launch cancellation even if
+  // a background tab or stalled artwork request is delaying the response.
+  if (url.pathname !== '/open' && url.pathname !== '/activate') return pending;
+  return new Promise<Response>((resolve,reject) => {
+    const abort = () => reject(request.signal.reason);
+    if(request.signal.aborted) abort();
+    else request.signal.addEventListener('abort',abort,{once:true});
+    pending.then(resolve,reject).finally(()=>request.signal.removeEventListener('abort',abort));
+  });
 }
 
 function forwardMasterChat(relay: RoomChatChannel, message: MasterChatRequest, signal: AbortSignal) {
