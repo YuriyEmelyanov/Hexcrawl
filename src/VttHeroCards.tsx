@@ -387,10 +387,10 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const createToggle=useRef<HTMLButtonElement>(null);
   const [rosterMenu,setRosterMenu]=useState<'closed'|'add'|'archive'>('closed');
   const [hirelingOpen,setHirelingOpen]=useState(false);
-  const [classicRole,setClassicRole]=useState<'hireling'|'mount'>('hireling');
+  const [classicRole,setClassicRole]=useState<'hireling'|'mount'|'pet'>('hireling');
   const [classicSeats,setClassicSeats]=useState(1);
   const [classicSpecialty,setClassicSpecialty]=useState('');
-  const classicChoices=classicCreatureCatalog.filter(p=>p.category===(classicRole==='hireling'?'human':'animal')&&(classicRole==='hireling'||p.size>=2));
+  const classicChoices=classicCreatureCatalog.filter(p=>p.category===(classicRole==='hireling'?'human':'animal')&&(classicRole!=='mount'||p.size>=2));
   const [hirelingCap,setHirelingCap]=useState(10);
   const [hirelingChoice,setHirelingChoice]=useState('random');
   const [hirelingName,setHirelingName]=useState('');
@@ -488,7 +488,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
       </div>}
       {(crows||classicShell)&&hirelingOpen&&<section className="crow-about-group" data-hireling-form>
         <strong>{classicShell?(ru?'Спутник':'Companion'):(ru?'Наёмник':'Hireling')}</strong>
-        {classicShell?<><label>{ru?'Тип':'Type'}<select aria-label={ru?'Тип':'Type'} value={classicRole} disabled={hirelingBusy} onChange={e=>{changeHireling();const role=e.target.value as 'hireling'|'mount';setClassicRole(role);setHirelingChoice(role==='mount'?'horse-riding':'commoner');}}><option value="hireling">{ru?'Наёмник':'Hireling'}</option><option value="mount">{ru?'Верховое животное':'Mount'}</option></select></label>
+        {classicShell?<><label>{ru?'Тип':'Type'}<select aria-label={ru?'Тип':'Type'} value={classicRole} disabled={hirelingBusy} onChange={e=>{changeHireling();const role=e.target.value as 'hireling'|'mount'|'pet';setClassicRole(role);setHirelingChoice(role==='mount'?'horse-riding':role==='pet'?'dog':'commoner');}}><option value="hireling">{ru?'Наёмник':'Hireling'}</option><option value="mount">{ru?'Верховое животное':'Mount'}</option><option value="pet">{ru?'Питомец':'Pet'}</option></select></label>
         <label>{ru?'Портрет':'Portrait'}<select aria-label={ru?'Портрет':'Portrait'} value={hirelingChoice} disabled={hirelingBusy} onChange={e=>{changeHireling();setHirelingChoice(e.target.value)}}>{classicChoices.map(p=><option value={p.id} key={p.id}>{p.name[language]}</option>)}</select></label>
         <img className="hx-hero-avatar" alt="" src={classicChoices.find(p=>p.id===hirelingChoice)?.token}/>
         <label>{ru?'Специальность (необязательно)':'Specialty (optional)'}<input value={classicSpecialty} maxLength={400} onChange={e=>{changeHireling();setClassicSpecialty(e.target.value)}} disabled={hirelingBusy}/></label>

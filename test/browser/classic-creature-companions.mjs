@@ -49,6 +49,8 @@ try{
  await companion('hireling','guide','Первый');
  await companion('hireling','torchbearer','Второй');
  await companion('mount','elephant','Слон');
+ await companion('pet','dog','Пушок');
+ assert.match(await guest.getByRole('button',{name:'Пушок',exact:true}).locator('img').getAttribute('src'),/dog\.webp/);
  await guest.getByRole('button',{name:'Первый',exact:true}).click();
  assert.match(await guest.getByRole('button',{name:'Первый',exact:true}).locator('img').getAttribute('src'),/guide\.webp/);
  await guest.locator('[data-section=about]').click();
@@ -70,7 +72,7 @@ try{
  await tab(gm,'battle');await battle(gm).locator('[data-battle-new-scene]').click();await battle(gm).locator('[data-battle-board-source=blank]').click();
  await battle(gm).getByLabel('Клеток по горизонтали',{exact:true}).fill('12');await battle(gm).getByLabel('Клеток по вертикали',{exact:true}).fill('10');
  await battle(gm).getByRole('button',{name:'Создать поле',exact:true}).click();await field(gm).waitFor();
- await put('Слон',3,3);await put('Первый',2,3);await put('Второй',3,2);
+ await put('Слон',3,3);await put('Первый',2,3);await put('Второй',3,2);await put('Пушок',1,7);
  const mountId=await token(gm,'Слон').getAttribute('data-battle-token');
  for(const name of ['Первый','Второй']){await token(gm,name).click();await gm.locator(`[data-battle-mount="${mountId}"]`).click();await token(gm,name).locator('xpath=self::*[@data-battle-mounted]').waitFor();}
  await battle(gm).getByRole('button',{name:'Бестиарий',exact:true}).click();
@@ -98,7 +100,7 @@ try{
  await dialog.getByLabel('Значок').selectOption('Unconscious');
  await dialog.getByRole('button',{name:'Добавить',exact:true}).click();await dialog.getByRole('button',{name:/Ослеплён/}).waitFor();
  await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
- await gm.locator('[data-battle-share]:visible').click();await token(guest,'Ангел A').waitFor();
+ await gm.locator('[data-battle-share]:visible').click();await token(guest,'Ангел A').waitFor();await token(guest,'Пушок').waitFor();assert.equal(await token(guest,'Пушок').getAttribute('data-battle-mounted'),null);
  await guest.locator('[data-battle-conditions]').getByRole('button',{name:'Ослеплён'}).waitFor();
  assert.equal(await gm.locator('.battle-field-quick').getByRole('button',{name:'Сияние',exact:true}).isEnabled(),true);
  await gm.locator('.battle-field-quick').getByRole('button',{name:'Сияние',exact:true}).click();

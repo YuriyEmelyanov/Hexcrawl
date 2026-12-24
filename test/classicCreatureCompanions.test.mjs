@@ -5,6 +5,7 @@ import {classicCreatureCatalog,getClassicCreature} from '../scripts/vtt-preview/
 import {candidateRoom,nextRoom,roomHeroView,restoreRoom,serialiseRoom} from '../scripts/vtt-preview/room-model.mjs';
 import {projectBattleScene,readBattleScene} from '../scripts/vtt-preview/battle-scene.mjs';
 import {heroAvatarSource} from '../scripts/vtt-preview/hero-identity.mjs';
+import {readClassicCompanion} from '../src/vttHeroCards.ts';
 
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const a={id:crypto.randomUUID(),name:'A',digest:digest('a'.repeat(64))},b={id:crypto.randomUUID(),name:'B',digest:digest('b'.repeat(64))};
@@ -79,4 +80,21 @@ test('Classic hireling and mount: GM creates, assigns, item stays neutral, two r
  assert.equal(restored.inventory.entries[0].holder,first);
  const dismounted=await battle(restored,{kind:'battle-dismount',id:p1.id},false);assert.ok(dismounted);
  assert.equal(dismounted.battleScene.participants[1].mountedOn,undefined);
+});
+
+test('ordinary Classic pets: all animal portraits allowed, no mount capacity, owner can control the token and inventory',async()=>{
+ let room=await initial();const id=crypto.randomUUID();
+ for(const creature of classicCreatureCatalog.filter(p=>p.category==='animal'))assert.deepEqual(readClassicCompanion({role:'pet',templateId:creature.id,seats:0}),{role:'pet',templateId:creature.id,seats:0});
+ assert.equal(await act(room,add(id,'pet','commoner',0,'Пушок')),null);
+ assert.equal(await act(room,add(id,'pet','dog',1,'Пушок')),null);
+ room=await act(room,add(id,'pet','dog',0,'Пушок'));assert.ok(room);
+ const card=room.heroCards[0];assert.equal(card.classicCompanion.role,'pet');assert.equal(card.crow,undefined);assert.equal(heroAvatarSource(card),getClassicCreature('dog').token);
+ room=await act(room,{kind:'classic-inventory-add',holder:id,slot:0,definitionId:'crow-pt3-item-sword',requestId:crypto.randomUUID()},false);assert.ok(room);
+ assert.equal(room.inventory.entries[0].gear,undefined);
+ room=await battle(room,{kind:'battle-create',blank:{columns:12,rows:10}});room=await battle(room,{kind:'battle-add-hero',heroId:id,position:{col:2,row:2}});
+ const token=room.battleScene.participants[0];assert.equal(token.size,1);assert.equal(token.mountSeats,undefined);
+ assert.equal(await battle(room,{kind:'battle-move',id:token.id,position:{col:3,row:2}},false,b),null);
+ room=await battle(room,{kind:'battle-move',id:token.id,position:{col:3,row:2}},false);assert.ok(room);
+ const saved=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(room))),paths);assert.equal(saved.heroCards[0].classicCompanion.role,'pet');assert.deepEqual(saved.battleScene.participants[0].position,{col:3,row:2});
+ assert.equal(projectBattleScene(saved,false,a.id).participants[0].token,getClassicCreature('dog').token);
 });

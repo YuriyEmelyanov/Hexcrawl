@@ -7,14 +7,14 @@ export type ClassicField = {id:string; name:string} & (
 );
 export type HeroCardFields = {name: string; description: string; avatarId?:string; classicFields?:ClassicField[]};
 export const classicFieldLimit = 32;
-export type ClassicCompanion = {role:'hireling'|'mount';templateId:string;seats:number};
+export type ClassicCompanion = {role:'hireling'|'mount'|'pet';templateId:string;seats:number};
 export function readClassicCompanion(value:unknown):ClassicCompanion|null {
   const x=asRecord(value);
-  if(!x||typeof x.templateId!=='string'||(x.role!=='hireling'&&x.role!=='mount')||
+  if(!x||typeof x.templateId!=='string'||(x.role!=='hireling'&&x.role!=='mount'&&x.role!=='pet')||
     typeof x.seats!=='number'||!Number.isInteger(x.seats)||x.seats<0||x.seats>16)return null;
   const p=getClassicCreature(x.templateId);
   if(!p||p.category!==(x.role==='hireling'?'human':'animal')||
-    (x.role==='hireling'?x.seats!==0:p.size<2||x.seats<1))return null;
+    (x.role==='mount'?p.size<2||x.seats<1:x.seats!==0))return null;
   return {role:x.role,templateId:x.templateId,seats:x.seats};
 }
 export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; classicCompanion?:ClassicCompanion; archived?:true; crowEdit?:CrowEditLedger};
