@@ -26,15 +26,24 @@ test('a road in an adjacent open hex is visible from above, an adjacent forest a
  const high=overviewArtwork(r,pos,{observerBoost:1});assert.deepEqual(high.routes.map(x=>x.visibilityKey),['road:1']);
  assert.equal(overviewArtwork(r,pos).routes.length,0);
 });
-test('only explicitly recognizable landmarks distant, passage objects local, secrets do not leak',()=>{
+test('only adjacent landmarks from a higher viewpoint, passage objects local, secrets do not leak',()=>{
  const pp=(q,id,discovery)=>({q,r:0,visibilityKey:`poi:${id}`,discovery,label:id});
  const r=room({pois:new Map([['0,0',[pp(0,'local','passage'),pp(0,'secret',null)]],['1,0',[pp(1,'tower','landmark'),pp(1,'cave','passage')]]])});
- assert.deepEqual(overviewArtwork(r,pos).pois.map(x=>x.label),['local','tower']);
+ assert.deepEqual(overviewArtwork(r,pos).pois.map(x=>x.label),['local']);
+ assert.deepEqual(overviewArtwork(r,pos,{observerBoost:1}).pois.map(x=>x.label),['local','tower']);
 });
 
-test('tall landmark beyond low terrain horizon may be visible without exposing its underlying hex',()=>{
- const r=room({cells:cells(c(0,0),c(1,0,'open_plains',2),c(2,0,'open_plains',2)),pois:new Map([['2,0',[{q:2,r:0,visibilityKey:'poi:tower',discovery:'landmark',label:'tower'},{q:2,r:0,visibilityKey:'poi:secret',discovery:null,label:'secret'}]]])});
- const art=overviewArtwork(r,pos);assert.deepEqual(art.cells.map(c=>c.q),[0,1]);assert.deepEqual(art.pois.map(p=>p.label),['tower']);
+test('a mountain obelisk is not automatically visible from two or three hexes away',()=>{
+ const obelisk=(q)=>({q,r:0,visibilityKey:'poi:obelisk'+q,discovery:'landmark',label:'obelisk'});
+ const r=room({cells:cells(c(0,0),c(1,0,'open_plains',1),c(2,0,'open_plains',3),c(3,0,'open_plains',3)),pois:new Map([['2,0',[obelisk(2)]],['3,0',[obelisk(3)]]])});
+ for(const boost of [0,1]){
+   const art=overviewArtwork(r,pos,{observerBoost:boost});
+   assert.ok(art.cells.some(c=>c.q===2),'mountain terrain may still be visible');
+   assert.deepEqual(art.pois,[]);
+ }
+ const high=room({...r,cells:cells(c(0,0,'open_plains',3),c(1,0),c(2,0),c(3,0))});
+ assert.deepEqual(overviewArtwork(high,pos).pois,[]);
+ assert.deepEqual(overviewArtwork(high,pos,{observerBoost:1}).pois,[]);
 });
 
 test('water sections disappear on the outer edge of the seven visible hexes; inside curves remain complete',()=>{
@@ -76,11 +85,18 @@ test('a local road has a short continuation even into an unseen neighbor, withou
  assert.deepEqual(b.cells.map(c=>c.q),[0],'no hidden terrain is revealed');
 });
 
-test('flat ordinary landmark beyond the adjacent hex appears only from raised viewpoint',()=>{
- const castle={q:2,r:0,visibilityKey:'poi:castle',discovery:'landmark',label:'castle'};
- const r=room({pois:new Map([['2,0',[castle]]])});
+test('adjacent landmark requires relative elevation even though adjacent terrain is visible',()=>{
+ const castle={q:1,r:0,visibilityKey:'poi:castle',discovery:'landmark',label:'castle'};
+ const r=room({pois:new Map([['1,0',[castle]]])});
  assert.deepEqual(overviewArtwork(r,pos).pois,[]);
  assert.deepEqual(overviewArtwork(r,pos,{observerBoost:1}).pois,[castle]);
+ const mountain=room({...r,cells:cells(c(0,0),c(1,0,'open_plains',3))});
+ assert.deepEqual(overviewArtwork(mountain,pos,{observerBoost:1}).pois,[]);
+ const high=room({...r,cells:cells(c(0,0,'open_plains',2),c(1,0))});
+ assert.deepEqual(overviewArtwork(high,pos).pois,[castle]);
+ const equal=room({...r,cells:cells(c(0,0,'open_plains',3),c(1,0,'open_plains',3))});
+ assert.deepEqual(overviewArtwork(equal,pos).pois,[]);
+ assert.deepEqual(overviewArtwork(equal,pos,{observerBoost:1}).pois,[castle]);
 });
 test('a bridge deck reaches beyond both rails even when the far bank is not visible',()=>{
  const deck={kind:'road',visibilityKey:'road:1:0,0_1,0',points:[[0,0],[48.497,0]],width:3};

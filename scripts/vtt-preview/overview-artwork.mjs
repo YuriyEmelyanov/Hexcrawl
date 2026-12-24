@@ -45,20 +45,14 @@ export function overviewArtwork(room,position,options={}){
    const clipped=routesAt(selectedRoutes,cell,cellMarks,{wholeWaterEdges:true,extendLocalRoads:here});
    const pois=(room.pois.get(key(cell))??[]).filter(auto).filter(point=>{
      if(here)return point.discovery==='passage'||point.discovery==='landmark';
-     return point.discovery==='landmark'&&canSeeOverland(room.cells,position,cell,{...options,objectHeight:1});
+     return point.discovery==='landmark'&&distance(position,cell)===1
+       &&observerHeight>(cell.water==='sea'?1:cell.height??1)
+       &&canSeeOverland(room.cells,position,cell,{...options,objectHeight:1});
    });
    areas.push([key(cell),{pois,marks:cellMarks,routes:clipped,local:here,roadVisible}]);
  }
- // A landmark's top can be visible even when the underlying low terrain is
- // outside the horizon. Do not invent a terrain observation beneath it.
- const observedHexes=new Set(areas.map(([coord])=>coord));
- for(const [coord,points] of room.pois){
-   if(observedHexes.has(coord)||room.visibilityOverrides?.['hex:'+coord]==='hide')continue;
-   const cell=room.cells.get(coord);
-   if(!cell)continue;
-   const pois=points.filter(point=>auto(point)&&point.discovery==='landmark'&&canSeeOverland(room.cells,position,cell,{...options,objectHeight:1}));
-   if(pois.length)areas.push([coord,{pois,marks:[],routes:[],local:false,roadVisible:false,terrainVisible:false}]);
- }
+ // Automatic POI discovery requires observed terrain in the local or adjacent
+ // hex. Remote manual disclosures remain independent of natural sight.
  const observedRoutes=distinct(areas.flatMap(([,a])=>a.routes));
  // Expand terrain only after observations have been calculated. An extra
  // lake tile cannot create further shoreline, roads, POIs or sight radius.
