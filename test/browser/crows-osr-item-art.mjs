@@ -50,21 +50,32 @@ try {
   const card=(place)=>pack.locator('[data-crow-place="'+place+'"]');
   async function glyph(loc,kind,minimum){
     const svg=loc.locator('svg[data-crow-glyph-kind="'+kind+'"]');
-    await svg.waitFor();
-    assert.equal(await svg.getAttribute('viewBox'),'0 0 48 48');
-    assert.equal(await svg.getAttribute('aria-hidden'),'true');
-    // Read layout/style from the live node synchronously. A remote room update
-    // can replace the inventory DOM while HTMLImageElement.decode() is pending.
-    // getComputedStyle on that detached SVG then returns empty strings even
-    // though its replacement is rendered correctly. Decode the actual href
-    // separately, and check the currently mounted glyph again afterwards.
-    const glyphSnapshot=()=>svg.evaluate(node=>{
-      const image=node.firstElementChild,bounds=node.getBoundingClientRect();
-      const href=image?.getAttribute('href');
-      if(!node.isConnected||!href||image.tagName.toLowerCase()!=='image')throw new Error('live raster icon missing');
-      const style=getComputedStyle(node);
-      return {color:style.color,background:style.backgroundColor,width:bounds.width,height:bounds.height,href,parts:node.children.length};
-    });
+    // Query and read the currently mounted node in a single browser execution.
+    // Locator.evaluate() can resolve an element handle just before a room
+    // projection replaces the inventory DOM. Do not accept a fallback path:
+    // the live glyph must still be a raster, with correct style and dimensions.
+    const glyphSnapshot=async()=>{
+      const deadline=Date.now()+15000;
+      do {
+        const snapshots=await svg.evaluateAll(nodes=>nodes.filter(node=>node.isConnected).map(node=>{
+          const image=node.firstElementChild,bounds=node.getBoundingClientRect();
+          const style=getComputedStyle(node);
+          return {color:style.color,background:style.backgroundColor,width:bounds.width,height:bounds.height,
+            href:image?.getAttribute('href'),tag:image?.tagName.toLowerCase(),parts:node.children.length,
+            viewBox:node.getAttribute('viewBox'),ariaHidden:node.getAttribute('aria-hidden')};
+        }));
+        if(snapshots.length===1&&snapshots[0].width>0&&snapshots[0].height>0){
+          const snapshot=snapshots[0];
+          assert.equal(snapshot.tag,'image','live artwork must not fall back to a vector');
+          assert.ok(snapshot.href,'live raster must reference artwork');
+          assert.equal(snapshot.viewBox,'0 0 48 48');
+          assert.equal(snapshot.ariaHidden,'true');
+          return snapshot;
+        }
+        await new Promise(resolve=>setTimeout(resolve,30));
+      }while(Date.now()<deadline);
+      assert.fail('visible connected raster glyph missing: '+kind);
+    };
     const before=await glyphSnapshot();
     const decoded=await guest.evaluate(async href=>{
       const image=new Image();image.src=href;await image.decode();
