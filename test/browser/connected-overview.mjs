@@ -33,13 +33,39 @@ try{
  await tab(gm,'settings').click();
  const invite=new URL(await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href'));
  await Promise.all([guest.goto(invite.href),other.goto(invite.href)]);
- await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+ await Promise.all([guest,other].map(page=>page.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'})));
  await Promise.all([home.waitFor(),otherHome.waitFor()]);assert.equal(await cave.count(),0);assert.equal(await otherCave.count(),0);
  await tab(gm,'world').click();
  await gm.locator('[data-vtt-visibility-dock-toggle]').click();
  // The default mode selects the actual icon directly; no object list.
  assert.equal(await gm.locator('[data-vtt-visibility-layer=objects]').getAttribute('aria-pressed'),'true');
  assert.equal(await gm.locator('[data-vtt-visibility-object]').count(),0);
+ // A known point remains known if its discovery rule changes, including
+ // a pinned point. Only explicit Hide withdraws it from the guests.
+ const selectHome=async()=>{
+   await gm.waitForFunction(()=>document.querySelector('[data-vtt-selection-count]')?.textContent==='Выбрано: 0');
+   const marker=gm.locator('[data-engraved-poi="0,0"]');
+   const bounds=await marker.locator('circle').boundingBox();assert.ok(bounds);
+   await gm.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+   await gm.locator(`[data-vtt-selected="${await marker.getAttribute('data-vtt-poi-target')}"]`).waitFor({state:'attached'});
+ };
+ const mode=key=>gm.locator(`[data-vtt-poi-discovery] [data-vtt-discovery-mode="${key}"]`).last();
+ await selectHome();
+ await mode('interaction').click();
+ await mode('interaction').and(gm.locator('[aria-pressed=true]')).waitFor();
+ await Promise.all([home.waitFor(),otherHome.waitFor()]);
+ await gm.locator('[data-vtt-visibility-pin]').click();
+ await selectHome();
+ await mode('exploration').click();await mode('exploration').and(gm.locator('[aria-pressed=true]')).waitFor();
+ await mode('interaction').click();await mode('interaction').and(gm.locator('[aria-pressed=true]')).waitFor();
+ await Promise.all([home.waitFor(),otherHome.waitFor()]);
+ await gm.locator('[data-vtt-visibility-hide]').click();
+ await Promise.all([home.waitFor({state:'detached'}),otherHome.waitFor({state:'detached'})]);
+ await guest.reload();await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+ assert.equal(await home.count(),0);
+ await selectHome();await mode('passage').click();await mode('passage').and(gm.locator('[aria-pressed=true]')).waitFor();
+ await gm.locator('.vtt-visibility-dock').getByRole('button',{name:'Авто',exact:true}).click();
+ await Promise.all([home.waitFor(),otherHome.waitFor()]);
  const marker=gm.locator('[data-engraved-poi="3,0"]');
  const point=marker.locator('circle');
  const pointKey=await marker.getAttribute('data-vtt-poi-target');
@@ -106,4 +132,9 @@ try{
  const selectionBounds=await dock.boundingBox();assert.ok(selectionBounds&&selectionBounds.height<130,'selection actions do not cover the map');
  await gm.screenshot({path:'/tmp/overview-mobile.png'});
  await guest.setViewportSize({width:390,height:844});await guest.screenshot({path:'/tmp/overview-guest.png'});
+ }catch(error){
+ console.error('GM discovery controls',await gm.locator('[data-vtt-poi-discovery]').evaluateAll(nodes=>nodes.map(node=>({text:node.textContent,buttons:[...node.querySelectorAll('button')].map(b=>({mode:b.dataset.vttDiscoveryMode,pressed:b.getAttribute('aria-pressed'),disabled:b.disabled}))}))).catch(()=>[]));
+ console.error('Selection',await gm.locator('[data-vtt-selection-count]').textContent().catch(()=>null));
+ await gm.screenshot({path:'/tmp/poi-acceptance-failure.png'}).catch(()=>{});
+ throw error;
 }finally{await Promise.all(contexts.map(c=>c.close()));await browser.close();await new Promise(r=>server.httpServer.close(r))}

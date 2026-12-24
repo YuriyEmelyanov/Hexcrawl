@@ -17210,7 +17210,7 @@ export function App() {
         </h3>
         {areaVisibilityControls('poi',point.visibilityKey)}
         {!vttAsPlayer&&<div className="vtt-place-discovery" data-vtt-poi-discovery={point.noteId}>
-          <span>{language==='ru'?'Обнаружение':'Discovery'}: <strong>{point.discovery?discoveryLabels[point.discovery]:(language==='ru'?'Не задано':'Not specified')}</strong></span>
+          <span title={language==='ru'?'Условие определяет, как обнаружить точку; уже известную точку убирает кнопка «Скрыть».':'Discovery is how a point is found; use Hide to remove a known point.'}>{language==='ru'?'Обнаружение':'Discovery'}: <strong>{point.discovery?discoveryLabels[point.discovery]:(language==='ru'?'Не задано':'Not specified')}</strong></span>
           <div className="vtt-place-discovery-options" role="group" aria-label={language==='ru'?'Условие обнаружения':'Discovery condition'}>{(['passage','exploration','interaction','landmark'] as const).map(mode=><button type="button" className="secondary" key={mode} data-vtt-discovery-mode={mode} aria-pressed={point.discovery===mode} title={discoveryLabels[mode]} disabled={pointLocked||vttCommandBusy} onClick={()=>void sendVttAction('set-poi-discovery',{noteId:point.noteId,discovery:mode})}>{language==='ru'?{passage:'Проход',exploration:'Поиск',interaction:'Секрет',landmark:'Издали'}[mode]:{passage:'Passage',exploration:'Search',interaction:'Secret',landmark:'Afar'}[mode]}</button>)}</div>
         </div>}
         {(['name','description'] as const).map(field=>{

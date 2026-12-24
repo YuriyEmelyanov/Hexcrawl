@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {regionFixture} from './helpers/region-fixture.mjs';
+import {makePlayerArchive} from '../src/vttPlayerArchive.ts';
 import {shoreRoutes,shoreKey,observeOverview,startOverview} from '../scripts/vtt-preview/connected-overview-room.mjs';
 import {candidateRoom,nextRoom,roomView,serialiseRoom,restoreRoom,chatMovement,guestTravelReplay,travelFrameView} from '../scripts/vtt-preview/room-model.mjs';
 const icon='/poi/v2/land/cave.svg',village='/poi/v2/land/village.svg',icons=new Set([icon,village]);
@@ -286,4 +287,29 @@ test('shore disclosure exposes its wet hex, respects a manually hidden lake and 
  r=restoreRoom(serialiseRoom(r),icons);
  assert.ok(roomView(r,false).cells.some(x=>x.q===1&&x.water==='lake'));
  assert.ok(!roomView(r,false).cells.some(x=>x.q===2));
+});
+
+test('discovery and explicit hiding are separate for known points, including guest recovery and archive',async()=>{
+ let r=fixture();
+ const noteId=label=>roomView(r,true).pois.find(p=>p.label===label).noteId;
+ const change=async(label,discovery)=>{r=await act(r,'set-poi-discovery',{noteId:noteId(label),discovery});assert.ok(r);};
+ const archive=()=>makePlayerArchive(roomView(r,false),[]).map.pois.map(p=>p.label);
+ await change('cave','interaction');
+ assert.deepEqual(labels(r),['home']);
+ await change('home','interaction');
+ assert.deepEqual(labels(r),['home'],'already seen point is not unlearned by reclassification');
+ r=restoreRoom(serialiseRoom(r),icons);
+ assert.deepEqual(labels(r),['home']);assert.deepEqual(archive(),['home']);
+ r=await act(r,'set-overview-height',{high:false});
+ assert.deepEqual(labels(r),['home'],'refreshing local sight does not erase the point');
+ r=await act(r,'set-object-visibility',{visibility:'pin',targets:['poi:village']});
+ await change('home','exploration');await change('home','interaction');
+ assert.deepEqual(labels(r),['home'],'pin survives discovery changes');
+ r=await act(r,'set-object-visibility',{visibility:'hide',targets:['poi:village']});
+ assert.deepEqual(labels(r),[]);assert.deepEqual(archive(),[]);
+ r=restoreRoom(serialiseRoom(r),icons);
+ assert.deepEqual(labels(r),[]);assert.deepEqual(archive(),[]);
+ for(let q=1;q<=3;q++)r=await east(r);
+ assert.deepEqual(labels(r),[],'fresh secret is not discovered by passage');
+ assert.deepEqual(archive(),[]);
 });

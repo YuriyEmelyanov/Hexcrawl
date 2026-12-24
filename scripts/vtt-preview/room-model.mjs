@@ -559,6 +559,16 @@ function remember(room, position = room.state.position, refresh = new Set(), ret
   const missing = (room.overview?overlandVisible(room.cells,position,removed,{observerBoost:room.overview.high?1:0}):visibleAt(room.cells, position, removed)).map(key);
   const artwork = room.overview?(overviewNow(room,position).areas.find(([coord])=>position&&coord===key(position))?.[1]??{pois:[],marks:[],routes:[]}):localArtwork(room, position);
   if(room.overview)artwork.pois=artwork.pois.map(pointArtwork);
+  if(room.overview&&position){
+    // Reclassifying discovery does not cause players to forget a known
+    // place. Keep only the actual previous observation of a still-existing
+    // point; fresh visibility, explicit Hide and changed identities remain
+    // independent. A deleted site is still discarded on revisiting it.
+    const current=new Set(artwork.pois.map(point=>point.visibilityKey));
+    const existing=new Set((room.pois.get(key(position))??[]).map(point=>point.visibilityKey));
+    const kept=(previous?.areas?.[key(position)]?.pois??[]).filter(point=>existing.has(point.visibilityKey)&&!current.has(point.visibilityKey));
+    retain=new Set([...retain,...kept.map(point=>point.visibilityKey)]);
+  }
   const shown = shownTargets(room);
   const selected = item => shown.has(item.visibilityKey) && refresh.has(item.visibilityKey);
   const pieces = refresh.size ? artworkAtCells(room.cells, {
