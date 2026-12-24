@@ -10,7 +10,7 @@ export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Cro
 export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>;rules?:Record<string,string[]>};
 type CrowEditLedger = {floor:number; accepted:{id:string; actor:string; revision:number}[]};
 export type HeroCardAction = {kind: 'create-hero' | 'edit-hero' | 'import-heroes';
-  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; cardRevision?: number; bundle?: HeroCardBundle;
+  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; hirelingProfile?:string; hirelingPlayerId?:string; hirelingFamily?:string; hirelingName?:string; hirelingMaxPower?:number; cardRevision?: number; bundle?: HeroCardBundle;
   requestId?:string; crowChange?:CrowSheetChange};
 type HeroCardBundle = {schema: 'hexcrawl-hero-cards'; version: 1; cards: HeroCardFields[]};
 
@@ -144,7 +144,7 @@ export function changeCrowSheet(cards:HeroCard[], action:HeroCardAction, actor:s
       continue;
     }
     const key = crowKey.exec(field)?.[1];
-    if (!key || ['version','edition','rolls','generatedText','rules','wornItems','armorAutoDecided','constructor','prototype'].includes(key)) return null;
+    if (!key || (previous.crow?.hirelingProfile&&key==='maxAd') || ['hirelingProfile','version','edition','rolls','generatedText','rules','wornItems','armorAutoDecided','constructor','prototype'].includes(key)) return null;
     if(!authorizedProgression&&crowProgressionFields.includes(key))return null;
     if (slotKey.test(key) && (!own(positions,key) || positions[key] !== (next[key] ?? null))) return null;
     // Clearing an ordinary optional field is explicit; validate its type/name too.
@@ -201,7 +201,7 @@ export function applyHeroCardAction(cards: HeroCard[], action: HeroCardAction): 
     const avatarId = fields.avatarId ?? previous.avatarId;
     const nextFields = {...fields, ...(avatarId && {avatarId}), ...(classicFields && {classicFields})};
     const crow = action.card?.crow === undefined ? previous.crow : readCrow(action.card.crow);
-    if (crow === null || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
+    if (crow === null || crow?.hirelingProfile!==previous.crow?.hirelingProfile || JSON.stringify(crow?.rolls) !== JSON.stringify(previous.crow?.rolls)) return null;
     if(crow && crow!==previous.crow && previous.crow?.armorAutoDecided===1)crow.armorAutoDecided=1;
     if(crow && crow.armorEntry!==previous.crow?.armorEntry)crow.armorAutoDecided=1;
     if(crow && crow !== previous.crow && previous.crow)

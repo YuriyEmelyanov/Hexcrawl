@@ -8,7 +8,7 @@ export function crowItemActivationText(action,rolls,language,formatRoll=(roll)=>
     const weaponName=crowPT3BaseItemById(action.item);
     const weapon=knife?crowWeaponRecipe(action.item==='Knife'?{catalogue:'Knife'}:{itemId:action.item}):undefined;
     const traits=(action.rangeTraits??[]).map(crowTrait).filter(Boolean);
-    const range=weapon?.[action.mode]+2*traits.length;
+    const range=(action.hirelingRange??weapon?.[action.mode])+2*traits.length;
     const reach=Number.isSafeInteger(range)?label('Дальность','Range')+': '+range+' '+label('кл.','sq.')+(traits.length?' ('+traits.map(t=>t.label[language==='ru'?'ru':'en']).join(', ')+')':''):'';
     const used=knife?(action.item==='Knife'?(action.mode==='ranged'?label('метает нож','throws a knife'):label('атакует ножом','attacks with a knife')):
       label(action.mode==='ranged'?'атакует на расстоянии: ':'атакует вблизи: ',action.mode==='ranged'?'makes a ranged attack: ':'makes a melee attack: ')+

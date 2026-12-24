@@ -1,3 +1,4 @@
+import {hirelingGuard} from '../scripts/vtt-preview/crow-hirelings.mjs';
 import {crowBowRangeTraits,crowOwnedTraits} from '../scripts/vtt-preview/crow-traits.mjs';
 import {crowBasicActions} from '../scripts/vtt-preview/crow-basic-combat.mjs';
 import {crowWoundCount,crowWoundCapacity} from '../scripts/vtt-preview/crow-vitals.mjs';
@@ -45,6 +46,8 @@ export function battleHeroControls(card,inventory,language,classicInventory) {
     return [{kind:'crow-defense',id:row.id,entryId:row.id,label:localCrowStock(row,ru),
       current:row.gear?.defenseRemaining??protection.defense,max:protection.defense}];
   });
+  const extraGuard=hirelingGuard(crow,carried);
+  if(extraGuard)defense.push({kind:'crow-hireling-defense',id:card.id+':guard',label:or(ru,'Защита оружия','Weapon defense'),current:extraGuard.current,max:extraGuard.max,card});
   const actions=carried.flatMap(row=>{
     if(!anchors.get(row.id)?.startsWith('hand:'))return [];
     const weapon=crowWeaponRecipe(row.gear),spell=crowSpellbookRecipe(row.gear);
@@ -57,10 +60,11 @@ export function battleHeroControls(card,inventory,language,classicInventory) {
       const qualifier=modes.length>1?' · '+(mode==='ranged'?or(ru,'дальняя','ranged'):or(ru,'вблизи','melee')):'';
       const traits=crowBowRangeTraits(crow,weapon,mode);
       const heal=spell?.id==='crow-pt3-item-spellbook-minor-healing'?crowOwnedTraits(crow).find(t=>t.id==='trait-benefaction-2'):undefined;
-      const reach=weapon&&Number.isSafeInteger(weapon[mode])?' · '+(weapon[mode]+2*traits.length)+' '+or(ru,'кл.','sq.')+(traits.length?' ('+traits.map(t=>t.label[ru?'ru':'en']).join(', ')+')':''):heal?' ('+heal.label[ru?'ru':'en']+')':'';
+      const actionPlan=crowItemActivationPlan(card,row,choice);
+      const reach=weapon&&Number.isSafeInteger(weapon[mode])?' · '+((actionPlan?.hirelingRange??weapon[mode])+2*traits.length)+' '+or(ru,'кл.','sq.')+(traits.length?' ('+traits.map(t=>t.label[ru?'ru':'en']).join(', ')+')':''):heal?' ('+heal.label[ru?'ru':'en']+')':'';
       const hasAmmo=!weapon?.ammo||carried.some(item=>anchors.get(item.id)?.startsWith('belt:')&&
         crowAmmoId(item.gear)===weapon.ammo&&(item.gear.ammoRemaining??crowAmmoCapacity(item.gear))>0);
-      const block=!hasAmmo?'ammo':spell&&row.gear?.usageDice===0?'depleted':!crowItemActivationPlan(card,row,choice)?'unconfigured':undefined;
+      const block=!hasAmmo?'ammo':spell&&row.gear?.usageDice===0?'depleted':!actionPlan?'unconfigured':undefined;
       return {kind:'crow-item',id:row.id+':'+(mode??'cast'),heroId:card.id,...choice,label:use+': '+name+qualifier+reach,...(block&&{block})};
     });
   });
@@ -86,9 +90,9 @@ export function battleHeroCommand(control,value,{master,revision,battleSceneId,b
   }
   if(!Number.isSafeInteger(value)||value<0||value>control.max)return;
   if(control.kind==='crow-defense')return {kind:'inventory-set-defense',...envelope,entryId:control.entryId,remaining:value};
-  if(control.kind==='crow-stamina'){
+  if(control.kind==='crow-stamina'||control.kind==='crow-hireling-defense'){
     const {card}=control;
-    return {kind,...envelope,id:card.id,cardRevision:card.revision,crowChange:crowInlineChange(card,card.crow,'crow.stamina',value)};
+    return {kind,...envelope,id:card.id,cardRevision:card.revision,crowChange:crowInlineChange(card,card.crow,control.kind==='crow-stamina'?'crow.stamina':'crow.ad',value)};
   }
 }
 

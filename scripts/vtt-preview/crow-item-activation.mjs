@@ -1,3 +1,4 @@
+import {hirelingAttack} from './crow-hirelings.mjs';
 import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
 import {crowOwnedTraits} from './crow-traits.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
@@ -18,7 +19,7 @@ export function crowItemActivationPlan(hero, row, choice) {
   const crow=hero?.crow;
   if(crow?.edition!=='PT3'||crow.Unconscious===1||!choice||!row?.id||row.id!==choice.entryId||row.holder!==hero.id||row.containedIn||
     !(row.quantity>0)||![crow.handEntry1,crow.handEntry2].includes(row.id)) return null;
-  const weapon=crowWeaponRecipe(row.gear);
+  let weapon=crowWeaponRecipe(row.gear);
   const spell=crowSpellbookRecipe(row.gear);
   if(!weapon&&!spell)return null;
   const kind=weapon?'attack':spell.id===minorHealingBookId?'heal':'cast';
@@ -32,8 +33,15 @@ export function crowItemActivationPlan(hero, row, choice) {
   for(const candidate of weapon?.mods??[]) {
     if(base(crow[candidate])&&(stat===undefined||crow[candidate]>crow[stat]))stat=candidate;
   }
-  const modifier=crow[stat];
+  let modifier=crow[stat];
   if(!base(modifier))return null;
+  const hired=weapon&&crow.hirelingProfile&&hirelingAttack(crow.hirelingProfile,weapon.id.replace(/^crow-pt3-item-/,''),choice.mode);
+  if(hired){
+    const original=hired.profile.stats[stat];
+    modifier=hired.action.modifier+(Number.isInteger(original)?modifier-original:0);
+    weapon={...weapon,[choice.mode]:hired.range,tier2:hired.action.tier2.amount-hired.action.modifier,
+      tier3:hired.action.tier3.amount-hired.action.modifier};
+  }
   const usageDice=spell?(row.gear?.usageDice??1):undefined;
   if(spell&&usageDice!==1)return null;
   const known=new Set(crowOwnedTraits(crow).map(t=>t.id));
@@ -42,7 +50,7 @@ export function crowItemActivationPlan(hero, row, choice) {
     edges:Number(crossbow&&crow.Prone===1&&known.has('trait-archery-3'))});
   const m=modifiers.rollModifier;
   const formula='2d10'+(m>0?'+'+m:m<0?String(m):'');
-  return {kind,formula,...(modifiers.tierShift&&{tierShift:modifiers.tierShift}),...(modifiers.attackBonus&&{attackBonus:modifiers.attackBonus}),key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,stat,modifier,...(usageDice&&{usageDice})};
+  return {kind,formula,...(hired&&{hirelingRange:hired.range}),...(modifiers.tierShift&&{tierShift:modifiers.tierShift}),...(modifiers.attackBonus&&{attackBonus:modifiers.attackBonus}),key:weapon?(weapon.en==='Knife'?'Knife':weapon.id):kind==='heal'?bookKey:spell.id,weapon,spell,mode:choice.mode,stat,modifier,...(usageDice&&{usageDice})};
 }
 
 export function resolveCrowItemActivation(plan, roll, target='self'){

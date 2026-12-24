@@ -28,9 +28,10 @@ function readActivation(row) {
   const a=row.activation;
   if(!a||(row.visibility==='gm'&&(a.role!=='master'||row.author!==undefined))||!digestPattern.test(row.activationRequest)||typeof a.hero!=='string'||
     !a.hero||a.hero.length>80||!['master','player'].includes(a.role)||typeof a.critical!=='boolean'||typeof a.doom!=='boolean'||
-    ![1,2,3].includes(a.tier)||!Object.keys(a).every(k=>['hero','item','role','effect','tier','critical','doom','mode','amount','applied','remainingUsageDice','ammoRemaining','dismember','rangeTraits'].includes(k)))return null;
+    ![1,2,3].includes(a.tier)||!Object.keys(a).every(k=>['hero','item','role','effect','tier','critical','doom','mode','amount','applied','remainingUsageDice','ammoRemaining','dismember','rangeTraits','hirelingRange'].includes(k)))return null;
   const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=216;
   const weapon=crowWeaponRecipe(a.item==='Knife'?{catalogue:'Knife'}:{itemId:a.item});
+  if(a.hirelingRange!==undefined&&(!weapon||!['melee','ranged'].includes(a.mode)||!Number.isInteger(a.hirelingRange)||a.hirelingRange<1||a.hirelingRange>100))return null;
   if(a.rangeTraits!==undefined&&(!weapon?.ammo||a.mode!=='ranged'||!Array.isArray(a.rangeTraits)||!a.rangeTraits.length||new Set(a.rangeTraits).size!==a.rangeTraits.length||a.rangeTraits.some(id=>!['trait-archery-2','trait-archery-5'].includes(id))))return null;
   if(weapon)return ['damage','miss'].includes(a.effect)&&['melee','ranged'].includes(a.mode)&&weapon[a.mode]&&
     (weapon.ammo?Number.isInteger(a.ammoRemaining)&&a.ammoRemaining>=0&&a.ammoRemaining<20:a.ammoRemaining===undefined)&&

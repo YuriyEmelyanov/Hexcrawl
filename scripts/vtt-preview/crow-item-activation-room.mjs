@@ -84,7 +84,7 @@ export async function activateCrowItem(room,action,master,{digestMap,heroAccessT
   const history=archivedRoll({at:now(),kind:'crow-item',visibility,rolls},eventId,undefined,{actor:{role:master?'master':'player',name:hero.name},positions:[]});
   if(!history)return null;
   const rangeTraits=crowBowRangeTraits(hero.crow,weapon,plan.mode).map(t=>t.id);
-  const activation={...(rangeTraits.length&&{rangeTraits}),hero:hero.name,item:plan.key,role:master?'master':'player',effect,tier,critical,doom,
+  const activation={...(plan.hirelingRange&&{hirelingRange:plan.hirelingRange}),...(rangeTraits.length&&{rangeTraits}),hero:hero.name,item:plan.key,role:master?'master':'player',effect,tier,critical,doom,
     ...(plan.mode&&{mode:plan.mode}),...(ammo&&{ammoRemaining}),...(dismember&&{dismember}),...(amount!==undefined&&{amount}),...(applied!==undefined&&{applied}),
     ...(remainingUsageDice!==undefined&&{remainingUsageDice})};
   return {...room,inventory,heroCards,state:nextPlaybackRevision(room.state),

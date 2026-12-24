@@ -1,3 +1,4 @@
+import {hirelingProfile,hirelingProfiles,hirelingKit,hirelingGuardSpec} from './crow-hirelings.mjs';
 import {announceCrowReference} from './crow-play-reference-room.mjs';
 import {activateCrowCombat} from './crow-basic-combat-room.mjs';
 import {activateBattleOpponentAction} from './battle-opponent-actions.mjs';
@@ -22,7 +23,7 @@ import {applyCrowStock, applyInventoryAction, autoEquipCrowArmor, canChangeCrowE
 import {activeHeroCards,inactiveHeroHolders,isCrowLifecycle,changeCrowLifecycle} from './crow-lifecycle.mjs';
 import {readCrowPortable,remapCrowPortable} from './crow-portable.mjs';
 import {crowProgressionChange} from './crow-advancement.mjs';
-import {crowCarryField,crowPlacement,fitCrowStock,starterGear,starterCatalogueKey} from './crow-packing.mjs';
+import {crowCarryField,crowPlacement,fitCrowStock,starterGear,starterCatalogueKey,crowAvailablePlaces,setCrowPlace} from './crow-packing.mjs';
 import {crowsPetCatalog,defaultPassengerSlots} from '../../src/crowsTransport.ts';
 import {applyRosterAction, isRosterAction, readStoredRoster, rosterView} from './roster.mjs';
 import {transferCrowStashCargo,transferCrowPetCargo,moveCrowPetWithCargo} from './crow-stash-cargo.mjs';
@@ -1225,7 +1226,7 @@ export async function exportCrowHero(room,id,master,token,digestMap){
   const player=master?undefined:await findHeroPlayer(room.heroAccess,token,digestMap);
   if(!master&&(!player||!controlsHero(room.heroAccess,id,player.id)))return null;
   const card=room.heroCards?.find(row=>row.id===id&&row.crow&&!row.archived);
-  if(!card)return null;
+  if(!card||card.crow.hirelingProfile)return null;
   const crow={...card.crow};
   if(crow.villageId){
     if(!master){
@@ -1281,7 +1282,7 @@ async function importCrowHero(room,action,master,{sharedHeroControl,heroAccessTo
   if(!master&&!player)return null;
   const actor=master?'master':player.id;
   const portable=readCrowPortable(action.bundle);
-  if(!portable)return null;
+  if(!portable||portable.hero?.crow?.hirelingProfile)return null;
   const change=portableCopyKind+':'+await digestMap(portable);
   const receipt=room.inventory?.receipts.find(row=>row.id===action.requestId);
   const old=room.heroCards??[];
@@ -1356,7 +1357,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if(!master&&(!player||!controlsHero(room.heroAccess,action.id,player.id)))return null;
     const actor=master?'master':player.id;
     const card=activeHeroCards(room).find(entry=>entry.id===action.id);
-    if(!card?.crow)return null;
+    if(!card?.crow||card.crow.hirelingProfile)return null;
     const receipt=card.crowEdit?.accepted.find(row=>row.id===action.requestId);
     if(receipt)return receipt.actor===actor?room:null;
     if(action.cardRevision!==card.revision)return null;
@@ -1390,6 +1391,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if (!cards) return null;
     return cards === room.heroCards ? room : {...room,heroCards:cards,state:nextPlaybackRevision(room.state)};
   }
+  if(action.card?.crow?.hirelingProfile!==undefined&&action.card.crow.hirelingProfile!==room.heroCards?.find(row=>row.id===action.id)?.crow?.hirelingProfile)return null;
   if (action.card?.crow !== undefined) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows') return null;
     const crow = readCrow(action.card.crow);
@@ -1401,6 +1403,63 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     const carried=crowCarriedInventory(room.inventory,room.roster);
     if (!canChangeCrowEquipment(crow,previous,action.id,carried,room.referenceLibrary,owner?.id)||
         !crowPlaceInvariant(crow,previous,action.id,carried)) return null;
+  }
+  if(action.hirelingProfile!==undefined){
+    if(!master||!sharedHeroControl||room.state.mapMode!=='crows'||action.kind!=='create-hero'||action.card||action.generateCrow||!portableId(action.id))return null;
+    const playerId=action.hirelingPlayerId,cap=action.hirelingMaxPower??10;
+    if((playerId!==undefined&&(typeof playerId!=='string'||!room.heroAccess?.players.some(p=>p.id===playerId)))||!Number.isInteger(cap)||cap<0||cap>10||
+       (action.hirelingName!==undefined&&(typeof action.hirelingName!=='string'||action.hirelingName.trim().length>80))||
+       (action.hirelingFamily!==undefined&&typeof action.hirelingFamily!=='string'))return null;
+    const eligible=hirelingProfiles.filter(p=>p.power<=cap&&(!action.hirelingFamily||p.family===action.hirelingFamily)&&
+      (action.hirelingProfile==='random'||p.id===action.hirelingProfile));
+    if(!eligible.length)return null;
+    const old=room.heroCards??[],known=old.find(c=>c.id===action.id);
+    if(known)return eligible.some(p=>p.id===known.crow?.hirelingProfile)&&(playerId===undefined||controlsHero(room.heroAccess,known.id,playerId))&&
+      (!action.hirelingName?.trim()||known.name===action.hirelingName.trim())?room:null;
+    const profile=eligible[Math.floor(Math.random()*eligible.length)];
+    const names=action.ru!==false?['Рен','Ива','Лис','Мира','Тала','Гарт','Нор','Орин','Кира','Вир','Ада','Род']:
+      ['Ren','Iva','Lis','Mira','Tala','Gart','Nor','Orin','Kira','Vir','Ada','Rod'];
+    const free=names.filter(name=>!old.some(c=>c.name===name));
+    const pool=free.length?free:names;
+    const generated=pool[Math.floor(Math.random()*pool.length)];
+    let name=action.hirelingName?.trim()||generated;if(!action.hirelingName?.trim())for(let n=2;old.some(c=>c.name===name);n++)name=generated+' · '+n;
+    let crow={version:1,edition:'PT3',hirelingProfile:profile.id,
+      ...profile.stats,stamina:profile.stamina,maxStamina:profile.stamina,speed:profile.speed.walk,effort:2,maxEffort:2};
+    const guard=hirelingGuardSpec(profile.id);if(guard){crow.ad=guard.max;crow.maxAd=guard.max;}
+    const specialty={alchemist:'Alchemy',blacksmith:'Blacksmithing',enchanter:'Enchanting'}[profile.id];if(specialty)crow.skills=specialty;
+    const villageId=defaultCrowVillage(room);if(villageId)crow.villageId=villageId;
+    const added=applyHeroCardAction(old,{kind:'create-hero',id:action.id,card:{name,description:'',crow}});
+    if(!added||added===old)return null;
+    let inventory=room.inventory;
+    for(const {item,quantity} of hirelingKit(profile.id)){
+      if(!item?.stack||!item?.slots)return null;
+      for(let left=quantity;left>0;left-=item.stack){
+        const rowId=crypto.randomUUID();
+        inventory=applyInventoryAction(inventory,{kind:'inventory-add',requestId:rowId,
+          revision:room.state.revision,holder:action.id,name:item.en,quantity:Math.min(left,item.stack),itemId:item.id},
+          'master',added,holder=>holder===action.id,room.state.revision,room.referenceLibrary,true);
+        if(!inventory)return null;
+      }
+    }
+    const stock=inventory?.entries.filter(row=>row.holder===action.id)??[];
+    // Start holding the primary stat-block weapon when there is one. Gear
+    // remains ordinary physical inventory (giving it away removes the action).
+    const main=profile.actions.find(a=>!['unarmed-strike','fire-bomb'].includes(a.id)&&stock.some(row=>['crow-pt3-item-'+a.id,'crow-pt3-item-spellbook-'+a.id].includes(row.gear?.itemId)));
+    const weapon=stock.find(row=>['crow-pt3-item-'+main?.id,'crow-pt3-item-spellbook-'+main?.id].includes(row.gear?.itemId));
+    if(weapon&&crowAvailablePlaces(crow,stock,weapon).includes('hand:1'))crow=setCrowPlace(crow,weapon.id,'hand:1');
+    const shield=stock.find(row=>row.gear?.itemId==='crow-pt3-item-shield');
+    if(shield&&crowAvailablePlaces(crow,stock,shield).includes('hand:2'))crow=setCrowPlace(crow,shield.id,'hand:2');
+    const ammo=stock.find(row=>row.gear?.itemId==='crow-pt3-item-quiver-of-arrows');
+    if(ammo&&crowAvailablePlaces(crow,stock,ammo).includes('belt:1'))crow=setCrowPlace(crow,ammo.id,'belt:1');
+    const packed=fitCrowStock(crow,stock);if(!packed)return null;
+    crow=autoEquipCrowArmor(packed,stock,room.referenceLibrary);
+    const cards=added.map(card=>card.id===action.id?{...card,crow}:card);
+    let expedition=withNewCrowAtBase(room.expedition,cards,action.id);
+    if(playerId===undefined)return {...room,inventory,expedition,heroCards:cards,state:nextPlaybackRevision(room.state)};
+    expedition={...expedition,profiles:expedition.profiles.map(p=>p.id===action.id?{...p,away:false}:p)};
+    const access=changeHeroAccess(room.heroAccess,cards,{kind:'assign-hero',id:action.id,playerId});
+    if(!access)return null;
+    return saveHeroAccess({...room,inventory,expedition},access,cards);
   }
   if (action.generateCrow === true) {
     if (!sharedHeroControl || room.state.mapMode !== 'crows' ||
@@ -1701,6 +1760,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     if (!canControl) return null;
     if (action.kind === 'grant-hero-control') {
+      if(room.heroCards?.find(c=>c.id===action.id)?.crow?.hirelingProfile)return null;
       return saveHeroAccess(room, grantHeroControl(room.heroAccess, action.id, action.playerId));
     }
     if (action.card?.crow?.villageId !== undefined) return null;

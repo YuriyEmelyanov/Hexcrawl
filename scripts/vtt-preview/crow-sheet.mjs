@@ -1,3 +1,4 @@
+import {hirelingProfile,hirelingWage,hirelingTraits,hirelingGuard} from './crow-hirelings.mjs';
 import {crowTraitSpend} from './crow-traits.mjs';
 import {createCrowTraitUI} from './crow-trait-ui.mjs';
 import {createCrowPlayReferenceUI} from './crow-play-reference-ui.mjs';
@@ -284,9 +285,39 @@ export function createCrowSheet(host, ru) {
   progressRemaining.dataset.crowNextLevel='';
   progression.append(progressHeader,progressControls);
   let progressAct,progressOpen=false,progressBusy=false,progressError='',progressFingerprint='';
+  const hirelingFact=document.createElement('div');hirelingFact.dataset.crowHireling='';hirelingFact.hidden=true;
+  const hirelingAbout=document.createElement('section');hirelingAbout.dataset.crowHirelingAbout='';hirelingAbout.hidden=true;
+  function refreshHireling(){
+    const hire=confirmed?.hirelingProfile&&hirelingProfile(confirmed.hirelingProfile);
+    hirelingFact.hidden=!hire||!playing||section!=='sheet';
+    hirelingAbout.hidden=!hire||section!=='about';
+    // Never leave invisible progression or relationship fields editable.
+    for(const key of ['xp','background','trait','feature','npc','relationship','benefit']){
+      const input=inputs.get(key);if(!input)continue;
+      const label=input.closest('label');const wrapper=label?.closest('[data-crow-inline-row]')??label;if(wrapper)wrapper.hidden=Boolean(hire);
+    }
+    const relationTitle=relationships.querySelector('h4');if(relationTitle)relationTitle.textContent=hire?tr('Деревня найма','Village of hire'):tr('Деревня и связь','Village and connection');
+    const trainingTitle=background.querySelector('h4');if(trainingTitle)trainingTitle.textContent=hire?tr('Специализации','Expertises'):tr('Предыстория и обучение','Background and training');
+    const label=hire&&[tr('Наёмник','Hireling'),hire.name[ru?'ru':'en'],tr('Мощь','Power')+' '+hire.power,hirelingWage(hire.id)+' gc/'+tr('день','day')].join(' · ');
+    hirelingFact.textContent=label||'';
+    const signature=JSON.stringify([hire?.id,ru]);
+    if(hirelingAbout.dataset.profile!==signature){
+      hirelingAbout.dataset.profile=signature;hirelingAbout.replaceChildren();
+      if(hire){
+        const heading=document.createElement('h4');heading.textContent=label;hirelingAbout.append(heading);
+        for(const t of hirelingTraits(hire.id)){
+          if(!t?.name||!t?.effect)continue;
+          const detail=document.createElement('details'),title=document.createElement('summary'),p=document.createElement('p');
+          title.textContent=t.name[ru?'ru':'en'];p.textContent=t.effect[ru?'ru':'en'];detail.append(title,p);hirelingAbout.append(detail);
+        }
+      }
+    }
+  }
   function renderProgression(){
-    traitUI.update(confirmed,playing&&section==='about'&&Boolean(confirmed));
-    progression.hidden=!playing||section!=='sheet'||!progressAct||!confirmed;
+    const hired=Boolean(confirmed?.hirelingProfile);
+    refreshHireling();
+    traitUI.update(hired?undefined:confirmed,!hired&&playing&&section==='about'&&Boolean(confirmed));
+    progression.hidden=hired||!playing||section!=='sheet'||!progressAct||!confirmed;
     if(progression.hidden)return;
     const profile=confirmed;
     const xp=profile.xp??0, level=profile.level, earned=crowEarnedLevel(xp), plan=planCrowCard(profile);
@@ -642,7 +673,7 @@ export function createCrowSheet(host, ru) {
       try{saved=Boolean(await progressAct({op:'buy-trait',traitId}));}catch{}
       progressBusy=false;renderProgression();return saved;
     }});
-  box.append(traitUI.owned);
+  box.append(hirelingAbout,traitUI.owned);
 
   const playStats=document.createElement('div');playStats.className='crow-play-stats';
   const playHeader=document.createElement('section');playHeader.className='crow-play-header';
@@ -650,7 +681,7 @@ export function createCrowSheet(host, ru) {
   const primary=document.createElement('div');primary.className='crow-play-primary';
   const vitals=document.createElement('div');vitals.className='crow-vital-chain';vitals.dataset.crowVitalChain='';
   vitals.append(protection,crowVitalArrow(),crowVitalArrow(),woundSummary);
-  resources.before(playHeader);playHeader.append(progression,playStats,primary,resources);
+  resources.before(playHeader);playHeader.append(hirelingFact,progression,playStats,primary,resources);
   primary.append(vitals,speedLine);
   playStats.hidden=true;
   const statOutputs=new Map(),compact=new Map();
@@ -807,7 +838,15 @@ export function createCrowSheet(host, ru) {
     const shields=stock.filter(row=>held.has(row.id)&&crowEquipment(row.gear,row.card)?.kind==='shield');
     const pieces=[equipped,...shields].filter(Boolean);
     const source=pieces.map(row=>({row,protection:currentProtection(row)}));
-    const total=key=>source.reduce((n,entry)=>n+(entry.protection?.[key]??0),0);
+    const extraGuard=hirelingGuard(authority,stock);
+    const total=key=>source.reduce((n,entry)=>n+(entry.protection?.[key]??0),0)+(extraGuard?(key==='remaining'?extraGuard.current:extraGuard.max):0);
+    const extra=inputs.get('ad');const extraLabel=extra?.closest('label');
+    if(extraLabel){
+      if(extraLabel.parentElement!==inventoryEquipment)inventoryEquipment.append(extraLabel);
+      extraLabel.hidden=!extraGuard;
+      extra.readOnly=!extraGuard;
+      if(extraGuard){extra.max=String(extraGuard.max);if(document.activeElement!==extra)extra.value=String(extraGuard.current);}
+    }
     armorSummary.hidden=false;
     armorCaption.textContent=tr('Защита','Defense');
     const unknown=source.some(entry=>!entry.protection);
@@ -1862,7 +1901,7 @@ export function createCrowSheet(host, ru) {
         else input.value = value ?? (input.tagName === 'SELECT' ? '0' : '');
       }
       setVillageName(villageName);
-      renderStock();
+      renderStock();renderProgression();
     },
     setVillageName,
     identitySlot,
