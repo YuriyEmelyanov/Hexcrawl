@@ -19,6 +19,7 @@ import {battleHeroActionVisibility,changeBattleScene,isBattleSceneWrite,projectB
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
 import {overlandVisible} from './overland-sight.mjs';
+import {lakeCellsForShore} from './overview-artwork.mjs';
 import {startOverview,readOverview,observeOverview,overviewNow,contextualShown,filterOverviewMemory,rememberOverviewArtwork,publicOverviewProjection,overviewOrigin,overviewRelativePosition,overviewWorldPosition,overviewCanSeeWorld,shoreRoutes} from './connected-overview-room.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 import {assignedHeroView, changeHeroAccess, controlsHero, crowTradeRecipients, findHeroPlayer, inventoryRecipients, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
@@ -525,6 +526,10 @@ function visibleCells(room, position) {
     const coord = target.slice(4);
     if (mode === 'hide') visible.delete(coord);
     if ((mode === 'show'||mode==='pin') && room.cells.has(coord) && contextualShown(room,target)) visible.set(coord, room.cells.get(coord));
+  }
+  if(room.overview){
+    const disclosed=room.routes.filter(route=>['show','pin'].includes(overrides[route.visibilityKey])&&contextualShown(room,route.visibilityKey));
+    for(const cell of lakeCellsForShore(room,disclosed))visible.set(key(cell),cell);
   }
   return [...visible.values()].map(cell => {
     const {q, r, height, water} = cell;

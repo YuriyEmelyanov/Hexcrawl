@@ -229,3 +229,24 @@ test('a foot party on an unrecognized river bend does not inherit boat continuit
  assert.notEqual(r.overview.knowledge.active,origin);
  assert.deepEqual(labels(r),[]);
 });
+
+test('shore disclosure exposes its wet hex, respects a manually hidden lake and keeps its anchor',async()=>{
+ let r=fixture(true);
+ const cells=new Map(r.cells);
+ cells.set('1,0',{...cells.get('1,0'),water:'lake'});
+ cells.set('2,0',{...cells.get('2,0'),water:'lake'});
+ const routes=shoreRoutes(cells),local=shoreKey(cells.get('0,0'),cells.get('1,0')),remote=shoreKey(cells.get('2,0'),cells.get('3,0'));
+ r={...r,cells,routes,mapMemory:{cells:{},areas:{}}};
+ r={...r,overview:startOverview(r)};
+ r={...r,overview:observeOverview(r,r.state.position)};
+ assert.deepEqual(roomView(r,false).cells.map(x=>x.q).sort(),[0,1]);
+ assert.ok(r.overview.knowledge.anchors[local]?.length);
+ r=await act(r,'set-object-visibility',{visibility:'pin',targets:[remote]});
+ assert.ok(roomView(r,false).cells.some(x=>x.q===2&&x.water==='lake'));
+ assert.ok(!roomView(r,false).cells.some(x=>x.q===3));
+ r=await act(r,'set-object-visibility',{visibility:'hide',targets:['hex:2,0']});
+ assert.ok(!roomView(r,false).cells.some(x=>x.q===2));
+ r=restoreRoom(serialiseRoom(r),icons);
+ assert.ok(roomView(r,false).cells.some(x=>x.q===1&&x.water==='lake'));
+ assert.ok(!roomView(r,false).cells.some(x=>x.q===2));
+});

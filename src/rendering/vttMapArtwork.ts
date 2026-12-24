@@ -36,7 +36,9 @@ function drawRoutes(routes: RoomArtwork['routes'], defs: SVGDefsElement, prefix:
   const paintOrder=(route:RoomArtwork['routes'][number])=>
     route.kind==='river'||route.kind==='shore'?0:route.kind==='river-arrow'||route.kind==='rapid'?1:
     route.kind==='road'||route.kind==='trail'?2:3;
-  const ordered=[...routes].sort((a,b)=>paintOrder(a)-paintOrder(b));
+  // Shore edges are geography/visibility controls, not rivers. The observed
+  // lake tile and its terrain blend now describe the bank without a hard blue line.
+  const ordered=routes.filter(route=>route.kind!=='shore').sort((a,b)=>paintOrder(a)-paintOrder(b));
   for (const {kind, width, faded, solid, points, arrowSize, dashOffset} of ordered) {
     const marker = kind === 'river-arrow' ? prefix + 'river-arrow-' + arrowSize : null;
     if (marker && !arrowMarkers.has(marker)) {

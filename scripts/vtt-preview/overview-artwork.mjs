@@ -4,6 +4,21 @@ const key=({q,r})=>`${q},${r}`;
 const distance=(a,b)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+a.r-b.q-b.r));
 const distinct=items=>[...new Map(items.map(item=>[JSON.stringify(item),item])).values()];
 
+// A surveyed bank is evidence of the lake tile immediately on its wet
+// side. It says nothing about the lake's next tile or what lies on it.
+export function lakeCellsForShore(room,routes){
+ const result=new Map();
+ for(const route of routes){
+   if(route.kind!=='shore'||!route.visibilityKey?.startsWith('shore:')||
+      room.visibilityOverrides?.[route.visibilityKey]==='hide')continue;
+   for(const coord of route.visibilityKey.slice(6).split('_')){
+     const cell=room.cells.get(coord);
+     if(cell?.water==='lake'&&room.visibilityOverrides?.['hex:'+coord]!=='hide')result.set(coord,cell);
+   }
+ }
+ return [...result.values()];
+}
+
 // Only natural current observations. Explicit master disclosures remain
 // independently filtered by the current knowledge component.
 export function overviewArtwork(room,position,options={}){
@@ -44,5 +59,10 @@ export function overviewArtwork(room,position,options={}){
    const pois=points.filter(point=>auto(point)&&point.discovery==='landmark'&&canSeeOverland(room.cells,position,cell,{...options,objectHeight:1}));
    if(pois.length)areas.push([coord,{pois,marks:[],routes:[],local:false,roadVisible:false,terrainVisible:false}]);
  }
- return {cells:visible,areas,pois:distinct(areas.flatMap(([,a])=>a.pois)),marks:distinct(areas.flatMap(([,a])=>a.marks)),routes:distinct(areas.flatMap(([,a])=>a.routes))};
+ const observedRoutes=distinct(areas.flatMap(([,a])=>a.routes));
+ // Expand terrain only after observations have been calculated. An extra
+ // lake tile cannot create further shoreline, roads, POIs or sight radius.
+ const terrain=new Map(visible.map(cell=>[key(cell),cell]));
+ for(const cell of lakeCellsForShore(room,observedRoutes))terrain.set(key(cell),cell);
+ return {cells:[...terrain.values()],areas,pois:distinct(areas.flatMap(([,a])=>a.pois)),marks:distinct(areas.flatMap(([,a])=>a.marks)),routes:observedRoutes};
 }

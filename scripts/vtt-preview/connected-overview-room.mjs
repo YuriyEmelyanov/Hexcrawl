@@ -3,7 +3,7 @@ import {normalizeRoadSegmentKey,getSharedHexEdgeVertexKeys} from '../../src/regi
 import {getHexEdgesAsVertexPairs} from '../../src/riverModel/regionGeometry.ts';
 import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 import {emptyKnowledge,readKnowledge,observeKnowledge,discloseKnowledge,isRememberedHere,contextualDisclosureHere} from './connected-knowledge.mjs';
-import {overviewArtwork} from './overview-artwork.mjs';
+import {overviewArtwork,lakeCellsForShore} from './overview-artwork.mjs';
 const key=({q,r})=>`${q},${r}`;
 const same=(a,b)=>a&&b&&key(a)===key(b);
 const unique=items=>[...new Set(items.filter(Boolean))];
@@ -78,6 +78,7 @@ export function contextualShown(room,target){
 export function observeOverview(room,position,{manual=new Set()}={}){
  if(!room.overview)return room.overview;
  let overview=readOverview(room.overview)??startOverview(room);
+ if(manual.size)manual=new Set([...manual,...lakeCellsForShore(room,room.routes.filter(route=>manual.has(route.visibilityKey))).map(cell=>'hex:'+key(cell))]);
  if(!position){
   if(!manual.size)return overview;
   const knowledge=discloseKnowledge(overview.knowledge,{elements:[...manual],anchors:[...manual].filter(k=>/^(poi|road|river|shore):/.test(k))});

@@ -94,3 +94,18 @@ test('a bridge deck reaches beyond both rails even when the far bank is not visi
  const end=Math.max(...a.routes.filter(r=>r.kind==='road').flatMap(r=>r.points.map(p=>p[0])));
  assert.ok(end>35.2485&&end<40,'road goes beyond far end of rails without showing the full path');
 });
+
+test('a local bank reveals only its wet tile, not the next lake cell or its contents',()=>{
+ const a=c(0,0,'plain_mixed_forest'),b={...c(1,0),water:'lake'},d={...c(2,0),water:'lake'},land=c(3,0);
+ const map=cells(a,b,d,land);
+ const r=room({cells:map,routes:shoreRoutes(map),pois:new Map([['1,0',[{q:1,r:0,visibilityKey:'poi:lake-secret',discovery:'interaction',label:'secret'}]]])});
+ const art=overviewArtwork(r,pos);
+ assert.deepEqual(art.cells.map(x=>x.q),[0,1]);
+ assert.equal(art.routes.filter(x=>x.kind==='shore').length,1);
+ assert.equal(art.pois.length,0);
+ assert.equal(art.areas.some(([coord])=>coord==='1,0'),false,'a lake tile added by its bank does not become an observation source');
+ const hidden=overviewArtwork({...r,visibilityOverrides:{'hex:1,0':'hide'}},pos);
+ assert.deepEqual(hidden.cells.map(x=>x.q),[0]);
+ const hiddenBank=overviewArtwork({...r,visibilityOverrides:{'shore:0,0_1,0':'hide'}},pos);
+ assert.deepEqual(hiddenBank.cells.map(x=>x.q),[0]);
+});

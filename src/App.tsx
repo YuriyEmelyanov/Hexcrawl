@@ -18293,7 +18293,7 @@ export function App() {
                       strokeOpacity={.6} vectorEffect="non-scaling-stroke"/>;
                   })}
                   {vttView?.routes?.map((route, index) => {
-                    if (!route.visibilityKey) return null;
+                    if (!route.visibilityKey||route.kind==='shore') return null;
                     const status = vttObjectVisibility[route.visibilityKey] ?? 'unseen';
                     return <polyline key={index} data-vtt-object={route.visibilityKey} data-vtt-object-visibility={status}
                       points={route.points.map(([x, y]) => `${x + riverOffset.x},${y + riverOffset.y}`).join(' ')}

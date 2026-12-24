@@ -30,7 +30,7 @@ try{
    {id:3,regionId:1,segments:[{from:{q:0,r:0},to:{q:0,r:-1},kind:'trail'}]}
  ];file.counters.nextRoadId=4;
  file.map.crossings=[{key:'1:0,0|1,0:1',roadId:1,roadSegmentKey:'0,0|1,0',riverId:1,riverEdgeKey:edge(0,0,1,0).edgeKey,kind:'bridge'}];
- file.map.terrainByHexKey={'0,2':{terrainOverride:'lake',lakeId:1}};
+ file.map.terrainByHexKey={'0,1':{terrainOverride:'lake',lakeId:1},'0,2':{terrainOverride:'lake',lakeId:1}};
  file.map.rivers=[river(1,edge(0,0,1,0)),river(2,edge(1,0,2,0))];
  file.counters.nextRiverId=3;
  await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
@@ -46,7 +46,8 @@ try{
  const shores=guest.locator('#map [data-route-kind="shore"]');
  await rivers.first().waitFor({state:'attached'});
  assert.equal(await rivers.count(),1,'local river edge is intact even when the adjoining forest hex is hidden');
- assert.equal(await guest.locator('#map [data-cell]').count(),1,'dense-forest ground sight has exactly one terrain hex');
+ assert.equal(await guest.locator('#map [data-cell]').count(),2,'ground sight shows the forest and exactly the lake tile touching its observed bank');
+ assert.equal(await guest.locator('#map [data-cell="0,1"][data-legend-terrain="lake"]').count(),1);
  const kinds=await guest.locator('#map [data-route-kind]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-route-kind')));
  assert.ok(kinds.includes('road')&&kinds.filter(k=>k==='rail').length===2,'bridge deck and rails are present');
  const roadPoints=await guest.locator('#map [data-route-kind="road"]').evaluateAll(els=>els.flatMap(e=>e.getAttribute('points').split(' ').map(pair=>Number(pair.split(',')[0]))));
@@ -56,7 +57,7 @@ try{
  assert.ok(Math.min(...trailPoints)<-25,'trail continues beyond the north-west edge');
  assert.ok(kinds.lastIndexOf('river')<kinds.indexOf('road')&&kinds.lastIndexOf('road')<kinds.indexOf('rail'),'bridge is painted over water');
 
- assert.equal(await shores.count(),0,'lake shoreline is not exposed until both sides are visible');
+ assert.equal(await shores.count(),0,'the lake tile replaces the angular shoreline stroke');
  assert.equal(await guest.locator('#map [data-cell="2,0"]').count(),0);
  assert.equal(await guest.locator('#map [data-cell="0,2"]').count(),0);
  assert.equal(await guest.locator('#map [data-landmark-hex="2,0"]').count(),0,'no neutral base for an unseen flatland landmark');
@@ -86,11 +87,11 @@ try{
  await guest.locator('#map [data-cell="2,0"]').waitFor({state:'attached'});
  await guest.locator('#map [data-cell="0,2"]').waitFor({state:'attached'});
  await guest.waitForFunction(()=>document.querySelectorAll('#map [data-route-kind="river"]').length===2);
- assert.ok(await shores.count()>0);
+ assert.equal(await shores.count(),0,'no outline stroke even when the lake is openly visible');
  assert.equal(await guest.locator('#map [data-landmark-hex="2,0"]').count(),0);
  await guest.locator('#map [data-poi="2,0"] circle').waitFor({state:'attached'});
  assert.notEqual(await guest.locator('#map [data-poi="2,0"] circle').getAttribute('fill'),'#b7af93');
- console.log('Crows water edges: interior river retained; outer rivers and lake shore withheld; high visibility makes both edges interior');
+ console.log('Crows water edges: local lake tile and river visible, remote lake withheld, no angular shoreline stroke');
 }catch(error){
  console.error('GM high',await gm.locator('[data-vtt-overview-height]').getAttribute('aria-pressed').catch(()=>null));
  console.error('guest cells',await guest.locator('#map [data-cell]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-cell'))));
