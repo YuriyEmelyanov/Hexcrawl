@@ -53,17 +53,32 @@ try {
     await svg.waitFor();
     assert.equal(await svg.getAttribute('viewBox'),'0 0 48 48');
     assert.equal(await svg.getAttribute('aria-hidden'),'true');
-    const ink=await svg.evaluate(async node=>{
+    // Read layout/style from the live node synchronously. A remote room update
+    // can replace the inventory DOM while HTMLImageElement.decode() is pending.
+    // getComputedStyle on that detached SVG then returns empty strings even
+    // though its replacement is rendered correctly. Decode the actual href
+    // separately, and check the currently mounted glyph again afterwards.
+    const glyphSnapshot=()=>svg.evaluate(node=>{
       const image=node.firstElementChild,bounds=node.getBoundingClientRect();
-      const href=image.getAttribute('href');
-      if(!href||image.tagName.toLowerCase()!=='image')throw new Error('raster icon missing');
-      const decoded=new Image();decoded.src=href;await decoded.decode();
-      const canvas=document.createElement('canvas');canvas.width=decoded.naturalWidth;canvas.height=decoded.naturalHeight;
-      const ctx=canvas.getContext('2d');ctx.drawImage(decoded,0,0);
-      const alpha=ctx.getImageData(0,0,1,1).data[3];
-      return {color:getComputedStyle(node).color, background:getComputedStyle(node).backgroundColor,
-        width:bounds.width,height:bounds.height,href,alpha,naturalWidth:decoded.naturalWidth,naturalHeight:decoded.naturalHeight,parts:node.children.length};
+      const href=image?.getAttribute('href');
+      if(!node.isConnected||!href||image.tagName.toLowerCase()!=='image')throw new Error('live raster icon missing');
+      const style=getComputedStyle(node);
+      return {color:style.color,background:style.backgroundColor,width:bounds.width,height:bounds.height,href,parts:node.children.length};
     });
+    const before=await glyphSnapshot();
+    const decoded=await guest.evaluate(async href=>{
+      const image=new Image();image.src=href;await image.decode();
+      const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+      const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+      return {alpha:ctx.getImageData(0,0,1,1).data[3],naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight};
+    },before.href);
+    const current=await glyphSnapshot();
+    assert.equal(current.href,before.href,'live glyph retains artwork after decoding');
+    assert.equal(current.color,before.color,'live glyph retains category color after decoding');
+    assert.equal(before.background,'rgba(0, 0, 0, 0)','initial live glyph background is transparent');
+    assert.equal(before.parts,1);
+    assert.ok(before.width>=minimum&&before.height>=minimum,JSON.stringify(before));
+    const ink={...current,...decoded};
     assert.equal(ink.background,'rgba(0, 0, 0, 0)','the glyph carries no opaque rectangle');
     assert.equal(ink.parts,1);
     assert.equal(ink.naturalWidth,256);
