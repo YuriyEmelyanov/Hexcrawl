@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {overviewArtwork} from '../scripts/vtt-preview/overview-artwork.mjs';
 import {getHexEdgesAsVertexPairs} from '../src/riverModel/regionGeometry.ts';
 import {interiorWaterArtwork} from '../scripts/vtt-preview/routes.mjs';
-import {shoreRoutes} from '../scripts/vtt-preview/connected-overview-room.mjs';
+import {shoreRoutes,rememberOverviewArtwork} from '../scripts/vtt-preview/connected-overview-room.mjs';
 const c=(q,r,biome='open_plains',height=1)=>({q,r,biome,height,water:null});
 const cells=(...cc)=>new Map(cc.map(x=>[`${x.q},${x.r}`,x]));
 const route=(kind,visibilityKey,points)=>({kind,visibilityKey,points,width:3});
@@ -108,4 +108,25 @@ test('a local bank reveals only its wet tile, not the next lake cell or its cont
  assert.deepEqual(hidden.cells.map(x=>x.q),[0]);
  const hiddenBank=overviewArtwork({...r,visibilityOverrides:{'shore:0,0_1,0':'hide'}},pos);
  assert.deepEqual(hiddenBank.cells.map(x=>x.q),[0]);
+});
+
+test('remembered river at one visible bank survives, but a new frontier is still hidden',()=>{
+ const a=c(0,0),b=c(1,0),hidden=c(0,1);
+ const edge=(x,y)=>{const e=getHexEdgesAsVertexPairs(x).find(e=>e.neighborHex.q===y.q&&e.neighborHex.r===y.r);
+   return route('river','river:1:'+e.edgeKey.replaceAll('.','d').replaceAll('|','_'),[e.from,e.to].map(p=>p.key.split(',').map(Number)));};
+ const known=edge(a,hidden),unknown=edge(b,c(1,1));
+ const ids=new Set([known.visibilityKey]);
+ assert.deepEqual(interiorWaterArtwork([a,b],[known,unknown],{},null,ids),[known]);
+ assert.deepEqual(interiorWaterArtwork([b],[known],{},null,ids),[]);
+ assert.deepEqual(interiorWaterArtwork([a,b],[known],{[known.visibilityKey]:'hide'},null,ids),[]);
+ const local={pois:[],marks:[],routes:[],local:false};
+ const snapshot={cells:{},areas:{'0,0':{pois:[],marks:[],routes:[known]}}};
+ const partial=rememberOverviewArtwork(snapshot,{cells:[a,b],areas:[['0,0',local],['1,0',local]]},{});
+ assert.deepEqual(partial.areas['0,0'].routes,[known],'remote terrain sight alone cannot erase a previously observed far bank');
+ const arrow={...known,kind:'river-arrow'};
+ const withArrow={cells:{},areas:{'0,0':{pois:[],marks:[],routes:[known,arrow]}}};
+ const current=rememberOverviewArtwork(withArrow,{cells:[a,b,hidden],areas:[['0,0',{...local,routes:[known]}],['1,0',local],['0,1',local]]},{});
+ assert.ok(current.areas['0,0'].routes.includes(arrow),'remote river sight does not erase the previously seen flow arrow');
+ const full=rememberOverviewArtwork(snapshot,{cells:[a,b,hidden],areas:[['0,0',local],['1,0',local],['0,1',local]]},{});
+ assert.deepEqual(full.areas['0,0'].routes,[],'if both sides were inspected and the river is gone, update memory');
 });

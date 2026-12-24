@@ -312,10 +312,11 @@ function waterEdgeOfHex(item,position){
 }
 // Automatic rivers and shorelines are shown only on shared boundaries of
 // two displayed hexes. A deliberately shown/pinned object is a GM exception.
-export function interiorWaterArtwork(cells,items,overrides={},position=null){
-  const visible=new Set(cells.map(cellKey)),interior=new Set();
+export function interiorWaterArtwork(cells,items,overrides={},position=null,rememberedKeys=new Set()){
+  const visible=new Set(cells.map(cellKey)),interior=new Set(),displayedEdges=new Set();
   for(const cell of cells)for(const edge of getHexEdgesAsVertexPairs(cell)){
-    if(visible.has(cellKey(edge.neighborHex)))interior.add(edgeSection(edge.edgeKey));
+    const id=edgeSection(edge.edgeKey);displayedEdges.add(id);
+    if(visible.has(cellKey(edge.neighborHex)))interior.add(id);
   }
   const localEdges=new Set(position?getHexEdgesAsVertexPairs(position).map(edge=>edgeSection(edge.edgeKey)):[]);
   return items.filter(item=>{
@@ -323,8 +324,12 @@ export function interiorWaterArtwork(cells,items,overrides={},position=null){
     if(['show','pin'].includes(overrides[item.visibilityKey]))return true;
     const section=waterSection(item);
     if(!section)return true; // legacy/unsectioned artwork keeps geometric clipping
-    if(section.kind==='shore')return section.id.split('_').every(coord=>visible.has(coord))||Boolean(position&&section.id.split('_').includes(cellKey(position)));
-    return interior.has(section.id)||localEdges.has(section.id);
+    // Current sight must not reveal a distant frontier edge. But a previously
+    // observed whole edge belonging to this fragment remains known even if
+    // the opposite bank's hex was never seen. Explicit hiding still wins.
+    const remembered=rememberedKeys.has(item.visibilityKey);
+    if(section.kind==='shore')return section.id.split('_').every(coord=>visible.has(coord))||Boolean(position&&section.id.split('_').includes(cellKey(position)))||remembered&&section.id.split('_').some(coord=>visible.has(coord));
+    return interior.has(section.id)||localEdges.has(section.id)||remembered&&displayedEdges.has(section.id);
   });
 }
 // A short extension of a locally seen road conveys the direction of

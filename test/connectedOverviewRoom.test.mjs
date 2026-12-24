@@ -233,6 +233,7 @@ test('walking continuously along a riverbank in dense forest retains all visited
    assert.deepEqual(labels(r),['home']);
    assert.equal(roomView(r,false).position.q,q);
    assert.deepEqual(roomView(r,false).cells.map(c=>c.q).sort((a,b)=>a-b),Array.from({length:q+1},(_,i)=>i));
+   assert.equal(roomView(r,false).routes.filter(v=>v.kind==='river').length,q===1?3:4);
    r=restoreRoom(serialiseRoom(r),icons);
  }
 });

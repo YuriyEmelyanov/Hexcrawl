@@ -58,8 +58,12 @@ try{
   assert.ok(await home.isVisible(),'walking on known bank preserves original point');
   for(let n=0;n<=q;n++)assert.equal(await map.locator(`[data-cell="${n},0"]`).count(),1,'every visited hex remains displayed');
   assert.equal(await map.locator('[data-cell]').count(),q+1,'no hidden neighboring terrain');
+  const observedRiverEdges=await map.locator('[data-route-kind=river]').count();
+  assert.equal(observedRiverEdges,q===1?3:4,'all fully observed river sections survive leaving each hex');
+
  }
  await guest.reload();await home.waitFor();
  assert.equal(await map.locator('[data-cell]').count(),3,'three forest hexes remain connected after reconnect');
+ assert.equal(await map.locator('[data-route-kind=river]').count(),4,'all river sections survive reconnect');
  console.log('Foot riverbank: 3 forest hexes and home remain visible over continuous bends and reconnect');
 }finally{await Promise.all(contexts.map(c=>c.close()));await browser.close();await new Promise(r=>server.httpServer.close(r))}

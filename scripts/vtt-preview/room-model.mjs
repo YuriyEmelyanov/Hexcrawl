@@ -654,8 +654,9 @@ export function roomView(room, master, linkOrigin, playerId) {
     marks: [...local.marks, ...room.marks.filter(selected)],
     routes: [...local.routes, ...room.routes.filter(selected)]
   });
+  const rememberedArtwork=visibilityMode==='remembered'?(room.overview?filterOverviewMemory(room):room.mapMemory):undefined;
   if (visibilityMode === 'remembered') {
-    view.rememberedKeys = mergeMemory(view, room.overview?filterOverviewMemory(room):room.mapMemory, room.visibilityOverrides ?? {});
+    view.rememberedKeys = mergeMemory(view, rememberedArtwork, room.visibilityOverrides ?? {});
   }
   if(room.overview){
     // Old saved sightings can still carry the v134 water-colour hint. Strip
@@ -667,8 +668,9 @@ export function roomView(room, master, linkOrigin, playerId) {
       const [dq,dr]=edgeVectors[i];
       return !displayed.has(key({q:cell.q+dq,r:cell.r+dr}))&&(cell.water||waterColors.has(color?.toLowerCase()))?null:color;
     })}:cell);
-    view.routes=interiorWaterArtwork(view.cells,view.routes,room.visibilityOverrides,state.position);
-    view.marks=interiorWaterArtwork(view.cells,view.marks,room.visibilityOverrides,state.position);
+    const rememberedWater=new Set(Object.values(rememberedArtwork?.areas??{}).flatMap(area=>[...area.routes,...area.marks]).map(item=>item.visibilityKey));
+    view.routes=interiorWaterArtwork(view.cells,view.routes,room.visibilityOverrides,state.position,rememberedWater);
+    view.marks=interiorWaterArtwork(view.cells,view.marks,room.visibilityOverrides,state.position,rememberedWater);
     // The marker's original fill encodes the terrain palette. A distant or
     // manually disclosed point must not send the hidden biome's real colour.
     view.pois=view.pois.map(point=>displayed.has(key(point))?point:{...point,fill:'#b7af93'});

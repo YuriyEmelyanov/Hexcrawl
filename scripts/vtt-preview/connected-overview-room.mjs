@@ -4,6 +4,7 @@ import {getHexEdgesAsVertexPairs} from '../../src/riverModel/regionGeometry.ts';
 import {toPixel} from '../../src/rendering/baseHexArtwork.ts';
 import {emptyKnowledge,readKnowledge,observeKnowledge,discloseKnowledge,isRememberedHere,contextualDisclosureHere} from './connected-knowledge.mjs';
 import {overviewArtwork,lakeCellsForShore} from './overview-artwork.mjs';
+import {interiorWaterArtwork} from './routes.mjs';
 const key=({q,r})=>`${q},${r}`;
 const same=(a,b)=>a&&b&&key(a)===key(b);
 const unique=items=>[...new Set(items.filter(Boolean))];
@@ -141,12 +142,16 @@ export function filterOverviewMemory(room){
 // rivers/roads refresh only when actually visible in their own area.
 export function rememberOverviewArtwork(memory,art,overrides){
  const areas={...memory.areas};
+ const naturallyObserved=new Set(art.areas.filter(([,a])=>a.terrainVisible!==false).map(([coord])=>coord));
+ const terrain=art.cells.filter(cell=>naturallyObserved.has(key(cell)));
+ const inspectedWater=new Set(interiorWaterArtwork(terrain,Object.values(areas).flatMap(a=>a.routes.filter(r=>['river','shore'].includes(r.kind)))));
  for(const [coord,area] of art.areas){
   if(area.local)continue;
   const previous=areas[coord]??empty(),keys=new Set(area.pois.map(p=>p.visibilityKey));
   const keepOverride=item=>Boolean(overrides[item.visibilityKey]);
-  const remoteRoutes=previous.routes.filter(r=>keepOverride(r)||
-    !(area.terrainVisible!==false&&['river','shore'].includes(r.kind))&&!(area.roadVisible&&r.kind==='road'));
+  const fresh=new Set(area.routes.map(r=>r.kind+":"+r.visibilityKey));
+  const remoteRoutes=previous.routes.filter(r=>keepOverride(r)||!fresh.has(r.kind+":"+r.visibilityKey)&&
+    !(area.terrainVisible!==false&&['river','shore'].includes(r.kind)&&inspectedWater.has(r))&&!(area.roadVisible&&r.kind==='road'));
   areas[coord]={...previous,pois:[...previous.pois.filter(p=>!keys.has(p.visibilityKey)),...area.pois],routes:[...remoteRoutes,...area.routes]};
  }
  return {...memory,areas};
