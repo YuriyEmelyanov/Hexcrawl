@@ -17,6 +17,7 @@ import {getRiverEdgeKey, getSharedHexEdgeVertexKeys, normalizeRoadSegmentKey} fr
 import {battleHeroActionVisibility,changeBattleScene,isBattleSceneWrite,projectBattleScene,projectBattleSceneIndex,readBattleWorkspace,reconcileBattlePetRoster} from "./battle-scene.mjs";
 import {applyAction, confirmedTravelFor, directions, isProposedRoute, mapCells, nextPlaybackRevision, routePositions, viewOf, visibleAt} from './room.mjs';
 import {readRoutes, routesAt, readMarks, marksAt, readMasterLines, isVisibilityKey, artworkAtCells} from './routes.mjs';
+import {overlandVisible} from './overland-sight.mjs';
 import {startOverview,readOverview,observeOverview,overviewNow,contextualShown,filterOverviewMemory,rememberOverviewArtwork,publicOverviewProjection,overviewOrigin,overviewRelativePosition,overviewWorldPosition,overviewCanSeeWorld,shoreRoutes} from './connected-overview-room.mjs';
 import {bindLegacyMemory, forgetHiddenTargets, mergeMemory, updateMemory} from './map-memory.mjs';
 import {assignedHeroView, changeHeroAccess, controlsHero, crowTradeRecipients, findHeroPlayer, inventoryRecipients, grantHeroControl, masterHeroAccess, readStoredHeroAccess,
@@ -140,7 +141,7 @@ export function candidateRoom({save, position, routes, marks, pois, crossingArtw
   const referenceLibrary = referenceTables && importReferenceTables(emptyReferenceLibrary(), referenceTables);
   const room={
     cells, state, authorSave: canonicalMasterMap(save), ...(referenceLibrary && {referenceLibrary}), routes: readRoutes(routes), marks: readMarks(marks), pois: identifyPoints(readPois(pois, cells, poiPaths, save.map)),
-    masterLines: readMasterLines(masterLines), history: visibleAt(cells, state.position).map(key),
+    masterLines: readMasterLines(masterLines), history: connectedOverview?[]:visibleAt(cells, state.position).map(key),
     weather:{enabled:true, current:null},
     crossingArtworkVersion: readCrossingArtworkVersion(crossingArtworkVersion)
   };
@@ -193,7 +194,7 @@ export function editedRoom(room, candidate, revision, editId) {
     // an identical map. Its artwork cannot replace the newer room's objects.
     return candidate.mapDigest === room.mapDigest ? {...room, state, lastEditId: editId} : null;
   }
-  const current = visibleAt(candidate.cells, room.state.position).map(key);
+  const current = room.overview?[]:visibleAt(candidate.cells, room.state.position).map(key);
   const history = [...new Set([...room.history.filter(cell => candidate.cells.has(cell)), ...current])];
   const candidatePois = identifyPoints(candidate.pois, room.pois);
   const livePointIds = new Set([...candidatePois.values()].flat().map(noteIdOf));
@@ -528,7 +529,7 @@ function remember(room, position = room.state.position, refresh = new Set(), ret
   // A deleted hex is only forgotten after the party sees its location again.
   // Use the last observed target height and current intervening terrain.
   const removed = Object.values(previous?.cells ?? {}).filter(cell => !room.cells.has(key(cell)));
-  const missing = visibleAt(room.cells, position, removed).map(key);
+  const missing = (room.overview?overlandVisible(room.cells,position,removed,{observerBoost:room.overview.high?1:0}):visibleAt(room.cells, position, removed)).map(key);
   const artwork = localArtwork(room, position);
   const shown = shownTargets(room);
   const selected = item => shown.has(item.visibilityKey) && refresh.has(item.visibilityKey);
@@ -539,7 +540,11 @@ function remember(room, position = room.state.position, refresh = new Set(), ret
   }) : [];
   let mapMemory = updateMemory(previous, cells, missing, position, artwork,
     room.visibilityOverrides ?? {}, refresh, pieces, retain);
-  if(room.overview){const art=overviewNow(room,position);mapMemory=rememberOverviewArtwork(mapMemory,{...art,areas:art.areas.map(([coord,a])=>[coord,{...a,pois:a.pois.map(pointArtwork)}])},room.visibilityOverrides??{});}
+  if(room.overview){
+    const art=overviewNow(room,position);
+    room={...room,history:[...new Set([...room.history,...art.cells.map(key)])]};
+    mapMemory=rememberOverviewArtwork(mapMemory,{...art,areas:art.areas.map(([coord,a])=>[coord,{...a,pois:a.pois.map(pointArtwork)}])},room.visibilityOverrides??{});
+  }
   return {...room, mapMemory};
 }
 
@@ -642,7 +647,7 @@ export function roomView(room, master, linkOrigin, playerId) {
 export function confirmedRoomSnapshot(room) {
   const {position, revision, rotated, mapMode} = room.state;
   return {schema: 1, position, revision, rotated, mapMode, history: room.history, mapVersion:roomMapVersion(room),
-    visibilityMode:room.visibilityMode ?? 'current', ...(room.calendar && {calendar:room.calendar}),
+    visibilityMode:room.overview?'remembered':room.visibilityMode ?? 'current', ...(room.calendar && {calendar:room.calendar}),
     ...(room.timedEffects && {timedEffects:room.timedEffects}), ...(room.weather && {weather:room.weather})};
 }
 
@@ -1223,8 +1228,8 @@ function* travelFrames(room, travel) {
   for (const [index, position] of positions.entries()) {
     const final = index === positions.length - 1;
     if (!final) {
-      for (const cell of visibleAt(room.cells, position)) seen.add(key(cell));
-      frame = remember({...frame, state:{...frame.state, position}, history:[...seen]}, position);
+      if(!room.overview)for (const cell of visibleAt(room.cells, position)) seen.add(key(cell));
+      frame = remember({...frame, state:{...frame.state, position}, history:room.overview?frame.history:[...seen]}, position);
     }
     yield {room:final ? room : frame, step:index+1, final};
   }
@@ -1999,7 +2004,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
   const positions = action.kind === 'confirm'
     ? routePositions(room.state.position, room.state.proposedRoute ?? [room.state.proposal])
     : [state.position];
-  const history = [...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
+  const history = room.overview?room.history:[...new Set([...room.history, ...positions.flatMap(position => visibleAt(room.cells, position).map(key))])];
   const updated = positions.reduce((observed, position) => remember(observed, position), {...room, state, history, ...(calendar && {calendar})});
   if (action.kind !== 'confirm') return updated;
   if(room.state.mapMode==='crows'&&(room.expedition||room.heroCards?.length)){

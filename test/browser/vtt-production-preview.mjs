@@ -1003,7 +1003,7 @@ try {
     await player.locator('#delete-note').click();
     assert.equal(await note.inputValue(), '');
     await pickMonastery();
-    await game(master).getByRole('button', {name:'Auto', exact:true}).click();
+    await game(master).locator('.vtt-visibility-selection').getByRole('button', {name:'Auto', exact:true}).click();
   } finally {
     await another.close();
   }
@@ -1108,14 +1108,16 @@ try {
         observer.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:[attribute]});
       }, index === 0 ? 'data-vtt-party' : 'data-vtt-playback-position');
     }
-    const remembered = master.locator('[data-vtt-view-mode="remembered"]');
-    const originalMode = await remembered.getAttribute('aria-pressed') === 'true' ? 'remembered' : 'current';
-    const nextMode = originalMode === 'remembered' ? 'current' : 'remembered';
+    // A view-height revision may arrive during the previous accepted route.
+    // The automatic model no longer offers the obsolete two fog modes.
+    assert.equal(await master.locator('[data-vtt-view-mode]').count(),0);
+    const highView=master.locator('[data-vtt-overview-height]');
+    const originalHigh=await highView.getAttribute('aria-pressed');
     await master.locator('[data-vtt-confirm]').click();
     await Promise.all([
       master.waitForResponse(response => isState(response) && response.request().method() === 'POST' &&
-        response.request().postDataJSON()?.kind === 'set-visibility-mode' && response.ok()),
-      master.locator(`[data-vtt-view-mode="${nextMode}"]`).click()
+        response.request().postDataJSON()?.kind === 'set-overview-height' && response.ok()),
+      highView.click()
     ]);
     // Offer the next step while the previous, accepted loop is still playing.
     const offeredAfterConfirm = await routeGuest.evaluate(async () => {
@@ -1125,17 +1127,22 @@ try {
         body:JSON.stringify({kind:'propose-route', route:[5], revision:state.revision})})).status;
     });
     assert.equal(offeredAfterConfirm, 200);
-    await Promise.all(watching.map(page => page.locator('body[data-vtt-route-observed="true"]').waitFor()));
+    // The authoritative GM animation always plays. Guests can replay only a
+    // stable connected coordinate frame; a disconnected passage settles on
+    // its authorized arrival instead of animating the concealed real path.
+    await master.locator('body[data-vtt-route-observed="true"]').waitFor();
     await Promise.all(watching.map(page => waitPosition(page, '0,0')));
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'attached'})));
     await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
-    await master.locator(`[data-vtt-view-mode="${originalMode}"]`).click();
-    await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${originalMode}"]`).waitFor()));
-    await routeGuest.getByRole('button', {name: /^(Маршрут|Route)$/}).click();
-    const target = await routeGuest.locator('[data-cell="0,1"]').boundingBox();
-    assert.ok(target);
-    await routeGuest.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+    if(await highView.getAttribute('aria-pressed')!==originalHigh){
+      const guestPoll=routeGuest.waitForResponse(response=>isState(response)&&response.ok()&&response.request().method()==='GET');
+      await highView.click();
+      await master.waitForFunction(value=>document.querySelector('[data-vtt-overview-height]')?.getAttribute('aria-pressed')===value,originalHigh);
+      await guestPoll;
+    }
+    await Promise.all([player, routeGuest].map(page => page.locator('[data-visibility-mode="remembered"]').waitFor()));
+    await clickVttNeighbor(routeGuest,5);
     await master.locator('[data-vtt-proposal="5"]').waitFor();
     await master.getByRole('button', {name: /^(Отменить ход|Cancel move)$/}).click();
     await Promise.all(playerRoutes.map(line => line.waitFor({state: 'detached'})));
@@ -1182,11 +1189,19 @@ try {
     assert.ok(await master.locator(`[data-vtt-object="${trail.roadKey}"][stroke-dasharray]`).count(), 'visibility overlay keeps the dash pattern');
     await master.mouse.click(trail.paint.x, trail.paint.y);
 
+    // New sight can already expose high landmarks which the legacy radius
+    // missed. Select a genuinely unknown point, not just a non-current hex.
+    const unknownPoiKey=await master.locator('.emoji-layer > [data-vtt-poi-owner]').evaluateAll((nodes,known)=>{
+      const seen=new Set(known);
+      const candidate=nodes.find(node=>!seen.has(node.getAttribute('data-engraved-poi')));
+      return candidate?.getAttribute('data-engraved-poi')??null;
+    },beforeBatch.pois.map(point=>point.q+','+point.r));
+    assert.ok(unknownPoiKey,'fixture contains a still-unknown point under connected sight');
     const selectors = [
       'polygon.hex[data-hex-key="0,0"]:not(.candidate)',
       '.rivers-layer > polyline[data-river-id]',
       '.roads-layer polyline[data-road-id]',
-      '.emoji-layer > [data-vtt-poi-owner]:not([data-engraved-poi="0,0"])'
+      `.emoji-layer > [data-vtt-poi-owner][data-engraved-poi="${unknownPoiKey}"]`
     ];
     const families = ['hex:', 'river:', 'road:', 'poi:'];
     const pickMapTargets = async () => {
@@ -1250,39 +1265,41 @@ try {
     assert.ok(!hidden.cells.some(({q, r}) => q === 0 && r === 0));
     assert.deepEqual(hidden.position, shown.position);
     await pickMapTargets();
-    await changeVisibility(master.getByRole('button', {name: /^(Авто|Auto)$/}));
+    await changeVisibility(master.locator('.vtt-visibility-selection').getByRole('button', {name: /^(Авто|Auto)$/}));
     await pickMapTargets();
     await changeVisibility(master.locator('[data-vtt-visibility-show]'));
     await pickMapTargets();
-    await changeVisibility(master.getByRole('button', {name: /^(Авто|Auto)$/}));
+    await changeVisibility(master.locator('.vtt-visibility-selection').getByRole('button', {name: /^(Авто|Auto)$/}));
     await master.locator('[data-vtt-visibility-select]').click();
     const current = await guestState(player);
-    rememberedPoint = shown.pois.find(point => !current.pois.some(visible => visible.q === point.q && visible.r === point.r));
-    assert.ok(rememberedPoint, 'the selected remote point leaves the current projection after Auto');
-    const memoryMode = master.locator('[data-vtt-view-mode="remembered"]');
+    rememberedPoint = shown.pois.find(point => !beforeBatch.pois.some(visible => visible.q === point.q && visible.r === point.r));
+    assert.ok(rememberedPoint, 'manual reveal disclosed a previously unknown point');
+    assert.ok(current.pois.some(point=>point.q===rememberedPoint.q&&point.r===rememberedPoint.r),
+      'Auto retains the observed point in the currently connected knowledge');
+    const highMode = master.locator('[data-vtt-overview-height]');
+    const initialHeight=await highMode.getAttribute('aria-pressed');
     await master.route('**/state', async route => {
       if (route.request().method() === 'POST') await route.fulfill({status:503, json:{error:'Room storage unavailable'}});
       else await route.continue();
     });
     try {
-      await memoryMode.click();
+      await highMode.click();
       await game(master).getByRole('alert').waitFor();
       assert.equal((await guestState(player)).revision, current.revision);
-      assert.equal(await memoryMode.getAttribute('aria-pressed'), 'false');
+      assert.equal(await highMode.getAttribute('aria-pressed'), initialHeight);
     } finally {
       await master.unroute('**/state');
     }
-    const expectMode = async (mode, expectedPoint) => {
-      await Promise.all([player, routeGuest].map(page => page.locator(`[data-visibility-mode="${mode}"]`).waitFor()));
+    const expectPoint = async (expectedPoint) => {
+      await Promise.all([player, routeGuest].map(page => page.locator('[data-visibility-mode="remembered"]').waitFor()));
       const view = await guestState(player);
       assert.deepEqual(await guestState(routeGuest), view);
-      assert.equal(view.visibilityMode, mode);
+      assert.equal(view.visibilityMode, 'remembered');
       assert.equal(view.pois.some(point => point.q === rememberedPoint.q && point.r === rememberedPoint.r), expectedPoint);
-      assert.ok(['history', 'mapMemory', 'visibilityOverrides', 'masterLines'].every(field => !Object.hasOwn(view, field)));
+      assert.ok(['history', 'mapMemory', 'visibilityOverrides', 'masterLines','overview'].every(field => !Object.hasOwn(view, field)));
       return view;
     };
-    await changeVisibility(memoryMode);
-    await expectMode('remembered', true);
+    await expectPoint(true);
     const viewButton = master.locator('[data-vtt-player-view]');
     const rememberedKey = `${rememberedPoint.q},${rememberedPoint.r}`;
     for (const [guest, size] of [[player, 'narrow'], [routeGuest, 'wide']]) {
@@ -1374,19 +1391,41 @@ try {
     assert.deepEqual(await camera(), masterCamera);
     await master.screenshot({path: join(evidenceDir, 'eyes-of-players-master.jpg'), quality: 79});
     await routeGuest.screenshot({path: join(evidenceDir, 'eyes-of-players-guest.jpg'), quality: 78});
-    await changeVisibility(master.locator('[data-vtt-view-mode="current"]'));
-    await expectMode('current', false);
+    // Explicit hiding is independent of remembered terrain, and master
+    // preview, both guests and the authorization boundary must agree.
+    await viewButton.click();
+    const chooseRemembered=async()=>{
+      if(await master.locator('[data-vtt-visibility-select]').getAttribute('aria-pressed')!=='true')await master.locator('[data-vtt-visibility-select]').click();
+      const marker=master.locator(`.emoji-layer > [data-engraved-poi="${rememberedKey}"]`).first();
+      await marker.scrollIntoViewIfNeeded();
+      const p=await marker.evaluate(el=>{
+        const circle=el.querySelector('circle'),b=circle.getBBox();
+        const point=new DOMPoint(b.x+b.width/2,b.y+b.height/2).matrixTransform(circle.getScreenCTM());
+        return {x:point.x,y:point.y};
+      });
+      await master.mouse.click(p.x,p.y);
+      assert.ok(await master.locator('[data-vtt-selected^="poi:"]').count());
+    };
+    await chooseRemembered();
+    await changeVisibility(master.locator('[data-vtt-visibility-hide]'));
+    await master.locator('[data-vtt-visibility-select]').click();
+    await expectPoint(false);
+    await viewButton.click();
     await master.locator('[data-vtt-player-projection="ready"]').waitFor();
     assert.equal(await master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"]`).count(), 0);
-    const currentArtwork = await artwork(master);
-    assert.deepEqual(currentArtwork.rememberedFog, [], 'Current shows no remembered terrain overlay');
-    assert.deepEqual(currentArtwork, await artwork(player));
-    assert.deepEqual(currentArtwork, await artwork(routeGuest));
+    const hiddenArtwork = await artwork(master);
+    assert.deepEqual(hiddenArtwork, await artwork(player));
+    assert.deepEqual(hiddenArtwork, await artwork(routeGuest));
     await viewButton.click();
     assert.ok(await master.locator('polygon.hex:not(.candidate)').count());
     assert.deepEqual(await camera(), masterCamera);
-    assert.equal((await guestState(player)).visibilityMode, 'current', 'leaving local player view does not switch the room mode');
-    await changeVisibility(memoryMode);
+    assert.equal((await guestState(player)).visibilityMode, 'remembered', 'leaving local player view does not change automatic visibility');
+    await chooseRemembered();
+    await changeVisibility(master.locator('[data-vtt-visibility-show]'));
+    await chooseRemembered();
+    await changeVisibility(master.locator('.vtt-visibility-selection').getByRole('button',{name:/^(Авто|Auto)$/}));
+    if(await master.locator('[data-vtt-visibility-select]').getAttribute('aria-pressed')==='true')await master.locator('[data-vtt-visibility-select]').click();
+    await expectPoint(true);
     const originalViewport = master.viewportSize();
     const beforeCameraActions = await guestState(player);
     await viewButton.click();
@@ -1444,9 +1483,9 @@ try {
   await player.locator('[data-visibility-mode="remembered"]').waitFor();
   assert.ok(await player.locator(`[data-poi="${rememberedPoint.q},${rememberedPoint.r}"]`).count(),
     'a remembered point survives service restart and is still drawn');
-  assert.equal(await secondPlayer.locator('[data-visibility-mode="current"]').count(), 1);
-  await master.locator('[data-vtt-view-mode="current"]').click();
-  await player.locator('[data-visibility-mode="current"]').waitFor();
+  assert.equal(await secondPlayer.locator('[data-visibility-mode="remembered"]').count(), 1);
+  assert.equal(await master.locator('[data-vtt-view-mode]').count(),0);
+  await player.locator('[data-visibility-mode="remembered"]').waitFor();
   assert.equal(secondPlayer.url(), secondPlayerLink, 'the second room keeps its own player link after restart');
   assert.ok(await player.locator('[data-cell]').count() < await master.locator('.map-stage svg polygon[data-hex-key]:not(.candidate)').count(),
     'the player still receives only the authorised projection');
@@ -1547,7 +1586,7 @@ try {
     const headers = {origin:editorOrigin};
     const open = roomOrigin + '/open';
     const oldRoom = await legacyContext.request.post(open, {headers, data:{...placedArtwork,
-      crossingArtworkVersion:4, routes:withoutKeys(initialArtwork.routes), marks:withoutKeys(initialArtwork.marks),
+      connectedOverview:false,crossingArtworkVersion:4, routes:withoutKeys(initialArtwork.routes), marks:withoutKeys(initialArtwork.marks),
       pois:withoutKeys(initialArtwork.pois)}});
     assert.equal(oldRoom.status(), 200);
     const {masterPath} = await oldRoom.json();

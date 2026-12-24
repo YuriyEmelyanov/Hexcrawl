@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {regionFixture} from './helpers/region-fixture.mjs';
+import {shoreRoutes,shoreKey,observeOverview,startOverview} from '../scripts/vtt-preview/connected-overview-room.mjs';
 import {candidateRoom,nextRoom,roomView,serialiseRoom,restoreRoom,chatMovement,guestTravelReplay,travelFrameView} from '../scripts/vtt-preview/room-model.mjs';
 const icon='/poi/v2/land/cave.svg',village='/poi/v2/land/village.svg',icons=new Set([icon,village]);
 const point=(q,icon,id,discovery,label)=>({q,r:0,icon,visibilityKey:`poi:${id}`,discovery,label,fill:'#aaaaaa'});
@@ -42,6 +43,7 @@ test('biome transition hints carry a colour only, not the neighbouring cell; exp
  // A dense forest on this height cannot see the adjacent flat ground.
  const view=roomView(r,false),here=view.cells.find(c=>c.q===0&&c.r===0);
  assert.ok(here.edgeColors[0]);assert.match(here.edgeColors[0],/^#[0-9a-f]{6}$/i);assert.equal(view.cells.some(c=>c.q===1&&c.r===0),false);
+ assert.ok(!r.history.includes('1,0'));assert.equal(roomView(r,true).visibility['hex:1,0'],'unseen');
  r=await act(r,'set-object-visibility',{visibility:'hide',targets:['hex:1,0']});
  assert.equal(roomView(r,false).cells.find(c=>c.q===0&&c.r===0).edgeColors[0],null);
 });
@@ -93,4 +95,18 @@ test('a manually shown remote road reconnects on meeting it; a master-hidden roa
   authorSave:{...hidden.authorSave,map:{...hidden.authorSave.map,roads:[{id:1,segments:[{kind:'road',from:{q:0,r:0},to:{q:1,r:0}}]}]}}};
  hidden=await act(hidden,'set-object-visibility',{visibility:'hide',targets:[hiddenKey]});
  hidden=await east(hidden);assert.deepEqual(labels(hidden),[]);assert.equal(roomView(hidden,false).routes.length,0);
+});
+
+test('a master-hidden shoreline cannot secretly register a geographical anchor',async()=>{
+ let r=fixture();
+ const a=r.cells.get('0,0'),b={...r.cells.get('1,0'),water:'lake'};
+ const cells=new Map(r.cells);cells.set('1,0',b);
+ const shore=shoreKey(a,b),routes=shoreRoutes(cells);
+ assert.ok(routes.some(r=>r.visibilityKey===shore));
+ r={...r,cells,routes,mapMemory:{cells:{},areas:{}},visibilityOverrides:{[shore]:'hide'}};
+ r={...r,overview:startOverview(r)};
+ r={...r,overview:observeOverview(r,r.state.position)};
+ assert.equal(r.overview.knowledge.anchors[shore],undefined);
+ const restored=await act(r,'set-object-visibility',{visibility:'auto',targets:[shore]});
+ assert.ok(restored.overview.knowledge.anchors[shore]?.length);
 });

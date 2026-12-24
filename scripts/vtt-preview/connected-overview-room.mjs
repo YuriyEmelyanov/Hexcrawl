@@ -27,7 +27,8 @@ function shoreKeys(room,position,observed){
   const next=room.cells.get(key({q:position.q+dq,r:position.r+dr}));
   if(!next||(!cell.water&&!next.water)||(cell.water&&next.water)||observed&&!observed.has(key(next)))continue;
   if(cell.water==='sea'||next.water==='sea')continue;
-  result.push(shoreKey(cell,next));
+  const id=shoreKey(cell,next);
+  if(room.visibilityOverrides?.[id]!=='hide')result.push(id);
  }
  return result;
 }
@@ -81,7 +82,6 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  // evidence of recognition before the party reaches/sees the object.
  const art=overviewArtwork(room,position,{observerBoost:high?1:0,includeDisclosed:true});
  const local=art.areas.find(([k])=>k===key(position))?.[1]??empty();
- const seenCoords=new Set(art.cells.map(key));
  const localRoads=local.routes.filter(r=>['road','trail'].includes(r.kind)).map(r=>r.visibilityKey);
  const localRivers=local.routes.filter(r=>r.kind==='river').map(r=>r.visibilityKey);
  const shore=local.routes.filter(r=>r.kind==='shore').map(r=>r.visibilityKey);
@@ -92,7 +92,7 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  const recognized=unique([...(moved?['visited:'+key(position)]:[]),...localRoads,...localRivers,...shore,...knownPOIs,...art.pois.map(p=>p.visibilityKey)]);
  const seenEdges=unique(art.areas.flatMap(([,a])=>a.routes.filter(r=>['road','trail','river','shore'].includes(r.kind)).map(r=>r.visibilityKey)));
  const observed=unique([...art.cells.map(c=>'hex:'+key(c)),...keysOf(art)]);
- const anchors=unique(['visited:'+key(position),...seenEdges,...art.pois.map(p=>p.visibilityKey),...art.cells.flatMap(c=>shoreKeys(room,c,seenCoords))]);
+ const anchors=unique(['visited:'+key(position),...seenEdges,...art.pois.map(p=>p.visibilityKey)]);
  let linked=!from||!moved||travelledRoad(room,from,position);
  // River following is connected only through actually observed local waterway
  // links. A river somewhere in the global network is never evidence by itself.
