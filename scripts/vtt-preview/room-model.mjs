@@ -75,6 +75,22 @@ function readPointFields(source) {
   return fields;
 }
 
+const pointDiscoveryModes = ['passage','exploration','interaction','landmark'];
+const validPointDiscovery = value => pointDiscoveryModes.includes(value);
+const authoredPointDiscovery = (point, map) => {
+  const mode=map?.poiDiscovery?.[pointSourceLocator(point.visibilityKey)];
+  return validPointDiscovery(mode)?mode:null;
+};
+const effectivePointDiscovery = (point,map) => point?.discovery ??
+  (point ? authoredPointDiscovery(point,map) : null);
+function keepPointDiscoveryEdit(point,prior) {
+  // A live GM change survives re-opening and unrelated map edits, but an
+  // explicit authored change in the map editor supersedes it.
+  if(prior?.discoveryEdited && (prior.discoveryBase??null)===(point.discovery??null))
+    return {...point,discovery:prior.discovery,discoveryEdited:true,discoveryBase:prior.discoveryBase??null};
+  return point;
+}
+
 function identifyPoints(points, previous = new Map()) {
   const previousBySource = new Map([...previous.values()].flat().map(point => [point.sourceId ?? noteIdOf(point), point]));
   return new Map([...points].map(([hex, list]) => [hex, list.map(point => {
@@ -82,7 +98,7 @@ function identifyPoints(points, previous = new Map()) {
     const prior = point.sourceId ? previousBySource.get(point.sourceId)
       : previous.get(hex)?.find(old => old.visibilityKey === point.visibilityKey);
     const sourceId = point.sourceId ?? prior?.sourceId;
-    return {...point, ...(sourceId && {sourceId}), noteId: prior ? noteIdOf(prior) : crypto.randomUUID()};
+    return {...keepPointDiscoveryEdit(point,prior), ...(sourceId && {sourceId}), noteId: prior ? noteIdOf(prior) : crypto.randomUUID()};
   })]));
 }
 
@@ -283,13 +299,14 @@ function refreshPoiDetails(previous, candidate) {
     const incoming = candidate.get(cell);
     if (!incoming?.length) continue;
     const relabelled = points.map(point => {
-      const next = incoming.find(p => p.visibilityKey === point.visibilityKey && p.icon === point.icon && p.discovery === point.discovery);
+      const next = incoming.find(p => p.visibilityKey === point.visibilityKey && p.icon === point.icon);
       if (!next) return point;
       const label = next.label ?? point.label;
       const authorFields = next.authorFields ?? point.authorFields;
       const fieldsChanged = pointFields.some(field => authorFields?.[field] !== point.authorFields?.[field]);
-      return label !== point.label || fieldsChanged
-        ? {...point, label, authorFields} : point;
+      const discovery=point.discoveryEdited?point.discovery:next.discovery??point.discovery;
+      return label !== point.label || fieldsChanged || discovery!==point.discovery
+        ? {...point, label, authorFields,discovery} : point;
     });
     if (relabelled.some((point, index) => point !== points[index])) {
       updated ??= new Map(previous);
@@ -319,7 +336,7 @@ function projectPoint(point, source, room, {master = false, playerId} = {}) {
   // to read the card. Place disclosure cannot widen that separate policy.
   const card = master && noteId && room.referenceLibrary?.cards.find(entry => entry.id === room.placeReferences?.[noteId]);
   return {...point, ...(noteId && {noteId}), ...(Object.keys(fields).length && {fields}),
-    ...(master && open.length && {openFields: open}), ...(master && personal && {personalFields:personal}),
+    ...(master && {discovery:effectivePointDiscovery(source,room.authorSave?.map)}), ...(master && open.length && {openFields: open}), ...(master && personal && {personalFields:personal}),
     ...(card && {referenceCard:{id:card.id,title:card.title}})};
 }
 
@@ -1109,7 +1126,7 @@ export async function applyMasterBackup(room, request, digestMap, poiPaths) {
         }));
       }
       const authorFields = readPointFields({name, description:pointDescription(map, boundPoint)});
-      return {...boundPoint, authorFields};
+      return {...boundPoint, ...(current?.discoveryEdited&&{discovery:current.discovery,discoveryEdited:true,discoveryBase:current.discoveryBase??null}), authorFields};
     })]));
     restored.fieldPermissions = permissions;
     restored.personalPointFields = retainPersonalFields(restored.pois, personalFields, restored.heroAccess);
@@ -1938,6 +1955,17 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     else placeReferences[action.noteId] = action.cardId;
     return {...room, placeReferences, state:nextPlaybackRevision(room.state)};
   }
+  if (action.kind === 'set-poi-discovery') {
+    if (!master || action.revision !== room.state.revision || typeof action.noteId !== 'string' ||
+      !validPointDiscovery(action.discovery)) return null;
+    const point=[...room.pois.values()].flat().find(p=>noteIdOf(p)===action.noteId);
+    if(!point)return null;
+    if(effectivePointDiscovery(point,room.authorSave?.map)===action.discovery)return room;
+    const pois=new Map(room.pois);
+    pois.set(key(point),pois.get(key(point)).map(p=>p===point?{...p,discovery:action.discovery,
+      discoveryEdited:true,discoveryBase:p.discoveryEdited?p.discoveryBase??null:effectivePointDiscovery(p,room.authorSave?.map)}:p));
+    return remember({...room,pois,state:nextPlaybackRevision(room.state)},room.state.position);
+  }
   if (action.kind === 'edit-poi-description') {
     if (!master || action.revision !== room.state.revision || typeof action.noteId !== 'string' || typeof action.description !== 'string' ||
         action.description.length > maxPlaceDescriptionLength) return null;
@@ -2246,7 +2274,7 @@ function readPois(supplied, cells, paths, map) {
       : {name:point.authorFields?.name, description:pointDescription(map, {q, r, sourceId})});
     const noteId = typeof point.noteId === 'string' && (/^[\da-f-]{36}$/i.test(point.noteId) || point.noteId === 'legacy:' + visibilityKey)
       ? point.noteId : undefined;
-    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...((map !== undefined || Object.keys(authorFields).length) && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: discovery === 'landmark' ? 'landmark' : discovery === 'passage' ? 'passage' : null, ...(label && {label})});
+    atHex.push({q, r, icon, fill, ...(descriptionFromSave && {descriptionFromSave}), ...(sourceId && {sourceId}), ...(noteId && {noteId}), ...((map !== undefined || Object.keys(authorFields).length) && {authorFields}), ...(isVisibilityKey(visibilityKey) && {visibilityKey}), discovery: validPointDiscovery(discovery) ? discovery : authoredPointDiscovery(point,map), ...(map===undefined&&point.discoveryEdited===true&&validPointDiscovery(discovery)&&{discoveryEdited:true,discoveryBase:validPointDiscovery(point.discoveryBase)?point.discoveryBase:null}), ...(label && {label})});
     points.set(key, atHex);
   }
   return points;

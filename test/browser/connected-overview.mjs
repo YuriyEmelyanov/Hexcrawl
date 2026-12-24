@@ -47,6 +47,14 @@ try{
  await gm.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
  await gm.locator(`[data-vtt-selected="${pointKey}"]`).waitFor({state:'attached'});
  assert.equal(await gm.locator('[data-vtt-selection-count]').innerText(),'Выбрано: 1');
+ const discovery=gm.locator('[data-vtt-poi-discovery]').filter({has:gm.locator('[data-vtt-discovery-mode=exploration]')}).last();
+ await discovery.locator('[data-vtt-discovery-mode=exploration][aria-pressed=true]').waitFor();
+ await discovery.locator('[data-vtt-discovery-mode=interaction]').click();
+ await discovery.locator('[data-vtt-discovery-mode=interaction][aria-pressed=true]').waitFor();
+ assert.equal(await cave.count(),0);assert.equal(await otherCave.count(),0);
+ await discovery.locator('[data-vtt-discovery-mode=exploration]').click();
+ await discovery.locator('[data-vtt-discovery-mode=exploration][aria-pressed=true]').waitFor();
+ assert.equal(await guest.locator('[data-vtt-poi-discovery]').count(),0);
  await gm.locator('[data-vtt-visibility-show]').click();
  await Promise.all([cave.waitFor(),home.waitFor(),otherCave.waitFor(),otherHome.waitFor()]);
  await gm.locator('[data-vtt-visibility-dock-toggle]').click();

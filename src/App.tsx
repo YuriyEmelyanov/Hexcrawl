@@ -12883,7 +12883,7 @@ export function App() {
       visibilityFrames?: Record<string, VttVisibilityStatus>[]};
     routes?: (RoomArtwork['routes'][number] & {visibilityKey?: string; crossing?: [number,number]})[];
     marks?: (RoomArtwork['marks'][number] & {visibilityKey?: string})[];
-    pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; openFields?: string[];
+    pois?: (RoomArtwork['pois'][number] & {visibilityKey?: string; discovery?: Discovery|null; openFields?: string[];
       personalFields?: Partial<Record<'name' | 'description', string[]>>;
       referenceCard?: {id: string; title: string}})[]; rotated: boolean; mapMode: string; mapVersion: string;
     visibilityMode: VttVisibilityMode; calendar?: VttCalendar; timedEffects?: VttTimedEffect[]; weather?: VttWeatherState;
@@ -17209,6 +17209,10 @@ export function App() {
           <span>{point.label}</span>
         </h3>
         {areaVisibilityControls('poi',point.visibilityKey)}
+        {!vttAsPlayer&&<div className="vtt-place-discovery" data-vtt-poi-discovery={point.noteId}>
+          <span>{language==='ru'?'Обнаружение':'Discovery'}: <strong>{point.discovery?discoveryLabels[point.discovery]:(language==='ru'?'Не задано':'Not specified')}</strong></span>
+          <div className="vtt-place-discovery-options" role="group" aria-label={language==='ru'?'Условие обнаружения':'Discovery condition'}>{(['passage','exploration','interaction','landmark'] as const).map(mode=><button type="button" className="secondary" key={mode} data-vtt-discovery-mode={mode} aria-pressed={point.discovery===mode} title={discoveryLabels[mode]} disabled={pointLocked||vttCommandBusy} onClick={()=>void sendVttAction('set-poi-discovery',{noteId:point.noteId,discovery:mode})}>{language==='ru'?{passage:'Проход',exploration:'Поиск',interaction:'Секрет',landmark:'Издали'}[mode]:{passage:'Passage',exploration:'Search',interaction:'Secret',landmark:'Afar'}[mode]}</button>)}</div>
+        </div>}
         {(['name','description'] as const).map(field=>{
           const text=fields[field];
           if (!text && field==='name') return null;

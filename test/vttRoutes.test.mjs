@@ -590,3 +590,33 @@ test('terrain sight updates on confirmed steps and keeps hidden terrain snapshot
   assert.equal(seen(clear), true, 'an accepted edit clearing either side recalculates the current view');
   assert.ok(clear.mapMemory.cells[target], 'the recalculated view is observed without a move');
 });
+
+test('GM can read and change the three authored discovery modes, without revealing the rule to guests', async () => {
+  const icon='/poi/v2/land/cave.svg', target='poi:poi:1:0,0:cave';
+  const point={q:0,r:0,icon,fill:'#112233',visibilityKey:target,discovery:'exploration'};
+  const fixture={state:{position:{q:0,r:0},proposal:null,revision:0,mapMode:'classic',rotated:false},
+    cells:[{q:0,r:0,biome:'open_plains',height:1,water:null}],history:['0,0'],masterKey:'m'.repeat(32),
+    playerPath:'/play/'+'p'.repeat(22),mapDigest:'0'.repeat(64),crossingArtworkVersion:7,routes:[],marks:[],pois:[point]};
+  const paths=new Set([icon]), original=restoreRoom(fixture,paths), noteId=roomView(original,true).pois[0].noteId;
+  assert.equal(roomView(original,true).pois[0].discovery,'exploration');
+  assert.equal(roomView(original,false).pois.length,0);
+  const action=(room,discovery,master=true,revision=room.state.revision)=>nextRoom(room,{kind:'set-poi-discovery',noteId,discovery,revision},master,{});
+  assert.equal(await action(original,'passage',false),null);
+  assert.equal(await action(original,'invalid'),null);
+  const secret=await action(original,'interaction');
+  assert.equal(roomView(secret,true).pois[0].discovery,'interaction');
+  assert.equal(roomView(secret,false).pois.length,0);
+  assert.equal(await action(secret,'passage',true,0),null);
+  const passage=await action(secret,'passage');
+  assert.equal(roomView(passage,true).pois[0].discovery,'passage');
+  const publicPoint=roomView(passage,false).pois[0];
+  assert.ok(publicPoint);
+  assert.equal(Object.hasOwn(publicPoint,'discovery'),false);
+  assert.equal(Object.hasOwn(publicPoint,'discoveryEdited'),false);
+  const reloaded=restoreRoom(serialiseRoom(passage),paths);
+  assert.equal(roomView(reloaded,true).pois[0].discovery,'passage');
+  const edited=editedRoom(reloaded,{...original,pois:original.pois},reloaded.state.revision);
+  assert.equal(roomView(edited,true).pois[0].discovery,'passage','unrelated map edits preserve GM change');
+  const changed=editedRoom(edited,{...original,pois:new Map([['0,0',[{...point,discovery:'landmark'}]]])},edited.state.revision);
+  assert.equal(roomView(changed,true).pois[0].discovery,'landmark','explicit map editor change supersedes live override');
+});
