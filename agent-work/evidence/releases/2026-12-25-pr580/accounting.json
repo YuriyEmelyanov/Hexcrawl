@@ -1,0 +1,86 @@
+{
+  "pr": 580,
+  "accepted_sha": "d5ad75906b962c38bbaa3473663c3da0d8f364d9",
+  "release_sha": "5b67907e668e221f979f8a5a20783c834906bf19",
+  "release_tree_sha": "10abc18131d8723a06bb2b29de6952375d8eba41",
+  "verified_at": "2026-12-24T23:44:42Z",
+  "verification_ref": "agent-work/evidence/releases/2026-12-25-pr580/report.md",
+  "official_score": {
+    "model": "1.3-rc8",
+    "L1_before": 236.8245900781324,
+    "L1_after": 236.8245900781324,
+    "L2_delta": null,
+    "L3_delta": null
+  },
+  "draft_score": {
+    "model": "2.0-draft",
+    "changed_checks": [],
+    "B_before": 127.81545298523667,
+    "B_after": 127.81545298523667,
+    "B_delta": 0,
+    "D01_before": 1.945714285714,
+    "D01_after": 1.945714285714,
+    "D_delta": 0,
+    "delta": 0,
+    "confirmed_before_display": 288.13,
+    "confirmed_after_display": 288.13,
+    "provisional_C3_included": 24,
+    "without_provisional_C3": 264.13,
+    "without_provisional_C3_before": 264.13
+  },
+  "draft_snapshot_ref": "agent-work/strategy/score-2.0-draft/current-pr579-2026-12-24.json",
+  "application_source_sha": "d5ad75906b962c38bbaa3473663c3da0d8f364d9",
+  "application_source_tree_sha": "10abc18131d8723a06bb2b29de6952375d8eba41",
+  "source_prs": [
+    580
+  ],
+  "status": "published_score_accounted",
+  "published_at": "2026-12-24T23:44:42Z",
+  "publication_ref": "https://app.hexcrawl.ru/",
+  "ci_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51675025514",
+  "deploy_ref": "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51680364298",
+  "failed_earlier_refs": [
+    "https://github.com/YuriyEmelyanov/Hexcrawl/actions/runs/51670625939"
+  ],
+  "score_assessment_ref": "agent-work/evidence/releases/2026-12-25-pr580/accounting.json",
+  "closed": [],
+  "closed_checks": [],
+  "partial": [
+    "HX-BL-210"
+  ],
+  "unchanged_published": [
+    "HX-BL-062",
+    "HX-BL-078",
+    "HX-BL-093"
+  ],
+  "counts": {
+    "backlog_total": 150,
+    "published": 45,
+    "approved": 93,
+    "candidates": 6,
+    "specification": 2,
+    "completed_without_release": 4
+  },
+  "https_exact_sha256": {
+    "index.html": "6fa364b86c69c51dac84b4fda25f9cf0a8de12d32f331142171464b3f37beb5e",
+    "vtt-play.html": "bbcf0b9b9d185f10a0a11c766ec95ddb93228549577bfde9b745297a3a4ad3f6",
+    "assets/editor-C3TGAWl8.js": "2cf0a12b29130c22570dee41fd7c7f89d7360623b56efbf6da379598b92b672d",
+    "assets/crows-folio-DCqyNiR9.js": "867be33ce5b1c0563c65da7e82f9c79c03e218d146938e1864c9ca4e3613c6f9",
+    "assets/crows-folio-D7P21NA-.css": "d04efac677fce9210f03093afdd0d60de0b959c137d19b9dcf68c2374dffbd36",
+    "assets/player-DmS0wKIm.js": "dfddce7507f6594caaa8adc76b1b2941f34c93c7f029854529e9248ef4cc2f56",
+    "assets/vttPeerTransport-nEsdyoZv.js": "df894d428a2d00768dd1f32d65a38c228b28854466d9f1d5236ce88378f371a8",
+    "assets/player-DvtSL8sV.css": "70c311327f7f62894927f419c1e54777da2fbee784aa174c91289626066a00e2"
+  },
+  "limits": [
+    "B07.2/5 требует прежнего переключения двух режимов; по решению владельца режим остался один. Новое двухклиентское свидетельство не заменяет критерий без согласования.",
+    "Общее поведение карты не начисляется повторно в D01 Crows.",
+    "Формальный Lost и replay фрагментов вне объёма.",
+    "Прямая загрузка через локальный Chromium завершилась ERR_EMPTY_RESPONSE, curl HTTPS с проверкой CA и сравнением 8 файлов прошёл; изолированный Chromium проверен на побайтно идентичном dist, транспорт — тестовый loopback. CI включает production browser и static VTT. Физические устройства не проверены.",
+    "OSR-редизайн отдельно, в релиз не включён."
+  ],
+  "recommendation": [
+    "Продолжить согласованный OSR-редизайн на отдельном стенде, проверяя целые сценарии мастера и игрока.",
+    "Не начинать новую разработку отряда до решения владельца.",
+    "Уточнить B07.2/5 по новой логике ориентации перед пересчётом."
+  ]
+}
