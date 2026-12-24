@@ -95,7 +95,21 @@ try {
  const mount=gm.locator('[data-battle-mount="'+mountId+'"]');await mount.waitFor();await mount.click();
  await heroToken.locator('xpath=self::*[@data-battle-mounted]').waitFor();
  const pos=(p,id)=>token(p,id).evaluate(n=>[n.style.left,n.style.top]);
- const centered=async(p)=>{const a=await token(p,heroID).boundingBox(),b=await token(p,mountId).boundingBox();
+ // The room projection may replace stage nodes between locator resolution
+ // and a boundingBox call. Wait for the mounted projection, then capture
+ // all visible rectangles together; never retry a geometry assertion.
+ const mountedBoxes=async(p,ids)=>{
+  const result=await p.waitForFunction(ids=>{
+   const stage=document.querySelector('.battle-scene-board .battle-scene-stage');
+   if(!stage)return false;
+   const nodes=ids.map(id=>stage.querySelector('[data-battle-token="'+id+'"]'));
+   if(nodes.some((n,i)=>!n?.isConnected||(i<ids.length-1&&!n.hasAttribute('data-battle-mounted'))))return false;
+   const boxes=nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};});
+   return boxes.every(r=>r.width>0&&r.height>0)?boxes:false;
+  },ids);
+  try{return await result.jsonValue();}finally{await result.dispose();}
+ };
+ const centered=async(p)=>{const [a,b]=await mountedBoxes(p,[heroID,mountId]);
  assert.ok(Math.abs(a.x+a.width/2-b.x-b.width/2)<1.5&&Math.abs(a.y+a.height/2-b.y-b.height/2)<1.5,'rider centered above mount');
  assert.ok(a.width<b.width,'rider distinct smaller avatar');};
  await centered(gm);
@@ -157,7 +171,7 @@ try {
  await token(other,passengerBattleId).tap();
  await other.locator('[data-battle-mount="'+elephantBattleId+'"]').tap();
  await token(gm,passengerBattleId).locator('xpath=self::*[@data-battle-mounted]').waitFor();
- const [a,b,m]=await Promise.all([token(gm,heroID).boundingBox(),passengerToken.boundingBox(),elephantToken.boundingBox()]);
+ const [a,b,m]=await mountedBoxes(gm,[heroID,passengerBattleId,elephantBattleId]);
  assert.ok(a.x+a.width/2<m.x+m.width/2&&b.x+b.width/2>m.x+m.width/2,'two riders symmetrically placed around center');
  assert.ok(Math.abs((a.x+a.width/2+b.x+b.width/2)/2-(m.x+m.width/2))<1.5);
  assert.notEqual(await token(other,passengerBattleId).getAttribute('draggable'),'true','passenger cannot steer via token');
