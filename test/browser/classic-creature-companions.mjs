@@ -131,7 +131,7 @@ try{
  await tab(guest,'chat');await guest.locator('.vtt-chat li').filter({hasText:/Ангел A.*Сияние/}).waitFor();
  await tab(guest,'battle');await guest.locator('[data-battle-participant]').getByRole('button',{name:'Первый',exact:true}).click();
  const attack=guest.locator('.battle-field-quick').getByRole('button',{name:/Первый атакует мечом/});
- await attack.waitFor();await attack.click();await tab(guest,'chat');
+ await attack.waitFor();await guest.waitForFunction(()=>{const rail=document.querySelector('.battle-field-quick .battle-selected-actions');const button=rail?.firstElementChild;return button?.textContent?.includes('Первый атакует мечом')&&(()=>{const r=button.getBoundingClientRect();return button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})()});await attack.click();await tab(guest,'chat');
  const line=guest.locator('.vtt-chat li').filter({hasText:/Первый атакует мечом/});await line.waitFor();assert.equal(await line.count(),1);assert.doesNotMatch(await line.innerText(),/2d10|Урон/);
  await tab(guest,'battle');await guest.locator('[data-battle-participant]').getByRole('button',{name:'Второй',exact:true}).click();
  const quick=guest.locator('.battle-field-quick');

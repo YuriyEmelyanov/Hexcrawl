@@ -1338,6 +1338,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
    const unconscious=p.conditions?.includes('Unconscious');
    const baseActions=(hero?.actions??[]).filter(item=>item.group&&item.group!=='quick');
+   const classic=Boolean(current.classic||current.scene?.classic);
+   let classicActionsMenu;
    if(p.position&&baseActions.length){
     const show=button(ru?'Действия':'Actions',()=>{
      const title=el('h3','',cardName(p)+' · '+(ru?'Действия':'Actions'));title.id='battle-ability-title';
@@ -1353,10 +1355,9 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
      }
      if(!abilityDialog.open)abilityDialog.showModal();
     },blocked()||(!active()&&!master())||unconscious,false);
-    actions.append(show);
+    if(classic)classicActionsMenu=show;else actions.append(show);
    }
    const quickActions=(hero?.actions??[]).filter(item=>!item.group||item.group==='quick');
-   if(current.classic||current.scene?.classic)quickActions.sort((a,b)=>Number(b.id==='classic-basic:unarmed')-Number(a.id==='classic-basic:unarmed'));
    if(p.position)for(const item of quickActions){
     const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious,false);
     if(item.detail)b.title=item.detail;
@@ -1365,6 +1366,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     if(unconscious)b.title=crowConditionName('Unconscious',ru);
     actions.append(b);
    }
+   if(classicActionsMenu)actions.append(classicActionsMenu);
    if(p.position&&movable(p)&&!unconscious){
     if(p.mountedOn){
      const mount=list().find(m=>m.id===p.mountedOn);
@@ -1382,6 +1384,23 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    if(c)resources.classList.add('battle-vital-chain');
    if((armor??0)>0||(remaining??0)>0)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense),c?'armor':undefined);
    if(!p.classicTemplateId&&!p.classicAnimal&&(value!==undefined||!c))direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
+   if(current.classic||current.scene?.classic)for(const field of p.classicFields??[])if(field.kind==='maximum'){
+    direct(field.name,master()?editableNumberOrName(p,'classic-field:'+field.id,field.current,[-1e7,1e7],field.maximum,field.name):displayPair(field.current,field.maximum));
+   }
+   if(p.position&&(options.activate||p.pet||p.classicAnimal))for(const a of p.actions?.length?p.actions:c?.actions??[]){
+    const b=button(local(a.name??a.title)||x.actions,()=>{
+     const request=options.activate?.(p,a,current.scene)??(p.pet||p.classicAnimal?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
+     if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
+    },blocked()||p.conditions?.includes('Unconscious')||p.pet&&(value===0||!master()&&!p.canCommand),false);
+    if(p.conditions?.includes('Unconscious'))b.title=crowConditionName('Unconscious',ru);
+    const description=opponentAbilityDetails(a);
+    if(c&&description.detail.length){
+      actions.classList.add('battle-ability-grid');
+      actions.append(opponentAbilityCard(p,a,b,description));
+    }else actions.append(b);
+   }
+   // Existing authored attacks remain first in the narrow portrait dock.
+   // Universal maneuvers complement them, rather than hiding them off-screen.
    if(p.position&&(current.classic||current.scene?.classic)){
     const run=a=>void go('battle-opponent-action',{participantId:p.id,actionId:'classic-basic:'+a.id,requestId:crypto.randomUUID()},active()?x.actionSent:x.privateResult);
     const unarmed=classicBasicActions.find(a=>a.id==='unarmed');
@@ -1399,21 +1418,6 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
      if(!abilityDialog.open)abilityDialog.showModal();
     },blocked()||(!active()&&!master()),false);
     actions.append(show);
-   }
-   if(current.classic||current.scene?.classic)for(const field of p.classicFields??[])if(field.kind==='maximum'){
-    direct(field.name,master()?editableNumberOrName(p,'classic-field:'+field.id,field.current,[-1e7,1e7],field.maximum,field.name):displayPair(field.current,field.maximum));
-   }
-   if(p.position&&(options.activate||p.pet||p.classicAnimal))for(const a of p.actions?.length?p.actions:c?.actions??[]){
-    const b=button(local(a.name??a.title)||x.actions,()=>{
-     const request=options.activate?.(p,a,current.scene)??(p.pet||p.classicAnimal?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
-     if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
-    },blocked()||p.conditions?.includes('Unconscious')||p.pet&&(value===0||!master()&&!p.canCommand),false);
-    if(p.conditions?.includes('Unconscious'))b.title=crowConditionName('Unconscious',ru);
-    const description=opponentAbilityDetails(a);
-    if(c&&description.detail.length){
-      actions.classList.add('battle-ability-grid');
-      actions.append(opponentAbilityCard(p,a,b,description));
-    }else actions.append(b);
    }
    if(p.pet&&p.position&&movable(p)){
     for(const [id,label,detail] of [['pet-command',ru?'Команда':'Command',ru?'Манёвр владельца: один манёвр и действие питомца или два манёвра.':'Owner maneuver: one pet maneuver and action, or two maneuvers.'],['pet-command-test',ru?'Опасная команда':'Dangerous command',ru?'Проверка Разума владельца, по решению мастера.':'Owner Mind test, at GM discretion.']]){
