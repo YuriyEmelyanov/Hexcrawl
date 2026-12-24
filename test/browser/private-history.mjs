@@ -416,22 +416,35 @@ try {
   await openHistory(masterChat);
   await masterChat.getByLabel(/^(Тип событий|Event type)$/).selectOption('roll');
   const masterDraw = masterChat.locator(':scope > ol > li').filter({hasText:drawText});
-  await masterDraw.waitFor();
-  assert.match(await masterDraw.innerText(),new RegExp('1d6: '+face));
-  assert.equal(await masterDraw.count(),1);
+  // A chat poll can invalidate and reload the history after a new reference
+  // draw or publication. showPage(true) intentionally clears rows while the
+  // current audience's history is requested. Read the settled text and count
+  // atomically, rather than across several potentially different pages.
+  const settledDraw = async (page, present) => {
+    const snapshot = await page.waitForFunction(({text, present})=>{
+      const log = document.querySelector('.vtt-chat > ol');
+      if (!log || log.hasAttribute('aria-busy') || !log.children.length) return null;
+      const rows = [...log.children].filter(row=>row.textContent?.includes(text)).map(row=>row.innerText);
+      return !present || rows.length ? rows : null;
+    },{text:drawText,present});
+    const rows = await snapshot.jsonValue();
+    await snapshot.dispose();
+    assert.equal(rows.length,present ? 1 : 0);
+    if (present) assert.match(rows[0],new RegExp('1d6: '+face));
+    return rows;
+  };
+  const privateDraw = await settledDraw(master,true);
+  assert.match(privateDraw[0],/Закрытый|Private/);
   if(process.env.HISTORY_EVIDENCE) {
     await masterDraw.evaluate(row => row.scrollIntoView({block:'nearest'}));
     await master.screenshot({path:process.env.HISTORY_EVIDENCE+'/reference-private-desktop.jpg',quality:84});
   }
   await openHistory(chat);
-  const guestDraw = chat.locator(':scope > ol > li').filter({hasText:drawText});
-  await chat.locator(':scope > ol > li').first().waitFor();
-  assert.equal(await guestDraw.count(),0);
+  await settledDraw(guest,false);
   await tab(master,'reference');
   await reference.locator('[data-vtt-reference-publish]').click();
-  await guestDraw.waitFor();
-  assert.match(await guestDraw.innerText(),new RegExp('1d6: '+face));
-  assert.equal(await guestDraw.count(),1);
+  const publishedDraw = await settledDraw(guest,true);
+  assert.doesNotMatch(publishedDraw[0],/Закрытый|Private/);
   await capture('reference-public-320');
   console.log('A genuine reference draw is private in chat history, then appears once with original faces after publication.');
 
