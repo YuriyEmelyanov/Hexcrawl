@@ -157,20 +157,22 @@ test('crossing a known river offroad into dense forest does not reconnect old ma
  assert.equal(roomView(r,false).routes.filter(v=>v.kind==='river').length,1);
 });
 
-async function waterBendFixture({connected=true,boat=true,shoreline=false,hideDeparture=false}={}){
+async function waterBendFixture({connected=true,boat=true,shoreline=false,hideDeparture=false,forest=true,crossing=false,chain=false}={}){
  const {getHexEdgesAsVertexPairs}=await import('../src/riverModel/regionGeometry.ts');
  const a={q:0,r:0},b={q:1,r:0},junction={q:0,r:1};
  const outsideA=connected?junction:{q:-1,r:0},outsideB=connected?junction:{q:2,r:0};
  let r=fixture();
  const cells=new Map(r.cells);
- for(const p of [a,b])cells.set(p.q+','+p.r,{...cells.get(p.q+','+p.r),biome:'plain_mixed_forest'});
+ for(const p of [a,b])cells.set(p.q+','+p.r,{...cells.get(p.q+','+p.r),biome:forest?'plain_mixed_forest':'open_plains'});
  const edgeRoute=(from,to)=>{
   const e=getHexEdgesAsVertexPairs(from).find(e=>e.neighborHex.q===to.q&&e.neighborHex.r===to.r);
   return {kind:'river',width:4,visibilityKey:'river:1:'+e.edgeKey.replaceAll('.','d').replaceAll('|','_'),points:[e.from,e.to].map(p=>p.key.split(',').map(Number))};
  };
- if(shoreline)for(const p of [outsideA,outsideB])cells.set(p.q+','+p.r,{...p,water:'lake',height:1});
- else for(const p of [outsideA,outsideB])if(!cells.has(p.q+','+p.r))cells.set(p.q+','+p.r,{...p,height:1,biome:'plain_mixed_forest'});
+ if(shoreline)for(const p of [outsideA,outsideB])cells.set(p.q+','+p.r,{...p,water:'lake',height:1,biome:null});
+ else for(const p of [outsideA,outsideB])if(!cells.has(p.q+','+p.r))cells.set(p.q+','+p.r,{...p,height:1,biome:'plain_mixed_forest',water:null});
  const routes=shoreline?shoreRoutes(cells):[edgeRoute(a,outsideA),edgeRoute(b,outsideB)];
+ if(crossing)routes.push(edgeRoute(a,b));
+ if(chain){const c={q:2,r:0},j={q:1,r:1};cells.set('2,0',{...cells.get('2,0'),biome:'plain_mixed_forest'});cells.set('1,1',{...j,height:1,biome:'plain_mixed_forest',water:null});routes.push(edgeRoute(b,j),edgeRoute(c,j));}
  const departure=shoreline?shoreKey(a,outsideA):routes[0].visibilityKey;
  const arrival=shoreline?shoreKey(b,outsideB):routes[1].visibilityKey;
  assert.notEqual(departure,arrival);
@@ -181,7 +183,7 @@ async function waterBendFixture({connected=true,boat=true,shoreline=false,hideDe
  if(boat){r=await nextRoom(r,{kind:'expedition',revision:r.state.revision,op:'day',boat:true},true,{sharedHeroControl:true});assert.ok(r);assert.equal(r.expedition.day.boat,true);}
  assert.deepEqual(labels(r),['home']);
  assert.equal(Boolean(r.overview.knowledge.anchors[departure]?.length),!hideDeparture);
- assert.equal(r.overview.knowledge.anchors[arrival],undefined,'the next edge is not already known');
+ if(forest)assert.equal(r.overview.knowledge.anchors[arrival],undefined,'the next edge is not already known');
  return r;
 }
 
@@ -222,8 +224,42 @@ test('disconnected shorelines do not orient a party into a previous fragment',as
  assert.notEqual(r.overview.knowledge.active,origin);
  assert.deepEqual(labels(r),[]);
 });
-test('a foot party on an unrecognized river bend does not inherit boat continuity',async()=>{
- let r=await waterBendFixture({boat:false});
+test('walking continuously along a riverbank in dense forest retains all visited hexes across bends',async()=>{
+ let r=await waterBendFixture({boat:false,chain:true});
+ const origin=r.overview.knowledge.active;
+ for(let q=1;q<=2;q++){
+   r=await east(r);
+   assert.equal(r.overview.knowledge.active,origin);
+   assert.deepEqual(labels(r),['home']);
+   assert.equal(roomView(r,false).position.q,q);
+   assert.deepEqual(roomView(r,false).cells.map(c=>c.q).sort((a,b)=>a-b),Array.from({length:q+1},(_,i)=>i));
+   r=restoreRoom(serialiseRoom(r),icons);
+ }
+});
+test('walking along the river on open terrain retains the known map',async()=>{
+ let r=await waterBendFixture({boat:false,forest:false});
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.equal(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),['home']);
+ assert.equal(roomView(r,false).position.q,1);
+});
+test('foot travel does not join disconnected river edges sharing an ID',async()=>{
+ let r=await waterBendFixture({boat:false,connected:false});
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.notEqual(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),[]);
+});
+test('crossing the river at a bend without a road is not walking along its bank',async()=>{
+ let r=await waterBendFixture({boat:false,crossing:true});
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.notEqual(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),[]);
+});
+test('a hidden departure river cannot orient a foot party',async()=>{
+ let r=await waterBendFixture({boat:false,hideDeparture:true});
  const origin=r.overview.knowledge.active;
  r=await east(r);
  assert.notEqual(r.overview.knowledge.active,origin);

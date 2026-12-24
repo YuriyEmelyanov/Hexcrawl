@@ -102,6 +102,7 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  const shared=moved&&from?getHexEdgesAsVertexPairs(from).find(e=>same(e.neighborHex,position)):null;
  const crossedEdge=moved?(shared&&!roadLink&&!room.expedition?.day?.boat?shared.edgeKey.replaceAll('.','d').replaceAll('|','_'):null):overview.crossedEdge??null;
  const isCrossed=id=>Boolean(crossedEdge&&id?.startsWith('river:')&&id.split(':')[2]===crossedEdge);
+ const crossedRiver=moved&&room.routes.some(route=>route.kind==='river'&&isCrossed(route.visibilityKey));
  const localRivers=riverEdges.filter(id=>!isCrossed(id));
  const shore=local.routes.filter(r=>r.kind==='shore').map(r=>r.visibilityKey);
  const knownPOIs=(room.pois.get(key(position))??[]).filter(p=>room.visibilityOverrides?.[p.visibilityKey]!=='hide'&&
@@ -113,14 +114,15 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  const observed=unique([...art.cells.map(c=>'hex:'+key(c)),...keysOf(art)]);
  const anchors=unique(['visited:'+key(position),...seenEdges.filter(id=>!isCrossed(id)),...art.pois.map(p=>p.visibilityKey)]);
  let linked=!from||!moved||travelledRoad(room,from,position);
- // At a bend a boat or party walking along a shore can encounter a new
- // segment ID. Require the previous actual contact to have been registered
+ // A party on foot can follow continuous banks just like a boat follows
+ // the channel. The edge crossed between the hexes must not itself be a river
+ // unless on a known road/boat. Require the previous actual contact to be registered
  // in the departure fragment; neither a hidden nor a newly edited remote
  // segment can silently reconnect the map.
  if(moved&&from){
    const last=overviewArtwork(room,from,{observerBoost:overview.high?1:0,includeDisclosed:true,physicalEdges:true}).areas.find(([k])=>k===key(from))?.[1];
    const oldKeys=kind=>(last?.routes??[]).filter(r=>r.kind===kind&&previous.anchors[r.visibilityKey]?.includes(previous.local)).map(r=>r.visibilityKey);
-   if(room.expedition?.day?.boat&&followsWater(from,position,oldKeys('river'),localRivers,'river'))linked=true;
+   if(!crossedRiver&&followsWater(from,position,oldKeys('river'),localRivers,'river'))linked=true;
    if(followsWater(from,position,oldKeys('shore'),shore,'shore'))linked=true;
  }
  let knowledge=observeKnowledge(previous,{linked,oriented:!from||Boolean(localRoads.length||localRivers.length||shore.length)||(!moved&&previous.active!==null),recognized,newAnchors:anchors,observed});
