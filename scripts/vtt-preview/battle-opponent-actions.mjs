@@ -1,4 +1,5 @@
-import {battleOwnedPet} from './battle-scene.mjs';
+import {getClassicBasicAction} from './classic-basic-actions.mjs';
+import {battleOwnedPet,battleClassicPet} from './battle-scene.mjs';
 import {controlsHero,findHeroPlayer} from './hero-access.mjs';
 import {crowConditionRoll,crowAdjustedTier} from './crow-test-modifiers.mjs';
 import {crowOpponentRange} from './battle-opponent-action-text.mjs';
@@ -92,9 +93,9 @@ export async function activateBattleOpponentAction(room,action,master,{digestMap
   const change=await digestMap([action.sceneId,action.participantId,action.actionId]);
   const scene=room.battleScene;
   const actor=scene?.participants.find(p=>p.id===action.participantId&&p.kind==='opponent');
-  const pet=battleOwnedPet(room,actor?.petId);
+  const pet=battleOwnedPet(room,actor?.petId),animal=battleClassicPet(room,actor?.classicPetId);
   const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
-  if(!master&&(!pet||!player||scene?.status!=='active'||!controlsHero(room.heroAccess,pet.heroId,player.id)))return null;
+  if(!master&&(!(pet||animal)||!player||scene?.status!=='active'||!controlsHero(room.heroAccess,pet?.heroId??animal?.holder,player.id)))return null;
   if(pet&&(pet.stamina===0||!master&&room.heroCards?.find(card=>card.id===pet.heroId)?.crow?.Unconscious===1))return null;
   const previous=room.rollHistory?.find(entry=>entry.id===eventId);
   if(previous)return previous.opponentRequest===change?room:null;
@@ -109,7 +110,8 @@ export async function activateBattleOpponentAction(room,action,master,{digestMap
   const command=pet&&['pet-command','pet-command-test'].includes(action.actionId);
   const owner=pet&&room.heroCards?.find(c=>c.id===pet.heroId);
   if(command&&(!owner?.crow||owner.crow.Unconscious===1||pet.stamina===0))return null;
-  const source=command?{name:action.actionId==='pet-command-test'?pair('Команда (опасная)','Command (dangerous)'):pair('Команда','Command')}:
+  const classicBasic=room.state.mapMode==='classic'&&action.actionId.startsWith('classic-basic:')&&getClassicBasicAction(action.actionId.slice(14));
+  const source=classicBasic?{name:classicBasic.name}:command?{name:action.actionId==='pet-command-test'?pair('Команда (опасная)','Command (dangerous)'):pair('Команда','Command')}:
     (profile?.actions??(!actor.profileId&&!actor.templateId?actor.actions.filter(a=>a.kind==='fixed'):[])).find(a=>a.id===action.actionId);
   if(!source)return null;
   const name=typeof source.name==='string'?pair(source.name,source.name):source.name;

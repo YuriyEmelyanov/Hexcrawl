@@ -10,7 +10,7 @@ type NumberControl=CrowStamina|CrowDefense|ClassicVital;
 type ActionBase={group?:'quick'|'maneuver'|'action'|'reaction';detail?:string;id:string;label:string;block?:'ammo'|'depleted'|'unconfigured'};
 type ActionControl=ActionBase&({kind:'crow-item';heroId:string;entryId:string;mode?:'melee'|'ranged';reloaded?:true}
  |{kind:'crow-combat';heroId:string;actionId:string;entryId?:string}
- |{kind:'classic-item';entryId:string;language:Lang});
+ |{kind:'classic-item';entryId:string;language:Lang}|{kind:'classic-basic';heroId:string;basicActionId:string;language:Lang});
 export type BattleHeroControls={stamina?:CrowStamina;wounds?:{current:number;max:number};defense:CrowDefense[];vitals:ClassicVital[];actions:ActionControl[]};
 export function battleHeroControls(card:HeroCard|undefined, inventory:readonly InventoryRow[],language:Lang,
   classicInventory?:readonly ClassicInventoryHolder[]):BattleHeroControls|undefined;

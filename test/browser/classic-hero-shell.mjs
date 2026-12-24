@@ -236,9 +236,11 @@ try{
  await guest.getByRole('button',{name:'North Cache',exact:true}).waitFor();
  await guest.getByRole('button',{name:'Pets',exact:true}).tap();
  await guest.getByRole('button',{name:'＋ Pet',exact:true}).tap();
+ await guest.getByRole('combobox',{name:'Animal type',exact:true}).selectOption('mule');
  await guest.getByRole('textbox',{name:'Pet name'}).fill('Mule');
  await guest.locator('.crow-pet-add').getByRole('button',{name:'Add',exact:true}).tap();
  const where=guest.getByRole('combobox',{name:'Pet location · Mule',exact:true});
+ assert.match(await guest.getByRole('button',{name:'Mule',exact:true}).locator('img').getAttribute('src'),/mule\.webp$/);
  await where.selectOption({label:'North Cache'});
  await where.locator('option:checked').getByText('North Cache',{exact:true}).waitFor({state:'attached'});
  await guest.getByRole('button',{name:'Stashes',exact:true}).tap();

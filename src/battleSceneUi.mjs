@@ -1,8 +1,10 @@
+import {classicBasicActions} from '../scripts/vtt-preview/classic-basic-actions.mjs';
 import {prepareBattleImage} from './battleImageUpload.mjs';
 import {crowVitalIcon,crowVitalArrow,crowConditions,crowConditionName,crowConditionIcon} from '../scripts/vtt-preview/crow-vitals.mjs';
 import {crowOpponentRange} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
 import {crowPT3ItemNotes} from '../scripts/vtt-preview/crow-pt3-item-notes.mjs';
-import {mountHeroAvatarPicker} from '../scripts/vtt-preview/hero-identity.mjs';
+import {creatureAppearance} from '../scripts/vtt-preview/creature-catalog.mjs';
+import {createClassicParameters,mountHeroAvatarPicker} from '../scripts/vtt-preview/hero-identity.mjs';
 
 const svgEl = tag => document.createElementNS('http://www.w3.org/2000/svg',tag);
 const markLimit=256;
@@ -353,7 +355,10 @@ export function mountBattleScene(board, panel, options) {
  board.addEventListener('click',e=>{
    if((canvas.contains(e.target)||fieldQuick.contains(e.target))&&performance.now()<suppressClicksUntil){e.preventDefault();e.stopImmediatePropagation();}
  },true);
- const labels = () => M[current?.language ?? 'en'];
+ const labels = () => {
+  const language=current?.language??'en',base=M[language];
+  return current?.classic||current?.scene?.classic?{...base,bestiary:language==='ru'?'Бестиарий':'Bestiary'}:base;
+ };
  const local = value => textOf(value,current?.language ?? 'en');
  const list = () => current?.scene?.participants || [];
 
@@ -370,7 +375,7 @@ export function mountBattleScene(board, panel, options) {
  const movable = p => Boolean(p && (master() || p.canMove));
  const voluntaryMove=p=>movable(p)&&(master()||(!p.pet||p.canDrive)&&(!p.mountedOn||list().find(m=>m.id===p.mountedOn)?.canDrive)&&(!p.position||!p.conditions?.some(id=>id==='Grabbed'||id==='Unconscious')));
  const cardName = p => local(p.nameI18n ?? p.name) || current?.heroes?.find(h=>h.id===p.heroId)?.name || '—';
- const profile = p => (current?.catalog || []).find(c => c.id === (p?.profileId??p?.templateId))??(p?.pet&&p.petMaxStamina!==undefined?{stamina:p.petMaxStamina,ad:p.stats?.ad??0,actions:p.actions}:undefined);
+ const profile = p => (current?.classic||current?.scene?.classic?undefined:(current?.catalog || []).find(c => c.id === (p?.profileId??p?.templateId)))??(p?.pet&&p.petMaxStamina!==undefined?{stamina:p.petMaxStamina,ad:p.stats?.ad??0,actions:p.actions}:undefined);
  const worldHidden = value => {
   board.hidden = !value;
   board.classList.toggle('map-viewport',value);
@@ -462,6 +467,7 @@ export function mountBattleScene(board, panel, options) {
  function dragSize(item){
   if(item?.type==='participant'){const p=list().find(p=>p.id===item.id);return (p?.mountedOn?list().find(q=>q.id===p.mountedOn):p)?.size??1;}
   if(item?.type==='pet')return current.scene?.petSources?.find(p=>p.id===item.id)?.size??1;
+  if(item?.type==='hero')return current?.heroes?.find(p=>p.id===item.id)?.size??1;
   if(item?.type==='catalog')return current?.catalog?.find(p=>p.id===item.id)?.size??1;
   return 1;
  }
@@ -602,7 +608,7 @@ export function mountBattleScene(board, panel, options) {
    const node = button('',e => {e.stopPropagation(); selectToken(p);});
    const name = cardName(p); node.className = 'battle-scene-token';
    node.dataset.battleToken = p.id;
-   node.dataset.side = p.kind === 'hero'||p.pet ? 'hero' : 'opponent';
+   node.dataset.side = p.kind === 'hero'||p.pet||p.classicAnimal ? 'hero' : 'opponent';
    if(p.mountedOn){node.dataset.battleMounted='';node.title=cardName(p)+' · '+(current.language==='ru'?'Верхом':'Mounted');}
    node.setAttribute('aria-pressed',String(selected()?.id===p.id));
    node.setAttribute('aria-label',name); node.title = name;
@@ -630,22 +636,22 @@ export function mountBattleScene(board, panel, options) {
    node.addEventListener('blur',()=>{if(hoveredId===p.id)deferHoverClose();});
    if (voluntaryMove(p)) beginDrag(node,{type:'participant',id:p.id});
    tokens.append(node);
-   if(p.conditions?.length){
+   const badges=(p.classicConditions??[]).map(c=>({id:c.id,icon:c.icon,label:c.preset?crowConditionName(c.icon,current.language==='ru'):c.label})).concat((p.conditions??[]).map(id=>({id,icon:id,label:crowConditionName(id,current.language==='ru')})));
+   if(badges.length){
     const row=el('div','battle-token-condition-row');row.dataset.battleConditions=p.id;
     row.style.left=node.style.left;row.style.top=(g.y+g.cell*(p.position.row+p.size))/ref.height*100+'%';
     row.style.width='calc(var(--battle-size) * '+(p.mountedOn ? .78 : p.size)+')';
     if(p.mountedOn)row.style.top=(parseFloat(node.style.top)+g.cell*.78/ref.height*100)+'%';
-    row.style.setProperty('--condition-size','clamp(7px, calc(var(--battle-size) * '+(p.mountedOn ? .78 : p.size)+' / '+Math.max(3,p.conditions.length)+'), 24px)');
+    row.style.setProperty('--condition-size','clamp(7px, calc(var(--battle-size) * '+(p.mountedOn ? .78 : p.size)+' / '+Math.max(3,badges.length)+'), 24px)');
     // Keep badges in the viewport when the token occupies the last grid row.
     const occupied=(col,row)=>list().some(other=>other.id!==p.id&&other.position&&col<other.position.col+other.size&&col+p.size>other.position.col&&row<other.position.row+other.size&&row+1>other.position.row);
     // Keep an indication at the token's lower edge if the next row is
     // occupied or outside the image. Never put it on top of a neighbor.
     row.toggleAttribute('data-bottom',!!p.mountedOn||p.position.row+p.size>=g.rows||occupied(p.position.col,p.position.row+p.size));
-    for(const id of p.conditions){
-     const label=crowConditionName(id,current.language==='ru');
+    for(const {id,icon,label} of badges){
      const badge=button('',e=>{e.stopPropagation();const next=!badge.hasAttribute('data-label');conditionLayer.querySelectorAll('[data-label]').forEach(n=>n.removeAttribute('data-label'));badge.toggleAttribute('data-label',next);});
      badge.className='battle-token-condition';badge.title=label;badge.setAttribute('aria-label',label);
-     badge.append(crowConditionIcon(id,current.language==='ru'),el('span','battle-condition-label',label));
+     badge.append(crowConditionIcon(icon,current.language==='ru'),el('span','battle-condition-label',label));
      badge.addEventListener('pointerdown',e=>e.stopPropagation());
      badge.dataset.battleCondition=id;row.append(badge);
     }
@@ -889,7 +895,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   const drawSpec=()=>{
    spec.replaceChildren();if (!fromCompendium) return;
    const c=current.catalog?.find(c=>c.id===compendiumProfileId);
-   if(c) renderParticipantDetails(spec,{nameI18n:c.name,profileId:c.id},true);
+   if(c) renderParticipantDetails(spec,{nameI18n:c.name,...(current.classic?{classicTemplateId:c.id,descriptionI18n:c.description}: {profileId:c.id})},true);
   };
   const candidate = (type,id,name,token) => {
    const item = {type,id};
@@ -981,6 +987,7 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
   const editing=editingField;
   const form=el('form','battle-scene-inline-form');
   const input=limits?numberInput(editing.draft,limits[0],limits[1]):el('input');
+  if(key.startsWith('classic-field:')){input.step='any';input.removeAttribute('min');input.removeAttribute('max');}
   if(!limits){input.type='text';input.required=true;input.maxLength=80;input.value=editing.draft;}
   input.dataset.battleEditValue=key;input.setAttribute('aria-label',label);
   input.addEventListener('input',()=>{editing.draft=input.value;});
@@ -995,13 +1002,14 @@ for (const event of ['pointercancel','lostpointercapture']) stage.addEventListen
    if(value!==editing.base){error=true;status=names.conflict;updateStatus();return;}
    const next=limits?Number(input.value):input.value.trim();
    if(next===value){close();return;}
-   const changes=key==='size'||key==='name'?{[key]:next}:{stats:{...(p.stats??{}),[key]:next}};
+   const changes=key.startsWith('classic-field:')?{classicFields:p.classicFields.map(f=>f.id===key.slice(14)?{...f,current:next}:f)}:key==='size'||key==='name'?{[key]:next}:{stats:{...(p.stats??{}),[key]:next}};
    if(await go(p.pet&&key==='stamina'?'battle-pet-stamina':'battle-update-opponent',p.pet&&key==='stamina'?{id:p.id,stamina:next}:{id:p.id,changes}))close();
    else if(editingField===editing)restoreFocus();
   });
   return form;
  }
  function npcTemplateSelect(value){
+  if(current.classic)return;
   const humans=(current.catalog??[]).filter(p=>p.category==='human');
   if(!humans.length)return;
   const select=el('select');select.disabled=blocked();
@@ -1038,7 +1046,7 @@ amount:'',piercing:'piercing',secondaryFormula:'additional roll',actionTiming:'T
 rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    'holy-shit':'colossal',spell:'Spell',effect:'Effect',traits:'Traits',resist:'Resistance',fixed:'Action',spellbook:'Spell',other:'Action',attack:'Attack'
   };
-  if(!current.catalog?.length) localKeys.stamina=current.language==='ru'?'Здоровье':'Health';
+  if(current.classic||!current.catalog?.length) localKeys.stamina=current.language==='ru'?'Здоровье':'Health';
   const display = (value, depth=0) => {
    if (typeof value==='number') return Number.isFinite(value)?String(value):'';
    if (typeof value==='string') {
@@ -1070,16 +1078,27 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   };
   const detail=el('section','battle-scene-member-details');
   detail.setAttribute('aria-label',cardName(p)+' · '+x.stats);
+  const description=p.description??local(p.descriptionI18n??(c&&creatureAppearance(c)))??'';
+  if(current.classic&&canEdit&&p.kind==='opponent'){
+   const note=el('textarea');note.value=description;note.maxLength=4000;note.rows=3;note.setAttribute('aria-label',current.language==='ru'?'Описание существа':'Creature description');
+   const form=el('form','battle-scene-form');form.append(note);
+   const save=button(current.language==='ru'?'Сохранить описание':'Save description',()=>{},blocked());save.type='submit';form.append(save);
+   form.onsubmit=e=>{e.preventDefault();void go('battle-update-opponent',{id:p.id,changes:{description:note.value}});};detail.append(form);
+   const play=el('div'),setup=el('div');
+   const parameters=createClassicParameters(play,setup,async(_card,_key,fields)=>go('battle-update-opponent',{id:p.id,changes:{classicFields:fields}}));
+   parameters.update(p,current.language==='ru',blocked());
+   detail.append(play,setup);
+  }else if(description)detail.append(el('p','battle-creature-description',description));
   const dl=el('dl','battle-scene-stats');
   const addPair=(key,node)=>{
    dl.append(el('dt','',localKeys[key]??key),el('dd'));
    dl.lastElementChild.append(node);
   };
   if(canEdit) {
-   if(p.kind==='opponent'&&!p.profileId){
+   if(p.kind==='opponent'&&!p.profileId&&!p.classicPetId){
     const avatarHost=el('div','battle-npc-avatar');
     avatarHost.dataset.battleNpcAvatar='';
-    const picker=mountHeroAvatarPicker(avatarHost,(_card,_key,avatarId)=>go('battle-update-opponent',{id:p.id,changes:{avatarId:avatarId==='profile'?null:avatarId}}),p.templateId?options.tokenUrl?.(p.token,p.templateId):undefined);
+    const picker=mountHeroAvatarPicker(avatarHost,(_card,_key,avatarId)=>go('battle-update-opponent',{id:p.id,changes:{avatarId:avatarId==='profile'?null:avatarId}}),p.templateId||p.classicTemplateId?options.tokenUrl?.(p.token,p.templateId??p.classicTemplateId):undefined);
     picker.update(p,current.language==='ru',blocked());
     detail.append(avatarHost);
     const template=npcTemplateSelect(p.templateId);
@@ -1088,10 +1107,10 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
      detail.append(inputLabel(current.language==='ru'?'Боевой профиль':'Combat profile',template.wrap));
     }
    }
-   addPair('name',editableNumberOrName(p,'name',cardName(p),null,undefined,localKeys.name));
-   addPair('size',editableNumberOrName(p,'size',p.size,[1,8],undefined,localKeys.size));
+   if(!p.classicPetId){addPair('name',editableNumberOrName(p,'name',cardName(p),null,undefined,localKeys.name));
+   addPair('size',editableNumberOrName(p,'size',p.size,[1,8],undefined,localKeys.size));}
   }
-  for(const [k,value] of Object.entries(fields)) {
+  for(const [k,value] of Object.entries(current.classic&&p.classicTemplateId?{}:fields)) {
    if(advanced&&(k==='stamina'||k==='ad'))continue;
    if(canEdit && ((['stamina','ad'].includes(k)&&(typeof value==='number'||!c)) ||
        (k==='speed'&&!c&&(value===undefined||typeof value==='number')))) {
@@ -1111,7 +1130,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     const row=el('article','battle-scene-action-detail');
     const name=local(a.name??a.title)||'';const heading=el('div','battle-scene-strip');
    if(canRun) heading.append(button(name||localKeys[a.kind]||kind,()=>{
-    const request=options.activate?.(p,a,current.scene)??(p.pet?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
+    const request=options.activate?.(p,a,current.scene)??(p.pet||p.classicAnimal?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
     if(request) void go(request.kind,request.details,x.actionSent);
    },blocked()));
     if(!heading.children.length&&name) heading.append(el('b','',name));
@@ -1136,9 +1155,10 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    const input=el('input');input.type='text';input.required=true;input.maxLength=80;
    input.placeholder=current.language==='ru'?'Новое действие':'New action';input.setAttribute('aria-label',input.placeholder);
    const submit=button('+',()=>{},blocked());submit.type='submit';submit.setAttribute('aria-label',current.language==='ru'?'Добавить действие':'Add action');
-   form.append(input,submit);
+   const effect=el('input');effect.maxLength=600;effect.placeholder=current.language==='ru'?'Описание действия (необязательно)':'Action description (optional)';effect.setAttribute('aria-label',effect.placeholder);
+   form.append(input);if(current.classic)form.append(effect);form.append(submit);
    form.addEventListener('submit',e=>{e.preventDefault();if(!input.value.trim())return;
-     void go('battle-update-opponent',{id:p.id,changes:{actions:[...(p.actions??[]),{id:crypto.randomUUID(),kind:'fixed',name:input.value.trim()}]}});
+     void go('battle-update-opponent',{id:p.id,changes:{actions:[...(p.actions??[]),{id:crypto.randomUUID(),kind:'fixed',name:input.value.trim(),...(current.classic&&effect.value.trim()&&{effect:effect.value.trim()})}]}});
    });detail.append(form);
   }
   entries(p.traits??c?.traits??c?.passives,localKeys.traits);
@@ -1318,6 +1338,8 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    for(const [i,item] of (hero?.vitals??[]).entries())direct(item.label,heroResource(p,'hero-vital-'+(item.id??i),item.label,item));
    const unconscious=p.conditions?.includes('Unconscious');
    const baseActions=(hero?.actions??[]).filter(item=>item.group&&item.group!=='quick');
+   const classic=Boolean(current.classic||current.scene?.classic);
+   let classicActionsMenu;
    if(p.position&&baseActions.length){
     const show=button(ru?'Действия':'Actions',()=>{
      const title=el('h3','',cardName(p)+' · '+(ru?'Действия':'Actions'));title.id='battle-ability-title';
@@ -1333,9 +1355,10 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
      }
      if(!abilityDialog.open)abilityDialog.showModal();
     },blocked()||(!active()&&!master())||unconscious,false);
-    actions.append(show);
+    if(classic)classicActionsMenu=show;else actions.append(show);
    }
-   if(p.position)for(const item of (hero?.actions??[]).filter(item=>!item.group||item.group==='quick')){
+   const quickActions=(hero?.actions??[]).filter(item=>!item.group||item.group==='quick');
+   if(p.position)for(const item of quickActions){
     const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious,false);
     if(item.detail)b.title=item.detail;
     if(item.block)b.title=(current.language==='ru'?{ammo:'Нет боеприпасов',depleted:'Нет использований',unconfigured:'Не настроено'}:{ammo:'Out of ammo',depleted:'No uses left',unconfigured:'Not configured'})[item.block]??item.block;
@@ -1343,26 +1366,30 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     if(unconscious)b.title=crowConditionName('Unconscious',ru);
     actions.append(b);
    }
+   if(classicActionsMenu)actions.append(classicActionsMenu);
    if(p.position&&movable(p)&&!unconscious){
     if(p.mountedOn){
      const mount=list().find(m=>m.id===p.mountedOn);
      const b=button(ru?'Спешиться':'Dismount',()=>void go('battle-dismount',{id:p.id}),blocked());b.dataset.battleDismount='';actions.append(b);
      if(mount?.petSpeed!==undefined)b.title=(ru?'Скорость скакуна: ':'Mount speed: ')+mount.petSpeed;
-    }else if(!p.conditions?.includes('Grabbed')){
-     for(const mount of list().filter(m=>m.pet&&m.canMount&&(master()||m.ownerHeroId===p.heroId||list().some(r=>r.mountedOn===m.id))&&m.position&&m.size>p.size&&p.position.col<=m.position.col+m.size&&m.position.col<=p.position.col+p.size&&p.position.row<=m.position.row+m.size&&m.position.row<=p.position.row+p.size)){
+    }else if(!p.mountSeats&&!p.conditions?.includes('Grabbed')){
+     for(const mount of list().filter(m=>(m.pet||m.mountSeats)&&m.canMount&&(master()||m.mountSeats||m.ownerHeroId===p.heroId||list().some(r=>r.mountedOn===m.id))&&m.position&&m.size>p.size&&p.position.col<=m.position.col+m.size&&m.position.col<=p.position.col+p.size&&p.position.row<=m.position.row+m.size&&m.position.row<=p.position.row+p.size)){
       const b=button((ru?'Оседлать: ':'Mount: ')+cardName(mount),()=>void go('battle-mount',{id:p.id,mountId:mount.id}),blocked());b.dataset.battleMount=mount.id;actions.append(b);
      }
     }
    }
    if(!active()&&actions.childElementCount)showScope(master()?x.privateRoll:x.shareBattle);
-  } else if(master()||p.pet&&p.canMove){
+  } else if(master()||(p.pet||p.classicAnimal)&&p.canMove){
    const c=profile(p), cap=c?.stamina, armor=c?.ad, value=p.stats?.stamina??cap, remaining=p.stats?.ad??armor;
    if(c)resources.classList.add('battle-vital-chain');
    if((armor??0)>0||(remaining??0)>0)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense),c?'armor':undefined);
-   if(value!==undefined||!c)direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
-   if(p.position&&(options.activate||p.pet))for(const a of p.actions?.length?p.actions:c?.actions??[]){
+   if(!p.classicTemplateId&&!p.classicAnimal&&(value!==undefined||!c))direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
+   if(current.classic||current.scene?.classic)for(const field of p.classicFields??[])if(field.kind==='maximum'){
+    direct(field.name,master()?editableNumberOrName(p,'classic-field:'+field.id,field.current,[-1e7,1e7],field.maximum,field.name):displayPair(field.current,field.maximum));
+   }
+   if(p.position&&(options.activate||p.pet||p.classicAnimal))for(const a of p.actions?.length?p.actions:c?.actions??[]){
     const b=button(local(a.name??a.title)||x.actions,()=>{
-     const request=options.activate?.(p,a,current.scene)??(p.pet?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
+     const request=options.activate?.(p,a,current.scene)??(p.pet||p.classicAnimal?{kind:'battle-opponent-action',details:{participantId:p.id,actionId:a.id,requestId:crypto.randomUUID()}}:undefined);
      if(request)void go(request.kind,request.details,active()?x.actionSent:x.privateResult);
     },blocked()||p.conditions?.includes('Unconscious')||p.pet&&(value===0||!master()&&!p.canCommand),false);
     if(p.conditions?.includes('Unconscious'))b.title=crowConditionName('Unconscious',ru);
@@ -1371,6 +1398,26 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
       actions.classList.add('battle-ability-grid');
       actions.append(opponentAbilityCard(p,a,b,description));
     }else actions.append(b);
+   }
+   // Existing authored attacks remain first in the narrow portrait dock.
+   // Universal maneuvers complement them, rather than hiding them off-screen.
+   if(p.position&&(current.classic||current.scene?.classic)){
+    const run=a=>void go('battle-opponent-action',{participantId:p.id,actionId:'classic-basic:'+a.id,requestId:crypto.randomUUID()},active()?x.actionSent:x.privateResult);
+    const unarmed=classicBasicActions.find(a=>a.id==='unarmed');
+    actions.append(button(local(unarmed.name),()=>run(unarmed),blocked()||(!active()&&!master()),false));
+    const show=button(ru?'Действия':'Actions',()=>{
+     const title=el('h3','',cardName(p)+' · '+(ru?'Действия':'Actions'));title.id='battle-ability-title';
+     const close=button('×',()=>abilityDialog.close());close.setAttribute('aria-label',ru?'Закрыть':'Close');
+     const header=el('header','battle-ability-detail-head');header.append(title,close);abilityBody.replaceChildren(header);
+     for(const [group,caption] of [['maneuver',ru?'Манёвры':'Maneuvers'],['action',ru?'Действия':'Actions']]){
+      abilityBody.append(el('h4','',caption));
+      for(const a of classicBasicActions.filter(a=>a.group===group)){
+       const card=el('div','battle-basic-option');card.append(button(local(a.name),()=>{abilityDialog.close();run(a);},blocked()));abilityBody.append(card);
+      }
+     }
+     if(!abilityDialog.open)abilityDialog.showModal();
+    },blocked()||(!active()&&!master()),false);
+    actions.append(show);
    }
    if(p.pet&&p.position&&movable(p)){
     for(const [id,label,detail] of [['pet-command',ru?'Команда':'Command',ru?'Манёвр владельца: один манёвр и действие питомца или два манёвра.':'Owner maneuver: one pet maneuver and action, or two maneuvers.'],['pet-command-test',ru?'Опасная команда':'Dangerous command',ru?'Проверка Разума владельца, по решению мастера.':'Owner Mind test, at GM discretion.']]){
@@ -1617,14 +1664,25 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
  }
  function drawConditionPicker(){
   const p=tool==='select'?selected():undefined,ru=current.language==='ru';
-  if(!p?.position||!Array.isArray(p.conditions)||!movable(p)||!visible()){
+  if(!p?.position||!Array.isArray(p.conditions??p.classicConditions)||!movable(p)||!visible()){
    if(conditionDialog.open)conditionDialog.close();return;
   }
   conditionBody.replaceChildren();
   const top=el('header','battle-condition-heading');
   top.append(el('strong','',cardName(p)+' · '+(ru?'Состояния':'Conditions')));
   const close=button('×',()=>conditionDialog.close());close.setAttribute('aria-label',ru?'Закрыть':'Close');top.append(close);conditionBody.append(top);
-  for(const [id] of crowConditions){
+  if(Array.isArray(p.classicConditions)){
+   for(const [id] of crowConditions){
+    const c=p.classicConditions.find(c=>c.preset&&c.icon===id);
+    const label=crowConditionName(id,ru);
+    const item=button('',()=>void go('battle-classic-condition',{id:p.id,conditionId:c?.id??crypto.randomUUID(),enabled:!c,...(!c&&{preset:true,icon:id,label})}),blocked());
+    item.dataset.battleToggleCondition=id;item.setAttribute('aria-pressed',String(!!c));item.append(crowConditionIcon(id,ru),el('span','',label));conditionBody.append(item);
+   }
+   for(const c of p.classicConditions.filter(c=>!c.preset)){
+    const remove=button('',()=>void go('battle-classic-condition',{id:p.id,conditionId:c.id,enabled:false}),blocked());
+    remove.dataset.battleToggleCondition=c.id;remove.setAttribute('aria-pressed','true');remove.append(crowConditionIcon(c.icon,ru),el('span','',c.label+' ×'));conditionBody.append(remove);
+   }
+  }else for(const [id] of crowConditions){
    const enabled=p.conditions.includes(id);
    const item=button('',()=>void go('battle-condition',{id:p.id,condition:id,enabled:!enabled,requestId:crypto.randomUUID()}),blocked());
    item.dataset.battleToggleCondition=id;item.setAttribute('aria-pressed',String(enabled));
@@ -1661,7 +1719,7 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    share.dataset.battleShare='';top.append(share);
   }
   if(current.scene?.conditionsEnabled){
-   const p=tool==='select'?selected():undefined,enabled=p?.position&&Array.isArray(p.conditions)&&movable(p);
+   const p=tool==='select'?selected():undefined,enabled=p?.position&&Array.isArray(p.conditions??p.classicConditions)&&movable(p);
    const b=button('',()=>{drawConditionPicker();if(!conditionDialog.open)conditionDialog.showModal();},blocked()||!enabled);
    b.dataset.battleConditionPicker='';b.title=current.language==='ru'?'Состояния':'Conditions';b.setAttribute('aria-label',b.title);
    const icon=svgEl('svg'),path=svgEl('path');

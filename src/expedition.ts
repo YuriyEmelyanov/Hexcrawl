@@ -2,7 +2,7 @@ import {travelDay,type Day} from './crowsDay.ts'
 export const palette=['#ff947b','#5ce5c0','#c8abff','#ffd06a','#86caff','#ff9fc6','#d5ec82','#e3c4a4']
 export const kinds=['horse','pet','cart','boat','pack'] as const
 export type Kind=typeof kinds[number]
-export type Asset={id:string,name:string,holder:string,kind:Kind,catalogue?:string,speed:number,seats:number,legacy?:boolean,typedPet?:boolean,quantity?:number}
+export type Asset={id:string,name:string,holder:string,kind:Kind,catalogue?:string,creatureId?:string,mountSeats?:number,speed:number,seats:number,legacy?:boolean,typedPet?:boolean,quantity?:number}
 export type StashHex={q:number,r:number}
 export type Stash={id:string,name:string,owner:string,home?:boolean,location?:StashHex}
 export type StashAction={op:'store',storeId:string,hero:string,name:string,location?:StashHex}

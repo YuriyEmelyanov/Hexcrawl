@@ -59,7 +59,7 @@ test('depleted spell and absent compatible ammo are blocked',()=>{
   swordless.crow.beltEntry1=quiver.id;
   assert.equal(battleHeroControls(swordless,[shortbow,quiver],'en').actions[0].block,undefined);
 });
-test('Classic exposes only authored max/current fields and existing text action; adapter returns result',async()=>{
+test('Classic exposes authored fields, item actions and neutral basic actions, without Crows rules',async()=>{
   const field={id:id(),kind:'maximum',name:'Resolve',current:2,maximum:6};
   const classic={...card,classicFields:[field,{id:id(),kind:'number',name:'Brawn',value:1}]};
   const held={id:id(),holder:classic.id,name:'Sword',quantity:1,definitionId:'crow-pt3-item-sword'};
@@ -77,6 +77,9 @@ test('Classic exposes only authored max/current fields and existing text action;
   assert.equal(sent[1].kind,'classic-use-item');
   assert.equal(sent[1].entryId,held.id);
   assert.equal(sent[1].formula,undefined);
+  const empty=battleHeroQuick(classic,[],'en',[],{master:true,revision:21,send:async action=>{sent.push(action);return true;}});
+  assert.deepEqual(empty.actions.map(a=>a.label),['Unarmed strike','Grab','Escape grab','Knockback','Stand up','Flee','Ready','Taunt']);
+  assert.equal(await empty.actions[0].run(),true);assert.equal(sent[2].basicActionId,'unarmed');assert.equal(sent[2].entryId,undefined);assert.equal(sent[2].formula,undefined);
 });
 
 test('activation can refresh a rejected revision only with exactly the same active actor and carried stock',async()=>{

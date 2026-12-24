@@ -1,3 +1,4 @@
+import {classicCreatureCatalog,getClassicCreature} from './creature-catalog.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 import {crowItemView} from './crow-item-catalogue.mjs';
 import {classicItemActionText} from './classic-inventory.mjs';
@@ -10,7 +11,7 @@ export function mountClassicInventory(host, makePicker) {
   let selected,model,busy=false,pickerId,viewKey,expandedEntry,sectionName='play';
   const collapsed=new Set();
   const manage=el('div','crow-places');
-  let createKind,lastAction;
+  let createKind,lastAction,petDraft={creatureId:'',mountSeats:0};
   host.classList.add('crow-position-pack');
   const ru=()=>model?.language!=='en';
   const msg=(r,e)=>ru()?r:e;
@@ -98,40 +99,55 @@ export function mountClassicInventory(host, makePicker) {
     const ok=await model.expedition(change).catch(()=>false);
     busy=false;
     if(model?.hero!==hero)return;
-    if(ok===true)createKind=undefined;
+    if(ok===true){createKind=undefined;petDraft={creatureId:'',mountSeats:0};}
     status.textContent=ok===true?'':msg('Изменение не сохранено','Change could not be saved');
     status.hidden=!status.textContent;render();
+  }
+  function animalPicker(record,change){
+    const wrapper=el('div','crow-pet-compact');
+    const select=el('select');select.setAttribute('aria-label',msg('Вид животного','Animal type'));select.disabled=busy||model.disabled;select.required=true;select.append(new Option(msg('Выбрать животное','Choose an animal'),''));
+    for(const a of classicCreatureCatalog.filter(p=>p.category==='animal'))select.append(new Option(a.name[model.language],a.id));
+    select.value=record.creatureId??'';
+    const portrait=el('img','hx-hero-avatar');portrait.alt='';
+    const seats=el('input');seats.type='number';seats.min='0';seats.max='16';seats.step='1';
+    seats.setAttribute('aria-label',msg('Мест для всадников','Rider places'));
+    const label=el('label');label.append(msg('Мест для всадников','Rider places'),seats);
+    const sync=()=>{const p=getClassicCreature(select.value);portrait.hidden=!p;if(p){portrait.src=p.token;portrait.alt=p.name[model.language];}label.hidden=!p||p.size<2;seats.value=String(!p||p.size<2?0:record.mountSeats??0);};
+    select.onchange=()=>{record.creatureId=select.value;record.mountSeats=0;sync();change?.(record);};
+    seats.oninput=()=>{record.mountSeats=Number(seats.value);change?.(record);};
+    wrapper.append(select,portrait,label);sync();return wrapper;
   }
   function management(kind){
     if(!model.expedition||!kind)return;
     const add=button(kind==='stash'?msg('+ Схрон','+ Stash'):msg('＋ Питомец','＋ Pet'),()=>{
-      createKind=kind;render();manage.querySelector('input')?.focus();
+      createKind=kind;render();manage.querySelector('input[type=text],input:not([type])')?.focus();
     });
     if(createKind!==kind){manage.append(add);return;}
     const form=el('form',kind==='stash'?'crow-stash-editor':'crow-pet-add');
-    const name=el('input');name.required=true;name.maxLength=80;
+    const name=el('input');name.required=kind==='stash';name.maxLength=80;
     const nameLabel=kind==='stash'?msg('Название схрона','Stash name'):msg('Имя питомца','Pet name');
     name.setAttribute('aria-label',nameLabel);name.placeholder=nameLabel;
     const save=button(msg('Добавить','Add'),()=>{});save.type='submit';
     const cancel=button(msg('Отмена','Cancel'),()=>{createKind=undefined;render();add.focus();});
+    if(kind==='pet')form.append(animalPicker(petDraft,r=>{petDraft=r;}));
     form.append(name,save,cancel);
     form.onsubmit=event=>{
       event.preventDefault();
-      const title=name.value.trim();if(!title)return;
+      const title=name.value.trim()||(kind==='pet'?getClassicCreature(petDraft.creatureId)?.name[model.language]:'');if(!title||!form.reportValidity())return;
       void manageHolder(kind==='stash'?{op:'store',storeId:crypto.randomUUID(),hero:model.hero,name:title}:
-        {op:'add',holder:model.hero,type:'pet',name:title,speed:0,seats:0});
+        {op:'add',holder:model.hero,type:'pet',name:title,speed:0,seats:0,creatureId:petDraft.creatureId,mountSeats:petDraft.mountSeats});
     };
     manage.append(form);
   }
   function render(){
-    const draft=manage.querySelector('input');
+    const draft=manage.querySelector('input[type=text],input:not([type])');
     const draftValue=draft?.value,restoreDraft=draft===document.activeElement;
     manage.replaceChildren();
     grid.replaceChildren();
     host.hidden=!model||sectionName==='about';
     if(host.hidden)return;
     management(sectionName==='stashes'?'stash':sectionName==='pets'?'pet':undefined);
-    const newDraft=manage.querySelector('input');
+    const newDraft=manage.querySelector('input[type=text],input:not([type])');
     if(newDraft&&draftValue!==undefined){newDraft.value=draftValue;if(restoreDraft)newDraft.focus({preventScroll:true});}
     const visibleParent=new Set([model.hero,'shared',...model.holders.filter(h=>h.kind==='stash'&&(!h.owner||h.owner===model.hero)).map(h=>h.id)]);
     let hasHolder=false;
@@ -159,10 +175,18 @@ export function mountClassicInventory(host, makePicker) {
           content.hidden=collapsed.has(holder.id);title.setAttribute('aria-expanded',String(!content.hidden));
         });
         content.hidden=collapsed.has(holder.id);
-        title.setAttribute('aria-expanded',String(!content.hidden));header.append(title,addSlot);
+        title.setAttribute('aria-expanded',String(!content.hidden));if(holder.kind==='pet'&&holder.creatureId){
+          const profile=getClassicCreature(holder.creatureId);if(profile){const img=el('img','hx-hero-avatar');img.src=profile.token;img.alt='';img.title=profile.name[model.language];title.prepend(img);title.setAttribute('aria-label',caption);}
+        }
+        header.append(title,addSlot);
       }
       section.append(header,content);
       if(sectionName==='pets'&&holder.kind==='pet'&&model.expedition){
+        const config=el('details','classic-inventory-menu'),summary=el('summary');summary.textContent=msg('Вид и места','Type and seats');config.append(summary);
+        const pet={creatureId:holder.creatureId??'',mountSeats:holder.mountSeats??0};
+        const form=el('form');form.append(animalPicker(pet));
+        const save=button(msg('Сохранить','Save'),()=>{});save.type='submit';form.append(save);form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())void manageHolder({op:'pet-profile',asset:holder.id,...pet});};
+        config.append(form);content.append(config);
         const location=el('label','crow-pet-compact');
         const options=el('select');options.disabled=busy||model.disabled;
         options.setAttribute('aria-label',msg('Место питомца · ','Pet location · ')+caption);

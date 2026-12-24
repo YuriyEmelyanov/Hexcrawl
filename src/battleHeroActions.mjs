@@ -1,3 +1,4 @@
+import {classicBasicActions} from '../scripts/vtt-preview/classic-basic-actions.mjs';
 import {hirelingGuard} from '../scripts/vtt-preview/crow-hirelings.mjs';
 import {crowBowRangeTraits,crowOwnedTraits} from '../scripts/vtt-preview/crow-traits.mjs';
 import {crowBasicActions} from '../scripts/vtt-preview/crow-basic-combat.mjs';
@@ -22,6 +23,7 @@ function classicControls(card,holders,language) {
     if(!['weapon','spellbook','alchemy','light','magic','gear','supply'].includes(item?.kind))return [];
     return [{kind:'classic-item',id:entry.id,entryId:entry.id,language,label:classicItemActionText(card.name,item,language)}];
   });
+  actions.push(...classicBasicActions.map(a=>({kind:'classic-basic',heroId:card.id,basicActionId:a.id,id:'classic-basic:'+a.id,label:a.name[language],language,group:a.group})));
   return {vitals,defense:[],actions};
 }
 
@@ -80,6 +82,7 @@ export function battleHeroCommand(control,value,{master,revision,battleSceneId,b
   if(control.kind==='crow-combat')return {kind:'crow-combat-action',...envelope,...scene,id:control.heroId,actionId:control.actionId,...(control.entryId&&{entryId:control.entryId})};
   if(control.kind==='crow-item')return {kind:'crow-activate-item',...envelope,...scene,id:control.heroId,entryId:control.entryId,
     ...(control.mode&&{mode:control.mode}),...(control.reloaded&&{reloaded:true})};
+  if(control.kind==='classic-basic')return {kind:'classic-use-item',...envelope,...scene,heroId:control.heroId,basicActionId:control.basicActionId,language:control.language};
   if(control.kind==='classic-item')return {kind:'classic-use-item',...envelope,...scene,entryId:control.entryId,language:control.language};
   if(!Number.isFinite(value)||value===control.current)return;
   const kind=master?'edit-hero':'edit-assigned-hero';

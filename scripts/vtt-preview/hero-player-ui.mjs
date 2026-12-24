@@ -1,4 +1,4 @@
-import {sameCrowActivationInputs,sameClassicActivationInputs} from './crow-activation-retry.mjs';
+import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from './crow-activation-retry.mjs';
 import {createHeroIdentity,revealHeroTab,heroAvatarImage,mountHeroAvatarPicker} from './hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
@@ -341,7 +341,7 @@ export function setupHeroAccess(path, headers, fragment, {
     const names = controlling ? players.filter(entry => controlling.includes(entry.id)).map(entry => entry.name) : [];
     controllers.hidden = heroShell() || names.length === 0;
     controllers.textContent = names.length ? tr('Управляют: ', 'Controlled by: ') + names.join(', ') : '';
-    const candidates = controlling&&!currentCard?.crow?.hirelingProfile ? players.filter(entry => !controlling.includes(entry.id)) : [];
+    const candidates = controlling&&!currentCard?.crow?.hirelingProfile&&!currentCard?.classicCompanion ? players.filter(entry => !controlling.includes(entry.id)) : [];
     const selected = sharePlayer.value;
     sharePlayer.replaceChildren(new Option(tr('Выберите игрока', 'Choose a player'), ''),
       ...candidates.map(entry => new Option(entry.name, entry.id)));
@@ -420,7 +420,7 @@ export function setupHeroAccess(path, headers, fragment, {
       return button;
     }):[Object.assign(document.createElement('small'),{textContent:tr('Архив пуст.','The archive is empty.')})]),
       restoreBack,archiveNotice);
-    portableOpen.hidden=!(crows||portableClassic);portableSave.hidden=portableOpen.hidden||Boolean(currentCard?.crow?.hirelingProfile);restoreMenu.hidden=!heroShell();
+    portableOpen.hidden=!(crows||portableClassic);portableSave.hidden=portableOpen.hidden||Boolean(currentCard?.crow?.hirelingProfile||currentCard?.classicCompanion);restoreMenu.hidden=!heroShell();
     portableOpen.disabled=portableSave.disabled=portableRetry.disabled=busy;
     portableOpen.textContent=tr('Загрузить','Load');
     portableSave.setAttribute('aria-label',tr('Выгрузить героя','Export character'));
@@ -988,7 +988,7 @@ export function setupHeroAccess(path, headers, fragment, {
         if (attempt !== generation || access !== token) return;
         if (!replayedTransport&&fresh.authorized&&fresh.revision>action.revision&&
             (['crow-activate-item','crow-combat-action'].includes(action.kind)&&sameCrowActivationInputs(action.id,cards,inventoryRows,fresh.cards,fresh.inventory)||
-             action.kind==='classic-use-item'&&sameClassicActivationInputs(action.entryId,cards,classicInventory,fresh.cards,fresh.classicInventory))) {
+             action.kind==='classic-use-item'&&(action.basicActionId? sameClassicBasicInputs(action.heroId,cards,fresh.cards):sameClassicActivationInputs(action.entryId,cards,classicInventory,fresh.cards,fresh.classicInventory)))) {
           const retried=await request(access,{...action,revision:fresh.revision});
           if(attempt!==generation||access!==token)return;
           if(retried?.authorized){notify('');apply(retried);return true;}

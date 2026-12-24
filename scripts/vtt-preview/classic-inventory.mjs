@@ -1,3 +1,4 @@
+import {getClassicBasicAction,classicBasicActionText} from './classic-basic-actions.mjs';
 import {crowPT3BaseItemById} from './crow-pt3-base-items.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -18,7 +19,7 @@ export function classicHolders(cards, expedition, include = () => true) {
   return [...cards.filter(card=>active.has(card.id)).map(c=>({id:c.id,name:c.name,kind:'pack'})),
     ...stores.map(s=>({id:s.id,name:s.name,owner:s.owner,kind:'stash'})),
     ...(expedition?.assets??[]).filter(a=>a.kind==='pet'&&parents.has(a.holder))
-      .map(a=>({id:a.id,name:a.name,owner:a.holder,kind:'pet'}))];
+      .map(a=>({id:a.id,name:a.name,owner:a.holder,kind:'pet',...(a.creatureId&&{creatureId:a.creatureId,mountSeats:a.mountSeats})}))];
 }
 
 export function classicSlotView(inventory, holder) {
@@ -154,23 +155,25 @@ export function applyClassicInventory(inventory=stock,action,actor,holders,revis
   return {...inventory,entries,slots,receipts:[...inventory.receipts,{id:action.requestId,actor,source,change}]};
 }
 
-export function classicItemAnnouncement(stock, action, actor, cards, revision, now=Date.now, sceneVisibility=()=>action.battleSceneId===undefined&&action.battleSceneStatus===undefined?'public':null) {
-  if(!stock||!isId(action.requestId)||!isId(action.entryId)||
-    !['ru','en'].includes(action.language)||
-    Object.keys(action).some(k=>!['kind','requestId','entryId','language','revision','battleSceneId','battleSceneStatus'].includes(k)))return null;
-  const entry=stock.entries.find(row=>row.id===action.entryId&&row.quantity>0);
-  const card=cards.find(card=>card.id===entry?.holder&&!card.archived);
-  if(!entry||!card)return null;
-  const change=JSON.stringify([action.kind,entry.id,action.language,...(action.battleSceneId!==undefined||action.battleSceneStatus!==undefined?[{battleSceneId:action.battleSceneId,battleSceneStatus:action.battleSceneStatus}]:[])]);
-  const receipt=stock.receipts.find(row=>row.id===action.requestId);
-  if(receipt)return receipt.actor===actor&&receipt.change===change&&receipt.source===card.id?stock:null;
+export function classicItemAnnouncement(inventory, action, actor, cards, revision, now=Date.now, sceneVisibility=()=>action.battleSceneId===undefined&&action.battleSceneStatus===undefined?'public':null) {
+  const basic=action.basicActionId!==undefined,baseKeys=['kind','requestId','language','revision','battleSceneId','battleSceneStatus'];
+  if(!isId(action.requestId)||!['ru','en'].includes(action.language)||
+    (basic?(!getClassicBasicAction(action.basicActionId)||typeof action.heroId!=='string'||action.entryId!==undefined):(!inventory||!isId(action.entryId)))||
+    Object.keys(action).some(k=>![...baseKeys,...(basic?['heroId','basicActionId']:['entryId'])].includes(k)))return null;
+  const current=inventory??stock;
+  const entry=basic?undefined:current.entries.find(row=>row.id===action.entryId&&row.quantity>0);
+  const card=cards.find(card=>card.id===(basic?action.heroId:entry?.holder)&&!card.archived&&!card.crow);
+  if(!card||!basic&&!entry)return null;
+  const change=JSON.stringify([action.kind,...(basic?['classic-basic',card.id,action.basicActionId]:[entry.id]),action.language,...(action.battleSceneId!==undefined||action.battleSceneStatus!==undefined?[{battleSceneId:action.battleSceneId,battleSceneStatus:action.battleSceneStatus}]:[])]);
+  const receipt=current.receipts.find(row=>row.id===action.requestId);
+  if(receipt)return receipt.actor===actor&&receipt.change===change&&receipt.source===card.id?current:null;
   if(action.revision!==revision)return null;
   const visibility=sceneVisibility(card.id);
   if(!visibility||visibility==='gm'&&actor!=='master')return null;
-  const item=crowPT3BaseItemById(entry.definitionId);
-  if(!item||!['weapon','spellbook','alchemy','light','magic','gear','supply'].includes(item.kind))return null;
-  const text=classicItemActionText(card.name,item,action.language);
-  return {...stock,receipts:[...stock.receipts,{id:action.requestId,actor,source:card.id,change,announcement:{
+  const item=basic?undefined:crowPT3BaseItemById(entry.definitionId);
+  if(!basic&&(!item||!['weapon','spellbook','alchemy','light','magic','gear','supply'].includes(item.kind)))return null;
+  const text=basic?classicBasicActionText(card.name,action.basicActionId,action.language):classicItemActionText(card.name,item,action.language);
+  return {...current,receipts:[...current.receipts,{id:action.requestId,actor,source:card.id,change,announcement:{
     text,role:actor==='master'?'master':'player',at:now(),...(visibility==='gm'&&{visibility})
   }}]};
 }
