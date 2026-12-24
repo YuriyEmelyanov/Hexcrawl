@@ -986,7 +986,7 @@ export function setupHeroAccess(path, headers, fragment, {
         notify(conflict);
         const fresh = await request(access);
         if (attempt !== generation || access !== token) return;
-        if (!replayedTransport&&action.kind==='crow-activate-item'&&fresh.authorized&&fresh.revision>action.revision&&
+        if (!replayedTransport&&['crow-activate-item','crow-combat-action'].includes(action.kind)&&fresh.authorized&&fresh.revision>action.revision&&
             sameCrowActivationInputs(action.id,cards,inventoryRows,fresh.cards,fresh.inventory)) {
           const retried=await request(access,{...action,revision:fresh.revision});
           if(attempt!==generation||access!==token)return;

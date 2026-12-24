@@ -52,7 +52,13 @@ try {
   hero:{name:'Мира',description:'Private card fixture',crow:{edition:'PT3',version:1,stamina:2,maxStamina:7,mind:1,strength:1,agility:2,
     speed:5}},
   items:[],pets:[],cargo:[]};
+ let ownerAccess;
+ const imported=loopback.holdNextResponse(fields=>{
+  if(fields.view!=='heroes'||!fields.body||JSON.parse(fields.body).kind!=='import-crow-hero')return false;
+  ownerAccess=fields.heroAccess;return true;
+ });
  await picker.setFiles({name:'quick-actions.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
+ assert.equal(await imported.arrived,200);assert.ok(ownerAccess);imported.release();
  await guest.getByRole('button',{name:'Мира',exact:true}).waitFor();
  await guest.locator('[data-section=sheet]').click();
 
@@ -88,11 +94,18 @@ try {
  assert.match(await chatRows(gm).filter({hasText:'Рукопашная атака'}).innerText(),/Только мне/);
  for(const p of [guest,other]){await tab(p,'chat');assert.equal(await chatRows(p).filter({hasText:'Рукопашная атака'}).count(),0);}
  await tab(gm,'battle');
+ // Keep this player's already mounted hero projection at the pre-share
+ // revision while the actual battle view becomes public. The next click must
+ // safely recover the explicitly rejected revision without duplicate rolls.
+ const staleHero=loopback.holdNextResponse(fields=>fields.view==='heroes'&&!fields.body&&fields.heroAccess===ownerAccess);
+ assert.equal(await staleHero.arrived,200);
  await gm.locator('[data-battle-share]').click();
  await gm.locator('[data-battle-share][aria-pressed=true]').waitFor();
  for(const p of [guest,other]){await tab(p,'battle');await token(p,heroID).waitFor();await p.locator('.side-panel-toggle').click();await token(p,heroID).tap();}
  assert.equal(await unarmed(other).count(),0);
  await unarmed(guest).tap();
+ await guest.locator('[data-battle-status]').filter({hasText:'Результат действия в чате.'}).first().waitFor({state:'attached'});
+ staleHero.release();
  await group(guest).tap();
  const dialog=guest.locator('.battle-ability-dialog');
  await dialog.waitFor();
@@ -105,6 +118,7 @@ try {
  for(const p of [guest,other]){assert.equal(await p.locator('.map-card.is-panel-collapsed').count(),1);await p.locator('.side-panel-toggle').click();}
  for(const p of [gm,guest,other]){await tab(p,'chat');const publicRows=chatRows(p).filter({hasNotText:'Только мне'});
   await publicRows.filter({hasText:'Спровоцировать'}).waitFor();
+  assert.equal(await publicRows.filter({hasText:'Рукопашная атака'}).count(),1,'one click produces exactly one public roll after a stale revision');
   assert.match(await publicRows.filter({hasText:'Рукопашная атака'}).innerText(),/2d10\+2/);
   assert.match(await publicRows.filter({hasText:'Захват'}).innerText(),/2d10\+1/);
   assert.doesNotMatch(await publicRows.filter({hasText:'Спровоцировать'}).innerText(),/2d10/);

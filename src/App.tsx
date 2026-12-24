@@ -13473,7 +13473,7 @@ export function App() {
           }
         }
       }
-      if (!replayedTransport&&kind==='crow-activate-item'&&reply.status===409&&'id' in options&&typeof options.id==='string'&&activeVttKey.current===vttKey) {
+      if (!replayedTransport&&['crow-activate-item','crow-combat-action'].includes(kind)&&reply.status===409&&'id' in options&&typeof options.id==='string'&&activeVttKey.current===vttKey) {
         const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
           .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&fresh.revision>action.revision&&

@@ -524,3 +524,29 @@ test('battle-only multi-seat capacity: elephant 4 riders, horse 1, passenger can
  room=await write(room,{kind:'battle-mount',id:riders[0].id,mountId:horse.id});
  assert.equal(await write(room,{kind:'battle-mount',id:riders[1].id,mountId:horse.id}),null);
 });
+
+test('basic attack rejected at pre-share room revision is safely retried once only with the same scene audience',async()=>{
+ const {activateCrowCombat}=await import('../scripts/vtt-preview/crow-basic-combat-room.mjs');
+ const {sameCrowActivationInputs}=await import('../scripts/vtt-preview/crow-activation-retry.mjs');
+ const base=await testRoom();base.state={...base.state,mapMode:'crows'};
+ base.heroCards[0].crow={edition:'PT3',version:1,stamina:5,maxStamina:5,strength:1,agility:2,speed:5};
+ let room=await write(base,{kind:'battle-create',blank:{columns:8,rows:4},private:true});
+ room=await write(room,{kind:'battle-add-hero',heroId,position:{col:3,row:0}});
+ const beforeShare=room;
+ room=await write(room,{kind:'battle-open'});
+ const command={kind:'crow-combat-action',id:heroId,actionId:'unarmed',requestId:crypto.randomUUID(),revision:beforeShare.state.revision,battleSceneId:room.battleScene.id,battleSceneStatus:'active'};
+ const dispatch=(r,a,token=ownerToken)=>activateCrowCombat(r,a,false,{digestMap:digest,heroAccessToken:token});
+ assert.ok(room.state.revision>command.revision);
+ assert.equal(await dispatch(room,command),null,'pre-share hero projection cannot submit a stale revision');
+ assert.equal(sameCrowActivationInputs(heroId,beforeShare.heroCards,[],room.heroCards,[]),true);
+ const retried={...command,revision:room.state.revision};
+ assert.equal(await dispatch(room,retried,wrongToken),null,'foreign guest cannot gain authority by retrying');
+ const submitted=await dispatch(room,retried);
+ assert.ok(submitted);assert.equal(submitted.rollHistory.length,1);
+ assert.equal(submitted.rollHistory[0].visibility,'public');
+ assert.equal(await dispatch(submitted,retried),submitted,'same request ID cannot reroll or duplicate');
+ const paused=await write(submitted,{kind:'battle-pause'});
+ assert.equal(await dispatch(paused,{...retried,requestId:crypto.randomUUID(),revision:paused.state.revision}),null,'no public result after the shared scene is paused');
+ const altered={...room.heroCards[0],crow:{...room.heroCards[0].crow,Unconscious:1}};
+ assert.equal(sameCrowActivationInputs(heroId,room.heroCards,[],[altered],[]),false,'changed actor is not safe to retry');
+});
