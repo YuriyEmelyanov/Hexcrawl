@@ -64,7 +64,14 @@ try{
    await nameBy(guest,hero).waitFor();
    await nameBy(gm,hero).waitFor();
  }
- await makeGuest('Scout Iris');
+ let ownerAccess;
+ const created=loopback.holdNextResponse(fields=>{
+   if(fields.view!=='heroes'||!fields.body||JSON.parse(fields.body).kind!=='create-player-hero')return false;
+   ownerAccess=fields.heroAccess;return true;
+ });
+ const createFirst=makeGuest('Scout Iris');
+ assert.equal(await created.arrived,200);assert.ok(ownerAccess);created.release();
+ await createFirst;
  await makeGuest('Wayfinder Linden');
  await makeGuest('Nomad Blackthorn');
  await makeGuest('Cartographer Alder');
@@ -249,5 +256,50 @@ try{
  assert.equal(importLost.status,200);assert.equal(await see(guest,'Portable Iris').count(),1);
  assert.equal(await guest.locator('#hero-player-name,#assigned-hero-controllers').filter({visible:true}).count(),0);
  assert.equal(await guest.locator('#hero-access-export').isVisible(),false);
+ await see(guest,'Iris North').click();
+ await guest.getByRole('button',{name:'Play',exact:true}).tap();
+ // A speed is not defined on this Classic card. The same armament action
+ // can be performed directly on a shared scene, even when the per-player
+ // card projection is deliberately kept at its previous room revision.
+ const [speedProof]=await Promise.all([guest.waitForEvent('download'),guest.getByRole('button',{name:'Export character',exact:true}).tap()]);
+ const speedCard=JSON.parse(await readFile(await speedProof.path(),'utf8')).cards[0];
+ assert.equal(speedCard.name,'Iris North');
+ assert.equal(speedCard.classicFields.some(f=>/speed|скорость/i.test(f.name)),false);
+ assert.equal(speedCard.crow,undefined);
+ await tab(gm,'battle');
+ const battle=gm.locator('#vtt-panel-battle .battle-scene-panel');
+ await battle.locator('[data-battle-new-scene]').click();
+ await battle.getByLabel('Название боя',{exact:true}).fill('Проверка скорости');
+ await battle.locator('[data-battle-board-source=blank]').click();
+ await battle.getByLabel('Клеток по горизонтали',{exact:true}).fill('9');
+ await battle.getByLabel('Клеток по вертикали',{exact:true}).fill('6');
+ await battle.getByRole('button',{name:'Создать поле',exact:true}).click();
+ const stage=gm.locator('.battle-scene-stage');await stage.waitFor();
+ const heroSource=gm.locator('[data-battle-hero-source]').getByRole('button',{name:'Iris North',exact:true});
+ await heroSource.waitFor();const fieldBounds=await stage.boundingBox();
+ await heroSource.dragTo(stage,{targetPosition:{x:Math.round(fieldBounds.width*.4),y:Math.round(fieldBounds.height*.4)}});
+ await stage.locator('[data-battle-token][aria-label="Iris North"]').waitFor();
+ await Promise.all([tab(guest,'battle'),tab(other,'battle')]);
+ const staleHero=loopback.holdNextResponse(fields=>fields.view==='heroes'&&!fields.body&&fields.heroAccess===ownerAccess);
+ assert.equal(await staleHero.arrived,200);
+ await gm.locator('.battle-field-toolbar [data-battle-share]').click();
+ const token=p=>p.locator('.battle-scene-stage [data-battle-token][aria-label="Iris North"]');
+ for(const page of [guest,other]){await token(page).waitFor();await token(page).tap();}
+ const attack=p=>p.locator('.battle-field-quick .battle-selected-actions').getByRole('button',{name:'Iris North attacks with «Sword»',exact:true});
+ assert.equal(await attack(other).count(),0);
+ await attack(guest).waitFor();await attack(guest).tap();
+ await guest.locator('[data-battle-status]').filter({hasText:'Action result posted in chat.'}).first().waitFor({state:'attached'});
+ staleHero.release();
+ for(const page of [gm,guest,other]){
+   await tab(page,'chat');
+   const rows=page.locator('ol > li').filter({hasText:'Iris North attacks with «Sword»'});
+   await rows.nth(1).waitFor();
+   assert.equal(await rows.count(),2,'exactly one additional action after stale revision');
+   assert.doesNotMatch(await rows.nth(1).innerText(),/2d10|Damage|Урон/);
+ }
+ await tab(guest,'characters');
+ await tab(gm,'characters');
+ await tab(other,'characters');
+ console.log('Classic B09.1/5: no speed; first field action after stale share, exact two chat lines across three clients.');
  console.log('PASS Classic shared shell: RU desktop master and EN mobile guest, creation, inline name and multiline description, Escape, pinned plus, typed parameters and current/max persistence across private archive.');
 }finally{await browser.close();await new Promise(r=>site.httpServer.close(r));}

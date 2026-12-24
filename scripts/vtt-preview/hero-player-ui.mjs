@@ -1,4 +1,4 @@
-import {sameCrowActivationInputs} from './crow-activation-retry.mjs';
+import {sameCrowActivationInputs,sameClassicActivationInputs} from './crow-activation-retry.mjs';
 import {createHeroIdentity,revealHeroTab,heroAvatarImage,mountHeroAvatarPicker} from './hero-identity.mjs';
 import {bindCrowCreateMenuLayout, bindCrowEditActions, bindCrowMobileEdit, syncCrowEditActions} from './crow-mobile-edit.mjs';
 import {createInventoryPanel} from './inventory-ui.mjs';
@@ -986,8 +986,9 @@ export function setupHeroAccess(path, headers, fragment, {
         notify(conflict);
         const fresh = await request(access);
         if (attempt !== generation || access !== token) return;
-        if (!replayedTransport&&['crow-activate-item','crow-combat-action'].includes(action.kind)&&fresh.authorized&&fresh.revision>action.revision&&
-            sameCrowActivationInputs(action.id,cards,inventoryRows,fresh.cards,fresh.inventory)) {
+        if (!replayedTransport&&fresh.authorized&&fresh.revision>action.revision&&
+            (['crow-activate-item','crow-combat-action'].includes(action.kind)&&sameCrowActivationInputs(action.id,cards,inventoryRows,fresh.cards,fresh.inventory)||
+             action.kind==='classic-use-item'&&sameClassicActivationInputs(action.entryId,cards,classicInventory,fresh.cards,fresh.classicInventory))) {
           const retried=await request(access,{...action,revision:fresh.revision});
           if(attempt!==generation||access!==token)return;
           if(retried?.authorized){notify('');apply(retried);return true;}

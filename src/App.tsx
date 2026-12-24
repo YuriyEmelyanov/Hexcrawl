@@ -1,4 +1,4 @@
-import {sameCrowActivationInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
+import {sameCrowActivationInputs,sameClassicActivationInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
 import {battleTokenUrl,mountBattleScene,type BattleSceneView,type BattleSceneIndexEntry,type BattleParticipant} from './battleSceneUi.mjs';
 import {battleHeroQuick} from './battleHeroActions.mjs';
 import {crowPT3Opponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
@@ -13452,7 +13452,7 @@ export function App() {
       const action = {kind, revision: vttView.revision, ...options};
       let replayedTransport=false;
       let reply = await postAction(action).catch(error => {
-        if (kind!=='battle-opponent-action' && kind!=='crow-progression' && kind!=='crow-activate-item' && kind!=='crow-combat-action' && kind!=='crow-play-reference' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
+        if (kind!=='battle-opponent-action' && kind!=='crow-progression' && kind!=='crow-activate-item' && kind!=='crow-combat-action' && kind!=='classic-use-item' && kind!=='crow-play-reference' && (kind !== 'edit-hero' || !('crowChange' in options))) throw error;
         replayedTransport=true;
         return postAction(action);
       });
@@ -13473,11 +13473,12 @@ export function App() {
           }
         }
       }
-      if (!replayedTransport&&['crow-activate-item','crow-combat-action'].includes(kind)&&reply.status===409&&'id' in options&&typeof options.id==='string'&&activeVttKey.current===vttKey) {
+      if (!replayedTransport&&['crow-activate-item','crow-combat-action','classic-use-item'].includes(kind)&&reply.status===409&&activeVttKey.current===vttKey) {
         const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
           .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&fresh.revision>action.revision&&
-            sameCrowActivationInputs(options.id,vttView.heroCards,vttView.inventory,fresh.heroCards,fresh.inventory)) {
+            (kind==='classic-use-item'?'entryId' in options&&typeof options.entryId==='string'&&sameClassicActivationInputs(options.entryId,vttView.heroCards,vttView.classicInventory,fresh.heroCards,fresh.classicInventory)
+              :'id' in options&&typeof options.id==='string'&&sameCrowActivationInputs(options.id,vttView.heroCards,vttView.inventory,fresh.heroCards,fresh.inventory))) {
           acceptVttView(vttKey,fresh);
           reply=await postAction({...action,revision:fresh.revision});
         }

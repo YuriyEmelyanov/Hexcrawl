@@ -89,3 +89,20 @@ test('activation can refresh a rejected revision only with exactly the same acti
  assert.equal(sameCrowActivationInputs('a',[card],[own],[{...card,revision:2}],[own]),false);
  assert.equal(sameCrowActivationInputs('a',[card],[own],[],[own]),false);
 });
+
+test('Classic action retry compares exact active actor and item, not unrelated stock',async()=>{
+ const {sameClassicActivationInputs}=await import('../scripts/vtt-preview/crow-activation-retry.mjs');
+ const card={id:'a',name:'Iris',revision:1,classicFields:[]};
+ const entry={id:'s',holder:'a',quantity:1,definitionId:'crow-pt3-item-sword'};
+ const pack={id:'a',kind:'pack',slots:[{slot:0,entry}]};
+ const other={id:'b',kind:'pack',slots:[]};
+ const same=(freshCard,freshPack)=>sameClassicActivationInputs('s',[card],[pack,other],freshCard,freshPack);
+ assert.equal(same([structuredClone(card)],[structuredClone(pack),{...other,slotCount:4}]),true);
+ assert.equal(same([{...card,name:'Changed'}],[pack]),false);
+ assert.equal(same([{...card,archived:true}],[pack]),false);
+ assert.equal(same([],[pack]),false);
+ assert.equal(same([card],[{...pack,slots:[]}]),false);
+ assert.equal(same([card],[{...pack,slots:[{slot:0,entry:{...entry,quantity:2}}]}]),false);
+ assert.equal(same([card],[{...pack,kind:'stash'}]),false);
+ assert.equal(same([card],[{...pack,slots:[{slot:0,entry:{...entry,holder:'b'}}]}]),false);
+});

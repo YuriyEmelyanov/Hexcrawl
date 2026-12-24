@@ -1486,13 +1486,21 @@ test('Classic private battle hero action is durable GM-only chat; sharing does n
   assert.equal((await lines(open,{key}))[0].visibility,'gm');
   assert.equal((await lines(open,first)).length,0);
   assert.equal((await lines(service(store),second)).length,0);
+  const staleRevision=(await master()).revision;
   assert.equal((await board({kind:'battle-open'})).status,200);
   assert.equal((await gmAction({...act,revision:(await master()).revision})).status,200);
   assert.equal((await gmAction({...act,requestId:crypto.randomUUID(),revision:(await master()).revision})).status,409);
-  assert.equal((await guest(first,{...act,requestId:crypto.randomUUID(),revision:(await master()).revision,battleSceneStatus:'active'})).status,200);
+  const stale={...act,requestId:crypto.randomUUID(),revision:staleRevision,battleSceneStatus:'active'};
+  assert.equal((await guest(first,stale)).status,409,'pre-share revision rejected');
+  const current={...stale,revision:(await master()).revision};
+  assert.equal((await guest(second,current)).status,409,'fresh revision grants no authority');
+  assert.equal((await guest(first,current)).status,200);
+  assert.equal((await guest(first,current)).status,200,'original receipt is idempotent');
   assert.equal((await lines(open,{key})).length,2);
   assert.equal((await lines(open,first)).length,1);
   assert.equal((await lines(service(store),second)).length,1);
+  assert.equal((await board({kind:'battle-pause'})).status,200);
+  assert.equal((await guest(first,{...current,requestId:crypto.randomUUID(),revision:(await master()).revision})).status,409,'paused scene does not accept a new public action');
 });
 
 test('legacy Classic transfer cannot write into an unmanaged unregistered hero pack',async()=>{
