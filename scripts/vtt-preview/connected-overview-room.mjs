@@ -80,7 +80,7 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  // Knowledge uses actual sight including explicitly disclosed objects; player artwork
  // still uses contextual filtering, so the mere existence of a manual reveal is not
  // evidence of recognition before the party reaches/sees the object.
- const art=overviewArtwork(room,position,{observerBoost:high?1:0,includeDisclosed:true});
+ const art=overviewArtwork(room,position,{observerBoost:high?1:0,includeDisclosed:true,physicalEdges:true});
  const local=art.areas.find(([k])=>k===key(position))?.[1]??empty();
  const localRoads=local.routes.filter(r=>['road','trail'].includes(r.kind)).map(r=>r.visibilityKey);
  const localRivers=local.routes.filter(r=>r.kind==='river').map(r=>r.visibilityKey);
@@ -97,7 +97,7 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  // River following is connected only through actually observed local waterway
  // links. A river somewhere in the global network is never evidence by itself.
  if(moved&&room.expedition?.day?.boat&&from){
-   const last=overviewArtwork(room,from,{observerBoost:overview.high?1:0,includeDisclosed:true}).areas.find(([k])=>k===key(from))?.[1];
+   const last=overviewArtwork(room,from,{observerBoost:overview.high?1:0,includeDisclosed:true,physicalEdges:true}).areas.find(([k])=>k===key(from))?.[1];
    if(last?.routes.some(r=>r.kind==='river'&&localRivers.includes(r.visibilityKey)))linked=true;
  }
  if(moved&&from&&shore.some(s=>shoreKeys(room,from).includes(s)))linked=true;

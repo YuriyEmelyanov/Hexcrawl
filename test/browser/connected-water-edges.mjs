@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {preview} from 'vite';
+import {regionFixture} from '../helpers/region-fixture.mjs';
+import {getHexEdgesAsVertexPairs} from '../../src/riverModel/regionGeometry.ts';
+import {createVttLoopbackFixture} from './vtt-loopback-fixture.mjs';
+import {chooseVttStart} from './vtt-start.mjs';
+
+const server=await preview({...(process.env.VTT_DIST_DIR&&{build:{outDir:process.env.VTT_DIST_DIR}}),preview:{host:'127.0.0.1',port:0}});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH,headless:true});
+const loopback=createVttLoopbackFixture();
+const contexts=await Promise.all([browser.newContext({viewport:{width:1363,height:936}}),browser.newContext({viewport:{width:390,height:844},hasTouch:true})]);
+await Promise.all(contexts.map(c=>loopback.attach(c)));
+const [gm,guest]=await Promise.all(contexts.map(c=>c.newPage()));
+for(const page of [gm,guest])page.setDefaultTimeout(20000);
+const tab=(page,key)=>page.locator(`[role=tab][data-vtt-tab="${key}"]`);
+const edge=(q,r,tq,tr)=>getHexEdgesAsVertexPairs({q,r}).find(e=>e.neighborHex.q===tq&&e.neighborHex.r===tr);
+const river=(id,e)=>({id,regionId:1,vertexPath:[e.from,e.to],sectors:[{id:id+':sector:1',riverId:id,sectorIndex:1,vertexPath:[e.from,e.to],edgeKeys:[e.edgeKey],startVertexKey:e.from.key,endVertexKey:e.to.key,startReason:'river_start',endReason:'river_end',fullness:3,assignedRegionId:1}]});
+try{
+ const file=regionFixture();file.ui.crowsEnabled=true;file.ui.selectedHex={q:0,r:0};
+ file.map.regions[0].hexes=[[0,0],[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1],[2,0],[0,2]].map(([q,r])=>({q,r}));
+ file.map.regions[0].heightLevel=1;file.map.regions[0].biomeId='open_plains';
+ file.map.regions[0].pointsOfInterest=[];file.map.regions[0].pointOfInterestKinds={};
+ file.map.regions[1].hexes=[{q:6,r:0}];file.map.regions[1].centerHex={q:6,r:0};file.map.regions[1].anchorHex={q:6,r:0};
+ file.map.biomeOverrideByHexKey={};file.map.roads=[];
+ file.map.terrainByHexKey={'0,2':{terrainOverride:'lake',lakeId:1}};
+ file.map.rivers=[river(1,edge(0,0,1,0)),river(2,edge(1,0,2,0))];
+ file.counters.nextRiverId=3;
+ await gm.goto(new URL('/?lang=ru',server.resolvedUrls.local[0]).href);
+ await gm.locator('.controls--transfer > button:not([disabled])').waitFor({state:'attached'});
+ await gm.locator('input[type=file]').first().setInputFiles({name:'water-edges.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
+ await gm.locator('[data-selected-hex="0,0"]').waitFor({state:'attached'});
+ await gm.getByRole('button',{name:/^(В игру|Play|Гекскроул|Hexcrawl)$/}).click();await chooseVttStart(gm);
+ await tab(gm,'settings').click();
+ const invite=await gm.getByRole('link',{name:/^(Ссылка игроков|Player link)$/}).getAttribute('href');
+ await guest.goto(invite);
+ await guest.locator('#hero-player-name').filter({hasText:/Вы:|You:/}).waitFor({state:'attached'});
+ const rivers=guest.locator('#map [data-route-kind="river"]');
+ const shores=guest.locator('#map [data-route-kind="shore"]');
+ await rivers.first().waitFor({state:'attached'});
+ assert.equal(await rivers.count(),1,'interior river is intact, outer edge absent');
+ assert.equal(await shores.count(),0,'lake shoreline is not exposed until both sides are visible');
+ assert.equal(await guest.locator('#map [data-cell="2,0"]').count(),0);
+ assert.equal(await guest.locator('#map [data-cell="0,2"]').count(),0);
+ await gm.locator('[data-vtt-visibility-dock-toggle]').click();
+ await gm.locator('[data-vtt-overview-height]').click();
+ await gm.waitForFunction(()=>document.querySelector('[data-vtt-overview-height]')?.getAttribute('aria-pressed')==='true');
+ await guest.locator('#map [data-cell="2,0"]').waitFor({state:'attached'});
+ await guest.locator('#map [data-cell="0,2"]').waitFor({state:'attached'});
+ await guest.waitForFunction(()=>document.querySelectorAll('#map [data-route-kind="river"]').length===2);
+ assert.ok(await shores.count()>0);
+ console.log('Crows water edges: interior river retained; outer rivers and lake shore withheld; high visibility makes both edges interior');
+}catch(error){
+ console.error('GM high',await gm.locator('[data-vtt-overview-height]').getAttribute('aria-pressed').catch(()=>null));
+ console.error('guest cells',await guest.locator('#map [data-cell]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-cell'))));
+ console.error('master cells',await gm.locator('polygon.hex[data-hex-key]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-hex-key'))));
+ throw error;
+}finally{await Promise.all(contexts.map(c=>c.close()));await browser.close();await new Promise(r=>server.httpServer.close(r))}

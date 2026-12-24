@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {overviewArtwork} from '../scripts/vtt-preview/overview-artwork.mjs';
+import {getHexEdgesAsVertexPairs} from '../src/riverModel/regionGeometry.ts';
+import {interiorWaterArtwork} from '../scripts/vtt-preview/routes.mjs';
+import {shoreRoutes} from '../scripts/vtt-preview/connected-overview-room.mjs';
 const c=(q,r,biome='open_plains',height=1)=>({q,r,biome,height,water:null});
 const cells=(...cc)=>new Map(cc.map(x=>[`${x.q},${x.r}`,x]));
 const route=(kind,visibilityKey,points)=>({kind,visibilityKey,points,width:3});
@@ -32,4 +35,32 @@ test('only explicitly recognizable landmarks distant, passage objects local, sec
 test('tall landmark beyond low terrain horizon may be visible without exposing its underlying hex',()=>{
  const r=room({pois:new Map([['2,0',[{q:2,r:0,visibilityKey:'poi:tower',discovery:'landmark',label:'tower'},{q:2,r:0,visibilityKey:'poi:secret',discovery:null,label:'secret'}]]])});
  const art=overviewArtwork(r,pos);assert.deepEqual(art.cells.map(c=>c.q),[0,1]);assert.deepEqual(art.pois.map(p=>p.label),['tower']);
+});
+
+test('water sections disappear on the outer edge of the seven visible hexes; inside curves remain complete',()=>{
+ const origin=c(0,0),east=c(1,0),outside=c(2,0),lake={...c(0,2),water:'lake'};
+ const visible=[origin,east,c(0,1),c(-1,1),c(-1,0),c(0,-1),c(1,-1)];
+ const all=cells(...visible,outside,lake);
+ const make=(from,to,id)=>{
+   const e=getHexEdgesAsVertexPairs(from).find(edge=>edge.neighborHex.q===to.q&&edge.neighborHex.r===to.r);
+   const p=[e.from.x,e.from.y],q=[e.to.x,e.to.y];
+   // The paint bends across the semantic edge. Do not lose that half of the segment.
+   const middle=[(p[0]+q[0])/2+7,(p[1]+q[1])/2+3];
+   return route('river','river:'+id+':'+e.edgeKey.replaceAll('.','d').replaceAll('|','_'),[p,middle,q]);
+ };
+ const inside=make(origin,east,1),outsideRiver=make(east,outside,2);
+ const shore=shoreRoutes(all).find(r=>r.visibilityKey==='shore:0,1_0,2');
+ assert.ok(shore);
+ const art=overviewArtwork(room({cells:all,routes:[inside,outsideRiver,shore]}),pos);
+ assert.deepEqual(new Set(art.cells.map(c=>c.q+','+c.r)),new Set(visible.map(c=>c.q+','+c.r)));
+ assert.deepEqual(art.routes,[inside]);
+ assert.deepEqual(interiorWaterArtwork([...visible,outside,lake],[inside,outsideRiver,shore]),[inside,outsideRiver,shore]);
+ assert.deepEqual(interiorWaterArtwork(visible,[inside,outsideRiver,shore],{[shore.visibilityKey]:'pin'}),[inside,shore]);
+ assert.deepEqual(interiorWaterArtwork(visible,[inside,outsideRiver,shore],{[inside.visibilityKey]:'hide'}),[]);
+ const arrow={...outsideRiver,kind:'river-arrow',points:outsideRiver.points.slice(0,2),arrowSize:4};
+ const rapid={...outsideRiver,kind:'rapid',points:outsideRiver.points.slice(0,2),visibilityKey:outsideRiver.visibilityKey+':rapid'};
+ const waterfall={kind:'waterfall',x:outsideRiver.points[0][0],y:outsideRiver.points[0][1],visibilityKey:outsideRiver.visibilityKey+':waterfall'};
+ assert.deepEqual(interiorWaterArtwork(visible,[arrow,rapid,waterfall]),[waterfall]);
+ assert.deepEqual(interiorWaterArtwork(visible,[arrow,rapid,waterfall],{[waterfall.visibilityKey]:'hide'}),[]);
+
 });

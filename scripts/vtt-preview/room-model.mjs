@@ -1,3 +1,4 @@
+import {interiorWaterArtwork} from './routes.mjs';
 import overviewColors from '../../src/rendering/engravingCatalog.json' with {type:'json'};
 import {getClassicCreature} from './creature-catalog.mjs';
 import {hirelingProfile,hirelingProfiles,hirelingKit,hirelingGuardSpec} from './crow-hirelings.mjs';
@@ -516,7 +517,11 @@ function visibleCells(room, position) {
     // visual clue, not the adjacent hex, its terrain ID, height, or POIs.
     const edgeColors=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]].map(([dq,dr])=>{
       const coord=key({q:q+dq,r:r+dr});if(overrides['hex:'+coord]==='hide')return null;
-      const neighbour=room.cells.get(coord);return neighbour?overviewColors[neighbour.water??neighbour.biome]?.color??null:null;
+      const neighbour=room.cells.get(coord);
+      // A subtle land-biome transition is a clue; a water-coloured fringe
+      // would reveal a shoreline at the very boundary the owner hid.
+      if(cell.water||neighbour?.water)return null;
+      return neighbour?overviewColors[neighbour.biome]?.color??null:null;
     });
     return {...visibleCell,edgeColors};
   });
@@ -530,7 +535,8 @@ function remember(room, position = room.state.position, refresh = new Set(), ret
   // Use the last observed target height and current intervening terrain.
   const removed = Object.values(previous?.cells ?? {}).filter(cell => !room.cells.has(key(cell)));
   const missing = (room.overview?overlandVisible(room.cells,position,removed,{observerBoost:room.overview.high?1:0}):visibleAt(room.cells, position, removed)).map(key);
-  const artwork = localArtwork(room, position);
+  const artwork = room.overview?(overviewNow(room,position).areas.find(([coord])=>position&&coord===key(position))?.[1]??{pois:[],marks:[],routes:[]}):localArtwork(room, position);
+  if(room.overview)artwork.pois=artwork.pois.map(pointArtwork);
   const shown = shownTargets(room);
   const selected = item => shown.has(item.visibilityKey) && refresh.has(item.visibilityKey);
   const pieces = refresh.size ? artworkAtCells(room.cells, {
@@ -627,6 +633,19 @@ export function roomView(room, master, linkOrigin, playerId) {
   });
   if (visibilityMode === 'remembered') {
     view.rememberedKeys = mergeMemory(view, room.overview?filterOverviewMemory(room):room.mapMemory, room.visibilityOverrides ?? {});
+  }
+  if(room.overview){
+    // Old saved sightings can still carry the v134 water-colour hint. Strip
+    // frontier-specific watery blends without removing the known wet terrain.
+    const displayed=new Set(view.cells.map(key));
+    const waterColors=new Set(['lake','sea'].map(id=>overviewColors[id]?.color?.toLowerCase()));
+    const edgeVectors=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+    view.cells=view.cells.map(cell=>cell.edgeColors?{...cell,edgeColors:cell.edgeColors.map((color,i)=>{
+      const [dq,dr]=edgeVectors[i];
+      return !displayed.has(key({q:cell.q+dq,r:cell.r+dr}))&&(cell.water||waterColors.has(color?.toLowerCase()))?null:color;
+    })}:cell);
+    view.routes=interiorWaterArtwork(view.cells,view.routes,room.visibilityOverrides);
+    view.marks=interiorWaterArtwork(view.cells,view.marks,room.visibilityOverrides);
   }
   for (const group of ['pois', 'marks', 'routes']) {
     const pointsById = group === 'pois' ? new Map([...pois.values()].flat().map(point => [noteIdOf(point), point])) : null;

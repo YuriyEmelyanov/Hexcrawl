@@ -110,3 +110,16 @@ test('a master-hidden shoreline cannot secretly register a geographical anchor',
  const restored=await act(r,'set-object-visibility',{visibility:'auto',targets:[shore]});
  assert.ok(restored.overview.knowledge.anchors[shore]?.length);
 });
+
+test('hidden lake boundary does not tint the observed land, but raising sight retains the wet cell',async()=>{
+ let r=fixture();
+ const cells=new Map(r.cells);cells.set('2,0',{...cells.get('2,0'),water:'lake'});
+ r={...r,cells,routes:shoreRoutes(cells)};
+ let view=roomView(r,false);
+ assert.equal(view.cells.find(c=>c.q===1).edgeColors[0],null);
+ assert.ok(!view.cells.some(c=>c.q===2));
+ assert.equal(view.routes.filter(x=>x.kind==='shore').length,0);
+ r=await act(r,'set-overview-height',{high:true});view=roomView(r,false);
+ assert.ok(view.cells.some(c=>c.q===2&&c.water==='lake'));
+ assert.ok(view.routes.some(x=>x.kind==='shore'));
+});

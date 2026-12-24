@@ -1,4 +1,5 @@
 import {HEX_SIZE, getHexPolygonPoints, toPixel} from '../../src/rendering/baseHexArtwork.ts';
+import {getHexEdgesAsVertexPairs} from '../../src/riverModel/regionGeometry.ts';
 
 const kinds = new Set(['river', 'road', 'trail', 'rapid', 'rail', 'river-arrow', 'ferry', 'shore']);
 const markKinds = new Set(['bridge', 'ford', 'ferry', 'waterfall']);
@@ -291,11 +292,49 @@ function symbolAnchor(route) {
   return [(x1 + x2) / 2, (y1 + y2) / 2];
 }
 
-export function routesAt(routes, position, visibleMarks) {
+const cellKey=({q,r})=>q+','+r;
+const edgeSection=edge=>edge.replace(/\./g,'d').replace(/\|/g,'_');
+// Identify a whole authored water edge by topology, not by whether its curved
+// painted stroke happens to lie inside the geometric hex polygon.
+function waterSection(item) {
+  const id=item.visibilityKey;
+  if(typeof id!=='string')return null;
+  if(id.startsWith('shore:'))return {kind:'shore',id:id.slice(6)};
+  if(!['river','river-arrow','rapid'].includes(item.kind))return null;
+  const match=/^river:[^:]+:(-?\d+(?:d\d+)?,-?\d+(?:d\d+)?_-?\d+(?:d\d+)?,-?\d+(?:d\d+)?)(?::[^:]+)?$/.exec(id);
+  return match?{kind:'river',id:match[1]}:null;
+}
+function waterEdgeOfHex(item,position){
+  const section=waterSection(item);
+  if(!section)return null;
+  if(section.kind==='shore')return section.id.split('_').includes(cellKey(position));
+  return getHexEdgesAsVertexPairs(position).some(edge=>edgeSection(edge.edgeKey)===section.id);
+}
+// Automatic rivers and shorelines are shown only on shared boundaries of
+// two displayed hexes. A deliberately shown/pinned object is a GM exception.
+export function interiorWaterArtwork(cells,items,overrides={}){
+  const visible=new Set(cells.map(cellKey)),interior=new Set();
+  for(const cell of cells)for(const edge of getHexEdgesAsVertexPairs(cell)){
+    if(visible.has(cellKey(edge.neighborHex)))interior.add(edgeSection(edge.edgeKey));
+  }
+  return items.filter(item=>{
+    if(overrides[item.visibilityKey]==='hide')return false;
+    if(['show','pin'].includes(overrides[item.visibilityKey]))return true;
+    const section=waterSection(item);
+    if(!section)return true; // legacy/unsectioned artwork keeps geometric clipping
+    if(section.kind==='shore')return section.id.split('_').every(coord=>visible.has(coord));
+    return interior.has(section.id);
+  });
+}
+export function routesAt(routes, position, visibleMarks,{wholeWaterEdges=false}={}) {
   const polygon = hexPolygon(position);
   const crossings = new Set(visibleMarks.filter(mark => mark.kind !== 'waterfall')
     .map(({kind, x, y}) => `${kind}:${x},${y}`));
   return routes.flatMap(route => {
+    if(wholeWaterEdges){
+      const onEdge=waterEdgeOfHex(route,position);
+      if(onEdge!==null)return onEdge?[route]:[];
+    }
     if (route.crossing) {
       const kind = route.kind === 'rail' ? 'bridge' : route.kind === 'ferry' ? 'ferry' : 'ford';
       return crossings.has(`${kind}:${route.crossing.join(',')}`) ? [route] : [];
