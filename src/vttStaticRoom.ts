@@ -1,4 +1,4 @@
-import {VttStorageBusyError} from './vttMapCache';
+import {VttStorageBusyError} from './vttMapCache.ts';
 import type {ChatUpdate} from '../scripts/vtt-static/room-service.mjs';
 
 declare const __HEXCRAWL_STATIC_VTT__: boolean;
