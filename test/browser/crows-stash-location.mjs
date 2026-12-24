@@ -52,10 +52,26 @@ try {
   const pending=guest.locator('[data-crow-stash-confirm]');
   const location=text=>guest.locator('[data-crow-stash-location]').filter({hasText:text});
   const atHex=async coordinate=>{
-    const hex=guest.locator('#map polygon[data-cell="'+coordinate+'"]');
-    await hex.waitFor();
-    const box=await hex.boundingBox();assert.ok(box);
-    await guest.mouse.click(box.x+box.width/2,box.y+box.height/2);
+    // The projected map may be replaced as the stash picker opens. The
+    // centre may also contain a POI image; the actual picker resolves the
+    // first hex in the physical hit stack, not just the topmost element.
+    const point=await guest.waitForFunction(coordinate=>{
+      const hex=document.querySelector('#map polygon[data-cell="'+CSS.escape(coordinate)+'"]');
+      const r=hex?.getBoundingClientRect();
+      const x=r?.x+r?.width/2,y=r?.y+r?.height/2;
+      const stack=document.elementsFromPoint(x||0,y||0);
+      if(!r?.width||!r.height||!stack[0]?.closest('#map')||
+        stack.find(node=>node.matches('polygon.hex:not(.candidate)[data-hex-key], #map polygon[data-cell]'))!==hex){
+        delete window.__stashHexSample;return false;
+      }
+      const prior=window.__stashHexSample;
+      const frames=prior?.coordinate===coordinate&&prior.x===x&&prior.y===y?prior.frames+1:1;
+      window.__stashHexSample={coordinate,x,y,frames};
+      if(frames<5)return false;
+      delete window.__stashHexSample;return {x,y};
+    },coordinate);
+    const {x,y}=await point.jsonValue();
+    await guest.mouse.click(x,y);
     await picker.waitFor({state:'detached'});
   };
   await guest.getByRole('button',{name:'+ Схрон',exact:true}).click();
