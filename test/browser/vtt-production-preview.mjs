@@ -1409,13 +1409,24 @@ try {
     await chooseRemembered();
     await changeVisibility(master.locator('[data-vtt-visibility-hide]'));
     await master.locator('[data-vtt-visibility-select]').click();
-    await expectPoint(false);
+    const hiddenView=await expectPoint(false);
     await viewButton.click();
     await master.locator('[data-vtt-player-projection="ready"]').waitFor();
     assert.equal(await master.locator(`[data-vtt-player-projection] [data-poi="${rememberedKey}"]`).count(), 0);
     const hiddenArtwork = await artwork(master);
-    assert.deepEqual(hiddenArtwork, await artwork(player));
-    assert.deepEqual(hiddenArtwork, await artwork(routeGuest));
+    // Each guest polls asynchronously. The payload must already match the
+    // authoritative projection, then the DOM must converge to that exact art.
+    assert.deepEqual(hiddenView, await guestState(player));
+    assert.deepEqual(hiddenView, await guestState(routeGuest));
+    for (const guest of [player,routeGuest]) {
+      const deadline=Date.now()+15000;
+      let actual=await artwork(guest);
+      while(JSON.stringify(actual)!==JSON.stringify(hiddenArtwork)&&Date.now()<deadline){
+        await new Promise(resolve=>setTimeout(resolve,100));
+        actual=await artwork(guest);
+      }
+      assert.deepEqual(hiddenArtwork,actual,'guest rendered exactly the hidden projection');
+    }
     await viewButton.click();
     assert.ok(await master.locator('polygon.hex:not(.candidate)').count());
     assert.deepEqual(await camera(), masterCamera);

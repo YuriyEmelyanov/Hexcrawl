@@ -89,6 +89,15 @@ try{
  await guest.waitForFunction(()=>document.querySelectorAll('#map [data-route-kind="river"]').length===2);
  assert.equal(await shores.count(),0,'no outline stroke even when the lake is openly visible');
  assert.equal(await guest.locator('#map [data-landmark-hex="2,0"]').count(),0);
+ // The higher viewpoint exposes terrain, not a landmark two hexes away.
+ assert.equal(await guest.locator('#map [data-poi="2,0"]').count(),0);
+ // A manual disclosure still works with the observed terrain's actual colour.
+ const castle=gm.locator('[data-engraved-poi="2,0"]');
+ await gm.waitForFunction(()=>document.querySelector('[data-vtt-selection-count]')?.textContent==='Выбрано: 0');
+ await clickCenter(castle.locator('circle'));
+ const castleKey=await castle.getAttribute('data-vtt-poi-target');
+ await gm.locator(`[data-vtt-selected="${castleKey}"]`).waitFor({state:'attached'});
+ await gm.locator('[data-vtt-visibility-show]').click();
  await guest.locator('#map [data-poi="2,0"] circle').waitFor({state:'attached'});
  assert.notEqual(await guest.locator('#map [data-poi="2,0"] circle').getAttribute('fill'),'#b7af93');
  console.log('Crows water edges: local lake tile and river visible, remote lake withheld, no angular shoreline stroke');
