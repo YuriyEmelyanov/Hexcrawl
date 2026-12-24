@@ -119,12 +119,13 @@ try{
  await details.getByLabel('Добавить действие',{exact:true}).click();
  await gm.locator('.battle-field-quick').getByRole('button',{name:'Сияние',exact:true}).waitFor();
  await gm.locator('.battle-field-toolbar').getByRole('button',{name:'Состояния',exact:true}).click();
- const dialog=gm.locator('.battle-condition-dialog');await dialog.getByLabel('Название состояния').fill('Ослеплён');
- await dialog.getByLabel('Значок').selectOption('Unconscious');
- await dialog.getByRole('button',{name:'Добавить',exact:true}).click();await dialog.getByRole('button',{name:/Ослеплён/}).waitFor();
+ const dialog=gm.locator('.battle-condition-dialog');
+ assert.deepEqual(await dialog.locator('[data-battle-toggle-condition]').allTextContents(),['Благословлён','Схвачен','Сбит с ног','Уязвим','Без сознания','Ослаблен']);
+ await dialog.getByRole('button',{name:'Без сознания',exact:true}).click();
+ await dialog.locator('[data-battle-toggle-condition="Unconscious"][aria-pressed=true]').waitFor();
  await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
  await gm.locator('[data-battle-share]:visible').click();await token(guest,'Ангел A').waitFor();await token(guest,'Пушок').waitFor();await token(guest,'Верховая лошадь').waitFor();assert.equal(await token(guest,'Пушок').getAttribute('data-battle-mounted'),null);
- await guest.locator('[data-battle-conditions]').getByRole('button',{name:'Ослеплён'}).waitFor();
+ await guest.locator('[data-battle-conditions]').getByRole('button',{name:'Без сознания'}).waitFor();
  assert.equal(await gm.locator('.battle-field-quick').getByRole('button',{name:'Сияние',exact:true}).isEnabled(),true);
  await gm.locator('.battle-field-quick').getByRole('button',{name:'Сияние',exact:true}).click();
  await tab(guest,'chat');await guest.locator('.vtt-chat li').filter({hasText:/Ангел A.*Сияние/}).waitFor();
@@ -132,6 +133,23 @@ try{
  const attack=guest.locator('.battle-field-quick').getByRole('button',{name:/Первый атакует мечом/});
  await attack.waitFor();await attack.click();await tab(guest,'chat');
  const line=guest.locator('.vtt-chat li').filter({hasText:/Первый атакует мечом/});await line.waitFor();assert.equal(await line.count(),1);assert.doesNotMatch(await line.innerText(),/2d10|Урон/);
+ await tab(guest,'battle');await guest.locator('[data-battle-participant]').getByRole('button',{name:'Второй',exact:true}).click();
+ const quick=guest.locator('.battle-field-quick');
+ const bare=quick.getByRole('button',{name:'Рукопашная атака',exact:true});await bare.waitFor();await bare.tap();
+ await tab(guest,'chat');const unarmed=guest.locator('.vtt-chat li').filter({hasText:'Второй атакует без оружия'});await unarmed.waitFor();assert.equal(await unarmed.count(),1);assert.doesNotMatch(await unarmed.innerText(),/2d10|Урон/);
+ await tab(guest,'battle');
+ const secondPortrait=guest.locator('[data-battle-participant]').getByRole('button',{name:'Второй',exact:true});
+ if(await secondPortrait.getAttribute('aria-pressed')!=='true')await secondPortrait.tap();
+ await guest.locator('.battle-field-quick').getByRole('button',{name:'Действия',exact:true}).tap();
+ const menu=guest.locator('dialog').filter({has:guest.getByRole('button',{name:'Захват',exact:true})});
+ for(const label of ['Захват','Вырваться из захвата','Оттолкнуть','Встать','Бежать','Подготовить действие','Спровоцировать'])await menu.getByRole('button',{name:label,exact:true}).waitFor();
+ await menu.getByRole('button',{name:'Захват',exact:true}).tap();
+ await tab(guest,'chat');await guest.locator('.vtt-chat li').filter({hasText:'Второй: Захват'}).waitFor();
+ await tab(gm,'battle');await gm.locator('[data-battle-share]:visible').click();await field(guest).waitFor({state:'hidden'});
+ await gm.locator('[data-battle-share]:visible').click();await tab(guest,'battle');await token(guest,'Ангел A').waitFor();
+ const retained=guest.locator('[data-battle-conditions]').getByRole('button',{name:'Без сознания',exact:true});await retained.waitFor();
+ assert.equal(await retained.locator('[data-crow-condition-icon]').getAttribute('data-crow-condition-icon'),'Unconscious');
+ 
  assert.deepEqual(errors,[]);
  console.log('Classic: GM creates and assigns companions, distinct original portraits; two riders, native catalogue, manual parameters/description/action and purely visual custom status; guest shares no unrelated data.');
 }finally{await browser.close();await new Promise(r=>server.httpServer.close(r));}

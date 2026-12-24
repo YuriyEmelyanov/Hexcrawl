@@ -1,3 +1,4 @@
+import {classicBasicActions} from '../scripts/vtt-preview/classic-basic-actions.mjs';
 import {prepareBattleImage} from './battleImageUpload.mjs';
 import {crowVitalIcon,crowVitalArrow,crowConditions,crowConditionName,crowConditionIcon} from '../scripts/vtt-preview/crow-vitals.mjs';
 import {crowOpponentRange} from '../scripts/vtt-preview/battle-opponent-action-text.mjs';
@@ -635,7 +636,7 @@ export function mountBattleScene(board, panel, options) {
    node.addEventListener('blur',()=>{if(hoveredId===p.id)deferHoverClose();});
    if (voluntaryMove(p)) beginDrag(node,{type:'participant',id:p.id});
    tokens.append(node);
-   const badges=(p.classicConditions??[]).map(c=>({id:c.id,icon:c.icon,label:c.label})).concat((p.conditions??[]).map(id=>({id,icon:id,label:crowConditionName(id,current.language==='ru')})));
+   const badges=(p.classicConditions??[]).map(c=>({id:c.id,icon:c.icon,label:c.preset?crowConditionName(c.icon,current.language==='ru'):c.label})).concat((p.conditions??[]).map(id=>({id,icon:id,label:crowConditionName(id,current.language==='ru')})));
    if(badges.length){
     const row=el('div','battle-token-condition-row');row.dataset.battleConditions=p.id;
     row.style.left=node.style.left;row.style.top=(g.y+g.cell*(p.position.row+p.size))/ref.height*100+'%';
@@ -1354,7 +1355,9 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
     },blocked()||(!active()&&!master())||unconscious,false);
     actions.append(show);
    }
-   if(p.position)for(const item of (hero?.actions??[]).filter(item=>!item.group||item.group==='quick')){
+   const quickActions=(hero?.actions??[]).filter(item=>!item.group||item.group==='quick');
+   if(current.classic||current.scene?.classic)quickActions.sort((a,b)=>Number(b.id==='classic-basic:unarmed')-Number(a.id==='classic-basic:unarmed'));
+   if(p.position)for(const item of quickActions){
     const b=button(item.label,()=>{if(active()||master())void runQuick(item.run,active()?x.actionSent:x.privateResult);},blocked()||(!active()&&!master())||Boolean(item.block)||unconscious,false);
     if(item.detail)b.title=item.detail;
     if(item.block)b.title=(current.language==='ru'?{ammo:'Нет боеприпасов',depleted:'Нет использований',unconfigured:'Не настроено'}:{ammo:'Out of ammo',depleted:'No uses left',unconfigured:'Not configured'})[item.block]??item.block;
@@ -1379,6 +1382,24 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
    if(c)resources.classList.add('battle-vital-chain');
    if((armor??0)>0||(remaining??0)>0)direct(defense,editableNumberOrName(p,'ad',remaining,[0,armor??1e7],armor,defense),c?'armor':undefined);
    if(!p.classicTemplateId&&!p.classicAnimal&&(value!==undefined||!c))direct(c?stamina:health,editableNumberOrName(p,'stamina',value,[-1e7,cap??1e7],cap,c?stamina:health),c?'stamina':undefined);
+   if(p.position&&(current.classic||current.scene?.classic)){
+    const run=a=>void go('battle-opponent-action',{participantId:p.id,actionId:'classic-basic:'+a.id,requestId:crypto.randomUUID()},active()?x.actionSent:x.privateResult);
+    const unarmed=classicBasicActions.find(a=>a.id==='unarmed');
+    actions.append(button(local(unarmed.name),()=>run(unarmed),blocked()||(!active()&&!master()),false));
+    const show=button(ru?'Действия':'Actions',()=>{
+     const title=el('h3','',cardName(p)+' · '+(ru?'Действия':'Actions'));title.id='battle-ability-title';
+     const close=button('×',()=>abilityDialog.close());close.setAttribute('aria-label',ru?'Закрыть':'Close');
+     const header=el('header','battle-ability-detail-head');header.append(title,close);abilityBody.replaceChildren(header);
+     for(const [group,caption] of [['maneuver',ru?'Манёвры':'Maneuvers'],['action',ru?'Действия':'Actions']]){
+      abilityBody.append(el('h4','',caption));
+      for(const a of classicBasicActions.filter(a=>a.group===group)){
+       const card=el('div','battle-basic-option');card.append(button(local(a.name),()=>{abilityDialog.close();run(a);},blocked()));abilityBody.append(card);
+      }
+     }
+     if(!abilityDialog.open)abilityDialog.showModal();
+    },blocked()||(!active()&&!master()),false);
+    actions.append(show);
+   }
    if(current.classic||current.scene?.classic)for(const field of p.classicFields??[])if(field.kind==='maximum'){
     direct(field.name,master()?editableNumberOrName(p,'classic-field:'+field.id,field.current,[-1e7,1e7],field.maximum,field.name):displayPair(field.current,field.maximum));
    }
@@ -1647,17 +1668,16 @@ rank:'Rank',ammoPerUse:'Ammo per use',usesInitial:'Initial uses',
   top.append(el('strong','',cardName(p)+' · '+(ru?'Состояния':'Conditions')));
   const close=button('×',()=>conditionDialog.close());close.setAttribute('aria-label',ru?'Закрыть':'Close');top.append(close);conditionBody.append(top);
   if(Array.isArray(p.classicConditions)){
-   for(const c of p.classicConditions){
+   for(const [id] of crowConditions){
+    const c=p.classicConditions.find(c=>c.preset&&c.icon===id);
+    const label=crowConditionName(id,ru);
+    const item=button('',()=>void go('battle-classic-condition',{id:p.id,conditionId:c?.id??crypto.randomUUID(),enabled:!c,...(!c&&{preset:true,icon:id,label})}),blocked());
+    item.dataset.battleToggleCondition=id;item.setAttribute('aria-pressed',String(!!c));item.append(crowConditionIcon(id,ru),el('span','',label));conditionBody.append(item);
+   }
+   for(const c of p.classicConditions.filter(c=>!c.preset)){
     const remove=button('',()=>void go('battle-classic-condition',{id:p.id,conditionId:c.id,enabled:false}),blocked());
     remove.dataset.battleToggleCondition=c.id;remove.setAttribute('aria-pressed','true');remove.append(crowConditionIcon(c.icon,ru),el('span','',c.label+' ×'));conditionBody.append(remove);
    }
-   const form=el('form','battle-scene-form'),name=el('input');name.required=true;name.maxLength=80;name.placeholder=ru?'Название состояния':'Condition name';name.setAttribute('aria-label',name.placeholder);
-   const icon=el('select');icon.setAttribute('aria-label',ru?'Значок':'Icon');
-   const iconLabels={Blessed:['Сияние','Radiance'],Grabbed:['Цепь','Chain'],Prone:['Падение','Fall'],Vulnerable:['Трещина щита','Cracked shield'],Unconscious:['Закрытые глаза','Closed eyes'],Weakened:['Стрелки вниз','Down arrows']};
-   for(const [id] of crowConditions)icon.add(new Option(iconLabels[id][ru?0:1],id));
-   const preview=el('span');const updateIcon=()=>preview.replaceChildren(crowConditionIcon(icon.value,ru));icon.onchange=updateIcon;updateIcon();
-   const add=button(ru?'Добавить':'Add',()=>{},blocked());add.type='submit';form.append(name,icon,preview,add);
-   form.onsubmit=e=>{e.preventDefault();if(name.value.trim())void go('battle-classic-condition',{id:p.id,conditionId:crypto.randomUUID(),label:name.value.trim(),icon:icon.value,enabled:true});};conditionBody.append(form);
   }else for(const [id] of crowConditions){
    const enabled=p.conditions.includes(id);
    const item=button('',()=>void go('battle-condition',{id:p.id,condition:id,enabled:!enabled,requestId:crypto.randomUUID()}),blocked());

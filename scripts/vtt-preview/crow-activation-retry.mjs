@@ -25,3 +25,9 @@ export function sameClassicActivationInputs(entryId, beforeCards, beforeHolders,
   const before=inputs(beforeCards,beforeHolders),after=inputs(afterCards,afterHolders);
   return Boolean(before&&after&&JSON.stringify(before)===JSON.stringify(after));
 }
+
+export function sameClassicBasicInputs(heroId,beforeCards,afterCards){
+ const before=beforeCards?.find(c=>c.id===heroId&&!c.archived&&!c.crow);
+ const after=afterCards?.find(c=>c.id===heroId&&!c.archived&&!c.crow);
+ return !!before&&!!after&&before.name===after.name;
+}

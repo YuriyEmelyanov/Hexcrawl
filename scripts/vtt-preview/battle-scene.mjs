@@ -408,8 +408,8 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       if(room.state.mapMode!=='classic'||!target?.position||!uuid(action.conditionId)||typeof action.enabled!=='boolean')return null;
       const previous=target.classicConditions??[];
       if(!action.enabled)return previous.some(c=>c.id===action.conditionId)?setParticipant({classicConditions:previous.filter(c=>c.id!==action.conditionId)}):room;
-      if(previous.some(c=>c.id===action.conditionId)||previous.length>=16||!safeLabel(action.label,80)||!crowConditionIds.includes(action.icon))return null;
-      return setParticipant({classicConditions:[...previous,{id:action.conditionId,label:safeLabel(action.label,80),icon:action.icon}]});
+      if(previous.some(c=>c.id===action.conditionId)||previous.length>=16||!safeLabel(action.label,80)||!crowConditionIds.includes(action.icon)||action.preset!==undefined&&action.preset!==true||action.preset&&previous.some(c=>c.preset&&c.icon===action.icon))return null;
+      return setParticipant({classicConditions:[...previous,{id:action.conditionId,label:safeLabel(action.label,80),icon:action.icon,...(action.preset&&{preset:true})}]});
     }
     case 'battle-condition': {
       if(room.state.mapMode!=='crows'||!target?.position||!crowConditionIds.includes(action.condition)||typeof action.enabled!=='boolean'||!uuid(action.requestId))return null;
@@ -624,7 +624,7 @@ export function readBattleScene(value) {
       (p.classicTemplateId!==undefined&&(p.kind!=='opponent'||p.profileId||p.templateId||!getClassicCreature(p.classicTemplateId)))||
       (p.classicFields!==undefined&&(p.kind!=='opponent'||p.profileId||p.templateId||readClassicFields(p.classicFields)===null))||
       (p.description!==undefined&&(typeof p.description!=='string'||p.description.length>4000))||
-      (p.classicConditions!==undefined&&(!Array.isArray(p.classicConditions)||p.classicConditions.length>16||new Set(p.classicConditions.map(c=>c?.id)).size!==p.classicConditions.length||p.classicConditions.some(c=>!c||!uuid(c.id)||!safeLabel(c.label,80)||!crowConditionIds.includes(c.icon))))||
+      (p.classicConditions!==undefined&&(!Array.isArray(p.classicConditions)||p.classicConditions.length>16||new Set(p.classicConditions.map(c=>c?.id)).size!==p.classicConditions.length||new Set(p.classicConditions.filter(c=>c?.preset).map(c=>c.icon)).size!==p.classicConditions.filter(c=>c?.preset).length||p.classicConditions.some(c=>!c||!uuid(c.id)||!safeLabel(c.label,80)||!crowConditionIds.includes(c.icon)||c.preset!==undefined&&c.preset!==true)))||
       (p.conditions!==undefined&&(p.kind!=='opponent'||!Array.isArray(p.conditions)||new Set(p.conditions).size!==p.conditions.length||p.conditions.some(id=>!crowConditionIds.includes(id))))||
       (p.position!==null&&!validPosition(p.position,grid,p.size))) || new Set(order).size!==order.length ||
       !order.every(id=>participants.some(p=>p.id===id)) || !validBoard(participants,grid) ||

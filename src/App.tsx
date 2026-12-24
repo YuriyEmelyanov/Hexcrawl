@@ -1,4 +1,4 @@
-import {sameCrowActivationInputs,sameClassicActivationInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
+import {sameCrowActivationInputs,sameClassicActivationInputs,sameClassicBasicInputs} from '../scripts/vtt-preview/crow-activation-retry.mjs';
 import {battleTokenUrl,mountBattleScene,type BattleSceneView,type BattleSceneIndexEntry,type BattleParticipant} from './battleSceneUi.mjs';
 import {battleHeroQuick} from './battleHeroActions.mjs';
 import {crowPT3Opponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
@@ -13478,7 +13478,7 @@ export function App() {
         const fresh=await fetchVttRoom(stateUrl,{headers:{authorization:'Bearer '+vttKey},signal:AbortSignal.timeout(2500)})
           .then(async response=>response.ok?await response.json() as LiveRoomView:undefined).catch(()=>undefined);
         if(fresh&&activeVttKey.current===vttKey&&fresh.mapVersion===vttView.mapVersion&&fresh.revision>action.revision&&
-            (kind==='classic-use-item'?'entryId' in options&&typeof options.entryId==='string'&&sameClassicActivationInputs(options.entryId,vttView.heroCards,vttView.classicInventory,fresh.heroCards,fresh.classicInventory)
+            (kind==='classic-use-item'?('basicActionId' in options&&'heroId' in options&&typeof options.heroId==='string'?sameClassicBasicInputs(options.heroId,vttView.heroCards,fresh.heroCards):'entryId' in options&&typeof options.entryId==='string'&&sameClassicActivationInputs(options.entryId,vttView.heroCards,vttView.classicInventory,fresh.heroCards,fresh.classicInventory))
               :'id' in options&&typeof options.id==='string'&&sameCrowActivationInputs(options.id,vttView.heroCards,vttView.inventory,fresh.heroCards,fresh.inventory))) {
           acceptVttView(vttKey,fresh);
           reply=await postAction({...action,revision:fresh.revision});

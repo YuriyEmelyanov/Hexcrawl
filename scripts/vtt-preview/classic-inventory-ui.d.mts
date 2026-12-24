@@ -15,7 +15,8 @@ export type ClassicInventoryAction={requestId:string;revision:number}&(
   {kind:'inventory-spend';entryId:string;quantity:number}|
   {kind:'classic-inventory-move';entryId:string;holder:string;slot:number}|
   {kind:'classic-inventory-wear';entryId:string;worn:boolean}|
-  {kind:'classic-use-item';entryId:string;language:'ru'|'en'});
+  {kind:'classic-use-item';entryId:string;language:'ru'|'en'}|
+  {kind:'classic-use-item';heroId:string;basicActionId:string;language:'ru'|'en'});
 export function mountClassicInventory(host:HTMLElement,makePicker?:(language:'ru'|'en',onPick:(id:string)=>void)=>HTMLDetailsElement):{setSection(next:'play'|'about'|'stashes'|'pets'):void;update(next?:{
   hero:string;holders:ClassicInventoryHolder[];revision:number;language:'ru'|'en';disabled:boolean;
   submit:(action:ClassicInventoryAction)=>Promise<boolean|undefined>;

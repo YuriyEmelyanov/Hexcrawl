@@ -142,3 +142,24 @@ test('legacy generic pet can become a horse without deleting its cargo or changi
  assert.equal(room.expedition.assets[0].name,asset.name);assert.equal(room.expedition.assets[0].creatureId,'horse-riding');
  assert.deepEqual(room.inventory.entries[0],gear);
 });
+test('Classic preset statuses and basic actions are purely visual and textual, including a completely empty pack',async()=>{
+ let room=await initial();const id=crypto.randomUUID();
+ room=await act(room,{kind:'create-hero',id,card:{name:'Рен',description:''}});room=await act(room,{kind:'assign-hero',id,playerId:a.id});
+ assert.equal(room.inventory,undefined);
+ room=await battle(room,{kind:'battle-create',blank:{columns:12,rows:10}});
+ room=await battle(room,{kind:'battle-add-hero',heroId:id,position:{col:2,row:2}});
+ const token=room.battleScene.participants[0],conditionId=crypto.randomUUID();
+ room=await battle(room,{kind:'battle-classic-condition',id:token.id,conditionId,label:'Без сознания',icon:'Unconscious',enabled:true,preset:true},false);assert.ok(room);
+ assert.equal(room.heroCards[0].crow,undefined);assert.equal(room.battleScene.participants[0].conditions,undefined);
+ assert.equal((await battle(room,{kind:'battle-classic-condition',id:token.id,conditionId:crypto.randomUUID(),label:'Без сознания',icon:'Unconscious',enabled:true,preset:true},false)),null);
+ const command={kind:'classic-use-item',heroId:id,basicActionId:'unarmed',language:'ru',requestId:crypto.randomUUID(),battleSceneId:room.battleScene.id,battleSceneStatus:'active'};
+ assert.equal(await act(room,command,false,b),null);
+ const resolved=await act(room,command,false);assert.ok(resolved);
+ assert.equal(resolved.inventory.receipts[0].announcement.text,'Рен атакует без оружия');
+ assert.equal(resolved.inventory.entries.length,0);
+ assert.equal(await act(resolved,command,false),resolved);
+ const maneuver=await act(resolved,{...command,basicActionId:'grab',requestId:crypto.randomUUID()},false);
+ assert.equal(maneuver.inventory.receipts.at(-1).announcement.text,'Рен: Захват');assert.equal(maneuver.battleScene.participants[0].classicConditions.length,1);
+ const restored=restoreRoom(JSON.parse(JSON.stringify(serialiseRoom(maneuver))),paths);
+ assert.equal(restored.inventory.receipts.length,2);assert.equal(restored.battleScene.participants[0].classicConditions[0].preset,true);
+});
