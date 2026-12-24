@@ -156,3 +156,76 @@ test('crossing a known river offroad into dense forest does not reconnect old ma
  assert.deepEqual(labels(r),[]);
  assert.equal(roomView(r,false).routes.filter(v=>v.kind==='river').length,1);
 });
+
+async function waterBendFixture({connected=true,boat=true,shoreline=false,hideDeparture=false}={}){
+ const {getHexEdgesAsVertexPairs}=await import('../src/riverModel/regionGeometry.ts');
+ const a={q:0,r:0},b={q:1,r:0},junction={q:0,r:1};
+ const outsideA=connected?junction:{q:-1,r:0},outsideB=connected?junction:{q:2,r:0};
+ let r=fixture();
+ const cells=new Map(r.cells);
+ for(const p of [a,b])cells.set(p.q+','+p.r,{...cells.get(p.q+','+p.r),biome:'plain_mixed_forest'});
+ const edgeRoute=(from,to)=>{
+  const e=getHexEdgesAsVertexPairs(from).find(e=>e.neighborHex.q===to.q&&e.neighborHex.r===to.r);
+  return {kind:'river',width:4,visibilityKey:'river:1:'+e.edgeKey.replaceAll('.','d').replaceAll('|','_'),points:[e.from,e.to].map(p=>p.key.split(',').map(Number))};
+ };
+ if(shoreline)for(const p of [outsideA,outsideB])cells.set(p.q+','+p.r,{...p,water:'lake',height:1});
+ else for(const p of [outsideA,outsideB])if(!cells.has(p.q+','+p.r))cells.set(p.q+','+p.r,{...p,height:1,biome:'plain_mixed_forest'});
+ const routes=shoreline?shoreRoutes(cells):[edgeRoute(a,outsideA),edgeRoute(b,outsideB)];
+ const departure=shoreline?shoreKey(a,outsideA):routes[0].visibilityKey;
+ const arrival=shoreline?shoreKey(b,outsideB):routes[1].visibilityKey;
+ assert.notEqual(departure,arrival);
+ r={...r,cells,routes,mapMemory:{cells:{},areas:{}},visibilityOverrides:hideDeparture?{[departure]:'hide'}:{}};
+ r={...r,overview:startOverview(r)};
+ r=await act(r,'set-overview-height',{high:false});
+ assert.ok(r);
+ if(boat){r=await nextRoom(r,{kind:'expedition',revision:r.state.revision,op:'day',boat:true},true,{sharedHeroControl:true});assert.ok(r);assert.equal(r.expedition.day.boat,true);}
+ assert.deepEqual(labels(r),['home']);
+ assert.equal(Boolean(r.overview.knowledge.anchors[departure]?.length),!hideDeparture);
+ assert.equal(r.overview.knowledge.anchors[arrival],undefined,'the next edge is not already known');
+ return r;
+}
+
+test('boat follows a river bend whose consecutive edges share a vertex, preserving its old fragment',async()=>{
+ let r=await waterBendFixture();
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.equal(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),['home']);
+ assert.equal(roomView(r,false).position.q,1);
+});
+test('boat does not connect disjoint sections merely because a river ID matches',async()=>{
+ let r=await waterBendFixture({connected:false});
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.notEqual(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),[]);
+ assert.equal(roomView(r,false).position.q,0);
+});
+test('walking along the next shoreline edge preserves the known fragment at the shore bend',async()=>{
+ let r=await waterBendFixture({boat:false,shoreline:true});
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.equal(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),['home']);
+});
+test('a hidden departure river cannot serve as evidence of waterway continuity',async()=>{
+ let r=await waterBendFixture({hideDeparture:true});
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.notEqual(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),[]);
+});
+test('disconnected shorelines do not orient a party into a previous fragment',async()=>{
+ let r=await waterBendFixture({connected:false,boat:false,shoreline:true});
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.notEqual(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),[]);
+});
+test('a foot party on an unrecognized river bend does not inherit boat continuity',async()=>{
+ let r=await waterBendFixture({boat:false});
+ const origin=r.overview.knowledge.active;
+ r=await east(r);
+ assert.notEqual(r.overview.knowledge.active,origin);
+ assert.deepEqual(labels(r),[]);
+});

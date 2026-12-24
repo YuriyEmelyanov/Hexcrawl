@@ -21,17 +21,25 @@ export function shoreRoutes(cells){
  return [...result.values()];
 }
 const keysOf=area=>groups.flatMap(group=>(area[group]??[]).map(item=>item.visibilityKey).filter(Boolean));
-function shoreKeys(room,position,observed){
- const cell=room.cells.get(key(position));if(!cell)return [];
- const result=[];
- for(const [dq,dr] of directions){
-  const next=room.cells.get(key({q:position.q+dq,r:position.r+dr}));
-  if(!next||(!cell.water&&!next.water)||(cell.water&&next.water)||observed&&!observed.has(key(next)))continue;
-  if(cell.water==='sea'||next.water==='sea')continue;
-  const id=shoreKey(cell,next);
-  if(room.visibilityOverrides?.[id]!=='hide')result.push(id);
+// Waterway continuity is topological: consecutive observed local edges
+// must share a real vertex. A river ID alone says nothing about which bank
+// or section the party has actually reached.
+function waterContacts(position,keys,kind){
+ const wanted=new Set(keys.filter(id=>typeof id==='string'&&id.startsWith(kind+':')));
+ if(!wanted.size||!position)return [];
+ const contacts=[];
+ for(const edge of getHexEdgesAsVertexPairs(position)){
+  const section=edge.edgeKey.replaceAll('.','d').replaceAll('|','_');
+  const id=kind==='shore'?shoreKey(position,edge.neighborHex):null;
+  if((kind==='shore'&&wanted.has(id))||(kind==='river'&&[...wanted].some(k=>k.split(':')[2]===section))){
+   contacts.push(edge.from.key,edge.to.key);
+  }
  }
- return result;
+ return contacts;
+}
+function followsWater(from,to,oldKeys,newKeys,kind){
+ const seen=new Set(waterContacts(from,oldKeys,kind));
+ return waterContacts(to,newKeys,kind).some(vertex=>seen.has(vertex));
 }
 function travelledRoad(room,from,to){
  if(!from||same(from,to))return false;
@@ -104,13 +112,16 @@ export function observeOverview(room,position,{manual=new Set()}={}){
  const observed=unique([...art.cells.map(c=>'hex:'+key(c)),...keysOf(art)]);
  const anchors=unique(['visited:'+key(position),...seenEdges.filter(id=>!isCrossed(id)),...art.pois.map(p=>p.visibilityKey)]);
  let linked=!from||!moved||travelledRoad(room,from,position);
- // River following is connected only through actually observed local waterway
- // links. A river somewhere in the global network is never evidence by itself.
- if(moved&&room.expedition?.day?.boat&&from){
+ // At a bend a boat or party walking along a shore can encounter a new
+ // segment ID. Require the previous actual contact to have been registered
+ // in the departure fragment; neither a hidden nor a newly edited remote
+ // segment can silently reconnect the map.
+ if(moved&&from){
    const last=overviewArtwork(room,from,{observerBoost:overview.high?1:0,includeDisclosed:true,physicalEdges:true}).areas.find(([k])=>k===key(from))?.[1];
-   if(last?.routes.some(r=>r.kind==='river'&&localRivers.includes(r.visibilityKey)))linked=true;
+   const oldKeys=kind=>(last?.routes??[]).filter(r=>r.kind===kind&&previous.anchors[r.visibilityKey]?.includes(previous.local)).map(r=>r.visibilityKey);
+   if(room.expedition?.day?.boat&&followsWater(from,position,oldKeys('river'),localRivers,'river'))linked=true;
+   if(followsWater(from,position,oldKeys('shore'),shore,'shore'))linked=true;
  }
- if(moved&&from&&shore.some(s=>shoreKeys(room,from).includes(s)))linked=true;
  let knowledge=observeKnowledge(previous,{linked,oriented:!from||Boolean(localRoads.length||localRivers.length||shore.length)||(!moved&&previous.active!==null),recognized,newAnchors:anchors,observed});
  // Only truly explicit disclosure keys are passed here. Refreshes from an edit
  // or restore are not a fresh disclosure into the currently active fragment.
