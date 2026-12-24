@@ -19,7 +19,7 @@ const pos=()=>guest.locator('#position').evaluate(e=>e.value);
 const otherHome=other.locator('#map [data-poi] image[href$="/village.svg"]');
 const otherCave=other.locator('#map [data-poi] image[href$="/cave.svg"]');
 try{
- const file=regionFixture();file.ui.crowsEnabled=false;file.ui.selectedHex={q:0,r:0};
+ const file=regionFixture();file.ui.crowsEnabled=process.argv.includes('--crows')||process.env.CONNECTED_OVERVIEW_CROWS==='1';file.ui.selectedHex={q:0,r:0};
  file.map.regions[0].hexes=[0,1,2,3,4,5].map(q=>({q,r:0}));
  file.map.regions[0].heightLevel=1;file.map.regions[0].biomeId='open_plains';
  file.map.regions[0].pointsOfInterest=[{q:0,r:0},{q:3,r:0}];file.map.regions[0].pointOfInterestKinds={'0,0':'village','3,0':'cave'};
@@ -53,11 +53,23 @@ try{
   await gm.locator(`[data-vtt-party="${step},0"]`).waitFor();
   await guest.locator("[data-proposal]").first().waitFor({state:"detached"});
   await other.locator("[data-proposal]").first().waitFor({state:"detached"});
-  if(step<3){await Promise.all([home,cave,otherHome,otherCave].map(p=>p.waitFor({state:'detached'})));assert.equal(await pos(),'0,0');}
+  if(step<3){await Promise.all([home,cave,otherHome,otherCave].map(p=>p.waitFor({state:'detached'})));assert.equal(await pos(),'0,0');
+    if(step===1){
+      const actual=await gm.locator('[data-vtt-party]').boundingBox();
+      await gm.locator('[data-vtt-visibility-dock-toggle]').click();
+      await gm.locator('[data-vtt-player-view]').click();
+      await gm.locator('[data-vtt-player-projection="ready"]').waitFor();
+      const perceived=await gm.locator('[data-vtt-player-projection] [data-party]').boundingBox();
+      assert.ok(actual&&perceived);
+      assert.ok(Math.hypot((actual.x+actual.width/2)-(perceived.x+perceived.width/2),(actual.y+actual.height/2)-(perceived.y+perceived.height/2))<4,'master preview anchors the guest-relative fragment at the actual position');
+      await gm.locator('[data-vtt-player-view]').click();
+      await gm.locator('[data-vtt-visibility-dock-toggle]').click();
+    }
+  }
   else {await Promise.all([cave,home,otherCave,otherHome].map(p=>p.waitFor()));assert.equal(await pos(),'3,0');}
  }
  await Promise.all([guest.reload(),other.reload()]);await Promise.all([home,cave,otherHome,otherCave].map(p=>p.waitFor()));
- console.log('Connected overview: manual cave, off-road disappearance, recognition, reconnect pass');
+ console.log(file.ui.crowsEnabled?'Crows':'Classic','connected overview: manual cave, off-road disappearance, recognition, two guests and reconnect pass');
  await gm.setViewportSize({width:390,height:844});await gm.locator('[data-vtt-visibility-dock-toggle]').click();await gm.screenshot({path:'/tmp/overview-mobile.png'});
  await guest.setViewportSize({width:390,height:844});await guest.screenshot({path:'/tmp/overview-guest.png'});
 }finally{await Promise.all(contexts.map(c=>c.close()));await browser.close();await new Promise(r=>server.httpServer.close(r))}

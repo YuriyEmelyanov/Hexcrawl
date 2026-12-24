@@ -16475,6 +16475,12 @@ export function App() {
     return ()=>{toast?.dispose();battleToast.current=undefined;controller.dispose();battleUi.current=undefined;};
   },[vttPlay,vttKey,vttPreview]);
   const vttParty = confirmedVtt?.position;
+  // The guest projection is deliberately relative to its active fragment.
+  // Align it at the true party position only inside the authenticated master's
+  // preview, so switching eyes never pans the master camera off the party.
+  const projectedOrigin=vttAsPlayer&&vttParty&&playerProjection?.position
+    ?toPixel(vttParty.q-playerProjection.position.q,vttParty.r-playerProjection.position.r)
+    :{x:0,y:0};
   const rosterToggleHost = useRef<HTMLSpanElement>(null);
   const rosterHost = useRef<HTMLDivElement>(null);
   const rosterPanel = useRef<ReturnType<typeof createRosterPanel>>();
@@ -18178,7 +18184,7 @@ export function App() {
               style={{ width: `${displayMapWidth}px`, height: `${displayMapHeight}px`, transform: `translateZ(0) scale(${mapScaleRef.current})`, '--road-hit-width': `${44/mapScaleRef.current}px`, '--crossing-hit-radius': `${22/mapScaleRef.current}px`, '--water-color': WATER_PALETTE.river, '--water-marks': WATER_PALETTE.marks } as CSSProperties}
             >
             {vttAsPlayer ? <VttPlayerArtwork view={playerProjection}
-              transform={`${mapRotationTransform ?? ''} translate(${riverOffset.x} ${riverOffset.y})`} /> : <>
+              transform={`${mapRotationTransform ?? ''} translate(${riverOffset.x+projectedOrigin.x} ${riverOffset.y+projectedOrigin.y})`} /> : <>
             {fineActive?<g data-fine-busy-snapshot={busyFineView?true:undefined} transform="translate(8 8)">{busyFineView?.artwork??fineArtwork}</g>:mapArtwork}
             {fineActive&&fineDisplay?.selectedCell&&<g data-editor-only="fine-selection" transform={`translate(8 8) ${mapRotationTransform??''}`} pointerEvents="none"><polygon data-fine-selected={hexKey(fineDisplay.selectedCell)} points={detailCellPolygon(createDetailGrid(1,fineDisplay.grid.origin),fineDisplay.selectedCell).map(p=>`${(p.x-fineDisplay.grid.origin.x)*Math.sqrt(3)*HEX_SIZE/6+riverOffset.x},${(p.y-fineDisplay.grid.origin.y)*Math.sqrt(3)*HEX_SIZE/6+riverOffset.y}`).join(' ')} fill="none" stroke="#7dd3fc" strokeWidth={2/mapScaleRef.current} vectorEffect="non-scaling-stroke"/></g>}
             {editMode&&riverFeatureTarget&&!riverDraft&&<g data-editor-only="river-selected" transform={mapRotationTransform} pointerEvents="none">
