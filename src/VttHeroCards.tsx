@@ -1,3 +1,4 @@
+import {classicCreatureCatalog} from '../scripts/vtt-preview/creature-catalog.mjs';
 import {hirelingProfiles,hirelingWage} from '../scripts/vtt-preview/crow-hirelings.mjs';
 import {mountClassicInventory,type ClassicExpeditionAction,type ClassicInventoryAction,type ClassicInventoryHolder} from '../scripts/vtt-preview/classic-inventory-ui.mjs';
 import {createCompendiumItems} from './vttCompendium';
@@ -386,6 +387,10 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const createToggle=useRef<HTMLButtonElement>(null);
   const [rosterMenu,setRosterMenu]=useState<'closed'|'add'|'archive'>('closed');
   const [hirelingOpen,setHirelingOpen]=useState(false);
+  const [classicRole,setClassicRole]=useState<'hireling'|'mount'>('hireling');
+  const [classicSeats,setClassicSeats]=useState(1);
+  const [classicSpecialty,setClassicSpecialty]=useState('');
+  const classicChoices=classicCreatureCatalog.filter(p=>p.category===(classicRole==='hireling'?'human':'animal')&&(classicRole==='hireling'||p.size>=2));
   const [hirelingCap,setHirelingCap]=useState(10);
   const [hirelingChoice,setHirelingChoice]=useState('random');
   const [hirelingName,setHirelingName]=useState('');
@@ -396,7 +401,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
   const eligibleHirelings=hirelingProfiles.filter(p=>p.power<=hirelingCap);
   const familyHirelings=eligibleHirelings.filter((p,i,all)=>all.findIndex(row=>row.family===p.family)===i);
   const openHireling=()=>{
-    setRosterMenu('closed');setHirelingOpen(true);setHirelingChoice('random');setHirelingName('');
+    setRosterMenu('closed');setHirelingOpen(true);setHirelingChoice(classicShell?'commoner':'random');setClassicRole('hireling');setClassicSeats(1);setClassicSpecialty('');setHirelingName('');
     setHirelingPlayer(players[0]?.id??'');setHirelingError(false);hirelingRequest.current=undefined;
   };
   const submitHireling=async()=>{
@@ -405,7 +410,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
     setHirelingBusy(true);setHirelingError(false);
     try{
       const family=hirelingChoice.startsWith('family:')?hirelingChoice.slice(7):undefined;
-      const result=await action('create-hero',{id,ru,hirelingProfile:family?'random':hirelingChoice,
+      const result=classicShell?await action('create-hero',{id,ru,classicCompanion:{role:classicRole,templateId:hirelingChoice,seats:classicRole==='mount'?classicSeats:0},companionName:hirelingName.trim()||undefined,companionSpecialty:classicSpecialty.trim()||undefined,companionPlayerId:hirelingPlayer||undefined}):await action('create-hero',{id,ru,hirelingProfile:family?'random':hirelingChoice,
         hirelingFamily:family,hirelingName:hirelingName.trim()||undefined,
         hirelingMaxPower:hirelingCap,hirelingPlayerId:hirelingPlayer||undefined});
       if(result){hirelingRequest.current=undefined;setHirelingOpen(false);setGeneratedId(id);}
@@ -467,7 +472,7 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
             {crows&&<button type="button" disabled={disabled||generating} onClick={event=>{setRosterMenu('closed');void generate(event.currentTarget,event.detail===0);}}>
               {generationFailed?(ru?'Повторить генерацию':'Retry generation'):(ru?'Сгенерировать':'Generate')}
             </button>}
-            {crows&&<button type="button" disabled={disabled} onClick={openHireling}>{ru?'Нанять спутника':'Hire a companion'}</button>}
+            {(crows||classicShell)&&<button type="button" disabled={disabled} onClick={openHireling}>{crows?(ru?'Нанять спутника':'Hire a companion'):(ru?'Добавить спутника':'Add companion')}</button>}
             {((crows&&portable)||classicShell)&&<button type="button" disabled={disabled} onClick={()=>{closeMenu();portableFile.current?.click();}}>{ru?'Загрузить':'Load'}</button>}
             <button type="button" disabled={disabled} onClick={admitPaper}>{crows?(ru?'Добавить вручную':'Add manually'):(ru?'Новый персонаж':'New character')}</button>
             {lifecycle&&<button type="button" disabled={disabled} onClick={()=>{setArchiveNotice('');setRosterMenu('archive');}}>
@@ -481,9 +486,14 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
           </>}
         </div>}
       </div>}
-      {crows&&hirelingOpen&&<section className="crow-about-group" data-hireling-form>
-        <strong>{ru?'Наёмник':'Hireling'}</strong>
-        <label>{ru?'Предельная мощь (казармы)':'Maximum Power (barracks)'}
+      {(crows||classicShell)&&hirelingOpen&&<section className="crow-about-group" data-hireling-form>
+        <strong>{classicShell?(ru?'Спутник':'Companion'):(ru?'Наёмник':'Hireling')}</strong>
+        {classicShell?<><label>{ru?'Тип':'Type'}<select aria-label={ru?'Тип':'Type'} value={classicRole} disabled={hirelingBusy} onChange={e=>{changeHireling();const role=e.target.value as 'hireling'|'mount';setClassicRole(role);setHirelingChoice(role==='mount'?'horse-riding':'commoner');}}><option value="hireling">{ru?'Наёмник':'Hireling'}</option><option value="mount">{ru?'Верховое животное':'Mount'}</option></select></label>
+        <label>{ru?'Портрет':'Portrait'}<select aria-label={ru?'Портрет':'Portrait'} value={hirelingChoice} disabled={hirelingBusy} onChange={e=>{changeHireling();setHirelingChoice(e.target.value)}}>{classicChoices.map(p=><option value={p.id} key={p.id}>{p.name[language]}</option>)}</select></label>
+        <img className="hx-hero-avatar" alt="" src={classicChoices.find(p=>p.id===hirelingChoice)?.token}/>
+        <label>{ru?'Специальность (необязательно)':'Specialty (optional)'}<input value={classicSpecialty} maxLength={400} onChange={e=>{changeHireling();setClassicSpecialty(e.target.value)}} disabled={hirelingBusy}/></label>
+        {classicRole==='mount'&&<label>{ru?'Мест для всадников':'Rider places'}<input type="number" value={classicSeats} min={1} max={16} onChange={e=>{changeHireling();setClassicSeats(Number(e.target.value))}} disabled={hirelingBusy}/></label>}
+        </>:<><label>{ru?'Предельная мощь (казармы)':'Maximum Power (barracks)'}
           <select value={hirelingCap} onChange={e=>{changeHireling();setHirelingCap(Number(e.target.value));setHirelingChoice('random');}} disabled={hirelingBusy}>
             {[2,4,6,8,10].map((n,i)=><option value={n} key={n}>{ru?'Уровень ':'Level '}{i+1} · Power ≤ {n}</option>)}
           </select>
@@ -494,18 +504,18 @@ export function VttHeroCardPanel({cards, language, disabled, action, players, as
             <optgroup label={ru?'По специальности':'By specialty'}>{familyHirelings.map(p=><option key={p.family} value={'family:'+p.family}>{p.name[language].replace(/\s*\([^)]*\)$/,'')}</option>)}</optgroup>
             <optgroup label={ru?'Конкретный профиль':'Specific profile'}>{eligibleHirelings.map(p=><option value={p.id} key={p.id}>{p.name[language]} · Power {p.power} · {hirelingWage(p.id)} gc/{ru?'день':'day'}</option>)}</optgroup>
           </select>
-        </label>
+        </label></>}
         <label>{ru?'Имя (необязательно)':'Name (optional)'}<input value={hirelingName} maxLength={80}
           disabled={hirelingBusy} onChange={e=>{changeHireling();setHirelingName(e.target.value);}} placeholder={ru?'Случайное':'Random'}/></label>
-        <label>{ru?'Игрок':'Player'}<select value={hirelingPlayer} disabled={hirelingBusy} onChange={e=>{changeHireling();setHirelingPlayer(e.target.value);}}>
+        <label>{ru?'Игрок':'Player'}<select aria-label={ru?'Игрок':'Player'} value={hirelingPlayer} disabled={hirelingBusy} onChange={e=>{changeHireling();setHirelingPlayer(e.target.value);}}>
           <option value="">{ru?'Пока мастер':'GM for now'}</option>{players.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
         </select></label>
-        <div className="controls"><button type="button" disabled={hirelingBusy||disabled} onClick={()=>void submitHireling()}>{ru?'Нанять':'Hire'}</button>
+        <div className="controls"><button type="button" disabled={hirelingBusy||disabled} onClick={()=>void submitHireling()}>{classicShell?(ru?'Добавить':'Add'):(ru?'Нанять':'Hire')}</button>
           <button type="button" className="secondary" disabled={hirelingBusy} onClick={()=>setHirelingOpen(false)}>{ru?'Отмена':'Cancel'}</button></div>
-        {hirelingError&&<small role="alert">{ru?'Не удалось нанять. Повторите.':'Could not hire. Retry.'}</small>}
+        {hirelingError&&<small role="alert">{classicShell?(ru?'Не удалось добавить. Повторите.':'Could not add. Retry.'):(ru?'Не удалось нанять. Повторите.':'Could not hire. Retry.')}</small>}
       </section>}
       {heroShell&&draft?.revision!==undefined&&((crows&&portable)||classicShell||lifecycle)&&<div className="crow-roster-actions">
-        {!draft.crow?.hirelingProfile&&((crows&&portable)||classicShell)&&<button type="button" disabled={disabled} aria-label={ru?'Выгрузить героя':'Export character'} className="crow-roster-icon-export"
+        {!draft.crow?.hirelingProfile&&!cards.find(c=>c.id===draft.id)?.classicCompanion&&((crows&&portable)||classicShell)&&<button type="button" disabled={disabled} aria-label={ru?'Выгрузить героя':'Export character'} className="crow-roster-icon-export"
           title={ru?'Выгрузить персонажа':'Export character'} onClick={async()=>{
             if(classicShell){
               const card=cards.find(row=>row.id===draft.id);if(!card)return;

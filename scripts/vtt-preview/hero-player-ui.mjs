@@ -341,7 +341,7 @@ export function setupHeroAccess(path, headers, fragment, {
     const names = controlling ? players.filter(entry => controlling.includes(entry.id)).map(entry => entry.name) : [];
     controllers.hidden = heroShell() || names.length === 0;
     controllers.textContent = names.length ? tr('Управляют: ', 'Controlled by: ') + names.join(', ') : '';
-    const candidates = controlling&&!currentCard?.crow?.hirelingProfile ? players.filter(entry => !controlling.includes(entry.id)) : [];
+    const candidates = controlling&&!currentCard?.crow?.hirelingProfile&&!currentCard?.classicCompanion ? players.filter(entry => !controlling.includes(entry.id)) : [];
     const selected = sharePlayer.value;
     sharePlayer.replaceChildren(new Option(tr('Выберите игрока', 'Choose a player'), ''),
       ...candidates.map(entry => new Option(entry.name, entry.id)));
@@ -420,7 +420,7 @@ export function setupHeroAccess(path, headers, fragment, {
       return button;
     }):[Object.assign(document.createElement('small'),{textContent:tr('Архив пуст.','The archive is empty.')})]),
       restoreBack,archiveNotice);
-    portableOpen.hidden=!(crows||portableClassic);portableSave.hidden=portableOpen.hidden||Boolean(currentCard?.crow?.hirelingProfile);restoreMenu.hidden=!heroShell();
+    portableOpen.hidden=!(crows||portableClassic);portableSave.hidden=portableOpen.hidden||Boolean(currentCard?.crow?.hirelingProfile||currentCard?.classicCompanion);restoreMenu.hidden=!heroShell();
     portableOpen.disabled=portableSave.disabled=portableRetry.disabled=busy;
     portableOpen.textContent=tr('Загрузить','Load');
     portableSave.setAttribute('aria-label',tr('Выгрузить героя','Export character'));

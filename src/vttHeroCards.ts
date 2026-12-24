@@ -1,3 +1,4 @@
+import {getClassicCreature} from '../scripts/vtt-preview/creature-catalog.mjs';
 import {getHeroAvatarId,isHeroAvatarId} from '../scripts/vtt-preview/hero-identity.mjs';
 import {keepCrowProfileSource,readCrowRuleIds,crowRuleFields} from './crowsProfileLocale.ts';
 import {crowProgressionFields,readCrow, type Crow} from './crowsHero.ts';
@@ -6,11 +7,21 @@ export type ClassicField = {id:string; name:string} & (
 );
 export type HeroCardFields = {name: string; description: string; avatarId?:string; classicFields?:ClassicField[]};
 export const classicFieldLimit = 32;
-export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; archived?:true; crowEdit?:CrowEditLedger};
+export type ClassicCompanion = {role:'hireling'|'mount';templateId:string;seats:number};
+export function readClassicCompanion(value:unknown):ClassicCompanion|null {
+  const x=asRecord(value);
+  if(!x||typeof x.templateId!=='string'||(x.role!=='hireling'&&x.role!=='mount')||
+    typeof x.seats!=='number'||!Number.isInteger(x.seats)||x.seats<0||x.seats>16)return null;
+  const p=getClassicCreature(x.templateId);
+  if(!p||p.category!==(x.role==='hireling'?'human':'animal')||
+    (x.role==='hireling'?x.seats!==0:p.size<2||x.seats<1))return null;
+  return {role:x.role,templateId:x.templateId,seats:x.seats};
+}
+export type HeroCard = HeroCardFields & {id: string; revision: number; crow?:Crow; classicCompanion?:ClassicCompanion; archived?:true; crowEdit?:CrowEditLedger};
 export type CrowSheetChange = {values:Record<string,unknown>; positions:Record<string,string | null>;rules?:Record<string,string[]>};
 type CrowEditLedger = {floor:number; accepted:{id:string; actor:string; revision:number}[]};
 export type HeroCardAction = {kind: 'create-hero' | 'edit-hero' | 'import-heroes';
-  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; hirelingProfile?:string; hirelingPlayerId?:string; hirelingFamily?:string; hirelingName?:string; hirelingMaxPower?:number; cardRevision?: number; bundle?: HeroCardBundle;
+  id: string; card?: HeroCardFields & {crow?:Crow}; generateCrow?:boolean; ru?:boolean; hirelingProfile?:string; hirelingPlayerId?:string; hirelingFamily?:string; hirelingName?:string; hirelingMaxPower?:number; classicCompanion?:ClassicCompanion; companionName?:string; companionSpecialty?:string; companionPlayerId?:string; cardRevision?: number; bundle?: HeroCardBundle;
   requestId?:string; crowChange?:CrowSheetChange};
 type HeroCardBundle = {schema: 'hexcrawl-hero-cards'; version: 1; cards: HeroCardFields[]};
 
@@ -34,7 +45,7 @@ export function readHeroCardFields(value: unknown): HeroCardFields | null {
   return {name, description:fields.description, ...(fields.avatarId && {avatarId:fields.avatarId}), ...(classicFields && {classicFields})};
 }
 
-function readClassicFields(value:unknown): ClassicField[] | null {
+export function readClassicFields(value:unknown): ClassicField[] | null {
   if (!Array.isArray(value) || value.length > classicFieldLimit) return null;
   const ids = new Set<string>();
   const result:ClassicField[] = [];
@@ -80,9 +91,11 @@ export function readStoredHeroCards(value: unknown): HeroCard[] | null {
     ids.add(item.id);
     const crow = item.crow === undefined ? undefined : readCrow(item.crow);
     if (crow === null || (item.archived !== undefined && item.archived !== true)) return null;
+    const companion=item.classicCompanion===undefined?undefined:readClassicCompanion(item.classicCompanion);
+    if(companion===null||companion&&crow)return null;
     const crowEdit = readCrowEdit(item.crowEdit,item.revision);
     if (crowEdit === null) return null;
-    cards.push({...fields, ...(crow && {crow}), ...(item.archived === true && {archived:true as const}), ...(crowEdit && {crowEdit}), id:item.id, revision:item.revision});
+    cards.push({...fields, ...(companion&&{classicCompanion:companion}), ...(crow && {crow}), ...(item.archived === true && {archived:true as const}), ...(crowEdit && {crowEdit}), id:item.id, revision:item.revision});
   }
   return cards;
 }

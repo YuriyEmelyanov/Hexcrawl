@@ -2,6 +2,7 @@ import {sameCrowActivationInputs,sameClassicActivationInputs} from '../scripts/v
 import {battleTokenUrl,mountBattleScene,type BattleSceneView,type BattleSceneIndexEntry,type BattleParticipant} from './battleSceneUi.mjs';
 import {battleHeroQuick} from './battleHeroActions.mjs';
 import {crowPT3Opponents} from '../scripts/vtt-preview/crow-opponents-catalog.mjs';
+import {getClassicCreature,classicCreatureCatalog} from '../scripts/vtt-preview/creature-catalog.mjs';
 import {heroAvatarSource} from '../scripts/vtt-preview/hero-identity.mjs';
 import './battle-scene.css';
 import './vtt-battle-toast.css';
@@ -17239,8 +17240,9 @@ export function App() {
       canCreateBlank:gmInspectionEnabled?!!gmHex:Boolean(vttView?.position),workspaceOpen:vttBattleWorkspace,master:!vttAsPlayer,scope:vttKey,heroRevision:vttView?.revision,
       ...(gmInspectionEnabled&&{inspector:{open:vttBattleWorkspace,hex:gmHex,partyHex:vttView?.position??undefined,
         index:vttView?.battleSceneIndex??[]}}),
-      heroes:vttAsPlayer ? [] : vttView?.heroCards?.map(card=>({id:card.id,name:card.name,token:heroAvatarSource(card)})),
-      catalog:!vttAsPlayer&&vttView?.mapMode==='crows'?crowPT3Opponents:undefined
+      heroes:vttAsPlayer ? [] : vttView?.heroCards?.map(card=>({id:card.id,name:card.name,token:heroAvatarSource(card),size:getClassicCreature(card.classicCompanion?.templateId)?.size??1})),
+      classic:vttView?.mapMode==='classic',
+      catalog:!vttAsPlayer?(vttView?.mapMode==='crows'?crowPT3Opponents:vttView?.mapMode==='classic'?classicCreatureCatalog:undefined):undefined
     });
   });
   const workspaceSettings = <div className="vtt-tab-panel workspace-settings-panel" id="vtt-panel-settings"

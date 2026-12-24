@@ -1,3 +1,4 @@
+import {getClassicCreature} from './creature-catalog.mjs';
 import {hirelingProfile,hirelingProfiles,hirelingKit,hirelingGuardSpec} from './crow-hirelings.mjs';
 import {announceCrowReference} from './crow-play-reference-room.mjs';
 import {activateCrowCombat} from './crow-basic-combat-room.mjs';
@@ -32,7 +33,7 @@ import {appendConfirmedRoute, finishRouteExpedition, isRouteLineage, lastKnownRo
 import {readRollHistory,lastCrowItemActivations} from './roll-history.mjs';
 import {crowProgressionFields,crowStarterKit, readCrow, rollCrow} from '../../src/crowsHero.ts';
 import {isCrowsSettlementKind} from '../../src/crowsSettlements.ts';
-import {applyHeroCardAction, changeCrowSheet, readStoredHeroCards} from '../../src/vttHeroCards.ts';
+import {applyHeroCardAction, changeCrowSheet, readStoredHeroCards, readClassicCompanion} from '../../src/vttHeroCards.ts';
 import {advanceVttCalendar, initialVttCalendar, projectVttCalendar, readVttCalendar} from '../../src/vttCalendar.ts';
 import {syncVttEffects, projectVttEffects, readVttTimedEffects, updateVttEffect} from '../../src/vttTimedEffects.ts';
 import {isVttWeatherFormat, isVttWeatherId, isVttWeatherState, rollVttWeather} from '../../src/vttWeather.ts';
@@ -1404,6 +1405,24 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     if (!canChangeCrowEquipment(crow,previous,action.id,carried,room.referenceLibrary,owner?.id)||
         !crowPlaceInvariant(crow,previous,action.id,carried)) return null;
   }
+  if(action.classicCompanion!==undefined){
+    if(!master||!sharedHeroControl||room.state.mapMode!=='classic'||action.kind!=='create-hero'||action.card||action.generateCrow||!portableId(action.id))return null;
+    const companion=readClassicCompanion(action.classicCompanion);
+    const playerId=action.companionPlayerId, name=action.companionName, specialty=action.companionSpecialty;
+    if(!companion||playerId!==undefined&&!room.heroAccess?.players.some(p=>p.id===playerId)||
+      name!==undefined&&(typeof name!=='string'||name.trim().length>80)||
+      specialty!==undefined&&(typeof specialty!=='string'||specialty.trim().length>400))return null;
+    const profile=getClassicCreature(companion.templateId),lang=action.ru!==false?'ru':'en';
+    const old=room.heroCards??[],known=old.find(c=>c.id===action.id);
+    if(known)return JSON.stringify(known.classicCompanion)===JSON.stringify(companion)&&(!playerId||controlsHero(room.heroAccess,known.id,playerId))?room:null;
+    const cardName=name?.trim()||profile.name[lang],specialtyText=specialty?.trim()||profile.name[lang];
+    const fields=[{id:crypto.randomUUID(),kind:'text',name:lang==='ru'?'Специальность':'Specialty',value:specialtyText}];
+    const added=applyHeroCardAction(old,{kind:'create-hero',id:action.id,card:{name:cardName,description:profile.description[lang],classicFields:fields}});
+    if(!added||added===old)return null;
+    const cards=added.map(card=>card.id===action.id?{...card,avatarId:undefined,classicCompanion:companion}:card);
+    if(!playerId)return {...room,heroCards:cards,state:nextPlaybackRevision(room.state)};
+    return saveHeroAccess(room,changeHeroAccess(room.heroAccess,cards,{kind:'assign-hero',id:action.id,playerId}),cards);
+  }
   if(action.hirelingProfile!==undefined){
     if(!master||!sharedHeroControl||room.state.mapMode!=='crows'||action.kind!=='create-hero'||action.card||action.generateCrow||!portableId(action.id))return null;
     const playerId=action.hirelingPlayerId,cap=action.hirelingMaxPower??10;
@@ -1760,7 +1779,7 @@ export async function nextRoom(room, action, master, {newPlayerPath, digestMap, 
     }
     if (!canControl) return null;
     if (action.kind === 'grant-hero-control') {
-      if(room.heroCards?.find(c=>c.id===action.id)?.crow?.hirelingProfile)return null;
+      if(room.heroCards?.find(c=>c.id===action.id)?.crow?.hirelingProfile||room.heroCards?.find(c=>c.id===action.id)?.classicCompanion)return null;
       return saveHeroAccess(room, grantHeroControl(room.heroAccess, action.id, action.playerId));
     }
     if (action.card?.crow?.villageId !== undefined) return null;

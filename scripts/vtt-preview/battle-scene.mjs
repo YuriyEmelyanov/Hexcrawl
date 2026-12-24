@@ -1,6 +1,6 @@
 import {battlePetMountCapacity} from './roster.mjs';
 import {crowConditionIds,crowActiveConditions} from './crow-vitals.mjs';
-import {changeCrowSheet} from '../../src/vttHeroCards.ts';
+import {changeCrowSheet,readClassicFields} from '../../src/vttHeroCards.ts';
 import terrainCatalog from '../../src/rendering/engravingCatalog.json' with {type:'json'};
 import {palette} from '../../src/expedition.ts';
 import {getHeroAvatarId,isHeroAvatarId} from './hero-identity.mjs';
@@ -10,6 +10,7 @@ import {nextPlaybackRevision} from './room.mjs';
 import {crowOwnedTraits} from './crow-traits.mjs';
 import {crowsPetCatalog} from './crow-pet-catalog.mjs';
 import {getCrowOpponent} from './crow-opponents-catalog.mjs';
+import {getClassicCreature} from './creature-catalog.mjs';
 
 import {battleImageDimensions as dimensions,decodeBattleImage as decode,maxAssetBytes,maxDimension,maxAssetPixels,maxBattleUploadBytes,maxBattleWorkspaceAssetBytes} from './battle-image.mjs';
 export {maxBattleUploadBytes};
@@ -22,8 +23,8 @@ const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4})
 const int = (value,min,max) => Number.isSafeInteger(value) && value >= min && value <= max;
 const cleanName = value => typeof value === 'string' && value.trim().length <= 120 && value.trim();
 const kinds = new Set(['battle-create','battle-grid','battle-open','battle-pause','battle-add-hero','battle-add-opponent',
-  'battle-move','battle-unplace','battle-remove','battle-update-opponent','battle-order','battle-turn','battle-mark-add','battle-mark-remove','battle-load','battle-rename','battle-delete','battle-condition','battle-add-pet','battle-mount','battle-dismount','battle-pet-stamina']);
-export const isGuestBattleSceneWrite=kind=>kind==='battle-move'||kind==='battle-mark-add'||kind==='battle-mark-remove'||kind==='battle-condition'||['battle-add-pet','battle-mount','battle-dismount','battle-pet-stamina','battle-opponent-action'].includes(kind);
+  'battle-move','battle-unplace','battle-remove','battle-update-opponent','battle-order','battle-turn','battle-mark-add','battle-mark-remove','battle-load','battle-rename','battle-delete','battle-condition','battle-classic-condition','battle-add-pet','battle-mount','battle-dismount','battle-pet-stamina']);
+export const isGuestBattleSceneWrite=kind=>kind==='battle-move'||kind==='battle-mark-add'||kind==='battle-mark-remove'||kind==='battle-condition'||kind==='battle-classic-condition'||['battle-add-pet','battle-mount','battle-dismount','battle-pet-stamina','battle-opponent-action'].includes(kind);
 export const isBattleSceneWrite = kind => kinds.has(kind) || kind === 'battle-opponent-action';
 // Character-sheet actions keep their normal public result. Battlefield actions
 // must match the shown scene and its sharing state; a paused board is GM-only.
@@ -91,8 +92,9 @@ const overlaps = (a,b) => a.position && b.position && a.position.col < b.positio
 const samePosition=(a,b)=>a&&b&&a.col===b.col&&a.row===b.row;
 const mountedPair=(a,b)=>(a.mountedOn===b.id||b.mountedOn===a.id||a.mountedOn&&a.mountedOn===b.mountedOn)&&samePosition(a.position,b.position);
 const validBoard = (participants,grid) => participants.every((p,i) => (!p.position || validPosition(p.position,grid,p.size)) &&
-  (!p.mountedOn||p.kind==='hero'&&participants.some(m=>m.id===p.mountedOn&&m.petId&&m.kind==='opponent'&&m.size>p.size&&samePosition(p.position,m.position)))&&
+  (!p.mountedOn||p.kind==='hero'&&!p.mountSeats&&participants.some(m=>m.id===p.mountedOn&&(m.petId&&m.kind==='opponent'||m.mountSeats&&m.kind==='hero')&&m.size>p.size&&samePosition(p.position,m.position)))&&
   !participants.slice(0,i).some(other => overlaps(p,other)&&!mountedPair(p,other)))&&
+  participants.every(m=>!m.mountSeats||participants.filter(r=>r.mountedOn===m.id).length<=m.mountSeats)&&
   new Set(participants.filter(p=>p.petId).map(p=>p.petId)).size===participants.filter(p=>p.petId).length;
 const petProfileId=type=>({'riding-horse':'horse-riding','war-horse':'horse-war','draft-horse':'horse-draft'})[type]??type;
 export const battleOwnedPet=(room,id)=>room.state.mapMode==='crows'&&(room.roster?.pets??[]).find(p=>p.id===id&&!p.stashId&&activeCard(room,p.heroId)&&Object.hasOwn(crowsPetCatalog,p.type));
@@ -136,7 +138,7 @@ function modified(room,battleScene,battleSceneArchive=room.battleSceneArchive??{
 export function reconcileBattlePetRoster(room){
  const clean=scene=>{
   if(!scene)return scene;
-  const removed=new Set(scene.participants.filter(p=>p.petId&&!battleOwnedPet(room,p.petId)||p.mountedOn&&p.kind==='hero'&&!activeCard(room,p.heroId)).map(p=>p.id));
+  const removed=new Set(scene.participants.filter(p=>p.petId&&!battleOwnedPet(room,p.petId)||p.mountSeats&&(room.state.mapMode!=='classic'||activeCard(room,p.heroId)?.classicCompanion?.role!=='mount'||activeCard(room,p.heroId)?.classicCompanion?.seats!==p.mountSeats)||p.mountedOn&&p.kind==='hero'&&!activeCard(room,p.heroId)).map(p=>p.id));
   let participants=scene.participants;
   for(const mount of participants.filter(p=>removed.has(p.id)))for(const rider of participants.filter(p=>p.mountedOn===mount.id)){
     const free=mount.position&&unmounted(rider,mount,participants,scene.grid);
@@ -193,6 +195,12 @@ const profileState=profile=>({size:profile.size,
 
 function addOpponent(room,action) {
   if (action.profileId !== undefined) {
+    if(room.state.mapMode==='classic'){
+      const template=getClassicCreature(action.profileId);
+      if(!template||action.templateId!==undefined)return;
+      return {name:template.name.ru,nameI18n:template.name,classicTemplateId:template.id,token:template.token,size:template.size,
+        classicFields:[],descriptionI18n:template.description,stats:{},actions:[]};
+    }
     if (room.state.mapMode !== 'crows' || typeof action.profileId!=='string'||action.templateId!==undefined) return;
     const profile=getCrowOpponent(action.profileId);
     if (!profile || !int(profile.size,1,8)) return;
@@ -337,7 +345,7 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
   if (action.kind==='battle-move' && target?.kind==='hero' && !activeCard(room,target.heroId)) return null;
   const player=master?undefined:await findHeroPlayer(room.heroAccess,heroAccessToken,digestMap);
   const control=p=>master||p?.kind==='hero'&&controlsHero(room.heroAccess,p.heroId,player?.id)||petControls(room,p,player);
-  if (!master && (!player || (['battle-move','battle-condition','battle-mount','battle-dismount','battle-pet-stamina'].includes(action.kind) && !control(target)))) return null;
+  if (!master && (!player || (['battle-move','battle-condition','battle-classic-condition','battle-mount','battle-dismount','battle-pet-stamina'].includes(action.kind) && !control(target)))) return null;
   const setParticipant = patch => {
     const participants=scene.participants.map((p,i)=>i===index?{...p,...patch}:p);
     return validBoard(participants,scene.grid)?commit({participants}):null;
@@ -356,6 +364,12 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       const mount=scene.participants.find(p=>p.id===action.mountId);
       const pet=battleOwnedPet(room,mount?.petId),card=activeCard(room,target?.heroId);
       const riders=scene.participants.filter(p=>p.mountedOn===mount?.id);
+      if(room.state.mapMode==='classic'){
+        const carrier=activeCard(room,mount?.heroId),seats=carrier?.classicCompanion?.role==='mount'?carrier.classicCompanion.seats:0;
+        if(!seats||mount.mountSeats!==seats||riders.length>=seats||!card||target.kind!=='hero'||target.mountedOn||target.mountSeats||mount.size<=target.size||
+         !adjacent(target,mount)||!master&&!controlsHero(room.heroAccess,mount.heroId,player?.id)&&!riders.some(r=>controlsHero(room.heroAccess,r.heroId,player?.id)))return null;
+        return setParticipant({mountedOn:mount.id,position:mount.position});
+      }
       // Without a separate consent dialog, a guest can board their own
       // animal or an allied animal already carrying its owner. The GM may
       // seat any nearby eligible creature. Every seat costs six slots.
@@ -376,6 +390,13 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       if(pet.stamina===action.stamina)return room;
       const changed=commit({});
       return changed&&reconcileBattlePetRoster({...changed,roster:{...room.roster,pets:room.roster.pets.map(p=>p.id===pet.id?{...p,stamina:action.stamina}:p)}});
+    }
+    case 'battle-classic-condition': {
+      if(room.state.mapMode!=='classic'||!target?.position||!uuid(action.conditionId)||typeof action.enabled!=='boolean')return null;
+      const previous=target.classicConditions??[];
+      if(!action.enabled)return previous.some(c=>c.id===action.conditionId)?setParticipant({classicConditions:previous.filter(c=>c.id!==action.conditionId)}):room;
+      if(previous.some(c=>c.id===action.conditionId)||previous.length>=16||!safeLabel(action.label,80)||!crowConditionIds.includes(action.icon))return null;
+      return setParticipant({classicConditions:[...previous,{id:action.conditionId,label:safeLabel(action.label,80),icon:action.icon}]});
     }
     case 'battle-condition': {
       if(room.state.mapMode!=='crows'||!target?.position||!crowConditionIds.includes(action.condition)||typeof action.enabled!=='boolean'||!uuid(action.requestId))return null;
@@ -418,14 +439,17 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       if (kind==='hero') {
         const card=activeCard(room,action.heroId);
         if (!card || scene.participants.some(p=>p.heroId===card.id)) return null;
-        profile={heroId:card.id,name:card.name,size:1};
+        const companion=room.state.mapMode==='classic'&&card.classicCompanion;
+        const template=companion&&getClassicCreature(companion.templateId);
+        profile={heroId:card.id,name:card.name,size:template?.size??1,
+          ...(companion?.role==='mount'&&{mountSeats:companion.seats})};
       } else profile=addOpponent(room,action);
       const position=positionOf(action.position);
       if (!profile || (action.position!=null && !position)) return null;
       const p={...profile,id:crypto.randomUUID(),kind,position};
       // A custom NPC receives a built-in portrait from its random UUID. This
       // does not consume any rule/dice randomness, and reloads stay stable.
-      if(kind==='opponent'&&!p.profileId&&!p.templateId)p.avatarId=getHeroAvatarId(p);
+      if(kind==='opponent'&&!p.profileId&&!p.templateId&&!p.classicTemplateId)p.avatarId=getHeroAvatarId(p);
       const participants=[...scene.participants,p];
       return validBoard(participants,scene.grid)?commit({participants,order:[...scene.order,p.id]}):null;
     }
@@ -440,6 +464,7 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
       if(!target||!position)return null;
       const mount=target.mountedOn?scene.participants.find(p=>p.id===target.mountedOn):target;
       if(!mount)return null;
+      if(mount.mountSeats&&(!activeCard(room,mount.heroId)||!master&&!controlsHero(room.heroAccess,mount.heroId,player?.id)))return null;
       if(mount.petId){
        const pet=battleOwnedPet(room,mount.petId);
        if(!pet||!master&&(!petControls(room,mount,player)||activeCard(room,pet.heroId)?.crow?.Unconscious===1||mount.conditions?.some(c=>c==='Grabbed'||c==='Unconscious')||pet.stamina===0))return null;
@@ -468,7 +493,11 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
     }
     case 'battle-update-opponent': {
       if(target?.petId)return null;
-      const {name,size,stats,actions,avatarId,templateId}=action.changes??{};
+      const {name,size,stats,actions,avatarId,templateId,description,classicFields}=action.changes??{};
+      const classic=room.state.mapMode==='classic'&&target?.kind==='opponent';
+      if((description!==undefined||classicFields!==undefined)&&(!classic||
+        description!==undefined&&(typeof description!=='string'||description.length>4000)||
+        classicFields!==undefined&&readClassicFields(classicFields)===null))return null;
       if(templateId!==undefined){
         if(room.state.mapMode!=='crows'||target?.kind!=='opponent'||target.profileId||Object.keys(action.changes).length!==1)return null;
         const template=humanTemplate(templateId);
@@ -479,10 +508,12 @@ export async function changeBattleScene(room,action,master,{digestMap,heroAccess
           Object.keys(a).every(k=>['id','kind','name','effect'].includes(k))&&(a.effect===undefined||typeof a.effect==='string'&&a.effect.length<=600)));
       if (target?.petId||target?.kind!=='opponent' || (name!==undefined&&!cleanName(name)) || (size!==undefined&&!int(size,1,8)) ||
           (stats!==undefined&&!readStats(stats))||!validManualActions ||
-          (avatarId!==undefined&&(target.profileId||(!isHeroAvatarId(avatarId)&&!(avatarId===null&&target.templateId))))) return null;
+          (avatarId!==undefined&&(target.profileId||(!isHeroAvatarId(avatarId)&&!(avatarId===null&&(target.templateId||target.classicTemplateId)))))) return null;
       return setParticipant({...(name!==undefined&&{name:cleanName(name),nameI18n:undefined}),
         ...(size!==undefined&&{size}),...(stats!==undefined&&{stats}),...(actions!==undefined&&{actions}),
-        ...(avatarId!==undefined&&{avatarId:avatarId??undefined})});
+        ...(avatarId!==undefined&&{avatarId:avatarId??undefined}),
+        ...(description!==undefined&&{description,descriptionI18n:undefined}),
+        ...(classicFields!==undefined&&{classicFields:readClassicFields(classicFields)})});
     }
     case 'battle-order': {
       const order=action.order;
@@ -516,7 +547,7 @@ export function projectBattleScene(room,master,playerId) {
   });
   return {id,revision,status,phase,...(room.state.mapMode==='crows'&&{petSources}),hex:scene.hex??null,name:scene.name??'',
     activeParticipantId:visibleIds.has(activeParticipantId)?activeParticipantId:null,order:order.filter(id=>visibleIds.has(id)),
-    round,grid,mapAsset,canAnnotate,marks,...(room.state.mapMode==='crows'&&{conditionsEnabled:true}),participants:visible.map(p=>{
+    round,grid,mapAsset,canAnnotate,marks,...(['crows','classic'].includes(room.state.mapMode)&&{conditionsEnabled:true}),...(room.state.mapMode==='classic'&&{classic:true}),participants:visible.map(p=>{
     const card=p.kind==='hero'?activeCard(room,p.heroId):undefined;
     const pet=battleOwnedPet(room,p.petId);
     const name=card?.name??(pet?.label||p.name);
@@ -532,15 +563,18 @@ export function projectBattleScene(room,master,playerId) {
     const ownerConscious=pet&&activeCard(room,pet.heroId)?.crow?.Unconscious!==1;
     const canDrive=master||!!(owned&&ownerConscious&&pet.stamina>0&&!p.conditions?.some(c=>c==='Unconscious'||c==='Grabbed'));
     const canCommand=!!(ownerConscious&&pet?.stamina>0&&!p.conditions?.includes('Unconscious'));
+    const classicMount=room.state.mapMode==='classic'&&p.mountSeats&&card?.classicCompanion?.role==='mount'?{mountSeats:p.mountSeats,canDrive:canMove,canMount:riders.length<p.mountSeats&&(master||canMove||riders.some(r=>controlsHero(room.heroAccess,r.heroId,playerId)))}:{};
+    const companionToken=room.state.mapMode==='classic'&&card?.classicCompanion?getClassicCreature(card.classicCompanion.templateId)?.token:undefined;
     const petData=pet?{pet:true,canMount,canDrive,canCommand,...(owned&&{petId:pet.id,ownerHeroId:pet.heroId,profileId:p.profileId,stats:{...p.stats,stamina:pet.stamina},actions:p.actions,petSpeed,petMaxStamina:crowsPetCatalog[pet.type].stamina,mountCapacity:capacity})}:{};
     // Older custom NPC saves had no avatar. Their UUID provides the same
     // stable default on every projection without mutating the saved room.
-    const avatarId=card ? getHeroAvatarId(card) : p.kind==='opponent'&&!p.profileId ? (p.templateId?p.avatarId:getHeroAvatarId(p)) : undefined;
+    const avatarId=card ? (companionToken?undefined:getHeroAvatarId(card)) : p.kind==='opponent'&&!p.profileId ? (p.templateId||p.classicTemplateId?p.avatarId:getHeroAvatarId(p)) : undefined;
+    const classicConditions=room.state.mapMode==='classic'&&(master||p.position)?p.classicConditions??[]:undefined;
     const conditions=room.state.mapMode==='crows'&&(card?.crow||p.kind==='opponent')&&(master||p.position)?(card?crowActiveConditions(card.crow):p.conditions??[]):undefined;
-    if (master) return {...p,...petData,name,...(pet?.label&&{nameI18n:undefined}),canMove,...(conditions!==undefined&&{conditions}),...(p.templateId&&{token:humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
+    if (master) return {...p,...petData,...classicMount,...(companionToken&&{token:companionToken}),name,...(pet?.label&&{nameI18n:undefined}),canMove,...(conditions!==undefined&&{conditions}),...(classicConditions!==undefined&&{classicConditions}),...(p.templateId&&{token:humanTemplate(p.templateId)?.token}),...(avatarId&&{avatarId})};
     const {id,kind,size,position,nameI18n}=p;
-    const token=p.templateId?humanTemplate(p.templateId)?.token:p.token;
-    return {id,kind,name,size,position,canMove,...petData,...(p.mountedOn&&{mountedOn:p.mountedOn}),...(conditions!==undefined&&{conditions}),...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&!pet?.label&&{nameI18n}),...(avatarId&&{avatarId})};
+    const token=companionToken??(p.templateId?humanTemplate(p.templateId)?.token:p.token);
+    return {id,kind,name,size,position,canMove,...petData,...classicMount,...(p.mountedOn&&{mountedOn:p.mountedOn}),...(conditions!==undefined&&{conditions}),...(classicConditions!==undefined&&{classicConditions}),...(canMove&&card&&{heroId:p.heroId}),...(token&&{token}),...(nameI18n&&!pet?.label&&{nameI18n}),...(avatarId&&{avatarId})};
   })};
 }
 
@@ -562,9 +596,13 @@ export function readBattleScene(value) {
   const {participants,order,activeParticipantId}=value;
   if (!grid||!Array.isArray(participants)||participants.length>maxParticipants||!Array.isArray(order) || order.length!==participants.length ||
       participants.some(p=>!p||!uuid(p.id)||!['hero','opponent'].includes(p.kind)||!cleanName(p.name)||!int(p.size,1,8)||
-      (p.kind==='hero'&&typeof p.heroId!=='string')||(p.petId!==undefined&&(p.kind!=='opponent'||!uuid(p.petId)||(getCrowOpponent(p.profileId)?.category!=='animal'||getCrowOpponent(p.profileId)?.size!==p.size)))||(p.petOwnerId!==undefined&&(!p.petId||typeof p.petOwnerId!=='string'))||(p.mountedOn!==undefined&&!uuid(p.mountedOn))||(p.token&&!catalogToken(p.token,p.profileId??p.templateId)) ||
+      (p.kind==='hero'&&typeof p.heroId!=='string')||(p.mountSeats!==undefined&&(p.kind!=='hero'||p.size<2||!int(p.mountSeats,1,16)))||(p.petId!==undefined&&(p.kind!=='opponent'||!uuid(p.petId)||(getCrowOpponent(p.profileId)?.category!=='animal'||getCrowOpponent(p.profileId)?.size!==p.size)))||(p.petOwnerId!==undefined&&(!p.petId||typeof p.petOwnerId!=='string'))||(p.mountedOn!==undefined&&!uuid(p.mountedOn))||(p.token&&!catalogToken(p.token,p.profileId??p.templateId??p.classicTemplateId)) ||
       (p.avatarId!==undefined&&(p.kind!=='opponent'||p.profileId||!isHeroAvatarId(p.avatarId)))||
       (p.templateId!==undefined&&(p.kind!=='opponent'||p.profileId||!humanTemplate(p.templateId)))||
+      (p.classicTemplateId!==undefined&&(p.kind!=='opponent'||p.profileId||p.templateId||!getClassicCreature(p.classicTemplateId)))||
+      (p.classicFields!==undefined&&(p.kind!=='opponent'||p.profileId||p.templateId||readClassicFields(p.classicFields)===null))||
+      (p.description!==undefined&&(typeof p.description!=='string'||p.description.length>4000))||
+      (p.classicConditions!==undefined&&(!Array.isArray(p.classicConditions)||p.classicConditions.length>16||new Set(p.classicConditions.map(c=>c?.id)).size!==p.classicConditions.length||p.classicConditions.some(c=>!c||!uuid(c.id)||!safeLabel(c.label,80)||!crowConditionIds.includes(c.icon))))||
       (p.conditions!==undefined&&(p.kind!=='opponent'||!Array.isArray(p.conditions)||new Set(p.conditions).size!==p.conditions.length||p.conditions.some(id=>!crowConditionIds.includes(id))))||
       (p.position!==null&&!validPosition(p.position,grid,p.size))) || new Set(order).size!==order.length ||
       !order.every(id=>participants.some(p=>p.id===id)) || !validBoard(participants,grid) ||

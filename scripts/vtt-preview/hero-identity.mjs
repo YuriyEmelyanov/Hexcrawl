@@ -109,6 +109,7 @@ export function createHeroIdentity(host, save, changeSection) {
     return {paint,reset(){++generation;active=false;pending=false;failed=false;composing=false;deferredBlur=false;base=undefined;}};
   });
   const avatar=mountHeroAvatarPicker(identity,save);
+  const companionPortrait=document.createElement('img');companionPortrait.className='hx-hero-avatar';companionPortrait.alt='';identity.append(companionPortrait);
   const parameters = createClassicParameters(play,aboutGrid,save);
   return {update(card,ru,disabled){
     if(model?.card.id!==card?.id)for(const field of fields)field.reset();
@@ -118,11 +119,11 @@ export function createHeroIdentity(host, save, changeSection) {
     identityTitle.textContent=ru?'Имя и описание':'Name and description';
     for(const field of fields)field.paint();
     parameters.update(card,ru,disabled);
-    avatar.update(card,ru,disabled);
+    avatar.update(card?.classicCompanion?undefined:card,ru,disabled);companionPortrait.hidden=!card?.classicCompanion;if(card?.classicCompanion)companionPortrait.src=heroAvatarSource(card);
   }};
 }
 
-function createClassicParameters(play,about,save) {
+export function createClassicParameters(play,about,save) {
   const values=document.createElement('div'),setup=document.createElement('section');
   values.className='crow-play-primary';
   setup.className='crow-about-group';play.append(values);about.append(setup);
@@ -291,7 +292,9 @@ export function getHeroAvatarId(card){
   return heroAvatarIds[(hash>>>0)%heroAvatarIds.length];
 }
 
-export const heroAvatarSource=card=>'/tokens/heroes/'+getHeroAvatarId(card)+'.webp';
+export const heroAvatarSource=card=>typeof card?.classicCompanion?.templateId==='string'&&/^[a-z0-9-]{1,100}$/.test(card.classicCompanion.templateId)
+  ? '/crows/opponents/'+card.classicCompanion.templateId+'.webp'
+  : '/tokens/heroes/'+getHeroAvatarId(card)+'.webp';
 
 export function heroAvatarImage(card){
   const image=document.createElement('img');image.className='hx-hero-avatar';
